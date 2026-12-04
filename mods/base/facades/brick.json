@@ -1,0 +1,21 @@
+{
+  "name": "Brick",
+  "pattern": "brick",
+  "pattern_size": [
+    0.7,
+    0.26
+  ],
+  "pattern_strength": 0.3,
+  "window": {
+    "width": 0.42,
+    "height": 0.52,
+    "sill": 0.28,
+    "bars": "level"
+  },
+  "suits": {
+    "height": [
+      0,
+      24
+    ]
+  }
+}

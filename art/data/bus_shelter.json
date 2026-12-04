@@ -1,0 +1,45 @@
+{
+  "model": "bus_shelter",
+  "file": "mods/base/models/bus_shelter.glb",
+  "bytes": 10324,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 132,
+  "size_m": [
+    3.5,
+    1.505,
+    2.62
+  ],
+  "roles": [
+    "band",
+    "bin",
+    "box",
+    "dark",
+    "glass",
+    "hydrant",
+    "label",
+    "metal",
+    "sign",
+    "wood"
+  ],
+  "notes": "Bus shelter, 3.5 m wide, 2.4 m tall, open at the front. 'glass' is see-through in the game; 'sign' is the name band.",
+  "parts": [
+    {
+      "name": "bus_shelter",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 132,
+      "roles": [
+        "metal",
+        "sign",
+        "glass",
+        "wood"
+      ]
+    }
+  ]
+}

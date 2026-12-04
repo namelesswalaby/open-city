@@ -1,0 +1,71 @@
+{
+ "name": "Village Green",
+ "rough": 0.6,
+ "road_speed": 8,
+ "street_mix": {
+  "fill": 0.3,
+  "kinds": { "base:bench": 3, "base:post_box": 2, "base:bin": 1, "base:sign": 1, "base:bus_shelter": 1 }
+ },
+ "ground_color": "#5f8a4f",
+ "verge_color": "#5f8450",
+ "lamps": [
+  [ -6, 4 ],
+  [ 14, 22 ],
+  [ 30, -6 ]
+ ],
+ "paint": [
+  { "pos": [ 8, 0, 14 ], "size": [ 9, 0, 7 ], "color": "#4f7f9a" },
+  { "pos": [ -8, 0, 16 ], "size": [ 3, 0, 44 ], "color": "#b5a888" },
+  { "pos": [ 8, 0, -4 ], "size": [ 58, 0, 3 ], "color": "#b5a888" },
+  { "pos": [ 24, 0, -14 ], "size": [ 22, 0, 10 ], "color": "#8d8d88" }
+ ],
+ "paths": {
+  "pavement": [ [ -9.5, 0, 36 ], [ -9.5, 0, -5.5 ], [ 36, 0, -5.5 ], [ 36, 0, -2.5 ], [ -6.5, 0, -2.5 ], [ -6.5, 0, 36 ] ]
+ },
+ "buildings": [
+  { "id": "nave", "pos": [ -24, 0, -18 ], "size": [ 11, 9, 24 ], "color": "#aaa392", "facade": "base:stone", "floor_height": 6.0, "window_spacing": 3.4, "roof": "pitched", "roof_color": "#4a4f57", "door": "south" },
+  { "id": "church_tower", "pos": [ -24, 0, -33 ], "size": [ 6.5, 18, 6.5 ], "color": "#b0a998", "facade": "base:stone", "windows": false, "roof": "pitched", "roof_color": "#3f4a45", "front": "none" },
+  { "id": "yard_wall_e", "pos": [ -14.5, 0, -18 ], "size": [ 0.35, 1.1, 36 ], "color": "#8f897a", "windows": false, "detail": false, "pad": false },
+  { "id": "yard_wall_s", "pos": [ -26, 0, -1 ], "size": [ 23, 1.1, 0.35 ], "color": "#8f897a", "windows": false, "detail": false, "pad": false },
+  { "id": "pub", "pos": [ 24, 0, -27 ], "size": [ 20, 6.8, 11 ], "color": "#e4decd", "facade": "base:render", "floor_height": 3.0, "roof": "pitched", "roof_color": "#5a4636", "front": "none" },
+  { "id": "bar", "pos": [ 22, 0, -18 ], "size": [ 12, 3.4, 7 ], "color": "#d9d2c0", "enterable": true, "floor_color": "#5a4636", "openings": [ { "wall": "south", "center": -3, "width": 1.4, "height": 2.2 }, { "wall": "south", "center": 2.5, "width": 4, "height": 1.4, "sill": 0.9, "glass": "base:glass_pane" } ], "interior": [ { "id": "base:counter", "pos": [ -2, 0.635, -2.4 ] }, { "id": "base:counter", "pos": [ 2.4, 0.635, -2.4 ] }, { "id": "base:shelf", "pos": [ 0, 0.91, -3 ] }, { "id": "base:sofa", "pos": [ -5.27, 0.43, 0.6 ], "yaw": 90 }, { "id": "base:table", "pos": [ 0.2, 0.39, 1.6 ] }, { "id": "base:chair", "pos": [ -0.15, 0.46, 0.94 ] }, { "id": "base:chair", "pos": [ -0.15, 0.46, 2.26 ], "yaw": 180 }, { "id": "base:chair", "pos": [ 0.55, 0.46, 0.94 ] }, { "id": "base:chair", "pos": [ 0.55, 0.46, 2.26 ], "yaw": 180 }, { "id": "base:table", "pos": [ 3.4, 0.39, 1.6 ] }, { "id": "base:chair", "pos": [ 3.05, 0.46, 0.94 ] }, { "id": "base:chair", "pos": [ 3.05, 0.46, 2.26 ], "yaw": 180 }, { "id": "base:chair", "pos": [ 3.75, 0.46, 0.94 ] }, { "id": "base:chair", "pos": [ 3.75, 0.46, 2.26 ], "yaw": 180 } ] },
+  { "id": "pub_sign_post", "pos": [ 34, 0, -11 ], "size": [ 0.25, 4.5, 0.25 ], "color": "#3b2e22", "windows": false, "detail": false, "pad": false },
+  { "id": "pub_sign", "pos": [ 34, 3.3, -11 ], "size": [ 1.4, 1.2, 0.15 ], "color": "#7a2a25", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "memorial", "pos": [ -8, 0, -4 ], "size": [ 1.0, 3.6, 1.0 ], "color": "#b9b2a0", "windows": false, "detail": false, "pad": false },
+  { "id": "memorial_step", "pos": [ -8, 0, -4 ], "size": [ 2.6, 0.4, 2.6 ], "color": "#a39c8a", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_0", "pos": [ -35.5, 0, -7.0 ], "size": [ 0.7, 0.9, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_1", "pos": [ -32.7, 0, -7.0 ], "size": [ 0.7, 1.05, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_2", "pos": [ -35.5, 0, -11.4 ], "size": [ 0.7, 1.2, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_3", "pos": [ -32.7, 0, -11.4 ], "size": [ 0.7, 0.9, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_4", "pos": [ -35.5, 0, -15.8 ], "size": [ 0.7, 1.05, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_5", "pos": [ -32.7, 0, -15.8 ], "size": [ 0.7, 1.2, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_6", "pos": [ -35.5, 0, -20.200000000000003 ], "size": [ 0.7, 0.9, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_7", "pos": [ -32.7, 0, -20.200000000000003 ], "size": [ 0.7, 1.05, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_8", "pos": [ -35.5, 0, -24.6 ], "size": [ 0.7, 1.2, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "stone_9", "pos": [ -32.7, 0, -24.6 ], "size": [ 0.7, 0.9, 0.2 ], "color": "#8f8f88", "windows": false, "detail": false, "pad": false },
+  { "id": "cottage_0", "pos": [ 25, 0, 9 ], "size": [ 9, 4.6, 8 ], "color": "#d9d0bc", "facade": "base:stone", "floor_height": 2.7, "window_spacing": 2.4, "roof": "pitched", "door": "west" },
+  { "id": "cottage_hedge_0", "pos": [ 31.2, 0, 9 ], "size": [ 0.6, 1.2, 11 ], "color": "#3f6b3a", "windows": false, "detail": false, "pad": false },
+  { "id": "cottage_1", "pos": [ 26, 0, 22 ], "size": [ 8, 5.8, 9 ], "color": "#c9b99a", "facade": "base:render", "floor_height": 2.7, "window_spacing": 2.4, "roof": "pitched", "door": "west" },
+  { "id": "cottage_hedge_1", "pos": [ 32.2, 0, 22 ], "size": [ 0.6, 1.2, 12 ], "color": "#3f6b3a", "windows": false, "detail": false, "pad": false },
+  { "id": "cottage_2", "pos": [ 24, 0, 33 ], "size": [ 10, 4.6, 7 ], "color": "#b7a48c", "facade": "base:render", "floor_height": 2.7, "window_spacing": 2.4, "roof": "pitched", "door": "west" },
+  { "id": "cottage_hedge_2", "pos": [ 30.2, 0, 33 ], "size": [ 0.6, 1.2, 10 ], "color": "#3f6b3a", "windows": false, "detail": false, "pad": false },
+  { "id": "cottage_3", "pos": [ -22, 0, 10 ], "size": [ 9, 5.8, 8 ], "color": "#d6c7b4", "facade": "base:stone", "floor_height": 2.7, "window_spacing": 2.4, "roof": "pitched", "door": "east" },
+  { "id": "cottage_hedge_3", "pos": [ -28.2, 0, 10 ], "size": [ 0.6, 1.2, 11 ], "color": "#3f6b3a", "windows": false, "detail": false, "pad": false },
+  { "id": "cottage_4", "pos": [ -23, 0, 24 ], "size": [ 8, 4.6, 10 ], "color": "#a3785e", "facade": "base:render", "floor_height": 2.7, "window_spacing": 2.4, "roof": "pitched", "door": "east" },
+  { "id": "cottage_hedge_4", "pos": [ -29.2, 0, 24 ], "size": [ 0.6, 1.2, 13 ], "color": "#3f6b3a", "windows": false, "detail": false, "pad": false }
+ ],
+ "entities": [
+  { "id": "base:bench", "pos": [ 3, 0.45, 20 ], "yaw": 90 },
+  { "id": "base:bench", "pos": [ 8, 0.45, 9 ] },
+  { "id": "base:bench", "pos": [ 28, 0.45, -11.5 ] },
+  { "id": "base:bench", "pos": [ 16, 0.45, -11.5 ] },
+  { "id": "base:pickup", "pos": [ 31.5, 0.35, -14 ], "yaw": 0, "asleep": false, "color": "#2b2f3a" },
+  { "id": "base:sedan", "pos": [ 35, 0.35, -13.5 ], "yaw": 0, "asleep": false, "color": "#2b2f3a" },
+  { "id": "base:barrel", "pos": [ 34.5, 0.45, -20 ] },
+  { "id": "base:barrel", "pos": [ 34.5, 0.45, -21.2 ] },
+  { "id": "base:trash_can", "pos": [ -5, 0.4, -6 ] }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 7, "area": [ -37, -37, 37, 37 ], "gap": 8, "height": [ 7, 11 ], "seed": 38, "clear": [ [ -31, -37, 37, -1 ], [ -12, -8, -4, 37 ], [ 2, 9, 14, 19 ], [ 16, 2, 37, 37 ], [ -29, 4, -15, 31 ] ], "models": [ "models/tree_oak.glb" ] }
+ ]
+}

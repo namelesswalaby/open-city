@@ -1,0 +1,1 @@
+{ "name": "Retro dither", "type": "float", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "help": "How much the colours between two shades are mixed as a pattern of dots. 1 hides the bands in the sky but looks like a screen door on a big screen; 0 is flat bands and no pattern." }

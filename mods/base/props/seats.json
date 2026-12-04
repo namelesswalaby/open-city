@@ -1,0 +1,1 @@
+{ "name": "Waiting Seats", "shape": "box", "size": [1.7, 0.84, 0.54], "model": "models/seats.glb", "mass": 25 }

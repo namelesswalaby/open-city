@@ -1,0 +1,79 @@
+{
+ "name": "Hospital",
+ "ground_color": "#5a5a5e",
+ "street_mix": {
+  "fill": 0.4,
+  "kinds": { "base:bench": 2, "base:bin": 2, "base:sign": 2, "base:bus_shelter": 1 }
+ },
+ "lamps": [
+  [ -30, 14 ],
+  [ -10, 30 ],
+  [ 12, 30 ],
+  [ 34, 12 ],
+  [ -32, -32 ],
+  [ 30, -32 ]
+ ],
+ "paint": [
+  { "pos": [ -22, 0, 26 ], "size": [ 30, 0, 20 ], "color": "#444448" },
+  { "pos": [ 6, 0, 18 ], "size": [ 22, 0, 8 ], "color": "#8d8d88" },
+  { "pos": [ 6, 0, 18 ], "size": [ 5, 0, 1.4 ], "color": "#b3261e" },
+  { "pos": [ 6, 0, 18 ], "size": [ 1.4, 0, 5 ], "color": "#b3261e" },
+  { "pos": [ 27, 0, 27 ], "size": [ 16, 0, 16 ], "color": "#3a3a3e" },
+  { "pos": [ 27, 0, 27 ], "size": [ 14.6, 0, 0.4 ], "color": "#d8d8d0" },
+  { "pos": [ 27, 0, 19.9 ], "size": [ 14.6, 0, 0.4 ], "color": "#d8d8d0" },
+  { "pos": [ 27, 0, 34.1 ], "size": [ 14.6, 0, 0.4 ], "color": "#d8d8d0" },
+  { "pos": [ 19.9, 0, 27 ], "size": [ 0.4, 0, 14.6 ], "color": "#d8d8d0" },
+  { "pos": [ 34.1, 0, 27 ], "size": [ 0.4, 0, 14.6 ], "color": "#d8d8d0" },
+  { "pos": [ 24.5, 0, 27 ], "size": [ 0.9, 0, 7 ], "color": "#d8d8d0" },
+  { "pos": [ 29.5, 0, 27 ], "size": [ 0.9, 0, 7 ], "color": "#d8d8d0" },
+  { "pos": [ -36.0, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -32.5, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -29.0, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -25.5, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -22.0, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -18.5, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -15.0, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -11.5, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -8.0, 0, 21.5 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -36.0, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -32.5, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -29.0, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -25.5, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -22.0, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -18.5, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -15.0, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -11.5, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" },
+  { "pos": [ -8.0, 0, 31 ], "size": [ 0.2, 0, 9 ], "color": "#d8d8d0" }
+ ],
+ "paths": {
+  "pavement": [ [ -6, 0, 15 ], [ 17, 0, 15 ], [ 17, 0, 21 ], [ -6, 0, 21 ] ]
+ },
+ "scatter": [
+  { "kind": "tree", "count": 6, "area": [ -38, -38, 38, -30 ], "gap": 9, "height": [ 6, 9 ], "seed": 33, "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ], "leaves": [ "#3f6b3a", "#4a7a40" ] }
+ ],
+ "buildings": [
+  { "id": "wards", "pos": [ 2, 0, -16 ], "size": [ 60, 22, 20 ], "color": "#d9d6cc", "facade": "base:ribbon", "floor_height": 3.6, "roof": "flat", "front": "none", "pad": "hospital" },
+  { "id": "wing", "pos": [ -22, 0, 3 ], "size": [ 20, 11, 18 ], "color": "#cfcbbf", "facade": "base:ribbon", "floor_height": 3.6, "roof": "flat", "front": "door", "door": "south", "pad": "hospital" },
+  { "id": "emergency", "pos": [ 8, 0, 3 ], "size": [ 22, 4.6, 18 ], "color": "#e2dfd6", "pad": "hospital", "enterable": true, "floor_color": "#9aa39c", "openings": [ { "wall": "south", "center": -2, "width": 4, "height": 2.8 }, { "wall": "south", "center": 6.5, "width": 5, "height": 1.8, "sill": 0.9, "glass": "base:glass_pane" }, { "wall": "east", "center": 3, "width": 3.2, "height": 2.8 } ], "interior": [ { "id": "base:counter", "pos": [ -5.5, 0.635, -1.0 ] }, { "id": "base:counter", "pos": [ -3.1, 0.635, -1.0 ] }, { "id": "base:chair", "pos": [ -5.5, 0.46, -2.2 ] }, { "id": "base:chair", "pos": [ -3.1, 0.46, -2.2 ] }, { "id": "base:seats", "pos": [ 4.2, 0.43, -0.5 ] }, { "id": "base:seats", "pos": [ 4.2, 0.43, 1.5 ] }, { "id": "base:seats", "pos": [ 6.1, 0.43, -0.5 ] }, { "id": "base:seats", "pos": [ 6.1, 0.43, 1.5 ] }, { "id": "base:trolley", "pos": [ 9.9, 0.515, -1.0 ] }, { "id": "base:trolley", "pos": [ -9.4, 0.515, -7.7 ] }, { "id": "base:cabinet", "pos": [ -4.2, 0.67, -8.4 ] }, { "id": "base:chair", "pos": [ -5.1, 0.46, -8.45 ] }, { "id": "base:trolley", "pos": [ -2.2, 0.515, -7.7 ] }, { "id": "base:cabinet", "pos": [ 3.0, 0.67, -8.4 ] }, { "id": "base:chair", "pos": [ 2.1, 0.46, -8.45 ] }, { "id": "base:trolley", "pos": [ 5.0, 0.515, -7.7 ] }, { "id": "base:cabinet", "pos": [ 10.2, 0.67, -8.4 ] }, { "id": "base:chair", "pos": [ 9.3, 0.46, -8.45 ] } ], "lights": { "rooms": [ [ -7.2, -6.1 ], [ 0, -6.1 ], [ 7.2, -6.1 ] ], "room_reach": 5.5 }, "walls": [ { "from": [ -10.75, -3.5 ], "to": [ 10.75, -3.5 ], "doors": [ { "at": 3.55, "width": 1.4 }, { "at": 10.75, "width": 1.4 }, { "at": 17.95, "width": 1.4 } ], "color": "#eef0ea" }, { "from": [ -3.6, -8.75 ], "to": [ -3.6, -3.5 ], "color": "#eef0ea" }, { "from": [ 3.6, -8.75 ], "to": [ 3.6, -3.5 ], "color": "#eef0ea" } ] },
+  { "id": "canopy_post_w", "pos": [ 1, 0, 15.5 ], "size": [ 0.3, 3.4, 0.3 ], "color": "#9a9a9a", "windows": false, "detail": false, "pad": false },
+  { "id": "canopy_post_e", "pos": [ 11, 0, 15.5 ], "size": [ 0.3, 3.4, 0.3 ], "color": "#9a9a9a", "windows": false, "detail": false, "pad": false },
+  { "id": "canopy", "pos": [ 6, 3.4, 14 ], "size": [ 12, 0.35, 4.5 ], "color": "#b3261e", "windows": false, "detail": false, "pad": false },
+  { "id": "cross_bar", "pos": [ 2, 17, -5.85 ], "size": [ 5, 1.4, 0.3 ], "color": "#b3261e", "windows": false, "detail": false, "pad": false },
+  { "id": "cross_post", "pos": [ 2, 15.2, -5.85 ], "size": [ 1.4, 5, 0.3 ], "color": "#b3261e", "windows": false, "detail": false, "pad": false }
+ ],
+ "entities": [
+  { "id": "base:ambulance", "pos": [ 22.5, 0.3, 7 ], "asleep": false },
+  { "id": "base:ambulance", "pos": [ 22.5, 0.3, 14 ], "asleep": false },
+  { "id": "base:sedan", "pos": [ -34.25, 0.3, 21.5 ], "asleep": false, "color": "#3d6b4a" },
+  { "id": "base:sedan", "pos": [ -23.75, 0.3, 21.5 ], "asleep": false, "color": "#7f8a94" },
+  { "id": "base:sedan", "pos": [ -13.25, 0.3, 31 ], "asleep": false, "color": "#c9a23a" },
+  { "id": "base:pickup", "pos": [ -30.75, 0.3, 31 ], "asleep": false, "color": "#8a8a86" },
+  { "id": "base:bench", "pos": [ -4, 0.45, 13.2 ] },
+  { "id": "base:bench", "pos": [ 15, 0.45, 21 ] },
+  { "id": "base:trash_can", "pos": [ -6.5, 0.4, 13.2 ] },
+  { "id": "base:cone", "pos": [ 19.2, 0.3, 19.2 ] },
+  { "id": "base:cone", "pos": [ 34.8, 0.3, 19.2 ] },
+  { "id": "base:cone", "pos": [ 19.2, 0.3, 34.8 ] },
+  { "id": "base:cone", "pos": [ 34.8, 0.3, 34.8 ] }
+ ]
+}

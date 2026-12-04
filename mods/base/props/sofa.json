@@ -1,0 +1,1 @@
+{ "name": "Sofa", "shape": "box", "size": [1.88, 0.84, 0.86], "model": "models/sofa.glb", "mass": 50 }

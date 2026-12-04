@@ -1,0 +1,53 @@
+{
+  "model": "bunk",
+  "file": "mods/base/models/bunk.glb",
+  "bytes": 6420,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 60,
+  "size_m": [
+    0.72,
+    1.92,
+    0.57
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Cell bunk, 0.72 by 1.92 m, 0.57 m high. Head at the back. One part.",
+  "parts": [
+    {
+      "name": "bunk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "metal",
+        "steel",
+        "sheet",
+        "blanket"
+      ]
+    }
+  ]
+}

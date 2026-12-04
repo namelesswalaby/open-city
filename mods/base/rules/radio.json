@@ -1,0 +1,1 @@
+{ "name": "Car radios", "type": "bool", "default": 1, "help": "Whether cars have radios. Stations are folders in a mod's radio/ folder." }

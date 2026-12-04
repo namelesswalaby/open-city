@@ -1,0 +1,50 @@
+{
+ "name": "Apron",
+ "level": true,
+ "roads": false,
+ "pavement_ring": false,
+ "paint_reach": 50,
+ "far_paint": true,
+ "compound": "airport",
+ "ground_color": "#8f8f89",
+ "verge_color": "#6a8a4c",
+ "paint": [
+  { "pos": [ -25, 0, -2 ], "size": [ 0.4, 0, 44 ], "color": "#d9b23a" },
+  { "pos": [ -25, 0, -24 ], "size": [ 7, 0, 0.5 ], "color": "#d9b23a" },
+  { "pos": [ -38, 0, -8 ], "size": [ 0.3, 0, 30 ], "color": "#d8d8d0" },
+  { "pos": [ -12, 0, -8 ], "size": [ 0.3, 0, 30 ], "color": "#d8d8d0" },
+  { "pos": [ -25, 0, -23 ], "size": [ 26.3, 0, 0.3 ], "color": "#d8d8d0" },
+  { "pos": [ 25, 0, -2 ], "size": [ 0.4, 0, 44 ], "color": "#d9b23a" },
+  { "pos": [ 25, 0, -24 ], "size": [ 7, 0, 0.5 ], "color": "#d9b23a" },
+  { "pos": [ 12, 0, -8 ], "size": [ 0.3, 0, 30 ], "color": "#d8d8d0" },
+  { "pos": [ 38, 0, -8 ], "size": [ 0.3, 0, 30 ], "color": "#d8d8d0" },
+  { "pos": [ 25, 0, -23 ], "size": [ 26.3, 0, 0.3 ], "color": "#d8d8d0" },
+  { "pos": [ 0, 0, -41 ], "size": [ 100, 0, 0.3 ], "color": "#d8d8d0" },
+  { "pos": [ 0, 0, -34 ], "size": [ 100, 0, 0.3 ], "color": "#d8d8d0" },
+  { "pos": [ 0, 0, 30 ], "size": [ 100, 0, 20 ], "color": "#47474c" },
+  { "pos": [ 0, 0, 30 ], "size": [ 100, 0, 0.4 ], "color": "#d9b23a" }
+ ],
+ "buildings": [
+  { "id": "mast", "pos": [ 0, 0, -28 ], "size": [ 0.5, 18, 0.5 ], "color": "#8a8f94", "windows": false, "detail": false, "pad": false },
+  { "id": "mast_lights", "pos": [ 0, 18, -28 ], "size": [ 4, 0.8, 1.2 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "steps", "pos": [ -11, 0, -18 ], "size": [ 2.2, 2.4, 5 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false },
+  { "id": "cart_a", "pos": [ 9, 0, -20 ], "size": [ 1.6, 1.1, 2.6 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false },
+  { "id": "cart_b", "pos": [ 9, 0, -16.8 ], "size": [ 1.6, 1.1, 2.6 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false },
+  { "id": "cart_c", "pos": [ 9, 0, -13.6 ], "size": [ 1.6, 1.1, 2.6 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false }
+ ],
+ "entities": [
+  { "id": "base:van", "pos": [ -38, 0.35, -37.5 ], "yaw": 90, "asleep": false, "color": "#d8d8d0" },
+  { "id": "base:pickup", "pos": [ 30, 0.35, -37.5 ], "yaw": -90, "asleep": false, "color": "#d9b23a" },
+  { "id": "base:cone", "pos": [ -13, 0.3, 8 ] },
+  { "id": "base:cone", "pos": [ -37, 0.3, 8 ] },
+  { "id": "base:cone", "pos": [ 13, 0.3, 8 ] },
+  { "id": "base:cone", "pos": [ 37, 0.3, 8 ] },
+  { "id": "base:barrel", "pos": [ 2, 0.6, -27 ] },
+  { "id": "base:crate", "pos": [ -2, 0.51, -26.5 ] },
+  { "id": "base:barrier", "pos": [ 0, 0.5, -31 ] }
+ ],
+ "lamps": [
+  [ -48, -30 ],
+  [ 48, -30 ]
+ ]
+}

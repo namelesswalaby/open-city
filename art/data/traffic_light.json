@@ -1,0 +1,41 @@
+{
+  "model": "traffic_light",
+  "file": "mods/base/models/traffic_light.glb",
+  "bytes": 11300,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.12,
+  "triangles": 140,
+  "size_m": [
+    0.62,
+    0.483,
+    3.93
+  ],
+  "roles": [
+    "dark",
+    "lamp_amber",
+    "lamp_green",
+    "lamp_red",
+    "metal"
+  ],
+  "notes": "Traffic light, 3.9 m. One head of three lamps facing the front (-Y here, +Z in the game). Zero is the foot of the post.",
+  "parts": [
+    {
+      "name": "traffic_light",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 140,
+      "roles": [
+        "metal",
+        "dark",
+        "lamp_red",
+        "lamp_amber",
+        "lamp_green"
+      ]
+    }
+  ]
+}

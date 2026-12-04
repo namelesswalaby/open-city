@@ -1,0 +1,3181 @@
+extends Node3D
+## The game itself: builds the map, starts or joins a session, spawns players and things,
+## and draws the menus.
+
+const Player := preload("res://core/player.gd")
+const Prop := preload("res://core/prop.gd")
+const Vehicle := preload("res://core/vehicle.gd")
+const Npc := preload("res://core/npc.gd")
+const MapBuilder := preload("res://core/map_builder.gd")
+
+const City := preload("res://core/city.gd")
+const Combat := preload("res://core/combat.gd")
+const Radio := preload("res://core/radio.gd")
+const CarSound := preload("res://core/car_sound.gd")
+const MapView := preload("res://core/map_view.gd")
+const HurtView := preload("res://core/hurt_view.gd")
+const WaterView := preload("res://core/water_view.gd")
+const StaminaView := preload("res://core/stamina_view.gd")
+const FlightView := preload("res://core/flight_view.gd")
+const Movement := preload("res://core/movement.gd")
+const Look := preload("res://core/look.gd")
+
+const MAP_ID := "base:city"
+const MAX_ENTITIES := 400
+
+var map: Dictionary = {}
+var city: City                   # the grid of blocks; see core/city.gd
+var combat: Combat               # health, damage, weapons; see core/combat.gd
+var radio: Radio                 # car radios; see core/radio.gd
+var car_sound: CarSound          # engines, tyres, horns and crashes; see core/car_sound.gd
+var map_view: MapView            # the corner map and the whole map on M; see core/map_view.gd
+var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
+var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
+var water_view: WaterView        # the view and the sound under water, and the breath bar; see core/water_view.gd
+var hurt_view: HurtView          # what being hurt looks and sounds like to the one hurt; see core/hurt_view.gd
+var world: Node3D
+var players: Node3D
+var entities: Node3D
+var player_spawner: MultiplayerSpawner
+var entity_spawner: MultiplayerSpawner
+
+var start_menu: Control
+var spawn_menu: Control
+var hud: Control
+var status: Label
+var address: LineEdit
+var in_game := false
+var run_bot := false
+var autotest_done := false     # the host's scripted test has done its last step (see _dump_later)
+var _dumped := false
+var start_mode := "base:sandbox"
+
+
+func _ready() -> void:
+	_setup_input()
+	map = Mods.maps.get(MAP_ID, {})
+	if map.is_empty():
+		push_error("Map %s not found. Is mods/base present?" % MAP_ID)
+
+	world = _child("World")
+	players = _child("Players")
+	entities = _child("Entities")
+	welds = _child("Welds")
+	player_spawner = _spawner("PlayerSpawner", "../Players", _spawn_player)
+	entity_spawner = _spawner("EntitySpawner", "../Entities", _spawn_entity)
+
+	_build_environment()
+	city = City.new()
+	city.name = "City"
+	add_child(city)
+	city.setup(self, map)
+	_build_ui()
+	combat = Combat.new()
+	combat.name = "Combat"
+	add_child(combat)
+	combat.setup(self)
+	radio = Radio.new()
+	radio.name = "Radio"
+	add_child(radio)
+	radio.volume_db = _radio_volume_db
+	radio.setup(self)
+	car_sound = CarSound.new()
+	car_sound.name = "CarSound"
+	add_child(car_sound)
+	car_sound.volume_db = _car_volume_db
+	car_sound.setup(self)
+	map_view = MapView.new()
+	add_child(map_view)
+	map_view.setup(self)
+	hurt_view = HurtView.new()
+	hurt_view.setup(self)
+	water_view = WaterView.new()
+	water_view.setup(self)
+	stamina_view = StaminaView.new()
+	stamina_view.setup(self)
+	flight_view = FlightView.new()
+	flight_view.setup(self)
+	_build_rules_panel()
+	Rules.changed.connect(_apply_rule)
+	Modes.announced.connect(toast)
+	Mods.checked.connect(_on_mod_check)
+	Modes.mode_changed.connect(func(_id): _refresh_mode())
+	Modes.state_changed.connect(func(_k, _v): _refresh_mode())
+	for rule_id in Rules.values:
+		_apply_rule(rule_id, Rules.values[rule_id])
+
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_joined)
+	multiplayer.connection_failed.connect(func(): _fail("Could not connect."))
+	multiplayer.server_disconnected.connect(quit_quietly)
+
+	# Command-line switches, used for testing: --host, --join=ADDRESS, --autotest, --dump=SECONDS
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--mode="):
+			start_mode = arg.get_slice("=", 1)
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg.begins_with("--travel"):
+			Net.no_capture = true      # automated runs leave the real mouse alone
+		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
+			_car_volume_db = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
+			_radio_volume_db = float(arg.get_slice("=", 1))
+		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
+			Net.predict = false
+		elif arg == "--throttle":            # the network library left free to throw frequent updates away, as it was before iteration 72 (for comparing)
+			Net.every_update = false
+		elif arg.begins_with("--lag="):      # testing: pretend the network takes this many milliseconds there and back
+			Net.lag = float(arg.get_slice("=", 1)) / 1000.0
+		elif arg.begins_with("--rule="):     # --rule=base:traffic=0 starts with a rule already changed
+			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--host":
+			_host()
+		elif arg.begins_with("--join="):
+			_join(arg.get_slice("=", 1))
+		elif arg.begins_with("--mode="):
+			start_mode = arg.get_slice("=", 1)
+		elif arg == "--bot":
+			run_bot = true
+			_watch_stalls()
+		elif arg == "--autotest":
+			_autotest.call_deferred()
+			_watch_stalls()
+		elif arg == "--stalls":          # development tool: print a line whenever a frame takes over 60 ms (tools/stalls.gd)
+			_watch_stalls()
+		elif arg.begins_with("--dump="):
+			_dump_later(float(arg.get_slice("=", 1)))
+		elif arg.begins_with("--map-picture="):      # save the map (what M shows) as a picture, then quit: --map-picture=C:/somewhere/map.png
+			var saved := map_view.image.save_png(arg.get_slice("=", 1))
+			print("MAP picture: %s (%s), %d ms to paint" % [arg.get_slice("=", 1), "saved" if saved == OK else "could not be saved", map_view.stats["ms"]])
+			get_tree().quit()
+		elif arg == "--shots":           # development tool: save pictures of the city, then quit
+			var tour: Node = load("res://tools/shots.gd").new()
+			add_child(tour)
+			tour.run(self)
+		elif arg.begins_with("--travel"):    # development tool: drive a long route across the island, then quit
+			var trip: Node = load("res://tools/travel.gd").new()
+			add_child(trip)
+			trip.run(self, arg.get_slice("=", 1) if arg.contains("=") else "tour")
+		elif arg == "--census":          # development tool: count what the picture is made of, then quit
+			var counter: Node = load("res://tools/census.gd").new()
+			add_child(counter)
+			counter.run(self)
+		elif arg == "--limp":            # development tool: knock down, throw and kill pedestrians; check their limp bodies, then quit
+			var floppy: Node = load("res://tools/limp.gd").new()
+			add_child(floppy)
+			floppy.run(self)
+		elif arg == "--slopes":          # development tool: check that hilly land works for buildings, cars and loose things, then quit
+			var hills: Node = load("res://tools/slopes.gd").new()
+			add_child(hills)
+			hills.run(self)
+		elif arg.begins_with("--districts"):   # development tool: one picture of each kind of district, then quit (--districts=park,woods for some)
+			var guide: Node = load("res://tools/shots.gd").new()
+			add_child(guide)
+			var wanted: Array = guide.DISTRICTS
+			if arg.contains("="):
+				wanted = wanted.filter(func(v): return Array(arg.get_slice("=", 1).split(",")).any(func(w): return str(v["name"]).contains(w)))
+			guide.run(self, wanted, "districts")
+		elif arg == "--cars":            # development tool: pictures of cars losing parts, then quit
+			var garage: Node = load("res://tools/shots.gd").new()
+			add_child(garage)
+			garage.cars(self)
+		elif arg == "--traffic":         # development tool: watch traffic at a junction (stops, speeds, crashes), then quit
+			var watcher: Node = load("res://tools/traffic.gd").new()
+			add_child(watcher)
+			watcher.run(self)
+		elif arg == "--crowd":           # development tool: step pedestrians and traffic up to their maximums and measure, then quit
+			var counter: Node = load("res://tools/crowd.gd").new()
+			add_child(counter)
+			counter.run(self)
+		elif arg == "--street":          # development tool: pictures of street things (benches, bins, shelters...), then quit
+			var surveyor: Node = load("res://tools/shots.gd").new()
+			add_child(surveyor)
+			surveyor.street(self)
+		elif arg == "--gore":            # development tool: pictures of limbs coming off, then quit
+			var butcher: Node = load("res://tools/shots.gd").new()
+			add_child(butcher)
+			butcher.gore(self)
+		elif arg.begins_with("--radio") and not arg.begins_with("--radio-volume"):      # development tool: sit in a car and listen to each station in turn (--radio=SECONDS each)
+			var listener: Node = load("res://tools/radio.gd").new()
+			if arg.contains("="):
+				listener.each = float(arg.get_slice("=", 1))
+			add_child(listener)
+			listener.run(self)
+		elif arg.begins_with("--preview"):   # development tool: save what the game builds as scenes to look at in the editor (see tools/preview.gd)
+			var saver: Node = load("res://tools/preview.gd").new()
+			add_child(saver)
+			saver.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--flight":          # development tool: an aircraft taken off, climbed, turned, stalled, glided and landed (see tools/flight.gd)
+			var pilot: Node = load("res://tools/flight.gd").new()
+			add_child(pilot)
+			pilot.run(self)
+		elif arg == "--brakes":          # development tool: how long and how far each vehicle takes to stop (see tools/brakes.gd)
+			var tester: Node = load("res://tools/brakes.gd").new()
+			add_child(tester)
+			tester.run(self)
+		elif arg == "--carsound":        # development tool: drive each vehicle through idle, full throttle, braking, a slide, the horn and crashes, to listen (see tools/carsound.gd)
+			var ear: Node = load("res://tools/carsound.gd").new()
+			add_child(ear)
+			ear.run(self)
+		elif arg == "--fight":           # development tool: fighting by hand (moves, the guard, lock-on), on a stage of its own, then quit
+			var fight_tool: Node = load("res://tools/fight.gd").new()
+			add_child(fight_tool)
+			fight_tool.run(self)
+		elif arg == "--footing":         # development tool: crouching, falls and stamina, tried on a stage of its own, then quit
+			var footing_tool: Node = load("res://tools/footing.gd").new()
+			add_child(footing_tool)
+			footing_tool.run(self)
+		elif arg == "--swim":            # development tool: swimming, diving, breath and drowning, tried in the map's own sea, then quit
+			var swimmer_tool: Node = load("res://tools/swim.gd").new()
+			add_child(swimmer_tool)
+			swimmer_tool.run(self)
+		elif arg.begins_with("--navcheck"):   # development tool: wakes blocks one at a time so that Godot's route-finding warnings land under the block that caused them (--navcheck, or --navcheck=x,y for the cells round one), then quit
+			var nav_tool: Node = load("res://tools/navcheck.gd").new()
+			add_child(nav_tool)
+			nav_tool.run(self, arg.get_slice("=", 1) if "=" in arg else "")
+		elif arg == "--uplands":         # development tool: the uplands checked (summit, roads, the reservoir and its dam, the mast, a car up the moor road) and photographed, then quit (see tools/uplands.gd)
+			var uplands_tool: Node = load("res://tools/uplands.gd").new()
+			add_child(uplands_tool)
+			uplands_tool.run(self)
+		elif arg == "--blockscene":      # development tool: blocks that are Godot scenes, checked on the police station and photographed, then quit (see tools/blockscene.gd)
+			var scene_tool: Node = load("res://tools/blockscene.gd").new()
+			add_child(scene_tool)
+			scene_tool.run(self)
+		elif arg == "--arrive":          # development tool: a player put somewhere far away (a respawn, a guest joining): how long the frames are while the blocks there are built, then quit
+			var arrive_tool: Node = load("res://tools/arrive.gd").new()
+			add_child(arrive_tool)
+			arrive_tool.run(self)
+		elif arg == "--onfoot":          # development tool: what a player can do on foot (climbing), on a course built for it, then quit
+			var walker_tool: Node = load("res://tools/onfoot.gd").new()
+			add_child(walker_tool)
+			walker_tool.run(self)
+		elif arg == "--takecar":         # development tool: take moving traffic cars and cars with blocked doors from their drivers, then quit
+			var thief: Node = load("res://tools/takecar.gd").new()
+			add_child(thief)
+			thief.run(self)
+		elif arg == "--lagtest":         # development tool, the guest's half of tools/lag.ps1: time how soon its own car answers the controls
+			var timer: Node = load("res://tools/lag.gd").new()
+			add_child(timer)
+			timer.run(self)
+		elif arg == "--stage":           # development tool, the host's half of tools/pair.ps1: act out a list of steps for a guest to watch
+			var actor: Node = load("res://tools/pair.gd").new()
+			add_child(actor)
+			actor.stage(self)
+		elif arg == "--watch":           # ...and the guest's half: photograph and measure what this machine is shown, then quit
+			var watcher: Node = load("res://tools/pair.gd").new()
+			add_child(watcher)
+			watcher.watch(self)
+		elif arg == "--drivers":         # development tool: pictures of each vehicle with someone at the wheel, then quit
+			var garage: Node = load("res://tools/shots.gd").new()
+			add_child(garage)
+			garage.drivers(self)
+		elif arg == "--weapons":         # development tool: pictures of the player holding each weapon, then quit
+			var armoury: Node = load("res://tools/shots.gd").new()
+			add_child(armoury)
+			armoury.weapons(self)
+		elif arg == "--people":          # development tool: close-up pictures of characters, then quit
+			var studio: Node = load("res://tools/shots.gd").new()
+			add_child(studio)
+			studio.people(self)
+		elif arg == "--clip":            # development tool: save a short run of frames, then quit
+			var film: Node = load("res://tools/shots.gd").new()
+			add_child(film)
+			film.clip(self)
+		elif arg == "--playtest":        # development tool: scripted keyboard and mouse, then quit
+			var hands: Node = load("res://tools/playtest.gd").new()
+			add_child(hands)
+			hands.run(self)
+
+
+# --- starting a session ---
+
+func _host() -> void:
+	var err := Net.host()
+	if err != OK:
+		_fail("Could not host (is another copy already hosting?)")
+		return
+	_add_player(1)
+	Modes.start(start_mode)
+	_enter_game()
+	city.refresh()      # the host brings the nearby blocks to life
+
+
+func _join(ip: String) -> void:
+	status.text = "Connecting to %s..." % ip
+	if Net.join(ip) != OK:
+		_fail("Could not connect.")
+
+
+func _on_joined() -> void:
+	_enter_game()
+	if run_bot:
+		var bot: Node = preload("res://core/test_bot.gd").new()
+		add_child(bot)
+		bot.run(self)
+
+
+func _on_peer_connected(id: int) -> void:
+	if multiplayer.is_server():
+		_add_player(id)
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var p := players.get_node_or_null(str(id))
+	if p:
+		p.queue_free()
+	Hooks.emit("player_left", {"id": id})
+	for e in entities.get_children():
+		if e is Prop and e.holder == id:
+			e.drop()
+		elif e is Vehicle and e.driver_id == id:
+			e.clear_driver()
+
+
+func _fail(message: String) -> void:
+	multiplayer.multiplayer_peer = null
+	status.text = message
+
+
+func _enter_game() -> void:
+	mode_picker.disabled = not multiplayer.is_server()
+	for control in _rule_controls.values():
+		if control is Slider:
+			control.editable = multiplayer.is_server()
+		else:
+			control.disabled = not multiplayer.is_server()
+	in_game = true
+	start_menu.hide()
+	hud.show()
+	_set_ui_open(false)
+
+
+# --- spawning ---
+
+func _spawn_player(id: Variant) -> Node:
+	var p := Player.new()
+	p.setup(int(id))
+	var at: Array = map.get("spawn", [0, 1, 12])
+	p.position = city.ground(Vector3(at[0], at[1], at[2]) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
+	return p
+
+
+func _spawn_entity(data: Variant) -> Node:
+	var def: Dictionary = Mods.defs.get(str(data.get("id", "")), {})
+	if def.is_empty():
+		push_warning("Missing '%s' - host has a mod this copy does not." % data.get("id", ""))
+		return Node3D.new()
+	var node: Node
+	var began := Time.get_ticks_usec()
+	match def["kind"]:
+		"vehicle":
+			node = Vehicle.new()
+		"npc":
+			node = Npc.new()
+		_:
+			node = Prop.new()
+	node.setup(def, data)
+	node.set_meta("data", data)
+	if def.has("map_mark"):               # its own file puts it on the map (see core/map_view.gd)
+		node.set_meta("map_mark", def["map_mark"])
+		node.add_to_group("map_marked")
+	if city and Time.get_ticks_usec() - began > 3000:        # a slow one: the travel tool lines these up with long frames
+		city._note_job("made %s in %.0f ms" % [data.get("id", ""), (Time.get_ticks_usec() - began) / 1000.0])
+	return node
+
+
+func _add_player(id: int) -> void:
+	var p := player_spawner.spawn(id)
+	Hooks.emit("player_joined", {"id": id, "player": p})
+
+
+func _server_spawn(data: Dictionary, by: int = 0) -> Node:
+	if not Mods.defs.has(data.get("id", "")):
+		return null
+	var node := entity_spawner.spawn(data)
+	Hooks.emit("entity_spawned", {"entity": node, "def": Mods.defs[data["id"]], "by": by})
+	return node
+
+
+## For script mods: create something on the host. Returns the new object, or null.
+func spawn_entity(data: Dictionary) -> Node:
+	return _server_spawn(data)
+
+
+## A player asks the host to create something.
+@rpc("any_peer", "call_local", "reliable")
+func request_spawn(id: String, xform: Transform3D) -> void:
+	if not multiplayer.is_server():
+		return
+	var def: Dictionary = Mods.defs.get(id, {})
+	if def.is_empty() or def.get("hidden", false):
+		return
+	# The object limit counts what players have spawned, not what the city came with.
+	var made := 0
+	for list in spawned_by.values():
+		for n in list:
+			if is_instance_valid(n) and not n.is_queued_for_deletion():
+				made += 1
+	if made >= int(Rules.get_value("base:prop_limit", MAX_ENTITIES)):
+		return
+	var node := _server_spawn({"id": id, "xform": xform}, Net.sender())
+	if node:
+		if not spawned_by.has(Net.sender()):
+			spawned_by[Net.sender()] = []
+		spawned_by[Net.sender()].append(node)
+
+
+## A player asks the host to delete something.
+@rpc("any_peer", "call_local", "reliable")
+func request_remove(entity_name: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var e := entities.get_node_or_null(entity_name)
+	if e:
+		Hooks.emit("entity_removed", {"entity": e, "by": Net.sender()})
+		e.queue_free()
+
+
+func local_player() -> Player:
+	var peer := multiplayer.multiplayer_peer
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return null      # not in a game, or the host has just gone away
+	return players.get_node_or_null(str(multiplayer.get_unique_id())) as Player
+
+
+# --- scene setup ---
+
+func _child(node_name: String) -> Node3D:
+	var n := Node3D.new()
+	n.name = node_name
+	add_child(n)
+	return n
+
+
+func _spawner(node_name: String, path: String, fn: Callable) -> MultiplayerSpawner:
+	var s := MultiplayerSpawner.new()
+	s.name = node_name
+	add_child(s)
+	s.spawn_path = NodePath(path)
+	s.spawn_function = fn
+	return s
+
+
+func _build_environment() -> void:
+	# One number every material can read: 0 by day, 1 at night (lit windows use it).
+	Look.global_number("oc_night")
+	moon = DirectionalLight3D.new()
+	moon.rotation_degrees = Vector3(-60, 140, 0)
+	moon.light_color = Color(0.55, 0.65, 1.0)
+	moon.light_energy = 0.0
+	world.add_child(moon)
+	sun = DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-50, -35, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 80.0
+	world.add_child(sun)
+
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.36, 0.52, 0.74)
+	sky_mat.sky_horizon_color = Color(0.78, 0.76, 0.70)
+	sky_mat.ground_horizon_color = Color(0.78, 0.76, 0.70)
+	sky_mat.ground_bottom_color = Color(0.78, 0.76, 0.70)
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	env = Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	# Flat fill light, so shadows and night are never pure black.
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = DAY_AMBIENT
+	env.ambient_light_energy = 1.0
+	# Distance haze: clear nearby, at its thickest by the distance where blocks stop being
+	# built. It never quite hides everything: the far view (core/far_view.gd) shows through
+	# as pale shapes, so hills and the skyline are there from anywhere.
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 60.0
+	env.fog_depth_end = 235.0
+	env.fog_depth_curve = 1.5
+	env.fog_density = FAR_HAZE
+	env.fog_sky_affect = 0.0
+	env.fog_light_color = HAZE
+	var we := WorldEnvironment.new()
+	we.environment = env
+	world.add_child(we)
+
+
+func _setup_input() -> void:
+	var keys := {
+		"move_fwd": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
+		"jump": KEY_SPACE, "sprint": KEY_SHIFT, "use": KEY_E, "menu": KEY_Q,
+		"view": KEY_V, "remove": KEY_X, "undo": KEY_Z, "weld": KEY_F, "rules": KEY_R, "unweld": KEY_G,
+		"radio_next": KEY_PERIOD, "radio_prev": KEY_COMMA, "horn": KEY_H, "map": KEY_M, "crouch": KEY_C,
+		"pitch_up": KEY_DOWN, "pitch_down": KEY_UP,      # flying: the down arrow pulls the nose up, like a stick
+	}
+	for action in keys:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		var ev := InputEventKey.new()
+		ev.physical_keycode = keys[action]
+		InputMap.action_add_event(action, ev)
+
+
+# --- menus ---
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+
+	# Start menu
+	start_menu = CenterContainer.new()
+	start_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(start_menu)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 320
+	box.add_theme_constant_override("separation", 10)
+	start_menu.add_child(box)
+	var title := Label.new()
+	title.text = "OPEN CITY"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 40)
+	box.add_child(title)
+	var host_btn := Button.new()
+	host_btn.text = "Host a game"
+	host_btn.pressed.connect(_host)
+	box.add_child(host_btn)
+	address = LineEdit.new()
+	address.text = "127.0.0.1"
+	address.placeholder_text = "Host's address"
+	box.add_child(address)
+	var join_btn := Button.new()
+	join_btn.text = "Join a game"
+	join_btn.pressed.connect(func(): _join(address.text.strip_edges()))
+	box.add_child(join_btn)
+	status = Label.new()
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.text = "%d mods, %d things to spawn" % [Mods.mods.size(), Mods.defs.size()]
+	box.add_child(status)
+
+	# In-game overlay
+	hud = Control.new()
+	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.hide()
+	layer.add_child(hud)
+	var cross := Label.new()
+	cross.text = "+"
+	cross.set_anchors_preset(Control.PRESET_CENTER)
+	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(cross)
+	var help := Label.new()
+	help.text = "WASD move   Shift run   Space jump / climb / brake   C crouch / dive   Q spawn menu   R rules   E enter or exit car   M map
+1 hands: left mouse punches, or picks up a loose thing (right mouse freezes it in place, wheel pushes / pulls); right mouse with nothing carried: guard   2-7 weapons
+F weld two things   G unweld   Z undo last spawn   X delete   V camera   Esc free the mouse
+In a car:  V looks out from the driver's seat   H sounds the horn   , and . (or the wheel) turn the radio dial
+In an aircraft:  W throttle   S wheel brakes   A D roll and steer   Down arrow nose up   Up arrow nose down"
+	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	help.position += Vector2(12, -120)
+	help.add_theme_font_size_override("font_size", 13)
+	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(help)
+
+	toast_label = Label.new()
+	toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	toast_label.position.y = 60
+	toast_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(toast_label)
+
+	mode_label = Label.new()
+	mode_label.position = Vector2(12, 10)
+	mode_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(mode_label)
+
+	# Spawn menu
+	spawn_menu = PanelContainer.new()
+	spawn_menu.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	spawn_menu.position.x = 20
+	spawn_menu.hide()
+	layer.add_child(spawn_menu)
+	var list := VBoxContainer.new()
+	spawn_menu.add_child(list)
+	var heading := Label.new()
+	heading.text = "SPAWN"
+	list.add_child(heading)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	list.add_child(grid)
+	for def in Mods.menu_entries():
+		var b := Button.new()
+		b.text = str(def.get("name", def["id"]))
+		b.tooltip_text = def["id"]
+		b.custom_minimum_size.x = 150
+		b.focus_mode = Control.FOCUS_NONE
+		var id: String = def["id"]
+		b.pressed.connect(func(): _spawn_from_menu(id))
+		grid.add_child(b)
+	spawn_menu.reset_size()
+	spawn_menu.position.y -= spawn_menu.size.y * 0.5
+
+
+func _spawn_from_menu(id: String) -> void:
+	var p := local_player()
+	if p:
+		rpc_id(1, "request_spawn", id, p.spawn_transform())
+
+
+func _set_ui_open(open: bool) -> void:
+	Net.ui_open = open
+	if not open:
+		Net.look_from = Time.get_ticks_msec() + 200    # grabbing the mouse can fake one huge movement
+	if DisplayServer.get_name() != "headless" and not Net.no_capture:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+
+
+# --- automated check: run two copies and compare what they print ---
+
+func _autotest() -> void:
+	if not multiplayer.is_server():
+		return
+	local_player().pitch = 0.37       # looking up a little: the guest must see this (the SYNC aim line)
+	Hooks.on("player_stance", func(info):
+		var who: Node = players.get_node_or_null(str(info.id))
+		_stances_seen.append([info.id, info.stance, who.figure.pose if who != null and who.figure else "?", Time.get_ticks_msec()])      # (the time is for reading a failure)
+		if info.stance == "swim" and who != null:      # a moment later: how far its body has lain forward
+			get_tree().create_timer(0.5).timeout.connect(func():
+				if is_instance_valid(who):
+					_swims_seen.append([info.id, who.body_mesh.rotation.x, who.swims]))
+		if info.stance == "crouch" and who != null:    # a moment later: how tall its body is to hit, and what its legs are doing
+			get_tree().create_timer(0.3).timeout.connect(func():
+				if is_instance_valid(who):
+					_crouches_seen.append([info.id, who.col.shape.height, who.figure.under if who.figure else "?", who.body_mesh.position.y])))
+	Hooks.on("player_fell", func(info):
+		_falls_seen.append([info.id, info.speed, info.harm])
+		combat.heal(info.id))              # (so the rest of the test finds the health it expects)
+	Hooks.on("vehicle_entered", func(info):
+		if info.driver != 1:
+			_sound_for_bot(info.vehicle))
+	# Note where the bot leaves its car. A patrol car may shove the car aside afterwards.
+	Hooks.on("vehicle_exited", func(info):
+		if info.driver != 1:
+			combat_test["bot_seen_driving"] = info.vehicle.driver_seen()      # who was seen at the wheel while the bot drove
+			var bot: Node = players.get_node_or_null(str(info.driver))
+			combat_test["bot_shirt"] = Look.color_of(bot.figure.roles["shirt"]).to_html(false) if bot and bot.figure and bot.figure.roles.has("shirt") else "?"
+			combat_test["bot_id"] = info.driver
+			combat_test["bot_left_car_at"] = info.vehicle.position
+			combat_test["bot_radio"] = {"left_on": info.vehicle.radio, "own": radio.own_station(info.vehicle)}
+			combat_test["bot_car"] = info.vehicle)
+	# Park the host's own player far away so Tag cannot pass IT around during the test.
+	local_player().position = ground(Vector3(30, 1, 36))
+	# Ambient life stays off until the scripted scenario has finished.
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	# One rule changed before the guest joins, one after: both must reach them.
+	Rules.set_value("base:player_speed", 1.5)
+	# A stack of crates dropped from the air.
+	for i in 5:
+		_server_spawn({"id": "base:crate", "xform": Transform3D(Basis(), ground(Vector3(-12, 1.0 + i * 1.3, 26)))})
+	# A car aimed at the shop window, foot down.
+	var car: Vehicle = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI), ground(Vector3(-14.5, 0.3, 14)))})
+	car.autopilot = true
+	car.in_throttle = 1.0
+	# A second car on open road, turning, to check which way steering goes.
+	var turner: Vehicle = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), ground(Vector3(10, 0.3, 24)))})
+	turner.autopilot = true
+	turner.in_throttle = 1.0
+	turner.in_steer = 1.0
+	await get_tree().create_timer(2.0).timeout
+	print("AUTOTEST turner moved to ", turner.position, " (started at 10, 0.3, 24 facing +X)")
+	combat_test["turner_wheel"] = turner.wheel_seen()
+	combat_test["turner_steer"] = turner.steer_seen
+	combat_test["turner_sweep"] = turner.wheel_sweep()
+	combat_test["turner_eye"] = turner.eye_point()
+	_car_sound_test(turner)           # (runs alongside)
+	_take_car_test()                  # (runs alongside: it does not hold the rest up)
+	_aircraft_test()                  # (runs alongside)
+	turner.in_throttle = 0.0
+	turner.in_brake = 1.0
+	await get_tree().create_timer(2.0).timeout
+	print("AUTOTEST car at ", car.position, " speed ", car.linear_velocity.length())
+	car.in_throttle = 0.0
+	car.in_brake = 1.0
+	Rules.set_value("base:time_of_day", 20.5)
+	Modes.start("base:tag")
+	# Streaming: send the host's player to a far block and back, twice. (A player moved in one
+	# go has the blocks round them built at once, not a piece at a time, so each of these is a
+	# long frame: about 0.3 s for three blocks. The note is for tools/stalls.gd.)
+	var me := local_player()
+	var far := Vector2i(2, 2)
+	var home := me.position
+	me.position = city.origin(far) + Vector3(0, 1, 0)
+	stall_note("the test's own doing: it moved the host's player to a far block or back")
+	city.refresh()
+	await get_tree().create_timer(0.6).timeout
+	stream_test["far_loaded"] = city.is_loaded(far)
+	stream_test["far_things"] = _things_in(far)
+	me.position = home
+	stall_note("the test's own doing: it moved the host's player to a far block or back")
+	city.refresh()
+	await get_tree().create_timer(0.6).timeout
+	stream_test["far_unloaded"] = not city.is_live(far) and city.is_loaded(far)
+	stream_test["things_after_unload"] = _things_in(far)
+	me.position = city.origin(far) + Vector3(0, 1, 0)
+	stall_note("the test's own doing: it moved the host's player to a far block or back")
+	city.refresh()
+	await get_tree().create_timer(0.6).timeout
+	stream_test["things_restored"] = _things_in(far)
+	me.position = home
+	stall_note("the test's own doing: it moved the host's player to a far block or back")
+	city.refresh()
+	# Somebody arriving from nowhere (a respawn, a guest joining while the host is elsewhere):
+	# the blocks round them are queued and built a piece each step, not all in one frame.
+	# Here the somebody is a place the city is told to keep alive. (tools/arrive.gd measures
+	# this properly, in several kinds of block and for the player's own arrival.)
+	var arrival := {"cell": null, "at_once": true, "ready_s": -1.0, "longest_ms": 0.0}
+	for k: Vector2i in city.cells:
+		if city.cells[k]["block_id"] == "base:houses" and city.origin(k).distance_to(home) > 500.0 and not city.is_loaded(k):
+			arrival["cell"] = k
+			break
+	if arrival["cell"] != null:
+		var arr_to: Vector2i = arrival["cell"]
+		city.extra_anchors = [city.origin(arr_to)]
+		city.refresh(false, false)
+		arrival["at_once"] = city.is_loaded(arr_to)
+		var arr_began := Time.get_ticks_usec()
+		var arr_last := arr_began
+		while Time.get_ticks_usec() - arr_began < 4000000 and not (city.is_loaded(arr_to) and city.is_live(arr_to)):
+			await get_tree().process_frame
+			var arr_now := Time.get_ticks_usec()
+			arrival["longest_ms"] = maxf(float(arrival["longest_ms"]), (arr_now - arr_last) / 1000.0)
+			arr_last = arr_now
+		if city.is_loaded(arr_to) and city.is_live(arr_to):
+			arrival["ready_s"] = (Time.get_ticks_usec() - arr_began) / 1000000.0
+		city.extra_anchors = []
+	stream_test["arrival"] = arrival
+	print("AUTOTEST streaming ", stream_test, " ", city.stats)
+	# Ambient life: switch it on for a few seconds, then off again so nothing is moving at the end.
+	await get_tree().create_timer(6.0).timeout
+	Rules.set_value("base:pedestrians", 4)
+	Rules.set_value("base:traffic", 2)
+	await get_tree().create_timer(4.5).timeout
+	print("AUTOTEST ambient ", Hooks.get_node("base_ambient").stats)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	# Combat. Damage with nobody to blame, so the police stay out of it.
+	var victim: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), ground(Vector3(40, 1, 36))), "transient": true})
+	combat_test["npc_has_figure"] = victim.figure != null and victim.figure.parts.size() >= 11 and victim.figure.roles.has("trousers")
+	combat.damage(victim, 40.0)
+	combat_test["npc_hurt"] = is_equal_approx(victim.health, 60.0) and not victim.dead
+	combat.damage(victim, 100.0)
+	combat_test["npc_dead"] = victim.dead
+	victim.queue_free()
+	var wreck: Node = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), ground(Vector3(46, 0.5, 36))), "transient": true})
+	combat.damage(wreck, 10.0)
+	combat_test["car_survives_a_scratch"] = not wreck.wrecked
+	combat.damage(wreck, 1000.0)
+	combat_test["car_wrecked"] = wreck.wrecked
+	wreck.queue_free()
+	# A pedestrian near a gunshot runs away from it.
+	var runner_at: Vector3 = ground(Vector3(40, 1, 36))
+	var runner: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), runner_at), "path": [runner_at], "transient": true})
+	await get_tree().create_timer(0.8).timeout
+	get_tree().call_group("npcs", "hear_shot", runner_at + Vector3(-5, 0, 0), 45.0)
+	await get_tree().create_timer(1.5).timeout
+	combat_test["npc_fled"] = runner.scared > 0.0 and not runner.dead and runner.position.x - runner_at.x > 3.0
+	runner.queue_free()
+	# Limbs. A hit lands on a body part; enough damage to a limb takes it off.
+	var limb_at: Vector3 = ground(Vector3(40, 1, 44))
+	# Empty hands: the host's own player, nothing selected, throws the punch the bare_hands weapon describes (into the air).
+	var host_me: Node3D = players.get_node_or_null("1")
+	combat_test["bare_punch"] = host_me != null and host_me.weapon == "" and combat.bare != "" and combat.fire(1, combat.bare, host_me.global_position + Vector3(0, 3.5, 0))
+	# Fight or run: someone a player punches goes after them if they are one who hits back, and runs if not; a bullet makes nobody fight.
+	var reactions: Array = []
+	var angry_events := int(Hooks.counts.get("npc_angry", 0))
+	for case in [[true, combat.bare], [false, combat.bare], [true, "base:pistol"]]:
+		var at: Vector3 = limb_at + Vector3(4.0 + reactions.size() * 2.0, 0.0, 3.0)
+		var someone: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at], "fighter": case[0]})
+		someone._provoked(1, {"weapon": case[1]})       # (not hurt(): that would be a crime in the host's name, and bring the police into the tests that follow)
+		reactions.append([someone.angry > 0.0 and someone.foe == 1, someone.scared > 0.0])
+		someone.queue_free()         # (before they are back on their feet)
+	var nerve := 0
+	for n in 400:
+		if load("res://core/figure.gd").number_for(n, "nerve") % 1000 < int(float(Mods.defs["base:pedestrian"].get("fights_back", 0.0)) * 1000.0):
+			nerve += 1
+	combat_test["fight_or_run"] = {"reactions": reactions, "events": int(Hooks.counts.get("npc_angry", 0)) - angry_events, "of_400": nerve}
+	var amputee: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), limb_at), "path": [limb_at]})
+	await get_tree().create_timer(0.3).timeout
+	amputee.freeze = true          # stays put, so the guest's copy can be compared at the end
+	amputee.guard = true           # ...fists up and two blows thrown, as far as anyone can see (see "SYNC fists")
+	amputee.strikes = 2
+	var fig: Node3D = amputee.figure
+	var head_at: Vector3 = fig.parts["head"].global_position + Vector3.UP * 0.15
+	var arm_at: Vector3 = fig.parts["forearm_l"].global_position + Vector3.DOWN * 0.15
+	combat_test["hit_finds_part"] = [fig.part_at(head_at), fig.part_at(arm_at), fig.part_at(amputee.global_position + amputee.global_basis.z * 0.3 + Vector3.UP * 0.3)]
+	combat.damage(amputee, 20.0, 0, {"at": arm_at})
+	combat_test["limb_holds_at_first"] = amputee.lost == "" and is_equal_approx(amputee.health, 88.0)
+	combat.damage(amputee, 20.0, 0, {"at": arm_at})
+	combat_test["limb_severed"] = amputee.lost == "forearm_l" and not fig.parts.has("forearm_l") and amputee.bleed > 0.0 and is_equal_approx(amputee.health, 76.0)
+	combat_test["stump_capped"] = fig.parts.has("upper_arm_l") and fig.parts["upper_arm_l"].get_node_or_null("Stump") != null
+	combat_test["debris"] = get_tree().get_nodes_in_group("debris").size()
+	amputee.bleed = 0.0            # keep this one alive
+	var other_arm: Vector3 = fig.parts["forearm_r"].global_position + Vector3.DOWN * 0.15
+	combat.damage(amputee, 35.0, 0, {"at": other_arm, "sever": false})      # fists: over the limit, but they do not sever
+	Rules.set_value("base:gore", false)
+	combat.damage(amputee, 10.0, 0, {"at": other_arm})
+	Rules.set_value("base:gore", true)
+	combat_test["no_sever_when_off"] = amputee.lost == "forearm_l" and not amputee.dead
+	var headless_one: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), limb_at + Vector3(3, 0, 0)), "path": [limb_at], "transient": true})
+	await get_tree().create_timer(0.3).timeout
+	var top: Vector3 = headless_one.figure.parts["head"].global_position + Vector3.UP * 0.15
+	combat.damage(headless_one, 25.0, 0, {"at": top})
+	combat_test["head_shot_counts_double"] = is_equal_approx(headless_one.health, 50.0) and not headless_one.dead
+	combat.damage(headless_one, 25.0, 0, {"at": top})
+	combat_test["losing_head_kills"] = headless_one.dead and headless_one.lost == "head"
+	var legs: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), limb_at + Vector3(-3, 0, 0)), "path": [limb_at + Vector3(-9, 0, 0)], "transient": true})
+	await get_tree().create_timer(0.3).timeout
+	combat.damage(legs, 45.0, 0, {"at": legs.figure.parts["shin_l"].global_position + Vector3.DOWN * 0.2})
+	var bled_from: float = legs.health
+	await get_tree().create_timer(1.0).timeout
+	combat_test["leg_loss_fells_and_bleeds"] = legs.lost == "shin_l" and legs.legless and legs.health < bled_from - 2.0
+	# Limp bodies. Down means loose: the fallen one has every limb it still owns hanging free.
+	combat_test["fallen_is_limp"] = legs.limp and legs._limp.bodies.size() == 8 and headless_one.limp and headless_one._limp.bodies.size() == 8
+	# One more is killed and left lying, so both machines can report it limp at the end.
+	var faller: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), limb_at + Vector3(-6, 0, 3)), "path": [limb_at + Vector3(-6, 0, 3.2)], "transient": true})
+	combat.damage(faller, 500.0)
+	combat_test["limp_body"] = faller
+	headless_one.queue_free()
+	legs.queue_free()
+	# Cars in parts. Shots take panels off; a hard crash takes off whatever met the wall.
+	var car_at: Vector3 = ground(Vector3(52, 0.5, 44))
+	var banger: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), car_at)})
+	await get_tree().create_timer(0.6).timeout
+	var cfig: Node3D = banger.figure
+	combat_test["car_model"] = cfig != null and cfig.parts.size() == 19 and banger._wheels.size() == 4 and cfig.parts["wheel_fl"].get_parent() is VehicleWheel3D
+	if cfig:
+		var door_at: Vector3 = cfig.parts["door_fl"].global_transform * cfig.parts["door_fl"].mesh.get_aabb().get_center()
+		var lamp_at: Vector3 = cfig.parts["headlight_r"].global_transform * cfig.parts["headlight_r"].mesh.get_aabb().get_center()
+		combat_test["car_hit_finds_part"] = [cfig.part_at(door_at), cfig.part_at(lamp_at), cfig.part_at(banger.global_position + Vector3.UP * 1.56)]
+		Rules.set_value("base:vehicle_damage", false)
+		combat.damage(banger, 100.0, 0, {"at": door_at})
+		combat_test["car_whole_when_rule_off"] = banger.lost == ""
+		Rules.set_value("base:vehicle_damage", true)
+		combat.damage(banger, 5.0, 0, {"at": door_at})
+		combat_test["car_door_off"] = banger.lost == "door_fl" and not cfig.parts.has("door_fl") and is_equal_approx(banger.health, 300.0 - 105.0 * 0.6)
+		# A crash: a car thrown nose first at a dumpster that will not move.
+		var block: Node = _server_spawn({"id": "base:dumpster", "xform": Transform3D(Basis(), ground(Vector3(58, 0.7, 50))), "frozen": true, "transient": true})
+		var crasher: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), ground(Vector3(58, 0.5, 40))), "transient": true})
+		await get_tree().create_timer(0.8).timeout
+		var crashes_before := int(Hooks.counts.get("vehicle_crashed", 0))
+		crasher.linear_velocity = Vector3(0, 0, 14)
+		await get_tree().create_timer(1.2).timeout
+		combat_test["crash"] = [crasher.lost, snappedf(crasher.health, 1.0), int(Hooks.counts.get("vehicle_crashed", 0)) - crashes_before]
+		combat_test["crash_ok"] = crasher.lost.begins_with("bumper_f,headlight_l") and crasher.health < 290.0 and not crasher.lost.contains("bumper_r") and not crasher.lost.contains("boot") and not crasher.lost.contains("door")
+		combat_test["parked_car_untouched"] = banger.lost == "door_fl"
+		block.queue_free()
+		crasher.queue_free()
+	_pickup_test()        # runs alongside what follows (not awaited), so the rest of the test keeps its timing
+	# The bot ends its run by shooting the host's player twice. Then kill the bot and watch it come back.
+	# (Judged by the host's own health: a count of every "player_hurt" fills up early, since
+	# the guest is charged for its fall and shot at by the police before it gets here.)
+	var waited := 0.0
+	while combat.health_of(1) > 70.0 and waited < 12.0:
+		await get_tree().create_timer(0.2).timeout
+		waited += 0.2
+	combat_test["host_health_after_two_shots"] = combat.health_of(1)
+	combat.heal(1)                 # whole again, whatever the bot hit
+	Hooks.on("hit_seen", func(info): _hits_seen.append(info))
+	_hurt_test_alongside()         # not awaited either: the two copies are compared at a set time, so this test must not grow longer
+	print("AUTOTEST shots landed at ", Time.get_ticks_msec() / 1000.0, " s")
+	# Dying wipes a player's heat, so let the police finish catching the bot first.
+	while int(Hooks.counts.get("player_busted", 0)) < 1 and waited < 14.0:
+		await get_tree().create_timer(0.2).timeout
+		waited += 0.2
+	print("AUTOTEST bust seen at ", Time.get_ticks_msec() / 1000.0, " s")
+	var guest: Node = null
+	for p in players.get_children():
+		if p.peer_id != 1:
+			guest = p
+	if guest:
+		# A player loses a limb the same way, cannot fire without the hand, and a full heal puts it back.
+		# (First a scratch from four metres to one side, for the guest to feel: see core/test_bot.gd.)
+		var scratch_from: Vector3 = guest.global_position + Vector3(4, 0, 0)
+		var flinches_before: int = guest.figure.flinches
+		combat.damage(guest, 1.0, 0, {"from": scratch_from})
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		# Everyone is shown it: the body flinches away from where it came from, and is heard.
+		var on_guest := func() -> Array: return _hits_seen.filter(func(h): return h["id"] == guest.peer_id)
+		var first: Array = on_guest.call()
+		var hit_seen := {"scratch": first.size(), "from_off": snappedf(first[0]["from"].distance_to(scratch_from), 0.01) if first.size() == 1 else -1.0,
+			"flinched": first.size() == 1 and first[0]["flinched"], "voiced": first.size() == 1 and first[0]["voiced"],
+			"way": guest.figure.global_basis.orthonormalized() * guest.figure._flinch_way, "pitch": snappedf(guest.figure.voice_pitch(), 0.01)}
+		var hand_at: Vector3 = guest.figure.parts["forearm_r"].global_position + Vector3.DOWN * 0.15
+		combat.damage(guest, 20.0, 0, {"at": hand_at})
+		combat.damage(guest, 20.0, 0, {"at": hand_at})
+		await get_tree().create_timer(0.3).timeout
+		var both: Array = on_guest.call()
+		hit_seen["two_in_a_tick"] = both.size() - first.size()      # two hits in one tick are one to look at...
+		hit_seen["again"] = both.size() == 2 and both[1]["flinched"] and not both[1]["voiced"]      # ...and the body is not heard twice in a third of a second
+		hit_seen["flinches"] = guest.figure.flinches - flinches_before
+		combat_test["hit_seen"] = hit_seen
+		combat_test["player_limb"] = combat.lost_of(guest.peer_id) == ["forearm_r"] and Net.shared.get("lost", {}).get(guest.peer_id, []) == ["forearm_r"] and not guest.figure.parts.has("forearm_r") and not combat.fire(guest.peer_id, "base:pistol", guest.global_position + Vector3(0, 1, -5))
+		combat.heal(guest.peer_id)
+		await get_tree().create_timer(0.3).timeout
+		combat_test["full_heal_restores"] = combat.lost_of(guest.peer_id).is_empty() and guest.figure.parts.has("forearm_r") and is_equal_approx(combat.health_of(guest.peer_id), combat.max_health())
+		# A shot at a car reaches its driver, weakened by the bodywork.
+		var cab: Node = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), ground(Vector3(46, 0.5, 40))), "transient": true})
+		cab.driver_id = guest.peer_id
+		combat.damage(cab, 100.0, 0, {"weapon": "base:pistol"})
+		combat_test["driver_health"] = combat.health_of(guest.peer_id)
+		cab.driver_id = 0
+		cab.queue_free()
+		combat.damage(guest, 1000.0)
+		combat_test["guest_died"] = combat.is_dead(guest.peer_id)
+		await get_tree().create_timer(float(Rules.get_value("base:respawn_time", 3.0)) + 0.8).timeout
+		var at: Array = map.get("spawn", [0, 1, 6])
+		combat_test["guest_back"] = is_instance_valid(guest) and combat.health_of(guest.peer_id) == combat.max_health() and guest.position.distance_to(ground(Vector3(at[0], at[1], at[2]))) < 4.0
+	# A car at speed hits the host's own player: hurt and thrown.
+	combat.heal(1)
+	var walker := local_player()
+	var stood: Vector3 = walker.position
+	var rammer: Node = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), stood + Vector3(0, 0.3, -6)), "transient": true})
+	rammer.linear_velocity = Vector3(0, 0, 9)
+	await get_tree().create_timer(1.0).timeout
+	combat_test["run_over_health"] = combat.health_of(1)
+	combat_test["run_over_thrown"] = walker.position.distance_to(stood)
+	rammer.queue_free()
+	# A patrol car with a clear view of a wanted player fires.
+	var cop: Node3D = _server_spawn({"id": "base:police_car", "xform": Transform3D(Basis(), walker.position + Vector3(10, 0.3, 0)), "transient": true})
+	await get_tree().create_timer(0.3).timeout
+	var shots_before: int = combat.stats["shots"]
+	combat_test["police_fired"] = Hooks.get_node("base_police").shoot_from(self, cop, walker) and combat.stats["shots"] == shots_before + 1
+	cop.queue_free()
+	await get_tree().create_timer(0.3).timeout
+	combat.heal(1)
+	# Leave the guest missing an arm (not bleeding), so both copies can report the same body at the end.
+	if guest and is_instance_valid(guest):
+		Rules.set_value("base:bleeding", 0)
+		var left_at: Vector3 = guest.figure.parts["forearm_l"].global_position + Vector3.DOWN * 0.15
+		combat.damage(guest, 20.0, 0, {"at": left_at})
+		combat.damage(guest, 20.0, 0, {"at": left_at})
+	print("AUTOTEST combat ", combat_test, " ", combat.stats, " at ", Time.get_ticks_msec() / 1000.0, " s")
+	autotest_done = true
+
+
+## Test helper: what is painted across every lane that runs into a junction, and whether
+## the rules hold everywhere. "print" is a fingerprint of all of it: the same on every machine.
+func _road_lines() -> Dictionary:
+	var out := {"main": 0, "stop": 0, "give_way": 0, "light": 0, "clear": 0, "bends": 0, "bend_lines": 0, "main_blocked": 0, "side_free": 0, "mixed": 0, "print": 0,
+		"signals": city.signals.size(), "signal_clash": 0, "signal_never": 0, "signal_posts": get_tree().get_nodes_in_group("traffic_lights").size()}
+	for j in city.signals:               # traffic lights: through all six steps, the two ways are never let go together, and each gets its turn
+		var arms_here: Array = city.roads[j]
+		var went: Dictionary = {}
+		for step in 6:
+			var going: Dictionary = {}
+			for n in arms_here:
+				if city.light_for(n, j, step) != "red":
+					going[n.x == j.x] = true
+					went[n] = true
+			if going.size() > 1:
+				out["signal_clash"] += 1
+		if went.size() != arms_here.size():
+			out["signal_never"] += 1
+	for seg in city.road_segments():
+		if city.road_rank(seg[0], seg[1]) > 0:
+			out["main"] += 1
+		for pair in [[seg[0], seg[1]], [seg[1], seg[0]]]:
+			var a: Vector2i = pair[0]
+			var b: Vector2i = pair[1]
+			var kind: String = city.line_at(a, b)
+			out["clear" if kind == "" else kind] += 1
+			out["print"] = (out["print"] * 31 + hash([a, b, kind, city.road_rank(a, b)])) % 1000000007
+			var arms: Array = city.roads[b]
+			if arms.size() == 2:
+				out["bends"] += 1
+				if kind != "":
+					out["bend_lines"] += 1
+			if arms.size() <= 2:
+				continue
+			var mine: int = city.road_rank(a, b)
+			var best := mine
+			var kinds_here: Dictionary = {}
+			for n in arms:
+				best = maxi(best, city.road_rank(n, b))
+				kinds_here[city.line_at(n, b)] = true
+			if mine == best and kind == "give_way":
+				out["main_blocked"] += 1          # the most important road here told to give way
+			if mine < best and kind != "give_way" and kind != "light":
+				out["side_free"] += 1             # a lesser road with nothing to make it wait
+			if kinds_here.size() > 1 and (kinds_here.has("light") or (kinds_here.has("stop") and kinds_here.has("give_way"))):
+				out["mixed"] += 1                 # one junction, two sets of rules
+	return out
+
+
+## Test helper: put each gun's model in the hand of a figure made for the purpose, and measure.
+## "names" is one entry per gun (id=triangles/pose): the same on every machine.
+## Who is seen at the wheel of every vehicle, and whether the vehicle files are in order.
+func _drivers_seen() -> Dictionary:
+	var out := {"files": 0, "broken": [], "triangles": 0, "game": 0, "players": 0, "empty": 0, "wrong": [], "off_list": [], "list": []}
+	for id in Mods.defs:
+		if str(Mods.defs[id].get("kind", "")) != "vehicle":
+			continue
+		var d: Dictionary = Mods.defs[id].get("driver", {})
+		if d.is_empty():
+			continue
+		out["files"] += 1
+		var model: Node3D = Mods.model(str(Mods.defs[id].get("mod_dir", "")).path_join(str(d.get("model", ""))))
+		if model == null or not (d.get("seat") is Array and d["seat"].size() == 3):
+			out["broken"].append(id)
+			continue
+		var triangles := 0
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			triangles += mi.mesh.get_faces().size() / 3
+		out["triangles"] = maxi(out["triangles"], triangles)
+		model.free()
+	for e in entities.get_children():
+		if not e.is_in_group("vehicles"):
+			continue
+		var seen: Dictionary = e.driver_seen()
+		var should: int = e.driver_id if e.driver_id != 0 else (0 if e.autopilot else -1)
+		if not e._driver_def.has("model"):
+			should = -1
+		if int(seen["who"]) != should:
+			out["wrong"].append("%s shows %d, should show %d" % [e.name, seen["who"], should])
+		if should == 0:
+			out["game"] += 1
+			# A traffic driver's colours come from the character the vehicle file names.
+			var npc: Dictionary = Mods.defs.get(str(e._driver_def.get("looks", "")), {})
+			var shirts: Array = npc.get("colors", [])
+			var fixed: Dictionary = e._driver_def.get("colors", {})
+			var shirt := str(seen["colors"].get("shirt", ""))
+			var allowed: Array = [str(fixed["shirt"]).trim_prefix("#")] if fixed.has("shirt") else shirts.map(func(c): return str(c).trim_prefix("#"))
+			if not allowed.has(shirt):
+				out["off_list"].append("%s shirt %s" % [e.name, shirt])
+		elif should > 0:
+			out["players"] += 1
+		else:
+			out["empty"] += 1
+		if should >= 0:
+			out["list"].append("%s=%d/%s/%s/%s" % [e.name, seen["who"], seen["colors"].get("shirt", "-"), seen["colors"].get("skin", "-"), seen["colors"].get("hair", "-")])
+	out["list"].sort()
+	return out
+
+
+func _guns_in_hand() -> Dictionary:
+	var out := {"guns": 0, "held": 0, "posed": 0, "muzzles": 0, "triangles": 0, "names": [], "emptied": false, "no_pose": [], "aims": 0, "kicks": 0}
+	var Figure := load("res://core/figure.gd")
+	var Batch := load("res://core/batch.gd")
+	var fig: Node3D = Figure.new()
+	if not fig.build(Player.FIGURE):
+		fig.free()
+		return out
+	add_child(fig)
+	var part: Node3D = fig.parts.get(str(fig.def.get("holds", "")))
+	for part_name in fig.def.get("aims", []):          # the parts that tip with the aim are real parts
+		if fig.parts.has(str(part_name)):
+			out["aims"] += 1
+	for id in combat.order:
+		var w: Dictionary = combat.weapons[id]
+		for key in ["pose", "strike_pose"]:             # every pose a weapon asks for is in the figure file
+			if w.has(key) and not fig.def.get("poses", {}).has(str(w[key])):
+				out["no_pose"].append("%s %s" % [id, w[key]])
+		if float(w.get("kick", 0.0)) > 0.0:
+			out["kicks"] += 1
+		if not w.has("model"):
+			continue
+		out["guns"] += 1
+		var pose := str(w.get("pose", "aim"))
+		var model: Node3D = Mods.model(str(w.get("mod_dir", "")).path_join(str(w["model"])))
+		if model == null:
+			out["names"].append("%s=missing" % id)
+			continue
+		var tris := 0
+		var box := AABB()
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			tris += Batch.triangles(mi.mesh)
+			box = box.merge(mi.transform * mi.mesh.get_aabb()) if box.has_volume() else mi.transform * mi.mesh.get_aabb()
+		out["triangles"] = maxi(out["triangles"], tris)
+		out["names"].append("%s=%d/%s" % [id, tris, pose])
+		# The muzzle the file names is at the front end of the model, and the grip (zero) is inside it.
+		var muzzle: Vector3 = Prop._v3(w.get("muzzle", []), Vector3.ZERO)
+		if absf(muzzle.z - box.end.z) < 0.03 and box.grow(0.02).has_point(muzzle) and box.has_point(Vector3(0, 0.01, 0)):
+			out["muzzles"] += 1
+		if fig.def.get("poses", {}).has(pose):
+			out["posed"] += 1
+		if fig.hold(model):
+			if part != null and model.get_parent() == part and model.position.is_equal_approx(fig.hand()) and fig.hand().y < -0.2:
+				out["held"] += 1
+		else:
+			model.free()
+	fig.hold(null)
+	out["emptied"] = fig.held == null
+	fig.queue_free()
+	return out
+
+
+## Testing: both copies of the two-copy test say when they stop for a moment (tools/stalls.gd).
+func _watch_stalls() -> void:
+	if get_node_or_null("Stalls") == null:
+		add_child(load("res://tools/stalls.gd").new())
+
+
+## Testing: something that might take long has just happened; a long frame right after names it.
+func stall_note(what: String) -> void:
+	var s := get_node_or_null("Stalls")
+	if s:
+		s.note(what)
+
+
+## Testing: after `seconds`, write down where everything is and what this machine shows
+## (the DUMP and SYNC lines that tools/test.ps1 compares between the two copies).
+## A host running the scripted test does not go by the clock alone: the script takes a
+## second or so more or less from run to run, and lists written before its last step
+## differ between the copies for no fault of the game's. So the host waits for the script
+## to finish, gives its last messages a second to arrive, and tells every guest to write
+## its lists at the same moment. A guest's own `seconds` is then only for a host that never says.
+func _dump_later(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+	if multiplayer.is_server() and "--autotest" in OS.get_cmdline_user_args():
+		var waited := 0.0
+		while not autotest_done and waited < 25.0:
+			await get_tree().create_timer(0.25).timeout
+			waited += 0.25
+		await get_tree().create_timer(1.0).timeout
+		print("AUTOTEST the script %s; lists written at %.1f s, %.1f s after the %d s asked for" % ["finished" if autotest_done else "DID NOT FINISH", Time.get_ticks_msec() / 1000.0, waited + 1.0, int(seconds)])
+		_dump_now.rpc()
+	_dump()
+
+
+## Testing: the host's scripted test is over; a guest writes its lists now.
+@rpc("authority", "call_remote", "reliable")
+func _dump_now() -> void:
+	_dump()
+
+
+func _dump() -> void:
+	if _dumped:
+		return
+	_dumped = true
+	var dump_began := Time.get_ticks_msec()
+	var stalls := get_node_or_null("Stalls")
+	if stalls:
+		stalls.report()
+	var lines: Array = []
+	for e in entities.get_children():
+		if e is Node3D:
+			# Something still rolling (a ball on a hill) is in a different place every moment,
+			# so the two copies are only compared on where it is once it has stopped. (Even a
+			# creep counts: the two copies do not write their lists at quite the same instant.)
+			var rolling: bool = e is RigidBody3D and not e.freeze and e.linear_velocity.length() > 0.08
+			lines.append("DUMP %s %.1f %.1f %.1f%s" % [e.name, e.position.x, e.position.y, e.position.z, " moving" if rolling else ""])
+	lines.sort()
+	print("\n".join(lines))        # (in one go: a print for each of several hundred lines took most of ten seconds when both copies wrote at once)
+	var rule_ids: Array = Rules.values.keys()
+	rule_ids.sort()
+	if Hooks.has_node("base_ambient") and multiplayer.is_server():
+		print("AMBIENT ", Hooks.get_node("base_ambient").stats)
+	var shared_now: Dictionary = Net.shared.duplicate()
+	shared_now.erase("signals")          # the traffic lights' clock runs on between one machine's line and the other's
+	print("SYNC shared ", shared_now)
+	print("SIGNALS clock at %s, lamps show %s" % [Net.shared.get("signals", "nothing"), city.signals_shown()])
+	# What each machine actually shows: the parts missing from every body.
+	var bodies: Array = []
+	for p in players.get_children():
+		if p.figure:
+			bodies.append("%s=%s" % [p.name, ",".join(p.figure.cuts)])
+	for e in entities.get_children():
+		if e.get("figure") != null:
+			bodies.append("%s=%s" % [e.name, ",".join(e.figure.cuts)])
+	bodies.sort()
+	print("SYNC bodies ", " ".join(bodies))
+	# Who looks like what: hair, beard, build. Worked out from where each was spawned, so both machines must agree.
+	var looks: Array = []
+	for e in entities.get_children():
+		if e.is_in_group("npcs") and e.get("figure") != null:
+			looks.append("%s=%s/%s/%.2fx%.2f" % [e.name, e.figure.look.get("hair", "-"), e.figure.look.get("beard", "-"), e.figure.size.x, e.figure.size.y])
+	looks.sort()
+	print("SYNC looks ", " ".join(looks))
+	# Street things are worked out from the map on each machine: the 25 middle blocks must agree.
+	var street_count := 0
+	var street_sum := 0
+	for cx in range(-2, 3):
+		for cz in range(-2, 3):
+			for t in city.street_things(Vector2i(cx, cz)):
+				var at: Vector3 = t["xform"].origin
+				street_count += 1
+				street_sum = (street_sum * 31 + hash("%s %.1f %.1f %.1f %.2f %d" % [t["id"], at.x, at.y, at.z, t["xform"].basis.get_euler().y, int(t["tint"]) % 12])) % 1000000007
+	print("SYNC street %d things, fingerprint %d" % [street_count, street_sum])
+	# Which facade each building wears is worked out on each machine too.
+	var Facades := load("res://core/building_detail.gd")
+	var facade_count := 0
+	var facade_sum := 0
+	for cx in range(-2, 3):
+		for cz in range(-2, 3):
+			var land: Dictionary = city._on_land(Vector2i(cx, cz))
+			for b in land.get("buildings", []):
+				var worn: String = Facades.facade_id(Facades.facade_place(b, Vector3(b["size"][0], b["size"][1], b["size"][2]), land.get("facades", [])))
+				if worn != "":
+					facade_count += 1
+				facade_sum = (facade_sum * 31 + hash(worn)) % 1000000007
+	print("SYNC facades %d buildings wear one, fingerprint %d" % [facade_count, facade_sum])
+	print("SYNC guns in the hand: %s" % " ".join(_guns_in_hand()["names"]))
+	var looking: Array = []
+	for p in players.get_children():
+		looking.append("%s=%.2f" % [p.name, p.pitch])
+	looking.sort()
+	print("SYNC aim: " + " ".join(looking))
+	print("SYNC drivers: %s" % " ".join(_drivers_seen()["list"]))
+	var put_out_name := str(Net.shared.get("test_put_out", ""))
+	if put_out_name != "":
+		print("SYNC put out: %s wears %s" % [put_out_name, _person_colours(entities.get_node_or_null(put_out_name))])
+	var lines_now := _road_lines()
+	print("SYNC road lines: %d main stretches, %d stop, %d give way, %d at lights, %d clear, fingerprint %d; %d junctions with lights, %d posts" % [lines_now["main"], lines_now["stop"], lines_now["give_way"], lines_now["light"], lines_now["clear"], lines_now["print"], lines_now["signals"], lines_now["signal_posts"]])
+	# Who is lying limp, and how many loose parts each machine has made for them.
+	var limp_ones: Array = []
+	for e in entities.get_children():
+		if e.get("limp") == true and e.get("_limp") != null:
+			limp_ones.append("%s=%d" % [e.name, e._limp.bodies.size()])
+	limp_ones.sort()
+	print("SYNC limp ", " ".join(limp_ones))
+	# Who has their fists up, how many blows each has thrown, and the pose their body is in.
+	var fists_up: Array = []
+	for e in entities.get_children():
+		if e.get("guard") == true:
+			fists_up.append("%s blows=%d pose=%s" % [e.name, e.strikes, e.figure.pose if e.figure else "-"])
+	fists_up.sort()
+	print("SYNC fists: ", " ".join(fists_up))
+	print("SYNC mode %s it=%s" % [Modes.current_id, str(Modes.state.get("it", "-"))])
+	print("SYNC rules " + " ".join(rule_ids.map(func(r): return "%s=%.2f" % [r, float(Rules.values[r])])))
+	print("SYNC radio: " + radio.sync_line())
+	print("SYNC car sounds: " + car_sound.sync_line())
+	print("SYNC aircraft: " + _aircraft_seen())
+	print("SYNC map: " + map_view.sync_line())
+	print("SYNC block scenes: " + city.scene_sync_line([Vector2i(0, 1)]))      # the police station beside the middle of town, which both copies stand near
+	var lists_took := Time.get_ticks_msec() - dump_began
+	if multiplayer.is_server() and "--autotest" in OS.get_cmdline_user_args():
+		_checks()
+	print("DUMP players=%d entities=%d (the lists took %d ms to write, the checks %d ms)" % [players.get_child_count(), entities.get_child_count(), lists_took, Time.get_ticks_msec() - dump_began - lists_took])
+	# A guest stays connected after reporting, so its leaving cannot change the host's result.
+	if multiplayer.is_server():
+		quit_quietly()
+
+
+## Stop the game and leave. Sounds that are still playing are stopped first and given a
+## moment: the audio system lets go of a sound a little after it is told to, and one cut
+## off by the program ending is reported as a leak.
+func quit_quietly() -> void:
+	if car_sound:
+		car_sound.hush()
+	get_tree().paused = true
+	await get_tree().create_timer(0.5).timeout
+	get_tree().quit()
+
+
+## Autotest: what a car the game is driving sounds like here: the engine after two seconds
+## with its foot down, the horn for a moment, a crash, and a parked car's silence.
+## The map (core/map_view.gd), as far as it can be checked without a screen.
+func _hurt_test_alongside() -> void:
+	combat_test["hurt_felt"] = await _hurt_test()
+
+
+## The host's own player is hurt a few ways, and what its machine was told is written down.
+func _hurt_test() -> Dictionary:
+	var out: Dictionary = {}
+	var hv := hurt_view
+	var me: Node3D = local_player()
+	if me == null:
+		return out
+	# The guest's two pistol shots, just now.
+	var shooter: Node3D = null
+	for p in players.get_children():
+		if p.peer_id != 1:
+			shooter = p
+	out["shots"] = {"felt": int(hv.stats["felt"]), "heard": int(hv.stats["sounds"]), "known": hv.last.get("known", false),
+		"off": snappedf(hv.last["from"].distance_to(shooter.global_position), 0.1) if shooter != null and hv.last.has("from") else -1.0}
+	# A hurt that lands inside the sound's gap is silent, as it should be. The guest's second
+	# shot may have sounded a moment ago (it failed "right" one run in five, 2026-12-04), so
+	# the cases start once that gap is over. How long was waited is printed: a count of how
+	# often the two really are that close.
+	var gap_left: int = int(float(hv.conf["sound_gap"]) * 1000.0) - (Time.get_ticks_msec() - hv._last_sound)
+	print("AUTOTEST hurt: the guest's last shot sounded %d ms before the cases began; waited %d ms for the sound's gap" % [Time.get_ticks_msec() - hv._last_sound, maxi(0, gap_left)])
+	if gap_left > 0:
+		await get_tree().create_timer(gap_left / 1000.0 + 0.03).timeout
+	var cam := get_viewport().get_camera_3d()
+	var facing: Basis = cam.global_basis if cam != null else me.global_basis
+	var scale := float(Rules.get_value("base:damage", 1.0))
+	var cases := [
+		["right", 1, 6.0, {"from": me.global_position + facing * Vector3(4, 0, 0)}],
+		["front", 3, 4.0, {"from": me.global_position + facing * Vector3(0, 0, -5)}],     # three at once, as a blast lands
+		["behind", 1, 6.0, {"from": me.global_position + facing * Vector3(0, 0, 5)}],
+		["nowhere", 1, 5.0, {}],
+		["bleeding", 1, 2.0, {"bleeding": true}]]
+	for case in cases:
+		if case[0] != "behind":        # each is measured on a clear screen, but "behind": that one lands while "front" is still fading
+			hv.strength = 0.0
+			hv.edges = [0.0, 0.0, 0.0, 0.0]
+		var felt_before: int = hv.stats["felt"]
+		var heard_before: int = hv.stats["sounds"]
+		var own_hits := func() -> Array: return _hits_seen.filter(func(h): return h["id"] == 1)
+		var shown_before: int = own_hits.call().size()
+		var voiced_before: int = me.figure.voiced
+		for i in int(case[1]):
+			combat.damage(me, case[2], 0, case[3])
+		await get_tree().create_timer(0.18).timeout
+		out[case[0]] = {"messages": int(hv.stats["felt"]) - felt_before, "sounds": int(hv.stats["sounds"]) - heard_before,
+			"shown": own_hits.call().size() - shown_before, "voiced": me.figure.voiced - voiced_before,
+			"flinch_way": me.figure.global_basis.orthonormalized() * me.figure._flinch_way, "flinch_local": me.figure._flinch_way, "away": me.global_position - case[3].get("from", me.global_position),
+			"amount": float(hv.last.get("amount", 0.0)) / scale, "known": hv.last.get("known", false), "quiet": hv.last.get("quiet", false),
+			"side": hv.last.get("side", Vector2.ZERO), "edges": hv.last.get("edges", [])}
+	out["fading"] = snappedf(hv.strength, 0.01)        # 0.18 s after the last one
+	out["events"] = int(Hooks.counts.get("hurt_felt", 0))
+	combat.heal(1)
+	return out
+
+## What the autotest needs to know about water standing above the sea (the map's "waters")
+## and the highest ground on the map, from the map and the city alone.
+func _high_water_test() -> Dictionary:
+	var high_water: Dictionary = city.waters[0] if not city.waters.is_empty() else {}
+	var hw_level := float(high_water.get("level", 0.0))
+	var hw_mid := Vector3.ZERO
+	var hw_deep := 0.0
+	var hw_low_rim := INF
+	var hw_cells: Dictionary = {}
+	for c in high_water.get("cells", []):
+		hw_cells[Vector2i(int(c[0]), int(c[1]))] = true
+	for k: Vector2i in hw_cells:
+		var p := Vector3(k.x * city.cell_size, 0, k.y * city.cell_size)
+		if hw_level - city.height(p.x, p.z) > hw_deep:
+			hw_deep = hw_level - city.height(p.x, p.z)
+			hw_mid = p
+		for side in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not hw_cells.has(k + side):
+				for step in 26:
+					var q: Vector3 = p + Vector3(side.x, 0, side.y) * city.cell_size * 0.5 + Vector3(absf(side.y), 0, absf(side.x)) * city.cell_size * (step / 25.0 - 0.5)
+					hw_low_rim = minf(hw_low_rim, city.height(q.x, q.z) - hw_level)
+	var highest := -INF
+	var highest_at := Vector2i.ZERO
+	for n: Vector2i in city.corner_h:
+		if float(city.corner_h[n]) > highest:
+			highest = float(city.corner_h[n])
+			highest_at = n
+	var summit_block := ""
+	for k in [highest_at, highest_at - Vector2i(1, 0), highest_at - Vector2i(0, 1), highest_at - Vector2i(1, 1)]:
+		if city.cells.has(k) and str(city.cells[k]["block_id"]) == "base:summit":
+			summit_block = str(city.cells[k]["block_id"])
+	return {"water": high_water, "level": hw_level, "mid": hw_mid, "deep": hw_deep, "low_rim": hw_low_rim, "cells": hw_cells, "highest": highest, "summit_block": summit_block}
+
+
+func _map_test() -> Dictionary:
+	var mv := map_view
+	var out := {"size": mv.image.get_size(), "land": mv.stats["land"], "roads": mv.stats["roads"] + mv.stats["main_roads"], "buildings": mv.stats["buildings"], "ms": mv.stats["ms"]}
+	var near := func(a: Color, b: Color) -> bool: return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) < 0.03
+	# One of each kind of road, found from the road list; the first building of the block at the middle; a corner of the picture.
+	var street := false
+	var high_street := false
+	for seg in city.road_segments():
+		var mid: Vector3 = (city.corner_pos(seg[0]) + city.corner_pos(seg[1])) * 0.5
+		var want := Color(str(mv.style["main_road" if city.road_rank(seg[0], seg[1]) > 0 else "road"]))
+		if not near.call(mv.colour_at(mid.x, mid.z), want):
+			continue
+		if city.road_rank(seg[0], seg[1]) > 0:
+			high_street = true
+		else:
+			street = true
+	var b: Dictionary = city.cells[Vector2i.ZERO]["block"]["buildings"][0]
+	var building: bool = near.call(mv.colour_at(float(b["pos"][0]), float(b["pos"][2])), Color(str(b["color"])).darkened(0.18))
+	var sea: bool = near.call(mv.colour_at(mv.from.x + 3.0, mv.from.y + 3.0), Color(str(mv.style["sea"])))
+	out["colours"] = [street, high_street, building, sea]
+	var spot := Vector2(137.0, -263.0)
+	var back: Vector2 = mv.to_picture(spot.x, spot.y) / mv.per_metre + mv.from
+	out["there_and_back"] = back.distance_to(spot) < 0.01
+	var sets := int(Hooks.counts.get("waypoint_set", 0))
+	var clears := int(Hooks.counts.get("waypoint_cleared", 0))
+	mv.set_waypoint(Vector3(spot.x, 0.0, spot.y))
+	var was_set: bool = mv.waypoint != null and int(Hooks.counts.get("waypoint_set", 0)) == sets + 1
+	mv.clear_waypoint()
+	out["waypoint"] = [was_set, mv.waypoint == null and int(Hooks.counts.get("waypoint_cleared", 0)) == clears + 1]
+	var own := multiplayer.get_unique_id()
+	var heat_was = Net.shared.get("heat", {})        # (nobody is wanted while the marks are counted: patrol cars are marked for the wanted)
+	Net.shared["heat"] = {}
+	var on_rule := bool(Rules.get_value("base:map_players", true))
+	Rules.set_value("base:map_players", 1)
+	var plain: int = mv._marks_now(own).size()
+	var thing := Node3D.new()
+	add_child(thing)
+	mv.set_mark("test", {"node": thing, "color": "#ff0000", "shape": "square"})
+	var with_mark: int = mv._marks_now(own).size() - plain
+	thing.free()
+	out["marks"] = [with_mark, mv._marks_now(own).size() - plain]
+	Rules.set_value("base:map_players", 0)
+	out["players"] = [plain, mv._marks_now(own).size()]
+	Rules.set_value("base:map_players", 1 if on_rule else 0)
+	# A thing whose own file puts it on the map (a patrol car, marked for a wanted player),
+	# and the car this player last drove.
+	var before_patrol: int = mv._marks_now(own).size()
+	var patrol: Node3D = _server_spawn({"id": "base:police_car", "xform": Transform3D(Basis(), ground(Vector3(40, 0.5, -40))), "transient": true})
+	var unwanted: int = mv._marks_now(own).size() - before_patrol
+	Net.shared["heat"] = {own: 2}
+	var seen_wanted: Array = mv._marks_now(own).filter(func(m): return m["shape"] == "square" and m["pos"].distance_to(patrol.global_position) < 0.01)
+	Net.shared["heat"] = {}
+	mv.last_car = patrol
+	var parked: Array = mv._marks_now(own).filter(func(m): return m["pos"].distance_to(patrol.global_position) < 0.01)
+	patrol.driver_id = 77              # someone else at its wheel: it is theirs now
+	var taken: int = mv._marks_now(own).size() - before_patrol
+	patrol.driver_id = 0
+	mv.last_car = null
+	patrol.queue_free()
+	Net.shared["heat"] = heat_was
+	out["own_marks"] = {"in_group": patrol.is_in_group("map_marked"), "unwanted": unwanted, "wanted": seen_wanted.size(),
+		"wanted_colour": seen_wanted[0]["color"].to_html(false) if seen_wanted.size() == 1 else "", "parked": parked.size(),
+		"parked_edge": parked[0]["edge"] if parked.size() == 1 else false, "taken": taken}
+	# The column of light at the waypoint: there with the waypoint, gone with it or with the rule.
+	mv.set_waypoint(Vector3(spot.x, 0.0, spot.y))
+	var beam_up: bool = is_instance_valid(mv.beam) and Vector2(mv.beam.global_position.x - spot.x, mv.beam.global_position.z - spot.y).length() < 0.01
+	var beam_foot: float = mv.beam.global_position.y - mv.beam.mesh.height * 0.5 - ground(Vector3(spot.x, 0.0, spot.y)).y if beam_up else 99.0
+	Rules.set_value("base:map_beam", 0)
+	mv._show_beam()
+	var beam_off: bool = mv.beam == null and mv.waypoint != null
+	Rules.set_value("base:map_beam", 1)
+	mv._show_beam()
+	var beam_back: bool = is_instance_valid(mv.beam)
+	mv.clear_waypoint()
+	out["beam"] = [beam_up, absf(beam_foot + 1.0) < 0.01, beam_off, beam_back, mv.beam == null]
+	# The way by road (city.route): from the middle of town to a far corner of it.
+	var start := Vector3(3.0, 0.0, 6.0)
+	var goal := Vector3(230.0, 0.0, -330.0)
+	var began := Time.get_ticks_usec()
+	var quick: PackedVector3Array = city.route(start, goal)
+	out["route_usec"] = Time.get_ticks_usec() - began
+	var short: PackedVector3Array = city.route(start, goal, true)
+	var joined := quick.size() >= 3
+	for i in range(1, quick.size() - 2):         # every step between is one stretch of road
+		var ja := Vector2i(roundi(quick[i].x / city.cell_size + 0.5), roundi(quick[i].z / city.cell_size + 0.5))
+		var jb := Vector2i(roundi(quick[i + 1].x / city.cell_size + 0.5), roundi(quick[i + 1].z / city.cell_size + 0.5))
+		if not city.roads.get(ja, []).has(jb):
+			joined = false
+	var crow := Vector2(goal.x - start.x, goal.z - start.z).length()
+	var one: PackedVector3Array = city.route(Vector3(-30.0, 0.0, 52.0), Vector3(20.0, 0.0, 47.0))
+	out["route"] = {"points": quick.size(), "quick": MapView.length_of(quick), "short": MapView.length_of(short), "crow": crow, "joined": joined,
+		"ends": quick.size() >= 2 and Vector2(quick[0].x - start.x, quick[0].z - start.z).length() < 60.0 and Vector2(quick[-1].x - goal.x, quick[-1].z - goal.z).length() < 60.0,
+		"one_stretch": one.size() == 2 and absf(MapView.length_of(one) - 50.0) < 0.5}
+	return out
+
+
+func _car_sound_test(turner: Node3D) -> void:
+	var out := {"voice": car_sound.voice_of(turner), "heard": car_sound.heard(), "idle": car_sound.set_of(turner).get("idle_rpm", 0.0)}
+	turner.honk_for(0.5)
+	await get_tree().create_timer(0.25).timeout
+	out["horn_on"] = turner.horn and car_sound.voice_of(turner).get("horn", false)
+	await get_tree().create_timer(0.6).timeout
+	out["horn_off"] = not turner.horn and not car_sound.voice_of(turner).get("horn", true)
+	var before: int = car_sound.stats["crashes"]
+	car_sound._on_crashed({"vehicle": turner, "speed": 4.0})
+	var light: Dictionary = car_sound.stats["last_crash"]
+	car_sound._on_crashed({"vehicle": turner, "speed": 20.0})        # at once: one car is not heard twice in a moment
+	out["crash"] = light
+	out["crashes"] = int(car_sound.stats["crashes"]) - before
+	out["parked"] = -1
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v.driver_id == 0 and not v.autopilot and v.global_position.distance_to(local_player().global_position) < 60.0:
+			out["parked"] = car_sound.voice_of(v).size()
+	combat_test["car_sound"] = out
+
+
+## Autotest: a guest has got into a car. A moment later that car is heard to crash (the
+## guest's bot looks for it), and the host listens for the guest's horn.
+func _sound_for_bot(car: Node3D) -> void:
+	combat_test["bot_sound_car"] = car
+	await get_tree().create_timer(1.5).timeout
+	if not is_instance_valid(car) or car.driver_id <= 1:
+		return
+	car_sound._on_crashed({"vehicle": car, "speed": 9.0})
+	for i in 420:
+		await get_tree().physics_frame
+		if is_instance_valid(car) and car.horn and car.driver_id > 1:
+			combat_test["bot_horn"] = true
+
+
+## The car sounds' sums, for _checks: are the files there and looped, and does the
+## make-believe gearbox behave over a run up to speed and back?
+func _car_sound_sums() -> Dictionary:
+	var out := {"sets": car_sound.sets.size(), "ms": car_sound.stats["load_ms"], "files": true, "loops": true, "crashes": 0, "shifts": 0, "drops": [], "in_range": true,
+		"top_gear": 0, "back_to": -1, "idle_again": false, "picks": []}
+	var s: Dictionary = car_sound.sets.get(car_sound.first_set, {})
+	if s.is_empty():
+		return out
+	for part in ["engine", "skid", "horn"]:
+		var st: AudioStream = s[part]
+		if st == null:
+			out["files"] = false
+		elif st is AudioStreamWAV and (st.loop_mode == AudioStreamWAV.LOOP_DISABLED or st.loop_end <= st.loop_begin):
+			out["loops"] = false
+	out["crashes"] = s["crash"].size()
+	var state := {}
+	var speed := 0.0
+	var top: float = s["gears"][-1]
+	for i in 60 * 30:                  # thirty seconds: up to the last gear's top speed, then back to a stop
+		var was_gear := int(state.get("gear", 0))
+		var was_rpm := float(state.get("rpm", 0.0))
+		speed = minf(top, speed + top / (60.0 * 14.0)) if i < 60 * 15 else maxf(0.0, speed - top / (60.0 * 10.0))
+		CarSound.rev(state, speed, 1.0 if i < 60 * 15 else 0.0, 1.0 / 60.0, s)
+		if state["gear"] > was_gear:
+			out["shifts"] += 1
+			out["drops"].append([was_rpm, i])
+		for d in out["drops"]:
+			if d.size() == 2 and i == int(d[1]) + 30:      # half a second after the change
+				d.append(float(state["rpm"]))
+		if state["rpm"] < float(s["idle_rpm"]) - 1.0 or state["rpm"] > float(s["redline_rpm"]) + 1.0:
+			out["in_range"] = false
+		out["top_gear"] = maxi(out["top_gear"], int(state["gear"]))
+	out["back_to"] = state["gear"]
+	out["idle_again"] = absf(float(state["rpm"]) - float(s["idle_rpm"])) < 5.0
+	for strength in [3.6, 9.0, 20.0]:
+		out["picks"].append(CarSound.crash_index(strength, 3.5, float(s["crash_heavy"]), s["crash"].size()))
+	return out
+
+
+## Autotest: aircraft (a vehicle whose file has "flight"). One is hung still in the sky over
+## the start with the game holding its controls (half throttle, stick half back and a quarter
+## to the right): both machines must say the same of it (the SYNC aircraft line). A second is
+## let go in the air at flying speed with nobody in it: its wing must hold it up.
+func _aircraft_test() -> void:
+	var t := aircraft_test
+	var def: Dictionary = Mods.defs.get("base:plane", {})
+	t["def"] = str(def.get("kind", "")) == "vehicle" and def.has("flight")
+	if not t["def"]:
+		return
+	var hung: Node = _server_spawn({"id": "base:plane", "xform": Transform3D(Basis(), ground(Vector3(20, 80, 60)))})
+	hung.freeze = true
+	hung.autopilot = true
+	hung.in_throttle = 0.5
+	hung.in_pitch = 0.5
+	hung.in_steer = -0.25
+	t["built"] = {"wheels": hung._wheels.size(), "moving_parts": hung._air_parts.size(), "blades": hung._blades.size(), "blur": is_instance_valid(hung._blur),
+		"damping": hung.linear_damp + hung.angular_damp, "chase": hung.chase, "sound": hung.sound_set, "radio": def.get("radio", true)}
+	var set_of: Dictionary = car_sound.sets.get("base:plane", {})
+	var revs := []
+	if not set_of.is_empty():
+		for run in [[1.0, 0.0], [1.0, 60.0], [0.0, 0.0]]:        # full throttle standing, full throttle at speed, throttle shut
+			var state := {}
+			for i in 60 * 4:
+				CarSound.rev(state, run[1], run[0], 1.0 / 60.0, set_of)
+			revs.append(roundi(state["rpm"]))
+			t["gear"] = maxi(int(t.get("gear", 0)), int(state["gear"]))
+	t["revs"] = revs
+	t["sound_files"] = not set_of.is_empty() and set_of["engine"] != null and set_of["skid"] == null and set_of["horn"] == null and str(set_of["revs"]) == "throttle"
+	t["first_set"] = car_sound.first_set
+	t["keys"] = InputMap.has_action("pitch_up") and InputMap.has_action("pitch_down")
+	var parked := 0
+	for e in Mods.data("blocks").get("base:hangars", {}).get("entities", []):
+		if str(e.get("id", "")) == "base:plane":
+			parked += 1
+	t["parked"] = parked
+	t["readout_hidden"] = flight_view != null and not flight_view.showing
+	# Let go in the air: 45 m/s, level, nobody at the controls, for three seconds. (A thing
+	# with no wing falls 44 m in that time and is going down at 29 m/s.)
+	var from: Vector3 = ground(Vector3(-60, 90, 120))
+	var glider: Node3D = _server_spawn({"id": "base:plane", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), from), "transient": true})
+	await get_tree().physics_frame
+	glider.linear_velocity = glider.global_basis.z * 45.0
+	await get_tree().create_timer(3.0).timeout
+	if is_instance_valid(glider):
+		t["glide"] = {"fell": from.y - glider.global_position.y, "sinking": -glider.linear_velocity.y, "went": glider.global_position.x - from.x, "lift": float(glider.flight["lift"]) / (glider.mass * 9.8),
+			"bank": rad_to_deg(asin(clampf(glider.global_basis.x.y, -1.0, 1.0))), "airspeed": float(glider.flight["airspeed"]), "stalled": bool(glider.flight["stalled"]), "controls": glider.air_seen}
+		request_remove(str(glider.name))
+
+
+## Aircraft as this machine has been shown them: the controls in use, what the moving parts
+## are doing, and whether the propeller is a blur. (Both machines must agree: the SYNC aircraft line.)
+func _aircraft_seen() -> String:
+	var out: Array = []
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if not ("fly" in v) or v.fly.is_empty():
+			continue
+		var turned: Array = []
+		for part_name in ["elevator", "aileron_l", "aileron_r", "rudder"]:
+			if v._air_parts.has(part_name) and is_instance_valid(v._air_parts[part_name][0]):
+				var e: Vector3 = (v._air_parts[part_name][1].basis.inverse() * v._air_parts[part_name][0].transform.basis).get_euler()
+				turned.append("%s=%.2f" % [part_name, e.y if part_name == "rudder" else e.x])
+		out.append("%s flown=%s controls=%s propeller=%s %s lost=%s" % [v.name, v.driver_id != 0 or v.autopilot, v.air_seen, "blur" if v._blurred else "blades", " ".join(turned), v.lost if v.lost != "" else "-"])
+	out.sort()
+	return "%d: %s" % [out.size(), "; ".join(out)]
+
+
+## Autotest: the host's own player takes a car the game is driving. Its driver must land
+## beside the driver's door, the same person as was seen at the wheel, go down limp, get
+## up and run. The guest must see the same person (the SYNC put out line).
+func _take_car_test() -> void:
+	Hooks.on("driver_put_out", func(info):
+		combat_test["put_out_info"] = info
+		combat_test["put_out_all"] = combat_test.get("put_out_all", []) + [info.driver]
+		if info.by != 1:
+			_watch_put_out(info))
+	var car: Vehicle = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, -PI * 0.5), ground(Vector3(36, 0.3, 48)))})
+	car.autopilot = true
+	# A second one for the guest's bot to take (core/test_bot.gd finds it by where it is).
+	var for_bot: Vehicle = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, -PI * 0.5), ground(Vector3(46, 0.3, 48)))})
+	for_bot.autopilot = true
+	await get_tree().create_timer(1.0).timeout
+	var before: Dictionary = car.driver_seen()["colors"]
+	car.request_enter()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var info: Dictionary = combat_test.get("put_out_info", {})
+	var person: Node3D = info.get("driver")
+	var out := {"found": person != null, "by": info.get("by", -1), "at_wheel": car.driver_seen()["who"], "before": before, "now": _person_colours(person)}
+	if person:
+		Net.share("test_put_out", str(person.name))
+		var from_car: Vector3 = person.global_position - car.global_position
+		out["beside"] = (from_car * Vector3(1, 0, 1)).length()
+		out["side"] = from_car.dot(car.global_basis.x)            # more than 0: the driver's side
+		out["down"] = person.knocked > 0.0
+		await get_tree().create_timer(0.8).timeout
+		out["limp"] = person.limp
+		await get_tree().create_timer(5.0).timeout
+		out["up"] = is_instance_valid(person) and person.knocked <= 0.0 and not person.limp
+		out["ran"] = (person.global_position - car.global_position).length() if is_instance_valid(person) else -1.0
+		out["path"] = person.path.size() if is_instance_valid(person) else 0       # the base mod gives them a pavement to walk afterwards
+	car.request_exit()
+	car.autopilot = false
+	combat_test["put_out"] = out
+
+
+## Autotest: a guest has taken a driven car. Watch the person put out for a second and a
+## half: a guest's body stands at the door until the host hears it is in the car, and
+## the driver lands just there, so this is where being flung would show.
+func _watch_put_out(info: Dictionary) -> void:
+	var person: Node3D = info.driver
+	var car: Node3D = info.vehicle
+	car.autopilot = false                 # (what the traffic script does with a car a player has taken)
+	var seen := {"by": info.by, "from_car": ((person.global_position - car.global_position) * Vector3(1, 0, 1)).length(), "side": (person.global_position - car.global_position).dot(car.global_basis.x),
+		"top_speed": 0.0, "top_height": 0.0, "health": -1.0, "dead": true}
+	for i in 90:
+		await get_tree().physics_frame
+		if not is_instance_valid(person):
+			break
+		seen["top_speed"] = maxf(seen["top_speed"], person.linear_velocity.length())
+		seen["top_height"] = maxf(seen["top_height"], person.global_position.y - city.height(person.global_position.x, person.global_position.z))
+	if is_instance_valid(person):
+		seen["health"] = person.health
+		seen["dead"] = person.dead
+	combat_test["bot_put_out"] = seen
+
+
+## The colours someone on foot is wearing, by role, as a driver's are reported.
+func _person_colours(person: Node) -> Dictionary:
+	var out := {}
+	if person != null and is_instance_valid(person) and person.get("figure") != null:
+		for role in ["shirt", "skin", "hair"]:
+			if person.figure.roles.has(role):
+				out[role] = Look.color_of(person.figure.roles[role]).to_html(false)
+	return out
+
+
+## The radio's sums, for _checks: do the stations load, and does the timetable hold?
+func _radio_checks() -> Dictionary:
+	var out := {"stations": radio.dial.size(), "tracks": 0, "seconds": 0.0, "unread": 0, "shortest": INF, "in_order": true, "wraps": true, "shuffles": true, "no_repeat": true, "ms": 0}
+	for id: String in radio.dial:
+		radio.ready_to_play(id, true)
+		var lengths: Array = radio._lengths[id]
+		var total := 0.0
+		var t := 0.0
+		for i in lengths.size():
+			out["tracks"] += 1
+			if float(lengths[i]) <= 0.0:
+				out["unread"] += 1
+			out["shortest"] = minf(out["shortest"], float(lengths[i]))
+			# Half a second into where track i should start, and half a second before it should end.
+			var early: Dictionary = radio.what_is_on(id, t + 0.5)
+			var late: Dictionary = radio.what_is_on(id, t + float(lengths[i]) - 0.5)
+			if early.get("index", -1) != i or late.get("index", -1) != i or absf(float(early.get("at", -1.0)) - 0.5) > 0.001:
+				out["in_order"] = false
+			t += float(lengths[i])
+			total += float(lengths[i])
+		out["seconds"] += total
+		var again: Dictionary = radio.what_is_on(id, total * 7.0 + 0.5)
+		if again.get("index", -1) != 0 or absf(float(again.get("at", -1.0)) - 0.5) > 0.01:
+			out["wraps"] = false
+	out["ms"] = radio.stats["load_ms"]
+	# A station that talks: its host's lines are tracks like any other, one before each song.
+	var on_air := {"found": radio.stations.has("base:claude_radio"), "lines": 0, "songs": 0, "turns": true, "minutes": 0.0, "shortest_line": INF, "longest_line": 0.0}
+	if on_air["found"]:
+		var listed_items: Array = radio.stations["base:claude_radio"]["tracks"]
+		var item_lengths: Array = radio._lengths["base:claude_radio"]
+		for i in listed_items.size():
+			var spoken := str(listed_items[i]["file"]).begins_with("host_")
+			on_air["lines" if spoken else "songs"] += 1
+			on_air["minutes"] += float(item_lengths[i]) / 60.0
+			if spoken != (i % 2 == 0):
+				on_air["turns"] = false
+			if spoken:
+				on_air["shortest_line"] = minf(on_air["shortest_line"], float(item_lengths[i]))
+				on_air["longest_line"] = maxf(on_air["longest_line"], float(item_lengths[i]))
+	out["on_air"] = on_air
+	# Shuffle, tried on a made-up station of five tracks.
+	radio.stations["test:shuffle"] = {"order": "shuffle", "tracks": [{}, {}, {}, {}, {}]}
+	var orders: Dictionary = {}
+	var before: Array = []
+	for cycle in 40:
+		var order: Array = radio.order_for("test:shuffle", cycle)
+		var sorted_copy: Array = order.duplicate()
+		sorted_copy.sort()
+		if sorted_copy != [0, 1, 2, 3, 4] or order != radio.order_for("test:shuffle", cycle):
+			out["shuffles"] = false
+		if not before.is_empty() and before[4] == order[0]:
+			out["no_repeat"] = false
+		orders[str(order)] = true
+		before = order
+	if orders.size() < 10:
+		out["shuffles"] = false
+	radio.stations.erase("test:shuffle")
+	return out
+
+
+## Host-side pass/fail lines that tools/test.ps1 reads.
+func _checks() -> void:
+	var c: Dictionary = Hooks.counts
+	_check("mods loaded (base + example)", Mods.mods.size() >= 2)
+	_check("example mod's prop is spawnable", Mods.defs.has("example:beach_ball"))
+	_check("script mod loaded", Hooks.get_node_or_null("example_greeter") != null)
+	_check("entity_spawned fired for every entity", int(c.get("entity_spawned", 0)) >= entities.get_child_count())
+	_check("player_joined fired for host and guest", int(c.get("player_joined", 0)) >= 2)
+	_check("car broke the shop window", int(c.get("prop_broken", 0)) >= 1)
+	_check("base rules loaded from data", Mods.rules.size() >= 5)
+	_check("the scripted test ran to its end before the lists were written", autotest_done)
+	_check("rule changes raised events", int(c.get("rule_changed", 0)) >= 2)
+	_check("time of day rule moved the sun", sun.light_energy < 0.2)
+	_check("modes found in data", Modes.available.size() >= 2)
+	_check("mode switched from sandbox to tag", Modes.current_id == "base:tag" and int(c.get("mode_started", 0)) >= 2 and int(c.get("mode_ended", 0)) >= 0)
+	_check("tag picked a real player as IT", players.get_node_or_null(str(Modes.state.get("it", 0))) != null or players.get_child_count() < 2)
+	_check("tag mode applied its rule override", is_equal_approx(float(Rules.get_value("base:player_speed")), 1.2))
+	var amb: Dictionary = Hooks.get_node("base_ambient").stats
+	_check("pedestrians appeared and walked", amb["walkers_seen"] >= 3 and amb["walker_moved"] > 2.0)
+	_check("once the streets have filled, new pedestrians appear out of sight (nearest: %s)" % (("%.0f m" % amb["nearest_walker_spawn"]) if amb.has("nearest_walker_spawn") else "nobody new"), float(amb.get("nearest_walker_spawn", INF)) >= 25.0)
+	_check("traffic appeared and drove", amb["cars_seen"] >= 2 and amb["car_moved"] > 8.0)
+	var road_speeds: Dictionary = {}       # metres a second -> how many stretches of road
+	for seg in city.road_segments():
+		var usual: float = city.road_speed(seg[0], seg[1])
+		road_speeds[usual] = int(road_speeds.get(usual, 0)) + 1
+	var drivers: Dictionary = Mods.data("drivers")
+	var ways := _road_lines()
+	_check("every traffic car has a driver from data (%s), and roads say how fast (%s)" % [amb["drivers"], road_speeds],
+		drivers.size() >= 3 and amb["drivers"].size() >= 1 and amb["drivers"].keys().all(func(d): return drivers.has(d)) and road_speeds.size() >= 4)
+	_check("the map's main roads have the right of way: %d stretches of main road; of the lanes into junctions %d stop, %d give way, %d are clear; no line at a bend (%d bends), none on a main road where a side street meets it" % [
+			ways["main"], ways["stop"], ways["give_way"], ways["clear"], ways["bends"]],
+		ways["main"] >= 40 and ways["stop"] >= 30 and ways["give_way"] >= 20 and ways["clear"] >= 40 and ways["bends"] >= 1 and ways["bend_lines"] == 0
+		and ways["main_blocked"] == 0 and ways["side_free"] == 0 and ways["mixed"] == 0)
+	_check("traffic lights stand where main roads meet: %d junctions, %d lanes stop at them, %d posts; through a whole round the two ways are never let go together and every road gets its turn (green %s s, amber %s s, all red %s s)" % [
+			ways["signals"], ways["light"], ways["signal_posts"], city.signal_times()[0], city.signal_times()[1], city.signal_times()[2]],
+		ways["signals"] >= 4 and ways["light"] >= ways["signals"] * 3 and ways["signal_posts"] == ways["light"] and ways["signal_clash"] == 0 and ways["signal_never"] == 0)
+	_check("ambient life removed when switched off", get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and not combat_test.get("put_out_all", []).has(n)).is_empty())     # (the test's own limp body aside, and the driver put out of a car: someone on foot whom the rule does not count)
+	var cops: Dictionary = Hooks.get_node("base_police").stats
+	print("AUTOTEST police ", cops)
+	_check("crime data loaded", Mods.data("crimes").size() >= 3)
+	_check("bot's vandalism was pinned on the bot", cops["crimes"] >= 1 and cops["max_level"] >= 1)
+	_check("a patrol car was sent", cops["units_spawned"] >= 1)
+	_check("patrol car caught the bot", cops["busts"] >= 1 and int(c.get("player_busted", 0)) >= 1)
+	_check("patrol cars went home afterwards", Hooks.get_node("base_police").units.is_empty() and Hooks.get_node("base_police").heat.is_empty())
+	# Nothing a block places may reach past its pavement into the street (43 m from its centre).
+	# (Where a side has no street, a wall or a fence may run on to the edge: the next block
+	# carries it on. The blocks of a compound do, and so do the blocks of the dam, whose
+	# crest wall runs the length of it.)
+	var in_road: Array = []
+	for k in city.cells:
+		var block: Dictionary = city.cells[k]["block"]
+		var may_run_on: bool = block.has("compound") or (block.get("roads", true) is bool and not block.get("roads", true))      # a compound, or a block with no streets of its own
+		for b in block.get("buildings", []):
+			var past := [-float(b["pos"][0]) + b["size"][0] * 0.5 > 43.0, b["pos"][0] + b["size"][0] * 0.5 > 43.0,
+				-float(b["pos"][2]) + b["size"][2] * 0.5 > 43.0, b["pos"][2] + b["size"][2] * 0.5 > 43.0]      # west, east, north, south
+			for past_side in 4:
+				if past[past_side] and (not may_run_on or city._side_has_road(k, past_side)):
+					in_road.append("%s %s" % [city.cells[k]["block_id"], b.get("id", "?")])
+					break
+		for e in block.get("entities", []):
+			if absf(e["pos"][0]) > 42.0 or absf(e["pos"][2]) > 42.0:
+				in_road.append("%s %s" % [city.cells[k]["block_id"], e.get("id", "?")])
+	if not in_road.is_empty():
+		print("IN THE ROAD: ", in_road.slice(0, 8))
+	_check("no block puts a building or a thing in the street", in_road.is_empty())
+	var kinds: Dictionary = {}
+	var turned := 0
+	for k in city.cells:
+		kinds[city.cells[k]["block_id"]] = true
+		turned += 1 if city.cells[k]["turn"] != 0 else 0
+	_check("the island has a dozen kinds of block, many of them turned", kinds.size() >= 12 and turned > 60)
+	_check("country roads from the map file are part of the road grid", city.roads.get(Vector2i(7, 0), []).has(Vector2i(7, 1)) and city.roads.get(Vector2i(6, -6), []).has(Vector2i(7, -6)) and not city.roads.get(Vector2i(5, 1), []).has(Vector2i(5, 2)))
+	_check("a block on a slope stands its buildings on the ground", _on_slope_ok())
+	var hills := _hills()
+	print("AUTOTEST hills ", hills)
+	_check("the land has real hills: a road 40 m up, a street climbing 10 m in a block", hills["highest_road"] >= 40.0 and hills["steepest_block"] >= 10.0)
+	_check("no street is steeper than 1 in 5, and every street is level from kerb to kerb", hills["steepest_metre"] <= 0.2 and hills["kerb_to_kerb"] < 0.01)
+	_check("every room on a slope has level ground under it and a step outside its walls", hills["rooms"] >= 20 and hills["worst_floor"] < 0.02)
+	_check("country blocks roll, and meet their neighbours exactly", hills["rolling"] > 1.5 and hills["worst_seam"] < 0.002)
+	var far_ok: bool = city.far.size() == city.cells.size()
+	for k in city.far:
+		if city.far[k].visible == city.is_loaded(k):
+			far_ok = false
+	# Far-off cells are drawn in groups: whole (two draws) where nothing in the group is built, cell by cell where something is.
+	var far_whole := 0
+	var far_split := 0
+	for g in city.far_groups:
+		var built_here := 0
+		for k in city.far_groups[g][2]:
+			if city.is_loaded(k):
+				built_here += 1
+		if city.far_groups[g][1].visible != (built_here == 0) or city.far_groups[g][0].visible != (built_here > 0):
+			far_ok = false
+		if built_here == 0:
+			far_whole += 1
+		else:
+			far_split += 1
+	_check("the far view stands in for every block that is not built, and only those; far-off blocks are drawn in groups (%d groups whole, %d cell by cell)" % [far_whole, far_split], far_ok and far_whole > far_split and far_split >= 1)
+	var trim := _building_detail()
+	print("AUTOTEST building detail ", trim)
+	_check("buildings wear their detail (roof, door, trim) and plain things stay plain", trim["detailed"] >= 20 and trim["missing"] == 0 and trim["plain_with_detail"] == 0)
+	_check("a block's buildings are one mesh in one shared material (%d blocks, the biggest %d triangles), each still solid" % [trim["blocks"], trim["triangles"]],
+		trim["blocks"] >= 9 and trim["meshes"] == trim["blocks"] and trim["materials"].size() == 1 and trim["own_meshes"] == 0 and trim["bodies"] >= 60 and trim["hollow"] == 0 and trim["triangles"] > 200 and trim["triangles"] < 6000)
+	_check("buildings wear facades from data: %d kinds in sight, every real building has one, each that asks gets its own" % trim["facades"].size(),
+		Mods.data("facades").size() >= 8 and trim["table"] == 48 and trim["facades"].size() >= 5 and trim["bare"] == 0 and trim["asked"] >= 1 and trim["asked_wrong"] == 0)
+	_check("a pitched roof is solid: its ridge is where it looks", trim["ridges"] >= 5 and trim["ridges_wrong"] == 0)
+	_check("every building's door is on the side facing the street, or on the wall its block names", trim["doors"] >= 100 and trim["doors_inward"] == 0)
+	var street := _street_things()
+	print("AUTOTEST street things ", street)
+	_check("every tree is a model with a solid trunk, where its block says, a few draws a block", street["trees"] >= 10 and street["plain_trees"] == 0 and street["trees"] == street["tree_spots"] and street["trunks"] == street["trees"] and street["tree_draws"] <= street["scatters"] * 3)
+	_check("lamp posts are models: one post to walk into and one light under each lens", street["lamps"] >= city.live_count() * 8 and street["lamps"] == street["lights"] and street["lamps"] == street["posts"] and street["lenses"] == street["lamp_draws"] and street["plain_lamps"] == 0)
+	_check("street models stay low poly (the biggest is %d triangles)" % street["triangles"], street["triangles"] > 20 and street["triangles"] <= 120)
+	var pave := _pavement_things()
+	print("AUTOTEST pavement things ", pave)
+	_check("street things stand where the map says: %d of them in %d draws, each with its boxes to bump into" % [pave["drawn"], pave["draws"]], pave["drawn"] >= 60 and pave["drawn"] == pave["expected"] and pave["boxes"] == pave["boxes_expected"] and pave["draws"] <= pave["cells"] * 6 and pave["kinds"].size() >= 6 and pave["plain"] == 0)
+	_check("they stand on the ground (furthest off %.2f m), apart (closest pair %.1f m), and leave the pavement's walking line clear" % [pave["off_ground"], pave["closest"]], pave["off_ground"] < 0.2 and pave["closest"] > 2.0 and pave["in_the_way"] == 0)
+	_check("street things stay low poly (the biggest is %d triangles) and turn with their block" % pave["triangles"], pave["triangles"] > 20 and pave["triangles"] <= 140 and pave["turned_ok"])
+	_check("city is 1302 cells (3.1 km across and 4.2 km north to south with its ring of sea) with only the nearby ones loaded", city.cells.size() == 1302 and city.live_count() >= 4 and city.live_count() < 20 and city.loaded_count() > city.live_count() and city.loaded_count() < 70)
+	_check("far block loaded when the host went there", stream_test.get("far_loaded", false) and int(stream_test.get("far_things", 0)) > 5)
+	_check("far block put away when the host left", stream_test.get("far_unloaded", false) and int(stream_test.get("things_after_unload", -1)) == 0)
+	_check("its things came back on return", int(stream_test.get("things_restored", -1)) == int(stream_test.get("far_things", 0)))
+	var arrival: Dictionary = stream_test.get("arrival", {})
+	_check("somebody arriving far away has the blocks there built a piece at a time, not in one frame (at %s: built at once %s, built and alive after %.2f s, longest frame meanwhile %.0f ms)" % [arrival.get("cell"), arrival.get("at_once"), float(arrival.get("ready_s", -1.0)), float(arrival.get("longest_ms", 0.0))],
+		arrival.get("cell") != null and not bool(arrival.get("at_once", true)) and float(arrival.get("ready_s", -1.0)) > 0.0 and float(arrival.get("ready_s", -1.0)) < 4.0 and float(arrival.get("longest_ms", 999.0)) < 100.0)
+	var bits := _blocks_in_pieces()
+	print("AUTOTEST blocks in pieces ", bits)
+	_check("a block built a piece at a time (%d pieces) stays out of sight until it is whole, then is the same as one built at once (%d parts)" % [bits.get("pieces", 0), bits.get("parts_at_once", 0)],
+		bits.get("found", false) and bits["pieces"] == city.BUILD_PIECES.size() and bits["hidden"] and bits["whole"] and bits["solid"] and bits["parts_in_pieces"] == bits["parts_at_once"] and bits["parts_at_once"] > 3)
+	_check("a half-built block can be thrown away, and a half-woken one put back as it was", bits.get("dropped", false) and bits.get("waiting_for_routes", false) and bits.get("cancelled", false))
+	_check("brought to life at once after that it has its routes and its %d things, which are put away when it is taken down" % bits.get("things", 0), bits.get("woke", false) and bits.get("put_away", false))
+	_check("street lamps stand round every loaded block and are lit at night", city.lamps_lit and get_tree().get_nodes_in_group("street_lights").size() >= city.live_count() * 8)
+	var route := find_path(ground(Vector3(0, 0, 40)), ground(Vector3(100, 0, 40)))
+	print("AUTOTEST route across blocks: ", route.size(), " points")
+	_check("route-finding crosses from one block to the next", route.size() >= 2 and route[route.size() - 1].distance_to(ground(Vector3(100, 0, 40))) < 3.0)
+	# Things the scripted second player (--bot) did over the network.
+	_check("bot carried a cone into the air and froze it", find_entity("base:cone", ground(Vector3(3, 3, 4)), 0.6) != null)
+	_check("bot spawned the example mod's prop", find_entity("example:beach_ball", ground(Vector3(-9, 0.5, 16)), 40.0) != null)
+	var left_at: Vector3 = combat_test.get("bot_left_car_at", Vector3.ZERO)
+	var parked = combat_test.get("bot_car")
+	print("AUTOTEST bot left its car at ", left_at)
+	_check("bot drove the parked car", left_at.x > 11.0 and absf(left_at.z - 4.0) < 4.0)
+	_check("bot left the car", is_instance_valid(parked) and parked.driver_id == 0)
+	_check("bot deleted the trash can", find_entity("base:trash_can", ground(Vector3(-9.2, 0.4, -1.5)), 1.5) == null)
+	var joints := welds.get_children()
+	var pair: Array = joints[0].get_meta("ends") if joints.size() == 1 else []
+	_check("bot welded two crates", pair.size() == 2)
+	_check("welded crate was lifted along with its partner", pair.size() == 2 and pair[1].position.y > city.height(pair[1].position.x, pair[1].position.z) + 2.0 and absf(pair[0].position.distance_to(pair[1].position) - 1.2) < 0.15)
+	_check("undo removed the barrel the bot spawned", find_entity("base:barrel", ground(Vector3(26, 0.5, 30)), 3.0) == null and int(c.get("entity_removed", 0)) >= 2)
+	_check("weapons loaded from data", combat.order.size() >= 4 and combat.weapons.has("base:pistol"))
+	# The town's civic blocks: each where the map puts it, turned to face its street, with a
+	# room to walk into; and the police station next to the middle of town is alive, with its
+	# patrol cars parked (the others are too far from the players of this test to be woken).
+	var civic := {"base:town_hall": [Vector2i(-1, 1), 3], "base:police_station": [Vector2i(0, 1), 1], "base:hospital": [Vector2i(0, 2), 1], "base:fire_station": [Vector2i(1, 2), 0], "base:school": [Vector2i(2, 3), 2]}
+	var civic_ok := true
+	var civic_notes: Array = []
+	for civic_id in civic:
+		var civic_cell = city.cells.get(civic[civic_id][0])
+		var civic_rooms := 0
+		if civic_cell != null:
+			for b in civic_cell["block"].get("buildings", []):
+				if b.get("enterable", false) or b.get("walk_in", false):      # (walk_in: a model in a block scene, as the police station is now)
+					civic_rooms += 1
+		civic_ok = civic_ok and civic_cell != null and civic_cell["block_id"] == civic_id and int(civic_cell["turn"]) == int(civic[civic_id][1]) and civic_rooms >= 1
+		civic_notes.append("%s at %s, turned %s, %d to walk into" % [civic_id, civic[civic_id][0], civic_cell["turn"] if civic_cell != null else "?", civic_rooms])
+	# The police station is a scene made in the editor (core/block_scene.gd), not a data file:
+	# every piece of the scene stands in the built block, and nothing of it is drawn from numbers.
+	var ps_cell = city.cells.get(Vector2i(0, 1))
+	var ps_pieces := 0
+	var ps_want := -1
+	var ps_drawn := -1
+	var ps_station := false
+	if ps_cell != null and ps_cell["root"] != null:
+		ps_want = ps_cell["block"].get("pieces", []).size()
+		ps_drawn = 0
+		for b in ps_cell["block"].get("buildings", []):
+			if not b.get("piece", false):
+				ps_drawn += 1
+		for n in ps_cell["root"].get_children():
+			if n.is_in_group("scene_pieces"):
+				ps_pieces += 1
+		var ps_node = ps_cell["root"].get_node_or_null("Station")
+		ps_station = ps_node != null and ps_node.find_children("*", "CollisionShape3D", true, false).size() >= 1 and ps_node.find_children("*", "MeshInstance3D", true, false).size() >= 1
+	_check("a block made as a scene in the editor is built from the scene: the police station at (0, 1) is read from %s, %d of its %d pieces stand in the block, %d buildings drawn from numbers, the station model there and solid (%s)" % [
+			ps_cell["block"].get("scene", "a data file") if ps_cell != null else "?", ps_pieces, ps_want, ps_drawn, ps_station],
+		ps_cell != null and ps_cell["block"].has("scene") and ps_want >= 20 and ps_pieces == ps_want and ps_drawn == 0 and ps_station)
+	var patrol_cars := 0
+	for e in entities.get_children():
+		if str(e.get("def_id")) == "base:police_car" and e.position.z > 50.0 and e.position.z < 150.0 and absf(e.position.x) < 50.0:
+			patrol_cars += 1
+	_check("the town has its civic buildings: a town hall, a police station, a hospital, a fire station and a school, each turned to face its street and each with a room to walk into (%s); ambulances and fire engines are things the game knows; %d patrol cars stand at the station" % ["; ".join(civic_notes), patrol_cars],
+		civic_ok and Mods.defs.has("base:ambulance") and Mods.defs.has("base:fire_engine") and patrol_cars >= 2)
+	# The wider town's districts: every kind is on the map, those with a room have one, nothing
+	# of theirs stands out in the street, the container terminals all face the water to the
+	# south, and each filling station has a main road on the side it faces.
+	var district_rooms := {"base:bungalows": 0, "base:estate": 1, "base:retail": 1, "base:works": 1, "base:warehouses": 0, "base:terminal": 0,
+		"base:farm": 0, "base:village_green": 1, "base:filling_station": 1, "base:sports_ground": 1}
+	var district_count := {}
+	var district_ok := true
+	var district_wrong: Array = []
+	for dk: Vector2i in city.cells:
+		var d_id := str(city.cells[dk]["block_id"])
+		if not district_rooms.has(d_id):
+			continue
+		district_count[d_id] = int(district_count.get(d_id, 0)) + 1
+		var d_rooms := 0
+		for b in city.cells[dk]["block"].get("buildings", []):
+			if b.get("enterable", false):
+				d_rooms += 1
+			if absf(float(b["pos"][0])) + float(b["size"][0]) * 0.5 > 41.0 or absf(float(b["pos"][2])) + float(b["size"][2]) * 0.5 > 41.0:
+				district_wrong.append("%s at %s: %s is out in the street" % [d_id, dk, b.get("id", "?")])
+		if d_rooms < int(district_rooms[d_id]):
+			district_wrong.append("%s at %s has no room to walk into" % [d_id, dk])
+		if d_id == "base:terminal" and int(city.cells[dk]["turn"]) != 0:
+			district_wrong.append("the terminal at %s does not face south" % dk)
+		if d_id == "base:filling_station":
+			# Drawn facing south (side 3); each quarter turn takes that round: west, north, east.
+			var faces: int = [3, 0, 2, 1][int(city.cells[dk]["turn"])]
+			var ends: Array = city._side_ends(dk, faces)
+			if city.road_rank(ends[0], ends[1]) < 1:
+				district_wrong.append("the filling station at %s does not face a main road" % dk)
+	for d_id in district_rooms:
+		if int(district_count.get(d_id, 0)) < 1:
+			district_wrong.append("%s is nowhere on the map" % d_id)
+	district_ok = district_wrong.is_empty()
+	_check("the wider town has its districts: bungalows, estates, retail parks, works, warehouses, container terminals, farms, a village green, filling stations, sports grounds (%s)%s" % [district_count, "" if district_ok else "; wrong: " + "; ".join(district_wrong.slice(0, 6))], district_ok)
+	# The airport: a compound of blocks that are never turned. The game fences its outline (and
+	# only its outline); the runway is one unbroken level strip from end to end, painted to the
+	# very edge of each block and part of the far view; the terminal and the hangars can be walked into.
+	var air_kinds := ["base:air_belt", "base:hangars", "base:air_carpark", "base:air_terminal", "base:apron", "base:taxiway", "base:taxiway_link",
+		"base:runway", "base:runway_link", "base:runway_west", "base:runway_east", "base:airfield"]
+	var air_wrong: Array = []
+	var air_cells := 0
+	var air_fences := 0
+	var air_rooms := 0
+	var air_seen := {}
+	var runway_start = null
+	for ak: Vector2i in city.cells:
+		var a_block: Dictionary = city.cells[ak]["block"]
+		if str(a_block.get("compound", "")) != "airport":
+			continue
+		air_cells += 1
+		var a_id := str(city.cells[ak]["block_id"])
+		air_seen[a_id] = true
+		if a_id == "base:runway_west":
+			runway_start = ak
+		if int(city.cells[ak]["turn"]) != 0:
+			air_wrong.append("%s at %s is turned" % [a_id, ak])
+		var want := 0
+		var a_open: Array = a_block.get("compound_open", [])
+		for a_side in 4:
+			if not city.in_compound(ak + [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)][a_side], "airport") and not a_open.has(["north", "east", "south", "west"][a_side]):
+				want += 1
+		var got := 0
+		for b in a_block.get("buildings", []):
+			if b.get("compound_fence", false):
+				got += 1
+			if b.get("enterable", false):
+				air_rooms += 1
+		air_fences += got
+		if got != want:
+			air_wrong.append("%s at %s has %d fences, its outline wants %d" % [a_id, ak, got, want])
+	for a_id in air_kinds:
+		if not air_seen.has(a_id):
+			air_wrong.append("%s is nowhere on the map" % a_id)
+	if Mods.data("blocks").get("base:runway", {}).get("buildings", []).size() != 0:
+		air_wrong.append("fencing the airport changed the mod's own block")
+	var runway_cells := 0
+	var runway_rise := 0.0
+	var runway_far := 0
+	var runway_reach := 0.0
+	if runway_start == null:
+		air_wrong.append("the runway has no west end")
+	else:
+		var rk: Vector2i = runway_start
+		var low := INF
+		var high := -INF
+		while city.cells.has(rk) and str(city.cells[rk]["block_id"]).begins_with("base:runway"):
+			runway_cells += 1
+			for step_n in 10:
+				var ry: float = city.height(rk.x * city.cell_size - 45.0 + step_n * 10.0, rk.y * city.cell_size)
+				low = minf(low, ry)
+				high = maxf(high, ry)
+			if str(city.cells[rk]["block_id"]) == "base:runway":
+				runway_reach = float(city._ground_material(rk, city.cells[rk]["block"]).get_shader_parameter("lot_half"))
+				var far_boxes = city.far[rk].get_node_or_null("Boxes") if city.far.has(rk) else null
+				runway_far = far_boxes.multimesh.instance_count if far_boxes != null else 0
+			if str(city.cells[rk]["block_id"]) == "base:runway_east":
+				break
+			rk += Vector2i(1, 0)
+		runway_rise = high - low
+		if not city.cells.has(rk) or str(city.cells[rk]["block_id"]) != "base:runway_east":
+			air_wrong.append("the runway does not reach an east end")
+	_check("the airport is one fenced compound of %d blocks (%d lengths of fence, all on its outline) with %d rooms to walk into (the terminal hall and the hangars); its runway is %d blocks from end to end, level to %.2f m, painted to the edge of each block (%.0f m) and seen from far off (%d sheets of paint in a far block)%s" % [
+			air_cells, air_fences, air_rooms, runway_cells, runway_rise, runway_reach, runway_far, "" if air_wrong.is_empty() else "; wrong: " + "; ".join(air_wrong.slice(0, 6))],
+		air_wrong.is_empty() and air_cells >= 30 and air_fences >= 16 and air_rooms >= 5 and runway_cells >= 8 and runway_rise < 0.05 and is_equal_approx(runway_reach, 50.0) and runway_far >= 1)
+	# Rooms are lit: every room in a loaded block has a ceiling's worth of lamps (one in a small
+	# room, never more than the limit), each reaching little further than its own part of the
+	# room; they are on in the blocks near a player and off in the rest; a room can ask for none.
+	var lit_rooms := 0
+	var lit_lamps := 0
+	var lit_most := 0
+	var lit_wrong: Array = []
+	var lit_on := 0
+	for lk: Vector2i in city.cells:
+		var l_root = city.cells[lk]["root"]
+		if l_root == null:
+			continue
+		for b in city._on_land(lk).get("buildings", []):
+			if not b.get("enterable", false):
+				continue
+			var l_body = l_root.get_node_or_null(str(b.get("id", "building")))
+			if l_body == null:
+				continue
+			var l_lamps: Array = l_body.find_children("RoomLight*", "OmniLight3D", false, false)
+			lit_rooms += 1
+			lit_lamps += l_lamps.size()
+			lit_most = maxi(lit_most, l_lamps.size())
+			if l_lamps.is_empty() or l_body.get_node_or_null("RoomLamps") == null:
+				lit_wrong.append("%s in %s %s has no lamps" % [b.get("id", "?"), city.cells[lk]["block_id"], lk])
+			var l_names := {}
+			for l in l_lamps:
+				l_names[l.name] = true
+				if l.visible != bool(city.cells[lk].get("lit", false)):
+					lit_wrong.append("%s in %s: a lamp is %s but the block is %s" % [b.get("id", "?"), lk, "on" if l.visible else "off", "near" if city.cells[lk].get("lit", false) else "far"])
+					break
+				if l.visible:
+					lit_on += 1
+				if l.omni_range > Vector3(b["size"][0] * 0.5, b["size"][1], b["size"][2] * 0.5).length() + 1.6:
+					lit_wrong.append("%s in %s: a lamp reaches %.0f m" % [b.get("id", "?"), lk, l.omni_range])
+					break
+			if l_names.size() != l_lamps.size():
+				lit_wrong.append("%s in %s: lamps share a name" % [b.get("id", "?"), lk])
+	var lit_try := {}
+	for l_case in [["small", {"size": [5, 3, 5]}], ["hall", {"size": [76, 9, 30]}], ["none", {"size": [20, 4, 20], "lights": false}], ["close", {"size": [12, 3, 12], "lights": {"spacing": 3}}]]:
+		var l_holder := Node3D.new()
+		var l_size: Array = l_case[1]["size"]
+		city.MapBuilder._room_lights(l_case[1], l_holder, Vector3(l_size[0], l_size[1], l_size[2]))
+		lit_try[l_case[0]] = l_holder.find_children("RoomLight*", "OmniLight3D", false, false).size()
+		l_holder.free()
+	_check("rooms are lit: %d rooms in the loaded blocks have %d lamps on their ceilings (the most in one room %d), %d of them on, those of far blocks off; a 5 m room gets %d, a 76 m hall %d, a room that asks for none %d, one that asks for a lamp every 3 m %d%s" % [
+			lit_rooms, lit_lamps, lit_most, lit_on, lit_try["small"], lit_try["hall"], lit_try["none"], lit_try["close"], "" if lit_wrong.is_empty() else "; wrong: " + "; ".join(lit_wrong.slice(0, 5))],
+		lit_wrong.is_empty() and lit_rooms >= 4 and lit_on >= 1 and lit_most <= 18 and lit_try["small"] == 1 and lit_try["hall"] >= 8 and lit_try["hall"] <= 12 and lit_try["none"] == 0 and lit_try["close"] == 12)
+	var inner := _inner_wall_checks()
+	_check("rooms have inner walls: %d buildings in the loaded blocks have %d inner walls with %d doorways; a line across each wall is stopped by it and a line through each doorway is not; a block given a quarter turn takes its walls and room lamps round with it (%s); a room that asks for a lamp in each of 2 side rooms gets %d lamps, the hung one at %.1f m%s" % [
+			inner["buildings"], inner["walls"], inner["doors"], "yes" if inner["turned"] else "NO", inner["lamps"], inner["hung"], "" if inner["wrong"].is_empty() else "; wrong: " + "; ".join(inner["wrong"].slice(0, 5))],
+		inner["wrong"].is_empty() and inner["buildings"] >= 1 and inner["walls"] >= 3 and inner["doors"] >= 2 and inner["turned"] and inner["lamps"] == 3 and absf(inner["hung"] - 1.5) < 0.01)
+	var furn := _furniture_checks()
+	_check("rooms are furnished: %d things have models of their own (%s); each model stands on its own zero and is the size its file says, and a live one is solid as one box round its middle (%d looked at); in the map's blocks %d rooms hold %d modelled things of %d kinds, every one stood on its floor%s" % [
+			furn["models"], ", ".join(furn["names"]), furn["live"], furn["rooms"], furn["things"], furn["kinds"].size(), "" if furn["wrong"].is_empty() else "; wrong: " + "; ".join(furn["wrong"].slice(0, 6))],
+		furn["wrong"].is_empty() and furn["models"] >= 12 and furn["rooms"] >= 15 and furn["things"] >= 150 and furn["kinds"].size() >= 12 and furn["live"] >= 1)
+	var at: Dictionary = aircraft_test
+	var built: Dictionary = at.get("built", {})
+	var glide: Dictionary = at.get("glide", {})
+	_check("aircraft are vehicles whose file has \"flight\": the light aircraft is built with %d wheels on the ground, %d moving parts (propeller, elevator, rudder, two ailerons), %d blades that become a blur, no damping but its own (%.2f), a camera %.0f m behind and no radio; its engine is a sound set of its own with no gears (revs %s at full throttle standing, at speed, and shut; the car set is still first: %s); there are keys for the stick; %d stand at each hangar block; the instruments are hidden on foot; let go at 45 m/s with nobody in it, in 3 s it went %.0f m and fell %.1f m (a thing with no wing falls 44), wings within %.1f degrees of level, lift %.2f of its weight; seen here: %s" % [
+			int(built.get("wheels", 0)), int(built.get("moving_parts", 0)), int(built.get("blades", 0)), float(built.get("damping", -1.0)), float(built.get("chase", 0.0)), at.get("revs", []), at.get("first_set", "?"),
+			int(at.get("parked", 0)), float(glide.get("went", 0.0)), float(glide.get("fell", 99.0)), absf(float(glide.get("bank", 99.0))), float(glide.get("lift", 0.0)), _aircraft_seen()],
+		at.get("def", false) and int(built.get("wheels", 0)) == 3 and int(built.get("moving_parts", 0)) == 5 and int(built.get("blades", 0)) >= 1 and built.get("blur", false) and is_zero_approx(float(built.get("damping", -1.0)))
+		and is_equal_approx(float(built.get("chase", 0.0)), 13.0) and built.get("sound", "") == "base:plane" and built.get("radio", true) == false
+		and at.get("sound_files", false) and at.get("revs", []).size() == 3 and at["revs"][0] > 2300 and at["revs"][0] < 2500 and at["revs"][1] > at["revs"][0] + 200 and at["revs"][2] < 800 and int(at.get("gear", 9)) == 0
+		and at.get("first_set", "") == "base:car" and at.get("keys", false) and int(at.get("parked", 0)) == 3 and at.get("readout_hidden", false)
+		and not glide.is_empty() and float(glide["fell"]) < 20.0 and float(glide["fell"]) > -10.0 and float(glide["went"]) > 100.0 and absf(float(glide["bank"])) < 3.0 and float(glide["lift"]) > 0.7 and not glide["stalled"] and glide["controls"] == Vector3.ZERO
+		and _aircraft_seen().contains("controls=(2.0, 2.0, -1.0) propeller=blur elevator=0.20 aileron_l=-0.09 aileron_r=0.09"))
+	var air := _radio_checks()
+	_check("radio stations are folders of audio in a mod: %d stations, %d tracks, %.0f s of music read in %d ms; each plays its tracks round the clock in order, and a shuffled station takes a different order each time round (%s)" % [air["stations"], air["tracks"], air["seconds"], air["ms"],
+			" ".join(["in_order", "wraps", "shuffles", "no_repeat"].map(func(k): return "%s %s" % [k, "yes" if air[k] else "NO"]))],
+		air["stations"] >= 2 and air["tracks"] >= 4 and air["unread"] == 0 and air["shortest"] > 10.0 and air["in_order"] and air["wraps"] and air["shuffles"] and air["no_repeat"])
+	var on_air: Dictionary = air["on_air"]
+	_check("a station can talk between its songs: Claude Radio is %d songs and %d lines from its host, taking turns, %.1f minutes round (the lines run %.0f to %.0f s)" % [
+			on_air["songs"], on_air["lines"], on_air["minutes"], on_air["shortest_line"], on_air["longest_line"]],
+		on_air["found"] and on_air["songs"] >= 8 and on_air["lines"] == on_air["songs"] and on_air["turns"] and on_air["minutes"] > 25.0 and on_air["minutes"] < 35.0
+			and on_air["shortest_line"] > 15.0 and on_air["longest_line"] < 50.0)
+	var bot_radio: Dictionary = combat_test.get("bot_radio", {})
+	_check("a car's radio comes on when a player first gets in, the driver can retune it, and nobody else can (the bot's car: %s; refused %d)" % [bot_radio, radio.stats["refused"]],
+		radio.stations.has(str(bot_radio.get("left_on", ""))) and bot_radio.get("left_on", "") != bot_radio.get("own", "") and radio.stats["tunes"] >= 2 and radio.stats["refused"] >= 1)
+	var cs := _car_sound_sums()
+	_check("car sounds are files in a mod: %d set, engine, tyre and horn loops and %d crashes read in %d ms; over a run up to speed and back the gearbox changes up %d times, the revs falling each time (%s), stay between idle and the red line, and come back to first at idle; knocks of 3.6, 9 and 20 m/s pick crash sounds %s" % [
+			cs["sets"], cs["crashes"], cs["ms"], cs["shifts"], ", ".join(cs["drops"].map(func(d): return "%d to %d" % [d[0], d[2] if d.size() > 2 else -1])), cs["picks"]],
+		int(cs["sets"]) >= 1 and cs["files"] and cs["loops"] and int(cs["crashes"]) == 3 and int(cs["shifts"]) == 3 and cs["drops"].all(func(d): return d.size() > 2 and d[2] < d[0] * 0.8)
+		and cs["in_range"] and int(cs["top_gear"]) == 3 and int(cs["back_to"]) == 0 and cs["idle_again"] and cs["picks"] == [0, 1, 2])
+	var snd: Dictionary = combat_test.get("car_sound", {})
+	var voice: Dictionary = snd.get("voice", {})
+	var bot_sound_car = combat_test.get("bot_sound_car")
+	_check("a driven car is heard: its engine is playing at %d rpm (idle %d) in gear %d, pitch %.2f, after two seconds with its foot down; its horn sounds for the moment the game asks and stops; a knock plays the light crash once (%s, %d heard of 2 sent together); a parked car is silent; and the host hears a guest's horn, which stops when the guest gets out (%d cars heard at once)" % [
+			voice.get("rpm", 0.0), snd.get("idle", 0.0), int(voice.get("gear", -1)) + 1, voice.get("pitch", 0.0), snd.get("crash", {}), snd.get("crashes", 0), snd.get("heard", 0)],
+		voice.get("engine", false) and float(voice["rpm"]) > float(snd["idle"]) + 300.0 and voice["set"] == car_sound.first_set and snd["horn_on"] and snd["horn_off"]
+		and int(snd["crash"].get("sound", -1)) == 0 and int(snd["crashes"]) == 1 and int(snd["parked"]) == 0
+		and combat_test.get("bot_horn", false) and is_instance_valid(bot_sound_car) and not bot_sound_car.horn)
+	var mp: Dictionary = _map_test()
+	_check("the map is painted from the town's own files: %dx%d, %d blocks of land, %d streets, %d buildings, in %d ms; a street, a main road, a building and the sea are each their colour on it (%s); a place in the world and its place on the picture agree; a waypoint is set and cleared with its events (%s); a mark follows a thing and goes when it does (%s); the other players are marked unless the rule says not (%s)" % [
+			mp["size"].x, mp["size"].y, mp["land"], mp["roads"], mp["buildings"], mp["ms"], mp["colours"], mp["waypoint"], mp["marks"], mp["players"]],
+		mp["size"].x >= 512 and int(mp["land"]) >= 50 and int(mp["roads"]) >= 50 and int(mp["buildings"]) >= 100 and not mp["colours"].has(false)
+		and mp["there_and_back"] and not mp["waypoint"].has(false) and mp["marks"] == [1, 0] and mp["players"][0] == players.get_child_count() - 1 and mp["players"][1] == 0)
+	var hw: Dictionary = _high_water_test()
+	var high_water: Dictionary = hw["water"]
+	var hw_level: float = hw["level"]
+	var hw_mid: Vector3 = hw["mid"]
+	var hw_deep: float = hw["deep"]
+	var hw_low_rim: float = hw["low_rim"]
+	var hw_cells: Dictionary = hw["cells"]
+	var highest: float = hw["highest"]
+	var summit_block: String = hw["summit_block"]
+	var hw_sheet: Node = city.get_node_or_null("Water2")
+	_check("water stands above the sea where the map says: %s at %.0f m in %d blocks, %.0f m deep at its deepest, drawn (%s), the land round it nowhere less than %.1f m above it; water_at() gives %.0f there and %.0f at the first block; the highest ground on the map is %.0f m, and the summit block stands on it ('%s')" % [
+			high_water.get("name", "none"), hw_level, hw_cells.size(), hw_deep, hw_sheet != null, hw_low_rim, city.water_at(hw_mid.x, hw_mid.z), city.water_at(0.0, 0.0), highest, summit_block],
+		hw_cells.size() >= 4 and hw_level > city.water_level + 10.0 and hw_deep > 5.0 and hw_sheet != null and hw_low_rim >= 1.0
+		and absf(city.water_at(hw_mid.x, hw_mid.z) - hw_level) < 0.01 and absf(city.water_at(0.0, 0.0) - city.water_level) < 0.01 and highest >= 100.0 and summit_block == "base:summit")
+	var om: Dictionary = mp.get("own_marks", {})
+	_check("things put themselves on the map from their own files, and the map marks more: a patrol car is in the group (%s), not marked for someone the police do not want (%d), marked for someone they do (%d, %s); the car a player last drove is marked while it stands empty (%d, kept on the corner map's rim %s) and not once someone else has it (%d); a column of light stands at the waypoint, its foot in the ground, goes with the rule or the waypoint and comes back (%s)" % [
+			om.get("in_group", "?"), om.get("unwanted", -1), om.get("wanted", -1), om.get("wanted_colour", "?"), om.get("parked", -1), om.get("parked_edge", "?"), om.get("taken", -1), mp.get("beam", "?")],
+		om.get("in_group", false) and int(om["unwanted"]) == 0 and int(om["wanted"]) == 1 and om["wanted_colour"] == "5b8cff" and int(om["parked"]) == 1 and om["parked_edge"] and int(om["taken"]) == 0
+		and mp.get("beam", []) == [true, true, true, true, true])
+	var rt: Dictionary = mp["route"]
+	_check("the way by road is worked out from the road list: from the middle of town to a far corner it has %d points, each step one stretch of road (%s), starting and ending on the roads nearest the two places (%s); the quickest way is %.0f m, the shortest %.0f m, a straight line %.0f m; two places on one stretch are joined straight along it (%s); found in %.1f ms" % [
+			rt["points"], rt["joined"], rt["ends"], rt["quick"], rt["short"], rt["crow"], rt["one_stretch"], float(mp["route_usec"]) / 1000.0],
+		rt["joined"] and rt["ends"] and rt["short"] >= rt["crow"] and rt["quick"] >= rt["short"] - 0.01 and rt["quick"] < rt["crow"] * 2.2 and rt["one_stretch"] and int(mp["route_usec"]) < 50000)      # (about 15 ms on the wide map; the limit is for a mistake that makes it several times slower, not for a busy machine)
+	var hf: Dictionary = combat_test.get("hurt_felt", {})
+	var hf_ok := false
+	if hf.has("bleeding"):
+		var e_right: Array = hf["right"]["edges"]
+		var e_front: Array = hf["front"]["edges"]
+		var e_behind: Array = hf["behind"]["edges"]
+		var e_none: Array = hf["nowhere"]["edges"]
+		hf_ok = (int(hf["shots"]["felt"]) >= 2 and int(hf["shots"]["heard"]) >= 2 and hf["shots"]["known"] and float(hf["shots"]["off"]) >= 0.0 and float(hf["shots"]["off"]) < 3.0
+			and ["right", "front", "behind", "nowhere", "bleeding"].all(func(k): return int(hf[k]["messages"]) == 1)
+			and ["right", "front", "behind", "nowhere"].all(func(k): return int(hf[k]["sounds"]) == 1) and int(hf["bleeding"]["sounds"]) == 0
+			and is_equal_approx(hf["right"]["amount"], 6.0) and is_equal_approx(hf["front"]["amount"], 12.0) and is_equal_approx(hf["bleeding"]["amount"], 2.0)
+			and hf["right"]["side"].distance_to(Vector2(1, 0)) < 0.05 and hf["front"]["side"].distance_to(Vector2(0, 1)) < 0.05 and hf["behind"]["side"].distance_to(Vector2(0, -1)) < 0.05
+			and e_right[1] > e_right[0] + 0.15 and e_right[1] > e_right[2] + 0.15 and e_front[2] > e_front[3] + 0.15 and e_behind[3] > e_behind[2] + 0.05 and e_behind[2] > e_behind[0] + 0.05 and e_behind[2] < e_front[2]
+			and not hf["nowhere"]["known"] and e_none[0] == e_none[1] and e_none[1] == e_none[2] and e_none[2] == e_none[3] and e_none[0] > 0.1
+			and hf["bleeding"]["quiet"] and not hf["nowhere"]["quiet"] and float(hf["fading"]) > 0.4 and float(hf["fading"]) < 0.85)
+	_check("a player who is hurt is told so on their own machine, and from which side: the guest's two pistol shots were felt (%s), from where the guest stood (%s m off); harm from the right lights the right edge %s, from in front the top %s, and from behind a moment later the bottom, with what is left of the top %s (left, right, top, bottom); three hurts in one tick come as %s message of %s; harm from nowhere lights all four alike %s; each has a sound but bleeding (%s), which is a soft pulse; the flash is at %s of its strength 0.18 s on" % [
+			hf.get("shots", {}).get("felt", "?"), hf.get("shots", {}).get("off", "?"), hf.get("right", {}).get("edges", "?"), hf.get("front", {}).get("edges", "?"), hf.get("behind", {}).get("edges", "?"),
+			hf.get("front", {}).get("messages", "?"), hf.get("front", {}).get("amount", "?"), hf.get("nowhere", {}).get("edges", "?"), hf.get("bleeding", {}).get("sounds", "?"), hf.get("fading", "?")],
+		hf_ok)
+	if not hf_ok:
+		print("AUTOTEST hurt, as measured: ", hf)
+	var guest_stances: Array = _stances_seen.filter(func(s): return s[0] != 1)
+	print("AUTOTEST a guest's stances as they arrived here (ms since this copy started): ", guest_stances.map(func(s): return "%d '%s'" % [s[3], s[1]]))
+	_check("a guest's climb is seen here: its stance arrived and its body took the pose, then let it go (%s)" % [guest_stances.map(func(s): return "'%s' pose '%s'" % [s[1], s[2]])],
+		guest_stances.size() >= 2 and guest_stances[0][1] == "climb" and guest_stances[0][2] == "climb" and guest_stances[1][1] == "" and guest_stances[1][2] != "climb")
+	_check("a guest's guard is seen here: put up on its own machine as the right mouse button does it, its stance arrived and its body took the block, then let it go (%s)" % [
+			guest_stances.slice(2, 4).map(func(s): return "'%s' pose '%s'" % [s[1], s[2]])],
+		guest_stances.size() >= 4 and guest_stances[2][1] == "block" and guest_stances[2][2] == "block" and guest_stances[3][1] == "" and guest_stances[3][2] != "block")
+	var guest_swims: Array = _swims_seen.filter(func(s): return s[0] != 1)
+	var swim_tilt := float(Movement.conf()["swim"]["tilt"])
+	_check("a guest's swim is seen here: its stance arrived, its body took the pose and lay forward (%s; lying %s rad of %.2f), then stood again; and its claim to be drowning on dry land was refused (taken %d, refused %d)" % [
+			guest_stances.slice(4, 6).map(func(s): return "'%s' pose '%s'" % [s[1], s[2]]), guest_swims.map(func(s): return snappedf(-float(s[1]), 0.01)), swim_tilt, combat.drowned["taken"], combat.drowned["refused"]],
+		guest_stances.size() >= 6 and guest_stances[4][1] == "swim" and guest_stances[4][2] == "swim" and guest_stances[5][1] == "" and guest_stances[5][2] != "swim"
+			and guest_swims.size() == 1 and absf(float(guest_swims[0][1]) + swim_tilt) < 0.05 and int(guest_swims[0][2]) == 1 and combat.drowned["taken"] == 0 and combat.drowned["refused"] >= 1)
+	var guest_low: Array = _crouches_seen.filter(func(s): return s[0] != 1)
+	var guest_fell: Array = _falls_seen.filter(func(s): return s[0] != 1)
+	var low_conf: Dictionary = Movement.conf()["crouch"]
+	var fall_conf: Dictionary = Movement.conf()["fall"]
+	var drop_speed := sqrt(2.0 * 9.8 * 6.5)
+	var later_stances: Array = guest_stances.slice(6).map(func(s): return str(s[1]))
+	_check("a guest's crouch is seen here as a shorter body with its legs folded (%s m tall, legs '%s', chest %s m up), and its fall of 6.5 m, which only its own machine knew of, was charged by the host from what the host saw of it: %s m/s (it was %.2f), %s health; its stances after the swim: %s" % [
+			guest_low.map(func(s): return snappedf(float(s[1]), 0.01)), guest_low.map(func(s): return s[2]), guest_low.map(func(s): return snappedf(float(s[3]), 0.01)),
+			guest_fell.map(func(s): return snappedf(float(s[1]), 0.01)), drop_speed, guest_fell.map(func(s): return snappedf(float(s[2]), 0.1)), later_stances],
+		guest_low.size() == 1 and is_equal_approx(float(guest_low[0][1]), float(low_conf["height"])) and str(guest_low[0][2]) == str(low_conf["pose"]) and absf(float(guest_low[0][3]) - float(low_conf["body_at"])) < 0.02
+			and guest_fell.size() == 1 and absf(float(guest_fell[0][1]) - drop_speed) < 1.5 and float(guest_fell[0][2]) > 3.0
+			and later_stances == ["crouch", "", "fall", "land", ""])
+	var hs: Dictionary = combat_test.get("hit_seen", {})
+	var own_ways := ["right", "front", "behind"].all(func(k): return hf.has(k) and int(hf[k]["shown"]) == 1 and int(hf[k]["voiced"]) == 0 and hf[k]["flinch_way"].distance_to(Vector3(hf[k]["away"].x, 0.0, hf[k]["away"].z).normalized()) < 0.05)
+	_check("someone who is hit is seen and heard to be, on every machine: the guest's body flinched away from a scratch from one side (shown %s, leaning %s, %s m from where it was said to come from) and was heard (%s, at its own pitch %s); two hits in one tick were %s to look at, and it was not heard twice in a third of a second (%s); the host's own body leans away from each blow and leaves the sound to the hurt view (%s); harm from nowhere leans it straight back; bleeding shows nothing (%s)" % [
+			hs.get("scratch", "?"), hs.get("way", "?"), hs.get("from_off", "?"), hs.get("voiced", "?"), hs.get("pitch", "?"), hs.get("two_in_a_tick", "?"), hs.get("again", "?"), own_ways, hf.get("bleeding", {}).get("shown", "?")],
+		hs.get("scratch", 0) == 1 and hs["flinched"] and hs["voiced"] and hs["way"].distance_to(Vector3(-1, 0, 0)) < 0.05 and float(hs["from_off"]) < 0.05
+			and float(hs["pitch"]) >= 0.86 and float(hs["pitch"]) <= 1.2 and hs["two_in_a_tick"] == 1 and hs["again"] and hs["flinches"] == 2 and own_ways
+			and int(hf["nowhere"]["shown"]) == 1 and hf["nowhere"]["flinch_local"].distance_to(Vector3(0, 0, -1)) < 0.05 and int(hf["bleeding"]["shown"]) == 0)
+	_check("empty hands punch: the weapon marked bare_hands is what they use (%s), and the host lets a player with nothing selected use it" % combat.bare,
+		combat.bare == "base:fists" and combat_test.get("bare_punch", false))
+	var fr: Dictionary = combat_test.get("fight_or_run", {})
+	_check("someone a player punches fights or runs: one who hits back goes after them (%s), one who does not runs (%s), and a bullet makes nobody fight (%s); %d of 400 people are ones who hit back; a person seen with fists up is seen so by everyone (see SYNC fists)" % [
+			fr.get("reactions", [[]])[0], fr.get("reactions", [[], []])[1], fr.get("reactions", [[], [], []])[2], fr.get("of_400", 0)],
+		fr.get("reactions", []) == [[true, false], [false, true], [false, false]] and int(fr.get("events", 0)) == 1 and int(fr["of_400"]) > 80 and int(fr["of_400"]) < 160)
+	var po: Dictionary = combat_test.get("put_out", {})
+	_check("taking a car the game is driving puts its driver out on the road: the same person (at the wheel %s, on the road %s), %.1f m from the car on the driver's side, down and limp, then up and %.1f m away, with a pavement of %d corners to walk once calm; the taker is at the wheel (%s)" % [
+			po.get("before", "?"), po.get("now", "?"), po.get("beside", -1.0), po.get("ran", -1.0), po.get("path", 0), po.get("at_wheel", "?")],
+		po.get("found", false) and int(po["by"]) == 1 and int(po["at_wheel"]) == 1 and po["now"].size() == 3 and ["shirt", "skin", "hair"].all(func(r): return po["now"][r] == po["before"].get(r))
+		and po["beside"] < 2.6 and po["side"] > 0.8 and po["down"] and po["limp"] and po["up"] and po["ran"] > 6.0 and int(po["path"]) >= 3)
+	var bpo: Dictionary = combat_test.get("bot_put_out", {})
+	_check("a guest standing at the driver's door takes a driven car, and the driver lands there unhurt and is not flung: put out by player %s, %.1f m from the car on the driver's side, never faster than %.1f m/s or higher than %.1f m, health %s" % [
+			bpo.get("by", "?"), bpo.get("from_car", -1.0), bpo.get("top_speed", -1.0), bpo.get("top_height", -1.0), bpo.get("health", "?")],
+		int(bpo.get("by", 1)) == int(combat_test.get("bot_id", -2)) and bpo["from_car"] < 2.6 and bpo["side"] > 0.8 and bpo["top_speed"] < 6.0 and bpo["top_height"] < 2.2 and not bpo["dead"] and bpo["health"] >= 99.0)
+	var tw: Dictionary = combat_test.get("turner_wheel", {})
+	var sweep: Dictionary = combat_test.get("turner_sweep", {})
+	_check("the steering wheel turns with the steering and the driver's hands stay on it: a car at full left lock has its wheel turned %.0f degrees, the top of the rim %.2f m to the left, shared as %s of 8 steps; from lock to lock (%d positions) the wrists are never more than %.4f m off the hands, the upper arms %.4f m off their length, with %.3f m of reach to spare; the driver's eyes are at %s" % [
+			rad_to_deg(float(tw.get("angle", 0.0))), tw.get("top", Vector3.ZERO).x, combat_test.get("turner_steer", "?"), sweep.get("steps", 0), sweep.get("off_hand", 9.0), sweep.get("off_length", 9.0), sweep.get("spare", -9.0), combat_test.get("turner_eye", "?")],
+		tw.get("has_wheel", false) and int(tw.get("arms", 0)) == 2 and absf(float(tw["angle"]) - deg_to_rad(75.0)) < 0.02 and tw["top"].x > 0.1 and int(combat_test.get("turner_steer", 0)) == 8
+		and int(sweep["steps"]) == 41 and sweep["off_hand"] < 0.002 and sweep["off_length"] < 0.002 and sweep["spare"] > 0.005
+		and combat_test["turner_eye"].distance_to(Vector3(0.38, 1.37, 0.22)) < 0.01)
+	var wheel := _drivers_seen()
+	var bot_drove: Dictionary = combat_test.get("bot_seen_driving", {})
+	_check("someone is seen at the wheel: %d vehicle files name a driver (a model of %d triangles); %d cars the game drives show one in colours from the lists, %d parked ones show nobody; the bot was seen driving in its own shirt (%s)" % [wheel["files"], wheel["triangles"], wheel["game"], wheel["empty"], bot_drove.get("colors", {}).get("shirt", "?")],
+		wheel["files"] >= 4 and wheel["broken"].is_empty() and wheel["triangles"] > 60 and wheel["triangles"] <= 300 and wheel["game"] >= 2 and wheel["empty"] >= 1
+		and wheel["wrong"].is_empty() and wheel["off_list"].is_empty()
+		and int(bot_drove.get("who", -1)) == int(combat_test.get("bot_id", -2)) and bot_drove.get("colors", {}).get("shirt", "?") == combat_test.get("bot_shirt", "!"))
+	if not (wheel["wrong"].is_empty() and wheel["off_list"].is_empty() and wheel["broken"].is_empty()):
+		print("DRIVERS wrong: %s; off the lists: %s; broken files: %s" % [wheel["wrong"], wheel["off_list"], wheel["broken"]])
+	var grip := _guns_in_hand()
+	_check("every gun is a model from its mod, low poly (the biggest %d triangles), held in the figure's hand with a pose from data; a player says where its muzzle is" % grip["triangles"],
+		grip["guns"] >= 3 and grip["held"] == grip["guns"] and grip["posed"] == grip["guns"] and grip["muzzles"] == grip["guns"] and grip["emptied"]
+		and grip["no_pose"].is_empty() and grip["aims"] >= 2 and grip["kicks"] >= 3 and combat.weapons["base:fists"].has("strike_pose")
+		and grip["triangles"] > 40 and grip["triangles"] <= 200 and local_player() != null and local_player().has_method("muzzle"))
+	# The look: one shared material everywhere, and rules that switch the old-console style.
+	var old_style := 0
+	var meshes := find_children("*", "MeshInstance3D", true, false)
+	for mi in meshes:
+		if mi.material_override is BaseMaterial3D:
+			old_style += 1
+		elif mi.material_override == null and mi.mesh != null:      # an imported model: every surface must be converted
+			for i in mi.mesh.get_surface_count():
+				if not (mi.get_surface_override_material(i) is ShaderMaterial):
+					old_style += 1
+	# Models made in Blender load straight from the mod folder, in parts, coloured by role.
+	var person: Node3D = Mods.model(Mods.dir_of("base").path_join("models/person.glb"))
+	var part_names: Array = []
+	if person:
+		for part in person.find_children("*", "MeshInstance3D", true, false):
+			part_names.append(str(part.name))
+		person.free()
+	_check("the person model loads from the mod folder in separate parts (11 of the body, 6 pieces of hair, hat and beard)", part_names.size() == 17 and part_names.has("head") and part_names.has("thigh_l") and part_names.has("forearm_r") and part_names.has("hair_long") and part_names.has("beard"))
+	var me_figure: Node3D = local_player().figure
+	_check("players wear it, coloured by role", me_figure != null and me_figure.roles.has("shirt") and me_figure.roles.has("skin") and me_figure.parts.has("upper_arm_r"))
+	_check("pedestrians wore it too", combat_test.get("npc_has_figure", false))
+	_check("every object uses the shared look material", meshes.size() > 50 and old_style == 0)
+	var snap_on: float = Look.state()["snap"]
+	Rules.set_value("base:retro_wobble", 2.0)
+	var snap_coarse: float = Look.state()["snap"]
+	Rules.set_value("base:retro_look", false)
+	var snap_off: float = Look.state()["snap"]
+	Rules.set_value("base:retro_look", true)
+	Rules.set_value("base:retro_wobble", 1.0)
+	_check("retro rules set, coarsen and switch off the corner wobble", is_equal_approx(snap_on, 240.0) and is_equal_approx(snap_coarse, 120.0) and snap_off == 0.0 and is_equal_approx(Look.state()["snap"], 240.0))
+	var with_sound := 0
+	for id in combat.order:
+		if Mods.sound(str(combat.weapons[id]["mod_dir"]).path_join(str(combat.weapons[id].get("sound", "")))) != null:
+			with_sound += 1
+	_check("weapon sounds load straight from the mod folder", with_sound == combat.order.size())
+	_check("damage hurt a pedestrian without killing it", combat_test.get("npc_hurt", false))
+	_check("more damage killed it", combat_test.get("npc_dead", false))
+	_check("a car takes a scratch, then enough damage wrecks it", combat_test.get("car_survives_a_scratch", false) and combat_test.get("car_wrecked", false))
+	# Two pistol shots at 25 each: 50 off through the body, less through a limb (0.6 or 0.7 of it).
+	var after_two := float(combat_test.get("host_health_after_two_shots", 0.0))
+	_check("bot's two pistol shots hit the host's player", after_two > 45.0 and after_two < 71.0 and combat.stats["hits"] >= 3)
+	_check("a hit lands on the body part nearest to it", combat_test.get("hit_finds_part", []) == ["head", "forearm_l", "torso"])
+	_check("a limb takes some damage before it comes off", combat_test.get("limb_holds_at_first", false))
+	_check("enough damage severs it, leaves a loose piece, and it bleeds", combat_test.get("limb_severed", false) and int(combat_test.get("debris", 0)) >= 1)
+	_check("fists and the gore rule switched off do not sever", combat_test.get("no_sever_when_off", false))
+	_check("a head shot counts double; losing the head kills", combat_test.get("head_shot_counts_double", false) and combat_test.get("losing_head_kills", false))
+	_check("losing a leg fells a pedestrian for good and they bleed", combat_test.get("leg_loss_fells_and_bleeds", false))
+	_check("a pedestrian that is down is limp: every limb it still has hangs loose", combat_test.get("fallen_is_limp", false))
+	_check("a cut limb leaves a capped stump", combat_test.get("stump_capped", false))
+	var people := _people_differ()
+	print("AUTOTEST people ", people)
+	_check("people differ: %d hair styles, heights %.2f to %.2f, widths %.2f to %.2f over 200 of them" % [people["styles"], people["shortest"], people["tallest"], people["slightest"], people["broadest"]], people["styles"] >= 6 and people["rarest"] >= 4 and people["shortest"] < 0.95 and people["tallest"] > 1.05 and people["slightest"] < 0.94 and people["broadest"] > 1.12 and people["bearded"] > 15 and people["bearded"] < 80)
+	_check("a person wears one hair piece, which is decoration and not a part to hit", people["one_piece"] and people["not_a_part"] and people["sized"])
+	var limp_body = combat_test.get("limp_body")
+	var limp_ok: bool = is_instance_valid(limp_body) and limp_body.dead and limp_body.limp and limp_body._limp.bodies.size() == 9
+	var limp_low := INF
+	if limp_ok:
+		for part_name in limp_body._limp.bodies:
+			var b: RigidBody3D = limp_body._limp.bodies[part_name]
+			limp_low = minf(limp_low, b.global_position.y - city.surface(b.global_position.x, b.global_position.z))
+	_check("a dead pedestrian stays limp where it fell, limbs on the ground not through it (lowest %.2f m)" % limp_low, limp_ok and limp_low > -0.2 and limp_low < 1.0)
+	_check("a player loses a hand and cannot fire", combat_test.get("player_limb", false))
+	_check("a full heal puts it back", combat_test.get("full_heal_restores", false))
+	_check("cars wear the modelled body, wheels on the suspension", combat_test.get("car_model", false))
+	_check("a hit on a car finds the door, the lamp, the roof", combat_test.get("car_hit_finds_part", []) == ["door_fl", "headlight_r", "chassis"])
+	_check("vehicle damage rule off keeps a car whole", combat_test.get("car_whole_when_rule_off", false))
+	_check("enough damage takes a door off, and the door soaks up part of it", combat_test.get("car_door_off", false))
+	_check("a crash strips the nose in order (bumper, then lamps) and leaves the rest alone", combat_test.get("crash_ok", false))
+	print("AUTOTEST pickup ", combat_test.get("pickup", {}))
+	_check("the pickup stands on its four wheels in its modelled body", combat_test.get("pickup_ok", false))
+	_check("a crate dropped in the pickup's bed stays in it", combat_test.get("pickup_carries", false))
+	print("AUTOTEST van ", combat_test.get("van", {}))
+	_check("the van stands level on its four wheels in its modelled body, a little over two metres tall", combat_test.get("van_ok", false))
+	_check("every part a vehicle's data names is in its model", combat_test.get("vehicle_parts_ok", false))
+	_check("a parked car nearby is not damaged by it", combat_test.get("parked_car_untouched", false))
+	_check("gore rules loaded", Mods.rules.has("base:gore") and Mods.rules.has("base:bleeding"))
+	var shot_crate := find_entity("base:crate", ground(Vector3(34, 0.5, 30)), 8.0)
+	var shoved: float = Vector2(shot_crate.position.x - 34.0, shot_crate.position.z - 30.0).length() if shot_crate else 0.0
+	print("AUTOTEST shot crate moved ", shoved)
+	_check("bot's shot shoved a crate without breaking it", shoved > 0.3)
+	_check("a pedestrian near a gunshot runs away from it", combat_test.get("npc_fled", false))
+	_check("a shot at a car reaches its driver, weakened", is_equal_approx(float(combat_test.get("driver_health", 0.0)), 65.0))
+	_check("a car at speed hurts and throws a player on foot", float(combat_test.get("run_over_health", 100.0)) < 95.0 and float(combat_test.get("run_over_thrown", 0.0)) > 0.5)
+	_check("a patrol car with a clear view fires", combat_test.get("police_fired", false))
+	_check("a player with no health left dies", combat_test.get("guest_died", false))
+	_check("and comes back at the start with full health", combat_test.get("guest_back", false))
+	for ev in ["prop_grabbed", "prop_released", "vehicle_entered", "vehicle_exited", "entity_removed", "props_welded", "weapon_fired", "player_hurt", "player_killed", "player_respawned", "npc_hurt", "npc_killed", "vehicle_wrecked", "npc_scared", "player_run_over", "limb_severed", "vehicle_crashed", "vehicle_part_lost"]:
+		_check("event fired: " + ev, int(c.get(ev, 0)) >= 1)
+
+
+## A house in a block that follows the land sits within a metre of the ground under it.
+## Every building of a block stands as high above the ground where it is as its block file
+## says (0 for nearly all of them; a boulder is sunk in a little, a gallery is up a mast).
+## Tried on one block in twenty across the whole map.
+func _on_slope_ok() -> bool:
+	var tried := 0
+	var seen := 0
+	for k in city.cells:
+		var cell: Dictionary = city.cells[k]
+		if cell["level"] or cell["block"].get("buildings", []).is_empty():
+			continue
+		seen += 1
+		if seen % 20 != 1:
+			continue
+		var given: Dictionary = {}           # a building's id -> the height its block file gives it
+		for b in cell["block"]["buildings"]:
+			given[str(b.get("id", "building"))] = float(b.get("pos", [0, 0, 0])[1])
+		var o: Vector3 = city.origin(k)
+		for b in city._on_land(k)["buildings"]:
+			var id := str(b.get("id", "building"))
+			if not given.has(id):
+				id = id.substr(0, id.rfind("_"))      # (a piece of a long wall: "wall_3" is part of "wall")
+			var want: float = city.height(o.x + b["pos"][0], o.z + b["pos"][2]) + float(given.get(id, 0.0))
+			if absf(o.y + b["pos"][1] - want) > 0.01:
+				print("NOT ON THE GROUND: ", cell["block_id"], " ", k, " ", b.get("id"), " ", o.y + b["pos"][1] - want)
+				return false
+		tried += 1
+	return tried >= 10
+
+
+## What the built blocks' buildings are wearing (see core/building_detail.gd).
+## A second kind of car: a pickup. It stands on its wheels, and what is dropped in its bed
+## stays there. Also checks that every vehicle's data names only parts its model has.
+func _pickup_test() -> void:
+	var truck: Node3D = _server_spawn({"id": "base:pickup", "xform": Transform3D(Basis(), ground(Vector3(64, 0.5, 44))), "transient": true})
+	if truck == null:
+		return
+	await get_tree().create_timer(1.2).timeout
+	var load_at: Vector3 = truck.global_transform * Vector3(0, 1.5, -1.35)
+	var cargo: Node3D = _server_spawn({"id": "base:crate", "xform": Transform3D(Basis(), load_at), "transient": true})
+	await get_tree().create_timer(1.8).timeout
+	var in_bed: Vector3 = truck.global_transform.affine_inverse() * cargo.global_position
+	var listed := 0
+	var missing: Array = []
+	for id in Mods.defs:                   # every vehicle's data must name parts its model really has
+		var vdef: Dictionary = Mods.defs[id]
+		if vdef["kind"] != "vehicle" or not vdef.has("figure"):
+			continue
+		var probe: Node3D = load("res://core/figure.gd").new()
+		if probe.build(str(vdef["figure"])):
+			var fdef: Dictionary = probe.def
+			var names: Array = fdef.get("parts", {}).keys() + fdef.get("wheels", {}).keys()
+			for side in fdef.get("crash", {}):
+				names.append_array(fdef["crash"][side])
+			for part_name in names:
+				listed += 1
+				if not probe.parts.has(part_name):
+					missing.append("%s: %s" % [id, part_name])
+		else:
+			missing.append("%s: no model" % id)
+		probe.free()
+	combat_test["pickup"] = {"parts": truck.figure.parts.size() if truck.figure else 0, "height": snappedf(truck.global_position.y - city.surface(truck.global_position.x, truck.global_position.z), 0.01),
+		"tilt": snappedf(rad_to_deg(truck.global_basis.y.angle_to(Vector3.UP)), 0.1), "crate_in_bed": [snappedf(in_bed.x, 0.01), snappedf(in_bed.y, 0.01), snappedf(in_bed.z, 0.01)],
+		"parts_listed": listed, "parts_missing": missing}
+	combat_test["pickup_ok"] = truck.figure != null and truck.figure.parts.size() == 17 and truck._wheels.size() == 4 and absf(truck.global_position.y - city.surface(truck.global_position.x, truck.global_position.z)) < 0.25 and truck.global_basis.y.angle_to(Vector3.UP) < 0.1
+	# A third kind: a van. It stands level on its wheels in its modelled body, and is as tall as it should be.
+	var van: Node3D = _server_spawn({"id": "base:van", "xform": Transform3D(Basis(), ground(Vector3(71, 0.5, 44))), "transient": true})
+	if van != null:
+		await get_tree().create_timer(1.5).timeout
+		var top := 0.0
+		if van.figure:
+			for mesh in van.figure.find_children("*", "MeshInstance3D", true, false):
+				var box: AABB = (mesh as MeshInstance3D).global_transform * (mesh as MeshInstance3D).get_aabb()
+				top = maxf(top, box.end.y - city.surface(van.global_position.x, van.global_position.z))
+		combat_test["van"] = {"parts": van.figure.parts.size() if van.figure else 0, "wheels": van._wheels.size(), "tall": snappedf(top, 0.01),
+			"tilt": snappedf(rad_to_deg(van.global_basis.y.angle_to(Vector3.UP)), 0.1)}
+		combat_test["van_ok"] = van.figure != null and van.figure.parts.size() == 17 and van._wheels.size() == 4 and top > 1.95 and top < 2.3 and van.global_basis.y.angle_to(Vector3.UP) < 0.12
+	# The bed floor is 0.78 up; a 1 m crate resting on it has its middle near 1.3, inside the walls.
+	combat_test["pickup_carries"] = absf(in_bed.x) < 0.5 and in_bed.z < -0.5 and in_bed.z > -2.2 and in_bed.y > 0.9 and in_bed.y < 1.6
+	combat_test["vehicle_parts_ok"] = listed >= 80 and missing.is_empty()
+	cargo.queue_free()
+	truck.queue_free()
+
+
+## Do people come out different from one another, and is each one put together properly?
+func _people_differ() -> Dictionary:
+	var Figure := load("res://core/figure.gd")
+	var person: Dictionary = Mods.data("figures").get("base:person", {})
+	var build: Dictionary = Mods.defs.get("base:pedestrian", {}).get("build", {})
+	var hair: Array = person.get("variants", {}).get("hair", [])
+	var beard: Array = person.get("variants", {}).get("beard", [])
+	var out := {"styles": 0, "rarest": 0, "bearded": 0, "shortest": INF, "tallest": 0.0, "slightest": INF, "broadest": 0.0, "one_piece": false, "not_a_part": false, "sized": false}
+	if hair.is_empty() or beard.is_empty() or not build.has("height") or not build.has("width"):
+		return out
+	var seen: Dictionary = {}
+	for pick in 200:
+		var style := str(hair[Figure.number_for(pick, "hair") % hair.size()])
+		seen[style] = int(seen.get(style, 0)) + 1
+		if str(beard[Figure.number_for(pick, "beard") % beard.size()]) != "":
+			out["bearded"] += 1
+		var tall: float = lerpf(build["height"][0], build["height"][1], (Figure.number_for(pick, "tall") % 1000) / 999.0)
+		var wide: float = lerpf(build["width"][0], build["width"][1], (Figure.number_for(pick, "wide") % 1000) / 999.0)
+		out["shortest"] = minf(out["shortest"], tall)
+		out["tallest"] = maxf(out["tallest"], tall)
+		out["slightest"] = minf(out["slightest"], wide)
+		out["broadest"] = maxf(out["broadest"], wide)
+	out["styles"] = seen.size()
+	out["rarest"] = seen.values().min()
+	# One real pedestrian: the body left lying for the limp check.
+	var body = combat_test.get("limp_body")
+	if is_instance_valid(body) and body.figure:
+		var fig: Node3D = body.figure
+		var pieces := 0
+		for n in fig.find_children("*", "Node3D", true, false):
+			if hair.has(str(n.name)):
+				pieces += 1
+		var kept := str(fig.look.get("hair", ""))
+		out["one_piece"] = pieces == (0 if kept == "" else 1)
+		out["not_a_part"] = fig.parts.size() == 11 and not fig.parts.has(kept)
+		out["sized"] = fig.size.y >= float(build["height"][0]) - 0.001 and fig.size.y <= float(build["height"][1]) + 0.001 and is_equal_approx(fig.size.y, fig.size.z)
+	return out
+
+
+## Blocks are built and brought to life a piece at a time (city._work). Does a block made
+## that way stay out of sight until it is whole, come out the same as one made all at once,
+## and can one that is half built or half awake be left behind cleanly? Uses a block
+## nobody is near, and leaves it taken down again.
+func _blocks_in_pieces() -> Dictionary:
+	var out := {"found": false}
+	var spare: Array = []
+	for c: Vector2i in city.cells:
+		var at: Dictionary = city.cells[c]
+		if at["root"] == null and not at.has("building") and not at["visited"] and at["block"].get("nav", true) and city._wants_roads(c) and city.far.has(c):
+			spare.append(c)
+	if spare.size() < 2:
+		return out
+	out["found"] = true
+	var k: Vector2i = spare[0]
+	var cell: Dictionary = city.cells[k]
+	var loads: int = city.stats["loads"]
+	# Built in pieces.
+	var done: bool = city._build_step(k)
+	out["hidden"] = not done and cell["root"] == null and cell.has("building") and not cell["building"]["root"].visible and city.far[k].visible
+	var pieces := 1
+	while not done and pieces < 50:
+		done = city._build_step(k)
+		pieces += 1
+	out["pieces"] = pieces
+	var root: Node3D = cell["root"]
+	out["whole"] = root != null and root.visible and not cell.has("building") and city.stats["loads"] == loads + 1 and not city.far[k].visible
+	var solid: Node = root.get_node_or_null("Ground/CollisionShape3D") if root else null
+	if solid == null and root != null and root.has_node("Ground"):
+		for child in root.get_node("Ground").get_children():
+			if child is CollisionShape3D:
+				solid = child
+	out["solid"] = solid != null and solid.shape is ConcavePolygonShape3D and solid.shape.get_faces().size() > 1000
+	out["parts_in_pieces"] = root.find_children("*", "", true, false).size() if root else -1
+	# Taken down, then built all at once: the same thing.
+	city._unload(k)
+	city._load(k)
+	root = cell["root"]
+	out["parts_at_once"] = root.find_children("*", "", true, false).size()
+	# Another, thrown away half built.
+	var other: Vector2i = spare[1]
+	city._build_step(other)
+	city._build_step(other)
+	var half_built: bool = city.cells[other].has("building")
+	city._drop_build(other)
+	out["dropped"] = half_built and not city.cells[other].has("building") and city.cells[other]["root"] == null
+	# Half woken (its routes are being worked out on another thread), then left behind.
+	city._wake_step(k)
+	out["waiting_for_routes"] = cell.has("waking") and int(cell["waking"]["stage"]) == city.ROUTES_PENDING and not cell["live"]
+	city._cancel_wake(k)
+	out["cancelled"] = not cell.has("waking") and not cell["live"] and not root.has_node("Navigation") and cell["stash"].is_empty()
+	# Brought to life at once; then taken down, which puts its things away.
+	var before := entities.get_child_count()
+	city._activate(k)
+	out["things"] = entities.get_child_count() - before
+	out["woke"] = cell["live"] and root.has_node("Navigation") and not cell.has("waking") and int(out["things"]) > 0
+	city._unload(k)
+	out["put_away"] = cell["root"] == null and not cell["live"] and cell["stash"].size() == int(out["things"]) and city.far[k].visible
+	return out
+
+
+## Benches, bins and the rest in every built block: is each one the map asks for drawn (in
+## batches), solid, on the ground, clear of its neighbours and of where people walk?
+func _pavement_things() -> Dictionary:
+	var Batch := load("res://core/batch.gd")
+	var MapBuilder := load("res://core/map_builder.gd")
+	var kinds: Dictionary = Mods.data("street")
+	var out := {"cells": 0, "expected": 0, "drawn": 0, "draws": 0, "plain": 0, "boxes": 0, "boxes_expected": 0, "kinds": {},
+		"off_ground": 0.0, "closest": INF, "in_the_way": 0, "triangles": 0, "turned_ok": false}
+	for k: Vector2i in city.cells:
+		if not city.is_loaded(k):
+			continue
+		var things: Array = city.street_things(k)
+		var o: Vector3 = city.origin(k)
+		var hand_placed: int = (city.cells[k]["block"].get("street_things", []) as Array).size()
+		out["expected"] += things.size()
+		for i in things.size():
+			var xf: Transform3D = things[i]["xform"]
+			var def: Dictionary = kinds[things[i]["id"]]
+			out["kinds"][things[i]["id"]] = int(out["kinds"].get(things[i]["id"], 0)) + 1
+			out["boxes_expected"] += (def.get("solid", []) as Array).size()
+			out["off_ground"] = maxf(out["off_ground"], absf(o.y + xf.origin.y - city.height(o.x + xf.origin.x, o.z + xf.origin.z)))
+			for j in range(i + 1, things.size()):
+				out["closest"] = minf(out["closest"], xf.origin.distance_to(things[j]["xform"].origin))
+			if i < hand_placed:
+				continue                     # only the pavement mix has to keep off the walking line
+			for s in def.get("solid", []):
+				var size: Array = s.get("size", [0.4, 1.0, 0.4])
+				var pos: Array = s.get("pos", [0, 0, 0])
+				for corner in [Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, 0.5)]:
+					var c: Vector3 = xf * Vector3(float(pos[0]) + corner.x * float(size[0]), 0, float(pos[2]) + corner.z * float(size[2]))
+					var ring: float = maxf(absf(c.x), absf(c.z))
+					if ring > 40.45 and ring < 41.55:      # people walk the line at 41 m
+						out["in_the_way"] += 1
+		var body: Node = city.cells[k]["root"].get_node_or_null("Street")
+		if body == null:
+			continue
+		out["cells"] += 1
+		for c in body.get_children():
+			if c is CollisionShape3D:
+				out["boxes"] += 1
+			elif c is MultiMeshInstance3D:
+				if not c.multimesh.mesh is ArrayMesh:
+					out["plain"] += 1
+					continue
+				out["drawn"] += c.multimesh.instance_count
+				out["draws"] += 1
+				out["triangles"] = maxi(out["triangles"], Batch.triangles(c.multimesh.mesh))
+	# A block given a quarter turn takes its hand-placed things round with it.
+	var turned: Dictionary = MapBuilder.turned({"street_things": [["base:bin", 1, 2, 0], ["base:sign", -3, 0, 90]]}, 1)
+	out["turned_ok"] = turned["street_things"] == [["base:bin", -2, 1, -90.0], ["base:sign", 0, -3, 0.0]]
+	return out
+
+
+## Trees and lamp posts in every built block: are they models drawn in batches, with one
+## solid trunk or post each (and one light per lamp), and as many trees as the block's file asks for?
+func _street_things() -> Dictionary:
+	var Batch := load("res://core/batch.gd")
+	var out := {"trees": 0, "tree_draws": 0, "plain_trees": 0, "trunks": 0, "tree_spots": 0, "scatters": 0, "kinds": 0,
+		"lamps": 0, "lamp_draws": 0, "plain_lamps": 0, "lights": 0, "posts": 0, "lenses": 0, "triangles": 0}
+	var kinds: Dictionary = {}
+	for k: Vector2i in city.cells:
+		if not city.is_loaded(k):
+			continue
+		for s in city.cells[k]["block"].get("scatter", []):
+			out["tree_spots"] += city.scatter_spots(k, s).size()
+			out["scatters"] += 1
+		for body in city.cells[k]["root"].get_children():
+			var trees: bool = str(body.name).contains("Trees")
+			if not trees and str(body.name) != "Lamps":
+				continue
+			for c in body.get_children():
+				if c is CollisionShape3D:
+					out["trunks" if trees else "posts"] += 1
+				elif c is OmniLight3D:
+					out["lights"] += 1
+				elif c is MultiMeshInstance3D:
+					var mesh: Mesh = c.multimesh.mesh
+					if not mesh is ArrayMesh:
+						out["plain_trees" if trees else "plain_lamps"] += c.multimesh.instance_count
+						continue
+					out["trees" if trees else "lamps"] += c.multimesh.instance_count
+					out["tree_draws" if trees else "lamp_draws"] += 1
+					out["triangles"] = maxi(out["triangles"], Batch.triangles(mesh))
+					if trees:
+						kinds[mesh] = true
+					elif mesh.get_surface_count() > 1 and mesh.surface_get_material(1) == city._lamp_mat:
+						out["lenses"] += 1
+				elif c is MeshInstance3D and not trees:
+					out["plain_lamps"] += 1
+	out["kinds"] = kinds.size()
+	return out
+
+
+func _building_detail() -> Dictionary:
+	var Detail := load("res://core/building_detail.gd")
+	var out := {"detailed": 0, "missing": 0, "plain_with_detail": 0, "ridges": 0, "ridges_wrong": 0, "doors": 0, "doors_inward": 0,
+		"blocks": 0, "meshes": 0, "materials": {}, "own_meshes": 0, "bodies": 0, "hollow": 0, "triangles": 0,
+		"facades": {}, "bare": 0, "asked": 0, "asked_wrong": 0, "table": 0}
+	var mat: ShaderMaterial = Detail._the_material()
+	out["table"] = (mat.get_shader_parameter("fa") as PackedVector4Array).size()
+	var space := world.get_world_3d().direct_space_state
+	for k: Vector2i in city.cells:
+		var o: Vector3 = city.origin(k)
+		for b in city._on_land(k).get("buildings", []):
+			var size := Vector3(b["size"][0], b["size"][1], b["size"][2])
+			# A building that names its facade gets that one (anywhere on the map, built or not).
+			if b.has("facade"):
+				out["asked"] += 1
+				if Detail.facade_id(Detail.facade_place(b, size, city._on_land(k).get("facades", []))) != str(b["facade"]):
+					out["asked_wrong"] += 1
+			if not Detail.wanted(b, size):
+				continue
+			# The door goes on the wall nearest the edge of the block; no other wall may be nearer.
+			if not b.get("enterable", false):
+				var wall: String = Detail.street_wall(b, size)
+				var gap := {"south": 50.0 - (b["pos"][2] + size.z * 0.5), "north": 50.0 + (b["pos"][2] - size.z * 0.5), "east": 50.0 - (b["pos"][0] + size.x * 0.5), "west": 50.0 + (b["pos"][0] - size.x * 0.5)}
+				out["doors"] += 1
+				if b.has("door"):                  # the block says which wall (a wing whose door faces its own forecourt): that is the one it gets
+					if wall != str(b["door"]):
+						out["doors_inward"] += 1
+					continue
+				for other in gap:
+					if gap[other] < gap[wall] - 0.02:
+						out["doors_inward"] += 1
+		if not city.is_loaded(k):
+			continue
+		var root: Node3D = city.cells[k]["root"]
+		# All of a block's buildings are drawn as one mesh with the one shared material.
+		# (A piece of a block scene is a model of its own, not part of that mesh: the check on the police station covers those.)
+		if city._on_land(k).get("buildings", []).any(func(b): return not b.get("piece", false)):
+			out["blocks"] += 1
+		for child in root.get_children():
+			if child is MeshInstance3D and str(child.name).begins_with("Buildings"):
+				out["meshes"] += 1
+				out["materials"][child.material_override.get_rid() if child.material_override else RID()] = true
+				out["triangles"] = maxi(out["triangles"], child.mesh.surface_get_array_index_len(0) / 3)
+		for b in city._on_land(k).get("buildings", []):
+			var size := Vector3(b["size"][0], b["size"][1], b["size"][2])
+			var body: Node = root.get_node_or_null(str(b.get("id", "building")))
+			if body == null or b.get("piece", false):
+				continue
+			# What it wears: the facade it asked for, or one that suits it; only plain things go bare.
+			var worn: String = Detail.facade_id(int(body.get_meta("facade", 0)))
+			if worn != "":
+				out["facades"][worn] = int(out["facades"].get(worn, 0)) + 1
+			elif Detail.wanted(b, size) and not b.has("facade"):
+				out["bare"] += 1
+			# Each building keeps a body of its own to walk into, with nothing of its own to draw.
+			out["bodies"] += 1
+			out["own_meshes"] += body.find_children("*", "MeshInstance3D", true, false).size()
+			if body.find_children("*", "CollisionShape3D", true, false).is_empty():
+				out["hollow"] += 1
+			var has: bool = body.get_meta("detail", false)
+			if Detail.wanted(b, size):
+				out["detailed" if has else "missing"] += 1
+			elif has:
+				out["plain_with_detail"] += 1
+			if has and Detail.roof_height(b, size) >= 1.0:
+				# Drop a line onto the middle of the roof: it should land on the ridge.
+				var top := o + Vector3(b["pos"][0], b["pos"][1] + size.y, b["pos"][2])
+				var q := PhysicsRayQueryParameters3D.create(top + Vector3.UP * 20.0, top)
+				var hit: Dictionary = space.intersect_ray(q)
+				out["ridges"] += 1
+				if hit.is_empty() or absf(hit["position"].y - top.y - Detail.roof_height(b, size)) > 0.25:
+					out["ridges_wrong"] += 1
+	return out
+
+
+## Furniture: every thing with a model of its own (a chair, a bed) has a model that stands on
+## its own zero and is as big as its file says; a live one is solid as one box round its
+## middle, with the model hung on that middle; and in every block of the map each modelled
+## thing in a room is stood on the floor (its middle half its own height up), not in it or over it.
+func _furniture_checks() -> Dictionary:
+	var out := {"models": 0, "names": [], "wrong": [], "rooms": 0, "things": 0, "kinds": {}, "live": 0}
+	var tall := {}      # prop id -> the height of its model, as the game measures it
+	for id in Mods.defs:
+		var def: Dictionary = Mods.defs[id]
+		if str(def.get("kind", "")) != "prop" or not def.has("model"):
+			continue
+		var model: Node3D = Mods.model(str(def["mod_dir"]).path_join(str(def["model"])))
+		if model == null:
+			out["wrong"].append("%s has no model at %s" % [id, def["model"]])
+			continue
+		var box: AABB = Prop._bounds(model)
+		model.free()
+		out["models"] += 1
+		out["names"].append(str(id).get_slice(":", 1))
+		tall[id] = box.size.y
+		var says := Prop._v3(def.get("size"), Vector3.ZERO)
+		if absf(box.position.y) > 0.01:
+			out["wrong"].append("%s's model stands %.2f m off its zero" % [id, box.position.y])
+		var out_by := (box.size - says).abs()
+		if maxf(maxf(out_by.x, out_by.y), out_by.z) > 0.02:
+			out["wrong"].append("%s is %s but its file says %s" % [id, box.size.snapped(Vector3.ONE * 0.01), says])
+	out["names"].sort()
+	for n in get_tree().get_nodes_in_group("grabbable"):
+		if n.get_script() != Prop or not tall.has(n.def_id):
+			continue
+		out["live"] += 1
+		for c in n.get_children():
+			if c is CollisionShape3D and c.position.length() > 0.001:
+				out["wrong"].append("a live %s is solid %.2f m off its middle" % [n.def_id, c.position.length()])
+			elif c is Node3D and not (c is CollisionShape3D) and c.find_children("*", "MeshInstance3D", true, false).size() > 0:
+				var off: Vector3 = c.position + Prop._bounds(c).get_center()
+				if off.length() > 0.01:
+					out["wrong"].append("a live %s is drawn %.2f m off its middle" % [n.def_id, off.length()])
+	var blocks: Dictionary = Mods.data("blocks")
+	for block_id in blocks:
+		for b in blocks[block_id].get("buildings", []):
+			if not b.get("enterable", false):
+				continue
+			var here := 0
+			for e in b.get("interior", []):
+				var id := str(e.get("id", ""))
+				if not tall.has(id):
+					continue
+				here += 1
+				out["kinds"][id] = true
+				var y := float(e["pos"][1])
+				var low: float = y - tall[id] * 0.5
+				if low < -0.001 or (low > 0.03 and y < tall[id] * 0.5 + 0.1):
+					out["wrong"].append("%s in %s/%s is %.2f m %s the floor" % [id, block_id, b.get("id", "?"), absf(low), "under" if low < 0.0 else "over"])
+			if here > 0:
+				out["rooms"] += 1
+				out["things"] += here
+	return out
+
+
+## Inner walls: in every loaded block, a line across each inner wall is stopped by it and a
+## line through each of its doorways is not; a turned block's walls and room lamps go round
+## with it; and a room can ask for a lamp in each closed-off room.
+func _inner_wall_checks() -> Dictionary:
+	var out := {"buildings": 0, "walls": 0, "doors": 0, "wrong": [], "turned": false, "lamps": 0, "hung": 0.0}
+	var space := get_world_3d().direct_space_state
+	for k: Vector2i in city.cells:
+		var root = city.cells[k]["root"]
+		if root == null:
+			continue
+		for b in city._on_land(k).get("buildings", []):
+			if not b.has("walls"):
+				continue
+			var body = root.get_node_or_null(str(b.get("id", "building")))
+			if body == null:
+				continue
+			out["buildings"] += 1
+			for w in b["walls"]:
+				var from := Vector2(float(w["from"][0]), float(w["from"][1]))
+				var run := Vector2(float(w["to"][0]), float(w["to"][1])) - from
+				var along := run.normalized()
+				var across := Vector2(-along.y, along.x)
+				var doors: Array = w.get("doors", []).duplicate()
+				doors.sort_custom(func(x, y): return float(x.get("at", 0)) < float(y.get("at", 0)))
+				var cursor := 0.0
+				var solid := -1.0      # the middle of a stretch of wall with no doorway in it
+				for d in doors:
+					var half := float(d.get("width", 1.1)) * 0.5
+					var mid := float(d.get("at", 0.0))
+					if solid < 0.0 and mid - half - cursor > 0.4:
+						solid = (cursor + mid - half) * 0.5
+					cursor = mid + half
+					out["doors"] += 1
+					if _wall_stops(space, body, from + along * mid, across):
+						out["wrong"].append("a doorway of %s in %s %s is shut" % [b.get("id", "?"), city.cells[k]["block_id"], k])
+				if solid < 0.0 and run.length() - cursor > 0.4:
+					solid = (cursor + run.length()) * 0.5
+				out["walls"] += 1
+				if solid >= 0.0 and not _wall_stops(space, body, from + along * solid, across):
+					out["wrong"].append("a wall of %s in %s %s stops nothing" % [b.get("id", "?"), city.cells[k]["block_id"], k])
+	var round: Dictionary = city.MapBuilder.turned({"buildings": [{"pos": [0, 0, 0], "size": [10, 4, 6],
+			"walls": [{"from": [1, -2], "to": [1, 2]}], "lights": {"rooms": [[3, 0, 2]]}}]}, 1)
+	var rb: Dictionary = round["buildings"][0]
+	var r_wall: Dictionary = rb["walls"][0]
+	var r_lamp: Array = rb["lights"]["rooms"][0]
+	out["turned"] = (Vector2(r_wall["from"][0], r_wall["from"][1]).is_equal_approx(Vector2(2, 1))
+			and Vector2(r_wall["to"][0], r_wall["to"][1]).is_equal_approx(Vector2(-2, 1))
+			and Vector3(r_lamp[0], r_lamp[1], r_lamp[2]).is_equal_approx(Vector3(0, 3, 2)))
+	var holder := Node3D.new()
+	city.MapBuilder._room_lights({"size": [12, 3, 12], "lights": {"rooms": [[1, 1], [2, 2, 2]]}}, holder, Vector3(12, 3, 12))
+	var lamps: Array = holder.find_children("RoomLight*", "OmniLight3D", false, false)
+	out["lamps"] = lamps.size()
+	for l in lamps:
+		if l.name == "RoomLight2":
+			out["hung"] = l.position.y
+	holder.free()
+	return out
+
+
+## Whether something built (not a loose thing) stands across a short line through "at" (in
+## a building's own metres), a metre off its floor.
+func _wall_stops(space: PhysicsDirectSpaceState3D, body: Node3D, at: Vector2, across: Vector2) -> bool:
+	var a: Vector3 = body.to_global(Vector3(at.x - across.x * 0.6, 1.0, at.y - across.y * 0.6))
+	var b: Vector3 = body.to_global(Vector3(at.x + across.x * 0.6, 1.0, at.y + across.y * 0.6))
+	var q := PhysicsRayQueryParameters3D.create(a, b)
+	var skip: Array[RID] = []
+	for n in 6:
+		q.exclude = skip
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			return false
+		if hit["collider"] is StaticBody3D:
+			return true
+		skip.append(hit["rid"])
+	return false
+
+
+## Measurements of the shape of the land, from the map alone (nothing needs building).
+func _hills() -> Dictionary:
+	var out := {"highest_road": 0.0, "steepest_block": 0.0, "steepest_metre": 0.0, "kerb_to_kerb": 0.0, "rooms": 0, "worst_floor": 0.0, "rolling": 0.0, "worst_seam": 0.0}
+	for seg in city.road_segments():
+		var a: Vector3 = city.corner_pos(seg[0])
+		var b: Vector3 = city.corner_pos(seg[1])
+		var across := (b - a).normalized().cross(Vector3.UP)
+		out["steepest_block"] = maxf(out["steepest_block"], absf(a.y - b.y))
+		var last: float = a.y
+		for n in range(2, int(city.cell_size) + 1, 2):
+			var p := a.lerp(b, n / city.cell_size)
+			var h: float = city.height(p.x, p.z)
+			out["steepest_metre"] = maxf(out["steepest_metre"], absf(h - last) * 0.5)
+			out["highest_road"] = maxf(out["highest_road"], h)
+			out["kerb_to_kerb"] = maxf(out["kerb_to_kerb"], absf(city.height(p.x + across.x * 6.0, p.z + across.z * 6.0) - h))
+			last = h
+	var half: float = city.cell_size * 0.5
+	for k: Vector2i in city.cells:
+		var cell: Dictionary = city.cells[k]
+		var o: Vector3 = city.origin(k)
+		if not cell["level"]:
+			for b in city._on_land(k).get("buildings", []):
+				if not b.get("enterable", false):
+					continue
+				out["rooms"] += 1
+				for u in [-1.0, 0.0, 1.0]:
+					for v in [-1.0, 0.0, 1.0]:
+						var x: float = o.x + b["pos"][0] + u * (b["size"][0] * 0.5 + city.STEP)
+						var z: float = o.z + b["pos"][2] + v * (b["size"][2] * 0.5 + city.STEP)
+						out["worst_floor"] = maxf(out["worst_floor"], absf(city.height(x, z) - o.y - b["pos"][1]))
+		for n in 11:
+			var t: float = -half + n * city.cell_size / 10.0
+			out["worst_seam"] = maxf(out["worst_seam"], absf(city._cell_height(k, half, t) - city._cell_height(k + Vector2i(1, 0), -half, t)))
+			out["worst_seam"] = maxf(out["worst_seam"], absf(city._cell_height(k, t, half) - city._cell_height(k + Vector2i(0, 1), t, -half)))
+		if cell["rough"] > 0.0:
+			var amount: float = cell["rough"]
+			for n in 16:
+				var u := (n % 4 - 1.5) * 16.0
+				var v := (n / 4 - 1.5) * 16.0
+				cell["rough"] = 0.0
+				var plain: float = city._cell_height(k, u, v)
+				cell["rough"] = amount
+				out["rolling"] = maxf(out["rolling"], absf(city._cell_height(k, u, v) - plain))
+	return out
+
+
+func _check(label: String, ok: bool) -> void:
+	print("CHECK %s: %s" % ["ok" if ok else "FAIL", label])
+
+
+# --- welding, undo, and on-screen messages ---
+
+var welds: Node3D
+var spawned_by: Dictionary = {}    # peer id -> things they spawned, oldest first
+var toast_label: Label
+var _toast_id := 0
+var _radio_volume_db := -5.0      # --radio-volume=DB
+var _car_volume_db := -3.0        # --car-volume=DB
+
+
+## Join two objects so they move as one. Works on props and vehicles.
+@rpc("any_peer", "call_local", "reliable")
+func request_weld(a_name: String, b_name: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var a := entities.get_node_or_null(a_name) as RigidBody3D
+	var b := entities.get_node_or_null(b_name) as RigidBody3D
+	if a == null or b == null or a == b:
+		return
+	var joint := Generic6DOFJoint3D.new()
+	welds.add_child(joint)
+	joint.global_position = a.global_position
+	joint.node_a = a.get_path()
+	joint.node_b = b.get_path()
+	joint.set_meta("ends", [a, b])
+	# Remember the weld by number, not by reference: it may already be gone (unwelded) by then.
+	var joint_id := joint.get_instance_id()
+	var cleanup := func():
+		var j := instance_from_id(joint_id)
+		if j:
+			j.queue_free()
+	a.tree_exiting.connect(cleanup)
+	b.tree_exiting.connect(cleanup)
+	a.sleeping = false
+	b.sleeping = false
+	Hooks.emit("props_welded", {"a": a, "b": b, "by": Net.sender()})
+
+
+## Remove every weld touching this object.
+@rpc("any_peer", "call_local", "reliable")
+func request_unweld(entity_name: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var e := entities.get_node_or_null(entity_name)
+	if e == null:
+		return
+	for joint in welds.get_children():
+		if e in joint.get_meta("ends", []):
+			joint.queue_free()
+			if e is RigidBody3D:
+				e.sleeping = false
+			Hooks.emit("props_unwelded", {"entity": e, "by": Net.sender()})
+
+
+## Remove the last thing this player spawned.
+@rpc("any_peer", "call_local", "reliable")
+func request_undo() -> void:
+	if not multiplayer.is_server():
+		return
+	var mine: Array = spawned_by.get(Net.sender(), [])
+	while not mine.is_empty():
+		var node = mine.pop_back()
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			Hooks.emit("entity_removed", {"entity": node, "by": Net.sender(), "undo": true})
+			node.queue_free()
+			return
+
+
+## Short message at the top of this player's screen.
+func toast(text: String) -> void:
+	if toast_label == null:
+		return
+	toast_label.text = text
+	_toast_id += 1
+	var id := _toast_id
+	await get_tree().create_timer(2.5).timeout
+	if id == _toast_id:
+		toast_label.text = ""
+
+
+# --- rules: the world's settings, changed by the host, seen by everyone ---
+
+var sun: DirectionalLight3D
+var moon: DirectionalLight3D
+const HAZE := Color(0.78, 0.76, 0.70)
+const FAR_HAZE := 0.8            # how much the haze hides at its thickest; the rest is the far view showing through
+const NIGHT_HAZE := Color(0.035, 0.04, 0.06)
+const DAY_AMBIENT := Color(0.52, 0.56, 0.64)
+const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
+var env: Environment
+var rules_panel: PanelContainer
+var _rule_controls: Dictionary = {}
+
+
+## What each built-in rule actually does. Mods can add their own rules and
+## react to them the same way, through Rules.changed.
+func _apply_rule(id: String, value) -> void:
+	match id:
+		"base:gravity":
+			PhysicsServer3D.area_set_param(get_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY, float(value))
+		"base:time_of_day":
+			var hour := float(value)
+			var day := clampf(sin((hour - 6.0) / 12.0 * PI), 0.0, 1.0)
+			sun.rotation_degrees = Vector3(-((hour - 6.0) / 12.0 * 180.0), -35, 0)
+			sun.light_energy = day
+			sun.visible = day > 0.01
+			env.ambient_light_color = NIGHT_AMBIENT.lerp(DAY_AMBIENT, day)
+			env.background_energy_multiplier = 0.05 + 0.95 * day
+			env.fog_light_color = NIGHT_HAZE.lerp(HAZE, day)
+			moon.light_energy = 0.4 * (1.0 - day)
+			moon.visible = day < 0.99
+			RenderingServer.global_shader_parameter_set("oc_night", 1.0 - day)
+			if city:
+				city.set_lamps(hour < 6.5 or hour >= 17.5)      # street lamps come on at dusk
+		"base:retro_look", "base:retro_lines", "base:retro_wobble", "base:retro_colors", "base:retro_dither":
+			Look.apply(self, bool(Rules.get_value("base:retro_look", false)), float(Rules.get_value("base:retro_lines", 240)),
+					float(Rules.get_value("base:retro_wobble", 1.0)), float(Rules.get_value("base:retro_colors", 32)),
+					float(Rules.get_value("base:retro_dither", 0.4)))
+	var control = _rule_controls.get(id)
+	if control is Slider:
+		control.set_value_no_signal(float(value))
+		control.get_meta("readout").text = _rule_text(value)
+	elif control is CheckBox:
+		control.set_pressed_no_signal(bool(value))
+
+
+func _rule_text(value) -> String:
+	return ("%.2f" % float(value)).trim_suffix("0").trim_suffix("0").trim_suffix(".")
+
+
+func _build_rules_panel() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	rules_panel = PanelContainer.new()
+	rules_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	rules_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	rules_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	rules_panel.position.x -= 20
+	rules_panel.hide()
+	layer.add_child(rules_panel)
+	var list := VBoxContainer.new()
+	rules_panel.add_child(list)
+	var heading := Label.new()
+	heading.text = "RULES"
+	list.add_child(heading)
+	var note := Label.new()
+	note.text = "Only the host can change these."
+	note.add_theme_font_size_override("font_size", 12)
+	list.add_child(note)
+	mode_picker = OptionButton.new()
+	mode_picker.focus_mode = Control.FOCUS_NONE
+	var mode_ids: Array = Modes.available.keys()
+	mode_ids.sort()
+	for mode_id in mode_ids:
+		mode_picker.add_item("Mode: " + Modes.display_name(mode_id))
+		mode_picker.set_item_metadata(mode_picker.item_count - 1, mode_id)
+		mode_picker.set_item_tooltip(mode_picker.item_count - 1, str(Modes.available[mode_id].get("description", "")))
+	mode_picker.item_selected.connect(func(i): Modes.start(mode_picker.get_item_metadata(i)))
+	list.add_child(mode_picker)
+
+	var ids: Array = Mods.rules.keys()
+	ids.sort()
+	for id in ids:
+		var def: Dictionary = Mods.rules[id]
+		var row := HBoxContainer.new()
+		list.add_child(row)
+		var label := Label.new()
+		label.text = str(def.get("name", id))
+		label.tooltip_text = str(def.get("help", ""))
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+		label.custom_minimum_size.x = 130
+		row.add_child(label)
+		if str(def.get("type", "float")) == "bool":
+			var box := CheckBox.new()
+			box.focus_mode = Control.FOCUS_NONE
+			box.button_pressed = bool(Rules.get_value(id))
+			box.toggled.connect(func(on): Rules.set_value(id, on))
+			row.add_child(box)
+			_rule_controls[id] = box
+		else:
+			var slider := HSlider.new()
+			slider.min_value = float(def.get("min", 0.0))
+			slider.max_value = float(def.get("max", 100.0))
+			slider.step = float(def.get("step", 0.1))
+			slider.value = float(Rules.get_value(id, 0.0))
+			slider.custom_minimum_size.x = 180
+			slider.focus_mode = Control.FOCUS_NONE
+			var readout := Label.new()
+			readout.custom_minimum_size.x = 50
+			readout.text = _rule_text(Rules.get_value(id, 0.0))
+			slider.set_meta("readout", readout)
+			slider.value_changed.connect(func(v):
+				Rules.set_value(id, v)
+				readout.text = _rule_text(v))
+			row.add_child(slider)
+			row.add_child(readout)
+			_rule_controls[id] = slider
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not in_game:
+		return
+	var any_open := spawn_menu.visible or rules_panel.visible or map_view.is_open()
+	if event.is_action_pressed("menu"):
+		map_view.close()
+		spawn_menu.visible = not spawn_menu.visible
+		_set_ui_open(spawn_menu.visible or rules_panel.visible)
+	elif event.is_action_pressed("rules"):
+		map_view.close()
+		rules_panel.visible = not rules_panel.visible
+		_set_ui_open(spawn_menu.visible or rules_panel.visible)
+	elif event.is_action_pressed("map"):
+		if not map_view.allowed():
+			toast("The map is switched off in this game")
+			return
+		spawn_menu.hide()
+		rules_panel.hide()
+		map_view.toggle()
+		_set_ui_open(map_view.is_open())
+	elif event.is_action_pressed("ui_cancel"):
+		spawn_menu.hide()
+		rules_panel.hide()
+		map_view.close()
+		_set_ui_open(false if any_open else not Net.ui_open)
+	elif event is InputEventMouseButton and event.pressed and Net.ui_open and not any_open:
+		_set_ui_open(false)
+
+
+# --- game mode display ---
+
+var mode_label: Label
+var mode_picker: OptionButton
+
+
+func _refresh_mode() -> void:
+	if mode_label:
+		mode_label.text = "%s\n%s" % [Modes.display_name(), str(Modes.state.get("hud", ""))]
+	if mode_picker:
+		for i in mode_picker.item_count:
+			if mode_picker.get_item_metadata(i) == Modes.current_id:
+				mode_picker.select(i)
+
+
+# --- warning when this copy's mods differ from the host's ---
+
+func _on_mod_check(report: Dictionary) -> void:
+	if report["ok"]:
+		return
+	var lines: Array = ["Your mods do not match the host's. Some things may be missing or wrong."]
+	if not report["missing"].is_empty():
+		lines.append("You are missing: " + ", ".join(report["missing"]))
+	if not report["different"].is_empty():
+		lines.append("Different version: " + ", ".join(report["different"]))
+	if not report["extra"].is_empty():
+		lines.append("Only you have: " + ", ".join(report["extra"]))
+	var warning := Label.new()
+	warning.text = "\n".join(lines)
+	warning.add_theme_color_override("font_color", Color(1, 0.45, 0.35))
+	warning.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	warning.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	warning.position += Vector2(-12, 10)
+	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(warning)
+
+
+## For script mods: a point lifted onto the ground. Its y means "this far above the ground here".
+func ground(v: Vector3) -> Vector3:
+	return city.ground(v)
+
+
+# --- finding a way around buildings ---
+
+## For script mods: corner points of a route from one place to another that
+## avoids buildings. Empty if there is no way through.
+func find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	return NavigationServer3D.map_get_path(get_world_3d().navigation_map, from, to, true)
+
+
+## For script mods and tests: the nearest thing of a given kind (for example
+## "base:crate") within a distance of a point. Null if there is none.
+func find_entity(id: String, near: Vector3, within: float = 5.0) -> Node3D:
+	var best: Node3D = null
+	var best_d := within
+	for e in entities.get_children():
+		if not e is Node3D or e.is_queued_for_deletion() or e.get("def_id") != id:
+			continue
+		var d: float = e.position.distance_to(near)
+		if d <= best_d:
+			best_d = d
+			best = e
+	return best
+
+
+# --- streaming test helpers ---
+
+var stream_test: Dictionary = {}
+var combat_test: Dictionary = {}
+var aircraft_test: Dictionary = {}
+var _crouches_seen: Array = []  # each crouch this machine saw begin: [player, how tall its body was to hit 0.3 s on, the pose its legs were in, how high its chest rode]
+var _falls_seen: Array = []     # host: each fall it charged for: [player, the speed it saw, the health it took]
+var _swims_seen: Array = []    # each swim this machine saw begin: [player, how far its body lay forward half a second on (radians, negative), its count of swims]
+var _stances_seen: Array = []  # every change of stance this machine saw: [player, stance, the pose their body took]
+var _hits_seen: Array = []     # every hit this machine was shown since the test began to listen (see _struck in core/combat.gd)
+
+
+func _things_in(cell: Vector2i) -> int:
+	var n := 0
+	for e in entities.get_children():
+		if e is Node3D and not e.is_queued_for_deletion() and city.cell_of(e.position) == cell:
+			n += 1
+	return n

@@ -1,0 +1,51 @@
+{
+  "model": "table",
+  "file": "mods/base/models/table.glb",
+  "bytes": 7680,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 108,
+  "size_m": [
+    1.4,
+    0.8,
+    0.76
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Table for four, 1.4 by 0.8 m, 0.76 m high. One part.",
+  "parts": [
+    {
+      "name": "table",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "dark_wood",
+        "wood"
+      ]
+    }
+  ]
+}

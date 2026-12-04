@@ -1,0 +1,1 @@
+{ "name": "Retro colours", "type": "int", "default": 32, "min": 0, "max": 64, "step": 1, "help": "Shades of each of red, green and blue. 32 is what those consoles had. 0 leaves the colours alone." }

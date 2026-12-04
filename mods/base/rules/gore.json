@@ -1,0 +1,1 @@
+{ "name": "Gore", "type": "bool", "default": true, "help": "Body parts can be shot off, with blood. Off: people are hurt and die in one piece." }

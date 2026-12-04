@@ -1,0 +1,6 @@
+{
+  "name": "Lock-on",
+  "type": "bool",
+  "default": 1,
+  "help": "With the guard up (right mouse, empty hands or a hand weapon) you turn to face the nearest person ahead, and your blows go to them. Off: the guard only blocks."
+}

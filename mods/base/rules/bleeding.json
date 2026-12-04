@@ -1,0 +1,1 @@
+{ "name": "Bleeding", "type": "float", "default": 1, "min": 0, "max": 3, "step": 0.25, "help": "How fast someone who has lost a limb loses health. 0 means lost limbs do not bleed." }

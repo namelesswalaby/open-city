@@ -1,0 +1,257 @@
+{
+  "model": "person",
+  "file": "mods/base/models/person.glb",
+  "bytes": 44944,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.15,
+  "triangles": 528,
+  "size_m": [
+    0.64,
+    0.432,
+    1.81
+  ],
+  "roles": [
+    "belt",
+    "eyes",
+    "hair",
+    "hat",
+    "mouth",
+    "shirt",
+    "shoes",
+    "skin",
+    "trousers"
+  ],
+  "notes": "Eleven body parts with origins at the joints, plus six swappable pieces on the head (four hair styles, a hat, a beard). The face is small boxes: eyes, brows, nose, mouth, ears.",
+  "parts": [
+    {
+      "name": "hips",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.97
+      ],
+      "triangles": 24,
+      "roles": [
+        "trousers",
+        "belt"
+      ]
+    },
+    {
+      "name": "torso",
+      "hangs_from": "hips",
+      "joint_m": [
+        0,
+        0,
+        1.04
+      ],
+      "triangles": 24,
+      "roles": [
+        "shirt",
+        "skin"
+      ]
+    },
+    {
+      "name": "head",
+      "hangs_from": "torso",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "triangles": 120,
+      "roles": [
+        "skin",
+        "eyes",
+        "hair",
+        "mouth"
+      ]
+    },
+    {
+      "name": "hair_short",
+      "hangs_from": "head",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "triangles": 24,
+      "roles": [
+        "hair"
+      ]
+    },
+    {
+      "name": "hair_long",
+      "hangs_from": "head",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "triangles": 60,
+      "roles": [
+        "hair"
+      ]
+    },
+    {
+      "name": "hair_bun",
+      "hangs_from": "head",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "triangles": 36,
+      "roles": [
+        "hair"
+      ]
+    },
+    {
+      "name": "hair_top",
+      "hangs_from": "head",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "triangles": 36,
+      "roles": [
+        "hair"
+      ]
+    },
+    {
+      "name": "hat",
+      "hangs_from": "head",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "triangles": 36,
+      "roles": [
+        "hat",
+        "hair"
+      ]
+    },
+    {
+      "name": "beard",
+      "hangs_from": "head",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "triangles": 24,
+      "roles": [
+        "hair"
+      ]
+    },
+    {
+      "name": "upper_arm_l",
+      "hangs_from": "torso",
+      "joint_m": [
+        0.265,
+        0,
+        1.44
+      ],
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    },
+    {
+      "name": "forearm_l",
+      "hangs_from": "upper_arm_l",
+      "joint_m": [
+        0.265,
+        0,
+        1.14
+      ],
+      "triangles": 24,
+      "roles": [
+        "skin"
+      ]
+    },
+    {
+      "name": "thigh_l",
+      "hangs_from": "hips",
+      "joint_m": [
+        0.09,
+        0,
+        0.9
+      ],
+      "triangles": 12,
+      "roles": [
+        "trousers"
+      ]
+    },
+    {
+      "name": "shin_l",
+      "hangs_from": "thigh_l",
+      "joint_m": [
+        0.09,
+        0,
+        0.48
+      ],
+      "triangles": 24,
+      "roles": [
+        "trousers",
+        "shoes"
+      ]
+    },
+    {
+      "name": "upper_arm_r",
+      "hangs_from": "torso",
+      "joint_m": [
+        -0.265,
+        0,
+        1.44
+      ],
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    },
+    {
+      "name": "forearm_r",
+      "hangs_from": "upper_arm_r",
+      "joint_m": [
+        -0.265,
+        0,
+        1.14
+      ],
+      "triangles": 24,
+      "roles": [
+        "skin"
+      ]
+    },
+    {
+      "name": "thigh_r",
+      "hangs_from": "hips",
+      "joint_m": [
+        -0.09,
+        0,
+        0.9
+      ],
+      "triangles": 12,
+      "roles": [
+        "trousers"
+      ]
+    },
+    {
+      "name": "shin_r",
+      "hangs_from": "thigh_r",
+      "joint_m": [
+        -0.09,
+        0,
+        0.48
+      ],
+      "triangles": 24,
+      "roles": [
+        "trousers",
+        "shoes"
+      ]
+    }
+  ]
+}

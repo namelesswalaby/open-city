@@ -1,0 +1,23 @@
+{
+  "name": "Concrete panels",
+  "pattern": "panels",
+  "pattern_size": [
+    2.8,
+    3.2
+  ],
+  "pattern_strength": 0.3,
+  "window": {
+    "width": 0.66,
+    "height": 0.44,
+    "sill": 0.34,
+    "bars": "upright",
+    "ledge": false
+  },
+  "lit": 0.3,
+  "suits": {
+    "height": [
+      11,
+      80
+    ]
+  }
+}

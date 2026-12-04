@@ -1,0 +1,17 @@
+{
+ "name": "Airfield",
+ "level": true,
+ "roads": false,
+ "pavement_ring": false,
+ "paint_reach": 50,
+ "far_paint": true,
+ "compound": "airport",
+ "ground_color": "#6a8a4c",
+ "verge_color": "#6a8a4c",
+ "paint": [
+  { "pos": [ 0, 0, 35 ], "size": [ 100, 0, 4 ], "color": "#8a7a5c" },
+  { "pos": [ 0, 0, -44 ], "size": [ 100, 0, 12 ], "color": "#74924f" }
+ ],
+ "buildings": [],
+ "entities": []
+}

@@ -1,0 +1,1 @@
+{ "name": "Retro lines", "type": "int", "default": 240, "min": 0, "max": 720, "step": 20, "help": "Picture height in lines. 0 leaves the size alone." }

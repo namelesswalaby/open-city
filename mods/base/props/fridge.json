@@ -1,0 +1,1 @@
+{ "name": "Fridge", "shape": "box", "size": [0.7, 1.78, 0.71], "model": "models/fridge.glb", "mass": 70 }

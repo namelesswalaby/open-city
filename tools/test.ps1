@@ -1,0 +1,96 @@
+# Runs a host and a second player with no windows, drives the built-in autotest,
+# and checks that both copies agree on where every object ended up.
+# Usage:  powershell -File tools/test.ps1
+#         powershell -File tools/test.ps1 -Game .test\build\OpenCity\OpenCity.exe    the same, on a build (tools/build.ps1)
+param(
+    [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
+    [string]$Game = "",          # a built game to test in place of the project run by Godot
+    [double]$Tolerance = 0.3,
+    [int]$HostSeconds = 32,      # the host writes its lists after this long, or when its script has finished if that is later
+    [int]$ClientSeconds = 70     # the guest writes its lists when the host says; this is only for a host that never does
+)
+$proj = Split-Path -Parent $PSScriptRoot
+$out = Join-Path $proj ".test"
+New-Item -ItemType Directory -Force $out | Out-Null
+Get-ChildItem $out -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+
+# How a copy is started: Godot running this project, or a built game, which needs no project.
+$start = @('--headless','--path',$proj,'--')
+if ($Game) { $Godot = (Resolve-Path $Game).Path; $start = @('--headless','--') }
+
+$h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds")) `
+    -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru -WindowStyle Hidden
+Start-Sleep -Seconds 2
+$c = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--bot',"--dump=$ClientSeconds")) `
+    -RedirectStandardOutput "$out\client.log" -RedirectStandardError "$out\client.err" -PassThru -WindowStyle Hidden
+$h.WaitForExit(($HostSeconds + 30) * 1000) | Out-Null
+$c.WaitForExit(10000) | Out-Null
+if (-not $h.HasExited) { $h.Kill() }
+if (-not $c.HasExited) { $c.Kill() }
+
+function Read-Dump($path) {
+    $map = @{}
+    foreach ($line in (Get-Content $path -ErrorAction SilentlyContinue)) {
+        if ($line -match '^DUMP (\S+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)( moving)?$') {
+            $map[$Matches[1]] = @([double]$Matches[2], [double]$Matches[3], [double]$Matches[4], [double]($Matches[5] -ne $null))
+        }
+    }
+    return $map
+}
+$hd = Read-Dump "$out\host.log"
+$cd = Read-Dump "$out\client.log"
+$problems = @()
+$moving = @()
+if ($hd.Count -eq 0) { $problems += "host reported no objects" }
+foreach ($k in $hd.Keys) {
+    if (-not $cd.ContainsKey($k)) { $problems += "client is missing $k"; continue }
+    if ($hd[$k][3] -gt 0 -or $cd[$k][3] -gt 0) { $moving += $k; continue }   # still rolling: its place is not settled
+    for ($i = 0; $i -lt 3; $i++) {
+        if ([math]::Abs($hd[$k][$i] - $cd[$k][$i]) -gt $Tolerance) {
+            $problems += "$k differs: host $($hd[$k] -join ',') client $($cd[$k] -join ',')"; break
+        }
+    }
+}
+foreach ($k in $cd.Keys) { if (-not $hd.ContainsKey($k)) { $problems += "client has extra $k" } }
+
+$errs = @()
+foreach ($f in 'host.err','client.err','host.log','client.log') {
+    $errs += Get-Content "$out\$f" -ErrorAction SilentlyContinue | Where-Object { $_ -match 'ERROR|SCRIPT ERROR|Parse Error|WARNING' } | ForEach-Object { "[$f] $_" }
+}
+$checks = @(Get-Content "$out\host.log" | Where-Object { $_ -like 'CHECK *' }) + @(Get-Content "$out\client.log" | Where-Object { $_ -like 'CHECK *' })      # (the guest's bot makes a few of its own)
+$failed = $checks | Where-Object { $_ -like 'CHECK FAIL*' }
+$hr = (Get-Content (Join-Path $out "host.log") | Where-Object { $_ -like 'SYNC *' }) -join " | "
+$cr = (Get-Content (Join-Path $out "client.log") | Where-Object { $_ -like 'SYNC *' }) -join " | "
+if (-not $hr -or $hr -ne $cr) { $problems += "shared state differs: host [$hr] client [$cr]" }
+if (-not (Select-String -Path (Join-Path $out "client.log") -Pattern '^MODCHECK ok' -Quiet)) { $problems += "guest did not confirm matching mods" }
+
+# Second, short scenario: a guest who lacks the example mod must be told so.
+$h2 = Start-Process $Godot -ArgumentList ($start + @('--host','--dump=6')) -RedirectStandardOutput (Join-Path $out "host2.log") -RedirectStandardError (Join-Path $out "host2.err") -PassThru -WindowStyle Hidden
+Start-Sleep -Seconds 2
+$c2 = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--skip-mod=example')) -RedirectStandardOutput (Join-Path $out "client2.log") -RedirectStandardError (Join-Path $out "client2.err") -PassThru -WindowStyle Hidden
+$h2.WaitForExit(30000) | Out-Null; $c2.WaitForExit(10000) | Out-Null
+if (-not $h2.HasExited) { $h2.Kill() }; if (-not $c2.HasExited) { $c2.Kill() }
+$mm = Get-Content (Join-Path $out "client2.log") | Where-Object { $_ -like 'MODCHECK*' }
+if (-not $mm -or $mm -notlike '*missing=`["example"`]*') { $problems += "mismatch scenario: expected a missing-mod report, got [$mm]" }
+
+Get-Content "$out\host.log" | Where-Object { $_ -like 'AUTOTEST*' -or $_ -like 'Mods:*' }
+$checks
+"host   $hr"; "client $cr"
+"mismatch scenario: $mm"
+Get-Content (Join-Path $out "client.log") | Where-Object { $_ -like 'BOT*' }
+"objects: host $($hd.Count), client $($cd.Count), still moving (not compared): $($moving.Count)"
+# When did each copy stop for a moment (tools/stalls.gd)? A copy that stops holds every
+# message up, so a check that depends on timing can fail for that reason alone.
+$late = @()
+foreach ($who in 'host','client') {
+    $counted = $true
+    foreach ($line in (Get-Content "$out\$who.log")) {
+        if ($line -like 'STALLS:*') { "$who  $line"; $counted = $false }       # (after this line the copy is only writing its lists)
+        elseif ($counted -and $line -like 'STALL *' -and $line -notlike "*the test's own doing*") { $late += "[$who] $line" }
+    }
+}
+if ($late) { "LONG FRAMES that the test did not cause itself:"; $late }
+if ($failed -and $late) { "(a check failed and a copy stopped for a moment during the run: the machine may have been busy; run it again before looking for a bug)" }
+if ($errs) { "ERRORS/WARNINGS:"; $errs | Select-Object -First 30 }
+if ($problems) { "MISMATCHES:"; $problems }
+if ($problems -or $errs -or $failed) { "RESULT: FAIL"; exit 1 } else { "RESULT: PASS"; exit 0 }

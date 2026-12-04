@@ -1,0 +1,52 @@
+{
+  "model": "cabinet",
+  "file": "mods/base/models/cabinet.glb",
+  "bytes": 10612,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 156,
+  "size_m": [
+    0.47,
+    0.627,
+    1.32
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Filing cabinet, four drawers, 1.32 m high. Drawers at the front. The 'paint' role can be tinted. One part.",
+  "parts": [
+    {
+      "name": "cabinet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "paint",
+        "steel",
+        "top"
+      ]
+    }
+  ]
+}

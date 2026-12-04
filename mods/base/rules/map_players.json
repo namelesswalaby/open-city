@@ -1,0 +1,6 @@
+{
+  "name": "Players on the map",
+  "type": "bool",
+  "default": 1,
+  "help": "The map shows where the other players are. Switch it off for games about hiding."
+}

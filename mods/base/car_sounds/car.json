@@ -1,0 +1,20 @@
+{
+  "name": "Car",
+  "engine": "sounds/engine.wav",
+  "engine_rpm": 3000,
+  "idle_rpm": 850,
+  "redline_rpm": 5600,
+  "gears": [10, 18, 28, 42],
+  "engine_gain_db": -3,
+  "engine_reach": 9.0,
+  "skid": "sounds/skid.wav",
+  "skid_from": 2.5,
+  "skid_turn": 10.0,
+  "skid_brake": 10.0,
+  "skid_gain_db": -5,
+  "horn": "sounds/horn.wav",
+  "horn_gain_db": 0,
+  "crash": ["sounds/crash_1.wav", "sounds/crash_2.wav", "sounds/crash_3.wav"],
+  "crash_heavy": 14,
+  "crash_gain_db": 0
+}

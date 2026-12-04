@@ -1,0 +1,38 @@
+{
+  "model": "lamp_lot",
+  "file": "mods/base/models/lamp_lot.glb",
+  "bytes": 5280,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 64,
+  "size_m": [
+    0.6,
+    0.6,
+    4.52
+  ],
+  "roles": [
+    "bark",
+    "lamp",
+    "leaves",
+    "leaves_dark",
+    "metal"
+  ],
+  "notes": "Lot lamp, 4.2 m, lantern on top (the 'lamp' role), the same from every side. The game hangs the light just under the lantern's middle.",
+  "parts": [
+    {
+      "name": "lamp_lot",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 64,
+      "roles": [
+        "metal",
+        "lamp"
+      ]
+    }
+  ]
+}

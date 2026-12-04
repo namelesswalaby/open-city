@@ -1,0 +1,5 @@
+{
+  "name": "Tag",
+  "description": "One player is IT. Touch someone on foot to pass it on.",
+  "rules": { "base:player_speed": 1.2 }
+}

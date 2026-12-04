@@ -1,0 +1,52 @@
+{
+  "model": "sofa",
+  "file": "mods/base/models/sofa.glb",
+  "bytes": 10388,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 144,
+  "size_m": [
+    1.88,
+    0.86,
+    0.84
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Two-seat sofa, 1.9 m wide. You sit facing the front. One part.",
+  "parts": [
+    {
+      "name": "sofa",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "dark_wood",
+        "cloth",
+        "cushion"
+      ]
+    }
+  ]
+}

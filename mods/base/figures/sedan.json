@@ -1,0 +1,35 @@
+{
+  "name": "Saloon car",
+  "model": "models/sedan.glb",
+  "blood": "",
+  "debris_time": 40,
+  "debris_mass": 12,
+  "crash": {
+    "front": ["bumper_f", "headlight_l", "headlight_r", "bonnet", "windscreen"],
+    "back":  ["bumper_r", "taillight_l", "taillight_r", "boot", "rear_window"],
+    "left":  ["door_fl", "door_rl", "wheel_fl", "wheel_rl"],
+    "right": ["door_fr", "door_rr", "wheel_fr", "wheel_rr"]
+  },
+  "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
+  "parts": {
+    "chassis":     { "scale": 1.0 },
+    "bonnet":      { "scale": 0.8, "health": 70 },
+    "boot":        { "scale": 0.5, "health": 70 },
+    "door_fl":     { "scale": 0.6, "health": 80 },
+    "door_fr":     { "scale": 0.6, "health": 80 },
+    "door_rl":     { "scale": 0.6, "health": 80 },
+    "door_rr":     { "scale": 0.6, "health": 80 },
+    "bumper_f":    { "scale": 0.3, "health": 45 },
+    "bumper_r":    { "scale": 0.3, "health": 45 },
+    "windscreen":  { "scale": 0.4, "health": 25 },
+    "rear_window": { "scale": 0.4, "health": 25 },
+    "headlight_l": { "scale": 0.2, "health": 10 },
+    "headlight_r": { "scale": 0.2, "health": 10 },
+    "taillight_l": { "scale": 0.2, "health": 10 },
+    "taillight_r": { "scale": 0.2, "health": 10 },
+    "wheel_fl":    { "scale": 0.3, "health": 90 },
+    "wheel_fr":    { "scale": 0.3, "health": 90 },
+    "wheel_rl":    { "scale": 0.3, "health": 90 },
+    "wheel_rr":    { "scale": 0.3, "health": 90 }
+  }
+}

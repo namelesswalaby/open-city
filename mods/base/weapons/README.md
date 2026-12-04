@@ -1,0 +1,79 @@
+# Weapons
+
+One file per weapon. The file name is its id (`pistol.json` in the `base` mod is
+`base:pistol`). `core/combat.gd` reads them; its first lines list every field.
+
+    { "name": "Pistol", "slot": 2, "kind": "hitscan", "damage": 25, "range": 80, "rate": 3.5,
+      "spread": 0.5, "push": 120, "sound": "sounds/pistol.wav",
+      "size": [0.07, 0.14, 0.3], "color": "#2a2a2e",
+      "model": "models/pistol.glb", "muzzle": [0, 0.078, 0.17], "pose": "aim", "view": [0.21, -0.18, -0.5] }
+
+## How it looks in the hand
+
+- `model`: a `.glb` in the same mod. Its zero is where the hand grips it, its front (the
+  muzzle) points along +Z and up is +Y. `art/weapons.py` builds the three here; copy it.
+  Keep it small: these are 96 to 120 triangles.
+- `muzzle`: where shots leave it, measured from that zero. The flame and the tracer
+  start there.
+- `pose`: how the body holds it: the name of a pose in the figure's file
+  (`figures/person.json`, under `"poses"`). `aim` is one arm out, `aim_short` and
+  `aim_long` are two hands with the stock at the shoulder. To make a new pose, give
+  `python tools/arm_pose.py right x y z` the point the hand should be at and paste what
+  it prints.
+- `kick`: how hard it kicks in the hand when fired. 1 is the pistol (three degrees up,
+  settling in a sixth of a second); 0 is none.
+- `strike_pose`: a pose the body takes for a moment each time the weapon is used (fists
+  use `punch`). Give a melee weapon one and it has a swing. `strike_time`: how long the
+  pose is held (0.16 s if not said); the body eases into and out of it either side.
+  `strike_hands`: `"both"` makes every second use take the pose mirrored, so the hands
+  take turns.
+- `view_hands`: two bare fists in the first-person view, in the player's skin colour:
+  `rest` (where the right one sits; the left is its mirror), `strike` (how far it jabs),
+  `away` (where it waits out of sight), `fist` and `arm` (sizes), `time` (seconds a jab
+  takes). With the weapon in hand they stay up; when it is used with nothing in hand
+  (see `bare_hands`) one comes up, jabs and goes.
+- `bare_hands`: `true` on one weapon makes it what empty hands do. With nothing selected
+  (key 1), left mouse picks up the loose thing under the crosshair; if there is nothing
+  to pick up there, it uses this weapon instead. Fists have it, so empty hands punch.
+- `view`: where the model sits in front of the camera in the first-person view (right,
+  up, ahead as negative).
+- `held_turn`: `[x, y, z]` in degrees. With it the model follows the arm that holds it,
+  so a swing of the arm swings it (the bat, the knife); without it the model stays level
+  and points ahead whatever the arm does (a gun). The turn is from square to the forearm:
+  `[90, 0, 0]` is in line with the forearm, pointing past the hand. `art/melee.py` builds
+  the bat and the knife; their far end points along +Z like a muzzle, and `muzzle` names
+  that end.
+- `view_turn`: how the model is turned in the first-person view, in degrees (a bat stands
+  up at the side). `view_swing`: `{ "turn": [..], "move": [..], "time": 0.3 }`, what a blow
+  does to it there: turned and moved by that much and back.
+- A weapon with no `model` (or a missing file) is drawn as a box of `size` and `color`.
+  A weapon with neither (fists) shows nothing.
+
+The gun and the arms tip up and down with where the player looks. Which parts tip is
+the figure's business: `"aims"` in the figure file lists them (the two upper arms).
+
+The gun in the hand is looks only. The host works out every shot from the shooter's
+chest towards the point their crosshair is on, whatever the model looks like.
+
+## Hand weapons: moves, guard, cuts
+
+A weapon of `"kind": "melee"` can have moves; `core/combat.gd` lists every field at its top.
+`fists.json`, `bat.json` and `knife.json` are the examples.
+
+- `combo`: a list of blows; ones thrown within `combo_window` seconds of each other step
+  through it. Each entry says only what differs from the plain blow: `pose`, `flip` (the
+  other hand), `time`, `damage` and `push` (multipliers), `floors` (puts anyone down),
+  `wait` (seconds before the next blow).
+- `running`: the blow thrown at `speed` metres a second or faster.
+- `ground`: the blow that lands on someone lying down.
+- `behind`: the blow that lands in the back of someone neither angry nor frightened, from
+  within `arc` degrees behind them. The knife's does 20 times its harm: a quiet kill.
+- `block`: with the guard up (right mouse), a hand weapon's blow from within `arc` degrees
+  ahead does `takes` of its harm; `pose` is how the guard looks; the guard is open for
+  `open` seconds after a blow of your own.
+- `bleeds`: `{ "rate": 2.0, "time": 8.0 }`: whoever it hits loses that much health a second
+  for that long. A new cut starts the time again. A blow taken on the guard does not cut.
+
+A new pose for a move goes in `figures/person.json` under `"poses"`. To see every pose a
+weapon uses, from the side, the front and through the player's eyes:
+`godot --path . -- --host --weapons` writes pictures to `.test/weapons/`.

@@ -1,0 +1,38 @@
+{
+  "model": "shotgun",
+  "file": "mods/base/models/shotgun.glb",
+  "bytes": 9232,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 120,
+  "size_m": [
+    0.05,
+    1.156,
+    0.196
+  ],
+  "roles": [
+    "dark",
+    "grip",
+    "metal",
+    "wood"
+  ],
+  "notes": "Pump shotgun, 1.15 m. Zero is the hand on the wrist of the stock; the muzzle is at (0, -0.75, 0.092).",
+  "parts": [
+    {
+      "name": "shotgun",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 120,
+      "roles": [
+        "metal",
+        "wood",
+        "dark"
+      ]
+    }
+  ]
+}

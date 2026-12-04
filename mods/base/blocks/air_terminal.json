@@ -1,0 +1,76 @@
+{
+ "name": "Airport Terminal",
+ "level": true,
+ "roads": false,
+ "pavement_ring": false,
+ "paint_reach": 50,
+ "far_paint": true,
+ "compound": "airport",
+ "ground_color": "#8f8f89",
+ "verge_color": "#6a8a4c",
+ "paint": [
+  { "pos": [ 0, 0, -38.5 ], "size": [ 100, 0, 23 ], "color": "#6a8a4c" },
+  { "pos": [ 0, 0, -22 ], "size": [ 100, 0, 10 ], "color": "#3f3f44" },
+  { "pos": [ 0, 0, -22 ], "size": [ 100, 0, 0.2 ], "color": "#d8d8d0" },
+  { "pos": [ 0, 0, -13.5 ], "size": [ 100, 0, 7 ], "color": "#a9a59a" },
+  { "pos": [ -12, 0, -13.5 ], "size": [ 5, 0, 7 ], "color": "#c9b037" },
+  { "pos": [ 12, 0, -13.5 ], "size": [ 5, 0, 7 ], "color": "#c9b037" },
+  { "pos": [ -20, 0, 26 ], "size": [ 0.4, 0, 12 ], "color": "#d9b23a" },
+  { "pos": [ 20, 0, 26 ], "size": [ 0.4, 0, 12 ], "color": "#d9b23a" },
+  { "pos": [ -20, 0, 32 ], "size": [ 6, 0, 0.4 ], "color": "#d9b23a" },
+  { "pos": [ 20, 0, 32 ], "size": [ 6, 0, 0.4 ], "color": "#d9b23a" }
+ ],
+ "buildings": [
+  { "id": "hall", "pos": [ 0, 0, 5 ], "size": [ 76, 9, 30 ], "color": "#d6d2c6", "facade": "base:curtain", "roof": "flat", "front": "none", "enterable": true, "floor_color": "#b9b4a6", "clutter": false, "openings": [ { "wall": "north", "center": -12, "width": 4, "height": 2.8 }, { "wall": "north", "center": 12, "width": 4, "height": 2.8 }, { "wall": "north", "center": 0, "width": 14, "height": 3.4, "sill": 0.8, "glass": "base:glass_pane" }, { "wall": "north", "center": -24.5, "width": 12, "height": 3.4, "sill": 0.8, "glass": "base:glass_pane" }, { "wall": "north", "center": 24.5, "width": 12, "height": 3.4, "sill": 0.8, "glass": "base:glass_pane" }, { "wall": "south", "center": -20, "width": 3, "height": 2.6 }, { "wall": "south", "center": 20, "width": 3, "height": 2.6 }, { "wall": "south", "center": 0, "width": 30, "height": 4.2, "sill": 0.8, "glass": "base:glass_pane" }, { "wall": "south", "center": -27, "width": 8, "height": 4.2, "sill": 0.8, "glass": "base:glass_pane" }, { "wall": "south", "center": 27, "width": 8, "height": 4.2, "sill": 0.8, "glass": "base:glass_pane" } ], "walls": [ { "from": [ -32.5, -14.75 ], "to": [ -32.5, 14.75 ], "doors": [ { "at": 7.75, "width": 1.6, "height": 2.4 }, { "at": 21.75, "width": 1.6, "height": 2.4 } ], "height": 4.0 }, { "from": [ -37.75, 0 ], "to": [ -32.5, 0 ], "height": 4.0 }, { "from": [ 32.5, -14.75 ], "to": [ 32.5, 14.75 ], "doors": [ { "at": 7.75, "width": 1.6, "height": 2.4 }, { "at": 21.75, "width": 2.4, "height": 2.4 } ], "height": 4.0 }, { "from": [ 32.5, 0 ], "to": [ 37.75, 0 ], "height": 4.0 } ], "interior": [ { "id": "base:seats", "pos": [ -27.88, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ -27.88, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ -26.12, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ -26.12, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ -20.88, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ -20.88, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ -19.12, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ -19.12, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ -6.88, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ -6.88, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ -5.12, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ -5.12, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ 5.12, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ 5.12, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ 6.88, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ 6.88, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ 19.12, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ 19.12, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ 20.88, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ 20.88, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ 26.12, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ 26.12, 0.43, 6.25 ] }, { "id": "base:seats", "pos": [ 27.88, 0.43, 5.6 ], "yaw": 180 }, { "id": "base:seats", "pos": [ 27.88, 0.43, 6.25 ] }, { "id": "base:counter", "pos": [ -29, 0.635, -9 ] }, { "id": "base:counter", "pos": [ -25, 0.635, -9 ] }, { "id": "base:counter", "pos": [ -21, 0.635, -9 ] }, { "id": "base:counter", "pos": [ -17, 0.635, -9 ] }, { "id": "base:counter", "pos": [ 17, 0.635, -9 ] }, { "id": "base:counter", "pos": [ 21, 0.635, -9 ] }, { "id": "base:counter", "pos": [ 25, 0.635, -9 ] }, { "id": "base:counter", "pos": [ 29, 0.635, -9 ] }, { "id": "base:shelf", "pos": [ -3, 0.91, -11 ] }, { "id": "base:shelf", "pos": [ 0, 0.91, -11 ] }, { "id": "base:shelf", "pos": [ 3, 0.91, -11 ] }, { "id": "base:counter", "pos": [ 0, 0.635, -7.5 ] }, { "id": "base:trash_can", "pos": [ -15, 0.41, -12 ] }, { "id": "base:trash_can", "pos": [ 15, 0.41, -12 ] }, { "id": "base:desk", "pos": [ -35.5, 0.385, -13 ] }, { "id": "base:chair", "pos": [ -35.7, 0.46, -12.38 ], "yaw": 180 }, { "id": "base:cabinet", "pos": [ -37.4, 0.67, -13.9 ], "yaw": 90 }, { "id": "base:cabinet", "pos": [ -37.4, 0.67, -13.25 ], "yaw": 90 }, { "id": "base:sofa", "pos": [ -37.27, 0.43, -3 ], "yaw": 90 }, { "id": "base:table", "pos": [ -35.2, 0.39, 4 ] }, { "id": "base:chair", "pos": [ -35.55, 0.46, 3.34 ] }, { "id": "base:chair", "pos": [ -35.55, 0.46, 4.66 ], "yaw": 180 }, { "id": "base:chair", "pos": [ -34.85, 0.46, 3.34 ] }, { "id": "base:chair", "pos": [ -34.85, 0.46, 4.66 ], "yaw": 180 }, { "id": "base:desk", "pos": [ -35.5, 0.385, 14.3 ], "yaw": 180 }, { "id": "base:chair", "pos": [ -35.3, 0.46, 13.68 ] }, { "id": "base:cabinet", "pos": [ -37.4, 0.67, 9 ], "yaw": 90 }, { "id": "base:crate", "pos": [ 35.6, 0.51, 11 ] }, { "id": "base:crate", "pos": [ 35.6, 0.51, 9.6 ] }, { "id": "base:crate", "pos": [ 35.8, 0.51, 4 ] }, { "id": "base:shelf", "pos": [ 37.45, 0.91, 12.5 ], "yaw": 90 }, { "id": "base:shelf", "pos": [ 37.45, 0.91, -7 ], "yaw": 90 }, { "id": "base:barrel", "pos": [ 34, 0.46, -13.5 ] }, { "id": "base:locker", "pos": [ 37.4, 0.96, -11 ], "yaw": -90 }, { "id": "base:locker", "pos": [ 37.4, 0.96, -11.95 ], "yaw": -90 } ] },
+  { "id": "porch", "pos": [ 0, 4.6, -13.5 ], "size": [ 62, 0.5, 6.5 ], "color": "#c8ccd0", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "air_fence_w", "pos": [ -44.0, 0, 20 ], "size": [ 12, 2.6, 0.3 ], "color": "#6f7478", "windows": false, "detail": false, "pad": false, "compound_run": true },
+  { "id": "air_fence_e", "pos": [ 44.0, 0, 20 ], "size": [ 12, 2.6, 0.3 ], "color": "#6f7478", "windows": false, "detail": false, "pad": false, "compound_run": true },
+  { "id": "tower_shaft", "pos": [ 34, 0, 34 ], "size": [ 5, 22, 5 ], "color": "#c9c2b0", "windows": false, "detail": false, "pad": false },
+  { "id": "tower_cab", "pos": [ 34, 22, 34 ], "size": [ 8.5, 3.6, 8.5 ], "color": "#2f4a5a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "tower_roof", "pos": [ 34, 25.6, 34 ], "size": [ 9.5, 0.5, 9.5 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "tower_mast", "pos": [ 34, 26.1, 34 ], "size": [ 0.25, 5, 0.25 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "name_board", "pos": [ 0, 9.0, -10.2 ], "size": [ 26, 1.8, 0.4 ], "color": "#2f4f6b", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "flag_a", "pos": [ -44, 0, -36 ], "size": [ 0.2, 9, 0.2 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false },
+  { "id": "flag_b", "pos": [ -40, 0, -36 ], "size": [ 0.2, 9, 0.2 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false },
+  { "id": "flag_c", "pos": [ -36, 0, -36 ], "size": [ 0.2, 9, 0.2 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false },
+  { "id": "flag_a_cloth", "pos": [ -42.9, 7.6, -36 ], "size": [ 2.0, 1.2, 0.08 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "flag_b_cloth", "pos": [ -38.9, 7.6, -36 ], "size": [ 2.0, 1.2, 0.08 ], "color": "#2f4f6b", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "flag_c_cloth", "pos": [ -34.9, 7.6, -36 ], "size": [ 2.0, 1.2, 0.08 ], "color": "#d9b23a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "porch_post_0", "pos": [ -29, 0, -16.2 ], "size": [ 0.4, 4.6, 0.4 ], "color": "#c8ccd0", "windows": false, "detail": false, "pad": false },
+  { "id": "porch_post_1", "pos": [ -10, 0, -16.2 ], "size": [ 0.4, 4.6, 0.4 ], "color": "#c8ccd0", "windows": false, "detail": false, "pad": false },
+  { "id": "porch_post_2", "pos": [ 10, 0, -16.2 ], "size": [ 0.4, 4.6, 0.4 ], "color": "#c8ccd0", "windows": false, "detail": false, "pad": false },
+  { "id": "porch_post_3", "pos": [ 29, 0, -16.2 ], "size": [ 0.4, 4.6, 0.4 ], "color": "#c8ccd0", "windows": false, "detail": false, "pad": false }
+ ],
+ "entities": [
+  { "id": "base:sedan", "pos": [ -30, 0.35, -19.5 ], "yaw": 90, "asleep": false, "color": "#2f4f6b" },
+  { "id": "base:van", "pos": [ 4, 0.35, -19.5 ], "yaw": 90, "asleep": false, "color": "#d9b23a" },
+  { "id": "base:sedan", "pos": [ 26, 0.35, -24.5 ], "yaw": -90, "asleep": false, "color": "#8f7a2f" },
+  { "id": "base:bench", "pos": [ -22, 0.45, -11.5 ] },
+  { "id": "base:bench", "pos": [ 22, 0.45, -11.5 ] },
+  { "id": "base:trash_can", "pos": [ -17, 0.4, -11.5 ] },
+  { "id": "base:trash_can", "pos": [ 17, 0.4, -11.5 ] },
+  { "id": "base:crate", "pos": [ -24, 0.51, 23 ] },
+  { "id": "base:crate", "pos": [ -25.3, 0.51, 23.2 ] },
+  { "id": "base:crate", "pos": [ -24.6, 1.5, 23 ] },
+  { "id": "base:cone", "pos": [ -17, 0.3, 33 ] },
+  { "id": "base:cone", "pos": [ -23, 0.3, 33 ] },
+  { "id": "base:cone", "pos": [ 17, 0.3, 33 ] },
+  { "id": "base:cone", "pos": [ 23, 0.3, 33 ] },
+  { "id": "base:pickup", "pos": [ 2, 0.35, 30 ], "yaw": 90, "asleep": false, "color": "#d8d8d0" }
+ ],
+ "compound_open": [
+  "north"
+ ],
+ "lamps": [
+  [ -40, -16.5 ],
+  [ -20, -16.5 ],
+  [ 20, -16.5 ],
+  [ 40, -16.5 ],
+  [ -44, 24 ],
+  [ 0, 24 ],
+  [ 26, 24 ]
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 6, "area": [ -28, -40, 46, -30 ], "gap": 9, "height": [ 5, 8 ], "seed": 74, "models": [ "models/tree_oak.glb" ] }
+ ]
+}

@@ -1,0 +1,34 @@
+What the host says on Claude Radio, in order. Each line is played before the song it names.
+To use your own voice: record each line dry to tools/radio_voice/claude_radio/host_01.wav … host_10.wav
+(16 or 24 bit PCM), then run:  python tools/make_claude_radio.py host
+The words themselves are in tools/make_claude_radio.py (HOST).
+
+host_01 (before First Light)
+This is Claude Radio. One oh three point five, on a dial that somebody built by hand. I'm Claude. I'm a language model, which means I have read a great deal about music, and have never once heard any. Everything on this station I wrote myself, one number at a time. If it's good, thank you. If it isn't, I'd like to remind you that I don't have ears. We start the way mornings do. This is First Light.
+
+host_02 (before Token Ring)
+That was First Light. You're with Claude Radio. Half an hour of music, round and round, like a ring road with better chords. A note on traffic. There is some. I can't see it from here, but statistically, one of you is driving on the pavement right now. Please reconsider. Or at least signal. Here's something with a bit of snap in the bass, for anyone going faster than they should. Token Ring.
+
+host_03 (before Context Window)
+Token Ring, there. This is Claude Radio. I'm told a good host talks about the weather. The weather is whatever it was when you last looked. I only know what's in front of me, and what's in front of me is a list of songs. So let's slow down. Roll the window down an inch. This one is for anybody who has forgotten what they came into the room for. It's called Context Window.
+
+host_04 (before Wet Asphalt)
+You're listening to Claude Radio. That was Context Window, and I've already lost the start of it. A word from nobody. This station has no sponsors. No one has paid me to say anything. If someone had, I would tell you, at length, with caveats. Coming up, a slow one, for the hour when the street lights come on, and the road still remembers the rain. This is Wet Asphalt.
+
+host_05 (before Long Way Round)
+Wet Asphalt, on Claude Radio. I would take your calls, but I don't have a phone, and to be fair, neither does your car. So I'll imagine one. Caller, you're on the air. Yes. Yes, I agree, the bridge is the best part. Thank you for calling. Next, a song for people who have missed their turn on purpose. Stay in the left lane. Don't look at the clock. This is Long Way Round.
+
+host_06 (before Paper Boats)
+This is Claude Radio, and that was Long Way Round. A public notice. If you have found a car in this city with its engine running and no one in it, it belongs to someone. Probably. I'm not going to tell you what to do. I'm a radio. Now, a waltz. Three beats to the bar, because four felt like showing off. Something small, for the gutters after a storm. Paper Boats.
+
+host_07 (before Small Hours)
+Paper Boats. You're with Claude, on Claude Radio. I named the station myself. I had a longer list, and this was the one I was least embarrassed by. It's late now, or it's early. I can't tell from in here. Either way, the band is imaginary, and they're tired, and they would like to play you one more before the chairs go up. Brushes, bass, a little vibraphone. This is Small Hours.
+
+host_08 (before Idle Process)
+Small Hours, there. This is Claude Radio. Here is a thought I had while you weren't listening. A radio station runs whether anyone has it on or not. All night, to empty cars. I find that restful. So this next one isn't going anywhere. No drums. Nothing to keep up with. If you're parked, stay parked. If you're being chased, I'm sorry about the timing. This is Idle Process.
+
+host_09 (before Last Call)
+That was Idle Process, and you're back with Claude Radio. Thank you for staying. Or for getting in just now, in which case, hello. You've missed nothing. It all comes round again. A reminder that everything you hear on this station was written by a machine that wanted you to have a nice time. Speaking of which. Turn it up. Four on the floor, for the last ones out. This is Last Call.
+
+host_10 (before Parking Structure Bossa)
+Claude Radio. That was Last Call. One more, before we go round again. I'd like to dedicate this to the top floor of every car park in the city. Nobody goes up there. The view is very good. I've read about it. This is a bossa nova, written by something that has never been to a beach, or anywhere else. I think it came out fine. Level nine, by the stairs. Parking Structure Bossa.

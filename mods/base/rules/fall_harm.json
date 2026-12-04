@@ -1,0 +1,6 @@
+{
+  "name": "Harm from falling",
+  "type": "bool",
+  "default": 1,
+  "help": "A hard landing staggers you, and a harder one hurts: none up to about 4.5 m of drop, death from about 27 m. Off: land from any height."
+}

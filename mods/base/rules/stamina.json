@@ -1,0 +1,6 @@
+{
+  "name": "Stamina",
+  "type": "bool",
+  "default": 1,
+  "help": "Running and swimming fast tire you: about 14 seconds, then a rest. Off: run for ever."
+}

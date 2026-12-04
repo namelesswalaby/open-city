@@ -1,0 +1,54 @@
+{
+  "model": "shelf",
+  "file": "mods/base/models/shelf.glb",
+  "bytes": 15592,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 228,
+  "size_m": [
+    3.0,
+    0.5,
+    1.8
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Shop shelving, 3 m wide, 1.8 m high, stocked on four levels and open on both sides. One part.",
+  "parts": [
+    {
+      "name": "shelf",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 228,
+      "roles": [
+        "steel",
+        "metal",
+        "goods_a",
+        "goods_b",
+        "goods_c"
+      ]
+    }
+  ]
+}

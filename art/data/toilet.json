@@ -1,0 +1,52 @@
+{
+  "model": "toilet",
+  "file": "mods/base/models/toilet.glb",
+  "bytes": 6288,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 72,
+  "size_m": [
+    0.46,
+    0.685,
+    0.795
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Toilet, 0.46 m wide, 0.8 m high. You sit facing the front. One part.",
+  "parts": [
+    {
+      "name": "toilet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "white",
+        "dark",
+        "steel"
+      ]
+    }
+  ]
+}

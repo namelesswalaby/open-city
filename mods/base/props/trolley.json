@@ -1,0 +1,1 @@
+{ "name": "Hospital Trolley", "shape": "box", "size": [0.7, 1.01, 1.98], "model": "models/trolley.glb", "mass": 30 }

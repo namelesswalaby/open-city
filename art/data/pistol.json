@@ -1,0 +1,38 @@
+{
+  "model": "pistol",
+  "file": "mods/base/models/pistol.glb",
+  "bytes": 7512,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.24,
+  "triangles": 96,
+  "size_m": [
+    0.04,
+    0.264,
+    0.21
+  ],
+  "roles": [
+    "dark",
+    "grip",
+    "metal",
+    "wood"
+  ],
+  "notes": "Pistol, 26 cm. Zero is the hand on the grip; the muzzle is at -Y (0, -0.17, 0.078).",
+  "parts": [
+    {
+      "name": "pistol",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 96,
+      "roles": [
+        "metal",
+        "grip",
+        "dark"
+      ]
+    }
+  ]
+}

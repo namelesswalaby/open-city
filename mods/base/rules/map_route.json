@@ -1,0 +1,6 @@
+{
+  "name": "Route on the map",
+  "type": "bool",
+  "default": 1,
+  "help": "The map draws the way by road to your waypoint."
+}

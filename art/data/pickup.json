@@ -1,0 +1,286 @@
+{
+  "model": "pickup",
+  "file": "mods/base/models/pickup.glb",
+  "bytes": 69000,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.15,
+  "triangles": 980,
+  "size_m": [
+    2.15,
+    5.282,
+    1.8
+  ],
+  "roles": [
+    "dial",
+    "glass",
+    "headlight",
+    "hub",
+    "interior",
+    "paint",
+    "plate",
+    "roof",
+    "seat",
+    "taillight",
+    "trim",
+    "tyre"
+  ],
+  "notes": "Second vehicle. Two-door cab, open bed with a floor at 0.78 m, tailgate hinged at the bottom. Wheels 0.40 radius: the body rides 6 cm higher than the model's zero.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.3
+      ],
+      "lean_deg": 0.0,
+      "triangles": 492,
+      "roles": [
+        "trim",
+        "paint",
+        "interior",
+        "seat",
+        "dial",
+        "roof"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1.07,
+        1.1
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1.05,
+        1.1
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        0.25,
+        1.1
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "tailgate",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.45,
+        0.78
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "trim",
+        "hub"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.94,
+        -1.03,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "trim",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.66,
+        -2.45,
+        0.86
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.895,
+        2.45,
+        0.92
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.84,
+        -1.55,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.84,
+        1.55,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.94,
+        -1.03,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "trim",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.66,
+        -2.45,
+        0.86
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.895,
+        2.45,
+        0.92
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.84,
+        -1.55,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.84,
+        1.55,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.54,
+        0.52
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "trim",
+        "plate"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.53,
+        0.5
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "trim",
+        "plate"
+      ]
+    }
+  ]
+}

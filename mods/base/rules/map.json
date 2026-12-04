@@ -1,0 +1,6 @@
+{
+  "name": "Map",
+  "type": "bool",
+  "default": 1,
+  "help": "Players have the corner map, and the whole map on M."
+}

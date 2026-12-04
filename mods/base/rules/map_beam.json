@@ -1,0 +1,6 @@
+{
+  "name": "Waypoint beam",
+  "type": "bool",
+  "default": 1,
+  "help": "A column of light stands in the world at your waypoint."
+}

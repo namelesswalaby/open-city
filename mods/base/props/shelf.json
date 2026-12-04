@@ -1,0 +1,1 @@
+{ "name": "Shelf", "shape": "box", "size": [3.0, 1.8, 0.5], "color": "#c9c2b0", "mass": 60, "model": "models/shelf.glb" }

@@ -1,0 +1,882 @@
+extends Node
+## Health, damage and weapons. One of these lives in the game on every machine;
+## only the host decides who gets hurt.
+##
+## A weapon is a data file in a mod's weapons/ folder:
+##     { "name": "Pistol", "slot": 2, "kind": "hitscan", "damage": 25, "range": 80,
+##       "rate": 3.5, "spread": 0.6, "pellets": 1, "push": 250, "auto": false,
+##       "sound": "sounds/pistol.wav", "size": [0.07, 0.14, 0.3], "color": "#2a2a2e",
+##       "model": "models/pistol.glb", "muzzle": [0, 0.078, 0.17], "pose": "aim", "view": [0.2, -0.19, -0.42] }
+##   kind     "hitscan" (a gun) or "melee" (no tracer, short reach)
+##   rate     shots per second        spread   degrees        pellets  rays per shot
+##   push     how hard a hit shoves a loose object            auto     hold to keep firing
+##   sound    an audio file inside the same mod (.wav, .ogg or .mp3). Swap the file to change it.
+##   model    what it looks like in the hand: a .glb inside the same mod, its zero at the grip and its
+##            muzzle along +Z (see art/weapons.py). muzzle: where shots leave it. pose: how the body
+##            holds it (a pose in the figure file). view: where it sits in the first-person view.
+##            Without a model it is a box of "size" and "color". (core/player.gd shows it.)
+##   kick     how hard it kicks in the hand when fired (1 is the pistol). strike_pose: a pose the
+##            body takes for a moment each time it is used (a punch). strike_time, strike_hands and
+##            view_hands (fists in the first-person view): see core/player.gd, _show_weapon.
+##   A "melee" weapon can have moves. Each is a dictionary of what differs from the plain blow:
+##            "pose" (default strike_pose), "flip" (the other hand), "time" (seconds in the pose),
+##            "damage" and "push" (multipliers), "floors": true (puts down even someone who is
+##            standing up to blows), "wait" (seconds before the next blow, instead of 1 / rate).
+##     "combo": [ {}, {"flip": true}, {"pose": "kick", "damage": 1.8, "floors": true} ], "combo_window": 0.9
+##            blows thrown within the window of each other step through the list and round again
+##     "running": { "speed": 6.5, ... }   the blow thrown while moving at least this fast
+##     "ground": { ... }                  the blow that lands on someone lying down
+##     "behind": { "arc": 110, "damage": 20, ... }
+##            the blow that lands on the back of someone who is neither angry nor frightened:
+##            from within this arc behind them (a quiet kill with a knife)
+##     "block": { "takes": 0.25, "arc": 120, "pose": "block", "open": 0.35 }
+##            with the guard up (the "block" stance, see core/player.gd) a melee blow from within
+##            the arc ahead does this share of its harm; the guard is open for "open" seconds
+##            after a blow of one's own.
+##   bleeds   { "rate": 2.0, "time": 8.0 }: whoever it hits goes on losing this much health a
+##            second for this long (a cut). A new cut starts the time again; it does not add up.
+##            A blow taken on the guard does not cut.
+##   bare_hands  true on one weapon: it is what a player with nothing in their hands does on
+##            left mouse when there is nothing to pick up there (a punch). The first one in
+##            slot order counts; with none, empty hands only pick things up.
+##
+## Rules: base:weapons (on/off), base:damage (multiplier), base:player_health, base:respawn_time.
+##
+## For script mods (host only), through get_tree().current_scene.combat:
+##     combat.damage(thing, amount, by_peer)   hurt a player, pedestrian, vehicle or prop
+##     combat.heal(peer)                       back to full health
+##     combat.health_of(peer)                  works on every machine
+## Anything with a  hurt(amount, by, info)  function can be damaged.
+## Events: weapon_fired {by, weapon, hits}, player_hurt {id, by, amount, health},
+## player_killed {id, by, weapon}, player_respawned {id}, player_run_over {id, by, vehicle, speed},
+## npc_hurt, npc_killed, npc_scared, vehicle_wrecked.
+## The player who is hurt is told so on their own machine, with where it came from, and sees
+## and hears it there (core/hurt_view.gd). For harm of your own, say where it came from:
+##     combat.damage(player, 10, 0, {"from": position})
+## Everyone sees and hears a person being hit: the body flinches away from the blow and
+## makes its "hurt" sound, on every machine (the figure's "flinch" and "voice"; event
+## hit_seen). Bleeding does neither.
+##     combat.shoot(weapon_id, from, aim, by, exclude)   fire a weapon from anywhere
+
+const Player := preload("res://core/player.gd")
+const Prop := preload("res://core/prop.gd")
+const Look := preload("res://core/look.gd")
+const Movement := preload("res://core/movement.gd")
+
+var main: Node
+var weapons: Dictionary = {}       # "mod:name" -> weapon data
+var order: Array = []              # weapon ids in the order of their number keys
+var bare := ""                     # the weapon empty hands use (the one marked "bare_hands"), or ""
+var health: Dictionary = {}        # peer id -> health (the host's copy is the real one)
+var stats := {"shots": 0, "hits": 0, "seen": 0, "own_at_once": 0, "own_echoes": 0, "own_late": 0, "own_unanswered": 0}
+var struck := {"told": 0, "found": 0, "flinched": 0, "voiced": 0}    # hits this machine was told of; whose body it found; what it showed
+var last_struck: Dictionary = {}   # the last of them: {id, entity, amount, way, known, found, flinched, voiced}
+var _struck_due: Dictionary = {}   # host: a body hit this tick -> {node, amount, from, weight}
+var last_own_shown := 0            # when this machine last showed a shot of its own player's (ms), for the tests
+var _mine: Dictionary = {}         # guest: shots of its own it has already shown (their numbers), so the host's word of them is not shown twice
+var _later: Array = []             # testing a slow network (Net.lag): [when (ms), what to do]
+
+const RUN_OVER_FROM := 4.0         # a car faster than this (m/s) hurts a player it hits
+const RUN_OVER_DAMAGE := 6.0       # health lost per m/s above that
+
+var lost: Dictionary = {}          # peer id -> [part names cut off]. Shared with everyone as "lost".
+var _dead: Dictionary = {}         # peer id -> time they come back
+var _wear: Dictionary = {}         # peer id -> {part: damage taken}
+var _bleed: Dictionary = {}        # peer id -> health lost per second
+var _bled_by: Dictionary = {}      # peer id -> who to blame if they bleed out
+var _bleed_wait := 0.0
+var _cuts: Dictionary = {}         # peer id -> [health lost per second, the time it stops, who did it]: a cut from a weapon that "bleeds"
+var blocks := {"taken": 0, "last": 0.0}          # host: melee blows a guard took the worst of, and what the last one still cost
+var last_move: Dictionary = {}                 # player -> the name of the last melee move they made, as this machine worked it out ("c0", "running", "ground", "")
+var _combo: Dictionary = {}                    # player -> [weapon, the step of its "combo" last thrown, when]
+var _open_until: Dictionary = {}               # host: player -> until when a blow of their own leaves their guard open
+var falls := {"taken": 0, "speed": 0.0, "harm": 0.0}     # host: hard landings that cost health, and the last one's speed and cost
+var _fall_of: Dictionary = {}                  # host: player -> {"ys": its last few heights, "v": believed speed down, "peak": the most while falling}
+var drowned := {"taken": 0, "refused": 0}     # host: drowning harm asked for and given, and asked for and refused
+var _drown_next: Dictionary = {}   # peer id -> the earliest the host will take drowning harm from them again
+var _hit_at: Dictionary = {}       # peer id -> when a car last hit them
+var _next_shot: Dictionary = {}    # peer id -> earliest time of their next shot
+var _felt_due: Dictionary = {}     # peer id -> what to tell them they felt this tick: {amount, from (summed, by weight), weight, quiet}
+var _fx: Node3D
+var _health_label: Label
+var _weapon_label: Label
+var _hud_text := ""
+
+
+func setup(m: Node) -> void:
+	main = m
+	name = "Combat"
+	var found: Dictionary = Mods.data("weapons")
+	for id in found:
+		var def: Dictionary = found[id].duplicate()
+		def["id"] = id
+		def["mod_dir"] = Mods.dir_of(str(id).get_slice(":", 0))
+		weapons[id] = def
+	order = weapons.keys()
+	order.sort_custom(func(a, b):
+		var sa := float(weapons[a].get("slot", 99))
+		var sb := float(weapons[b].get("slot", 99))
+		return sa < sb if sa != sb else str(a) < str(b))
+	for id in order:
+		if bool(weapons[id].get("bare_hands", false)):
+			bare = id
+			break
+	_fx = Node3D.new()
+	_fx.name = "Effects"
+	add_child(_fx)
+	Hooks.on("player_joined", func(info):
+		health[info.id] = max_health()
+		_share())
+	Hooks.on("player_left", func(info):
+		_whole_again(info.id)
+		health.erase(info.id)
+		_dead.erase(info.id)
+		_next_shot.erase(info.id)
+		_share())
+	Net.shared_changed.connect(func(key, value):
+		if key == "health" and not multiplayer.is_server():
+			health = value)
+	Rules.changed.connect(func(id, _value):
+		if id == "base:player_health" and multiplayer.is_server():
+			for peer in health:        # changing the rule sets everyone alive to the new full health
+				if not _dead.has(peer):
+					health[peer] = max_health()
+			_share())
+
+
+func max_health() -> float:
+	return float(Rules.get_value("base:player_health", 100))
+
+
+func health_of(peer: int) -> float:
+	return float(health.get(peer, max_health()))
+
+
+func is_dead(peer: int) -> bool:
+	return health.has(peer) and float(health[peer]) <= 0.0
+
+
+# --- damage (host only) ---
+
+## Hurt something. `by` is the peer id of whoever is to blame, 0 for nobody.
+func damage(target: Node, amount: float, by: int = 0, info: Dictionary = {}) -> void:
+	if not multiplayer.is_server() or target == null or not is_instance_valid(target):
+		return
+	amount *= float(Rules.get_value("base:damage", 1.0))
+	if amount <= 0.0:
+		return
+	if target is Player:
+		_hurt_player(target.peer_id, amount, by, info)
+	elif target.has_method("hurt"):
+		if target.get("dead") == false:
+			_note_struck(target, amount, info)
+		target.hurt(amount, by, info)
+		# A shot at a car also reaches whoever is driving it, weakened by the bodywork.
+		var driver = target.get("driver_id")
+		if driver and info.has("weapon"):
+			_hurt_player(int(driver), amount * float(target.get("shot_through")), by, info)
+
+
+## Which parts a player has lost (a list of part names).
+func lost_of(peer: int) -> Array:
+	return lost.get(peer, [])
+
+
+func _whole_again(peer: int) -> void:
+	_wear.erase(peer)
+	_bleed.erase(peer)
+	_cuts.erase(peer)
+	if lost.has(peer):
+		lost.erase(peer)
+		Net.share("lost", lost)
+
+
+func heal(peer: int, amount: float = INF) -> void:
+	if multiplayer.is_server() and health.has(peer) and not _dead.has(peer):
+		health[peer] = minf(max_health(), float(health[peer]) + amount)
+		if amount == INF:              # a full heal puts lost limbs back
+			_whole_again(peer)
+		_share()
+
+
+func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
+	if _dead.has(peer) or not health.has(peer):
+		return
+	# A hit that lands somewhere lands on a body part, as it does for pedestrians.
+	var p: Node = main.players.get_node_or_null(str(peer))
+	# A guard takes the worst of a blow from in front: a hand weapon's, not a bullet's, and
+	# not while a blow of their own has left them open.
+	if p and p.stance == "block" and info.get("from") is Vector3 and str(weapons.get(str(info.get("weapon", "")), {}).get("kind", "")) == "melee" and _now() >= float(_open_until.get(peer, 0.0)):
+		var guard: Dictionary = p.guard_def()
+		var to_blow: Vector3 = info["from"] - p.global_position
+		to_blow.y = 0.0
+		var ahead: Vector3 = -p.global_basis.z
+		if not guard.is_empty() and to_blow.length() > 0.01 and rad_to_deg(ahead.angle_to(to_blow)) <= float(guard.get("arc", 120.0)) * 0.5:
+			var whole := amount
+			amount *= float(guard.get("takes", 0.25))
+			info = info.duplicate()
+			info["blocked"] = true
+			info["sever"] = false
+			blocks["taken"] += 1
+			blocks["last"] = amount
+			Hooks.emit("player_blocked", {"id": peer, "by": by, "amount": whole, "took": amount})
+	# A weapon that cuts leaves them bleeding for a while (not through a guard).
+	if info.get("bleeds") is Dictionary and not info.has("blocked"):
+		_cuts[peer] = [float(info["bleeds"].get("rate", 2.0)), _now() + float(info["bleeds"].get("time", 8.0)), by]
+	# A blow that floors: a player keeps their feet, but is thrown back.
+	if p and bool(info.get("floors", false)) and info.get("dir") is Vector3 and not info.has("blocked"):
+		var back: Vector3 = info["dir"]
+		p.shove.rpc_id(peer, Vector3(back.x, 0.0, back.z).normalized() * 5.0 + Vector3.UP * 2.0)
+	if p and p.figure and info.has("at") and not p.in_car:
+		var can_sever: bool = bool(Rules.get_value("base:gore", true)) and bool(info.get("sever", true))
+		var r: Dictionary = p.figure.hit(info["at"], amount, _wear.get_or_add(peer, {}), can_sever)
+		amount = r["amount"]
+		if r["severed"] != "":
+			lost[peer] = lost.get(peer, []) + [r["severed"]]
+			p.show_lost(lost[peer])        # at once, so the next pellet of the same blast finds it gone
+			_bleed[peer] = float(_bleed.get(peer, 0.0)) + float(r["bleed"])
+			_bled_by[peer] = by
+			Net.share("lost", lost)
+			Hooks.emit("limb_severed", {"id": peer, "part": r["severed"], "by": by})
+			if r["fatal"]:
+				amount = float(health[peer])
+	# What the hurt player is told. Everything in one tick goes as one message (a shotgun
+	# blast is a dozen hurts at once), from the middle of where it all came from.
+	var took := minf(amount, float(health[peer]))
+	if took > 0.0 and p != null:
+		_note_struck(p, took, info)
+	if took > 0.0:
+		var due: Dictionary = _felt_due.get_or_add(peer, {"amount": 0.0, "from": Vector3.ZERO, "weight": 0.0, "quiet": true})
+		due["amount"] += took
+		due["quiet"] = due["quiet"] and info.has("bleeding")
+		var source := _source(info)
+		if source[0]:
+			due["from"] += source[1] * took
+			due["weight"] += took
+	health[peer] = maxf(0.0, float(health[peer]) - amount)
+	# Bleeding is not a fresh attack: nobody is blamed for each drop, only for the death.
+	Hooks.emit("player_hurt", {"id": peer, "by": 0 if info.has("bleeding") else by, "amount": amount, "health": health[peer]})
+	if float(health[peer]) <= 0.0:
+		_dead[peer] = _now() + float(Rules.get_value("base:respawn_time", 3.0))
+		_bleed.erase(peer)
+		_cuts.erase(peer)
+		for e in main.entities.get_children():      # let go of everything
+			if e is Prop and e.holder == peer:
+				e.drop()
+			elif e.get("driver_id") == peer:
+				e.clear_driver()
+		Hooks.emit("player_killed", {"id": peer, "by": by, "weapon": str(info.get("weapon", ""))})
+		if by != 0 and by != peer:
+			Modes.announce("Player %d was killed by player %d" % [peer, by])
+		else:
+			Modes.announce("Player %d died" % peer)
+	_share()
+
+
+## Where a hurt came from, as far as its details say: [known, where].
+func _source(info: Dictionary) -> Array:
+	if info.get("from") is Vector3:
+		return [true, info["from"]]
+	var v = info.get("vehicle")
+	if v is Node3D and is_instance_valid(v):
+		return [true, v.global_position]
+	if info.get("at") is Vector3 and info.get("dir") is Vector3:
+		return [true, info["at"] - info["dir"] * 3.0]
+	return [false, Vector3.ZERO]
+
+
+## Host: a person was hit. Everything on one body in one tick is one hit to look at.
+func _note_struck(body: Node, amount: float, info: Dictionary) -> void:
+	var fig = body.get("figure")
+	if info.has("bleeding") or info.has("drowning") or fig == null or not is_instance_valid(fig) or not (fig.def.has("flinch") or fig.def.has("voice")):
+		return
+	var due: Dictionary = _struck_due.get_or_add(body.get_instance_id(), {"node": body, "amount": 0.0, "from": Vector3.ZERO, "weight": 0.0})
+	due["amount"] += amount
+	var source := _source(info)
+	if source[0]:
+		due["from"] += source[1] * amount
+		due["weight"] += amount
+
+
+## Host: tell everyone who was hit this tick.
+func _tell_struck() -> void:
+	for key in _struck_due:
+		var due: Dictionary = _struck_due[key]
+		var body = due["node"]
+		if not is_instance_valid(body) or not body.is_inside_tree() or body.is_queued_for_deletion():
+			continue
+		var known: bool = float(due["weight"]) > 0.0
+		var peer: int = body.peer_id if body is Player else 0
+		_struck.rpc(peer, "" if peer != 0 else str(body.name), due["amount"], due["from"] / float(due["weight"]) if known else Vector3.ZERO, known)
+	_struck_due.clear()
+
+
+## On every machine: the host's word that someone was hit (a player by number, anyone
+## else by their name among the entities). Their body flinches away from where it came
+## from and makes its hurt sound. A player's own machine leaves the sound to the hurt
+## view, which has its own (core/hurt_view.gd).
+@rpc("authority", "call_local", "unreliable")
+func _struck(peer: int, entity: String, amount: float, from: Vector3, known: bool) -> void:
+	struck["told"] += 1
+	var body: Node = main.players.get_node_or_null(str(peer)) if peer != 0 else main.entities.get_node_or_null(entity)
+	var fig = body.get("figure") if body != null else null
+	var way := Vector3.ZERO
+	var flinched := false
+	var voiced := false
+	if fig != null and is_instance_valid(fig) and body.is_inside_tree():
+		struck["found"] += 1
+		if known:
+			way = body.global_position - from
+			way.y = 0.0
+			way = way.normalized()
+		flinched = fig.flinch(way, amount)
+		if peer == 0 or peer != multiplayer.get_unique_id():
+			voiced = fig.voice("hurt")
+		struck["flinched"] += int(flinched)
+		struck["voiced"] += int(voiced)
+	last_struck = {"id": peer, "entity": entity, "amount": amount, "way": way, "known": known, "found": fig != null, "flinched": flinched, "voiced": voiced}
+	Hooks.emit("hit_seen", {"id": peer, "entity": body if peer == 0 else null, "amount": amount, "from": from, "known": known, "flinched": flinched, "voiced": voiced})
+
+
+## Host: tell each player hurt this tick, on their own machine.
+func _tell_hurt() -> void:
+	for peer in _felt_due:
+		if peer != multiplayer.get_unique_id() and not multiplayer.get_peers().has(peer):
+			continue
+		var due: Dictionary = _felt_due[peer]
+		var known: bool = float(due["weight"]) > 0.0
+		_felt.rpc_id(peer, due["amount"], due["from"] / float(due["weight"]) if known else Vector3.ZERO, known, due["quiet"])
+	_felt_due.clear()
+
+
+## Drowning. A player's breath is kept on their own machine (the host has no way to know
+## it). Out of breath under water, that machine says so twice a second, and the host takes
+## the health if the body really is under water there, and not more often than that.
+@rpc("any_peer", "call_local", "reliable")
+func request_drown() -> void:
+	if not multiplayer.is_server() or main == null:
+		return
+	var peer := Net.sender()
+	var p: Node = main.players.get_node_or_null(str(peer))
+	var swim: Dictionary = Movement.conf()["swim"]
+	var city = main.get("city")
+	var deep_enough: bool = p != null and city != null and float(city.water_at(p.global_position.x, p.global_position.z)) - p.global_position.y > float(swim["float"]) + float(swim["under"]) - 0.2
+	if not deep_enough or p.in_car or _dead.has(peer) or not bool(Rules.get_value("base:swimming", true)) or _now() < float(_drown_next.get(peer, 0.0)):
+		drowned["refused"] += 1
+		return
+	_drown_next[peer] = _now() + 0.4
+	drowned["taken"] += 1
+	_hurt_player(peer, float(swim["drown"]) * 0.5 * float(Rules.get_value("base:damage", 1.0)), 0, {"drowning": true})
+	Hooks.emit("player_drowning", {"id": peer, "health": health_of(peer)})
+
+
+## Falls. The host watches how fast each player is coming down, from where it sees the
+## body, so a guest's machine cannot leave a landing out. The speed counts while the body
+## is in the "fall" stance (its own machine's word that it is in the air), or is dropping
+## too steeply to be running downhill. It is believed only as far as gravity could have
+## got it there: a body moved by hand (a respawn, a mod) has not fallen. A landing harder
+## than "safe" costs health, in proportion up to "dead" (movement/on_foot.json, "fall").
+## Water, a caught ledge and a car seat are soft. Rule base:fall_harm.
+func _watch_falls(delta: float) -> void:
+	var fall: Dictionary = Movement.conf()["fall"]
+	var on: bool = bool(Rules.get_value("base:fall_harm", true))
+	for p in main.players.get_children():
+		if not (p is Player):
+			continue
+		var id: int = p.peer_id
+		var y: float = p.global_position.y
+		var soft: bool = not on or p.in_car or _dead.has(id) or p.stance == "climb" or p.stance == "vault" or p.stance == "swim" or p.stance == "dive"
+		var st: Dictionary = _fall_of.get_or_add(id, {"ys": [], "flat": [], "v": 0.0, "peak": 0.0, "across": 0.0})
+		var flat: Array = st["flat"]
+		flat.append(p.global_position)
+		if flat.size() > 10:            # ten steps: a sixth of a second
+			flat.pop_front()
+		var across: float = Vector2(p.global_position.x - flat[0].x, p.global_position.z - flat[0].z).length() / (maxf(1.0, flat.size() - 1.0) * delta)
+		st["across"] = across           # (speed_seen: what a running blow is judged by)
+		if soft:
+			st["ys"] = [y]
+			st["v"] = 0.0
+			st["peak"] = 0.0
+			continue
+		var ys: Array = st["ys"]
+		ys.append(y)
+		if ys.size() > 10:
+			ys.pop_front()
+		var over: float = maxf(1.0, ys.size() - 1.0) * delta
+		var seen: float = (float(ys[0]) - y) / over
+		var g: float = p.get_gravity().length()
+		st["v"] = clampf(seen, 0.0, float(st["v"]) + g * delta * 1.5 + 0.3)
+		if (p.stance == "fall" or seen > across * 1.3 + 3.0) and float(st["v"]) > float(st["peak"]):
+			st["peak"] = st["v"]
+		if seen >= 1.0:
+			continue
+		# It has stopped coming down. What was seen is the speed half a window before the ground.
+		var hit: float = float(st["peak"]) + (g * over * 0.5 if float(st["peak"]) > 0.0 else 0.0)
+		st["peak"] = 0.0
+		st["v"] = 0.0
+		if hit <= float(fall["safe"]) or p.water_depth() > 0.6:
+			continue
+		var share: float = clampf((hit - float(fall["safe"])) / maxf(0.1, float(fall["dead"]) - float(fall["safe"])), 0.0, 1.0)
+		var harm: float = float(fall["harm"]) * share * float(Rules.get_value("base:damage", 1.0))
+		falls["taken"] += 1
+		falls["speed"] = hit
+		falls["harm"] = harm
+		_hurt_player(id, harm, 0, {"fall": true})
+		Hooks.emit("player_fell", {"id": id, "speed": hit, "harm": harm, "health": health_of(id)})
+
+
+## On the hurt player's own machine: the host's word that they were hurt.
+@rpc("authority", "call_local", "reliable")
+func _felt(amount: float, from: Vector3, known: bool, quiet: bool) -> void:
+	if main != null and main.get("hurt_view") != null:
+		main.hurt_view.felt(amount, from, known, quiet)
+
+
+func _physics_process(delta: float) -> void:
+	if main == null or not multiplayer.is_server():
+		return
+	_run_over()
+	_watch_falls(delta)
+	# Lost limbs bleed. Taken in half-second sips so it does not flood the event hooks.
+	_bleed_wait -= delta
+	if _bleed_wait <= 0.0:
+		_bleed_wait = 0.5
+		var rate := float(Rules.get_value("base:bleeding", 1.0))
+		for peer in _bleed.keys():
+			if rate > 0.0 and not _dead.has(peer):
+				_hurt_player(peer, float(_bleed[peer]) * rate * 0.5, int(_bled_by.get(peer, 0)), {"bleeding": true})
+		for peer in _cuts.keys():
+			if _now() >= float(_cuts[peer][1]):
+				_cuts.erase(peer)
+			elif rate > 0.0 and not _dead.has(peer):
+				_hurt_player(peer, float(_cuts[peer][0]) * rate * 0.5, int(_cuts[peer][2]), {"bleeding": true})
+	for peer in _dead.keys():
+		if _now() < float(_dead[peer]):
+			continue
+		_dead.erase(peer)
+		var p: Node = main.players.get_node_or_null(str(peer))
+		if p == null:
+			health.erase(peer)
+		else:
+			health[peer] = max_health()
+			_whole_again(peer)
+			var at: Array = main.map.get("spawn", [0, 1, 6])
+			p.teleport.rpc_id(peer, main.ground(Vector3(at[0], at[1], at[2])))
+			Hooks.emit("player_respawned", {"id": peer})
+		_share()
+	if not _felt_due.is_empty():
+		_tell_hurt()
+	if not _struck_due.is_empty():
+		_tell_struck()
+
+
+## Cars hurt people on foot. Looks a moment ahead of each moving car, so the player is
+## thrown clear rather than stopping the car like a bollard.
+func _run_over() -> void:
+	var now := _now()
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		var speed: float = v.linear_velocity.length()
+		if speed < RUN_OVER_FROM:
+			continue
+		var half: Vector3 = v.body_size * 0.5
+		var local_vel: Vector3 = v.global_basis.inverse() * v.linear_velocity
+		var ahead: float = local_vel.z * 0.12
+		for p in main.players.get_children():
+			var peer: int = p.peer_id
+			if p.in_car or _dead.has(peer) or now < float(_hit_at.get(peer, -10.0)) + 1.0:
+				continue
+			var at: Vector3 = v.global_transform.affine_inverse() * (p.global_position + Vector3.UP * 0.9)
+			if absf(at.x) > half.x + 0.45 or at.y < -0.6 or at.y > 2.2:       # beside it, under it, or standing on the roof
+				continue
+			if at.z < -half.z - 0.45 + minf(ahead, 0.0) or at.z > half.z + 0.45 + maxf(ahead, 0.0):
+				continue
+			_hit_at[peer] = now
+			var by: int = v.driver_id if v.driver_id != peer else 0
+			p.shove.rpc_id(peer, v.linear_velocity * 0.9 + Vector3.UP * 3.0)
+			Hooks.emit("player_run_over", {"id": peer, "by": by, "vehicle": v, "speed": speed})
+			var amount := (speed - RUN_OVER_FROM + 1.0) * RUN_OVER_DAMAGE * float(Rules.get_value("base:damage", 1.0))
+			if amount > 0.0:
+				_hurt_player(peer, amount, by, {"vehicle": v})
+
+
+func _share() -> void:
+	if not multiplayer.is_server():
+		return
+	var out: Dictionary = {}
+	for peer in health:
+		out[peer] = int(ceil(float(health[peer])))
+	Net.share("health", out)
+
+
+# --- shooting ---
+
+## The local player pulls the trigger. `aim` is the point their crosshair is on.
+## The host decides what the shot hits, as always. A guest does not wait to be told: it
+## shows its own shot at once (the kick, the flash, the tracer, the bang), worked out
+## the same way the host will, and lets the host's word of that shot go by when it comes.
+## The spread is drawn from a number sent with the request, so both work out the same.
+## `lying`: what the blow is aimed at is lying down (a hand weapon's "ground" move). Returns
+## the name of the move made, as this machine worked it out ("" for a gun).
+func pull_trigger(weapon_id: String, aim: Vector3, lying: bool = false) -> String:
+	var own := multiplayer.get_unique_id()
+	if multiplayer.is_server():
+		return str(last_move.get(own, "")) if fire(own, weapon_id, aim) else ""
+	var own_body: Node3D = main.local_player()
+	var move := ""
+	if str(weapons.get(weapon_id, {}).get("kind", "hitscan")) == "melee" and own_body != null:
+		move = next_move(own, weapon_id, Vector2(own_body.velocity.x, own_body.velocity.z).length(), lying)
+	var number := (randi() & 0x3fffffff) | 1
+	if Net.predict and _fire_here(weapon_id, aim, number, move):
+		_mine[number] = Time.get_ticks_msec()
+	if Net.lag > 0.0:
+		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): request_fire.rpc_id(1, weapon_id, aim, number)])
+	else:
+		request_fire.rpc_id(1, weapon_id, aim, number)
+	return move
+
+
+## Which of a hand weapon's moves this player's next blow is, and note that it was made:
+## "ground" at someone lying down, "running" at a run, else the next step of its "combo"
+## ("c0", "c1", ...; the steps go on while blows follow each other inside "combo_window"),
+## or "" for a weapon with no moves. The host works it out for everyone; a guest works out
+## its own as well, to show its blow without waiting.
+func next_move(peer: int, weapon_id: String, speed: float, lying: bool) -> String:
+	var def: Dictionary = weapons.get(weapon_id, {})
+	var now := _now()
+	var last: Array = _combo.get(peer, ["", -1, -100.0])
+	var step := -1
+	var move := ""
+	if lying and def.get("ground") is Dictionary:
+		move = "ground"
+	elif def.get("running") is Dictionary and speed >= float(def["running"].get("speed", 6.5)):
+		move = "running"
+	elif def.get("combo") is Array and not def["combo"].is_empty():
+		var going: bool = str(last[0]) == weapon_id and now - float(last[2]) <= float(def.get("combo_window", 0.9))
+		step = (int(last[1]) + 1) % def["combo"].size() if going else 0
+		move = "c%d" % step
+	_combo[peer] = [weapon_id, step, now]
+	last_move[peer] = move
+	return move
+
+
+## What a move changes about the plain blow ({} for none): see the top of this file.
+func move_of(def: Dictionary, move: String) -> Dictionary:
+	if move.begins_with("c") and move.substr(1).is_valid_int():
+		var steps = def.get("combo")
+		var i := int(move.substr(1))
+		return steps[i] if steps is Array and i >= 0 and i < steps.size() and steps[i] is Dictionary else {}
+	var found = def.get(move) if move != "" else null
+	return found if found is Dictionary else {}
+
+
+## Is this someone who does not know a blow is coming: a person neither angry nor
+## frightened, with the blow coming from within the arc behind them?
+func _unaware(target: Node, from: Vector3, conf: Dictionary) -> bool:
+	if not (target is Node3D) or target.get("angry") == null or target.get("dead") == true or target.get("limp") == true:
+		return false
+	if float(target.get("angry")) > 0.0 or float(target.get("scared")) > 0.0:
+		return false
+	var to_blow: Vector3 = from - target.global_position
+	to_blow.y = 0.0
+	var front: Vector3 = target.global_basis.z          # (people face their own +Z)
+	front.y = 0.0
+	if to_blow.length() < 0.01 or front.length() < 0.01:
+		return false
+	return rad_to_deg(front.angle_to(to_blow)) >= 180.0 - float(conf.get("arc", 110.0)) * 0.5
+
+
+## How fast the host has seen a player moving over the ground, in metres a second.
+func speed_seen(peer: int) -> float:
+	return float(_fall_of.get(peer, {}).get("across", 0.0))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_fire(weapon_id: String, aim: Vector3, number: int = 0) -> void:
+	if multiplayer.is_server():
+		fire(Net.sender(), weapon_id, aim, number)
+
+
+## A guest's own shot, shown on its own machine without waiting. Nothing is hurt by it:
+## the same rays the host will cast, against this machine's copy of the world, for the
+## tracers and the dust. False if the host is going to refuse the shot.
+func _fire_here(weapon_id: String, aim: Vector3, number: int, move: String = "") -> bool:
+	var def: Dictionary = weapons.get(weapon_id, {})
+	var p: Node3D = main.local_player()
+	if def.is_empty() or p == null or not bool(Rules.get_value("base:weapons", true)) or p.in_car or p.dead:
+		return false
+	if p.figure and not p.figure.can_hold():
+		return false
+	var from: Vector3 = p.global_position + Vector3.UP * p.shot_height()
+	if (aim - from).length() < 0.05:
+		return false
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var reach := float(def.get("range", 60.0))
+	var ends := PackedVector3Array()
+	for d: Vector3 in _spray(def, from, aim, -float(def.get("spread", 0.0)) * (1.0 - p.steadiness()), number):
+		var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
+		q.exclude = [p.get_rid()]
+		var hit: Dictionary = space.intersect_ray(q)
+		ends.append(hit.position if not hit.is_empty() else from + d * reach)
+	stats["own_at_once"] += 1
+	_show_shot(weapon_id, from, ends, multiplayer.get_unique_id(), move)
+	return true
+
+
+## The way each of a weapon's shots leaves: one direction per pellet, spread inside its
+## cone. number 0 = draw the spread afresh; otherwise the same number gives the same spread.
+func _spray(def: Dictionary, from: Vector3, aim: Vector3, extra_spread: float, number: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	if number != 0:
+		rng.seed = number
+	else:
+		rng.randomize()
+	var dir := (aim - from).normalized()
+	var side := dir.cross(Vector3.UP)
+	side = side.normalized() if side.length() > 0.01 else Vector3.RIGHT
+	var up := side.cross(dir)
+	var cone := tan(deg_to_rad(float(def.get("spread", 0.0)) + extra_spread))
+	var out: Array = []
+	for i in maxi(1, int(def.get("pellets", 1))):
+		var d := dir
+		if cone > 0.0:
+			var turn := rng.randf() * TAU
+			var off := sqrt(rng.randf()) * cone
+			d = (dir + side * cos(turn) * off + up * sin(turn) * off).normalized()
+		out.append(d)
+	return out
+
+
+## Host only. Returns true if the shot was allowed.
+func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
+	var def: Dictionary = weapons.get(weapon_id, {})
+	if def.is_empty() or not bool(Rules.get_value("base:weapons", true)):
+		return false
+	var p: Node3D = main.players.get_node_or_null(str(peer))
+	if p == null or p.in_car or _dead.has(peer):
+		return false
+	if p.figure and not p.figure.can_hold():       # nothing to hold it with
+		return false
+	var now := _now()
+	if now < float(_next_shot.get(peer, 0.0)):
+		return false
+	# A little slack, so a shot that arrives slightly early over the network still counts.
+	var move := ""
+	if str(def.get("kind", "hitscan")) == "melee":
+		move = next_move(peer, weapon_id, speed_seen(peer), false)
+		_open_until[peer] = now + float(def.get("block", {}).get("open", 0.35)) if def.get("block") is Dictionary else now
+	var wait: float = float(move_of(def, move).get("wait", 0.0))
+	_next_shot[peer] = now + 0.85 * (wait if wait > 0.0 else 1.0 / maxf(0.1, float(def.get("rate", 2.0))))
+	# Crouched, the shot leaves lower and the spread is tighter (the guest's own picture of it does the same).
+	shoot(weapon_id, p.global_position + Vector3.UP * p.shot_height(), aim, peer, [p.get_rid()], -float(def.get("spread", 0.0)) * (1.0 - p.steadiness()), 1.0, number, move)
+	return true
+
+
+## Host only. Fire a weapon from anywhere at a point: a player's shot, a patrol car, a turret
+## a mod adds. `by` is the peer to blame (0 = nobody), `exclude` the bodies the shot ignores
+## (pass get_rid() of the shooter). Returns how many rays hit something. `number` fixes the
+## spread (see pull_trigger); leave it 0.
+## `move`: which of a hand weapon's moves this is (see next_move); landing on someone who is
+## lying down it becomes the weapon's "ground" move whatever it was.
+func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude: Array = [], extra_spread: float = 0.0, damage_scale: float = 1.0, number: int = 0, move: String = "") -> int:
+	var def: Dictionary = weapons.get(weapon_id, {})
+	if def.is_empty() or not multiplayer.is_server() or (aim - from).length() < 0.05:
+		return 0
+	var reach := float(def.get("range", 60.0))
+	var amount := float(def.get("damage", 10.0)) * damage_scale
+	var push := float(def.get("push", 100.0))
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var ends := PackedVector3Array()
+	var hits := 0
+	for d: Vector3 in _spray(def, from, aim, extra_spread, number):
+		var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
+		q.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			ends.append(from + d * reach)
+			continue
+		hits += 1
+		ends.append(hit.position)
+		var target: Node = hit.collider
+		if def.get("ground") is Dictionary and target.get("limp") == true:
+			move = "ground"
+		elif def.get("behind") is Dictionary and _unaware(target, from, def["behind"]):
+			move = "behind"
+		var how: Dictionary = move_of(def, move)
+		if target is RigidBody3D and not target.freeze:
+			target.sleeping = false
+			target.apply_impulse(d * push * float(how.get("push", 1.0)), hit.position - target.global_position)
+		damage(target, amount * float(how.get("damage", 1.0)), by, {"weapon": weapon_id, "at": hit.position, "dir": d, "from": from, "sever": bool(def.get("severs", true)),
+			"floors": bool(how.get("floors", false)), "move": move, "bleeds": def.get("bleeds")})
+	stats["shots"] += 1
+	stats["hits"] += hits
+	# Gunfire is loud: everyone on foot nearby hears it. "noise" in the weapon file is the distance.
+	var noise := float(def.get("noise", 0.0 if str(def.get("kind", "hitscan")) == "melee" else 45.0))
+	if noise > 0.0:
+		get_tree().call_group("npcs", "hear_shot", from, noise)
+	if by != 0:
+		last_move[by] = move
+	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move})
+	_fired.rpc(weapon_id, from, ends, by, number, move)
+	return hits
+
+
+## The host's word that a shot was fired, on every machine. A guest that has already
+## shown this shot of its own lets it go by.
+@rpc("authority", "call_local", "unreliable")
+func _fired(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, number: int = 0, move: String = "") -> void:
+	if Net.lag > 0.0 and not multiplayer.is_server():
+		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): _fired_now(weapon_id, from, ends, by, number, move)])
+	else:
+		_fired_now(weapon_id, from, ends, by, number, move)
+
+
+func _fired_now(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int, number: int, move: String = "") -> void:
+	if number != 0 and _mine.has(number):
+		_mine.erase(number)
+		stats["own_echoes"] += 1
+		return
+	if by != 0 and by == multiplayer.get_unique_id() and not multiplayer.is_server():
+		stats["own_late"] += 1         # a shot of this guest's own that it only sees now (the old way, or one it wrongly thought would be refused)
+	_show_shot(weapon_id, from, ends, by, move)
+
+
+## The flash, the tracer, the dust and the bang, on this machine.
+func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, move: String = "") -> void:
+	stats["seen"] += 1
+	if by != 0 and by == multiplayer.get_unique_id():
+		last_own_shown = Time.get_ticks_msec()
+	if DisplayServer.get_name() == "headless":
+		return
+	var def: Dictionary = weapons.get(weapon_id, {})
+	var gun := str(def.get("kind", "hitscan")) != "melee"
+	# What you see starts at the muzzle of the gun in the shooter's hand (the shot itself
+	# was worked out by the host from the shooter's chest).
+	var start := from
+	var shooter: Node = main.players.get_node_or_null(str(by)) if by != 0 else null
+	if gun and shooter != null and shooter.has_method("muzzle"):
+		start = shooter.muzzle()
+	if shooter != null and shooter.has_method("kicked"):
+		shooter.kicked(def, move)
+	if gun:
+		var flash := OmniLight3D.new()
+		flash.position = start
+		flash.omni_range = 7.0
+		flash.light_energy = 3.0
+		flash.light_color = Color(1.0, 0.85, 0.55)
+		_fx.add_child(flash)
+		get_tree().create_timer(0.05).timeout.connect(flash.queue_free)
+		if not ends.is_empty() and ends[0].distance_to(start) > 0.3:
+			# The flame at the muzzle: a small bright block, a different size and turn each shot.
+			var flame := MeshInstance3D.new()
+			var fm := BoxMesh.new()
+			fm.size = Vector3(randf_range(0.04, 0.07), randf_range(0.04, 0.07), randf_range(0.1, 0.18))
+			flame.mesh = fm
+			flame.material_override = _glow_mat(Color(1.0, 0.82, 0.45))
+			flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_fx.add_child(flame)
+			var along := (ends[0] - start).normalized()
+			flame.look_at_from_position(start + along * fm.size.z * 0.5, start + along * 2.0, Vector3.UP if absf(along.y) < 0.99 else Vector3.RIGHT)
+			flame.rotate(along, randf() * TAU)
+			get_tree().create_timer(0.05).timeout.connect(flame.queue_free)
+	for end in ends:
+		if gun:
+			_tracer(start, end)
+		if end.distance_to(from) < float(def.get("range", 60.0)) - 0.01:
+			_puff(end, 0.10 if gun else 0.16)
+	var stream: AudioStream = Mods.sound(str(def.get("mod_dir", "")).path_join(str(def.get("sound", ""))))
+	if stream:
+		var player := AudioStreamPlayer3D.new()
+		player.stream = stream
+		player.position = start
+		player.unit_size = float(def.get("loudness", 14.0))
+		player.max_distance = 250.0
+		player.pitch_scale = randf_range(0.96, 1.04)
+		_fx.add_child(player)
+		player.finished.connect(player.queue_free)
+		player.play()
+
+
+func _tracer(from: Vector3, to: Vector3) -> void:
+	var length := from.distance_to(to)
+	if length < 0.5:
+		return
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.025, 0.025, length)
+	mi.mesh = bm
+	mi.material_override = _glow_mat(Color(1.0, 0.9, 0.5))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fx.add_child(mi)
+	mi.look_at_from_position((from + to) * 0.5, to, Vector3.UP if absf((to - from).normalized().y) < 0.99 else Vector3.RIGHT)
+	get_tree().create_timer(0.07).timeout.connect(mi.queue_free)
+
+
+func _puff(at: Vector3, radius: float) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	sm.radial_segments = 8
+	sm.rings = 4
+	mi.mesh = sm
+	mi.material_override = _glow_mat(Color(0.85, 0.82, 0.75))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = at
+	_fx.add_child(mi)
+	var tween := mi.create_tween()
+	tween.tween_property(mi, "scale", Vector3.ONE * 2.4, 0.22)
+	tween.tween_callback(mi.queue_free)
+
+
+func _glow_mat(color: Color) -> ShaderMaterial:
+	return Look.mat(color, {"unshaded": true})
+
+
+# --- what the local player sees ---
+
+func _process(_delta: float) -> void:
+	var at := Time.get_ticks_msec()
+	while not _later.is_empty() and at >= float(_later[0][0]):
+		var due: Callable = _later.pop_front()[1]
+		due.call()
+	for number in _mine.keys():
+		if at - int(_mine[number]) > 3000:         # the host never spoke of it: refused, or its word was lost on the way
+			_mine.erase(number)
+			stats["own_unanswered"] += 1
+	if main == null or main.get("hud") == null or not main.get("in_game") or DisplayServer.get_name() == "headless":
+		return
+	if _health_label == null:
+		_health_label = _corner_label(-58, 20)
+		_weapon_label = _corner_label(-30, 13)
+	var me: Node = main.local_player()
+	if me == null:
+		return
+	var parts: Array = ["1 Hands" if me.weapon != "" else "[1 Hands]"]
+	if bool(Rules.get_value("base:weapons", true)):
+		for i in order.size():
+			var label := "%d %s" % [i + 2, str(weapons[order[i]].get("name", order[i]))]
+			parts.append("[%s]" % label if me.weapon == order[i] else label)
+	var text := "%d|%s" % [int(ceil(health_of(me.peer_id))), "   ".join(parts)]
+	if text == _hud_text:
+		return
+	_hud_text = text
+	var hp := int(ceil(health_of(me.peer_id)))
+	_health_label.text = "HEALTH %d" % hp if hp > 0 else "DEAD"
+	_health_label.add_theme_color_override("font_color", Color(1, 0.4, 0.35) if hp <= 30 else Color.WHITE)
+	_weapon_label.text = "   ".join(parts)
+
+
+func _corner_label(y: float, font_size: int) -> Label:
+	var l := Label.new()
+	l.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.position += Vector2(-14, y)
+	l.add_theme_font_size_override("font_size", font_size)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main.hud.add_child(l)
+	return l
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0

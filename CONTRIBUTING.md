@@ -1,0 +1,243 @@
+# Working on Open City
+
+This is for someone who knows Godot and wants to change something. It says where things
+are, why the project is laid out the way it is, and how to check that a change works.
+
+## The one thing that surprises everybody: the viewport is empty
+
+Open the project in the Godot editor and `core/main.tscn` is a single empty node. Nothing
+is wrong. **No scene file holds the city.** When the game starts, `core/main.gd` reads the
+data files in `mods/` and `core/city.gd` builds the town out of them, block by block, round
+wherever the players are. That is what lets a mod add a block, a car or a rule by adding a
+file, with nothing to merge in a scene.
+
+To see the city without playing it, open the scenes in `preview/`:
+
+| Scene | What it is |
+|---|---|
+| `preview/city.scn` | The whole map as the game draws it from far away: the land, every building as a plain box, the sea. |
+| `preview/blocks/<name>.scn` | One kind of block, exactly as the game built it: ground, buildings, rooms and furniture, street things, parked vehicles. One scene for each file in `mods/base/blocks/`. |
+
+They are **snapshots**. Nothing in the game reads them, they hold no scripts, and editing
+one changes nothing. Each scene's root node has a description (hover over it in the Scene
+dock) naming the data file it came from. After you change a block, a model or the map, make
+them again:
+
+    powershell -File tools/preview.ps1                  # everything, a few minutes, no window
+    powershell -File tools/preview.ps1 -Only park       # one block
+    powershell -File tools/preview.ps1 -Pictures        # also saves a picture of each to .test/preview/
+
+The other way to look at your change is to play it: press F5, choose "Host a game", and
+the Q key opens a menu that spawns anything.
+
+The scenes are kept in the repository so that a fresh copy shows the city straight away.
+They are binary files, so make again only the blocks you changed (`-Only`) rather than all
+of them, to keep the history small.
+
+If the previews show as black or untextured shapes, restart the editor once. The materials
+read three project-wide shader numbers (`oc_snap`, `oc_lines`, `oc_night`, listed under
+`[shader_globals]` in `project.godot`), and an editor that was open when they were added
+does not know them yet.
+
+## Where things are
+
+    core/       the engine of the game: scripts that read data and make things happen
+    mods/base/  the game itself, as data: every block, vehicle, prop, weapon, sound, rule
+    mods/example/  a tiny second mod, to show the shape of one
+    art/        the scripts that build the models in Blender, and the modelling log
+    tools/      generators for the bigger data files, and the tests
+    preview/    snapshots of the city for the editor (made by tools/preview.ps1)
+    DEVLOG.md   the build log: what was done, what was checked, what is still missing
+
+**The base game is a mod.** `mods/base/` is loaded the same way as any other mod, so
+anything the base game does, a mod can do. Mods are looked for in `mods/` inside the
+project, in a `mods/` folder beside an exported game, and in `user://mods`.
+
+Each folder in a mod holds one kind of thing, one file each. The script that reads a
+folder documents the file format in the comment at its top:
+
+| Folder in a mod | What a file is | Read by (format documented there) |
+|---|---|---|
+| `blocks/` | one 100 m block of town: buildings, paint, street things, things to spawn | `core/city.gd`, `core/map_builder.gd`, `core/building_detail.gd` |
+| `maps/` | which block stands in which cell, the height of the land, the roads, any water standing above the sea | `core/city.gd` |
+| `vehicles/` | a car, van or aircraft (an aircraft is a vehicle with a `"flight"` section) | `core/vehicle.gd` |
+| `props/` | a loose physics object | `core/prop.gd` |
+| `npcs/` | a kind of pedestrian | `core/npc.gd` |
+| `figures/` | how a model's parts are coloured, swung and broken off | `core/figure.gd` |
+| `weapons/` | a weapon, fists included | `core/combat.gd` |
+| `movement/` | how a player moves on foot | `core/movement.gd` |
+| `rules/` | one setting of the world the host can change in play (traffic, police, time of day...) | `core/rules.gd` |
+| `modes/` | a game mode | `core/modes.gd` |
+| `radio/` | a radio station: a folder of audio and a `station.json` | `core/radio.gd` |
+| `car_sounds/` | an engine's voice | `core/car_sound.gd` |
+| `facades/`, `street/` | wall styles for buildings; street furniture | `core/building_detail.gd`, `core/city.gd` |
+| `hud/` | settings for things drawn on the screen | `core/flight_view.gd` and the other `*_view.gd` |
+| `crimes/`, `police/`, `drivers/` | what counts as a crime, how the police answer, how traffic drives | `core/main.gd` |
+| `models/`, `sounds/` | `.glb` models and audio, named from the data files | loaded by `core/mod_loader.gd` |
+| `scripts/` | any `.gd` file here is run; it listens for events | `core/hooks.gd` |
+
+A thing is named `mod:file`, so `mods/base/props/ball.json` is `base:ball`.
+
+## Three rules the code keeps
+
+1. **No `class_name`.** Scripts find each other with `const Look := preload("res://core/look.gd")`.
+   A global class name is registered by the editor and can only exist once, which would
+   stop a mod from shipping its own version of a script and makes the game depend on an
+   editor scan before it will run.
+2. **The host decides.** In a network game the host runs the real physics and decides who
+   is hurt, what is spawned and what the rules are. Guests send requests and are shown the
+   result. A guest's own car and aircraft are predicted on its machine and put right by the
+   host. If you add something that moves or changes, decide what the host sends about it.
+3. **Content is data.** If a number or a colour describes one car, one block or one weapon,
+   it belongs in that thing's file in `mods/base/`, not in a script.
+
+Models and sounds are loaded from their files when the game runs (`Mods.model`,
+`Mods.sound`), not imported by the editor, so a mod's `.glb` works from a folder the editor
+has never seen.
+
+## Common changes
+
+### Change or add a block
+
+**A block is a scene, or a data file.** The project is moving its blocks from data files
+to ordinary Godot scenes, one at a time. `mods/base/blocks/police_station.tscn` is the
+first: open it in the editor and it is all there, to move about and save. A scene wins
+over a data file of the same name.
+
+In a block scene:
+
+- **Buildings are models.** Drag a `.glb` from `mods/base/models/` into the scene. It
+  stands where you put it and never moves. In the Inspector, under Metadata, `pad` (any
+  name) levels the ground under it, and things with the same name share one level;
+  `walk_in` = true is for one people walk into; `height` is how tall its stand-in is from
+  far away. A model's solid shape is an object in the model whose name ends in `-colonly`
+  (see `art/police_station.py`). Any other node works the same way: a mesh, a light, a
+  `StaticBody3D`. A light named `RoomLight...` is switched by the city with the hour.
+- **Things of the game's** (cars, furniture, glass: anything that can be pushed, driven or
+  broken) are a `Node3D` with the script `core/blocks/spawn.gd` and the thing's name in
+  `thing`. The editor shows the thing's model; the host puts the real one there.
+- **Lot lamps and paint on the ground** are `Node3D`s with `core/blocks/lamp.gd` and
+  `core/blocks/paint.gd`. A `Path3D` named `Pavement` is where people walk.
+- A plain `Node3D` with no script is a folder. The root has the script
+  `core/blocks/block.gd`: the block's name, ground colour and street furniture.
+
+Draw the block as if the ground were flat, round the middle of the scene: +Z is south, +X
+is east, the kerb is 43 m from the middle. The city stands each thing on the land where
+the block is put and turns the block as the map says. `core/block_scene.gd` reads the
+scene; `-- --host --blockscene` checks the police station and photographs it.
+
+A block that is still a data file lists everything relative to the middle of its 100 m
+cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.
+
+Check before editing a block by hand: most of them are **written by a script**, and
+running that script again will overwrite your edit. Either change the script and run it,
+or edit the file and leave the script alone from then on.
+
+| Blocks | Written by |
+|---|---|
+| `block_one`, `depot`, `park`, `terrace`, `shore` | nobody: edit the file |
+| `towers`, `offices`, `shops`, `houses`, `docks`, `field`, `woods` | `python tools/make_blocks.py` |
+| `police_station` | nobody: it is a scene, `police_station.tscn`. Edit it in Godot |
+| `town_hall`, `fire_station`, `hospital`, `school` | `python tools/make_civic.py` |
+| `bungalows`, `estate`, `retail`, `works`, `warehouses`, `terminal`, `farm`, `village_green`, `filling_station`, `sports_ground` | `python tools/make_districts.py` |
+| everything at the airport (`air_*`, `hangars`, `apron`, `taxiway*`, `runway*`, `airfield`) | `python tools/make_airport.py` |
+| the uplands: `moor`, `crags`, `forestry`, `summit`, `viewpoint`, `reservoir*`, `dam_*` | `python tools/make_uplands.py` |
+
+To put a new block on the map, give it a letter in `LEGEND` in `tools/make_map.py`, draw
+the letter into `GRID`, and run `python tools/make_map.py`, which writes
+`mods/base/maps/city.json`. Then run `tools/preview.ps1 -Only yourblock` and open the scene.
+
+The shape of the land is the map's, not the blocks': `tools/make_map.py` gives every road
+junction a height (`HILLS`, and `UPLAND_HILLS` for the country north of the town) and eases
+them until no street is steeper than 12 m in a block. A lake above sea level is a map
+thing too: draw its cells with a letter of their own and list it in `WATERS` there (the
+reservoir is the example; its dam is an earth bank made of junction heights, with the road
+along the crest). The script refuses to write a map whose water the land does not hold in.
+
+### Add a prop, a vehicle or a weapon
+
+Copy the nearest existing file in `mods/base/props/`, `vehicles/` or `weapons/`, rename it,
+change the numbers. It appears in the Q spawn menu the next time the game starts. Nothing
+else needs registering.
+
+### Add or change a model
+
+Models are built by Python scripts that run Blender with no window; nothing here is
+downloaded from an asset pack. `art/README.md` says how to build one and
+`art/MODELLING.md` holds the rules (triangle budgets, how parts are named so they can
+break off) and what was learned from each model.
+
+    python art/build.py plane        # writes mods/base/models/plane.glb and pictures in art/data/
+
+### Add behaviour without touching core
+
+Put a `.gd` file in your mod's `scripts/` folder. It extends `Node` and listens with
+`Hooks.on("event_name", callable)`. `mods/example/scripts/greeter.gd` is twelve lines and
+shows it; `core/hooks.gd` lists the events.
+
+## Checking a change
+
+Everything below prints a last line that says PASS or FAIL. Logs and pictures go to
+`.test/`, which git ignores. The PowerShell scripts take `-Godot "C:\path\to\godot.exe"`
+if yours is not where the scripts expect.
+
+| What | Command | Looks for |
+|---|---|---|
+| Does it load? | `godot --headless --path . -- --host --dump=8` | no `ERROR` or `Parse Error` lines |
+| Do host and guest agree? | `powershell -File tools/test.ps1` | `RESULT: PASS` (two copies, no windows, a scripted run, then every object's position compared) |
+| The same, several times | `powershell -File tools/test_many.ps1 -Runs 8` | `PASSED 8 of 8` (for a check that fails only now and then: each run's logs are kept in `.test/runs/`) |
+| Does a guest see what the host does? | `powershell -File tools/pair.ps1` | `WATCH: PASS` (the guest's window is photographed and measured; pictures in `.test/watch/`) |
+| Keyboard and mouse | `godot --path . -- --host --playtest` | `PLAYTEST: PASS` |
+| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --arrive --uplands --blockscene`) | `FLIGHT: PASS` and so on |
+| A guest flying | `powershell -File tools/flight.ps1 -Lag 150` | `RESULT: PASS` |
+| Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, and runs the game, the two-copy test and the previews from there) |
+| The editor previews | `powershell -File tools/preview.ps1 -Pictures` | `RESULT: PASS` |
+| Does a build run? | `powershell -File tools/build.ps1` | `RESULT: PASS` (makes the build described below and runs the game, the two-copy test and a dropped-in mod from it) |
+
+If a check that depends on timing fails, read the `STALL` and `LINK` lines in `.test/host.log`
+and `.test/client.log` first. Both copies under test print a line whenever one of their
+frames takes over 60 ms and say which game events were raised in it (`tools/stalls.gd`;
+`-- --stalls` adds the same to any run). A copy that stops for a moment holds every message
+up, and a check can fail for that reason alone.
+
+Each test is a script in `tools/` with a comment at the top saying what it does. The full
+list of switches is in `_ready()` in `core/main.gd`. If you add a system, add checks for it
+to `_autotest()` in `core/main.gd` (the host's half of `tools/test.ps1`) or give it a tool
+of its own.
+
+You need Godot 4.7, Python 3 for the generators (`tools/map_picture.py` also needs
+Pillow), and Blender only if you build models.
+
+## Making a build that runs without the editor
+
+    powershell -File tools/build.ps1          # makes .test/build/OpenCity/ and checks it
+    powershell -File tools/build.ps1 -Zip     # also .test/build/OpenCity-windows.zip
+
+You need the export templates for your Godot version (in the editor: Editor > Manage
+Export Templates). The build is Godot's release program under the game's name, a small
+pack holding the scripts in `core/`, and **`mods/` beside them as the same loose files as
+here**. Nothing in `mods/` is packed, so the base game is still a mod in the build:
+whoever has it can change a JSON file or drop a mod folder in.
+
+The preset is `export_presets.cfg` ("Windows"). Project > Export in the editor uses the
+same preset, but it makes only the program and the pack: copy `mods/` beside them
+yourself, and Godot's `LICENSE.txt` and `COPYRIGHT.txt` with it. `tools/test.ps1 -Game
+path\to\OpenCity.exe` runs the two-copy test on a build.
+
+Only Windows is made so far, the program is not signed, and no build has been run on a
+machine other than the one that made it.
+
+## What is not good yet
+
+`DEVLOG.md` ends with the honest list: "The bar, and what is missing against it" and the
+backlog. Things a newcomer will meet early:
+
+- The game always loads the map `base:city` (`MAP_ID` in `core/main.gd`); a mod cannot yet
+  bring a map of its own and have it chosen.
+- Only one block, the police station, is a scene you can edit in the editor so far. The
+  rest are still data files, and their previews are for looking only.
+- A build made by `tools/build.ps1` does not yet carry block scenes or the models they use
+  (it leaves `mods/` out of the pack and loads models from loose files). Until that is
+  done the police station is missing from a build.
+- The test scripts are PowerShell and default to one machine's Godot path.
+- `core/main.gd` is very long and does too many jobs.

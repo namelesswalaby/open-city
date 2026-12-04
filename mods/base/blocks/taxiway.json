@@ -1,0 +1,25 @@
+{
+ "name": "Taxiway",
+ "level": true,
+ "roads": false,
+ "pavement_ring": false,
+ "paint_reach": 50,
+ "far_paint": true,
+ "compound": "airport",
+ "ground_color": "#6a8a4c",
+ "verge_color": "#6a8a4c",
+ "paint": [
+  { "pos": [ 0, 0, 30 ], "size": [ 100, 0, 20 ], "color": "#47474c" },
+  { "pos": [ 0, 0, 30 ], "size": [ 100, 0, 0.4 ], "color": "#d9b23a" }
+ ],
+ "buildings": [
+  { "id": "radar_hut", "pos": [ -20, 0, -20 ], "size": [ 7, 3.2, 5 ], "color": "#c9c2b0", "windows": false, "detail": false, "pad": false, "roof": "flat" },
+  { "id": "radar_tower", "pos": [ -20, 3.2, -20 ], "size": [ 1.2, 10, 1.2 ], "color": "#8a8f94", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "radar_dish", "pos": [ -20, 13.2, -20 ], "size": [ 7, 2.6, 0.6 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "beacon", "pos": [ 24, 0, -30 ], "size": [ 1.0, 7, 1.0 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false },
+  { "id": "beacon_lamp", "pos": [ 24, 7, -30 ], "size": [ 1.4, 0.8, 1.4 ], "color": "#e8e0a0", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "sock_pole", "pos": [ 30, 0, 5 ], "size": [ 0.25, 6.5, 0.25 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false },
+  { "id": "sock", "pos": [ 31.3, 5.7, 5 ], "size": [ 2.4, 0.7, 0.7 ], "color": "#e0762a", "windows": false, "detail": false, "pad": false, "footing": false }
+ ],
+ "entities": []
+}

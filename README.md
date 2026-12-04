@@ -1,0 +1,54 @@
+# Open City
+
+An open-source, open-world crime sandbox: a low-poly town about 3 km across, with hill
+country north of it, to drive, fly, fight and mess about in, alone or with friends, built so that everything in it can be
+changed. Made with Godot 4.7.
+
+It is a sandbox, not a simulation, and not a remake of any existing game. Every model,
+sound and piece of music in it was made for it, most of them by scripts that are in this
+repository; nothing comes from an asset pack or from another game.
+
+**State: early and unfinished.** There is a town with districts, civic buildings and an
+airport, uplands with a reservoir, a dam and a mast on the summit, rooms you walk into without a loading screen, cars, a van and a light aircraft,
+pedestrians, traffic, police, fighting, weapons, bodies and vehicles that come apart, a car
+radio, and host-and-join network play. There are no missions, no money, no saved games and
+no menus beyond the first one. `DEVLOG.md` ends with a plain list of what is missing.
+
+## Run it
+
+1. Install [Godot 4.7](https://godotengine.org/) (the standard build, not .NET).
+2. Open this folder as a project and press F5.
+3. Choose "Host a game". A second copy can "Join a game" at the host's address (port 24565).
+
+There is no download yet. `powershell -File tools/build.ps1` makes a Windows build that
+runs without Godot (see [CONTRIBUTING.md](CONTRIBUTING.md)); it has only been run on the
+machine that made it.
+
+The keys are listed at the bottom of the screen. Q opens a menu that spawns anything; R
+changes the rules of the world (traffic, police, time of day).
+
+## The editor's viewport is empty. That is on purpose.
+
+The city is not stored in a scene. It is built from data files in `mods/` when the game
+starts. To look at it in the editor, open `preview/city.scn` or any scene in
+`preview/blocks/`. [CONTRIBUTING.md](CONTRIBUTING.md) explains this and everything else
+you need to change something.
+
+## Change it
+
+The base game is itself a mod: `mods/base/` is loaded the same way yours would be. A new
+prop is one small JSON file. `mods/example/` is a complete mod in three files.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): where things are, the rules the code keeps, how to test.
+- [art/README.md](art/README.md) and [art/MODELLING.md](art/MODELLING.md): how the models are built.
+- [DEVLOG.md](DEVLOG.md): the build log. Long. Each entry says what was changed, what was
+  checked and what was not.
+
+## Licence
+
+Not settled yet. The intent is that everything here can be freely used, changed and passed
+on. Until a licence file is added to this repository, treat it as not yet licensed.
+
+One thing is known to need replacing before a public release: the radio host's spoken lines
+on one station were made with a computer's built-in speech voice, whose terms have not
+been checked.

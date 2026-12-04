@@ -1,0 +1,11 @@
+{ "name": "Knife", "slot": 6, "kind": "melee", "damage": 22, "range": 2.3, "rate": 2.6, "push": 60, "sound": "sounds/knife.wav", "loudness": 4, "severs": false, "kick": 0,
+  "bleeds": { "rate": 2.0, "time": 8.0 },
+  "model": "models/knife.glb", "muzzle": [0, 0.014, 0.29], "held_turn": [70, 0, 0],
+  "pose": "knife", "strike_pose": "knife_slash", "strike_time": 0.14,
+  "combo": [ {}, { "pose": "knife_stab", "damage": 1.3 } ],
+  "combo_window": 0.8,
+  "running": { "speed": 6.5, "pose": "knife_stab", "damage": 1.4, "time": 0.2, "wait": 0.6 },
+  "ground": { "pose": "knife_down", "damage": 1.5, "time": 0.25, "wait": 0.6 },
+  "behind": { "pose": "knife_stab", "damage": 20.0, "arc": 110, "time": 0.25, "wait": 0.7 },
+  "block": { "takes": 0.6, "arc": 100, "pose": "block", "open": 0.3 },
+  "view": [0.2, -0.2, -0.45], "view_turn": [-18, 0, 0], "view_swing": { "turn": [12, 0, 0], "move": [-0.08, 0.05, -0.24], "time": 0.24 } }

@@ -1,0 +1,88 @@
+extends Node
+## Autoload "Hooks". The event system that script mods plug into.
+##
+## A script mod is any .gd file in a mod's scripts/ folder. It extends Node, and
+## in _ready() it listens for events:
+##
+##     func _ready():
+##         Hooks.on("player_joined", func(info): print("hello ", info.id))
+##
+## Events are raised on the host unless noted. Each passes one Dictionary.
+##   player_joined   {id, player}
+##   player_left     {id}
+##   entity_spawned  {entity, def, by}      by = peer id, 0 for the map itself
+##   entity_removed  {entity, by}
+##   prop_grabbed    {entity, by}
+##   prop_released   {entity, by, frozen}
+##   prop_broken     {entity, cause}
+##   vehicle_entered {vehicle, driver}
+##   vehicle_exited  {vehicle, driver}
+##   weapon_fired    {by, weapon, hits, from, move}     move: which of a hand weapon's moves ("c0", "running", "ground"; "" for none)
+##   player_hurt     {id, by, amount, health}
+##   player_killed   {id, by, weapon}
+##   player_respawned {id}
+##   npc_hurt        {entity, by, amount}
+##   npc_killed      {entity, by}
+##   limb_severed    {part, by, and entity (a pedestrian) or id (a player)}
+##   vehicle_crashed {vehicle, speed, damage, side, by}     a knock hard enough to do damage
+##   vehicle_part_lost {vehicle, part, by}
+##   cell_loaded / cell_unloaded   {cell}   a block's ground and buildings were built / taken down (every machine)
+##   cell_woke / cell_slept        {cell}   a block's things were brought out / put away (host)
+##   vehicle_wrecked {vehicle, by}
+##   driver_put_out  {vehicle, driver, by}  a player took a car the game was driving; driver is the person now on the road
+##   vehicle_crash_heard {vehicle, strength, sound}   a crash sound was played: strength in m/s, sound 0 = the lightest (every machine)
+##   npc_angry {entity, at}        someone a player punched is going after them (host); npc_struck {entity, at, hits} each blow they throw
+##   waypoint_set {pos} / waypoint_cleared {reached}   the local player's waypoint on the map (this machine only)
+##   hurt_felt {amount, from, known, quiet, side}      this machine's own player was hurt (this machine only; see core/hurt_view.gd)
+##   player_stance {id, stance}    a player's stance changed: "climb", "vault", "swim", "dive", "crouch", "fall", "land", or "" = back on foot, as seen on this machine (every machine)
+##   player_blocked {id, by, amount, took}  a player's guard took the worst of a blow: it would have cost amount, it cost took (host only)
+##   player_locked_on {id, target}          a player's guard turned to face someone (target: a node, or null when it lets go); their own machine
+##   player_fell {id, speed, harm, health}  the host took health from a player for a hard landing (host only; core/combat.gd)
+##   player_landed {id, speed}            a player landed hard enough to stagger (that player's own machine; core/player.gd)
+##   player_winded {id, winded}           a player ran out of stamina, or got enough back to run again (their own machine)
+##   player_drowning {id, health}         the host took health from a player out of breath under water (host only; core/combat.gd)
+##   view_under_water {under}             this machine's camera went under the water, or came out (core/water_view.gd)
+##   player_climbed {id, height, vault}   this machine's own player finished a climb (this machine only; see core/player.gd)
+##   hit_seen {id, entity, amount, from, known, flinched, voiced}   someone was hit: a player (id) or anyone else (entity), shown on this
+##                                 machine as a flinch and a sound (every machine; see _struck in core/combat.gd)
+
+var _listeners: Dictionary = {}
+var counts: Dictionary = {}      # how many times each event has fired, for tests
+
+
+func _ready() -> void:
+	for mod in Mods.mods:
+		var dir: String = str(mod["dir"]).path_join("scripts")
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		var files: Array = Array(DirAccess.get_files_at(dir))
+		files.sort()
+		for f in files:
+			if f.get_extension() != "gd":
+				continue
+			var script = load(dir.path_join(f))
+			if script == null or not script.can_instantiate():
+				push_warning("Hooks: could not load %s" % dir.path_join(f))
+				continue
+			var node = script.new()
+			if not node is Node:
+				push_warning("Hooks: %s must extend Node" % f)
+				continue
+			node.name = "%s_%s" % [mod["id"], f.get_basename()]
+			add_child(node)
+
+
+func on(event: String, fn: Callable) -> void:
+	if not _listeners.has(event):
+		_listeners[event] = []
+	_listeners[event].append(fn)
+
+
+func emit(event: String, info: Dictionary = {}) -> void:
+	counts[event] = int(counts.get(event, 0)) + 1
+	var fns: Array = _listeners.get(event, [])
+	for fn in fns.duplicate():
+		if fn.is_valid():
+			fn.call(info)
+		else:
+			fns.erase(fn)    # its owner (e.g. a finished game mode) is gone

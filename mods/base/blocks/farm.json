@@ -1,0 +1,52 @@
+{
+ "name": "Farm",
+ "roads": false,
+ "road_speed": 14,
+ "rough": 2.0,
+ "pavement_ring": false,
+ "ground_color": "#7d8a4a",
+ "verge_color": "#66783f",
+ "paint": [
+  { "pos": [ -20, 0, -33 ], "size": [ 38, 0, 6 ], "color": "#6f7f3f" },
+  { "pos": [ -20, 0, -21 ], "size": [ 38, 0, 6 ], "color": "#8f8a4c" },
+  { "pos": [ -20, 0, -9 ], "size": [ 38, 0, 6 ], "color": "#6f7f3f" },
+  { "pos": [ -20, 0, 3 ], "size": [ 38, 0, 6 ], "color": "#8f8a4c" },
+  { "pos": [ -20, 0, 15 ], "size": [ 38, 0, 6 ], "color": "#6f7f3f" },
+  { "pos": [ -20, 0, 27 ], "size": [ 38, 0, 6 ], "color": "#8f8a4c" },
+  { "pos": [ 20, 0, -4 ], "size": [ 36, 0, 40 ], "color": "#7a6a52" },
+  { "pos": [ 20, 0, 32 ], "size": [ 4, 0, 34 ], "color": "#8a7a5e" },
+  { "pos": [ 30, 0, 30 ], "size": [ 13, 0, 16 ], "color": "#5f8a4a" }
+ ],
+ "buildings": [
+  { "id": "farmhouse", "pos": [ 8, 0, 8 ], "size": [ 11, 6.5, 8.5 ], "color": "#cfc6b0", "facade": "base:render", "roof": "pitched", "roof_color": "#5a4636", "floor_height": 2.9, "door": "east" },
+  { "id": "barn", "pos": [ 30, 0, -10 ], "size": [ 13, 8.5, 24 ], "color": "#8a3a2c", "windows": false, "facade": "base:planks", "roof": "pitched", "roof_color": "#4a4f57", "front": "none" },
+  { "id": "cow_shed", "pos": [ 12, 0, -19 ], "size": [ 20, 4.6, 9 ], "color": "#7c8288", "windows": false, "facade": "base:sheet", "roof": "pitched", "front": "none" },
+  { "id": "silo", "pos": [ 4, 0, -8 ], "size": [ 4.4, 13, 4.4 ], "color": "#a8a8a0", "windows": false, "detail": false, "pad": false, "facade": "base:sheet" },
+  { "id": "silo_cap", "pos": [ 4, 13, -8 ], "size": [ 3.4, 1.4, 3.4 ], "color": "#8f9296", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "trough", "pos": [ 16, 0, -11 ], "size": [ 4, 0.7, 1 ], "color": "#6f7478", "windows": false, "detail": false, "pad": false },
+  { "id": "paddock_s", "pos": [ 30, 0, 38 ], "size": [ 13, 1.1, 0.18 ], "color": "#6b5a44", "windows": false, "detail": false, "pad": false },
+  { "id": "paddock_w", "pos": [ 23.5, 0, 30 ], "size": [ 0.18, 1.1, 16 ], "color": "#6b5a44", "windows": false, "detail": false, "pad": false },
+  { "id": "paddock_e", "pos": [ 36.5, 0, 30 ], "size": [ 0.18, 1.1, 16 ], "color": "#6b5a44", "windows": false, "detail": false, "pad": false },
+  { "id": "wall_w", "pos": [ 1.5, 0, -6 ], "size": [ 0.5, 1.2, 36 ], "color": "#8f897a", "windows": false, "detail": false, "pad": false },
+  { "id": "bale_0", "pos": [ 22.0, 0.0, 4.0 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false },
+  { "id": "bale_1", "pos": [ 23.8, 0.0, 4.3 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false },
+  { "id": "bale_2", "pos": [ 25.6, 0.0, 4.0 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false },
+  { "id": "bale_3", "pos": [ 22.0, 1.3, 4.3 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "bale_4", "pos": [ 23.8, 1.3, 4.0 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "bale_5", "pos": [ 25.6, 1.3, 4.3 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "bale_6", "pos": [ 22.0, 2.6, 4.0 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "bale_7", "pos": [ 23.8, 2.6, 4.3 ], "size": [ 1.6, 1.3, 1.4 ], "color": "#c9b25a", "windows": false, "detail": false, "pad": false, "footing": false }
+ ],
+ "entities": [
+  { "id": "base:pickup", "pos": [ 20, 0.35, 0 ], "yaw": 20, "asleep": false, "color": "#3d6b4a" },
+  { "id": "base:sedan", "pos": [ 13, 0.35, 14 ], "yaw": 90, "asleep": false, "color": "#2f4f6b" },
+  { "id": "base:barrel", "pos": [ 24, 0.45, -18 ] },
+  { "id": "base:barrel", "pos": [ 25, 0.45, -18.4 ] },
+  { "id": "base:crate", "pos": [ 22, 0.51, -20 ] },
+  { "id": "base:tire", "pos": [ 27, 0.11, 2 ] },
+  { "id": "base:plank", "pos": [ 26, 0.2, 6 ] }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 6, "area": [ 0, -38, 38, 22 ], "gap": 6, "height": [ 6, 10 ], "seed": 37, "clear": [ [ 2.5, -26, 38, 20 ] ], "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] }
+ ]
+}

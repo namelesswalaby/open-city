@@ -1,0 +1,46 @@
+{
+ "name": "Depot",
+ "street_mix": {
+  "fill": 0.3,
+  "kinds": { "base:hydrant": 3, "base:sign": 3, "base:bin": 1 }
+ },
+ "lamps": [
+  [ -18, 15 ],
+  [ 6, 15 ],
+  [ 30, 15 ],
+  [ -27, -6 ],
+  [ 35, -5 ]
+ ],
+ "ground_color": "#45454a",
+ "paint": [
+  { "pos": [ 6, 0, 16 ], "size": [ 50, 0, 0.2 ], "color": "#d8d8d0" },
+  { "pos": [ -12, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ -6, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 0, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 6, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 12, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 18, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 24, 0, 21 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" }
+ ],
+ "buildings": [
+  { "id": "warehouse", "pos": [ 4, 0, -20 ], "size": [ 44, 9, 24 ], "color": "#6b6f5e", "windows": false },
+  { "id": "office", "pos": [ -26, 0, 12 ], "size": [ 12, 4, 9 ], "color": "#a39a86", "enterable": true, "floor_color": "#6f6a60", "openings": [ { "wall": "east", "center": 2, "width": 1.4, "height": 2.2 }, { "wall": "south", "center": 0, "width": 5, "height": 1.6, "sill": 0.9, "glass": "base:glass_pane" } ], "interior": [ { "id": "base:desk", "pos": [ -2, 0.385, -3.85 ] }, { "id": "base:chair", "pos": [ -2.2, 0.46, -3.23 ], "yaw": 180 }, { "id": "base:desk", "pos": [ 1, 0.385, -3.85 ] }, { "id": "base:chair", "pos": [ 0.8, 0.46, -3.23 ], "yaw": 180 }, { "id": "base:cabinet", "pos": [ -5.4, 0.67, -3.0 ], "yaw": 90 }, { "id": "base:cabinet", "pos": [ -5.4, 0.67, -2.35 ], "yaw": 90 }, { "id": "base:shelf", "pos": [ -5.2, 0.91, 1.5 ], "yaw": 90 }, { "id": "base:table", "pos": [ 2.5, 0.39, 1 ] }, { "id": "base:chair", "pos": [ 2.15, 0.46, 0.34 ] }, { "id": "base:chair", "pos": [ 2.15, 0.46, 1.66 ], "yaw": 180 }, { "id": "base:chair", "pos": [ 2.85, 0.46, 0.34 ] }, { "id": "base:chair", "pos": [ 2.85, 0.46, 1.66 ], "yaw": 180 } ] }
+ ],
+ "entities": [
+  { "id": "base:sedan", "pos": [ -9, 0.3, 21 ], "asleep": false, "color": "#3d6b4a" },
+  { "id": "base:pickup", "pos": [ 3, 0.3, 21 ], "asleep": false, "color": "#c9c2b0" },
+  { "id": "base:van", "pos": [ 15, 0.3, 21 ], "asleep": false, "color": "#c7b98a" },
+  { "id": "base:barrier", "pos": [ -16, 0.45, 30 ] },
+  { "id": "base:barrier", "pos": [ -12, 0.45, 30 ] },
+  { "id": "base:barrier", "pos": [ 28, 0.45, 30 ] },
+  { "id": "base:barrier", "pos": [ 32, 0.45, 30 ] },
+  { "id": "base:dumpster", "pos": [ 30, 0.7, -6.5 ] },
+  { "id": "base:dumpster", "pos": [ -22, 0.7, -6.5 ] },
+  { "id": "base:barrel", "pos": [ -17, 0.45, -6.8 ] },
+  { "id": "base:barrel", "pos": [ -16, 0.45, -6.2 ] },
+  { "id": "base:crate", "pos": [ 24, 0.51, -6.6 ] },
+  { "id": "base:crate", "pos": [ 25.2, 0.51, -6.6 ] },
+  { "id": "base:crate", "pos": [ 24.6, 1.5, -6.6 ] },
+  { "id": "base:tire", "pos": [ 20, 0.11, -7 ] }
+ ]
+}

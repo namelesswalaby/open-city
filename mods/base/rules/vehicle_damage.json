@@ -1,0 +1,1 @@
+{ "name": "Vehicle damage", "type": "bool", "default": true, "help": "Panels, glass, lamps and wheels come off cars that are shot or crashed. Off: cars stay in one piece." }

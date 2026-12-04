@@ -1,0 +1,66 @@
+{
+ "roads": false,
+ "road_speed": 13,
+ "pavement_ring": false,
+ "street_mix": false,
+ "paint_reach": 50,
+ "name": "Viewpoint",
+ "rough": 3.0,
+ "ground_color": "#6f6e4a",
+ "verge_color": "#6f6e4a",
+ "map_color": "#8a8a5c",
+ "paint": [
+  { "pos": [ 0, 0, -35 ], "size": [ 62, 0, 13 ], "color": "#4a4a4d" },
+  { "pos": [ -24.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ -21.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ -18.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ -15.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ -12.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ -9.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ -6.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ -3.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 0.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 3.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 6.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 9.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 12.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 15.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 18.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 21.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 24.0, 0, -31.5 ], "size": [ 0.2, 0, 5.4 ], "color": "#d8d8d0" },
+  { "pos": [ 0, 0, -24.5 ], "size": [ 40, 0, 5 ], "color": "#8f8a76" },
+  { "pos": [ 1.4, 0, 20.2 ], "size": [ 15.2, 0, 18.3 ], "color": "#7c6a3a" },
+  { "pos": [ 7.7, 0, 2.0 ], "size": [ 10.0, 0, 17.8 ], "color": "#6c5e68" },
+  { "pos": [ -1.0, 0, 5.9 ], "size": [ 16.6, 0, 12.6 ], "color": "#4c4436" },
+  { "pos": [ 8.2, 0, 16.5 ], "size": [ 17.3, 0, 15.6 ], "color": "#6c5e68" },
+  { "pos": [ 2.4, 0, 0.9 ], "size": [ 10.0, 0, 12.3 ], "color": "#6c5e68" },
+  { "pos": [ -18.8, 0, 2.2 ], "size": [ 20.0, 0, 19.6 ], "color": "#4c4436" },
+  { "pos": [ -26.0, 0, -5.1 ], "size": [ 14.7, 0, 14.1 ], "color": "#6c5e68" },
+  { "pos": [ -17.8, 0, 8.6 ], "size": [ 9.0, 0, 16.1 ], "color": "#7c6a3a" },
+  { "pos": [ -24.1, 0, 19.6 ], "size": [ 17.6, 0, 9.8 ], "color": "#4c4436" }
+ ],
+ "buildings": [
+  { "id": "wall", "pos": [ 0, 0, -21.5 ], "size": [ 44, 0.9, 0.7 ], "color": "#77736a", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "plinth", "pos": [ 0, 0, -23.5 ], "size": [ 1.6, 1.0, 1.6 ], "color": "#8f8d84", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "plinth_top", "pos": [ 0, 1.0, -23.5 ], "size": [ 1.9, 0.12, 1.9 ], "color": "#b08d57", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "rock0", "pos": [ 33.9, -0.35, 11.44 ], "size": [ 1.32, 1.37, 1.38 ], "color": "#5e5c56", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "rock1", "pos": [ -9.96, -0.41, 32.07 ], "size": [ 2.24, 1.58, 2.41 ], "color": "#7c7a70", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "rock2", "pos": [ 16.91, -0.27, 2.07 ], "size": [ 1.44, 1.06, 1.08 ], "color": "#5e5c56", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "rock3", "pos": [ -31.91, -0.51, 27.72 ], "size": [ 2.56, 1.96, 2.74 ], "color": "#7c7a70", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "rock4", "pos": [ -27.93, -0.34, 21.07 ], "size": [ 1.97, 1.32, 1.69 ], "color": "#5e5c56", "windows": false, "detail": false, "pad": false, "on_map": false }
+ ],
+ "street_things": [
+  [ "base:bench", -10, -23.6, 0 ],
+  [ "base:bench", 10, -23.6, 0 ],
+  [ "base:bin", -18, -27, 0 ],
+  [ "base:sign", 31.5, -39, 180 ]
+ ],
+ "entities": [
+  { "id": "base:sedan", "pos": [ -19.5, 0.35, -31.5 ], "yaw": 0, "color": "#2f4f6b" },
+  { "id": "base:pickup", "pos": [ 7.5, 0.35, -31.5 ], "yaw": 180, "color": "#7a3b3b" },
+  { "id": "base:trash_can", "pos": [ 20, 0.4, -26.5 ] }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 3, "area": [ -38, 0, 38, 38 ], "gap": 14, "height": [ 3, 5.5 ], "seed": 3, "models": [ { "model": "models/tree_pine.glb", "leaves": [ "#3a5238", "#44583a" ], "width": 1.3 } ] }
+ ]
+}

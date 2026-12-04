@@ -1,0 +1,358 @@
+extends RigidBody3D
+## A physics object built from a data file in a mod's props/ folder.
+##
+## Who moves it: the host, always. Everyone else sees a puppet of it that glides to where
+## the host says it is (core/net_body.gd). The one exception is a thing this machine's own
+## player is carrying as a guest: waiting for the host to move it would make it trail the
+## view by the network's delay, so the guest moves its puppet itself with the same rule the
+## host uses (pick_up, carry, let_go below), and still sends the host where it wants it.
+## The host's copy is the real one: it is what everyone else sees, what hits things, and
+## where the thing is left when it is let go. If the host's copy ends up somewhere the
+## guest's never was (something only the host can work out got in its way), the guest
+## shows the host's until the two agree again.
+
+const NetBody := preload("res://core/net_body.gd")
+const Look := preload("res://core/look.gd")
+
+var def_id := ""
+var holder := 0                    # peer id of whoever is carrying this, 0 = nobody (the host decides; shared with everyone)
+var carried_here := false          # guest: this machine's player is carrying it and it is being moved here
+var carry_stats := {"steps": 0, "host_knew_better": 0, "worst": 0.0, "refused": 0, "handed_back_after": 0}      # for the tests
+const CARRY_PULL := 14.0           # how hard a carried thing is drawn to where it is wanted (speed per metre away)
+const CARRY_TOP := 25.0            # its top speed while carried (m/s)
+var _carry_to := Vector3.ZERO      # guest: where the player wants it
+var _carry_since := 0              # guest: when it was picked up (ms)
+var _let_go_at := 0                # guest: when it was let go (ms); until the host's copy catches up it stays put here
+var _been: Array = []              # guest: where it has been in the last second and a half
+var _aims: Array = []              # guest: where it has been wanted in the last second and a half
+var _host_knows := false           # guest: the host's copy is somewhere this one never was; show the host's
+var _off_for := 0.0
+var _outbox: Array = []            # testing a slow network (Net.lag): [when to send (ms), call, arguments]
+var grab_target := Vector3.ZERO
+var break_speed := 0.0             # > 0 means it shatters when hit this fast
+var _break_area: Area3D
+var last_holder := 0             # who carried this most recently
+var last_held_at := -100.0
+var health := 0.0                  # > 0 means enough damage destroys it ("health" in its data file)
+
+
+func setup(def: Dictionary, data: Dictionary) -> void:
+	def_id = def["id"]
+	name = def_id.get_slice(":", 1)
+	mass = float(def.get("mass", 10.0))
+	# Without this a barrel or ball knocked over on flat ground rolls for ever.
+	angular_damp = float(def.get("spin_damping", 0.6))
+
+	var color := Color.from_string(str(data.get("color", def.get("color", "#888888"))), Color.GRAY)
+	var material := Look.mat(color, {"rough": 0.9})
+
+	var mesh: Mesh
+	var shape: Shape3D
+	var size := _v3(data.get("size", def.get("size")), Vector3.ONE)
+	var radius := float(def.get("radius", 0.4))
+	var height := float(def.get("height", 1.0))
+
+	if def.has("model"):
+		var model: Node3D = Mods.model(str(def["mod_dir"]).path_join(str(def["model"])))
+		if model:
+			add_child(model)
+			Look.convert(model, {"paint": color} if data.has("color") or def.has("color") else {}, true)      # (shared: props are not recoloured after they are made)
+			# A model stands on its own zero; a thing's position is its middle, like a plain
+			# box's, so the model is hung with the middle of its bounds on the thing's middle.
+			var box := _bounds(model)
+			model.position = -box.get_center()
+			var s := BoxShape3D.new()
+			s.size = box.size
+			var c := CollisionShape3D.new()
+			c.shape = s
+			add_child(c)
+	if get_child_count() == 0:
+		match str(def.get("shape", "box")):
+			"cylinder":
+				var m := CylinderMesh.new()
+				m.bottom_radius = radius
+				m.top_radius = float(def.get("top_radius", radius))
+				m.height = height
+				m.radial_segments = 12
+				mesh = m
+				var s := CylinderShape3D.new()
+				s.radius = radius
+				s.height = height
+				shape = s
+			"capsule":
+				var m := CapsuleMesh.new()
+				m.radius = radius
+				m.height = height
+				m.radial_segments = 10
+				m.rings = 4
+				mesh = m
+				var s := CapsuleShape3D.new()
+				s.radius = radius
+				s.height = height
+				shape = s
+			"sphere":
+				var m := SphereMesh.new()
+				m.radius = radius
+				m.height = radius * 2.0
+				m.radial_segments = 12
+				m.rings = 6
+				mesh = m
+				var s := SphereShape3D.new()
+				s.radius = radius
+				shape = s
+			_:
+				var m := BoxMesh.new()
+				m.size = size
+				mesh = m
+				var s := BoxShape3D.new()
+				s.size = size
+				shape = s
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = material
+		add_child(mi)
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		add_child(cs)
+
+	health = float(def.get("health", 0.0))
+	if def.get("grabbable", true):
+		add_to_group("grabbable")
+
+	if def.has("breakable"):
+		break_speed = float(def["breakable"])
+		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		freeze = true
+		var area := Area3D.new()
+		var a_shape := BoxShape3D.new()
+		a_shape.size = size + Vector3(0.2, 0.2, 1.4)
+		var a_col := CollisionShape3D.new()
+		a_col.shape = a_shape
+		area.add_child(a_col)
+		add_child(area)
+		_break_area = area
+	elif data.get("frozen", false):
+		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		freeze = true
+	elif data.get("asleep", false):
+		sleeping = true
+
+	transform = data.get("xform", Transform3D.IDENTITY)
+	var nb := NetBody.new()
+	nb.attach(self, _net_extras())
+	nb.prime()
+
+
+func _physics_process(delta: float) -> void:
+	# Breakable things shatter when anything nearby is moving fast enough, checked
+	# every frame so an object that was already resting beside them still counts.
+	if _break_area != null and multiplayer.is_server() and _break_area.has_overlapping_bodies():
+		for other in _break_area.get_overlapping_bodies():
+			_on_touched(other)
+	if holder != 0 and multiplayer.is_server():
+		linear_velocity = ((grab_target - global_position) * CARRY_PULL).limit_length(CARRY_TOP)
+		angular_velocity *= 0.8
+	if not multiplayer.is_server():
+		_guest_step(delta)
+
+
+func _on_touched(other: Node) -> void:
+	if not multiplayer.is_server() or other == self:
+		return
+	# Only speed straight into the pane counts, so things falling or sliding past do not break it.
+	if other is RigidBody3D and absf(other.linear_velocity.dot(global_basis.z)) >= break_speed:
+		Hooks.emit("prop_broken", {"entity": self, "cause": other, "by": who(other)})
+		queue_free()
+
+
+## Something hurt this (a bullet, a punch, a script). Host only. Breakable things break at
+## once; things with "health" break when it runs out; everything else just gets shoved.
+func hurt(amount: float, by: int, _info: Dictionary) -> void:
+	if break_speed <= 0.0 and health <= 0.0:
+		return
+	health -= amount
+	if break_speed > 0.0 or health <= 0.0:
+		Hooks.emit("prop_broken", {"entity": self, "cause": null, "by": by})
+		queue_free()
+
+
+# --- The grab tool. Players ask; the host decides. ---
+
+## The local player picks this up, moves it and lets it go with these three. They ask
+## the host (the calls further down) and, on a guest, start moving the thing here at once.
+## Can empty hands pick this up just now? (Someone on their feet cannot be: see core/npc.gd.)
+func can_pick_up() -> bool:
+	return true
+
+
+func pick_up() -> void:
+	_ask("grab_begin", [])
+	if multiplayer.is_server() or not Net.predict or not is_in_group("grabbable"):
+		return
+	carried_here = true
+	_carry_to = position
+	_carry_since = Time.get_ticks_msec()
+	_let_go_at = 0
+	_host_knows = false
+	_off_for = 0.0
+	_been = [position]
+	_aims = [position]
+
+
+## Where the player wants it now. Call every physics step while carrying.
+func carry(target: Vector3) -> void:
+	_ask("grab_move", [target])
+	_carry_to = target
+
+
+func let_go(freeze_it: bool) -> void:
+	_ask("grab_end", [freeze_it])
+	if carried_here:
+		_let_go_at = Time.get_ticks_msec()
+
+
+func _ask(what: String, with: Array) -> void:
+	if Net.lag > 0.0 and not multiplayer.is_server():
+		_outbox.append([Time.get_ticks_msec() + Net.lag * 500.0, what, with])
+	else:
+		callv("rpc_id", [1, what] + with)
+
+
+## Guest, every physics step: send what is due, and move the thing if it is carried here.
+func _guest_step(delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	while not _outbox.is_empty() and now >= float(_outbox[0][0]):
+		var due: Array = _outbox.pop_front()
+		callv("rpc_id", [1, due[1]] + due[2])
+	if not carried_here:
+		return
+	var net: Node = get_node("NetBody")
+	var seen: Vector3 = net.seen_pos
+	if _let_go_at == 0 and holder != multiplayer.get_unique_id() and now - _carry_since > 1000 + int(Net.lag * 1000.0):
+		carry_stats["refused"] += 1            # the host never agreed that we hold it
+		carried_here = false
+		return
+	if _let_go_at != 0 and (position.distance_to(seen) < 0.25 or now - _let_go_at > 1000 + int(Net.lag * 1000.0)):
+		carry_stats["handed_back_after"] = now - _let_go_at
+		carried_here = false                   # the host's copy has caught up: it is a puppet again
+		return
+	carry_stats["steps"] += 1
+	var k := 1.0 - exp(-25.0 * delta)
+	_aims.append(_carry_to)
+	if _aims.size() > 90:
+		_aims.pop_front()
+	if _host_knows:
+		position = position.lerp(seen, k)
+		if _nearest(seen, _aims) < 0.5:        # the host's copy is back where it has been wanted
+			_host_knows = false
+			_off_for = 0.0
+			_been = [position]
+	else:
+		var step := ((_carry_to - position) * CARRY_PULL).limit_length(CARRY_TOP) * delta
+		var hit := move_and_collide(step)
+		if hit:
+			move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+		_been.append(position)
+		if _been.size() > 90:
+			_been.pop_front()
+		# The host's copy does what this one did a moment ago, so it should be somewhere this one has been.
+		var off := _nearest(seen, _been)
+		carry_stats["worst"] = maxf(float(carry_stats["worst"]), off)
+		_off_for = _off_for + delta if off > 0.6 else 0.0
+		if _off_for > 0.4:
+			_host_knows = true
+			carry_stats["host_knew_better"] += 1
+	quaternion = quaternion.slerp(net.seen_rot.normalized(), k)
+
+
+func _nearest(to: Vector3, among: Array) -> float:
+	var best := INF
+	for p: Vector3 in among:
+		best = minf(best, to.distance_squared_to(p))
+	return sqrt(best)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func grab_begin() -> void:
+	if not multiplayer.is_server() or holder != 0 or not is_in_group("grabbable"):
+		return
+	holder = Net.sender()
+	Hooks.emit("prop_grabbed", {"entity": self, "by": holder})
+	grab_target = global_position
+	freeze = false
+	sleeping = false
+
+
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func grab_move(target: Vector3) -> void:
+	if multiplayer.is_server() and Net.sender() == holder:
+		grab_target = target
+
+
+@rpc("any_peer", "call_local", "reliable")
+func grab_end(freeze_it: bool) -> void:
+	if not multiplayer.is_server() or Net.sender() != holder:
+		return
+	last_holder = holder
+	last_held_at = Time.get_ticks_msec() / 1000.0
+	Hooks.emit("prop_released", {"entity": self, "by": holder, "frozen": freeze_it})
+	drop()
+	if freeze_it:
+		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		freeze = true
+
+
+func drop() -> void:
+	holder = 0
+	linear_velocity = linear_velocity.limit_length(12.0)
+
+
+# --- helpers ---
+
+static func _v3(a, fallback: Vector3) -> Vector3:
+	if a is Vector3:
+		return a
+	if a is Array and a.size() >= 3:
+		return Vector3(a[0], a[1], a[2])
+	return fallback
+
+
+## Loads a .glb/.gltf straight from the mod folder, no editor needed.
+## More properties of this object to keep the same on every screen (see core/net_body.gd).
+func _net_extras() -> Array:
+	return [".:holder"]
+
+
+static func _bounds(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var b: AABB = mi.transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		box = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
+	return box
+
+
+## Which player is responsible for what this object is doing right now:
+## whoever holds it, or threw it in the last few seconds. 0 = nobody.
+func culprit() -> int:
+	if holder != 0:
+		return holder
+	if Time.get_ticks_msec() / 1000.0 - last_held_at < 4.0:
+		return last_holder
+	return 0
+
+
+## Which player is responsible for a body: its driver, or whoever threw it.
+static func who(body: Node) -> int:
+	if body == null:
+		return 0
+	var driver = body.get("driver_id")
+	if driver:
+		return int(driver)
+	if body.has_method("culprit"):
+		return body.culprit()
+	return 0

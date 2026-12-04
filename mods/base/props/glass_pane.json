@@ -1,0 +1,1 @@
+{ "name": "Window Glass", "hidden": true, "grabbable": false, "shape": "box", "size": [2, 2, 0.06], "color": "#9fd3e666", "mass": 5, "breakable": 3.0 }

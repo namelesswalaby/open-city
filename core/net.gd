@@ -1,0 +1,94 @@
+extends Node
+## Autoload "Net". Starts or joins a game.
+
+const PORT := 24565
+const MAX_PLAYERS := 16
+
+## True while a menu has the mouse, so the player ignores game input.
+var ui_open := true
+var no_capture := false      # set by automated windowed runs so they do not grab the real mouse
+var look_from := 0            # mouse-look is ignored until this time (ms), see main._set_ui_open
+
+## A guest simulates the car it is driving on its own machine, so the car answers the
+## controls at once; the host still runs the real one and the guest keeps correcting
+## itself to it (core/vehicle.gd). False = the old way: the car only moves when the
+## host says so. (--no-predict on the command line.)
+var predict := true
+## For testing only: pretend the network is this slow (seconds there and back). What a
+## guest sends about its driving leaves half of this late, and what the host says about
+## vehicles and other bodies is believed half of this late. (--lag=MILLISECONDS)
+var lag := 0.0
+## The network library is told never to throw the frequent updates away (see
+## _keep_every_update). False = left as the library comes. (--throttle on the command line.)
+var every_update := true
+
+
+func host(port: int = PORT) -> Error:
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_server(port, MAX_PLAYERS)
+	if err == OK:
+		multiplayer.multiplayer_peer = peer
+	return err
+
+
+func join(address: String, port: int = PORT) -> Error:
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_client(address, port)
+	if err == OK:
+		multiplayer.multiplayer_peer = peer
+	return err
+
+
+## Who sent the RPC being handled right now (works for local calls too).
+func sender() -> int:
+	var id := multiplayer.get_remote_sender_id()
+	return id if id != 0 else multiplayer.get_unique_id()
+
+
+# --- values the host shares with every player ---
+# For script mods: Net.share("score", 12) on the host; everyone can read
+# Net.shared["score"] and listen to Net.shared_changed. Late joiners get them all.
+
+signal shared_changed(key: String, value)
+
+var shared: Dictionary = {}
+
+
+func _ready() -> void:
+	multiplayer.peer_connected.connect(_send_shared_to)
+	multiplayer.peer_connected.connect(_keep_every_update)
+
+
+## The network library (ENet) may throw away the frequent kind of message (where a player
+## is, what pose they are in) when it judges the link to be crowded: for each machine it
+## talks to it keeps a "throttle" from 0 to 32 and sends only that share of them. Its
+## judgement is poor at the start of a link, before it has a round trip time to go by: a
+## guest's first five or six seconds were measured sending as little as 2 parts in 32, and
+## a long frame on either machine makes it dip again. What this game sends that way is
+## small, and a player's place is worth more late than never, so the throttle is told to
+## climb to full at once and never to come down.
+## (Run on both ends, when the host meets a guest and when a guest meets the host.)
+func _keep_every_update(id: int) -> void:
+	var link := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if link == null or not every_update or (not multiplayer.is_server() and id != 1):      # (a guest's only link is to the host; other guests reach it through the host)
+		return
+	var peer := link.get_peer(id)
+	if peer != null:
+		peer.throttle_configure(5000, 32, 0)      # (how often it thinks again in ms, how fast up, how fast down)
+
+
+func share(key: String, value) -> void:
+	if multiplayer.is_server():
+		_share.rpc(key, value)
+
+
+func _send_shared_to(peer: int) -> void:
+	if multiplayer.is_server():
+		for key in shared:
+			_share.rpc_id(peer, key, shared[key])
+
+
+@rpc("authority", "call_local", "reliable")
+func _share(key: String, value) -> void:
+	shared[key] = value
+	shared_changed.emit(key, value)

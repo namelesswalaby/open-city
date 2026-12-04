@@ -1,0 +1,20 @@
+{
+ "name": "Runway",
+ "level": true,
+ "roads": false,
+ "pavement_ring": false,
+ "paint_reach": 50,
+ "far_paint": true,
+ "compound": "airport",
+ "ground_color": "#6a8a4c",
+ "verge_color": "#6a8a4c",
+ "paint": [
+  { "pos": [ 0.0, 0, 0 ], "size": [ 100, 0, 46 ], "color": "#303035" },
+  { "pos": [ 0.0, 0, -21.5 ], "size": [ 100, 0, 0.9 ], "color": "#d8d8d0" },
+  { "pos": [ 0.0, 0, 21.5 ], "size": [ 100, 0, 0.9 ], "color": "#d8d8d0" },
+  { "pos": [ -25, 0, 0 ], "size": [ 30, 0, 0.9 ], "color": "#d8d8d0" },
+  { "pos": [ 25, 0, 0 ], "size": [ 30, 0, 0.9 ], "color": "#d8d8d0" }
+ ],
+ "buildings": [],
+ "entities": []
+}

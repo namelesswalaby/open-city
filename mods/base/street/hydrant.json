@@ -1,0 +1,10 @@
+{
+  "name": "Hydrant",
+  "model": "models/hydrant.glb",
+  "line": "kerb",
+  "faces": "road",
+  "share": 2,
+  "tinted": ["hydrant"],
+  "tints": ["#b3352b", "#b3352b", "#d9a521"],
+  "solid": [ {"size": [0.32, 0.74, 0.32]} ]
+}

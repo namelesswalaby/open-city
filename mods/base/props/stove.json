@@ -1,0 +1,1 @@
+{ "name": "Stove", "shape": "box", "size": [0.6, 1.05, 0.64], "model": "models/stove.glb", "mass": 55 }

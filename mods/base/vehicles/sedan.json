@@ -1,0 +1,27 @@
+{
+  "name": "Sedan",
+  "color": "#a02c2c",
+  "mass": 1100,
+  "engine_force": 3200,
+  "brake": 40,
+  "max_steer": 0.5,
+  "grip": 2.6,
+  "body": [
+    1.8,
+    0.7,
+    4.2
+  ],
+  "cabin": [
+    1.6,
+    0.6,
+    2.0
+  ],
+  "wheel_radius": 0.34,
+  "wheel_base": 2.6,
+  "track": 1.6,
+  "sounds": "base:car",
+  "figure": "base:sedan",
+  "crash_from": 3.5,
+  "crash_damage": 16,
+  "driver": {"model": "models/driver.glb", "seat": [0.38, 0.95, 0.12], "looks": "base:pedestrian"}
+}

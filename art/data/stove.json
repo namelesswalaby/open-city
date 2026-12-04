@@ -1,0 +1,52 @@
+{
+  "model": "stove",
+  "file": "mods/base/models/stove.glb",
+  "bytes": 10692,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 156,
+  "size_m": [
+    0.6,
+    0.638,
+    1.05
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Stove, 0.6 m wide, hob at 0.9 m. Oven door at the front. One part.",
+  "parts": [
+    {
+      "name": "stove",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "white",
+        "dark",
+        "steel"
+      ]
+    }
+  ]
+}

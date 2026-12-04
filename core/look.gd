@@ -1,0 +1,267 @@
+extends RefCounted
+## The look of the game. Every material is made here, so the whole picture can
+## change style at once.
+##
+##     const Look := preload("res://core/look.gd")
+##     mesh.material_override = Look.mat("#c0392b")
+##     mesh.material_override = Look.mat(colour, {"rough": 0.5, "glow": Color.RED, "glow_on": false})
+##     Look.glow(material, true)            # switch its glow on
+##     Look.tint(material, Color.BLACK)     # change its colour
+##
+## Options for mat(): "rough" (0-1), "metal" (0-1), "glow" (a colour), "glow_power",
+## "glow_on" (default true when "glow" is given), "unshaded" (ignores light),
+## "snap": false (never wobbles; for sheets with corners kilometres away, like the sea,
+## where one snapped corner would tilt the whole thing).
+## A colour with alpha below 1 is see-through.
+##
+## The old-console look ("retro" rules) has two halves:
+##   1. Corners snap to a coarse grid, so edges wobble as things move. That
+##      happens in every material's vertex step, driven by one global number.
+##   2. The finished picture is cut down to a few hundred lines and a limited
+##      set of colours. That is the screen pass at the bottom of this file.
+##      Colours between two shades are mixed as a pattern of dots; the rule "Retro dither"
+##      sets how much (at 1, flat areas turn into a screen-door pattern on a big screen).
+## A mod's own shader joins in by calling Look.with_snap() on its code.
+
+const SNAP_UNIFORM := "global uniform float oc_snap;      // snap grid, in lines down the screen; 0 = off\n"
+
+## Goes inside vertex(), after anything that moves VERTEX. Shadows are left alone.
+## (A shader that sets POSITION at all must set it every time, or nothing is drawn.)
+const SNAP_CODE := """
+	vec4 oc_clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	if (oc_snap > 0.0 && !IN_SHADOW_PASS) {
+		vec2 grid = vec2(oc_snap * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, oc_snap) * 0.5;
+		oc_clip.xyz /= oc_clip.w;
+		oc_clip.xy = floor(oc_clip.xy * grid + 0.5) / grid;
+		oc_clip.xyz *= oc_clip.w;
+	}
+	POSITION = oc_clip;
+"""
+
+const SURFACE := """
+shader_type spatial;
+//@mode
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float rough = 1.0;
+uniform float metal = 0.0;
+uniform vec3 glow : source_color = vec3(0.0);
+uniform float glow_power = 0.0;
+
+void vertex() {
+	//@snap
+}
+
+void fragment() {
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = rough;
+	METALLIC = metal;
+	EMISSION = glow * glow_power;
+	//@alpha
+}
+"""
+
+const SCREEN := """
+shader_type canvas_item;
+uniform sampler2D screen : hint_screen_texture, filter_nearest;
+uniform float lines = 240.0;       // picture height in lines; 0 = leave the size alone
+uniform float levels = 32.0;       // shades per colour channel; 0 = leave the colours alone
+uniform float dither = 0.4;        // 0..1: how much of the step between two shades is mixed as a dot pattern
+
+const float BAYER[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+
+void fragment() {
+	vec2 real = 1.0 / SCREEN_PIXEL_SIZE;
+	vec2 res = real;
+	float dot_px = 1.0;
+	if (lines > 0.0 && lines < real.y) {
+		// Dots are a whole number of real pixels across, so every dot is the same square.
+		dot_px = max(1.0, floor(real.y / lines + 0.5));
+		res = real / dot_px;
+	}
+	vec2 cell = floor(SCREEN_UV * res);
+	vec3 col = texture(screen, (cell + 0.5) / res).rgb;
+	if (levels > 1.0) {
+		int i = int(mod(cell.x, 4.0)) + int(mod(cell.y, 4.0)) * 4;
+		// Ordered dither, so banding turns into a pattern. At full strength every colour between
+		// two shades is a pattern of both, which on a big screen (big dots) looks like a screen
+		// door; so only the part of each step nearest its edge is mixed ("dither"), and less of
+		// it the bigger the dots are.
+		float nudge = ((BAYER[i] + 0.5) / 16.0 - 0.5) * clamp(dither, 0.0, 1.0) * min(1.0, 3.0 / dot_px);
+		col = clamp(floor(col * (levels - 1.0) + 0.5 + nudge) / (levels - 1.0), 0.0, 1.0);
+	}
+	COLOR = vec4(col, 1.0);
+}
+"""
+
+static var _shaders: Dictionary = {}
+static var _screen: ColorRect
+static var _registered := false
+static var _snap := 0.0
+static var _shared: Dictionary = {}      # "<source material>|<role>|<colour>" -> the one material every sharing model uses
+
+
+## A material in the given colour (a Color or a "#rrggbb" string).
+static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
+	var c: Color = color if color is Color else Color.from_string(str(color), Color.GRAY)
+	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 else "o") + ("s" if o.get("snap", true) else "n")
+	var m := ShaderMaterial.new()
+	m.shader = _shader(key)
+	m.set_shader_parameter("albedo", c)
+	m.set_shader_parameter("rough", float(o.get("rough", 1.0)))
+	m.set_shader_parameter("metal", float(o.get("metal", 0.0)))
+	if o.has("glow"):
+		var g: Color = o["glow"] if o["glow"] is Color else Color.from_string(str(o["glow"]), Color.WHITE)
+		m.set_shader_parameter("glow", g)
+		m.set_meta("glow_power", float(o.get("glow_power", 2.5)))
+		m.set_shader_parameter("glow_power", m.get_meta("glow_power") if o.get("glow_on", true) else 0.0)
+	return m
+
+
+static func tint(m: ShaderMaterial, color: Color) -> void:
+	m.set_shader_parameter("albedo", color)
+
+
+static func color_of(m: ShaderMaterial) -> Color:
+	return m.get_shader_parameter("albedo")
+
+
+## Switch a material's glow on or off. Give a colour and power to change them too.
+static func glow(m: ShaderMaterial, on: bool, color = null, power: float = -1.0) -> void:
+	if color != null:
+		m.set_shader_parameter("glow", color)
+	if power >= 0.0:
+		m.set_meta("glow_power", power)
+	m.set_shader_parameter("glow_power", float(m.get_meta("glow_power", 2.5)) if on else 0.0)
+
+
+static func is_glowing(m: ShaderMaterial) -> bool:
+	var p = m.get_shader_parameter("glow_power")
+	return p != null and float(p) > 0.0
+
+
+static func glow_color(m: ShaderMaterial) -> Color:
+	var g = m.get_shader_parameter("glow")
+	return g if g is Color else Color.BLACK
+
+
+## Gives an imported model (from Mods.model) the game's materials. Each surface is
+## recoloured by the NAME of the material it had in the model file, its "role":
+## colors = {"shirt": Color.RED} paints every "shirt" surface red, and roles not
+## listed keep the model's own colour. Returns role -> material (one per role, so
+## Look.tint / Look.glow on it changes every part with that role).
+##
+## share = true: every model converted from the same file with the same colours uses
+## the SAME materials, instead of a set of its own. Right for things that are never
+## recoloured or lit up one at a time (a gun, a bin, a hydrant): fewer materials for the
+## machine to keep and draw. Wrong for anything whose materials are changed later with
+## Look.tint or Look.glow, because the change would show on all of them.
+static func convert(root: Node, colors: Dictionary = {}, share: bool = false) -> Dictionary:
+	var by_role: Dictionary = {}
+	var meshes: Array = root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		meshes.append(root)
+	for mi: MeshInstance3D in meshes:
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var src: Material = mi.mesh.surface_get_material(i)
+			var role := str(src.resource_name) if src else ""
+			if not by_role.has(role):
+				var c = colors.get(role)
+				var rough := 0.9
+				if src is BaseMaterial3D:
+					rough = src.roughness
+					if c == null:
+						c = src.albedo_color
+				var key := "%d|%s|%s" % [src.get_instance_id() if src else 0, role, c]
+				if share and _shared.has(key):
+					by_role[role] = _shared[key]
+				else:
+					by_role[role] = mat(c if c != null else Color.GRAY, {"rough": rough})
+					if share:
+						_shared[key] = by_role[role]
+			mi.set_surface_override_material(i, by_role[role])
+	return by_role
+
+
+## Adds the corner snapping to a spatial shader. The code needs a `//@snap` line
+## inside vertex(), after anything that moves VERTEX.
+static func with_snap(code: String) -> String:
+	if not code.contains("//@snap"):
+		push_error("Look.with_snap: the shader has no //@snap line in vertex().")
+		return code
+	register()
+	return code.replace("shader_type spatial;", "shader_type spatial;\n" + SNAP_UNIFORM).replace("//@snap", SNAP_CODE)
+
+
+static func _shader(key: String) -> Shader:
+	if not _shaders.has(key):
+		register()
+		var code := SURFACE
+		if key[0] == "u":
+			code = code.replace("//@mode", "render_mode unshaded;")
+		if key[1] == "a":
+			code = code.replace("//@alpha", "ALPHA = albedo.a;")
+		var s := Shader.new()
+		s.code = with_snap(code) if key[2] == "s" else code
+		_shaders[key] = s
+	return _shaders[key]
+
+
+## The global number every material reads. Safe to call more than once.
+static func register() -> void:
+	if _registered:
+		return
+	_registered = true
+	global_number("oc_snap")
+	# How many lines the finished picture is cut down to (0: it is not). Fine patterns fade out sooner when it is.
+	global_number("oc_lines")
+
+
+## Makes a number every material can read, starting at 0. project.godot lists the same
+## numbers under [shader_globals], so that the editor can draw the game's materials (the
+## preview scenes: see tools/preview.gd); where it does, the number is already there.
+static func global_number(number: String) -> void:
+	if not ProjectSettings.has_setting("shader_globals/" + number):
+		RenderingServer.global_shader_parameter_add(number, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
+
+
+## Apply the retro rules. `host` is any node in the scene; the screen pass is
+## added under it the first time, on a layer below the HUD so text stays sharp.
+static func apply(host: Node, on: bool, lines: float, wobble: float, colors: float, dither: float = 0.4) -> void:
+	register()
+	var snap := 0.0
+	if on and wobble > 0.0:
+		snap = (lines if lines > 0.0 else 720.0) / wobble
+	_snap = snap
+	RenderingServer.global_shader_parameter_set("oc_snap", snap)
+	RenderingServer.global_shader_parameter_set("oc_lines", lines if on else 0.0)
+	if DisplayServer.get_name() == "headless":
+		return
+	if _screen == null or not is_instance_valid(_screen):
+		var layer := CanvasLayer.new()
+		layer.name = "LookScreen"
+		layer.layer = 0
+		host.add_child(layer)
+		_screen = ColorRect.new()
+		_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sm := ShaderMaterial.new()
+		var s := Shader.new()
+		s.code = SCREEN
+		sm.shader = s
+		_screen.material = sm
+		layer.add_child(_screen)
+	_screen.visible = on and (lines > 0.0 or colors > 1.0)
+	var mat_s: ShaderMaterial = _screen.material
+	mat_s.set_shader_parameter("lines", lines)
+	mat_s.set_shader_parameter("levels", colors)
+	mat_s.set_shader_parameter("dither", dither)
+
+
+## What is switched on right now (for tests).
+static func state() -> Dictionary:
+	return {
+		"snap": _snap,
+		"screen": _screen != null and is_instance_valid(_screen) and _screen.visible,
+	}

@@ -1,0 +1,1 @@
+{ "name": "Retro look", "type": "bool", "default": true, "help": "Low resolution, wobbling corners and fewer colours, like a mid-90s console. Off gives the clean picture." }

@@ -1,0 +1,6 @@
+{
+  "name": "People hit back",
+  "type": "bool",
+  "default": 1,
+  "help": "Some people who are punched go after whoever did it; the rest run. Off: nobody reacts."
+}

@@ -1,0 +1,1442 @@
+extends CharacterBody3D
+## A player on foot. Each player controls their own character and tells everyone where it is.
+## Also holds the grab tool and the enter/exit-car logic.
+##
+## How fast it walks, how high it jumps and what it can climb are data: movement/on_foot.json
+## in a mod (see core/movement.gd).
+## Climbing: jump at a wall and, if its top is in reach and there is room to stand, the
+## player pulls up onto it; a low one is vaulted. Jump towards a higher wall and hold jump
+## to catch its top on the way. Rule base:climbing. For scripts:
+##     player.find_ledge()      what is there to climb: {} or {top, target, height, vault, ...}
+##     player.try_climb()       climb it; false if there is nothing
+##     player.stance            "" on foot, "climb" or "vault" while doing it (shared: every machine poses the body)
+## Events: player_stance {id, stance} on every machine; player_climbed {id, height, vault} on the player's own.
+##
+## Crouching (the crouch key, C): lower, slower, steadier with a gun, and a smaller thing to
+## hit. A fall faster than "flail" is the "fall" stance; a hard landing is "land" for a
+## moment. Stamina is spent by running and swimming fast. All of it is data: "crouch",
+## "fall" and "stamina" in movement/on_foot.json. Rules base:fall_harm, base:stamina.
+##     player.stand_up()        up from a crouch; false if there is no room
+##     player.stamina           0..1 (this machine's own player)      player.winded   spent: cannot run yet
+## Events (the player's own machine): player_landed {id, speed}, player_winded {id, winded}.
+## Harm from a fall is the host's: player_fell in core/combat.gd.
+##
+## The guard (right mouse, with empty hands or a weapon whose file has a "block"): the
+## "block" stance. It takes the worst of blows from in front (the host's doing), slows
+## you, and turns you to face the nearest person ahead, who is then where your blows go
+## (lock-on: "guard" in movement/on_foot.json, rule base:lock_on). A hand weapon's blows
+## are moves: a combination, a running blow, a blow at someone down (core/combat.gd).
+##     player.guard(true / false)   guard up or down          player.locked   who it faces, or null
+##     player.last_strike           the pose of the last blow this player was seen to throw
+## Event (the player's own machine): player_locked_on {id, target}.
+
+const Prop := preload("res://core/prop.gd")
+const Vehicle := preload("res://core/vehicle.gd")
+const Look := preload("res://core/look.gd")
+const Figure := preload("res://core/figure.gd")
+const Limp := preload("res://core/limp.gd")
+const Movement := preload("res://core/movement.gd")
+
+const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
+
+const REACH := 8.0
+const LOOK := 0.0025
+
+var peer_id := 1
+var in_car := false            # shared with everyone
+var weapon := ""               # id of the weapon in hand, "" = bare hands (the grab tool). Shared.
+var dead := false              # worked out on every machine from the health the host shares
+var stance := ""               # "" on foot; "climb" or "vault" while pulling up onto something; "swim" or "dive" in water; "crouch"; "fall" coming down fast; "land" for a moment after a hard landing. Shared.
+var breath := 1.0              # 1 = full lungs, 0 = none left. Each machine keeps its own player's (it is not shared).
+var swims := 0                 # how many times this player has been seen to go into the water on this machine
+var _swim := false             # this machine's own player is afloat
+var _swim_v := Vector2.ZERO    # how fast it is swimming over the ground (it eases: water has some glide)
+var _drown_wait := 0.0
+var _lie := 0.0                # how far the body lies forward now, in radians (it eases into a swim and out)
+var locked: Node3D             # who this machine's own player has their guard up at, or null
+var last_strike := ""          # the pose of the last blow this player was seen to throw on this machine
+var _guard_key := false        # the guard key is held
+var _lock_mark: Node3D         # the mark over the one faced (this machine's own player only)
+var stamina := 1.0             # 1 = fresh, 0 = spent. Each machine keeps its own player's (it is not shared).
+var winded := false            # spent: no running until some of it is back ("again" in movement/on_foot.json)
+var landings := 0              # how many hard landings this player has been seen to make on this machine
+var _working := false          # running or swimming fast this step (what stamina is spent on)
+var _rest := 0.0               # seconds still to wait before stamina starts coming back
+var _land_for := 0.0           # seconds left bent double after a hard landing
+var _duck := 0.0               # how far down the body is now, 0 standing .. 1 crouched (it eases)
+var _eye := 1.6                # how high the camera's pivot sits above the feet now
+var climbs := 0                # how many climbs and vaults this player has finished on this machine (its own)
+var _stance_shown := ""
+var _climb: Dictionary = {}    # the climb under way: {from, top, target, height, vault, into, t, time}
+var _probe: CapsuleShape3D     # a body a little smaller than our own, for asking whether there is room
+
+var is_local := false
+var pitch := -0.2               # how far up (+) or down (-) this player is looking, in radians. Shared, so others see where a gun points.
+var first_person := false
+var hold_dist := 3.0
+
+var pivot: Node3D
+var arm: SpringArm3D
+var cam: Camera3D
+var body_mesh: Node3D             # everything you see of the player hangs from this, at chest height
+var _limp: Node                   # the ragdoll for when this player is dead (core/limp.gd)
+var _trunk: AnimatableBody3D      # rides on the visible body; a limp body's limbs hang from it
+var _fall := 1.0                  # 0 to 1: how far a dying body has tipped over
+var figure: Node3D                # the modelled body (null if the model is missing: then a capsule stands in)
+var _tint_mat: ShaderMaterial     # the part of the body that carries the player's own colour
+var _lost_shown: Array = []       # the lost parts the body currently shows
+var col: CollisionShape3D
+
+var vehicle: Vehicle
+var pending_vehicle: Vehicle
+var held: Prop
+var _car_state_applied := false
+var weld_first := ""
+var auto_drive = null          # a script can drive for this player: Vector3(throttle, steer, brake); null = the keyboard
+var car_look := 0.0            # how far the view is turned away from straight behind the car
+var _look_idle := 0.0
+var _main: Node
+var _gun: Node3D                # the weapon the body holds: its model in the figure's hand
+var _gun_view: Node3D           # the same weapon in front of the camera, for the first-person view (your own player only)
+var _muzzle := Vector3.ZERO     # where shots leave the weapon, in its model's own space
+var _pose := ""                 # the pose the weapon in hand asks for
+var _strike := 0.0              # seconds left of a strike pose (a punch)
+var strikes := 0                # blows this player has been seen to throw on this machine (odd ones with the right hand)
+var _hands_view: Node3D         # two fists in front of the camera, for the first-person view (your own player only)
+var _hands_conf: Dictionary = {}    # the "view_hands" they were made from
+var _hands_rest := false        # the weapon in hand keeps them up between blows (fists); otherwise they come up only to strike
+var _hands_up := 0.0            # 0 out of sight below the view, 1 up where they rest
+var _hand_t := -1.0             # seconds into the jab now showing; below 0 for none
+var _hand_len := 0.3            # how long a jab takes in the view
+var _hand_side := 1             # which fist is jabbing: 1 right, -1 left
+var _view_at := Vector3.ZERO    # where the first-person gun rests, from the camera
+var _view_rot := Vector3(0, PI, 0)      # ...and how it is turned there (models face +Z; the camera looks along -Z)
+var _swing_conf: Dictionary = {}        # the weapon's "view_swing": what a blow does to it in that view
+var _swing_t := -1.0            # seconds into the swing now showing in that view; below 0 for none
+var _view_kick := 0.0           # 1 just after a shot, back to 0 in a moment
+var _view_kick_by := 0.0        # how hard the last shot kicked
+var _weapon_shown := ""
+var _trigger := false
+var _next_fire := 0.0
+var _knock := Vector3.ZERO      # being thrown by something (a car); fades out
+var _held_for_ground := 0       # steps spent waiting for the ground here to be built (see _physics_process)
+var _solid_in := 0              # physics frames until the body is solid again after leaving a car
+
+
+func setup(id: int) -> void:
+	peer_id = id
+	name = str(id)
+	floor_snap_length = 0.35      # stay on the ground walking downhill instead of hopping
+	floor_max_angle = deg_to_rad(50.0)
+
+	col = CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	col.shape = capsule
+	col.position.y = 0.9
+	add_child(col)
+
+	body_mesh = Node3D.new()
+	body_mesh.position.y = 0.9
+	add_child(body_mesh)
+	_build_body()
+	# Something for the limbs to hang from when the body goes limp. It touches nothing.
+	_trunk = AnimatableBody3D.new()
+	_trunk.name = "Trunk"
+	_trunk.sync_to_physics = false
+	_trunk.collision_layer = 0
+	_trunk.collision_mask = 0
+	var dot := CollisionShape3D.new()
+	var dot_shape := SphereShape3D.new()
+	dot_shape.radius = 0.05
+	dot.shape = dot_shape
+	_trunk.add_child(dot)
+	body_mesh.add_child(_trunk)
+	_limp = Limp.new()
+	add_child(_limp)
+	_limp.setup(figure, _trunk)
+	_limp.ignore = [self]
+
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	var cfg := SceneReplicationConfig.new()
+	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance"]:
+		var np := NodePath(p)
+		cfg.add_property(np)
+		cfg.property_set_spawn(np, true)
+		cfg.property_set_replication_mode(np, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+	sync.replication_config = cfg
+	add_child(sync)
+
+	set_multiplayer_authority(id)
+
+
+func _ready() -> void:
+	_main = get_tree().current_scene
+	is_local = is_multiplayer_authority()
+	if multiplayer.is_server() and not is_local:       # see core/vehicle.gd _ready
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			v.add_collision_exception_with(self)
+	if not is_local or DisplayServer.get_name() == "headless":
+		return
+	pivot = Node3D.new()
+	pivot.position.y = 1.6
+	add_child(pivot)
+	arm = SpringArm3D.new()
+	arm.spring_length = 3.5
+	arm.position.x = 0.5
+	arm.add_excluded_object(get_rid())
+	pivot.add_child(arm)
+	cam = Camera3D.new()
+	cam.far = 2500.0        # the far view (core/far_view.gd) reaches right across the map
+	arm.add_child(cam)
+	cam.make_current()
+	pivot.rotation.x = pitch
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_local or cam == null or Net.ui_open:
+		return
+	if event is InputEventMouseMotion:
+		# Grabbing the mouse can produce one huge fake movement; ignore the first moments.
+		if Time.get_ticks_msec() < Net.look_from:
+			return
+		# screen_relative is in real screen pixels, so look speed does not change with window size.
+		if vehicle != null:           # in a car the mouse looks around; the view drifts back behind the car
+			car_look = wrapf(car_look - event.screen_relative.x * LOOK, -PI, PI)
+			_look_idle = 0.0
+		else:
+			rotate_y(-event.screen_relative.x * LOOK)
+		pitch = clampf(pitch - event.screen_relative.y * LOOK, -1.4, 1.2)
+		pivot.rotation.x = pitch
+	elif event is InputEventMouseButton:
+		match event.button_index:
+			MOUSE_BUTTON_LEFT:
+				if weapon != "":           # a weapon in hand: the button is the trigger
+					_trigger = event.pressed and vehicle == null and not dead
+				elif event.pressed:
+					if not _try_grab():      # empty hands pick up what the crosshair is on, or punch
+						_punch()
+				else:
+					_release(false)
+			MOUSE_BUTTON_RIGHT:
+				if event.pressed and held != null:
+					_release(true)
+				else:
+					guard(event.pressed)       # nothing carried: the guard is up while the button is held
+			MOUSE_BUTTON_WHEEL_UP:
+				hold_dist = minf(hold_dist + 0.4, 10.0)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				hold_dist = maxf(hold_dist - 0.4, 1.5)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_9:
+		_select(int(event.physical_keycode) - int(KEY_1))      # 1 = hands, 2 and up = weapons
+	elif dead:
+		return
+	elif event.is_action_pressed("use"):
+		_use()
+	elif event.is_action_pressed("view"):
+		first_person = not first_person
+		if vehicle != null:           # the seat view looks out level; the view from behind looks down a little
+			pitch = -0.14 if first_person else -0.25
+			car_look = 0.0
+		_update_camera()
+	elif event.is_action_pressed("weld"):
+		_weld_click()
+	elif event.is_action_pressed("unweld"):
+		var target := _aim()
+		if target and target.collider is RigidBody3D:
+			get_tree().current_scene.rpc_id(1, "request_unweld", target.collider.name)
+			get_tree().current_scene.toast("Unwelded")
+	elif event.is_action_pressed("undo"):
+		get_tree().current_scene.rpc_id(1, "request_undo")
+	elif event.is_action_pressed("remove"):
+		var hit := _aim()
+		if hit and (hit.collider is Prop or hit.collider is Vehicle):
+			get_tree().current_scene.rpc_id(1, "request_remove", hit.collider.name)
+
+
+func _physics_process(delta: float) -> void:
+	if in_car != _car_state_applied:
+		_car_state_applied = in_car
+		body_mesh.visible = not in_car
+		# In a car the body touches nothing. It is switched off by layer, not by disabling the
+		# shape, and switched back on a few frames after getting out: a body that jumps a long
+		# way in one step while solid flings whatever it touches (it used to kick the car).
+		if in_car:
+			collision_layer = 0
+			collision_mask = 0
+			_solid_in = 0
+		else:
+			_solid_in = 3
+	if _solid_in > 0:
+		_solid_in -= 1
+		if _solid_in == 0 and not in_car:
+			collision_layer = 1
+			collision_mask = 1
+	var cut: Array = Net.shared.get("lost", {}).get(peer_id, [])
+	if cut != _lost_shown:
+		show_lost(cut)
+	if weapon != _weapon_shown:
+		_weapon_shown = weapon
+		_show_weapon()
+	if stance != _stance_shown:
+		var was_wet: bool = _stance_shown == "swim" or _stance_shown == "dive"
+		_stance_shown = stance
+		var stance_conf: Dictionary = Movement.conf()
+		if figure:
+			var stance_poses: Dictionary = stance_conf["climb"].get("poses", {}).duplicate()
+			stance_poses.merge(stance_conf["swim"].get("poses", {}))
+			stance_poses.merge(stance_conf["fall"].get("poses", {}))
+			# Crouching, and a hard landing, are taken by the legs, under whatever the arms are doing.
+			figure.under = str(stance_conf["crouch"].get("pose", "")) if stance == "crouch" else (str(stance_conf["fall"].get("land_pose", "")) if stance == "land" else "")
+			figure.pose = str(guard_def().get("pose", _pose)) if stance == "block" else (str(stance_poses.get(stance, _pose)) if stance != "" else _pose)
+			figure.flip = false
+		_set_height(stance == "crouch")
+		if (stance == "swim" or stance == "dive") and not was_wet:
+			swims += 1
+			_splash()
+		if stance == "land":
+			landings += 1
+			_thud()
+		Hooks.emit("player_stance", {"id": peer_id, "stance": stance})
+	if figure:
+		figure.aim = pitch if _pose != "" and (stance == "" or stance == "crouch") and not dead else 0.0
+		if _strike > 0.0:
+			_strike -= delta
+			if _strike <= 0.0 and (stance == "" or stance == "crouch" or stance == "block"):
+				figure.pose = str(guard_def().get("pose", _pose)) if stance == "block" else _pose
+				figure.flip = false
+	if is_instance_valid(_hands_view):
+		_update_hands(delta)
+	if is_instance_valid(_gun_view):
+		_gun_view.visible = first_person and not in_car and not dead
+		_view_kick = maxf(0.0, _view_kick - delta / 0.16)
+		var back: float = _view_kick * _view_kick_by
+		# A hand weapon's blow, in this view: out fast, back slower (as the fists do).
+		var swing := 0.0
+		if _swing_t >= 0.0:
+			_swing_t += delta
+			var su: float = _swing_t / maxf(0.05, float(_swing_conf.get("time", 0.3)))
+			if su >= 1.0:
+				_swing_t = -1.0
+			else:
+				swing = 1.0 - pow(1.0 - su / 0.35, 2.0) if su < 0.35 else 1.0 - smoothstep(0.5, 1.0, su)
+		var swing_turn := Prop._v3(_swing_conf.get("turn", []), Vector3.ZERO) * (PI / 180.0)
+		_gun_view.position = _view_at + Vector3(0, 0.012, 0.045) * back + Prop._v3(_swing_conf.get("move", []), Vector3.ZERO) * swing
+		_gun_view.rotation = _view_rot + Vector3(-0.06 * back, 0, 0) + swing_turn * swing
+	var combat = _main.get("combat") if _main else null
+	var now_dead: bool = combat != null and combat.is_dead(peer_id)
+	if now_dead != dead:
+		dead = now_dead
+		# Dying: the body tips over (below) with its limbs loose. Alive again: straight back up.
+		_fall = 0.0 if dead else 1.0
+		_lie = 0.0
+		_duck = 0.0
+		if not dead:
+			body_mesh.rotation.x = 0.0
+			body_mesh.position.y = 0.9
+		if _limp:
+			if dead:
+				_limp.start()
+			else:
+				_limp.stop(0.0)
+		if dead and is_local:
+			_trigger = false
+			_release(false)
+			if vehicle != null:
+				_use()
+	if dead and _fall < 1.0:
+		_fall = minf(1.0, _fall + delta / 0.45)
+		var tip := _fall * _fall                               # slowly at first, then all at once
+		body_mesh.rotation.x = -PI * 0.5 * tip
+		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
+	# In water the body lies forward, on every machine, from the stance.
+	var swim_look: Dictionary = Movement.conf()["swim"]
+	var lying: float = float(swim_look["tilt"]) if (stance == "swim" or stance == "dive") and not dead else 0.0
+	# Crouched (or bent double by a landing) the body is lower, on every machine, from the stance.
+	var low_look: Dictionary = Movement.conf()["crouch"]
+	var down: float = 1.0 if (stance == "crouch" or stance == "land") and not dead else 0.0
+	if not dead and (_lie != lying or _duck != down):
+		_lie = move_toward(_lie, lying, delta * 5.0)
+		_duck = move_toward(_duck, down, delta * 7.0)
+		body_mesh.rotation.x = -_lie
+		body_mesh.position.y = lerpf(lerpf(0.9, float(swim_look["body_at"]), _lie / maxf(0.01, float(swim_look["tilt"]))), float(low_look["body_at"]), _duck)
+	if not is_local:
+		return
+	# Put somewhere whose ground is not built yet (a respawn a long way off): wait for it
+	# without falling. It is the next thing the city builds; a few frames, and never more
+	# than two seconds whatever happens.
+	if vehicle == null and not get_tree().current_scene.city.solid_at(global_position):
+		if _held_for_ground < 120:
+			if _held_for_ground == 0:        # (whoever moved us may not have told the city: do not wait for its next look round)
+				get_tree().current_scene.city.refresh(false, false)
+			_held_for_ground += 1
+			velocity = Vector3.ZERO
+			return
+	else:
+		_held_for_ground = 0
+	_tire(delta)
+	if pivot != null and vehicle == null:        # the camera comes down with the head
+		var eye_to: float = float(low_look["eye"]) if stance == "crouch" and not dead else 1.6
+		if not is_equal_approx(_eye, eye_to):
+			_eye = move_toward(_eye, eye_to, delta * 4.0)
+			pivot.position.y = _eye
+	if weapon != "" and not bool(Rules.get_value("base:weapons", true)):
+		weapon = ""
+
+	# The host confirms we got the driver's seat by setting driver_id.
+	if vehicle == null and is_instance_valid(pending_vehicle) and pending_vehicle.driver_id == peer_id:
+		vehicle = pending_vehicle
+		pending_vehicle = null
+		in_car = true
+		collision_layer = 0          # before the body is moved into the car, see above
+		collision_mask = 0
+		if arm:
+			arm.add_excluded_object(vehicle.get_rid())
+		car_look = 0.0
+		rotation.y = _behind(vehicle)
+		pitch = -0.14 if first_person else -0.25
+		if pivot:
+			pivot.rotation.x = pitch
+		_update_camera()
+
+	# The car has gone from under us (removed, undone): we are on foot where it was.
+	# (A freed object counts as null in a comparison, so this cannot be left to the test below.)
+	if in_car and not is_instance_valid(vehicle):
+		vehicle = null
+		in_car = false
+		velocity = Vector3.ZERO
+		_update_camera()
+	if vehicle != null:
+		if not is_instance_valid(vehicle):
+			vehicle = null
+			in_car = false
+			_update_camera()
+		else:
+			global_position = vehicle.global_position + Vector3.UP * 0.6
+			velocity = Vector3.ZERO
+			if stance != "":            # whatever the legs were doing, they are sitting now
+				stance = ""
+				_land_for = 0.0
+			if _guard_key or locked != null:
+				_guard_key = false
+				_set_lock(null)
+			# Chase camera: sit behind the car and turn with it. Looking around wears off after a moment.
+			_look_idle += delta
+			if _look_idle > 1.2:
+				car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
+			rotation.y = lerp_angle(rotation.y, _behind(vehicle) + car_look, minf(1.0, delta * 5.0))
+			_seat_view()
+			var throttle := 0.0
+			var steer := 0.0
+			var braking := 0.0
+			var pitch := 0.0
+			if not Net.ui_open:
+				throttle = Input.get_axis("move_back", "move_fwd")
+				steer = Input.get_axis("move_right", "move_left")
+				braking = 1.0 if Input.is_action_pressed("jump") else 0.0
+				if not vehicle.fly.is_empty():
+					pitch = Input.get_axis("pitch_down", "pitch_up")
+			if auto_drive is Vector3:
+				throttle = auto_drive.x
+				steer = auto_drive.y
+				braking = auto_drive.z
+			elif auto_drive is Vector4:       # (tests flying an aircraft: w is the pitch)
+				throttle = auto_drive.x
+				steer = auto_drive.y
+				braking = auto_drive.z
+				pitch = auto_drive.w
+			vehicle.drive(throttle, steer, braking, pitch)
+			return
+
+	var moves: Dictionary = Movement.conf()
+	if not _climb.is_empty():
+		_climb_step(delta)
+		return
+	# Water: deep enough and you float and swim; your breath is your own machine's to keep.
+	var swim: Dictionary = moves["swim"]
+	var depth := water_depth()
+	var afloat: bool = not dead and depth > float(swim["deep"]) - (0.15 if _swim else 0.0) and bool(Rules.get_value("base:swimming", true))
+	if afloat != _swim:
+		_swim = afloat
+		_swim_v = Vector2(velocity.x, velocity.z) if afloat else Vector2.ZERO
+		if not afloat and (stance == "swim" or stance == "dive"):
+			stance = ""
+	if _swim:
+		_swim_step(delta, swim, depth)
+		return
+	breath = minf(1.0, breath + delta / maxf(0.1, float(swim["breath_back"])))
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	var input := Vector2.ZERO
+	var fall: Dictionary = moves["fall"]
+	if dead and stance != "":
+		stance = ""
+		_land_for = 0.0
+	if _land_for > 0.0:                     # a hard landing: bent double for a moment, going nowhere
+		_land_for -= delta
+		if _land_for <= 0.0 and stance == "land":
+			stance = ""
+	elif not Net.ui_open and not dead:
+		input = Input.get_vector("move_left", "move_right", "move_fwd", "move_back")
+		# Jump: at something that can be climbed, climb it. In the air, holding jump catches a ledge.
+		var pressed := Input.is_action_just_pressed("jump")
+		var catching: bool = not is_on_floor() and Input.is_action_pressed("jump") and velocity.y > -float(moves["climb"]["catch_falling"])
+		if (pressed or catching) and try_climb():
+			return
+		if pressed and is_on_floor():
+			if stance == "crouch":
+				stand_up()                  # from a crouch the jump key stands you up
+			else:
+				velocity.y = float(moves["jump"])
+		# Crouch: the key takes you down, and up again. Running stands you up as well.
+		if is_on_floor() and stance == "crouch" and Input.is_action_pressed("sprint") and input != Vector2.ZERO:
+			stand_up()
+		elif is_on_floor() and Input.is_action_just_pressed("crouch"):
+			if stance == "crouch":
+				stand_up()
+			elif stance == "":
+				stance = "crouch"
+	# The guard: up while its key is held, feet on the ground. It faces whoever is nearest ahead.
+	if _guard_key and is_on_floor() and (stance == "" or stance == "block") and not dead and held == null and not guard_def().is_empty():
+		stance = "block"
+		_lock_step(delta)
+	elif stance == "block" or locked != null:
+		if stance == "block":
+			stance = ""
+		_set_lock(null)
+	# Coming down fast is a stance of its own: every machine shows it, and the host times the landing by it.
+	if not is_on_floor() and velocity.y < -float(fall["flail"]) and (stance == "" or stance == "crouch"):
+		stance = "fall"
+	var dir := (global_basis * Vector3(input.x, 0, input.y)).normalized()
+	var running: bool = Input.is_action_pressed("sprint") and not winded and stance != "crouch" and stance != "block"
+	var pace: float = float(moves["crouch"]["speed"]) if stance == "crouch" else float(moves["sprint"] if running else moves["walk"])
+	if stance == "block":
+		pace *= float(moves["guard"]["speed"])
+	var speed := pace * float(Rules.get_value("base:player_speed", 1.0))
+	_working = running and dir != Vector3.ZERO and is_on_floor()
+	if figure:
+		speed *= figure.speed_factor()      # a lost leg slows you down
+	if depth > 0.3:                         # wading: slower the deeper it gets
+		speed *= lerpf(1.0, float(swim["wade"]), clampf((depth - 0.3) / maxf(0.1, float(swim["deep"]) - 0.3), 0.0, 1.0))
+	velocity.x = dir.x * speed + _knock.x
+	velocity.z = dir.z * speed + _knock.z
+	if _knock.y > 0.0:
+		velocity.y = _knock.y
+		_knock.y = 0.0
+	_knock = _knock.move_toward(Vector3.ZERO, delta * 18.0)
+	var coming_down: float = -velocity.y if not is_on_floor() else 0.0
+	move_and_slide()
+	if is_on_floor() and (coming_down > 0.0 or stance == "fall"):
+		_touch_down(coming_down, fall, depth)
+
+	if _trigger and weapon != "" and cam and not Net.ui_open and not dead:
+		_fire()
+	if held != null:
+		if not is_instance_valid(held):
+			held = null
+		elif cam:
+			held.carry(cam.global_position - cam.global_basis.z * (hold_dist + arm.get_hit_length()))
+
+
+## What is ahead to climb, if anything: {} or
+## {top (height of the top), target (where the feet end up), height (above the feet now),
+##  vault (a low one, taken quickly), thin (a fence or wall that is gone over, not stood on),
+##  into (the way into the wall), face (where the wall was met)}.
+## Looks for a wall within reach the way the player faces, the top of it within reach of
+## the hands, and room for a body on top (or beyond, for a thin fence).
+func find_ledge() -> Dictionary:
+	if in_car or dead or not is_inside_tree() or not bool(Rules.get_value("base:climbing", true)):
+		return {}
+	var c: Dictionary = Movement.conf()["climb"]
+	var space := get_world_3d().direct_space_state
+	var feet := global_position
+	var ahead := -global_basis.z
+	ahead.y = 0.0
+	ahead = ahead.normalized()
+	# A wall: the nearest upright face ahead, looked for at five heights.
+	var wall: Dictionary = {}
+	for h in [0.35, 0.9, 1.4, 1.9, 2.4]:
+		var from: Vector3 = feet + Vector3.UP * h
+		var q := PhysicsRayQueryParameters3D.create(from, from + ahead * float(c["reach"]))
+		q.exclude = [get_rid()]
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty() or absf(hit["normal"].y) > 0.4:
+			continue
+		if wall.is_empty() or hit["position"].distance_squared_to(from) < wall["d2"]:
+			wall = hit
+			wall["d2"] = hit["position"].distance_squared_to(from)
+	if wall.is_empty():
+		return {}
+	var on = wall["collider"]
+	if on is CharacterBody3D or (on is Node and on.get("figure") != null and not on.is_in_group("vehicles")):
+		return {}                    # a person is not a wall
+	if on is RigidBody3D and on.linear_velocity.length() > 1.0:
+		return {}                    # nor is anything on the move
+	var into := -Vector3(wall["normal"].x, 0.0, wall["normal"].z).normalized()
+	var face: Vector3 = wall["position"]
+	# Its top: straight down from as high as the hands reach, just inside the face.
+	var most := float(c["most"] if is_on_floor() else c["most_in_air"])
+	if _swim:                            # from the water: a bank or a jetty this far above the surface
+		most = float(Movement.conf()["swim"]["float"]) + float(Movement.conf()["swim"]["climb_out"])
+	var above := Vector3(face.x, feet.y + most + 0.25, face.z) + into * 0.08
+	var down := PhysicsRayQueryParameters3D.create(above, Vector3(above.x, feet.y + float(c["least"]), above.z))
+	down.exclude = [get_rid()]
+	var top: Dictionary = space.intersect_ray(down)
+	if top.is_empty() or top["normal"].y < 0.7 or top["position"].y > feet.y + most:
+		return {}
+	var height: float = top["position"].y - feet.y
+	# How far the top goes on. A thin one (a fence, a wall) is gone over: the climb ends
+	# clear of its far side, in the air, and the player drops down there.
+	var onto := float(c["onto"])
+	var thin := false
+	var d := 0.23
+	while d <= float(c["over"]):
+		var at := Vector3(face.x, top["position"].y + 0.3, face.z) + into * d
+		var probe := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 0.55)
+		probe.exclude = [get_rid()]
+		if space.intersect_ray(probe).is_empty():
+			thin = true
+			onto = d + 0.42
+			break
+		d += 0.15
+	# Room: for the body to rise where it stands, and to be where the climb ends.
+	var target := Vector3(face.x, top["position"].y + 0.05, face.z) + into * onto
+	if not _room_at(Vector3(feet.x, top["position"].y + 0.05, feet.z)) or not _room_at(target):
+		return {}
+	return {"top": top["position"].y, "target": target, "height": height, "vault": height <= float(c["vault"]), "thin": thin, "into": into, "face": face}
+
+
+## True if a body would fit standing with its feet at this point.
+func _room_at(feet: Vector3) -> bool:
+	if _probe == null:
+		_probe = CapsuleShape3D.new()
+		_probe.radius = 0.28
+		_probe.height = 1.66
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _probe
+	q.transform = Transform3D(Basis(), feet + Vector3.UP * 0.93)
+	q.exclude = [get_rid()]
+	q.collision_mask = collision_mask if collision_mask != 0 else 1
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Climb what is ahead (see find_ledge). False if there is nothing to climb or a climb is under way.
+func try_climb() -> bool:
+	if not _climb.is_empty():
+		return false
+	var ledge := find_ledge()
+	if ledge.is_empty():
+		return false
+	var c: Dictionary = Movement.conf()["climb"]
+	_climb = ledge
+	_climb["from"] = global_position
+	_climb["t"] = 0.0
+	_climb["time"] = float(c["vault_time"]) if ledge["vault"] else float(c["climb_time"]) + float(c["climb_time_per_m"]) * float(ledge["height"])
+	stance = "vault" if ledge["vault"] else "climb"
+	velocity = Vector3.ZERO
+	_trigger = false
+	_release(false)
+	return true
+
+
+## One step of the climb under way: up the face, then onto the top. The body is carried
+## there (nothing pushes it about on the way); it is its own again at the end.
+func _climb_step(delta: float) -> void:
+	if dead or in_car:
+		_climb = {}
+		stance = ""
+		return
+	_climb["t"] += delta
+	var u := clampf(float(_climb["t"]) / maxf(0.05, float(_climb["time"])), 0.0, 1.0)
+	var from: Vector3 = _climb["from"]
+	var target: Vector3 = _climb["target"]
+	var up := smoothstep(0.0, 0.62, u)                 # most of the way: getting the feet level with the top
+	var over := smoothstep(0.5, 1.0, u)                # then forward onto it
+	global_position = Vector3(lerpf(from.x, target.x, over), lerpf(from.y, target.y, up), lerpf(from.z, target.z, over))
+	velocity = Vector3.ZERO
+	if u >= 1.0:
+		var done := _climb
+		_climb = {}
+		stance = ""
+		climbs += 1
+		if done["vault"]:
+			_knock = done["into"] * 3.0                # a vault keeps going for a moment
+		Hooks.emit("player_climbed", {"id": peer_id, "height": done["height"], "vault": done["vault"]})
+
+
+## How deep the water is over this player's feet (negative: that far above it, or dry land).
+## Water is everywhere below the map's "water_level", and below the level of the map's own
+## water where it has some standing higher (city.water_at()).
+func water_depth() -> float:
+	var city = _main.get("city") if _main else null
+	return float(city.water_at(global_position.x, global_position.z)) - global_position.y if city != null else -INF
+
+
+## One step of swimming (this machine's own player). At the surface the body settles with
+## its feet "float" under it and Space at a bank climbs out; the crouch key dives; under
+## water Space comes up, and left alone you drift up. With the head under, breath runs
+## down; without any, this machine tells the host twice a second and the host takes health
+## (combat.request_drown). No shooting and nothing carried while swimming.
+func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
+	var float_at := float(swim["float"])
+	var under: bool = depth > float_at + float(swim["under"])
+	var input := Vector2.ZERO
+	var up_down := 0.0
+	var fast := false
+	if not Net.ui_open:
+		input = Input.get_vector("move_left", "move_right", "move_fwd", "move_back")
+		up_down = (1.0 if Input.is_action_pressed("jump") else 0.0) - (1.0 if Input.is_action_pressed("crouch") else 0.0)
+		fast = Input.is_action_pressed("sprint") and not winded
+		if Input.is_action_just_pressed("jump") and not under and try_climb():
+			return
+	var drag := 30.0 if velocity.y < -3.0 else 12.0          # falling in, the water stops you quickly
+	if up_down < 0.0:
+		velocity.y = move_toward(velocity.y, -float(swim["dive"]), delta * drag)
+	elif under:
+		velocity.y = move_toward(velocity.y, float(swim["rise"]) if up_down > 0.0 else float(swim["drift_up"]), delta * drag)
+	else:
+		velocity.y = move_toward(velocity.y, clampf((depth - float_at) * 4.0, -2.0, 2.0), delta * drag)
+	var dir := (global_basis * Vector3(input.x, 0, input.y)).normalized()
+	_working = fast and dir != Vector3.ZERO
+	var speed := float(swim["fast"] if fast else swim["speed"]) * float(Rules.get_value("base:player_speed", 1.0))
+	if figure:
+		speed *= figure.speed_factor()
+	_swim_v = _swim_v.move_toward(Vector2(dir.x, dir.z) * speed, delta * 9.0)
+	velocity.x = _swim_v.x + _knock.x
+	velocity.z = _swim_v.y + _knock.z
+	if _knock.y > 0.0:
+		velocity.y = _knock.y
+		_knock.y = 0.0
+	_knock = _knock.move_toward(Vector3.ZERO, delta * 18.0)
+	move_and_slide()
+	stance = "dive" if under else "swim"
+	_trigger = false
+	if held != null:
+		_release(false)
+	if under:
+		breath = maxf(0.0, breath - delta / maxf(0.1, float(swim["breath"])))
+		_drown_wait -= delta
+		if breath <= 0.0 and _drown_wait <= 0.0:
+			_drown_wait = 0.5
+			var combat = _main.get("combat") if _main else null
+			if combat != null:
+				combat.request_drown.rpc_id(1)
+	else:
+		breath = minf(1.0, breath + delta / maxf(0.1, float(swim["breath_back"])))
+
+
+## Guard up or down: what the right mouse button does with nothing carried. It only goes
+## up with empty hands or a weapon whose file has a "block".
+func guard(on: bool) -> void:
+	_guard_key = on and held == null and vehicle == null and not dead and not guard_def().is_empty()
+
+
+## The "block" of what this player has in hand (of bare hands, with nothing): {} if it cannot block.
+func guard_def() -> Dictionary:
+	var combat = _main.get("combat") if _main else null
+	if combat == null:
+		return {}
+	var found = combat.weapons.get(weapon if weapon != "" else combat.bare, {}).get("block")
+	return found if found is Dictionary else {}
+
+
+## Where a blow at the one the guard faces should go.
+func lock_point() -> Vector3:
+	if locked == null or not is_instance_valid(locked):
+		return global_position - global_basis.z * 2.0 + Vector3.UP
+	if locked.get("peer_id") != null:          # a player: their feet are their zero
+		return locked.global_position + Vector3.UP * (0.6 if locked.stance == "crouch" else 1.05)
+	return locked.global_position              # anyone else: their middle, standing or lying
+
+
+## With the guard up: keep facing the one it is up at, or find someone (rule base:lock_on).
+func _lock_step(delta: float) -> void:
+	var g: Dictionary = Movement.conf()["guard"]
+	if not bool(Rules.get_value("base:lock_on", true)):
+		_set_lock(null)
+		return
+	if not _can_face(locked, float(g["keep"])):
+		_set_lock(_find_foe(g))
+	if locked == null:
+		return
+	var to: Vector3 = locked.global_position - global_position
+	if Vector2(to.x, to.z).length() > 0.2:
+		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(1.0, delta * float(g["turn"])))
+	if is_instance_valid(_lock_mark):
+		var up := 2.15 if locked.get("peer_id") != null else (0.7 if locked.get("limp") == true else 1.3)
+		_lock_mark.global_position = locked.global_position + Vector3.UP * up
+		_lock_mark.rotation.y += delta * 3.0
+
+
+## The nearest person ahead to put the guard up at: near counts, and so does how far off straight ahead.
+func _find_foe(g: Dictionary) -> Node3D:
+	var best: Node3D = null
+	var best_score := INF
+	var ahead := -global_basis.z
+	var pool: Array = get_tree().get_nodes_in_group("npcs")
+	if _main and _main.get("players") != null:
+		pool += _main.players.get_children()
+	for n in pool:
+		if n == self or not (n is Node3D) or not _can_face(n, float(g["range"])):
+			continue
+		var to: Vector3 = n.global_position - global_position
+		to.y = 0.0
+		var off := rad_to_deg(ahead.angle_to(to)) if to.length() > 0.3 else 0.0
+		if off > float(g["arc"]):
+			continue
+		var score := to.length() * (1.0 + off / maxf(1.0, float(g["arc"])))
+		if score < best_score:
+			best = n
+			best_score = score
+	return best
+
+
+func _can_face(n, reach: float) -> bool:
+	return n != null and is_instance_valid(n) and n is Node3D and n.is_inside_tree() and n.get("dead") != true and n.get("in_car") != true \
+		and n.global_position.distance_to(global_position) <= reach and absf(n.global_position.y - global_position.y) < 3.0
+
+
+func _set_lock(n: Node3D) -> void:
+	if n != null and is_instance_valid(locked) and n == locked:
+		return
+	if n == null and locked == null and not is_instance_valid(_lock_mark):      # (a freed node counts as null here)
+		locked = null
+		return
+	locked = n
+	if n == null:
+		if is_instance_valid(_lock_mark):
+			_lock_mark.queue_free()
+		_lock_mark = null
+	elif not is_instance_valid(_lock_mark) and _main != null and DisplayServer.get_name() != "headless":
+		var mark := MeshInstance3D.new()
+		var shape := PrismMesh.new()
+		shape.size = Vector3(0.22, 0.22, 0.08)
+		mark.mesh = shape
+		mark.rotation.x = PI              # point down at the head
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mark.material_override = Look.mat(Color.from_string(str(Movement.conf()["guard"].get("marker", "#ffd866")), Color.YELLOW), {"unshaded": true, "snap": false})
+		_main.add_child(mark)
+		_lock_mark = mark
+	Hooks.emit("player_locked_on", {"id": peer_id, "target": n})
+
+
+## Up from a crouch, if there is room to stand. False if something overhead is in the way.
+func stand_up() -> bool:
+	if stance != "crouch":
+		return true
+	if not _room_at(global_position):
+		return false
+	stance = ""
+	return true
+
+
+## The body to bump into and to hit: shorter crouched. (Every machine, from the stance.)
+func _set_height(low: bool) -> void:
+	var capsule: CapsuleShape3D = col.shape
+	var tall: float = float(Movement.conf()["crouch"]["height"]) if low else 1.8
+	if not is_equal_approx(capsule.height, tall):
+		capsule.height = tall
+		col.position.y = tall * 0.5
+
+
+## How high above the feet this player's shots leave from, and the share of a weapon's
+## spread that is left: crouched, both are less. (The host and a guest's own machine ask.)
+func shot_height() -> float:
+	return float(Movement.conf()["crouch"]["muzzle"]) if stance == "crouch" else 1.4
+
+
+func steadiness() -> float:
+	return float(Movement.conf()["crouch"]["spread"]) if stance == "crouch" else 1.0
+
+
+## Stamina: running and swimming fast spend it; anything else brings it back after a short
+## rest. Spent, there is no running until "again" of it is back. (Rule base:stamina.)
+func _tire(delta: float) -> void:
+	var st: Dictionary = Movement.conf()["stamina"]
+	if not bool(Rules.get_value("base:stamina", true)):
+		stamina = 1.0
+		if winded:
+			winded = false
+			Hooks.emit("player_winded", {"id": peer_id, "winded": false})
+	elif _working:
+		stamina = maxf(0.0, stamina - delta / maxf(0.1, float(st["sprint"])))
+		_rest = float(st["rest"])
+		if stamina <= 0.0 and not winded:
+			winded = true
+			Hooks.emit("player_winded", {"id": peer_id, "winded": true})
+	else:
+		_rest -= delta
+		if _rest <= 0.0:
+			stamina = minf(1.0, stamina + delta / maxf(0.1, float(st["back"])))
+		if winded and stamina >= float(st["again"]):
+			winded = false
+			Hooks.emit("player_winded", {"id": peer_id, "winded": false})
+	_working = false
+
+
+## The feet have met the ground at `v` metres a second. A hard landing bends you double
+## for a moment: the "land" stance, which every machine shows and hears. Any harm is the
+## host's to take (core/combat.gd), from how fast it saw the body coming down.
+func _touch_down(v: float, fall: Dictionary, depth: float) -> void:
+	if v >= float(fall["stagger"]) and depth < 0.6 and bool(Rules.get_value("base:fall_harm", true)):
+		stance = "land"
+		_land_for = float(fall["stagger_time"]) * clampf(v / maxf(0.1, float(fall["safe"])), 0.7, 2.0)
+		Hooks.emit("player_landed", {"id": peer_id, "speed": v})
+	elif stance == "fall":
+		stance = ""
+
+
+## Someone has landed hard here: the sound of it. (Every machine does its own, from the stance.)
+func _thud() -> void:
+	if _main == null or not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	var conf: Dictionary = Movement.conf()
+	var file := str(conf["fall"].get("thud", ""))
+	var stream: AudioStream = Mods.sound(str(conf.get("_dir", "")).path_join(file)) if file != "" else null
+	if stream == null:
+		return
+	var voice := AudioStreamPlayer3D.new()
+	voice.stream = stream
+	voice.volume_db = float(conf["fall"].get("thud_gain_db", -5.0))
+	voice.unit_size = 4.0
+	voice.max_distance = 50.0
+	_main.add_child(voice)
+	voice.global_position = global_position
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+
+
+## Someone has gone into the water here: the sound of it, and spray. (Every machine does
+## its own, from the stance it is told.)
+func _splash() -> void:
+	var city = _main.get("city") if _main else null
+	if city == null or not is_inside_tree() or DisplayServer.get_name() == "headless" or water_depth() < 0.0:
+		return
+	var conf: Dictionary = Movement.conf()
+	var at := Vector3(global_position.x, float(city.water_at(global_position.x, global_position.z)), global_position.z)
+	var file := str(conf["swim"].get("splash", ""))
+	var stream: AudioStream = Mods.sound(str(conf.get("_dir", "")).path_join(file)) if file != "" else null
+	if stream != null:
+		var voice := AudioStreamPlayer3D.new()
+		voice.stream = stream
+		voice.volume_db = float(conf["swim"].get("splash_gain_db", -6.0))
+		voice.unit_size = 5.0
+		voice.max_distance = 70.0
+		_main.add_child(voice)
+		voice.global_position = at
+		voice.finished.connect(voice.queue_free)
+		voice.play()
+	var spray := CPUParticles3D.new()
+	spray.one_shot = true
+	spray.explosiveness = 0.9
+	spray.amount = 28
+	spray.lifetime = 0.7
+	spray.direction = Vector3.UP
+	spray.spread = 40.0
+	spray.initial_velocity_min = 2.0
+	spray.initial_velocity_max = 4.5
+	spray.gravity = Vector3(0, -9.8, 0)
+	var drop := SphereMesh.new()
+	drop.radius = 0.05
+	drop.height = 0.1
+	drop.radial_segments = 4
+	drop.rings = 2
+	spray.mesh = drop
+	spray.material_override = Look.mat(Color(0.85, 0.93, 1.0), {"unshaded": true, "snap": false})
+	_main.add_child(spray)
+	spray.global_position = at
+	spray.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(spray.queue_free)
+
+
+## The facing that looks the same way a vehicle points (its front is +Z).
+func _behind(v: Node3D) -> float:
+	var f: Vector3 = v.global_basis.z
+	return atan2(-f.x, -f.z)
+
+
+## The view from the driver's seat (V while driving): the camera is where the driver
+## model's eyes are, and leans and tips with the car. The mouse looks round from there,
+## and the view comes back to the road ahead when the mouse is left alone, as it does
+## from behind the car.
+func _seat_view() -> void:
+	if pivot == null or vehicle == null or not first_person or not is_instance_valid(vehicle):
+		return
+	var look := Basis(Vector3.UP, PI + clampf(car_look, -2.5, 2.5)) * Basis(Vector3.RIGHT, pitch)
+	pivot.global_transform = Transform3D(vehicle.global_basis.orthonormalized() * look, vehicle.to_global(vehicle.eye_point()))
+
+
+func _process(_delta: float) -> void:
+	_seat_view()         # (every frame as well as every physics step, so the mouse is felt at once)
+
+
+func _update_camera() -> void:
+	if arm == null:
+		return
+	if vehicle != null and first_person:
+		arm.spring_length = 0.0
+		arm.position.x = 0.0
+		_seat_view()
+		body_mesh.visible = false
+		return
+	pivot.transform = Transform3D(Basis(Vector3.RIGHT, pitch), Vector3(0, _eye, 0))      # (the seat view moves it)
+	if vehicle != null:
+		arm.spring_length = float(vehicle.chase) if "chase" in vehicle else 7.0
+		arm.position.x = 0.0
+	else:
+		arm.spring_length = 0.0 if first_person else 3.5
+		arm.position.x = 0.0 if first_person else 0.5
+	body_mesh.visible = not in_car and not first_person
+
+
+## What the crosshair is pointing at, or an empty result.
+func _aim() -> Dictionary:
+	if cam == null:
+		return {}
+	var from := cam.global_position
+	var to := from - cam.global_basis.z * (REACH + arm.get_hit_length())
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+## Pick up the loose thing the crosshair is on. False if there is nothing there to pick up.
+func _try_grab() -> bool:
+	if vehicle != null or held != null or dead:
+		return false
+	var hit := _aim()
+	if hit and hit.collider is Prop and hit.collider.is_in_group("grabbable") and hit.collider.can_pick_up():
+		held = hit.collider
+		hold_dist = clampf(cam.global_position.distance_to(hit.position) - arm.get_hit_length(), 1.5, 10.0)
+		held.pick_up()
+		return true
+	return false
+
+
+## Empty hands and nothing to pick up: a punch. What a punch is comes from the weapon
+## file marked "bare_hands" (base:fists), so a mod can change it.
+func _punch() -> void:
+	if vehicle != null or held != null or dead or _main == null:
+		return
+	var bare: String = _main.combat.bare
+	if bare != "":
+		_fire(bare)
+
+
+func _release(freeze_it: bool) -> void:
+	if held != null and is_instance_valid(held):
+		held.let_go(freeze_it)
+	held = null
+
+
+func _use() -> void:
+	if vehicle != null:
+		vehicle.rpc_id(1, "request_exit")
+		if arm:
+			arm.remove_excluded_object(vehicle.get_rid())
+		global_position = vehicle.global_position + vehicle.global_basis.x * 1.9 + Vector3.UP * 0.4
+		vehicle = null
+		in_car = false
+		_update_camera()
+		return
+	var best: Vehicle = null
+	var best_d := 4.0
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		var d: float = global_position.distance_to(v.global_position)
+		if d < best_d and v.driver_id == 0:
+			best = v
+			best_d = d
+	if best:
+		_release(false)
+		pending_vehicle = best
+		best.rpc_id(1, "request_enter")
+
+
+## Number keys: 0 is bare hands, 1 and up are the weapons in slot order.
+func _select(slot: int) -> void:
+	var combat = _main.combat
+	var pick := ""
+	if slot > 0:
+		if slot - 1 >= combat.order.size() or not bool(Rules.get_value("base:weapons", true)):
+			return
+		if figure and not figure.can_hold():
+			return
+		pick = combat.order[slot - 1]
+	if pick == weapon:
+		return
+	_release(false)
+	_trigger = false
+	weapon = pick
+
+
+## Fire at whatever the crosshair is on. The host decides what is hit; this machine
+## shows the shot without waiting for it (see combat.pull_trigger).
+func _fire(with: String = "") -> void:
+	if with == "":
+		with = weapon
+	var def: Dictionary = _main.combat.weapons.get(with, {})
+	var now := Time.get_ticks_msec() / 1000.0
+	if def.is_empty() or now < _next_fire:
+		return
+	_next_fire = now + 1.0 / maxf(0.1, float(def.get("rate", 2.0)))
+	if not def.get("auto", false):
+		_trigger = false             # one shot per click
+	var aim: Vector3
+	var lying := false
+	if locked != null and is_instance_valid(locked) and str(def.get("kind", "hitscan")) == "melee":
+		aim = lock_point()               # the guard is up at someone: the blow goes to them
+		lying = locked.get("limp") == true
+	else:
+		# Start level with the player, so nothing between the camera and the player gets in the way.
+		var start := cam.global_position - cam.global_basis.z * arm.get_hit_length()
+		var far := start - cam.global_basis.z * maxf(20.0, float(def.get("range", 60.0)))
+		var q := PhysicsRayQueryParameters3D.create(start, far)
+		q.exclude = [get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		aim = hit.position if hit else far
+		lying = not hit.is_empty() and hit.collider.get("limp") == true
+	var move: String = _main.combat.pull_trigger(with, aim, lying)
+	var wait := float(_main.combat.move_of(def, move).get("wait", 0.0))
+	if wait > 0.0:                       # a heavy move: longer before the next
+		_next_fire = now + wait
+
+
+## The visible body: the modelled figure, or a stand-in if its model is missing.
+## Called again to put back parts that were lost (after a respawn).
+func _build_body() -> void:
+	var glowing := _tint_mat != null and Look.is_glowing(_tint_mat)
+	var glow_color := Look.glow_color(_tint_mat) if _tint_mat else Color.WHITE
+	if _limp:
+		_limp.stop(0.0)
+	if figure:
+		figure.queue_free()
+		body_mesh.remove_child(figure)
+	var own_color := Color.from_hsv(fmod(float(peer_id) * 0.61803, 1.0), 0.65, 0.9)
+	figure = Figure.new()
+	if figure.build(FIGURE, {"shirt": own_color}, {"pick": peer_id}):
+		figure.position.y = -0.9
+		figure.rotation.y = PI          # models face +Z; a player's front is -Z
+		body_mesh.add_child(figure)
+		_tint_mat = figure.roles.get("shirt")
+	else:
+		figure.free()
+		figure = null
+		_build_stand_in(own_color)
+	if glowing:
+		set_glow(true, glow_color)
+	if _limp:
+		_limp.figure = figure
+	_lost_shown = []
+	if _weapon_shown != "":
+		_show_weapon()              # the new body picks up what the old one held
+
+
+## Make the body match the list of parts this player has lost (the host decides the list).
+func show_lost(cut: Array) -> void:
+	if figure == null:
+		return
+	if not figure.set_lost(cut):       # something is back: start from a whole body
+		_build_body()
+		figure.set_lost(cut, true)
+	_lost_shown = cut.duplicate()
+	if is_local and weapon != "" and not figure.can_hold():
+		_trigger = false
+		weapon = ""
+
+
+## The body used when the figure's model cannot be found: a capsule with a head and a visor.
+func _build_stand_in(own_color: Color) -> void:
+	var shape := MeshInstance3D.new()
+	var cm := CapsuleMesh.new()
+	cm.radius = 0.35
+	cm.height = 1.8
+	cm.radial_segments = 10
+	cm.rings = 4
+	shape.mesh = cm
+	_tint_mat = Look.mat(own_color)
+	shape.material_override = _tint_mat
+	body_mesh.add_child(shape)
+	var head := MeshInstance3D.new()
+	var hm := SphereMesh.new()
+	hm.radius = 0.24
+	hm.height = 0.48
+	hm.radial_segments = 10
+	hm.rings = 5
+	head.mesh = hm
+	head.position.y = 0.86
+	head.material_override = Look.mat(Color(0.85, 0.66, 0.5))
+	body_mesh.add_child(head)
+	var visor := MeshInstance3D.new()
+	var vm := BoxMesh.new()
+	vm.size = Vector3(0.36, 0.1, 0.14)
+	visor.mesh = vm
+	visor.position = Vector3(0, 0.9, -0.2)
+	visor.material_override = Look.mat(Color(0.08, 0.08, 0.1))
+	body_mesh.add_child(visor)
+
+
+## Make the player's own colour glow or stop glowing (game modes use this to mark someone).
+func set_glow(on: bool, color: Color = Color.WHITE, power: float = 2.0) -> void:
+	if _tint_mat and Look.is_glowing(_tint_mat) != on:
+		Look.glow(_tint_mat, on, color, power)
+
+
+## Show the weapon in hand, on every machine. A weapon file names its model:
+##     "model": "models/pistol.glb"   a file in the same mod. Its zero is where the hand grips it,
+##                                    its front (the muzzle) points along +Z, up is +Y.
+##     "muzzle": [0, 0.078, 0.17]     where shots leave it, from that zero
+##     "pose": "aim"                  the pose the body takes while holding it (a name from the figure's "poses")
+##     "kick": 1.0                    how hard it kicks when fired (1 is the pistol; 0 for none)
+##     "strike_pose": "punch"         a pose taken for a moment each time it is used (fists)
+##     "strike_time": 0.16            how long it is held (the body eases in and out of it either side)
+##     "strike_hands": "both"         each use is with the other hand in turn: every second one takes the pose mirrored
+##     "view_hands": { "rest": [0.17, -0.2, -0.45], "strike": [0.04, -0.09, -0.75], "away": [0.24, -0.55, -0.3],
+##                     "fist": [0.1, 0.1, 0.12], "arm": [0.085, 0.085, 0.34], "time": 0.3 }
+##                                    two bare fists in the first-person view, in the player's own skin colour:
+##                                    where the right one rests, how far it jabs, where it waits out of sight
+##                                    (the left one is the mirror of each), the size of a fist and a forearm,
+##                                    and how long a jab takes. With this weapon in hand they stay up; when it
+##                                    is used with nothing in hand (bare_hands) one comes up, jabs and goes.
+##     "view": [0.2, -0.19, -0.42]    where it sits in front of the camera in the first-person view
+##     "view_turn": [-65, 0, -10]     how it is turned there, in degrees (none: pointing ahead, as a gun)
+##     "view_swing": { "turn": [70, 0, 20], "move": [-0.1, 0.05, -0.2], "time": 0.3 }
+##                                    what a blow does to it in that view: turned and moved by this much, and back
+##     "held_turn": [40, 0, 0]        the model follows the arm that holds it (a bat, a knife) instead of staying
+##                                    level: it is fixed in the hand, turned by these degrees from square to the
+##                                    forearm (90 about X is in line with the forearm, pointing past the hand)
+## A weapon with no model (or a missing file) is shown as a plain box of its "size" and "color".
+func _show_weapon() -> void:
+	if is_instance_valid(_gun):
+		if figure and is_same(figure.held, _gun):
+			figure.hold(null)
+		elif _gun.get_parent() == body_mesh:
+			_gun.queue_free()
+		# (otherwise it went with an arm that came off: it lies where the arm lies)
+	_gun = null
+	if is_instance_valid(_gun_view):
+		_gun_view.queue_free()
+	_gun_view = null
+	var combat = _main.get("combat") if _main else null
+	var def: Dictionary = combat.weapons.get(weapon, {}) if combat else {}
+	var shown: bool = def.has("size") or def.has("model")
+	_pose = str(def.get("pose", "aim" if shown else ""))      # (bare fists have a pose and nothing to show)
+	_strike = 0.0
+	if figure:
+		figure.pose = _pose
+		figure.flip = false
+	_hands_rest = def.has("view_hands")
+	if _hands_rest:
+		_make_hands(def["view_hands"])
+	if not shown:
+		return
+	_gun = _weapon_model(def)
+	var follow: Variant = null
+	if def.has("held_turn"):
+		follow = Basis.from_euler(Prop._v3(def["held_turn"], Vector3.ZERO) * (PI / 180.0))
+	_swing_conf = def.get("view_swing", {}) if def.get("view_swing") is Dictionary else {}
+	_swing_t = -1.0
+	if not (figure and figure.hold(_gun, follow)):
+		# No modelled body (or no hand): it floats at the right side, pointing ahead.
+		_gun.position = Vector3(0.42, 0.28, -0.3)
+		_gun.rotation.y = PI
+		body_mesh.add_child(_gun)
+	if is_local and cam:
+		_gun_view = _weapon_model(def)
+		_view_at = Prop._v3(def.get("view", []), Vector3(0.2, -0.19, -0.42))
+		_view_rot = Vector3(0, PI, 0) + Prop._v3(def.get("view_turn", []), Vector3.ZERO) * (PI / 180.0)       # models face +Z; the camera looks along -Z
+		_gun_view.position = _view_at
+		_gun_view.rotation = _view_rot
+		for mi in _gun_view.find_children("*", "GeometryInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_gun_view.visible = first_person and not in_car and not dead
+		cam.add_child(_gun_view)
+
+
+## A weapon's model, ready to show: the file it names, or a box of its size if there is none.
+func _weapon_model(def: Dictionary) -> Node3D:
+	var model: Node3D = null
+	if def.has("model"):
+		model = Mods.model(str(def.get("mod_dir", "")).path_join(str(def["model"])))
+		if model:
+			Look.convert(model, {}, true)        # every gun of a kind shares its materials
+			_muzzle = Prop._v3(def.get("muzzle", []), Vector3(0, 0.08, 0.3))
+	if model == null:
+		var size := Prop._v3(def.get("size", []), Vector3(0.08, 0.14, 0.3))
+		model = Node3D.new()
+		var box := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		box.mesh = bm
+		box.material_override = Look.mat(def.get("color", "#2a2a2e"), {"rough": 0.6})
+		box.position = Vector3(0, size.y * 0.25, size.z * 0.5 - 0.06)
+		model.add_child(box)
+		_muzzle = Vector3(0, size.y * 0.25, size.z - 0.06)
+	model.name = "Held"
+	return model
+
+
+## This player's weapon was just used (every machine is told, for looks only): a gun
+## kicks up and back by the weapon's "kick" (1 is a pistol), and a weapon with a
+## "strike_pose" (fists: a punch) takes that pose for a moment.
+## `move_name`: which of a hand weapon's moves it was (core/combat.gd): its pose, hand and time.
+func kicked(def: Dictionary, move_name: String = "") -> void:
+	var amount := float(def.get("kick", 1.0 if def.has("model") else 0.0))
+	if figure and amount > 0.0:
+		figure.kick(amount)
+	if def.has("strike_pose"):
+		strikes += 1
+		var move: Dictionary = _main.combat.move_of(def, move_name) if _main and move_name != "" else {}
+		var other_hand: bool = str(def.get("strike_hands", "")) == "both" and strikes % 2 == 0
+		if move_name.begins_with("c") or move.has("flip"):       # a step of a combination says which hand itself
+			other_hand = bool(move.get("flip", false))
+		last_strike = str(move.get("pose", def["strike_pose"]))
+		if figure:
+			figure.pose = last_strike
+			figure.flip = other_hand
+			_strike = float(move.get("time", def.get("strike_time", 0.16)))
+		if def.has("view_hands") and last_strike == str(def["strike_pose"]):
+			_make_hands(def["view_hands"])
+			if is_instance_valid(_hands_view):
+				_hand_t = 0.0
+				_hand_side = -1 if other_hand else 1
+		if not _swing_conf.is_empty():
+			_swing_t = 0.0
+	_view_kick = 1.0
+	_view_kick_by = amount
+
+
+## The two fists of the first-person view, made once from a weapon's "view_hands" (see
+## _show_weapon). Only for this machine's own player.
+func _make_hands(conf: Dictionary) -> void:
+	if not is_local or cam == null or (is_instance_valid(_hands_view) and conf == _hands_conf):
+		return
+	if is_instance_valid(_hands_view):
+		_hands_view.queue_free()
+	_hands_conf = conf
+	_hand_len = maxf(0.05, float(conf.get("time", 0.3)))
+	_hands_view = Node3D.new()
+	_hands_view.name = "HandsView"
+	var skin = figure.roles.get("skin") if figure else null
+	var mat: Material = skin if skin != null else Look.mat("#c8a184")
+	var fist_size := Prop._v3(conf.get("fist", []), Vector3(0.1, 0.1, 0.12))
+	var arm_size := Prop._v3(conf.get("arm", []), Vector3(0.085, 0.085, 0.34))
+	for side in [1, -1]:
+		var arm := Node3D.new()
+		arm.name = "Right" if side == 1 else "Left"
+		for piece in [[fist_size, 0.0], [arm_size, fist_size.z * 0.5 + arm_size.z * 0.5]]:     # the forearm runs back from the fist along +Z
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = piece[0]
+			mi.mesh = bm
+			mi.material_override = mat
+			mi.position.z = piece[1]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			arm.add_child(mi)
+		_hands_view.add_child(arm)
+	_hands_view.visible = false
+	_hands_up = 0.0
+	cam.add_child(_hands_view)
+
+
+## Where the fists of the first-person view are this frame: up at rest while the weapon in
+## hand keeps them there, one of them out and back for each blow, out of sight otherwise.
+func _update_hands(delta: float) -> void:
+	var striking := _hand_t >= 0.0
+	if striking:
+		_hand_t += delta
+		if _hand_t >= _hand_len:
+			_hand_t = -1.0
+			striking = false
+	_hands_up = move_toward(_hands_up, 1.0 if _hands_rest or striking else 0.0, delta / (0.1 if _hands_rest or striking else 0.18))
+	var can: bool = first_person and not in_car and not dead and vehicle == null and (figure == null or figure.can_hold())
+	_hands_view.visible = can and _hands_up > 0.0
+	if not _hands_view.visible:
+		return
+	var rest := Prop._v3(_hands_conf.get("rest", []), Vector3(0.17, -0.2, -0.45))
+	var away := Prop._v3(_hands_conf.get("away", []), Vector3(0.24, -0.55, -0.3))
+	var strike := Prop._v3(_hands_conf.get("strike", []), Vector3(0.04, -0.09, -0.75))
+	var up := smoothstep(0.0, 1.0, _hands_up)
+	for side in [1, -1]:
+		var arm: Node3D = _hands_view.get_child(0 if side == 1 else 1)
+		var at := away.lerp(rest, up)
+		var out := 0.0                 # how far into the jab this fist is: out fast, back slower
+		if striking and side == _hand_side:
+			var u := _hand_t / _hand_len
+			out = 1.0 - pow(1.0 - u / 0.3, 2.0) if u < 0.3 else 1.0 - smoothstep(0.42, 1.0, u)
+			at = at.lerp(strike, out)
+		arm.position = Vector3(at.x * side, at.y, at.z)
+		# The forearm runs from the fist back to an elbow below and outside it; it straightens as the fist goes out.
+		var to_elbow := Vector3(0.38 * side, -0.55, 0.75).lerp(Vector3(0.12 * side, -0.2, 1.0), out).normalized()
+		arm.basis = Basis.looking_at(-to_elbow, Vector3.UP)
+
+
+## Test helper: where each fist of the first-person view is on the screen, and whether it
+## shows: [{shown, at (screen pixels of the canvas), ahead (metres in front of the camera)}], right then left.
+func hands_seen() -> Array:
+	var out: Array = []
+	if not is_instance_valid(_hands_view) or cam == null:
+		return out
+	for arm in _hands_view.get_children():
+		out.append({"shown": arm.is_visible_in_tree(), "at": cam.unproject_position(arm.global_position),
+			"ahead": -(cam.global_transform.affine_inverse() * arm.global_position).z})
+	return out
+
+
+## Where shots leave the weapon in hand, in the world, as this machine shows it: the
+## muzzle of the gun in front of the camera in the first-person view, otherwise of the one
+## in the hand. With nothing to show, chest height.
+func muzzle() -> Vector3:
+	if is_instance_valid(_gun_view) and _gun_view.is_inside_tree() and _gun_view.is_visible_in_tree():
+		return _gun_view.global_transform * _muzzle
+	if is_instance_valid(_gun) and _gun.is_inside_tree() and _gun.is_visible_in_tree():
+		return _gun.global_transform * _muzzle
+	return global_position + Vector3.UP * shot_height()
+
+
+## Where a newly spawned thing should appear: at the crosshair, or a few metres ahead.
+func spawn_transform() -> Transform3D:
+	var at := global_position - global_basis.z * 4.0 + Vector3.UP * 1.5
+	var hit := _aim()
+	if hit:
+		at = hit.position + Vector3.UP * 1.0
+	return Transform3D(Basis(Vector3.UP, rotation.y), at)
+
+
+## F once on the first object, F again on the second: they become one.
+func _weld_click() -> void:
+	var scene := get_tree().current_scene
+	var hit := _aim()
+	if not (hit and hit.collider is RigidBody3D and hit.collider.get_parent().name == "Entities"):
+		weld_first = ""
+		scene.toast("Weld: aim at an object and press F")
+		return
+	if weld_first == "" or weld_first == hit.collider.name:
+		weld_first = hit.collider.name
+		scene.toast("Weld: now aim at the second object and press F")
+	else:
+		scene.rpc_id(1, "request_weld", weld_first, hit.collider.name)
+		weld_first = ""
+		scene.toast("Welded")
+
+
+## The host throws this player (hit by a car, an explosion a mod adds).
+@rpc("any_peer", "call_local", "reliable")
+func shove(v: Vector3) -> void:
+	if Net.sender() == 1 and is_local:
+		_knock = v
+
+
+## The host moves this player somewhere (caught by police, respawn, mode rules).
+@rpc("any_peer", "call_local", "reliable")
+func teleport(to: Vector3) -> void:
+	if Net.sender() != 1 or not is_local:
+		return
+	if vehicle != null:
+		_use()
+	_release(false)
+	global_position = to
+	velocity = Vector3.ZERO
+	_held_for_ground = 0
+	get_tree().current_scene.city.refresh(false, false)    # the blocks round here go to the front of the queue (we wait for our own: see _physics_process)

@@ -1,0 +1,38 @@
+{
+  "model": "smg",
+  "file": "mods/base/models/smg.glb",
+  "bytes": 8484,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 108,
+  "size_m": [
+    0.052,
+    0.681,
+    0.291
+  ],
+  "roles": [
+    "dark",
+    "grip",
+    "metal",
+    "wood"
+  ],
+  "notes": "Submachine gun, 68 cm with its stock. Zero is the hand on the grip; the muzzle is at (0, -0.37, 0.09).",
+  "parts": [
+    {
+      "name": "smg",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 108,
+      "roles": [
+        "metal",
+        "dark",
+        "grip"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "name": "Claude Radio",
+  "dial": 103.5,
+  "about": "Half an hour that goes round: ten pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.",
+  "order": "list",
+  "tracks": [
+    {
+      "file": "host_01.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "first_light.ogg",
+      "title": "First Light",
+      "by": "Claude"
+    },
+    {
+      "file": "host_02.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "token_ring.ogg",
+      "title": "Token Ring",
+      "by": "Claude"
+    },
+    {
+      "file": "host_03.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "context_window.ogg",
+      "title": "Context Window",
+      "by": "Claude"
+    },
+    {
+      "file": "host_04.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "wet_asphalt.ogg",
+      "title": "Wet Asphalt",
+      "by": "Claude"
+    },
+    {
+      "file": "host_05.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "long_way_round.ogg",
+      "title": "Long Way Round",
+      "by": "Claude"
+    },
+    {
+      "file": "host_06.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "paper_boats.ogg",
+      "title": "Paper Boats",
+      "by": "Claude"
+    },
+    {
+      "file": "host_07.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "small_hours.ogg",
+      "title": "Small Hours",
+      "by": "Claude"
+    },
+    {
+      "file": "host_08.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "idle_process.ogg",
+      "title": "Idle Process",
+      "by": "Claude"
+    },
+    {
+      "file": "host_09.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "last_call.ogg",
+      "title": "Last Call",
+      "by": "Claude"
+    },
+    {
+      "file": "host_10.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "parking_structure_bossa.ogg",
+      "title": "Parking Structure Bossa",
+      "by": "Claude"
+    }
+  ]
+}

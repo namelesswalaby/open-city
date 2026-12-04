@@ -1,0 +1,24 @@
+{
+ "name": "Woods",
+ "roads": false,
+ "road_speed": 14,
+ "rough": 4.0,
+ "pavement_ring": false,
+ "ground_color": "#4d6b3c",
+ "verge_color": "#4d6b3c",
+ "paint": [
+  { "pos": [ -8, 0, 6 ], "size": [ 18, 0, 14 ], "color": "#6a6248" },
+  { "pos": [ -8, 0, 26 ], "size": [ 3, 0, 26 ], "color": "#6a6248" }
+ ],
+ "buildings": [
+  { "id": "hut", "pos": [ -12, 0, 4 ], "size": [ 6, 3.2, 5 ], "color": "#6b5038", "floor_height": 3.2, "window_spacing": 3.0 }
+ ],
+ "entities": [
+  { "id": "base:crate", "pos": [ -6, 0.51, 8 ] },
+  { "id": "base:barrel", "pos": [ -4.5, 0.5, 3 ] },
+  { "id": "base:plank", "pos": [ -9, 0.3, 11 ] }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 64, "area": [ -41, -41, 41, 41 ], "gap": 4.2, "height": [ 6, 12 ], "seed": 1, "clear": [ [ -8, 6, 13 ], [ -8, 30, 5 ] ], "leaves": [ "#3a6a3a", "#44733c" ], "models": [ { "model": "models/tree_pine.glb", "leaves": [ "#27503a", "#2f5a40", "#2a4f33" ] }, "models/tree_oak.glb", { "model": "models/tree_pine.glb", "leaves": [ "#2f5a40", "#27503a" ], "width": 1.15 } ] }
+ ]
+}

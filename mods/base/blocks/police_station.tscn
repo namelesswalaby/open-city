@@ -1,0 +1,474 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/police_station.glb" id="station"]
+[ext_resource type="PackedScene" path="res://mods/base/models/police_garage.glb" id="garage"]
+[ext_resource type="PackedScene" path="res://mods/base/models/yard_wall.glb" id="wall"]
+
+[sub_resource type="Curve3D" id="pavement"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -22, 0, 16, 0, 0, 0, 0, 0, 0, 8, 0, 16, 0, 0, 0, 0, 0, 0, 8, 0, 24, 0, 0, 0, 0, 0, 0, -22, 0, 24),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[node name="police_station" type="Node3D"]
+script = ExtResource("block")
+title = "Police Station"
+ground_color = Color(0.302, 0.302, 0.3216, 1)
+street_fill = 0.35
+street_kinds = {"base:sign": 3, "base:bin": 1, "base:hydrant": 1}
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Station" parent="Buildings" instance=ExtResource("station")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -1.5)
+metadata/pad = "station"
+metadata/walk_in = true
+metadata/height = 10.7
+
+[node name="Garage" parent="Buildings" instance=ExtResource("garage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 4)
+metadata/pad = "station"
+metadata/walk_in = true
+
+[node name="YardWall" type="Node3D" parent="."]
+
+[node name="West" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -33)
+
+[node name="West2" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -27)
+
+[node name="West3" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -21)
+
+[node name="North" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -36)
+
+[node name="North2" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -36)
+
+[node name="North3" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -36)
+
+[node name="North4" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -36)
+
+[node name="North5" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -36)
+
+[node name="North6" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -36)
+
+[node name="North7" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -36)
+
+[node name="North8" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -36)
+
+[node name="North9" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -36)
+
+[node name="North10" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -36)
+
+[node name="North11" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, -36)
+
+[node name="East" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -33)
+
+[node name="East2" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -27)
+
+[node name="East3" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -21)
+
+[node name="East4" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -15)
+
+[node name="East5" parent="YardWall" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -9)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="RoomLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.875, 3.7, 8.5)
+light_color = Color(1, 0.902, 0.749, 1)
+light_energy = 2.38
+omni_range = 8.3
+
+[node name="RoomLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.125, 3.7, 8.5)
+light_color = Color(1, 0.902, 0.749, 1)
+light_energy = 2.38
+omni_range = 8.3
+
+[node name="RoomLight3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1, 3.7, 5.6)
+light_color = Color(1, 0.902, 0.749, 1)
+light_energy = 1.9
+omni_range = 4.5
+
+[node name="RoomLight4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 3.7, 5.6)
+light_color = Color(1, 0.902, 0.749, 1)
+light_energy = 1.9
+omni_range = 4.5
+
+[node name="RoomLight5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 4.1, 4)
+light_color = Color(1, 0.902, 0.749, 1)
+light_energy = 2.6
+omni_range = 9.3
+
+[node name="RoomLight6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 4.1, 4)
+light_color = Color(1, 0.902, 0.749, 1)
+light_energy = 2.6
+omni_range = 9.3
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="PoliceCar" type="Node3D" parent="Vehicles"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.3, 22)
+thing = "base:police_car"
+asleep = false
+
+[node name="PoliceCar2" type="Node3D" parent="Vehicles"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.3, 22)
+thing = "base:police_car"
+asleep = false
+
+[node name="PoliceCar3" type="Node3D" parent="Vehicles"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.75, 0.3, -28)
+thing = "base:police_car"
+asleep = false
+
+[node name="PoliceCar4" type="Node3D" parent="Vehicles"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.75, 0.3, -28)
+thing = "base:police_car"
+asleep = false
+
+[node name="Van" type="Node3D" parent="Vehicles"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0.3, -28)
+thing = "base:van"
+asleep = false
+use_color = true
+color = Color(0.1216, 0.1647, 0.2667, 1)
+
+[node name="Barrier" type="Node3D" parent="Outside"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.45, 15)
+thing = "base:barrier"
+
+[node name="Barrier2" type="Node3D" parent="Outside"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.45, 28)
+thing = "base:barrier"
+
+[node name="Cone" type="Node3D" parent="Outside"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.3, 28)
+thing = "base:cone"
+
+[node name="Cone2" type="Node3D" parent="Outside"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.3, 17)
+thing = "base:cone"
+
+[node name="Bench" type="Node3D" parent="Outside"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.45, 14)
+thing = "base:bench"
+
+[node name="TrashCan" type="Node3D" parent="Outside"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.4, 14)
+thing = "base:trash_can"
+
+[node name="Dumpster" type="Node3D" parent="Outside"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.7, -17)
+thing = "base:dumpster"
+
+[node name="FrontOffice" type="Node3D" parent="."]
+
+[node name="GarageThings" type="Node3D" parent="."]
+
+[node name="Counter" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.635, 7.3)
+thing = "base:counter"
+
+[node name="Counter2" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.635, 7.3)
+thing = "base:counter"
+
+[node name="Desk" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.385, 4.65)
+thing = "base:desk"
+
+[node name="Chair" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.7, 0.46, 5.27)
+thing = "base:chair"
+
+[node name="Desk2" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.385, 4.65)
+thing = "base:desk"
+
+[node name="Chair2" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.7, 0.46, 5.27)
+thing = "base:chair"
+
+[node name="Cabinet" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.67, 4.6)
+thing = "base:cabinet"
+
+[node name="Cabinet2" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.67, 4.6)
+thing = "base:cabinet"
+
+[node name="Locker" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.56, 0.96, 9)
+thing = "base:locker"
+
+[node name="Seats" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.4, 0.43, 10.1)
+thing = "base:seats"
+
+[node name="Seats2" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.4, 0.43, 11.85)
+thing = "base:seats"
+
+[node name="Bunk" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.8, 0.295, 4.7)
+thing = "base:bunk"
+
+[node name="Toilet" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.35, 0.408, 5.6)
+thing = "base:toilet"
+
+[node name="Bunk2" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.4, 0.295, 4.7)
+thing = "base:bunk"
+
+[node name="Toilet2" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.95, 0.408, 5.6)
+thing = "base:toilet"
+
+[node name="GlassPane" type="Node3D" parent="FrontOffice"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.7, 12.875)
+thing = "base:glass_pane"
+asleep = false
+size = Vector3(5, 1.6, 0.06)
+
+[node name="Tire" type="Node3D" parent="GarageThings"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.11, -1)
+thing = "base:tire"
+
+[node name="Tire2" type="Node3D" parent="GarageThings"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.33, -1)
+thing = "base:tire"
+
+[node name="Barrel" type="Node3D" parent="GarageThings"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.45, -1)
+thing = "base:barrel"
+
+[node name="Shelf" type="Node3D" parent="GarageThings"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.91, -1.4)
+thing = "base:shelf"
+
+[node name="Crate" type="Node3D" parent="GarageThings"]
+script = ExtResource("spawn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.6, 0.51, 0.4)
+thing = "base:crate"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp" type="Node3D" parent="Lamps"]
+script = ExtResource("lamp")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 22)
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+script = ExtResource("lamp")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 22)
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+script = ExtResource("lamp")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 4)
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+script = ExtResource("lamp")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -28)
+
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+script = ExtResource("lamp")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -28)
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Ground" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 19)
+size = Vector2(26, 12)
+color = Color(0.5529, 0.5529, 0.5333, 1)
+
+[node name="Ground2" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 22)
+size = Vector2(24, 12)
+color = Color(0.2471, 0.2471, 0.2667, 1)
+
+[node name="Ground3" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -28)
+size = Vector2(62, 14)
+color = Color(0.2471, 0.2471, 0.2667, 1)
+
+[node name="BayLine" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 22)
+size = Vector2(0.2, 9)
+color = Color(0.8471, 0.8471, 0.8157, 1)
+
+[node name="BayLine2" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 22)
+size = Vector2(0.2, 9)
+color = Color(0.8471, 0.8471, 0.8157, 1)
+
+[node name="BayLine3" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 22)
+size = Vector2(0.2, 9)
+color = Color(0.8471, 0.8471, 0.8157, 1)
+
+[node name="BayLine4" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 22)
+size = Vector2(0.2, 9)
+color = Color(0.8471, 0.8471, 0.8157, 1)
+
+[node name="BayLine5" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 22)
+size = Vector2(0.2, 9)
+color = Color(0.8471, 0.8471, 0.8157, 1)
+
+[node name="BayLine6" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 22)
+size = Vector2(0.2, 9)
+color = Color(0.8471, 0.8471, 0.8157, 1)
+
+[node name="YardLine" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine2" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine3" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine4" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine5" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine6" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine7" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine8" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine9" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine10" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine11" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine12" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="YardLine13" type="Node3D" parent="Paint"]
+script = ExtResource("paint")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -28)
+size = Vector2(0.2, 10)
+color = Color(0.851, 0.698, 0.2275, 1)
+
+[node name="Pavement" type="Path3D" parent="."]
+curve = SubResource("pavement")

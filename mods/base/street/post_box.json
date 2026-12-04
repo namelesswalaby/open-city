@@ -1,0 +1,8 @@
+{
+  "name": "Post box",
+  "model": "models/post_box.glb",
+  "line": "kerb",
+  "faces": "pavement",
+  "share": 1,
+  "solid": [ {"size": [0.54, 1.24, 0.48]} ]
+}

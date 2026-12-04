@@ -1,0 +1,1 @@
+{ "name": "Pedestrians", "type": "int", "default": 8, "min": 0, "max": 150, "step": 1, "help": "How many people walk the pavements. 0 turns them off." }

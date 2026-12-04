@@ -1,0 +1,32 @@
+{
+ "name": "Shop Row",
+ "lamps": [
+  [ -27, 1.6 ],
+  [ -1, 1.6 ],
+  [ 19, 1.6 ],
+  [ -20, 17.5 ],
+  [ 28, 17.5 ]
+ ],
+ "paint": [
+  { "pos": [ 4, 0, -7 ], "size": [ 70, 0, 16 ], "color": "#8d8d88" },
+  { "pos": [ 0, 0, 10 ], "size": [ 78, 0, 13 ], "color": "#3a3a3d" },
+  { "pos": [ 0, 0, 10 ], "size": [ 78, 0, 0.2 ], "color": "#c9b037" }
+ ],
+ "paths": {
+  "pavement": [ [ -24, 0, -1 ], [ 33, 0, -1 ], [ 33, 0, -15 ], [ -24, 0, -15 ] ]
+ },
+ "buildings": [
+  { "id": "corner_shop", "pos": [ -16, 0, -8 ], "size": [ 12, 4, 10 ], "color": "#b8a27a", "enterable": true, "floor_color": "#7d6f5a", "openings": [ { "wall": "south", "center": -4, "width": 1.4, "height": 2.2 }, { "wall": "south", "center": 1.5, "width": 5, "height": 2.8, "glass": "base:glass_pane" } ], "interior": [ { "id": "base:counter", "pos": [ -3.5, 0.635, -2.5 ] }, { "id": "base:shelf", "pos": [ 1, 0.91, -4.3 ] }, { "id": "base:shelf", "pos": [ 4.6, 0.91, -1 ], "yaw": 90 }, { "id": "base:crate", "pos": [ 1.5, 0.51, 1 ] }, { "id": "base:crate", "pos": [ 2.6, 0.51, 1.2 ] }, { "id": "base:fridge", "pos": [ -5.3, 0.9, -4.35 ] } ] },
+  { "id": "apartments", "pos": [ -2, 0, -8 ], "size": [ 10, 9, 10 ], "color": "#8c5a4a" },
+  { "id": "garage", "pos": [ 11, 0, -8 ], "size": [ 12, 4.5, 10 ], "color": "#7f8a8f", "enterable": true, "floor_color": "#55585a", "openings": [ { "wall": "south", "center": -2, "width": 4, "height": 3 }, { "wall": "south", "center": 4, "width": 1.4, "height": 2.2 }, { "wall": "east", "center": 0, "width": 3, "height": 1.4, "sill": 1.0, "glass": "base:glass_pane" } ], "interior": [ { "id": "base:tire", "pos": [ 4.8, 0.11, -3.5 ] }, { "id": "base:tire", "pos": [ 4.8, 0.33, -3.5 ] }, { "id": "base:barrel", "pos": [ -5, 0.46, -4 ] }, { "id": "base:table", "pos": [ 3, 0.39, -4.3 ] }, { "id": "base:cabinet", "pos": [ 1.6, 0.67, -4.4 ] } ] },
+  { "id": "warehouse", "pos": [ 25, 0, -8 ], "size": [ 12, 7, 10 ], "color": "#6b6f5e", "windows": false }
+ ],
+ "entities": [
+  { "id": "base:sedan", "pos": [ 8, 0.3, 4 ], "yaw": 90, "asleep": false },
+  { "id": "base:dumpster", "pos": [ -8.5, 0.7, -7 ] },
+  { "id": "base:trash_can", "pos": [ -9.2, 0.4, -1.5 ] },
+  { "id": "base:bench", "pos": [ -2, 0.45, -2 ] },
+  { "id": "base:cone", "pos": [ 3, 0.35, 2 ] },
+  { "id": "base:cone", "pos": [ 5, 0.35, 2 ] }
+ ]
+}

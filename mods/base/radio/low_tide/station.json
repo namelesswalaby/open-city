@@ -1,0 +1,23 @@
+{
+  "name": "Low Tide 88",
+  "dial": 88.1,
+  "about": "Slow evening music. Made by formula (tools/make_radio.py) as a stand-in: replace the tracks with your own.",
+  "order": "list",
+  "tracks": [
+    {
+      "file": "harbour_lights.ogg",
+      "title": "Harbour Lights",
+      "by": "the house machine"
+    },
+    {
+      "file": "slack_water.ogg",
+      "title": "Slack Water",
+      "by": "the house machine"
+    },
+    {
+      "file": "last_ferry.ogg",
+      "title": "Last Ferry",
+      "by": "the house machine"
+    }
+  ]
+}

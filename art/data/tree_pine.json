@@ -1,0 +1,39 @@
+{
+  "model": "tree_pine",
+  "file": "mods/base/models/tree_pine.glb",
+  "bytes": 9156,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 92,
+  "size_m": [
+    3.984,
+    4.6,
+    10.4
+  ],
+  "roles": [
+    "bark",
+    "lamp",
+    "leaves",
+    "leaves_dark",
+    "metal"
+  ],
+  "notes": "Conifer. One part: trunk and three 6-sided skirts, dark underneath.",
+  "parts": [
+    {
+      "name": "tree_pine",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 92,
+      "roles": [
+        "bark",
+        "leaves_dark",
+        "leaves"
+      ]
+    }
+  ]
+}

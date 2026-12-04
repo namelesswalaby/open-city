@@ -1,0 +1,45 @@
+{
+  "model": "post_box",
+  "file": "mods/base/models/post_box.glb",
+  "bytes": 6232,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 60,
+  "size_m": [
+    0.56,
+    0.5,
+    1.39
+  ],
+  "roles": [
+    "band",
+    "bin",
+    "box",
+    "dark",
+    "glass",
+    "hydrant",
+    "label",
+    "metal",
+    "sign",
+    "wood"
+  ],
+  "notes": "Post box, 1.24 m. The slot and notice are on the front.",
+  "parts": [
+    {
+      "name": "post_box",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 60,
+      "roles": [
+        "metal",
+        "box",
+        "dark",
+        "label"
+      ]
+    }
+  ]
+}

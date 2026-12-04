@@ -1,0 +1,6 @@
+{
+  "name": "Traffic horns",
+  "type": "bool",
+  "default": 1,
+  "help": "Drivers held up by something in the road sound their horn."
+}

@@ -1,0 +1,1 @@
+{ "name": "Object limit", "type": "int", "default": 400, "min": 10, "max": 2000, "step": 10, "help": "Most objects allowed in the world at once." }

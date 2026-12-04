@@ -1,0 +1,46 @@
+{
+ "name": "Field",
+ "roads": false,
+ "road_speed": 14,
+ "rough": 2.5,
+ "pavement_ring": false,
+ "ground_color": "#7d8a4a",
+ "verge_color": "#66783f",
+ "paint": [
+  { "pos": [ 0, 0, -33 ], "size": [ 78, 0, 6 ], "color": "#6f7f3f" },
+  { "pos": [ 0, 0, -21 ], "size": [ 78, 0, 6 ], "color": "#8f8a4c" },
+  { "pos": [ 0, 0, -9 ], "size": [ 78, 0, 6 ], "color": "#6f7f3f" },
+  { "pos": [ 0, 0, 3 ], "size": [ 78, 0, 6 ], "color": "#8f8a4c" },
+  { "pos": [ 0, 0, 15 ], "size": [ 78, 0, 6 ], "color": "#6f7f3f" },
+  { "pos": [ 0, 0, 27 ], "size": [ 78, 0, 6 ], "color": "#8f8a4c" },
+  { "pos": [ 24, 0, 20 ], "size": [ 22, 0, 20 ], "color": "#7a6a52" }
+ ],
+ "buildings": [
+  { "id": "barn", "pos": [ 26, 0, 22 ], "size": [ 14, 7.5, 10 ], "color": "#8a3a2c", "windows": false, "facade": "base:planks" },
+  { "id": "silo", "pos": [ 16, 0, 26 ], "size": [ 3.4, 10, 3.4 ], "color": "#a8a8a0", "windows": false, "facade": "base:sheet" },
+  { "id": "fence_w0", "pos": [ -41, 0, -35 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s0", "pos": [ -35, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_w1", "pos": [ -41, 0, -25 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s1", "pos": [ -25, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_w2", "pos": [ -41, 0, -15 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s2", "pos": [ -15, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_w3", "pos": [ -41, 0, -5 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s3", "pos": [ -5, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_w4", "pos": [ -41, 0, 5 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s4", "pos": [ 5, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_w5", "pos": [ -41, 0, 15 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s5", "pos": [ 15, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_w6", "pos": [ -41, 0, 25 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s6", "pos": [ 25, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_w7", "pos": [ -41, 0, 35 ], "size": [ 0.18, 1.1, 9.2 ], "color": "#6b5a44", "windows": false },
+  { "id": "fence_s7", "pos": [ 35, 0, 41 ], "size": [ 9.2, 1.1, 0.18 ], "color": "#6b5a44", "windows": false }
+ ],
+ "entities": [
+  { "id": "base:barrel", "pos": [ 18, 0.5, 18 ] },
+  { "id": "base:crate", "pos": [ 33, 0.51, 15 ] },
+  { "id": "base:plank", "pos": [ 20, 0.3, 14 ] }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 7, "area": [ -40, -40, 40, -34 ], "gap": 5, "height": [ 9, 13 ], "seed": 4, "models": [ "models/tree_poplar.glb" ], "leaves": [ "#4a7a40", "#527f3e", "#44733c" ] }
+ ]
+}

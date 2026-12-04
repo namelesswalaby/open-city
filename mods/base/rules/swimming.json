@@ -1,0 +1,6 @@
+{
+  "name": "Swimming",
+  "type": "bool",
+  "default": 1,
+  "help": "Players float and swim in deep water, dive (C) and can drown. Off: they sink and walk on the bottom."
+}

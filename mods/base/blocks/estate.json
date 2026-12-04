@@ -1,0 +1,63 @@
+{
+ "name": "Estate",
+ "ground_color": "#5c7f52",
+ "street_mix": {
+  "fill": 0.4,
+  "kinds": { "base:bin": 3, "base:bench": 2, "base:sign": 2, "base:bus_shelter": 1, "base:post_box": 1 }
+ },
+ "lamps": [
+  [ -4, -8 ],
+  [ -4, 12 ],
+  [ 14, -30 ],
+  [ 30, 26 ],
+  [ -30, 4 ]
+ ],
+ "paint": [
+  { "pos": [ 20, 0, 27 ], "size": [ 34, 0, 17 ], "color": "#3f3f44" },
+  { "pos": [ -4, 0, 2 ], "size": [ 3, 0, 44 ], "color": "#9a938a" },
+  { "pos": [ -12, 0, 3 ], "size": [ 16, 0, 3 ], "color": "#9a938a" },
+  { "pos": [ 6, 0, -8 ], "size": [ 20, 0, 3 ], "color": "#9a938a" },
+  { "pos": [ -22, 0, 14 ], "size": [ 14, 0, 12 ], "color": "#b59a6a" },
+  { "pos": [ 5.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 8.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 11.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 14.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 17.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 20.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 23.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 26.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 29.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 32.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" },
+  { "pos": [ 35.0, 0, 31 ], "size": [ 0.2, 0, 8 ], "color": "#d8d8d0" }
+ ],
+ "paths": {
+  "pavement": [ [ -4, 0, -19 ], [ -4, 0, 24 ], [ 3, 0, 24 ], [ 3, 0, -19 ] ]
+ },
+ "scatter": [
+  { "kind": "tree", "count": 8, "area": [ -36, -8, 14, 36 ], "gap": 8, "height": [ 6, 10 ], "seed": 33, "clear": [ [ -30, 7, -14, 21 ], [ -6, -20, -2, 25 ], [ -37, -37, 1, -2 ] ], "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ] }
+ ],
+ "buildings": [
+  { "id": "slab_north", "pos": [ -16, 0, -27 ], "size": [ 38, 22, 12 ], "color": "#b4aea0", "facade": "base:panels", "floor_height": 2.9, "window_spacing": 2.7, "roof": "flat", "front": "none" },
+  { "id": "slab_east", "pos": [ 27, 0, -8 ], "size": [ 12, 28, 36 ], "color": "#9aa3a8", "facade": "base:panels", "floor_height": 2.9, "window_spacing": 2.7, "roof": "flat", "front": "none" },
+  { "id": "slab_west", "pos": [ -30, 0, -8 ], "size": [ 11, 16, 20 ], "color": "#b8a892", "facade": "base:panels", "floor_height": 2.9, "window_spacing": 2.7, "roof": "flat", "front": "none" },
+  { "id": "lobby", "pos": [ 16, 0, -8 ], "size": [ 9, 3.4, 7 ], "color": "#c9c2b0", "enterable": true, "floor_color": "#6f6a60", "openings": [ { "wall": "west", "center": 0, "width": 2.4, "height": 2.4 }, { "wall": "south", "center": 0, "width": 4.5, "height": 1.6, "sill": 0.9, "glass": "base:glass_pane" } ], "interior": [ { "id": "base:sofa", "pos": [ 1.5, 0.43, -2.8 ] }, { "id": "base:locker", "pos": [ 3.95, 0.96, 0.5 ], "yaw": -90 }, { "id": "base:locker", "pos": [ 3.95, 0.96, 1.45 ], "yaw": -90 } ] },
+  { "id": "bin_store", "pos": [ 3, 0, 18 ], "size": [ 6, 2.2, 4 ], "color": "#8a8478", "windows": false, "detail": false, "pad": false },
+  { "id": "swing_a", "pos": [ -26, 0, 12 ], "size": [ 0.2, 2.6, 0.2 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false },
+  { "id": "swing_b", "pos": [ -22, 0, 12 ], "size": [ 0.2, 2.6, 0.2 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false },
+  { "id": "swing_bar", "pos": [ -24, 2.6, 12 ], "size": [ 4.4, 0.2, 0.2 ], "color": "#c94a3a", "windows": false, "detail": false, "pad": false, "footing": false },
+  { "id": "slide", "pos": [ -19, 0, 17 ], "size": [ 1.2, 1.8, 4.5 ], "color": "#3a7fc9", "windows": false, "detail": false, "pad": false },
+  { "id": "frame", "pos": [ -26, 0, 18 ], "size": [ 3, 2.2, 3 ], "color": "#d9b23a", "windows": false, "detail": false, "pad": false }
+ ],
+ "entities": [
+  { "id": "base:sedan", "pos": [ 6.5, 0.35, 31 ], "yaw": 0, "asleep": false, "color": "#2f4f6b" },
+  { "id": "base:sedan", "pos": [ 12.5, 0.35, 31 ], "yaw": 180, "asleep": false, "color": "#3d6b4a" },
+  { "id": "base:sedan", "pos": [ 21.5, 0.35, 31 ], "yaw": 0, "asleep": false, "color": "#c9c6b8" },
+  { "id": "base:van", "pos": [ 27.5, 0.35, 31 ], "yaw": 0, "asleep": false, "color": "#56606b" },
+  { "id": "base:sedan", "pos": [ 33.5, 0.35, 31 ], "yaw": 180, "asleep": false, "color": "#3d6b4a" },
+  { "id": "base:bench", "pos": [ -13, 0.45, 16 ], "yaw": 90 },
+  { "id": "base:bench", "pos": [ -1.5, 0.45, 6 ], "yaw": 90 },
+  { "id": "base:dumpster", "pos": [ 3, 0.7, 13 ] },
+  { "id": "base:trash_can", "pos": [ -6, 0.4, -6 ] },
+  { "id": "base:ball", "pos": [ -20, 0.3, 10 ] }
+ ]
+}

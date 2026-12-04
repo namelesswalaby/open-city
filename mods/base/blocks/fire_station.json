@@ -1,0 +1,62 @@
+{
+ "name": "Fire Station",
+ "ground_color": "#55555a",
+ "street_mix": {
+  "fill": 0.3,
+  "kinds": { "base:hydrant": 4, "base:sign": 2 }
+ },
+ "lamps": [
+  [ -26, 30 ],
+  [ 14, 30 ],
+  [ 32, 10 ],
+  [ -30, -30 ],
+  [ 26, -30 ]
+ ],
+ "paint": [
+  { "pos": [ -6, 0, 21 ], "size": [ 34, 0, 30 ], "color": "#77777a" },
+  { "pos": [ -6, 0, 35.2 ], "size": [ 34, 0, 0.5 ], "color": "#d9b23a" },
+  { "pos": [ -23, 0, 21 ], "size": [ 0.3, 0, 28 ], "color": "#d9b23a" },
+  { "pos": [ -11.5, 0, 21 ], "size": [ 0.3, 0, 28 ], "color": "#d9b23a" },
+  { "pos": [ -0.5, 0, 21 ], "size": [ 0.3, 0, 28 ], "color": "#d9b23a" },
+  { "pos": [ 11, 0, 21 ], "size": [ 0.3, 0, 28 ], "color": "#d9b23a" },
+  { "pos": [ -6, 0, 14 ], "size": [ 34, 0, 0.3 ], "color": "#d9b23a" },
+  { "pos": [ -6, 0, 21 ], "size": [ 34, 0, 0.3 ], "color": "#d9b23a" },
+  { "pos": [ -6, 0, 28 ], "size": [ 34, 0, 0.3 ], "color": "#d9b23a" },
+  { "pos": [ 26, 0, -24 ], "size": [ 20, 0, 22 ], "color": "#6a655c" }
+ ],
+ "paths": {
+  "pavement": [ [ 14, 0, 14 ], [ 34, 0, 14 ], [ 34, 0, 34 ], [ 14, 0, 34 ] ]
+ },
+ "buildings": [
+  { "id": "engine_house", "pos": [ -6, 0, -7 ], "size": [ 34, 7.5, 24 ], "color": "#9a4a3a", "pad": "house", "enterable": true, "floor_color": "#8a8780", "openings": [ { "wall": "south", "center": -11, "width": 7, "height": 4.8 }, { "wall": "south", "center": 0, "width": 7, "height": 4.8 }, { "wall": "south", "center": 11, "width": 7, "height": 4.8 }, { "wall": "east", "center": 4, "width": 1.6, "height": 2.3 } ], "interior": [ { "id": "base:shelf", "pos": [ -15.6, 0.91, -3 ], "yaw": 90 }, { "id": "base:shelf", "pos": [ -15.6, 0.91, 1 ], "yaw": 90 }, { "id": "base:tire", "pos": [ -14, 0.12, 8 ] }, { "id": "base:crate", "pos": [ 15.6, 0.51, -3.6 ] }, { "id": "base:barrel", "pos": [ 15.5, 0.46, -5 ] }, { "id": "base:barrel", "pos": [ 14.6, 0.46, -5.4 ] }, { "id": "base:table", "pos": [ -13.5, 0.39, -9.3 ] }, { "id": "base:chair", "pos": [ -13.85, 0.46, -9.96 ] }, { "id": "base:chair", "pos": [ -13.85, 0.46, -8.64 ], "yaw": 180 }, { "id": "base:chair", "pos": [ -13.15, 0.46, -9.96 ] }, { "id": "base:chair", "pos": [ -13.15, 0.46, -8.64 ], "yaw": 180 }, { "id": "base:table", "pos": [ -6.5, 0.39, -8.5 ] }, { "id": "base:chair", "pos": [ -6.85, 0.46, -9.16 ] }, { "id": "base:chair", "pos": [ -6.85, 0.46, -7.84 ], "yaw": 180 }, { "id": "base:chair", "pos": [ -6.15, 0.46, -9.16 ] }, { "id": "base:chair", "pos": [ -6.15, 0.46, -7.84 ], "yaw": 180 }, { "id": "base:counter", "pos": [ -13, 0.635, -11.3 ] }, { "id": "base:sofa", "pos": [ -9.5, 0.43, -11.27 ] }, { "id": "base:fridge", "pos": [ -3.9, 0.9, -11.35 ] }, { "id": "base:stove", "pos": [ -3.0, 0.535, -11.38 ] }, { "id": "base:locker", "pos": [ -1.2, 0.96, -11.45 ] }, { "id": "base:locker", "pos": [ -0.25, 0.96, -11.45 ] }, { "id": "base:locker", "pos": [ 0.7, 0.96, -11.45 ] }, { "id": "base:locker", "pos": [ 1.65, 0.96, -11.45 ] }, { "id": "base:locker", "pos": [ 2.6, 0.96, -11.45 ] }, { "id": "base:locker", "pos": [ 3.55, 0.96, -11.45 ] }, { "id": "base:bed", "pos": [ 8.5, 0.42, -10.7 ] }, { "id": "base:bed", "pos": [ 10.5, 0.42, -10.7 ] }, { "id": "base:bed", "pos": [ 12.5, 0.42, -10.7 ] } ], "lights": { "rooms": [ [ -9.4, -9.4 ], [ 7.4, -9.4 ] ], "room_reach": 9 }, "walls": [ { "from": [ -16.75, -7 ], "to": [ 16.75, -7 ], "doors": [ { "at": 6.75, "width": 1.4 }, { "at": 22.75, "width": 1.4 } ] }, { "from": [ -2, -11.75 ], "to": [ -2, -7 ] } ] },
+  { "id": "watch_room", "pos": [ 19, 0, 4 ], "size": [ 12, 5, 12 ], "color": "#a8604e", "facade": "base:brick", "front": "door", "door": "south", "roof": "flat", "pad": "house" },
+  { "id": "drill_tower", "pos": [ 20, 0, -12 ], "size": [ 6, 19, 6 ], "color": "#9a4a3a", "facade": "base:brick", "floor_height": 3.6, "window_spacing": 3.0, "roof": "flat", "front": "none" },
+  { "id": "siren_pole", "pos": [ 13.5, 0, 13 ], "size": [ 0.3, 9, 0.3 ], "color": "#8a8a8a", "windows": false, "detail": false, "pad": false },
+  { "id": "siren", "pos": [ 13.5, 9, 13 ], "size": [ 0.9, 0.7, 0.9 ], "color": "#c9a23a", "windows": false, "detail": false, "pad": false },
+  { "id": "sign_board", "pos": [ -6, 5.9, 5.15 ], "size": [ 14, 1.0, 0.25 ], "color": "#d9b23a", "windows": false, "detail": false, "pad": false },
+  { "id": "bay_lintel", "pos": [ -6, 4.8, 5.15 ], "size": [ 33, 0.6, 0.3 ], "color": "#e4e0d4", "windows": false, "detail": false, "pad": false },
+  { "id": "bay_post_0", "pos": [ -20.8, 0, 5.15 ], "size": [ 0.6, 4.8, 0.3 ], "color": "#e4e0d4", "windows": false, "detail": false, "pad": false },
+  { "id": "bay_post_1", "pos": [ -13.2, 0, 5.15 ], "size": [ 0.6, 4.8, 0.3 ], "color": "#e4e0d4", "windows": false, "detail": false, "pad": false },
+  { "id": "bay_post_2", "pos": [ -9.8, 0, 5.15 ], "size": [ 0.6, 4.8, 0.3 ], "color": "#e4e0d4", "windows": false, "detail": false, "pad": false },
+  { "id": "bay_post_3", "pos": [ -2.2, 0, 5.15 ], "size": [ 0.6, 4.8, 0.3 ], "color": "#e4e0d4", "windows": false, "detail": false, "pad": false },
+  { "id": "bay_post_4", "pos": [ 1.2000000000000002, 0, 5.15 ], "size": [ 0.6, 4.8, 0.3 ], "color": "#e4e0d4", "windows": false, "detail": false, "pad": false },
+  { "id": "bay_post_5", "pos": [ 8.8, 0, 5.15 ], "size": [ 0.6, 4.8, 0.3 ], "color": "#e4e0d4", "windows": false, "detail": false, "pad": false },
+  { "id": "back_lining", "pos": [ -6, 0, -18.45 ], "size": [ 33, 6.5, 0.2 ], "color": "#d6d0c2", "windows": false, "detail": false, "pad": false }
+ ],
+ "entities": [
+  { "id": "base:fire_engine", "pos": [ -17, 0.3, 14 ], "asleep": false },
+  { "id": "base:fire_engine", "pos": [ -6, 0.3, 14 ], "asleep": false },
+  { "id": "base:pickup", "pos": [ 5, 0.3, 14 ], "asleep": false, "color": "#b3261e" },
+  { "id": "base:cone", "pos": [ -24, 0.3, 34 ] },
+  { "id": "base:cone", "pos": [ 12, 0.3, 34 ] },
+  { "id": "base:barrel", "pos": [ 30, 0.45, -18 ] },
+  { "id": "base:barrel", "pos": [ 31.2, 0.45, -18 ] },
+  { "id": "base:crate", "pos": [ 28, 0.51, -30 ] },
+  { "id": "base:crate", "pos": [ 29.2, 0.51, -30 ] },
+  { "id": "base:crate", "pos": [ 28.6, 1.5, -30 ] },
+  { "id": "base:plank", "pos": [ 24, 0.05, -28 ] },
+  { "id": "base:tire", "pos": [ 32, 0.11, -26 ] },
+  { "id": "base:bench", "pos": [ 22, 0.45, 12 ] },
+  { "id": "base:dumpster", "pos": [ -28, 0.7, -8 ] }
+ ]
+}

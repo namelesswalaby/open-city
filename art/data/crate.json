@@ -1,0 +1,51 @@
+{
+  "model": "crate",
+  "file": "mods/base/models/crate.glb",
+  "bytes": 6308,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 84,
+  "size_m": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Wooden crate, a 1 m cube. One part.",
+  "parts": [
+    {
+      "name": "crate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "wood",
+        "dark_wood"
+      ]
+    }
+  ]
+}

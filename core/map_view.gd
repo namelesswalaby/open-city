@@ -1,0 +1,687 @@
+extends Node
+## The map: a small one in the corner of the screen while playing, and the whole town on M.
+##
+## Nothing here is drawn by hand. The picture is painted once, when the game starts, from
+## the same files the town is built from: the map file's grid and roads, and each block's
+## ground colour, painted areas and buildings. A mod that adds a block or a new map gets
+## its map for nothing. It is the same picture on every machine (see sync_line()).
+##
+## How it looks is the map file's business. All of this is optional:
+##     "map_view": { "sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a",
+##                   "paper": "#d9d3c2", "soften": 0.35, "buildings": "",
+##                   "last_car": { "color": "#f4f4f4", "shape": "square", "size": 3.5, "edge": true },
+##                   "beam": { "color": "#ff40bf", "alpha": 0.5, "radius": 0.9, "height": 140, "far_width": 0.012 } }
+##   soften      how far land and painted areas are faded towards "paper" (0 = the colours
+##               of the ground itself, 1 = all paper), so roads and buildings stand out
+##   buildings   one colour for every building; "" = each its own colour, darkened a little
+##   last_car    how the car the player last drove is marked once they are out of it
+##               (a mark as in set_mark below; {} = not marked)
+##               A car that is put away with its block when the player goes far off stays
+##               marked where it stood, and is found again when the block comes back. A car
+##               the game does not keep (passing traffic someone took) is unmarked once gone.
+##   beam        the column of light standing in the world at the waypoint ({} = none).
+##               far_width: from far off it is drawn wider, never narrower on the screen
+##               than this much of the distance to it, so it can still be seen
+##
+## Anything in the world can be on the map: a vehicle, person or prop file may have
+##     "map_mark": { "color": "#5b8cff", "shape": "square", "size": 3.5, "edge": false, "when": "wanted" }
+##   when   "always" (if not said), or "wanted": only while this machine's player has heat
+##          with the police. The base game's patrol cars are marked this way.
+## A block file can give "map_color" (its ground on the map, instead of "ground_color"),
+## and a building  "on_map": false  to be left off.
+##
+## Rules: base:map (the map and the corner map can be used), base:map_players (other
+## players are shown on them; a game mode about hiding switches it off), base:map_route
+## (the way by road to the waypoint is drawn: city.route() works it out), base:map_beam
+## (a column of light stands in the world at the waypoint).
+##
+## For script mods, on every machine, through get_tree().current_scene.map_view:
+##     set_mark(id, { "pos": Vector3 or "node": a Node3D to follow, "color": "#ff5040",
+##                    "shape": "dot" | "square" | "diamond", "size": 4.0,
+##                    "edge": true })        edge: kept on the rim of the corner map when out of its range
+##     clear_mark(id)
+##     set_waypoint(pos)   clear_waypoint()   waypoint (a Vector3, or null)
+##     route               the way by road from the player to the waypoint (points), route_length (metres)
+##     to_picture(x, z)    where a place in the world is on the picture, in pixels
+## A mark that follows a node goes when the node does.
+## Events (this machine only): waypoint_set {pos}, waypoint_cleared {reached}.
+
+const Look := preload("res://core/look.gd")
+
+const MINI := 150.0            # the corner map's size on screen
+const MINI_SHOWS := 280.0      # metres of town across it
+const MINI_MARGIN := 12.0
+const PICTURE_MOST := 2048     # the picture's longest side, in pixels, at most
+const SHORE_STEP := 4.0        # where land meets water the picture is worked out in squares this big (metres)
+const ARRIVE := 15.0           # this close to the waypoint, it is reached
+const ROUTE_EVERY := 0.5       # the way to the waypoint is worked out again this often (seconds)
+const ROUTE_COLOUR := Color(1.0, 0.3, 0.78, 0.9)
+const ZOOM_MOST := 8.0
+const STYLE := {"sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a", "paper": "#d9d3c2", "soften": 0.35, "buildings": "",
+	"last_car": {"color": "#f4f4f4", "shape": "square", "size": 3.5, "edge": true},
+	"beam": {"color": "#ff40bf", "alpha": 0.5, "radius": 0.9, "height": 140.0, "far_width": 0.012}}
+
+var main: Node
+var city: Node
+var style: Dictionary = {}
+var image: Image
+var texture: ImageTexture
+var per_metre := 1.0           # pixels of the picture per metre
+var from := Vector2.ZERO       # the world x and z of the picture's top left corner
+var extent := Vector2.ZERO     # how much of the world it covers, in metres
+var marks: Dictionary = {}     # id -> a mark (see set_mark)
+var waypoint = null            # Vector3, or null
+var last_car: Node3D           # the car this machine's player last drove (marked on the map once they are out of it), or null
+var beam: MeshInstance3D       # the column of light at the waypoint, or null
+var _last_car_at := Vector3.ZERO    # where that car was last seen
+var _last_car_id := ""              # what kind it is ("base:sedan")
+var _last_car_near_at := 0          # when the player came back to where it stood and it was not there (ticks, 0 = not)
+var _last_car_kept := false         # the game keeps it when its block is put away (so it will be back where it stood)
+var route := PackedVector3Array()   # the way by road to the waypoint, from the player (empty: no waypoint, no way, or the rule is off)
+var route_length := 0.0        # metres, the walk to the road and from it included
+var _route_wait := 0.0
+var _route_from := Vector3.ZERO     # where the player was when it was last worked out
+var stats := {"land": 0, "shore": 0, "roads": 0, "main_roads": 0, "buildings": 0, "painted": 0, "ms": 0, "print": 0, "routes": 0, "route_usec": 0}
+var mini: Control
+var full: Control              # the dark sheet over the screen while the whole map is up
+var sheet: Control             # ...and the map on it
+var _zoom := 1.0
+var _middle := Vector2.ZERO    # the world x and z at the middle of the whole map
+var _press_at = null           # where the left button went down on the whole map (Vector2), or null
+var _dragged := false
+var _font: Font
+
+
+func setup(m: Node) -> void:
+	main = m
+	city = m.city
+	name = "MapView"
+	style = STYLE.duplicate()
+	style.merge(city.map.get("map_view", {}), true)
+	_paint()
+	_font = ThemeDB.fallback_font
+	if DisplayServer.get_name() != "headless":
+		texture = ImageTexture.create_from_image(image)
+	mini = Control.new()
+	mini.name = "CornerMap"
+	mini.clip_contents = true
+	mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mini.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mini.anchor_left = 1.0
+	mini.anchor_right = 1.0
+	mini.offset_left = -MINI - MINI_MARGIN
+	mini.offset_right = -MINI_MARGIN
+	mini.offset_top = MINI_MARGIN
+	mini.offset_bottom = MINI_MARGIN + MINI
+	mini.draw.connect(_draw_mini)
+	main.hud.add_child(mini)
+	var layer := CanvasLayer.new()
+	layer.layer = 2
+	add_child(layer)
+	full = Control.new()
+	full.name = "WholeMap"
+	full.set_anchors_preset(Control.PRESET_FULL_RECT)
+	full.draw.connect(_draw_full)
+	full.hide()
+	layer.add_child(full)
+	sheet = Control.new()
+	sheet.name = "Sheet"
+	sheet.clip_contents = true
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.offset_left = 40.0
+	sheet.offset_top = 46.0
+	sheet.offset_right = -40.0
+	sheet.offset_bottom = -34.0
+	sheet.draw.connect(_draw_sheet)
+	sheet.gui_input.connect(_on_sheet_input)
+	full.add_child(sheet)
+
+
+# --- the picture ---
+
+func _paint() -> void:
+	var began := Time.get_ticks_msec()
+	var cs: float = city.cell_size
+	var lo := Vector2i(1 << 20, 1 << 20)
+	var hi := Vector2i(-(1 << 20), -(1 << 20))
+	for k: Vector2i in city.cells:
+		lo = Vector2i(mini(lo.x, k.x), mini(lo.y, k.y))
+		hi = Vector2i(maxi(hi.x, k.x), maxi(hi.y, k.y))
+	if city.cells.is_empty():
+		lo = Vector2i.ZERO
+		hi = Vector2i.ZERO
+	from = (Vector2(lo) - Vector2(0.5, 0.5)) * cs
+	extent = Vector2(hi - lo + Vector2i.ONE) * cs
+	per_metre = minf(2.0, float(PICTURE_MOST) / maxf(extent.x, extent.y))
+	var sea := Color(str(style["sea"]))
+	image = Image.create_empty(maxi(1, ceili(extent.x * per_metre)), maxi(1, ceili(extent.y * per_metre)), false, Image.FORMAT_RGB8)
+	image.fill(sea)
+	var paper := Color(str(style["paper"]))
+	var soften := clampf(float(style["soften"]), 0.0, 1.0)
+	var water: float = city.water_level
+	# The ground: a block's own colour, and what is painted on it.
+	for k: Vector2i in city.cells:
+		var block: Dictionary = city.cells[k]["block"]
+		water = city.water_of(k)                  # (the sea, or the map's own water standing in this cell)
+		var ground := Color(str(block.get("map_color", block.get("ground_color", city.map.get("lot_color", "#77736b"))))).lerp(paper, soften)
+		var x0 := (k.x - 0.5) * cs
+		var z0 := (k.y - 0.5) * cs
+		var wet := 0
+		for corner in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
+			if city.corner_height(corner) <= water:
+				wet += 1
+		if wet == 4:
+			continue                           # open water
+		if wet == 0:
+			_fill(x0, z0, x0 + cs, z0 + cs, ground)
+			stats["land"] += 1
+		else:
+			# The shore: land wherever the ground stands above the water.
+			stats["shore"] += 1
+			var n := ceili(cs / SHORE_STEP)
+			for j in n:
+				for i in n:
+					var x := x0 + (i + 0.5) * SHORE_STEP
+					var z := z0 + (j + 0.5) * SHORE_STEP
+					if city.height(x, z) > water:
+						_fill(x - SHORE_STEP * 0.5, z - SHORE_STEP * 0.5, x + SHORE_STEP * 0.5, z + SHORE_STEP * 0.5, ground)
+			continue                           # (nothing is painted on a shore)
+		for slab in block.get("paint", []):
+			var p: Array = slab.get("pos", [0, 0, 0])
+			var size: Array = slab.get("size", [1, 0, 1])
+			var c := Color(str(slab.get("color", "#888888"))).lerp(paper, soften)
+			_fill(k.x * cs + float(p[0]) - float(size[0]) * 0.5, k.y * cs + float(p[2]) - float(size[2]) * 0.5,
+				k.x * cs + float(p[0]) + float(size[0]) * 0.5, k.y * cs + float(p[2]) + float(size[2]) * 0.5, c)
+			stats["painted"] += 1
+	# Roads, the main ones last so that they run unbroken through the junctions.
+	var road := Color(str(style["road"]))
+	var main_road := Color(str(style["main_road"]))
+	for pass_n in 2:
+		for seg in city.road_segments():
+			var rank: int = city.road_rank(seg[0], seg[1])
+			if (rank > 0) != (pass_n == 1):
+				continue
+			var a: Vector3 = city.corner_pos(seg[0])
+			var b: Vector3 = city.corner_pos(seg[1])
+			var half: float = city.ROAD_HALF
+			_fill(minf(a.x, b.x) - half, minf(a.z, b.z) - half, maxf(a.x, b.x) + half, maxf(a.z, b.z) + half, main_road if rank > 0 else road)
+			stats["main_roads" if rank > 0 else "roads"] += 1
+	# Buildings on top. Fences, walls and other thin or low things are left off.
+	var one_colour := str(style["buildings"])
+	for k: Vector2i in city.cells:
+		for b in city.cells[k]["block"].get("buildings", []):
+			var size: Array = b.get("size", [10, 4, 10])
+			if not b.get("on_map", true) or minf(float(size[0]), float(size[2])) < 2.5 or float(size[1]) < 2.0:
+				continue
+			var p: Array = b.get("pos", [0, 0, 0])
+			var x := k.x * cs + float(p[0])
+			var z := k.y * cs + float(p[2])
+			if city.height(x, z) <= city.water_at(x, z):
+				continue
+			var c := Color(one_colour) if one_colour != "" else Color(str(b.get("color", "#8a8a8a"))).darkened(0.18)
+			var hx := float(size[0]) * 0.5
+			var hz := float(size[2]) * 0.5
+			var edge := 1.0 / per_metre
+			_fill(x - hx, z - hz, x + hx, z + hz, c.darkened(0.45))
+			if hx > edge * 2.0 and hz > edge * 2.0:
+				_fill(x - hx + edge, z - hz + edge, x + hx - edge, z + hz - edge, c)
+			stats["buildings"] += 1
+	stats["print"] = hash(image.get_data())
+	image.generate_mipmaps()
+	stats["ms"] = Time.get_ticks_msec() - began
+
+
+func _fill(x0: float, z0: float, x1: float, z1: float, c: Color) -> void:
+	var a := Vector2i(floori((x0 - from.x) * per_metre), floori((z0 - from.y) * per_metre))
+	var b := Vector2i(ceili((x1 - from.x) * per_metre), ceili((z1 - from.y) * per_metre))
+	var r := Rect2i(a, b - a).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	if r.size.x > 0 and r.size.y > 0:
+		image.fill_rect(r, c)
+
+
+## Where a place in the world is on the picture, in pixels.
+func to_picture(x: float, z: float) -> Vector2:
+	return (Vector2(x, z) - from) * per_metre
+
+
+## The colour of the picture at a place in the world (for tests and for mods that want to know what is there).
+func colour_at(x: float, z: float) -> Color:
+	var p := Vector2i(to_picture(x, z))
+	if p.x < 0 or p.y < 0 or p.x >= image.get_width() or p.y >= image.get_height():
+		return Color(str(style["sea"]))
+	return image.get_pixel(p.x, p.y)
+
+
+## The same on every machine if the picture is: its size, what went into it, and a fingerprint of every pixel.
+func sync_line() -> String:
+	var across: PackedVector3Array = city.route(Vector3(from.x, 0, from.y), Vector3(from.x + extent.x, 0, from.y + extent.y))
+	return "%dx%d, %d blocks of land, %d of shore, %d streets, %d stretches of main road, %d buildings, fingerprint %d; the way by road from corner to corner has %d points and is %.1f m" % [
+		image.get_width(), image.get_height(), stats["land"], stats["shore"], stats["roads"], stats["main_roads"], stats["buildings"], stats["print"], across.size(), length_of(across)]
+
+
+## How long a line of points is, on the ground.
+static func length_of(points: PackedVector3Array) -> float:
+	var total := 0.0
+	for i in range(1, points.size()):
+		total += Vector2(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z).length()
+	return total
+
+
+# --- marks and the waypoint ---
+
+func set_mark(id: String, mark: Dictionary) -> void:
+	marks[id] = mark
+
+
+func clear_mark(id: String) -> void:
+	marks.erase(id)
+
+
+func set_waypoint(pos: Vector3) -> void:
+	waypoint = pos
+	_find_route()
+	_show_beam()
+	Hooks.emit("waypoint_set", {"pos": pos})
+
+
+func clear_waypoint(reached: bool = false) -> void:
+	if waypoint == null:
+		return
+	waypoint = null
+	_find_route()
+	_show_beam()
+	Hooks.emit("waypoint_cleared", {"reached": reached})
+
+
+## The column of light at the waypoint: there while there is a waypoint, the rule Waypoint
+## beam is on and the map is allowed. It stands on the ground and is seen from far off.
+func _show_beam() -> void:
+	var conf: Dictionary = style.get("beam", {})
+	var wanted: bool = waypoint != null and not conf.is_empty() and allowed() and bool(Rules.get_value("base:map_beam", true))
+	if not wanted:
+		if is_instance_valid(beam):
+			beam.queue_free()
+		beam = null
+		return
+	if not is_instance_valid(beam):
+		beam = MeshInstance3D.new()
+		beam.name = "WaypointBeam"
+		var cm := CylinderMesh.new()
+		cm.top_radius = float(conf.get("radius", 0.9))
+		cm.bottom_radius = cm.top_radius
+		cm.height = float(conf.get("height", 140.0))
+		cm.radial_segments = 8
+		cm.rings = 1
+		cm.cap_top = false
+		cm.cap_bottom = false
+		beam.mesh = cm
+		beam.material_override = Look.mat(Color(Color(str(conf.get("color", "#ff40bf"))), float(conf.get("alpha", 0.5))), {"unshaded": true, "snap": false})
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.add_child(beam)
+	var foot: Vector3 = main.ground(Vector3(waypoint.x, 0.0, waypoint.z))
+	beam.global_position = foot + Vector3.UP * (float(conf.get("height", 140.0)) * 0.5 - 1.0)
+
+
+## Work out the way by road from the player to the waypoint (see city.route).
+func _find_route() -> void:
+	_route_wait = ROUTE_EVERY
+	var me := _me()
+	if waypoint == null or me.is_empty() or not bool(Rules.get_value("base:map_route", true)):
+		route = PackedVector3Array()
+		route_length = 0.0
+		return
+	var began := Time.get_ticks_usec()
+	_route_from = me["at"]
+	var found: PackedVector3Array = city.route(me["at"], waypoint)
+	route = PackedVector3Array()
+	if found.size() >= 2:
+		route.append(me["at"])
+		route.append_array(found)
+		route.append(waypoint)
+	route_length = length_of(route)
+	stats["routes"] += 1
+	stats["route_usec"] = maxi(int(stats["route_usec"]), Time.get_ticks_usec() - began)
+
+
+func allowed() -> bool:
+	return bool(Rules.get_value("base:map", true))
+
+
+## Where the local player is (their car, if they are in one) and the way they face, on the ground.
+func _me() -> Dictionary:
+	var me: Node3D = main.local_player()
+	if me == null:
+		return {}
+	var car = me.get("vehicle")
+	if car != null and is_instance_valid(car) and car.is_inside_tree():
+		return {"at": car.global_position, "way": Vector2(car.global_basis.z.x, car.global_basis.z.z).normalized(), "id": me.peer_id}
+	return {"at": me.global_position, "way": Vector2(-me.global_basis.z.x, -me.global_basis.z.z).normalized(), "id": me.peer_id}
+
+
+func _mark_at(pos: Vector3, mark: Dictionary) -> Dictionary:
+	return {"pos": pos, "color": Color(str(mark["color"])) if mark.get("color") is String else mark.get("color", Color.WHITE),
+		"shape": str(mark.get("shape", "dot")), "size": float(mark.get("size", 4.0)), "edge": bool(mark.get("edge", false))}
+
+
+## Everything to mark just now: [{pos, color, shape, size, edge}], the waypoint and other players included.
+func _marks_now(own_id: int) -> Array:
+	var out: Array = []
+	for id in marks.keys():
+		var mark: Dictionary = marks[id]
+		var pos = mark.get("pos")
+		if mark.has("node"):
+			var node = mark["node"]
+			if not is_instance_valid(node):
+				marks.erase(id)                # what it followed is gone
+				continue
+			if not node.is_inside_tree():
+				continue                       # put away with its block
+			pos = node.global_position
+		if pos is Vector3:
+			out.append(_mark_at(pos, mark))
+	# Things whose own files put them on the map (patrol cars, while this player is wanted).
+	var wanted_now: bool = int(Net.shared.get("heat", {}).get(own_id, 0)) > 0
+	for node in get_tree().get_nodes_in_group("map_marked"):
+		if not node.is_inside_tree() or node.get("wrecked") == true or node.get("dead") == true:
+			continue
+		var own: Dictionary = node.get_meta("map_mark", {})
+		if str(own.get("when", "always")) == "wanted" and not wanted_now:
+			continue
+		out.append(_mark_at(node.global_position, own))
+	# The car this player last drove, once they are out of it.
+	var me: Node3D = main.local_player()
+	var driving = me.get("vehicle") if me != null else null
+	if driving != null and is_instance_valid(driving):
+		last_car = driving
+	var here: bool = is_instance_valid(last_car) and last_car.is_inside_tree()
+	if here:
+		var made_from: Dictionary = last_car.get_meta("data", {})
+		_last_car_at = last_car.global_position
+		_last_car_id = str(made_from.get("id", ""))
+		_last_car_kept = not bool(made_from.get("transient", false)) and last_car.get("wrecked") != true
+	elif _last_car_kept:
+		# Put away with its block. It will be made again where it stood: find it when it is.
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			if v.is_inside_tree() and v.global_position.distance_to(_last_car_at) < 3.0 and str(v.get_meta("data", {}).get("id", "")) == _last_car_id:
+				last_car = v
+				here = true
+				break
+		# Back where it stood, and after a good while it has not come out with its block: it is gone.
+		if here or me == null or me.global_position.distance_to(_last_car_at) > 30.0:
+			_last_car_near_at = 0
+		elif _last_car_near_at == 0:
+			_last_car_near_at = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - _last_car_near_at > 8000:
+			_last_car_kept = false
+	if (driving == null or not is_instance_valid(driving)) and not style.get("last_car", {}).is_empty():
+		if here:
+			if last_car.get("wrecked") != true and int(last_car.get("driver_id")) == 0:      # (and nobody else has taken it)
+				out.append(_mark_at(_last_car_at, style["last_car"]))
+		elif _last_car_kept:
+			out.append(_mark_at(_last_car_at, style["last_car"]))
+	if bool(Rules.get_value("base:map_players", true)):
+		for p in main.players.get_children():
+			if p.peer_id == own_id or not p.is_inside_tree():
+				continue
+			out.append({"pos": p.global_position, "color": Color.from_hsv(fmod(float(p.peer_id) * 0.61803, 1.0), 0.65, 0.9), "shape": "dot", "size": 4.0, "edge": false})
+	if waypoint != null:
+		out.append({"pos": waypoint, "color": Color(1.0, 0.25, 0.75), "shape": "diamond", "size": 6.0, "edge": true})
+	return out
+
+
+func _process(delta: float) -> void:
+	if main == null or not main.get("in_game"):
+		return
+	var on := allowed()
+	if waypoint != null or not route.is_empty():
+		_route_wait -= delta
+		if _route_wait <= 0.0:
+			# Again only if something has changed: the rule, or the player has moved on.
+			var wanted: bool = waypoint != null and bool(Rules.get_value("base:map_route", true))
+			var now := _me()
+			if wanted != (not route.is_empty()) or (wanted and not now.is_empty() and now["at"].distance_to(_route_from) > 4.0):
+				_find_route()
+			else:
+				_route_wait = ROUTE_EVERY
+	if not on and is_open():
+		close()
+		main.call("_set_ui_open", false)
+	if is_instance_valid(beam):
+		# From far off the column is drawn wider, so it does not thin away to nothing.
+		var view := get_viewport().get_camera_3d()
+		if view != null:
+			var conf: Dictionary = style.get("beam", {})
+			var off := Vector2(view.global_position.x - beam.global_position.x, view.global_position.z - beam.global_position.z).length()
+			var wide := maxf(1.0, off * float(conf.get("far_width", 0.012)) / maxf(0.05, float(conf.get("radius", 0.9))))
+			beam.scale = Vector3(wide, 1.0, wide)
+	if (waypoint != null) != is_instance_valid(beam) or (is_instance_valid(beam) and not (on and bool(Rules.get_value("base:map_beam", true)))):
+		_show_beam()                   # a rule changed under it
+	if waypoint != null:
+		var me := _me()
+		if not me.is_empty() and Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length() < ARRIVE:
+			clear_waypoint(true)
+			main.toast("You have arrived")
+	if DisplayServer.get_name() == "headless":
+		return
+	mini.visible = on
+	if on:
+		mini.queue_redraw()
+	if full.visible:
+		sheet.queue_redraw()
+
+
+# --- the corner map: the town turns, the way you look is up ---
+
+func _draw_mini() -> void:
+	var size := mini.size
+	var sea := Color(str(style["sea"]))
+	mini.draw_rect(Rect2(Vector2.ZERO, size), sea)
+	var me := _me()
+	if me.is_empty() or texture == null:
+		return
+	var at := Vector2(me["at"].x, me["at"].z)
+	var turn := 0.0
+	var cam := mini.get_viewport().get_camera_3d()
+	if cam:
+		turn = atan2(cam.global_basis.z.x, cam.global_basis.z.z)
+	var s := size.x / MINI_SHOWS
+	var c := size * 0.5
+	mini.draw_set_transform(c, turn, Vector2(s, s))
+	mini.draw_texture_rect(texture, Rect2(from - at, extent), false)
+	mini.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if route.size() >= 2:
+		var line := PackedVector2Array()
+		line.append(c)                       # (from where the player is now, not where they were when it was worked out)
+		for i in range(1, route.size()):
+			line.append(c + ((Vector2(route[i].x, route[i].z) - at) * s).rotated(turn))
+		mini.draw_polyline(line, ROUTE_COLOUR, 3.0, true)
+	# North, on the rim (under the marks: a mark kept on the rim due north must not be hidden by it).
+	var north := _to_rim(c, c + Vector2(0, -1).rotated(turn) * size.x, Rect2(Vector2(9, 9), size - Vector2(18, 18)))
+	mini.draw_circle(north, 7.0, Color(0.08, 0.08, 0.1, 0.85))
+	mini.draw_string(_font, north + Vector2(-4.0, 4.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+	var inside := Rect2(Vector2(5, 5), size - Vector2(10, 10))
+	for mark in _marks_now(int(me["id"])):
+		var p: Vector2 = c + ((Vector2(mark["pos"].x, mark["pos"].z) - at) * s).rotated(turn)
+		if not inside.has_point(p):
+			if not mark["edge"]:
+				continue
+			p = _to_rim(c, p, inside)
+		_draw_mark(mini, p, mark)
+	_draw_arrow(mini, c, me["way"].rotated(turn))
+	if waypoint != null:
+		var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
+		mini.draw_rect(Rect2(0, size.y - 17, size.x, 17), Color(0.05, 0.05, 0.07, 0.7))
+		mini.draw_string(_font, Vector2(0, size.y - 4), "%d m" % int(far), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1.0, 0.55, 0.85))
+	mini.draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color(0.05, 0.05, 0.07), false, 2.0)
+
+
+## The point where the line from c to p leaves a rectangle.
+func _to_rim(c: Vector2, p: Vector2, r: Rect2) -> Vector2:
+	var d := p - c
+	var t := 1.0
+	if absf(d.x) > 0.001:
+		t = minf(t, ((r.end.x if d.x > 0.0 else r.position.x) - c.x) / d.x)
+	if absf(d.y) > 0.001:
+		t = minf(t, ((r.end.y if d.y > 0.0 else r.position.y) - c.y) / d.y)
+	return c + d * maxf(t, 0.0)
+
+
+func _draw_mark(on: Control, p: Vector2, mark: Dictionary) -> void:
+	var r: float = mark["size"]
+	var dark := Color(0.05, 0.05, 0.07)
+	match str(mark["shape"]):
+		"square":
+			on.draw_rect(Rect2(p - Vector2(r + 1, r + 1), Vector2(r + 1, r + 1) * 2.0), dark)
+			on.draw_rect(Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), mark["color"])
+		"diamond":
+			for grow in [1.6, 0.0]:
+				var q: float = r + grow
+				on.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -q), p + Vector2(q, 0), p + Vector2(0, q), p + Vector2(-q, 0)]), dark if grow > 0.0 else mark["color"])
+		_:
+			on.draw_circle(p, r + 1.2, dark)
+			on.draw_circle(p, r, mark["color"])
+
+
+## The local player: an arrow pointing the way they face.
+func _draw_arrow(on: Control, p: Vector2, way: Vector2) -> void:
+	if way.length() < 0.5:
+		way = Vector2(0, -1)
+	var side := Vector2(-way.y, way.x)
+	for grow in [1.8, 0.0]:
+		var pts := PackedVector2Array([p + way * (8.0 + grow * 1.4), p - way * (5.0 + grow) + side * (5.5 + grow), p - way * (2.0 + grow * 0.4), p - way * (5.0 + grow) - side * (5.5 + grow)])
+		on.draw_colored_polygon(pts, Color(0.05, 0.05, 0.07) if grow > 0.0 else Color.WHITE)
+
+
+# --- the whole map: north is up ---
+
+func is_open() -> bool:
+	return full != null and full.visible
+
+
+func open() -> void:
+	if not allowed() or is_open():
+		return
+	_zoom = 1.0
+	_middle = from + extent * 0.5
+	_press_at = null
+	full.show()
+	full.queue_redraw()
+
+
+func close() -> void:
+	if full:
+		full.hide()
+
+
+func toggle() -> void:
+	if is_open():
+		close()
+	else:
+		open()
+
+
+## How many pixels of the screen a metre takes on the whole map.
+func _scale() -> float:
+	return minf(sheet.size.x / extent.x, sheet.size.y / extent.y) * _zoom
+
+
+## Where a place in the world is on the whole map, and the other way round.
+func to_sheet(x: float, z: float) -> Vector2:
+	return sheet.size * 0.5 + (Vector2(x, z) - _middle) * _scale()
+
+
+func from_sheet(p: Vector2) -> Vector2:
+	return _middle + (p - sheet.size * 0.5) / _scale()
+
+
+func _keep_in() -> void:
+	_middle = _middle.clamp(from, from + extent)
+
+
+func _draw_full() -> void:
+	full.draw_rect(Rect2(Vector2.ZERO, full.size), Color(0.03, 0.04, 0.06, 0.82))
+	full.draw_string(_font, Vector2(40, 32), str(city.map.get("name", "MAP")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	full.draw_string(_font, Vector2(40, full.size.y - 12), "Left mouse: set a waypoint (again on it, or right mouse: clear it)    Wheel: closer or further    Drag: move the map    M or Esc: back to the game",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.85, 0.85))
+
+
+func _draw_sheet() -> void:
+	var sea := Color(str(style["sea"]))
+	sheet.draw_rect(Rect2(Vector2.ZERO, sheet.size), sea)
+	if texture == null:
+		return
+	var s := _scale()
+	sheet.draw_texture_rect(texture, Rect2(to_sheet(from.x, from.y), extent * s), false)
+	var me := _me()
+	if route.size() >= 2:
+		var line := PackedVector2Array()
+		for p in route:
+			line.append(to_sheet(p.x, p.z))
+		sheet.draw_polyline(line, ROUTE_COLOUR, 3.0, true)
+	var inside := Rect2(Vector2.ZERO, sheet.size)
+	for mark in _marks_now(int(me.get("id", 0))):
+		var p := to_sheet(mark["pos"].x, mark["pos"].z)
+		if inside.has_point(p):
+			_draw_mark(sheet, p, mark)
+	if not me.is_empty():
+		var p := to_sheet(me["at"].x, me["at"].z)
+		if inside.has_point(p):
+			_draw_arrow(sheet, p, me["way"])
+		if waypoint != null:
+			var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
+			var tag := to_sheet(waypoint.x, waypoint.z) + Vector2(10, 4)
+			sheet.draw_rect(Rect2(tag + Vector2(-3, -13), Vector2(_font.get_string_size("%d m" % int(far), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6, 17)), Color(0.05, 0.05, 0.07, 0.7))
+			sheet.draw_string(_font, tag, "%d m" % int(far), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+	# A scale bar: a round number of metres about a sixth of the sheet wide.
+	var metres := 50.0
+	for step in [100.0, 200.0, 500.0, 1000.0]:
+		if step * s < sheet.size.x / 5.0:
+			metres = step
+	var bar := Vector2(14, sheet.size.y - 14)
+	sheet.draw_rect(Rect2(bar + Vector2(-6, -22), Vector2(metres * s + 12, 30)), Color(0.05, 0.05, 0.07, 0.6))
+	sheet.draw_line(bar, bar + Vector2(metres * s, 0), Color.WHITE, 2.0)
+	sheet.draw_string(_font, bar + Vector2(0, -7), "%d m" % int(metres), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	sheet.draw_string(_font, Vector2(sheet.size.x - 22, 22), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	sheet.draw_line(Vector2(sheet.size.x - 17, 44), Vector2(sheet.size.x - 17, 27), Color.WHITE, 2.0)
+
+
+func _on_sheet_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		match event.button_index:
+			MOUSE_BUTTON_LEFT:
+				if event.pressed:
+					_press_at = event.position
+					_dragged = false
+				elif _press_at != null:
+					if not _dragged:
+						click(event.position)
+					_press_at = null
+			MOUSE_BUTTON_RIGHT:
+				if event.pressed:
+					clear_waypoint()
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				if event.pressed:
+					var under := from_sheet(event.position)
+					_zoom = clampf(_zoom * (1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8), 1.0, ZOOM_MOST)
+					_middle = under - (event.position - sheet.size * 0.5) / _scale()      # the place under the mouse stays under it
+					if _zoom <= 1.0:
+						_middle = from + extent * 0.5
+					_keep_in()
+		sheet.accept_event()
+	elif event is InputEventMouseMotion and _press_at != null:
+		if _dragged or event.position.distance_to(_press_at) > 5.0:
+			_dragged = true
+			_middle -= event.relative / _scale()
+			_keep_in()
+
+
+## A click on the whole map: a waypoint there, or, on the waypoint, no waypoint.
+func click(at: Vector2) -> void:
+	if waypoint != null and to_sheet(waypoint.x, waypoint.z).distance_to(at) < 12.0:
+		clear_waypoint()
+		return
+	var w := from_sheet(at)
+	if w.x < from.x or w.y < from.y or w.x > from.x + extent.x or w.y > from.y + extent.y:
+		return
+	set_waypoint(Vector3(w.x, city.height(w.x, w.y), w.y))

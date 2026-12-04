@@ -1,0 +1,20 @@
+{
+  "name": "Pedestrian",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.7,
+  "mass": 70,
+  "speed": 1.6,
+  "fights_back": 0.3,
+  "figure": "base:person",
+  "skin": "#d9a77f",
+  "colors": ["#3b6ea5", "#a5463b", "#4f8a4a", "#8a7a3b", "#6b4a8a", "#2f2f35", "#c9c2b0", "#b3672d"],
+  "build": { "height": [0.93, 1.07], "width": [0.9, 1.16] },
+  "looks": {
+    "hat": ["#3d4a5c", "#7a2f1c", "#2f5a41", "#c9c2b0", "#1f1f24", "#b3672d"],
+    "skin": ["#e0b08a", "#c68e62", "#8d5a3b", "#5e3b28", "#f0c8a0"],
+    "hair": ["#2a1d14", "#14110f", "#6b4a2b", "#a8843c", "#8c8c8c", "#7a2f1c"],
+    "trousers": ["#2f3440", "#3d3a33", "#4a5568", "#1f2933", "#6b5d4d", "#28452f"],
+    "shoes": ["#1c1c1f", "#3b2a1e", "#d8d8d2"]
+  }
+}

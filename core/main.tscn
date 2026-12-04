@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/main.gd" id="1"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+editor_description = "This scene is empty on purpose. No scene file holds the city: when the game starts, main.gd reads the data files in mods/ and builds the town from them (see core/city.gd), so a mod can add to it by adding a file.
+To see the city in the editor, open preview/city.scn (the whole map) or a scene in preview/blocks/ (one kind of block). They are snapshots made by tools/preview.ps1. To see it for real, press F5 and host a game.
+CONTRIBUTING.md says where everything is."

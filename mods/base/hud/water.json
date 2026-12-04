@@ -1,0 +1,10 @@
+{
+  "color": "#17485e",
+  "wash": 0.5,
+  "muffle_hz": 700,
+  "bar": "#8fd8ff",
+  "bar_low": "#ff6a55",
+  "low_at": 0.25,
+  "bar_back": "#00000080",
+  "bar_size": [150, 8]
+}

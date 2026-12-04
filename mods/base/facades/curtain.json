@@ -1,0 +1,21 @@
+{
+  "name": "Curtain wall",
+  "pattern": "plain",
+  "window": {
+    "width": 1.0,
+    "height": 0.76,
+    "sill": 0.2,
+    "bars": "frame",
+    "ledge": false
+  },
+  "glass": "#5f8c98",
+  "lit": 0.3,
+  "floor_height": 3.6,
+  "window_spacing": 1.8,
+  "suits": {
+    "height": [
+      28,
+      400
+    ]
+  }
+}

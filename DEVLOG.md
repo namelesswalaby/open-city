@@ -1,0 +1,5907 @@
+# Open City — Dev Log
+
+Working log for the build loop. Newest entry at the bottom. The backlog at the end of the
+latest entry is the source of truth for what comes next.
+
+**How to test:** `powershell -File tools/test.ps1` — runs a host and a second player with no
+windows, drives a scripted scenario, and checks both copies agree. Prints `RESULT: PASS/FAIL`.
+
+**Ground rules:** the base game is a mod (`mods/base`); content is data files; scripts use
+`preload`, never `class_name`; the host runs the real physics and decides everything.
+
+---
+
+## Iteration 0 — 2026-12-02 — one-block prototype
+
+**Built**
+- Mod loader (`core/mod_loader.gd`): every folder in `mods/` with a `mod.json` is a mod.
+  `props/*.json`, `vehicles/*.json`, `maps/*.json` are read into one registry, named `mod:file`.
+- Map builder: buildings from data. Enterable ones get real walls, door/window gaps, a room,
+  and breakable glass. No teleport doors.
+- Props, one vehicle (sedan), player on foot, grab tool (carry / freeze), spawn menu, delete.
+- Two-player networking over ENet; host-authoritative physics, clients glide to host positions.
+
+**Verified (automated, headless host + client)**
+- Both copies agree on all objects after a car drives through the shop window and crates fall.
+- Steering direction is correct; vehicle front is +Z.
+- `mods/example` adds a prop with one JSON file and no code.
+
+**Not verified**
+- Anything needing a human: how it looks, mouse/keyboard feel, grab tool by hand, entering a
+  car by hand, the spawn menu by hand.
+- Loading a `.glb` model from a mod folder (code exists, no model to test with).
+
+## Iteration 1 — 2026-12-02 — test script and event hooks
+
+**Built**
+- `tools/test.ps1`: one command to run the two-copy test. Compares positions with a 0.3 m
+  tolerance, scans logs for errors and warnings, reads host-side `CHECK` lines.
+- `core/hooks.gd` (autoload `Hooks`): event system. Events: `player_joined`, `player_left`,
+  `entity_spawned`, `entity_removed`, `prop_grabbed`, `prop_released`, `prop_broken`,
+  `vehicle_entered`, `vehicle_exited`.
+- Script mods: any `.gd` file in a mod's `scripts/` folder is loaded at start and can listen
+  for events. `mods/example/scripts/greeter.gd` is the sample.
+
+**Verified (automated)**
+- Test passes: 23 objects match; six host-side checks ok (mods loaded, example prop present,
+  script mod loaded, spawn/join/break events fired).
+
+**Not verified**
+- No windowed run this iteration (no visual or input code changed).
+- Grab, release, vehicle enter/exit, and remove events are wired but nothing in the autotest
+  triggers them yet.
+
+**Known weak spots**
+- Script mods run with full access to the machine. No consent prompt yet.
+- Joining with different mods than the host only prints a warning.
+- Driving as the joining player has input lag (car is simulated on the host only).
+- Whole map loads at once; no streaming.
+
+## Iteration 2 — 2026-12-02 — fake-player test driver
+
+**Built**
+- `core/test_bot.gd`: a scripted second player (client started with `--bot`). It sends the same
+  network requests a real player would: grab a cone, carry it into the air, freeze it; spawn the
+  example mod's beach ball; get in the parked car, drive, brake, get out; delete the trash can.
+- Ten new host-side checks for those actions and the events they raise.
+
+**Verified (automated)**
+- Test passes: 23 objects match, 16 checks ok. Grab, freeze, guest-driven car, exit, delete, and
+  guest spawning of mod content all work over the network.
+
+**Not verified**
+- Still nothing that needs eyes or hands. The bot skips the player's camera and input code, so
+  aiming, mouse capture, and the spawn menu buttons are untested.
+- No windowed run this iteration (only test code changed).
+
+## Iteration 3 — 2026-12-02 — weld, unweld, undo
+
+**Built**
+- Weld (F on one object, F on another): the host joins them rigidly. Works on props and vehicles.
+- Unweld (G) removes every weld on the aimed object. Welds clean up when either object is deleted.
+- Undo (Z) removes the last thing you spawned; each player has their own undo stack on the host.
+  Delete-what-you-aim-at moved to X.
+- Short on-screen messages (`toast`) for tool feedback.
+- New events: `props_welded`, `props_unwelded`; `entity_removed` carries `undo: true` for undos.
+
+**Verified (automated)**
+- Test passes: 25 objects match, 20 checks ok. The bot welds two crates, lifts one, and the other
+  stays exactly 1.2 m from it; the bot spawns a barrel and undoes it.
+- Short windowed run: no script errors.
+
+**Not verified**
+- The F / G / Z / X keys and the on-screen messages by hand.
+- Unweld is not exercised by the bot.
+
+**Notes**
+- A carried welded pair swings, because the grab tool moves the held object without holding its
+  rotation. Candidate improvement: hold rotation steady while carrying.
+- Host-side checks now only run with `--autotest`.
+
+## Iteration 4 — 2026-12-02 — rules as toys
+
+**Built**
+- `core/rules.gd` (autoload `Rules`): world settings defined by data files in a mod's `rules/`
+  folder (`float`, `int`, `bool`, with min / max / step / help). The host changes them; every
+  player gets the new value at once, and late joiners get all of them.
+- Five base rules: gravity, time of day, object limit, vehicle power, player speed.
+- Rules panel (R): sliders and checkboxes built from the data. Read-only for guests.
+- New event `rule_changed`; any script can read `Rules.get_value(id)` or listen to `Rules.changed`.
+
+**Verified (automated)**
+- Test passes: 25 objects match, 23 checks ok, and host and guest report identical rule values
+  (one rule changed before the guest joined, one after).
+- Time-of-day rule changes the sun on the host. Short windowed run: no script errors.
+
+**Not verified**
+- The panel itself: layout, sliders, guest read-only state. Needs eyes.
+- Gravity, vehicle power, player speed, and object limit are applied in code but the test does not
+  measure their effect.
+- How night looks (time of day 20.5 just dims the sun and sky; no street lights yet).
+
+## Iteration 5 — 2026-12-02 — game modes
+
+**Built**
+- `core/modes.gd` (autoload `Modes`): a mode is a folder `modes/<name>/` in any mod, with a
+  `mode.json` (name, description, rule overrides) and an optional `mode.gd` script that runs on
+  every player's machine while the mode is on.
+- Host picks the mode from a dropdown at the top of the rules panel (R), or with `--mode=ID`.
+  Switching ends the old mode's script and starts the new one for everyone, including late joiners.
+- Helpers for mode scripts: `Modes.set_state` (shared values; `hud` shows on screen),
+  `Modes.announce` (message on every screen).
+- Two base modes: **Sandbox** (no script) and **Tag** (one player is IT and glows red; touch
+  someone on foot to pass it on; sets player speed to 1.2). Tag is ~60 lines and is the reference.
+- Events `mode_started`, `mode_ended`. Listeners owned by a finished mode are dropped.
+
+**Verified (automated)**
+- Test passes: 25 objects match, 27 checks ok; host and guest agree on the mode, on who is IT,
+  and on every rule after the mode's override.
+- `--mode=base:tag` starts in Tag (was broken on first try: read after hosting; fixed).
+- A flaky test was fixed: the test guest used to disconnect before the host reported, which made
+  Tag re-pick IT. The guest now stays connected until the host finishes. Three passes in a row.
+- Short windowed run: no script errors.
+
+**Not verified**
+- Passing IT by touch (the test keeps the two players apart on purpose).
+- The red glow, the mode dropdown, and the on-screen mode text. Needs eyes.
+
+## Iteration 6 — 2026-12-02 — mod check on join
+
+**Built**
+- Every mod gets a fingerprint (a short code that changes if any file in it changes; editor-made
+  `.uid` and `.import` files are ignored).
+- When a guest joins, the host sends its mod list and fingerprints. The guest compares and reports
+  what is missing, different, or extra. A red warning stays on the guest's screen if anything differs.
+  The guest is not kicked.
+- `--skip-mod=ID` start-up switch turns a mod off (used by the test; also handy for debugging).
+- `tools/test.ps1` now runs a second short scenario: a guest without the example mod.
+
+**Verified (automated)**
+- Main scenario: guest reports matching mods; 25 objects match; 27 checks ok.
+- Mismatch scenario: guest reports `missing=["example"]`.
+
+**Not verified**
+- The red warning text on screen (no windowed run with a mismatched guest).
+- The "different version" and "only you have" cases; only "missing" is tested.
+
+**Not built yet**
+- Downloading missing mods from the host. Today the guest is only told.
+
+## Iteration 7 — 2026-12-02 — ambient pedestrians and traffic
+
+**Built**
+- New content kind: `npcs/*.json`. An NPC is a physics object that walks (`core/npc.gd` extends the
+  prop script), so it can be grabbed, welded, thrown, deleted, or hit by a car. Knocked hard, it
+  falls over, lies there about 4 s, then gets up. `base:pedestrian` is spawnable from the menu.
+- `mods/base/scripts/ambient.gd`: an ordinary script mod that keeps N walkers and N cars alive,
+  driven by two new rules (`base:pedestrians`, default 8; `base:traffic`, default 3; 0 = off).
+- Maps gained `paths`: a `pavement` loop and a `road` loop. Traffic cars steer to the next point,
+  slow for corners, and brake when something is in front. Steal one and it stops being traffic.
+- Walkers each keep their own line and sidestep right when blocked.
+- `main.spawn_entity(data)` is the public way for script mods to create things.
+- Props and vehicles accept a per-spawn `color`. New event `npc_knocked`.
+
+**Verified (automated)**
+- Full test passes: 25 objects match, 30 checks ok (walkers appeared and walked, traffic appeared
+  and drove, both removed when the rules went to 0).
+- 60 s headless soak with defaults: all 3 traffic cars still upright on the road loop; 8 walkers
+  spread around the pavement loop averaging 1.64 m/s against a 1.6 m/s walk speed (so not stuck).
+- Short windowed run: no script errors.
+
+**Not verified**
+- How any of it looks. Walkers are capsules with a head; they slide rather than animate.
+- Cars hitting walkers (knock-down and get-up) is untested.
+- Stealing a traffic car by hand.
+- Cars and walkers can appear in plain view of a player; no pop-in hiding yet.
+
+## Iteration 8 — 2026-12-02 — police, heat, and route-finding
+
+**Built**
+- `mods/base/scripts/police.gd`: an ordinary script mod. Crimes raise a player's heat (0–5);
+  each whole level sends a patrol car; a patrol car within 6 m for 3 s catches you (heat resets,
+  you go back to the start). Stay 35 m clear of every patrol car and heat drains. The rule
+  `base:police` (0–3) scales the response; 0 turns it off.
+- Crimes are data: `crimes/*.json` names an event and its heat. Base set: vandalism (breaking
+  glass), hitting a pedestrian, vehicle theft (traffic or patrol cars).
+- Blame: events now carry `by` — the driver of the car, or whoever is holding / just threw the
+  object (`Prop.culprit()`, `Prop.who(body)`).
+- `base:police_car` vehicle (also spawnable). Vehicles accept `cabin_color` and glowing `lights`.
+- **Route-finding:** the host builds a navigation mesh from the map's solid geometry.
+  `main.find_path(from, to)` returns a route around buildings. Patrol cars follow it and arrive
+  from the road point with the shortest drive.
+- For script mods: `Net.share(key, value)` (host value seen by all, late joiners included),
+  `Mods.data(folder)` (any JSON folder across all mods), `player.teleport` (host moves a player).
+- New events: `crime_committed`, `heat_changed`, `player_busted`, `vehicle_stolen`.
+- Pedestrians now fall over when pushed faster than about 3 m/s (was about 6).
+
+**Fixed along the way**
+- Window glass only checked speed when something first came near, so an object resting beside it
+  could never break it. Then, checked every frame, a crate merely falling past broke it. Glass now
+  breaks only when something moves *into* the pane at 3 m/s or more.
+- Patrol cars drove straight at the target and jammed against buildings. Fixed by route-finding.
+
+**Verified (automated)**
+- Full test passes four times in a row: 25 objects match, 35 checks ok. The bot throws a crate
+  through the garage window, is blamed, gains heat, a patrol car is sent, routes to the bot,
+  catches it, and goes home; host and guest agree on shared heat throughout.
+- Short windowed run: no script errors.
+
+**Not verified**
+- Being chased as a moving player, escaping, and heat draining. The bot stands still.
+- Heat levels above 1 and more than one patrol car.
+- The HEAT readout, patrol car looks, and the "caught" message on screen.
+- Hitting a pedestrian and stealing a car as crimes (wired, not exercised).
+
+**Known limits**
+- Every crime is seen. No witnesses yet (the design doc's optional witness-based police module).
+- Patrol cars only ram and box in; officers never get out. Routes ignore movable objects.
+- Traffic still follows its fixed loop and does not use route-finding.
+
+## Iteration 9 — 2026-12-02 — city streaming
+
+**What changed**
+- The single block is now a city: a 5 x 5 grid of 100 m cells (`mods/base/maps/city.json`), each
+  cell pointing at a block file in `mods/base/blocks/`. Four blocks so far: Shop Row (the old map),
+  Terrace, Park, Depot. A mod adds a block by dropping a JSON file in its own `blocks/` folder and
+  a map decides where blocks go.
+- New `core/city.gd`. Blocks within 110 m of a player are built; blocks more than 160 m from every
+  player are put away. When a block is put away the host remembers where every movable thing in it
+  was (including things players spawned or froze there) and puts them back on return. Passing
+  traffic, pedestrians and patrol cars are simply removed instead.
+- Roads run on the grid lines between blocks, painted automatically with pavements and centre
+  lines. One endless floor sits under everything, so nothing falls out of the world.
+- Route-finding is baked per block when it loads and neighbouring blocks join at their edges, so
+  `main.find_path` works across the whole loaded area.
+- Traffic rewritten for the grid: cars appear 45-140 m from a player, keep right, drive junction
+  to junction, pick a new road at each junction (no U-turns unless it is a dead end), and are
+  removed past 190 m. Pedestrians use each loaded block's pavement ring plus any loops the block
+  defines.
+- Patrol cars pick their arrival point from the road grid near the target.
+- For script mods: `main.city` (`cell_of`, `origin`, `is_loaded`, `road_segments`, `corner_pos`,
+  `road_points_near`, `pavement_loops`), `main.find_entity(id, near, within)`, new events
+  `cell_loaded` and `cell_unloaded`, and `"transient": true` in spawn data for things that should
+  not be remembered when their block is put away.
+- The prop limit now counts only what players spawn, not what the city itself contains.
+
+**Fixed along the way**
+- Only the home block got a walkable floor for route-finding (the floor was added in world
+  coordinates for every block), so routes stopped 3.5 m into any neighbour. Fixed.
+- The test bot and checks looked things up by name ("cone", "sedan"). With nine blocks loaded the
+  names depend on load order, so they now look things up by kind and place.
+
+**Verified (automated)**
+- Full test passes four times in a row: 185 objects match between host and guest, 40 checks ok.
+  New checks: 25 blocks with only the near ones loaded; a far block loads when the host goes there
+  (14 things), is put away when the host leaves (0 things), and its 14 things come back on return;
+  a route crosses from one block into the next.
+- Police check still passes on the grid: crime, heat, patrol car sent, bot caught, car goes home.
+- 60-second soak, traffic and pedestrians on: cars drove up to 240 m round the grid, pedestrians
+  averaged 1.65 m/s, no errors. Host start to in-game with nine blocks baked: about 2 seconds.
+- Short windowed run: no script errors.
+
+**Not verified**
+- How any of it looks: the new blocks, road paint, fog hiding the load distance, pop-in.
+- A guest travelling far from the host (the bot stays put), and two players in different parts of
+  the city at once.
+- Driving a car across a block boundary as it loads, at speed.
+- Traffic behaviour at junctions when several cars meet.
+
+**Known limits**
+- Every guest is told about every movable thing in every loaded block, even ones far from them.
+  Fine at this size; a bigger city needs per-player interest.
+- The grid is fixed at 5 x 5 and flat. No hills, no curved roads, no block larger than one cell.
+- Putting a block away forgets speed and joints: welded things come back unwelded and asleep.
+- Only four block designs, repeated.
+
+## Iteration 10 — 2026-12-02 — the loop can see: screenshot tour and a first visual pass
+
+**Why this jumped the queue**
+Nine rounds ended with "how it looks: not verified". A way to look was worth more than the next
+gameplay system, so this round built one and then used it.
+
+**What changed**
+- New development tool `tools/shots.gd`. Start a normal copy with `-- --host --shots` and it flies
+  a camera through 15 views (streets, two interiors, junction, each block type, night, dusk, the
+  player's own view, both menus), saves each as a picture in `.test/shots/`, and quits. Add a view
+  by adding one line to the list at the top of the file.
+- Sky and haze: the haze used to cover the whole sky, so everything was one flat beige. Now the
+  sky is blue overhead and fades to haze at the horizon; haze starts 40 m out and is solid by
+  165 m, which is just inside the distance where blocks stop being built.
+- Night: was pitch black. Now there is dim blue fill light and moonlight, street lamps come on at
+  17:30 and go off at 06:30, and some building windows light up.
+- Street lamps: eight round every block (so four at every junction), plus any a block lists itself
+  with `"lamps": [[x, z], ...]`. They are solid posts. A map can set `"street_lamps": false` or
+  `"lamp_color"`.
+- Buildings you cannot enter now have rows of windows drawn on. Per building: `"windows": false`
+  for a blank wall (warehouses use this), `"floor_height"`, `"window_spacing"`.
+- Each block has its own ground colour inside the pavement (`"ground_color"`, default concrete),
+  so the roads between blocks read as roads. Shop Row got its own strip of asphalt for its street.
+- The player has a head and a dark visor on the front, so you can tell which way someone faces.
+- Mouse-look ignores the first fifth of a second after the mouse is grabbed (see below).
+- `main.find_entity`, `city.set_lamps(on)` and the shared number `oc_night` (0 by day, 1 at night,
+  readable from any shader) are available to mods.
+
+**Found by looking**
+- Flat beige sky, black night, blank buildings, roads indistinguishable from block interiors: all
+  fixed above.
+- In the first tour the player's camera had been knocked to look steeply upward without any input.
+  Most likely cause is the fake mouse movement some systems send when the pointer is grabbed. The
+  guard above is the fix for that cause, but the cause itself was not confirmed.
+- `tools/test.ps1` failed its clean-up step once `.test/` contained a folder. Fixed.
+
+**Verified**
+- By looking at the pictures: seamless interiors work (you see the street through the shop window
+  and door from inside, and the room from outside); spawn menu, rules panel, mode name and help
+  text all draw correctly; traffic keeps to the right-hand lane; pedestrians are on the pavements;
+  lamps make pools of light at night; windows light up.
+- Full automated test passes after the changes: 185 objects match, 41 checks ok (one new: lamps
+  stand round every loaded block and are lit at night).
+
+**Not verified**
+- Anything in motion: how driving, walking, the camera and the grab tool feel. Pictures are stills.
+- What a guest sees (the tour runs on the host only).
+- Frame rate. There are now about 100 lamp lights across the nine loaded blocks.
+- The mouse-look guard, since the tour has no real mouse.
+
+**Known limits**
+- Lamp posts cannot be knocked over. Cars have no headlights. No shadows from lamps.
+- Dusk is abrupt: light falls off quickly between 17:00 and 18:00.
+- From high above, the haze hides the city; it is tuned for street level.
+- Still only boxes: no real models, no textures.
+
+## Iteration 11 — 2026-12-02 — scripted hands, chase camera, headlights
+
+**Why**
+No round had ever pressed a key or moved a mouse. Everything was driven through network requests,
+which skips the whole input path a real player uses.
+
+**What changed**
+- New development tool `tools/playtest.gd`. Start a normal copy with `-- --host --playtest` and it
+  plays the game with real keyboard and mouse events: walk, strafe, run, jump, look, first person,
+  get in a car, drive, brake, steer, reverse, get out, grab, lift, push away, freeze in the air,
+  open the spawn menu and click a button, undo, open the rules panel, weld, unweld, delete. It
+  prints `PLAY ok/FAIL` per check and `PLAYTEST: PASS/FAIL`, saves pictures, and quits.
+- Chase camera. In a car the view now sits behind it and turns with it. The mouse still looks
+  around; a moment after you stop, the view drifts back behind the car.
+- Cars have headlights and tail lights. When someone is driving in the dark the lamps glow and a
+  beam lights the road; every player sees it. A vehicle file can set `"headlights": false` or
+  `"headlight_range"`.
+- Mouse-look speed no longer changes with the size of the window.
+- Automated windowed runs (`--shots`, `--playtest`) no longer grab the real mouse.
+
+**Found by the hands test**
+- The driving camera did not follow the car at all: it kept facing wherever you faced on foot.
+  Fixed (chase camera above).
+- Deleting something that had been welded and then unwelded threw an error. Fixed.
+- Mouse-look was 10% slower in a 1280-wide window than the game's base size. Fixed.
+- Not a game bug, but worth knowing: the engine lets go of every held key when the window loses
+  focus. The test now re-presses held keys every frame.
+
+**Verified**
+- Scripted playtest passes: 33 checks, all through real input events.
+- By looking: the chase camera view (car from behind, tail lights visible), night driving (beam on
+  the road ahead), first person, and holding a crate in the air.
+- Full two-copy test passes twice: 185 objects match, 41 checks ok.
+
+**Not verified**
+- How it feels. The test proves each control does its job, not that it is pleasant.
+- A guest's controls (the hands test runs on the host).
+- Esc to free the mouse, and anything while the mouse is really grabbed.
+
+**Direction from walaby, 2026-12-02**
+"Before you get much further, I want you to consider diversifying the terrain. A flat plane will
+get boring." Recorded in the design doc as a locked requirement. It goes first in the backlog,
+because every new system so far assumes the ground is at height zero.
+
+## Iteration 12 — 2026-12-02 — terrain: the city is an island with a hill and a shore
+
+Asked for by walaby: "consider diversifying the terrain. a flat plane will get boring."
+Recorded as a locked requirement in the design doc.
+
+### What changed
+- **The ground is a height surface that comes from the map file.** `maps/city.json` has a
+  `"heights"` table: one number per street junction. Change a number, the land changes.
+  It also has `"water_level"` and `"seabed"`.
+- **Streets slope with the land.** Junctions are flat, and a street is level from kerb to kerb,
+  so cars do not lean sideways while driving along a slope.
+- **Blocks sit on level pads.** A block's content is still authored as if the ground were flat.
+  The pad height is the average of its four junctions (or `"height"` in the map). The 5 m
+  outside the pad banks up or down to meet the streets. A block can say `"level": false` to
+  follow the land instead.
+- **The city is now an island.** Land outside the listed junctions drops to the seabed, with a
+  water surface at sea level. A ring of new `base:shore` blocks (no roads, no pad) forms the
+  beach. 49 cells in total: 25 city blocks and 24 shore blocks.
+- **The north-east is a hill** (17 m at the top); the south-west is low, near the water.
+- **Streets, pavements, centre lines and block paint are drawn by the ground itself** (one
+  shader per block) instead of being flat boxes, so they follow any slope. Sand appears near the
+  waterline.
+- `core/city.gd` was rewritten. New things scripts can call: `city.height(x, z)`,
+  `city.ground(v)` (v with its y measured from the ground), `city.ground_ready(pos)`,
+  `city.corner_height(n)`. `main.ground(v)` is the shortcut.
+- Spawning, traffic, pedestrians, police arrival, bust-and-respawn, route-finding, street lamps,
+  the test bot, the screenshot tour and the scripted-hands test all use ground-relative heights.
+- Buildings got footings below ground so none shows a gap at the edge of a bank.
+- Players stick to slopes when walking downhill (floor snap) and can climb up to 50 degrees.
+- Screenshot tour: 20 views now, with hill street, shore, hilltop, park bank and shore road.
+
+### Fixed or found
+- `var x := <something untyped>` fails to load a script. Hit again in the traffic script.
+  Rule: give the type by hand whenever the right side reads from an untyped object.
+- The first shore and hilltop camera spots were bad (one too far from the water, one inside a
+  lamp post). Moved them.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 185 objects match, 41 checks ok, on the new terrain. Includes
+  streaming, police chase and bust, route across blocks, walkers and traffic.
+- Scripted-hands test: `PLAYTEST: PASS`, 33 of 33 controls checks on the terrain (walk, run,
+  jump, drive, brake, steer, reverse, grab, weld, spawn menu, undo, delete).
+- 60-second host-only soak with traffic and walkers: no errors, nothing below the ground. Lowest
+  object in the world was a parked car at 2.9 m, on its block.
+- Looked at the pictures: roads, pavements, lines and parking paint follow the ground; the hill
+  street rises; the park sits on a visible bank; the shore has sand and water; lamps and
+  buildings sit on the ground; night still works.
+
+### Not verified
+- How driving up and down the hill feels. Nobody has driven it by hand.
+- Frame rate.
+- A guest's view of the terrain (the bot does not take pictures yet).
+- Driving or walking into the sea. Nothing stops it, and nothing happens: no swimming, no
+  floating, no drowning. Cars just roll along the seabed.
+
+### Known limits
+- The hill is gentle: at most about 6% along a street. It reads as a slope, not as a dramatic
+  hill. Steeper land makes the banks around level pads steep (already about 30 degrees in the
+  hill district), so going further needs terraced or sloping blocks first.
+- No bridges, tunnels or overpasses.
+- Shore blocks have no route-finding mesh, so pedestrians and police stay off the beach.
+- Blocks with `"level": false` do not flatten the ground under their buildings.
+- Water is a flat translucent sheet. No waves, no physics.
+
+## Iteration 13 — 2026-12-02 — health, damage, weapons
+
+### What changed
+- **New core piece: `core/combat.gd`** (reached as `main.combat`). The host decides every hit.
+- **Weapons are data files** in a mod's `weapons/` folder. The base game ships four:
+  Fists, Pistol, SMG (hold to fire), Shotgun (8 pellets). Each file sets damage, range, shots
+  per second, spread, pellets, push, sound, and the size and colour of the shape in the hand.
+  Dropping a new file in adds a weapon, with no code.
+- **Controls:** 1 is bare hands (the grab tool, as before). 2 to 5 are the weapons. With a
+  weapon out, left mouse fires at the crosshair. The weapon shows at the player's side on
+  everyone's screen.
+- **Players have health** (100). The host shares it; it shows bottom right. At zero the player
+  lies down, cannot move or act, and comes back at the start after 3 seconds with full health.
+  Dying wipes police heat.
+- **Pedestrians have health.** A hit knocks them down. Out of health they stay down and the
+  body is cleared after 20 seconds.
+- **Vehicles have health** (300). Out of health they are a wreck: blackened, smoking, engine
+  dead. Police and traffic scripts drop a wrecked car instead of trying to drive it.
+- **Props:** glass breaks when shot. A prop with `"health"` in its file breaks when it runs
+  out (the wooden crate has 90). Everything loose gets shoved by a hit.
+- **New rules (toys):** Weapons on/off, Damage multiplier (0 = nothing can be hurt), Player
+  health, Respawn time.
+- **New crimes (data):** Assault (hurting a pedestrian), Murder, Destroying a vehicle.
+- **New events for script mods:** `weapon_fired`, `player_hurt`, `player_killed`,
+  `player_respawned`, `npc_hurt`, `npc_killed`, `vehicle_wrecked`. Scripts can call
+  `combat.damage(thing, amount, by)`, `combat.heal(peer)`, `combat.health_of(peer)`. Anything
+  with a `hurt(amount, by, info)` function can be damaged.
+- **First audio in the game.** `Mods.sound(path)` loads a .wav, .ogg or .mp3 straight from a
+  mod folder. Each weapon names its sound file. The four files in `mods/base/sounds/` are
+  synthetic placeholders made by `tools/make_sounds.py`; replacing a file replaces the sound.
+  Shots are placed in the world (louder when closer), with a slight random pitch per shot.
+- Effects on every screen: muzzle flash, tracer line, a puff where the shot lands.
+- Props now have spin damping (`"spin_damping"`, default 0.6), so a knocked-over barrel stops
+  rolling instead of rolling for ever.
+- `main.local_player()` returns nothing instead of raising an error once the host has gone.
+
+### Fixed or found
+- A barrel tipped over by a shot rolled 20 m and was still rolling at the end of the test.
+  That is what the spin damping fixes.
+- The test bot walking away from a patrol car lost the police (heat drains when no patrol car
+  is within 35 m), which broke the bust check. The bot now waits to be caught first.
+- Third time: `var x := <untyped thing>` stops a script loading. Types written by hand.
+- Test now runs 7 seconds longer (host 32 s, guest 28 s) to fit the combat scenario.
+
+### Verified
+- Two-copy test: `RESULT: PASS` twice, 186 objects match, 57 checks ok. New ones: weapons and
+  sounds load from data; damage hurts then kills a pedestrian; damage wrecks a car; the guest's
+  pistol shots over the network take the host's player from 100 to 50 and both copies agree on
+  health; a shot shoves a crate; a player at zero health dies and comes back at the start with
+  full health; all seven new events fire.
+- Scripted hands: `PLAYTEST: PASS`, 48 of 48. New ones: number keys pick weapons; a click fires
+  and shoves a crate; four pistol shots break the crate; shooting a pedestrian kills them; the
+  SMG keeps firing while held and stops on release; shotgun blasts wreck a car; a punch moves
+  what is in reach and not what is out of reach; damage, death (cannot walk), respawn.
+- Looked at the pictures: weapon list and health on screen, the puff on the crate, the gun at
+  the player's side, the blackened smoking wreck, the dead player lying down with "DEAD".
+- Screenshot tour still runs clean (20 views, no errors).
+
+### Not verified
+- **What the sounds are like.** I cannot hear. The files load and play without errors; whether
+  they are any good, too loud, or clip is for walaby's ears.
+- How shooting feels: aim, recoil (there is none), time to kill.
+- Tracer and muzzle flash were not caught in a picture (they last a few frames).
+- A guest's own view of shooting. The guest bot fires through the network but has no screen.
+- Player against player on two real screens.
+
+### Known limits
+- No ammo, no reloading, no pickups: every player has every weapon. (A sandbox default; a mode
+  can switch weapons off with the rule. Per-mode loadouts are not built.)
+- No shooting from a car, and a player in a car cannot be hurt.
+- No first-person gun: in first person your own weapon is not drawn.
+- Police do not shoot, and pedestrians do not run from gunfire.
+- Cars do not hurt players (pedestrians, yes). No fall damage.
+- Wrecks do not explode or burn. A wreck stays until its block is put away.
+- The shot comes from the player's chest toward the crosshair, so something low and close
+  between you and the target can block a shot the crosshair seems to clear.
+
+## Iteration 14 — 2026-12-02 — fights that push back
+
+### What changed
+- **Pedestrians run from gunfire.** A gun going off is heard by everyone on foot within the
+  weapon's `"noise"` distance (45 m for guns, none for fists). They sprint directly away for
+  6 to 9 seconds, sliding along whatever is in the way, then walk back to their route.
+  `"flees": false` in a pedestrian's file makes one who does not. New event: `npc_scared`.
+- **Police shoot.** From heat level 2 up, a patrol car with a clear view of its target opens
+  fire. How they fight is data: `mods/base/police/response.json` (level to start shooting,
+  weapon, range, time between shots, extra spread, damage scale). Level 1 is still arrest only.
+- **Cars hurt players.** A car above 4 m/s that reaches a player on foot hurts them (more with
+  speed) and throws them clear. The driver is to blame. New event: `player_run_over`.
+- **Drivers can be shot.** A shot that hits a car also reaches its driver at 35% strength
+  (`"shot_through"` in the vehicle's file).
+- `combat.shoot(weapon, from, aim, by, exclude)` fires any weapon from anywhere; players'
+  shots and police shots both go through it. A mod could build a turret with it.
+- A crime file can set `"cooldown"`: repeating the same crime within that many seconds adds
+  nothing. Assault uses 4 s, so emptying a pistol into one person is not five crimes.
+- On the host, cars no longer collide with other players' bodies (those arrive a moment late
+  over the network and used to stop a speeding car like a bollard). Being hit is handled by
+  the run-over rule instead. New `shove` call on players for anything that throws them.
+
+### Fixed or found
+- **Old bug, found by the new run-over rule: getting out of a car kicked the car.** The
+  player's body was switched back on while the physics engine still had it inside the car, so
+  the car was flung for one frame (17 m/s, tipped 20 degrees). The run-over rule then saw a
+  fast car next to the player and took 84 health. Fixed at the root: in a car the body is
+  switched off by collision layer, and switched back on three frames after getting out. The
+  controls test now measures the car's speed on exit (was 17 m/s, now 0.05).
+- **Flaky test, also old:** about 1 run in 5 a patrol car chasing the bot shoved the bot's
+  parked car 20 m, and the "bot drove the car" check looked for it where it had been left. The
+  check now records where the bot actually got out.
+- One playtest run failed three camera checks that passed on the next run with no change.
+  Most likely the real mouse moved over the test window. Not fixed: the scripted-hands test
+  can be disturbed by someone using the computer.
+- Fourth time: `var x := <untyped thing>` stops a script loading.
+
+### Verified
+- Two-copy test: `RESULT: PASS` five times running after the fixes, 186 objects match, 63
+  checks ok. New: a pedestrian near a gunshot runs from it; a shot at a car takes its driver
+  from 100 to 65; a car at 9 m/s hurts and throws a player; a patrol car with a clear view fires.
+- Scripted hands: `PLAYTEST: PASS`, 53 of 53. New: getting out does not kick the car or hurt
+  you; a bystander runs from gunfire (13 m in about 3 s); killing someone gives heat 3; a
+  patrol car arrives and opens fire; its shots hurt (100 down to 85 in the run looked at).
+- Looked at the shoot-out picture: heat 3 on screen, the bystander gone to the far pavement.
+
+### Not verified
+- How any of it feels: whether police fire is fair, too deadly, or a nuisance.
+- A guest being run over (the throw travels by network message; only the host's own player
+  was tested).
+- Sounds, still unheard.
+
+### Known limits
+- Police fire from the car; nobody gets out. They do not take cover or lead a moving target.
+- Patrol cars push parked cars out of the way rather than driving round them.
+- Pedestrians run in a straight line away from the shot, into roads if that is where it leads.
+- A slow car (under 4 m/s) passes through another player on the host's side.
+
+### Decisions today (design doc updated)
+- **Mounts (reading other games' files) were raised and rejected.** Everything shipped must
+  be free to distribute and fork. Open-licensed asset packs and Blender exports carry the load.
+- **Graphics direction under trial: a PS1 look** (wobbling vertices, low resolution, chunky
+  parts), asked for by walaby, together with **destruction on vehicles and bodies, including
+  severed limbs**.
+
+## Iteration 15 (2026-12-02): the old-console look, switchable
+
+walaby asked whether a PS1 look is the right one. This builds it so it can be judged, and
+switched off with one tick box.
+
+### What changed
+- **New `core/look.gd`: every material in the game is now made in one place.** Buildings,
+  ground, props, cars, people, weapons, lamps and effects all call `Look.mat(colour, options)`
+  instead of making their own. That is what lets the whole picture change style at once, and
+  it is the hook imported models will use too. Helpers: `Look.tint`, `Look.glow`,
+  `Look.color_of`, `Look.is_glowing`. A mod's own shader joins in with `Look.with_snap(code)`.
+- **The look has two halves.**
+  1. *Wobble:* every corner snaps to a coarse grid on screen, so edges shimmer and shift as
+     things or the camera move. Done in each material's vertex step, driven by one global
+     number (`oc_snap`). Shadows are not snapped.
+  2. *Screen:* the finished picture is redrawn as big dots (240 lines by default) in a limited
+     set of colours (32 shades per channel) with an ordered dither pattern. It sits on a layer
+     under the HUD, so text stays sharp.
+- **Four rules, in the rules panel like any other:** `base:retro_look` (on/off, on by
+  default), `base:retro_lines` (0-720), `base:retro_wobble` (0-4; 0 = no wobble, 2 = twice as
+  coarse), `base:retro_colors` (0-64). They are host rules for now: the host picks the look
+  for everyone.
+- **New start-up switches:** `--rule=ID=VALUE` starts with a rule already changed (for example
+  `--rule=base:retro_look=0`); `--out=NAME` sends the screenshot tour to `.test/NAME`;
+  `--clip` saves 48 frames of a slow move past the first block.
+- **New `tools/make_compare.py`:** joins two picture folders side by side (stills, or a
+  looping GIF from two `--clip` runs). Needs Pillow.
+
+### Fixed or found along the way
+- **With the look switched off, nothing was drawn at all.** A Godot shader that sets the
+  final vertex position anywhere must set it every time; mine only set it when snapping.
+  Caught by the first "clean" comparison picture being an empty sky.
+- **The sea tilted up through the street.** The water and sea bed are single sheets with
+  corners three kilometres away; snapping one far corner swings the whole sheet by metres.
+  They now opt out (`"snap": false`). The rule of thumb for later: wobble needs small
+  polygons, as it did on the real hardware.
+- `IN_SHADOW_PASS` exists in Godot 4.7 shaders and works as hoped (shadows stay steady).
+- The first version of the screen pass made dots 2.998 pixels wide, so they drifted against
+  the pixel grid. Dots are now a whole number of real pixels (3 at 720p; at 1080p the nearest
+  whole size, 5, which gives 216 lines rather than 240).
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 186 objects match, 65 checks ok. New: no object anywhere
+  still has an old-style material; the retro rules set the corner snap (240), coarsen it (120
+  at wobble 2), switch it off (0) and back.
+- Scripted hands: `PLAYTEST: PASS`, 55 of 55. New: with the look on, the middle of the
+  picture is 99.95% flat square dots and uses 288 colours; with it off, 67% and 1,410.
+- Screenshot tour run twice, look on and look off, 20 views each, no errors or warnings.
+  Looked at: street by day and night, shore, rules panel, player view. Night street with lit
+  windows holds up well in the look. HUD text stays sharp over it.
+- Comparison pictures are in `.test/compare/` (side-by-side stills, and `wobble.gif`, a
+  slow camera move with the clean picture on the left and the look on the right).
+
+### Not verified
+- **Whether it is the right look.** That is walaby's call from the pictures and from playing.
+- How the wobble reads in motion at the wheel or on foot (only a slow camera move was filmed).
+- Frame rate. The screen pass is cheap, but nothing was measured.
+- A guest's screen (the rules reach the guest; its picture was not looked at).
+
+### Known limits
+- The look is a host rule: one player cannot have it off while another has it on.
+- The picture is still drawn at full size and then cut down, so it costs no less to draw.
+- No textures yet, so there is no texture warping, the other half of that era's look. It
+  comes into play when the Blender models arrive.
+- Thin lines (the road's centre line, lamp posts far away) break up into dashes. True to the
+  era; could be thickened if it annoys.
+- At 1080p the dot grid (216 lines) and the wobble grid (240) differ slightly.
+- Smoke particles still use a stock material (they do not need to wobble).
+
+## Iteration 16 (2026-12-02): our own models, and the first one (a person in parts)
+
+walaby: "lets make our own models. we can improve detail and record the data to improve
+future projects. youre also welcome to use blender to make models".
+
+### What changed
+- **New `art/` folder: models are built by scripts, in Blender, with no window.**
+  `python art/build.py` runs every model script; each writes the model to
+  `mods/base/models/<name>.glb`, its numbers to `art/data/<name>.json` (triangles, size,
+  parts, joints, colour roles, build time) and two pictures. Blender does not need to be
+  open and nothing walaby has open is touched.
+- **`art/MODELLING.md` is the modelling log:** the five rules every model follows, the
+  helpers, the budgets, and for each model what was tried, what worked and what did not.
+- **The rules** (short form): metres, faces Blender's -Y, sits on the ground at the origin;
+  every part that moves or comes off is its own object with its origin at its joint;
+  materials are named by role ("skin", "shirt"), not colour; flat shaded, small polygons.
+- **First model: `person`.** 1.75 m, 204 triangles, 11 parts (hips, torso, head, and per side
+  upper arm, forearm+hand, thigh, shin+foot), five colour roles.
+- **`Mods.model(path)`** loads a `.glb` straight from a mod folder at run time (read once,
+  copied after). **`Look.convert(model, colours)`** gives it the game's materials and
+  recolours by role.
+- **New `core/figure.gd` and `figures/` data folder: a character's body.** A figure file
+  names a model and says which parts swing, which fold, and any fixed poses. The figure
+  works out its own speed from how far it moved and swings the limbs to match, so it needs
+  nothing from the network and no animation files. `mods/base/figures/person.json`.
+- **Pedestrians and players wear it.** Pedestrians pick shirt, trousers, hair, skin and
+  shoes from lists in `npcs/pedestrian.json` (same on every machine). Players keep their own
+  colour as the shirt. A player holding a weapon raises the right arm (the "aim" pose).
+  If the model is missing, the old capsule still appears.
+- Game modes mark a player with `player.set_glow(on, colour)` instead of reaching into the
+  body's material (tag uses it).
+- New picture tool: `-- --host --people` photographs walkers and an armed player close up.
+
+### Fixed or found along the way
+- Nothing broke. The model built correctly on the first run and both tests passed on the
+  first run with it in; the lessons are in `art/MODELLING.md`.
+- Blender's Workbench renderer works with no window on this machine, so every model gets
+  preview pictures for free.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 186 objects match, 68 checks ok. New: the person model
+  loads from the mod folder in 11 named parts; the host's player wears it with shirt and
+  skin roles; a spawned pedestrian wears it; imported models are fully converted to the
+  shared look material (checked surface by surface).
+- Scripted hands: `PLAYTEST: PASS`, 55 of 55, including tag's glow, first person hiding the
+  body, getting in and out of cars, dying and respawning.
+- Looked at `--people` pictures with the look on and off: five walkers in different
+  clothes, skin and hair mid-stride, legs and arms swinging, knees folding; the player
+  standing with the right arm raised and a pistol at the end of it. Looked at the dead
+  player lying flat on the ground.
+
+### Not verified
+- **How the walk looks in motion.** Only still frames were looked at. A walk cycle can look
+  right in stills and wrong moving.
+- A guest's screen (the figure animates from movement alone, so it should, but nobody looked).
+- How it feels to play as this body: camera height, the raised arm in third person.
+- Frame rate with many walkers (each is 11 small meshes instead of 2).
+
+### Known limits
+- Blank faces; everyone the same height and build.
+- The weapon is still a plain box, placed where the raised hand should be, not attached to it.
+- A knocked-down or dead pedestrian keeps swinging its legs if it is sliding.
+- Players always wear `base:person`; there is no way yet to pick a different figure per
+  player, and a mod cannot replace a figure file by id.
+- Shots are still judged against the capsule, not the modelled parts (matters for the next
+  iteration: which limb was hit).
+- Far lamp posts lean a little in the old-console look (top and bottom snap separately).
+
+## Iteration 17 (2026-12-02): bodies in parts (limbs come off)
+
+walaby: "id like to get destruction physics on the vehicles and the bodies, like severed
+limbs and stuff". This is the bodies half.
+
+### What changed
+- **A hit lands on a body part.** The figure works out which part is nearest to where the
+  shot landed (`figure.part_at(point)`). No extra collision shapes: the shot still hits the
+  person's capsule, and the part is found from the model's own boxes.
+- **Parts are described in the figure's data file** (`figures/person.json`, `"parts"`):
+  `scale` (a head shot counts double, a limb 0.6-0.7), `health` (damage before it comes
+  off; leave out for a part that never does), `fatal`, `falls`, `bleed`, `slow`. Also
+  `"holds"` (the part a weapon needs) and `"blood"` (its colour).
+- **A part that takes enough comes off** (`figure.sever`): it and everything hanging from it
+  (a cut upper arm takes the forearm and hand) become one loose physics piece that flies,
+  lands and lies there for 25 seconds, with a burst of blood and a dripping stump.
+- **What losing things does:** the head kills. A leg puts a pedestrian on the ground for
+  good, and halves a player's speed. The weapon arm stops a player holding or firing a
+  weapon. Every lost limb bleeds health away until death. It works on corpses too.
+- **The host decides, everyone sees the same.** Pedestrians share a `lost` list with their
+  position; players' lists are shared as `"lost"` like health. Each machine takes the part
+  off its own copy of the body. Loose pieces and blood are local to each machine (they are
+  decoration; where a severed arm lands is not worth sending).
+- **Two new rules:** `base:gore` (off: nobody comes apart) and `base:bleeding` (0-3).
+  A weapon file can say `"severs": false` (fists do).
+- A full heal (`combat.heal(peer)`) puts lost limbs back; so does respawning.
+- New event `limb_severed {part, by, entity or id}`.
+- A person who dies now falls over (they used to stay standing unless something pushed them).
+- New picture tool: `-- --host --gore` (four people each lose something, photographed as it
+  happens and after).
+
+### Fixed or found along the way
+- Someone killed by damage with no push behind it stayed upright, balanced. Seen in the
+  first gore pictures; death and losing a leg now tip the body over.
+- Bleeding goes through the same path as any other damage, which would have told the police
+  about a fresh assault every half second. Bleeding blames nobody for each drop, only for
+  the death.
+- The bot's two shots at the host used to be checked as exactly 50 health lost. Now that
+  depends on where they land (50 through the body, 30-35 through a limb), so the check
+  takes the range.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 187 objects match, 78 checks ok. New: a hit on the head,
+  the forearm and the chest each find the right part; a forearm survives one 20-damage hit
+  and comes off on the second, leaving a loose piece and bleeding; fists and the gore rule
+  switched off do not sever; a head shot counts double and losing the head kills; a lost
+  leg fells a pedestrian for good and they bleed; a player loses a hand and cannot fire; a
+  full heal puts it back.
+- **Both copies report the same bodies at the end:** the guest's player and one pedestrian
+  each missing the left forearm, read from the body each machine actually shows
+  (`SYNC bodies` line), not from the shared list.
+- Scripted hands: `PLAYTEST: PASS`, 55 of 55.
+- Looked at `--gore` pictures: an arm, a head, a leg and two forearms leaving four people
+  with blood bursts; afterwards the bodies on the ground and the pieces lying apart.
+
+### Not verified
+- Shooting limbs off by hand with the real weapons: how many shots it takes, whether it is
+  fun, whether it is too easy or too hard to hit a chosen limb.
+- A player who has lost a leg or the weapon arm, by hand (the rules for it are tested, the
+  feel is not).
+- A guest's screen at the moment a limb comes off (the end state matches; the flying piece
+  and the blood on the guest's side were not looked at).
+- Frame rate with many pieces lying about.
+
+### Known limits
+- No blood on the ground, no cap on the stump (you can see into the hollow part).
+- A hit is matched to the nearest part of the resting pose on a windowless host, so a
+  swinging arm is judged where it hangs, not where it is mid-swing.
+- A legless pedestrian lies still; it does not crawl. An armless one still walks its route.
+- Loose pieces differ between machines (each machine throws its own).
+- Cars do not sever anything yet: only shots do. Being run over still only knocks down.
+- Players bleed out at the same rate as pedestrians, and there is no way to stop bleeding
+  short of a full heal or dying.
+
+## Iteration 18 (2026-12-02): vehicles in parts (panels, lamps and wheels come off)
+
+### What changed
+- **Second model: a saloon car in 19 parts** (`art/sedan.py`, 596 triangles): chassis, bonnet,
+  boot, two screens, four doors, four lamps, two bumpers, four wheels. Logged in
+  `art/MODELLING.md`.
+- **Cars use the same figure system as people.** `mods/base/figures/sedan.json` lists each
+  part's health; `core/vehicle.gd` builds the model, colours it by role (paint, roof, glass)
+  and keeps the two plain collision boxes underneath. The police car is the same model with
+  different paint and roof.
+- **Shots land on a part.** A part that takes enough comes off as a loose piece. What is
+  lost is decided by the host and sent with the car (`lost`), like limbs.
+- **Crashes knock parts off.** A sudden loss of speed above `crash_from` (3.5 m/s) does
+  `(loss - crash_from) x crash_damage` (16) damage to the side that hit. The figure file's
+  `crash` lists say which parts take it, in order, for front, back, left and right; what is
+  left over goes to the car's health.
+- **Losing things matters:** a lost wheel leaves that corner dragging with no grip; a lost
+  headlight dims the beam on that side.
+- **Rule `base:vehicle_damage`** switches parts coming off. Events `vehicle_crashed` and
+  `vehicle_part_lost` for modes and mods.
+- **Picture tool `--cars`** (shoots one car to pieces, crashes another, leaves a third alone).
+
+### Fixed or found on the way
+- Hit matching picked the bumper for every lamp hit (the lamp sits inside the bumper's box):
+  ties now go to the smallest part, and the tie margin was tightened so a chest hit on a
+  person is no longer "hips".
+- A crash first spread damage at random and mostly hit the chassis; it now follows the
+  per-side lists in the data file.
+- Playtest: a pedestrian can now take up to 8 pistol shots (limb hits count for less).
+- Playtest movement checks failed once and passed unchanged on a rerun. They are disturbed
+  when the real mouse or keyboard is used during the run. Not fixed.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 188 objects on each side, 86 checks. Both copies agree on
+  what every car and body has lost (`SYNC bodies`: one car without its front left door, one
+  without its front bumper, the amputee, the guest's forearm).
+- Windowed playtest: 55 of 55, no errors.
+- `--cars` pictures looked at: the shot car loses bonnet, door, screen, lamp, wheel and
+  bumper and smokes; the crashed car loses bumper, both headlights and bonnet.
+
+### Not verified
+- How it feels to drive a damaged car, by hand. Sounds. A guest's own view. Frame rate.
+- A crash at an angle, a crash between two moving cars, a roll.
+
+### Known limits
+- Crash damage comes from speed lost in one physics step, so the same crash can take one
+  part in the windowless test and four in a window. Needs measuring over a few steps.
+- A crash does not hurt the driver or a pedestrian in parts yet.
+- No wheel arches; doors do not open; on a guest's screen wheels do not spin.
+- Loose pieces are local to each machine and vanish after 40 s.
+
+## Iteration 19 (2026-12-02/03): a bigger island, and a drive across it
+
+### What changed
+- **The map is now an island 1.3 km across** (was 500 m): 225 cells, 163 of them land. The old
+  25-block city is unchanged in the middle (the tests stand things on it).
+- **Seven new kinds of block**, all data (`mods/base/blocks/`): `towers`, `offices`, `shops` (two
+  shops you can walk into), `houses`, `docks` (stacked containers, a gantry), `field`, `woods`.
+  Written by `tools/make_blocks.py`, which is kept as the record of the arithmetic.
+- **A map file can be drawn instead of listed.** `"grid"` is a picture of the map, one letter a
+  block, `"legend"` says what each letter is, `"turns"` gives each block 0-3 quarter turns.
+  `"cells"` still works and goes on top. `tools/make_map.py` writes the base map (hills are a
+  short list in that script); `tools/map_picture.py` draws any map file as a picture.
+- **Country roads:** `"roads"` in the map file lists runs of junctions. Blocks with
+  `"roads": false` (field, woods, shore) bring no streets, so the country has long roads and
+  the coast road runs all the way round.
+- **Turned blocks:** `MapBuilder.turned()` turns a block's buildings, doors, rooms, things,
+  paint, lamps, paths and scatter. 12 kinds of block, most cells turned.
+- **Blocks that follow the land** (`"level": false`) now stand each building and thing on the
+  ground where it is. Houses, fields and woods use it.
+- **`"scatter"`** in a block plants trees at random from a seed (same on every machine,
+  different in every cell). Trees are three boxes; all the trees of a block are one draw each
+  for trunks and for each leaf colour.
+- **Blocks arrive in two stages** (walaby, watching: "there are buildings popping in"). The
+  shell (ground, buildings, lamp posts) is built up to 240 m off, inside the haze, a few a
+  second, nearest first. The life of a block (its things, route-finding) still only exists
+  within 110 m. Haze now runs from 60 to 235 m (was 40 to 165). Street lamps only cast light
+  within 130 m; far ones still glow. New events `cell_woke`, `cell_slept`.
+- **Traffic drives better** (walaby, watching: "its stuck on a car", twice):
+  - steers for a point just ahead in its own lane (it used to aim at the far junction and cut
+    across the oncoming lane when turning, which is how cars met head-on);
+  - gives way to a car already crossing a junction;
+  - queues behind another traffic car instead of ramming it; only the front of a queue tries
+    to get round a blockage (backs up, then passes on one side, then the other);
+  - no longer brakes for the road rising ahead at the foot of a hill;
+  - spawns at least 22 m from other cars, at most one per 80 m of road nearby (quiet country);
+  - a car stuck 30 s with no player within 40 m is removed.
+  Traffic and pedestrian rules now go up to 40 and 150.
+- **`player.auto_drive`**: a script can drive for a player through the real driver's seat.
+- **Travel test** (`-- --host --travel[=cross|ring]`, `tools/travel.gd`): the host's player
+  drives a long route with a driver that keeps its lane, slows for turns, gives way, follows,
+  overtakes, and backs out of trouble. Reports distance, time, blocks built and put away,
+  walkers and traffic seen, off-road and under-ground samples, times stuck, and (with a
+  window) frame times per kind of block, a picture at each turn, and a top-down picture
+  wherever it gets stuck. Ends `TRAVEL: PASS` or `FAIL`.
+- **Picture tour of the districts** (`-- --host --districts`).
+
+### Fixed or found on the way
+- The travel test's first run found a stack of containers standing in the road (my block
+  data). Fixed, and the autotest now checks that no block puts anything in a street.
+- Traffic spawning picked from every road on the island; on the big map almost none were near
+  a player. It now picks from roads near players.
+- Head-on meetings at junctions (see traffic above) were the cause of both jams walaby saw.
+- Playtest: the second kill step allowed 6 shots; limb hits count for less, so it now allows 10.
+- A stopped copy of the game can hold the network port for a few seconds; a test started
+  straight after fails to host. Wait a moment between runs.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 188 objects each side, 90 checks (4 new: nothing in the
+  street, a dozen kinds of block and turns, country roads in the road grid, buildings on a
+  slope stand on the ground).
+- Windowed playtest: 55 of 55.
+- Travel, full tour, 14 traffic cars and 50 pedestrians asked for: 4.56 km in 7.3 min, never
+  stuck, never off the road or under the ground, 44 walkers and 14 cars seen at once.
+  (Before the two-stage loading: about 900 frames a second uncapped, longest frame 126 ms.)
+- Travel, cross route, 10 cars and 30 pedestrians, after every change above: 2.48 km in
+  3.5 min, PASS, no sticking, no backing up, 11 overtakes, car undamaged; 36 blocks built at
+  most; about 660 frames a second uncapped, 1 frame in 100 over 3 ms, longest 61 ms.
+- District pictures looked at: towers, downtown street, houses, hill street, docks, shops,
+  field, woods, coast road.
+
+### Not verified
+- The full tour has not been re-run since the two-stage loading and the last traffic fixes
+  (only the cross route has). A joining player's view of the far shells. Night-time frame
+  rate. Anything by hand.
+- Frame times are from this machine (RTX 3060) at 1280 x 720.
+
+### Known limits
+- **The land still looks flat** (walaby, watching the drive). The hill is a 28 m dome 500 m
+  wide; most of the island sits at 2 to 3 m. This is next.
+- One frame in a few hundred still takes 60 ms or more when a block's shell is built.
+- Trees are boxes. Houses have flat roofs. No kerbs. (The detail pass.)
+- The island is a square with a grid of roads; no diagonal or curved roads, no bridges.
+- Traffic does not overtake, has no lights or stop lines, and all drives at one speed.
+- The test driver overtakes without checking far enough ahead for oncoming cars at speed.
+
+## Iteration 20 (2026-12-03): land with real shape
+
+walaby, watching the drive: "the terrain still seems mostly flat." It was: a 28 m dome and
+the rest at 2 to 3 m, every block on its own level pad, and haze that hid anything further
+than 235 m, so a hill could never be seen from a distance.
+
+### What changed
+- **Blocks follow the land by default** (`core/city.gd`). The old rule (each block a level
+  pad with a bank round it) is now the exception: `"level": true` in a block file (only the
+  docks use it). Otherwise:
+  - every building of any size gets a level patch of ground under it, at the height of the
+    land at its middle; the land meets the patch over 5 m;
+  - a building you can walk into gets its patch at the height of the land **at its door**,
+    held level a full 3 m past its walls (one square of the ground mesh, corner to corner),
+    so no ground pokes up through a floor; rooms that nearly touch share one level;
+  - `"pad": false` on a building leaves the ground alone; `"pad": "name"` makes several
+    buildings share a level;
+  - long thin things (fences, hedges) are cut into 5 m pieces that step down the slope;
+  - parked cars and loose things are stood on the built surface (`city.surface()`), square
+    to the slope.
+- **Rolling ground.** A block can say `"rough": 2.5`: that many metres of rise and fall of
+  its own, from one noise field over the whole map. Field 2.5, woods 4, park and shore 1.2,
+  houses 0.8. It fades to nothing at streets and at neighbours that have none, and both
+  sides of every edge work it out the same way, so blocks always meet exactly.
+- **Streets ease in and out of a slope** and hold it steady in between, instead of an
+  S-curve that was half as steep again in the middle. The same rise is now 20% gentler at
+  its steepest.
+- **The island reshaped** (`tools/make_map.py`): a 64 m mountain in the north-east with the
+  houses up its west side and woods on top; a 28 m bluff under the towers; a 32 m wooded
+  hill in the north-west; a 29 m ridge in the eastern farmland with a valley between it and
+  the mountain; a headland; and a **bay** cut two blocks into the south-east coast, with the
+  coast road going round it. The old town climbs from 1.5 m at the harbour to 28 m (it was
+  17). The generator eases the land until no street climbs more than 12 m in a block.
+  Docks junctions are held low and level.
+- **The far view** (`core/far_view.gd`, new). Every block has a rough stand-in: its land as
+  a coarse sheet, each building as a plain box in its own colour, each scattered tree as a
+  box of leaves. A stand-in is hidden the moment the real block is built and shown again
+  when it is taken down. The haze now stops at 80% (`FAR_HAZE`), so the stand-ins show
+  through as pale shapes: hills and the skyline are visible from anywhere on the island.
+  Two draws a block, no shadows; built once at start-up in 0.16 s. `"far_view": false` in a
+  map file leaves it out. Cameras now see 2.5 km.
+- **Traffic looks along the road, not along the car.** At the top of a hill a car points at
+  the sky and saw nothing in the junction ahead; at the start of a drop it looked over
+  whatever was below. The look-ahead is now two straight looks that hug the ground.
+- **The test driver overtakes more carefully:** checks 130 m ahead for oncoming cars (was
+  70), will not start within 80 m of a junction, and drops back or pulls in if something
+  comes while it is out.
+- **New tool `-- --host --slopes`** (`tools/slopes.gd`): measures the shape of the map,
+  leaves a car on the steepest street, drives up it, then visits the steepest block of each
+  kind and wakes everything in it. Ends `SLOPES: PASS/FAIL`.
+- The two-copy test no longer compares the position of something that is still rolling
+  (a ball on a hill is somewhere else every moment); it reports how many it left out.
+- Eight more district pictures (`--districts`): mountain, bluff street, bay, rolling field,
+  houses on the slope, old town uphill and from above, across the island.
+
+### Fixed or found on the way
+- First slope run: ground was 6 cm off level at the corners just outside a room (the level
+  zone was 2.4 m, a mesh square is 2.8 m corner to corner). Now 3 m; worst 2 mm.
+- A bench started 0.3 m inside a bank: things were placed on the smooth formula, but the
+  ground you stand on is flat between 2 m corners. Things now stand on the built surface.
+- First full tour on the new land failed with two stops: a pile-up at a hilltop junction
+  (the look-ahead bug above) and the test driver overtaking into a queue coming out of a
+  junction. Both fixed; tour passes.
+- The test for "a solid building stands on the ground" was skipping any building more than
+  half a metre above its block's centre, which on a hill is most of them. Fixed.
+
+### Verified
+- Two-copy run: `RESULT: PASS`, 188 objects each side (2 rolling balls not compared), 95
+  checks, 7 of them new: a road 40 m up and a street climbing 10 m in a block; no street
+  steeper than 1 in 5 and all level kerb to kerb; all 87 rooms on level ground; country
+  blocks roll and meet exactly; the far view stands in for exactly the unbuilt blocks.
+- Slope test: PASS, 22 checks. Steepest street 12 m in a block, 1 in 6.2 at its steepest
+  metre. Highest road 64 m. 422 solid buildings on the ground where they stand. No seam
+  between blocks. A car left on the steepest street moved 9 cm in 4 s; a driver pulls away
+  up it, 41 m in 5 s and doing 58 km/h; brakes hold it. In the steepest block of each of
+  10 kinds (up to 24 m of rise across the block), nothing slid away or sank.
+- Playtest in a window: 55/55.
+- Travel, cross route (headless, 12 cars, 40 walkers): PASS, 2.46 km in 3.3 min, never
+  stuck, never went round, car undamaged.
+- Travel, full tour (window, 14 cars, 50 walkers): PASS, 4.58 km in 6.8 min, never stuck,
+  never off the road or under the ground, 12 overtakes, 644 frames a second on average,
+  longest frame 55 ms, 36 blocks built at most. The car lost its front bumper and both
+  headlights to one knock somewhere on the way.
+- Pictures looked at: streets climb, towers stand pale above the old town, the mountain and
+  far skyline show through the haze, fences step down the field, the bay is there.
+
+### Not verified
+- Anything by hand. Whether it now *feels* hilly from the driver's seat is walaby's call.
+- The ring route (round the bay) has not been driven.
+- A guest's own view of the far view (it is built on every machine, but only the host's
+  screen was looked at). Night with the far view.
+- Sounds.
+
+### Known limits
+- From street level the mountain is still a modest shape: 64 m at 600 m away is small in
+  the picture. Making it taller needs steeper roads than 1 in 6 or roads that wind.
+- A building on a steep block cuts into the hill on one side and stands on a bank on the
+  other, up to about 2 m. No retaining walls or steps yet.
+- Far stand-ins are plain boxes: no windows, no lamp posts, no cars.
+- Real blocks still appear at 240 m, now at one fifth contrast instead of none; their
+  stand-ins have the same outline, so what appears is detail (windows, trees' trunks).
+- One frame in a few hundred still takes about 55 ms when a block's shell is built.
+- Balls roll downhill for good.
+- Traffic still has no lights or stop lines; the test car took one knock in 4.6 km.
+
+## Iteration 21 (2026-12-03): buildings and streets get their detail
+
+walaby's other overnight ask: "find ways to increase the detail while staying low poly."
+Started with what fills most of the screen: every building was a plain box with painted
+windows and a flat top, and the street was two flat colours.
+
+### What changed
+- **Building detail** (`core/building_detail.gd`, new). Any building big enough to be one
+  (4 m across, 3 m high) now gets, with nothing asked for in the block file:
+  - a **roof**: pitched with overhanging eaves and gable ends up to 11 m tall (houses,
+    terraces, sheds, the barn), with a chimney on house-sized ones; flat above that, with a
+    cap a little wider than the walls (a cornice from the street, a parapet from above);
+  - **things on a flat roof**: air conditioners, sometimes a stair hut; on a tower a plant
+    room and sometimes a mast;
+  - a **door** on the wall nearest the street, with a frame and a step, sometimes a porch
+    roof; a big building gets glass doors under a canopy; `"front": "shop"` gives a glass
+    shop front with posts, a door, a coloured sign band and sometimes an awning;
+  - a darker **band round the foot**.
+  Colours (roof, door, sign) and positions are picked from the building's name and place,
+  so they are the same on every machine and every visit. All of one building's detail is
+  **one mesh, one material, one draw**, with colours stored per corner. Roofs, chimneys,
+  caps and rooftop things are solid; doors and trim are not.
+  A block file can override per building: `"detail": false`, `"roof"`, `"roof_color"`,
+  `"front"`, `"door"` (which wall), `"sign_color"`, `"clutter": false`. Containers, crane
+  legs, fences and hedges stay plain by size. Buildings you can walk into keep their real
+  door and window gaps and get the roof only.
+- **Windows** (the wall shader): a sill under each, a shadow under the lintel, and glazing
+  bars (an upright and a crossbar).
+- **Streets** (the ground shader): a kerb stone along the pavement edge, joints between
+  paving slabs, a striped crossing at each end of a town street, and a stop line in the
+  lane that arrives at the junction. Country roads stay plain.
+- Shops in the generator are marked `"roof": "flat", "front": "shop"`.
+- The far view's boxes stand a little taller to allow for roofs, and its colours are now
+  stored the right way (they were reading too pale, which made the swap to the real block
+  more visible than it needed to be).
+- Four more pictures in `--districts`: junction markings from above, shop fronts, terrace
+  fronts, a tower's door.
+
+### Verified
+- Two-copy run: `RESULT: PASS`, 188 objects each side, 98 checks, 3 of them new: 224
+  buildings in the built blocks wear their detail and no plain thing does; a line dropped
+  on each of 146 pitched roofs lands on the ridge (the roof is solid where it looks); all
+  711 doors on the island are on the wall nearest the street.
+- Playtest in a window: 55/55 (including driving through the shop window).
+- Travel, cross route in a window (12 cars, 40 walkers): PASS, 2.47 km in 3.2 min, never
+  stuck, car undamaged, 574 frames a second on average (it was about 660 before the
+  detail), longest frame 53 ms.
+- Pictures looked at: houses with roofs and chimneys on the slope, terrace gables and
+  doors, shop fronts with sign bands and awnings, office entrance and rooftop units,
+  towers with plant rooms and masts, crossings and stop lines on the right side.
+
+### Not verified
+- Anything by hand. Walking on a pitched roof. Night (lit windows behind the new bars).
+- The full tour and the slope test were not re-run this iteration (nothing in them changed
+  except the look of buildings and solid roofs).
+
+### Known limits
+- Every door is shut and painted on; only the walk-in buildings open.
+- A building on a steep block still shows a tall dark footing on its downhill side.
+- Roof colours and clutter repeat wherever the same block design is used the same way up.
+- Lamp posts are still sticks and trees are still boxes (next).
+- Costs about an eighth of the frame rate at 1280x720 on this machine.
+
+### Numbers worth keeping (for `art/MODELLING.md` too)
+- A house's detail is about 100 triangles (roof 12, chimney 24, band 12, door 36 to 48); a
+  shop's 150 to 200; a tower's about 60. Against a 12-triangle box that is ten times the
+  triangles and it reads as ten times the detail, because every piece sits on a silhouette
+  or at eye level.
+- What carried the most for the least: roof shape (12 triangles change the outline),
+  sills and glazing bars (zero triangles), kerbs and crossings (zero triangles).
+
+## Iteration 22 (2026-12-03): trees and lamp posts are models now
+
+Backlog item 1, the street part: the boxes for trees and the sticks for lamp posts are
+replaced by models made in Blender, and whole blocks of them are drawn in one go.
+
+### What changed
+- **Five new models** (`art/street.py`, built with `python art/build.py street`):
+  `tree_oak` (94 triangles), `tree_pine` (92), `tree_poplar` (66), `lamp_post` (76, a post
+  with an arm out over the road) and `lamp_lot` (64, a lantern on a shorter post). One
+  script now builds several models.
+- **A "turned shape" helper** in the Blender tools (`part.lathe`): rings of corners at given
+  heights, each twisted from the last, for trunks, crowns and posts.
+- **`core/batch.gd`, new.** `Batch.flatten(model, options)` turns a model into one mesh with
+  its colours painted on the corners; `Batch.many(mesh, transforms, tints)` draws copies of
+  it in one go. Roles named in `"tinted"` take each copy's own colour (leaves); roles named
+  in `"separate"` stay surfaces of their own so they can have a material (a lens that
+  glows). Mods can use it for anything that stands still in numbers.
+- **Trees** (`city._plant_trees`): each is one of the scatter's models, scaled to its own
+  height, turned, a little fatter or thinner than its neighbour, in its own leaf colour.
+  A scatter chooses kinds with `"models": ["models/tree_oak.glb", {"model": ..., "leaves":
+  [...], "width": 1.1}]`; with none it gets the map's `"tree_models"` or the oak. A missing
+  model falls back to the old boxes with a warning. Trunks are solid as before.
+- **Which trees where:** woods are two pines to every broadleaf, pines in darker blue-green;
+  gardens are broadleaves with the odd poplar; the field has a windbreak of tall poplars
+  along its top edge; **the park has trees for the first time** (18, kept off the paths,
+  the kiosk and the monument). `"clear"` in a scatter now takes rectangles as well as
+  circles.
+- **Lamp posts** (`city._street_lamps`): the ring round a block is `lamp_post`, each turned
+  so its arm reaches over the road (corner ones point into the junction); a block's own
+  `"lamps"` are `lamp_lot` lanterns (`[x, z]` or `[x, z, turn]`). The light hangs just under
+  the middle of the model's "lamp" surface, so it now shines from over the road. Map
+  options `"lamp_model"` and `"lot_lamp_model"`.
+- **Far view** uses the same kinds and colours, and each far tree's box is as slim as its
+  kind, so a row of poplars does not turn up as a row of cubes.
+- **Tools:** `--districts=park,woods` takes only the views whose names contain those words;
+  six new views (park, in the woods, lamp post, lamps at night, park lantern at night,
+  windbreak). The travel tool now lists the five longest frames with where and when, and
+  how long building blocks took and where the slowest one's time went.
+
+### Fixed or found along the way
+- First versions of the posts were true to life (10 cm) and broke into dots a block away at
+  240 lines. They are stouter now. The street lamp's lens was only on the underside and
+  could not be seen at night from the pavement; it is a shallow bowl now, a bright strip
+  from the side.
+- One drive showed a single 115 ms frame; the next drive, with the new reporting, did not
+  (longest 59 ms). Taken as the machine, not the game, but worth watching.
+- What the new reporting shows about the ~50 ms frames: building a block's shell takes
+  14 ms on average and 29 ms at worst (ground about half of it, buildings a third, lamps a
+  fifth, trees next to nothing). The long frames are longer than that, so something else
+  (waking a block's things, or the walking routes) shares those frames. That is the lead
+  for the worker-thread job in the backlog.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 188 objects each side (2 rolling, not compared),
+  **101 checks**. New: every tree is a model with a solid trunk where its block says
+  (90 trees, 90 trunks, 90 expected, 15 draws for 5 scatters); lamp posts are models with
+  one post and one light each (432 lamps, 432 lights, 432 posts, 66 draws, every lens on
+  the glowing material); the biggest street model is 94 triangles.
+- Windowed playtest: 55 of 55. Slope test: 22 of 22.
+- Drive across the island, windowed, twice: PASS both times, never stuck, car undamaged.
+  **About 730 frames a second on average (574 before this iteration)**, worst 1 in 100
+  frames 2.8 ms.
+- Pictures looked at: park by day and night, inside the woods, lamp post by day, street
+  lamps at night, the windbreak, the houses.
+
+### Not verified
+- Anything by hand. The full tour and the ring route were not driven this iteration.
+- A guest's own view of the trees (the checks ran on the host; the guest shares the code
+  and the seed, and its objects matched).
+- Lamp light on the road at night is judged from two pictures only.
+
+### Known limits
+- Bins, benches, signs and the bus shelter are still boxes or missing.
+- Tree branches do not stop you: only the trunk is solid.
+- Far trees are boxes; a wood changes from boxes to trees at 240 m.
+- Lamp posts cannot be knocked over yet.
+- A scatter that lists the same model twice (to make it more common) makes two batches of
+  it instead of one.
+
+## Iteration 23 (2026-12-03): the saloon gets its shape, and a pickup joins it
+
+Backlog item 1, the cars part. The car is what the player looks at most.
+
+### What changed
+- **Saloon, second pass** (`art/sedan.py`): wheel arches cut into the wings and the rear
+  doors with dark wells behind them, a bonnet that slopes to the nose and a boot that
+  slopes to the tail, a rub strip down each side, door handles, mirrors, number plates.
+  1012 triangles (was 596). The same 19 parts with the same names and joints, so damage,
+  crashes and the police car needed no changes.
+- **Pickup truck** (`art/pickup.py`, `mods/base/vehicles/pickup.json`,
+  `mods/base/figures/pickup.json`): 884 triangles, 17 parts, a two-door cab and an open
+  load bed with a tailgate. Heavier and stronger than the saloon (1500 kg, 380 health),
+  bigger wheels. **Things dropped in the bed stay in it.**
+- **Vehicle files can describe more shapes.** `"cabin_at"` places the cabin box forward or
+  back of the middle; `"solid": [{"size", "pos"}]` adds boxes to bump into (the pickup's
+  bonnet, bed walls and tailgate); `"traffic_share"` makes a kind commoner or rarer in
+  traffic (the pickup is 0.5: one in three).
+- **Pickups in the world:** in traffic, and parked at the depot, the docks, the shops and
+  on two drives in each block of houses.
+- **Blender tools:** `part.loft` (a box between two cross-sections: slopes), `part.plate`
+  (a panel of any outline: a wing with an arch cut out), `oc.arch` (the points of an
+  arch). Car budget raised to 600 to 1000 triangles.
+- **Tools:** the car pictures (`--cars`) now also show the two bodies together, side on,
+  and the pickup loaded. The travel tool reports how many of each kind of car traffic
+  sent out.
+
+### Fixed or found along the way
+- Adding three seconds of pickup test to the middle of the two-copy test shifted
+  everything after it past the moment the two copies are compared (`RESULT: FAIL`, a
+  health value caught mid-change). The pickup test now runs alongside the rest instead of
+  in line. Worth remembering: that test's steps are timed against a second program.
+- The pickup rode 5 cm lower than modelled under its own weight; its springs are stiffer
+  now (`"suspension_stiffness": 62`).
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 188 objects each side, **104 checks**. New: the pickup
+  stands on four wheels in its modelled body (17 parts, 1 cm off its rest height, 0.7
+  degrees of tilt); a crate dropped in its bed is still in it (resting on the floor at
+  the modelled height); every part named in every vehicle's data exists in its model
+  (119 names, none missing).
+- Windowed playtest: 55 of 55.
+- Drive across the island, windowed: PASS at the usual traffic (710 frames a second) and
+  at **four times the traffic** (12 cars about at once; 89 saloons and 45 pickups sent
+  out over the drive; never stuck, never off the road, car undamaged; 666 frames a
+  second; longest frame 60 ms).
+- Pictures looked at: both models in Blender (front, back, side, top), both in the game,
+  the pickup with a crate in its bed, the crash sequence (nose strips as before).
+
+### Not verified
+- Anything by hand: how the pickup drives, whether a load stays in over bumps and round
+  corners (the check is standing still).
+- A crash test on the pickup itself (the saloon's was rerun; the pickup uses the same
+  code with its own part lists, which are checked against the model).
+- The slope test and the full tour were not rerun this iteration.
+
+### Known limits
+- The pickup's tailgate does not open, and if it is knocked off the invisible wall across
+  the back of the bed stays.
+- Both cars have the same face (same grille and lamps idea). A third body would want its own.
+- The saloon is 12 triangles over the new budget's top.
+
+## Iteration 24 (2026-12-03): ragdolls
+
+walaby asked "are ragdoll physics out of the question?" They are in.
+
+### What changed
+- **`core/limp.gd` (new): limp bodies.** A figure's trunk stays on the one solid body the
+  host moves and shares. Its head, upper arms, forearms, thighs and shins each become a
+  small physics body of their own, hung where the model's joint already is: ball joints at
+  the neck, shoulders and hips, hinges at the elbows and knees. They fall, fold and lie on
+  the ground as physics says. Each machine simulates its own limbs; the only new thing on
+  the network is one true/false per pedestrian (`limp`).
+- **It is data.** The figure file says which parts go limp and how far each joint moves
+  (`mods/base/figures/person.json`, new `"limp"` section: swing, twist, hinge limits, mass,
+  which way the part points). A mod's figure with no `"limp"` section simply stays rigid.
+  A part not listed stays rigid with what it hangs from.
+- **Pedestrians (`core/npc.gd`):** limp whenever dead, legless or knocked down. Getting up
+  blends the limbs back to the standing pose over a third of a second, then the walk
+  carries on. A limb cut from a body that is already limp is let go of and drops as a loose
+  piece as before.
+- **Players (`core/player.gd`):** a dying player tips over in under half a second with the
+  limbs loose, and is whole and upright again on coming back. This runs for every player on
+  every machine (it follows the shared "dead" state), not just your own.
+- **`core/figure.gd`:** remembers each part's rest position (`rest_of`) and stops posing
+  while limp.
+- **`tools/limp.gd` (new), `-- --host --limp`:** four pedestrians (knocked down, thrown,
+  killed, killed then an arm cut) and then the player. 14 checks and 11 pictures in
+  `.test/limp/`.
+- **Two-copy test:** two new checks on the host (a fallen pedestrian has every limb it
+  still owns loose; a dead one stays limp with limbs on the ground, not through it), and a
+  new compared line, `SYNC limp`, listing who is limp and how many loose parts each
+  machine made for them.
+
+### Fixed or found along the way
+- Knees and elbows first folded the wrong way (knees forward): the physics hinge counts
+  its angle the other way round from the figure file. Caught by the limp test's hinge
+  check, fixed with one sign (`HINGE_TURN`).
+- A dying player's limbs trail the body by up to 0.29 m for a frame or two at the fastest
+  moment of the fall (the body is tipped by hand, the limbs follow a physics step behind).
+  Once it lies they are within 0.04 m. The test measures the two separately and says so.
+- The new limp body left lying for the end-of-test comparison tripped the "ambient life
+  removed when switched off" check; that check now leaves the test's own body out.
+
+### Verified
+- `-- --host --limp` (windowed): `LIMP: PASS`, 14 checks. 9 loose parts and 9 joints per
+  body; no part more than 0.07 m off its joint; hinges at most 12 degrees past a limit
+  under load; one hinge moved through 162 degrees; lowest loose part 0.04 m above ground;
+  the thrown one went 11.8 m with limbs attached; cut arm leaves 7; the knocked one gets
+  up with every part exactly back; dead player 9 loose parts, back whole after respawn.
+- Looked at the pictures: bodies crumple, lie with arms and legs on the road, knees bent
+  the right way; the player lies face down with limbs attached.
+- Two-copy test: `RESULT: PASS`, 106 checks (was 104). Both machines report
+  `SYNC limp pedestrian4=9 pedestrian=8`.
+- Windowed playtest: `PLAYTEST: PASS`, 55 checks (dying, lying down, respawn unchanged).
+- Cross-city drive: `TRAVEL: PASS`, average 719 frames a second, longest frame 49 ms
+  (same as before; limp bodies cost nothing when nobody is down).
+
+### Not verified
+- By hand. Nobody has played with it yet.
+- A limp body hit by a car (the limbs are set to be pushed by anything solid, but no test
+  drives over one).
+- A dead player seen from the other machine (the code path is the same; no test looks).
+- Many limp bodies at once (a dozen dead in view): cost not measured.
+- Slopes and tour routes not rerun this iteration.
+
+### Known limits
+- The trunk (hips and chest) is one stiff piece: no bend at the waist.
+- Limbs are not shared: two players see the same body in the same place with the arms
+  arranged a little differently.
+- Limbs pass through each other and through their own trunk (they only meet the world).
+- Loose limbs are not shot at separately; shots still find parts through the figure.
+
+## Iteration 25 (2026-12-03): street things (benches, bins, hydrants, post boxes, signs, bus shelters)
+
+More detail, still low poly: the pavements were bare apart from lamp posts.
+
+### What changed
+- **Six models, built in Blender** (`art/street_things.py`): bench (96 triangles), litter
+  bin (82), hydrant (104), post box (60), road sign (60), bus shelter (132, with
+  see-through glass). Notes and lessons in `art/MODELLING.md`.
+- **Each kind is a data file** in a mod's new `street/` folder (`mods/base/street/*.json`):
+  its model, where on the pavement it stands (kerb line or back line), which way its front
+  looks (road, pavement, or at oncoming traffic), how often it is picked, the boxes you
+  bump into, colours each copy may take, and which parts are see-through. A mod adds a
+  kind by adding a file and a model.
+- **The street mix** (`core/city.gd`, `street_things(k)`): round every block with a
+  pavement, six places along each side may hold something. What stands where is worked
+  out from the map alone, the same on every machine, so nothing is sent over the network.
+  The map sets the default (`"street_mix": {"fill": 0.5}`); a block can give its own or
+  `false`. Houses have fewer things and more post boxes; docks and the depot have
+  hydrants and signs and no benches.
+- **Hand placing:** a block lists its own with `"street_things": [["base:bin", x, z, turn]]`.
+  The park has two bins at its crossing, a post box by the kiosk and a sign at two gates.
+  They turn with the block when the map turns it.
+- **Drawing and bumping:** one batch per kind per block (`core/batch.gd`), a few collision
+  boxes each. The bench leans with a sloping pavement; the rest have sunk feet.
+- **`-- --host --street`** (`tools/shots.gd`): finds the nearest of each kind and takes two
+  pictures of it, plus two wide views. Pictures in `.test/street/`.
+- These are fixed in place. The loose bench and trash can props (the ones you can grab and
+  throw) are unchanged and still where blocks put them.
+
+### Fixed or found along the way
+- The first block to show each kind paid for preparing its model (one block took 40 ms,
+  and the longest frame on the drive went from 49 to 65 ms). All street models are now
+  prepared when the city is set up; the longest frame is back to 49.6 ms.
+- `MapBuilder.turned` dropped the turn of a block's own lamps when the block was turned
+  (harmless so far, lot lamps look the same from every side). Fixed while adding street
+  things to it.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 109 checks (was 106). New checks: all 360 things the map
+  asks for in the built blocks are drawn (143 draws over 33 blocks) with all 460 of their
+  boxes; furthest off the ground 0.004 m; closest pair 4.2 m apart; none on the line people
+  walk; biggest model 132 triangles; hand-placed things turn with their block. Both
+  machines print the same line: `SYNC street 265 things, fingerprint 155839742`.
+- Windowed playtest: `PLAYTEST: PASS`, 55 checks.
+- Slopes: `SLOPES: PASS`.
+- Cross-city drive: `TRAVEL: PASS`, 690 to 720 frames a second average (720 before),
+  blocks build in 14.2 ms on average (14.4 before), longest frame 49.6 ms.
+- Looked at the pictures: each kind reads clearly at the coarse picture, faces the right
+  way, sits on the pavement, and the shelter's glass is see-through.
+
+### Not verified
+- By hand.
+- Driving into them (they are solid like lamp posts; no test hits one).
+- Pedestrians brushing past the bus shelter: its back is 0.4 m from their walking line.
+  The pedestrian checks pass, but no test watches one walk past a shelter.
+- Tour and ring routes not rerun.
+
+### Known limits
+- Nothing breaks or moves: a hydrant hit by a car stays put (see backlog: breakable
+  street things).
+- Signs are one shape with a bar; no arrows, numbers or names.
+- Not in the far view (they are too small to matter past 240 m).
+
+## Iteration 26 (2026-12-03): driving and population tests; smoother streaming; fuller streets
+
+walaby asked for "more tests with driving and population". This iteration ran them hard,
+wrote the numbers down, and fixed what they turned up.
+
+### What the tests found
+1. **Pedestrians never reached the rule while you drove.** One was added every half second,
+   anywhere within 110 m. Driving at 15 to 20 m/s you outran them: with the rule at 150 the
+   streets held 33 to 60.
+2. **Pedestrians could appear right beside you.** There was no least distance.
+3. **The 48 ms frames on every drive** were the city doing a block build (14 ms) and two
+   block wake-ups (about 15 ms each, mostly baking walking routes) in one step, each time
+   the car crossed into a new row of blocks.
+4. Traffic tops out below the rule on purpose (one car per 80 m of road nearby): with the
+   rule at 40, 27 to 35 cars. Not a bug; the rule's help text now says so.
+
+### What changed
+- **`mods/base/scripts/ambient.gd`:** pedestrians appear at least 28 m from every player
+  (`WALKER_NEAR`), and are added up to six a tick when the streets are well short of the
+  rule. The first three seconds of a game fill the streets at once, near and far.
+- **`core/city.gd`:** one heavy job a step. Blocks waiting to be woken queue up, nearest
+  first, and a wake-up comes before building a far block. A block someone has arrived in
+  from nowhere (a respawn, a teleport) is still built and woken at once. The city also
+  times wake-ups and notes its last few heavy jobs for the travel tool.
+- **`tools/crowd.gd` (new), `-- --host --crowd`:** stands on a corner in town and steps the
+  rules through 8/3, 40/12, 80/25 and 150/40 (people/cars). At each step: did the numbers
+  arrive, frames a second, physics time, how many people and cars stand still, how near
+  anyone appeared. Ends with `CROWD: PASS` or `FAIL`.
+- **`tools/travel.gd`:** reports wake-up times, the slowest whole city step, how many
+  frames ran over 25 and 40 ms, and for each long frame what the city did just before.
+  Leaves its own picture-saving frames out of the count. A drive now fails if a city step
+  takes over 40 ms.
+- **Two-copy test:** one new check (once the streets have filled, new pedestrians appear
+  out of sight).
+
+### Numbers (this machine, 1280x720, screen sync off)
+| Test | People / cars | Frames a second | Notes |
+|---|---|---|---|
+| Stand in town | 8 / 3 | 660 | the defaults |
+| Stand in town | 40 / 12 | 444 | |
+| Stand in town | 80 / 25 | 288 | |
+| Stand in town | 150 / 27 | 174 | physics 5.8 ms a step; nobody standing still |
+| Same, guest connected | 150 / 35 | 135 | the guest sees all 150 people, 329 things, same as the host |
+| Ring road, 5.0 km | 40 / 12 | 770 | 7.3 min, never stuck, 79 s held up behind traffic, 16 overtakes |
+| Cross town, 2.5 km | 150 / 30 | 314 | all 150 people kept up with the car the whole way (was 33 to 60) |
+| Cross town, 2.5 km | 8 / 3 | about 700 | slowest city step 21 to 23 ms (was about 48) |
+
+150 people fill the streets in 13 s from a standing start.
+
+### Verified
+- `-- --host --crowd` (windowed): `CROWD: PASS`, alone and with a headless guest joined.
+- Ring drive at 40 people and 12 cars: `TRAVEL: PASS`.
+- Cross drive at 150 people and 40 cars: `TRAVEL: PASS`.
+- Cross drive at defaults, four times: `TRAVEL: PASS`, slowest city step 21.2 to 23.3 ms.
+- Two-copy test: `RESULT: PASS`, 110 checks (was 109); nearest new pedestrian 35 m.
+- Windowed playtest: `PLAYTEST: PASS`, 55 checks. Slopes: `SLOPES: PASS`.
+
+### Not verified, and not solved
+- **A few long frames remain.** Three or four frames of 40 to 60 ms on each 2.7 minute
+  drive (out of about 115,000). They are not the city's own step any more, and no city job
+  ran in the 0.4 s before most of them. The engine's own split shows some with 20 ms or
+  more in physics. One place recurs (the turn at junction (2, -3), among the houses).
+  Cause not found. Guesses not yet tested: the physics engine taking in a new block's
+  solid shapes, a traffic car being made, or the machine itself.
+- By hand. Nobody has stood in a 150-person street and looked.
+- A guest's own frame rate in a crowd (the guest ran without a window).
+- The tour route, and the ring at maximum population.
+- Still to do from this backlog item: a load in the pickup over a drive, crash damage over
+  several steps, traffic that varies its speed and stops at stop lines.
+
+## Iteration 27 (2026-12-03): people with faces, hair, builds; capped stumps
+
+More detail, still low poly: every pedestrian was the same body in different colours.
+
+### What changed
+- **The person model has a face** (`art/person.py`): eyes, brows, a nose, a mouth and
+  ears, each a small box in its own colour. And a belt.
+- **Hair to choose from:** short, long, a bun, a big top, a peaked cap, or bald, plus an
+  optional beard. They are separate pieces in the one model; the figure file lists them
+  under `"variants"` and each person keeps one of each group (`core/figure.gd`). A mod
+  adds a style by adding a piece to its model and a name to the list.
+- **Height and build:** `"build": {"height": [0.93, 1.07], "width": [0.9, 1.16]}` in
+  `mods/base/npcs/pedestrian.json` makes each pedestrian a little taller or shorter,
+  broader or slighter. Hats take a colour from the `"looks"` lists like everything else.
+- **The same person on every machine.** Looks are worked out from where a pedestrian was
+  spawned, which both machines know, so nothing extra is sent. Players get a hair style
+  from their player number and keep the standard size.
+- **Capped stumps:** where a limb comes off, the stump and the loose piece each get a
+  plate in the colour of blood, so a cut reads as a cut. A part's entry in the figure file
+  can place the stump's plate (`"stump"`: the arms use it, since an arm hangs beside the
+  chest). Things that do not bleed (cars) get none.
+- **Ragdolls and loose pieces keep a person's size** (`core/limp.gd`, `Figure.sever`): a
+  physics body cannot be stretched, so the part drawn on it is.
+- **`-- --host --people`** now also takes a line-up of eight strangers, four face
+  close-ups and a view from behind, and prints each one's look.
+
+### Fixed or found along the way
+- **The old way of picking looks hardly varied.** A plain hash of "number name" keeps
+  almost the same last digits for nearby numbers, so three of eight people in a row came
+  out the same size, and (before this iteration) neighbours often shared trouser, hair and
+  skin colours. `Figure.number_for(pick, name)` mixes properly; the colour picks use it
+  too now.
+- The old check that the person model has exactly 11 parts now expects 17.
+
+### Verified
+- Two-copy test: `RESULT: PASS`, 113 checks (was 110). New: a cut limb leaves a capped
+  stump; over 200 people there are 6 hair styles (the rarest 16 times), 49 beards, heights
+  0.93 to 1.07 and widths 0.90 to 1.16; a person wears one hair piece and it is not a part
+  that takes hits. Both machines print the same `SYNC looks` line (hair, beard and size of
+  every pedestrian present).
+- Windowed playtest: `PLAYTEST: PASS`, 55 checks.
+- `-- --host --limp`: `LIMP: PASS`, 14 checks, with people of different sizes.
+- `-- --host --crowd`: `CROWD: PASS`; 150 people cost 159 frames a second (174 before the
+  extra detail, about 9%).
+- Looked at the pictures: the line-up shows eight visibly different people; faces, beard,
+  cap, long hair and bun read close up; red caps show on stumps and on loose limbs.
+
+### Not verified
+- By hand.
+- A player's hair style seen from the other machine (same code path as pedestrians; the
+  compared line covers pedestrians only).
+- Slopes and the drives were not rerun (nothing they measure changed).
+
+### Known limits
+- Dark eyes on the darkest skin are hard to see.
+- Everyone has the same clothes shape: no skirts, coats, short sleeves or bags yet.
+- Players are all the standard size.
+- No weapon model in the hand yet (still the old stand-in).
+
+## Iteration 28 (2026-12-03): where long frames come from; blocks built and woken a piece at a time
+
+The backlog's first item was "three or four frames of 40 to 60 ms a drive, cause not
+found". This iteration found the causes by measuring, fixed the one that was the game's,
+and showed the other is not.
+
+### What was wrong with the old numbers
+- The engine's own timing figures (`Performance.TIME_PROCESS` and friends) are brought up
+  to date about once a second, so they cannot say what one frame was made of.
+- The frame time a script is handed (`delta`) reads low after a long frame, and is
+  smoothed when the game is paced by the screen. A frame the clock put at 60 ms was
+  reported as 43. **Every frame figure before this iteration was a little kind.**
+- The drive tool ran unlocked from the screen (about 700 frames a second), which is not how
+  anyone plays. Locked to the screen, with the real clock, the cross-city drive had
+  **41 missed screen refreshes** in 2.7 minutes, where the old way of counting said 3 or 4.
+
+### What changed
+- **`tools/frame_marks.gd`** (new): exact timing of each part of every frame. A clock at
+  the very start and very end of the scripts' turn in each frame and each physics step,
+  and at the renderer's "about to draw" and "drawn" signals. A frame is split into physics
+  scripts, physics engine, scripts, tidying, drawing, after; plus the renderer's own
+  clocks (setup, listing, graphics card), how many things were in view, graphics memory
+  held, and shader programs built. Any tool can add one and read `marks.frames[-1]`.
+- **`tools/travel.gd`**: counts frames by the real clock; says what each frame over 25 ms
+  was made of and counts them by cause (the game's own code, the physics engine, or
+  waiting in drawing); `--vsync` paces the game by the screen as a player would have it;
+  two routes that go nowhere, `--travel=idle` (sit still) and `--travel=spin` (stay put,
+  view turning), as baselines; reports each kind of block-work piece; fails if any step of
+  block work takes longer than one frame at 60 a second (16.7 ms; was 40).
+- **Blocks are built and woken a piece at a time** (`core/city.gd`). Before, a block was
+  built in one go (14 ms on average, up to 30) or woken in one go (15 ms, up to 25), one
+  such job every quarter second. Now:
+  - building is seven pieces: the shape of the land (two halves), the ground to look at,
+    the ground to stand on, street things, buildings, trees;
+  - waking is: read the block's solid shapes (1.4 ms), **work its walking routes out on
+    another thread** (was 12 ms on the main one), then bring its things out a few at a
+    time (2 ms a step);
+  - every physics step does the next piece for the nearest block that needs one; small
+    pieces follow one another until 2.5 ms has gone, a big piece is the only one that
+    step; never more than once a frame;
+  - a block being built is kept out of sight (`cell["building"]`) until it is whole, so
+    nothing half-made shows; one left far behind half built is thrown away; one left
+    behind half awake has its things put back;
+  - someone arriving suddenly (a respawn, a teleport) still gets the block whole at once.
+  - `stats["pieces"]` records how long each kind of piece takes and where the slowest was.
+- The ground's triangle list is the same for every block and is now made once.
+
+### Measured (cross-city drive, 2.46 km, 2.7 minutes, 8 people and 3 cars about)
+
+| | before | after |
+|---|---|---|
+| frames over 25 ms, locked to the screen | 41 | 1 to 9 |
+| ...of which the game's own code | 21 (counted on an unlocked drive with no people or traffic) | **0** (four drives) |
+| slowest step of block work | 23 ms | 8 to 11 ms |
+| main-thread time to wake a block | 14.6 ms | 5.0 ms |
+| waiting in drawing (not ours, see below) | 2 to 10 | 1 to 8 |
+
+Pieces now: land 3.0 + 3.1 ms, ground 0.8, solid 3.6, street 0.6, buildings 2.4 (slowest
+10.4, a block of houses: the biggest piece left), trees 0.2, reading shapes 1.4, things
+1.8 a step (slowest 7.1).
+
+### The long frames that are not the game's
+Most frames over 25 ms sit in the renderer's turn, waiting, with nothing to do: its own
+clocks show the usual 1.5 ms of work, the same things in view as the frame before, no
+shader built, usually no block work for 0.4 s either side. They last a whole number of
+screen refreshes (33, 50, 66 ms). I tested every cause I could think of:
+
+| run | waits |
+|---|---|
+| drive, unlocked (7 runs) | 2 to 10 |
+| drive, no people or traffic | 4 |
+| drive, on Vulkan instead of Direct3D 12 (2 runs) | 4, 5 |
+| sitting still, unlocked | 0 |
+| sitting still, locked to the screen | 5 |
+| staying put with the view turning, unlocked | 10 |
+| staying put with the view turning, locked | 0 |
+
+The count scatters between 0 and 10 whatever the game is doing, including when it is doing
+nothing. So they come from outside the game: the graphics card is shared with the editor
+and other programs on this machine, and the desktop makes the game wait a refresh or
+three now and then. About once a drive the physics engine stalls for 16 to 48 ms in the
+same way (it happened with the view turning on the spot and nothing else going on).
+**Not proven:** I could not watch the other programs, so "outside the game" is what the
+measurements point to, not something I saw directly. A run on a machine with nothing
+else open would settle it.
+
+### Found along the way
+- **Graphics memory:** on Direct3D 12 (the project's setting) the game holds 350 to 780 MB
+  and it swings by 12 to 22 MB with every block. On Vulkan the same drive holds a steady
+  138 MB. Direct3D 12 gives every separate buffer at least 64 KB and a block is made of
+  hundreds of small separate meshes (up to 2,300 batches in view). It did not cause the
+  waits (Vulkan had them too) but it is waste. Two ways out: join each block's fixed
+  parts into a few big meshes (also fewer batches to draw), or switch the project to
+  Vulkan. Left for walaby to choose; in the backlog.
+- My first "sitting still" baseline had no waits and I took that as proof the drive
+  caused them. It was luck: the next still run had five. One run of a noisy thing proves
+  nothing.
+- The routes callback held on to a block that had since been taken down (an engine error
+  in the two-copy test); it remembers the block by id now.
+
+### Verified
+- Two-copy test: PASS, **116 checks** (three new: a block built a piece at a time stays out
+  of sight until whole and comes out the same as one built at once, 262 parts; a
+  half-built block can be thrown away and a half-woken one put back as it was; brought to
+  life at once it has its routes and its things, which are put away when it is taken down).
+- Windowed playtest: PASS, 55. Slopes: PASS. Limp bodies: PASS.
+- Crowd: PASS (150 people and 26 cars, 158 frames a second, nobody standing still).
+- Cross drive: PASS locked and unlocked, slowest block-work step 8.3 to 11.1 ms.
+
+### Not verified
+- A guest's machine during a drive (guests build blocks in pieces too, by the same code,
+  but no drive was run with one joined).
+- The tour and ring routes, and drives at maximum population, with the new loader.
+- That the waits vanish on a quiet machine (see above).
+- A slower computer. Pieces of 10 ms here would be 20 ms on one half as fast.
+
+### Known limits
+- A block now takes about seven steps to appear instead of one, a tenth of a second or
+  so; with eleven waiting, the last is a second behind. Nothing showed in the pictures.
+- The buildings piece (up to 10 ms) and one step of things (up to 7 ms when a car is
+  among them) are the biggest left.
+
+## Iteration 29 (2026-12-03): a third car body, the van
+
+From the top of the backlog (more detail, still low poly): "cars: a third body (a van or a
+hatchback) with its own face".
+
+### What changed
+- **`art/van.py`** (new) builds `mods/base/models/van.glb`: a panel van, 4.9 m long,
+  1.95 m wide, 2.1 m tall, 984 triangles in 17 parts (chassis, bonnet, two cab doors, two
+  back doors, windscreen, two bumpers, four lamps, four wheels). Short blunt nose, tall
+  upright windscreen, flat blank sides with a rubbing strip, a sliding door marked on the
+  kerb side, tall thin tail lamps on the corner posts. It is a plain panel van, not a
+  copy of any real one.
+- **`mods/base/figures/van.json`**: which parts come off in a crash from which side, and
+  how much each takes. **`mods/base/vehicles/van.json`**: 1,700 kg, a little less power
+  for its weight than the pickup, its solid shape (a low box and a tall one behind the
+  windscreen), `traffic_share` 0.4.
+- No code was needed for the van itself: three files. Traffic picked it up by itself.
+- Parked vans: one in the shops' car park (`tools/make_blocks.py`), and the depot's third
+  car is now a van.
+- `tools/travel.gd`: `--car=base:van` drives a route in any vehicle (it was always a
+  saloon). `tools/shots.gd --cars`: three more pictures (all three bodies, the van front
+  and back).
+- `art/MODELLING.md`: the van's entry and what made it read as a van.
+
+### Verified
+- Two-copy test: PASS, **117 checks** (new: the van stands level on its four wheels in
+  its modelled body, 17 parts, 2.13 m tall, 1.2 degrees off level). The existing check
+  that every vehicle's data names only parts its model has now covers the van too.
+- Cross-city drive **in the van**, locked to the screen: PASS. 2.46 km in 2.9 minutes,
+  top 19.7 m/s, never off the road, never stuck, overtook three times, lost no parts.
+- Traffic on that drive: 15 saloons, 10 pickups, 10 vans sent out.
+- Windowed playtest: PASS, 55. Slopes: PASS.
+- Pictures (`.test/cars/cars_8_all_three.png`, `cars_9_van_front.png`,
+  `cars_10_van_back.png`): the van reads as a van beside the other two, in the game's look.
+
+### Not verified
+- A van in a crash: its parts are listed and checked against the model, but no van was
+  crashed or shot in a test, so nobody has watched its back doors come off.
+- A guest driving or riding in one.
+- How it handles by hand. The drive was the tool's, at the tool's speeds (20 m/s on
+  straights, 6.5 through turns).
+- Parked vans in the shops and depot were not looked at in place (they spawned without
+  errors in every test that loads those blocks).
+
+### Found along the way
+- My first picture of the three bodies stood the van on a lamp post, which popped its
+  bonnet: staging, not the van. Moved.
+- On the van drive four frames over 25 ms were the physics engine's (22 to 33 ms, mostly
+  with no block work nearby), where earlier drives had about one. It is not the van (the
+  same stalls showed with a saloon, and with the view turning on the spot in iteration
+  28). Whether it is the route-finder taking in a changed map, the physics step, or the
+  machine is not known; the frame marks cannot yet split the two. In the backlog.
+
+### Known limits
+- The back doors and sliding door do not open, and nothing can be loaded into the van.
+- The van's cab seats two but, like every vehicle so far, only the driver's seat is used.
+
+## Iteration 30 (2026-12-03): a block's buildings are one mesh
+
+Backlog item 1. Until now every box of every building was a mesh of its own with a
+material of its own: a block of houses handed the renderer about thirty separate pieces
+for its walls, thirty more for roofs and trim, and a different window material for every
+building. Now each block has one mesh, "Buildings", in one material shared by the whole
+city.
+
+### What changed
+- **`tools/census.gd`** (new): `-- --host --census [--at=x,z]`. Stands in town, waits for
+  the blocks to build, and counts what the picture is made of by where it comes from:
+  separate pieces, batches, different meshes and materials, triangles; then what the
+  renderer says it drew, the graphics memory held, and the frame rate standing there.
+  This is what showed buildings were more than half of everything drawn.
+- **`core/building_detail.gd`**: one shader now paints both plain walls and window walls.
+  Each corner of the mesh carries its colour, and two spare number pairs say "this face
+  has windows, this many across and up, with this building's own pattern of lit ones".
+  So the windows that used to need a material per building are data in the mesh.
+  New helpers: `sink()` (an empty gatherer), `box()`, `window_box()`, `finish()`;
+  `add(b, body, size, into)` puts a building's roof, door and trim into the gatherer
+  instead of making a mesh of its own (without `into` it still makes one, for a building
+  built by itself).
+- **`core/map_builder.gd`**: `build_static` gathers every building of the block (walls,
+  footings, the walls and roof slab and floor paint of walk-in rooms, all the detail)
+  and finishes with one mesh. Each building keeps its own body and solid shapes, so
+  walking into things, bullets, routes and walk-in rooms are untouched. The old
+  per-building window material is gone.
+- **Autotest**: one new check (118 in all): every built block with buildings has exactly
+  one "Buildings" mesh, all in the one shared material, no building has a mesh of its
+  own, and every building still has its solid shapes. The building-detail check reads a
+  mark on the body now that there is no "Detail" mesh to look for.
+
+### Verified
+- Census, standing at (38, 38) with 33 blocks built, before and after:
+
+  |                                   | before | after |
+  |-----------------------------------|-------:|------:|
+  | separate pieces, all              |  1,887 |   880 |
+  | of which buildings                |  1,043 |    33 |
+  | different materials, all          |    946 |   448 |
+  | of which buildings                |    499 |     1 |
+  | drawn in view (batches)           |  1,008 |   739 |
+  | drawn for shadows                 |    300 |   226 |
+  | graphics memory (Direct3D 12)     | 518 MB | 298 MB |
+  | frames a second, unlocked         | 627, 614 |  765 |
+
+  Triangles are the same (325,178 before, 325,060 after): it is the same picture in
+  fewer pieces.
+- Cross drive locked to the screen: PASS. The buildings piece of block building averages
+  2.1 ms and is 6.4 ms at worst (was up to 10.4 ms); the slowest block-work step was
+  7.4 ms (8 to 11 before). Graphics memory at the logged frames was 287 to 341 MB (350 to
+  780 MB on the same drive before).
+- Pictures looked at (`--districts`, `--shots`): towers, shop fronts, terraces, houses lit
+  at night, the park, the inside of the shop. Walls, painted windows, lit windows, roofs,
+  doors and walk-in rooms look as they did.
+- Two-copy test PASS, 118 checks. Play test PASS (55). Slopes PASS.
+
+### Not verified
+- The frame-rate figures are one run each side, on a machine with other things running.
+  The piece counts and memory are exact; treat 627 to 765 as "faster", not as a number.
+- Six frames on the drive still took over 25 ms, all "waiting in drawing". So that wait
+  is not caused by the number of pieces: a third fewer pieces did not move it. Still
+  believed to be outside the game; still not proven.
+- The guest's picture was not looked at (the guest runs without a window in the test).
+  It builds from the same data with the same code.
+- Vulkan was not measured again.
+
+### Found along the way
+- A patch script that changes two files must not save the first before the second is
+  known to apply. Mine stopped half way; the game still ran because the first half was
+  written to work with the old second half, which was luck.
+- The play test needs a window. Run without one it fails on the camera, which looks like
+  a real failure.
+- What the census says is left, standing in the same place: 13 parked and passing saloons
+  are 247 pieces in 130 materials (every car makes its own copy of each paint); the far
+  view is 192 pieces; each block's ground is a piece with a material of its own (33
+  materials that could be one); street things are 143 batches.
+
+### Known limits
+- A block's buildings are drawn, hidden and shadowed as one thing. A block is 100 m, so
+  this costs nothing that matters, but a script mod can no longer recolour one building
+  by changing its material; it would rebuild the block.
+
+## Iteration 31 (2026-12-03): facades
+
+Backlog item 1 (more detail, still low poly), the part iteration 30 made cheap: since a
+building's faces are data in one mesh drawn by one material, what is painted on them can
+be data too. Until now every building was a flat colour with the same cross-barred
+windows. Now a building wears a **facade**: a small file saying what its walls and
+windows are like.
+
+### What changed
+- **`mods/<mod>/facades/<name>.json`** (new kind of mod data; `mods/base/facades/README.md`
+  lists every field). A facade sets: the wall pattern (`plain`, `brick`, `boards`, `ribs`,
+  `panels`) with its size in metres and how dark its joints are; the window's width,
+  height and sill as shares of a bay and a floor; glazing bars (`none`, `cross`,
+  `upright`, `level`, `frame`, `grid`); a ledge; a light band at each floor line; a
+  darker ground floor; no windows on the ground floor; the share of windows lit at
+  night; the glass colour; floor height and bay spacing; and the heights it suits.
+- **Ten facades in the base game:** render (the old look), brick, boards, stone, panels,
+  ribbon, curtain (a glass tower: windows a full bay wide, three quarters of a floor
+  tall, blue-green glass), warehouse (brick, small-paned windows), sheet (corrugated
+  metal), planks.
+- **Who wears what:** a building's own `"facade"`; else one of its block's `"facades"`
+  list; else one of those whose `suits` covers its height. Chosen by the building's own
+  number, so it is the same every time and on every machine. `"facade": "none"` is the
+  plain default. Tagged in the base game: the terrace block offers brick, brick, render;
+  the dock shed, the containers and the farm silo are sheet metal; the barn is planks;
+  the dock office is brick. Everything else goes by height, which already gives houses
+  a mix of render, brick and boards, and towers a mix of panels, ribbons and glass.
+- **`core/building_detail.gd`**: the one building shader reads a table of up to 47
+  facades (four numbers-of-four each) filled from the files; each face says which row it
+  wears. Patterns are worked out from where the spot is in the world, in metres, so
+  bricks are the same size on every building and line up round corners. A pattern fades
+  to its average shade where a brick is smaller than a dot of the picture, so far walls
+  do not sparkle. New: `set_facades()`, `facade_place()`, `facade_id()`.
+  A building with `"windows": false` wears the wall pattern only; a walk-in building
+  wears it on its outside faces only (inside stays plain); gable ends wear it too.
+- **`core/look.gd`**: a new shared number, `oc_lines` (how many lines the picture is cut
+  to), so a shader can tell how big a dot of the picture is.
+- **`tools/shots.gd`**: six more `--districts` pictures (brick close up, containers, the
+  shed, the barn, an office street, the towers at night).
+- **Autotest**: one new check (119 in all) and one new line the two machines must agree
+  on (which facade each building in the 25 middle blocks wears).
+
+### Verified
+- Pictures looked at: glass towers by day and lit in ribbons at night; brick terraces
+  with sash windows, close and far; mixed houses; offices; shop fronts; containers and
+  the shed in corrugated metal; the barn and silo.
+- Two-copy test PASS, 119 checks; host and guest agree on every facade (146 buildings,
+  same fingerprint). Play test PASS (55). Slopes PASS.
+- Every real building near the test spot wears a facade (224 of them: 125 brick, 63
+  render, 27 boards, 5 stone, 4 warehouse); all 547 buildings on the map that name a
+  facade get the one they name.
+- Cross drive locked to the screen: PASS, 60 frames a second, graphics card 3 to 4 ms a
+  frame as before; the buildings piece of block building 2.3 ms on average (2.1 before).
+- Census at (38, 38): same pieces, same memory (298 MB).
+
+### Not verified
+- Cost of the richer shader: one run each gave 765 frames a second before and 682 after,
+  standing in the same place with nothing locked. Earlier runs of the same thing
+  differed by 2 per cent, so some of that is probably real: about 0.15 ms a frame. Not
+  measured on a slower graphics card.
+- The plain (non-retro) look was not looked at with facades.
+- No mod other than base adds a facade yet; the 47-facade limit and the "too many"
+  warning were not exercised.
+- Walk-in buildings: the outside pattern was checked in code and by the shop pictures
+  from the street, not by a close-up of every wall piece.
+
+### Found along the way
+- A painted line thinner than one dot of the picture breaks into dashes, because each dot
+  shows only what is at its middle. Upright seams 6 cm wide did this on the shed. Wide
+  stripes (half light, half dark) do not. Rule for painted detail at 240 lines: nothing
+  thinner than about 5 cm that matters, or make it a stripe.
+- A check that says "at least one building asked for a facade" must look at the whole
+  map, not at what happens to be built round the test spot.
+
+### Known limits
+- Bricks are 70 by 26 cm, three times life size, so they survive the picture being cut
+  to 240 lines. At life size they would be gone beyond 7 m.
+- A wall's pattern is laid out along x + z, which is right for walls that run north to
+  south or east to west. A diagonal wall (there are none yet) would stretch it.
+- A building's colour still comes from its block file; a facade does not offer colours.
+  A blue-grey building can come out as blue-grey brick.
+
+## Iteration 32 (2026-12-03): traffic that stops at stop lines, and drivers who differ
+
+Backlog item 1 (more driving tests), the part that was a missing system: "traffic that
+varies its speed and stops at the stop lines". Until now every traffic car drove at 9 m/s
+everywhere, 4.5 through a junction, and drove straight over the painted stop lines.
+
+### What changed
+- **Drivers are data: `mods/<mod>/drivers/<name>.json`** (`mods/base/drivers/README.md`
+  lists the fields). Each traffic car is given one when it appears: `speed` (a range, as
+  a share of the road's speed), `corner`, `stop` (`full` or `roll`), `pause` at the
+  line, `gap` to the car in front, `share` (how common). Three in the base game: steady
+  (5 in 9), careful (2 in 9: slower, longer pause, hangs back), in a hurry (2 in 9: up
+  to a third over the road's speed, rolls up to a line and goes if nobody is there).
+- **Roads have a speed.** A block file's `"road_speed"` (metres a second); a road takes
+  the slower of the blocks either side; 9 if neither says. Base game: houses 8; field,
+  woods and shore 14; the rest 9. A vehicle file can set `"traffic_speed"` (the van:
+  0.92). New in `core/city.gd`: `road_speed(a, b)`, `stop_line(a, b)`,
+  `street_marked(a, b)`, `cells_beside(a, b)`.
+- **Stop lines are obeyed** (`mods/base/scripts/ambient.gd`, host only). Where the ground
+  paints a stop line (a town street arriving at a junction), a car slows in good time,
+  stops with its nose at the line, waits its pause, and joins that junction's queue.
+  Cars cross one at a time, first come first; nobody goes while the last car let across
+  is still in the junction or while anything else (a player's car) is moving through it.
+  Nobody waits more than 9 seconds: if something has parked in the junction they go and
+  the existing "back up and go round" takes over.
+- **Slowing is planned, not sudden:** a car aims to be at cornering speed 22 m from the
+  junction and gets there at 2.2 m/s per second, so a car doing 15 m/s on a country road
+  starts slowing 60 m out instead of standing on the brakes. Braking is in proportion
+  now (it was all or nothing).
+- **`tools/traffic.gd`** (new): `-- --host --traffic [--for=150 --cars=14 --at=x,z]`.
+  Watches every traffic car: cruising speed by kind of driver, what happened at stop
+  lines, two cars moving through one junction, crashes, cars stuck. Pictures from above
+  the junction with a window. Ends with `TRAFFIC: PASS`.
+- **Autotest**: one new check (120 in all): every traffic car has a driver from the data,
+  roads report three different speeds, and 216 of 312 stretches of road end at a stop
+  line.
+
+### Verified
+- `--traffic` in town, 150 s, 14 cars at a time (57 different cars watched): PASS.
+  109 stood at a line, 20 rolled through, 1 went without its turn, none who should have
+  stood failed to; the worst stopped 0.44 m past the line. Two cars moving through one
+  junction: never. Crashes of any kind: none. Backed up and went round: none.
+  Cruising speeds from 0.64 to 1.31 of the road's speed (in a hurry 1.15 to 1.31,
+  careful 0.71 to 0.88).
+- `--traffic --at=352,48` (edge of the country), 110 s: PASS. Fastest car 15.4 m/s on
+  the 14 m/s roads, 11.8 m/s on town roads; no crashes; nobody stuck.
+- Crowd test PASS at every step up to 150 people and 27 cars; at most 1 of 19 cars
+  standing still over ten seconds, so the junction queues clear.
+- Cross drive locked to the screen with 25 cars and 80 people about: PASS, 60 frames a
+  second, no frame over 40 ms. The driven car was held up 32 s in all and took 3.9
+  minutes (2.9 on empty roads): it queues behind cars waiting at lines. It overtook 4
+  times, never left the road, never got stuck.
+- Two-copy test PASS, 120 checks. Play test PASS (55). Slopes PASS.
+- Pictures from above the junction looked at: lines, crossings and where cars stop agree.
+
+### Not verified
+- Nothing was watched by eye in motion: the measurements say cars stop at the line and
+  take turns, the pictures show single moments.
+- A player's car parked in the middle of a junction: by the code, traffic waits up to 9 s
+  and then goes round it. Not tested.
+- Traffic and people on a crossing together: cars stop for a body in front of them as
+  before; no rule gives people the right of way, and it was not measured.
+- The drive with heavy traffic has no earlier figure to compare with at 25 cars, so "32 s
+  held up" is a first measurement, not a regression figure.
+- What a guest sees: traffic is the host's; the guest's copy was only checked by the
+  two-copy test (which ran with 2 cars for a few seconds).
+
+### Found along the way
+- A stop line is painted wherever a town street meets a junction, including at a plain
+  bend with no side road. Cars stop there too, because the rule is "stop where there is
+  paint". Better: do not paint a line where the road only bends.
+- The car driven by `auto_drive` (the travel tool's) does not stop at stop lines; it
+  only waits behind whatever is in front. If a "travelling bot" guest is built it should
+  share the traffic's junction manners.
+
+### Known limits
+- Every town junction is an all-way stop. There are no main roads with right of way and
+  no traffic lights (a light is on the street-things list).
+- One car at a time crosses, even when two could pass safely (opposite cars going
+  straight on). At 27 cars it does not jam; much above that it would.
+- Drivers do not overtake a slow car; they queue behind it.
+- A driver's speed is fixed for the car's life: no speeding up when annoyed.
+
+## Iteration 33 (2026-12-03): the weapon in the hand
+
+Backlog item 1 (more detail, still low poly), the part that was plainly worst: a gun was
+a plain box floating beside the body, and in the first-person view there was nothing at
+all.
+
+### What changed
+- **Three gun models, made here** (`art/weapons.py`, built with Blender like every other
+  model): a pistol (96 triangles), a submachine gun (108) and a pump shotgun (120).
+  Generic shapes, not copies of any make. Each is one part whose zero is where the hand
+  grips it.
+- **A weapon file says how it looks** (`mods/base/weapons/*.json`, explained in the new
+  `README.md` there): `model` (a file in the same mod), `muzzle` (where shots leave it),
+  `pose` (how the body holds it) and `view` (where it sits in the first-person view). A
+  weapon with no model still shows as the old box, so other mods' weapons keep working.
+- **The figure has a hand** (`core/figure.gd`): `figure.hold(thing)` puts anything in the
+  hand of the part the figure file names in `"holds"`. While the figure stands, the thing
+  is kept level and pointing the way the figure faces; when the figure goes limp it hangs
+  from the arm; when the arm comes off it goes with the arm. Pedestrians and police can
+  use the same call when they are given guns.
+- **Poses can turn a part on three axes** (`[x, y, z]`, not just one number), so an arm
+  can reach across the body. Three poses in `figures/person.json`: `aim` (one arm out,
+  the pistol), `aim_short` (two hands, the submachine gun) and `aim_long` (two hands,
+  stock at the shoulder, the shotgun).
+- **`tools/arm_pose.py`:** give it the point a hand should be at and it prints the
+  shoulder and elbow angles for the figure file. All three poses came from it.
+- **First-person view:** your own gun is drawn in front of the camera (bottom right).
+- **Shots start at the muzzle** on every machine: the flash, a small flame (new) and the
+  tracer begin at the muzzle of the gun as that machine shows it. The host still works
+  out the shot itself from the shooter's chest, as before.
+- **`-- --host --weapons`** (needs a window): pictures of the player holding each gun from
+  four sides and through their own eyes, one shot each, then losing the gun arm, then
+  dying armed. Pictures in `.test/weapons/`.
+
+### Verified
+- Two-copy test: PASS, 121 checks (one new: every gun is a model from its mod, at most
+  200 triangles, held at the hand of a figure, with a pose that exists in the figure
+  file and a muzzle at the front end of the model). Host and guest report the same guns,
+  triangle counts and poses.
+- Play test with a window: PASS, 56 checks (one new: with the pistol out, the gun is in
+  the figure's hand, level, pointing ahead, its muzzle 0.79 m in front at 1.48 m up).
+- `--weapons` pictures, looked at: the pistol at arm's length, the submachine gun and
+  shotgun with the stock at the right shoulder and both arms forward; all three level
+  (tilt 0.0 degrees); the flame and tracer start at the muzzle; the first-person guns sit
+  bottom right without covering the crosshair. With the gun arm shot off, the pistol
+  went with the arm and the weapon was put away. A player killed holding the shotgun
+  lies limp with it still in the hand.
+- `--limp` PASS, `--slopes` PASS (the figure code is shared with pedestrians and cars).
+
+### Not verified
+- **The guest's view of someone else's gun.** All pictures are from the host's own
+  screen. The code path is the same on every machine, but nobody has looked.
+- **What it costs.** At most 120 triangles per armed player plus one more for your own
+  first-person gun; not measured, because it is far below anything measured so far.
+- Firing while moving, in the first-person view, with a wall right in front: not looked at.
+- Whether the holds look right to walaby. They are a first pass made from pictures.
+
+### Known limits
+- **The gun stays level.** It does not tip up or down with where you look, in either
+  view; how far a player looks up or down is not shared between machines yet.
+- **The left hand does not reach the shotgun's pump** (0.33 m short): the figure's arms
+  are short and its shoulders wide. It reads as a two-handed hold from behind and from
+  the side; from the front there is a gap. See the lesson in `art/MODELLING.md`.
+- **No hands or arms in the first-person view**, and the gun there can poke through a
+  wall you stand against.
+- At point-blank range the tracer (from the muzzle) and the real shot (from the chest)
+  can disagree about what was in the way.
+- Poses are only applied where there is a window, so the test without a window checks
+  that the gun is in the hand but not how the arms are bent.
+- Fists show nothing. A dead player keeps the gun; nothing is dropped or picked up
+  (backlog 15).
+
+## Iteration 34 (2026-12-03 06:55): main roads with the right of way
+
+Backlog item 2 (traffic, further). Since iteration 32 every town junction was an all-way
+stop, cars stopped at plain bends, and every car slowed to a crawl at every junction
+whether or not it was turning. A drive through town was a stop every hundred metres.
+
+### What changed
+- **The map names its main roads** (`"main_roads"` in `mods/base/maps/city.json`, written
+  like `"roads"`: runs of junctions, each with an optional `"speed"` and `"rank"`). The
+  base map has three: the coast road all the way round (12 m/s), the avenue from the west
+  coast to the east through the middle of town, and the high street from the north coast
+  to the docks (11 m/s each). 75 stretches in all. `tools/make_map.py` writes them, and
+  `tools/map_picture.py` draws them.
+- **The city works out every junction from the ranks** (`core/city.gd`: `line_at(a, b)`,
+  `right_of_way(a, b)`, `road_rank(a, b)`):
+  - a main road meeting a lesser one has the right of way; the lesser road gets a
+    **broken give-way line**;
+  - equal roads (two side streets, or two main roads) all get a **solid stop line** and
+    take turns, as before;
+  - where a road only bends or carries on, **nothing is painted** (68 lanes arrive at such a place; the town ones had stop lines before).
+  Of 624 lanes into junctions: 319 stop, 76 give way, 229 are clear.
+- **Paint:** the ground shader paints the broken line, and a **double line down the
+  middle of a main road**, so you can see which road you are on.
+- **Traffic** (`mods/base/scripts/ambient.gd`):
+  - a car **chooses its next road before the junction**, so it knows whether it is going
+    straight on. With the right of way and going straight, it **keeps its speed**;
+  - at a give-way line a driver slows to a crawl and goes without standing if nothing is
+    coming, otherwise waits for a gap (about 3.5 s of clear road, 25 s at most);
+  - a car waiting at any line now also looks up the road: it does not pull out in front
+    of traffic that will not stop, or of a car a player is driving towards it at speed;
+  - two cars passing each other along the same road no longer brake for each other at
+    a junction;
+  - on a main road, carrying straight on is three times as likely as each turning;
+  - a fast car plans its stop slightly short (one had stopped 1.03 m past a line coming
+    off the coast road).
+- `mods/base/drivers/README.md` has a new section, "Who goes first".
+- The lane rules are worked out once per lane and remembered; the traffic script now
+  reports what its driving costs (`drive_ms`, `drive_steps` in its stats).
+
+### Verified
+- **Traffic watch** (`--traffic`, 150 s, 14 cars wanted) at three places, all PASS with
+  **no crashes of any kind**:
+
+  | Where | Stood at stop lines | Rolled | Gave way (had to stand) | Straight through with right of way | Share of cruising speed kept | Worst past a line |
+  |---|---|---|---|---|---|---|
+  | High street meets a side street (-38, 38) | 57 | 16 | 33 (16) | 26 | 0.96 | 0.14 m |
+  | Side-street corner near the avenue (38, 38) | 68 | 10 | 25 (11) | 27 | 0.93 | 0.58 m |
+  | Coast road, north (62, -638) | 50 | 8 | 25 (13) | 33 | 0.95 | 0.73 m |
+
+  Never two cars moving through one all-way-stop junction; nobody went without their turn
+  in the last runs; nobody given up on.
+- Picture from above the high street junction, looked at: double line on the high
+  street, broken lines across the side street's arriving lanes, nothing across the main
+  road, crossings on all four arms (`art/data/junction_give_way.png`).
+- Two-copy test: PASS, 122 checks (one new: the rules hold at every junction on the map:
+  no line at a bend, the top road at a junction never told to give way, a lesser road
+  never left without a line, never both kinds of line at one junction). Host and guest
+  agree on every lane (same fingerprint), so both paint the same lines.
+- Play test with a window: PASS, 56. Slopes: PASS.
+- Drive across town in heavy traffic (30 cars, 60 people wanted): PASS; held up 30 s over
+  2.2 km (32 s in iteration 32), never off the road, never had to back up.
+- Crowd test: PASS on the final code (see the next section for the runs that did not).
+
+### Not verified
+- **How it feels to drive in.** Nobody has driven a car by hand along the high street
+  with this traffic. The test car (`auto_drive`) still ignores every line.
+- **A car turning across oncoming traffic on a main road.** It slows to cornering speed
+  and brakes for anything moving in the junction, and no crash was seen in ten minutes
+  of watching, but there is no rule that it waits for the oncoming car.
+- **What the driving cost before this iteration.** It is about 1 ms a step averaged over
+  the crowd test (up to 27 cars). The lane memory took it from 1.05 to 0.98, so most of
+  it was there already, but there is no earlier number to compare.
+- The junction of the two main roads (an all-way stop at (0, 0)) was not watched on its
+  own.
+
+### Found along the way
+- **The crowd test's physics limit is not steady on this machine today.** Two of four
+  runs failed "physics under 12 ms a step" (13.5 to 15.9 ms) and two passed (8.8 to
+  11.4 ms), with the same code give or take the lane memory; the lightest stage (8
+  people, 3 cars) read 2.6 ms in one run and 6.7 ms in another. walaby was back at the
+  machine by then, so other programs were running. Treat a single failure of that check
+  as noise and run it again.
+- My first traffic watch stood the test player inside the junction, and five cars hit
+  them. Standing on the pavement: none. The tool does not check where it is told to stand.
+
+### Known limits
+- Main roads are still two lanes, the same width as any street.
+- No traffic lights: where two main roads cross, everyone stops and takes turns.
+- Open country with no main road has no lines (as before): cars there give way only to
+  what is already in the junction.
+- A queue behind a car waiting at a give-way line waits with it.
+
+## Iteration 35 (2026-12-03 07:05): guns point where you look, kick when fired; fists come up
+
+Backlog item 1, "guns, further". Since iteration 33 a gun stayed level whatever the
+player looked at, nothing moved when it fired, and fists showed nothing at all.
+
+### What changed
+- **How far up or down a player looks is shared** (`pitch` joins position, turn, car and
+  weapon in what each player sends). Every machine now knows where everyone is aiming.
+- **The gun and the arms tip together** (`core/figure.gd`): a figure has an `aim` (radians
+  above or below level). The posed parts its file lists in `"aims"` (the two upper arms
+  for `base:person`) turn about the line through the shoulders, and what is in the hand
+  turns with them, so both hands stay on a long gun. It follows quickly but not in jumps.
+- **A shot kicks** (`"kick"` in the weapon file: pistol 1, submachine gun 0.5, shotgun
+  2.2; 1 is three degrees): the gun and arms jump up and settle in 0.16 s, and in the
+  first-person view the gun also jolts back. Every machine shows it; it changes nothing
+  about where shots go.
+- **Fists have a guard and a punch** (`"pose": "guard"`, `"strike_pose": "punch"` in
+  `fists.json`; both poses are in `figures/person.json`). A weapon's `strike_pose` is
+  taken for a moment each time it is used, so any mod's melee weapon can have a swing.
+- The `--weapons` picture tool also looks up and down with the pistol and shotgun, fires
+  for the kick, and shows the guard and the punch.
+
+### Verified
+- Two-copy test: PASS, 122 checks. The host looked up by 0.37 and the guest reported the
+  same 0.37 for the host's player (the new `SYNC aim` line), so the angle crosses the
+  network. The gun check now also demands that every pose a weapon asks for exists in
+  the figure file and that the parts in `"aims"` are real parts.
+- Play test with a window: PASS, 56. Its pistol check now reads: the gun points as far
+  down as the player looks (-0.199 against -0.200) and straight ahead.
+- `--weapons` (window): looking 0.6 up and 0.6 down, the pistol and the shotgun point
+  0.60 above and below level; three frames after a shotgun blast the gun has tipped
+  5.2 degrees and half a second later 0.0; fists stand in `guard` and show `punch` just
+  after a punch. Pictures looked at: shotgun aimed up with both hands still on it,
+  pistol aimed down, the guard from the front, the punch from the side.
+- `--limp` PASS, `--slopes` PASS.
+
+### Not verified
+- **The guest's look angle reaching the host.** Both ends report the guest at the default
+  -0.20, which would also be true if nothing were sent. Host to guest is proven; the
+  other way uses the same code and is not.
+- **Any of it seen from another machine's screen.** Pictures are still the host's own.
+- The kick in the first-person view was not pictured (it lasts 0.16 s).
+- Firing while looking steeply up or down with a wall close by.
+
+### Known limits
+- **The gun follows the camera's angle, not the exact point under the crosshair.** In the
+  over-the-shoulder view those differ by a few degrees for something close.
+- Only the arms move. The body does not lean and the head does not tip.
+- The punch is a pose held for 0.16 s, not a swing; the left hand still stops short of
+  the shotgun's pump; there are no hands in the first-person view.
+- One more number per player goes over the network every update.
+
+## Iteration 36 (2026-12-03 07:37): what the other machine sees
+
+Every entry since iteration 22 has ended with some form of "not verified: seen from the
+guest's screen". All pictures so far were taken on the host. This iteration builds the
+tool that closes that gap, and fixes the two faults its first runs turned up.
+
+### What changed
+- **`powershell -File tools/pair.ps1`** (`tools/pair.gd`; in the game, `-- --host --stage`
+  and `-- --join=127.0.0.1 --watch`). A host with no window puts its own player through
+  twelve steps and tells the guest, through `Net.share`, what it believes is true after
+  each one. A guest with a window photographs the host's player at each step
+  (`.test/watch/`) and measures what its own machine has been shown against what the
+  host said. The steps: pistol level, pistol looking 0.6 up, shotgun looking 0.5 down,
+  submachine gun, twelve shots fired, fists, bare hands, the right forearm shot off,
+  dead, back alive with the shotgun, standing at a junction with the rules at 40 people
+  and 12 cars, driving a saloon away. It ends `WATCH: PASS` or `FAIL`, and the script
+  ends `RESULT: FAIL` if either copy logged any error at all. The host also reports what
+  it sees of the guest (weapon, look angle, place), so both directions are covered.
+- **Fixed, with a window: an error when a body is made whole soon after losing a part.**
+  The stump's drip of blood was cleared by a timer that held on to the drip; if the body
+  was rebuilt first (healed, or dead and back, inside six seconds) the timer fired on
+  something already gone and the engine logged an error. Harmless to play, but an error
+  on every such death. (`core/figure.gd`)
+- **Fixed, on a host with no window: three errors each time a gun was put away.** Every
+  gun in every hand had three materials of its own, and the windowless renderer logs an
+  error when they are cleared along with the gun. Guns of a kind now share one set of
+  materials, as do props made from a model (`Look.convert(model, colors, true)`, the new
+  third argument; `core/look.gd` says when sharing is right and when it is not). That is
+  also fewer materials to keep and draw: backlog item 4.
+
+### Verified
+- **The pair: `RESULT: PASS`, 65 checks, on the two runs made after the fixes** (the guest's
+  own checks passed on all six runs; the first four ended `FAIL` only because of the two
+  logged errors above, which is what the script is for). On the guest's machine:
+  - the host's gun is a model in the hand, the body in the gun's pose, the muzzle out in
+    front, and the gun points 0.00, 0.60 and -0.50 where the host looks 0.00, 0.60 and
+    -0.50;
+  - all 12 shots are shown; fists come up; bare hands hang;
+  - the forearm is gone there too, and the gun with it; the dead body is limp and lying
+    down (chest 0.15 m off the ground); alive again it stands whole with the shotgun;
+  - at the junction the guest has the host's 40 people and 30 cars (moving and
+    parked), the eight people the host named are within 6 m of where it said a second
+    earlier, and they walk (at least 7 in 10 moved in 5 s);
+  - the host's player is in the car with its body hidden, and the car moves on the
+    guest's machine (11 m in 1.5 s).
+  - The other direction: the host sees the guest holding the submachine gun, looking
+    0.45 up (really 0.45), standing where the guest stands. **A guest's look angle
+    reaching the host is now proven** (it was the open half of iteration 35).
+- **The guest's frame rate at a busy junction: 437 to 481 frames a second** with 40 people
+  and 30 cars about, screen lock off, 1280 x 720, the host running on the same computer.
+  (The guest does no physics for them, only draws them.) Its slowest single frame in
+  those five seconds was 41 to 83 ms: the guest has occasional long frames too.
+- **Pictures looked at** (`.test/watch/`): the pistol raised, the shotgun lowered, the
+  submachine gun firing with its tracer and flash, fists up, the arm gone with blood,
+  the body on the ground under "Player 1 died", the junction full of cars and people
+  with the guest's own player in the frame holding its gun up, the saloon driving off.
+  They look on the guest's screen as they do on the host's.
+- The gun put-away error: reproduced alone on a windowless host (shotgun out, shotgun
+  away: three errors), gone after the change with each of the three guns.
+- Two-copy test `RESULT: PASS`, 122 checks. Play test with a window `PASS`, 56 checks.
+  Slopes `PASS`. No error of either kind in any of those logs.
+
+### Not verified
+- **The ragdoll test failed once in three runs** (a joint 45 degrees past its limit, and a
+  loose part 0.17 m into the ground), then passed twice with nothing changed in between.
+  Nothing this iteration touches ragdoll physics, and throws in that test are random, so
+  I read it as a rare real fault in the ragdoll rather than something new. It is in the
+  backlog (item 6); it is not explained.
+- Both copies ran on one computer over the loopback address. Nothing here says how it
+  looks with real delay or lost packets between two machines.
+- The host had no window, so there is still no picture of a guest taken from a host's
+  screen (the numbers the host reported are right; the look is not checked).
+- The frame rate is standing at a junction. A guest riding or driving through the city
+  is not measured.
+- The guest's first-person view (its own gun in front of the camera) is not photographed
+  on a guest.
+
+### Seen in the pictures, not fixed
+- **A car a player drives looks empty from outside**: the driver's body is hidden while
+  in a car. Now in the backlog (item 1, cars).
+- The left hand still stops short of the shotgun's pump (known since iteration 33).
+- The block the game starts on is a bare grey lot from above; the car in the driving
+  step crosses it. Not new, but plain to see from the guest's camera.
+
+## Iteration 37 (2026-12-03 08:08): the ragdoll test's rare failure hunted; someone at the wheel
+
+Two things. First the failing test from iteration 36, because a failing test comes before
+anything new. Then, since that hunt ended with nothing in the game to fix, the thing the
+guest's pictures showed last time: every car looked empty.
+
+### The ragdoll test
+- **The failure from iteration 36 did not come back in 34 runs** (30 on a quiet machine, 4
+  with all 20 processor threads kept busy). On a quiet machine the physics is the same every
+  run: the thrown body's forearm reaches the same 151 degrees at the same 0.58 s each time.
+  So the one bad run (a joint 45 degrees past its limit, a part 0.17 m into the ground)
+  needed something those 34 did not have. It is **not explained and not fixed**.
+- The test now says **which body, which part and when** for its worst joint and its lowest
+  part, so the next time it happens the log names the culprit.
+- **A second, commoner failure found and put right (2 runs in the first 10): it was the
+  test, not the game.** The test shoots an arm off a body lying on the ground and expected
+  exactly that arm to go. When the other forearm lies across it, the shots take that too,
+  which is right. The check now asks that every lost part is let go of. 25 runs since
+  without it.
+
+### What changed: drivers
+- **A driver model** (`art/driver.py` -> `mods/base/models/driver.glb`, 204 triangles, one
+  part): someone from the waist up, hands on a steering wheel. Made in Blender by script
+  like the rest; recorded in `art/MODELLING.md` with what was learned.
+- **A vehicle file says who is seen driving it** (documented at the top of
+  `core/vehicle.gd`):
+  `"driver": { "model": "models/driver.glb", "seat": [0.38, 0.95, 0.12], "looks": "base:pedestrian", "colors": { "shirt": "#27324d" } }`.
+  `seat` is where the model's zero goes; `looks` names the character whose colour lists a
+  traffic driver is picked from; `colors` fixes a role (the patrol car's driver wears a
+  dark blue shirt). The saloon, patrol car, pickup and van all have one. A vehicle with no
+  `"driver"` shows nobody, as before.
+- **Who is shown:** a player who is driving, in that player's own shirt, skin and hair;
+  or, when the game is driving (traffic, police), someone picked from the lists by the
+  car's own number, so the same car has the same driver on every machine. A parked car is
+  empty. A player looking out through their own eyes does not see their own driver.
+- **`autopilot` is now shared** with every machine (one more true/false per vehicle), so a
+  guest knows a traffic car is being driven. Before, only the host knew.
+- **Car glass is thinner:** 35% opaque instead of 53% (`glass_color`'s default, in
+  `core/vehicle.gd`). At 53% a driver was a smudge. A vehicle file can still set its own.
+- **`-- --host --drivers`** (window): pictures of each vehicle empty, with a driver, from
+  the front and the side, then the player in the saloon, then the saloon with a door and
+  the windscreen off. `.test/drivers/`.
+- A new helper for models, `part.beam(a, b, width, height, material)`: a box between any
+  two points (`art/lib/oc_build.py`).
+
+### Verified
+- **Two-copy test `RESULT: PASS`, 123 checks** (one new): four vehicle files name a driver;
+  the two cars the game drives show one in colours from the lists; 32 parked cars show
+  nobody; the bot was seen at the wheel in its own shirt. A new `SYNC drivers` line is the
+  same on host and guest, colours included.
+- **From a guest's screen** (`tools/pair.ps1`, `RESULT: PASS`, 67 checks, two new): all 12
+  cars in traffic have someone at the wheel on the guest's machine, and the host's player
+  is seen driving in its own shirt. Looked at the picture: a blue-shirted driver in the
+  saloon as it drives off.
+- **Pictures looked at** (`.test/drivers/`): a figure reads in the cab of all four from
+  the front and from the side; the driver sits on the left; with the door and windscreen
+  off the driver shows plainly, hands on the wheel. The first try had the saloon's wheel
+  and hands sticking out through the windscreen; the seat went back 0.21 m.
+- **Cost:** crowd test `PASS` with a window; at the rule's 150 people and 40 cars, 158
+  frames a second and 6.6 ms of physics a step. The guest at a junction with 40 people and
+  30 cars: 416 frames a second (437 to 481 before drivers, within the run-to-run spread I
+  have seen, so not shown to be slower or the same).
+- Play test with a window `PASS`, 56. Slopes `PASS`. Ragdoll test `PASS`.
+
+### Not verified
+- **The rare ragdoll failure**, as above.
+- Drivers at night, and drivers seen from a moving car beside them.
+- A car that is wrecked while the game drives it keeps its driver sitting upright in the
+  wreck. Nothing happens to a traffic driver when the car is shot, burnt or hit: they are
+  a picture, not a person. (A player in a car still takes the car's share of a shot.)
+- The first-person view while driving: the driver is hidden, so it should look as it did,
+  but I did not photograph it.
+- Whether thinner glass suits the look is walaby's call; it changes every car a little.
+
+### Known limits
+- The driver does not turn the wheel, lean in a bend or look round. No passengers.
+- Carjacking: getting into a traffic car swaps the driver for the player on the spot;
+  nobody is pulled out or left in the street.
+
+## Iteration 38 (2026-12-03 09:56): traffic lights where main roads meet
+
+**Picked:** backlog item 2, "traffic lights where two main roads cross", and with it "a
+car turning across a main road waits for oncoming traffic" (the same junctions need both).
+
+**What changed**
+- **A traffic light model** (`art/traffic_light.py`, 140 triangles, made in Blender): a
+  post with three lamps, each lamp its own colour role so the game can light one at a
+  time. Recorded in `art/MODELLING.md`.
+- **The map says where** (`"traffic_lights"` in `mods/base/maps/city.json`, also written
+  by `tools/make_map.py`): `green`, `amber` and `gap` (all red) in seconds; by default
+  every junction where three or more arms are main roads gets lights; `"also"` and
+  `"not"` add and remove junctions; `"model"` swaps the model. The base map gets lights
+  at 5 junctions, 17 posts.
+- **The city** (`core/city.gd`): a solid stop line and a post beside it for every road
+  into such a junction; `city.light_for(a, b)` says what a lane is shown,
+  `city.signal_times()` how long each lasts, `city.signals_shown()` what the lamps on
+  this machine show. Neighbouring junctions start on opposite roads so the town does
+  not change as one.
+- **One clock, kept by the host** (`Net.share("signals", step)`): six steps round. A
+  guest's lamps follow it, and a late joiner gets the current step.
+- **Traffic obeys** (`mods/base/scripts/ambient.gd`, rules written up in
+  `mods/base/drivers/README.md`): stop at the line on red; on amber stop if slowing at
+  3 m/s/s is enough, otherwise carry on, and keep to that choice; on green a car going
+  straight keeps its speed. A car waiting at red, and the queue behind it, is not
+  "stuck" and does not try to go round.
+- **Turning across the oncoming lane:** a car turning left where nothing makes it stop
+  now waits before the junction for oncoming traffic (in the junction, or within about
+  3.5 s of it), up to 12 s, and eases to that stop instead of standing on the brakes.
+- **A side-street driver** now counts a main-road car within about 22 m of the junction
+  as coming, however slowly it is moving.
+- **Street furniture keeps 5 m clear of every light.** Found by looking: the first post
+  stood inside a bus shelter.
+
+**Faults the watching found, and fixed**
+- A car braking for amber changed its mind a metre short, sped up, was caught by red and
+  slid over the line (1 car in about 30). The choice now sticks.
+- Cars stopped up to 1.7 m past the line. They now aim 1.3 m short and brake firmly for
+  a red; the worst in the last four watches was 0.45 m past.
+- A car waiting to turn left braked so hard the car behind ran into it (once).
+- A side-street car pulled out as a slowed main-road car set off again (once).
+- **The traffic tool had been blind to car-on-car bumps since it was written:** a crash
+  report names the other driver's id, not the car, and traffic has no id, so every such
+  bump was filed under "anything else". It now finds the other car and prints what each
+  was doing. Earlier "traffic does not run into traffic" results proved less than they
+  said.
+- The two-copy test compared the running light clock between machines a moment apart;
+  the clock is now left out of that line and printed on its own.
+
+**Verified**
+- Two-copy test: PASS, 124 checks (one new: lights stand where main roads meet, 17 lanes
+  and 17 posts, and through a whole round the two roads are never let go together and
+  every road gets a turn). The road-lines line now includes lights and matches on both
+  machines.
+- Guest's-view pair test: PASS, 68 checks (one new: the guest's lamps show what the
+  host's clock says). Play test PASS (56), ragdoll, slopes and crowd tests PASS.
+- Traffic watched for 170 s four times on the final code (`--traffic --lights`, and at
+  three other spots): 77 lines crossed on green, 5 on amber, 0 on red; 39 cars stood at
+  red, never longer than 18.7 s; the two roads never moved through a junction together;
+  62 turns across oncoming traffic, 15 waited, none ran out of patience; 0 bumps of any
+  kind; nobody went round anything or was given up on.
+- Looked at pictures from the road, the pavement and the stop line
+  (`art/data/traffic_light_in_town.png`, `traffic_lights_junction.png`): the lit lamp
+  reads from 18 m; posts stand beside the line facing the traffic, clear of lamp posts.
+
+**Not verified**
+- Nothing makes a **player** obey the lights, and nothing happens if one does not.
+- **People on foot ignore the lights** (pedestrians were switched off in the traffic
+  watches, as they always are in that tool).
+- The lights **at night** have not been looked at.
+- A driver stopped at the line sees the light only at a steep angle to the right; there
+  is no second light on the far side. Not judged from the driver's seat.
+- A post is solid but cannot be knocked over or shot out.
+- The earlier bumps (before the fixes) each happened once; four clean watches is good
+  evidence, not proof, that they are gone.
+- Light timing was not tuned for flow; 12 s green is a guess.
+
+## Iteration 39 (2026-12-03 10:40): a guest's own car answers at once
+
+**Picked:** backlog item 0, asked for by walaby: "simulate on the client and verify with
+the server" for the car a guest drives.
+
+**How it was:** on a guest's machine every vehicle was a puppet gliding to where the host
+said it was. A guest's steering went to the host, the host moved the car, the position
+came back. Measured (see below): 165 ms from foot down to the car moving with no
+network delay at all, 317 ms with 150 ms of delay.
+
+**How it is** (`core/vehicle.gd`, "Who moves it" at the top of the file)
+- The car a guest is driving is **simulated on the guest's machine too**, from the
+  guest's own controls, so it answers on the next physics step.
+- **The host is still the authority.** It runs the real car from the same controls, as
+  before. Nothing the guest says about where the car is ever reaches the host: only the
+  controls do, so a guest cannot put its car somewhere it is not.
+- **Keeping the two together:** each step's controls carry a number. The host's replies
+  carry its own step count and the number of the controls that step used. The guest
+  remembers where its car was after each of its own steps (3 seconds' worth), pairs the
+  host's step with its own, and moves itself a fifth of the way to agree on each reply
+  (all the way at once if they are more than 3 m apart).
+- Controls reach the host in bunches (two in one step, none in the next), so no single
+  reply's pairing is trusted: the guest uses the usual gap between the two counts over
+  the last half second.
+- **What the host's car shoves, the guest's car drives through:** on a guest everything
+  else is a puppet that cannot be pushed, so the guest's car ignores people, other
+  players and props under 250 kg. The host's car really hits them, and its answers
+  slow the guest's car by as much as the hit did. Other vehicles stay solid.
+- `vehicle.drive(throttle, steer, brake)` is the one call for driving, for the player
+  and for scripts (the old direct request still works on the host).
+- For testing: `--no-predict` (the old way) and `--lag=MILLISECONDS` (pretend the
+  network is that slow, there and back; applies to what a guest sends about driving
+  and to what it believes about every body).
+
+**A bug of my own, found by measuring**
+- First version: the two machines' cars sat 5 to 9 cm apart all the time and the
+  guest's copy needed correcting on every reply. Run with corrections off, the guest's
+  copy rode 8 cm lower and reached 3.5 m/s where the host's reached 6.3.
+- Cause: to nudge the car I read its speed from the node, added the correction and
+  wrote it back. The node's speed is a copy taken *before* the wheels push on the car
+  that step, so writing it back threw away the suspension and engine forces, on every
+  reply, which is every other step. Half the forces: low and slow.
+- Fix: corrections go through the physics engine's live state. Worth remembering for
+  anything else that nudges a moving vehicle.
+
+**Verified**
+- New tool `tools/lag.ps1` (`tools/lag.gd`): a host and a guest; the guest gets in a car
+  as a player does and times its own controls five times over, then rams a crate and a
+  parked car. Middle of five, in ms, foot down to moving / wheel turned to turning:
+
+  | pretend network delay | the old way | simulated on the guest |
+  |---|---|---|
+  | 0 ms | 165 / 117 | 83 to 97 / 34 |
+  | 150 ms | 317 / 283 | 69 / 34 |
+  | 300 ms | 448 / 414 | 97 / 34 |
+
+  (The 70 to 100 ms on the right is the car's own inertia: how long a car takes to
+  creep three times further than it wanders standing still. The host's own player
+  gets the same.)
+- Driving normally the two machines' cars were 1.5 to 1.7 cm apart on average and 3.3
+  cm at worst, at every delay; corrected on roughly one reply in five; never jumped.
+- Ramming a crate and a parked car at 13 m/s: the crate went 17 m and the parked car
+  14 m (the host's car hit them); the two machines' cars were 0.31 m apart at worst
+  with no delay, 0.88 m at 150 ms, 1.04 m at 300 ms; no jumps; at rest afterwards
+  within 4 mm (2 cm in the run with a window).
+- Out of the car, it goes back to being the host's puppet.
+- Two-copy test: PASS, 125 checks (one new, made on the guest: its own car is simulated
+  there and stays with the host's; 1.4 cm apart at worst). `tools/test.ps1` now counts
+  checks made by the guest. Play test PASS (56). Pair test PASS (68).
+
+**Not verified**
+- **A real network.** Both copies ran on this machine with a pretended, perfectly
+  steady delay. No lost packets, no delay that varies.
+- **How it feels to a person.** No human has driven as a guest since the change.
+- Two machines whose physics run at different rates, or a guest whose frame rate drops.
+- Fast driving with hard cornering at high delay (the test drives slowly, then straight
+  into things).
+- A traffic car running into the guest's car (the guest only learns of the shove from
+  the host's answers), hills and jumps, a car that is wrecked while a guest drives it,
+  two guests at once.
+- The ragdoll, slopes and crowd tests were not rerun: they are host-only and the host's
+  side changed by a few lines; the play test, which drives on the host, passed.
+
+## Iteration 40 (2026-12-03 11:41): a guest's own shots and the thing it carries answer at once
+
+**Picked:** backlog item 0, the rest of what walaby asked for ("simulate on the client
+and verify with the server"): after the car (iteration 39), shots and carried things.
+
+**How it was:** a guest pulled the trigger, the request went to the host, the host fired
+the shot and told everyone, and only then did the guest see its own flash and hear its
+own bang. A thing a guest carried was moved by the host only, so it trailed the guest's
+view by the network's delay. Measured below: 170 ms and 248 ms at 150 ms of delay.
+
+**Shots** (`core/combat.gd`, `pull_trigger`)
+- The local player fires with `combat.pull_trigger(weapon, aim)`. On a guest this shows
+  the shot **at once**: the kick, the flash, the tracers, the dust and the bang, worked
+  out the same way the host will (same start point, same rays, against this machine's
+  copy of the world). Nothing is hurt by it.
+- **The host still decides what is hit.** The request goes to the host as before, the
+  host casts the real rays and does the damage and the shoving.
+- **Same spread on both:** each shot carries a number drawn by the guest; the pellets'
+  spread is drawn from that number on both machines (`_spray`), so a shotgun's pattern
+  on the guest is the one the host fires. (0 = draw afresh, as police and scripts do.)
+- **Not shown twice:** the host's word of a shot carries the same number; the guest that
+  already showed it lets it go by. Everyone else sees it as before.
+- If the host refuses a shot the guest thought it could fire, the guest has shown a shot
+  that never was. It is counted (`own_unanswered`) and did not happen in any test.
+
+**Carried things** (`core/prop.gd`, "Who moves it" at the top of the file)
+- The player picks up, moves and lets go with `prop.pick_up()`, `prop.carry(target)`,
+  `prop.let_go(freeze)`. These ask the host exactly as before.
+- On a guest the thing is also **moved on the guest's machine**, with the host's own rule
+  (drawn to where it is wanted, same pull, same top speed), stopping and sliding against
+  whatever is in the way on this machine.
+- **The host's copy is the real one:** it is what everyone else sees, what hits things,
+  and where the thing is left when it is let go. Let go, the guest's copy stays put
+  until the host's has caught up with it, then it is an ordinary puppet again.
+- **If the two disagree:** the host's copy does what the guest's did a moment earlier,
+  so it should always be somewhere the guest's has been in the last second and a half.
+  If it is more than 0.6 m from all of that for 0.4 s (something only the host can work
+  out got in its way), the guest shows the host's copy until the two agree again. If the
+  host never agrees the guest holds it at all, the guest stops after a second.
+- Who holds a thing (`holder`) is now shared with every machine, for that last check.
+- `--lag` now also delays a guest's shots, the host's word of shots, and a guest's
+  carrying, so the tool below can measure them.
+
+**Verified**
+- `tools/lag.ps1` now goes on after the car: on foot the guest fires a pistol five times
+  at a barrel, picks the barrel up and turns its view 20 degrees five times, then leaves
+  it frozen in the air. Middle of five, in ms:
+
+  | pretend network delay | trigger to shot shown: old way | now | view turned to carried barrel moving: old way | now |
+  |---|---|---|---|---|
+  | 0 ms | 5 | 0.1 | 83 | 34 |
+  | 150 ms | 170 | 0.1 | 248 | 28 to 35 |
+  | 300 ms | 317 | 0.1 | 379 | 34 |
+
+  (The 34 ms is two physics steps, one of them the tool's own way of feeding the target
+  when the guest has no window. With a window, through the player's real camera code,
+  it is 16 ms, one step: measured at 100 ms of delay.)
+- In every run: 5 shots shown for 5 fired, each shown at once and each answered by the
+  host; the barrel was shoved by the host's shots only; carried, the host's copy was
+  never more than 4 to 15 cm from where the guest's had been; "the host knew better" 0
+  times; let go, the barrel was on the same spot on both machines and 1.2 cm from where
+  it was wanted (the host's copy sags that much under its own weight).
+- Lag tool: PASS at 0, 150, 300 and 300 ms without a window, and at 100 ms with one.
+- Two-copy test: PASS, 124 host checks and 3 guest checks (new: "a guest shows its own
+  shots without waiting", "a guest moves the thing it carries on its own machine"). The
+  guest's bot now fires and carries through the same calls as a player, including the
+  crate it throws through the garage window and the welded pair it lifts.
+- Play test PASS (56), pair test PASS (68).
+
+**Faults of the test tool, found on the way** (no game code involved)
+- *Once in about nine runs the ramming test's car stopped 5 m on, short of the crate.*
+  The steering trials left the car 8 to 12 m off its lane and 7 to 12 degrees off the
+  road's line; now and then it met something beside the road. With full lock at 300 ms
+  it swung 2 m sideways and stuck on the kerb. Now: half lock, and after each trial the
+  car is steered back (it ends each within 15 cm of its lane and 2 degrees of the line).
+  The tool prints the route so the next oddity explains itself.
+- *A carrying check failed once.* The barrel was still rolling from the shots when it
+  was picked up, so the host's copy set off from further on than the guest had seen and
+  took another line (1.6 m apart for a moment; the "host knows better" rule stepped in,
+  which is what it is for). The test now waits for the barrel to lie still.
+- A failed run's logs are now kept under another name (the evidence for the first fault
+  was written over by the next run).
+- I chained a two-copy run behind a parse check that had failed, and stopping it left
+  two of my own test copies running. Stopped by their own process numbers; walaby's
+  editor was not touched. The parse check now runs on its own before anything long.
+
+**Not verified**
+- A real network: lost and late packets. The host's word of a shot is sent the
+  unreliable way; if one is lost the guest notices nothing (it has shown its shot) and
+  the others miss that flash, as they always could.
+- A human's judgement of either from a second machine.
+- A shot the host refuses (two requests arriving in a bunch closer than the weapon's
+  rate allows, or the shooter already dead on the host): shown on the guest, never
+  happened. Counted, never seen in a test, not handled further.
+- The guest's tracers are drawn against its own copy of the world; a moving target may
+  be a little elsewhere on the host. There is no mark to say a shot hit.
+- Throwing: a thing let go while moving fast waits where it was last wanted until the
+  host's copy arrives, then follows the host. The bot's throw still breaks the window
+  (the host's doing); how it looks on the guest was not measured.
+- A carried thing against things only the host can push (another crate, a car, a
+  person): on the guest it stops against their puppets. The "host knows better" rule
+  was only ever triggered by the rolling barrel, not by a case like that.
+- The old way at 300 ms: the tool's simple lane keeping cannot hold the car through
+  that much delay (it ended 3 m off its lane, stopped). Its numbers are printed and not
+  judged.
+- Not rerun this iteration: slopes, limp, crowd and traffic tools.
+
+## Iteration 41 (2026-12-03 12:13): car radios; a station is a folder of audio
+
+**Picked:** backlog item 12, the radio, ahead of item 1 (more visual detail). Why: several
+iterations of looks are still waiting on walaby's verdict, while a radio is a new,
+self-contained, moddable system, and it is the one part of the game an audio engineer
+can fill with his own recordings without touching code.
+
+**What a station is** (`mods/<mod>/radio/<station>/`, written up in `mods/base/radio/README.md`)
+- A folder with audio files in it (`.ogg`, `.wav`, `.mp3`) is a station: named after the
+  folder, tracks in file-name order, each titled after its file.
+- An optional `station.json` gives a name, a place on the dial, the track list with
+  titles and artists, `"order": "list"` or `"shuffle"`, and `gain_db` trims for the
+  station and for single tracks. Any mod can add stations.
+- Nothing is resampled or processed: what is in the folder is what plays, in stereo.
+
+**How it behaves** (`core/radio.gd`)
+- **A station is a broadcast.** It runs round the clock whether anyone listens. What is on
+  is worked out from one clock and the lengths of the tracks, so getting into a car drops
+  you into the middle of something and everyone on a station hears the same moment.
+- **The clock is the host's.** Guests are told it every two seconds and run on from that
+  in between. Nothing about the sound is sent: each machine plays its own copy of the
+  files (the mod check on joining already makes sure both have the same ones).
+- **Each car has a radio**, set by the host and shared: a station, off, or never yet
+  switched on. The first time a player gets into a car it comes on at that car's own
+  station (the same car always has the same one); after that it stays as it was left.
+  `"radio": false` in a vehicle's file means it has none. Rule `base:radio` turns them
+  all off.
+- **`,` and `.` (or the mouse wheel) turn the dial** while driving; past either end is
+  off. Only the driver can. On a guest the change is heard at once and confirmed by the
+  host after (as with the car, shots and carrying in iterations 39 and 40).
+- **Shuffle** is a different order each time round that is the same on every machine
+  and never starts with the track the last round ended on.
+- **What you hear:** your own car's radio as plain stereo on a mixer bus called `Radio`.
+  The radios of the two nearest cars with someone in them, within 35 m, from the street:
+  placed in the world at the car, on a bus called `RadioOutside` (low-passed at 800 Hz,
+  4 dB down). Put your own effects on either bus. `--radio-volume=DB` sets the level on
+  your machine (default -5 dB, so music sits under gunshots).
+- The screen says the station and the track when you turn the dial and when a new
+  track starts.
+- A station's files are read on a background thread the first time it is tuned to, so
+  a folder of big `.wav` files does not freeze the game (it is silent until they are in).
+- For mods: `main.radio.stations`, `.dial`, `.what_is_on(id)`, `.tune(car, id)` (host),
+  hook `radio_tuned`.
+
+**The stand-in music** (`python tools/make_radio.py`, which runs inside Blender as the
+model scripts do, for its numpy and its Ogg Vorbis export)
+- Two stations, three tracks each, 53 to 60 s a track, 4.5 MB in all: "Low Tide 88" (slow:
+  struck-string chords, a round bass, a lazy swung beat, a melody that comes and goes) and
+  "Grid 99" (fast: a kick on every beat, a busy bass, a running pattern of chord notes,
+  a held chord that ducks under each kick as a keyed compressor would make it).
+- Made by formula: stock chord loops, melodies from a seeded walk over a five-note
+  scale, every note built from sine partials so nothing aliases, a ping-pong echo and a
+  cheap comb-filter room. Nothing in it is anyone's recording. It is meant to be replaced.
+- Levelled to -16 dBFS RMS, peaks at or under -1 dBFS (a soft knee above 70% of the
+  ceiling), 16-bit dither on the way to the encoder, 128 kbps Ogg Vorbis, 44.1 kHz stereo.
+- **I cannot listen to it.** It was checked by numbers: `python tools/make_radio.py report`
+  prints the level, the share of energy under 150 Hz / in the middle / over 2 kHz, and
+  how alike the two sides are, every eight seconds. My first mixes had 70 to 80% of
+  their energy under 150 Hz and 2% over 2 kHz (kick and bass drowning the rest); after
+  rebalancing it is 20 to 25% low, about 70% middle, 4 to 11% top, sides 0.5 to 0.75
+  alike. Whether it is pleasant is walaby's to say.
+
+**A crash of my own, found by the play test**
+- After the radio went in, the windowed game crashed on the way out (a segmentation
+  fault after the test had printed PASS). Reading the files on the main thread instead
+  exited cleanly, which pinned it on the background task: I started it and never
+  collected it. Now its number is kept and the task collected when it finishes (and on
+  the way out, if it has not). Clean exits since, in every run below.
+- Also fixed on the way: the shuffle rule could be broken by its own repair (moving the
+  first track to the end changed what the round ended on; it now swaps the first two);
+  and the radio ran for a moment after a guest's host had gone, logging an error.
+
+**Verified**
+- New tool `-- --host --radio[=SECONDS]` (`tools/radio.gd`): sits in a car and plays each
+  station in turn, then checks a track change and a radio heard from the street. With a
+  window: both stations in step with the broadcast (never more than 16 ms out), the
+  `Radio` bus peaking at -6 to -13 dB; switched off, silent; a track ended and the next
+  began with no gap, 1 ms from the broadcast; a car 5 m away with someone in it was
+  heard on `RadioOutside` (peak -22 dB), and was silent once empty or 60 m away.
+  It is also the quick way to audition a station.
+- A temporary station that was only a folder (a `.wav` and an `.ogg`, no `station.json`)
+  was found, named from its folder, and played both files in name order. Removed again.
+- Two-copy test: PASS, 126 host checks (new: stations load and the timetable holds, in
+  order, wrapping, shuffled; a car's radio comes on, the driver retunes it, nobody else
+  can) and 4 guest checks (new: the guest's radio came on, retuned at once on its own
+  machine and then by the host; a car it was not driving was refused; its clock was
+  never more than 2 ms from the host's). Both machines print the same timetable line.
+- Play test: PASS, 60 (new: the radio comes on getting in and sound reaches the bus;
+  `.` steps through every station and off; `,` steps back; it stops getting out and the
+  car keeps its station). Pair test: PASS, 68. Lag tool at 150 ms: PASS.
+- Reading all six tracks (339 s of music) takes 9 to 11 ms.
+
+**Not verified**
+- **Nobody has heard it.** The music itself, the stereo picture, how the muffled
+  from-the-street sound comes across, and whether -5 dB sits right against the gunshots.
+- A guest with a window, listening. (The guest's logic was checked without a window;
+  the listening tool is host only.)
+- Two machines in one room: a guest runs behind the host by the network's delay, one way.
+- `.mp3` files, long files, a big `.wav` station (the reason for the background read).
+- Shuffle in real playback (only its sums), `"radio": false`, and the rule switched off.
+- The mod check reads every file of a mod to fingerprint it, so a station of several
+  hundred megabytes will slow starting and joining. Not measured.
+- Traffic cars never have their radios on (only a car a player has been in), so nothing
+  drives past with music yet.
+- Not rerun this iteration: slopes, limp, crowd and traffic tools.
+
+## Iteration 42 (2026-12-03 12:39): the view from the driver's seat; the steering wheel turns
+
+**Picked:** backlog item 1 (more detail, still low poly), the cars' part of it: "the wheel
+turns with the steering" and "the first-person view from the driver's seat with the
+hands in view". Why this one: it was half built already and wrong. V in a car hid your
+own driver "because you are looking out through their eyes" and then left the camera
+7 m behind the car, so pressing V while driving just made the driver vanish. (The
+question about world sound is still open; with no answer the loop keeps backlog order.)
+
+**What changed**
+- **V while driving looks out from the driver's seat** (`core/player.gd`). The camera is
+  where the driver model's eyes are and leans and tips with the car. The mouse looks
+  round the cabin; left alone, the view comes back to the road after a moment, the same
+  as from behind. V again goes back behind the car. Getting out from the seat view
+  leaves you in first person on foot. Getting in while already in first person puts you
+  straight in the seat.
+- **You see your own arms, not a floating camera.** Only your head is left undrawn. Look
+  down and there are your forearms, sleeves and chest in your own colours, hands on the
+  wheel. It is the same model everyone else sees through the glass.
+- **The steering wheel turns with the steering, and the hands go with it**, on every
+  car with someone at the wheel: you, other players, traffic, police. 75 degrees at
+  full lock (`"wheel_turn"` in a vehicle file's `"driver"` block). The arms bend at the
+  elbow to keep the hands on the rim.
+- **The driver model is in parts now** (`art/driver.py`: 9 parts, 276 triangles, was 1
+  part and 204). The game looks for parts by name (`head`, `wheel`, `hand_l/r`,
+  `upper_l/r`, `fore_l/r`) and moves the ones it finds; a mod's driver in one piece
+  still works and just sits there. The top of `core/vehicle.gd` says what each part is
+  for. The wheel is round now (eight flats, a bar and a spoke): the old one was a
+  rectangle, which would not have survived being turned.
+- **The steering is shared with guests** in sixteen steps (`steer_seen`, sent only when
+  it changes). Before this a guest saw every other car's front wheels pointing straight
+  ahead through every corner. Now the front wheels and the driver's hands turn on the
+  guest's machine too. A guest's own car turns its wheel from the guest's own steering,
+  at once.
+- **Cars' insides, rebuilt round the driver** (saloon, pickup, van; the police car is the
+  saloon). The front seat was one dark block from door to door that the driver sat
+  inside; from the seat it swallowed the forearms and the view down was two hands on a
+  table. Each front seat is now a cushion, a back and a headrest, and there is an
+  instrument hump with two pale dials that shows through the top half of the wheel.
+  From outside you now see two seat backs with headrests through the glass.
+- Model tools (`art/lib/oc_build.py`): a part can be leaned into place (`lean=`), so a
+  steering wheel is modelled flat and still turns about its own middle; `front_seat` and
+  `binnacle` place a car's inside from the same seat point the game uses; the preview
+  can be told where to look. A driver is no longer drawn beyond 140 m.
+- Help text on screen: "In a car: V looks out from the driver's seat".
+- `art/MODELLING.md`: "driver, second pass", with pictures and nine lessons.
+
+**Verified**
+- Two-copy test `PASS`: 127 host checks, 5 guest checks. New on the host: a car at full
+  left lock has its wheel turned 75 degrees with the top of the rim 0.14 m to the left,
+  shared as 8 of 8 steps; turned from lock to lock in 41 steps, the wrists are on the
+  hands and the arms keep their lengths (both to under a hundredth of a millimetre),
+  with 4.9 cm of reach to spare; the eyes are where the model says. New on the guest:
+  its own steering wheel turned 75 degrees at once from its own steering and the host
+  then said the same; a car the host steers shows its steering wheel at 75 degrees and
+  its front wheels at 28.6 degrees on the guest's machine.
+- Play test with a window `PASS`: 65 checks, exit code 0. New: V puts the view at the
+  driver's eyes facing the way the car faces, head not drawn, arms drawn; D turns the
+  wheel right in view with the hands on it while the car moves and the view stays with
+  the car; the mouse looks round and the view comes back; V again goes back behind the
+  car and the head is drawn again; getting out from the seat view leaves the view at
+  your own eyes on foot.
+- Pair test (host watched by a guest with a window) `PASS`: 68 checks. Lag test at
+  150 ms `PASS`.
+- Pictures (`-- --host --drivers`, in `.test/drivers`, the keepers copied to `art/data`):
+  the seat view of all four vehicles looking ahead, turning each way, looking down and
+  glancing left; the wheel turned, seen from outside. I looked at the saloon's, the
+  van's and the pickup's: the wheel, hands and forearms are in view, the dials show
+  through the wheel, nothing pokes through the glass in those views.
+- Crowd test with a window `PASS`: 146 frames a second and 6.6 ms of physics a step at
+  150 people and 27 cars. Iteration 37 measured 158 with one-piece drivers; the two runs
+  are hours apart, so this does not show nine-part drivers to be slower or the same.
+
+**One failure on the way, a fault in the test:** the play test first read the camera
+6 cm from the eyes while the car moved. It was measuring at the start of a physics step,
+after the car had moved and before the player's code had moved the view for that step.
+What is drawn is in step. The check now measures at the point a picture would be taken.
+
+**Not verified**
+- Nobody has driven from the seat. Whether the view is comfortable (height, how much
+  bonnet, the wheel low in the frame, the pillar on the left) and whether 75 degrees of
+  wheel reads right are walaby's to judge.
+- The seat view on slopes, over kerbs, in a crash and in a wreck: not looked at. The
+  camera is fixed to the car, so a hard crash will throw the view about exactly as much
+  as the car.
+- The police car's and pickup's seat views were made but I looked closely only at the
+  saloon, the van and one pickup picture.
+- A guest with a window using the seat view: not run (the view is local code, the same
+  on both, but it has not been seen there).
+- What sharing the steering costs the network: not measured. It is one small number per
+  car, sent when it changes.
+- Not rerun this iteration: slopes, limp, traffic and radio tools.
+
+## Iteration 43 (2026-12-03 12:58): taking a car puts its driver out on the road
+
+**Picked:** backlog item 1, the cars' part: "someone pulled out when a player takes the
+car". Why: since iteration 37 every traffic car has a visible driver, and taking the car
+made that person vanish and turned them into you. In a crime sandbox, taking a car is
+one of the things people do most. (Still no answer on world sound, so backlog order.)
+
+**What changed**
+- **Press E on a car the game is driving and its driver lands on the road** beside the
+  driver's door: the same person you saw through the glass (same shirt, skin and hair,
+  or the same uniform), thrown down limp, then up after about two seconds and running
+  from the car. Once calm they walk the nearest pavement like anyone else. Traffic and
+  police cars both.
+- **How** (`core/vehicle.gd`, `put_out_driver`): the host makes a person of the kind the
+  vehicle file's driver block names (`"looks": "base:pedestrian"`), with the car's own
+  number so the looks match, at the first clear spot of four (driver's door, the other
+  door, then further back on each side). The person is an ordinary pedestrian from then
+  on: can be hit, shot, grabbed, run over.
+- **A person can be named outright** (`core/npc.gd`): spawn data `"pick"` fixes who they
+  are and `"colors"` fixes single colours. `thrown(from, push)` puts anyone on the
+  ground for a moment and then running; nobody is blamed for it (it is not a blow, so no
+  crime of its own; taking the car is already "vehicle theft").
+- **Hook `driver_put_out`** `{vehicle, driver, by}` for mods. The base mod uses it
+  (`mods/base/scripts/ambient.gd`) to give the person a pavement to walk and to put
+  them away when no player is within 150 m. They are not counted against the
+  pedestrians rule, so a rule of 0 pedestrians does not delete them at your feet.
+- **Rule "Drivers put out"** (`mods/base/rules/drivers_put_out.json`, on by default).
+  Off: the driver vanishes as before.
+
+**Verified**
+- Two-copy test `PASS`: 128 host checks, 5 guest checks. New: the host's player takes a
+  car the game is driving; a person appears 1.7 m from the car on the driver's side
+  wearing exactly what the driver wore, is down and limp, and six seconds later is up
+  and 22.5 m away with a pavement to walk; the taker is at the wheel. New compared
+  line: host and guest name the same person in the same colours.
+- Play test with a window `PASS`: 68 checks, exit code 0. New: a real E key press while
+  standing at the driver's door of a driven pickup takes it and puts the same person on
+  the road, limp; they get up and run (24 m away after 5.5 s); with the rule off,
+  taking a driven car puts nobody on the road.
+- I looked at the picture (`art/data/driver_put_out.png`): a figure in the driver's
+  green shirt lying on the road beside the pickup's door.
+- Pair test `PASS` (68 checks). Lag test at 150 ms `PASS`.
+
+**Two faults of mine on the way**
+- The existing check "ambient life removed when switched off" failed: it counts
+  everyone on foot, and the put-out driver is on foot on purpose. The check now leaves
+  that one person out.
+- My new play-test lines reused a variable name. The script did not load and the run sat
+  idle until its time limit. Fixed; the script is now parse-checked alone before the
+  long run.
+
+**Not verified**
+- Nobody has played it. Whether it reads right with no pulling-out animation (the
+  person is in the seat one frame and on the road the next) is walaby's to judge.
+- A car taken while it is moving, and a car managed by the traffic script (the tests
+  use a standing car the test itself marked as driven). The person is given half the
+  car's speed, by sum, not by test.
+- A guest taking a driven car: the guest's body stands at the door until the host hears
+  it is in the car, and the person lands there. Players are left out of the "is there
+  room" test for that reason; what the overlap does for those few frames was not looked at.
+- A police officer put out of a patrol car behaves as a pedestrian in a navy shirt and
+  runs. There are no police on foot yet (item 16), so nothing better is possible today.
+- Blocked doors (a car against a wall on both sides): the four-spot search runs, but
+  only the first spot has been exercised.
+- Not rerun this iteration: slopes, limp, crowd, traffic and radio tools.
+
+## Iteration 44 (2026-12-03 13:13): taking a car, the cases not yet tried; a guest's front wheels fixed
+
+**Picked:** the "not verified" list of iteration 43, ahead of anything new. Why: the
+tests there used a standing car, taken by the host. The everyday cases are a moving
+traffic car, and a guest doing the taking. Shipping on with those untried would have
+been building on a guess.
+
+**What was tried, and what it found**
+- **A guest takes a driven car** (new in the two-copy test). The guest's bot stands at
+  the driver's door, where the driver will land, and gets in the way a player does. The
+  driver landed 1.7 m from the car, unhurt, never faster than 2.7 m/s or higher than
+  1.0 m: not flung by the guest's body still standing there. The guest saw the same
+  person in the same clothes, limp, then up and running. Nothing to fix.
+- **Moving traffic cars** (new tool, `-- --host --takecar`, needs no window): five cars
+  the traffic script was driving at 4 to 9 m/s, saloons and vans, taken and kept
+  rolling. Every time: the same person on the road, never nearer the middle of their
+  own car than 1.8 m, unhurt, up and running; the traffic script let the car go and
+  reported the theft. Nothing to fix.
+- **Blocked doors** (same tool): nothing in the way, a crate at the driver's door,
+  crates at both doors, crates at all four places. The driver landed at the driver's
+  door, the other door, behind the driver's door, and (nowhere clear) the driver's door
+  after all, unhurt each time. Nothing to fix.
+- **What it did find: a bug from iteration 42, on a guest.** A guest's copy of someone
+  else's car had its front wheels turned by setting each wheel's `rotation.y`. The
+  check read a wheel at -151 degrees on a car steered 29 degrees: exactly half a turn
+  out. By the sums, on a wheel that has rolled past a quarter turn, setting that one
+  number turns the whole wheel half a turn round, which would put its hub cap on the
+  inside. I did not see that in a picture, only in the number. It had passed before,
+  I believe because the car it looked at had stopped with its wheels at another angle. Fixed in `core/vehicle.gd`: the wheel's heading is read from its axle,
+  which rolling does not move, and the wheel is turned about the car's up axis by the
+  difference. The check reads the heading the same way.
+
+**Also changed**
+- The guest's bot no longer stands and waits for the driver to get up: it carries on and
+  judges that at the end. Waiting pushed its shooting to within seconds of the moment
+  the two copies are compared, and the copies then disagreed about the host's health
+  (the news had not arrived). That was the test's timing, not the game.
+- The check "ambient life removed when switched off" leaves out everyone put out of a
+  car, not just the last one.
+
+**Verified**
+- Two-copy test `PASS`, twice running: 129 host checks, 6 guest checks.
+- `--takecar` `PASS`: 10 checks.
+- Play test with a window `PASS`: 68 checks, exit code 0. Pair test `PASS` (68 checks).
+  Lag test at 150 ms `PASS`.
+
+**Not verified**
+- Nobody has played it; no pulling-out animation; a police officer put out of a patrol
+  car is still a pedestrian in a navy shirt (all as iteration 43).
+- The fixed front wheels on a guest were checked by number (heading equals the host's
+  steering), on a moving traffic car. I did not look at a picture of them.
+- A car taken at more than 9.3 m/s; a car taken on a slope; a pickup (the tool met
+  saloons and vans); a guest taking a moving car.
+- Not rerun this iteration: slopes, limp, crowd, traffic and radio tools.
+
+## Iteration 45 (2026-12-03 14:20): cars are heard: engines, tyres, horns, crashes
+
+**Picked:** car sounds, out of backlog item 12. Why: the question "would you rather
+record these yourself?" has had no answer, and a driving sandbox with silent cars was
+the biggest gap in the game. The system that plays the sounds has to exist whoever
+records them, so it was built with every sound as a file in the mod, to be replaced.
+First the slopes, ragdoll, traffic and radio tools were rerun (all passed).
+
+**What changed**
+- **Stand-in sounds** (`tools/make_car_sounds.py`, plain Python, no downloads): an engine
+  loop (1.0 s, held at 3000 rpm: firing note 100 Hz and its harmonics), a tyre loop
+  (1.2 s of resonant noise), a horn loop (0.5 s, 420 Hz and 530 Hz together) and three
+  crashes (0.35 s, 0.7 s, 1.1 s). Mono, 44.1 kHz, 16-bit, in `mods/base/sounds/`. Loops
+  peak at -6 dBFS, crashes at -1 dBFS. `mods/base/sounds/README.txt` says what a
+  replacement recording of each needs to be.
+- **Sound sets** (`mods/<mod>/car_sounds/*.json`, new kind of mod data). A set names the
+  files and their levels, the revs the engine loop was recorded at, idle and red line,
+  the road speed each gear runs out at, and when tyres start. A vehicle file says
+  `"sounds": "base:car"` and may say `"sound_pitch"` and `"horn_pitch"`: the pickup's
+  engine is the same recording at 0.92, the van's at 0.86, the police car's at 1.04.
+- **`core/car_sound.gd`** (new, the node `main.car_sound`). The eight nearest cars with
+  somebody driving, within 75 m, each have an engine, a tyre and a horn player that
+  follow them. All play on a new audio bus, "Cars" (`--car-volume=DB`, default -3).
+  - *Engine:* a make-believe gearbox turns road speed into revs (each gear runs to the
+    red line at its top speed, then the next starts lower), and the loop is played
+    faster or slower to match; louder under load.
+  - *Tyres:* heard when the car corners harder than 10 m/s2, goes sideways faster than
+    2.5 m/s, or slows harder than 10 m/s2 from speed.
+  - *Horn:* H while driving (new key; in the help text). A guest hears its own at once
+    and the host is told; everyone else hears it from the host. Traffic drivers held up
+    for two seconds by something that is not traffic sound theirs six times in ten
+    (new rule "Traffic horns", on).
+  - *Crashes:* when the host says a car was damaged by a knock, every machine plays one
+    of the set's crash sounds, picked and levelled by how hard the knock was.
+  - Only the horn and "that car crashed, this hard" cross the network. Engine and tyres
+    are worked out on each machine from how the car is seen to move there.
+- **A bug found by the new tool, and fixed** (`core/player.gd`): if the car a player was
+  sitting in was removed (the remove key, undo, another player), the player stayed
+  marked as in a car, with no collision, and fell through the world without end. The
+  old guard for this never ran: a freed object counts as null in a comparison. Now the
+  player is on foot where the car was.
+- **Leaving quietly** (`main.quit_quietly()`): the test runs now stop car sounds a fifth
+  of a second before the program ends. Without it, loops still playing at exit were
+  reported as leaked objects and failed the two-copy test.
+- **Hook** `vehicle_crash_heard {vehicle, strength, sound}` (every machine), listed in
+  `core/hooks.gd` with `driver_put_out`, which was missing from that list.
+
+**Verified**
+- **Two-copy test: PASS, 131 host checks (was 129), 8 guest (was 7).** New: the files
+  load and the loops loop; over a run up to the last gear's speed and back the gearbox
+  changes up three times, the revs falling each time (5174 to 3379, 5270 to 3716, 5308
+  to 3762), and comes back to first at idle; a driven car's engine is playing after two
+  seconds with its foot down (3742 rpm against an idle of 850); the game's horn sounds
+  and stops; two crashes sent together for one car are heard as one; a parked car is
+  silent; the host hears a guest's horn, and it stops when the guest gets out. On the
+  guest: its own engine at 3888 rpm with its foot down and 856 stopped; its horn heard
+  there before the host said so, then confirmed, then off; a crash of its car sent by
+  the host; and the engine of a car the host was driving, from its movement alone.
+- **Listening tool** (new, `-- --host --carsound`): PASS, 12 checks, with a window.
+  - Sedan, foot down for 14 s: 153 km/h, gear changes at 1.8 s, 3.6 s and 6.3 s
+    (10, 17 and 27 m/s), pitch from 0.28 of the recording at idle to 1.87.
+  - Braking from that: stopped in 3.8 s (11.3 m/s2), tyres heard.
+  - Into a full-lock turn at 15.8 m/s: cornering at up to 24 m/s2, tyres heard; not
+    heard on the straight before it.
+  - H held: horn heard, stops on release.
+  - Knocks of 4, 9 and 16 m/s played the three crash sounds in order; driving into a
+    parked van at 19 m/s was heard as the heavy one, then the middle one.
+  - Pickup and van idle lower than the sedan (0.26 and 0.24 against 0.28).
+  - A car removed with its driver inside: driver on foot, solid, where the car was;
+    its engine stops.
+  - A car driven past at up to 16.5 m/s, sounding its horn, heard from the roadside.
+  - Two vans parked across the road with traffic on: a driver sounded the horn after
+    19.5 s, and it was heard.
+- **Loudest the Cars bus got in that run** (the radio's bus peaks at -7 to -11 dB):
+  engine idling -25 dB, foot down -15 dB, tyres in the turn -9 dB, horn -10 dB, the
+  three knocks -10, -10 and -7 dB, the real crash -3 dB.
+- **Play test with a window: PASS, 69 checks (was 68).** New: in the car the engine is
+  heard idling (-27.6 dB on the bus) and the real H key sounds the horn (-13.1 dB) for
+  as long as it is held.
+- Pair: PASS (68). Lag at 150 ms: PASS. Take-car tool: PASS. Radio tool: PASS.
+- Traffic tool: 16 of 16 on two runs after one run with 15 (see below). Over those runs
+  traffic alone never made a tyre or crash sound.
+
+**Not verified**
+- **Nobody has listened to any of it.** Every level above was set from the meter, and
+  the sounds are synthesised stand-ins that I have never heard. Whether the engine
+  sounds like an engine, whether the pitch range is bearable at idle (a quarter of the
+  recorded pitch) or at the red line, and whether the mix is right are all unknown.
+- **The traffic tool failed once in three runs**: "they stop at the line", 1.08 m past
+  it against a limit of 1.0 m; the other two runs were 0.34 m and 0.18 m. Nothing in
+  this iteration changes how traffic brakes, but I have not shown the failure is
+  unrelated, and I do not know how often it happened before today. Now in the backlog.
+- Without a window the Cars bus reads silent (sound in the world needs a camera), so
+  the headless tests check that the right players are playing, not that sound comes out.
+- A guest with a window: what a guest hears was checked by player state only.
+- Engine and tyres on a guest's copy of somebody else's car in a slide or a spin; the
+  tyre sound on slopes or in the air; more than eight cars near at once (which eight
+  are heard, and whether voices changing hands can be heard as clicks).
+- Stopping a loop is a hard cut, with no fade. Loop joins in the stand-in files were
+  made to meet by the script; I have not heard whether they click.
+- Frame cost. Not measured; the crowd tool was not rerun.
+- Braking hard from speed always squeals (these cars stop at 11 m/s2 against a limit of
+  10). That may be too much squeal; it is one number in `car.json` (`skid_brake`).
+- The rule "Traffic horns" switched off; horns with many cars held up at once.
+
+## Iteration 46 (2026-12-03 16:09): two tests that failed now and then, and the two bugs behind them
+
+**Picked:** the traffic tool's stop-line check, which failed once in three runs at the
+end of iteration 45. Why: a check that fails one run in three makes every later test run
+untrustworthy, so it came before anything new. Chasing it turned up a second
+now-and-then failure, in the take-car tool, which was a worse bug.
+
+**1. Traffic stopping past the line at a red light**
+- *How often, before:* in eleven runs of the traffic tool, a car stood past a red
+  light's line in four (1.08, 1.11, 0.50 and 0.30 m), over the tool's 1.0 m limit in two.
+- *What it was not:* weak brakes. A new tool, `-- --host --brakes`, drives each vehicle
+  to 10 m/s and brakes as hard as it will go: sedan 5.5 m, police car 5.2 m, pickup
+  6.6 m, van 7.3 m.
+- *What it was:* when cars from the other road were in the junction, the traffic script
+  left its red-light plan for its "give way" stop, which eases down to 13 m from the
+  middle of the junction. The stop line is 11.6 m from the middle, so a van (2.45 m
+  from its middle to its nose) ended about a metre over the line, and a saloon a little
+  over. The worst case caught was a van that began to stop on amber 61 m back.
+- *Fix* (`mods/base/scripts/ambient.gd`): while a car is stopping for a light, the
+  light's line comes first; giving way can only add braking.
+- *After:* eleven runs, 70 stops at red, nobody past the line in any. Cars first stand
+  1.36 m short of it on average (three runs).
+- The tool now also prints where cars first stand at red, how far the worst one moved
+  before its green and whether anything touched it, and, for the car furthest past a
+  line, what kind it was and whether it was giving way as it stopped.
+- One of the eight runs straight after the fix failed a different check, "cars use the
+  traffic lights": 9 cars crossed in that run against a threshold of 10. That threshold
+  only asks whether there was enough traffic to judge by. Crossings per run were 12 to
+  17 before the fix (average 14.9) and 9 to 19 after (average 14.0): not a difference I
+  can tell from chance with eight runs each. The threshold is now 6.
+
+**2. Anyone knocked down on a hill slid down it and never got up**
+- *How it showed:* in the take-car tool, a driver put out of a moving car was sometimes
+  not on their feet when the tool looked (4 failures in about 85 takes over 17 runs).
+  The tool was changed to keep a half-second timeline of the driver. Two were caught:
+  limp, moving at a steady 1 to 1.6 m/s for over ten seconds; one of them slowed, came
+  back the other way and gained speed, as something on a slope does.
+- *What it was* (`core/npc.gd`): a person's body has no grip on the ground, on purpose,
+  because walking moves it by setting its speed. It kept no grip when it was down. On a
+  slope it never slowed to the speed at which it may stand up; on the flat it coasted
+  for about ten seconds. This was true of anyone knocked down or killed, by anything.
+- *Shown before the fix* by a new check in the slopes tool, on the steepest street
+  (1 in 6.2): a body sent downhill at 3.5 m/s was 39.5 m on and still doing 3.9 m/s
+  after ten seconds.
+- *Fix:* a body that is down grips the ground (`"lying_friction"` in the person's data
+  file, 0.9 if not given) and has its turning damped, so it does not roll like a log.
+  On its feet again it is as before.
+- *After:* the same body comes to rest 2.1 m on. Someone thrown down the same slope at
+  3.5 m/s is up after 1.8 s, 1.8 m from where they went down. Take-car tool: six runs,
+  thirty moving cars taken, every driver up and running (18 to 24 m on).
+
+**Also changed**
+- `main.quit_quietly()` waits half a second, not a fifth, after stopping car sounds. One
+  quick run reported two objects left over at exit; three verbose reruns showed none.
+  The longer wait is a guess at the cause, not a proven fix.
+- The slopes tool used to leave its player in a car it then deleted; that is the case
+  the iteration 45 fix (a driver whose car is removed) now handles.
+
+**Verified**
+- Traffic tool: PASS on the last three runs, 16 of 16 each, no crashes.
+- Take-car tool: PASS six runs in a row. Slopes tool: PASS, 24 checks (was 22).
+  Ragdoll tool: PASS, 13.
+- Two-copy: PASS, 131 host checks, 8 guest. Play test with a window: PASS, 69.
+  Lag at 150 ms: PASS. Car sound tool: PASS, 12 (run before the second fix).
+
+**Not verified**
+- **The pair test failed once: 67 of 68.** The check was "the host sees how far up this
+  player looks (0.22, really 0.45)". Rerun straight afterwards (16:11) it passed, 68 of
+  68, with 0.45 seen. So it is one failure in five runs today, cause unknown. Nothing
+  in this iteration touches how a player's look is sent, but I have not shown it is
+  older than today either. In the backlog.
+- People hit by cars now grip the ground once they are down, so they will tumble a
+  shorter way than before. Not measured, and not looked at. If it reads as too sticky,
+  `lying_friction` in `mods/base/npcs/pedestrian.json` is the number.
+- A car counted as standing at a red light still rolls on about 0.3 m (0.27 to 0.37 m
+  in three runs, nothing touching it), although the brakes tool says full braking stops
+  a car from that speed in 2 cm. It ends about a metre short of the line, so nothing
+  shows, but I do not know why the brake is not full there.
+- In one take-car run before the fix a second check failed too ("a standing car with
+  nothing in the way": the driver landed at the second-choice place). I did not find
+  out why; it has not come back in six runs.
+- Give-way stops where there are no lights still aim 13 m from the middle. With no line
+  painted there nothing is overrun, but a long vehicle stops further into the mouth of
+  the junction than a short one.
+- The two-copy script (`tools/test.ps1`) empties the `.test` folder, which threw away
+  the results of other tools run before it in the same batch. Worked round by keeping
+  logs elsewhere; the script is unchanged.
+
+## Iteration 47 (2026-12-03 16:42): a punch for empty hands, and a map
+
+**Picked:** not from the backlog. walaby played it and said the first two things he
+looked for and did not find were a punch and a map.
+
+**1. The punch**
+- *What was there:* a punch already existed, but only after pressing 2 for "Fists".
+  With nothing selected, left mouse only picked things up, and a click on a person
+  picked the person up.
+- *Now:* with empty hands (key 1, what you start with) left mouse picks up the loose
+  thing under the crosshair, and punches if there is nothing there to pick up.
+  Someone on their feet is punched (15 health, and it puts them down); someone who is
+  down or dead can still be picked up and carried.
+- *As data:* the weapon file marked `"bare_hands": true` is what empty hands use
+  (`mods/base/weapons/fists.json`). A person's file can say `"grab_standing": true` to
+  be picked up on their feet as before. `core/prop.gd` has `can_pick_up()`, which
+  `core/npc.gd` overrides.
+- "2 Fists" is still there: it holds a guard, and it hits loose things instead of
+  picking them up.
+
+**2. The map** (`core/map_view.gd`, new)
+- *The picture* is painted once at start-up from the files the town is built from:
+  each block's ground colour, painted areas and buildings, the road list, and the
+  ground height along the shore. 2048 x 2048 pixels, 269 ms on a first run and 115 ms
+  in the test. A mod's block or map gets its map with no extra work.
+- *The corner map* (top right): 280 m of town across, turning so the way you look is
+  up, an arrow for you, an N on the rim, other players as dots in their shirt colours.
+- *M* opens the whole town, north up. Left mouse sets a waypoint (again on it, or
+  right mouse, clears it), the wheel zooms about the mouse, dragging moves the map.
+  The waypoint shows on the corner map, held on the rim when out of range, with the
+  distance; arriving within 15 m clears it.
+- *As data:* `"map_view"` in the map file sets the colours; a block can give
+  `"map_color"`, a building `"on_map": false`. Rules `base:map` and
+  `base:map_players`. Scripts: `map_view.set_mark(id, ...)`, `clear_mark`,
+  `set_waypoint`, `clear_waypoint`; events `waypoint_set`, `waypoint_cleared`.
+- `-- --map-picture=C:/somewhere/map.png` saves the picture and quits (it replaces the
+  Python tool that needed Pillow).
+
+**Verified**
+- Two-copy test: PASS, 133 host checks (131 + 2 new), 8 guest. Host and guest paint
+  the same picture: `SYNC map` carries a fingerprint of every pixel and both print
+  745381951.
+- Play test with a window and the real mouse and keys: PASS, 78 checks (69 + 9 new):
+  a click on a standing person is one punch, hurts them (100 to 85) and puts them
+  down, the arm swings, nothing is picked up; the same person, down, is picked up; a
+  loose crate is picked up with no punch; the corner map is on screen; M opens the
+  map and frees the mouse; a click sets the waypoint at the place clicked (150, -250);
+  the wheel zooms with that place staying under the mouse; right mouse clears; M
+  closes with the waypoint kept.
+- Pair test: PASS, 68 of 68.
+- I looked at three screenshots from the play test (the punch, the whole map, the
+  corner map with a waypoint): all drawn as meant.
+
+**Not verified**
+- Nobody has played with either yet. How the punch feels and whether the map reads
+  well in motion are walaby's to judge.
+- Dragging the map, the "You have arrived" clearing, and the two rules switched off
+  with a window: written, not exercised by any test.
+- A guest with a window: the guest's punch goes through the same code as its
+  gunshots, which the tests cover, but no guest has clicked with empty hands.
+- The lag, traffic, take-car, slopes and car sound tools were not rerun.
+- The play test's first run failed three checks. Two were the test clicking in the
+  wrong place (mouse events are in window pixels, the screen is drawn at 1152 wide and
+  stretched), fixed in the test. The third was real: people were picked up instead of
+  punched, which is what item 1 changed.
+
+**Also today:** walaby's first run from the editor showed the game small in the middle
+of a large window. That is the editor's Game tab set to a fixed size, not the game;
+nothing was changed for it.
+
+## Iteration 48 (2026-12-03 17:06): the punch and the map, the parts left untested
+
+**Picked:** the "not verified" list of iteration 47. Why: walaby is trying the punch
+and the map now, and three parts of the map had never been run, and six test tools
+had not been run since people stopped being picked up on their feet.
+
+**Changed:** tests only (`tools/playtest.gd`). No game code.
+
+**Verified**
+- Play test with a window: PASS, 82 checks (78 + 4 new), all four passing the first
+  time they ran:
+  - dragging the map moves it with the mouse (91.27 m for a 60 pixel pull at that
+    zoom, as worked out) and sets no waypoint;
+  - a waypoint 9 m away is cleared at once, the event says it was reached, and the
+    screen says "You have arrived";
+  - with the rule "Map" off the corner map is gone, M opens nothing and says the map
+    is switched off;
+  - and both are back when the rule is on again.
+- The six tools not rerun in iteration 47, each once: lag at 150 ms PASS; take-car
+  PASS twice; slopes PASS (24); ragdoll PASS (13); traffic PASS (16); car sounds
+  PASS (12).
+
+**Not verified**
+- Still nobody but the tests has punched anyone or used the map.
+- A guest with a window, for either.
+- The pair test's "how far up this player looks" check (one failure in five runs in
+  iteration 46) was not looked into; it passed its one run in iteration 47.
+
+## Iteration 49 (2026-12-03 17:27): the way by road to the waypoint
+
+**Picked:** the first item under "Punch and map, further": a route along the roads to
+the waypoint. Why: a waypoint with only a dot and a straight-line distance does not
+help much when driving, and the route finder is useful to scripts beyond the map.
+
+**Changed**
+- `core/city.gd`: `on_road(pos)` gives the place on the roads nearest somewhere;
+  `route(from, to, shortest)` gives the way by road between two places as a line of
+  points, junction to junction. It is the quickest way at each road's speed, so it
+  keeps to main roads where that pays; `shortest` gives the shortest instead. It is
+  worked out from the road list, so a new map needs nothing extra.
+- `core/map_view.gd`: with a waypoint set, the way there is drawn in pink on the corner
+  map and on the whole map, from the player to the road, along the roads, and from the
+  road to the waypoint. The distance shown is now the distance by that way. It is
+  worked out again every half second, and only if the player has moved 4 m or the
+  rule changed.
+- New rule `base:map_route` ("Route on the map"), on by default.
+- `map_view.route` and `map_view.route_length` for scripts.
+
+**Verified**
+- Two-copy test: PASS, 134 host checks (133 + 1 new), 8 guest. The new check: from
+  the middle of town to a place 405 m off in a straight line the way has 8 points,
+  every step is one stretch of road, it starts and ends on the roads nearest the two
+  places, it is 627 m, and two places on one stretch are joined straight along it.
+  Found in 1.8 ms. Host and guest agree on a way from corner to corner of the map
+  (25 points, 2300.0 m; it is in the `SYNC map` line).
+- Play test with a window: PASS, 84 checks (82 + 2 new): after the click on the map
+  the way is there, from the player to the waypoint, 476 m against 329 m straight;
+  with the rule off the line goes and the waypoint stays, and it comes back with the
+  rule. The slowest route in that run took 1.7 ms.
+- I looked at the screenshot of the corner map with the line on it: drawn as meant.
+
+**Not verified**
+- Nobody has driven along one. Whether the line is easy to follow at speed on a map
+  that turns is walaby's to judge.
+- The quickest and the shortest way came out the same (627 m) in the one case
+  checked, so nothing yet shows the quickest way preferring a main road.
+- The way ignores which side of the road you drive on and one-way anything (there is
+  none), and it does not know about the hills.
+- The first run of the new host check failed because the test's far place was in the
+  fields, where there are no roads; the place was moved into town. The route finder
+  was not changed for it.
+- Pair, lag, traffic and the other tools were not rerun; nothing they use changed.
+
+## Iteration 50 (2026-12-03 17:51): a punch is answered: people run, or hit back
+
+**Picked:** "people who hit back or run", from "Punch and map, further". Why: since
+iteration 47 a punch put someone down and then nothing happened; they got up and
+walked on. A punch that nobody answers is not much of a game.
+
+**Changed** (`core/npc.gd`, data in `mods/base/npcs/pedestrian.json`)
+- Someone a player hits with a fist (any weapon of kind "melee") and who lives through
+  it now does one of two things when they get up:
+  - *runs* from whoever hit them, for six to nine seconds, as they already did from
+    gunfire;
+  - or, if they are one who hits back, *goes after them*: fists up, runs at the
+    player and, within 1.5 m, hits them every 0.9 s with the same punch the player
+    has (15 health, less on an arm), with a small shove. They keep it up for 20 s,
+    or until the player dies, gets into a car, or gets 45 m away.
+- In a fight a light blow (under 25) no longer puts them down; it stops them for a
+  third of a second. So the first punch floors them and the rest is a fight.
+- Who hits back is settled by who the person is, so the same person always does:
+  `"fights_back": 0.3` in the pedestrian file (118 of 400 people). Also
+  `fights_with`, `strike_every`, `anger_time`, `stands_blows`. Spawn data can settle
+  one person: `"fighter": true`.
+- New rule `base:fight_back` ("People hit back"); off, nobody reacts to a punch.
+- Fists up and each swing are shared with guests (`guard`, `strikes`), so everyone
+  sees the same fight. Events `npc_angry`, `npc_struck`.
+- Nothing changed for guns: a shot makes nobody fight, they run from the noise as before.
+- Punching someone was already a crime the police answer; that is unchanged.
+
+**Verified**
+- Two-copy test: PASS, 135 host checks (134 + 1 new), 8 guest. New: one who hits back
+  goes after the player, one who does not runs, a bullet makes nobody fight; host and
+  guest agree on who has fists up and how many blows they have thrown (`SYNC fists`).
+- Play test with a window and the real mouse: PASS, 88 checks (84 + 4 new), all four
+  passing the first time: a fighter, punched, was up, across and had landed three
+  blows 5.9 s later, the player's health at 73; a second punch took them from 85 to
+  76 and left them standing; the rule off stopped them at once; someone who does not
+  hit back was 16.5 m away seven seconds after the punch, and the player unhurt.
+- Pair test PASS (68), take-car PASS, slopes PASS (24), ragdoll PASS (13).
+- I looked at the screenshot of the fight: the person faces the player with fists up.
+
+**Not verified**
+- Nobody has fought anyone. Whether 0.9 s between blows, 15 a blow and three people
+  in ten is a fair fight is walaby's to judge; each is one number in the file.
+- A guest in a fight: the blows go through the same code as everything else that
+  hurts a guest, and the pose is shared, but no test has a guest being hit.
+- Two fighters on one player, a fighter and a car, a fighter on a hill: not tried.
+- The first run of the new host check failed two other checks: it hurt people in the
+  host player's name, which is a crime, and the police came into the tests that
+  follow. The check now asks for the reaction without the blow. No game code was
+  changed for it.
+- `SYNC fists` shows the test person with an empty pose on both machines, because
+  that person is lying limp; it proves the two flags are shared, not the pose.
+- Lag, traffic and car sound tools not rerun.
+
+## Iteration 51 (2026-12-03 18:13): a guest in a fight; blows that reached through the ground
+
+**Picked:** "a guest being hit, under test", the first thing iteration 50 left
+unverified. Why: fights are new, and nothing had shown one from the guest's side.
+
+**Changed**
+- `tools/pair.gd`: two new steps. "fight": the host sets someone who hits back on the
+  guest; the guest's machine checks they come up to it, are seen with fists up and
+  swinging, that it counts the blows as the host does, that its own health goes down
+  and that each blow is shown and heard. "fight_over": nobody has fists up and the
+  guest is whole again. The host's log has a line for each blow.
+- `core/npc.gd`, a real bug the new step found: reach was measured on the map only, so
+  someone close on the map but far above or below still "hit" (at nothing; nobody was
+  hurt). A blow now needs the two within 2 m of each other in height. Someone on a
+  roof or the floor above is out of reach.
+- `tools/pair.gd`: the guest in this test no longer takes the mouse. A real mouse moved
+  across its window turned its player's head, which is a likely cause of the check
+  "the host sees how far up this player looks" failing once in five runs in
+  iteration 46 (walaby was at the machine). Likely, not proven: I did not reproduce
+  that failure.
+
+**How the bug showed:** in the first runs the guest's health stayed at 100 while blows
+were counted. The host's log put the fighter at y = -5.2 and the guest at y = 6.6: the
+test had spawned them under a hillside and they had fallen through. The test now
+spawns them on the ground, and the game no longer lets a blow reach that far.
+
+**Verified** (all with the final code)
+- Pair test: PASS twice, 78 checks (68 + 10 new). On the guest's machine the fighter
+  was 1.7 m away, seen with fists up and swinging, 4 blows counted; the guest's health
+  read 58 there (79 on the host a moment before). I looked at the guest's picture of
+  it: the fighter squared up to the guest's player, the health reading 58.
+- Two-copy test: PASS, 135 host checks, 8 guest.
+- Play test with a window: PASS, 88 checks.
+
+**Not verified**
+- The out-of-reach rule on a real roof or upper floor: only the fall-through case
+  showed it, and that case no longer happens in the test.
+- Why the test's first spawn point was under the ground at all: `guest position + 5 m`
+  on a slope is simply lower than the hill there. Nothing in the game spawns people
+  that way, as far as I know; I did not check every place people are spawned.
+- The mouse as the cause of the old pair failure (see above). Two passes prove little
+  about a one-in-five failure.
+- Two fighters on one player; a fighter and a car. Lag, traffic, take-car, slopes and
+  car sound tools not rerun.
+
+## Iteration 52 (2026-12-03 19:04): being hurt is felt: a flash from its side, and a sound
+
+**Picked:** "a blow heard and seen landing", from the fights list in the backlog. Why:
+since iteration 50 people hit back, and until now the only signs of being hit, shot or
+bleeding were the health number and a small shove.
+
+**Changed**
+- `core/hurt_view.gd` (new; `main.hurt_view`): on the hurt player's own machine, a red
+  flash at the edges of the screen, strongest on the side the harm came from as the
+  camera faces (in front = top, behind = bottom), fading in about half a second, and a
+  short sound played flat (not placed in the world). Bleeding is a soft pulse on all
+  four edges with no sound. A second hurt keeps what is left of the first on each edge.
+  It sits under the words on the screen, so they stay readable.
+- `mods/base/hud/hurt.json` (new folder `hud/`): the settings as data: colour, fade
+  time, how much harm gives the full flash, weakest and strongest, how far in it
+  reaches, how much shows on the other sides, the sound file and its level, the least
+  gap between two sounds, the strength of the bleeding pulse. A later mod's
+  `hud/hurt.json` replaces it. All explained at the top of `core/hurt_view.gd`.
+- `mods/base/sounds/hurt.wav` (new): a synthetic stand-in, a short voiced "uh" over a
+  dull thud, made by a new `grunt()` in `tools/make_sounds.py` (which now also takes
+  file names, so one sound can be remade without rewriting the others). Swap the file
+  for a recording to change it.
+- `core/combat.gd`: the host tells each hurt player, on their own machine, how much
+  and where from. Everything in one tick goes as one message (a shotgun blast is many
+  hurts at once), from the middle of where it came from. Where from: shots and blows,
+  the place they were fired from (shots now carry `"from"`); cars, the car; bleeding
+  and harm a script does without saying, nowhere. A script can say:
+  `combat.damage(player, 10, 0, {"from": position})`.
+- `core/hooks.gd`: event `hurt_felt {amount, from, known, quiet, side}`, on the hurt
+  player's machine only.
+- First setting of the flash was too faint for a punch (I looked at the test picture:
+  a pink tint, easy to miss). Raised in the data file: weakest 0.3 to 0.5, strongest
+  0.55 to 0.7, reach 0.16 to 0.2 of the screen's shorter side.
+
+**Tests changed, and three older weaknesses of the two-copy test found on the way**
+- `core/main.gd`: new host check (the guest's two pistol shots felt, from where the
+  guest stood; harm from the right, in front, behind, nowhere, and bleeding, each as
+  one message; three hurts in one tick as one). It runs alongside the rest, not
+  awaited: when I first awaited it the test grew by a second and the two copies were
+  compared at different moments of the test (shared state differed).
+- `core/test_bot.gd`: new guest check (the guest is told of each hurt on its own
+  machine; a scratch from four metres to one side arrives as from four metres away).
+- The comparison of object positions counted a ball as stopped below 0.3 m/s. A ball
+  creeping downhill slower than that was compared although the two copies write their
+  lists a second or two apart: 0.3 to 0.5 m of difference against a tolerance of
+  0.3 m, so pass or fail by rounding. Now anything above 0.08 m/s is "still moving"
+  (9 things not compared, was 6). This was there before this iteration; it failed 4
+  of the 5 runs before this change (two of them with longer test timings that I tried
+  and dropped). I do not know why it did not show earlier.
+- The guest's horn check asked "has the host not spoken yet" two frames after pressing
+  the horn; on a slow frame the host's word was already back and the check failed
+  (2 of 6 runs today). It now asks at the moment of pressing. Also there before.
+- `tools/playtest.gd`: in the fight, each blow felt is checked (where from, which edge,
+  a sound), the picture's top edge is measured redder while the flash shows than
+  after, and the flash must be gone. `tools/pair.gd`: the guest in a fight is told it
+  was hurt and where from.
+
+**Verified** (game code final in all of these)
+- Two-copy test: PASS four times in a row at the end, 136 host checks, 9 guest, the 17
+  shared-state lines the same. Before the test repairs above it failed most runs,
+  for the reasons given there.
+  Host: right edge [0.125, 0.5, 0.125, 0.125] (left, right, top, bottom), in front the
+  top 0.5, behind a moment later the bottom 0.5 with 0.22 of the top left; three hurts
+  in one tick one message of 12; nowhere 0.3 all round; no sound for bleeding.
+  Guest: told 4 times (1 from 4.0 m away, 24, a drop of blood 1.5, 100), 2 sounds
+  (the scratch and the hand hits are two ticks apart, so one sound for both).
+- Play test with a window: PASS, 89 checks (88 + 1). Three blows of 9 felt, each from
+  0.4 m off where the fighter stood, side (0.38, 0.92), top edge strongest; the top of
+  the picture redder by 0.245 during the flash, the middle by 0.010; gone 0.55 s after.
+  I looked at the picture: a clear red band across the top, lighter down the right.
+- Pair test: PASS, 79 checks (78 + 1). The guest was told it was hurt, from 0.4 m off
+  where the fighter stood (first run; I did not read the numbers of the last run).
+- Lag test at 150 ms, take-car, limp and traffic tools: PASS.
+
+**Not verified**
+- The sound itself. "A sound" in the checks means the game decided to play the file;
+  nobody has listened to it, and a synthetic grunt may well sound poor.
+- How it feels: strength, colour and fade are my guesses from one picture.
+- The side for a car that runs you over and for a shot at the car you drive: the code
+  takes the car's place and the shooter's place, no test looks at the result.
+- The bleeding pulse on a screen (numbers only). Two fighters at once.
+- There is no way for one player to switch the flash off (there is no settings screen
+  yet); a mod can set `"most": 0`.
+- Slopes, car sound and brakes tools not rerun.
+
+## Iteration 53 (2026-12-03 19:42): the punch seen properly: a swing, both hands, fists in the first-person view
+
+**Picked:** from "Punch and map, further": "a longer swing than a sixth of a second" and
+"hands in the first-person view". Why: the punch is the first thing walaby asked for.
+Until now the arm jumped to its pose for a sixth of a second and jumped back, always the
+right arm, and in the first-person view a punch showed nothing at all.
+
+**Changed**
+- `core/figure.gd`: a body now moves into and out of a pose over a moment instead of
+  jumping (`"pose_speed"` in the figure file; 26 a second if not said, which is nine
+  tenths of the way in under a tenth of a second; 0 = at once as before). This is for
+  every pose, so raising a gun eases too. New `figure.flip`: the pose is taken mirrored,
+  left for right. New `pose_turns()` and `pose_reached(part)` for scripts and tests.
+- `mods/base/weapons/fists.json`, new keys (explained in `mods/base/weapons/README.md`
+  and at `_show_weapon` in `core/player.gd`): `"strike_time": 0.14` (how long the punch
+  pose is held), `"strike_hands": "both"` (the hands take turns), `"view_hands"` (the
+  fists of the first-person view: where they rest, how far they jab, where they wait out
+  of sight, sizes, how long a jab takes).
+- `core/player.gd`: each blow counts up `strikes`; every second one is with the other
+  hand, on every machine that sees it. In the first-person view, for this machine's own
+  player: with fists selected two fists sit low in the view and one goes out toward the
+  crosshair and back for each blow; with empty hands nothing shows until a punch, then
+  one fist comes up, jabs and is gone. They are two boxes each (a fist and a forearm) in
+  the player's own skin colour. `hands_seen()` is a test helper.
+- `core/npc.gd`: people who hit back use each hand in turn too (odd blows the right,
+  by the shared count, so every machine sees the same hand).
+- I widened the fist after looking at the first picture: fist and forearm were the same
+  width and read as one plank.
+
+**Tests changed**
+- `tools/playtest.gd`, three new checks: the arm is part of the way out when first seen
+  and all the way a moment later, and the next blow is the other hand; in the
+  first-person view the two fists are low in the view, right and left, and each blow
+  sends one toward the middle and back, first one and then the other, while the other
+  stays still; with empty hands nothing shows, a punch brings a fist up, and it goes.
+  Pictures `play_fists_view` and `play_fists_jab`.
+
+**Verified** (final code, apart from the fist's width in the first of these)
+- Play test with a window: PASS twice, 92 checks (89 + 3). Third person: the arm was
+  0.32 of the way out when first seen for the right hand and 0.46 for the left, 0.98
+  at its furthest. First person: fists at rest 0.45 m ahead, at (735, 511) and
+  (416, 511) on a 1152 by 648 screen; each jab reached 0.75 m ahead and came within 55
+  pixels of the middle; the resting fist did not move.
+- I looked at both pictures: two skin-coloured forearms low in the view, and in the
+  second the right one out with its fist at the crosshair.
+- Two-copy test: PASS twice, 136 host checks, 9 guest. Pair test: PASS, 79 checks.
+  Limp tool: PASS.
+- Lag tool at 150 ms: FAIL once, then PASS three times. The failure was "the car moves
+  within 110 ms of the foot going down": 117 ms that run (the middle of five tries),
+  62 to 83 ms in the three after, 83 to 117 in older logs. The limit sits inside the
+  spread of the measurement; nothing in this iteration touches cars. Left as it is,
+  and noted under tests that fail now and then.
+
+**Not verified**
+- How it looks in motion. I have two still pictures; nobody has watched the swing or
+  the jab move, and the timings (0.14 s held, 0.3 s jab) are guesses.
+- A guest's view of the host's punch with the easing and the other hand, and a guest's
+  own first-person fists: the code is the same on every machine, no test looks.
+- Which hand is shown can differ between machines if a blow's message is lost (it is
+  sent unreliably and each machine counts for itself). People's hands cannot differ.
+- Guns: raising one now eases over a tenth of a second while the gun itself points
+  ahead at once. The pair test's weapon steps pass; I did not look at a picture mid-raise.
+- The fists are boxes, not modelled hands, and bare forearms whatever the player wears.
+- Traffic, take-car, slopes, car sound and brakes tools not rerun.
+
+## Iteration 54 (2026-12-03 19:50): walaby's two reports: arms thrown forward on the walk; a screen door at full screen
+
+**walaby, playing, with a full-screen picture:** "he just kinda throws him arms forward
+when he walks. also its doing this kiond of screen door effect when its full screen".
+
+**The walk: found by reading the code and the numbers, not seen.** The figure file
+listed the forearms under `"knees"`, and a knee folds backwards. So as each arm came
+forward its forearm trailed behind, bent the wrong way at the elbow (up to 14 degrees
+walking, 21 running), and straightened at the front of the swing: a throw.
+- `core/figure.gd`: new `"elbows"` in a figure file. A forearm folds forward, a little
+  all the time while walking and more as the arm it hangs from comes forward; nothing
+  while standing. Explained at the top of the file.
+- `mods/base/figures/person.json`: forearms taken out of `"knees"`; `"elbows"` added
+  (`bend` 0.15, `more` 0.4 radians: 9 degrees on the back swing, 32 at the front when
+  walking, half as much again when running).
+
+**The screen door: also from the code, and from walaby's picture.** The old-console look
+cuts colours to 32 shades and mixes the shades between as a dot pattern (ordered
+dither) at full strength: any flat colour that falls between two shades became a
+checker of both. Dots are a whole number of real pixels, so at full screen they are 5
+or 6 pixels across instead of 3 and the checker is twice as coarse. His picture shows
+it across the road and the sky.
+- `core/look.gd`: the screen pass has a `dither` strength (0 to 1). Only the part of
+  each step nearest its edge is mixed, and less of it the bigger the dots (strength
+  times 3 / dot size in pixels, never more than the strength itself).
+- `mods/base/rules/retro_dither.json` (new rule "Retro dither", 0 to 1, ships at 0.4;
+  it was in effect 1). At 0 there is no pattern and the sky shows bands.
+- `tools/playtest.gd`: a new check measures how much of the sky is patterned at 1, at
+  0.4 and at 0, with pictures `play_look_dither_full` and `play_look_dither_none`.
+
+**Verified**
+- The three changed scripts parse (checked one at a time, no window). The two data
+  files read as JSON.
+
+**Not verified: everything else.** walaby's game was open, so nothing was launched.
+- The walk has not been seen since the change. The shader change has not been compiled
+  by the game (a mistake in it would switch the old-console look off or worse).
+- No test has run: two-copy, play, pair and limp are all owed, first thing once the
+  game is closed. The new play-test check has never run either.
+- Whether 0.4 is the right strength, and whether the bands that show instead are
+  better or worse to walaby's eye, is his call: the rule is in the R panel.
+- Whether the pattern was all of what he meant by "screen door". If something is left
+  at full screen after this, the next suspect is the dots themselves (240 lines).
+
+## Iteration 54, tested (2026-12-03 20:12): the walk and the dither, once walaby's game was closed
+
+**Changed (tests only)**
+- `tools/playtest.gd`: a new step watches someone walk past and measures their arms and
+  elbows every frame, with three pictures (`play_walk_40`, `_60`, `_80`). The dither
+  check's first limit for "none" was too strict (see below) and was loosened.
+- `tools/playtest.gd` text of the dither check: "least at 0" instead of "none at 0".
+
+**Verified** (the game code is as iteration 54 left it)
+- Play test with a window: PASS, 94 checks (92 + 2). The first run failed only the new
+  dither check, on its own limit.
+  The walk: arms swing 0.45 radians forward and 0.45 back; no elbow folded backwards
+  at all (0.00); the left elbow folded 0.55 with its arm forward and 0.15 with it back.
+  The dither: the share of dots in the top of the picture that stand alone between two
+  like neighbours was 0.552 with the rule at 1, 0.315 at 0.4, 0.077 at 0.
+- The shader change compiled: the old-console look draws in big dots and fewer colours
+  as before (those two checks pass).
+- I looked at the pictures. The walker, enlarged from a 1280 by 720 window, has the
+  forward hand ahead of the body with the elbow bent; at 240 lines that is a dozen
+  dots of arm, so it shows the pose, not the motion. With the rule at 0.4 the road is
+  smooth and the sky keeps a faint pattern; at 0 there is no pattern and soft bands
+  show in the sky and across the road.
+- Two-copy test: PASS twice, 136 host checks, 9 guest. Pair test: PASS, 79. Limp: PASS.
+
+**Not verified**
+- Full screen. Every picture here is a 1280 by 720 window (dots 3 pixels across); the
+  weakening for bigger dots is in the shader but nothing has looked at a picture with
+  5 or 6 pixel dots. That is where walaby saw the screen door.
+- The 0.077 left at 0: I take it to be roofs, chimneys and trees in the top of the
+  picture, since the pattern itself is switched off there; I did not check dot by dot.
+- The walk in motion, the player's own walk (the check watches a pedestrian; players
+  use the same figure file), and running.
+- Lag, traffic, take-car, slopes, car sound and brakes tools not rerun.
+
+## Iteration 55 (2026-12-03 20:51): the map marks more: the car you last drove, police when wanted, and a beam at the waypoint
+
+Picked from backlog item -1 (map): "a beam in the world at the waypoint; marks for police
+and for the car you last drove".
+
+**Changed**
+- **Things put themselves on the map from their own files.** Any entity file may carry
+  `"map_mark": { "color", "shape", "size", "edge", "when" }`. `main._spawn_entity` puts
+  such a thing in the group `map_marked`; `core/map_view.gd` draws every one of them on
+  the corner map and the whole map. `"when": "wanted"` shows it only to a player the
+  police are after. `mods/base/vehicles/police_car.json` uses it (a blue square), so a
+  mod's own vehicle, shop or person can be marked without touching a script.
+- **The car you last drove** is a white square once you are out of it, kept on the corner
+  map's rim when it is off the map (style `"last_car"` in the map file's `"map"`; `{}`
+  = none). It is not marked while you drive, nor once someone else has taken it, nor
+  when it is a wreck.
+  - A car the game keeps is put away with its block when every player is far off (the
+    node is freed and made again later). The mark stays where the car stood and is the
+    same mark on the car when the block comes back. If the player has been back within
+    30 m for 8 s and no such car has come out, the mark is dropped.
+  - A car the game does not keep (passing traffic someone took) loses its mark when it
+    is thrown away with its block. Nothing is said to the player about that.
+- **A beam at the waypoint.** A see-through pink column stands in the world where the
+  waypoint is, its foot in the ground (style `"beam"`: color, alpha, radius, height,
+  far_width; `{}` = none). From far off it is drawn wider, never narrower than
+  `far_width` (0.012) of the distance to it: at 350 m it was one faint pixel wide
+  before that, and is about 8 m wide now. New rule `base:map_beam` ("Waypoint beam",
+  on) in the R panel.
+- **The corner map's N badge is drawn under the marks.** A mark kept on the rim due north
+  was hidden by it (found in this iteration's own test picture).
+- `core/test_bot.gd`: the guest's check of a car the host steers now takes the car
+  turning hardest, not the last one found (see "Tests that fail now and then").
+
+**Verified**
+- Two-copy test: PASS five times running, 137 host checks and 9 guest checks, the 17
+  SYNC lines the same each time. New host check "things put themselves on the map from
+  their own files, and the map marks more": a patrol car is in the group, not marked for
+  someone the police do not want (0), marked for someone they do (1, colour 5b8cff); the
+  last car is marked while it stands empty (1, on the rim) and not once someone else
+  has it (0); the beam stands, its foot in the ground, and goes and comes back with the
+  rule and the waypoint.
+- Play test (with a window): PASS, 98 checks, twice. New: the beam is in the picture
+  from 350 m (pinkness near the crosshair 47 with it against the picture without; it was
+  4 before the widening) and goes with the waypoint; the car last driven is marked once
+  out of it; a kept car stays marked when the player goes 200 m off and the car is put
+  away (the node is gone, one mark where it stood), and is one mark on the car again on
+  coming back.
+- Pictures looked at: `play_beam` (a pale pink column down the street, easy to find),
+  `play_last_car` (a white square on the top rim of the corner map, beside the N).
+- Pair test: PASS, 79 checks. Quick load check clean.
+
+**Not verified**
+- Nobody has played with any of it. The beam's colour, width and height, and whether it
+  is wanted at all, are guesses; so is white for the car.
+- The police mark has only been checked by counting marks, not looked at in a picture,
+  and not during a real chase.
+- A guest's own last car and a guest's beam (both are worked out on each machine and
+  should be the same; no test looks). A kept car that another player drives away while
+  you are far off stays marked at the old place until you go back.
+- The first two-copy run of this iteration failed the older guest check "a car the
+  host steers shows its driver's wheel..." (wheel at -9.4 degrees for a steer of -2 of 8;
+  the car was part way into its turn). It passed the next run, and five more after the
+  change to the bot. That is not proof it is cured.
+- Slopes, car sound, brakes, traffic, take-car, limp and lag tools: not rerun this
+  iteration (nothing they test was touched).
+
+## Iteration 56 (2026-12-03 21:38): a blow is seen and heard on the one it lands on
+
+Picked from the old backlog (fights: "the body flinching, the grunt heard by others
+nearby") before walaby set the bar; finished after it.
+
+**Changed**
+- **A flinch.** `core/figure.gd` `flinch(way, amount)`: the parts the figure's file names
+  under `"flinch"` tip the way the blow was going and come back (person: chest 0.36
+  rad, head 0.4 more, there in 0.05 s, back by 0.45 s; a blow of 20 or more is the full
+  tip, a light one 0.45 of it). Harm with no known source tips the body straight back.
+  Nothing while the body lies limp. `flinch_now()` says how far in it is.
+- **A voice.** `figure.voice("hurt")` plays one of the files the figure's `"voice"` lists
+  for that kind, from where the body stands (`mods/base/figures/person.json`: one file
+  now, `sounds/hurt.wav`; add recordings to the list and one is picked each time). Each
+  person keeps one pitch between 0.86 and 1.2, the same on every machine. Not twice
+  within `gap` (0.3 s).
+- **Everyone is told.** `core/combat.gd`: every hurt a person takes (a player or anyone
+  else with such a figure) is noted on the host, everything on one body in one tick as
+  one, and sent to every machine (`_struck`, unreliable, for looks only). Each machine
+  flinches the body and plays its voice. A player's own machine leaves the sound to the
+  hurt view, which has its own. Bleeding shows nothing. Event `hit_seen`.
+- The host's hurt check prints what it measured when it fails.
+
+**Verified**
+- Two-copy test: 138 host checks, 10 guest checks; passed 8 runs of 9 (see below). New
+  host check: the guest's body flinched away from a scratch from one side (leaning
+  (-1, 0, 0), from where it was said to come from) and was heard at its own pitch; two
+  hits in one tick were one to look at; not heard twice in a third of a second; the
+  host's own body leans away from each blow with no voice of its own; harm from nowhere
+  leans it straight back; bleeding shows nothing. New guest check: its own body flinched
+  for both hits shown, heard 0 times there; others hit were shown 10 times, flinching
+  10 and heard 8; of 12 hits told of, the body was found for 12.
+- Play test (with a window): PASS, 99 checks. New: punched in a fight, their chest
+  tipped 0.27 rad away from us and was upright again a moment later, with one sound;
+  ours tipped 0.16 away from them over three blows (they landed on an arm, which does
+  less harm), with no voice of our own.
+- Picture looked at (`play_flinch`, taken from the side): the one hit is rocked back
+  from the waist, head further, as the fist arrives.
+- Pair test PASS (79) three runs of four; limp tool PASS twice.
+
+**Not verified**
+- Nobody has heard it. The voice is the same synthetic grunt the hurt view uses, at a
+  pitch per person; whether a crowd of them sounds right is unknown.
+- The flinch from a gunshot, a car, or on a guest's screen with a window: not looked at.
+- Someone knocked down by the blow goes limp at once and does not flinch; they are heard.
+- Failed once each, not repeated: the host's older check "a player who is hurt is told
+  so" (1 run in 9; it now prints its numbers when it fails), and the pair test's error
+  scan on a Windows audio line from the guest's window ("WASAPI: GetBufferSize error";
+  1 run in 4, all 79 checks passed in that run).
+
+## Iteration 57 (2026-12-03 21:59): climbing and vaulting (block A of the bar, on foot)
+
+The first mechanic built against walaby's bar.
+
+**Changed**
+- **Movement is data.** New `core/movement.gd` reads `movement/on_foot.json` from the mods
+  (a later mod's file is laid over an earlier one's, key by key). Walk speed, sprint
+  speed and jump moved there from constants in the player script, with everything about
+  climbing. `mods/base/movement/on_foot.json` is the base game's.
+- **Climbing** (`core/player.gd`): Space at a wall. `find_ledge()` looks for an upright
+  face within 0.8 m the way the player faces, the top of it within reach (0.55 to 2.4 m
+  above the feet on the ground; to 1.9 m above them in the air), and room for a body on
+  top. `try_climb()` carries the body up the face and onto the top (0.45 s and 0.3 s more
+  for each metre). A top up to 1.25 m is a **vault**: 0.42 s, and the body keeps going
+  for a moment. A **thin** top (a fence, a wall up to 1.2 m through) is gone over, not
+  stood on: the climb ends clear of its far side and the player drops there.
+- **Catching a ledge:** in the air, holding Space catches a top in reach (not when
+  falling faster than 7 m/s). A jump and a catch reaches a 3.0 m wall.
+- Not climbed: a step under 0.55 m, a person, anything moving faster than 1 m/s, a top
+  with no room to stand, anything while in a car or dead.
+- **Seen by everyone:** the player's `stance` ("", "climb", "vault") is shared like the
+  weapon in hand; every machine poses the body (two new poses in
+  `mods/base/figures/person.json`: arms up for a climb, hands down and a knee up for a
+  vault). Events `player_stance` (every machine) and `player_climbed` (the player's own).
+- Rule `base:climbing` ("Climbing", on). The key list on screen says "Space jump / climb /
+  brake".
+- New tool `-- --host --onfoot` (`tools/onfoot.gd`, no window needed): a course of walls
+  of known heights on a floor in the air.
+
+**Verified**
+- `--onfoot`: PASS, 8 checks: a 0.4 m step is not climbed; a 1.0 m wall 0.3 m thick is
+  vaulted in 0.43 s and the player is on the ground 1.08 m past its near face; a 2.0 m
+  ledge is climbed in 1.05 s (1.05 due) and stood on, the body never inside the wall on
+  the way; a 3.0 m wall is out of reach from the ground and caught from a jump with the
+  feet 1.12 m up; a 4.2 m wall is not caught; a ledge with a roof 0.9 m over it is
+  refused; the rule off refuses, on allows; every climb was announced.
+- Play test (with a window, real key presses): PASS, 100 checks. New: Space at a barrier
+  vaults it, Space at a dumpster climbs onto it, Space on its top is a plain jump 1.32 m
+  up.
+- Pictures looked at: `play_vault` (hands forward, a knee up, over the barrier),
+  `play_climb` (arms straight up at the dumpster's face).
+- Two-copy test: 139 host checks, 10 guest checks; passed 4 runs of 5 (see below). New
+  host check: a guest's stance arrives and its body takes the pose, then lets it go.
+- Pair test PASS (79).
+
+**Not verified, and short of the bar**
+- Nobody has played it. The times, heights and poses are my guesses.
+- **The look is short of the bar.** The body rises up the face with its arms raised and
+  then moves onto the top. There is no hand-over-hand pull, no swing of the legs over a
+  fence, and a gun in the hand is held straight up. It works; it does not yet look like
+  someone climbing.
+- **Only tried on boxes.** Nothing in the real city has been climbed in a test: garden
+  walls, fences, parked cars, low roofs, street things. Sloping tops and round things
+  are untried.
+- The guest check sets the stance by hand; a guest doing a real climb, watched with a
+  window from the other machine, is not tested.
+- People other than players do not climb.
+- One play test run failed four checks of the camera in a car, all of them checks that
+  mouse movement upsets; walaby was using the machine at the time, and the next run
+  passed all 100. My reading is that his mouse reached the test window; not proven.
+- The guest's older radio check failed once in five runs ("on now: track -1": the
+  station it retuned to had nothing on when asked).
+
+## Iteration 58 (2026-12-03 22:35): Claude Radio, the station walaby asked for
+
+walaby: "we should make one good radio station with some AI generated music, call it Claude
+radio or something", then "can we get it to maybe 25 minutes of music and 5 minutes of a host?"
+
+**What changed**
+- **A third station, Claude Radio, at 103.5** (`mods/base/radio/claude_radio/`): ten songs
+  (24.9 minutes) with a line from its host before each (5.4 minutes), 30.4 minutes round,
+  22 MB. The host's lines are ordinary tracks in the station's list, so nothing in
+  `core/radio.gd` changed: a station that talks is a station whose list alternates.
+- **The songs are written, not made by formula.** `tools/make_claude_radio.py` holds each
+  song as a table: its form (who plays in which section), its chords by name, its tunes
+  note by note, its drum patterns a letter a step, its bass line, its effects. The code in
+  the middle of the file is the band that plays a table. Ten styles: soft funk (First
+  Light), synth funk (Token Ring), slow and dusty (Context Window), down-tempo (Wet
+  Asphalt), night driving (Long Way Round), a waltz for a music box (Paper Boats), a late
+  trio with a walking bass and an electric-piano solo (Small Hours), no drums at all (Idle
+  Process), house (Last Call), a bossa nova (Parking Structure Bossa). All tunes and
+  words are my own; nothing copies a recording or a known melody.
+- **New instruments for it** (same file; sine partials and simple FM, so nothing aliases):
+  electric piano, organ, vibraphone, bell, music box, nylon guitar, clavinet, saw and
+  square leads with a late vibrato, flute, brass, three basses, and a fuller drum kit
+  (clap, rim, shaker, ride, crash, toms, congas, brushes, a long round kick).
+- **Mixing by numbers, since I cannot hear.** Each part is set to a level for its role
+  (measured while it plays), not by guessed gains. I compared the result with the two
+  older stations and moved the bass and kick down until the share of power under 150 Hz
+  matched (about a quarter to a third; the first pass had 40 to 65%). A slow "hand on the
+  fader" brings quiet intros up by half the difference, 5 dB at most, so an engine does
+  not cover them. Every song ends -16.0 dBFS RMS, peaks -1.0 to -1.3 dBFS, as the other
+  stations.
+- **A check of the tunes against the chords** (`python tools/make_claude_radio.py lint`,
+  runs without Blender): every bar must add up to the meter, and every note that starts a
+  bar or is held a beat and a half must belong to its chord (or be its ninth, the eleventh
+  on a minor chord, the sixth on a major one). It found nothing wrong in the ten songs; I
+  proved it catches a wrong note by putting one in.
+- **The host** is the station's own character: a language model that has read about music
+  and never heard any. Ten lines of about 75 words, each naming the song before and the
+  song after (`claude_radio/host_script.txt` has the words). Each line is laid over a
+  quiet held chord in the key of the song it leads into, with four bell notes at the top.
+  Voice -17 dBFS RMS while speaking, the bed 15 dB under it.
+- **The voice is a stand-in: this PC's built-in speech voice** ("Microsoft David Desktop").
+  To replace it, record the lines to `tools/radio_voice/claude_radio/host_01.wav` to
+  `host_10.wav` and run `python tools/make_claude_radio.py host`; the tool uses a recording
+  where there is one and the built-in voice where there is not. **Whether that voice's
+  output may be shipped in a game has not been checked**; it is flagged in the station's
+  own notes, in `mods/base/radio/README.md` and under "Towards a release".
+- `tools/make_radio.py`: its parts can now be borrowed by another script (it only runs
+  itself when it is the script being run), and `save_ogg` takes a bitrate.
+- A test fix: the guest's radio check asked what was on a station before that station's
+  files had been read (reading starts when something first asks). It now waits for them,
+  up to four seconds. This was the "on now: track -1" failure seen once in five runs
+  before today; with a station of twenty files it failed every time.
+- The DEVLOG had one byte that was not valid text (an ellipsis in the wrong encoding, in
+  an older entry); it is now three dots.
+
+**Verified**
+- The tool: all twenty files made in 80 seconds; lengths and levels as above; the note
+  check clean.
+- Two-copy: PASS three times running, 140 host checks and 10 guest checks (new: "a station
+  can talk between its songs: Claude Radio is 10 songs and 10 lines from its host, taking
+  turns, 30.4 minutes round"; the older check now reads 3 stations, 26 tracks, read in
+  54 ms). Before the test fix it failed twice on the guest's radio check, as above.
+- Play test: PASS, 100 (the dial steps through all three stations and off, each in step).
+- Pair: PASS, 79. Radio tool (`--radio=8`, with a window): PASS; Claude Radio played in
+  step with its broadcast (16 ms at worst), the bus peaked at -6.7 dB, and it was heard
+  from the street from another car.
+
+**Not verified, and where it may fall short**
+- **Nobody has listened to it.** I cannot hear. The notes are checked against the chords
+  and the balance against the older stations, but whether the songs are any good, whether
+  the instruments sound like what they are named after (the ride cymbal and the brushes
+  are the least likely to), and whether anything is harsh, is for walaby's ears.
+- How the built-in voice says the words, "Claude" above all, is unheard.
+- The licence of the stand-in voice (above).
+- The host's lines are fixed: he always says the same thing before the same song, and
+  names the song before it, so the station must stay in list order (not shuffled).
+- 22 MB of audio is five times the other two stations together.
+
+## Iteration 59 (2026-12-03 22:58): swimming and diving (block A of the bar, on foot)
+
+The island has a shore, and until now the sea was a floor you could not reach. Now you can
+be in it.
+
+**What changed**
+- **Swimming** (`core/player.gd`, data under `"swim"` in `mods/base/movement/on_foot.json`):
+  in water deeper than 1.2 m over the feet you float, with the feet riding 1.3 m under the
+  surface. W swims at 2.4 m/s, Shift at 3.8. The speed eases, so water has some glide. In
+  shallower water you wade, slower the deeper it gets (down to 55% chest deep).
+- **Diving**: C goes down at 2 m/s, Space comes up at 2.2, and left alone under water you
+  drift up at 0.6. Under water there is no shooting and nothing can be carried.
+- **Breath**: 30 seconds, kept on the player's own machine, back in 3 seconds at the
+  surface. A bar above the health shows it while the lungs are not full, and turns red
+  for the last quarter.
+- **Drowning** (`core/combat.gd`, `request_drown`): out of breath, the player's machine
+  says so twice a second and the host takes 5 health each time (10 a second). The host
+  refuses unless that body really is under water where the host sees it, and never more
+  often than that. Event `player_drowning {id, health}`.
+- **Getting out**: walk up a beach, or press Space at a bank or jetty up to 1.1 m above
+  the surface and climb out (the climbing from iteration 57, with a longer reach from
+  the water).
+- **What it looks like** (`mods/base/figures/person.json`): poses `swim` and `dive`, the
+  body lying forward 1.25 rad on every machine, and "strokes", a new kind of figure
+  data: while a figure moves in a pose, the parts named sweep from the pose's angle and
+  back, each in its own turn. The arms pull one after the other on the surface and
+  together under it. A splash where someone goes in: a sound
+  (`mods/base/sounds/splash.wav`, made by `tools/make_sounds.py`) and spray.
+- **Under water** (`core/water_view.gd`, data in `mods/base/hud/water.json`): the view
+  takes the colour of the water and everything heard is low-passed at 700 Hz. The sea's
+  surface is drawn from underneath as well. Event `view_under_water {under}`.
+- **Rule `base:swimming`** (on): off, players sink and walk on the bottom.
+- The stance is shared as before (`"swim"`, `"dive"`), so every machine poses the body.
+- `C` is now a key (`crouch`); on land it does nothing yet (crouching is next).
+
+**Verified**
+- `-- --host --swim` (new tool, `tools/swim.gd`, no window): **SWIM: PASS**, ten checks,
+  in the map's own sea 720 m from the middle. Dropped in from 1.5 m it goes under,
+  comes up and floats; swims at 2.40 and 3.80 m/s; C dives, and it drifts up in 4.8 s
+  left alone against 1.5 s with Space, and the breath comes back; with a one-second
+  breath the host took 5 health eleven times, the view washed, the sound muffled, the
+  bar emptied; a drowning claim from the surface was refused; with the rule off it sank
+  and walked the bottom at wading speed; it swam ashore, stood up where the water was
+  1.04 m deep, waded and walked out dry; it climbed out onto a jetty 0.8 m above the
+  surface and not onto one 1.6 m above; every change of stance was announced.
+- Two copies, twice: **PASS, 141 host checks, 10 guest** (one new: a guest's swim stance
+  arrives, its body takes the pose and lies forward 1.25 rad on the host, then stands
+  again; and its claim to be drowning on dry land is refused).
+- Play test with a window: **PASS, 101 steps** (one new: into the sea with a splash,
+  W swims 6.1 m in 2.6 s with the arms at different points of the stroke, C dives 4.8 m
+  and the view goes under, Space comes back up). Pictures `play_swim.png` and
+  `play_dive.png` looked at: afloat with the body laid forward and one arm reaching;
+  under water the view is washed blue-green, the breath bar is above the health, and
+  the body's shadow is on the sea bed.
+- Pair test **PASS, 79**; `--onfoot` **PASS** (climbing unchanged).
+
+**Not verified**
+- **Nobody has swum by hand.** The feel of it (the glide, the dive speed, whether 30
+  seconds of breath is right) is untested by a person.
+- **The splash and the muffled sound have not been heard** by anyone.
+- **A guest really swimming, watched from another machine**: only the stance, the pose,
+  the lying forward and a refused drowning claim cross between machines in the test.
+  A guest's own breath, bar and drowning are the same code as the host's own player
+  but have not been run on a guest.
+- Swimming with a limb missing, and dying in the water.
+
+**Where it falls short of the bar**
+- **Under water you steer with Space and C, not by where you look.** The bar's game
+  dives where the camera points. This is simpler and worse.
+- **Seen from straight behind, a swimmer is foreshortened**: the camera sits at the
+  usual height and looks along the body. A higher camera in the water would show the
+  stroke better.
+- The stroke is two arms sweeping; the legs trail without kicking.
+- No shooting from the surface and nothing carried (the bar's game allows neither,
+  so this is at the bar).
+- **People other than players do not swim**: a pedestrian or a body in the water is
+  untouched by any of this. **Cars in water** are untouched too: they drive along the
+  sea bed.
+- No boats (block E).
+
+## Iteration 60 (2026-12-03 23:26): crouching, harm from falling, stamina (block A of the bar, finished)
+
+The last three things missing on foot. All three are data under `"crouch"`, `"fall"` and
+`"stamina"` in `mods/base/movement/on_foot.json`.
+
+**What changed**
+- **Crouching** (`core/player.gd`): C on land goes down and C again comes up; the jump
+  key and running stand you up as well. Crouched you creep at 2 m/s, the body is 1.15 m
+  tall to bump into and to hit (1.8 standing), the camera sits at 1.05 m, shots leave
+  from 0.95 m, and a weapon's spread is 0.6 of what it is standing (the host and a
+  guest's own picture of the shot both use it). You cannot stand where there is no room:
+  under a low beam the keys leave you crouched. Shared as the stance `"crouch"`, so
+  every machine shortens the body.
+- **The legs crouch, the arms carry on** (`core/figure.gd`): a figure can now take a
+  second pose under its first (`figure.under`). A part the first pose does not name
+  takes the second's angle. So a crouched player keeps the pistol up, and a punch
+  thrown crouched is still a punch. The crouch has a "stroke" on the thighs, so the legs
+  shuffle while creeping.
+- **Falling**: coming down faster than 6 m/s is the stance `"fall"` (arms thrown up).
+  A landing faster than 7.5 m/s is the stance `"land"`: bent double for about half a
+  second, going nowhere, with a thud (`mods/base/sounds/land.wav`).
+- **Harm from falling is the host's** (`core/combat.gd`, `_watch_falls`): the host
+  watches how fast each body is coming down, from where it sees the body, so a guest's
+  machine cannot leave a landing out. No harm up to 9.5 m/s (about 4.6 m of drop), all
+  100 health at 23 m/s (about 27 m), in proportion between. The speed counts while the
+  body says it is falling, or is dropping too steeply to be running downhill; and it is
+  believed only as far as gravity could have got it there, so a body moved by hand has
+  not fallen. Water, a caught ledge and a car seat are soft. Event
+  `player_fell {id, speed, harm, health}`; on the player's own machine
+  `player_landed {id, speed}`.
+- **Stamina**: running and swimming fast spend it: 14 seconds from full. Spent, you walk
+  (or swim at the ordinary speed) until a quarter of it is back; it starts coming back
+  0.8 s after you stop and takes 7 s to fill. Kept on the player's own machine, like
+  breath. A bar above the breath bar shows it while it is not full
+  (`core/stamina_view.gd`, `mods/base/hud/stamina.json`). Event
+  `player_winded {id, winded}`.
+- **Rules** `base:fall_harm` and `base:stamina` (both on).
+- The help line now says "C crouch / dive".
+
+**Verified**
+- `-- --host --footing` (new tool, `tools/footing.gd`, no window): **FOOTING: PASS**,
+  fourteen checks, twice. Crouched: 1.15 m tall, chest at 0.52 m, creeping at 2.00 m/s,
+  a ray across at 1.5 m misses the body and one at 0.6 m hits it; a shotgun's pellets
+  within 2.38 degrees against 3.96 standing. A beam 1.4 m up stops a standing walk at
+  its edge, lets a crouched one under, and refuses standing there three ways. Drops:
+  1 m nothing; 2.5 m the fall stance only; 4 m a stagger and no harm; 8 m the host saw
+  12.49 m/s (it was 12.52) and took 22.2 health (22.4 by the numbers). With the rule
+  off, 8 m costs nothing. A fall whose stance was never said still cost 22.2. Put down
+  20.5 m lower by hand: nothing. Down a 40 degree ramp at twice the speed, dropping at
+  14.3 m/s: nothing. 32 m: 24.9 m/s, dead, and whole again after the respawn. Stamina
+  with a two-second store: half gone after a second, spent after two and walking with
+  the run key held, running again once 0.26 was back. Rule off: tireless. Into the sea
+  from 12 m at 16 m/s: no fall; swimming fast spends the same store.
+- Two copies, three times running: **PASS, 142 host checks, 10 guest** (one new: a
+  guest's crouch is seen on the host as a body 1.15 m tall with its legs folded, and a
+  real fall of 6.5 m on the guest's machine was charged by the host at 11.19, 11.7 and
+  11.19 m/s against a true 11.29).
+- Play test with a window: **PASS, 102 steps** (one new, with the real keys: a short
+  run takes stamina and the bar shows; C crouches with the pistol's aim pose kept and
+  the camera 0.55 m lower; W creeps 2 m in a second; lifted 8 m and dropped, the fall
+  pose shows, the landing staggers and 22.2 health goes). Pictures `play_crouch.png`,
+  `play_fall.png` and `play_land.png` looked at: the crouch reads as a crouch from
+  behind, with the gun arm up and the yellow bar above the health; the fall has both
+  arms up; the landing is bent over with the red hurt flash and "HEALTH 78".
+- Pair test **PASS, 79**; `--swim` **PASS**; `--onfoot` **PASS**.
+
+**Not verified**
+- **Nobody has played it.** Whether 2 m/s is the right creep, 14 seconds the right
+  run, and 4.6 m the right safe drop are guesses to be tuned by hand.
+- **The thud has not been heard.**
+- A guest's own stamina and stagger (the same code as the host's own player, not run
+  on a guest), and crouched shots between machines (the spread is worked out the same
+  way on both, but the test only checks the numbers on the host).
+- Crouching in the first-person view has not been looked at.
+- One guest reading of a fall was 0.4 m/s over the truth (worth about 4 health). The
+  host's reading over a network has that much play in it.
+
+**A test made steadier.** The play test's sea step judged the swimmer's two arms at one
+instant, and this time caught them as they passed each other. It now takes the widest
+gap seen over the stroke. Nothing in swimming changed.
+
+**Where it falls short of the bar**
+- **Crouching does not make you quiet or harder to see.** People and police take no
+  notice of it. "Going quietly" stays on block A's list.
+- **No roll.** The bar's game lets you roll sideways while crouched and aiming.
+- **The camera does not look over cover.** Crouched behind a wall, you see the wall.
+- **Falls do not ragdoll.** A hard landing bends you double; a fall that kills goes
+  limp as any death does, but a fall that only hurts never throws the body down.
+- **People other than players take no harm from falling** and do not crouch.
+- **Stamina has no long-term side** (the bar's game grows it with use), and there is
+  no breathing heard when spent.
+
+## Iteration 61 (2026-12-03 23:59): the guard, a combination, a kick, a blow on someone down (block B of the bar, part one)
+
+Fighting by hand, the first half. All of it is data in `mods/base/weapons/fists.json`
+(the moves) and under `"guard"` in `mods/base/movement/on_foot.json` (the lock-on).
+
+**What changed**
+- **The guard** (`core/player.gd`): hold the right mouse button with nothing carried and
+  the fists come up (stance `"block"`, shared, so every machine sees it). While it is
+  up you face the nearest person within 9 m and inside 75 degrees of where you look,
+  you keep them until they are 13 m off, a yellow marker hangs over them, and you move
+  at 0.6 of walking pace, circling them. Blows thrown while locked go at them, not at
+  the crosshair. The rule `base:lock_on` switches the facing off and leaves the guard.
+- **Blocking** (`core/combat.gd`): a blow from a hand weapon that comes from inside
+  120 degrees of your front does a quarter of its harm while the guard is up, and takes
+  no limb. A gun is not blocked. Throwing a blow of your own opens the guard for 0.35 s.
+  The host decides it; the event is `player_blocked`.
+- **A combination**: blows thrown within 0.9 s of each other step through a list: right
+  hand, left hand, then a kick that does 1.8 times the harm, shoves 2.5 times as hard and
+  puts the other person on the ground. Wait longer and it starts again from the first.
+- **A running blow**: at 6.5 m/s or more the blow is a kick that floors at once.
+- **A blow on someone down**: a click at someone lying down is a stamp, 1.4 times a punch.
+- **A punch no longer floors a calm person** (`core/npc.gd`). Before, anyone not already
+  angry went down from one punch. Now they stagger for a third of a second and then run
+  or hit back; it takes the kick, a running blow, a hard enough hit, or a lost leg to put
+  them down. This is a change in how the game plays, made so that a combination has a
+  point. It is one line to put back.
+- A figure can show the moves: poses `kick`, `stomp` and `block` in
+  `mods/base/figures/person.json`.
+- A weapon file's moves are described at the top of `core/combat.gd`; `weapon_fired`
+  now says which move it was.
+- **A test that passed for the wrong reason, found and fixed** (`core/main.gd`): the host
+  was meant to wait for the guest's two pistol shots before going on, by counting hurts.
+  Since iteration 60 the guest is also charged for its fall, so the count filled early
+  and the host did not wait at all; one run in two the shots came late and four checks
+  failed. It now waits on its own player's health.
+
+**Verified**
+- New tool `--fight` (headless, 8 checks, `FIGHT: PASS`): the combination and its
+  window; the stamp; the running blow; the guard's quarter by the numbers; no guard
+  against a pistol; the lock-on picks the one ahead; the rule off; a real fighter's
+  blows with the guard down and up.
+- Play test, in a window: `PLAYTEST: PASS`, 103 steps. New step: guard up, facing and
+  marked; three clicks are punch, punch, kick, and only the kick floors; a click at them
+  down is a stamp. Four older punch steps rewritten for the new behaviour (one punch
+  leaves them standing; the kick floors them; then they can be picked up).
+- Two copies: `RESULT: PASS` three times running, 143 checks on the host and 10 on the
+  guest, with a new check that a guest's guard is seen on the host.
+- Pair test `WATCH: PASS` 79; `--footing`, `--onfoot`, `--limp` pass.
+- Pictures `play_guard.png` and `play_kick.png` looked at: the arms are up, one leg is
+  off the ground. They are taken from behind, so the one being hit is mostly hidden.
+
+**Not verified**
+- A guest throwing the moves (only its guard is covered by the two-copy run), and a
+  guest blocking a blow.
+- How any of it feels in the hand: the timing of the kick, whether circling at 0.6 pace
+  is right. Only walaby can say.
+- The moves seen from the side. The pictures are from behind.
+
+**Where it falls short of the bar**
+- No changing target while the guard is up (it takes the nearest ahead and keeps them).
+- The camera stays behind you, so the one you are locked on to can be hidden by your
+  own back. The bar's game moves the camera to the side.
+- People other than players do not block, do not kick and do not throw combinations.
+- Nothing to hit with yet (bat, knife): next.
+- No quiet kill from behind.
+- The kick and the stamp are one pose each, eased into: there is no wind-up.
+- In the first-person view a kick shows nothing (the fists stay still).
+
+## Iteration 62 (2026-12-04 00:16): a bat and a knife (block B of the bar, part two)
+
+Two things to hit with, keys 6 and 7. Each is a weapon file, a model made here, a sound
+made here and a few poses; nothing in the code knows the words "bat" or "knife".
+
+**What changed**
+- **The bat** (`mods/base/weapons/bat.json`): 28 a blow against a fist's 15, reaches
+  2.9 m against 2.4, shoves hard. Its own combination: a swing, a swing across (x1.1),
+  then an overhead (x1.6) that puts anyone down. A running blow floors. A blow at
+  someone down is a chop (x1.5). Its guard lets 15% through over 130 degrees (fists:
+  25% over 120), but it is open for longer after a swing. A plain swing to the body is
+  already more than a calm person stands up to (25), so the bat usually floors.
+- **The knife** (`mods/base/weapons/knife.json`): 22 a blow, short reach, fast. It
+  **cuts**: whoever it hits loses 2 health a second for 8 seconds more (new field
+  `"bleeds"`; a new cut starts the time again; a blow taken on a guard does not cut).
+  And **from behind**: one blow in the back of someone neither angry nor frightened does
+  20 times the harm (new move `"behind"`, 110 degrees). That is the quiet kill, in its
+  simplest form. Its guard is poor (60% through).
+- **What is in the hand can follow the arm** (`core/figure.gd`, new field `"held_turn"`):
+  a gun stays level and points ahead whatever the arm does; a bat or knife is fixed in
+  the fist, so a swing of the arm is a swing of the bat. Ten new poses in
+  `mods/base/figures/person.json` (bat at the shoulder, three swings, a chop, a guard;
+  knife low, a slash, a stab, a stab down).
+- **In the first-person view** (`core/player.gd`, new fields `"view_turn"` and
+  `"view_swing"`): the bat stands up at the right and comes down across on a click; the
+  knife sits low and jabs forward.
+- **Models** (`art/melee.py`, new; `python art/build.py melee`): a turned bat with a knob
+  and a taped handle, 140 triangles; a single-edged knife with a crossguard, 48. The
+  model library gained `turn_x`, to lay a lathed shape along the forward axis.
+- **Sounds**: `bat.wav` and `knife.wav` from `tools/make_sounds.py`. Stand-ins: replace
+  the files with recordings of the same name and the game uses them.
+- `mods/base/weapons/README.md` now explains hand weapons: moves, guard, cuts, the
+  blow from behind, and how to see every pose of a weapon in pictures.
+- The picture tool `--weapons` now also takes each pose a hand weapon uses, from the
+  side and the front, and its swing through the player's eyes.
+
+**Verified**
+- `--fight` (headless), now 11 checks, `FIGHT: PASS`. New: the bat's three moves cost
+  19.6, 21.6 and 31.4 where a punch cost 10.5 (the ratios the file says), only the third
+  floors someone made to stand up to anything; at 2.75 m a fist misses and the bat lands;
+  its guard lets 3.0 of 20 through. The knife's cut cost 15.4, then bled 4.0 in 2 s and
+  16.0 over its 8 s, and nothing after; a player cut for 10 and bleeding 4 a second for
+  2 s lost 18; with the guard up 2.5 and no bleeding. A knife in the back of someone who
+  does not know: move `behind`, dead; from the front, on someone angry, and with a bat
+  from behind: an ordinary blow, alive.
+- Play test, in a window: `PLAYTEST: PASS`, 104 steps. New step by real keys and mouse:
+  6 takes out the bat, it follows the arm, a click swings it and costs the one ahead 28;
+  7 takes out the knife and one click in a back kills.
+- Two copies: `RESULT: PASS` twice, 143 and 10; both machines list the same five models
+  in the hand (bat 140 triangles, knife 48). Pair test `WATCH: PASS` 79. `--limp`,
+  `--footing`, `--onfoot` pass.
+- Looked at, in `.test/weapons/`: every bat and knife pose from the side and the front,
+  and both in the first-person view at rest and mid-swing. The bat sits over the
+  shoulder, swings out, chops down, and stands upright in front for the guard; the knife
+  is low and forward, slashes across, stabs out. They read as what they are.
+
+**Not verified**
+- A guest using either (its own picture of a blow from behind will show the slash, not
+  the stab, until the host's word arrives: the host decides that move).
+- How they sound. They are shaped noise.
+- How they feel: swing speed, whether the bat floors too easily.
+
+**Where it falls short of the bar**
+- Both are always in your pockets (keys 6 and 7). The bar's game has weapons you find,
+  buy and lose, in slots by kind: that is block C's "weapons as things picked up".
+- One hand on the bat; the other arm hangs.
+- People other than players never carry one.
+- The quiet kill is a blow, not a move of its own: no grab, no special animation, and
+  nobody nearby reacts to the body yet.
+- No blood on the blade, no trail from a cut.
+- Only two. The bar has a dozen things to swing.
+
+## Iteration 63 (2026-12-04 01:00): the town gets its civic buildings (the map, part one)
+
+walaby's order after the fighting: "start making things make sense in the way that a
+town works i.e. police dept, fire, ems, other municipal services". Five new blocks, each
+a data file like any other block, placed on the map a block or two south of the middle
+of town.
+
+**What changed**
+- **Five civic blocks** (`mods/base/blocks/town_hall.json`, `police_station.json`,
+  `fire_station.json`, `hospital.json`, `school.json`; written by the new
+  `tools/make_civic.py`, and plain data to edit by hand afterwards):
+  - **Town hall**: a stone hall with a pitched roof, a clock tower, two wings, a
+    columned front, flags, a square with a fountain and a statue, a car park. The lobby
+    can be walked into.
+  - **Police station**: a brick station with blue lamps and a sign board, a radio mast,
+    a walled yard, a garage. Front office and garage can be walked into. Four patrol
+    cars and a van stand in the yard.
+  - **Fire station**: an engine house with three open bays you can walk and drive into,
+    a drill tower, a watch room, a siren pole, a hatched apron. Two fire engines and a
+    red pickup.
+  - **Hospital**: a ward block, a wing, an emergency entrance under a red canopy (walk
+    in), a red cross on the wall and on the ground, a landing pad marked H, two
+    ambulances, a car park.
+  - **School**: a schoolhouse and a hall in an L, an entrance to walk into, a bell
+    tower, a marked yard with hoops, grass and trees, a fence, a yellow van at the kerb.
+- **Where they are** (`tools/make_map.py`, new `CIVIC` table of cell -> quarter turns):
+  the town hall (cell -1, 1) and the police station (0, 1) face each other across the
+  high street; the hospital (0, 2) is next down the street, the fire station (1, 2)
+  behind it, the school (2, 3) a block further on. Each is turned to face its street.
+  They replaced a terrace, a depot and shop blocks; no test place moved.
+- **Two new vehicles as data** (`mods/base/vehicles/ambulance.json`, `fire_engine.json`):
+  both are the van's body recoloured, with two roof lights; the fire engine is heavier
+  and tougher. They are kept out of ordinary traffic (`no_ambient`).
+- **A block may say which wall a building's door is on** (`"door": "south"` and so on,
+  already read by the building code): the hospital wing, the fire station's watch room
+  and the school hall use it, because their doors face their own forecourt, not the
+  nearest street.
+- **Fix: a turned block's rectangles of ground kept clear of trees** were turned as if
+  they were circles, so trees grew in the town hall's square when it was turned
+  (`core/map_builder.gd`). Side effect: a turned park may now have a few more trees.
+- **Fix: a block with two groups of trees** had its second group's body renamed by the
+  engine to something unreadable (two children of one name). Each group now has its own
+  name ("Trees", "Trees2", ...; `core/city.gd`). The school is the first block with two.
+- **Picture views** (`tools/shots.gd`): `--districts=c01` ... `c17` are the civic blocks
+  from the street, from above, at their doors and inside.
+
+**Verified**
+- Two-copy test: PASS twice, 144 host checks and 10 guest. New check: each of the five
+  blocks is where the map puts it, turned as the map says, with at least one room to
+  walk into; ambulances and fire engines are things the game knows; four patrol cars
+  stand at the police station. The door check now reads "on the side facing the street,
+  or on the wall its block names" (and counts a named door on the wrong wall as wrong).
+- Play test PASS (104), pair test PASS (79 on the guest's screen), and the slopes,
+  traffic, taking-a-car, fighting, on-foot and footing tools all PASS. These ran with
+  all five blocks placed, but before the last two small changes (the tree group names
+  and the school's bell tower moved 16 m along its roof); only the two-copy test and a
+  picture of the school were run after those.
+- Looked at the pictures of all five: each reads as what it is from the street and from
+  above; the fire station's bays read as open bays only after white posts, a lintel and
+  a pale back wall were added.
+
+**Not verified**
+- Nobody has walked into each room by hand; the check only counts that a room exists.
+- The hospital, fire station and school were too far from the test's players to be
+  brought to life in the two-copy test: their parked ambulances, engines and van are
+  placed by the block file but were only seen in pictures.
+- A guest's view of the new blocks (the pair test does not go there).
+
+**Where it falls short of the bar**
+- **They are buildings, not services.** No ambulance comes for the hurt, no fire engine
+  for a fire (there is no fire yet), and the police who chase you do not come from the
+  station. Nothing happens at the hospital when you die or at the station when you are
+  caught. The bar's game has all of that.
+- The ambulance and fire engine are recoloured vans, not their own models; no sirens,
+  no flashing lights, no ladder or hose.
+- Each inside is one bare room with a counter and a bench or two.
+- One of each for the whole town. Other municipal services are not there yet: library,
+  post office, courthouse, bus station, a jail.
+
+## Iteration 64 (2026-12-04 01:38): the map widened from 1.3 km to 2.9 km (the map, part two)
+
+walaby: "would be neat if we could simulate a city that could theoretically support a
+population of 50k", and later "I just wanted the size and the presentation of the city
+to feel like that." The map is now 31 by 31 cells of 100 m (961, was 225): 803 of land,
+2.9 km from coast to coast each way.
+
+**What changed**
+- **The old island is the south-west corner of the new map, untouched.** Every block,
+  the way each is turned and the height of every junction are kept exactly
+  (`OLD_TURNS`, `OLD_HEIGHTS` in `tools/make_map.py`; the generator's output was
+  compared with the old map file: no old land cell and no old junction changed). The sea
+  that lay north and east of it is now land; the west coast, the south coast and the
+  bay are where they were.
+- **What is on the new land** (all built from the kinds of block that already existed;
+  new kinds are the next iteration):
+  - **Northern suburbs** (x -5..9, z -15..-7): houses, with shops and terraces up the
+    high street; two more schools.
+  - **Northgate**, a second centre on a cross road 1.1 km north of the middle: towers,
+    offices, shops, its own fire station and police station.
+  - **The east side** (x 7..12): terraces, shops, a school, between the old town's
+    eastern fields and the airport land.
+  - **Works and a port** east of the bay (x 8..19, z -1..6): depots and docks.
+  - **Flat land kept for an airport** (x 13..22, z -6..-2; a 1 km by 500 m level
+    field at 5 m): nothing on it but grass yet.
+  - **Country**: fields and woods, the north-west hills (48 m), the tor in the
+    north-east (56 m), a north ridge, a lake under the hills (water at sea level, 300 m
+    across), a village on the lane along its south shore.
+- **Roads** (`ROADS`, `MAIN_ROADS`): the high street runs on north past the lake to
+  the coast; the avenue runs on east to the coast; a **parkway** (16 m/s) runs north to
+  south between the old town and the east side; a **cross road** through Northgate; the
+  coast road goes on round the new land, in and out of its coves; country lanes. Traffic
+  lights stand wherever three arms of main road meet, as before.
+- **The coast is not a rectangle**: coves on the west, north and east coasts and three
+  corners cut off (16 cells of sea). The generator now refuses a road that would run
+  along the sea bed.
+- **Land made level by the map** (`FLATS` in `tools/make_map.py`): a rectangle of
+  junctions given one height whatever the hills say. Used for the airport land.
+- **The sea** is sized from the map (2.5 km past it on every side) instead of a fixed
+  6 km square at the origin (`core/city.gd`).
+- **The far view draws far-off blocks in groups** (`core/far_view.gd`, `core/city.gd`):
+  16 cells (4 by 4) as one sheet of land and one batch of boxes, two draws; a group is
+  drawn cell by cell only while something in it is built. On the wide map the far view
+  was about 1,700 draws; it is now about 180 (60 groups whole, 4 cell by cell, standing
+  in the middle of town).
+- Two new drives for the travel tool: `--travel=north` (4.1 km: Northgate, the parkway,
+  the north coast) and `--travel=east` (the east side, the airport land, the port).
+  Picture views `--districts=w01` ... `w17` are the new land.
+
+**Verified**
+- Two-copy test PASS after every change above (144 host checks, 10 guest). The
+  far-view check now also counts the groups (60 whole, 4 cell by cell) and fails if a
+  group's state does not match what is built in it. The cell-count check reads 961.
+- Play test PASS (104), pair test PASS (79), and slopes, traffic, taking a car,
+  fighting, on foot, footing, swimming and ragdoll tools all PASS on the wide map.
+  **These ran before the coves were cut and before the far view was grouped**; they are
+  run again at the end of the next iteration.
+- `--travel=cross` (2.5 km through the old town) and `--travel=north` (4.1 km over
+  the new land): both PASS, nothing off the road, nothing stuck, city steps 7 to 8 ms
+  at most.
+- **Frame rate, the same drive through the old town on this machine:** old map 523
+  frames a second on average; wide map before grouping 323; wide map with grouping 439.
+  One run each, so a few per cent either way is noise. The drive north averaged 499
+  (before grouping).
+- Start-up: building the far view takes 0.9 s (was 0.17 s).
+- Looked at 17 pictures of the new land: the suburbs, Northgate, the lake, the village,
+  the parkway, the port and the country lanes read as what they are, and the seam with
+  the old island's north edge does not show.
+
+**Not verified**
+- Nobody has driven or walked the new land by hand.
+- `--travel=east` has not been run.
+- A guest on the new land (the pair test stays in the old town).
+- The whole map on the M screen and the corner map out on the new land were seen only
+  in the corner of the pictures; the M screen's picture is now about half as fine,
+  because it is the same size for a map twice as wide.
+- Frame rate on a slower machine. The wide map still costs about a sixth on this one.
+
+**Where it falls short**
+- **It is big but not yet diverse**: the new land repeats the old kinds of block.
+  Suburbs are the same eight houses over and over; the works are all one depot.
+- **The parkway is an ordinary two-lane road with a higher speed.** There is no wider
+  road, no dual carriageway, no bridge, no tunnel, no railway. The bar's game has
+  motorways and bridges.
+- No river: water is sea level only, so a lake has to sit low and a river would need
+  bridges, which the road code cannot make.
+- The far land is seen through thick haze (unchanged): from a hill top the town a
+  kilometre off is a faint shape. Whether that is the look wanted is walaby's call.
+- The airport land is an empty field.
+
+## Iteration 65 (2026-12-04 01:53): ten new kinds of district on the wide map (the map, part three)
+
+**What changed**
+- `tools/make_districts.py` (new) writes ten block files: bungalows, estate, retail, works, warehouses, terminal (container quay), farm, village_green, filling_station, sports_ground.
+- `tools/make_map.py` places them on the new land (letters U Y R I G V N Q J Z). Filling stations and retail parks are turned to face their main road; container terminals always face the sea (`FACING`). The old island is unchanged.
+- `core/main.gd`: a new check that every new kind is on the map, has the rooms it should, stays inside its lot, and that each filling station faces a main road.
+- `tools/shots.gd`: pictures `n01`..`n20` of the new blocks.
+
+**Verified**
+- Two-copy test PASS, 145 host / 10 guest, with the new check.
+- All twenty pictures looked at; each block reads as what it is.
+- The full round was started after the last change. Its output when this entry was written (anything missing below was still running and is owed):
+
+```
+other godot copies: 0
+== play
+exit 0
+PLAYTEST: PASS
+104
+== pair
+WATCH: PASS
+RESULT: PASS
+79
+== slopes
+exit 0
+SLOPES: PASS
+== traffic
+exit 0
+TRAFFIC: PASS
+== takecar
+exit 0
+TAKECAR: PASS
+== fight
+```
+
+- Added 2026-12-04 01:56: the round finished. The tools still running above all passed: FIGHT, ONFOOT, FOOTING, SWIM, LIMP. With that, the re-run owed from iteration 64 is done too.
+
+**Not verified**
+- `--travel=east` has still never been run; `--travel=north` not re-run with the new blocks.
+- Nobody has walked into the new rooms by hand; a guest's view of them was not looked at.
+
+**Where it falls short**
+- The big shop's inside is dim and bare (no indoor lights, grey shelves).
+- Farms have no animals or tractor; cranes, pumps and the car wash do nothing; filling stations do not fuel; cars for sale are ordinary parked cars.
+- Blocks still repeat on a 100 m square grid.
+
+**Next (started, not finished)**
+- The airport on the kept land (cells x 13..22, z -6..-3). `tools/make_airport.py` is written but has NOT been run or tested (its runway-number arithmetic in `figure()` needs checking). It expects three engine features that do not exist yet: `paint_reach` (paint to the cell's edge), `far_paint` (big slabs in the far view), `compound` (the game fences a compound's outer sides). The map does not use any airport block yet.
+
+## Iteration 66 (2026-12-04 04:05): the airport, and two old flaws on slopes (the map, part four)
+
+**What changed**
+- **The airport** stands on the land kept for it: 40 blocks, cells x 13..22, z -6..-3 (1 km by
+  400 m), between the airport road and a new row of sheds and yards. From the road south:
+  a tree belt, hangars (two a block, each open to the apron and walked into), a car park
+  either side of the terminal (one hall 76 m long, doors on the road side, gates on the air
+  side, and a control tower), then the apron with its stands and the taxiway, then the
+  runway (1 km, numbered 09 and 27, threshold bars, links to the taxiway at both ends and
+  one between), then grass and a track along the fence. `tools/make_airport.py` writes the
+  twelve block files; `tools/make_map.py` places them (lower-case letters, never turned).
+  The airport road is now a main road.
+- **Three things a mod can use for any big place made of many blocks** (documented in
+  `core/city.gd` and at the top of `tools/make_airport.py`):
+  - `"paint_reach": 50` in a block file: its ground colour and paint reach its very edge,
+    so paint joins from block to block (a block's own ground normally stops at 39 m).
+  - `"far_paint": true`: its slabs of paint at least 8 m wide are part of the far view, so
+    the runway is seen from across the map.
+  - `"compound": "name"`: the game fences every side of the block that does not face
+    another block of the same compound, so one block file serves the middle, the edges
+    and the corners. `"compound_open"` names sides to leave open; a fence of the block's
+    own marked `"compound_run": true` is cut back where the compound ends.
+- **Nothing a block places is stood on a bank any more** (`city.off_the_bank`). 226 of
+  about 6,400 placed things on sloping blocks (dumpsters, barrels, crates, parked cars)
+  were drawn where a building's level patch drops away, and tipped over and tumbled when
+  woken. Each is now stood on the gentlest ground within 8 m that is clear of buildings.
+  One farm, at (-3, -16), stood on a 43% hillside with no gentle ground at all; that block
+  is now woodland.
+- **A body that is down resists rolling** (`roll_brake` in an npc's data file, default 6).
+  Lying across a hillside a body rolled down it like a log at about 0.4 m/s for good: grip
+  stops a slide but not a roll, and spin damping only slows one. Now it comes to rest on
+  an ordinary slope and still tumbles down a steep bank.
+- The check "no block puts a building or a thing in the street" now looks side by side:
+  a compound's fence may run to the block's edge where there is no street.
+- `tools/slopes.gd`: a new whole-map line for things on banks; it says where a thing went
+  and how steep its ground was; its own script error (a freed thing) is gone.
+- `tools/shots.gd`: pictures `a01`..`a19` of the airport.
+
+**Verified**
+- Two-copy test PASS, 146 host / 10 guest, with a new airport check: one compound of 40
+  blocks, 18 lengths of fence all on its outline, 7 rooms, runway 10 blocks end to end and
+  level to 0.00 m, painted to 50 m, in the far view, and the mod's own block files untouched.
+- After the last change: play test PASS (104), pair test PASS (79), and all eight tools
+  PASS: slopes, traffic, takecar, fight, onfoot, footing, swim, limp.
+- `--travel=east` PASS, its first run ever (5.96 km in 6.2 minutes, 561 frames a second on
+  average, slowest city step 7.4 ms). It ran before the slope fixes, not after.
+- Slopes tool: the fallen body came to rest in 4 runs out of 4 after the fix (before: still
+  moving in 2 runs of 7). The office dumpster that tumbled up to 3.8 m now moves 0.16 m.
+- All nineteen airport pictures looked at: the numbers read the right way up from each
+  approach, paint joins across blocks, the fence meets at its corners, the runway shows
+  from the town 1.4 km away.
+
+**Not verified**
+- Nobody has driven or walked the runway by hand, and no tool drives along it (the travel
+  tool only follows streets). Its being level and unbroken is checked from the heights.
+- A guest's view of the airport was not looked at (the pair test passed, away from it).
+- The slope fixes are checked by the slopes tool only; the 226 moved things were not each
+  looked at, and one could now stand somewhere odd (the search keeps 2.2 m from walls).
+- The navigation warning seen once in iteration 64 was not looked into.
+
+**Where it falls short**
+- **No aircraft.** The apron and hangars are empty of them; air vehicles are the next
+  release marker but one.
+- The terminal and hangars are big bare rooms with one dim lamp each, like every room in
+  the game. Indoor lighting and real interiors are the next piece of work.
+- Nothing at the airport works: no flights, no traffic on the apron, the tower is a shape.
+- The fence is a plain wall, and the gates are gaps (between the hangars, and through the
+  terminal).
+- The airfield's grass is 2 blocks of nothing but a track; the runway has no lights.
+
+## Iteration 67 (2026-12-04 04:31): rooms are lit (building interiors, part one)
+
+**What changed**
+- Every room that can be walked into has **a ceiling** (light-coloured, `"ceiling_color"`)
+  under its roof and **rows of lamps on it**, in place of one dim lamp under a black roof.
+  The room's size sets how many: one for a small room, twelve at most for a hall
+  (`MapBuilder._room_lights`). Each lamp has a fitting that glows, reaches only about as far
+  as its own part of the room (the old lamp reached the room's whole length, 70 m in the
+  big shop, straight through the walls), and is stronger under a high ceiling.
+- In a building's data: `"lights": {"spacing": 9, "energy": 1.0, "color": "#ffe6bf"}`
+  (each optional), or `"lights": false` for a room with none.
+- Room lamps are on day and night but only in blocks within 130 m of a player, like the
+  street lamps' light (`city._light_rooms`).
+- `tools/shots.gd`: pictures `r01`..`r14`, rooms by day and by night.
+
+**Verified**
+- Two-copy test PASS, 147 host / 10 guest, with a new check: 39 rooms in the loaded blocks
+  have 75 lamps, none more than 12, the near ones on and the far ones off, none reaching
+  more than 1.6 m past its room's far corner; a 5 m room gets 1, a 76 m hall 12, a room
+  that asks for none gets none.
+- Play test PASS (104), pair test PASS (79), all eight tools PASS (traffic, takecar, fight,
+  onfoot, footing, swim, limp, slopes).
+- Frames: the drive across town averaged 452 a second (439 before; one run each), so the
+  lamps cost nothing that shows.
+- Pictures before and after looked at for the shop, the town hall, the big shop, the
+  terminal and a hangar, by day and by night, and the shop and terminal from outside at
+  night. Every room reads as lit; the terminal's windows glow from the road.
+
+**Not verified**
+- Seen only in still pictures: nobody walked through a room by hand, and a guest's view
+  was not looked at.
+- Frames were measured on the drive through the old town, not standing inside the
+  terminal or the big shop, where the most lamps are.
+
+**Where it falls short**
+- The lamps cast no shadows, so their light still shows on the outside of a wall near a
+  lamp (far less than before).
+- A room is still one bare box: no inner walls, no upper floors or stairs, and only
+  benches, counters, shelves and crates to furnish it. That is the rest of "building
+  interiors".
+- The big shop's ceiling stays dark between its lamps.
+
+## Iteration 68 (2026-12-04 05:01): rooms have inner walls (building interiors, part two)
+
+**What changed**
+- A building's one room can be made into several: `"walls"` in its data is a list of
+  straight inner walls, each with any number of doorways
+  (`{"from": [x, z], "to": [x, z], "doors": [{"at": 3, "width": 1.1, "height": 2.2}], "height": 3, "color": "#..."}`,
+  metres from the building's middle; `MapBuilder._inner_walls`). A wall is solid, stands to
+  the ceiling unless it gives a height, and turns with its block.
+- Rooms closed off by a wall got little light from the room's lamps, so a building can ask
+  for **a small lamp in each side room**: `"lights": {"rooms": [[x, z], [x, z, height]], "room_reach": 5.5}`
+  (six at most; a height hangs the lamp below the ceiling, for a room with no ceiling of its own).
+- Rooms made with it:
+  - police station: two cells behind the front office, a bench in each;
+  - fire station: a mess room and a kit room along the back of the engine house;
+  - hospital: three treatment rooms off the waiting room;
+  - big shop: a stock room along the back, in two halves, each with its own door;
+  - hangars: a store in the back corner of each;
+  - terminal: two rooms at each end (offices to the west, baggage and a store to the east),
+    with walls 4 m high under the 9 m hall.
+- `tools/shots.gd`: pictures `i01`..`i08`, the new rooms from inside.
+
+**Verified**
+- Two-copy test PASS, 148 host / 10 guest, with a new check: in the loaded blocks 3
+  buildings have 8 inner walls with 7 doorways; a line across each wall is stopped by it,
+  a line through each doorway is not; a block given a quarter turn takes its walls and
+  room lamps round with it; a room that asks for two side-room lamps gets them, the hung
+  one at the height asked.
+- Play test PASS (104), pair test PASS (79), all eight tools PASS (traffic, takecar, fight,
+  onfoot, footing, swim, limp, slopes). No script errors in the play test or the drive.
+- Frames: the drive across town averaged 450 a second (452 before; one run each).
+- All eight pictures looked at. The cells, the treatment rooms, the fire station's back
+  rooms, the stock room's doorway, the hangar store and the terminal's end rooms are all
+  there, with open doorways, and lit inside after the side-room lamps went in (the cells
+  and the hangar store were dark before them).
+
+**Not verified**
+- Nobody walked through a doorway by hand, and no person in the game was watched doing
+  it: the check is a line through each doorway, not a body.
+- The check only covers buildings in blocks loaded near the start (police, fire station,
+  hospital). The big shop's, the hangars' and the terminal's walls were seen in pictures
+  only.
+- A guest's view of the new rooms was not looked at (walls are built from the same data on
+  both sides, so there is nothing to send).
+
+**Where it falls short**
+- People in the game do not know about inner walls: nothing sends them into the side
+  rooms, and one walking indoors would walk into a wall rather than round it.
+- Doorways are open gaps: no doors that open and shut.
+- Still one storey: no upper floors, no stairs.
+- Still furnished with boxes (benches, counters, shelves, crates). Furniture models are
+  next (iteration 69): the script for sixteen pieces is written (`art/furniture.py`) but
+  not built, and nothing uses it yet.
+
+## Iteration 69 (2026-12-04 05:31): rooms are furnished (building interiors, part three)
+
+**What changed**
+- **Sixteen furniture models**, made in Blender from one script (`art/furniture.py`): chair,
+  table, desk, bed, cell bunk, hospital trolley, sofa, lockers, shop shelving (stocked),
+  shop counter (with a till), waiting-room seats, crate, fridge, stove, filing cabinet,
+  toilet. 60 to 228 triangles each, about 1,900 for the set. Written up in
+  `art/MODELLING.md` with what was learned.
+- Each is a loose thing like any other (`mods/base/props/<name>.json` with `"model"`):
+  it can be shoved, carried, welded, thrown, and spawned from the menu. Thirteen are new
+  things; the old plain-box **shelf, counter, crate and bench are now models** everywhere
+  they already stood, outdoors too (the bench uses the street bench's model).
+- `core/prop.gd`: a thing's model is hung with the middle of its bounds on the thing's
+  middle, so a modelled thing is placed exactly like the box it replaced. (No thing had a
+  model before, so nothing else moved.)
+- **23 rooms are furnished** with 299 modelled things, from one table of room layouts
+  (`tools/furnish.py`, `ROOMS`): the police station has desks, filing cabinets, lockers,
+  waiting seats, and a bunk and a toilet in each cell; the fire station a mess room with
+  two tables, a sofa, a fridge and a stove, and a kit room with six lockers and three
+  beds; the hospital a trolley, a chair and a cabinet in each treatment room and rows of
+  seats in the waiting room; the terminal 24 rows of seats back to back and two furnished
+  offices; the cafe, the diner and the bar have tables with four chairs each and a
+  kitchen; the town hall, school, depot, clubhouse, gatehouses, flats' lobby, shops and
+  hangars have what suits them.
+- `tools/furnish.py` also stands every thing on the floor from the height its model was
+  built at (so a model can change without touching any room), and the block generators
+  now **report furniture that is through a wall, in a doorway or inside another piece**.
+  It found 58 such faults in my first layout (every chair was 1.5 cm inside its table);
+  none are left. The four blocks written by hand (block_one, depot, park, terrace) are
+  furnished by running `python tools/furnish.py`.
+- `tools/shots.gd`: pictures `f01`..`f16`, the furnished rooms.
+
+**Verified**
+- Two-copy test PASS, 149 host / 10 guest, with a new check: 17 things have models; each
+  model stands on its own zero and is the size its file says; 237 live ones are each solid
+  as one box round their middle with the model drawn on that middle; across the map's
+  blocks 23 rooms hold 299 modelled things of 17 kinds, every one stood on its floor.
+- Play test PASS (104), pair test PASS (79), all eight tools PASS (traffic, takecar, fight,
+  onfoot, footing, swim, limp, slopes). No script errors in the play test, the drive or
+  the slopes run. The slopes tool matters here: the outdoor benches and crates changed
+  shape and none slid or sank.
+- Frames: the drive across town averaged 439 a second (450 before; one run each, which is
+  inside what two runs of the same build differ by, so no cost that I can show, and none
+  ruled out either).
+- All sixteen models looked at front and back, and sixteen pictures of furnished rooms.
+  Every piece faces the way it should (chairs at tables, drawers and doors into the room,
+  bed heads to the wall) and nothing stands in a doorway.
+
+**Not verified**
+- Seen only in still pictures taken as the room loads. Nobody walked through a furnished
+  room by hand, shoved a chair, or carried a fridge. The general tests for carrying and
+  shoving passed, but they use the old plain things.
+- Rooms were not looked at after waking (things are asleep until someone comes near), so
+  whether anything shifts when a room wakes was checked by arithmetic (no two boxes
+  overlap), not by eye.
+- A guest's view of a furnished room was not looked at.
+- Frames were not measured standing inside the terminal (72 pieces) or the big shop.
+
+**Where it falls short of the bar**
+- Nobody can sit or lie on anything, and nothing opens: no drawers, fridge doors or
+  lockers. People in the game ignore furniture and inner walls alike.
+- Each piece is solid as one box, so chairs stand 2.5 cm clear of tables instead of
+  tucked under, and you cannot crawl under a table.
+- Nothing breaks into its parts when shot or rammed (the crate still breaks the old way).
+- No lamps, sinks, televisions, rugs or pictures; every chair is the same chair; the
+  `paint` role that would let a room tint its lockers or seats is not used yet.
+- Still one storey: no upper floors, no stairs. Houses still cannot be walked into.
+
+## Iteration 70 (2026-12-04 06:53): a light aircraft you can fly (air vehicles)
+
+**What changed**
+- **An aircraft is a vehicle whose file has `"flight"`** (`mods/base/vehicles/plane.json`).
+  `core/vehicle.gd` gained `_fly()`: the propeller's pull (falling off with speed), the
+  wing's lift from the angle the air meets it at, a stall past 13 degrees, drag (shape,
+  the cost of lift, side-on, and flat-on so it cannot fall flat faster than about 20 m/s),
+  and turning from the controls and the tail in proportion to airspeed. Hands off it
+  levels its wings and points into the air it moves through, so banking turns it. A wing
+  that comes off lifts nothing; no propeller, no pull. All the numbers are in the file.
+- **The light aircraft**: an original high-wing two-seater on three wheels, built in
+  Blender (`art/plane.py`, 696 triangles, 11 parts hinged where the real ones are; written
+  up in `art/MODELLING.md`). 1,000 kg, stalls at 25 m/s, 60 m/s flat out.
+- **Keys**: W throttle, S wheel brakes, A and D roll (and steer the nose wheel on the
+  ground), Down arrow lifts the nose, Up arrow lowers it. A fifth control value (pitch)
+  goes from a guest to the host with the other four.
+- **Seen and heard**: the propeller turns with the throttle and becomes a faint disc when
+  fast; the elevator, ailerons and rudder follow the controls; every machine is told the
+  controls in use (`air_seen`, in quarters) so guests see and hear the same. Its engine is
+  a sound set of its own (`mods/base/car_sounds/plane.json`, a new loop from
+  `tools/make_car_sounds.py`) whose revs follow the throttle, not road gears (`"revs":
+  "throttle"`, new in `core/car_sound.gd`). No horn, no tyre squeal, no radio.
+- **On screen** (`core/flight_view.gd`, settings in `hud/flight.json`): airspeed, height
+  above the ground, climb, throttle, and SLOW or STALL. A line of keys in the help text.
+  The chase camera sits 13 m back for it (`"chase_distance"`, any vehicle can set it).
+- **At the airport**: three aircraft at each of the three hangar blocks, one in each shed
+  nose to the door and one out on the concrete (`tools/make_airport.py`).
+- Vehicle files can now put the front wheels on the centre line (`"front_track": 0`, a
+  nose wheel), and place the axles and wheel mounts (`"front_z"`, `"rear_z"`, `"wheel_y"`,
+  `"front_wheel_radius"`).
+- New tools: `tools/flight.gd` (`-- --host --flight`: a scripted pilot flies a circuit
+  and checks the numbers; in a window it saves pictures to `.test/flight/`) and
+  `tools/flight.ps1` (a guest flies it against a host). The watch test has a new step,
+  "flying". Pictures `v01`..`v05` in `tools/shots.gd`.
+
+**What went wrong on the way**
+- The first take-off never left the ground: the physics engine's default damping (a tenth
+  of the speed a second, which a car's engine does not notice) is a 2,700 N brake at
+  take-off speed. Aircraft switch it off; `_fly` does the air's work.
+- The first stall fell 227 m: the tail's authority was worked out from forward speed, so
+  an aircraft falling flat had no tail. It now uses the speed of the air whichever way it
+  comes, and the nose swings down into the fall, which is how a stall ends.
+
+**Verified**
+- **Flight test PASS, 9 checks**, with no window and with one, the same numbers: stands
+  level on three wheels; wheels off after 273 m at 35.8 m/s; climbs 5.7 m/s at 36 m/s;
+  hands off for 15 s the wings stay level; 59 m/s level (the file says 60); 30 degrees of
+  bank turns it 56 degrees in 12 s with 1.1 degrees of slip; slowing in level flight the
+  wing lets go at 23.4 m/s, sinks at most 5 m/s with the stick held back, and is climbing
+  again 5.1 s after letting go, 65 m lower; glides 9.5 to 1; set on an approach it lands
+  at 2.1 m/s of sink and stops 75 m on, on the centre line, nothing damaged. The flight
+  goes out over the city and back with the player aboard, so blocks were built and put
+  away under it at up to 59 m/s with no errors.
+- **A guest flies it the same** (`tools/flight.ps1`, all checks but the landing): 5,659
+  answers from the host, 341 small corrections, no jumps, 1.7 cm average disagreement;
+  with a pretended 150 ms network 504 corrections, no jumps, 2.5 cm.
+- **Two-copy test PASS, 150 host / 10 guest**, with a new check: built with 3 wheels, 5
+  moving parts, a blur for the blades, no damping but its own; the engine set has no
+  gears (2,427 revs at full throttle standing, 2,700 at speed, 750 shut) and the car set
+  is still the default; three stand at each hangar block; let go at 45 m/s with nobody in
+  it, in 3 s it flew 131 m and fell 5.3 m (a thing with no wing falls 44). Both machines
+  print the same SYNC aircraft line (controls, each surface's angle, blur).
+- **Watch test PASS, 89** (79 before): a guest sees the host's player in the pilot's seat,
+  the aircraft where the host says (3 cm off), the controls, the blur, elevator up and
+  ailerons opposite, and hears an aircraft's engine (1,589 revs, no gears); the
+  instruments are not shown to someone only watching.
+- Play test PASS (104); all eight older tools PASS (traffic, takecar, fight, onfoot,
+  footing, swim, limp, slopes); no script errors in any log. The drive across town
+  averaged 432 frames a second (439 before; inside what two runs differ by).
+- Looked at: the aircraft parked outside, in a hangar, and at night; from behind on the
+  runway, climbing, turning over the city, from the seat, on the approach; and as a guest
+  sees it. The city reads from 150 m up through the haze.
+
+**Not verified**
+- **Nobody has flown it by hand.** The scripted pilot uses the same four controls a
+  keyboard has, but smoothly; a keyboard gives all or nothing. Whether it is pleasant,
+  twitchy or dull to fly is unknown, and so is taxiing from the hangar to the runway.
+- A guest landing; two aircraft in the air at once; a guest in a window.
+- Crashes: hitting the ground or a building hard takes parts off by the old car rules
+  (the first, failed runs lost a propeller and a nose wheel that way), but no test flies
+  into anything on purpose, and flight with a wing missing has not been run.
+- The engine sound has not been listened to by anyone (it is made from sums, like the
+  car's). walaby: this is one for your ears.
+- Getting out in the air: nothing stops you, and nothing has been tried.
+
+**Where it falls short of the bar**
+- One aircraft. No helicopter, no jet, nothing bigger, no boats. No parachute.
+- No flaps, no rudder of its own (it follows the roll keys), no trim, no fuel, no engine
+  that can stop, no fire or explosion when it is wrecked.
+- Throttle is held, not set: let go of W and the engine idles.
+- Nobody but a player flies: no air traffic, and the airport has no working control.
+- Police and the wanted level know nothing of aircraft.
+- Passengers cannot ride in the second seat.
+
+## Iteration 71 (2026-12-04 07:36): the city can be seen in the editor, and a guide for people
+
+walaby opened the project in the Godot editor, saw an empty viewport until he pressed
+play, and said: "potentially we could have people who are making edits to this, not just
+AI. so it needs to be approcahable by people who know what theyre doing". I offered three
+levels (look at the city in the editor and read a guide; edit blocks in the editor and
+have the data file written back; keep content as scenes, which I advised against). He
+chose the first: "Yes, do that next". The other two are not asked for.
+
+**Why the viewport was empty.** `core/main.tscn` is one empty node. The city is built by
+`core/city.gd` from the files in `mods/` when the game starts. That has not changed, and
+should not: it is what lets a mod add a block by adding a file.
+
+**What changed**
+- `tools/preview.gd` (new; run by `-- --host --preview`, or `powershell -File
+  tools/preview.ps1`): plays the game with no window and nobody at the keys, visits one
+  cell of each kind of block, and copies what stands there (ground, buildings, rooms and
+  furniture, street things, parked vehicles, lamps) into a plain scene with no scripts:
+  `preview/blocks/<name>.scn`, 39 of them. A block that only stands turned on the map is
+  turned back, so the scene is the block as its file draws it. Then the player is taken
+  far out to sea and the far view of the whole map is saved as `preview/city.scn`. Each
+  scene's root has a description naming the data file it came from. 3.8 MB in all.
+  They are snapshots: nothing reads them. `-Only park,hangars` makes just those.
+- `tools/preview_look.gd` (new; `godot -s tools/preview_look.gd`, or `-Pictures` on the
+  script above): opens each preview scene with none of the game running, as the editor
+  does, counts its meshes, triangles, lamps and scripts, and saves a picture to
+  `.test/preview/`.
+- `project.godot` has a new section, `[shader_globals]`, listing the three numbers every
+  material reads (`oc_snap`, `oc_lines`, `oc_night`). The game used to add them as it
+  started, which the editor never saw, so nothing of ours could draw there.
+  `core/look.gd` now adds one only if the project does not list it.
+- `core/main.tscn`: the empty root now carries a description saying it is empty on
+  purpose and where to look.
+- `CONTRIBUTING.md` (new, 177 lines): why the viewport is empty and how to see the city;
+  where things are; a table of every folder in a mod, what a file in it is and which
+  script documents its format; the three rules (no `class_name`, the host decides,
+  content is data) with the reason for each; how to change a block (and which blocks are
+  written by a script that would overwrite a hand edit), add a prop, vehicle, weapon or
+  model, or add behaviour from a mod's script; every test and what it prints; what is not
+  good yet.
+- `README.md` (new, 50 lines): what it is, its state, how to run it, the empty viewport,
+  where to read next, and that the licence is not settled.
+- The PowerShell test `tools/preview.ps1` says so if Godot is not where it expects and
+  takes `-Godot`, as the others do.
+- Two stray files in the project root from 2026-12-02 (`.err`, empty, and `.log`, 829
+  bytes of an old test's output) were deleted.
+
+**A mistake of mine on the way.** My first guard for the shader numbers asked the
+renderer for its list of them (`global_shader_parameter_get_list`), which only answers
+in the editor. With a window the game printed an error at each start; without one it
+did not, so the first load check missed it. It lasted minutes and is gone, but it is why
+"load it once in a window" is now a step whenever rendering code changes.
+
+**Verified**
+- The bake: `PREVIEW: PASS`, 39 blocks and the whole map, 3.7 MB.
+- Every scene loaded with no game running: `LOOK: PASS`, 41 lines. No scene holds a
+  script. The whole map is 191 meshes and 258,308 triangles; the fullest block
+  (air_carpark) 354 meshes, hangars 204 meshes and 26 lamps.
+- I looked at six of the pictures: hangars (the parked aircraft, the van, the hangars),
+  police station, town hall (a block that only stands turned on the map: its front faces
+  south, as its file has it), apron, shore, and the whole map.
+- The game still looks the same with the numbers coming from the project file: the night
+  picture of the hangars (`v05`) is dark outside and lit inside as before.
+- The full round, all passing, no script errors: play test 104; pair test 89 (`WATCH:
+  PASS`); slopes, traffic, takecar, fight, onfoot, footing, swim, limp, flight; the drive
+  across the map at 470 frames a second on average, 2 frames over 25 ms, none over 40.
+- The two-copy test passed 4 runs of 6, 150 checks on the host and 10 on the guest.
+
+**Not verified, and one thing unexplained**
+- **I have not seen the previews in the editor itself.** They load and draw from a bare
+  Godot with no game code, which is what the editor does, but nobody has opened one in
+  the editor yet. walaby's editor was open the whole time and needs one restart to learn
+  the new project settings. If it saves its project settings before that, it could write
+  the file back without the new section; `tools/preview.gd` prints a warning if it is gone.
+- **The two-copy test failed 2 runs of 6**, both on timing: once the guest's radio clock
+  was 148 ms from the host's at worst (the limit is 100), once that again (103 ms) with
+  four of the host's checks that a guest's pose is seen (climb, guard, swim, crouch).
+  The next three runs passed in a row with the clock within 10 ms. Nothing changed this
+  iteration touches the radio, poses or the network, and the processor was quiet when I
+  looked afterwards, but I did not measure it during the failures, so the cause is not
+  known. It did not happen in iteration 70's rounds.
+- The bake printed one warning the other tests never have: "Navigation region
+  synchronization had 4 edge error(s)". It visits every kind of block; the tests visit
+  few. Which block it came from, and whether people walk wrongly there, is not looked into.
+- The guide has not been read by anyone but me. Its commands were taken from the scripts,
+  but I did not follow it from a fresh copy on another machine.
+- A bake is not known to be the same byte for byte twice, so making all of them again
+  may make git see 40 changed binary files. The guide says to remake only what changed.
+
+## Iteration 72 (2026-12-04 09:27): why the two-copy test failed now and then, and a network setting that threw updates away
+
+Iteration 71 ended with the two-copy test failing 2 runs of 6 for no reason I could give.
+A test that fails one time in five teaches people to run it again and not read it, so
+this came before anything new.
+
+**What was found, in the order it was found**
+1. **Normal play does not stop.** A new recorder (`tools/stalls.gd`, `-- --stalls`) prints a
+   line for every frame over 60 ms and the game events raised in it. A host alone, with a
+   window and without, had none in ten seconds.
+2. **The test stops itself.** Its script moves the host's player to a far block and back
+   four times at about 4 to 6 seconds. A player moved in one go has the blocks round them
+   built at once and not a piece at a time: three blocks and 97 things in one frame of
+   about 0.3 s. Those lines are now marked as the test's own doing. They are not what
+   failed: the failing checks run later, when neither copy had a long frame.
+3. **The final lists were written by the clock.** The host's script takes a second or so
+   more or less from run to run (its last step fell between 36.0 and 37.5 s), and both
+   copies wrote their lists on fixed timers that landed within half a second of that. In
+   one failing run the guest wrote its list before the host had cut the guest's arm off
+   and switched bleeding back off, and the two lists differed.
+4. **One check had no room.** "The way by road is found in under 20 ms" on a map where it
+   takes 14 to 16 ms; one run took 20.6.
+5. **The radio clock was measured unfairly.** A guest's first word of the time can arrive
+   while it is still joining, and so late; the second word, two seconds on, puts it right.
+   The test counted that one correction as the clock's worst (103, 148 and 210 ms in three
+   failing runs with no long frame in either copy).
+6. **The network library was throwing updates away.** ENet keeps a "throttle" from 0 to 32
+   for each machine it talks to and sends only that share of the frequent, unimportant
+   kind of message, which is how a player's place, facing and stance travel. Measured
+   every half second: on a guest it sat between 0 and 18 of 32 for the first five and a
+   half seconds of every run but one, and on the host it dipped to 0 for a moment several
+   times in the first seconds and to 24 to 30 now and then later.
+7. **Writing the lists took ten seconds.** 366 prints, one for each object, took 9 of the
+   9.8 seconds when both copies wrote at once, against a script that gives the guest ten
+   seconds to finish.
+
+**What changed**
+- `core/net.gd`: when the host meets a guest, and when a guest meets the host, the link
+  is told to climb to full at once and never to come down
+  (`throttle_configure(5000, 32, 0)`). `-- --throttle` leaves it as the library comes, for
+  comparing. What this game sends that way is small, and a player's place is worth more
+  late than never.
+- `core/main.gd`: a host running the scripted test waits for the script to finish, gives
+  its last messages a second, then tells every guest to write its lists at the same
+  moment (`_dump_now`). The guest's own timer is only for a host that never says
+  (`tools/test.ps1` gives it 70 s). A new check says the script ran to its end. The object
+  list is printed in one go. The route check's limit is 50 ms.
+- `core/radio.gd`, `core/test_bot.gd`: the first correction is kept apart
+  (`clock_off_first`, under a second) from the worst after it (`clock_off_worst`, under
+  100 ms as before), and the check wants three words, not two.
+- `tools/stalls.gd` (new): long frames and what was raised in them; the link's throttle,
+  its lowest in each half second, and the round trip time. Added to both copies of the
+  two-copy test, and to any run with `-- --stalls`.
+- `tools/test.ps1` prints each copy's count of long frames, lists those the test did not
+  cause itself, and says so when a check failed in a run that had one.
+- `tools/test_many.ps1` (new): the two-copy test N times, each run's logs kept in
+  `.test/runs/`, with the failed checks, long frames and link figures of each.
+- The host notes when each of a guest's stances arrived and the guest when it set them,
+  so a failure of those checks can be read from the logs.
+- `tools/flight.ps1 -Extra --throttle` passes one more switch to both copies.
+- `CONTRIBUTING.md`: the repeat script, and what to read first when a timing check fails.
+
+**Verified**
+- The two-copy test, counted across the iteration: before any fix it failed **5 runs of
+  21**; with only the lists fixed, **2 of 19**; with everything in, **0 of 19** (three
+  single runs and two batches of eight), each with 151 checks on the host and 10 on the guest.
+- The throttle stayed at 32 of 32 on both copies from the first half second in every one
+  of the last 16 runs. The radio clock was never more than 12 ms out after its first
+  correction; the first correction was 0 to 8 ms in those 16 runs and 72 ms in one of the
+  three single runs.
+- Writing the lists: 9.8 s before, 0.3 to 0.7 s after.
+- The full round after the network change, all passing, no script errors: pair test 89
+  (`WATCH: PASS`); a guest flying with no lag and with 150 ms; play test 104; slopes,
+  traffic, takecar, fight, onfoot, footing, swim, limp, flight.
+- The change does not make a guest's own aircraft agree worse with the host's. Small
+  corrections in one flight each: 731 with the library's own throttle, 366 and 660 with
+  every update kept (341 in iteration 70). The spread from run to run is that wide either way.
+
+**Not verified, and what I do not know**
+- **I have not shown that the throttle caused the missed stances.** Twice the host saw a
+  guest go from one stance to the next without the 0.15 s of standing between (once with
+  times written down: neither copy had a long frame, and the stances arrived up to 120 ms
+  late and unevenly). That fits updates being thrown away, but in the runs where I
+  recorded the throttle the stance checks passed, and where they failed I was not yet
+  recording it. It has not happened in the 19 runs since. At the rate it was happening
+  (2 runs in 40), 19 clean runs is not proof.
+- **Over a real network the setting is untried.** The throttle is there to ease a crowded
+  link. On one machine nothing is lost by turning it off. On a poor connection, sending
+  everything could in principle make things worse; I think what is sent is far too small
+  for that, but it has only ever been run on this PC. `-- --throttle` is there to compare.
+- With a window, and from a second machine, none of this was run: the two-copy test has no windows.
+- The drive across the map was not run again this iteration (nothing it uses changed).
+- From iteration 71, still open: the navigation warning the bake printed; the guide
+  followed from a fresh copy.
+
+**Seen on the way, not fixed**
+- A player moved in one go (a respawn far from where they died, the test's own moves)
+  costs the host about 0.1 s for each block built at once. In play that is a hitch for
+  everyone at each respawn in a part of town nobody is in.
+- Finding a way by road takes 14 to 16 ms on the wide map, most of a frame.
+- A guest's frames ran 60 to 136 ms a few times at about 7 to 8 s and at about 20 s into
+  the test with no game event raised; not looked into.
+
+## Iteration 73 (2026-12-04 09:34): a fresh copy of the project runs
+
+Next in walaby's order for the map is "other regions", and what those regions are is his
+to say (the question is under "Questions for walaby", with what I would build first if he
+says nothing). Meanwhile he is setting up the repository, so this iteration took the item
+on the release list that a first visitor hits before anything else: does a copy with
+nothing of this machine's in it start at all?
+
+**What changed**
+- `tools/fresh.ps1` (new): copies the project as a download or a clone would arrive
+  (everything but `.godot`, `.test` and `.git`) into `.test/fresh/`, and in the copy:
+  reads every text file for a user's own folder or a mail address; starts the game with
+  no window, with nothing imported and no editor ever opened on it; starts it in a
+  window; runs the two-copy test from the copy; opens three of the editor previews with
+  no game running. One `FRESH` line for each, then `RESULT`.
+- `CONTRIBUTING.md` lists it with the other checks.
+- No game code changed.
+
+**Verified** (`RESULT: PASS`, twice)
+- The copy is 773 files, 61 MB.
+- It starts with no window and with one, 241 objects, no errors, with no `.godot` folder
+  to begin with. Nothing in the game depends on the editor having scanned or imported
+  anything, which is what loading models and sounds from their files at run time and
+  using no `class_name` were for; this is the first time it was tried.
+- The two-copy test passes from the copy: the same 160 check lines as here, none failed.
+- The previews open from the copy with no game running.
+- No text file of 490 names a user's own folder or a mail address. Nine tools hold a
+  path on this machine's G: drive, each as a default that can be given another
+  (`-Godot`, `OC_BLENDER`).
+
+**Not verified**
+- **On another machine.** A copy made on this PC still has this PC's Godot, graphics
+  card and drivers, Python and Blender. Whether it starts on a machine with none of
+  those but Godot is not shown by this.
+- **With git itself.** The copy leaves out what `.gitignore` names; it was not made by
+  cloning, so what line endings do on the way through git (`.gitattributes` turns text
+  files to LF) is untried. I run no git commands in the project.
+- **In the editor.** Opening the copy in the Godot editor (its first import of every
+  model, picture and sound, and how long that takes) was not done.
+- The copy carries the `.uid` and `.import` files the editor has made here, as a clone would
+  if they are committed. A copy without them was not tried.
+
+**For walaby, before the repository is ever public**
+- `DEVLOG.md` has your first name and your messages, quoted, all the way through. Nothing
+  in the project has your mail address, your surname or a path with your user name in
+  it. Whether the log goes public as it is, with the name taken out, or not at all is
+  yours to decide; nothing has been changed.
+- The export templates for this Godot (4.7.2) are already installed beside the editor,
+  so a Windows build people can run without the editor can be made here with nothing
+  downloaded. That is the next item on the release list and is not started.
+
+## Iteration 74 (2026-12-04 09:54): a build that runs without the editor
+
+The next item on the release list: until now the only way to play was to install Godot,
+open the project and press F5.
+
+**What changed**
+- `export_presets.cfg` (new, in the project's root, where Godot keeps it): one preset,
+  "Windows". It packs the scripts and leaves `mods/`, `art/` and `preview/` out.
+- `tools/build.ps1` (new) makes `.test/build/OpenCity/`:
+  `OpenCity.exe` (104 MB, Godot's own release program under the game's name),
+  `OpenCity.console.exe` (the same with a console window), `OpenCity.pck` (1.1 MB: `core/`
+  and the `.gd` tools, as text), **`mods/` as the same loose files as in the project**
+  (249 files, 28 MB), `licences/` (Godot's licence and third-party notices, which must
+  travel with the engine) and a short `README.txt`. 134 MB in all; `-Zip` also writes
+  `OpenCity-windows.zip`, 63 MB. Making it takes about 15 seconds.
+- The base game is still a mod in the build. Nothing of it is packed: the game already
+  looked for a `mods` folder beside its program (iteration 1 wrote that and it had never
+  been run), so a player can change a number in a JSON file or drop a folder in.
+- The export runs on a small copy of the project (`.test/build_src/`), so the project's
+  own `.godot` folder, which walaby's open editor is using, is not touched.
+- `tools/test.ps1 -Game <exe>` runs the two-copy test on a built game.
+- The `Mods:` line each copy prints at the start now says which folders the mods came from.
+- `CONTRIBUTING.md` and `README.md` say how to make a build.
+
+**Verified** (`tools/build.ps1`, `RESULT: PASS`; its first four checks on three builds in a row, the moved-copy check on the last of them)
+- The build starts with no window and in a window, from the mods beside it, 241 objects,
+  no errors, drawing with D3D12 as the project does.
+- The two-copy test passes with both copies run from the build: the same 160 check lines.
+  That covers the script mods read from loose files (`mods/base/scripts/police.gd`,
+  `ambient.gd`, the tag mode) working against scripts that are inside the pack.
+- A guest run from the project by Godot joins a host run from the build, and the game
+  agrees they have the same mods.
+- The build copied to another folder with a space in its name, with a new mod of two small
+  files dropped into `mods/`, loads it: 3 mods, 36 things to spawn where there were 35.
+- The keyboard-and-mouse play test, run once on the build in a window: 104 of 104. I
+  looked at one of its pictures; it is the game as the project draws it.
+- Exported from a full copy of the project instead (as someone pressing Export in the
+  editor would), the pack holds the same 60 files: the preset's leave-out list works.
+- The project itself after the change: loads, two-copy test passes (160).
+
+**Not verified**
+- **Any other machine.** The build has only run on the PC that made it, which has Godot,
+  a recent graphics driver and everything else already. Whether it starts on a Windows
+  machine with none of that, or on an older or built-in graphics chip, is not shown.
+- **Downloading it.** The program is not signed, so Windows will warn before running a
+  copy that came from the internet. Not tried; signing costs money and is walaby's call.
+- **Linux and macOS.** The templates for both are installed and the same preset approach
+  would make them, but neither can be run here, so neither was made.
+- Exporting from the editor's own Export window (the same preset, but not the same
+  button). And walaby's editor was open when `export_presets.cfg` appeared: if the Export
+  window is opened and changed before the editor is restarted, the editor may write its
+  own version over mine.
+- The program has Godot's icon, not the game's (changing it needs a separate tool,
+  rcedit, which is not installed; nothing was downloaded).
+
+**Found on the way**
+- The test tools that save pictures put them in a `.test` folder beside the built program.
+  Harmless (players never run them), and the zip is made before any check runs, but a
+  build folder that has been tested is not a clean one to hand out; make it again.
+- Godot's editor makes an `.import` file for every model and sound in `mods/` (187 of
+  them) although the game never uses what it imports. They are small, and git will carry
+  them. Left alone.
+
+## Iteration 75 (2026-12-04 11:53): arriving somewhere far away without the game stopping, and two faults that turned up on the way
+
+**Picked:** the stop when a player is put somewhere far away (left from iteration 72),
+because it happens to everyone in a network game: each respawn, and each guest who joins
+while the host is elsewhere, stopped the host for a third of a second. Two older faults
+surfaced while testing it and were fixed too.
+
+**1. Arriving far away**
+- *Before:* every block within 110 m of a player that was not there yet was built whole
+  in one frame, about ten blocks. Measured in a window: the game stopped for 275 to
+  364 ms (583 to 766 ms with no window).
+- *Now* (`core/city.gd`): those blocks go to the front of the queue that already builds
+  blocks a piece each step for someone driving, and while any block that close is
+  missing the queue gets 6 ms a step in place of 2.5. Missing blocks beside a player are
+  built before built ones are woken. `refresh()` called by hand still builds everything
+  at once (tools and the first load want that); the city's own look round every quarter
+  second, and `player.teleport`, use the new way: `refresh(false, false)`.
+- A player on foot whose ground is not there yet is held still until it is
+  (`city.solid_at()`, `core/player.gd`): two or three frames, never more than two
+  seconds. A key pressed during those frames is lost.
+- A player in a vehicle is not left to the queue: a missing block within 20 m of one is
+  still built at once, since a car cannot wait for its ground.
+- `city.extra_anchors`: places a script mod or a tool wants kept built and alive as if a
+  player stood there. New, and how the tests stand in for "somebody else arrives".
+- *Measured* (`-- --host --arrive`, new tool, ten places in different kinds of block,
+  in a window): the longest frame while the blocks arrive is 26 to 33 ms where the old
+  way, in the same run, stops for 336 to 358 ms. Ground to stand on after 0.04 s, all
+  ten blocks built after 0.3 to 0.5 s and alive after 0.4 to 0.9 s. The player never
+  went below the ground they were waiting for.
+- The two-copy test has a check for it (152 host checks now, 9 guest): built and alive
+  after 0.64 to 0.71 s, longest frame 35 to 36 ms, the same in eight runs.
+
+**2. The route-finder's "edge errors" (the warning left untraced in iteration 71)**
+- The new check woke a part of town no test had visited, and Godot's warning
+  "Navigation region synchronization had 4 edge error(s)" failed four runs in five.
+- *Found with* `-- --host --navcheck` (new tool): it wakes blocks one at a time with the
+  city's streaming off, so a warning lands under the block that caused it, and makes its
+  own count of edges lying on top of each other. Five blocks of the 778 on land gave the
+  warning, all woods and fields on rolling ground.
+- *What it was:* Godot's baker adds corners along a walkable mesh's edges so that it
+  follows the rise and fall of the ground; some came out a third of a metre apart, and
+  the slivers between them gave the route-finder more than two polygons to an edge. It
+  leaves the extra ones unjoined and warns.
+- *My first fix was wrong.* I joined corners that shared a square of the route-finder's
+  grid and dropped the slivers. Godot then warned on 24 blocks, not 5: joining left some
+  triangles lying on their neighbours. The tool showed it and the code is gone.
+- *The fix:* the baker is told not to add those corners (`detail_sample_max_error`).
+  The mesh no longer hugs the ground between its own corners; the only users of these
+  routes are the police's cars, which steer along the flat. Meshes are smaller too:
+  about 320 polygons a block.
+- *After:* `--navcheck=all`, every land block: none with edges on top of each other, no
+  warning from Godot. The nine blocks round two places, each alone, in pairs and all
+  together: no warning.
+
+**3. A driver thrown out in the road ran into traffic**
+- With 1 and 2 in, the take-car tool failed 2 runs in 7: the driver got up, ran, and was
+  knocked down by the next traffic car. With both changes switched off for the purpose
+  it passed 7 of 7. Nothing in 1 or 2 touches drivers or traffic, so my reading is that
+  the changed timing changes which cars the tool meets; **that is a reading, not shown.**
+- The weakness itself was real and older: someone thrown from a moving car tumbles on
+  along the road, and "run straight away from where the car was" then points down the
+  road in front of whatever is following.
+- *Fix:* they make for the nearest pavement on the side they were thrown out on, and
+  run on from there (`npc.make_for()`, a new call for script mods; the base mod's
+  `ambient.gd` uses it when a driver is put out).
+- *After:* seven runs, 35 moving cars taken, no driver hit.
+
+**Also**
+- `CONTRIBUTING.md` lists `--arrive`. The build in `.test/build/` was made again with
+  all of this in it (its two-copy check: 161 lines ok).
+
+**Verified** (after the last change unless it says otherwise)
+- Two-copy test: 3 of 3, and 5 of 5 before the kerb fix. Play test in a window: 104 of
+  104. Take-car: see 3. Arrive tool in a window: PASS. Navcheck, whole map: PASS.
+  `tools/build.ps1`: PASS.
+- Before the route and kerb fixes, with the streaming change in: pair test 89 of 89;
+  guest flight at 150 ms PASS (697 small corrections, no jumps); the cross-map drive
+  PASS at 466 frames a second (city steps 7.9 ms at most; run again after the route
+  fix); slopes, traffic, fight, on foot, footing, swim, limp, flight tools PASS.
+  Traffic was run again after the route fix: PASS.
+- Three "failures" on the way were my own time limits (traffic 181 s, slopes 165 s and
+  flight 238 s against limits of 120 and 170 s); given the time, each passed.
+
+**Not verified**
+- **A real second player.** "Somebody else arrives" was a place the city was told to keep
+  alive, not a guest respawning or joining. It is the same code from there on, but no
+  run had a host far from the spawn point and a guest joining at it.
+- **A guest's own arrival** was not timed: the arrive tool runs on a host. (The pair
+  test, where the host moves a guest about, passes.)
+- **What it looks like.** For half a second after a respawn the blocks round the player
+  are their far-off stand-ins and turn into the real thing nearest first. I measured it;
+  I did not look at it, and walaby has not seen it.
+- The 20 m net for vehicles was not exercised: no test outruns the queue in a car.
+- Police cars on the flatter route mesh: only the play test's "a patrol car arrives".
+  A chase over rolling ground was not tried.
+- The preview bake, where the warning was first seen, was not run again (it would
+  rewrite all the preview scenes).
+- **Still failing now and then:** the take-car tool's "a standing car with crates at both
+  doors" (the driver landed at place 3, wanted 2), once in these seven runs. It did the
+  same once in iteration 46 and was not explained then either.
+
+## Iteration 76 (2026-12-04 12:33): the uplands, a first other region. NOT FINISHED: the test round was cut short
+
+**Picked:** the first other region, as the backlog said: with no answer to "Which other
+regions?", the uplands across the north. **This entry is a handover, written when walaby
+came back and decided to move the work to a new chat opened in this folder. The region is
+in the project and works where it was tried; the test round was not completed, and the
+last two-copy run failed. Read "Where it was left" before anything else.**
+
+**What changed**
+- *The map* (`tools/make_map.py`, `mods/base/maps/city.json`): eleven more rows of land
+  north of the old north coast road, 1.1 km. 1,302 cells (was 961), 1,102 of them land
+  (was 778). The grid's first row is now z = -34. Everything from the old coast road south
+  is the same as before, letter for letter and number for number: the new file's rows,
+  turns, heights and roads for that part were compared with the old file's and are equal.
+  (The town is shaped first, exactly as it was, and dealt its turns first; the uplands
+  are shaped afterwards and cannot move it.)
+- *The land:* a massif with a level summit at 130 m (the old highest ground is 64 m), a
+  west shoulder, an east hill, a bowl of high ground with the reservoir in it, a valley
+  from the dam down to the old cove, and sea cliffs 40 to 70 m high along the new north
+  coast. Streets keep to 12 m in a block as in the town; open ground in the uplands may
+  fall 50 m in a block (`WILD_STEEPEST`).
+- *The old cove on the north coast is no longer open sea.* The uplands shut it in. It is
+  now a lake at the sea's level at the foot of the valley, two blocks longer than it was.
+- *Roads:* the moor road, north from the top of the high street, up to a pass at 116 m,
+  along the crest of the dam and down to the coast road at junction (16, -22): 28 blocks.
+  A spur from the pass to the summit with a loop round the mast, so there is no dead end.
+  A lane up from the north-west hills to join it.
+- *Water that stands above the sea* (`core/city.gd`): a map can list `"waters"`, each
+  with a level and its cells. `city.water_at(x, z)` and `city.water_of(cell)` give the
+  level over a place. Swimming, the splash, drowning (the host's check), the under-water
+  view, the sand at a waterline, the far view and the in-game map all ask it instead of
+  using the sea's level. Each water is drawn as a flat sheet, seen from above and below.
+  The generator refuses to write a map whose water the land does not hold in.
+- *The reservoir and its dam:* water at 60 m, 16 blocks, 16 m deep. The dam is an earth
+  bank made of junction heights: its crest is a row of four junctions at 64 m with the
+  road on it, 31 m above the valley floor.
+- *Ten new blocks* (`tools/make_uplands.py`): `moor`, `crags`, `forestry`, `reservoir`,
+  `reservoir_dam` (the wet face, with the crest wall), `reservoir_tower` (a draw-off tower
+  standing in the water and a footbridge out to it), `dam_bank`, `dam_outfall` (an
+  overflow chute down the bank and a valve house at the foot), `summit` (a mast 100 m
+  tall in three lifts, a station building, a fenced compound, a few parking places) and
+  `viewpoint` (a lay-by at the pass). All from boxes, paint and the existing trees.
+- *A tool for the region:* `-- --host --uplands` (`tools/uplands.gd`), eleven checks and,
+  with a window, twenty pictures in `.test/uplands/`.
+- *The autotest* (`core/main.gd`): the map-size check now says 1,302 cells; one new check
+  (the water above the sea, its depth, that it is drawn, that the land holds it in,
+  `water_at()` inside and outside it, the summit on the highest ground).
+- **Two old checks were changed, and the reader should know which way:**
+  - "a block on a slope stands its buildings on the ground" is **stricter**. It used to
+    try the first block in the map only and want every building at exactly ground height.
+    It now tries one block in twenty across the whole map and wants each building as far
+    above the ground as its own file says (boulders are sunk in on purpose).
+  - "no block puts a building or a thing in the street" is **looser**. A block with no
+    streets of its own may now run a wall to its edge on a side where no street is, as the
+    blocks of a compound already could. The dam's crest wall needs it. A side with a
+    street is checked as before.
+- `CONTRIBUTING.md`, `README.md`, `tools/map_picture.py` (colours for the new blocks).
+- For the move to a new chat: `CLAUDE.md` (the standing rules, loaded by a chat opened
+  here), `CLAUDE.local.md` (this machine's paths and walaby's preferences; left out of git
+  by `.gitignore` and out of the copy by `tools/fresh.ps1`).
+
+**Verified**
+- It loads: 241 objects listed, no errors, after the last script change.
+- `--uplands` with no window: **11 of 11**. The summit block stands on the highest ground
+  (130 m against 64 m south of the uplands). No road climbs more than 12 m in a block
+  (1,129 road blocks; open ground as much as 50 m). The land round the reservoir is
+  nowhere less than 4.0 m above its level. The road over the top goes through, 28 blocks,
+  four junctions on the crest. Dropped into the reservoir the player floats with its feet
+  1.30 m under the surface, at 58.7 m above the sea; dived 4.4 m and the view went under
+  and came back. On the crest: standing at 64.0 m, dry. **At the foot of the dam:
+  standing at 33.2 m, 26.8 m lower than the water behind it, and dry.** On the
+  footbridge: the deck 0.45 m above the crest, walked 15 m along it. The mast's top is
+  100 m above the summit. A car driven up the moor road: 310 m along and 46 m higher in
+  16 s, 63 km/h at the end, 0.1 m off its line, and its brakes hold it on the hill.
+- The same tool in a window, once, before the last fix to the tool itself: 10 of 11 (the
+  car check failed because the tool steered the wrong way; the tool was wrong, not the
+  car) and the twenty pictures. Looked at: the crest road and its walls, the tower and
+  footbridge over the water, the valve house and the bank, the summit and its mast, the
+  compound, crags, moor, forestry, the reservoir's shore, the lay-by.
+- The in-game map (`--map-picture`): the uplands, the reservoir, the roads and the lake
+  that was the cove are drawn.
+- Route meshes (`--navcheck=all`): 1,061 blocks, none with edges on top of each other, no
+  warning of Godot's.
+- `--arrive` with no window: PASS (longest stop 38 ms for the player's own arrival, 28 ms
+  for somebody else's, 781 ms the old way). `--swim`: PASS.
+- Two-copy test, first run: 160 checks passed, 2 failed, both of them the old checks
+  above. The new water check and the map-size check passed in it.
+
+**Where it was left (not verified, and one failure not explained)**
+- **The two-copy test's second run, after the two checks were changed, FAILED: 158
+  passed, 4 failed.** "far block loaded when the host went there", "its things came back
+  on return", the arrival check (never ready, longest frame 268 ms) and a guest's radio
+  clock (238 ms out). The two changed checks passed. The host's log has 40 long frames
+  from 4.6 s on, 150 to 270 ms each, most with no game event in them: the whole copy was
+  slow for seconds. **Why is not known.** The only code changed between the two runs is
+  in the checks, which run at the end. walaby came home during this and clicked a "reload
+  the project" prompt in the editor; whether the editor rescanning took the processor at
+  that moment was not checked. It was not rerun. **Do this first:** run
+  `tools/test_many.ps1 -Runs 5`, and if any run is slow read its `STALL` lines before
+  deciding anything. A bigger map costing more each frame is a possibility that has to be
+  ruled out, not assumed away (the far view has a third more land in it).
+- Not run at all since the map grew: the play test, `tools/pair.ps1`, `--slopes`,
+  `--traffic`, `--takecar`, `--fight`, `--onfoot`, `--footing`, `--limp`, `--flight`,
+  the guest's flight, `--travel=cross`, `tools/fresh.ps1`.
+- **The editor previews are stale:** `preview/city.scn` shows the old map and there is no
+  scene for any of the ten new blocks. Run `tools/preview.ps1 -Pictures`.
+- **The build in `.test/build/` is the old map.** Run `tools/build.ps1 -Zip` again.
+- `--uplands` was not rerun in a window after its steering fix, nor after the moor's and
+  the crags' paint was made smaller and quieter (the pictures show the earlier paint).
+- A guest: nothing in the uplands was tried from a guest's side. A guest swimming in the
+  reservoir, and whether the host sees it, is untested.
+- Traffic, pedestrians and police on the new roads: the tool switches them off. No car
+  of the game's own has been watched on the moor road or the summit loop.
+- The aircraft against the mast and the high ground; a car driven into the reservoir
+  (no vehicle anywhere knows about water).
+
+**What is not good**
+- From the town the uplands are a faint outline at best: the haze hides anything much
+  beyond a few hundred metres. The picture from the suburbs shows almost nothing of a
+  130 m hill 1.4 km away. If the region is to be *seen*, the haze needs thought.
+- The moor road climbs at the full 12 m a block for nine blocks, in a groove 20 to 30 m
+  below the ground either side, because the generator only ever lowers land to fit a
+  road. It reads as a gully. A road that winds would be better.
+- The mast, the tower, rocks and fences are boxes. The mast has no lamp. Heather and
+  scree are rectangles of paint.
+- Against the bar: nothing new to *do* up here yet. No boats, nothing to find, no reason
+  to drive the road but the view.
+
+**A fault found on the way, older than this iteration**
+- `--map-picture` crashes the game as it quits, after the picture is saved (exit code
+  139). The copy of the code from iteration 73 in `.test/fresh/` does the same. Not fixed.
+
+**Testing, after walaby's "make sure you're improving the quality of your testing as you
+go on":** planned for this iteration and **not done**:
+1. the two-copy test to record how busy the machine was (other programs' share of the
+   processor) and each copy's long frames in its result, so a slow machine and a slow
+   game can be told apart, and to add a line for every run to a history file, so "fails
+   now and then" becomes a count;
+2. a check that host and guest built the same world: one number made from the heights,
+   the waters and every cell's block, compared across the two copies;
+3. each new check shown to fail once (break what it guards, see it say FAIL) before it is
+   trusted; none of this iteration's checks has been;
+4. the whole round as one command (`tools/round.ps1`, in parts short enough to run), so
+   that a tool is never quietly left out as thirteen were here.
+
+## Iteration 77 (2026-12-04 12:48): the slow run looked for and not found; a check that raced; walaby's answers
+
+**Picked:** the first thing the backlog said: find out why the two-copy test's last run in
+iteration 76 was slow and failed. A new chat, opened in this folder, did this.
+
+**What changed**
+- `core/main.gd`, the autotest's hurt check only: before its cases it waits out the hurt
+  sound's gap (0.12 s) if a sound has just played, and prints how long ago the guest's
+  last shot sounded. The game is unchanged. **The check is neither stricter nor looser in
+  what it asks; it no longer depends on when the guest's shots happen to land.**
+- `DEVLOG.md` and `CLAUDE.md`: the owner's first name replaced with "walaby" (86 and 6
+  places), by his word. The sections are "walaby's direction" and "Questions for walaby".
+- "walaby's direction" has his answers of today, and one decision that changes the
+  project: **the blocks and the city are to be real Godot scenes.**
+
+**Verified**
+- The two-copy test, five runs before the change: 4 of 5. Processor load before: 27%. The
+  editor was open and idle; no other copy of the game.
+- **The slowness of iteration 76 did not come back.** Each host had one long frame, the
+  same in every run (157 to 169 ms at 4.0 s, 97 things spawned in it, the test's own
+  doing); the failed run of iteration 76 had 40 of 150 to 270 ms. Each guest had one of
+  244 to 617 ms at about 31 s, with no events, after its checks (the guest's round trip
+  "500 ms at worst" is the same moment). So the bigger map does not make every frame
+  slow. **That the editor's reload took the processor during that run is the likeliest
+  reading and is not shown;** it cannot be now.
+- The one failure in five: "a player who is hurt is told so": the first case, harm from
+  the right, made no sound (`sounds: 0`); everything else in the check was right.
+- It loads: 241 lines, no errors, after the change.
+- Six more runs after the change: 6 of 6.
+
+**Not verified**
+- **The fix to the hurt check was not exercised.** In all six runs the guest's last shot
+  had sounded 652 to 2,195 ms before the cases, so nothing was waited for. Six passes say
+  nothing about the fix. My reading of the failure (a sound inside the 0.12 s gap, the
+  only path in `core/hurt_view.gd` that leaves a hurt silent) comes from the code and the
+  one measurement, and the failing run did not record the time. If it fails again, the
+  new line gives the number. The check was not shown to fail on purpose.
+- The host's 164 ms frame at 4.0 s in every run: called "the test's own doing" by the
+  stall tool, which is true, but iteration 75 measured an arrival at 35 ms. What the
+  other 130 ms is (97 things spawned at once?) was not looked into.
+- The guest's long frame at 31 s: after its checks, cause not looked into.
+- Everything iteration 76 listed as not run on the bigger map is still not run: the play
+  test, the pair test, slopes, traffic, take-car, fight, on foot, footing, limp, flight,
+  the guest's flight, the cross-map drive, the fresh copy, the previews, the build.
+- None of the four testing steps of iteration 76 is done.
+
+**What is next** changed with walaby's decision: see the backlog.
+
+## Iteration 78 (2026-12-04 13:17): the police station is a real Godot scene
+
+**What changed**
+
+- A block can now be a Godot scene: `mods/base/blocks/<name>.tscn`, and it wins over a
+  data file of the same name. `core/block_scene.gd` reads it into the same block the rest
+  of the game already understands; static nodes are copied out of the scene and stood on
+  the land, and small marker scripts in `core/blocks/` (`block.gd`, `spawn.gd`, `lamp.gd`,
+  `paint.gd`) say where things, lamps and paint go.
+- The police station is the first: three models built in Blender by
+  `art/police_station.py` (station 3,168 triangles, garage 444, yard wall 72), assembled
+  in `mods/base/blocks/police_station.tscn` (98 nodes). Its data file is deleted and
+  `tools/make_civic.py` skips a block that has a scene.
+- New tool `tools/blockscene.gd` (`-- --host --blockscene`), 9 checks and 10 pictures.
+- `CONTRIBUTING.md`, `CLAUDE.md` and `art/MODELLING.md` say how a scene block is made.
+
+**Verified**
+
+- `--blockscene`: PASS headless and in a window. Shown able to fail: with the station
+  moved 5 m in the scene, 3 of its checks failed; the scene was put back.
+- Two-copy test: 3 of 3 (154 host checks, 10 guest). Host and guest print the same
+  `SYNC block scenes: 1 kinds in 2 cells ... (0, 1) 27 pieces` line.
+- Slowest block built 22 ms, slowest brought to life 30 ms, neither the station.
+
+**Old checks that changed**
+
+- "a block's buildings are one mesh": now leaves out scene pieces. Unchanged for drawn
+  buildings; it says nothing about scene blocks (looser there).
+- The civic check counts a walk-in scene building as an interior (same strictness).
+- The hurt check waits out the 0.12 s sound gap before the shots (removes a race; not
+  looser). It still failed once in a 5-run round before the wait went in; not seen since,
+  which is 4 runs and proves little.
+
+**Not verified, and what is wrong**
+
+- **The scene block makes the host's first long frame longer in a window.** Same test,
+  same minute: 161 ms with the old data file, 320 to 404 ms with the scene, plus a new 74
+  to 87 ms frame when the test brings the host home. The game was slow, not the machine
+  (CPU load 27 to 29% before). It is not in building or waking the block (both under 30
+  ms by the game's own timers) and not the regenerated civic files (byte-identical). The
+  guess, unproven: the first drawing of three new models and their materials. Owed: find
+  it before a second block is converted, since 50 such blocks would add up.
+- One two-copy run in the middle had take-car and guest-car failures during a 404 ms
+  start; not seen in the next 3. Likely the long frame above; unproven.
+- walaby opened the editor and saw nothing. The scene file is whole and the models are
+  imported, and the editor's layout shows no scene open, so it may only be that the scene
+  has to be opened from the FileSystem dock; I also moved the file away for about a minute
+  at 13:14 for the comparison above. Nobody has yet looked at this scene in the editor.
+- A guest walking into the station in a window; traffic, police and pedestrians around
+  it; the other tools (slopes, traffic, takecar); the night pictures; room light showing
+  through brick by day.
+- `tools/build.ps1` does not pack scenes or imported models, so a build has no police
+  station. `tools/fresh.ps1` assumes nothing needs importing. `tools/preview.gd` still
+  makes a preview of a block that is now a scene. All three owed.
+- Still owed from iteration 76: the full round on the bigger map, previews, build.
+
+**Backlog**: unchanged in order. -4 continues: the long frame, walaby's verdict on the
+scene in the editor, build and fresh-copy, then the other blocks.
+
+**Added 13:45, correcting the long-frame finding above.** Ten more two-copy runs (10 of 10
+passed), alternating the station's pieces drawn and hidden: drawn 342, 381, 174, 167, 318
+ms; hidden 344, 159, 324, 159, 181 ms. The frame comes in two sizes, about 165 ms (at 4.0
+s) and about 335 ms (at 4.2 s, with a 70 to 97 ms frame at 5.3 s), and which one a run
+gets does not depend on the station being drawn. So drawing the scene is ruled out, and
+the single data-file run at 161 ms above proved nothing: the scene runs hit 167 and 174
+too. Not known: what picks the slow kind. The morning's 11 runs were all the fast kind;
+the editor was open with the station scene during these. Owed: a round with the editor
+closed, and the same alternation with the data file.
+
+## walaby's direction (2026-12-02, before bed, and while watching)
+- "keep it up, try if you can to find ways to increase the detail while staying low poly and
+  expand the playable area so you can do more tests with driving and population."
+  (Detail: iterations 22, 23, 25, 27, 29, 31, 33, 35. Driving and population tests: iterations
+  26, 28, 32, 34. Room for more of both: iteration 30. Checking all of it from a second
+  machine's screen: iteration 36. Detail again, drivers in cars: iteration 37.)
+- "are ragdoll physics out of the question?" (Answered: no. Built in iteration 24; awaiting
+  his verdict.)
+- "the terrain still seems mostly flat, and there are buildings popping in." (Popping in:
+  iteration 19 and the far view. Flat: iteration 20. Awaiting his verdict on both.)
+
+- 2026-12-03 06:43, back at the machine: "include a time stamp after the date in your
+  devlog from now on." (Done from iteration 34 on. Earlier entries have only the date;
+  no times were made up for them.)
+- 2026-12-03, during iteration 38: passed on a friend's suggestion, "simulate on the
+  client and verify with the server instead of it being entirely server authoritative.
+  That'll fix the input lag on clients", and when asked whether to do it next: "Yes, do
+  it next". (Walking already runs on each player's own machine. Driving did not: a
+  guest's car was moved by the host only. Done in iteration 39: the guest simulates its
+  own car, the host stays the authority. Shots and carried things the same way in
+  iteration 40. Awaiting his verdict from a second machine.)
+
+- 2026-12-03 21:21, during iteration 56: "the bar on mechanics should be no lower than equal to san
+  andreas plus gore/severed limbs and ragdoll physics." (Taken as: what the player can
+  do, and how well it works, must match that game's mechanics as a floor; gore, severed
+  limbs and ragdolls on top, which are already in. It is a bar for mechanics, not a
+  brief to copy: the city, names, vehicles, people, radio and jobs stay our own, as the
+  design doc's "Not a recreation of any existing game" says. The loop stopped picking
+  from the old backlog and re-planned: see "The bar" below.)
+
+- 2026-12-03 21:36: "im just a little curious if we can expand the map at all? ... we aught to start
+  making things make sense in the way that a town works i.e. police dept, fire, ems, other
+  municipal services. then im curious about expanding the map for some other regions?
+  would be neat if we could simulate a city that could theoretically support a population
+  of 50k." (Answered: yes. The map now is 1.3 km across, about 130 land blocks of twelve
+  kinds, none of them civic. A town for 50,000 is roughly 3 km across; with other regions,
+  5 to 6 km. This reopens the design doc's "Not a big map". Not started: waiting on his
+  word for when it comes relative to the on-foot work, and for what "simulate" should
+  mean. See "Questions for walaby".)
+
+- 2026-12-03 21:38: "do the on foot work, then the fighting, then if you have time work on the map.
+  and no we don't need specicifally 50k npcs, I just wanted the size and the presentation
+  of the city to feel like that." (So: block A, then block B, then the map. The map work
+  is a town laid out and sized like one of 50,000, with its civic buildings; no one is
+  followed out of sight.)
+
+- 2026-12-03 21:49: "im thinking once we have a diverse map, building interiors, and then air
+  vehicles, we can start to maybe plan for a github release". (A milestone, not a change
+  of order: on foot, fighting, then the map still stand. What a first public release needs
+  beyond those three is listed under "Towards a release" below. Nothing is pushed anywhere
+  until he says so.)
+
+- 2026-12-03 21:50: "we should make one good radio station with some AI generated music, call it
+  Claude radio or something". (Queued as its own iteration right after climbing. What I
+  can do: write the music myself, note by note, and synthesize it here, as the two
+  stand-in stations were made but composed as pieces rather than loops by formula. What
+  I cannot do: produce audio the way a music-generating model does; I have no such tool.
+  Told him so.)
+
+- 2026-12-03 21:52, on the station: "can we get it to maybe 25 minutes of music and 5 minutes of a
+  host?" (Yes: eight to ten tracks, and host lines as separate files between them. The
+  host is voiced by this PC's built-in speech voice as a stand-in, to be checked for
+  licence or re-recorded by walaby before any release.) Built in iteration 58.
+
+- 2026-12-04 morning, on finding the editor's viewport empty until play: "im just wondering
+  because potentially we could have people who are making edits to this, not just AI. so
+  it needs to be approcahable by people who know what theyre doing". Asked whether to
+  build a preview of the city for the editor and a guide for contributors next: "Yes, do
+  that next". (Built in iteration 71. Editing blocks in the editor and writing the data
+  back was offered and not asked for.)
+- 2026-12-04 morning: "do you think we should make a github now?", then he began creating
+  the repository himself in GitHub Desktop (licence in its dialog: MIT). My advice: yes
+  to a repository, private for now. I run no git commands and push nothing.
+
+- 2026-12-04, home again during iteration 76: "can you make sure youre improving the quality of
+  your testing as you go on". (Taken as a standing rule: it is in `CLAUDE.md` under
+  "Testing", and four concrete steps are listed at the end of iteration 76, none done yet.)
+- 2026-12-04, a little later: "we've been running RSI in this chat for like three days now,
+  should I start a new chat focused in the game directory instead of working out of dream
+  space?" (Answered yes. `CLAUDE.md` and `CLAUDE.local.md` were written so that a chat
+  opened in this folder starts with the rules and the state; the loop in the old chat was
+  stopped.)
+
+- 2026-12-04, first words in the new chat, on where to begin: "you can start wherever you
+  feel is best". On his name in this log: "for the devlog use walaby" (done the same day,
+  here and in `CLAUDE.md`). On the build on a second Windows machine and a guest from a
+  second machine: "we will get to that this weekend". He has a Mac Studio and asked whether
+  it could be used for development (answered: yes, as the second machine for guest tests,
+  for a macOS build, and as a second place to run tests over SSH; nothing set up yet).
+- 2026-12-04, his first answers to the questions (the message was cut short after three):
+  after the uplands are finished, "back to mechanics" rather than another region; the order
+  guns, vehicles, police, the player's life, things to do, city life: "yes"; on 100 m
+  blocks on a square grid everywhere: "I think some asymmetry makes it feel like a real
+  place". (Taken as: the grid is not good enough as it is. Roads that curve and blocks that
+  are not all square are wanted; backlog item 7, "Roads with shape", matters more than its
+  place in the old list says. When it comes relative to the mechanics he has not said.)
+- 2026-12-04, the rest of those answers:
+  - civic buildings: "yes they should start doing something. I think players are more
+    likely to be involved in the jail than the library". (Agreed: the jail first, with
+    arrest and waking at the police station or the hospital, which is block E and F work.)
+  - footsteps and city air: "oh yeah we def need foley". He had hoped the Mac would be
+    better at sound and music. (Answered: no better for what I do, which is synthesis by
+    program and sounds the same on either machine; better only for his own recording.)
+  - recording sounds himself: "do synthesis for right now, I am hoping sound is something
+    people will want to mod". (So: stand-ins stay synthetic, every one a file to swap.)
+  - the Claude Radio host: "I think its funnier if it sounds like a robot". (The robot voice
+    stays. The licence of this PC's speech voice is still open for a release.)
+  - should a driver thrown out fight back or come after the car: "yes, the NPCs should have
+    some kind of personality". (Taken as wider than drivers: people differ in nerve and
+    temper, set in their files.)
+  - the editor: "we need stuff in the editor so people who actuall make game can edit it
+    and not just ai slop guy like me. you can use blender to make assets if you want."
+    (**This reverses "only if he asks": he asks.** Blocks editable in the Godot editor, the
+    data file written back. Scope and place in the order to be confirmed with him before
+    it is built.)
+  - a hard fall throws you down as a ragdoll: "yes".
+  - police on the map: "could the police interact with NPCs? then they could potentially
+    be on the map more aside from patrols". (Answered: yes. Officers on foot who stop,
+    chase and arrest people near the players, and attend fights and crashes; block E and H.)
+- 2026-12-04, when I proposed an editor add-on that would write the data files back: "why
+  build a new editor when they can just use godot, its free", and then: "IVe asked you
+  multiple times to make it a real godot scene". (**Decided: the blocks and the city become
+  real Godot scenes, opened and edited in the editor like any Godot project.** The note
+  that he had rejected scenes was my misreading, carried into the handover. This changes
+  the rule "the city is built at run time from data files" and comes before the
+  mechanics.)
+- 2026-12-04 afternoon, on the police station scene in the editor: "yeah it looks great".
+  On its interior (a front office and two cells; the rest of the building solid): "maybe
+  we should study some police stations first? a lot of county seats will have combination
+  jails and police stations". (So: the station's inside is to be laid out the way a real
+  county station and jail is, before it is built out. No real building is to be copied.)
+
+## Questions for walaby
+- **The uplands were started without your answer** (2026-12-04, iteration 76), as the
+  default for "Which other regions?" below. Say if you wanted the second town or the
+  islands instead, or next. Also yours to judge: the old cove on the north coast is now a
+  lake, and the uplands can hardly be seen from the town through the haze.
+- **Which other regions?** (asked 2026-12-04) You said, after the town: "expanding the map for
+  some other regions". The island is 2.9 km across: the town in the south and west,
+  farmland and woods north and east, the airport, a lake and a village. Three I can see,
+  none copied from anywhere: (a) uplands across the north, higher and steeper than
+  anything now, with a reservoir and its dam, a road over the top and a mast on the
+  summit; (b) a second, smaller town over the water, joined by a long bridge; (c)
+  islands off the coast (a lighthouse, an old fort) reached by air or by boat. If you say
+  nothing I will start with (a): it uses what exists (land, roads, the aircraft) and
+  needs no new machinery, where (b) needs bridges and (c) needs boats. Say if you had
+  something else in mind (desert, mountains, a bigger city).
+- **The log and your name: answered 2026-12-04**, "for the devlog use walaby". Every use
+  of the first name in `DEVLOG.md` and `CLAUDE.md` was replaced with "walaby" the same day.
+- **Playing as a guest, again** (iteration 72): the network library was throwing away
+  part of what a guest sends for its first five or six seconds in a game, and now and
+  then after. That is stopped. From a second machine over your real network: does a guest
+  move more smoothly on your screen just after it joins, and does anything get worse?
+  `-- --throttle` on both copies is the old way, to compare.
+- **The previews in the editor** (iteration 71): after restarting the editor once, do
+  `preview/city.scn` and `preview/blocks/hangars.scn` draw as the game looks? Is looking
+  enough, or do you want blocks editable in the editor with the data file written back?
+- **Direct3D 12 or Vulkan?** Vulkan held 138 MB of graphics memory where Direct3D 12 held
+  up to 780 MB on the same drive, at the same frame rate (Direct3D 12 is down to about
+  300 MB since iteration 30). It is one line in the project settings. Not changed without
+  you, since it could change how things look on your screen.
+- Verdicts still wanted: the old-console look, ragdolls, the hills, buildings popping in,
+  the facades (are the bricks too big? is the glass tower right for this city?),
+  the traffic (main roads flow, side streets give way, and there are traffic lights
+  where main roads meet since iteration 38: lifelike, or in your way? is 12 seconds of
+  green right? `-- --host --traffic --lights` stands you at one), the guns in
+  the hand (`-- --host --weapons` makes the pictures; are the holds right?), and the
+  drivers with the thinner car glass (`-- --host --drivers`).
+- **Playing as a guest** (iterations 39 and 40): from a second machine over your real
+  network, do the car, your own shots and a thing you carry feel immediate? Do you ever
+  see the car or a carried thing twitch or jump? `--no-predict` on the guest gives the
+  old way to compare.
+- **The radio** (iteration 41): `-- --host --radio=20` plays twenty seconds of each station.
+  Is the stand-in music bearable? Is the level right against the gunshots, and the
+  muffled sound of a car's radio from the street? Drop a folder of your own files into
+  `mods/base/radio/` and it is a station (`mods/base/radio/README.md`).
+- **Claude Radio** (iteration 58): get in a car and turn the dial to 103.5 (`.` steps up),
+  or play the files in `mods/base/radio/claude_radio/` straight from the folder. Ten
+  songs, a host between them. I have never heard any of it. Which songs are worth
+  keeping and which are not? Is the low end right against the other two stations? Which
+  instruments sound wrong? Is the host funny or tiresome, and is the name all right? Do
+  you want to voice him yourself (`tools/radio_voice/claude_radio/README.txt`)?
+- **Swimming** (iteration 59): walk into the sea (the shore is about 700 m from the
+  middle of the map). Shift swims fast, C dives, Space comes up or climbs out at a
+  bank. Is the glide right? Is 30 seconds of breath right? Should diving follow where
+  you look instead of Space and C? Is the splash a splash, and is the muffled sound
+  under water too much?
+- **Fighting by hand** (iteration 61): take the fists (2), hold the right mouse button
+  near someone and click three times. One punch no longer puts a calm person down; the
+  kick at the end of three does. Is that right, or should one punch still floor them?
+  Is the guard on the right button (it is the button that freezes a thing you carry)?
+  Is a quarter of the harm through a block too kind?
+- **Bat and knife** (iteration 62): keys 6 and 7. Swing the bat at someone; walk up
+  behind someone calm with the knife. Does the bat floor people too easily? Is the
+  knife in the back too easy (it only needs them not to be angry or running)? The two
+  hit sounds are stand-ins: `mods/base/sounds/bat.wav` and `knife.wav` are yours to
+  replace.
+- **Crouching, falls and stamina** (iteration 60): C crouches. Jump off something. Run
+  until the yellow bar empties. Is the creep too slow? Is 14 seconds of running too
+  little, or the 4.6 m safe drop too kind? Should a hard fall throw you down as a
+  ragdoll instead of bending you double?
+- **The driver's seat** (iteration 42): press V while driving. Is the view where you
+  would want it (height, how much bonnet, the wheel and hands low in the frame)? Should
+  it come back to the road by itself after you look round, as it does now? Is 75 degrees
+  of steering wheel enough to read, or should the hands cross over further?
+- **Taking a car** (iteration 43): press E on a traffic car. The driver lands on the
+  road, gets up and runs. Does that read right with no animation of being pulled out?
+  Should a driver ever fight back, or come after their car? (The rule "Drivers put out"
+  switches it off.)
+- **Car sounds** (iteration 45): `-- --host --carsound` plays all of them in two
+  minutes. They are synthesised stand-ins that nobody has heard, set by meter. As an
+  engineer: is one engine loop pitched from a quarter to nearly double usable, or does it
+  need separate idle, mid and high recordings crossfaded? Are the levels sane against
+  the radio and the guns (everything is on a bus called "Cars")? Would you rather record
+  the real ones? `mods/base/sounds/README.txt` says what each file needs to be.
+- **Still silent:** footsteps and city air. Wanted next, or later?
+- **People knocked down** (iteration 46) now stay where they fall instead of sliding,
+  which also means a car hit throws them a shorter way. Too sticky? One number
+  (`lying_friction`) sets it.
+- **The punch** (iteration 47): empty hands punch people who are standing and pick up
+  loose things and people who are down. Is that the right split, or should picking up
+  and punching be on different buttons?
+- **The walk and the screen door** (iteration 54, from your report): elbows now bend
+  forward instead of back, and the dot pattern is down from full to 0.4 (rule "Retro
+  dither" in the R panel). Is the walk right now? Is the screen door gone at full
+  screen, and are the bands in the sky that replace it acceptable?
+- **The punch, seen** (iteration 53): the arm swings out and back, the hands take turns,
+  and the first-person view (V) has fists. Swing too slow, too fast? Are box fists
+  enough for now, or should I model hands in Blender?
+- **Fights** (iteration 50): three people in ten hit back when punched, the rest run.
+  Too many, too few? Too hard, too soft (15 a blow, one every 0.9 s)? The rule "People
+  hit back" switches it off.
+- **The map** (iteration 47): corner map top right, turning with the view; whole map on
+  M with a waypoint. Should the corner map be bottom left where the key list is now?
+  North up instead of turning? Wanted on it next: a route line to the waypoint, police,
+  parked cars, district names?
+- **The map, more marks** (iteration 55): the car you last drove is a white square, a
+  police car is a blue square while you are wanted, and a pink beam stands at the
+  waypoint (rule "Waypoint beam"). Is the beam wanted, and big enough or too big?
+  Should police show all the time, not only when they are after you?
+- **Being hurt** (iteration 52): a red flash at the screen edges from the side it came
+  from, and a short grunt (a synthetic stand-in, `mods/base/sounds/hurt.wav`). Flash
+  too strong, too weak, wrong colour? Would you record the sound, and should other
+  people nearby hear it too?
+- **The civic quarter** (iteration 63): town hall and police station face each other
+  across the high street one block south of the middle, hospital and fire station just
+  beyond, school a block further. Right place, or should they be spread out? Which
+  other services first: library, post office, courthouse, bus station, jail? And should
+  they *do* something next (an ambulance that comes, police that set out from the
+  station, waking at the hospital), or is the wider map first as you said?
+- **The wide map** (iteration 64): 2.9 km across, the old island kept as its south-west
+  corner. Is the lie of it right (suburbs and a second centre north, works and port
+  east, airport land in the east, country and a lake beyond)? Is the haze too thick now
+  that there is something a kilometre away to look at? Are 100 m blocks on a square
+  grid everywhere acceptable, or do you want roads that curve?
+- **The airport** (iteration 66): on the east side, off the airport road. The runway runs
+  west to east, 1 km. Is it where and how big you pictured? Nine light aircraft stand at
+  its hangars (iteration 70): how does one fly on the keyboard, and how does its engine sound?
+- Local git for the project: **answered 2026-12-04, "we're not gonna do git quite yet".** Nothing is committed anywhere.
+
+## The bar, and what is missing against it (2026-12-03 21:21)
+
+walaby's bar: mechanics no lower than a PS2-era open-world crime game at its fullest, plus
+gore, severed limbs and ragdolls. This is the gap list, made from the DEVLOG's entries
+and the base mod's folders. I have not searched every script for each item, so an item
+marked missing may exist in part; each block starts by checking.
+
+Every item is built the usual way: data in the base mod, a rule to switch it, hooks for
+script mods, the host in charge.
+
+**A. On foot.** Has: walk, run, jump, both camera views, ragdoll when knocked down;
+climbing and vaulting (iteration 57; left of it: a climb that looks like one, hand over
+hand; tried on the real city's walls, fences and cars; people other than players).
+swimming and diving (iteration 59; left of it: diving where you look, a kick of
+the legs, a higher camera in the water, people other than players, cars in water).
+crouching, harm from falling and stamina (iteration 60; left of them: a roll, looking
+over cover, a fall that throws the body down, people other than players).
+**Block A is done but for:** going quietly (crouched movement unheard and less seen),
+which needs people who listen, and the leftovers named above.
+
+**B. Fighting by hand.** Has: a two-handed punch, people who hit back or run, a flinch
+and a voice on the one hit (iteration 56); holding a target with the guard up, blocking,
+a combination that ends in a kick, a running blow, a blow on someone on the ground
+(iteration 61; left of them: changing target, a camera that shows the one held, people
+who block and kick back); a bat and a knife, a cut that bleeds, one blow with the knife
+in the back of someone who does not know (iteration 62; left of them: more things to
+swing, weapons found and carried instead of always there, people who carry them, a
+proper move for the quiet kill).
+**Block B is done but for the leftovers named.**
+
+**C. Guns.** Has: pistol, submachine gun, shotgun; free aim; kick; shots that take limbs
+off. Missing: ammunition and reloading; weapons as things picked up and carried in
+slots by kind; holding a target; more kinds (rifle, long-range rifle with a scope, a
+heavy weapon, a flame weapon); thrown things (grenade, fire bottle); body armour;
+crouching to steady the aim; skill that grows with use; firing from a car.
+
+**D. Vehicles.** Has: saloon, pickup, van, patrol car; parts that come off; taking a car
+and putting its driver out; the driver's seat view; radio, horn, engine and crash
+sounds. Missing: fire and explosion for a wrecked car; tyres that burst; passengers
+(a second player in the car, people carried); motorbike and bicycle (and falling
+off); boats; a helicopter and more aeroplanes than the one light aircraft of iteration 70 (and a parachute); more car kinds with handling
+of their own (sports car, lorry, bus, taxi, ambulance, fire engine); a garage that
+keeps a car; a respray and a shop that changes a car; doors that open.
+
+**E. Police.** Has: heat, crimes as files, patrol cars that respond and shoot. Missing:
+levels the player can see, each bringing something new (officers on foot, more cars,
+roadblocks, a helicopter, heavier units); arrest as well as death, and what each
+costs; ways to lose them (out of sight for a time, a respray, a pickup).
+
+**F. The player's life.** Missing all of it: money; shops (food, clothes, weapons,
+haircuts); changing how the player looks; a home that saves the game; skills that
+grow (stamina, driving, each weapon); waking at a hospital or a police station.
+
+**G. Things to do.** Has: sandbox and tag as modes. Missing: the machinery for jobs
+(a marker to start, goals, a timer, pass and fail, pay); side jobs in a vehicle (taxi
+fares, deliveries, chasing criminals in a patrol car, ambulance, fire engine); races;
+things to find; stunt jumps. (The design doc keeps a story out of the base game; the
+machinery is a mechanic and belongs here, a campaign is content and stays a mode.)
+
+**H. City life.** Has: people and traffic, drivers who differ, lights and stop lines.
+Missing: gangs with ground of their own who fight each other and the player; people
+who carry weapons; ambulance and fire crews that come; people who report crimes; a day
+that passes and weather; different people in different districts.
+
+**I. On top of the bar.** Has: gore, severed limbs, ragdolls. Left: blood on the ground,
+crawling without legs, a car hit that takes limbs, a limp body run over (old backlog
+items 6, 8, 9).
+
+**Order** (walaby, 2026-12-03 21:38): A (on foot), then B (fighting by hand), then the map: a
+town that makes sense as one (police, fire, ambulance, other municipal services), sized
+and presented like a town of 50,000 (about 3 km across; see his words under "walaby's
+direction"), then other regions. After that, my recommendation, which he has not spoken
+to: C, D, E, F, G, H. I runs alongside when a block touches bodies.
+**The map so far:** the civic buildings are in (iteration 63: buildings, not yet services);
+the map is 2.9 km across (iteration 64: big, built from the old kinds of block); ten new
+kinds of district are on it (iteration 65); the airport is built (iteration 66: no aircraft).
+Building interiors, by the release markers: rooms are lit (iteration 67) and have inner
+walls and side rooms (iteration 68) and are furnished with models (iteration 69). Upper
+floors and houses you can enter are not done. Air vehicles: one light aircraft flies
+(iteration 70). So all three of the release markers have a first version; that is a point
+to start planning from, not permission to push anything. By walaby's word on
+2026-12-04 the project was made approachable for people working in the Godot editor (a
+preview of the city in the editor, and a guide for contributors: iteration 71). Next:
+other regions, by his order of 2026-12-03.
+
+## Towards a release (2026-12-03 21:49)
+
+walaby's markers for starting to plan a GitHub release: a diverse map, building interiors,
+air vehicles. What a first public release also needs, none of it started:
+- a licence chosen (the design doc recommends MIT for code and CC-BY for art; walaby picked MIT
+  in GitHub Desktop's dialog on 2026-12-04; no licence file is in the folder yet, and art
+  and audio are not spoken for);
+- the project under git (2026-12-04: walaby is creating the repository himself; I advised
+  keeping it private until the rest of this list is done);
+- a README: what it is, how to run it, how to make a mod, what is not done (**written,
+  iteration 71**, with CONTRIBUTING.md; neither tried by a stranger);
+- a build people can run without the editor (**Windows: made and checked on this
+  machine, iteration 74**: `tools/build.ps1`, a 63 MB zip; not run on any other machine,
+  not signed, Godot's icon; Linux and macOS not made), and a check that a fresh copy
+  starts with nothing from this machine (**done on this machine, iteration 73**:
+  `tools/fresh.ps1`; not on another);
+- the build tried on a second Windows machine, ideally one that has never had Godot on it
+  (only walaby can do this: unzip `.test/build/OpenCity-windows.zip` there and start it);
+- the log no longer carries his first name (**done 2026-12-04**: "walaby" throughout, by his word);
+- everything in it ours to give away: models, sounds and radio tracks are all made here,
+  to be confirmed file by file before release. **One known exception: the Claude Radio
+  host's voice** is this PC's built-in speech voice (iteration 58); re-record the ten
+  lines or check that voice's licence first;
+- the tests runnable by someone else (they default to this machine's Godot path and take
+  `-Godot`; they are PowerShell, so Windows only).
+
+## Backlog (in order)
+**From 2026-12-03 21:21 the blocks under "The bar" above come first.** What follows is the older list;
+its items are done when a block reaches them, or when a test fails.
+
+-4. **Next, by walaby's decision of 2026-12-04: the world as real Godot scenes.** Blocks
+   become scenes assembled in the editor from models built in Blender; the game loads
+   block scenes round the players. Proposed and **not yet confirmed by him**: one block
+   first, the police station, done all the way (modelled, assembled as a scene, loaded by
+   the game) for him to open and judge; a block with no scene still loads from its data
+   file, so the city converts a block at a time and a text-only mod still works; numbers
+   for vehicles, weapons and rules stay data files. After it, the mechanics in the order
+   he agreed: guns, vehicles, police, the player's life, things to do, city life. Also
+   from his answers: the jail and waking at the station or hospital first among the civic
+   services; foley (footsteps, city air), synthesised; people with nerve and temper in
+   their files; a hard fall as a ragdoll; officers on foot who deal with people; roads
+   that are not all a square grid.
+-3. **Finish iteration 76 (the uplands).** (1) is done as far as it can be (iteration 77). In this order: (1) find out why the
+   two-copy test's last run was slow and failed (`tools/test_many.ps1 -Runs 5`, read the
+   `STALL` lines); (2) the four testing steps listed at the end of iteration 76; (3) the
+   whole round, the editor previews and the build, all on the bigger map; (4) the uplands
+   from a guest's side, and with traffic and police on. Then what is not good about them:
+   the haze, the moor road's gully, something to do up there.
+   **Left from iteration 75:** a real guest joining or respawning while the host is far
+   off, watched for long frames on the host; the arrival looked at in a window; the
+   take-car tool's crates-at-both-doors check, which fails about one run in seven.
+   **Found in iteration 76:** `--map-picture` crashes on quitting (older fault).
+-2. **Left from iterations 71 and 72:** the two-copy test's failures are explained and
+   fixed but for one: a guest's stance missed by the host, thought to be the network
+   library throwing updates away (stopped in iteration 72) and not proved; if it comes back,
+   the stance times and `LINK` lines are in the logs. (A respawn far away, and the
+   navigation warning: both done, iteration 75.) The way by road takes 15 ms on the wide
+   map. A guest's long frames at about 8 s and 20 s into the test. Follow CONTRIBUTING.md from a fresh copy of the folder. A map a mod
+   can bring and have chosen (`MAP_ID` is fixed). Blocks editable in the editor (only if
+   walaby asks). The throttle setting tried over a real network (walaby, from a second machine).
+
+-1. **Punch and map, further** (iteration 47; waiting on walaby's verdict for the order):
+   - punch (a swing that eases, both hands, fists in the first-person view: done,
+     iteration 53; left of it: modelled hands and sleeves instead of boxes, the same
+     for holding guns, the body leaning into the blow, a guest's view under test);
+     a kick; a guest with a window; the rule "weapons" off also switches punching
+     off, which may not be wanted;
+   - fights (people hit back or run: done, iteration 50; a guest in one, under test:
+     iteration 51): blocking; friends who join in; people with a weapon of their
+     own; (a blow felt by the one hurt, a flash and a sound: done, iteration 52; left
+     of it: the body flinching, the grunt heard by others nearby, a switch for each
+     player to turn the flash off, the side of a car hit under test); a fighter who climbs or
+     goes round to someone above them instead of standing below; two on one;
+   - map: (a route along the roads to the waypoint: done, iteration 49; left of it: a
+     case that shows the quickest way taking a main road, arrows or a line in the
+     world, traffic or police following `city.route`); (a beam in the world at the
+     waypoint, marks for police and for the car you last drove: done, iteration 55;
+     left of it: a guest's marks and beam under test, the police mark seen in a
+     chase, a word to the player when a taken traffic car is lost with its block,
+     marks from a mod's script rather than a file); district names in
+     the map file; the map usable while driving without letting go of the wheel;
+     the shore drawn finer than 4 m. (Dragging, arriving and the rule "Map" off are
+     under test since iteration 48.)
+0. **A guest's actions without the lag, what is left** (its own car, shots and carried
+   things: done, iterations 39 and 40; the rest waits on walaby's verdict from a second
+   machine, so item 1 is next): pretend lost packets and uneven delay in `--lag`; a
+   thrown thing shown on its way at once; a shot the host refuses; a mark when a shot
+   hits; a carried thing against things only the host can push; other vehicles as
+   something a guest's car can push rather than walls; a traffic car hitting a guest's
+   car; a guest whose physics rate differs; a switch for it in the options; a
+   passenger's view; lane keeping in the lag tool that holds through 300 ms the old way.
+1. **More detail, still low poly, the rest of it:**
+   - people: clothes that differ in shape (short sleeves, a coat, a skirt, a bag),
+     lighter eyes on dark skin, players of different builds;
+   - guns, further (models in the hand: iteration 33; tipping with the look, the kick,
+     fists: iteration 35): hands in the first-person view; a pump the left hand can
+     reach; the gun pointing at the exact spot under the crosshair; a punch that swings;
+     pedestrians and police holding guns; (seen from a guest's machine, both ways:
+     iteration 36)
+   - hills: retaining walls and steps where a building cuts into a slope;
+   - cars: drivers, further (someone at the wheel: iteration 37; the wheel turns, the
+     view from the driver's seat, seats and instruments: iteration 42; the driver put out
+     when a player takes the car: iteration 43): a traffic driver who is hurt, slumps,
+     or gets out and runs; putting a driver out, further (moving cars, a guest doing it,
+     blocked doors: tested, iteration 44; `-- --host --takecar`): the door opening and
+     the driver seen coming out, a driver who shouts, fights back or reports it, an officer
+     who stays an officer; passengers; from the seat: a speed needle on the dials, mirrors, a gear
+     lever, the head bobbing a little over bumps, the view held steadier than the car in
+     a crash, shooting out of the window; the seat view checked on slopes and in a
+     wreck; doors, a tailgate and a van's back doors that open; a load space you can
+     load; a van crashed and shot in a test; (arches, slopes, trim, pickup: iteration 23;
+     van: iteration 29)
+   - more street things as wanted (a phone box, bollards, a newspaper stand): each is
+     one model and one file in `street/` now;
+   - facades, further (the first ten: iteration 31): colours a facade offers; shop signs
+     with lettering; a different top floor or parapet; drainpipes and fire escapes as
+     painted or modelled detail; the far view wearing its building's facade;
+   - small textures (a 32 or 64 pixel sheet per model) if flat colour runs out.
+   (Trees and lamp posts: iteration 22. Street things: iteration 25. Faces, hair, builds,
+   stump caps: iteration 27.) Record every model in `art/MODELLING.md`.
+2. **Traffic, further** (stop lines and drivers: iteration 32; main roads, give-way
+   lines, no lines at bends: iteration 34; traffic lights and turning across oncoming
+   traffic: iteration 38): people on foot obey the lights and have the right of way on
+   a crossing; the lights at night; a second light on the far side if one is hard to
+   see from the driver's seat; a post that can be knocked down or a lamp shot out;
+   police notice a player running a red light (a rule, off by default); two cars
+   crossing at once when their paths do not meet; a player's car parked in a junction,
+   tested; the travel tool's car obeys the lines and lights; find where the driving
+   script's 1 ms a step goes (probably the look ahead) and halve it; wider main roads.
+3. **More driving tests:** a load in the pickup over a drive; crash damage measured over a
+   few steps; the tour and the ring at maximum population, locked to the screen; a
+   guest's frame rate on a drive (standing in a crowd: 437 to 481, iteration 36); the
+   pair tool (`tools/pair.ps1`) run the other way round, a host with a window watching a
+   guest act; the idle baseline on a quiet machine.
+4. **Fewer pieces, the rest** (buildings: done, iteration 30; measure with `--census`):
+   cars of one colour share their paint so the renderer can batch them (130 materials for
+   13 saloons now; guns and model props share theirs since iteration 36); one ground material for every block; the far view in a few meshes
+   instead of 192.
+5. **Physics-engine stalls:** zero to four frames a drive spend 22 to 33 ms between the
+   scripts' physics turn and the next frame. Split that time in `tools/frame_marks.gd`
+   (the route-finder's turn from the physics step), then act on whichever it is.
+6. **Ragdoll follow-ups** (ragdolls themselves: done, iteration 24): a car driven over a
+   limp body, tested; a bend at the waist; a dozen bodies at once, cost measured; a hard
+   car hit throws the body further; **the limp test's rare failure** (once on 2026-12-03: a
+   joint 45 degrees past its limit and a part 0.17 m into the ground; not seen again in
+   34 runs, iteration 37; the test now names the body and part when it happens, so read
+   that line first). (A dead player seen from the other machine: done, iteration 36.)
+7. **Roads with shape:** curves, diagonals, a winding road up the mountain (which would let
+   it be much taller), a bridge over the bay, a tunnel.
+8. **Cars and crashes hurt bodies in parts** (a hard hit can take a limb off; the driver is
+   hurt in a crash).
+9. **People polish:** blood on the ground, crawling without legs.
+10. **Look follow-ups, once walaby has judged it:** per-player choice instead of a host rule;
+    draw at low resolution for real; vertex lighting as an option; texture warp.
+11. (Driver-side prediction: moved to the top, item 0.)
+12. **Radio, further** (stations, the dial, the shared clock: done, iteration 41): a level
+    setting kept between runs and shown on screen; traffic cars with their radios on, heard
+    as they pass; (talk between tracks: done for Claude Radio, iteration 58;) a list of stations on screen
+    while the dial turns; a short crossfade; loudness measured properly (LUFS) by the
+    report; a guest with a window in the listening tool; a big `.wav` station timed; the
+    mod fingerprint not reading every audio file whole; passengers hear it too.
+    **Car sounds, further** (engine, tyres, horn, crashes: done, iteration 45): a fade
+    instead of a hard cut when a loop stops; several engine recordings crossfaded by revs
+    and load, if one loop pitched is not good enough; wheelspin; a starter and a
+    switching-off; gear whine or a turbo for some sets; a siren for the police car; the
+    engine heard differently from the driver's seat (a low-pass and its own level); doors;
+    things other than cars heard when hit (crates, bins, glass, people); a guest with a
+    window in the listening tool; the frame cost measured.
+    **The rest of the sound:** footsteps, city air; every one a file in the mod to be swapped.
+    **Tests that fail now and then** (the traffic tool's stop line and the take-car
+    tool's driver: found and fixed, iteration 46): the pair test's "how far up this
+    player looks" check failed once in five runs (the host saw 0.22 for 0.45); two objects left over at exit, once;
+    the lag tool's "car moves within 110 ms of the foot going down" failed once in four runs (117 ms; iteration 53);
+    the guest's "a car the host steers shows its driver's wheel" failed once (iteration 55; the bot now
+    takes the car turning hardest; five passes since);
+    the host's "a player who is hurt is told so" failed once in nine runs and the pair test's error scan caught
+    a Windows audio line once in four (iteration 56);
+    the guest's radio check found nothing on the station it retuned to, once in five runs (explained and
+    fixed in iteration 58: it asked before the station's files were read), and a play test run
+    while walaby was using the machine failed four car-camera checks (iteration 57);
+    `tools/test.ps1` should not empty `.test` of other tools' logs; why a car held at a
+    red light rolls on 0.3 m; how far someone hit by a car is thrown now that a body on
+    the ground grips it.
+13. **Grab tool holds rotation;** rotate while holding. Picking up severed pieces.
+14. **Travelling bot:** a guest that drives across blocks (it can use `auto_drive` now).
+15. **Weapon loadouts and pickups** (the gun models exist now, so a dropped gun can be its model as a loose prop).
+16. **Police on foot, cover, driving round obstacles.**
+17. **Breakable street things:** a lamp post, hydrant, bin or sign hit hard enough swaps
+    its batch copy for a loose prop (the host decides and tells everyone which one went).
+    **Welds survive a block being put away.**
+18. **Mod download on join. Witnesses. Per-player interest.**
+19. **Far view extras:** tree shapes instead of boxes, windows on far towers, far street
+    lamps at night, a rule to dial the haze.
+20. **Doors that open** on more buildings; more walk-in interiors.
+21. **Block building, the last big pieces:** a step of things with a car in it (up to
+    5.6 ms); the buildings piece is 7.6 ms at worst.

@@ -1,0 +1,9 @@
+{ "name": "Bat", "slot": 5, "kind": "melee", "damage": 28, "range": 2.9, "rate": 1.6, "push": 320, "sound": "sounds/bat.wav", "loudness": 6, "severs": false, "kick": 0,
+  "model": "models/bat.glb", "muzzle": [0, 0, 0.79], "held_turn": [40, 0, 0],
+  "pose": "bat", "strike_pose": "bat_swing", "strike_time": 0.22,
+  "combo": [ {}, { "pose": "bat_side", "damage": 1.1 }, { "pose": "bat_over", "damage": 1.6, "push": 2.0, "floors": true, "time": 0.32, "wait": 0.95 } ],
+  "combo_window": 1.1,
+  "running": { "speed": 6.5, "pose": "bat_over", "damage": 1.5, "push": 2.5, "floors": true, "time": 0.32, "wait": 0.95 },
+  "ground": { "pose": "bat_down", "damage": 1.5, "time": 0.3, "wait": 0.75 },
+  "block": { "takes": 0.15, "arc": 130, "pose": "bat_block", "open": 0.45 },
+  "view": [0.26, -0.3, -0.5], "view_turn": [-62, 0, -10], "view_swing": { "turn": [68, 0, 28], "move": [-0.14, 0.06, -0.16], "time": 0.34 } }

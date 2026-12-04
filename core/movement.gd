@@ -1,0 +1,102 @@
+extends RefCounted
+## How a player moves on foot, as data: the file on_foot.json in a mod's movement/ folder.
+## A later mod's file is laid over an earlier one's, key by key, so a mod can change one
+## number and leave the rest.
+##     { "walk": 5.0, "sprint": 8.5,        metres a second
+##       "jump": 5.0,                       the speed a jump leaves the ground at (5 is about 1.3 m high)
+##       "climb": {                         pulling up onto a ledge, and vaulting a low wall (rule base:climbing)
+##         "least": 0.55,                   a top lower than this above the feet is a step, not a climb
+##         "vault": 1.25,                   up to this high it is a vault: quick, hands on top, legs over
+##         "most": 2.4,                     the highest top that can be reached standing on the ground
+##         "most_in_air": 1.9,              ...and above the feet while in the air (jump at a wall and catch the top)
+##         "reach": 0.8,                    how far ahead a wall may be
+##         "onto": 0.5,                     how far past the wall's face the climb ends, on a top wide enough to stand on
+##         "over": 1.2,                     a top no wider than this is gone over instead: the climb ends beyond it
+##         "vault_time": 0.42,              seconds a vault takes
+##         "climb_time": 0.45, "climb_time_per_m": 0.3,     seconds a climb takes, and more for each metre up
+##         "catch_falling": 7.0,            falling faster than this (m/s), a ledge is not caught
+##         "poses": { "climb": "climb", "vault": "vault" } },      the figure's pose for each (see figures/)
+##       "swim": {                          in water (rule base:swimming). Water is anywhere under the map's "water_level".
+##         "deep": 1.2,                     water this deep over the feet floats you; shallower is waded
+##         "float": 1.3,                    how far under the surface the feet ride when swimming on top
+##         "under": 0.3,                    this much deeper than that and the head is under: breath runs down
+##         "speed": 2.4, "fast": 3.8,       metres a second, and with the run key held
+##         "rise": 2.2, "dive": 2.0,        up (the jump key) and down (the crouch key, C) under water
+##         "drift_up": 0.6,                 left alone under water, you come up at this speed
+##         "breath": 30.0,                  seconds a breath lasts
+##         "breath_back": 3.0,              seconds at the surface to get it all back
+##         "drown": 10.0,                   health lost each second once it has run out (the host takes it)
+##         "wade": 0.55,                    the share of walking speed left when wading chest deep
+##         "climb_out": 1.1,                how far above the surface a bank or jetty can be and still be climbed onto
+##         "tilt": 1.25, "body_at": 1.3,    how far the body lies forward (radians), and how high its chest rides above the feet point
+##         "splash": "sounds/splash.wav", "splash_gain_db": -6,     heard where someone goes in (a file in the same mod)
+##         "poses": { "swim": "swim", "dive": "dive" } },
+##       "crouch": {                        the crouch key (C) on land: down, and up again. Running or the jump key stands you up.
+##         "speed": 2.0,                    metres a second, crouched
+##         "height": 1.15,                  how tall the body is to bump into and to hit (standing it is 1.8)
+##         "eye": 1.05, "muzzle": 0.95,     how high the camera and the shots sit above the feet (standing: 1.6 and 1.4)
+##         "body_at": 0.52,                 how high the chest rides above the feet point (standing: 0.9)
+##         "spread": 0.6,                   the share of a weapon's spread left: crouched is steadier
+##         "pose": "crouch" },              the figure's pose for the legs; the arms go on with what they were doing
+##       "fall": {                          coming down (rule base:fall_harm)
+##         "flail": 6.0,                    falling faster than this (m/s) is the "fall" stance: the body shows it
+##         "stagger": 7.5,                  landing faster than this bends you double for a moment (the "land" stance)
+##         "stagger_time": 0.45,            ...for this long at "safe" speed, longer the harder the landing
+##         "safe": 9.5, "dead": 23.0,       landing speeds (m/s): no harm up to the first (about 4.6 m of drop), and
+##         "harm": 100,                     ..."harm" health at the second (about 27 m), in proportion between. The host takes it.
+##         "thud": "sounds/land.wav", "thud_gain_db": -5,       heard where someone lands hard
+##         "poses": { "fall": "fall" }, "land_pose": "crouch" },
+##       "stamina": {                       running and swimming fast spend it (rule base:stamina)
+##         "sprint": 14.0,                  seconds of running a full store lasts
+##         "back": 7.0,                     seconds to get all of it back
+##         "rest": 0.8,                     seconds after running before it starts coming back
+##         "again": 0.25 },                 spent, there is no running until this much (0..1) is back
+##       "guard": {                         the guard key (right mouse) with empty hands or a weapon that has a "block" (see weapons/)
+##         "range": 9.0, "arc": 75,         it faces the nearest person within this many metres and degrees of straight ahead (rule base:lock_on)
+##         "keep": 13.0,                    ...and stays on them until they are this far away, or down for good
+##         "turn": 12.0,                    how quickly the body turns to them
+##         "speed": 0.6,                    the share of walking speed left with the guard up
+##         "marker": "#ffd866" } }          the colour of the mark over the one faced
+##
+##     const Movement := preload("res://core/movement.gd")
+##     Movement.conf()["climb"]["most"]
+
+const DEFAULTS := {
+	"walk": 5.0, "sprint": 8.5, "jump": 5.0,
+	"climb": {"least": 0.55, "vault": 1.25, "most": 2.4, "most_in_air": 1.9, "reach": 0.8, "onto": 0.5, "over": 1.2,
+		"vault_time": 0.42, "climb_time": 0.45, "climb_time_per_m": 0.3, "catch_falling": 7.0,
+		"poses": {"climb": "climb", "vault": "vault"}},
+	"swim": {"deep": 1.2, "float": 1.3, "under": 0.3, "speed": 2.4, "fast": 3.8, "rise": 2.2, "dive": 2.0, "drift_up": 0.6,
+		"breath": 30.0, "breath_back": 3.0, "drown": 10.0, "wade": 0.55, "climb_out": 1.1, "tilt": 1.25, "body_at": 1.3,
+		"splash": "sounds/splash.wav", "splash_gain_db": -6.0, "poses": {"swim": "swim", "dive": "dive"}},
+	"crouch": {"speed": 2.0, "height": 1.15, "eye": 1.05, "muzzle": 0.95, "body_at": 0.52, "spread": 0.6, "pose": "crouch"},
+	"fall": {"flail": 6.0, "stagger": 7.5, "stagger_time": 0.45, "safe": 9.5, "dead": 23.0, "harm": 100.0,
+		"thud": "sounds/land.wav", "thud_gain_db": -5.0, "poses": {"fall": "fall"}, "land_pose": "crouch"},
+	"stamina": {"sprint": 14.0, "back": 7.0, "rest": 0.8, "again": 0.25},
+	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"}}
+
+static var _conf: Dictionary = {}
+
+
+static func conf() -> Dictionary:
+	if _conf.is_empty():
+		_conf = DEFAULTS.duplicate(true)
+		var found: Dictionary = Mods.data("movement")
+		for id in found:
+			if str(id).get_slice(":", 1) == "on_foot":
+				_lay(_conf, found[id])
+				_conf["_dir"] = Mods.dir_of(str(id).get_slice(":", 0))      # where its sounds are looked for
+	return _conf
+
+
+## Forget what was read (after the mods change).
+static func reload() -> void:
+	_conf = {}
+
+
+static func _lay(under: Dictionary, over: Dictionary) -> void:
+	for key in over:
+		if under.get(key) is Dictionary and over[key] is Dictionary:
+			_lay(under[key], over[key])
+		else:
+			under[key] = over[key]

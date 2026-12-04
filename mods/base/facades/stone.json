@@ -1,0 +1,23 @@
+{
+  "name": "Stone",
+  "pattern": "brick",
+  "pattern_size": [
+    1.4,
+    0.55
+  ],
+  "pattern_strength": 0.2,
+  "band": 0.05,
+  "base": 0.86,
+  "window": {
+    "width": 0.38,
+    "height": 0.56,
+    "sill": 0.26,
+    "bars": "upright"
+  },
+  "suits": {
+    "height": [
+      9,
+      30
+    ]
+  }
+}

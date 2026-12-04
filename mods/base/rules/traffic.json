@@ -1,0 +1,1 @@
+{ "name": "Traffic", "type": "int", "default": 3, "min": 0, "max": 40, "step": 1, "help": "How many cars drive the roads on their own, at most: quiet roads stay quiet, so there is never more than about one car for every 80 metres of road nearby. 0 turns them off." }

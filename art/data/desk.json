@@ -1,0 +1,52 @@
+{
+  "model": "desk",
+  "file": "mods/base/models/desk.glb",
+  "bytes": 8752,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 120,
+  "size_m": [
+    1.5,
+    0.7,
+    0.75
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Office desk, 1.5 by 0.7 m. Drawers at the front, where you sit. One part.",
+  "parts": [
+    {
+      "name": "desk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "wood",
+        "dark_wood",
+        "metal"
+      ]
+    }
+  ]
+}

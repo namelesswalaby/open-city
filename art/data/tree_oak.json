@@ -1,0 +1,39 @@
+{
+  "model": "tree_oak",
+  "file": "mods/base/models/tree_oak.glb",
+  "bytes": 9732,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.11,
+  "triangles": 94,
+  "size_m": [
+    5.675,
+    4.603,
+    8.4
+  ],
+  "roles": [
+    "bark",
+    "lamp",
+    "leaves",
+    "leaves_dark",
+    "metal"
+  ],
+  "notes": "Broadleaf street tree. One part: 5-sided trunk, 6-sided crown with a dark underside, one side clump.",
+  "parts": [
+    {
+      "name": "tree_oak",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 94,
+      "roles": [
+        "bark",
+        "leaves_dark",
+        "leaves"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Shore",
+  "roads": false,
+  "road_speed": 14,
+  "rough": 1.2,
+  "pavement_ring": false,
+  "nav": false,
+  "ground_color": "#6b7a4c",
+  "verge_color": "#6b7a4c"
+}

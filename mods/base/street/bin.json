@@ -1,0 +1,9 @@
+{
+  "name": "Litter bin",
+  "model": "models/bin.glb",
+  "line": "kerb",
+  "share": 3,
+  "tinted": ["bin"],
+  "tints": ["#2f5a41", "#2f5a41", "#4a4f55", "#27508c"],
+  "solid": [ {"size": [0.5, 0.88, 0.5]} ]
+}

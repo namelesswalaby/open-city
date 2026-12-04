@@ -1,0 +1,14 @@
+{
+  "name": "Being hurt",
+  "color": "#c81e14",
+  "seconds": 0.55,
+  "full_at": 30,
+  "least": 0.5,
+  "most": 0.7,
+  "depth": 0.2,
+  "around": 0.25,
+  "sound": "sounds/hurt.wav",
+  "sound_gain_db": -6,
+  "sound_gap": 0.12,
+  "bleed": 0.5
+}

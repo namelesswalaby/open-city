@@ -1,0 +1,1 @@
+{ "name": "Lockers", "shape": "box", "size": [0.9, 1.9, 0.51], "model": "models/locker.glb", "mass": 60 }

@@ -1,0 +1,38 @@
+{
+  "model": "lamp_post",
+  "file": "mods/base/models/lamp_post.glb",
+  "bytes": 5920,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 76,
+  "size_m": [
+    0.38,
+    2.27,
+    6.33
+  ],
+  "roles": [
+    "bark",
+    "lamp",
+    "leaves",
+    "leaves_dark",
+    "metal"
+  ],
+  "notes": "Street lamp, 6 m, arm 2 m to the front. The bowl under the head is the 'lamp' role; the game hangs the light just under its middle.",
+  "parts": [
+    {
+      "name": "lamp_post",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 76,
+      "roles": [
+        "metal",
+        "lamp"
+      ]
+    }
+  ]
+}

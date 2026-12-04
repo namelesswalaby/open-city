@@ -1,0 +1,74 @@
+{
+ "name": "Town Hall",
+ "level": true,
+ "ground_color": "#a7a294",
+ "street_mix": {
+  "fill": 0.4,
+  "kinds": { "base:bench": 3, "base:bin": 2, "base:post_box": 1, "base:sign": 1 }
+ },
+ "lamps": [
+  [ -22, 14 ],
+  [ 22, 14 ],
+  [ -22, 32 ],
+  [ 22, 32 ],
+  [ -30, -30 ],
+  [ 30, -30 ]
+ ],
+ "paint": [
+  { "pos": [ 0, 0, 23 ], "size": [ 56, 0, 26 ], "color": "#c4bead" },
+  { "pos": [ 0, 0, 23 ], "size": [ 5, 0, 26 ], "color": "#a89f8c" },
+  { "pos": [ 0, 0, 9.2 ], "size": [ 20, 0, 1.2 ], "color": "#8f8878" },
+  { "pos": [ 0, 0, 10.6 ], "size": [ 22, 0, 1.2 ], "color": "#9b9484" },
+  { "pos": [ 0, 0, 24 ], "size": [ 9, 0, 9 ], "color": "#8f8878" },
+  { "pos": [ 0, 0, -31 ], "size": [ 70, 0, 12 ], "color": "#55555a" },
+  { "pos": [ -30.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ -25.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ -20.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ -15.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ -10.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ -5.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 0.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 5.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 10.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 15.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 20.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 25.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" },
+  { "pos": [ 30.0, 0, -31 ], "size": [ 0.2, 0, 10 ], "color": "#d8d8d0" }
+ ],
+ "paths": {
+  "pavement": [ [ -26, 0, 12 ], [ 26, 0, 12 ], [ 26, 0, 35 ], [ -26, 0, 35 ] ]
+ },
+ "scatter": [
+  { "kind": "tree", "count": 8, "area": [ -37, 10, 37, 37 ], "gap": 8, "height": [ 6, 9 ], "seed": 21, "clear": [ [ -27, 9, 27, 37 ] ], "models": [ "models/tree_oak.glb", "models/tree_poplar.glb" ], "leaves": [ "#3f6b3a", "#4a7a40" ] }
+ ],
+ "buildings": [
+  { "id": "hall", "pos": [ 0, 0, -12 ], "size": [ 46, 14, 22 ], "color": "#b9b2a0", "facade": "base:stone", "floor_height": 4.4, "roof": "pitched", "roof_color": "#4a4f57", "front": "none", "pad": "hall" },
+  { "id": "tower", "pos": [ 0, 0, -8 ], "size": [ 7, 25, 7 ], "color": "#b9b2a0", "facade": "base:stone", "floor_height": 4.4, "roof": "pitched", "roof_color": "#3f4a45", "front": "none", "pad": "hall" },
+  { "id": "wing_w", "pos": [ -28, 0, -4 ], "size": [ 10, 9, 14 ], "color": "#aaa392", "facade": "base:stone", "floor_height": 4.4, "front": "none", "pad": "hall" },
+  { "id": "wing_e", "pos": [ 28, 0, -4 ], "size": [ 10, 9, 14 ], "color": "#aaa392", "facade": "base:stone", "floor_height": 4.4, "front": "none", "pad": "hall" },
+  { "id": "lobby", "pos": [ 0, 0, 3.5 ], "size": [ 18, 5.2, 9 ], "color": "#c2bba8", "pad": "hall", "enterable": true, "floor_color": "#7a6a55", "openings": [ { "wall": "south", "center": 0, "width": 3.2, "height": 3.0 }, { "wall": "south", "center": -6, "width": 2.6, "height": 2.0, "sill": 1.0, "glass": "base:glass_pane" }, { "wall": "south", "center": 6, "width": 2.6, "height": 2.0, "sill": 1.0, "glass": "base:glass_pane" } ], "interior": [ { "id": "base:counter", "pos": [ -5, 0.635, -2.2 ] }, { "id": "base:counter", "pos": [ 5, 0.635, -2.2 ] }, { "id": "base:chair", "pos": [ -5, 0.46, -3.1 ] }, { "id": "base:chair", "pos": [ 5, 0.46, -3.1 ] }, { "id": "base:cabinet", "pos": [ -0.6, 0.67, -3.9 ] }, { "id": "base:cabinet", "pos": [ 0, 0.67, -3.9 ] }, { "id": "base:cabinet", "pos": [ 0.6, 0.67, -3.9 ] }, { "id": "base:seats", "pos": [ -8.4, 0.43, 1.5 ], "yaw": 90 }, { "id": "base:seats", "pos": [ 8.4, 0.43, 1.5 ], "yaw": -90 } ] },
+  { "id": "column_1", "pos": [ -7.2, 0, 8.6 ], "size": [ 0.9, 5.2, 0.9 ], "color": "#d2ccba", "windows": false, "detail": false, "pad": false },
+  { "id": "column_2", "pos": [ -2.6, 0, 8.6 ], "size": [ 0.9, 5.2, 0.9 ], "color": "#d2ccba", "windows": false, "detail": false, "pad": false },
+  { "id": "column_3", "pos": [ 2.6, 0, 8.6 ], "size": [ 0.9, 5.2, 0.9 ], "color": "#d2ccba", "windows": false, "detail": false, "pad": false },
+  { "id": "column_4", "pos": [ 7.2, 0, 8.6 ], "size": [ 0.9, 5.2, 0.9 ], "color": "#d2ccba", "windows": false, "detail": false, "pad": false },
+  { "id": "flagpole_w", "pos": [ -13, 0, 13 ], "size": [ 0.22, 10, 0.22 ], "color": "#d8d8d8", "windows": false, "detail": false, "pad": false },
+  { "id": "flagpole_e", "pos": [ 13, 0, 13 ], "size": [ 0.22, 10, 0.22 ], "color": "#d8d8d8", "windows": false, "detail": false, "pad": false },
+  { "id": "flag_w", "pos": [ -12.1, 8.4, 13 ], "size": [ 1.8, 1.2, 0.08 ], "color": "#b5452f", "windows": false, "detail": false, "pad": false },
+  { "id": "flag_e", "pos": [ 13.9, 8.4, 13 ], "size": [ 1.8, 1.2, 0.08 ], "color": "#2f6f8f", "windows": false, "detail": false, "pad": false },
+  { "id": "fountain", "pos": [ 0, 0, 24 ], "size": [ 6, 0.7, 6 ], "color": "#8f9aa0", "windows": false, "detail": false, "pad": false },
+  { "id": "fountain_water", "pos": [ 0, 0.7, 24 ], "size": [ 5, 0.1, 5 ], "color": "#4f7f9a", "windows": false, "detail": false, "pad": false },
+  { "id": "statue", "pos": [ 0, 0, 24 ], "size": [ 1.1, 4.2, 1.1 ], "color": "#6f7a70", "windows": false, "detail": false, "pad": false }
+ ],
+ "entities": [
+  { "id": "base:bench", "pos": [ -8, 0.45, 30 ] },
+  { "id": "base:bench", "pos": [ 8, 0.45, 30 ] },
+  { "id": "base:bench", "pos": [ -8, 0.45, 18 ] },
+  { "id": "base:bench", "pos": [ 8, 0.45, 18 ] },
+  { "id": "base:trash_can", "pos": [ -11, 0.4, 30 ] },
+  { "id": "base:trash_can", "pos": [ 11, 0.4, 18 ] },
+  { "id": "base:sedan", "pos": [ -27.5, 0.3, -31 ], "asleep": false, "color": "#2b2f3a" },
+  { "id": "base:sedan", "pos": [ -12.5, 0.3, -31 ], "asleep": false, "color": "#7a2a25" },
+  { "id": "base:sedan", "pos": [ 7.5, 0.3, -31 ], "asleep": false, "color": "#c9c2b0" },
+  { "id": "base:van", "pos": [ 22.5, 0.3, -31 ], "asleep": false, "color": "#d8d4c8" }
+ ]
+}

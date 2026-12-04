@@ -1,0 +1,37 @@
+{
+ "roads": false,
+ "road_speed": 13,
+ "pavement_ring": false,
+ "street_mix": false,
+ "paint_reach": 50,
+ "name": "Forestry",
+ "rough": 3.5,
+ "ground_color": "#3f5136",
+ "verge_color": "#4a5a3a",
+ "map_color": "#3d5c3e",
+ "paint": [
+  { "pos": [ 0, 0, 8 ], "size": [ 84, 0, 7 ], "color": "#5e5a44" },
+  { "pos": [ 0, 0, 6.6 ], "size": [ 84, 0, 0.8 ], "color": "#4a4636" },
+  { "pos": [ 0, 0, 9.4 ], "size": [ 84, 0, 0.8 ], "color": "#4a4636" },
+  { "pos": [ -24, 0, 17 ], "size": [ 16, 0, 10 ], "color": "#5e5a44" }
+ ],
+ "buildings": [
+  { "id": "logs0_0", "pos": [ -28, 0.0, 17.5 ], "size": [ 6.0, 0.8, 3.0 ], "color": "#7a5a3a", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": true },
+  { "id": "logs0_1", "pos": [ -28, 0.8, 17.5 ], "size": [ 6.0, 0.8, 2.2 ], "color": "#6b4c30", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "logs0_2", "pos": [ -28, 1.6, 17.5 ], "size": [ 6.0, 0.8, 1.4 ], "color": "#7a5a3a", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "logs1_0", "pos": [ -20, 0.0, 17.5 ], "size": [ 6.0, 0.8, 3.0 ], "color": "#7a5a3a", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": true },
+  { "id": "logs1_1", "pos": [ -20, 0.8, 17.5 ], "size": [ 6.0, 0.8, 2.2 ], "color": "#6b4c30", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "logs1_2", "pos": [ -20, 1.6, 17.5 ], "size": [ 6.0, 0.8, 1.4 ], "color": "#7a5a3a", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "stump0", "pos": [ -12, 0, 19 ], "size": [ 0.9, 0.5, 0.9 ], "color": "#6b5038", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "stump1", "pos": [ -9, 0, 16 ], "size": [ 0.8, 0.4, 0.8 ], "color": "#6b5038", "windows": false, "detail": false, "pad": false, "on_map": false }
+ ],
+ "scatter": [
+  { "kind": "tree", "count": 60, "area": [ -41, -41, 41, 2 ], "gap": 4.6, "height": [ 10, 15 ], "seed": 11, "models": [ { "model": "models/tree_pine.glb", "leaves": [ "#22452f", "#274c33", "#1f3f2c" ] }, { "model": "models/tree_pine.glb", "leaves": [ "#274c33", "#2b5236" ], "width": 0.9 } ] },
+  { "kind": "tree", "count": 34, "area": [ -41, 14, 41, 41 ], "gap": 4.6, "height": [ 9, 14 ], "seed": 12, "clear": [ [ -24, 17, 12 ] ], "models": [ { "model": "models/tree_pine.glb", "leaves": [ "#22452f", "#274c33", "#1f3f2c" ] } ] }
+ ],
+ "entities": [
+  { "id": "base:plank", "pos": [ -15, 0.3, 21 ] },
+  { "id": "base:plank", "pos": [ -14, 0.3, 22.2 ], "yaw": 30 },
+  { "id": "base:barrel", "pos": [ -31, 0.5, 22 ] }
+ ]
+}

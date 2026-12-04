@@ -1,0 +1,16 @@
+{
+  "name": "Painted render",
+  "pattern": "plain",
+  "window": {
+    "width": 0.52,
+    "height": 0.46,
+    "sill": 0.34,
+    "bars": "cross"
+  },
+  "suits": {
+    "height": [
+      0,
+      40
+    ]
+  }
+}

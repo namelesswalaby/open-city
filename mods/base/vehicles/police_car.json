@@ -1,0 +1,58 @@
+{
+  "name": "Patrol Car",
+  "color": "#1f2a44",
+  "no_ambient": true,
+  "mass": 1150,
+  "engine_force": 4200,
+  "brake": 45,
+  "max_steer": 0.5,
+  "grip": 2.8,
+  "body": [
+    1.8,
+    0.7,
+    4.2
+  ],
+  "cabin": [
+    1.6,
+    0.6,
+    2.0
+  ],
+  "wheel_radius": 0.34,
+  "wheel_base": 2.6,
+  "track": 1.6,
+  "lights": [
+    {
+      "pos": [
+        -0.4,
+        1.63,
+        -0.2
+      ],
+      "size": [
+        0.5,
+        0.12,
+        0.25
+      ],
+      "color": "#ff2020"
+    },
+    {
+      "pos": [
+        0.4,
+        1.63,
+        -0.2
+      ],
+      "size": [
+        0.5,
+        0.12,
+        0.25
+      ],
+      "color": "#2040ff"
+    }
+  ],
+  "sounds": "base:car", "sound_pitch": 1.04,
+  "map_mark": { "color": "#5b8cff", "shape": "square", "size": 3.5, "when": "wanted" },
+  "figure": "base:sedan",
+  "crash_from": 3.5,
+  "crash_damage": 16,
+  "roof_color": "#e8e8e8",
+  "driver": {"model": "models/driver.glb", "seat": [0.38, 0.95, 0.12], "looks": "base:pedestrian", "colors": {"shirt": "#27324d"}}
+}

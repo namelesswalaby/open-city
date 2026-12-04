@@ -1,0 +1,18 @@
+{
+  "name": "Ribbon windows",
+  "pattern": "plain",
+  "window": {
+    "width": 1.0,
+    "height": 0.4,
+    "sill": 0.36,
+    "bars": "upright",
+    "ledge": false
+  },
+  "lit": 0.35,
+  "suits": {
+    "height": [
+      13,
+      80
+    ]
+  }
+}

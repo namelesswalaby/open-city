@@ -1,0 +1,1 @@
+{ "name": "Shop Counter", "shape": "box", "size": [2.4, 1.25, 0.7], "color": "#7b5a3a", "mass": 90, "model": "models/counter.glb" }

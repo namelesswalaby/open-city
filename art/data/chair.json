@@ -1,0 +1,51 @@
+{
+  "model": "chair",
+  "file": "mods/base/models/chair.glb",
+  "bytes": 6376,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.12,
+  "triangles": 84,
+  "size_m": [
+    0.44,
+    0.47,
+    0.9
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Kitchen chair, 0.9 m. You sit facing the front. One part.",
+  "parts": [
+    {
+      "name": "chair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "wood",
+        "dark_wood"
+      ]
+    }
+  ]
+}

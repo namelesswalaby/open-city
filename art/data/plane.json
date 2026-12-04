@@ -1,0 +1,200 @@
+{
+  "model": "plane",
+  "file": "mods/base/models/plane.glb",
+  "bytes": 53656,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.14,
+  "triangles": 696,
+  "size_m": [
+    10.4,
+    7.3,
+    2.745
+  ],
+  "roles": [
+    "dial",
+    "glass",
+    "headlight",
+    "hub",
+    "interior",
+    "metal",
+    "paint",
+    "prop",
+    "seat",
+    "stripe",
+    "taillight",
+    "tyre"
+  ],
+  "notes": "Light aircraft: high wing, tricycle gear, two seats. Control surfaces, propeller, wings and wheels are separate parts hinged where the real ones are.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 396,
+      "roles": [
+        "metal",
+        "paint",
+        "headlight",
+        "interior",
+        "glass",
+        "stripe",
+        "seat",
+        "dial",
+        "taillight"
+      ]
+    },
+    {
+      "name": "rudder",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        4.0,
+        2.05
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "paint",
+        "stripe"
+      ]
+    },
+    {
+      "name": "elevator",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        4.05,
+        1.38
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.58,
+        -0.15,
+        1.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "stripe"
+      ]
+    },
+    {
+      "name": "aileron_l",
+      "hangs_from": "wing_l",
+      "joint_m": [
+        4.0,
+        0.275,
+        1.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.58,
+        -0.15,
+        1.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "stripe"
+      ]
+    },
+    {
+      "name": "aileron_r",
+      "hangs_from": "wing_r",
+      "joint_m": [
+        -4.0,
+        0.275,
+        1.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "propeller",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.7,
+        1.02
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "metal",
+        "prop"
+      ]
+    },
+    {
+      "name": "wheel_n",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.0,
+        0.19
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        1.15,
+        0.38,
+        0.21
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -1.15,
+        0.38,
+        0.21
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "model": "police_garage",
+  "file": "mods/base/models/police_garage.glb",
+  "bytes": 31312,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.02,
+  "triangles": 444,
+  "size_m": [
+    14.4,
+    12.47,
+    6.445
+  ],
+  "roles": [
+    "bars",
+    "blue",
+    "brick",
+    "ceiling",
+    "dark",
+    "door",
+    "floor",
+    "footing",
+    "garage",
+    "garage_floor",
+    "glass",
+    "inner",
+    "metal",
+    "roof",
+    "stone",
+    "trim",
+    "wall",
+    "white"
+  ],
+  "notes": "Two-bay garage, 14 x 4.6 x 12 m, open to the front. Zero in the middle of its floor. Solid shape: 'solid-colonly'.",
+  "parts": [
+    {
+      "name": "police_garage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 300,
+      "roles": [
+        "garage",
+        "glass",
+        "trim",
+        "roof",
+        "ceiling",
+        "garage_floor",
+        "footing",
+        "metal",
+        "dark",
+        "blue",
+        "white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "garage"
+      ]
+    }
+  ]
+}

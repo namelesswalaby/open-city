@@ -1,0 +1,1 @@
+{ "name": "Weapons", "type": "bool", "default": 1, "help": "Whether players can use weapons at all." }

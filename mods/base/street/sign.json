@@ -1,0 +1,10 @@
+{
+  "name": "Road sign",
+  "model": "models/sign.glb",
+  "line": "kerb",
+  "faces": "traffic",
+  "share": 2,
+  "tinted": ["sign"],
+  "tints": ["#b3352b", "#27508c", "#d9a521", "#2f6b4a"],
+  "solid": [ {"size": [0.12, 2.6, 0.12]} ]
+}

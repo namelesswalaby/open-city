@@ -1,0 +1,2 @@
+{ "name": "Shotgun", "slot": 4, "kind": "hitscan", "damage": 11, "pellets": 8, "range": 35, "rate": 1.2, "spread": 4.0, "push": 45, "sound": "sounds/shotgun.wav", "size": [0.09, 0.14, 0.9], "color": "#4a3526",
+  "model": "models/shotgun.glb", "muzzle": [0, 0.092, 0.75], "pose": "aim_long", "kick": 2.2, "view": [0.2, -0.21, -0.74] }

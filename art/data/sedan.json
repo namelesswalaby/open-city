@@ -1,0 +1,316 @@
+{
+  "model": "sedan",
+  "file": "mods/base/models/sedan.glb",
+  "bytes": 78444,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.15,
+  "triangles": 1108,
+  "size_m": [
+    2.03,
+    4.422,
+    1.533
+  ],
+  "roles": [
+    "dial",
+    "glass",
+    "headlight",
+    "hub",
+    "interior",
+    "paint",
+    "plate",
+    "roof",
+    "seat",
+    "taillight",
+    "trim",
+    "tyre"
+  ],
+  "notes": "Second pass: wheel arches, sloped bonnet and boot, rub strips, handles, mirrors, plates. Panels are separate objects hinged where a real one hinges.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.25
+      ],
+      "lean_deg": 0.0,
+      "triangles": 492,
+      "roles": [
+        "paint",
+        "trim",
+        "interior",
+        "seat",
+        "dial",
+        "roof"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.92,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "boot",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.22,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.9,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.2,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.9,
+        -0.88,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "paint",
+        "trim",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.9,
+        0.17,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 64,
+      "roles": [
+        "paint",
+        "trim",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.62,
+        -2.05,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.62,
+        2.05,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.8,
+        -1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.8,
+        1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.9,
+        -0.88,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "paint",
+        "trim",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.9,
+        0.17,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 64,
+      "roles": [
+        "paint",
+        "trim",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.62,
+        -2.05,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.62,
+        2.05,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.8,
+        -1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.8,
+        1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.12,
+        0.42
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "trim",
+        "plate"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.12,
+        0.42
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "trim",
+        "plate"
+      ]
+    }
+  ]
+}

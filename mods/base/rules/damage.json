@@ -1,0 +1,1 @@
+{ "name": "Damage", "type": "float", "default": 1, "min": 0, "max": 3, "step": 0.25, "help": "Multiplies all damage. 0 means nothing can be hurt." }

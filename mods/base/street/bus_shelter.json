@@ -1,0 +1,11 @@
+{
+  "name": "Bus shelter",
+  "model": "models/bus_shelter.glb",
+  "line": "kerb",
+  "faces": "road",
+  "share": 0.7,
+  "tinted": ["sign"],
+  "tints": ["#b3352b", "#27508c", "#d9a521"],
+  "see_through": { "glass": "#8fb4c870" },
+  "solid": [ {"size": [3.2, 2.4, 0.1], "pos": [0, 1.2, -0.48]}, {"size": [0.1, 2.4, 0.96], "pos": [-1.55, 1.2, 0]}, {"size": [0.1, 2.4, 0.1], "pos": [1.55, 1.2, 0.48]}, {"size": [2.3, 0.5, 0.3], "pos": [0.2, 0.25, -0.26]} ]
+}

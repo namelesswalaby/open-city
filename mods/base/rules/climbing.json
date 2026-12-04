@@ -1,0 +1,6 @@
+{
+  "name": "Climbing",
+  "type": "bool",
+  "default": 1,
+  "help": "Players pull themselves up onto ledges and vault low walls (jump at one)."
+}

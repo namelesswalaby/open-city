@@ -1,0 +1,1 @@
+{ "name": "Drivers put out", "type": "bool", "default": 1, "help": "Taking a car the game is driving puts its driver out on the road. Off: the driver just vanishes." }

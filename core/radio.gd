@@ -1,0 +1,494 @@
+extends Node
+## Car radios.
+##
+## A station is a folder: <mod>/radio/<station>/ with audio files in it (.ogg, .wav, .mp3)
+## and, if you want titles and an order, a station.json. See mods/base/radio/README.md.
+## Any mod can add stations; the base game's are stand-ins made by tools/make_radio.py.
+##
+## How it works
+## - A station is a broadcast: it plays round the clock whether anyone listens or not.
+##   What is on is worked out from one clock (the host's, see now()) and the lengths of
+##   the station's tracks, so every machine tuned to a station hears the same moment of
+##   the same track, and getting into a car drops you into the middle of something.
+## - Each car has a `radio`: a station id, "" for off, or "?" for never yet switched on.
+##   The host decides it (request_tune) and shares it. The first time a player gets into
+##   a car the host switches it to that car's own station; after that it stays as left.
+## - Nothing is sent about the sound itself. Each machine plays its own copy of the files
+##   (the mod check on joining makes sure both have the same ones).
+## - What you hear: the radio of the car you are in, plain stereo on the "Radio" bus; and
+##   the radios of the nearest occupied cars from outside, muffled, placed in the world,
+##   on the "RadioOutside" bus. Put your own effects on either bus.
+##
+## For mods
+##   main.radio.stations            id -> station (name, dial, about, tracks, ...)
+##   main.radio.dial                station ids in dial order
+##   main.radio.what_is_on(id)      what a station is playing right now
+##   main.radio.tune(car, id)       host only: set a car's radio ("" = off)
+##   Hooks: radio_tuned {vehicle, station, by}
+##   Rule: base:radio (off = no car radios)
+
+const KINDS := ["ogg", "wav", "mp3"]
+const NEAR := 35.0                  # how far away (m) another car's radio can be heard
+const OUTSIDE := 2                  # how many other cars' radios are played at once
+const SEEK_IF_OFF_BY := 0.3         # a player this far (s) from where the broadcast is gets moved to it
+
+var main: Node
+var stations: Dictionary = {}       # "mod:folder" -> {id, name, dial, about, order, gain_db, dir, tracks: [{file, path, title, by, gain_db}]}
+var dial: Array = []                # station ids, by "dial" number then name
+var stats := {"tunes": 0, "refused": 0, "starts": 0, "seeks": 0, "clock_words": 0, "clock_off_first": 0.0, "clock_off_worst": 0.0, "load_ms": 0}
+var volume_db := -5.0               # the "Radio" bus; music sits under gunshots (--radio-volume=DB)
+
+var _streams: Dictionary = {}       # station id -> [AudioStream or null per track]
+var _lengths: Dictionary = {}       # station id -> [seconds per track] (0 = could not be read)
+var _loading: Dictionary = {}       # station id -> the worker task reading its files, while it does
+var _base := 0.0                    # host: what the clock read when the game started
+var _ref := []                      # guest: [the host's clock, this machine's time (ms) when it was told]
+var _clock_wait := 0.0
+var _wish: Array = []               # the local player's own retune, shown before the host confirms: [car, station, until (ms)]
+var _inside: AudioStreamPlayer
+var _outside: Array = []            # [AudioStreamPlayer3D]
+var _outside_cars: Array = []       # the car each of those is playing for (or null)
+var _pick_wait := 0.0
+var _heard := ""                    # "station id#track" last announced on screen
+
+
+func setup(m: Node) -> void:
+	main = m
+	_find_stations()
+	# The clock starts somewhere in the first hour, so a new game does not always open on track one.
+	_base = randf() * 3600.0
+	_bus("Radio", volume_db, null)
+	var muffle := AudioEffectLowPassFilter.new()
+	muffle.cutoff_hz = 800.0
+	_bus("RadioOutside", volume_db - 4.0, muffle)
+	_inside = AudioStreamPlayer.new()
+	_inside.bus = "Radio"
+	add_child(_inside)
+	for i in OUTSIDE:
+		var p := AudioStreamPlayer3D.new()
+		p.bus = "RadioOutside"
+		p.unit_size = 7.0
+		p.max_distance = NEAR + 10.0
+		add_child(p)
+		_outside.append(p)
+		_outside_cars.append(null)
+	Hooks.on("vehicle_entered", _on_entered)
+
+
+func _bus(bus_name: String, db: float, effect: AudioEffect) -> void:
+	var i := AudioServer.get_bus_index(bus_name)
+	if i == -1:
+		AudioServer.add_bus()
+		i = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, bus_name)
+		AudioServer.set_bus_send(i, "Master")
+		if effect:
+			AudioServer.add_bus_effect(i, effect)
+	AudioServer.set_bus_volume_db(i, db)
+
+
+func _find_stations() -> void:
+	stations.clear()
+	for m in Mods.mods:
+		var root := str(m["dir"]).path_join("radio")
+		if not DirAccess.dir_exists_absolute(root):
+			continue
+		var folders: Array = Array(DirAccess.get_directories_at(root))
+		folders.sort()
+		for folder: String in folders:
+			var dir := root.path_join(folder)
+			var def: Dictionary = Mods.read_json(dir.path_join("station.json"))
+			var tracks: Array = []
+			if def.get("tracks") is Array:
+				for t in def["tracks"]:
+					var entry: Dictionary = t if t is Dictionary else {"file": str(t)}
+					if FileAccess.file_exists(dir.path_join(str(entry.get("file", "")))):
+						tracks.append(entry.duplicate())
+					else:
+						push_warning("Radio: %s lists %s, which is not there" % [dir, entry.get("file", "?")])
+			else:       # no list: every audio file in the folder, by name
+				var files: Array = Array(DirAccess.get_files_at(dir))
+				files.sort()
+				for f: String in files:
+					if f.get_extension().to_lower() in KINDS:
+						tracks.append({"file": f})
+			for t: Dictionary in tracks:
+				t["path"] = dir.path_join(str(t["file"]))
+				if not t.has("title"):
+					t["title"] = str(t["file"]).get_basename().replace("_", " ").capitalize()
+			if tracks.is_empty():
+				continue
+			var id := "%s:%s" % [m["id"], folder]
+			stations[id] = {"id": id, "name": str(def.get("name", folder.replace("_", " ").capitalize())), "dial": float(def.get("dial", 0.0)),
+				"about": str(def.get("about", "")), "order": str(def.get("order", "list")), "gain_db": float(def.get("gain_db", 0.0)),
+				"dir": dir, "tracks": tracks}
+	dial = stations.keys()
+	dial.sort_custom(func(a, b):
+		var da: float = stations[a]["dial"]
+		var db: float = stations[b]["dial"]
+		return da < db if da != db else str(stations[a]["name"]) < str(stations[b]["name"]))
+
+
+## Let go of every stream before the engine shuts down.
+func _exit_tree() -> void:
+	for id in _loading:
+		WorkerThreadPool.wait_for_task_completion(int(_loading[id]))
+	_loading.clear()
+	for p in [_inside] + _outside:
+		if p != null and is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	_streams.clear()
+
+
+# --- the clock ---
+
+## Seconds on the radio's clock: the host's, which guests are told every two seconds and
+## run on from in between (so a guest is behind by the network's delay, one way).
+func now() -> float:
+	if multiplayer.is_server() or _ref.is_empty():
+		return _base + Time.get_ticks_msec() / 1000.0
+	return float(_ref[0]) + (Time.get_ticks_msec() - int(_ref[1])) / 1000.0
+
+
+## A guest has been told the time by the host (until then it does not play anything).
+func clock_known() -> bool:
+	return multiplayer.is_server() or not _ref.is_empty()
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _clock(t: float) -> void:
+	# How far out the clock here was when the host's word came. The first word may arrive
+	# while this machine is still busy joining, and so be late; the second puts that right,
+	# and how much it had to is kept apart from the rest ("clock_off_first").
+	if int(stats["clock_words"]) == 1:
+		stats["clock_off_first"] = absf(t - now())
+	elif not _ref.is_empty():
+		stats["clock_off_worst"] = maxf(float(stats["clock_off_worst"]), absf(t - now()))
+	stats["clock_words"] += 1
+	_ref = [t, Time.get_ticks_msec()]
+
+
+# --- what is on ---
+
+## Reads a station's files so their lengths are known. The first call starts it on a
+## worker thread and returns false; with `wait` it is done at once (tests, and machines
+## with no window, where a pause does not matter).
+func ready_to_play(id: String, wait: bool = false) -> bool:
+	if _lengths.has(id):
+		return true
+	if not stations.has(id):
+		return false
+	var paths: Array = stations[id]["tracks"].map(func(t): return t["path"])
+	if wait:
+		var got: Array = _read(paths)
+		_loaded(id, got[0], got[1], got[2])
+		return true
+	if not _loading.has(id):
+		# (The task's number is kept and the task collected when it is done: a task never
+		# collected crashed the game on the way out.)
+		_loading[id] = WorkerThreadPool.add_task(func():
+			var got: Array = _read(paths)
+			_loaded.call_deferred(id, got[0], got[1], got[2]))
+	return false
+
+
+static func _read(paths: Array) -> Array:
+	var began := Time.get_ticks_msec()
+	var streams: Array = []
+	var lengths: Array = []
+	for path: String in paths:
+		var s: AudioStream = null
+		match path.get_extension().to_lower():
+			"ogg":
+				s = AudioStreamOggVorbis.load_from_file(path)
+			"wav":
+				s = AudioStreamWAV.load_from_file(path)
+			"mp3":
+				s = AudioStreamMP3.load_from_file(path)
+		streams.append(s)
+		lengths.append(s.get_length() if s else 0.0)
+	return [streams, lengths, Time.get_ticks_msec() - began]
+
+
+func _loaded(id: String, streams: Array, lengths: Array, took: int) -> void:
+	if _loading.has(id):
+		WorkerThreadPool.wait_for_task_completion(int(_loading[id]))
+		_loading.erase(id)
+	if _lengths.has(id):
+		return
+	_streams[id] = streams
+	_lengths[id] = lengths
+	stats["load_ms"] += took
+	for i in lengths.size():
+		if float(lengths[i]) <= 0.0:
+			push_warning("Radio: could not read %s" % stations[id]["tracks"][i]["path"])
+
+
+## The order a station plays its tracks in on its `cycle`-th time round: as listed, or
+## ("order": "shuffle") a different order each time round that is the same on every
+## machine, never starting with the track the last round ended on.
+func order_for(id: String, cycle: int) -> Array:
+	var n: int = stations[id]["tracks"].size()
+	var order: Array = range(n)
+	if str(stations[id]["order"]) != "shuffle" or n < 3:
+		return order
+	order = _shuffled(id, cycle, n)
+	# (Swapping the first two leaves the last where it was, so the round before can be judged from its plain shuffle.)
+	if order[0] == _shuffled(id, cycle - 1, n)[n - 1]:
+		order[0] = order[1]
+		order[1] = _shuffled(id, cycle - 1, n)[n - 1]
+	return order
+
+
+func _shuffled(id: String, cycle: int, n: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id) + cycle * 7919
+	var order: Array = range(n)
+	for i in range(n - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var keep = order[i]
+		order[i] = order[j]
+		order[j] = keep
+	return order
+
+
+## What a station is playing at `t` on the radio clock (now, if left out):
+## {station, index, title, by, at (seconds into the track), length, stream, gain_db},
+## or {} if it is not a station, its files are still being read, or none could be read.
+func what_is_on(id: String, t: float = INF) -> Dictionary:
+	if not ready_to_play(id):
+		return {}
+	if is_inf(t):
+		t = now()
+	var lengths: Array = _lengths[id]
+	var total := 0.0
+	for l in lengths:
+		total += float(l)
+	if total <= 0.0:
+		return {}
+	var cycle := int(floor(t / total))
+	var at := t - cycle * total
+	for index: int in order_for(id, cycle):
+		var length := float(lengths[index])
+		if at < length:
+			var track: Dictionary = stations[id]["tracks"][index]
+			return {"station": id, "index": index, "title": str(track["title"]), "by": str(track.get("by", "")), "at": at, "length": length,
+				"stream": _streams[id][index], "gain_db": float(stations[id]["gain_db"]) + float(track.get("gain_db", 0.0))}
+		at -= length
+	return {}
+
+
+# --- which station a car is on ---
+
+func enabled() -> bool:
+	return bool(Rules.get_value("base:radio", true)) and not dial.is_empty()
+
+
+## The station a car's radio is on as this machine should play it: "" if it is off, has
+## never been on, or radios are switched off by the rule. The local player's own retune
+## counts at once, before the host has confirmed it.
+func station_of(car: Node) -> String:
+	if car == null or not is_instance_valid(car) or not enabled():
+		return ""
+	if not _wish.is_empty() and is_same(_wish[0], car):
+		if Time.get_ticks_msec() < int(_wish[2]) and str(car.get("radio")) != str(_wish[1]):
+			return str(_wish[1])
+		_wish = []
+	var id := str(car.get("radio"))
+	return id if stations.has(id) else ""
+
+
+## The station a car comes with: the same car always gets the same one.
+func own_station(car: Node) -> String:
+	return "" if dial.is_empty() else str(dial[absi(hash(str(car.name))) % dial.size()])
+
+
+func _on_entered(info: Dictionary) -> void:
+	var car: Node = info.get("vehicle")
+	if multiplayer.is_server() and car != null and enabled() and str(car.get("radio")) == "?" and car.get("has_radio") != false:
+		tune(car, own_station(car), int(info.get("driver", 0)))
+
+
+## Host only: put a car's radio on a station ("" = off).
+func tune(car: Node, id: String, by: int = 0) -> bool:
+	if not multiplayer.is_server() or car == null or car.get("radio") == null or car.get("has_radio") == false or not (id == "" or stations.has(id)):
+		return false
+	car.radio = id
+	stats["tunes"] += 1
+	Hooks.emit("radio_tuned", {"vehicle": car, "station": id, "by": by})
+	return true
+
+
+## A player asks to retune the car they are driving.
+@rpc("any_peer", "call_local", "reliable")
+func request_tune(car_path: NodePath, id: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var car: Node = main.get_node_or_null(car_path)
+	if car == null or int(car.get("driver_id")) != Net.sender() or not enabled() or not tune(car, id, Net.sender()):
+		stats["refused"] += 1
+
+
+## The local player turns the dial of the car they are in: +1 the next station up, -1 the
+## next down; past either end is "off". Returns the station chosen ("" = off).
+func step(by: int) -> String:
+	var me: Node = main.local_player()
+	var car: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
+	if car == null or not enabled() or car.get("has_radio") == false:
+		return ""
+	var stops: Array = dial + [""]
+	var at := stops.find(station_of(car))
+	var id := str(stops[posmod((at if at >= 0 else stops.size() - 1) + by, stops.size())])
+	ask(car, id)
+	_announce(id, true)
+	return id
+
+
+## Asks the host to put a car's radio on a station ("" = off). On this machine the car
+## counts as retuned at once, for a second and a half or until the host has answered.
+func ask(car: Node, id: String) -> void:
+	_wish = [car, id, Time.get_ticks_msec() + 1500]
+	request_tune.rpc_id(1, main.get_path_to(car), id)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if main == null or not main.get("in_game") or Net.ui_open or not _online():
+		return
+	var me: Node = main.local_player()
+	if me == null or me.vehicle == null:
+		return
+	if event.is_action_pressed("radio_next") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP):
+		step(1)
+	elif event.is_action_pressed("radio_prev") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		step(-1)
+
+
+# --- playing ---
+
+## In a game whose host is still there (a guest's connection closes a moment before it quits).
+func _online() -> bool:
+	var peer := multiplayer.multiplayer_peer
+	return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+func _process(delta: float) -> void:
+	if main == null or not main.get("in_game") or not _online():
+		return
+	if multiplayer.is_server():
+		_clock_wait -= delta
+		if _clock_wait <= 0.0:
+			_clock_wait = 2.0
+			_clock.rpc(now())
+	var me: Node3D = main.local_player()
+	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
+	var id := station_of(mine)
+	var on: Dictionary = _play(_inside, id)
+	_announce(id, false, on)
+	# Other cars' radios, from outside: the nearest occupied ones.
+	_pick_wait -= delta
+	if _pick_wait <= 0.0:
+		_pick_wait = 0.3
+		var near: Array = []
+		if me and enabled():
+			for car: Node3D in get_tree().get_nodes_in_group("vehicles"):
+				if car != mine and int(car.get("driver_id")) != 0 and station_of(car) != "":
+					var d := car.global_position.distance_to(me.global_position)
+					if d < NEAR:
+						near.append([d, car])
+			near.sort_custom(func(a, b): return a[0] < b[0])
+		# A car that already has a player keeps it; freed players go to the nearest cars without one.
+		var wanted: Array = near.slice(0, OUTSIDE).map(func(e): return e[1])
+		for i in OUTSIDE:
+			if _outside_cars[i] != null and not (is_instance_valid(_outside_cars[i]) and _outside_cars[i] in wanted):
+				_outside_cars[i] = null
+		for car in wanted:
+			if not car in _outside_cars:
+				_outside_cars[_outside_cars.find(null)] = car
+	for i in OUTSIDE:
+		var car = _outside_cars[i]
+		if car != null and is_instance_valid(car):
+			_outside[i].global_position = car.global_position + Vector3.UP * 0.8
+			_play(_outside[i], station_of(car))
+		else:
+			_outside_cars[i] = null
+			_play(_outside[i], "")
+
+
+## Keeps one player on a station's broadcast. Returns what is on ({} if silent).
+func _play(player: Node, id: String) -> Dictionary:
+	var on: Dictionary = what_is_on(id) if id != "" and clock_known() else {}
+	if on.is_empty() or on["stream"] == null:
+		if player.playing:
+			player.stop()
+		return {}
+	if player.stream != on["stream"] or not player.playing:
+		if float(on["length"]) - float(on["at"]) < 0.05:       # the last instant of a track: wait for the next
+			return on
+		player.stream = on["stream"]
+		player.volume_db = float(on["gain_db"])
+		player.play(float(on["at"]))
+		stats["starts"] += 1
+	elif absf(player.get_playback_position() - float(on["at"])) > SEEK_IF_OFF_BY and float(on["length"]) - float(on["at"]) > 0.5:
+		player.seek(float(on["at"]))
+		stats["seeks"] += 1
+	return on
+
+
+## Says on screen what the local player's radio is on: when they turn the dial, and when
+## a new track starts.
+func _announce(id: String, turned: bool, on: Dictionary = {}) -> void:
+	if not main.has_method("toast"):
+		return
+	if turned:
+		on = what_is_on(id) if id != "" else {}
+		_heard = "%s#%s" % [id, on.get("index", -1)]
+		main.toast("Radio off" if id == "" else _line(id, on))
+		return
+	var key := "%s#%s" % [id, on.get("index", -1)]
+	if key != _heard:
+		_heard = key
+		if id != "" and not on.is_empty():
+			main.toast(_line(id, on))
+
+
+func _line(id: String, on: Dictionary) -> String:
+	var st: Dictionary = stations[id]
+	var text := str(st["name"])
+	if not on.is_empty():
+		text += "   -   " + str(on["title"])
+		if str(on["by"]) != "":
+			text += ", " + str(on["by"])
+	return text
+
+
+## For the tests: a line that must read the same on every machine. What each station
+## will be playing at a fixed moment (worked out from the files), and which cars are on what.
+func sync_line() -> String:
+	var parts: Array = []
+	for id: String in dial:
+		ready_to_play(id, true)
+		var total := 0.0
+		for l in _lengths[id]:
+			total += float(l)
+		var on: Dictionary = what_is_on(id, 100000.0)
+		parts.append("%s %d tracks %.2f s, at 100000 s on the clock track %d at %.2f s" % [id, _lengths[id].size(), total, on.get("index", -1), on.get("at", -1.0)])
+	var tuned: Dictionary = {}
+	for car in get_tree().get_nodes_in_group("vehicles"):
+		var r := str(car.get("radio"))
+		if r != "?":
+			tuned[r if r != "" else "off"] = int(tuned.get(r if r != "" else "off", 0)) + 1
+	var keys: Array = tuned.keys()
+	keys.sort()
+	return "%d stations: %s; cars: %s" % [dial.size(), "; ".join(parts), ", ".join(keys.map(func(k): return "%s x%d" % [k, tuned[k]]))]
+
+
+## For the tests: what this machine is playing for the local player's car.
+## {station, index, at (where the player is in the track), should_be_at, playing}
+func heard() -> Dictionary:
+	var me: Node = main.local_player()
+	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
+	var id := station_of(mine)
+	var on: Dictionary = what_is_on(id) if id != "" else {}
+	return {"station": id, "index": on.get("index", -1), "at": _inside.get_playback_position() if _inside.playing else -1.0,
+		"should_be_at": on.get("at", -1.0), "playing": _inside.playing and not on.is_empty() and _inside.stream == on["stream"]}

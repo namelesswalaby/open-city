@@ -1,0 +1,107 @@
+extends Node
+## Autoload "Modes". Game modes as swappable packages.
+##
+## A mode is a folder inside a mod:  modes/<name>/mode.json  (+ optional mode.gd)
+##     { "name": "Tag", "description": "...", "rules": { "base:player_speed": 1.2 } }
+## Its id is "mod:name". "rules" are rule values the mode sets when it starts.
+##
+## mode.gd extends Node and runs on every player's machine while the mode is on.
+## Use multiplayer.is_server() for logic only the host should run. Optional
+## functions: _mode_start() and _mode_end().
+##
+## Helpers for mode scripts (host only):
+##   Modes.set_state(key, value)   shared with every player; "hud" is shown on screen
+##   Modes.announce(text)          short message on everyone's screen
+
+signal mode_changed(id: String)
+signal state_changed(key: String, value)
+signal announced(text: String)
+
+var available: Dictionary = {}     # "mod:name" -> mode.json contents
+var current_id := ""
+var current: Node
+var state: Dictionary = {}
+
+
+func _ready() -> void:
+	for mod in Mods.mods:
+		var dir: String = str(mod["dir"]).path_join("modes")
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		var folders: Array = Array(DirAccess.get_directories_at(dir))
+		folders.sort()
+		for folder in folders:
+			var def: Dictionary = Mods.read_json(dir.path_join(folder).path_join("mode.json"))
+			if def.is_empty():
+				continue
+			def["dir"] = dir.path_join(folder)
+			available["%s:%s" % [mod["id"], folder]] = def
+	multiplayer.peer_connected.connect(_on_peer_connected)
+
+
+## Host only. Ends the running mode and starts another for everyone.
+func start(id: String) -> bool:
+	if not multiplayer.is_server() or not available.has(id):
+		return false
+	var overrides: Dictionary = available[id].get("rules", {})
+	for rule in overrides:
+		Rules.set_value(rule, overrides[rule])
+	_begin.rpc(id, {})
+	return true
+
+
+func set_state(key: String, value) -> void:
+	if multiplayer.is_server():
+		_set_state.rpc(key, value)
+
+
+func announce(text: String) -> void:
+	if multiplayer.is_server():
+		_announce.rpc(text)
+
+
+func display_name(id: String = current_id) -> String:
+	return str(available.get(id, {}).get("name", id))
+
+
+func _on_peer_connected(peer: int) -> void:
+	if multiplayer.is_server() and current_id != "":
+		_begin.rpc_id(peer, current_id, state)
+
+
+@rpc("authority", "call_local", "reliable")
+func _begin(id: String, initial_state: Dictionary) -> void:
+	if current != null:
+		if current.has_method("_mode_end"):
+			current._mode_end()
+		current.queue_free()
+		current = null
+		Hooks.emit("mode_ended", {"id": current_id})
+	current_id = id
+	state = initial_state.duplicate()
+	var def: Dictionary = available.get(id, {})
+	if def.is_empty():
+		push_warning("Mode '%s' is not installed on this copy." % id)
+	else:
+		var path: String = str(def["dir"]).path_join(str(def.get("script", "mode.gd")))
+		if FileAccess.file_exists(path):
+			var script = load(path)
+			if script != null and script.can_instantiate():
+				current = script.new()
+				current.name = "Mode"
+				add_child(current)
+				if current.has_method("_mode_start"):
+					current._mode_start()
+	mode_changed.emit(id)
+	Hooks.emit("mode_started", {"id": id})
+
+
+@rpc("authority", "call_local", "reliable")
+func _set_state(key: String, value) -> void:
+	state[key] = value
+	state_changed.emit(key, value)
+
+
+@rpc("authority", "call_local", "reliable")
+func _announce(text: String) -> void:
+	announced.emit(text)

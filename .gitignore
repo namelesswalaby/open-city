@@ -1,0 +1,7 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+.test/
+
+# This machine's own notes for Claude (paths, the owner's preferences)
+CLAUDE.local.md

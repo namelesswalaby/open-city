@@ -1,0 +1,1 @@
+{ "name": "Toilet", "shape": "box", "size": [0.46, 0.8, 0.69], "model": "models/toilet.glb", "mass": 30 }

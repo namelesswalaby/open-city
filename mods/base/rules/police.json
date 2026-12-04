@@ -1,0 +1,1 @@
+{ "name": "Police", "type": "float", "default": 1, "min": 0, "max": 3, "step": 0.5, "help": "How hard the police respond to crimes. 0 turns them off." }

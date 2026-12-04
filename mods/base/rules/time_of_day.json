@@ -1,0 +1,1 @@
+{ "name": "Time of day", "type": "float", "default": 13, "min": 0, "max": 24, "step": 0.25, "help": "Hour on a 24-hour clock." }

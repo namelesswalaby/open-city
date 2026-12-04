@@ -1,0 +1,60 @@
+{
+ "roads": false,
+ "road_speed": 9,
+ "pavement_ring": false,
+ "street_mix": false,
+ "paint_reach": 50,
+ "name": "Summit",
+ "rough": 0.0,
+ "ground_color": "#6c6b55",
+ "verge_color": "#6c6b55",
+ "map_color": "#8f8d78",
+ "paint": [
+  { "pos": [ 0, 0, 0 ], "size": [ 44, 0, 44 ], "color": "#7f7d70" },
+  { "pos": [ 0, 0, 33 ], "size": [ 9, 0, 22 ], "color": "#4a4a4d" },
+  { "pos": [ 24, 0, 33 ], "size": [ 30, 0, 12 ], "color": "#4a4a4d" },
+  { "pos": [ 12.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 15.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 18.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 21.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 24.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 27.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 30.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 33.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" },
+  { "pos": [ 36.0, 0, 33 ], "size": [ 0.2, 0, 5.2 ], "color": "#d8d8d0" }
+ ],
+ "buildings": [
+  { "id": "mast", "pos": [ 0, 0, 0 ], "size": [ 7, 42, 7 ], "color": "#9c9a90", "windows": false, "detail": false, "pad": true },
+  { "id": "mast_gallery", "pos": [ 0, 42, 0 ], "size": [ 10.5, 1.2, 10.5 ], "color": "#77756e", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "mast_mid", "pos": [ 0, 43.2, 0 ], "size": [ 4.6, 27, 4.6 ], "color": "#a6a49a", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "mast_gallery2", "pos": [ 0, 70.2, 0 ], "size": [ 7, 1.0, 7 ], "color": "#77756e", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "mast_top", "pos": [ 0, 71.2, 0 ], "size": [ 2.4, 12, 2.4 ], "color": "#b0aea4", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "aerial", "pos": [ 0, 83.2, 0 ], "size": [ 0.7, 9, 0.7 ], "color": "#b5452f", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "aerial2", "pos": [ 0, 92.2, 0 ], "size": [ 0.7, 8, 0.7 ], "color": "#d8d8d0", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "station", "pos": [ -12, 0, 8 ], "size": [ 10, 4.2, 14 ], "color": "#8f8d84", "roof": "flat", "door": "south", "window_spacing": 3.5 },
+  { "id": "generator", "pos": [ 11, 0, 10 ], "size": [ 5, 2.4, 3 ], "color": "#4f5a4a", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "trig", "pos": [ 30, 0, -30 ], "size": [ 0.7, 1.3, 0.7 ], "color": "#c8c6ba", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "dish0", "pos": [ 0.0, 44.2, 4.2 ], "size": [ 2.6, 2.6, 0.5 ], "color": "#d0cec4", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "dish1", "pos": [ 4.2, 44.2, 0.0 ], "size": [ 0.5, 2.6, 2.6 ], "color": "#d0cec4", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "dish2", "pos": [ 0.0, 44.2, -4.2 ], "size": [ 2.6, 2.6, 0.5 ], "color": "#d0cec4", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "dish3", "pos": [ -4.2, 44.2, 0.0 ], "size": [ 0.5, 2.6, 2.6 ], "color": "#d0cec4", "windows": false, "detail": false, "pad": false, "footing": false, "on_map": false },
+  { "id": "fence_n", "pos": [ 0, 0, -22.0 ], "size": [ 44.0, 2.2, 0.12 ], "color": "#565c5c", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "fence_w", "pos": [ -22.0, 0, 0 ], "size": [ 0.12, 2.2, 44.0 ], "color": "#565c5c", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "fence_e", "pos": [ 22.0, 0, 0 ], "size": [ 0.12, 2.2, 44.0 ], "color": "#565c5c", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "fence_sw", "pos": [ -13.25, 0, 22.0 ], "size": [ 17.5, 2.2, 0.12 ], "color": "#565c5c", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "fence_se", "pos": [ 13.25, 0, 22.0 ], "size": [ 17.5, 2.2, 0.12 ], "color": "#565c5c", "windows": false, "detail": false, "pad": false, "on_map": false }
+ ],
+ "street_things": [
+  [ "base:bench", 30, -24, 180 ],
+  [ "base:bench", 34, -30, 270 ],
+  [ "base:sign", 6.5, 40, 0 ],
+  [ "base:bin", 9, 27, 0 ]
+ ],
+ "entities": [
+  { "id": "base:pickup", "pos": [ 15, 0.35, 33 ], "yaw": 0, "color": "#c9c6b8" },
+  { "id": "base:crate", "pos": [ 8, 0.51, 13 ] },
+  { "id": "base:barrel", "pos": [ 14.5, 0.5, 12.5 ] },
+  { "id": "base:cone", "pos": [ 4, 0.3, 24 ] },
+  { "id": "base:cone", "pos": [ -4, 0.3, 24 ] }
+ ]
+}

@@ -1,0 +1,1 @@
+{ "name": "Traffic Cone", "shape": "cylinder", "radius": 0.22, "top_radius": 0.04, "height": 0.7, "color": "#e8641b", "mass": 3 }

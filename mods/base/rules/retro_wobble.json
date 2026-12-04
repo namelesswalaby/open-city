@@ -1,0 +1,1 @@
+{ "name": "Retro wobble", "type": "float", "default": 1, "min": 0, "max": 4, "step": 0.25, "help": "How coarsely corners snap to the picture's dots. 0 means no wobble." }

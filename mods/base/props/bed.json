@@ -1,0 +1,1 @@
+{ "name": "Bed", "shape": "box", "size": [0.95, 0.82, 2.0], "model": "models/bed.glb", "mass": 40 }

@@ -1,0 +1,151 @@
+{
+  "model": "driver",
+  "file": "mods/base/models/driver.glb",
+  "bytes": 22940,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.13,
+  "triangles": 276,
+  "size_m": [
+    0.64,
+    0.744,
+    0.585
+  ],
+  "roles": [
+    "hair",
+    "shirt",
+    "skin",
+    "wheel"
+  ],
+  "notes": "A driver from the waist up in parts: body, head (zero at the eyes), a steering wheel that turns about its own up axis with a hand on each side, and two-piece arms the game bends at the elbow. Zero is the seat point on the car's waist line; faces -Y (the game's +Z).",
+  "parts": [
+    {
+      "name": "body",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "shirt",
+        "skin"
+      ]
+    },
+    {
+      "name": "head",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        -0.1,
+        0.42
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "skin",
+        "hair"
+      ]
+    },
+    {
+      "name": "wheel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        -0.4,
+        0.12
+      ],
+      "lean_deg": -70.0,
+      "triangles": 144,
+      "roles": [
+        "wheel"
+      ]
+    },
+    {
+      "name": "hand_l",
+      "hangs_from": "wheel",
+      "joint_m": [
+        0.15,
+        -0.4,
+        0.12
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "skin"
+      ]
+    },
+    {
+      "name": "upper_l",
+      "hangs_from": null,
+      "joint_m": [
+        0.245,
+        -0.01,
+        0.22
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    },
+    {
+      "name": "fore_l",
+      "hangs_from": null,
+      "joint_m": [
+        0.27,
+        -0.17,
+        0.02
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "skin"
+      ]
+    },
+    {
+      "name": "hand_r",
+      "hangs_from": "wheel",
+      "joint_m": [
+        -0.15,
+        -0.4,
+        0.12
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "skin"
+      ]
+    },
+    {
+      "name": "upper_r",
+      "hangs_from": null,
+      "joint_m": [
+        -0.245,
+        -0.01,
+        0.22
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    },
+    {
+      "name": "fore_r",
+      "hangs_from": null,
+      "joint_m": [
+        -0.27,
+        -0.17,
+        0.02
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "skin"
+      ]
+    }
+  ]
+}

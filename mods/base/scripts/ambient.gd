@@ -1,0 +1,688 @@
+extends Node
+## Ambient life: pedestrians on the pavements and traffic on the roads.
+## This is an ordinary script mod. It reads two rules (base:pedestrians and
+## base:traffic) and keeps that many walkers and cars alive near the players.
+## Set either rule to 0 to switch it off. Only the host runs the logic.
+##
+## Walkers use the pavement loops of the loaded blocks. Cars drive the road grid
+## between blocks, keep right, and pick a new direction at each junction.
+##
+## Drivers are not all alike. Each car is given a driver from a mod's drivers/ folder
+## (see mods/base/drivers/README.md): how fast they go for the road, how they take a
+## corner, whether they stop dead at a stop line or roll up to it, how long they wait.
+## The road says how fast is usual (a block file's "road_speed"), a vehicle file can say
+## it is slower or quicker than most ("traffic_speed"). At a painted stop line cars stop,
+## and cross one at a time in the order they arrived.
+## Stealing a traffic car works: once a player is driving it, it stops being traffic.
+## A car that cannot get past something backs up and goes round it; one that is stuck
+## for good is quietly removed when no player is near.
+
+const CORNER := 4.5             # metres per second through a junction
+const LINE_AT := 11.6           # a stop line is this far from the middle of its junction (painted by core/city.gd)
+const BOX := 9.5                # a car nearer the middle of a junction than this is in it
+const SLOWING := 2.2            # how hard a driver plans to slow, in metres a second each second
+const SLOW_FROM := 22.0         # by this far from the middle of a junction a car is down to cornering speed
+const WAIT_LIMIT := 9.0         # seconds at a stop line before going anyway (something has stopped in the junction)
+const GIVE_WAY_LIMIT := 25.0    # ...and at a give-way line, where the main road can be busy for a while
+const GAP := 3.5                # seconds: a car at a line does not pull out in front of traffic this near that will not stop
+const AMBER_STOP := 3.0         # on amber a driver stops if slowing this hard (metres a second each second) is enough; otherwise carries on
+const ACROSS_LIMIT := 12.0      # seconds a car turning across oncoming traffic waits for a gap before edging out anyway
+const STAY_ON := 3.0            # on a main road, carrying straight on is this many times likelier than each turning
+const DRIVER := {"speed": [1.0, 1.0], "corner": 1.0, "stop": "full", "pause": [0.5, 1.0], "gap": 1.0}     # when no mod has any drivers
+const CAR_NEAR := 45.0          # cars appear at least this far from every player...
+const CAR_FAR := 140.0          # ...and no farther than this from one of them
+const CAR_GONE := 175.0         # cars this far from every player are removed
+const WALKER_NEAR := 28.0       # people appear at least this far from every player (nobody pops up beside you)...
+const WALKER_FAR := 110.0       # ...and no farther than this from one of them
+const WALKER_GONE := 150.0
+const CAR_SPACING := 80.0       # quiet roads stay quiet: at most one car for this many metres of road nearby
+const STUCK_AFTER := 5.0        # seconds not moving before a car backs up and goes round
+const HONK_AFTER := 2.0         # seconds held up by something that is not traffic before a driver may sound the horn
+const GIVE_UP_AFTER := 30.0     # seconds not moving before a car nobody is near is removed
+
+var walkers: Array = []         # [{node, from, age}]
+var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
+var cars: Array = []            # [{node, a, b, from, wait}]
+var stats := {"honks": 0, "walker_moved": 0.0, "car_moved": 0.0, "walkers_seen": 0, "cars_seen": 0, "walker_avg_speed": 0.0, "went_round": 0, "gave_up": 0,
+	"stops": 0, "rolled": 0, "went_anyway": 0, "ran_line": 0, "past_line": 0.0, "drivers": {},
+	"gave_way": 0, "gave_way_stood": 0, "through": 0, "through_slowest": INF, "through_share": 0.0,
+	"lights_green": 0, "lights_amber": 0, "lights_red": 0, "red_stops": 0, "red_wait": 0.0, "red_longest": 0.0, "red_past": 0.0,
+	"across": 0, "across_waited": 0, "across_went_anyway": 0}
+var _at_lights: Dictionary = {}  # cars (nodes) standing at a red light, or in the queue behind one: they are not stuck
+var _queues: Dictionary = {}    # junction -> the cars standing at its stop lines, first come first
+var _crossing: Dictionary = {}  # junction -> the car that has been let across and is still in it
+var _timer := 0.0
+var _warmup := 1.0
+var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
+
+
+func _ready() -> void:
+	Hooks.on("driver_put_out", _took_to_the_street)
+
+
+## A driver put out of their car (core/vehicle.gd) is somebody on foot from then on: once
+## they have stopped running they walk the nearest pavement, and they are put away with
+## everyone else when no player is near.
+func _took_to_the_street(info: Dictionary) -> void:
+	var person: Node = info.get("driver")
+	var main := get_tree().current_scene
+	if person == null or main == null or not multiplayer.is_server():
+		return
+	stats["put_out"] = int(stats.get("put_out", 0)) + 1
+	var best: Array = []
+	var best_i := 0
+	var best_d := INF
+	for loop: Array in main.city.pavement_loops():
+		for i in loop.size():
+			var d: float = (loop[i] - person.global_position).length()
+			if d < best_d:
+				best_d = d
+				best = loop
+				best_i = i
+	if not best.is_empty():
+		person.path = best.duplicate()
+		person.path_i = best_i
+	# Left to themselves they run straight away from where the car was, which, once they
+	# have tumbled on along the road, is down the road in front of whatever is following.
+	# So they make for the nearest pavement on the side they were thrown out on.
+	var car: Node3D = info.get("vehicle")
+	if car != null and person.has_method("make_for"):
+		var side: Vector3 = (person.global_position - car.global_position) * Vector3(1, 0, 1)
+		var kerb = null
+		var kerb_d := INF
+		for loop: Array in main.city.pavement_loops():
+			for i in loop.size():
+				var p: Vector3 = Geometry3D.get_closest_point_to_segment(person.global_position, loop[i], loop[(i + 1) % loop.size()])
+				var to: Vector3 = (p - person.global_position) * Vector3(1, 0, 1)
+				if to.dot(side) > 0.0 and to.length() < kerb_d:
+					kerb_d = to.length()
+					kerb = p
+		if kerb != null and kerb_d < 40.0:
+			person.make_for(kerb)
+			stats["sent_to_the_kerb"] = int(stats.get("sent_to_the_kerb", 0)) + 1
+	on_foot.append(person)
+
+
+func _physics_process(delta: float) -> void:
+	var main := get_tree().current_scene
+	if main == null or not multiplayer.is_server() or not main.get("in_game"):
+		return
+	if _warmup > 0.0:
+		_warmup -= delta
+		return
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = 0.5
+		_keep_population(main)
+	var began := Time.get_ticks_usec()
+	_drive(main, delta)
+	stats["drive_ms"] = float(stats.get("drive_ms", 0.0)) + (Time.get_ticks_usec() - began) / 1000.0      # what the driving costs, for the tests
+	stats["drive_steps"] = int(stats.get("drive_steps", 0)) + 1
+
+
+func _keep_population(main: Node) -> void:
+	var city = main.city
+	var anchors: Array = []
+	for p in main.players.get_children():
+		anchors.append(p.global_position)
+	if anchors.is_empty():
+		return
+
+	# --- walkers ---
+	on_foot = on_foot.filter(func(n): return is_instance_valid(n) and not n.dead)
+	for n in on_foot.duplicate():
+		if _nearest(n.global_position, anchors) > WALKER_GONE:
+			n.queue_free()
+			on_foot.erase(n)
+	walkers = walkers.filter(func(w): return is_instance_valid(w["node"]) and not w["node"].dead)
+	for w in walkers.duplicate():
+		if _nearest(w["node"].global_position, anchors) > WALKER_GONE:
+			w["node"].queue_free()
+			walkers.erase(w)
+	var want_walkers := int(Rules.get_value("base:pedestrians", 0))
+	while walkers.size() > want_walkers:
+		walkers.pop_back()["node"].queue_free()
+	var loops: Array = city.pavement_loops()
+	var kinds := _ids("npc")
+	# A few at a time, more when the streets are far short of the rule (after a fast drive,
+	# or when the rule has just been turned up), so the number is reached in seconds.
+	var short := want_walkers - walkers.size()
+	var batch := 0
+	if short > 0 and not loops.is_empty() and not kinds.is_empty():
+		batch = 12 if _settling > 0 else clampi(ceili(short / 8.0), 1, 6)
+	var near_limit := 10.0 if _settling > 0 else WALKER_NEAR
+	_settling = maxi(0, _settling - 1)
+	stats["walkers_wanted"] = want_walkers
+	for one in batch:
+		for attempt in 8:
+			var route: Array = loops.pick_random().duplicate()
+			if randf() < 0.5:
+				route.reverse()
+			# Each walker keeps its own line on the pavement so they do not share one track.
+			var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
+			route = route.map(func(p): return p + lane)
+			var k := randi() % route.size()
+			var next := (k + 1) % route.size()
+			var at: Vector3 = city.ground(Vector3(1, 0, 1) * route[k].lerp(route[next], randf())) + Vector3.UP * 0.95
+			var d_walker := _nearest(at, anchors)
+			if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
+				continue
+			if near_limit >= WALKER_NEAR:
+				stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
+			var node: Node = main.spawn_entity({"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true})
+			if node:
+				walkers.append({"node": node, "from": at, "age": 0.0})
+			break
+
+	# --- cars ---
+	cars = cars.filter(func(c): return is_instance_valid(c["node"]))
+	for c in cars.duplicate():
+		if _nearest(c["node"].global_position, anchors) > CAR_GONE or not city.is_loaded(city.cell_of(c["node"].global_position)):
+			c["node"].queue_free()
+			cars.erase(c)
+	var want_cars := int(Rules.get_value("base:traffic", 0))
+	while cars.size() > want_cars:
+		cars.pop_back()["node"].queue_free()
+	var segments: Array = city.road_segments_near(anchors, CAR_FAR + city.cell_size * 0.5)
+	var car_kinds := _ids("vehicle")
+	want_cars = mini(want_cars, int(segments.size() * city.cell_size / CAR_SPACING))
+	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
+	if cars.size() < want_cars and not segments.is_empty() and not car_kinds.is_empty():
+		for attempt in 12:
+			var seg: Array = segments.pick_random()
+			var a: Vector2i = seg[0]
+			var b: Vector2i = seg[1]
+			if randf() < 0.5:
+				a = seg[1]
+				b = seg[0]
+			var flat: Vector3 = (city.corner_pos(b) - city.corner_pos(a)) * Vector3(1, 0, 1)
+			var at: Vector3 = city.ground(Vector3(1, 0, 1) * city.corner_pos(a) + flat * randf_range(0.2, 0.8) + _right(flat.normalized()) * city.LANE) + Vector3.UP * 0.5
+			var d := _nearest(at, anchors)
+			if d < CAR_NEAR or d > CAR_FAR or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
+				continue
+			# A vehicle's front is +Z, so look "backwards" along the road.
+			var xform := Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at)
+			var colour := "#" + Color.from_hsv(randf(), randf_range(0.2, 0.7), randf_range(0.4, 0.9)).to_html(false)
+			var node: Node = main.spawn_entity({"id": _pick_kind(car_kinds), "xform": xform, "color": colour, "transient": true})
+			if node:
+				var seen: Dictionary = stats.get("car_kinds", {})      # how many of each kind have been sent out
+				seen[node.def_id] = int(seen.get(node.def_id, 0)) + 1
+				stats["car_kinds"] = seen
+				node.autopilot = true
+				var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0}
+				car.merge(_new_driver(node))
+				cars.append(car)
+			break
+
+	for node in _at_lights.keys():
+		if not is_instance_valid(node):
+			_at_lights.erase(node)
+	# Nobody keeps a place in a queue they have left.
+	for j in _queues.keys():
+		_queues[j] = _queues[j].filter(func(c): return is_instance_valid(c["node"]) and c["line"] == "held" and c["b"] == j)
+		if _queues[j].is_empty():
+			_queues.erase(j)
+
+	stats["walkers_seen"] = maxi(stats["walkers_seen"], walkers.size())
+	stats["cars_seen"] = maxi(stats["cars_seen"], cars.size())
+	var total := 0.0
+	for w in walkers:
+		stats["walker_moved"] = maxf(stats["walker_moved"], w["node"].global_position.distance_to(w["from"]))
+		total += w["node"].walked / maxf(0.001, w["age"])
+		w["age"] += 0.5
+	stats["walker_avg_speed"] = total / maxf(1.0, walkers.size())
+	for c in cars:
+		stats["car_moved"] = maxf(stats["car_moved"], c["node"].global_position.distance_to(c["from"]))
+
+
+func _drive(main: Node, delta: float) -> void:
+	var city = main.city
+	var all_cars: Array = get_tree().get_nodes_in_group("vehicles")
+	for c in cars.duplicate():
+		var v = c["node"]
+		if not is_instance_valid(v):
+			cars.erase(c)
+			continue
+		if v.wrecked:                 # a wreck is no longer traffic; it stays until its block is put away
+			cars.erase(c)
+			continue
+		if v.driver_id != 0:          # a player took it: it is their car now
+			v.autopilot = false
+			v.set_meta("data", {"id": v.def_id, "xform": v.transform})    # no longer passing traffic
+			Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
+			cars.erase(c)
+			continue
+		# Steer for a point a little way ahead in its own lane, not for the far junction:
+		# aiming at the junction made a turning car cut across the oncoming lane.
+		var from: Vector3 = city.corner_pos(c["a"])
+		var span: Vector3 = (city.corner_pos(c["b"]) - from) * Vector3(1, 0, 1)
+		var dir: Vector3 = span.normalized()
+		var done: float = ((v.global_position - from) * Vector3(1, 0, 1)).dot(dir)      # metres along this road
+		var dist: float = span.length() - done                                          # metres to the junction ahead
+		c["dodge"] = maxf(0.0, c["dodge"] - delta)
+		var lane: float = city.LANE + (c["side"] * 3.4 if c["dodge"] > 0.0 else 0.0)
+		var target: Vector3 = from + dir * clampf(done + 10.0, 7.0, span.length()) + _right(dir) * lane
+		var local: Vector3 = v.global_transform.affine_inverse() * Vector3(target.x, v.global_position.y, target.z)
+		# Out of the junction it was let across: the next car may go.
+		if c["in"] != null and c["a"] == c["in"] and done > BOX + c["half"]:
+			if _crossing.has(c["in"]) and is_same(_crossing[c["in"]], c):
+				_crossing.erase(c["in"])
+			c["in"] = null
+		if dist < 9.0:                # at the junction: on to the road it chose on the way here, and choose the one after
+			if c.get("through", false):       # it had the right of way and went straight on: how fast?
+				stats["through"] += 1
+				stats["through_slowest"] = minf(stats["through_slowest"], v.linear_velocity.length())
+				stats["through_share"] += v.linear_velocity.length() / maxf(0.1, city.road_speed(c["a"], c["b"]) * c["speed"])
+			var onward: Vector2i = c["next"]
+			c["came"] = c["a"]            # (the tests ask which way a car in a junction came from)
+			c["a"] = c["b"]
+			c["b"] = onward
+			c["next"] = _pick_next(city, c["a"], c["b"])
+			c["line"] = ""
+			c["through"] = false
+			c["over"] = false
+			c["stopping"] = false
+			c["gave_way_stopping"] = false
+			c["amber_go"] = false
+			c["across_seen"] = false
+			c["across_waited"] = false
+			continue
+		var angle := atan2(local.x, local.z)      # positive = target is to the left
+		var speed: float = v.linear_velocity.length()
+		# Not moving for a while: back up, then go round, one side and then the other.
+		# Behind another traffic car going the same way, it simply queues: only the car at
+		# the front of a queue tries to get round whatever is stopping it.
+		var thing: Object = _ahead(v, speed * c["gap"], city)
+		var queued: bool = thing != null and thing.get("autopilot") == true and not thing.wrecked and thing.global_basis.z.dot(v.global_basis.z) > 0.5
+		# How fast for this road, this driver and this car; slowing in good time for the junction.
+		var cruise: float = city.road_speed(c["a"], c["b"]) * c["speed"]
+		var corner: float = CORNER * c["corner"]
+		# Going straight on where it has the right of way (or the road simply carries on),
+		# a car keeps its speed. Otherwise it is down to cornering speed by the junction.
+		var straight: bool = c["next"] - c["b"] == c["b"] - c["a"]
+		var kind: String = city.line_at(c["a"], c["b"])
+		if kind != "light" and (c["back"] > 0.0 or c["dodge"] > 0.0):
+			kind = ""                 # going round something, a car forgets its place at a line (but never a red light)
+		# A traffic light: stop at the line on red. On amber, stop if there is room to;
+		# a car too near to stop carries on. On green it is as if there were no line, and
+		# a car going straight on keeps its speed.
+		var hold := false
+		var stop_for := INF           # metres from the car's nose to a line it must stop at
+		var waiting := false          # standing at a red light, or queued behind a car that is
+		var shows := ""
+		if kind == "light":
+			shows = city.light_for(c["a"], c["b"])
+			var nose: float = dist - LINE_AT - c["half"]
+			if c["line"] == "held":
+				c["held"] += delta
+				c["past"] = maxf(c["past"], -nose)
+				c["held_top"] = maxf(c.get("held_top", 0.0), speed)
+				if v.get("_bumped") != null and int(v._bumped) > 0:
+					c["held_touched"] = true
+				waiting = true
+				if shows == "green":
+					c["pause"] -= delta           # a moment to notice, then away
+					if c["pause"] <= 0.0:
+						c["line"] = "go"
+						c["wait"] = 0.0
+						stats["red_wait"] += c["held"]
+						stats["red_longest"] = maxf(stats["red_longest"], c["held"])
+						var crept: float = c["past"] - c.get("past_first", c["past"])
+						if crept > float(stats.get("red_crept", 0.0)):
+							stats["red_crept"] = crept
+							stats["red_crept_who"] = "a %s that first stood %.2f m %s the line, at up to %.2f m/s, touched by something: %s" % [
+								v.def_id, absf(c.get("past_first", 0.0)), "past" if c.get("past_first", 0.0) > 0.0 else "short of", c.get("held_top", 0.0), c.get("held_touched", false)]
+						if c["past"] > stats["red_past"]:
+							stats["red_past"] = c["past"]
+							stats["red_worst"] = "%s in a %s, began to stop %s; stood %.2f m past the line, was %.2f m past when let go, and moved at up to %.2f m/s while standing (something touched it then: %s; giving way to cross traffic as it stopped: %s)" % [
+								c["driver"], v.def_id, c.get("stop_from", "?"), c.get("past_first", 0.0), c["past"], c.get("held_top", 0.0), c.get("held_touched", false), c.get("gave_way_stopping", false)]
+				if c["line"] == "held":
+					hold = true
+			elif not c.get("over", false):
+				if c["line"] == "go" and shows != "green" and nose > 0.5:
+					c["line"] = ""                # let go, but the green ran out before it got over the line
+				# The choice made on amber is kept: a car that began to stop does not change its
+				# mind a metre short, and one that carried on does not stand on its brakes.
+				var was_stopping: bool = c.get("stopping", false)
+				var must: bool = c["line"] == "" and shows != "green"
+				if must and not was_stopping:
+					if shows == "amber":
+						must = nose > speed * speed / (2.0 * AMBER_STOP) + 2.0 and not c.get("amber_go", false)
+						c["amber_go"] = not must
+					else:
+						must = nose > speed * speed / (2.0 * 3.5) + 1.0     # red, and no room left to stop even braking hard: through it goes
+				if shows == "green":
+					c["amber_go"] = false
+				# (A car that was already stopping and has slid a little past the line still stops.)
+				if nose < (-1.5 if must and was_stopping else 0.0):      # the nose is over the line: what was showing?
+					c["over"] = true
+					stats["lights_" + shows] += 1
+					if shows == "red":
+						stats["red_runs"] = stats.get("red_runs", []) + ["%s>%s at %.1f m/s, was stopping: %s" % [c["a"], c["b"], speed, c.get("stopping", false)]]
+				elif must:
+					stop_for = nose
+					if nose < 2.0 and speed < 0.5:
+						c["line"] = "held"
+						c["held"] = 0.0
+						c["past"] = -nose
+						c["past_first"] = -nose
+						stats["red_short_sum"] = float(stats.get("red_short_sum", 0.0)) + nose
+						c["held_top"] = 0.0
+						c["held_touched"] = false
+						c["pause"] = randf_range(0.2, 0.9)
+						stats["red_stops"] += 1
+						hold = true
+						waiting = true
+		var lit_go: bool = kind == "light" and stop_for == INF and not hold
+		var through: bool = straight and (lit_go if kind == "light" else city.right_of_way(c["a"], c["b"]))
+		c["through"] = through
+		var want: float = cruise if through else minf(cruise, sqrt(corner * corner + 2.0 * SLOWING * maxf(0.0, dist - SLOW_FROM)))
+		if absf(angle) >= 0.3:
+			want = minf(want, corner)
+		if stop_for < INF and not c.get("stopping", false):
+			c["stop_from"] = "%.1f m from the line at %.1f m/s on %s" % [stop_for, speed, shows]
+		c["stopping"] = stop_for < INF
+		if stop_for < INF:            # (aiming a good metre short: a car is still rolling a little when its plan says stop)
+			want = minf(want, sqrt(2.0 * SLOWING * maxf(0.0, stop_for - 1.3 - 0.08 * speed)))
+		if queued and _at_lights.has(thing):
+			waiting = true
+		if waiting:
+			_at_lights[v] = true
+		else:
+			_at_lights.erase(v)
+		# A line across the lane: come up to it and cross when it is this car's turn. At a
+		# stop line every driver stands (or rolls, if that is the driver); at a give-way
+		# line nobody need stand if the way is clear.
+		var lined: bool = kind != "" and kind != "light"
+		var rolls: bool = c["roll"] or kind == "give_way"
+		if lined and c["line"] != "go":
+			var j: Vector2i = c["b"]
+			var to_line: float = dist - LINE_AT - c["half"]        # from the car's nose to the line
+			if c["line"] == "":
+				var creep: float = 2.5 if rolls else 0.0           # a driver who rolls arrives still moving
+				want = minf(want, sqrt(creep * creep + 2.0 * SLOWING * maxf(0.0, to_line - 0.5 - 0.08 * speed)))      # (a fast car plans a little short: brakes take a moment to bite)
+				if to_line < 2.0 and speed < (3.5 if rolls else 0.5):
+					c["line"] = "held"
+					c["held"] = 0.0
+					c["stood"] = false
+					c["past"] = -INF
+					c["pause"] = 0.0 if rolls else randf_range(float(c["pause_range"][0]), float(c["pause_range"][1]))
+					if not _queues.has(j):
+						_queues[j] = []
+					_queues[j].append(c)
+			if c["line"] == "held":
+				c["held"] += delta
+				c["past"] = maxf(c["past"], -to_line)
+				if speed < 0.3:
+					c["stood"] = true
+				var queue: Array = _queues.get(j, [])
+				var turn: bool = (queue.is_empty() or is_same(queue[0], c)) and _junction_free(j, v, all_cars, city)
+				if (turn and c["held"] >= c["pause"]) or c["held"] > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT):
+					if not turn:
+						stats["went_anyway"] += 1
+					if kind == "give_way":
+						stats["gave_way"] += 1
+						if c["stood"]:
+							stats["gave_way_stood"] += 1
+					else:
+						stats["stops" if c["stood"] else "rolled"] += 1
+					if not c["stood"] and not rolls:
+						stats["ran_line"] += 1          # a driver who should have stood went without standing
+					stats["past_line"] = maxf(stats["past_line"], c["past"])
+					for n in queue.size():
+						if is_same(queue[n], c):
+							queue.remove_at(n)
+							break
+					c["line"] = "go"
+					c["in"] = j
+					_crossing[j] = c
+					c["wait"] = 0.0
+				else:
+					hold = true
+		c["still"] = c["still"] + delta * (0.2 if queued else 1.0) if speed < 0.5 and c["back"] <= 0.0 and not hold and not waiting else 0.0
+		c["idle"] = c["idle"] + delta if speed < 0.5 and not hold and not waiting else 0.0
+		if c["idle"] > GIVE_UP_AFTER:
+			var near := INF
+			for p in main.players.get_children():
+				near = minf(near, p.global_position.distance_to(v.global_position))
+			if near > 40.0:
+				stats["gave_up"] += 1
+				v.queue_free()
+				cars.erase(c)
+				continue
+		if c["still"] > STUCK_AFTER:
+			c["still"] = 0.0
+			c["wait"] = 0.0
+			c["back"] = randf_range(1.2, 2.4)       # not all the same, or two cars dodge each other in step for ever
+			c["dodge"] = 6.0
+			c["side"] = -c["side"]
+			stats["went_round"] += 1
+		if c["back"] > 0.0:
+			c["back"] -= delta
+			v.in_steer = 0.8 * c["side"]
+			v.in_throttle = -1.0
+			v.in_brake = 0.0
+			continue
+		v.in_steer = clampf(angle * 1.6, -1.0, 1.0)
+		if hold:
+			v.in_throttle = 0.0
+			v.in_brake = 1.0
+			continue
+		# Give way: where there is no line, do not drive into a junction another car is
+		# already crossing. Traffic going straight along this same road, either way, is not
+		# crossing anything: two cars pass each other on a main road without braking.
+		# A car turning across the oncoming lane (traffic keeps right, so a left turn) waits
+		# for oncoming traffic too: what is in the junction, and what will be in a moment.
+		var junction: Vector3 = city.corner_pos(c["b"])
+		var crossing := false
+		var patience := 4.0
+		if dist > 12.0 and dist < maxf(22.0, 13.0 + speed * 1.6) and not lined:
+			var my_way: Vector2i = c["b"] - c["a"]
+			var next_way: Vector2i = c["next"] - c["b"]
+			var across: bool = not straight and my_way.x * next_way.y - my_way.y * next_way.x <= 0
+			var passing: Dictionary = {}          # traffic that is only going along this road
+			for o in cars:
+				if is_same(o, c):
+					continue
+				var way: Vector2i = o["b"] - o["a"]
+				var onward = o.get("next")
+				if (way == my_way or (way == -my_way and not across)) and (o["a"] == c["b"] or (o["b"] == c["b"] and onward != null and onward - o["b"] == way)):
+					passing[o["node"]] = true
+				elif across and way == -my_way and o["b"] == c["b"] and o["line"] != "held" and is_instance_valid(o["node"]):
+					# Oncoming, not yet in the junction. One turning across my road the other way is no trouble.
+					var its_turn: Vector2i = (onward - o["b"]) if onward != null else way
+					var turns_across: bool = its_turn != way and way.x * its_turn.y - way.y * its_turn.x <= 0
+					var pace: float = o["node"].linear_velocity.length()
+					if not turns_across and pace > 1.0 and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < BOX + pace * GAP:
+						crossing = true
+			for other in all_cars:
+				if other != v and is_instance_valid(other) and not passing.has(other) and Vector2(other.global_position.x - junction.x, other.global_position.z - junction.z).length() < 9.5 and other.linear_velocity.length() > 0.5:
+					crossing = true
+			if across:
+				patience = ACROSS_LIMIT
+				if not c.get("across_seen", false):
+					c["across_seen"] = true
+					stats["across"] += 1
+				if crossing and not c.get("across_waited", false):
+					c["across_waited"] = true
+					stats["across_waited"] += 1
+				if crossing and c["wait"] >= patience and c["wait"] - delta < patience:
+					stats["across_went_anyway"] += 1
+		if (crossing or thing != null) and (c["wait"] < patience or queued) and c["dodge"] <= 0.0:
+			c["wait"] += delta        # wait for the road to clear, but not forever
+			if thing != null and not queued and c["wait"] >= HONK_AFTER and c["wait"] - delta < HONK_AFTER and randf() < 0.6 and bool(Rules.get_value("base:traffic_horns", true)):
+				v.honk_for(randf_range(0.25, 0.7))
+				stats["honks"] += 1
+			v.in_throttle = 0.0
+			v.in_brake = 1.0
+			if thing == null and dist > 13.5:       # nothing in the way yet: ease down to stop short of the junction, so nobody behind is caught out
+				v.in_brake = clampf((speed - sqrt(2.0 * 3.0 * (dist - 13.0)) + 0.3) * 0.8, 0.0, 1.0)
+				# A red light as well: its line comes first. (Easing down to 13 m from the middle
+				# puts a long vehicle's nose a metre over the line, which is 11.6 m from it.)
+				if c["stopping"]:
+					c["gave_way_stopping"] = true
+					v.in_brake = maxf(v.in_brake, 1.0 if want < 0.2 else clampf((speed - want) * 1.5, 0.0, 1.0))
+		else:
+			if speed > 1.0:
+				c["wait"] = 0.0
+			v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
+			v.in_brake = 1.0 if want < 0.2 else clampf((speed - want - 0.4) * 0.6, 0.0, 1.0)
+			if c["stopping"] and want >= 0.2:       # coming up to a red light: keep to the plan closely, so the stop is at the line
+				v.in_brake = clampf((speed - want) * 1.5, 0.0, 1.0)
+
+
+## A driver for a new traffic car: one of the drivers/ files, commoner ones oftener, and
+## what follows from it for this car. (Merged into the car's entry in `cars`.)
+func _new_driver(v: Node) -> Dictionary:
+	var all: Dictionary = Mods.data("drivers")
+	var id := ""
+	var total := 0.0
+	for d in all:
+		total += maxf(0.0, float(all[d].get("share", 1.0)))
+	var roll := randf() * total
+	for d in all:
+		roll -= maxf(0.0, float(all[d].get("share", 1.0)))
+		if roll <= 0.0:
+			id = d
+			break
+	var driver: Dictionary = DRIVER.duplicate()
+	driver.merge(all.get(id, {}), true)
+	var tally: Dictionary = stats["drivers"]
+	tally[id] = int(tally.get(id, 0)) + 1
+	var def: Dictionary = Mods.defs.get(v.def_id, {})
+	var body: Array = def.get("body", [1.8, 0.6, 4.4])
+	var between: Array = driver["speed"]
+	return {
+		"driver": id,
+		"speed": randf_range(float(between[0]), float(between[1])) * float(def.get("traffic_speed", 1.0)),
+		"corner": float(driver["corner"]),
+		"roll": str(driver["stop"]) == "roll",
+		"pause_range": driver["pause"],
+		"gap": float(driver["gap"]),
+		"half": float(body[2]) * 0.5,      # from the middle of the car to its nose
+		"line": "",                        # at a stop line: "" coming up to it, "held" standing at it, "go" let across
+		"in": null,                        # the junction it has been let across and has not yet left
+		"held": 0.0, "pause": 0.0, "stood": false, "past": 0.0,
+	}
+
+
+## Which road a car takes after the one it is on (from a into b): any way out of b but
+## back the way it came, unless that is the only way. On a main road, carrying straight on
+## along it is likelier than turning off.
+func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
+	var options: Array = city.roads.get(b, []).filter(func(n): return n != a)
+	if options.is_empty():
+		return a
+	var rank: int = city.road_rank(a, b)
+	var total := 0.0
+	var weights: Array = []
+	for n in options:
+		var w := STAY_ON if rank > 0 and n - b == b - a and city.road_rank(b, n) >= rank else 1.0
+		weights.append(w)
+		total += w
+	var roll := randf() * total
+	for i in options.size():
+		roll -= weights[i]
+		if roll <= 0.0:
+			return options[i]
+	return options[-1]
+
+
+## Is a junction clear for the next car at its lines? Not while the last car let across
+## is still in it, nor while anything else is moving through it, nor while something that
+## will not stop is a few seconds away: traffic on a road with no line of its own (or one
+## standing at the junction's mouth, waiting to turn across the road), or a player's car
+## heading in at speed.
+func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node) -> bool:
+	var mid: Vector3 = city.corner_pos(j)
+	if _crossing.has(j):
+		var other: Dictionary = _crossing[j]
+		var node = other["node"]
+		if is_instance_valid(node) and node != me and other["in"] == j and not node.wrecked and node.driver_id == 0 \
+				and Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z).length() < LINE_AT + 6.0:
+			return false
+		_crossing.erase(j)
+	for other in all_cars:
+		if other != me and is_instance_valid(other) and other.linear_velocity.length() > 0.5 \
+				and Vector2(other.global_position.x - mid.x, other.global_position.z - mid.z).length() < BOX:
+			return false
+	for o in cars:                        # traffic coming in along a road with no line: it will not stop
+		var node = o["node"]
+		if not is_instance_valid(node) or node == me or o["b"] != j or city.line_at(o["a"], j) != "":
+			continue
+		var pace: float = node.linear_velocity.length()
+		var off: float = Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z).length()
+		if off < BOX + maxf(pace, 3.6) * GAP:      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
+			return false
+	for other in all_cars:                # a car somebody is driving, heading this way
+		if other == me or not is_instance_valid(other) or other.get("autopilot") == true:
+			continue
+		var going: Vector3 = other.linear_velocity * Vector3(1, 0, 1)
+		var to: Vector3 = (mid - other.global_position) * Vector3(1, 0, 1)
+		if going.length() > 3.0 and to.length() < BOX + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
+			return false
+	return true
+
+
+## The right-hand side of a direction of travel.
+func _right(dir: Vector3) -> Vector3:
+	return dir.cross(Vector3.UP)
+
+
+func _nearest(at: Vector3, anchors: Array) -> float:
+	var best := INF
+	for a in anchors:
+		best = minf(best, a.distance_to(at))
+	return best
+
+
+## What is in the road just ahead of this car (null if nothing). The road itself
+## rising ahead at the foot of a hill does not count.
+func _ahead(v: Node3D, speed: float, city: Node) -> Object:
+	# Look along the road, not along the car: at the top of a hill a car points at the sky,
+	# and at the start of a drop it looks clean over whatever is below. Two straight looks,
+	# each hugging the ground, follow a crest or a dip well enough.
+	var forward: Vector3 = (v.global_basis.z * Vector3(1, 0, 1)).normalized()
+	var reach := maxf(4.0, speed * 1.1)
+	var space := v.get_world_3d().direct_space_state
+	var from: Vector3 = v.global_position + forward * 2.4
+	from.y = city.height(from.x, from.z) + 0.7
+	for part in 2:
+		var to: Vector3 = v.global_position + forward * (2.4 + reach * (part + 1) * 0.5)
+		to.y = city.height(to.x, to.z) + 0.7
+		var q := PhysicsRayQueryParameters3D.create(from, to)
+		q.exclude = [v.get_rid()]
+		var hit: Dictionary = space.intersect_ray(q)
+		if not hit.is_empty() and hit["normal"].y <= 0.7:
+			return hit["collider"]
+		from = to
+	return null
+
+
+func _space_is_clear(at: Vector3, radius: float) -> bool:
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v.global_position.distance_to(at) < radius:
+			return false
+	return true
+
+
+## One of these kinds at random. A vehicle file's "traffic_share" makes it commoner or
+## rarer than the rest (1 if it does not say; 0.5 is half as common).
+func _pick_kind(kinds: Array) -> String:
+	var total := 0.0
+	for id in kinds:
+		total += maxf(0.0, float(Mods.defs[id].get("traffic_share", 1.0)))
+	var roll := randf() * total
+	for id in kinds:
+		roll -= maxf(0.0, float(Mods.defs[id].get("traffic_share", 1.0)))
+		if roll <= 0.0:
+			return id
+	return kinds[-1]
+
+
+func _ids(kind: String) -> Array:
+	var out: Array = []
+	for id in Mods.defs:
+		if Mods.defs[id]["kind"] == kind and not Mods.defs[id].get("no_ambient", false):
+			out.append(id)
+	return out

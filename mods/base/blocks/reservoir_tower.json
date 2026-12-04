@@ -1,0 +1,29 @@
+{
+ "roads": false,
+ "road_speed": 11,
+ "pavement_ring": false,
+ "street_mix": false,
+ "paint_reach": 50,
+ "rough": 0.0,
+ "nav": false,
+ "ground_color": "#77735f",
+ "verge_color": "#77735f",
+ "map_color": "#77735f",
+ "name": "Reservoir, the draw-off tower",
+ "paint": [
+  { "pos": [ 0, 0, 34 ], "size": [ 100, 0, 16 ], "color": "#8a887c" }
+ ],
+ "buildings": [
+  { "id": "parapet_w", "pos": [ -26.5, 0, 42.4 ], "size": [ 47, 1.0, 0.5 ], "color": "#9c9a90", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "parapet_e", "pos": [ 26.5, 0, 42.4 ], "size": [ 47, 1.0, 0.5 ], "color": "#9c9a90", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "tower", "pos": [ 0, -3.0, 6.0 ], "size": [ 7, 17.88, 7 ], "color": "#9c9a90", "windows": false, "detail": false, "pad": true },
+  { "id": "tower_cap", "pos": [ 0, 14.88, 6.0 ], "size": [ 8.2, 0.5, 8.2 ], "color": "#6f6d66", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "tower_house", "pos": [ 0, 15.38, 6.0 ], "size": [ 4.5, 2.6, 4.5 ], "color": "#8a4a3a", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "bridge", "pos": [ 0, 3.18, 25.4 ], "size": [ 2.4, 0.4, 32.8 ], "color": "#8f8d84", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "bridge_rail_w", "pos": [ -1.15, 3.58, 25.4 ], "size": [ 0.1, 1.05, 32.8 ], "color": "#3f4a4f", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "bridge_rail_e", "pos": [ 1.15, 3.58, 25.4 ], "size": [ 0.1, 1.05, 32.8 ], "color": "#3f4a4f", "windows": false, "detail": false, "pad": false, "on_map": false, "footing": false },
+  { "id": "bridge_step", "pos": [ 0, -0.6, 42.3 ], "size": [ 2.4, 0.82, 1.4 ], "color": "#8f8d84", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "pier0", "pos": [ 0, -2.0, 19.93 ], "size": [ 1.2, 6.66, 1.2 ], "color": "#9c9a90", "windows": false, "detail": false, "pad": false, "on_map": false },
+  { "id": "pier1", "pos": [ 0, -2.0, 30.87 ], "size": [ 1.2, 3.7, 1.2 ], "color": "#9c9a90", "windows": false, "detail": false, "pad": false, "on_map": false }
+ ]
+}

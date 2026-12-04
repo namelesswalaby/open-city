@@ -1,0 +1,43 @@
+{
+  "model": "hydrant",
+  "file": "mods/base/models/hydrant.glb",
+  "bytes": 8068,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.01,
+  "triangles": 104,
+  "size_m": [
+    0.4,
+    0.37,
+    0.89
+  ],
+  "roles": [
+    "band",
+    "bin",
+    "box",
+    "dark",
+    "glass",
+    "hydrant",
+    "label",
+    "metal",
+    "sign",
+    "wood"
+  ],
+  "notes": "Hydrant, 0.74 m. Five sides, two small outlets and a capped one at the front.",
+  "parts": [
+    {
+      "name": "hydrant",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 104,
+      "roles": [
+        "hydrant",
+        "band"
+      ]
+    }
+  ]
+}

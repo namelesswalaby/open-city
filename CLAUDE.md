@@ -1,0 +1,89 @@
+# Open City: notes for Claude
+
+An open-source, open-world crime sandbox in Godot 4.7: a PS2-era crime city crossed with a
+physics toybox. Read these first, in this order:
+
+1. `DEVLOG.md`: the build log. Its **last sections are the source of truth**: "walaby's
+   direction", "Questions for walaby", "The bar, and what is missing against it", "Towards
+   a release", and "Backlog (in order)". The newest iteration entry sits just above
+   "walaby's direction".
+2. `CONTRIBUTING.md`: where things are, the rules the code keeps, every test command.
+3. `CLAUDE.local.md`, if it exists: this machine's paths (Godot, Blender, the design doc)
+   and the owner's working preferences. It is not in the repository.
+
+## What the game is (settled by the owner)
+
+- A sandbox, not a simulation. Never a recreation of a specific existing game: no names,
+  characters, maps, art or music from one. The content is original.
+- Fully open source and redistributable. No downloaded asset packs: models are built by
+  the Blender scripts in `art/`, sounds are made for it. Nothing reads another game's files.
+- Interiors are seamless: you walk in through the door, no loading screen, no teleport.
+- Easy to mod: the base game is itself a mod (`mods/base/`), content is data files.
+- **The bar on mechanics:** no lower than the best PS2-era crime sandbox, plus gore, severed
+  limbs and ragdoll physics. It is a floor for how well things work, not a brief to copy.
+  When judging whether a mechanic is done, compare it with that bar and say plainly in the
+  DEVLOG where it falls short.
+
+## Rules the code keeps
+
+- No `class_name`. Scripts find each other with `const X := preload("res://core/x.gd")`.
+- The host decides. Guests send requests, predict their own body, car and aircraft, and
+  are put right by the host.
+- Content is data: a number or colour that describes one car, block or weapon belongs in
+  its file in `mods/base/`, not in a script.
+- The city is built at run time from `mods/base/maps/city.json`, which is written by
+  `python tools/make_map.py`. Most block files are written by `tools/make_*.py` too:
+  change the script and run it, do not hand-edit its output.
+- **Blocks are becoming real Godot scenes** (the owner's decision, 2026-12-04): a block is
+  `mods/base/blocks/<name>.tscn`, assembled in the editor from models built in Blender
+  (`art/`), and it wins over a data file of the same name. The police station is the first.
+  New blocks are made as scenes; a converted block's data file is deleted and its
+  generator skips it. `core/block_scene.gd` and `core/blocks/block.gd` say how.
+
+## Hard rules for working here
+
+- **No git commands.** The owner makes the commits. Nothing is pushed or published
+  anywhere until he says so.
+- **Never stop Godot by its program name.** The owner's editor is the same program with
+  this project open. Stop only a copy you started yourself, by its process id, and put a
+  time limit on every run.
+- **Before starting the game, check that no other copy is running** (the owner may be
+  playing, from the editor or from a build in `.test/build/`). If one is, edit and
+  parse-check only, and log the tests as owed.
+- Do not edit `core/` or `mods/` while a test run is in flight.
+- Run the load check on its own after every script change, before anything long:
+  `godot --headless --path . -- --host --dump=8` must print 241 `DUMP` lines and no
+  `ERROR` or `Parse Error`.
+- Files changed while the editor is open make it ask to reload. That is expected.
+- Treat the owner's name, mail address and folders as private: never in a request to an
+  outside service, never in a file that will be published (`tools/fresh.ps1` checks).
+
+## Testing
+
+The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
+
+- Every new system gets checks: in `_autotest()` / `_checks()` in `core/main.gd` (the
+  host's half of `tools/test.ps1`) or a tool of its own in `tools/` that ends with a
+  `NAME: PASS` or `FAIL` line.
+- **Make the testing better as the work goes on, not only bigger** (the owner asked for
+  this on 2026-12-04):
+  - when a run fails, find out why before running it again; a rerun that passes explains
+    nothing;
+  - a timing check that fails on a slow machine is still a finding: read the `STALL` and
+    `LINK` lines, and say whether the machine or the game was slow;
+  - before trusting a new check, show that it can fail (break the thing it guards once);
+  - if an old check has to change for new content, say so in the DEVLOG, and say whether
+    it got stricter or looser;
+  - test what a guest sees, not only the host;
+  - do not let "not verified" lists grow quietly: rerun what a change could have touched.
+- Report faithfully. A DEVLOG entry lists what changed, what was verified (with numbers),
+  what was **not** verified, and the updated backlog.
+
+## The DEVLOG
+
+- New entries go just above the line `## walaby's direction (2026-12-02, before bed, and while watching)`.
+- The heading carries the date **and the time, read from the clock** when the entry is
+  written (`## Iteration N (YYYY-MM-DD HH:MM): title`). Never a made-up time.
+- When the owner says something that steers the project, quote it under "walaby's
+  direction" with the date. When something needs his decision, put it under "Questions
+  for walaby" with the default that will be taken if he says nothing.

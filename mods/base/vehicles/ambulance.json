@@ -1,0 +1,70 @@
+{
+  "name": "Ambulance",
+  "color": "#e9e6dc",
+  "mass": 1700,
+  "health": 400,
+  "engine_force": 3700,
+  "brake": 45,
+  "max_steer": 0.46,
+  "grip": 2.4,
+  "suspension_stiffness": 66,
+  "body": [
+    1.9,
+    0.8,
+    4.9
+  ],
+  "cabin": [
+    1.9,
+    1.05,
+    3.95
+  ],
+  "cabin_at": -0.47,
+  "wheel_radius": 0.37,
+  "wheel_base": 3.2,
+  "track": 1.7,
+  "sounds": "base:car",
+  "sound_pitch": 0.9,
+  "horn_pitch": 0.89,
+  "figure": "base:van",
+  "crash_from": 3.5,
+  "crash_damage": 14,
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.42,
+      1.25,
+      0.66
+    ],
+    "looks": "base:pedestrian"
+  },
+  "roof_color": "#e9e6dc",
+  "no_ambient": true,
+  "lights": [
+    {
+      "pos": [
+        -0.5,
+        2.18,
+        1.2
+      ],
+      "size": [
+        0.45,
+        0.14,
+        0.25
+      ],
+      "color": "#ff2020"
+    },
+    {
+      "pos": [
+        0.5,
+        2.18,
+        1.2
+      ],
+      "size": [
+        0.45,
+        0.14,
+        0.25
+      ],
+      "color": "#ff2020"
+    }
+  ]
+}

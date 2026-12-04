@@ -1,0 +1,131 @@
+extends Node
+## Development tool: sit in a car and listen to every station in turn.
+##     -- --host --radio            four seconds of each station, then off, then quit
+##     -- --host --radio=20         twenty seconds of each
+## With a window you hear it. Either way it prints, for each station: what was on, how
+## far the player was from where the broadcast was, and the loudest the "Radio" bus got
+## (so "is anything coming out?" has an answer without ears).
+## Then it checks one track ending and the next starting, and another car's radio heard
+## from the street. Ends with RADIO: PASS or FAIL.
+
+var main: Node
+var each := 4.0
+var failed := 0
+
+
+func run(m: Node) -> void:
+	main = m
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	await _wait(1.0)
+	var me: Node3D = main.local_player()
+	var radio: Node = main.radio
+	var at: Vector3 = main.ground(Vector3(me.global_position.x + 4.0, 0.6, me.global_position.z))      # (main.ground adds the ground's height)
+	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(), at))
+	await _wait(1.0)
+	var car: Node3D = main.find_entity("base:sedan", at, 3.0)
+	if car == null:
+		print("RADIO FAIL: no car")
+		print("RADIO: FAIL")
+		get_tree().quit()
+		return
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	await _wait(1.0)
+	_say(me.vehicle == car and radio.stations.has(car.radio), "in the car, and its radio came on (%s)" % car.radio)
+	print("RADIO %d stations on the dial: %s" % [radio.dial.size(), ", ".join(radio.dial.map(func(id): return "%s (%.1f)" % [radio.stations[id]["name"], radio.stations[id]["dial"]]))])
+	var bus := AudioServer.get_bus_index("Radio")
+	for id: String in radio.dial + [""]:
+		radio.ask(car, id)
+		var loudest := -200.0
+		var worst_off := 0.0
+		var on: Dictionary = {}
+		var t := 0.0
+		while t < each:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			if t < 0.6:           # (give the files time to be read, the first time)
+				continue
+			loudest = maxf(loudest, maxf(AudioServer.get_bus_peak_volume_left_db(bus, 0), AudioServer.get_bus_peak_volume_right_db(bus, 0)))
+			var h: Dictionary = radio.heard()
+			if h["playing"]:
+				worst_off = maxf(worst_off, absf(float(h["at"]) - float(h["should_be_at"])))
+			on = radio.what_is_on(id) if id != "" else {}
+		if id == "":
+			print("RADIO off: the bus peaked at %.1f dB" % loudest)
+			_say(not radio._inside.playing and loudest < -60.0, "switched off, it is silent")
+		else:
+			print("RADIO %s: \"%s\" (track %d of %d), %.1f s into its %.1f s; the player was never more than %.0f ms from the broadcast; the bus peaked at %.1f dB" % [
+				radio.stations[id]["name"], on.get("title", "?"), int(on.get("index", -1)) + 1, radio.stations[id]["tracks"].size(), on.get("at", -1.0), on.get("length", -1.0), worst_off * 1000.0, loudest])
+			_say(car.radio == id and radio.heard()["playing"] and worst_off < 0.35, "%s is playing, in step with its broadcast" % radio.stations[id]["name"])
+			if DisplayServer.get_name() != "headless":
+				_say(loudest > -40.0, "and sound is coming out of the bus")
+	# One track ending and the next beginning: the clock is put a second and a half before
+	# the end of whatever the first station is playing.
+	var first: String = radio.dial[0]
+	radio.ask(car, first)
+	await _wait(0.8)
+	var was: Dictionary = radio.what_is_on(first)
+	radio._base += float(was["length"]) - float(was["at"]) - 1.5
+	var silent := 0.0
+	var t2 := 0.0
+	var moved_on := false           # heard playing a different track from the one that was ending
+	while t2 < 3.5:
+		await get_tree().process_frame
+		t2 += get_process_delta_time()
+		if not radio._inside.playing:
+			silent += get_process_delta_time()
+		var now_heard: Dictionary = radio.heard()
+		if now_heard["playing"] and now_heard["index"] != was["index"]:
+			moved_on = true
+	var then: Dictionary = radio.heard()
+	var next_one: Dictionary = radio.what_is_on(first)
+	print("RADIO track change on %s: \"%s\" ended and \"%s\" began; the player was silent for %.0f ms between them and is now %.0f ms from the broadcast" % [
+		radio.stations[first]["name"], was["title"], next_one.get("title", "?"), silent * 1000.0, absf(float(then["at"]) - float(then["should_be_at"])) * 1000.0])
+	_say(moved_on and then["playing"] and then["index"] == next_one["index"] and absf(float(then["at"]) - float(then["should_be_at"])) < 0.35 and silent < 0.3,
+		"when a track ends the next one starts, in step")
+	# Someone else's radio, heard from the street: get out, and a second car with someone in it drives... stands close by.
+	me._use()
+	await _wait(0.8)
+	var by: Vector3 = main.ground(Vector3(me.global_position.x - 5.0, 0.6, me.global_position.z))
+	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(), by))
+	await _wait(1.0)
+	var theirs: Node3D = null
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v != car and v.position.distance_to(by) < 3.0:
+			theirs = v
+	if theirs:
+		theirs.driver_id = 99            # (somebody is in it, as far as the radio can tell)
+		radio.tune(theirs, radio.dial[radio.dial.size() - 1])
+		await _wait(1.0)
+		var outside: Node = radio._outside[0] if radio._outside[0].playing else radio._outside[1]
+		var their_on: Dictionary = radio.what_is_on(theirs.radio)
+		var near_ok: bool = not radio._inside.playing and outside.playing and outside.stream == their_on["stream"] and outside.global_position.distance_to(theirs.global_position) < 1.5 			and absf(outside.get_playback_position() - float(their_on["at"])) < 0.35
+		var out_bus := AudioServer.get_bus_index("RadioOutside")
+		var out_level: float = maxf(AudioServer.get_bus_peak_volume_left_db(out_bus, 0), AudioServer.get_bus_peak_volume_right_db(out_bus, 0))
+		theirs.driver_id = 0             # they get out: an empty car is silent
+		await _wait(0.8)
+		var empty_quiet: bool = not radio._outside[0].playing and not radio._outside[1].playing
+		theirs.driver_id = 99
+		theirs.position += Vector3(0, 0, 60.0)       # and too far away to hear
+		await _wait(0.8)
+		var far_quiet: bool = not radio._outside[0].playing and not radio._outside[1].playing
+		theirs.driver_id = 0
+		print("RADIO from the street: a car %.1f m away with someone in it, on %s: placed at the car, in step, the RadioOutside bus peaked at %.1f dB; silent once empty: %s; silent 60 m away: %s" % [
+			me.global_position.distance_to(by), radio.stations[radio.dial[radio.dial.size() - 1]]["name"], out_level, empty_quiet, far_quiet])
+		_say(near_ok and empty_quiet and far_quiet, "another car's radio is heard from the street while someone is in it and it is near")
+	else:
+		_say(false, "a second car arrived")
+	print("RADIO files read in %d ms; players started %d times, moved to keep in step %d times" % [radio.stats["load_ms"], radio.stats["starts"], radio.stats["seeks"]])
+	print("RADIO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit()
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _say(ok: bool, what: String) -> void:
+	print("RADIO %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1

@@ -1,0 +1,21 @@
+{
+  "name": "Weatherboard",
+  "pattern": "boards",
+  "pattern_size": [
+    1,
+    0.3
+  ],
+  "pattern_strength": 0.32,
+  "window": {
+    "width": 0.46,
+    "height": 0.44,
+    "sill": 0.34,
+    "bars": "cross"
+  },
+  "suits": {
+    "height": [
+      0,
+      9.5
+    ]
+  }
+}

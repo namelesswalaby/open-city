@@ -1,0 +1,70 @@
+{
+  "name": "Fire Engine",
+  "color": "#b3261e",
+  "mass": 2600,
+  "health": 600,
+  "engine_force": 4600,
+  "brake": 45,
+  "max_steer": 0.46,
+  "grip": 2.4,
+  "suspension_stiffness": 66,
+  "body": [
+    1.9,
+    0.8,
+    4.9
+  ],
+  "cabin": [
+    1.9,
+    1.05,
+    3.95
+  ],
+  "cabin_at": -0.47,
+  "wheel_radius": 0.37,
+  "wheel_base": 3.2,
+  "track": 1.7,
+  "sounds": "base:car",
+  "sound_pitch": 0.74,
+  "horn_pitch": 0.7,
+  "figure": "base:van",
+  "crash_from": 3.5,
+  "crash_damage": 14,
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.42,
+      1.25,
+      0.66
+    ],
+    "looks": "base:pedestrian"
+  },
+  "roof_color": "#b3261e",
+  "no_ambient": true,
+  "lights": [
+    {
+      "pos": [
+        -0.55,
+        2.18,
+        1.2
+      ],
+      "size": [
+        0.45,
+        0.14,
+        0.25
+      ],
+      "color": "#ff2020"
+    },
+    {
+      "pos": [
+        0.55,
+        2.18,
+        1.2
+      ],
+      "size": [
+        0.45,
+        0.14,
+        0.25
+      ],
+      "color": "#2040ff"
+    }
+  ]
+}

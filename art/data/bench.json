@@ -1,0 +1,43 @@
+{
+  "model": "bench",
+  "file": "mods/base/models/bench.glb",
+  "bytes": 7032,
+  "blender": "5.3.0",
+  "built": "2026-12-03",
+  "build_seconds": 0.11,
+  "triangles": 96,
+  "size_m": [
+    1.7,
+    0.59,
+    0.88
+  ],
+  "roles": [
+    "band",
+    "bin",
+    "box",
+    "dark",
+    "glass",
+    "hydrant",
+    "label",
+    "metal",
+    "sign",
+    "wood"
+  ],
+  "notes": "Street bench, 1.7 m wide. You sit facing the front. One part.",
+  "parts": [
+    {
+      "name": "bench",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 96,
+      "roles": [
+        "metal",
+        "wood"
+      ]
+    }
+  ]
+}

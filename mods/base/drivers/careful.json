@@ -1,0 +1,15 @@
+{
+  "name": "Careful",
+  "share": 2,
+  "speed": [
+    0.74,
+    0.9
+  ],
+  "corner": 0.85,
+  "stop": "full",
+  "pause": [
+    1.0,
+    2.2
+  ],
+  "gap": 1.5
+}

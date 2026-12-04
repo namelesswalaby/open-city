@@ -1,0 +1,48 @@
+{
+ "name": "Terrace",
+ "facades": [
+  "base:brick",
+  "base:brick",
+  "base:render"
+ ],
+ "lamps": [
+  [ -24, -16.5 ],
+  [ 0, -16.5 ],
+  [ 24, -16.5 ],
+  [ -24, 16.5 ],
+  [ 0, 16.5 ],
+  [ 24, 16.5 ]
+ ],
+ "paint": [
+  { "pos": [ 0, 0, -24 ], "size": [ 74, 0, 16 ], "color": "#8d8d88" },
+  { "pos": [ 0, 0, 24 ], "size": [ 74, 0, 16 ], "color": "#8d8d88" },
+  { "pos": [ 0, 0, 0 ], "size": [ 22, 0, 15 ], "color": "#9a938a" }
+ ],
+ "paths": {
+  "pavement": [ [ -32, 0, -14 ], [ 32, 0, -14 ], [ 32, 0, 14 ], [ -32, 0, 14 ] ]
+ },
+ "buildings": [
+  { "id": "house_n1", "pos": [ -30, 0, -25 ], "size": [ 10, 7, 12 ], "color": "#9c6b55" },
+  { "id": "house_n2", "pos": [ -18, 0, -25 ], "size": [ 10, 8, 12 ], "color": "#b08b6a" },
+  { "id": "house_n3", "pos": [ -6, 0, -25 ], "size": [ 10, 7, 12 ], "color": "#7d6a5c" },
+  { "id": "house_n4", "pos": [ 6, 0, -25 ], "size": [ 10, 9, 12 ], "color": "#a3785e" },
+  { "id": "house_n5", "pos": [ 18, 0, -25 ], "size": [ 10, 7, 12 ], "color": "#8a6f63" },
+  { "id": "house_n6", "pos": [ 30, 0, -25 ], "size": [ 10, 8, 12 ], "color": "#b59a7c" },
+  { "id": "house_s1", "pos": [ -30, 0, 25 ], "size": [ 10, 8, 12 ], "color": "#8f7a66" },
+  { "id": "house_s2", "pos": [ -18, 0, 25 ], "size": [ 10, 7, 12 ], "color": "#a8805f" },
+  { "id": "house_s3", "pos": [ -6, 0, 25 ], "size": [ 10, 9, 12 ], "color": "#93705c" },
+  { "id": "house_s4", "pos": [ 6, 0, 25 ], "size": [ 10, 7, 12 ], "color": "#b3906f" },
+  { "id": "house_s5", "pos": [ 18, 0, 25 ], "size": [ 10, 8, 12 ], "color": "#7f6858" },
+  { "id": "house_s6", "pos": [ 30, 0, 25 ], "size": [ 10, 7, 12 ], "color": "#a0765a" },
+  { "id": "diner", "pos": [ 0, 0, 0 ], "size": [ 16, 4, 9 ], "color": "#b24a3a", "enterable": true, "floor_color": "#d9d2c0", "openings": [ { "wall": "south", "center": -5.5, "width": 1.4, "height": 2.2 }, { "wall": "south", "center": 2, "width": 7, "height": 1.8, "sill": 0.8, "glass": "base:glass_pane" }, { "wall": "north", "center": 5.5, "width": 1.4, "height": 2.2 } ], "interior": [ { "id": "base:counter", "pos": [ -1, 0.635, -2.8 ] }, { "id": "base:counter", "pos": [ 1.6, 0.635, -2.8 ] }, { "id": "base:stove", "pos": [ -3.5, 0.535, -3.9 ] }, { "id": "base:fridge", "pos": [ -4.5, 0.9, -3.85 ] }, { "id": "base:trash_can", "pos": [ -7, 0.41, 3.5 ] }, { "id": "base:table", "pos": [ 0, 0.39, 2.4 ], "yaw": 90 }, { "id": "base:chair", "pos": [ -0.66, 0.46, 2.75 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 0.66, 0.46, 2.75 ], "yaw": 270 }, { "id": "base:chair", "pos": [ -0.66, 0.46, 2.05 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 0.66, 0.46, 2.05 ], "yaw": 270 }, { "id": "base:table", "pos": [ 3, 0.39, 2.4 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 2.34, 0.46, 2.75 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 3.66, 0.46, 2.75 ], "yaw": 270 }, { "id": "base:chair", "pos": [ 2.34, 0.46, 2.05 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 3.66, 0.46, 2.05 ], "yaw": 270 }, { "id": "base:table", "pos": [ 6, 0.39, 2.4 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 5.34, 0.46, 2.75 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 6.66, 0.46, 2.75 ], "yaw": 270 }, { "id": "base:chair", "pos": [ 5.34, 0.46, 2.05 ], "yaw": 90 }, { "id": "base:chair", "pos": [ 6.66, 0.46, 2.05 ], "yaw": 270 } ] }
+ ],
+ "entities": [
+  { "id": "base:sedan", "pos": [ -22, 0.3, 9 ], "yaw": 90, "asleep": false },
+  { "id": "base:sedan", "pos": [ 22, 0.3, -9 ], "yaw": -90, "asleep": false, "color": "#2e5d8a" },
+  { "id": "base:dumpster", "pos": [ 12, 0.7, -2 ] },
+  { "id": "base:trash_can", "pos": [ -10, 0.4, 5.5 ] },
+  { "id": "base:cone", "pos": [ -12, 0.35, -8 ] },
+  { "id": "base:bench", "pos": [ -14, 0.45, 15.5 ] },
+  { "id": "base:bench", "pos": [ 14, 0.45, -15.5 ] }
+ ]
+}

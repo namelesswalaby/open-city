@@ -1,0 +1,15 @@
+{
+  "name": "Steady",
+  "share": 5,
+  "speed": [
+    0.92,
+    1.06
+  ],
+  "corner": 1.0,
+  "stop": "full",
+  "pause": [
+    0.5,
+    1.2
+  ],
+  "gap": 1.0
+}

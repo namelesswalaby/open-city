@@ -1,0 +1,1 @@
+{ "name": "Bench", "shape": "box", "size": [1.7, 0.88, 0.59], "color": "#6e4a2a", "mass": 40, "model": "models/bench.glb" }

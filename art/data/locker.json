@@ -1,0 +1,52 @@
+{
+  "model": "locker",
+  "file": "mods/base/models/locker.glb",
+  "bytes": 9316,
+  "blender": "5.3.0",
+  "built": "2026-12-04",
+  "build_seconds": 0.01,
+  "triangles": 132,
+  "size_m": [
+    0.9,
+    0.51,
+    1.9
+  ],
+  "roles": [
+    "blanket",
+    "cloth",
+    "cushion",
+    "dark",
+    "dark_wood",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "metal",
+    "paint",
+    "pillow",
+    "screen",
+    "sheet",
+    "steel",
+    "top",
+    "white",
+    "wood"
+  ],
+  "notes": "Three lockers, 0.9 m wide, 1.9 m high. Doors at the front. The 'paint' role can be tinted. One part.",
+  "parts": [
+    {
+      "name": "locker",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "dark",
+        "paint",
+        "steel"
+      ]
+    }
+  ]
+}

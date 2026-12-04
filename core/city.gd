@@ -1,0 +1,2525 @@
+extends Node3D
+## The city: a grid of blocks on shaped ground, loaded around players and put away behind them.
+##
+## A map file lists which block sits in which grid cell, and how high the land is at each
+## road junction (the corners of the cells):
+##     { "cell_size": 100, "water_level": 0, "seabed": -6,
+##       "heights": { "origin": [-2, -2], "rows": [[3, 5, 9], [3, 4, 7], ...] },
+##       "cells": [ { "at": [0, 0], "block": "base:block_one" }, ... ] }
+## "rows" run north to south, each row west to east, starting at the junction "origin".
+## Any junction not listed sits on the seabed.
+##
+## The sea lies at "water_level" everywhere. Water that stands higher (a reservoir, a tarn)
+## is listed under "waters", each with its own level and the cells it lies in:
+##       "waters": [ { "name": "The reservoir", "level": 60, "cells": [[11, -30], [12, -30]] } ]
+## Inside those cells everything below that level is under water: you swim in it, it is
+## drawn, and the shore shows on the map. The land round the cells has to stand above the
+## level, or the water would end in a wall (tools/make_map.py checks). See water_at().
+##
+## A big map is easier drawn than listed. "grid" is a picture of the map, one letter a cell,
+## and "legend" says which block each letter is ("turns", the same shape, gives each cell
+## 0-3 quarter turns so one block does not look the same everywhere):
+##       "legend": { "T": "base:terrace", "~": "base:shore" },
+##       "grid": { "origin": [-1, -1], "rows": ["~~~", "~T~", "~~~"], "turns": ["000", "010", "000"] }
+## Anything in "cells" is added on top (a cell there can also give "turn" and "height").
+##
+## Streets run along every side of a block unless the block says "roads": false. Extra roads
+## through open country are listed as runs of junctions joined by straight lines:
+##       "roads": [ [[4, -6], [4, 6]], [[-6, 6], [7, 6], [7, -6]] ]
+## Some roads matter more than others. "main_roads" lists them the same way, each with an
+## optional "speed" (metres a second, instead of what the blocks beside it say) and "rank"
+## (1 unless you say; a higher rank beats a lower one):
+##       "main_roads": [ { "run": [[-6, 0], [7, 0]], "speed": 11 }, { "run": [[0, -6], [0, 6]] } ]
+## Where roads meet, the ranks decide who goes first (see line_at()):
+##   - a road of higher rank has the right of way; the others get a broken give-way line;
+##   - roads of equal rank all get a stop line, if they are town streets, and take turns;
+##   - where a road only bends or carries on (two ways in), nothing is painted.
+## A main road has a double line down its middle.
+## Traffic lights. If the map has "traffic_lights", every junction where main roads meet
+## (three or more of its arms belong to main roads) gets them instead of stop lines:
+##       "traffic_lights": { "green": 12, "amber": 3, "gap": 1.5,
+##                           "model": "base:models/traffic_light.glb",
+##                           "also": [[2, 3]], "not": [[0, 6]], "main_roads": true }
+##   green, amber   seconds each way shows green, then amber
+##   gap            seconds everything is red between one way and the other
+##   model          the post: its front faces the traffic it is for; its surfaces with the
+##                  roles "lamp_red", "lamp_amber" and "lamp_green" are lit one at a time
+##   also, not      junctions to add (any with three or more ways in) or leave out
+##   main_roads     false: only the junctions listed under "also"
+## North-south traffic and east-west traffic take turns. The host counts the time and
+## tells everyone each change, so every machine shows the same colours (see light_for()).
+##
+## The ground between junctions is worked out from those numbers:
+##   - a junction is flat, at its listed height;
+##   - a street runs smoothly from one junction's height to the next, level from kerb to kerb;
+##   - a block follows the land between its four junctions. Every building gets a level
+##     patch of ground under it (a building you can walk into gets one at the height of its
+##     door), and the land meets the patch over a few metres. "pad": false on a building
+##     leaves the ground alone; "pad": "some name" makes several buildings share one level.
+##   - a block can add rolling ground of its own: "rough": 2.5 is that many metres of rise
+##     and fall. It fades away towards streets and towards neighbours that have none.
+##   - "level": true makes the whole block one level pad instead (a quay, a parade ground),
+##     at the average of its four junctions or its own "height", with a bank round the edge.
+## A block is a data file in a mod's blocks/ folder (buildings, paint, things, paths), drawn
+## relative to the centre of its cell. Buildings and things are listed as if the ground were
+## flat; the city stands each one on the land where it is.
+##
+## Blocks come and go in two stages, so nothing appears in plain sight:
+##   - the SHELL (ground, buildings, lamp posts) is built far off, inside the haze, on every
+##     player's machine, for the blocks round that player (the host: round every player);
+##   - the LIFE of a block (its cars, furniture, glass, route-finding) is the host's, and only
+##     exists close to a player. When everyone has left, its things are put away with their
+##     exact positions and brought back when someone returns.
+## Further off than that, every block has a rough stand-in (the far view, far_view.gd): its
+## land, a plain box for each building, a box of leaves for each tree. It shows faintly
+## through the haze, so hills and the skyline are there from anywhere. "far_view": false
+## in the map file leaves it out.
+
+const MapBuilder := preload("res://core/map_builder.gd")
+const Look := preload("res://core/look.gd")
+const FarView := preload("res://core/far_view.gd")
+const Batch := preload("res://core/batch.gd")
+const BuildingDetail := preload("res://core/building_detail.gd")
+const BlockScene := preload("res://core/block_scene.gd")
+
+const SHELL_WITHIN := 240.0      # a block this close to a player has its ground and buildings built
+const SHELL_BEYOND := 290.0      # ...and they are taken down beyond this
+const LIVE_WITHIN := 110.0       # a block this close to a player is brought to life
+const SLEEP_BEYOND := 160.0      # a block this far from every player has its things put away
+const LIT_WITHIN := 130.0        # street lamps only cast light this close (far ones still glow)
+const WORK_BUDGET_USEC := 2500   # each step, pieces of block work are done until this much time has gone (see _work)
+const THINGS_BUDGET_USEC := 2000 # a block's things come out a few at a time, this long each step
+const HURRY_BUDGET_USEC := 6000  # ...and this much block work each step while someone stands where nothing is built or alive yet (they arrived from nowhere: a respawn, a guest joining)
+const RIDING_NEEDS := 20.0       # a block this close to a player in a vehicle is built at once if it is still missing: a car cannot wait for its ground
+const BUILD_PIECES := ["heights", "heights 2", "ground", "solid", "street", "buildings", "trees"]
+const ROUTES_PENDING := 1        # a waking block's stage while its routes are worked out on another thread
+const THINGS := 2                # ...and while its things come out
+const ROAD_HALF := 7.0           # half the width of the road between two blocks
+const LANE := 3.5                # how far right of the centre line traffic drives
+const NAV_BORDER := 3.0
+const PAD := 34.0                # a "level" block is level out to this far from its centre...
+const BANK := 39.5               # ...and has met the pavement by here
+const PAD_MARGIN := 1.0          # the ground is level this far past a building's walls...
+const PAD_HOLD := 3.0            # ...or this far, round a building you can walk into (a full square of the ground mesh, corner to corner)
+const PAD_BLEND := 5.0           # ...and has rejoined the land this much further out
+const PAD_EDGE := 38.5           # patches fade out between here...
+const PAD_EDGE_END := 42.5       # ...and here, so pavements and streets keep their own shape
+const PAD_BUCKET := 10.0
+const ROUGH_FLAT := 9.0          # rolling ground stays this far back from the edge of a block
+const RAMP_EASE := 0.14          # how much of a street's length is spent easing into and out of its slope
+const FENCE_PIECE := 5.0         # long thin things (fences, hedges) step down a slope in pieces this long
+const LOT := 39.0                # the block's own ground colour reaches this far
+const STAND_STEEP := 0.4         # ground that falls more than this in a metre is a bank: nothing a block places is stood on one...
+const STAND_REACH := 8           # ...it is stood on gentler ground up to this many metres away
+const TREE_MODELS := ["base:models/tree_oak.glb"]      # what a scatter plants if it names no "models" and the map has no "tree_models"
+const TREE_FLAT := {"tinted": ["leaves", "leaves_dark"]}
+const STREET_SLOTS := [-33.0, -22.0, -11.0, 11.0, 22.0, 33.0]      # places along one side of a block's pavement where the street mix may stand something (lamp posts have the middle and the corners)
+const STOP_LINE_AT := 11.6       # a stop line is this far from the middle of its junction (as the ground shader paints it and the traffic script expects it)
+const KERB_LINE := 0.65          # things on the kerb line stand this far in from the kerb...
+const BACK_LINE := 3.45          # ...and things on the back line this far, against the lot
+const STEP := 2.0                # size of one square of the ground mesh
+const MAX_PAINT := 40
+
+var main: Node
+var map: Dictionary = {}
+var cell_size := 100.0
+var water_level := 0.0
+var seabed := -6.0
+var waters: Array = []           # the map's "waters": water standing above the sea, each {name, level, cells}
+var _water_of: Dictionary = {}   # Vector2i cell -> the level of the water lying in it (only cells of "waters")
+var cells: Dictionary = {}       # Vector2i -> {block_id, block, root, live, stash, visited, pad, level; building, waking while under way}
+var corner_h: Dictionary = {}    # Vector2i junction -> height
+var roads: Dictionary = {}       # Vector2i junction -> Array of junctions it connects to
+var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
+var lamps_lit := false
+var _tick := 0.0
+var _to_wake: Array = []         # cells waiting to be brought to life, nearest first (refresh() makes the lists)
+var _to_build: Array = []        # cells waiting to be built, nearest first
+var _hurry := false              # block work has HURRY_BUDGET_USEC each step (refresh() decides)
+var _missing := 0                # how many cells at the head of _to_build are close to a player and not there at all: they are built before anything else
+## For script mods and tools: places (Vector3) that are kept built, and on the host alive,
+## as if a player stood there. Empty it again when you are done; each place costs what a
+## player standing there costs.
+var extra_anchors: Array = []
+var _worked_frame := -1
+var _rest_until := 0             # no block work before this frame
+var _lamp_mat: ShaderMaterial
+var _flat: Dictionary = {}       # model file -> the model flattened for drawing in batches (null if missing)
+var _see_through: Dictionary = {}  # colour -> the see-through material for it (a shelter's glass)
+var _solid_shapes: Dictionary = {} # street thing id -> its collision boxes, made once
+var _ground_shader: Shader
+var _ground_indices := PackedInt32Array()
+var _segments: Array = []
+var _ranks: Dictionary = {}      # a stretch of road (see _road_key) -> {"rank", "speed"}, for the map's main roads
+var signal_posts: Array = []     # every traffic light post: [junction, the junction its road comes from, where it stands (y 0), the way its traffic is going]
+var signals: Dictionary = {}     # a junction with traffic lights -> true if east-west goes first there (so not every light in town changes as one)
+var signal_step := 0             # where the lights are in their round: 0 green one way, 1 amber, 2 all red, 3 green the other way, 4 amber, 5 all red. The host counts; everyone is told.
+var _signal_time := 0.0
+var _signal_mats: Array = []     # the lamps' materials: [[red, amber, green] for the way that goes first, [the same for the other way]]
+var _signal_root: Node3D
+var _lines: Dictionary = {}      # a lane into a junction (Vector4i: from x, y, into x, y) -> [what is painted across it, has it the right of way]
+var _noise: FastNoiseLite
+var far: Dictionary = {}         # Vector2i -> the cell's stand-in, seen through the haze (see far_view.gd)
+var far_groups: Dictionary = {}  # a group of cells (FarView.group_of) -> [the node of its cells' own stand-ins, the node of the group drawn whole, its cells]
+
+
+func setup(m: Node, map_def: Dictionary) -> void:
+	main = m
+	map = map_def
+	cell_size = float(map.get("cell_size", 100.0))
+	water_level = float(map.get("water_level", 0.0))
+	seabed = float(map.get("seabed", water_level - 6.0))
+	waters = map.get("waters", [])
+	for w in waters:
+		for c in w.get("cells", []):
+			_water_of[Vector2i(int(c[0]), int(c[1]))] = float(w.get("level", water_level))
+	_noise = FastNoiseLite.new()
+	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	_noise.seed = int(map.get("seed", 7))
+	_noise.frequency = 1.0 / float(map.get("rough_size", 55.0))
+	_noise.fractal_octaves = 2
+	var heights: Dictionary = map.get("heights", {})
+	var first: Array = heights.get("origin", [0, 0])
+	var rows: Array = heights.get("rows", [])
+	for j in rows.size():
+		for i in rows[j].size():
+			corner_h[Vector2i(int(first[0]) + i, int(first[1]) + j)] = float(rows[j][i])
+	var blocks: Dictionary = BlockScene.merge(Mods.data("blocks"))      # data files, and blocks made as scenes in the editor
+	BuildingDetail.set_facades(Mods.data("facades"))
+	var listed: Dictionary = {}          # Vector2i -> what the map says about that cell
+	var grid: Dictionary = map.get("grid", {})
+	var legend: Dictionary = map.get("legend", {})
+	var g0: Array = grid.get("origin", [0, 0])
+	var g_rows: Array = grid.get("rows", [])
+	var g_turns: Array = grid.get("turns", [])
+	for j in g_rows.size():
+		var row := str(g_rows[j])
+		for i in row.length():
+			if not legend.has(row[i]):
+				if row[i] != " " and row[i] != ".":
+					push_warning("City: the map's grid uses '%s', which is not in its legend." % row[i])
+				continue
+			var entry := {"block": str(legend[row[i]])}
+			if j < g_turns.size() and i < str(g_turns[j]).length():
+				entry["turn"] = int(str(g_turns[j])[i])
+			listed[Vector2i(int(g0[0]) + i, int(g0[1]) + j)] = entry
+	for c in map.get("cells", []):
+		var at: Array = c.get("at", [0, 0])
+		listed[Vector2i(int(at[0]), int(at[1]))] = c
+	for k: Vector2i in listed:
+		var c: Dictionary = listed[k]
+		var id := str(c.get("block", ""))
+		if not blocks.has(id):
+			push_warning("City: block '%s' is not installed." % id)
+			continue
+		var block: Dictionary = MapBuilder.turned(blocks[id], int(c.get("turn", 0)))
+		var pad := (corner_height(k) + corner_height(k + Vector2i(1, 0)) + corner_height(k + Vector2i(0, 1)) + corner_height(k + Vector2i(1, 1))) * 0.25
+		cells[k] = {
+			"block_id": id, "block": block, "turn": int(c.get("turn", 0)), "root": null, "live": false, "stash": [], "visited": false,
+			"pad": float(c.get("height", block.get("height", pad))), "level": bool(block.get("level", false)),
+			"rough": float(block.get("rough", 0.0)),
+		}
+	_fence_compounds()
+	_build_roads()
+	_build_sea()
+	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, 0.5)
+	if map.get("far_view", true):
+		var holder := Node3D.new()
+		holder.name = "FarView"
+		add_child(holder)
+		var began := Time.get_ticks_msec()
+		far_groups.clear()
+		far = FarView.build(self, holder, far_groups)
+		stats["far_view_ms"] = Time.get_ticks_msec() - began
+	if not (map.get("street_things", true) is bool and not map.get("street_things", true)):
+		for id: String in Mods.data("street"):       # ready before the first block needs them
+			street_mesh(id)
+	_stand_signals()
+	if not Net.shared_changed.is_connected(_on_shared):
+		Net.shared_changed.connect(_on_shared)
+	_on_shared("signals", Net.shared.get("signals", 0))
+	refresh(true)
+
+
+func _on_shared(key: String, value) -> void:
+	if key == "signals":
+		signal_step = posmod(int(value), 6)
+		_show_signals()
+
+
+func _physics_process(delta: float) -> void:
+	var began := Time.get_ticks_usec()
+	# The traffic lights' clock is the host's. Everyone is told each change.
+	if not signals.is_empty() and main.in_game and multiplayer.is_server():
+		_signal_time += delta
+		if _signal_time >= float(signal_times()[signal_step % 3]):
+			_signal_time = 0.0
+			Net.share("signals", (signal_step + 1) % 6)
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = 0.25
+		refresh(false, false)
+	_work()
+	stats["slowest_refresh_ms"] = maxf(float(stats.get("slowest_refresh_ms", 0.0)), (Time.get_ticks_usec() - began) / 1000.0)
+
+
+# --- the shape of the land ---
+
+## How high the water stands over a point: the sea's level, or the level of the map's own
+## water there (see "waters"). The ground may well be above it; that is dry land.
+func water_at(x: float, z: float) -> float:
+	if _water_of.is_empty():
+		return water_level
+	return _water_of.get(Vector2i(roundi(x / cell_size), roundi(z / cell_size)), water_level)
+
+
+## The same for a whole cell.
+func water_of(k: Vector2i) -> float:
+	return _water_of.get(k, water_level)
+
+
+func corner_height(n: Vector2i) -> float:
+	return corner_h.get(n, seabed)
+
+
+## How high the ground is at a point. Works anywhere, loaded or not.
+func height(x: float, z: float) -> float:
+	var k := Vector2i(roundi(x / cell_size), roundi(z / cell_size))
+	return _cell_height(k, x - k.x * cell_size, z - k.y * cell_size)
+
+
+## The same point, lifted onto the ground: y becomes "this far above the ground here".
+func ground(v: Vector3) -> Vector3:
+	return Vector3(v.x, v.y + height(v.x, v.z), v.z)
+
+
+## How high the ground you actually stand on is: the built surface, which is flat between
+## the corners of its 2 m squares, where height() is the smooth shape it was made from.
+## Things are stood on this, so nothing starts a hand's breadth inside a bank.
+func surface(x: float, z: float) -> float:
+	var k := Vector2i(roundi(x / cell_size), roundi(z / cell_size))
+	if not cells.has(k):
+		return height(x, z)
+	var grid := _height_grid(k, 3)
+	var n: int = grid[0]
+	var h: PackedFloat32Array = grid[1]
+	var u := (x - k.x * cell_size + cell_size * 0.5) / STEP + 3.0
+	var v := (z - k.y * cell_size + cell_size * 0.5) / STEP + 3.0
+	var i := clampi(int(u), 0, n - 2)
+	var j := clampi(int(v), 0, n - 2)
+	var fu := u - i
+	var fv := v - j
+	var a := h[j * n + i]
+	var c := h[(j + 1) * n + i + 1]
+	var base: float = cells[k]["pad"]
+	if fu >= fv:
+		var b := h[j * n + i + 1]
+		return base + a + (b - a) * fu + (c - b) * fv
+	var d := h[(j + 1) * n + i]
+	return base + a + (d - a) * fv + (c - d) * fu
+
+
+## Which way is up from the ground at a point (for standing things on a slope).
+func normal(x: float, z: float) -> Vector3:
+	return Vector3(height(x - 1.0, z) - height(x + 1.0, z), 2.0, height(x, z - 1.0) - height(x, z + 1.0)).normalized()
+
+
+func _cell_height(k: Vector2i, u: float, v: float) -> float:
+	var land := _land(k, u, v)
+	var cell = cells.get(k)
+	if cell == null:
+		return land
+	var d := maxf(absf(u), absf(v))
+	if cell["level"]:
+		return lerpf(cell["pad"], land, smoothstep(PAD, BANK, d))
+	if d >= PAD_EDGE_END:
+		return land
+	if not cell.has("pads"):
+		_make_pads(k)
+	var pads: Array = cell["pads"]
+	if pads.is_empty():
+		return land
+	var half := cell_size * 0.5
+	var across := int(cell_size / PAD_BUCKET)
+	var list: PackedInt32Array = cell["pad_grid"][clampi(int((v + half) / PAD_BUCKET), 0, across - 1) * across + clampi(int((u + half) / PAD_BUCKET), 0, across - 1)]
+	if list.is_empty():
+		return land
+	# Each patch nearby pulls the ground to its own level: wholly, right by its building,
+	# and less and less out to PAD_BLEND. Between two patches the nearer one wins.
+	var pull := 0.0
+	var level := 0.0
+	var most := 0.0
+	for i in list:
+		var p: PackedFloat32Array = pads[i]         # centre x, centre z, half x, half z, height, margin, strength
+		var dx := maxf(absf(u - p[0]) - p[2], 0.0)
+		var dz := maxf(absf(v - p[1]) - p[3], 0.0)
+		var away := maxf(sqrt(dx * dx + dz * dz) - p[5], 0.0)
+		if away >= PAD_BLEND:
+			continue
+		var f := 1.0 - smoothstep(0.0, PAD_BLEND, away)
+		var w := p[6] * f / maxf(away, 0.001)
+		pull += w
+		level += w * p[4]
+		most = maxf(most, f)
+	if pull == 0.0:
+		return land
+	return lerpf(land, level / pull, most * (1.0 - smoothstep(PAD_EDGE, PAD_EDGE_END, d)))
+
+
+## The land before any building has levelled it: junctions, the streets between them, and
+## a block's own rolling ground.
+func _land(k: Vector2i, u: float, v: float) -> float:
+	var ru := _ramp(u)
+	var rv := _ramp(v)
+	var north := lerpf(corner_height(k), corner_height(k + Vector2i(1, 0)), ru)
+	var south := lerpf(corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), ru)
+	var land := lerpf(north, south, rv)
+	var cell = cells.get(k)
+	if cell == null or cell["rough"] <= 0.0:
+		return land
+	# How strongly the ground rolls here: full in the middle of the block, and at each edge
+	# and corner whatever both sides agree on (nothing, where there is a street).
+	var half := cell_size * 0.5
+	var a := clampf((half - absf(u) - ROUGH_FLAT) / (half - ROUGH_FLAT), 0.0, 1.0)
+	var b := clampf((half - absf(v) - ROUGH_FLAT) / (half - ROUGH_FLAT), 0.0, 1.0)
+	a = a * a * (3.0 - 2.0 * a)
+	b = b * b * (3.0 - 2.0 * b)
+	if not cell.has("rough_at"):
+		_make_rough(k)
+	var r: PackedFloat32Array = cell["rough_at"]
+	var su := 0 if u < 0.0 else 2
+	var sv := 0 if v < 0.0 else 6
+	var amp := lerpf(lerpf(r[sv + su], r[sv + 1], a), lerpf(r[3 + su], r[4], a), b)
+	amp = minf(amp, maxf(land - water_of(k) - 1.0, 0.0) * 0.8)      # never dig a pond
+	return land + amp * _noise.get_noise_2d(k.x * cell_size + u, k.y * cell_size + v)
+
+
+## 0 across the junction at one end of a cell, 1 across the junction at the other. A street
+## eases into its slope, holds it steady, and eases out, so a steep street is no steeper
+## than it has to be.
+func _ramp(s: float) -> float:
+	var t := clampf((s + cell_size * 0.5 - ROAD_HALF) / (cell_size - ROAD_HALF * 2.0), 0.0, 1.0)
+	var q := RAMP_EASE
+	if t < q:
+		return t * t / (2.0 * q * (1.0 - q))
+	if t > 1.0 - q:
+		return 1.0 - (1.0 - t) * (1.0 - t) / (2.0 * q * (1.0 - q))
+	return (t - q * 0.5) / (1.0 - q)
+
+
+## How strongly the ground rolls at a cell's nine key points (corners, sides, middle),
+## north-west first. A side or corner takes the least of the cells that share it, and
+## nothing at all where a road runs, so neighbours always meet exactly.
+func _make_rough(k: Vector2i) -> void:
+	var out := PackedFloat32Array()
+	out.resize(9)
+	var own: float = cells[k]["rough"]
+	for j in 3:
+		for i in 3:
+			var least := own
+			if i != 1 and j != 1:
+				var junction := k + Vector2i(i / 2, j / 2)
+				if roads.has(junction):
+					least = 0.0
+				for off in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+					least = minf(least, _rough_of(junction + off))
+			elif i != 1:
+				least = 0.0 if _side_has_road(k, i / 2) else minf(own, _rough_of(k + Vector2i(i - 1, 0)))
+			elif j != 1:
+				least = 0.0 if _side_has_road(k, 2 + j / 2) else minf(own, _rough_of(k + Vector2i(0, j - 1)))
+			out[j * 3 + i] = least
+	cells[k]["rough_at"] = out
+
+
+func _rough_of(k: Vector2i) -> float:
+	return float(cells[k]["rough"]) if cells.has(k) else 0.0
+
+
+## Does this building get a level patch of ground under it?
+func _wants_pad(b: Dictionary) -> bool:
+	var pad = b.get("pad", true)
+	if pad is bool and not pad:
+		return false
+	var size: Array = b.get("size", [10, 4, 10])
+	if float(b.get("pos", [0, 0, 0])[1]) > 0.5:
+		return false                          # it stands on something else
+	return b.get("enterable", false) or pad is String or minf(size[0], size[2]) >= 3.0
+
+
+## Work out the level patches under a block's buildings, and which part of the block each reaches.
+func _make_pads(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	var pads: Array = []
+	var named: Dictionary = {}                # "pad" name -> indices of the buildings sharing it
+	var walk_in: Array = []
+	cell["pads"] = pads
+	for b in cell["block"].get("buildings", []):
+		if not _wants_pad(b):
+			continue
+		var pos: Array = b.get("pos", [0, 0, 0])
+		var size: Array = b.get("size", [10, 4, 10])
+		var at := Vector2(pos[0], pos[2])
+		var enter: bool = b.get("enterable", false) or b.get("walk_in", false)      # (walk_in: a model in a block scene that people walk into)
+		if enter:
+			# A building you walk into sits at the height of the land at its doors.
+			var doors := Vector2.ZERO
+			var count := 0
+			for w in MapBuilder._walls(Vector3(size[0], size[1], size[2])):
+				for o in b.get("openings", []):
+					if str(o.get("wall", "south")) == w["name"] and float(o.get("sill", 0.0)) <= 0.0:
+						var door: Vector3 = w["at"] + w["along"] * float(o.get("center", 0))
+						doors += at + Vector2(door.x, door.z)
+						count += 1
+			if count > 0:
+				at = doors / count
+			walk_in.append(pads.size())
+		if b.get("pad") is String:
+			if not named.has(b["pad"]):
+				named[b["pad"]] = []
+			named[b["pad"]].append(pads.size())
+		pads.append(PackedFloat32Array([pos[0], pos[2], size[0] * 0.5, size[2] * 0.5, _land(k, at.x, at.y), PAD_HOLD if enter else PAD_MARGIN, 1000.0 if enter else 1.0]))
+	# Rooms that all but touch share one level, or the ground of one would poke into the other.
+	for n in walk_in.size():
+		for m in n:
+			var p: PackedFloat32Array = pads[walk_in[n]]
+			var q: PackedFloat32Array = pads[walk_in[m]]
+			if absf(p[0] - q[0]) < p[2] + q[2] + PAD_HOLD * 2.0 and absf(p[1] - q[1]) < p[3] + q[3] + PAD_HOLD * 2.0:
+				var tag := "_rooms_%d" % walk_in[m]
+				for key in named:
+					if named[key].has(walk_in[m]):
+						tag = str(key)
+				if not named.has(tag):
+					named[tag] = [walk_in[m]]
+				if not named[tag].has(walk_in[n]):
+					named[tag].append(walk_in[n])
+	for key in named:
+		var mean := 0.0
+		for i in named[key]:
+			mean += pads[i][4]
+		for i in named[key]:
+			pads[i][4] = mean / named[key].size()
+	var across := int(cell_size / PAD_BUCKET)
+	var grid: Array = []
+	for n in across * across:
+		grid.append(PackedInt32Array())
+	var half := cell_size * 0.5
+	for i in pads.size():
+		var p: PackedFloat32Array = pads[i]
+		var reach := p[5] + PAD_BLEND
+		for j in range(clampi(int((p[1] - p[3] - reach + half) / PAD_BUCKET), 0, across - 1), clampi(int((p[1] + p[3] + reach + half) / PAD_BUCKET), 0, across - 1) + 1):
+			for c in range(clampi(int((p[0] - p[2] - reach + half) / PAD_BUCKET), 0, across - 1), clampi(int((p[0] + p[2] + reach + half) / PAD_BUCKET), 0, across - 1) + 1):
+				grid[j * across + c].append(i)
+	cell["pad_grid"] = grid
+
+
+# --- where things are ---
+
+## The centre of a cell, at the height of its pad.
+func origin(k: Vector2i) -> Vector3:
+	var cell = cells.get(k)
+	return Vector3(k.x * cell_size, cell["pad"] if cell else seabed, k.y * cell_size)
+
+
+func cell_of(pos: Vector3) -> Vector2i:
+	return Vector2i(roundi(pos.x / cell_size), roundi(pos.z / cell_size))
+
+
+## Is this block's ground and shell built here?
+func is_loaded(k: Vector2i) -> bool:
+	return cells.has(k) and cells[k]["root"] != null
+
+
+## Host: is this block alive (its things out, route-finding ready)?
+func is_live(k: Vector2i) -> bool:
+	return cells.has(k) and cells[k]["live"]
+
+
+func live_count() -> int:
+	var n := 0
+	for k in cells:
+		if cells[k]["live"]:
+			n += 1
+	return n
+
+
+## True if there is solid ground loaded all round a point (junctions sit where four cells meet).
+func ground_ready(pos: Vector3) -> bool:
+	for off in [Vector3(-2, 0, -2), Vector3(2, 0, -2), Vector3(-2, 0, 2), Vector3(2, 0, 2)]:
+		if not is_loaded(cell_of(pos + off)):
+			return false
+	return true
+
+
+## Is there ground to stand on at this place yet? A block that is being built has it once
+## its "solid" piece is done, before it can be seen. True outside the map.
+func solid_at(pos: Vector3) -> bool:
+	var k := cell_of(pos)
+	if not cells.has(k) or cells[k]["root"] != null:
+		return true
+	var b = cells[k].get("building")
+	return b != null and int(b["stage"]) > BUILD_PIECES.find("solid")
+
+
+func loaded_count() -> int:
+	var n := 0
+	for k in cells:
+		if cells[k]["root"] != null:
+			n += 1
+	return n
+
+
+## A road junction. Junctions sit on the corners of the cells.
+func corner_pos(n: Vector2i) -> Vector3:
+	return Vector3((n.x - 0.5) * cell_size, corner_height(n), (n.y - 0.5) * cell_size)
+
+
+## The two cells either side of the stretch of road between two neighbouring junctions.
+func cells_beside(a: Vector2i, b: Vector2i) -> Array:
+	var low := Vector2i(mini(a.x, b.x), mini(a.y, b.y))
+	return [low + Vector2i(-1, 0), low] if a.x == b.x else [low + Vector2i(0, -1), low]
+
+
+## Is the road between two junctions a town street: pavement on both sides, and so
+## painted with crossings and stop lines? (The paint itself is in GROUND_SHADER.)
+func street_marked(a: Vector2i, b: Vector2i) -> bool:
+	for k in cells_beside(a, b):
+		if not cells.has(k) or not cells[k]["block"].get("pavement_ring", true):
+			return false
+	return true
+
+
+func _road_key(a: Vector2i, b: Vector2i) -> Vector4i:
+	return Vector4i(a.x, a.y, b.x, b.y) if a < b else Vector4i(b.x, b.y, a.x, a.y)
+
+
+## How much the road between two junctions matters: 0 for an ordinary street, 1 or more
+## for one of the map's "main_roads".
+func road_rank(a: Vector2i, b: Vector2i) -> int:
+	return int(_ranks.get(_road_key(a, b), {}).get("rank", 0))
+
+
+## What is painted across the lane that runs from junction a into junction b:
+##   "stop"      a stop line: every road here is as important as the next, so all stop and take turns;
+##   "give_way"  a broken line: a more important road crosses here, and its traffic does not stop;
+##   "light"     a stop line under a traffic light: stop or go as light_for() says;
+##   ""          nothing: this road has the right of way, or there is nothing to give way to
+##               (the road only bends or carries on), or it is open country with no lines.
+func line_at(a: Vector2i, b: Vector2i) -> String:
+	return _lane(a, b)[0]
+
+
+## Is there a line of either kind across the lane that runs from junction a into junction b?
+func stop_line(a: Vector2i, b: Vector2i) -> bool:
+	return _lane(a, b)[0] != ""
+
+
+## Does traffic running from a into b have the right of way there: it need not slow down
+## to go straight on? True where the road only carries on or bends, and on the most
+## important road at a junction of unequal roads.
+func right_of_way(a: Vector2i, b: Vector2i) -> bool:
+	return _lane(a, b)[1]
+
+
+# Traffic asks about its lane every step, so each lane is worked out once.
+func _lane(a: Vector2i, b: Vector2i) -> Array:
+	var key := Vector4i(a.x, a.y, b.x, b.y)
+	if not _lines.has(key):
+		_lines[key] = [_line_at(a, b), _right_of_way(a, b)]
+	return _lines[key]
+
+
+## What the traffic light shows to traffic running from junction a into junction b:
+## "green", "amber" or "red"; "" if there are no lights at b. `step` is for asking about
+## another moment in the round (0 to 5) than now.
+func light_for(a: Vector2i, b: Vector2i, step: int = -1) -> String:
+	if not signals.has(b):
+		return ""
+	var at: int = (signal_step if step < 0 else step) + (0 if (a.x == b.x) != signals[b] else 3)      # (a.x == b.x: running north-south)
+	return ["green", "amber", "red", "red", "red", "red"][at % 6]
+
+
+## How long each part of the lights' round lasts, in seconds: [green, amber, all red].
+func signal_times() -> Array:
+	var lights = map.get("traffic_lights")
+	if not lights is Dictionary:
+		return [12.0, 3.0, 1.5]
+	return [maxf(1.0, float(lights.get("green", 12.0))), maxf(0.5, float(lights.get("amber", 3.0))), maxf(0.0, float(lights.get("gap", 1.5)))]
+
+
+func _line_at(a: Vector2i, b: Vector2i) -> String:
+	if signals.has(b):
+		return "light"
+	var ways: Array = roads.get(b, [])
+	if ways.size() <= 2:
+		return ""
+	var mine := road_rank(a, b)
+	var best := mine
+	var least := mine
+	for n in ways:
+		var r := road_rank(n, b)
+		best = maxi(best, r)
+		least = mini(least, r)
+	if best > least:
+		return "give_way" if mine < best else ""
+	return "stop" if street_marked(a, b) else ""
+
+
+func _right_of_way(a: Vector2i, b: Vector2i) -> bool:
+	var ways: Array = roads.get(b, [])
+	if ways.size() <= 2:
+		return true
+	var mine := road_rank(a, b)
+	var beats := false
+	for n in ways:
+		var r := road_rank(n, b)
+		if r > mine:
+			return false
+		if r < mine:
+			beats = true
+	return beats
+
+
+## How fast traffic means to go along the road between two junctions, in metres a second:
+## a main road's own "speed" if the map gives one; otherwise the slower of what the blocks
+## either side say ("road_speed" in a block file), or the map's "road_speed", or 9.
+func road_speed(a: Vector2i, b: Vector2i) -> float:
+	var own := float(_ranks.get(_road_key(a, b), {}).get("speed", 0.0))
+	if own > 0.0:
+		return own
+	var usual := float(map.get("road_speed", 9.0))
+	var speed := INF
+	for k in cells_beside(a, b):
+		if cells.has(k):
+			speed = minf(speed, float(cells[k]["block"].get("road_speed", usual)))
+	return speed if speed < INF else usual
+
+
+## Every stretch of road as [junction_a, junction_b], each listed once.
+func road_segments() -> Array:
+	if _segments.is_empty():
+		for a in roads:
+			for b in roads[a]:
+				if a < b:
+					_segments.append([a, b])
+	return _segments
+
+
+## The stretches of road whose middle is within a distance of any of some points.
+func road_segments_near(points: Array, within: float) -> Array:
+	var out: Array = []
+	for seg in road_segments():
+		var mid: Vector3 = corner_pos(seg[0]).lerp(corner_pos(seg[1]), 0.5)
+		for p: Vector3 in points:
+			if Vector2(mid.x - p.x, mid.z - p.z).length() <= within:
+				out.append(seg)
+				break
+	return out
+
+
+## Junctions and mid-road points within a distance of somewhere, on loaded ground.
+func road_points_near(pos: Vector3, within: float) -> Array:
+	var out: Array = []
+	for a in roads:
+		var at := corner_pos(a)
+		if at.distance_to(pos) <= within and ground_ready(at):
+			out.append(at)
+	for seg in road_segments():
+		var mid: Vector3 = ground(Vector3(1, 0, 1) * corner_pos(seg[0]).lerp(corner_pos(seg[1]), 0.5))
+		if mid.distance_to(pos) <= within and ground_ready(mid):
+			out.append(mid)
+	return out
+
+
+## The place on the roads nearest somewhere: {"ends": [junction, junction], "t": how far
+## along from the first to the second (0 to 1), "point", "length": of that stretch, "off":
+## how far from the road the place is}. Empty if the map has no roads.
+func on_road(pos: Vector3) -> Dictionary:
+	var best := {}
+	var best_d := INF
+	var p := Vector2(pos.x, pos.z)
+	for seg in road_segments():
+		var a3 := corner_pos(seg[0])
+		var b3 := corner_pos(seg[1])
+		var a := Vector2(a3.x, a3.z)
+		var b := Vector2(b3.x, b3.z)
+		var along := b - a
+		var t := clampf((p - a).dot(along) / maxf(along.length_squared(), 0.001), 0.0, 1.0)
+		var d := p.distance_to(a + along * t)
+		if d < best_d:
+			best_d = d
+			best = {"ends": [seg[0], seg[1]], "t": t, "point": a3.lerp(b3, t), "length": along.length(), "off": d}
+	return best
+
+
+## The way by road from one place to another: the points of a line that starts on the
+## road nearest `from`, runs from junction to junction and ends on the road nearest `to`.
+## It is the quickest way at each road's speed, so it keeps to the main roads where that
+## pays; with `shortest` it is the shortest instead. Empty if there is no way. The same on
+## every machine. The map draws it to the waypoint (core/map_view.gd); a script's driver
+## could follow it.
+func route(from: Vector3, to: Vector3, shortest: bool = false) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var a := on_road(from)
+	var b := on_road(to)
+	if a.is_empty() or b.is_empty():
+		return out
+	var a_ends: Array = a["ends"]
+	var b_ends: Array = b["ends"]
+	var a_pace := 1.0 if shortest else 1.0 / maxf(1.0, road_speed(a_ends[0], a_ends[1]))
+	var b_pace := 1.0 if shortest else 1.0 / maxf(1.0, road_speed(b_ends[0], b_ends[1]))
+	# The cost of reaching each end of the stretch the way finishes on, from that end to the finish.
+	var last := {b_ends[0]: float(b["t"]) * float(b["length"]) * b_pace, b_ends[1]: (1.0 - float(b["t"])) * float(b["length"]) * b_pace}
+	var cost := {a_ends[0]: float(a["t"]) * float(a["length"]) * a_pace, a_ends[1]: (1.0 - float(a["t"])) * float(a["length"]) * a_pace}
+	var came := {}
+	var open: Array = [a_ends[0], a_ends[1]]
+	var done := {}
+	while not open.is_empty():
+		var at_i := 0
+		for i in open.size():
+			if cost[open[i]] < cost[open[at_i]]:
+				at_i = i
+		var j: Vector2i = open[at_i]
+		open.remove_at(at_i)
+		if done.has(j):
+			continue
+		done[j] = true
+		for n: Vector2i in roads.get(j, []):
+			if done.has(n):
+				continue
+			var step := corner_pos(j).distance_to(corner_pos(n)) * (1.0 if shortest else 1.0 / maxf(1.0, road_speed(j, n)))
+			if not cost.has(n) or cost[j] + step < cost[n]:
+				cost[n] = cost[j] + step
+				came[n] = j
+				open.append(n)
+	var end_at = null
+	var total := INF
+	for e in b_ends:
+		if cost.has(e) and cost[e] + last[e] < total:
+			total = cost[e] + last[e]
+			end_at = e
+	# Both on one stretch: straight along it, if that is no worse than going round.
+	if (a_ends == b_ends or (a_ends[0] == b_ends[1] and a_ends[1] == b_ends[0])):
+		var direct: float = a["point"].distance_to(b["point"]) * a_pace
+		if direct <= total:
+			out.append(a["point"])
+			out.append(b["point"])
+			return out
+	if end_at == null:
+		return out
+	var back: Array = [end_at]
+	while came.has(back[-1]):
+		back.append(came[back[-1]])
+	back.reverse()
+	out.append(a["point"])
+	for j: Vector2i in back:
+		out.append(corner_pos(j))
+	out.append(b["point"])
+	return out
+
+
+## Walking loops in the loaded blocks, in world coordinates: the pavement ring
+## around each block, plus any loops the block itself defines.
+func pavement_loops() -> Array:
+	var out: Array = []
+	var r := cell_size * 0.5 - ROAD_HALF - 2.0
+	for k in cells:
+		var cell: Dictionary = cells[k]
+		if cell["root"] == null or not cell["live"]:
+			continue
+		var o := origin(k)
+		if cell["block"].get("pavement_ring", true):
+			var ring: Array = []
+			for p in [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]:
+				ring.append(ground(Vector3(o.x + p.x, 0, o.z + p.z)))
+			out.append(ring)
+		var own: Array = cell["block"].get("paths", {}).get("pavement", [])
+		if own.size() >= 2:
+			var loop: Array = []
+			for p in own:
+				loop.append(o + Vector3(p[0], p[1], p[2]))
+			out.append(loop)
+	return out
+
+
+# --- loading and unloading ---
+
+## Build what is near, take down what is far. Safe to call any time (for example right
+## after moving a player a long way). The far ring is built nearest first, a piece each
+## step. Blocks close to a player that are missing altogether (someone has arrived from
+## nowhere) are built whole before this returns, which stops the game for about a tenth
+## of a second a block: right for a tool or a loading screen. With at_once = false they
+## are queued like the rest and the queue is given more time each step until they are
+## done; that is what the game does for itself every quarter second and after a
+## teleport. A player on foot waits those few frames for their ground (solid_at()).
+## With everything = true the far ring is built at once too.
+func refresh(everything: bool = false, at_once: bool = true) -> void:
+	var anchors := _anchors()
+	var riders := _riders()
+	var hurry := false
+	var missing := 0
+	var host: bool = main.in_game and multiplayer.is_server()
+	var wanted: Array = []           # far shells waiting to be built: [distance, cell]
+	var waking: Array = []           # built blocks waiting to be brought to life: [distance, cell]
+	for k in cells:
+		var cell: Dictionary = cells[k]
+		var d := _distance_to_cell(k, anchors)
+		var sudden := false          # someone has arrived from nowhere (a respawn, a teleport): no time to queue
+		if cell["root"] == null:
+			if (at_once and d <= LIVE_WITHIN) or (everything and d <= SHELL_WITHIN) or (d <= RIDING_NEEDS and not riders.is_empty() and _distance_to_cell(k, riders) <= RIDING_NEEDS):
+				_load(k)
+				sudden = true
+			elif d <= SHELL_WITHIN or (cell.has("building") and d <= SHELL_BEYOND):
+				wanted.append([d, k])        # (a block half built is finished unless it is left far behind)
+				if d <= LIVE_WITHIN:
+					hurry = true             # it should have been there long ago
+					missing += 1
+			elif cell.has("building"):
+				_drop_build(k)
+		elif d > SHELL_BEYOND:
+			_unload(k)
+		if cell["root"] != null:
+			if host and not cell["live"] and (d <= LIVE_WITHIN or (cell.has("waking") and d <= SLEEP_BEYOND)):
+				if (sudden and at_once) or everything:
+					_activate(k)
+				else:
+					waking.append([d, k])
+					if d <= 0.0:
+						hurry = true         # somebody is standing in a block that is asleep
+			elif cell["live"] and d > SLEEP_BEYOND:
+				_sleep(k)
+			elif cell.has("waking") and d > SLEEP_BEYOND:
+				_cancel_wake(k)
+			var near := d <= LIT_WITHIN
+			if near != cell.get("lit", false):
+				cell["lit"] = near
+				_light_cell(k)
+	# The rest is done a piece at a time by _work(), nearest first; bringing a near block
+	# to life comes before building a far one.
+	waking.sort_custom(func(x, y): return x[0] < y[0])
+	wanted.sort_custom(func(x, y): return x[0] < y[0])
+	_to_wake = waking.map(func(x): return x[1])
+	_to_build = wanted.map(func(x): return x[1])
+	_hurry = hurry
+	_missing = missing
+	if hurry:
+		stats["hurries"] = int(stats.get("hurries", 0)) + 1
+	stats["wakes_waiting"] = maxi(int(stats.get("wakes_waiting", 0)), waking.size())
+	stats["shells_waiting"] = maxi(int(stats.get("shells_waiting", 0)), wanted.size())
+
+
+## A little of the waiting block work. Building a block and bringing it to life are each
+## cut into pieces (the shape of its land, its ground to look at, its ground to stand on,
+## its street things, its buildings, its trees; its routes, then its things a few at a time), and each physics step does the next piece for the
+## nearest block that needs one. Small pieces follow one another until WORK_BUDGET_USEC
+## has gone; a big piece is the only one that step. So a drive never pays for a whole
+## block in one frame.
+func _work() -> void:
+	var frame := Engine.get_process_frames()
+	if frame == _worked_frame or frame < _rest_until:
+		return                       # a slow frame runs several physics steps: no piling work into it
+	_worked_frame = frame
+	var began := Time.get_ticks_usec()
+	var budget := HURRY_BUDGET_USEC if _hurry else WORK_BUDGET_USEC
+	while Time.get_ticks_usec() - began < budget:
+		if not _work_one():
+			break
+
+
+func _work_one() -> bool:
+	# First, blocks that are missing right beside a player: somebody may be waiting for
+	# that ground. (Waking the built blocks round them comes after, not before.)
+	for i in mini(_missing, _to_build.size()):
+		var k: Vector2i = _to_build[i]
+		if cells[k]["root"] == null:
+			_build_step(k)
+			return true
+	for k: Vector2i in _to_wake:
+		var cell: Dictionary = cells[k]
+		if cell["root"] == null or cell["live"]:
+			continue                     # taken down, or brought to life, since the list was made
+		if cell.has("waking") and int(cell["waking"]["stage"]) == ROUTES_PENDING:
+			continue                     # its routes are being worked out on another thread
+		_wake_step(k)
+		return true
+	for k: Vector2i in _to_build:
+		if cells[k]["root"] != null:
+			continue
+		_build_step(k)
+		return true
+	return false
+
+
+## How long each kind of piece takes: stats["pieces"][name] = [how many, ms in all, slowest ms, where that was].
+func _piece_took(piece: String, k: Vector2i, began: int) -> float:
+	var ms := (Time.get_ticks_usec() - began) / 1000.0
+	var all: Dictionary = stats.get("pieces", {})
+	var p: Array = all.get(piece, [0, 0.0, 0.0, ""])
+	p[0] += 1
+	p[1] += ms
+	if ms > float(p[2]):
+		p[2] = ms
+		p[3] = "%s %s" % [cells[k]["block_id"], k]
+	all[piece] = p
+	stats["pieces"] = all
+	return ms
+
+
+func _anchors() -> Array:
+	var out: Array = []
+	if main.in_game:
+		if multiplayer.is_server():
+			for p in main.players.get_children():
+				out.append(p.global_position)
+		else:
+			var me: Node3D = main.local_player()
+			if me:
+				out.append(me.global_position)
+	out.append_array(extra_anchors)
+	if out.is_empty():
+		var at: Array = map.get("spawn", [0, 1, 0])
+		out.append(Vector3(at[0], at[1], at[2]))
+	return out
+
+
+## Where the players in vehicles are, of those this machine moves or checks: a vehicle
+## falls through a block that is not there, so theirs is never left to the queue.
+func _riders() -> Array:
+	var out: Array = []
+	if main.in_game:
+		if multiplayer.is_server():
+			for p in main.players.get_children():
+				if p.in_car:
+					out.append(p.global_position)
+		else:
+			var me: Node3D = main.local_player()
+			if me and me.in_car:
+				out.append(me.global_position)
+	return out
+
+
+func _distance_to_cell(k: Vector2i, anchors: Array) -> float:
+	var half := cell_size * 0.5
+	var best := INF
+	for a in anchors:
+		var dx := maxf(absf(a.x - k.x * cell_size) - half, 0.0)
+		var dz := maxf(absf(a.z - k.y * cell_size) - half, 0.0)
+		best = minf(best, sqrt(dx * dx + dz * dz))
+	return best
+
+
+## Build the parts of a block that never move, all at once. Runs on every machine.
+## (Used when someone arrives suddenly; otherwise _work() does it a piece at a time.)
+func _load(k: Vector2i) -> void:
+	while not _build_step(k):
+		pass
+
+
+## The next piece of building a block. True once the block is finished. Until then the
+## half-built block is kept out of sight in cell["building"], and cell["root"] stays null.
+func _build_step(k: Vector2i) -> bool:
+	var cell: Dictionary = cells[k]
+	if not cell.has("building"):
+		var made := Node3D.new()
+		made.name = "Cell_%d_%d" % [k.x, k.y]
+		made.position = origin(k)
+		made.visible = false
+		main.world.add_child(made)
+		cell["building"] = {"root": made, "stage": 0, "ms": 0.0, "parts": []}
+	var b: Dictionary = cell["building"]
+	var root: Node3D = b["root"]
+	var began := Time.get_ticks_usec()
+	var piece: String = BUILD_PIECES[int(b["stage"])]
+	match piece:
+		"heights":
+			_heights_half(k, false)  # the shape of the land here, worked out and kept for everything after
+		"heights 2":
+			_heights_half(k, true)
+		"ground":
+			_build_terrain(k, root)
+		"solid":
+			_build_ground_solid(k, root)
+		"street":
+			_street_lamps(k, root)
+			_stand_street_things(k, root)
+		"buildings":
+			MapBuilder.build_static(_on_land(k), root)
+			_place_pieces(k, root)
+			_light_rooms(root, cells[k].get("lit", false))
+		"trees":
+			_scatter(k, root)
+	var ms := _piece_took(piece, k, began)
+	b["ms"] += ms
+	b["parts"].append("%s %.1f" % [piece, ms])
+	b["stage"] += 1
+	if int(b["stage"]) < BUILD_PIECES.size():
+		return false
+	cell.erase("building")
+	cell["root"] = root
+	root.visible = true
+	# How long building blocks takes, and which was slowest (and where its time went): the travel tool reports it.
+	stats["load_ms"] = float(stats.get("load_ms", 0.0)) + float(b["ms"])
+	if float(b["ms"]) > float(stats.get("slowest_ms", 0.0)):
+		stats["slowest_ms"] = float(b["ms"])
+		stats["slowest"] = "%s at %s: %s ms" % [cell["block_id"], k, ", ".join(b["parts"])]
+	_far_show(k, false)
+	stats["loads"] += 1
+	_note_job("built %s %s in %.0f ms" % [cell["block_id"], k, float(b["ms"])])
+	Hooks.emit("cell_loaded", {"cell": k})
+	return true
+
+
+## Show or hide a cell's far-off stand-in. A group of cells with nothing built in it is
+## drawn whole (two draws); once any of its cells is built the group is drawn cell by cell.
+func _far_show(k: Vector2i, show: bool) -> void:
+	if not far.has(k):
+		return
+	far[k].visible = show
+	var group: Array = far_groups.get(FarView.group_of(k), [])
+	if group.is_empty():
+		return
+	var whole := true
+	for other: Vector2i in group[2]:
+		if not far[other].visible:
+			whole = false
+			break
+	group[1].visible = whole
+	group[0].visible = not whole
+
+
+## A block made as a scene: each thing in it that just stands there (a model, a mesh, a
+## light) is copied out of the scene and stood on the land where the block puts it, turned
+## as the map turns the block. See core/block_scene.gd.
+func _place_pieces(k: Vector2i, root: Node3D) -> void:
+	var cell: Dictionary = cells[k]
+	var o := origin(k)
+	for made in BlockScene.pieces(cell["block"]):
+		var p: Array = made[0]["pos"]
+		var lift: float = 0.0 if cell["level"] else height(o.x + float(p[0]), o.z + float(p[2])) - o.y
+		var node: Node3D = made[1]
+		node.transform = Transform3D(made[0]["basis"], Vector3(p[0], float(p[1]) + lift, p[2]))
+		node.add_to_group("scene_pieces")
+		root.add_child(node, true)
+	stats["scene_pieces"] = int(stats.get("scene_pieces", 0)) + cell["block"].get("pieces", []).size()
+
+
+## For the two-copy test: the blocks that are scenes, as this machine read them and as it
+## built them. Host and guest must print the same line.
+##   read:  how many kinds, in how many cells, and a number made from every such cell's
+##          description (its pieces, things, buildings, paint and lamps, after turning);
+##   built: for each such cell built here, how many pieces stand in it and a number made
+##          from each one's name, place (to the millimetre) and turn.
+func scene_sync_line(only: Array = []) -> String:
+	var keys: Array = cells.keys()
+	keys.sort()
+	var kinds: Dictionary = {}
+	var count := 0
+	var read := 0
+	var built: Array = []
+	for k: Vector2i in keys:
+		var cell: Dictionary = cells[k]
+		var block: Dictionary = cell["block"]
+		if not block.has("scene"):
+			continue
+		kinds[cell["block_id"]] = true
+		count += 1
+		read = hash([read, k, str(block.get("pieces")), str(block.get("entities")), str(block.get("buildings")), str(block.get("paint")), str(block.get("lamps"))])
+		if cell["root"] == null or (not only.is_empty() and not only.has(k)):
+			continue
+		var parts: Array = []
+		for n in cell["root"].get_children():
+			if n.is_in_group("scene_pieces"):
+				parts.append([str(n.name), (n.position * 1000.0).round(), (n.basis.x * 1000.0).round(), (n.basis.z * 1000.0).round()])
+		parts.sort()
+		built.append("%s %d pieces %d" % [k, parts.size(), hash(parts)])
+	return "%d kinds in %d cells, read %d; built: %s" % [kinds.size(), count, read, "; ".join(built) if not built.is_empty() else "none"]
+
+
+## A half-built block has been left far behind: throw away what there is of it.
+func _drop_build(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	cell["building"]["root"].queue_free()
+	cell.erase("building")
+
+
+func _unload(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	if cell["live"]:
+		_sleep(k)
+	elif cell.has("waking"):
+		_cancel_wake(k)
+	cell["root"].queue_free()
+	cell["root"] = null
+	cell["lit"] = false
+	_far_show(k, true)
+	stats["unloads"] += 1
+	_note_job("took down %s" % k)
+	Hooks.emit("cell_unloaded", {"cell": k})
+
+
+## Host only: everyone has left this block. Put its things away; the shell stays.
+func _sleep(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	_stash(k)
+	var nav: Node = cell["root"].get_node_or_null("Navigation")
+	if nav:
+		nav.queue_free()
+	cell["live"] = false
+	stats["sleeps"] += 1
+	_note_job("put away %s" % k)
+	Hooks.emit("cell_slept", {"cell": k})
+
+
+## Host only: a block that was being brought to life is left behind before it is ready.
+## What had come out goes back with the rest.
+func _cancel_wake(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	var w: Dictionary = cell["waking"]
+	cell.erase("waking")
+	var nav: Node = cell["root"].get_node_or_null("Navigation")
+	if nav:
+		nav.queue_free()
+	if w["todo"] != null:
+		_stash(k)
+		cell["stash"].append_array((w["todo"] as Array).slice(int(w["next"])))
+	_note_job("stopped waking %s" % k)
+
+
+## Host only: bring a loaded block to life (route-finding and its things), all at once.
+## (Used when someone arrives suddenly; otherwise _work() does it a piece at a time.)
+func _activate(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	var began := Time.get_ticks_usec()
+	var w = cell.get("waking")           # it may already be under way
+	if (w == null or int(w["stage"]) < THINGS) and cell["block"].get("nav", true):
+		var made := _routes_source(k, cell["root"])
+		NavigationServer3D.bake_from_source_geometry_data(made[0], made[1])
+		_place_routes(cell["root"], made[0])
+	var baked := Time.get_ticks_usec()
+	if w == null or w["todo"] == null:
+		w = {"stage": THINGS, "todo": null, "next": 0, "ms": 0.0, "routes_ms": 0.0, "restoring": false}
+		_list_things(k, w)
+	cell.erase("waking")                 # (routes still being worked out on another thread are thrown away when they arrive)
+	var todo: Array = w["todo"]
+	for n in range(int(w["next"]), todo.size()):
+		main.spawn_entity(todo[n])
+		if w["restoring"]:
+			stats["restored"] += 1
+	var ended := Time.get_ticks_usec()
+	_woke(k, float(w["ms"]) + (ended - began) / 1000.0, "routes %.1f, things %.1f ms" % [(baked - began) / 1000.0, (ended - baked) / 1000.0])
+
+
+## The next piece of bringing a block to life. Its routes first: the block's solid shapes
+## are read here, the routes are worked out from them on another thread, and nothing more
+## is done for this block until they come back. Then its things, a few each step.
+func _wake_step(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	if not cell.has("waking"):
+		cell["waking"] = {"stage": 0, "todo": null, "next": 0, "ms": 0.0, "routes_ms": 0.0, "restoring": false}
+	var w: Dictionary = cell["waking"]
+	var began := Time.get_ticks_usec()
+	if int(w["stage"]) == 0:
+		if not cell["block"].get("nav", true):
+			w["stage"] = THINGS
+			return
+		w["stage"] = ROUTES_PENDING
+		var root: Node3D = cell["root"]
+		var made := _routes_source(k, root)
+		var mesh: NavigationMesh = made[0]
+		var root_id := root.get_instance_id()      # (not the block itself: it may be taken down before the answer comes)
+		# The answer may come back on the other thread: hand it over to the main one before touching anything.
+		NavigationServer3D.bake_from_source_geometry_data_async(mesh, made[1], func() -> void:
+			_routes_ready.call_deferred(k, w, root_id, mesh))
+		w["ms"] += _piece_took("routes: reading shapes", k, began)
+		w["routes_ms"] = w["ms"]
+		return
+	if w["todo"] == null:
+		_list_things(k, w)
+		w["ms"] += _piece_took("things: listing", k, began)
+		return
+	var todo: Array = w["todo"]
+	while int(w["next"]) < todo.size() and Time.get_ticks_usec() - began < THINGS_BUDGET_USEC:
+		main.spawn_entity(todo[int(w["next"])])
+		w["next"] += 1
+		if w["restoring"]:
+			stats["restored"] += 1
+	w["ms"] += _piece_took("things: a few", k, began)
+	if int(w["next"]) >= todo.size():
+		cell.erase("waking")
+		_woke(k, float(w["ms"]), "routes %.1f, things %.1f ms" % [float(w["routes_ms"]), float(w["ms"]) - float(w["routes_ms"])])
+
+
+## The routes for a block have been worked out (see _wake_step).
+func _routes_ready(k: Vector2i, w: Dictionary, root_id: int, mesh: NavigationMesh) -> void:
+	var cell: Dictionary = cells[k]
+	var root := instance_from_id(root_id) as Node3D
+	if root == null or root.is_queued_for_deletion() or not is_same(cell.get("waking"), w) or int(w["stage"]) != ROUTES_PENDING:
+		return                           # the block was put away, or brought to life at once, in the meantime
+	var began := Time.get_ticks_usec()
+	_place_routes(root, mesh)
+	w["stage"] = THINGS
+	w["ms"] += _piece_took("routes: placing", k, began)
+	w["routes_ms"] = w["ms"]
+	_rest_until = Engine.get_process_frames() + 2     # the route-finder takes the new piece in next step: leave that frame alone
+
+
+## What comes out when a block is brought to life: its things as the map has them the first
+## time, and after that whatever was put away when it was last left.
+func _list_things(k: Vector2i, w: Dictionary) -> void:
+	var cell: Dictionary = cells[k]
+	var o := origin(k)
+	var todo: Array = []
+	if not cell["visited"]:
+		for data in MapBuilder.entities(_on_land(k)):
+			var xform: Transform3D = data["xform"]
+			xform.origin += o
+			if not cell["level"]:
+				# Stand it on the built ground and square to the slope, so a parked car is not half in the hill.
+				# (Never on a bank: a block drawn for flat ground can find one of its things on the
+				# edge of a building's level patch, where it would tip over and tumble down.)
+				var spot := off_the_bank(k, xform.origin.x, xform.origin.z)
+				xform.origin.y -= height(xform.origin.x, xform.origin.z)      # (now its own height above the ground)
+				var x := spot.x
+				var z := spot.y
+				xform.origin = Vector3(x, xform.origin.y + height(x, z), z)
+				xform.origin.y += surface(x, z) - height(x, z)
+				var up := Vector3(surface(x - 1.0, z) - surface(x + 1.0, z), 2.0, surface(x, z - 1.0) - surface(x, z + 1.0)).normalized()
+				if up.y < 0.9995:
+					xform.basis = Basis(Quaternion(Vector3.UP, up)) * xform.basis
+			data["xform"] = xform
+			todo.append(data)
+	else:
+		todo = cell["stash"]
+		w["restoring"] = true
+	cell["stash"] = []
+	cell["visited"] = true
+	w["todo"] = todo
+	w["next"] = 0
+
+
+## How far the built ground falls in a metre at a place.
+func fall_at(x: float, z: float) -> float:
+	return Vector2(surface(x + 1.0, z) - surface(x - 1.0, z), surface(x, z + 1.0) - surface(x, z - 1.0)).length() * 0.5
+
+
+## Where a thing a block places at (x, z) is really stood: there, unless that is a bank, in
+## which case the gentlest ground within STAND_REACH metres that is clear of the block's buildings.
+func off_the_bank(k: Vector2i, x: float, z: float) -> Vector2:
+	var best := Vector2(x, z)
+	var best_fall := fall_at(x, z)
+	if best_fall <= STAND_STEEP:
+		return best
+	var o := origin(k)
+	for r in range(1, STAND_REACH + 1):
+		for n in 8:
+			var at := Vector2(x, z) + Vector2.from_angle(n * TAU / 8.0) * r
+			if absf(at.x - o.x) > 42.0 or absf(at.y - o.z) > 42.0:
+				continue
+			var inside := false
+			for b in cells[k]["block"].get("buildings", []):
+				if absf(at.x - o.x - float(b["pos"][0])) < float(b["size"][0]) * 0.5 + 2.2 and absf(at.y - o.z - float(b["pos"][2])) < float(b["size"][2]) * 0.5 + 2.2:
+					inside = true
+					break
+			if inside:
+				continue
+			var fall := fall_at(at.x, at.y)
+			if fall < best_fall:
+				best = at
+				best_fall = fall
+		if best_fall <= STAND_STEEP * 0.5:
+			break
+	if best != Vector2(x, z):
+		stats["off_banks"] = int(stats.get("off_banks", 0)) + 1
+	return best
+
+
+## A block has been brought to life.
+func _woke(k: Vector2i, ms: float, where: String) -> void:
+	var cell: Dictionary = cells[k]
+	cell["live"] = true
+	stats["wakes"] += 1
+	# How long waking blocks takes, and where the slowest one's time went: the travel tool reports it.
+	stats["wake_ms"] = float(stats.get("wake_ms", 0.0)) + ms
+	if ms > float(stats.get("slowest_wake_ms", 0.0)):
+		stats["slowest_wake_ms"] = ms
+		stats["slowest_wake"] = "%s at %s: %s" % [cell["block_id"], k, where]
+	_note_job("woke %s %s in %.0f ms" % [cell["block_id"], k, ms])
+	Hooks.emit("cell_woke", {"cell": k})
+
+
+## Remembers the last few heavy jobs and when each ran (for the travel tool).
+func _note_job(what: String) -> void:
+	var jobs: Array = stats.get("jobs", [])
+	jobs.append([Time.get_ticks_msec(), what])
+	if jobs.size() > 6:
+		jobs.pop_front()
+	stats["jobs"] = jobs
+
+
+## Host only: put away everything in a block, remembering where it all was.
+func _stash(k: Vector2i) -> void:
+	var cell: Dictionary = cells[k]
+	for e in main.entities.get_children():
+		if not e is Node3D or e.is_queued_for_deletion() or cell_of(e.position) != k:
+			continue
+		var data = e.get_meta("data", null)
+		if e.get("driver_id"):
+			continue                      # someone is driving it away
+		if data == null or data.get("transient", false):
+			e.queue_free()                # passing traffic, patrol cars: not worth keeping
+			continue
+		var keep: Dictionary = data.duplicate()
+		keep["xform"] = e.transform
+		keep["asleep"] = true
+		if e is RigidBody3D and e.get("break_speed") == 0.0:
+			keep["frozen"] = e.freeze and e.freeze_mode == RigidBody3D.FREEZE_MODE_STATIC
+		cell["stash"].append(keep)
+		stats["stashed"] += 1
+		e.queue_free()
+
+
+## What the routes for a block are worked out from: [the route mesh to fill in, the block's solid shapes].
+func _routes_source(k: Vector2i, root: Node3D) -> Array:
+	var mesh := NavigationMesh.new()
+	mesh.cell_size = 0.5
+	mesh.agent_radius = 1.5
+	mesh.agent_height = 1.5
+	mesh.agent_max_climb = 0.25
+	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	# Bake a little past the block's edge and trim back, so neighbouring blocks join up exactly.
+	mesh.border_size = NAV_BORDER
+	mesh.edge_max_error = 1.0      # keeps the trimmed edge dead straight
+	# No extra corners to follow the rise and fall of the ground (this is how far the mesh
+	# may be from the ground before the baker adds one, in quarter metres). On rolling land
+	# they came out in pairs a hand's width apart, and the slivers between them left the
+	# route-finder with more than two polygons to an edge: it leaves the rest unjoined and
+	# warns of "edge errors". Routes here are for steering along the flat (the police's
+	# cars), so the mesh need not hug the ground. tools/navcheck.gd looks at every block.
+	mesh.detail_sample_max_error = 400.0
+	var half := cell_size * 0.5 + NAV_BORDER
+	mesh.filter_baking_aabb = AABB(Vector3(-half, -40, -half), Vector3(half * 2.0, 90, half * 2.0))
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(mesh, source, root)
+	# The ground just past the block's edge, which belongs to the neighbours.
+	source.add_faces(_ground_faces(k, 3), root.global_transform)      # the parser works in world space and converts for us
+	return [mesh, source]
+
+
+func _place_routes(root: Node3D, mesh: NavigationMesh) -> void:
+	var region := NavigationRegion3D.new()
+	region.name = "Navigation"
+	region.navigation_mesh = mesh
+	root.add_child(region)
+
+
+# --- building the fixed parts ---
+
+## A big place made of many blocks (an airport, a barracks, a prison) is a "compound":
+## every block of it says  "compound": "its name".  The game fences each side of such a
+## block that does not face another block of the same compound, so the fence follows the
+## outline whatever shape the map gives the place, and nobody has to draw one block for
+## every kind of edge and corner.
+##   "compound_open": ["north"]      sides of the block (as drawn, before the map turns it) left unfenced
+##   "compound_fence": {"height": 2.6, "color": "#6f7478", "inset": 41}      (all three optional)
+## A fence of the block's own that is meant to meet that outline says  "compound_run": true:
+## where it would run on past the outline (out into a street) it is cut back to it.
+func _fence_compounds() -> void:
+	var names := ["north", "east", "south", "west"]
+	var step := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	var half := cell_size * 0.5
+	for k: Vector2i in cells:
+		var block: Dictionary = cells[k]["block"]
+		var compound := str(block.get("compound", ""))
+		if compound == "":
+			continue
+		var look: Dictionary = block.get("compound_fence", {})
+		var inset := float(look.get("inset", 41.0))
+		var tall := float(look.get("height", 2.6))
+		var open: Array = []
+		for side_name in block.get("compound_open", []):
+			open.append(posmod(names.find(str(side_name)) + int(cells[k]["turn"]), 4))      # each quarter turn takes north to east
+		var added: Array = []
+		for side in 4:
+			if open.has(side) or in_compound(k + step[side], compound):
+				continue
+			# The fence runs along this side, `inset` from the middle. At each end it stops at the
+			# corner of the compound, runs on to the block's edge if the compound goes on that way,
+			# or runs a little past it where the outline turns outwards.
+			var along_x := side == 0 or side == 2
+			var back := Vector2i(-1, 0) if along_x else Vector2i(0, -1)
+			var ends := [-inset, inset]
+			for e in 2:
+				var next: Vector2i = k + (back if e == 0 else -back)
+				if in_compound(next, compound):
+					ends[e] = (half + (half - inset if in_compound(next + step[side], compound) else 0.0)) * (-1.0 if e == 0 else 1.0)
+			var mid: float = (ends[0] + ends[1]) * 0.5
+			var length: float = ends[1] - ends[0]
+			var off := inset * (-1.0 if side == 0 or side == 3 else 1.0)
+			added.append({
+				"id": "compound_fence_%s" % names[side], "pos": [mid if along_x else off, 0, off if along_x else mid],
+				"size": [length if along_x else 0.3, tall, 0.3 if along_x else length], "color": str(look.get("color", "#6f7478")),
+				"windows": false, "detail": false, "pad": false, "clutter": false, "compound_fence": true,
+			})
+		var runs: bool = block.get("buildings", []).any(func(b): return b.get("compound_run", false))
+		if added.is_empty() and not runs:
+			continue
+		block = block.duplicate(true)      # (an unturned block is the mod's own copy: leave that as it was)
+		for b in block.get("buildings", []):
+			if not b.get("compound_run", false):
+				continue
+			var size: Array = b["size"]
+			var axis := 0 if float(size[0]) >= float(size[2]) else 2      # it runs west to east, or north to south
+			var from: float = float(b["pos"][axis]) - float(size[axis]) * 0.5
+			var to: float = float(b["pos"][axis]) + float(size[axis]) * 0.5
+			if not in_compound(k + step[3 if axis == 0 else 0], compound):
+				from = maxf(from, -inset)
+			if not in_compound(k + step[1 if axis == 0 else 2], compound):
+				to = minf(to, inset)
+			b["pos"][axis] = (from + to) * 0.5
+			size[axis] = maxf(to - from, 0.3)
+		block["buildings"] = block.get("buildings", []) + added
+		cells[k]["block"] = block
+
+
+## Is this cell part of the compound of that name?
+func in_compound(k: Vector2i, compound: String) -> bool:
+	return cells.has(k) and str(cells[k]["block"].get("compound", "")) == compound
+
+
+## Does this cell want streets along its sides? (Shore and open country say no.)
+func _wants_roads(k: Vector2i) -> bool:
+	return cells.has(k) and cells[k]["block"].get("roads", true)
+
+
+## The two junctions at the ends of one side of a cell. side: 0 = west, 1 = east, 2 = north, 3 = south.
+func _side_ends(k: Vector2i, side: int) -> Array:
+	return [
+		[k, k + Vector2i(0, 1)], [k + Vector2i(1, 0), k + Vector2i(1, 1)],
+		[k, k + Vector2i(1, 0)], [k + Vector2i(0, 1), k + Vector2i(1, 1)],
+	][side]
+
+
+## Is there a street along this side of a cell?
+func _side_has_road(k: Vector2i, side: int) -> bool:
+	var ends := _side_ends(k, side)
+	return roads.has(ends[0]) and roads[ends[0]].has(ends[1])
+
+
+func _add_road(a: Vector2i, b: Vector2i) -> void:
+	for pair in [[a, b], [b, a]]:
+		if not roads.has(pair[0]):
+			roads[pair[0]] = []
+		if not roads[pair[0]].has(pair[1]):
+			roads[pair[0]].append(pair[1])
+
+
+func _build_roads() -> void:
+	var beside := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
+	for k in cells:
+		for side in 4:
+			if _wants_roads(k) or _wants_roads(k + beside[side]):
+				var ends := _side_ends(k, side)
+				_add_road(ends[0], ends[1])
+	# The map's own "roads": runs of junctions, joined by straight lines along the grid.
+	for run in map.get("roads", []):
+		for n in run.size() - 1:
+			var at := Vector2i(int(run[n][0]), int(run[n][1]))
+			var to := Vector2i(int(run[n + 1][0]), int(run[n + 1][1]))
+			if at.x != to.x and at.y != to.y:
+				push_warning("City: a road from %s to %s is not straight along the grid; skipped." % [at, to])
+				continue
+			while at != to:
+				var next := at + Vector2i(signi(to.x - at.x), signi(to.y - at.y))
+				_add_road(at, next)
+				at = next
+	# The map's "main_roads": the same kind of runs. They are roads too, and they outrank the rest.
+	_ranks.clear()
+	for entry in map.get("main_roads", []):
+		var run: Array = entry.get("run", []) if entry is Dictionary else entry
+		var rank := maxi(1, int(entry.get("rank", 1))) if entry is Dictionary else 1
+		var speed := float(entry.get("speed", 0.0)) if entry is Dictionary else 0.0
+		for n in run.size() - 1:
+			var at := Vector2i(int(run[n][0]), int(run[n][1]))
+			var to := Vector2i(int(run[n + 1][0]), int(run[n + 1][1]))
+			if at.x != to.x and at.y != to.y:
+				push_warning("City: a main road from %s to %s is not straight along the grid; skipped." % [at, to])
+				continue
+			while at != to:
+				var next := at + Vector2i(signi(to.x - at.x), signi(to.y - at.y))
+				_add_road(at, next)
+				_ranks[_road_key(at, next)] = {"rank": rank, "speed": speed}
+				at = next
+	# Traffic lights where main roads meet, if the map wants them.
+	signals.clear()
+	var lights = map.get("traffic_lights")
+	if lights is Dictionary:
+		if lights.get("main_roads", true):
+			for j: Vector2i in roads:
+				var main_arms := 0
+				for n: Vector2i in roads[j]:
+					if road_rank(n, j) > 0:
+						main_arms += 1
+				if main_arms >= 3:
+					signals[j] = posmod(j.x + j.y, 2) == 1
+		for at in lights.get("also", []):
+			var j := Vector2i(int(at[0]), int(at[1]))
+			if roads.get(j, []).size() >= 3:
+				signals[j] = posmod(j.x + j.y, 2) == 1
+		for at in lights.get("not", []):
+			signals.erase(Vector2i(int(at[0]), int(at[1])))
+	# Where each light stands: beside the stop line, on the driver's own side of the road.
+	signal_posts.clear()
+	for j: Vector2i in signals:
+		var mid := corner_pos(j) * Vector3(1, 0, 1)
+		for n: Vector2i in roads[j]:
+			var going := Vector3(j.x - n.x, 0.0, j.y - n.y).normalized()
+			signal_posts.append([j, n, mid - going * (STOP_LINE_AT + 0.4) + going.cross(Vector3.UP) * (ROAD_HALF + 1.0), going])
+	_segments.clear()
+	_lines.clear()
+
+
+## A block's data with every building and thing stood on the ground where it is. (A
+## "level" block needs none of this: everything in it stands on its one pad.) Long thin
+## things such as fences and hedges are cut into short pieces that step down a slope.
+func _on_land(k: Vector2i) -> Dictionary:
+	var cell: Dictionary = cells[k]
+	if cell["level"]:
+		return cell["block"]
+	if not cell.has("on_land"):
+		var o := origin(k)
+		var block: Dictionary = cell["block"].duplicate(true)
+		var buildings: Array = []
+		for b in block.get("buildings", []):
+			var p: Array = b.get("pos", [0, 0, 0])
+			var size: Array = b.get("size", [10, 4, 10])
+			var long := 0 if size[0] >= size[2] else 2
+			var pieces := 1
+			if not b.get("enterable", false) and not _wants_pad(b) and float(p[1]) <= 0.5 and size[long] > FENCE_PIECE * 1.2:
+				pieces = ceili(size[long] / FENCE_PIECE)
+			for n in pieces:
+				var piece: Dictionary = b if pieces == 1 else b.duplicate(true)
+				var at: Array = [p[0], p[1], p[2]]
+				if pieces > 1:
+					var part: Array = size.duplicate()
+					part[long] = size[long] / pieces
+					at[long] = p[long] - size[long] * 0.5 + part[long] * (n + 0.5)
+					piece["size"] = part
+					piece["id"] = "%s_%d" % [b.get("id", "piece"), n]
+				at[1] = p[1] + height(o.x + at[0], o.z + at[2]) - o.y
+				piece["pos"] = at
+				piece["on_pad"] = _wants_pad(b)
+				buildings.append(piece)
+		block["buildings"] = buildings
+		for item in block.get("entities", []):
+			var p: Array = item.get("pos", [0, 0, 0])
+			item["pos"] = [p[0], p[1] + height(o.x + p[0], o.z + p[2]) - o.y, p[2]]
+		cell["on_land"] = block
+	return cell["on_land"]
+
+
+## "scatter" in a block file plants many of one thing at random. The same seed gives the
+## same result on every machine, and each cell of the map gets its own arrangement.
+##   "scatter": [ { "kind": "tree", "count": 40, "area": [-40, -40, 40, 40], "gap": 4,
+##                  "height": [5, 9], "seed": 1, "leaves": ["#3f6b3a", "#4a7a40"],
+##                  "clear": [[x, z, radius], [x0, z0, x1, z1], ...],      (circles and rectangles kept empty)
+##                  "models": ["models/tree_oak.glb", ...] } ]              (see _plant_trees)
+func _scatter(k: Vector2i, root: Node3D) -> void:
+	for s in cells[k]["block"].get("scatter", []):
+		if str(s.get("kind", "tree")) != "tree":
+			push_warning("City: scatter kind '%s' is not known." % s.get("kind"))
+			continue
+		_plant_trees(k, root, scatter_spots(k, s), s)
+
+
+## Where one "scatter" entry puts its things in one cell: [[foot, height, turn], ...], with
+## foot relative to the cell's origin. Always the same for the same cell and seed.
+func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
+	var o := origin(k)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (k.x * 73856093) ^ (k.y * 19349663) ^ (int(s.get("seed", 0)) * 83492791)
+	var area: Array = s.get("area", [-40, -40, 40, 40])
+	var gap := float(s.get("gap", 4.0))
+	var tall: Array = s.get("height", [5, 9])
+	var spots: Array = []
+	for attempt in int(s.get("count", 10)) * 6:
+		if spots.size() >= int(s.get("count", 10)):
+			break
+		var x := rng.randf_range(area[0], area[2])
+		var z := rng.randf_range(area[1], area[3])
+		var ok := true
+		for c in s.get("clear", []):
+			if c.size() >= 4:
+				if x > minf(c[0], c[2]) and x < maxf(c[0], c[2]) and z > minf(c[1], c[3]) and z < maxf(c[1], c[3]):
+					ok = false
+			elif Vector2(x - c[0], z - c[1]).length() < float(c[2]):
+				ok = false
+		for spot in spots:
+			if Vector2(x - spot[0].x, z - spot[0].z).length() < gap:
+				ok = false
+		var y := height(o.x + x, o.z + z)
+		if ok and y > water_of(k) + 0.3:
+			spots.append([Vector3(x, y - o.y, z), rng.randf_range(tall[0], tall[1]), rng.randf() * TAU])
+	return spots
+
+
+## The full path of a model named in a block or map file. "mod:file" looks in that mod;
+## anything else is looked for in `dir` (the folder of the mod the block came from).
+func model_path(ref: String, dir: String) -> String:
+	var mod := Mods.dir_of(ref.get_slice(":", 0)) if ref.contains(":") else ""
+	return mod.path_join(ref.get_slice(":", 1)) if mod != "" else dir.path_join(ref)
+
+
+## A model flattened for drawing in batches (see batch.gd). Made once and kept; null if
+## the file is missing.
+func flat_model(path: String, o: Dictionary = {}) -> ArrayMesh:
+	if not _flat.has(path):
+		var model: Node3D = Mods.model(path)
+		_flat[path] = Batch.flatten(model, o)
+		if model:
+			model.free()
+		else:
+			push_warning("City: model '%s' not found; a plain stand-in is drawn." % path)
+	return _flat[path]
+
+
+## The kinds of tree one "scatter" entry plants: [{path, leaves, width}, ...]. Tree number
+## n is kind n % size on every machine, so everyone (and the far view) sees the same wood.
+func tree_kinds(k: Vector2i, s: Dictionary) -> Array:
+	var dir := str(cells[k]["block"].get("mod_dir", Mods.dir_of("base")))
+	var kinds: Array = []
+	var models: Array = s.get("models", map.get("tree_models", TREE_MODELS))
+	for m in (models if not models.is_empty() else TREE_MODELS):
+		var d: Dictionary = m if m is Dictionary else {"model": m}
+		kinds.append({
+			"path": model_path(str(d.get("model", "")), dir),
+			"leaves": d.get("leaves", s.get("leaves", ["#3f6b3a", "#4a7a40", "#356034"])),
+			"width": float(d.get("width", 1.0)),
+		})
+	return kinds
+
+
+## The leaf colour of tree number n of a scatter.
+func tree_tint(kinds: Array, n: int) -> Color:
+	var leaves: Array = kinds[n % kinds.size()]["leaves"]
+	@warning_ignore("integer_division")
+	return Color.from_string(str(leaves[(n / kinds.size()) % leaves.size()]), Color.DARK_GREEN)
+
+
+## Trees. Each is one of the scatter's models, scaled to the tree's height, turned its own
+## way, a little fatter or thinner than the next, and given its own leaf colour. All the
+## trees of one kind in a block are a single draw. Trunks are solid.
+##   "models": ["models/tree_oak.glb",
+##              {"model": "base:models/tree_pine.glb", "leaves": ["#27503a"], "width": 1.1}]
+## A model is built at any height (the game scales it), with its foot at 0 and material
+## roles "bark", "leaves" and "leaves_dark"; the two leaf roles take the tree's colour.
+func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> void:
+	if spots.is_empty():
+		return
+	var body := StaticBody3D.new()
+	var group_no := 1                    # a block with several scatters has "Trees", "Trees2", ... (two children of one name would have the second renamed to nothing readable)
+	while root.has_node("Trees" if group_no == 1 else "Trees%d" % group_no):
+		group_no += 1
+	body.name = "Trees" if group_no == 1 else "Trees%d" % group_no
+	root.add_child(body)
+	var kinds := tree_kinds(k, s)
+	var batches: Array = []              # per kind: [transforms, leaf colours]
+	for kind in kinds:
+		batches.append([[], []])
+	var plain: Array = []                # trees whose model is missing
+	for n in spots.size():
+		var foot: Vector3 = spots[n][0]
+		var h: float = spots[n][1]
+		var kind: Dictionary = kinds[n % kinds.size()]
+		var mesh := flat_model(kind["path"], TREE_FLAT)
+		_trunk(body, foot, h)
+		if mesh == null:
+			plain.append(spots[n])
+			continue
+		var grow: float = h / mesh.get_aabb().end.y
+		var wide: float = grow * kind["width"] * (0.86 + 0.28 * fposmod(sin(n * 12.9898 + h) * 43758.5453, 1.0))
+		batches[n % kinds.size()][0].append(Transform3D(Basis(Vector3.UP, spots[n][2]).scaled(Vector3(wide, grow, wide)), foot))
+		batches[n % kinds.size()][1].append(tree_tint(kinds, n))
+	for i in kinds.size():
+		if batches[i][0].is_empty():
+			continue
+		var mmi := Batch.many(flat_model(kinds[i]["path"], TREE_FLAT), batches[i][0], batches[i][1])
+		mmi.name = "Kind%d" % i
+		body.add_child(mmi)
+	if not plain.is_empty():
+		_plain_trees(body, plain, s)
+
+
+## The part of a tree you can walk into.
+func _trunk(body: Node3D, foot: Vector3, h: float) -> void:
+	var trunk_h := h * 0.42
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(0.4, trunk_h + 0.6, 0.4)
+	cs.shape = bs
+	cs.position = foot + Vector3.UP * (trunk_h * 0.5 - 0.3)
+	body.add_child(cs)
+
+
+## Trees as three boxes each, for when a tree model cannot be found.
+func _plain_trees(body: Node3D, spots: Array, s: Dictionary) -> void:
+	var box := BoxMesh.new()
+	var leaves: Array = s.get("leaves", ["#3f6b3a", "#4a7a40", "#356034"])
+	var groups: Array = [[]]             # [0] trunks, then one list per leaf colour
+	for c in leaves:
+		groups.append([])
+	for n in spots.size():
+		var foot: Vector3 = spots[n][0]
+		var h: float = spots[n][1]
+		var turn := Basis(Vector3.UP, spots[n][2])
+		var trunk_h := h * 0.42
+		groups[0].append(Transform3D(turn.scaled(Vector3(0.34, trunk_h + 0.6, 0.34)), foot + Vector3.UP * (trunk_h * 0.5 - 0.3)))
+		var w := h * 0.48
+		var shade: Array = groups[1 + n % leaves.size()]
+		shade.append(Transform3D(turn.scaled(Vector3(w, h * 0.36, w)), foot + Vector3.UP * (trunk_h + h * 0.16)))
+		shade.append(Transform3D(Basis(Vector3.UP, spots[n][2] + 0.7).scaled(Vector3(w * 0.62, h * 0.3, w * 0.62)), foot + Vector3.UP * (trunk_h + h * 0.45)))
+	for g in groups.size():
+		var list: Array = groups[g]
+		if list.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = box
+		mm.instance_count = list.size()
+		for i in list.size():
+			mm.set_instance_transform(i, list[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = MapBuilder._mat(s.get("trunk", "#5b4632") if g == 0 else leaves[g - 1])
+		body.add_child(mmi)
+
+
+## The sea and its bed: an endless floor under everything, so nothing ever falls out of the world.
+func _build_sea() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Seabed"
+	body.position.y = seabed
+	var shape := CollisionShape3D.new()
+	shape.shape = WorldBoundaryShape3D.new()
+	body.add_child(shape)
+	# The sea reaches 2.5 km past the map on every side, wherever the map is and however big.
+	var sea_lo := Vector2(INF, INF)
+	var sea_hi := Vector2(-INF, -INF)
+	for k: Vector2i in cells:
+		sea_lo = sea_lo.min(Vector2(k))
+		sea_hi = sea_hi.max(Vector2(k))
+	if cells.is_empty():
+		sea_lo = Vector2.ZERO
+		sea_hi = Vector2.ZERO
+	var sea_mid := (sea_lo + sea_hi) * 0.5 * cell_size
+	var bed := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = (sea_hi - sea_lo + Vector2.ONE) * cell_size + Vector2(5000, 5000)
+	bed.mesh = plane
+	bed.position = Vector3(sea_mid.x, -0.05, sea_mid.y)
+	bed.material_override = Look.mat(map.get("seabed_color", "#3d4a44"), {"snap": false})
+	body.add_child(bed)
+	add_child(body)
+	var water := MeshInstance3D.new()
+	water.name = "Water"
+	water.mesh = plane
+	water.position = Vector3(sea_mid.x, water_level, sea_mid.y)
+	var water_color := Color.from_string(str(map.get("water_color", "#2a5f7acc")), Color(0.16, 0.37, 0.48, 0.8))
+	water.material_override = Look.mat(water_color, {"rough": 0.08, "metal": 0.2, "snap": false})
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
+	var underside := MeshInstance3D.new()       # the same surface seen from below, for a swimmer who has dived
+	underside.name = "WaterUnderside"
+	underside.mesh = plane
+	underside.position = Vector3(sea_mid.x, water_level - 0.01, sea_mid.y)
+	underside.rotation.x = PI
+	underside.material_override = water.material_override
+	underside.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(underside)
+	# Water above the sea: one flat sheet over each one's cells, seen from above and below.
+	for n in waters.size():
+		var level := float(waters[n].get("level", water_level))
+		var verts := PackedVector3Array()
+		var half := cell_size * 0.5
+		for c in waters[n].get("cells", []):
+			var mid := Vector3(float(c[0]) * cell_size, level, float(c[1]) * cell_size)
+			var a := mid + Vector3(-half, 0, -half)
+			var b := mid + Vector3(half, 0, -half)
+			var d := mid + Vector3(half, 0, half)
+			var e := mid + Vector3(-half, 0, half)
+			verts.append_array([a, b, d, a, d, e, a + Vector3(0, -0.01, 0), d + Vector3(0, -0.01, 0), b + Vector3(0, -0.01, 0), a + Vector3(0, -0.01, 0), e + Vector3(0, -0.01, 0), d + Vector3(0, -0.01, 0)])
+		if verts.is_empty():
+			continue
+		var normals := PackedVector3Array()
+		for v in verts.size():
+			normals.append(Vector3.UP if v % 12 < 6 else Vector3.DOWN)
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		var sheet := ArrayMesh.new()
+		sheet.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var still := MeshInstance3D.new()
+		still.name = "Water%d" % (n + 2)
+		still.mesh = sheet
+		still.material_override = Look.mat(Color.from_string(str(waters[n].get("color", "")), water_color), {"rough": 0.08, "metal": 0.2, "snap": false})
+		still.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		still.set_meta("water", str(waters[n].get("name", "")))
+		add_child(still)
+
+
+## Heights over one cell (plus `extra` squares past each edge), relative to the cell's pad.
+## Returns [points_per_side, PackedFloat32Array].
+func _height_grid(k: Vector2i, extra: int) -> Array:
+	# Worked out once, at the widest anything asks for, and kept: the mesh, the surface
+	# you stand on and the route-finding all read the same numbers.
+	var widest := 3
+	var cell: Dictionary = cells[k]
+	var wide := int(cell_size / STEP) + 1 + widest * 2
+	if not cell.has("heights"):
+		var all := PackedFloat32Array()
+		all.resize(wide * wide)
+		cell["heights"] = _height_rows(k, all, wide, 0, wide)
+		cell.erase("heights_half")
+	var kept: PackedFloat32Array = cell["heights"]
+	if extra == widest:
+		return [wide, kept]
+	var n := int(cell_size / STEP) + 1 + extra * 2
+	var skip := widest - extra
+	var out := PackedFloat32Array()
+	out.resize(n * n)
+	for j in n:
+		for i in n:
+			out[j * n + i] = kept[(j + skip) * wide + i + skip]
+	return [n, out]
+
+
+## Rows `from` up to `to` of a cell's heights (see _height_grid, whose widest grid this fills).
+func _height_rows(k: Vector2i, all: PackedFloat32Array, wide: int, from: int, to: int) -> PackedFloat32Array:
+	var widest := (wide - int(cell_size / STEP) - 1) >> 1
+	var base: float = cells[k]["pad"]
+	var x0 := k.x * cell_size - cell_size * 0.5 - widest * STEP
+	var z0 := k.y * cell_size - cell_size * 0.5 - widest * STEP
+	for j in range(from, to):
+		for i in wide:
+			all[j * wide + i] = height(x0 + i * STEP, z0 + j * STEP) - base
+	return all
+
+
+## The shape of a cell's land is the longest piece of building it, so the piece-by-piece
+## builder works it out in two halves. (Anything that asks in between works it all out at once.)
+func _heights_half(k: Vector2i, second: bool) -> void:
+	var cell: Dictionary = cells[k]
+	if cell.has("heights"):
+		return
+	var wide := int(cell_size / STEP) + 1 + 6
+	if not second:
+		var fresh := PackedFloat32Array()
+		fresh.resize(wide * wide)
+		cell["heights_half"] = _height_rows(k, fresh, wide, 0, wide >> 1)
+	elif cell.has("heights_half"):
+		cell["heights"] = _height_rows(k, cell["heights_half"], wide, wide >> 1, wide)
+		cell.erase("heights_half")
+
+
+## The ground as loose triangles, in the cell's own coordinates.
+func _ground_faces(k: Vector2i, extra: int) -> PackedVector3Array:
+	var grid := _height_grid(k, extra)
+	var n: int = grid[0]
+	var h: PackedFloat32Array = grid[1]
+	var start := -cell_size * 0.5 - extra * STEP
+	var faces := PackedVector3Array()
+	faces.resize((n - 1) * (n - 1) * 6)
+	var f := 0
+	for j in n - 1:
+		for i in n - 1:
+			var a := Vector3(start + i * STEP, h[j * n + i], start + j * STEP)
+			var b := Vector3(start + (i + 1) * STEP, h[j * n + i + 1], start + j * STEP)
+			var c := Vector3(start + (i + 1) * STEP, h[(j + 1) * n + i + 1], start + (j + 1) * STEP)
+			var d := Vector3(start + i * STEP, h[(j + 1) * n + i], start + (j + 1) * STEP)
+			faces[f] = a
+			faces[f + 1] = b
+			faces[f + 2] = c
+			faces[f + 3] = a
+			faces[f + 4] = c
+			faces[f + 5] = d
+			f += 6
+	return faces
+
+
+## The ground of one cell: what you see, and its painted streets.
+func _build_terrain(k: Vector2i, root: Node3D) -> void:
+	var cell: Dictionary = cells[k]
+	var block: Dictionary = cell["block"]
+	var grid := _height_grid(k, 1)          # one extra square all round, for smooth shading at the edges
+	var n: int = grid[0]
+	var h: PackedFloat32Array = grid[1]
+	var side := n - 2
+	var start := -cell_size * 0.5
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	verts.resize(side * side)
+	normals.resize(side * side)
+	for j in side:
+		for i in side:
+			var gi := (j + 1) * n + (i + 1)
+			verts[j * side + i] = Vector3(start + i * STEP, h[gi], start + j * STEP)
+			normals[j * side + i] = Vector3(h[gi - 1] - h[gi + 1], STEP * 2.0, h[gi - n] - h[gi + n]).normalized()
+	# Which corners make which triangle is the same for every block: worked out once.
+	if _ground_indices.size() != (side - 1) * (side - 1) * 6:
+		_ground_indices.resize((side - 1) * (side - 1) * 6)
+		var f := 0
+		for j in side - 1:
+			for i in side - 1:
+				var a := j * side + i
+				_ground_indices[f] = a
+				_ground_indices[f + 1] = a + 1
+				_ground_indices[f + 2] = a + side + 1
+				_ground_indices[f + 3] = a
+				_ground_indices[f + 4] = a + side + 1
+				_ground_indices[f + 5] = a + side
+				f += 6
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = _ground_indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+	var body := StaticBody3D.new()
+	body.name = "Ground"
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _ground_material(k, block)
+	body.add_child(mi)
+	root.add_child(body)
+
+
+## ...and what you stand on: the same triangles, made solid. (A piece of its own: see _build_step.)
+func _build_ground_solid(k: Vector2i, root: Node3D) -> void:
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(_ground_faces(k, 0))
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	root.get_node("Ground").add_child(cs)
+
+
+## Streets, pavements, centre lines and the block's own paint are drawn by the ground's
+## material, so they follow every slope and never flicker.
+func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
+	if _ground_shader == null:
+		_ground_shader = Shader.new()
+		_ground_shader.code = Look.with_snap(GROUND_SHADER)
+	var m := ShaderMaterial.new()
+	m.shader = _ground_shader
+	var lot: String = block.get("ground_color", map.get("lot_color", "#77736b"))
+	m.set_shader_parameter("lot", _rgb(lot))
+	m.set_shader_parameter("verge", _rgb(block.get("verge_color", map.get("verge_color", "#5f6e48"))))
+	m.set_shader_parameter("asphalt", _rgb(map.get("road_color", "#3a3a3d")))
+	m.set_shader_parameter("pavement", _rgb(map.get("pavement_color", "#8d8d88")))
+	m.set_shader_parameter("line", _rgb(map.get("line_color", "#c9b037")))
+	m.set_shader_parameter("sand", _rgb(map.get("sand_color", "#b9ad86")))
+	m.set_shader_parameter("ring", 1.0 if block.get("pavement_ring", true) else 0.0)
+	m.set_shader_parameter("half_size", cell_size * 0.5)
+	m.set_shader_parameter("road_half", ROAD_HALF)
+	m.set_shader_parameter("lot_half", float(block.get("paint_reach", LOT)))      # ("paint_reach": 50 paints a block to its very edge)
+	m.set_shader_parameter("pad_y", float(cells[k]["pad"]))
+	m.set_shader_parameter("water_y", water_of(k))
+	var sides := Vector4()
+	for side in 4:
+		sides[side] = 1.0 if _side_has_road(k, side) else 0.0
+	m.set_shader_parameter("sides", sides)
+	var marked := Vector4()
+	var beside := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
+	for side in 4:
+		var other = cells.get(k + beside[side])
+		marked[side] = 1.0 if sides[side] > 0.5 and block.get("pavement_ring", true) and other != null and other["block"].get("pavement_ring", true) else 0.0
+	m.set_shader_parameter("marked", marked)
+	# The lane that arrives along each side (traffic keeps right): west side northbound,
+	# east side southbound, north side eastbound, south side westbound.
+	var arriving := [[k + Vector2i(0, 1), k], [k + Vector2i(1, 0), k + Vector2i(1, 1)], [k, k + Vector2i(1, 0)], [k + Vector2i(1, 1), k + Vector2i(0, 1)]]
+	var stops := Vector4()
+	var mains := Vector4()
+	for side in 4:
+		if sides[side] > 0.5:
+			var kind := line_at(arriving[side][0], arriving[side][1])
+			stops[side] = 2.0 if kind == "stop" or kind == "light" else (1.0 if kind == "give_way" else 0.0)
+			mains[side] = 1.0 if road_rank(arriving[side][0], arriving[side][1]) > 0 else 0.0
+	m.set_shader_parameter("stops", stops)
+	m.set_shader_parameter("mains", mains)
+	var corners := Vector4()
+	var which := [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]
+	for c in 4:
+		corners[c] = 1.0 if roads.has(which[c]) else 0.0
+	m.set_shader_parameter("junctions", corners)
+	# The block's "paint": flat coloured rectangles, later ones on top.
+	var rects := PackedVector4Array()
+	var colours := PackedColorArray()
+	for slab in block.get("paint", []):
+		if rects.size() >= MAX_PAINT:
+			push_warning("City: block '%s' has more than %d paint slabs; the rest are skipped." % [cells[k]["block_id"], MAX_PAINT])
+			break
+		var at: Array = slab.get("pos", [0, 0, 0])
+		var size: Array = slab.get("size", [1, 0, 1])
+		rects.append(Vector4(at[0], at[2], size[0] * 0.5, size[2] * 0.5))
+		colours.append(_rgb(slab.get("color", "#8d8d88")))
+	m.set_shader_parameter("rect_count", rects.size())
+	rects.resize(MAX_PAINT)
+	colours.resize(MAX_PAINT)
+	m.set_shader_parameter("rects", rects)
+	m.set_shader_parameter("rect_cols", colours)
+	return m
+
+
+func _rgb(c) -> Color:
+	return Color.from_string(str(c), Color.GRAY)
+
+
+const GROUND_SHADER := """
+shader_type spatial;
+uniform vec3 lot : source_color = vec3(0.45);
+uniform vec3 verge : source_color = vec3(0.35, 0.42, 0.28);
+uniform vec3 asphalt : source_color = vec3(0.22);
+uniform vec3 pavement : source_color = vec3(0.55);
+uniform vec3 line : source_color = vec3(0.8, 0.7, 0.2);
+uniform vec3 sand : source_color = vec3(0.72, 0.68, 0.52);
+uniform vec4 sides;         // is there a street on the west, east, north, south side
+uniform vec4 junctions;     // is there a junction at the NW, NE, SW, SE corner
+uniform float ring = 1.0;
+uniform vec4 marked;        // does that side's street have pavement both sides (so it gets striped crossings)
+uniform vec4 stops;         // what is painted across the lane arriving along that side: 0 nothing, 1 a broken give-way line, 2 a stop line
+uniform vec4 mains;         // is that side's street a main road (a double line down its middle)
+uniform float half_size = 50.0;
+uniform float road_half = 7.0;
+uniform float lot_half = 39.0;
+uniform float pad_y = 0.0;
+uniform float water_y = 0.0;
+uniform int rect_count = 0;
+uniform vec4 rects[40];
+uniform vec4 rect_cols[40] : source_color;
+varying vec3 lp;
+
+void vertex() {
+	lp = VERTEX;
+	//@snap
+}
+
+void fragment() {
+	vec2 p = lp.xz;
+	float m = max(abs(p.x), abs(p.y));
+	float world_y = lp.y + pad_y;
+	vec3 col = verge;
+	if (m < lot_half) {
+		col = lot;
+		for (int i = 0; i < rect_count; i++) {
+			vec4 r = rects[i];
+			if (abs(p.x - r.x) < r.z && abs(p.y - r.y) < r.w) {
+				col = rect_cols[i].rgb;
+			}
+		}
+	} else if (ring > 0.5 && m < half_size - road_half) {
+		col = pavement;
+		vec2 slab = fract(p / 2.0);
+		if (min(slab.x, slab.y) < 0.035) {
+			col *= 0.9;                                   // joints between paving slabs
+		}
+		if (m > half_size - road_half - 0.3) {
+			col = min(pavement * 1.22, vec3(1.0));        // the kerb stone
+		}
+	}
+	// Beach: land near the waterline turns to sand, and darkens with depth below it.
+	col = mix(col, sand, clamp((water_y + 1.2 - world_y) / 1.0, 0.0, 1.0));
+
+	float west = p.x + half_size;
+	float east = half_size - p.x;
+	float north = p.y + half_size;
+	float south = half_size - p.y;
+	bool on_x = (west < road_half && sides.x > 0.5) || (east < road_half && sides.y > 0.5);
+	bool on_z = (north < road_half && sides.z > 0.5) || (south < road_half && sides.w > 0.5);
+	bool corner = min(west, east) < road_half && min(north, south) < road_half;
+	float junction = p.x < 0.0 ? (p.y < 0.0 ? junctions.x : junctions.z) : (p.y < 0.0 ? junctions.y : junctions.w);
+	if (corner ? junction > 0.5 : (on_x || on_z)) {
+		col = asphalt;
+		// The line down the middle of the road (each block paints its half): single, or double on a main road.
+		bool mark_x = (sides.x > 0.5 && (mains.x > 0.5 ? (west > 0.1 && west < 0.3) : west < 0.12)) || (sides.y > 0.5 && (mains.y > 0.5 ? (east > 0.1 && east < 0.3) : east < 0.12));
+		bool mark_z = (sides.z > 0.5 && (mains.z > 0.5 ? (north > 0.1 && north < 0.3) : north < 0.12)) || (sides.w > 0.5 && (mains.w > 0.5 ? (south > 0.1 && south < 0.3) : south < 0.12));
+		if (!corner && (mark_x || mark_z)) {
+			col = line;
+		}
+		if (!corner) {
+			// A town street has a striped crossing at each junction. The lane that arrives at
+			// a junction (traffic keeps right) may have a line just before it: solid to stop,
+			// broken to give way.
+			bool run_z = on_x;                             // this strip runs north to south
+			float across = run_z ? min(west, east) : min(north, south);
+			float to_a = (run_z ? north : west) - road_half;   // metres to the junction at its north or west end
+			float to_b = (run_z ? south : east) - road_half;   // ...and at its south or east end
+			bool low = run_z ? west < road_half : north < road_half;   // the strip on the west or north side of this block
+			float is_marked = run_z ? (low ? marked.x : marked.y) : (low ? marked.z : marked.w);
+			float at_a = run_z ? (low ? junctions.x : junctions.y) : (low ? junctions.x : junctions.z);
+			float at_b = run_z ? (low ? junctions.z : junctions.w) : (low ? junctions.y : junctions.w);
+			if (is_marked > 0.5) {
+				float near = min(at_a > 0.5 ? to_a : 99.0, at_b > 0.5 ? to_b : 99.0);
+				if (near > 0.7 && near < 3.3 && fract(across / 1.4 + 0.25) < 0.5) {
+					col = vec3(0.80);
+				}
+			}
+			// West strip: northbound, stops at the north end. East strip: southbound.
+			// North strip: eastbound, stops at the east end. South strip: westbound.
+			float lined = run_z ? (low ? stops.x : stops.y) : (low ? stops.z : stops.w);
+			float stop = run_z ? (low ? (at_a > 0.5 ? to_a : 99.0) : (at_b > 0.5 ? to_b : 99.0)) : (low ? (at_b > 0.5 ? to_b : 99.0) : (at_a > 0.5 ? to_a : 99.0));
+			if (lined > 0.5 && stop > 4.3 && stop < 4.75 && across > 0.35 && (lined > 1.5 || fract(across / 1.3 + 0.2) < 0.55)) {
+				col = vec3(0.80);
+			}
+		}
+	}
+	col *= mix(1.0, 0.5, clamp((water_y - world_y) / 4.0, 0.0, 1.0));
+	ALBEDO = col;
+	ROUGHNESS = 0.95;
+}
+"""
+
+
+## Street lamps. Round a block with a pavement stands a ring of posts, each with its arm
+## out over the road; a block adds its own inside its lot with "lamps": [[x, z], ...]
+## (or [x, z, turn in degrees]), and those are lanterns on shorter posts. The models are
+## the map's "lamp_model" and "lot_lamp_model"; the surface with the role "lamp" glows
+## at night and the light hangs just under it. A block's posts are one draw per kind.
+func _street_lamps(k: Vector2i, root: Node3D) -> void:
+	if not map.get("street_lamps", true):
+		return
+	var block: Dictionary = cells[k]["block"]
+	var o := origin(k)
+	var street: Array = []               # where each one stands, as a Transform3D (the arm points along +Z)
+	var lot: Array = []
+	if block.get("pavement_ring", true):
+		var r := cell_size * 0.5 - ROAD_HALF - 0.4
+		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
+			street.append(Transform3D(Basis(Vector3.UP, atan2(p.x, p.y)), Vector3(p.x * r, height(o.x + p.x * r, o.z + p.y * r) - o.y, p.y * r)))
+	for p in block.get("lamps", []):
+		lot.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2])) if p.size() > 2 else 0.0), Vector3(p[0], height(o.x + p[0], o.z + p[1]) - o.y, p[1])))
+	if street.is_empty() and lot.is_empty():
+		return
+	if _lamp_mat == null:
+		_lamp_mat = Look.mat(Color(0.9, 0.88, 0.8), {"glow": map.get("lamp_color", "#ffd28c"), "glow_power": 3.0, "glow_on": lamps_lit})
+	var body := StaticBody3D.new()
+	body.name = "Lamps"
+	root.add_child(body)
+	var dir := str(map.get("mod_dir", Mods.dir_of("base")))
+	_stand_lamps(body, street, model_path(str(map.get("lamp_model", "base:models/lamp_post.glb")), dir), "Street")
+	_stand_lamps(body, lot, model_path(str(map.get("lot_lamp_model", "base:models/lamp_lot.glb")), dir), "Lot")
+
+
+## One kind of lamp at each of `spots`: the posts as one draw, a light under each lens,
+## and a post you can walk into.
+func _stand_lamps(body: Node3D, spots: Array, path: String, label: String) -> void:
+	if spots.is_empty():
+		return
+	var mesh := flat_model(path, {"separate": ["lamp"]})
+	var tall := 5.2
+	var lens := Vector3(0, 5.2, 0)
+	if mesh:
+		mesh.surface_set_material(1, _lamp_mat)
+		tall = mesh.get_aabb().end.y
+		lens = mesh.get_meta("centres", {}).get("lamp", lens)
+		var posts := Batch.many(mesh, spots)
+		posts.name = label
+		body.add_child(posts)
+	for xf: Transform3D in spots:
+		if mesh == null:                 # no model: a stick with a slab on top
+			MapBuilder._box(body, xf.origin + Vector3(0, 2.6, 0), Vector3(0.16, 5.2, 0.16), MapBuilder._mat("#3b3d40"), false)
+			MapBuilder._box(body, xf.origin + Vector3(0, 5.28, 0), Vector3(0.7, 0.16, 0.7), _lamp_mat, false)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(0.22, tall, 0.22)
+		cs.shape = bs
+		cs.position = xf.origin + Vector3.UP * tall * 0.5
+		body.add_child(cs)
+		var light := OmniLight3D.new()
+		light.position = xf * (lens - Vector3(0, 0.3, 0))
+		light.light_color = Look.glow_color(_lamp_mat)
+		light.light_energy = 2.6
+		light.omni_range = 19.0
+		light.visible = false             # switched on by _light_cell when a player is near
+		light.add_to_group("street_lights")
+		body.add_child(light)
+
+
+# --- street things ---
+
+## Small fixed things on pavements and in lots: benches, bins, hydrants, post boxes, signs,
+## bus shelters. Each kind is a file in a mod's street/ folder:
+##     { "name": "Bench", "model": "models/bench.glb",
+##       "line": "back",       where on the pavement the street mix stands it: "kerb" (default) or "back"
+##       "faces": "road",      which way its front looks there: "road" (default), "pavement", or
+##                             "traffic" (at the cars coming along the near lane)
+##       "share": 2,           how often the mix picks it (0 or missing: only where a block places it)
+##       "tilts": 1.6,         it leans to follow sloping ground along this much of its width (metres)
+##       "solid": [{"size": [1.7, 0.5, 0.5], "pos": [0, 0.25, 0]}],     what you bump into ("pos" is
+##                             the box's middle; left out, the box stands on the ground at the thing's foot)
+##       "tinted": ["bin"], "tints": ["#2f5a41", "#4a4f55"],            roles each copy colours its own
+##                             way, and the colours it picks from
+##       "see_through": {"glass": "#8fb4c870"} }                        roles drawn see-through
+## A block places its own: "street_things": [["base:bench", x, z, turn], ...] (turn in degrees;
+## 0 looks south, +Z). Round every block with a pavement the map's "street_mix" stands a
+## scatter of them, the same on every machine:
+##     "street_mix": { "fill": 0.5, "kinds": {"base:bin": 3, "base:bench": 1} }
+## "fill" is the chance that each of the six places along a side has something; "kinds"
+## (optional) replaces the kinds' own shares. A block can give its own "street_mix", or
+## false for none. "street_things": false in the map file leaves them all out.
+##
+## Returns what stands in one cell: [{id, xform (relative to the cell's middle), tint}, ...].
+## Worked out from the map alone, so it can be asked of a cell that is not built.
+func street_things(k: Vector2i) -> Array:
+	var out: Array = []
+	if not cells.has(k) or map.get("street_things", true) is bool and not map.get("street_things", true):
+		return out
+	var kinds: Dictionary = Mods.data("street")
+	var block: Dictionary = cells[k]["block"]
+	var o := origin(k)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (k.x * 73856093) ^ (k.y * 19349663) ^ (int(map.get("seed", 7)) * 40503)
+	var placed = block.get("street_things", [])
+	if placed is Array:
+		for t in placed:
+			if t is Array and t.size() >= 3 and kinds.has(str(t[0])):
+				var turn := deg_to_rad(float(t[3])) if t.size() > 3 else 0.0
+				out.append({"id": str(t[0]), "xform": _stood(kinds[str(t[0])], o, Vector2(t[1], t[2]), turn), "tint": rng.randi()})
+	var mix = block.get("street_mix", map.get("street_mix", {}))
+	if not mix is Dictionary or not block.get("pavement_ring", true):
+		return out
+	var ids: Array = kinds.keys()
+	ids.sort()
+	var shares: Array = []
+	var total := 0.0
+	for id in ids:
+		var share := float(mix["kinds"].get(id, 0.0)) if mix.has("kinds") else float(kinds[id].get("share", 0.0))
+		shares.append(share)
+		total += share
+	if total <= 0.0:
+		return out
+	var fill := float(mix.get("fill", 0.5))
+	var kerb := cell_size * 0.5 - ROAD_HALF
+	var outward := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]      # west, east, north, south
+	for side in 4:
+		var n: Vector2 = outward[side]
+		var has_road := _side_has_road(k, side)
+		for slot: float in STREET_SLOTS:
+			# Every number is drawn whether or not it is used, so one side cannot shift the next.
+			var chance := rng.randf()
+			var pick := rng.randf() * total
+			var along := slot + rng.randf_range(-2.5, 2.5)
+			var tint := rng.randi()
+			if not has_road or chance >= fill:
+				continue
+			var spot := n * (kerb - 1.0) + Vector2(-n.y, n.x) * along        # nothing where a traffic light stands
+			var taken := false
+			for post in signal_posts:
+				if Vector2(post[2].x - o.x - spot.x, post[2].z - o.z - spot.y).length() < 5.0:
+					taken = true
+			if taken:
+				continue
+			var id: String = ids[-1]
+			for i in ids.size():
+				pick -= shares[i]
+				if pick < 0.0:
+					id = ids[i]
+					break
+			var def: Dictionary = kinds[id]
+			var at := n * (kerb - (BACK_LINE if str(def.get("line", "kerb")) == "back" else KERB_LINE)) + Vector2(-n.y, n.x) * along
+			var face := n
+			match str(def.get("faces", "road")):
+				"pavement":
+					face = -n
+				"traffic":
+					face = Vector2(n.y, -n.x)      # traffic keeps right, so the near lane comes from this way
+			out.append({"id": id, "xform": _stood(def, o, at, atan2(face.x, face.y)), "tint": tint})
+	return out
+
+
+## Where a street thing stands: on the ground at `at` (x, z from the cell's middle), turned,
+## and leaning with the slope along its width if its file says it "tilts".
+func _stood(def: Dictionary, o: Vector3, at: Vector2, turn: float) -> Transform3D:
+	var basis := Basis(Vector3.UP, turn)
+	var foot := Vector3(at.x, height(o.x + at.x, o.z + at.y) - o.y, at.y)
+	var span := float(def.get("tilts", 0.0))
+	if span > 0.0:
+		var side := basis.x * span * 0.5
+		var rise := height(o.x + at.x + side.x, o.z + at.y + side.z) - height(o.x + at.x - side.x, o.z + at.y - side.z)
+		basis = basis * Basis(Vector3.BACK, atan2(rise, span))
+		foot.y = (height(o.x + at.x + side.x, o.z + at.y + side.z) + height(o.x + at.x - side.x, o.z + at.y - side.z)) * 0.5 - o.y
+	return Transform3D(basis, foot)
+
+
+## One kind of street thing as a single mesh ready to draw in batches, its see-through
+## parts given their material. Made once (all of them when the city is set up, so the first
+## block to show a bus shelter does not pay for it); null if its model file is missing.
+func street_mesh(id: String) -> ArrayMesh:
+	var def: Dictionary = Mods.data("street").get(id, {})
+	var clear: Dictionary = def.get("see_through", {})
+	var path := model_path(str(def.get("model", "")), Mods.dir_of(id.get_slice(":", 0)))
+	var fresh := not _flat.has(path)
+	var mesh := flat_model(path, {"tinted": def.get("tinted", []), "separate": clear.keys()})
+	if mesh and fresh:
+		var roles: Array = clear.keys()
+		for i in roles.size():
+			var colour := str(clear[roles[i]])
+			if not _see_through.has(colour):
+				_see_through[colour] = Look.mat(Color.from_string(colour, Color(0.6, 0.7, 0.8, 0.45)), {"rough": 0.2})
+			mesh.surface_set_material(i + 1, _see_through[colour])
+	return mesh
+
+
+## Builds a cell's street things: one draw for each kind, and boxes to bump into.
+func _stand_street_things(k: Vector2i, root: Node3D) -> void:
+	var things := street_things(k)
+	if things.is_empty():
+		return
+	var kinds: Dictionary = Mods.data("street")
+	var by_kind: Dictionary = {}          # id -> [[where], [colour]]
+	for t in things:
+		if not by_kind.has(t["id"]):
+			by_kind[t["id"]] = [[], []]
+		by_kind[t["id"]][0].append(t["xform"])
+		var tints: Array = kinds[t["id"]].get("tints", [])
+		if not tints.is_empty():
+			by_kind[t["id"]][1].append(Color.from_string(str(tints[int(t["tint"]) % tints.size()]), Color.GRAY))
+	var body := StaticBody3D.new()
+	body.name = "Street"
+	root.add_child(body)
+	for id: String in by_kind:
+		var def: Dictionary = kinds[id]
+		var mesh := street_mesh(id)
+		if mesh == null:
+			continue                         # (flat_model has said which file is missing)
+		var copies := Batch.many(mesh, by_kind[id][0], by_kind[id][1])
+		copies.name = id.get_slice(":", 1)
+		body.add_child(copies)
+		if not _solid_shapes.has(id):
+			var made: Array = []
+			for s in def.get("solid", []):
+				var size: Array = s.get("size", [0.4, 1.0, 0.4])
+				var box := BoxShape3D.new()
+				box.size = Vector3(size[0], size[1], size[2])
+				var pos: Array = s.get("pos", [0, float(size[1]) * 0.5, 0])
+				made.append([box, Vector3(pos[0], pos[1], pos[2])])
+			_solid_shapes[id] = made
+		for xf: Transform3D in by_kind[id][0]:
+			for pair in _solid_shapes[id]:
+				var cs := CollisionShape3D.new()
+				cs.shape = pair[0]
+				cs.transform = xf * Transform3D(Basis(), pair[1])
+				body.add_child(cs)
+
+
+const SIGNAL_LAMPS := [["lamp_red", "#ff2a1a"], ["lamp_amber", "#ffb21a"], ["lamp_green", "#2aff6a"]]
+
+
+## A traffic light beside the stop line of every road into every junction that has them.
+## They are few (a post per road in), so each is a model of its own, there all the time.
+func _stand_signals() -> void:
+	if is_instance_valid(_signal_root):
+		_signal_root.queue_free()
+	_signal_root = null
+	_signal_mats = [[null, null, null], [null, null, null]]
+	if signals.is_empty():
+		return
+	var lights: Dictionary = map["traffic_lights"]
+	var path := model_path(str(lights.get("model", "base:models/traffic_light.glb")), str(map.get("mod_dir", Mods.dir_of("base"))))
+	_signal_root = Node3D.new()
+	_signal_root.name = "Signals"
+	add_child(_signal_root)
+	var body := StaticBody3D.new()
+	body.name = "Posts"
+	_signal_root.add_child(body)
+	for one in signal_posts:
+		var j: Vector2i = one[0]
+		var n: Vector2i = one[1]
+		if true:
+			var model: Node3D = Mods.model(path)
+			if model == null:
+				push_warning("City: no traffic light model at %s." % path)
+				return
+			var going: Vector3 = one[3]          # (the lamps face back along it, at the driver)
+			var at: Vector3 = one[2]
+			at.y = surface(at.x, at.z)
+			var shared := Look.convert(model, {}, true)
+			var group := 0 if (n.x == j.x) != signals[j] else 1
+			var meshes: Array = model.find_children("*", "MeshInstance3D", true, false)
+			if model is MeshInstance3D:
+				meshes.append(model)
+			for mi: MeshInstance3D in meshes:
+				mi.visibility_range_end = 380.0
+				for i in mi.mesh.get_surface_count():
+					var src: Material = mi.mesh.surface_get_material(i)
+					var role := str(src.resource_name) if src else ""
+					for which in SIGNAL_LAMPS.size():
+						if role == SIGNAL_LAMPS[which][0]:
+							if _signal_mats[group][which] == null:
+								_signal_mats[group][which] = Look.mat(Look.color_of(shared[role]), {"rough": 0.3, "glow": SIGNAL_LAMPS[which][1], "glow_power": 3.0, "glow_on": false})
+							mi.set_surface_override_material(i, _signal_mats[group][which])
+			model.name = "Light %d %d from %d %d" % [j.x, j.y, n.x, n.y]
+			model.add_to_group("traffic_lights")
+			_signal_root.add_child(model)
+			model.global_transform = Transform3D(Basis.looking_at(going, Vector3.UP), at)
+			var post := CollisionShape3D.new()
+			var shape := CylinderShape3D.new()
+			shape.radius = 0.1
+			shape.height = 3.0
+			post.shape = shape
+			body.add_child(post)
+			post.global_position = at + Vector3.UP * 1.5
+	_show_signals()
+
+
+## What the lamps are showing on this machine, for the tests: one of "green", "amber",
+## "red" for each of the two sets of lights (the roads that go first, then the others);
+## "" for a set with no lamp lit, or more than one.
+func signals_shown() -> Array:
+	var out: Array = []
+	for group in _signal_mats.size():
+		var lit: Array = []
+		for which in 3:
+			if _signal_mats[group][which] != null and Look.is_glowing(_signal_mats[group][which]):
+				lit.append(["red", "amber", "green"][which])
+		out.append(lit[0] if lit.size() == 1 else "")
+	return out
+
+
+## Light the right lamp on every traffic light for where the round has got to.
+func _show_signals() -> void:
+	for group in _signal_mats.size():
+		var at: int = (signal_step + group * 3) % 6
+		var lit: int = 2 if at == 0 else (1 if at == 1 else 0)       # green, amber, or red
+		for which in 3:
+			if _signal_mats[group][which] != null:
+				Look.glow(_signal_mats[group][which], which == lit)
+
+
+## Switch every street lamp on or off (the time-of-day rule does this at dusk and dawn).
+func set_lamps(on: bool) -> void:
+	lamps_lit = on
+	if _lamp_mat:
+		Look.glow(_lamp_mat, on)
+	for k in cells:
+		if cells[k]["root"] != null:
+			_light_cell(k)
+
+
+## The lamps in a block's rooms are on day and night, while a player is near.
+func _light_rooms(root: Node, on: bool) -> void:
+	if root == null:
+		return
+	for lamp in root.find_children("RoomLight*", "OmniLight3D", true, false):
+		lamp.visible = on
+
+
+## A block's lamps cast light only when it is night and a player is near.
+func _light_cell(k: Vector2i) -> void:
+	_light_rooms(cells[k]["root"], cells[k].get("lit", false))
+	var lamps: Node = cells[k]["root"].get_node_or_null("Lamps")
+	if lamps == null:
+		return
+	var on: bool = lamps_lit and cells[k].get("lit", false)
+	for child in lamps.get_children():
+		if child is OmniLight3D:
+			child.visible = on

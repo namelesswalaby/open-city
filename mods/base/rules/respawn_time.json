@@ -1,0 +1,1 @@
+{ "name": "Respawn time", "type": "float", "default": 3, "min": 0, "max": 30, "step": 1, "help": "Seconds a dead player waits before coming back." }
