@@ -1,0 +1,441 @@
+extends Node
+## The game keeps itself up to date, from its own title screen. No launcher, no script:
+## the copy a player was given (tools/pack.ps1 makes it: Godot's own program and the
+## game's files in one folder) asks GitHub which commit is the newest, fetches the files
+## that changed since the one it has, has Godot look at them, and starts again.
+##
+## Only a copy that says where it came from does any of this: `install.json` beside
+## project.godot ({"repo", "branch", "commit"}, written by tools/pack.ps1 and never in the
+## repository), or the launcher's `version.txt` one folder up. A checkout does nothing.
+## And only on a plain start: no switches, a window.
+## It is loaded by the project itself (an autoload, "Updater"), before the game's own
+## scripts and leaning on none of them: a version whose scripts do not load can still
+## fetch the one that mends it.
+##
+## What is fetched: single files from raw.githubusercontent.com, named by GitHub's own
+## comparison of the two commits. When that cannot be had (the commit here is unknown to
+## GitHub, or more than a page of files changed) the whole game as GitHub's zip instead.
+## Everything is fetched to `update/` in the game's folder first and put in place only
+## when all of it has arrived; a player's own files (a mod of theirs) are never touched,
+## since only paths the repository names are written or removed.
+## `launcher.json`'s "leave_out" lists what a player's copy does not carry (art/, the logs).
+## What it did is written to `update.log` in the game's folder.
+
+signal settled(how: String)
+
+const REPO := "namelesswalaby/open-city"
+const PAGE := 300            # GitHub's comparison names this many files at the most
+
+var state := "off"           # off, asking, newest, offline, fetching, preparing, restarting, failed
+var said := ""               # the last line for the player
+var have := ""
+var newest := ""
+var fetched := 0
+var to_fetch := 0
+
+var _dir := ""               # the game's folder
+var _mark := {}              # where this copy came from
+var _mark_file := ""
+var _api := "https://api.github.com"
+var _raw := "https://raw.githubusercontent.com"
+var _site := "https://github.com"
+var _panel: Control
+var _doing := ""             # the second line in the box: which file
+var _cancelled := false
+var _newest_version := ""
+var _leave_out: Array = []
+
+
+## The game's folder, if this copy was put there for a player; else "".
+static func installed_at() -> String:
+	var dir := ProjectSettings.globalize_path("res://").trim_suffix("/")
+	if OS.has_feature("editor") and (FileAccess.file_exists(dir.path_join("install.json")) or _sha(_read(dir.path_join("../version.txt")))):
+		return dir
+	return ""
+
+
+func _ready() -> void:
+	if DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
+		return
+	_dir = installed_at()
+	if _dir == "":
+		return
+	for pair in [["OC_API", "_api"], ["OC_RAW", "_raw"], ["OC_SITE", "_site"]]:
+		if OS.get_environment(pair[0]) != "":
+			set(pair[1], OS.get_environment(pair[0]))
+	_mark_file = _dir.path_join("install.json")
+	if FileAccess.file_exists(_mark_file):
+		var read = JSON.parse_string(_read(_mark_file))
+		_mark = read if read is Dictionary else {}
+	else:
+		_mark_file = _dir.path_join("../version.txt")
+		_mark = {"commit": _read(_mark_file).strip_edges()}
+	if OS.get_environment("OC_REPO") != "":
+		_mark["repo"] = OS.get_environment("OC_REPO")
+	have = str(_mark.get("commit", ""))
+	var conf = JSON.parse_string(_read(_dir.path_join("launcher.json")))
+	if conf is Dictionary and conf.get("leave_out") is Array:
+		_leave_out = conf["leave_out"]
+	_log("started: process %d, version %s, commit %s" % [OS.get_process_id(), _version(), have.left(7)])
+	_run()
+
+
+func _run() -> void:
+	var repo := str(_mark.get("repo", REPO))
+	_tell("asking", "looking for a newer version ...")
+	var asked: Array = await _ask("%s/repos/%s/commits/%s" % [_api, repo, str(_mark.get("branch", "main"))], "", ["Accept: application/vnd.github.sha"], 15.0)
+	newest = (asked[1] as PackedByteArray).get_string_from_utf8().strip_edges() if asked[0] == 200 else ""
+	if not _sha(newest):
+		newest = ""
+		_end("offline", "GitHub could not be reached: this may not be the newest version")
+		return
+	if newest == have:
+		_end("newest", "this is the newest version")
+		return
+	_show_panel()
+	_tell("fetching", "Looking at what changed ...")
+	var project: Array = await _ask("%s/%s/%s/project.godot" % [_raw, repo, newest], "", [], 15.0)
+	var found: RegExMatch = RegEx.create_from_string("(?m)^config/version=\"([^\"]*)\"").search((project[1] as PackedByteArray).get_string_from_utf8()) if project[0] == 200 else null
+	_newest_version = found.get_string(1) if found != null else ""
+	DirAccess.make_dir_recursive_absolute(_stage(""))
+	var changed: Array = []      # paths to put in place
+	var gone: Array = []         # paths to take away
+	var whole := true
+	if _sha(have):
+		var cmp: Array = await _ask("%s/repos/%s/compare/%s...%s" % [_api, repo, have, newest], "", ["Accept: application/vnd.github+json"], 30.0)
+		var told = JSON.parse_string((cmp[1] as PackedByteArray).get_string_from_utf8()) if cmp[0] == 200 else null
+		if told is Dictionary and str(told.get("status", "")) == "ahead" and told.get("files") is Array and told["files"].size() < PAGE:
+			whole = false
+			for f in told["files"]:
+				var path := str(f.get("filename", ""))
+				if str(f.get("status", "")) == "removed":
+					gone.append(path)
+				else:
+					changed.append(path)
+					if f.has("previous_filename"):
+						gone.append(str(f["previous_filename"]))
+	var ok := true
+	if whole:
+		ok = await _fetch_whole(repo, changed)
+	else:
+		changed = changed.filter(_ours)
+		gone = gone.filter(_ours)
+		to_fetch = changed.size()
+		for path: String in changed:
+			_tell("fetching", "Saving file %d of %d from github.com" % [fetched + 1, to_fetch])
+			_doing = path
+			DirAccess.make_dir_recursive_absolute(_stage(path).get_base_dir())
+			var got: Array = await _ask("%s/%s/%s/%s" % [_raw, repo, newest, path.uri_encode().replace("%2F", "/")], _stage(path), [], 0.0)
+			if got[0] != 200:
+				if not _cancelled:
+					_log("could not fetch %s (answer %d)" % [path, got[0]])
+				ok = false
+				break
+			fetched += 1
+			if fetched == to_fetch / 2 + 1 and OS.get_environment("OC_UPDATE_PICTURE") != "":      # (a test: what the box looks like half way)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(OS.get_environment("OC_UPDATE_PICTURE"))
+	if not ok or _cancelled:
+		_remove_tree(_stage(""))
+		DirAccess.remove_absolute(_dir.path_join("update.zip"))
+		_hide_panel()
+		if _cancelled:
+			_end("failed", "the newer version was not fetched (cancelled): this is still the one you had")
+		else:
+			_end("failed", "the newer version could not be fetched: this is still the one you had")
+		return
+	# All of it is here: put it in place.
+	for path: String in gone:
+		if FileAccess.file_exists(_dir.path_join(path)):
+			DirAccess.remove_absolute(_dir.path_join(path))
+	var placed := 0
+	for path: String in changed:
+		DirAccess.make_dir_recursive_absolute(_dir.path_join(path).get_base_dir())
+		if DirAccess.copy_absolute(_stage(path), _dir.path_join(path)) == OK:
+			placed += 1
+	_remove_tree(_stage(""))
+	if placed != changed.size():
+		_hide_panel()
+		_end("failed", "%d of the %d new files could not be written; start the game again to try once more" % [changed.size() - placed, changed.size()])
+		return
+	if _mark_file.ends_with(".json"):
+		_mark["commit"] = newest
+		_write(_mark_file, JSON.stringify(_mark, "  ") + "\n")
+	else:
+		_write(_mark_file, newest + "\n")
+	_log("put in place: %d files, %d taken away, %s, now commit %s" % [placed, gone.size(), "from the whole zip" if whole else "one by one", newest.left(7)])
+	# Godot looks at what changed (models, sounds, pictures), in a process of its own.
+	_tell("preparing", "Getting the newer version ready ...")
+	_doing = "Godot is looking at the files that changed"
+	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", _dir, "--import"])
+	var waited := 0.0
+	while pid > 0 and OS.is_process_running(pid) and waited < 300.0:
+		await get_tree().create_timer(0.25).timeout
+		waited += 0.25
+	_log("prepared in %.1f s" % waited)
+	_tell("restarting", "Starting the newer version ...")
+	_doing = ""
+	_log("restarting")
+	OS.set_restart_on_exit(true, PackedStringArray(["--path", _dir]))
+	settled.emit("restarting")
+	get_tree().quit()
+
+
+## The whole game as GitHub's zip of the newest commit, unpacked into the staging folder.
+## `changed` is filled with the paths. (Files the repository no longer has are left: it cannot say which those are.)
+func _fetch_whole(repo: String, changed: Array) -> bool:
+	_tell("fetching", "Saving the whole game from github.com (about 120 MB)")
+	_doing = "open-city.zip"
+	var zip_path := _dir.path_join("update.zip")
+	var got: Array = await _ask("%s/%s/archive/%s.zip" % [_site, repo, newest], zip_path, [], 0.0)
+	if got[0] != 200:
+		if not _cancelled:
+			_log("could not fetch the zip (answer %d)" % got[0])
+		return false
+	var zip := ZIPReader.new()
+	if zip.open(zip_path) != OK:
+		_log("the zip that was fetched cannot be opened")
+		DirAccess.remove_absolute(zip_path)
+		return false
+	var names := zip.get_files()
+	to_fetch = names.size()
+	for i in names.size():
+		var inner: String = names[i]
+		var path := inner.substr(inner.find("/") + 1)      # (GitHub's zip has one folder in it)
+		if path == "" or inner.ends_with("/") or not _ours(path):
+			continue
+		DirAccess.make_dir_recursive_absolute(_stage(path).get_base_dir())
+		var out := FileAccess.open(_stage(path), FileAccess.WRITE)
+		if out == null:
+			zip.close()
+			return false
+		out.store_buffer(zip.read_file(inner))
+		out.close()
+		changed.append(path)
+		fetched += 1
+		if i % 40 == 0:
+			_tell("fetching", "Unpacking file %d of %d" % [i + 1, to_fetch])
+			_doing = path
+			await get_tree().process_frame
+			if _cancelled:
+				zip.close()
+				return false
+	zip.close()
+	DirAccess.remove_absolute(zip_path)
+	return changed.has("project.godot")
+
+
+## Is this a path of the game's that a player's copy carries, and one safe to write?
+func _ours(path: String) -> bool:
+	if path == "" or path.begins_with("/") or path.contains("..") or path.contains(":") or path.contains("\\") or path.begins_with("update/") or path == "install.json":
+		return false
+	for skip in _leave_out:
+		var s := str(skip)
+		if path == s or (s.ends_with("/") and path.begins_with(s)):
+			return false
+	return true
+
+
+func _stage(path: String) -> String:
+	return _dir.path_join("update").path_join(path)
+
+
+## One request. `to_file` "": the answer's body is returned. [the answer's code (0: no answer), the body].
+func _ask(url: String, to_file: String, headers: Array, time_limit: float) -> Array:
+	var http := HTTPRequest.new()
+	http.use_threads = true
+	http.timeout = time_limit
+	if to_file != "":
+		http.download_file = to_file
+	add_child(http)
+	var sent := http.request(url, PackedStringArray(["User-Agent: OpenCity"] + headers))
+	if sent != OK:
+		http.queue_free()
+		return [0, PackedByteArray()]
+	var answer: Array = []
+	http.request_completed.connect(func(result, code, _headers, body): answer.assign([result, code, [], body]))
+	while answer.is_empty():
+		await get_tree().process_frame
+		if _cancelled:
+			http.cancel_request()
+			http.queue_free()
+			return [0, PackedByteArray()]
+	http.queue_free()
+	if answer[0] != HTTPRequest.RESULT_SUCCESS:
+		_log("no answer from %s (Godot's result %d)" % [url.get_slice("?", 0), answer[0]])
+		return [0, PackedByteArray()]
+	return [int(answer[1]), answer[3]]
+
+
+func _tell(now: String, line: String) -> void:
+	state = now
+	said = line
+	_caption()
+
+
+## Under the title, beside the version: how the looking went. (The title screen is made again when a game is left.)
+func _caption() -> void:
+	var scene := get_tree().current_scene
+	var label = scene.get("edition_label") if scene != null else null
+	if label is Label and is_instance_valid(label) and state in ["asking", "newest", "offline", "failed"]:
+		label.text = "v%s: %s" % [_version(), said]
+
+
+func _process(_delta: float) -> void:
+	if _panel != null:
+		_panel.queue_redraw()
+	if state != "off" and Engine.get_process_frames() % 30 == 0:
+		_caption()
+
+
+static func _version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", "?"))
+
+
+func _end(how: String, line: String) -> void:
+	_tell(how, line)
+	_log("%s (have %s, newest %s)" % [how, have.left(7), newest.left(7) if newest != "" else "unknown"])
+	settled.emit(how)
+	if OS.get_environment("OC_UPDATE_QUIT") != "":       # (a test: say how it went and stop)
+		_log("stopping, as the test asked")
+		get_tree().quit()
+
+
+# --- the window it shows while it fetches: a download box as desktops had them in the late nineties ---
+
+const GREY := Color8(192, 192, 192)
+const LIGHT := Color8(255, 255, 255)
+const SHADE := Color8(128, 128, 128)
+const DARK := Color8(10, 10, 10)
+const NAVY := Color8(0, 0, 128)
+const BOX := Vector2(430, 214)
+
+
+func _show_panel() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var back := ColorRect.new()                             # (over the title's buttons: nobody starts a game that is about to restart)
+	back.color = Color(0.0, 0.25, 0.25, 0.9)
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(back)
+	_panel = Control.new()
+	_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_panel.custom_minimum_size = BOX
+	_panel.size = BOX
+	_panel.position = -BOX * 0.5
+	_panel.draw.connect(_draw_box)
+	_panel.gui_input.connect(_box_input)
+	back.add_child(_panel)
+
+
+func _hide_panel() -> void:
+	if _panel != null:
+		_panel.get_parent().get_parent().queue_free()
+		_panel = null
+
+
+## A raised (or pressed-in) edge round `r`, the way those windows had them.
+func _bevel(r: Rect2, sunk: bool = false) -> void:
+	var a := SHADE if sunk else LIGHT
+	var b := LIGHT if sunk else DARK
+	_panel.draw_rect(r, GREY)
+	_panel.draw_line(r.position, r.position + Vector2(r.size.x, 0), a, 1.0)
+	_panel.draw_line(r.position, r.position + Vector2(0, r.size.y), a, 1.0)
+	_panel.draw_line(r.position + Vector2(0, r.size.y), r.end, b, 1.0)
+	_panel.draw_line(r.position + Vector2(r.size.x, 0), r.end, b, 1.0)
+	if not sunk:
+		_panel.draw_line(r.position + Vector2(1, r.size.y - 1), r.end - Vector2(1, 1), SHADE, 1.0)
+		_panel.draw_line(r.position + Vector2(r.size.x - 1, 1), r.end - Vector2(1, 1), SHADE, 1.0)
+
+
+func _words(at: Vector2, text: String, colour: Color = DARK, size: int = 13) -> void:
+	_panel.draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, BOX.x - at.x - 12, size, colour)
+
+
+func _folder(at: Vector2) -> void:
+	_panel.draw_rect(Rect2(at + Vector2(0, 4), Vector2(30, 20)), Color8(200, 160, 40))
+	_panel.draw_rect(Rect2(at, Vector2(13, 5)), Color8(200, 160, 40))
+	_panel.draw_rect(Rect2(at + Vector2(0, 8), Vector2(30, 16)), Color8(250, 215, 90))
+	_panel.draw_rect(Rect2(at + Vector2(0, 4), Vector2(30, 20)), DARK, false, 1.0)
+
+
+func _cancel_rect() -> Rect2:
+	return Rect2(BOX.x - 96, BOX.y - 38, 80, 24)
+
+
+func _draw_box() -> void:
+	_bevel(Rect2(Vector2.ZERO, BOX))
+	_panel.draw_rect(Rect2(3, 3, BOX.x - 6, 20), NAVY)
+	_words(Vector2(8, 18), "Open City: a newer version", LIGHT)
+	_bevel(Rect2(BOX.x - 22, 5, 16, 15))
+	_panel.draw_line(Vector2(BOX.x - 18, 9), Vector2(BOX.x - 11, 16), DARK, 1.5)
+	_panel.draw_line(Vector2(BOX.x - 11, 9), Vector2(BOX.x - 18, 16), DARK, 1.5)
+	# A sheet of paper on its way from one folder to the other, over and over.
+	_folder(Vector2(24, 38))
+	_folder(Vector2(BOX.x - 54, 38))
+	var along := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
+	var sheet := Vector2(lerpf(60.0, BOX.x - 80.0, along), 44.0 - sin(along * PI) * 12.0)
+	if state == "fetching":
+		_panel.draw_rect(Rect2(sheet, Vector2(14, 18)), LIGHT)
+		_panel.draw_rect(Rect2(sheet, Vector2(14, 18)), DARK, false, 1.0)
+		for i in 3:
+			_panel.draw_line(sheet + Vector2(3, 5 + i * 4), sheet + Vector2(11, 5 + i * 4), SHADE, 1.0)
+	_words(Vector2(16, 88), said)
+	_words(Vector2(16, 108), _doing)
+	# The bar: a sunk trough filled with blocks.
+	var trough := Rect2(16, 120, BOX.x - 32, 20)
+	_bevel(trough, true)
+	var share := clampf(float(fetched) / float(to_fetch), 0.0, 1.0) if to_fetch > 0 else 0.0
+	if state == "preparing" or state == "restarting":
+		share = 1.0
+	var blocks := int((trough.size.x - 4) / 12.0)
+	for i in int(round(share * blocks)):
+		_panel.draw_rect(Rect2(trough.position + Vector2(3 + i * 12, 3), Vector2(10, 14)), NAVY)
+	_words(Vector2(16, 160), "Version %s  ->  %s" % [_version(), _newest_version if _newest_version != "" else "newer"])
+	var c := _cancel_rect()
+	_bevel(c, _cancelled)
+	_words(c.position + Vector2(18, 17), "Cancel", SHADE if state != "fetching" else DARK)
+
+
+func _box_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and state == "fetching":
+		if _cancel_rect().has_point(event.position) or Rect2(BOX.x - 22, 5, 16, 15).has_point(event.position):
+			_cancelled = true        # (nothing has been put in place yet: what was fetched is thrown away)
+
+
+func _log(line: String) -> void:
+	print("UPDATE ", line)
+	var path := _dir.path_join("update.log")
+	var f := FileAccess.open(path, FileAccess.READ_WRITE) if FileAccess.file_exists(path) else FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.seek_end()
+		f.store_line("%s  %s" % [Time.get_datetime_string_from_system(false, true), line])
+		f.close()
+
+
+static func _sha(text: String) -> bool:
+	var t := text.strip_edges()
+	return t.length() == 40 and t.is_valid_hex_number()
+
+
+static func _read(path: String) -> String:
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+static func _write(path: String, text: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(text)
+		f.close()
+
+
+static func _remove_tree(dir: String) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for sub in d.get_directories():
+		_remove_tree(dir.path_join(sub))
+	for file in d.get_files():
+		d.remove(file)
+	DirAccess.remove_absolute(dir)

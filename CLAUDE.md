@@ -76,6 +76,16 @@ He works on both machines through the day, so both write, each in its own lane:
   a look is judged by. Also what only Windows can make: the Windows build, and Claude
   Radio (its host's stand-in voice is Windows' own). Its DEVLOG entries are headed
   `## Windows N (...)`, so the two machines' numbers never meet.
+- **How players get the game is the Windows PC's, and only its** (walaby's word,
+  2026-12-05, evening, after both machines had spent the afternoon on launchers): the
+  player's copy and its zip (`tools/pack.ps1`), the game's own updater
+  (`core/updater.gd`, its test and `tools/updater_server.py`), `launcher.json`, and
+  everything in `launcher/`. The Mac changes none of these unless he asks it to.
+  - **What is handed out is the zip, and the game updates itself from there.** The
+    `.bat` and `.exe` launchers stay in the repository but are not what friends are
+    sent, until he says to take them out: antivirus programs flag them.
+  - **No Mac launcher work for now**: nobody is testing on a Mac.
+    `launcher/OpenCity.command` stays as it is.
 - **Stay in your lane's files.** When a change needs a file from the other lane, keep it
   small, say so in the DEVLOG entry, and push it at once.
 - **Before each commit, fetch.** If the other machine has pushed, `git pull --rebase`.

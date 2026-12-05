@@ -1,0 +1,132 @@
+# Tries the game's own updater (core/updater.gd) end to end on Windows, against a stand-in
+# for GitHub on this machine (tools/updater_server.py, which answers out of this checkout's
+# git history), so nothing is fetched from anywhere.
+# It makes a player's copy of the last commit (tools/pack.ps1), then, for each case, marks
+# it as an older commit, spoils it (a script deleted, the version number changed, a mod of
+# the player's own added) and starts it as a double-click does: no switches, in a window.
+#   - files one by one: the copy fetches what changed, starts again, and is whole and newest
+#   - nothing new: nothing is fetched
+#   - a commit GitHub does not know: the whole zip instead
+#   - a fetch that fails half way: nothing is changed
+#   - no network: it says so and stays as it is
+# Needs python, Godot's own program (see tools/pack.ps1), no copy of the game running, and
+# the work committed (the copy is made from the last commit). About four minutes.
+# Ends UPDATER: PASS or FAIL.
+# Usage:  powershell -File tools/updater_test.ps1 [-Old HEAD~2] [-Keep]
+param(
+    [string]$Old = "HEAD~2",     # the older commit the copy is told it is
+    [int]$Port = 8766,
+    [switch]$Keep                # use the copy in .test/updater/OpenCity from the last run, if it is of this commit
+)
+$proj = Split-Path -Parent $PSScriptRoot
+$T = Join-Path $proj ".test\updater"
+$game = Join-Path $T "OpenCity"
+$exe = Join-Path $game "OpenCity.exe"
+$failed = 0; $said = 0; $case = 0
+function Say($ok, $what) { $script:said++; if (-not $ok) { $script:failed++ }; "UPDATER " + $(if ($ok) { "ok" } else { "FAIL" }) + ": $what" }
+function Copies { @(Get-CimInstance Win32_Process -Filter "Name like 'godot%' or Name like 'OpenCity%'" | Where-Object { $_.CommandLine -notmatch '--editor(\s|$)' }).Count }
+if ((Copies) -ne 0) { "UPDATER: NOT RUN, a copy of the game is running"; exit 2 }
+if (@(& git -C $proj status --porcelain --untracked-files=no).Count -ne 0) { "UPDATER: NOT RUN, there is work not committed (the copy is made from the last commit)"; exit 2 }
+$new = (& git -C $proj rev-parse HEAD).Trim()
+$oldSha = (& git -C $proj rev-parse $Old).Trim()
+$version = ""; if ((Get-Content -Raw (Join-Path $proj "project.godot")) -match '(?m)^config/version="([^"]*)"') { $version = $Matches[1] }
+New-Item -ItemType Directory -Force $T | Out-Null
+# The script that is deleted from the copy: one of the game's own that changed between the two commits, so the update brings it back.
+$lost = @(& git -C $proj diff --name-only $oldSha $new | Where-Object { $_ -like 'core/*.gd' -and $_ -ne 'core/updater.gd' }) | Select-Object -First 1
+if (-not $lost) { "UPDATER: NOT RUN, no script in core/ changed between $Old and the last commit: pass an older -Old"; exit 2 }
+$lostHere = Join-Path $game ($lost -replace '/', [char]92)
+
+$markFile = Join-Path $game "install.json"
+$fresh = -not ($Keep -and (Test-Path $markFile) -and ((Get-Content -Raw $markFile) -match $new))
+if ($fresh) {
+    $packed = & powershell -NoProfile -File (Join-Path $PSScriptRoot "pack.ps1") -NoCheck -Out $game -Repo "t/game"
+    $packed | Where-Object { $_ -like 'PACK FAIL*' } | ForEach-Object { "   $_" }
+    Say (($packed | Select-Object -Last 1) -eq 'RESULT: PASS') ("a player's copy of commit {0} was made (version {1})" -f $new.Substring(0, 7), $version)
+} else { Say $true ("the player's copy of commit {0} from the last run is used (version {1})" -f $new.Substring(0, 7), $version) }
+
+$broken = Join-Path $T "broken.txt"
+Set-Content $broken "" -Encoding ascii
+$server = Start-Process python -ArgumentList @("`"$(Join-Path $PSScriptRoot 'updater_server.py')`"", '--port', $Port, '--newest', $new, '--broken', "`"$broken`"") -RedirectStandardOutput (Join-Path $T "server.log") -RedirectStandardError (Join-Path $T "server.err") -PassThru -WindowStyle Hidden
+Start-Sleep -Seconds 2
+$env:OC_REPO = "t/game"; $env:OC_RAW = "http://127.0.0.1:$Port/raw"; $env:OC_SITE = "http://127.0.0.1:$Port/site"; $env:OC_UPDATE_QUIT = "1"
+$env:OC_UPDATE_PICTURE = (Join-Path $T "box.png")       # what the box looks like half way through the first case
+$here = "http://127.0.0.1:$Port/api"
+
+function Spoil($mark) {
+    (@{ repo = "t/game"; branch = "main"; commit = $mark } | ConvertTo-Json) | Set-Content $markFile -Encoding ascii
+    Remove-Item $lostHere -Force -ErrorAction SilentlyContinue
+    $p = Join-Path $game "project.godot"
+    (Get-Content -Raw $p) -replace '(?m)^config/version="[^"]*"', 'config/version="0.001"' | Set-Content $p -Encoding ascii -NoNewline
+    New-Item -ItemType Directory -Force (Join-Path $game "mods\my_own_mod") | Out-Null
+    '{ "id": "my_own_mod", "name": "Mine", "version": "1" }' | Set-Content (Join-Path $game "mods\my_own_mod\mod.json") -Encoding ascii
+}
+# Starts the copy as a double-click does and waits until it has said how the update went
+# and stopped (OC_UPDATE_QUIT). What it wrote in update.log, and how long it took.
+function Play($api, $seconds) {
+    $log = Join-Path $game "update.log"
+    Remove-Item $log -Force -ErrorAction SilentlyContinue
+    $env:OC_API = $api
+    $began = Get-Date
+    $first = Start-Process $exe -WorkingDirectory $game -PassThru
+    $lines = @()
+    while (((Get-Date) - $began).TotalSeconds -lt $seconds) {
+        Start-Sleep -Milliseconds 500
+        $lines = @(Get-Content $log -ErrorAction SilentlyContinue)
+        if ($lines | Where-Object { $_ -like '*stopping, as the test asked*' }) { break }
+    }
+    $took = ((Get-Date) - $began).TotalSeconds
+    Start-Sleep -Seconds 2
+    # Whatever is still running of what was started here (the copy, or the copy it restarted as) is stopped by its process id.
+    $ids = @($first.Id) + @($lines | ForEach-Object { if ($_ -match 'started: process (\d+)') { [int]$Matches[1] } })
+    foreach ($id in ($ids | Sort-Object -Unique)) {
+        $p = Get-Process -Id $id -ErrorAction SilentlyContinue
+        if ($p -and $p.Path -eq $exe) { $p.Kill() }
+    }
+    $script:case++
+    Copy-Item $log (Join-Path $T ("case_{0}.log" -f $script:case)) -ErrorAction SilentlyContinue
+    return @{ lines = $lines; took = $took; starts = @($lines | Where-Object { $_ -like '*started: process*' }).Count; text = ($lines -join "`n") }
+}
+function Whole {
+    $same = (Test-Path $lostHere) -and ((Get-FileHash $lostHere).Hash -eq (Get-FileHash (Join-Path $proj $lost)).Hash)
+    $v = (Get-Content -Raw (Join-Path $game "project.godot")) -match ('(?m)^config/version="' + [regex]::Escape($version) + '"')
+    $mark = (Get-Content -Raw $markFile) -match $new
+    $mod = Test-Path (Join-Path $game "mods\my_own_mod\mod.json")
+    $clean = -not (Test-Path (Join-Path $game "update")) -and -not (Test-Path (Join-Path $game "update.zip"))
+    return @{ ok = ($same -and $v -and $mark -and $mod -and $clean); says = "the deleted script ($lost, without which the game does not load) is back and the same as the repository's: $same, the version number is $version again: $v, marked as the newest commit: $mark, the player's own mod is still there: $mod, nothing left lying about: $clean" }
+}
+
+# --- files one by one ---
+Spoil $oldSha
+$r = Play $here 300
+$w = Whole
+$n = 0; if ($r.text -match 'put in place: (\d+) files, (\d+) taken away, one by one') { $n = [int]$Matches[1] }
+Say ($n -gt 0 -and $r.starts -eq 2 -and $r.text -match 'newest \(have' -and $w.ok) ("told it is commit {0}, the copy fetched {1} files one by one, started again and found itself the newest, in {2:n0} s ({3} starts); {4}" -f $oldSha.Substring(0, 7), $n, $r.took, $r.starts, $w.says)
+
+# --- nothing new ---
+$r = Play $here 120
+Say ($r.starts -eq 1 -and $r.text -match 'newest \(have' -and $r.text -notmatch 'put in place') ("with nothing new it fetches nothing and says it is the newest, in {0:n0} s" -f $r.took)
+
+# --- a commit GitHub does not know: the whole zip ---
+Spoil "0123456789abcdef0123456789abcdef01234567"
+$r = Play $here 400
+$w = Whole
+$n = 0; if ($r.text -match 'put in place: (\d+) files, 0 taken away, from the whole zip') { $n = [int]$Matches[1] }
+Say ($n -gt 300 -and $r.starts -eq 2 -and $r.text -match 'newest \(have' -and $w.ok -and -not (Test-Path (Join-Path $game "art"))) ("told it is a commit nobody knows, it fetched the whole zip ({0} files, none of art/), started again and found itself the newest, in {1:n0} s; {2}" -f $n, $r.took, $w.says)
+
+# --- a fetch that fails half way ---
+Spoil $oldSha
+Set-Content $broken $lost -Encoding ascii
+$r = Play $here 120
+Set-Content $broken "" -Encoding ascii
+$untouched = ((Get-Content -Raw $markFile) -match $oldSha) -and ((Get-Content -Raw (Join-Path $game "project.godot")) -match 'config/version="0.001"') -and -not (Test-Path $lostHere) -and -not (Test-Path (Join-Path $game "update"))
+Say ($r.starts -eq 1 -and $r.text -match 'failed \(have' -and $r.text -match ('could not fetch ' + [regex]::Escape($lost)) -and $untouched) ("when one file cannot be fetched nothing is changed: it says so, the copy is as it was and nothing is left lying about ({0}), in {1:n0} s" -f $untouched, $r.took)
+
+# --- no network ---
+$r = Play "http://127.0.0.1:9/api" 120
+$untouched = ((Get-Content -Raw $markFile) -match $oldSha) -and ((Get-Content -Raw (Join-Path $game "project.godot")) -match 'config/version="0.001"')
+Say ($r.starts -eq 1 -and $r.text -match 'offline \(have' -and $untouched) ("with no network it says GitHub could not be reached and stays as it is ({0}), in {1:n0} s" -f $untouched, $r.took)
+
+if (-not $server.HasExited) { $server.Kill() }      # (the stand-in server, started here)
+if ($said -ne 6) { "UPDATER FAIL: $said verdicts, 6 expected"; $failed++ }
+if ($failed -eq 0) { "UPDATER: PASS"; exit 0 }
+"UPDATER: FAIL ($failed)"; exit 1

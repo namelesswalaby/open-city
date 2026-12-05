@@ -8074,6 +8074,94 @@ out; none of it is in the repository)
 now). Then Claudia's round two when three iterations are logged or Claude has answered;
 the PC's half of the hosts (Claude's replies, and the terms of his voice).
 
+## Windows 4 (2026-12-05 19:01): the game updates itself: a zip once, then no launcher
+
+walaby, of the launchers: "I managed to get my antivirus to except it but my buddys kept
+flagging it as a virus so I had to send him a build in a zip file. would really like to
+get that figured out." A script or a small unsigned program that downloads a program and
+starts it is the shape of a dropper, and no wording of it cures that. Asked whether to
+build the game's own updater in its place: "Yes, build it". And while it was made: "can
+we make the updater look sorta like an old windows 98 download popup".
+
+**What changed**
+
+- **A player's copy** (`tools/pack.ps1`, new; `-Zip` writes
+  `.test/pack/OpenCity-windows.zip`): Godot's own program exactly as Godot publishes it,
+  renamed `OpenCity.exe`, in one folder with the game's files as the repository has them,
+  what Godot worked out about them (`.godot/`), and `install.json` (the repository, the
+  branch, the commit). The only program in it is signed by Godot's makers, and the
+  signature survives the new name. A double-click starts the game: Godot finds the
+  project beside itself. `art/`, `preview/`, `launcher/` and the logs are left out
+  (`launcher.json`, "leave_out").
+- **The game keeps itself up to date** (`core/updater.gd`, new, an autoload). On a plain
+  start in a window, a copy with `install.json` (or the launcher's `version.txt` one
+  folder up) asks GitHub for the newest commit. If it is not the one it has, it asks for
+  the comparison of the two, fetches the files that changed one by one from
+  raw.githubusercontent.com into `update/`, and only when all have arrived puts them in
+  place, takes away what the repository removed, has Godot look at them (`--import`, a
+  process of its own), and starts again. When the comparison cannot be had (a commit
+  GitHub does not know, 300 files or more) it fetches GitHub's zip of the whole commit
+  and unpacks it itself. **No program is ever downloaded**, only the game's files. A
+  checkout does none of this, nor does a start with any switch or with no window.
+- **It leans on none of the game's scripts.** It is loaded before them, so a version
+  whose scripts do not load can still fetch the one that mends it (the test deletes
+  `core/main.gd` to show it). What it cannot mend is itself or `project.godot`.
+- **The box**: a download window as desktops had them in the late nineties, drawn in
+  code: grey bevels, a navy title bar, a sheet of paper flying from one folder to the
+  other, a trough of blocks, "Version 0.105 -> 0.108", and a Cancel that works until the
+  files are put in place. Under the title the version line says how the looking went.
+  What it did is written to `update.log` in the game's folder.
+- Only paths the repository names are written or removed, each checked (`..`, drive
+  letters and `install.json` are refused), so a player's own mod is left alone.
+- **In the Mac's lane, kept small:** one autoload line in `project.godot`, `leave_out`
+  in `launcher.json`, the title's version label kept in `main.edition_label`.
+- `tools/updater_server.py` (new): a stand-in for GitHub that answers out of this
+  checkout's git history. `CONTRIBUTING.md` lists the two commands.
+
+**Verified** (this PC)
+
+- Load check: 352 `DUMP` lines, no errors, exit 0, after the rebase on iteration 108.
+- **`tools/updater_test.ps1`** (new), `UPDATER: PASS`, 6 verdicts, each case started as a
+  double-click starts it (no switches, in a window, in its own folder):
+  - told it is commit cc11242 and with `core/main.gd` deleted, the version number
+    changed and a mod of the player's own added: 9 files fetched one by one, prepared in
+    3.3 s, started again and found itself the newest, 12 s in all; the script back and
+    the same as the repository's, the version right, the mod still there, nothing left;
+  - nothing new: nothing fetched, 6 s;
+  - told it is a commit nobody knows: the whole zip, 708 files and none of `art/`,
+    29 s, the same checks;
+  - one file that cannot be fetched: it says so and nothing at all is changed;
+  - no network: it says GitHub could not be reached and stays as it is.
+- **The test found three faults before it passed**, all mine: two function names that
+  were Godot's own (`_get`, `_set`); the updater started from `main.gd`, so a copy whose
+  `main.gd` did not load could never mend itself (now an autoload); and the stand-in
+  server spoke HTTP/1.0, on which Godot drops a 120 MB answer (GitHub speaks 1.1).
+- `OpenCity.exe` in the copy: signature `Valid`, signed by Prehensile Tales B.V.
+- The picture of the box half way (`.test/updater/box.png`), looked at.
+- `tools/test.ps1`: `RESULT: PASS` on the third run (host 165 checks ok, guest 15). The
+  first two failed on one timing check each, a different one each time (a guest's own
+  car, 59 of 76 answers matched; a far block built a piece at a time, longest frame
+  116 ms), with frames of 60 to 127 ms in the logs around them. The updater does
+  nothing in a run with no window. The machine was in use; I could not show which
+  program took the time, so this is a likelihood, not a finding.
+
+**Not verified**
+
+- **Against GitHub itself**, and **on a friend's PC**: what his antivirus and SmartScreen
+  make of the zip is the whole point and only he can say. (GitHub itself follows this
+  entry.)
+- Cancel, by hand. A second copy of the game running while the first updates (it would
+  have files changed under it). An update that changes Godot's version (it needs a new
+  zip; the updater does not notice yet). GitHub's limit of 60 questions an hour from
+  one address (a start asks one or two).
+- The Mac: `pack.ps1` is Windows only, and the updater has not run there.
+
+**Where it falls short**
+
+- The window still says "(DEBUG)" and the game runs on Godot's editor program, not a
+  release build: a little slower, 180 MB.
+- A file the player spoiled that the repository did not change is not mended.
+- The whole-zip way leaves behind files the repository has since removed.
 ## Iteration 109 (2026-12-05 19:08): the launcher fetches only the files that changed
 
 Every update was the whole game again: 127 MB from GitHub each time a friend started the
@@ -8504,6 +8592,11 @@ back to the list under "The bar".
   "Building windows". (Windows 2.) And while it was being made: "dont let compacting slow
   you down as the game becomes more complicated. maybe schedule compacting around certain
   tasks and using agents or sub chats for others to run simultaneously".
+- 2026-12-05, about 17:45, of the launchers: "I managed to get my antivirus to except it
+  but my buddys kept flagging it as a virus so I had to send him a build in a zip file.
+  would really like to get that figured out." Offered the game updating itself: "Yes,
+  build it", and "can we make the updater look sorta like an old windows 98 download
+  popup". (Windows 4.)
 - 2026-12-05, 16:28 by the Windows machine's clock, **the two machines, again**: "ya know I
   said to send development to the mac mini but ive been using both all day. maybe we can
   change the instructions again to set up the mac mini for systems and testing and
@@ -8567,6 +8660,12 @@ back to the list under "The bar".
   start the script once on Windows, and build the `.exe` again so the copy inside it is
   this script. If the PC has changes of its own to `launcher/OpenCity.bat` that are not
   pushed, that is the one clash to stop and ask about.)
+- 2026-12-05, about 19:20, on the Windows PC, **who does launchers**: "we should only do
+  launcher changes from the PC right now because nobody is testing on mac so we dont
+  really need a mac launcher yet", and of the Mac's launchers and the game's own updater:
+  "we're prob gonna go with what you have". (**The rule is in `CLAUDE.md`, "Two
+  machines"**: how players get the game is the PC's; the zip and the game's own updater
+  are what is handed out; no Mac launcher work for now.)
 
 ## Questions for walaby
 - **The hosts' voices** (2026-12-05, iteration 108). Claudia's is settled: Piper's
@@ -8869,6 +8968,10 @@ its items are done when a block reaches them, or when a test fails.
    friend's PC. The five faults listed in Windows 3 are mended (iteration 107) and
    **an update fetches only the files that changed (iteration 109)**; the PC has still to
    run both of those scripts on Windows. Then an icon, and a window instead of a console.
+   **The game now updates itself (Windows 4)**: `tools/pack.ps1 -Zip` makes the copy to
+   send, `core/updater.gd` does the rest, and nothing but the game's files is ever
+   downloaded. Owed: a friend's antivirus on the zip; then decide whether the launchers
+   stay.
 
 -7. **Owed from iterations 103 and 104.** A real pad of each kind in a tester's hands (is
    it drawn as the right kind?); every tool to count its checks and fail when one did not

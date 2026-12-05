@@ -1,3 +1,17 @@
 {
-  "godot": "4.7.2-stable"
+  "godot": "4.7.2-stable",
+  "leave_out": [
+    "art/",
+    "preview/",
+    "launcher/",
+    ".github/",
+    "DEVLOG.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
+    "MAC_SETUP.md",
+    ".gitignore",
+    ".gitattributes",
+    ".editorconfig",
+    "export_presets.cfg"
+  ]
 }

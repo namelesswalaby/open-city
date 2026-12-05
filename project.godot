@@ -23,6 +23,7 @@ Net="*res://core/net.gd"
 Rules="*res://core/rules.gd"
 Hooks="*res://core/hooks.gd"
 Modes="*res://core/modes.gd"
+Updater="*res://core/updater.gd"
 
 [display]
 

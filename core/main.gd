@@ -35,6 +35,7 @@ var city: City                   # the grid of blocks; see core/city.gd
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var windows: Windows             # building windows that break; see core/windows.gd
+var edition_label: Label         # the version under the title (core/updater.gd, an autoload, adds how its looking for a newer one went)
 var far_crowd: FarCrowd          # people and cars in the distance; see core/far_crowd.gd
 var car_sound: CarSound          # engines, tyres, horns and crashes; see core/car_sound.gd
 var map_view: MapView            # the corner map and the whole map on M; see core/map_view.gd
@@ -736,6 +737,7 @@ func _build_ui() -> void:
 	var edition := Ui.label(version_text(), Ui.SMALL, Ui.DIM)
 	edition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(edition)
+	edition_label = edition
 	var port_row := HBoxContainer.new()
 	box.add_child(port_row)
 	var port_label := Label.new()
