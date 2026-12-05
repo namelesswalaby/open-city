@@ -19,6 +19,9 @@ var busted := 0
 var officer_killed := 0
 var out_events: Array = []
 var ran_down: Array = []
+var stirred: Array = []          # every vehicle that is not a unit and began to move, and what was about (for the run-over)
+var _stirring: Dictionary = {}
+var _wreck_name := ""
 var dir := ""                  # pictures go here (windowed runs only)
 var _held_pictured := false
 
@@ -46,8 +49,15 @@ func run(m: Node) -> void:
 	# (Whatever runs the player down says what it was: a count alone explains nothing.)
 	Hooks.on("player_run_over", func(info):
 		var v: Node = info.get("vehicle")
-		ran_down.append("%s at %.1f m/s, %.1f s into the run: the game driving %s, wrecked %s, fire %d, crew aboard %s" % [v.def_id, float(info.get("speed", 0.0)), Time.get_ticks_msec() / 1000.0, v.autopilot, v.wrecked, v.fire,
-			cops.units.filter(func(u): return u["node"] == v).map(func(u): return u["crew_in"])]))
+		# ...and what was next to it: a parked car does not move by itself.
+		var near: Array = []
+		for other in get_tree().get_nodes_in_group("vehicles"):
+			if other != v and other.global_position.distance_to(v.global_position) < 9.0:
+				near.append("%s %.1f m off at %.1f m/s%s%s" % [other.def_id, other.global_position.distance_to(v.global_position), other.linear_velocity.length(),
+					", a unit" if cops.units.any(func(u): return u["node"] == other) else "", ", wrecked" if other.wrecked else ""])
+		near.append("what stirred before: %s" % [stirred])
+		ran_down.append("%s (%s) at %.1f m/s, %.1f s into the run: the game driving %s, wrecked %s, fire %d, crew aboard %s, its driver %d, turning %.1f rad/s; next to it: %s" % [v.def_id, v.name, float(info.get("speed", 0.0)), Time.get_ticks_msec() / 1000.0, v.autopilot, v.wrecked, v.fire,
+			cops.units.filter(func(u): return u["node"] == v).map(func(u): return u["crew_in"]), v.driver_id, v.angular_velocity.length(), near]))
 	await _wait(1.5)
 	var me: Node3D = main.local_player()
 	var combat: Node = main.combat
@@ -111,6 +121,7 @@ func run(m: Node) -> void:
 			await _wait(1.5)        # (the unit has driven off it)
 			wreck = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), main.ground(Vector3(spot.x, 0.6, spot.z))), "transient": true})
 			wreck.hurt(100000.0, 0, {})
+			_wreck_name = str(wreck.name)
 	var came: Array = cops.stats["arrivals"]
 	var closest_pair := INF
 	var from_wreck := INF
@@ -239,6 +250,11 @@ func run(m: Node) -> void:
 		combat.heal(1)
 	_say(share > 40 and share < 220 and quiet and fired >= 1 and gunman.drawn == "base:pistol" and plain.angry <= 0.0 and plain.drawn == "",
 		"%d in 2000 ordinary people carry a pistol; one who does keeps it out of sight (%s), and shot at, draws it and fires back (%d shots after %.1f s); one who does not, does not" % [share, quiet, fired, waited])
+
+	# (What ran the player down in this tool, iterations 101 to 104, was a parked car pushed along by
+	# an officer on foot. People going round cars has a tool of its own: tools/shove.gd, -- --host --shove.)
+	gunman.queue_free()
+	plain.queue_free()
 	print("POLICE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 
@@ -258,3 +274,28 @@ func _picture(file: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+## A parked car does not move by itself: note each one that starts to, and what was near it.
+func _physics_process(_delta: float) -> void:
+	if main == null or cops == null:
+		return
+	var me: Node3D = main.local_player()
+	if me == null:
+		return
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		var speed: float = v.linear_velocity.length()
+		if speed < 1.5 or cops.units.any(func(u): return u["node"] == v):
+			if speed < 0.3:
+				_stirring.erase(v.name)
+			continue
+		if _stirring.has(v.name):
+			continue
+		_stirring[v.name] = true
+		var about: Array = []
+		for n in get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("vehicles"):
+			if n != v and n.global_position.distance_to(v.global_position) < 8.0:
+				about.append("%s %.1f m" % [n.name, n.global_position.distance_to(v.global_position)])
+		stirred.append("%.1f s: %s%s moving at %s (%.1f m/s), %.1f m from the player, health %.0f, wrecked %s, fire %s, asleep %s, frozen %s, driver %d, near it %s" % [
+			Time.get_ticks_msec() / 1000.0, v.name, " (the tool's wreck)" if str(v.name) == _wreck_name else "", v.linear_velocity.snappedf(0.1), speed,
+			v.global_position.distance_to(me.global_position), float(v.health), v.wrecked, v.fire, v.sleeping, v.freeze, v.driver_id, about])

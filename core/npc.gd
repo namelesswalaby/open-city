@@ -392,6 +392,7 @@ func _physics_process(delta: float) -> void:
 		if scared <= 0.0:           # calm again: drop to a walk at once, so the slowdown is not taken for a blow
 			pace = walk_speed
 			_stuck = 0.0
+		flee_dir = _round_heavy(flee_dir)
 		linear_velocity = Vector3(flee_dir.x * pace, linear_velocity.y, flee_dir.z * pace)
 		angular_velocity.y = wrapf(atan2(flee_dir.x, flee_dir.z) - rotation.y, -PI, PI) * 6.0
 		walked += flat.length() * delta
@@ -411,6 +412,7 @@ func _physics_process(delta: float) -> void:
 	# Blocked for a moment (someone coming the other way, a bench): step around to the right.
 	if _stuck > 0.6:
 		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
+	dir = _round_heavy(dir)
 	linear_velocity = Vector3(dir.x * walk_speed, linear_velocity.y, dir.z * walk_speed)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
 
@@ -561,6 +563,7 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 		_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
 		if _stuck > 0.4:            # something in the way: slide along it
 			way = (way + way.cross(Vector3.UP) * 1.5).normalized()
+		way = _round_heavy(way)
 		linear_velocity = Vector3(way.x * pace, linear_velocity.y, way.z * pace)
 		walked += flat.length() * delta
 		return
@@ -577,6 +580,84 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	if hits > 0:
 		who.shove.rpc_id(foe, way * 2.5)
 	Hooks.emit("npc_struck", {"entity": self, "at": foe, "hits": hits})
+
+
+## A person does not shove a car along. On their feet their speed is set afresh every
+## step, so against anything that can move they are an engine: an officer running at
+## 5 m/s had a parked car rolling at 4 m/s within a second, and it ran down the player
+## they were after. So with something heavy just ahead they go round it: along its side,
+## by the shorter way, keeping a step off it. (Light things are still kicked out of the way: a cone, a crate, a bin.)
+const HEAVY := 5.0               # times their own weight: from this they go round, not through
+const LOOK_AHEAD := 1.3          # metres, from the middle of the body
+const LOOK_LOW := 0.45           # the look is this far below their middle: a car's boot is lower than a person's belt
+const LOOK_MID := 0.1            # ...and a second look this far below it
+const BRUSHING := 0.8            # a face more nearly alongside their way than this is one they are brushing past, not one in the way
+const LOOK_WIDE := 0.4           # ...and this far to each side as well: a corner that would catch a shoulder
+const KEEP_OFF := 0.75           # nearer the thing than this, they edge away from it as they pass
+const SIDE_KEPT := 12            # looks (three steps each) the chosen side outlasts the last sight of the thing
+var _heavy_face := Vector3.ZERO  # which way the heavy thing ahead faces them (zero: nothing there)
+var _heavy_near := 0.0           # how far off it is
+var _heavy_side := 0.0           # the side they chose to pass it on, kept while it is in the way
+var _heavy_lost := 0             # looks since it was last seen ahead
+var _heavy_id := 0               # what it is (an instance id: for tools)
+
+func _round_heavy(way: Vector3) -> Vector3:
+	# Looked at every third step, each person on a different one.
+	if (Engine.get_physics_frames() + get_instance_id()) % 3 == 0:
+		var space := get_world_3d().direct_space_state
+		var side := way.cross(Vector3.UP) * LOOK_WIDE
+		var low := global_position + Vector3.DOWN * LOOK_LOW
+		var found := false
+		var nearest := INF
+		var at := Vector3.ZERO
+		var thing: RigidBody3D = null
+		# (At two heights: a car's body starts above a shin and its boot ends below a belt, and
+		# which of the two a single look met changed with how the car sat on its springs.)
+		var mid := global_position + Vector3.DOWN * LOOK_MID
+		for from in [low, low + side, low - side, mid, mid + side, mid - side]:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way * LOOK_AHEAD, 0xFFFFFFFF, [get_rid()]))
+			if hit.is_empty() or not hit.collider is RigidBody3D or hit.collider.is_in_group("npcs"):
+				continue
+			var body := hit.collider as RigidBody3D
+			if body.mass < mass * HEAVY or body.freeze:
+				continue                 # light enough to push, or fixed like a wall (being stuck deals with walls)
+			if angry > 0.0 and body.get("driver_id") == foe:
+				continue                 # the car of the one they are after: that they go straight at
+			var face: Vector3 = hit.normal
+			face.y = 0.0
+			var far: float = (hit.position as Vector3).distance_to(from)
+			if face.length() > 0.1 and far < nearest:
+				found = true
+				nearest = far
+				at = hit.position
+				thing = body
+				_heavy_face = face.normalized()
+		if found:
+			_heavy_near = nearest
+			_heavy_lost = 0
+			if thing.get_instance_id() != _heavy_id:     # a different thing: the side chosen for the last one says nothing about this one
+				_heavy_side = 0.0
+			_heavy_id = thing.get_instance_id()
+			if _heavy_side == 0.0:
+				# Towards the end of it that is nearer; square on its middle, whichever is more nearly their way.
+				var along_it := _heavy_face.cross(Vector3.UP)
+				var off_middle: float = along_it.dot(at - thing.global_position)
+				_heavy_side = signf(off_middle) if absf(off_middle) > 0.2 else (1.0 if along_it.dot(way) >= 0.0 else -1.0)
+		else:
+			_heavy_face = Vector3.ZERO
+			_heavy_lost += 1
+			if _heavy_lost > SIDE_KEPT:
+				_heavy_side = 0.0
+	if _heavy_face == Vector3.ZERO:
+		return way
+	# Along its face: round it by the side they chose, which is kept for as long as it is the
+	# same thing, so that they go round it one way and do not dither at its corners. A face
+	# they are only brushing past (it lies along their way: the flank of a car they walk
+	# beside, or of each of two cars they walk between) they simply follow onward.
+	var along := _heavy_face.cross(Vector3.UP)
+	var lean := along.dot(way)
+	along *= signf(lean) if absf(lean) > BRUSHING else _heavy_side
+	return (along + _heavy_face * (0.5 if _heavy_near < KEEP_OFF else 0.0)).normalized()
 
 
 func has_lost_hand() -> bool:
@@ -598,6 +679,7 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 		_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
 		if _stuck > 0.4:
 			way = (way + way.cross(Vector3.UP) * 1.5).normalized()
+		way = _round_heavy(way)
 		linear_velocity = Vector3(way.x * pace, linear_velocity.y, way.z * pace)
 		walked += flat.length() * delta
 		return

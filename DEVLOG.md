@@ -7792,6 +7792,129 @@ Iteration 105 owed a real run of `launcher/OpenCity.bat` on Windows first.
 - It has to be made again on Windows when the `.cs` changes (the script inside it is
   only the fallback, so a changed `.bat` does not need it at once).
 
+## Iteration 106 (2026-12-05 18:18): people go round a parked car instead of pushing it along
+
+The police tool's run-over (owed since iteration 101) is explained and fixed. Also in
+this entry: the repository is public, on walaby's word.
+
+**What it was**
+
+What ran the player down in the police tool was never a unit. It was a parked sedan that
+stands 7 to 8 m from where the tool puts the player, with nobody in it, **pushed by
+people on foot**. A person's speed is set afresh every physics step, so against anything
+that can roll they are an engine: an officer who got out 5 m away and ran at the player
+at 5 m/s had the car rolling at 4.4 m/s within a second (the run-over rule starts at
+4.0), end on, where the wheels turn freely. Iteration 101 was right that it could not be
+a wreck or a fire, and wrong to guess that a unit drove into the player.
+
+**What changed**
+
+- `core/npc.gd`, `_round_heavy()`: with something heavy just ahead (a body that can move
+  and weighs five times what they do or more: every vehicle, a barrier; not a crate, a
+  bin, a dumpster) a person goes along its face instead of into it. They look 1.3 m
+  ahead every third physics step, each person on a different step, with six rays: at two
+  heights (0.40 and 0.75 m above the ground) and to both sides as well as straight on.
+  They go round by the nearer end, keep to the side they chose for as long as it is the
+  same thing, edge away when nearer than 0.75 m, and a face they are only brushing past
+  (the flank of a car beside them, or of each of two cars they walk between) they simply
+  follow onward. It is used wherever a direction becomes a speed: walking a round,
+  running from danger, chasing with fists and closing with a gun. The car of the one
+  they are after is still gone straight at.
+- **`tools/shove.gd`, `-- --host --shove`, a tool of its own** (about 100 s, 12 verdicts,
+  counted). A car is stood 5 m from the player end on, broadside and cornerwise, and
+  someone 4 m beyond it is sent at the player: an officer after them, a soldier, somebody
+  running from danger, somebody walking their round; each three times, from a little to
+  one side each time. Each has to get past and the car has to stay put (under 0.3 m, under
+  1 m/s). Two cars side by side with a 1.3 m gap are walked and run through. Last, a
+  crate in an officer's way is still kicked along. `--shove=trace` prints each runner's
+  track five times a second; `--shove-only=word --shove-times=N` repeats one case.
+- `tools/police.gd`: its run-over line now says what the vehicle was, whether anything
+  was driving it, and what was within 9 m, and it notes every vehicle that is not a unit
+  and starts to move. That is how the sedan was caught. The check itself is unchanged.
+- `core/main.gd`: the `--shove` switches. (The Windows PC added `--windows` to the same
+  line the same afternoon; both are kept.)
+- The version is 0.106.
+
+**How it was found, and what went wrong on the way**
+
+- The police tool, run in batches on the Mac, failed its run-over check in 1 of 6, 1 of 8
+  and 3 of 10 runs. With the new record each one named the same parked sedan, driverless,
+  with an officer or soldier 2.5 to 2.7 m from its middle when it began to move.
+- **My first fix was not one, and only a new check showed it.** One look from the middle
+  of the body, the side forgotten as soon as the car was out of sight. The police tool
+  then passed its run-over check 8 times in 8, and I would have pushed it; but a check I
+  had added failed 4 of those 8 (three times the officer stopped behind the car, once the
+  car was nudged at 1.4 m/s). So the check became the tool above, and its tracks showed:
+  - **the look was at the wrong height**: a person's middle is 0.85 m up and a sedan's
+    lower body ends at 0.89 m, so the ray skimmed the boot and saw the car some steps and
+    not others. A soldier never saw it at all, and pushed it 2.5 m at 3.7 m/s;
+  - at the edge of the look's reach they turned away, lost sight, turned back, and so
+    stood flipping from side to side behind a car standing broadside;
+  - **a side chosen for one thing was kept for the next**: an officer who had passed
+    another parked car a moment before went round the test car the wrong way and shoved
+    it 1.3 to 2.0 m at up to 2.6 m/s. This one failed in about one full run in three, and
+    never when the case was run alone 15 times, which is why it took a batch with tracks
+    kept to catch;
+  - a walker going down the test car's flank met a second parked car 1.4 m to the side
+    and stood between the two for 16 s, each face sending them a different way;
+  - and my cure for that ("follow any slanting face onward") made officers dither at the
+    end of a broadside car, 3 goes of 3. It is now only for a face they are brushing past.
+- **The new tool was shown to fail**: with going round switched off, 7 of the 9 cases it
+  then had fail: the car is pushed 2.5 m at up to 4.3 m/s by an officer and 3.7 m/s by
+  someone fleeing, a walker pushes it 2.5 m and never gets past, and the run hits its
+  time limit.
+
+**What was verified** (on the Mac, the last version of the fix)
+
+- `--shove`: **PASS 11 runs of 11** (3, then 8 in the batch): 12 verdicts a run, every
+  case three times, and in no go did a car move more than 0.05 m or faster than 0.1 m/s.
+  An officer is past an end-on car in 1.6 to 1.8 s (it was 2.8 to 3.0 s when they pushed
+  it), a walker in about 5 s.
+- `--police`: PASS 4 of 4 in the batch, `player_run_over: 0` each time (and 0 in the 14
+  runs made on the earlier versions of the fix).
+- The two-copy test: `RESULT: PASS`, 0 frames over 60 ms on either copy.
+- PASS: `--temper --fight --limp --takecar --traffic --notes --hints --ui --playtest
+  --crowd --onfoot --heavy`; the guest's-view test (`tools/pair.ps1`) 2 of 2.
+- The load check: 352 `DUMP` lines, no errors, exit 0.
+- **Again after the Windows PC's "Windows 2" and "Windows 3" were pulled on top** (one
+  clash, in `core/main.gd`: both machines had added a switch to the same line; both
+  kept): the load check 352 lines and exit 0, the two-copy test `RESULT: PASS` with 0
+  frames over 60 ms, `--shove` PASS (its twelfth run of twelve), `--police` PASS, `--ui`
+  PASS, and the PC's new `--windows` PASS on the Mac.
+
+**Not verified**
+
+- **What it costs with many people about.** Six rays every third step for each person on
+  their feet. `--crowd` passes and nothing stalled, but no frame time was measured with
+  and without it.
+- **Moving cars.** A car in traffic is a heavy thing too, so someone crossing may step
+  along a slow car's side. `--traffic` and `--playtest` pass; nobody watched a crossing.
+- What a guest sees of it: people are the host's, and the guest's-view test passes, but
+  it does not watch anyone go round a car.
+- A car parked hard against a wall (nowhere to go round), a lorry, an aircraft, a
+  barrier, a car on a slope. A dumpster (250 kg) is under the weight and is still
+  pushed: not tried.
+- Nothing on Windows.
+
+**Where this falls short of the bar**
+
+- People steer round what is 1.3 m in front of them; they do not plan a way round a car
+  park from across it, as the best PS2-era games' people do along their paths.
+- They still cannot climb over a bonnet, or be seen to put a hand on a car as they pass.
+
+**The repository is public** (2026-12-05, about 17:15). walaby: "Yes, make it public",
+after being told that its first two commits show his mail address and that it could not
+be taken back ("I guess I just dont understand why that would be a problem"). Made public
+with `gh repo edit --visibility public`. The Mac launcher then fetched 0.105 from GitHub
+itself and prepared it; the Windows PC ran `launcher/OpenCity.bat` against GitHub on real
+Windows and wrapped it in a program (its entry "Windows 3", which also lists five faults
+in the script that are the Mac's to fix). **From here everything pushed is published at
+once**: the check for private things before a push matters more, not less.
+
+**Backlog**: Claudia's first episode is next (made, heard by walaby: "yeah man its
+great"; her words and tool go in, her audio stays out of the public repository, see
+"Questions for walaby"). Then the launcher script's five faults from "Windows 3".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8093,8 +8216,15 @@ Iteration 105 owed a real run of `launcher/OpenCity.bat` on Windows first.
   care if my real email is out there? because its my first and last name and ive had it
   about 21 years" and "I guess I just dont understand why that would be a problem".
   (Answered: it is a preference, not a danger; what it does is tie the name he publishes
-  under to his own, for good. **Whether the repository goes public is still his to say,
-  and he has not said it.**)
+  under to his own, for good.) Then, asked whether to make it public: "**Yes, make it
+  public**". (Done at about 17:15: iteration 106.)
+- 2026-12-05, about 18:00, of Claudia's first episode: "yeah man its great, go ahead and
+  do the rest of claudia, finish your current tests, and commit changes". Asked whether
+  her recorded voice (the Mac's own, which Apple licenses for personal use) should go
+  into the public repository: "its meant to be a free open source project, does that
+  still omit her use?" (Answered from the licence itself, macOS 26, section 2.F: yes, it
+  names non-profit and public sharing with the commercial uses. **Her audio stays out of
+  the repository until she is recorded by a person or given a voice that may be shared.**)
 - 2026-12-05, about 16:50, on the Windows PC, asked what graphics should start with:
   "Building windows". (Windows 2.) And while it was being made: "dont let compacting slow
   you down as the game becomes more complicated. maybe schedule compacting around certain
@@ -8152,21 +8282,16 @@ Iteration 105 owed a real run of `launcher/OpenCity.bat` on Windows first.
   `launcher/OpenCityLauncher.exe`.)
 
 ## Questions for walaby
-- **The launcher: where does it fetch the game from?** (2026-12-05, iteration 105) **Answered
-  the same afternoon (Windows 3): the repository answers a stranger, and the launchers
-  fetch from it as they are.** The
-  launcher needs no builds: it fetches the game's own files and Godot. But it can only
-  fetch from somewhere a friend's machine can read without an account, and the repository
-  is private. Two ways: (1) make `namelesswalaby/open-city` public as it is (the launcher
-  already points there; its first two commits show your real mail address, and that
-  cannot be taken back); (2) a second, public repository holding the game's current files
-  with no history, refreshed on every push (the launcher's address changes in one line).
-  Either way the DEVLOG and everything else in the repository becomes public. Default if
-  you say nothing: nothing is made public, and the launcher waits.
-- **Claudia's voice in a public repository** (2026-12-05). Her stand-in voice is one of
-  macOS's own, which Apple's licence allows for personal, non-commercial use. Default if
-  you say nothing: her words and her tool are committed, her recorded audio is kept out
-  of any repository that is public, until she is recorded by a person or you decide.
+- **Claudia's voice** (2026-12-05, iterations 106 and 107). Her stand-in voice is one of
+  macOS's own; Apple's licence (macOS 26, 2.F) allows it for personal, non-commercial use
+  and rules out publishing it, free or not. So her audio is not in the repository and her
+  station plays only on the Mac that made it. Two ways to put her on everyone's dial:
+  record her (a person reads the script; `tools/radio_voice/claudia/001.wav` replaces the
+  computer's voice), or a synthetic voice whose licence allows sharing (it would have to
+  be found and downloaded, which needs your word). **The same question is open for
+  Claude's voice**, which is Windows' own and is in the public repository now: nobody
+  has read Microsoft's terms for it yet. Default if you say nothing: Claudia's audio
+  stays out; Claude's stays as it is until the Windows PC has read the terms.
 - **The screen** (iteration 104). Is it orderly and quiet enough? Is the list of weapons
   along the bottom wanted at all with a pad, or only the one in hand? Should the version
   stay on the screen once there is a release, or only on the title screen? Default if you
@@ -8466,8 +8591,8 @@ its items are done when a block reaches them, or when a test fails.
    (Done in 104: the tools not rerun after the car's input changed all pass.)
 
 -6. **Owed from the Mac's setup (iteration 102).** Run the changed `tools/*.ps1` once on
-   Windows. The police tool's run-over (iteration 101): several runs on the Mac with its
-   recording. (Done in 104: ten runs of the host's checks alone, none froze; the first-run
+   Windows. **The police tool's run-over is explained and fixed (iteration 106)**: people
+   on foot pushed a parked car; they go round now, and `--shove` checks it. (Done in 104: ten runs of the host's checks alone, none froze; the first-run
    freeze is still unexplained. `CONTRIBUTING.md` now says the 40 `CHECK FAIL` lines of
    that run are expected.)
 
