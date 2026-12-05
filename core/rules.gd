@@ -61,3 +61,9 @@ func _clean(id: String, value):
 			return clampi(int(value), int(def.get("min", 0)), int(def.get("max", 1000000)))
 		_:
 			return clampf(float(value), float(def.get("min", 0.0)), float(def.get("max", 1000000.0)))
+
+
+## Every rule back to its default (main.leave_to_title).
+func reset() -> void:
+	for id in Mods.rules:
+		values[id] = _clean(id, Mods.rules[id].get("default"))

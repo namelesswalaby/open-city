@@ -36,6 +36,8 @@ const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
 const Movement := preload("res://core/movement.gd")
+const Controls := preload("res://core/controls.gd")
+const Options := preload("res://core/options.gd")
 
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
 
@@ -117,6 +119,13 @@ var _view_kick := 0.0           # 1 just after a shot, back to 0 in a moment
 var _view_kick_by := 0.0        # how hard the last shot kicked
 var _weapon_shown := ""
 var _trigger := false
+var _pad_fire := false          # the pad's fire trigger is down (read each frame; see _pad_step)
+var _pad_aim := false           # the pad's left trigger is down
+var _under := 0.0               # seconds spent under the ground (see _under_ground_check)
+var auto_move := false          # walking on by itself (the auto_move key); forward or back stops it
+var _run_on := false            # running is switched on (only with the options' run toggle)
+var _still := 0.0               # seconds with no push on the keys or stick (the run toggle drops after a moment)
+var lifted := 0                 # times this player was found under the ground and put back on it
 var _next_fire := 0.0
 var _knock := Vector3.ZERO      # being thrown by something (a car); fades out
 var _held_for_ground := 0       # steps spent waiting for the ground here to be built (see _physics_process)
@@ -213,18 +222,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		match event.button_index:
 			MOUSE_BUTTON_LEFT:
-				if weapon != "":           # a weapon in hand: the button is the trigger
-					_trigger = event.pressed and vehicle == null and not dead
-				elif event.pressed:
-					if not _try_grab():      # empty hands pick up what the crosshair is on, or punch
-						_punch()
-				else:
-					_release(false)
+				_primary(event.pressed)
 			MOUSE_BUTTON_RIGHT:
-				if event.pressed and held != null:
-					_release(true)
-				else:
-					guard(event.pressed)       # nothing carried: the guard is up while the button is held
+				_secondary(event.pressed)
 			MOUSE_BUTTON_WHEEL_UP:
 				hold_dist = minf(hold_dist + 0.4, 10.0)
 			MOUSE_BUTTON_WHEEL_DOWN:
@@ -233,6 +233,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select(int(event.physical_keycode) - int(KEY_1))      # 1 = hands, 2 and up = weapons
 	elif dead:
 		return
+	elif auto_move and (event.is_action_pressed("move_fwd") or event.is_action_pressed("move_back")):
+		auto_move = false               # (as an event too, so the quickest tap stops it)
+	elif event.is_action_pressed("sprint") and Options.run_toggle and vehicle == null:
+		_run_on = not _run_on
+	elif InputMap.has_action("auto_move") and event.is_action_pressed("auto_move") and vehicle == null:
+		auto_move = not auto_move
+	elif (event.is_action_pressed("weapon_next") or event.is_action_pressed("weapon_prev")) and vehicle == null:
+		_cycle(1 if event.is_action_pressed("weapon_next") else -1)      # (in a car the same buttons turn the radio dial)
 	elif event.is_action_pressed("use"):
 		_use()
 	elif event.is_action_pressed("view"):
@@ -274,6 +282,8 @@ func _physics_process(delta: float) -> void:
 		if _solid_in == 0 and not in_car:
 			collision_layer = 1
 			collision_mask = 1
+	if is_local and not in_car:
+		_under_ground_check(delta)
 	var cut: Array = Net.shared.get("lost", {}).get(peer_id, [])
 	if cut != _lost_shown:
 		show_lost(cut)
@@ -342,6 +352,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				_limp.stop(0.0)
 		if dead and is_local:
+			auto_move = false
+			_run_on = false
 			_trigger = false
 			_release(false)
 			if vehicle != null:
@@ -433,8 +445,9 @@ func _physics_process(delta: float) -> void:
 			var braking := 0.0
 			var pitch := 0.0
 			if not Net.ui_open:
-				throttle = Input.get_axis("move_back", "move_fwd")
-				steer = Input.get_axis("move_right", "move_left")
+				# Keys W and S, or the pad's triggers (core/controls.gd); the left stick steers.
+				throttle = Input.get_axis("drive_back", "drive_fwd")
+				steer = Input.get_axis("steer_right", "steer_left")
 				braking = 1.0 if Input.is_action_pressed("jump") else 0.0
 				if not vehicle.fly.is_empty():
 					pitch = Input.get_axis("pitch_down", "pitch_up")
@@ -479,9 +492,12 @@ func _physics_process(delta: float) -> void:
 		if _land_for <= 0.0 and stance == "land":
 			stance = ""
 	elif not Net.ui_open and not dead:
-		input = Input.get_vector("move_left", "move_right", "move_fwd", "move_back")
+		input = _pushed(delta)
 		# Jump: at something that can be climbed, climb it. In the air, holding jump catches a ledge.
-		var pressed := Input.is_action_just_pressed("jump")
+		# Just after a menu closes, the button that closed it is not also a jump or a crouch
+		# (a pad's B closes menus and crouches; Net.look_from is set when a menu closes).
+		var fresh: bool = Time.get_ticks_msec() >= Net.look_from
+		var pressed := fresh and Input.is_action_just_pressed("jump")
 		var catching: bool = not is_on_floor() and Input.is_action_pressed("jump") and velocity.y > -float(moves["climb"]["catch_falling"])
 		if (pressed or catching) and try_climb():
 			return
@@ -491,9 +507,9 @@ func _physics_process(delta: float) -> void:
 			else:
 				velocity.y = float(moves["jump"])
 		# Crouch: the key takes you down, and up again. Running stands you up as well.
-		if is_on_floor() and stance == "crouch" and Input.is_action_pressed("sprint") and input != Vector2.ZERO:
+		if is_on_floor() and stance == "crouch" and _run_held() and input != Vector2.ZERO:
 			stand_up()
-		elif is_on_floor() and Input.is_action_just_pressed("crouch"):
+		elif fresh and is_on_floor() and Input.is_action_just_pressed("crouch"):
 			if stance == "crouch":
 				stand_up()
 			elif stance == "":
@@ -509,8 +525,8 @@ func _physics_process(delta: float) -> void:
 	# Coming down fast is a stance of its own: every machine shows it, and the host times the landing by it.
 	if not is_on_floor() and velocity.y < -float(fall["flail"]) and (stance == "" or stance == "crouch"):
 		stance = "fall"
-	var dir := (global_basis * Vector3(input.x, 0, input.y)).normalized()
-	var running: bool = Input.is_action_pressed("sprint") and not winded and stance != "crouch" and stance != "block"
+	var dir := (global_basis * Vector3(input.x, 0, input.y)).normalized() * minf(1.0, input.length())     # a stick part way: slower
+	var running: bool = _run_held() and not winded and stance != "crouch" and stance != "block"
 	var pace: float = float(moves["crouch"]["speed"]) if stance == "crouch" else float(moves["sprint"] if running else moves["walk"])
 	if stance == "block":
 		pace *= float(moves["guard"]["speed"])
@@ -687,9 +703,9 @@ func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
 	var up_down := 0.0
 	var fast := false
 	if not Net.ui_open:
-		input = Input.get_vector("move_left", "move_right", "move_fwd", "move_back")
-		up_down = (1.0 if Input.is_action_pressed("jump") else 0.0) - (1.0 if Input.is_action_pressed("crouch") else 0.0)
-		fast = Input.is_action_pressed("sprint") and not winded
+		input = _pushed(delta)
+		up_down = (1.0 if Input.is_action_pressed("jump") else 0.0) - (1.0 if Input.is_action_pressed("crouch") and Time.get_ticks_msec() >= Net.look_from else 0.0)      # (B closes menus too)
+		fast = _run_held() and not winded
 		if Input.is_action_just_pressed("jump") and not under and try_climb():
 			return
 	var drag := 30.0 if velocity.y < -3.0 else 12.0          # falling in, the water stops you quickly
@@ -699,7 +715,7 @@ func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
 		velocity.y = move_toward(velocity.y, float(swim["rise"]) if up_down > 0.0 else float(swim["drift_up"]), delta * drag)
 	else:
 		velocity.y = move_toward(velocity.y, clampf((depth - float_at) * 4.0, -2.0, 2.0), delta * drag)
-	var dir := (global_basis * Vector3(input.x, 0, input.y)).normalized()
+	var dir := (global_basis * Vector3(input.x, 0, input.y)).normalized() * minf(1.0, input.length())     # a stick part way: slower
 	_working = fast and dir != Vector3.ZERO
 	var speed := float(swim["fast"] if fast else swim["speed"]) * float(Rules.get_value("base:player_speed", 1.0))
 	if figure:
@@ -971,8 +987,95 @@ func _seat_view() -> void:
 	pivot.global_transform = Transform3D(vehicle.global_basis.orthonormalized() * look, vehicle.to_global(vehicle.eye_point()))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if is_local and cam != null:
+		_pad_step(delta)
 	_seat_view()         # (every frame as well as every physics step, so the mouse is felt at once)
+
+
+## Which way the keys or the left stick push, with walking on by itself added: auto_move
+## holds forward until forward or back is pressed; sideways still steers.
+func _pushed(delta: float) -> Vector2:
+	var v := Input.get_vector("move_left", "move_right", "move_fwd", "move_back")
+	if auto_move:
+		if absf(v.y) > 0.5:
+			auto_move = false
+		else:
+			v = Vector2(v.x, -1.0).limit_length(1.0)
+	# The run switch drops once you have stood still for a moment.
+	if v == Vector2.ZERO:
+		_still += delta
+		if _still > 0.3:
+			_run_on = false
+	else:
+		_still = 0.0
+	return v
+
+
+## Is the player asking to run? The key held, or (the options' run toggle) switched on.
+func _run_held() -> bool:
+	return _run_on if Options.run_toggle else Input.is_action_pressed("sprint")
+
+
+## The left mouse button, or the pad's right trigger: fire, punch, or pick up and let go.
+func _primary(pressed: bool) -> void:
+	if weapon != "":           # a weapon in hand: the button is the trigger
+		_trigger = pressed and vehicle == null and not dead
+	elif pressed:
+		if not _try_grab():      # empty hands pick up what the crosshair is on, or punch
+			_punch()
+	else:
+		_release(false)
+
+
+## The right mouse button, or the pad's left trigger: freeze what is carried, or guard.
+func _secondary(pressed: bool) -> void:
+	if pressed and held != null:
+		_release(true)
+	else:
+		guard(pressed)       # nothing carried: the guard is up while the button is held
+
+
+## Step through hands and the weapons (the pad's bumpers; the number keys pick one directly).
+func _cycle(step: int) -> void:
+	var order: Array = _main.combat.order
+	var slot: int = 0 if weapon == "" else order.find(weapon) + 1
+	for i in order.size() + 1:
+		slot = posmod(slot + step, order.size() + 1)
+		_select(slot)
+		if (slot == 0 and weapon == "") or (slot > 0 and weapon == order[slot - 1]):
+			return
+
+
+## What a pad does every frame: the right stick looks, the triggers are read as buttons.
+## (A trigger is an axis, so it is read here rather than as events, which come many a second.)
+## In a car the triggers are the pedals instead (drive_fwd and drive_back).
+func _pad_step(delta: float) -> void:
+	var open: bool = Net.ui_open
+	var fire: bool = not open and vehicle == null and InputMap.has_action("fire") and Input.is_action_pressed("fire")
+	var aim: bool = not open and vehicle == null and InputMap.has_action("aim") and Input.is_action_pressed("aim")
+	if fire != _pad_fire:
+		_pad_fire = fire
+		if not dead or not fire:
+			_primary(fire)
+	if aim != _pad_aim:
+		_pad_aim = aim
+		if not dead or not aim:
+			_secondary(aim)
+	if open:
+		return
+	var turn := Controls.look_step(delta, Options.pad_look, Options.pad_dead)
+	if turn == Vector2.ZERO:
+		return
+	if Options.pad_invert:
+		turn.y = -turn.y
+	if vehicle != null:
+		car_look = wrapf(car_look - turn.x, -PI, PI)
+		_look_idle = 0.0
+	else:
+		rotate_y(-turn.x)
+	pitch = clampf(pitch - turn.y, -1.4, 1.2)
+	pivot.rotation.x = pitch
 
 
 func _update_camera() -> void:
@@ -1039,7 +1142,7 @@ func _use() -> void:
 		vehicle.rpc_id(1, "request_exit")
 		if arm:
 			arm.remove_excluded_object(vehicle.get_rid())
-		global_position = vehicle.global_position + vehicle.global_basis.x * 1.9 + Vector3.UP * 0.4
+		global_position = exit_spot(vehicle)
 		vehicle = null
 		in_car = false
 		_update_camera()
@@ -1053,8 +1156,80 @@ func _use() -> void:
 			best_d = d
 	if best:
 		_release(false)
+		auto_move = false
+		_run_on = false
 		pending_vehicle = best
 		best.rpc_id(1, "request_enter")
+
+
+## A body under the ground cannot get out by itself: the ground only stops things from
+## above. Half a second more than a metre under it, with the ground itself (not a floor
+## or a roof) straight overhead, puts this player back on top.
+func _under_ground_check(delta: float) -> void:
+	var city = _main.get("city") if _main else null
+	if city == null or not city.is_loaded(city.cell_of(global_position)):
+		_under = 0.0
+		return
+	var top: float = city.surface(global_position.x, global_position.z)
+	if global_position.y > top - 1.0:
+		_under = 0.0
+		return
+	_under += delta
+	if _under < 0.5:
+		return
+	_under = 0.0
+	var q := PhysicsRayQueryParameters3D.create(Vector3(global_position.x, top + 0.5, global_position.z), global_position + Vector3.UP * 1.0)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or not (hit.collider is Node and (hit.collider as Node).name == "Ground"):
+		return
+	global_position = Vector3(global_position.x, top + 0.3, global_position.z)
+	velocity = Vector3.ZERO
+	lifted += 1
+	Hooks.emit("player_lifted", {"id": peer_id})
+
+
+## Where someone getting out of a vehicle is put: beside it, measured flat along the
+## ground (a car on its side has its "left" pointing down), first on the driver's side,
+## then the other, then ahead, behind and on top, the first with room for a body, and
+## never under the ground there.
+func exit_spot(v: Node3D) -> Vector3:
+	var b: Basis = v.global_basis
+	var side := Vector3(b.x.x, 0, b.x.z)
+	var ahead := Vector3(b.z.x, 0, b.z.z)
+	var offs: Array = []
+	if side.length() > 0.3:
+		offs.append(side.normalized() * 1.9)
+		offs.append(-side.normalized() * 1.9)
+	if ahead.length() > 0.3:
+		offs.append(ahead.normalized() * 3.2)
+		offs.append(-ahead.normalized() * 3.2)
+	if side.length() <= 0.3:          # on its side: the flat sideways is along the roof and the floor
+		var across := Vector3.UP.cross(ahead).normalized() if ahead.length() > 0.1 else Vector3.RIGHT
+		offs.append(across * 2.4)
+		offs.append(-across * 2.4)
+	offs.append(Vector3.UP * 2.6)
+	var city = _main.get("city") if _main else null
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	var body := CapsuleShape3D.new()
+	body.radius = 0.35
+	body.height = 1.7
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.exclude = [get_rid(), v.get_rid()]
+	var first := Vector3.INF
+	for off in offs:
+		var p: Vector3 = v.global_position + off
+		if city != null:
+			p.y = maxf(p.y, float(city.surface(p.x, p.z)) + 0.05)
+		if first == Vector3.INF:
+			first = p
+		if space == null:
+			break
+		query.transform = Transform3D(Basis(), p + Vector3.UP * 0.95)
+		if space.intersect_shape(query, 1).is_empty():
+			return p + Vector3.UP * 0.2
+	return first + Vector3.UP * 0.4
 
 
 ## Number keys: 0 is bare hands, 1 and up are the weapons in slot order.

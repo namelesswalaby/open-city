@@ -22,6 +22,7 @@ const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
 const Options := preload("res://core/options.gd")
 const Hints := preload("res://core/hints.gd")
+const Controls := preload("res://core/controls.gd")
 
 const MAP_ID := "base:city"
 const MAX_ENTITIES := 400
@@ -51,6 +52,7 @@ var spawn_menu: Control
 var hud: Control
 var status: Label
 var address: LineEdit
+var port_box: SpinBox
 var in_game := false
 var run_bot := false
 var autotest_done := false     # the host's scripted test has done its last step (see _dump_later)
@@ -120,6 +122,7 @@ func _ready() -> void:
 	options_panel.closed = func():
 		options_panel.hide()
 		_set_ui_open(false)
+	options_panel.leave = func(): leave_to_title()
 	var options_layer := CanvasLayer.new()
 	options_layer.layer = 5
 	add_child(options_layer)
@@ -140,13 +143,13 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_joined)
 	multiplayer.connection_failed.connect(func(): _fail("Could not connect."))
-	multiplayer.server_disconnected.connect(quit_quietly)
+	multiplayer.server_disconnected.connect(_host_gone)
 
 	# Command-line switches, used for testing: --host, --join=ADDRESS, --autotest, --dump=SECONDS
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--travel"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--travel") or arg == "--pad" or arg.begins_with("--title"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -162,9 +165,11 @@ func _ready() -> void:
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--host":
-			_host()
+			if not Net.been_to_title:        # (after "Leave to the title screen" the switch is spent)
+				_host()
 		elif arg.begins_with("--join="):
-			_join(arg.get_slice("=", 1))
+			if not Net.been_to_title:
+				_join(arg.get_slice("=", 1))
 		elif arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--bot":
@@ -197,6 +202,16 @@ func _ready() -> void:
 			var beat: Node = load("res://tools/police.gd").new()
 			add_child(beat)
 			beat.run(self)
+		elif arg.begins_with("--title"):     # development tool: back to the title screen (tools/title.gd); it hangs on the root, so it outlives the scene being rebuilt
+			if get_tree().root.get_node_or_null("TitleTool") == null:
+				var title_tool: Node = load("res://tools/title.gd").new()
+				title_tool.name = "TitleTool"
+				get_tree().root.add_child.call_deferred(title_tool)
+				title_tool.run.call_deferred(arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--pad":             # development tool: playing with a pad, fed in as a real pad's input (tools/pad.gd), then quit
+			var pad_tool: Node = load("res://tools/pad.gd").new()
+			add_child(pad_tool)
+			pad_tool.run(self)
 		elif arg == "--hints":           # development tool: the control hints (tools/hints.gd), then quit
 			var hints_tool: Node = load("res://tools/hints.gd").new()
 			add_child(hints_tool)
@@ -363,10 +378,31 @@ func _ready() -> void:
 
 # --- starting a session ---
 
+## The few lines under the title screen's buttons on playing with someone else.
+func _how_to_play_together() -> String:
+	var mine: Array = []
+	for a in IP.get_local_addresses():
+		if a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."):
+			mine.append(a)
+	mine.sort()
+	return "\n".join([
+		"PLAYING TOGETHER",
+		"Host: press Host a game. Others join you on port %d (UDP), or the port set above." % Net.PORT,
+		"Same house or network: they type this computer's address%s." % ((": " + ", ".join(mine)) if not mine.is_empty() else " (none found; is it on a network?)"),
+		"Over the internet: forward that UDP port on your router to this computer, and give them your public address (a search for \"what is my ip\" shows it). A firewall may ask to let the game through: allow it.",
+		"Join: type the host's address, set the same port, press Join a game. 127.0.0.1 is this computer, for a second copy.",
+		"In the game, Esc (or Start) has Leave to the title screen.",
+	])
+
+
+func _port() -> int:
+	return int(port_box.value) if port_box != null else Net.PORT
+
+
 func _host() -> void:
-	var err := Net.host()
+	var err := Net.host(_port())
 	if err != OK:
-		_fail("Could not host (is another copy already hosting?)")
+		_fail("Could not host on port %d (is another copy already hosting on it?)" % _port())
 		return
 	_add_player(1)
 	Modes.start(start_mode)
@@ -375,8 +411,8 @@ func _host() -> void:
 
 
 func _join(ip: String) -> void:
-	status.text = "Connecting to %s..." % ip
-	if Net.join(ip) != OK:
+	status.text = "Connecting to %s, port %d..." % [ip, _port()]
+	if Net.join(ip, _port()) != OK:
 		_fail("Could not connect.")
 
 
@@ -616,21 +652,41 @@ func _build_environment() -> void:
 	world.add_child(we)
 
 
+## Every key and pad button, from the mods' controls/ folder (core/controls.gd).
 func _setup_input() -> void:
-	var keys := {
-		"move_fwd": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
-		"jump": KEY_SPACE, "sprint": KEY_SHIFT, "use": KEY_E, "menu": KEY_Q,
-		"view": KEY_V, "remove": KEY_X, "undo": KEY_Z, "weld": KEY_F, "rules": KEY_R, "unweld": KEY_G,
-		"radio_next": KEY_PERIOD, "radio_prev": KEY_COMMA, "horn": KEY_H, "siren": KEY_T, "map": KEY_M, "crouch": KEY_C,
-		"pitch_up": KEY_DOWN, "pitch_down": KEY_UP,      # flying: the down arrow pulls the nose up, like a stick
-	}
-	for action in keys:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action)
-		var ev := InputEventKey.new()
-		ev.physical_keycode = keys[action]
-		InputMap.action_add_event(action, ev)
+	Controls.setup(Mods.data("controls"))
+	for problem in Controls.problems:
+		push_warning("controls: " + problem)
+
+
+## Which device this machine's player is using (the hints and menus follow it).
+func _input(event: InputEvent) -> void:
+	Controls.note(event)
+	# Esc, Start or a pad's B close an open menu before the menu itself sees them: a slider
+	# or button holding the focus would otherwise keep them.
+	if in_game and (spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible) \
+			and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		spawn_menu.hide()
+		rules_panel.hide()
+		map_view.close()
+		options_panel.hide()
+		_set_ui_open(false)
+		get_viewport().set_input_as_handled()
+
+
+## With a pad, a menu that opens puts the pad on its first button.
+func _focus_first(panel: Control) -> void:
+	if not Controls.pad or panel == null or not panel.visible:
+		return
+	var stack: Array = [panel]          # (depth first: the first button as the menu is read)
+	while not stack.is_empty():
+		var c: Node = stack.pop_back()
+		if c is Control and c != panel and (c as Control).focus_mode == Control.FOCUS_ALL and (c as Control).is_visible_in_tree():
+			(c as Control).grab_focus()
+			return
+		var kids := c.get_children()
+		kids.reverse()
+		stack.append_array(kids)
 
 
 # --- menus ---
@@ -644,7 +700,7 @@ func _build_ui() -> void:
 	start_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(start_menu)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 320
+	box.custom_minimum_size.x = 460
 	box.add_theme_constant_override("separation", 10)
 	start_menu.add_child(box)
 	var title := Label.new()
@@ -652,6 +708,18 @@ func _build_ui() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 40)
 	box.add_child(title)
+	var port_row := HBoxContainer.new()
+	box.add_child(port_row)
+	var port_label := Label.new()
+	port_label.text = "Port"
+	port_label.custom_minimum_size.x = 60
+	port_row.add_child(port_label)
+	port_box = SpinBox.new()
+	port_box.min_value = 1024
+	port_box.max_value = 65535
+	port_box.value = Net.PORT
+	port_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	port_row.add_child(port_box)
 	var host_btn := Button.new()
 	host_btn.text = "Host a game"
 	host_btn.pressed.connect(_host)
@@ -666,8 +734,17 @@ func _build_ui() -> void:
 	box.add_child(join_btn)
 	status = Label.new()
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status.text = "%d mods, %d things to spawn" % [Mods.mods.size(), Mods.defs.size()]
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.text = Net.title_note if Net.title_note != "" else "%d mods, %d things to spawn" % [Mods.mods.size(), Mods.defs.size()]
+	Net.title_note = ""
 	box.add_child(status)
+	var how := Label.new()
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how.add_theme_font_size_override("font_size", 13)
+	how.modulate = Color(1, 1, 1, 0.8)
+	how.text = _how_to_play_together()
+	box.add_child(how)
+	host_btn.call_deferred("grab_focus")       # (so a pad or the keyboard can start at once: A or Enter hosts)
 
 	# In-game overlay
 	hud = Control.new()
@@ -683,9 +760,11 @@ func _build_ui() -> void:
 	help = Label.new()
 	help.text = "WASD move   Shift run   Space jump / climb / brake   C crouch / dive   Q spawn menu   R rules   E enter or exit car   M map
 1 hands: left mouse punches, or picks up a loose thing (right mouse freezes it in place, wheel pushes / pulls); right mouse with nothing carried: guard   2-7 weapons
-F weld two things   G unweld   Z undo last spawn   X delete   V camera   Esc options   F1 this list
+F weld two things   G unweld   Z undo last spawn   X delete   V camera   N walk on by itself   Esc options (run switch, pad, sound, leave)   F1 this list
 In a car:  V looks out from the driver's seat   H sounds the horn   T siren   , and . (or the wheel) turn the radio dial   Up and Down arrows radio volume
-In an aircraft:  W throttle   S wheel brakes   A D roll and steer   Down arrow nose up   Up arrow nose down"
+In an aircraft:  W throttle   S wheel brakes   A D roll and steer   Down arrow nose up   Up arrow nose down
+Pad on foot:  left stick move   right stick look   RT fire / punch / pick up   LT guard / freeze   LB RB weapons   A jump   X or L3 run   B crouch   Y use   R3 camera
+Pad in a car:  RT drive   LT brake and reverse   left stick steer   A handbrake   B horn   X siren   LB RB radio dial   Pad anywhere:  Start options   Back map   D-pad up spawn menu, right weld, left undo, down delete"
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.position += Vector2(12, -120)
 	help.add_theme_font_size_override("font_size", 13)
@@ -726,7 +805,7 @@ In an aircraft:  W throttle   S wheel brakes   A D roll and steer   Down arrow n
 		b.text = str(def.get("name", def["id"]))
 		b.tooltip_text = def["id"]
 		b.custom_minimum_size.x = 150
-		b.focus_mode = Control.FOCUS_NONE
+		b.focus_mode = Control.FOCUS_ALL         # (a pad moves between them; see _focus_first)
 		var id: String = def["id"]
 		b.pressed.connect(func(): _spawn_from_menu(id))
 		grid.add_child(b)
@@ -1420,6 +1499,36 @@ func _dump() -> void:
 ## Stop the game and leave. Sounds that are still playing are stopped first and given a
 ## moment: the audio system lets go of a sound a little after it is told to, and one cut
 ## off by the program ending is reported as a leak.
+## The host has gone. A test or tool ends there (the two-copy test counts on it); someone
+## playing goes back to the title screen and is told why.
+func _host_gone() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if not (arg.begins_with("--join=") or arg.begins_with("--name=") or arg.begins_with("--title")):
+			quit_quietly()
+			return
+	if DisplayServer.get_name() == "headless":
+		quit_quietly()
+		return
+	leave_to_title("The host left the game.")
+
+
+## Leave the game for the title screen: the link is closed (a host's guests are told,
+## and go to their own title screens), the rules, the mode and what is shared go back to
+## how they were, the mod scripts start again, and the world is built anew.
+func leave_to_title(note: String = "") -> void:
+	if car_sound:
+		car_sound.hush()
+	Net.reset()
+	Rules.reset()
+	Modes.reset()
+	Hooks.restart()
+	Hints.flags.clear()
+	Net.title_note = note
+	Net.been_to_title = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().reload_current_scene()
+
+
 func quit_quietly() -> void:
 	if car_sound:
 		car_sound.hush()
@@ -3342,6 +3451,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		options_panel.hide()
 		spawn_menu.visible = not spawn_menu.visible
 		_set_ui_open(spawn_menu.visible or rules_panel.visible)
+		_focus_first(spawn_menu)
 	elif event.is_action_pressed("rules"):
 		map_view.close()
 		options_panel.hide()
@@ -3356,14 +3466,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		options_panel.hide()
 		map_view.toggle()
 		_set_ui_open(map_view.is_open())
-	elif event.is_action_pressed("ui_cancel"):
+	# Esc or Start closes whatever is open; with nothing open it brings up the options (and
+	# frees the mouse). A pad's B only closes: it is crouch in the game (ui_cancel has it).
+	elif event.is_action_pressed("pause") or (event.is_action_pressed("ui_cancel") and (any_open or not event is InputEventJoypadButton)):
 		spawn_menu.hide()
 		rules_panel.hide()
 		map_view.close()
-		# Esc closes whatever is open; with nothing open it brings up the options (and frees the mouse).
 		options_panel.visible = not any_open and not Net.ui_open
 		_set_ui_open(options_panel.visible)
-	elif event is InputEventMouseButton and event.pressed and Net.ui_open and not any_open:
+		_focus_first(options_panel)
+	elif (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and Net.ui_open and not any_open:
 		_set_ui_open(false)
 
 

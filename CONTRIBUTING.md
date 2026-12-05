@@ -64,6 +64,7 @@ folder documents the file format in the comment at its top:
 | `props/` | a loose physics object | `core/prop.gd` |
 | `npcs/` | a kind of pedestrian | `core/npc.gd` |
 | `hints/` | one control taught at a time: when, in what order, how often | `core/hints.gd` |
+| `controls/` | every key and pad button, the right stick's speed and dead zone | `core/controls.gd` |
 | `figures/` | how a model's parts are coloured, swung and broken off | `core/figure.gd` |
 | `weapons/` | a weapon, fists included | `core/combat.gd` |
 | `movement/` | how a player moves on foot | `core/movement.gd` |
@@ -193,7 +194,7 @@ if yours is not where the scripts expect.
 | The host's checks alone, no guest (under a minute) | `godot --headless --path . -- --host --autotest --dump=14` | no `CHECK FAIL` line |
 | People and cars in the distance | `godot --path . -- --host --crowd --far-only` | `CROWD: PASS`, pictures in `.test/crowd/` |
 | The map's details | `godot --headless --path . -- --host --mapaudit` (after changing a block or the map; `--mapaudit=farm` lists every case in one block) | `MAPAUDIT: PASS`: nothing stands inside a wall, in a doorway or on something else |
-| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --cardamage --carfire --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene`) | `FLIGHT: PASS` and so on |
+| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --cardamage --carfire --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene`; `--pad` and `-- --title` need a window, so leave out `--headless`; `--title` is run without `--host`) | `FLIGHT: PASS` and so on |
 | A guest flying | `powershell -File tools/flight.ps1 -Lag 150` | `RESULT: PASS` |
 | Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, has Godot import it, and runs the game, the two-copy test and the previews from there) |
 | The editor previews | `powershell -File tools/preview.ps1 -Pictures` | `RESULT: PASS` |

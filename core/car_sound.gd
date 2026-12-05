@@ -356,7 +356,8 @@ func _process(delta: float) -> void:
 	var me: Node = main.local_player()
 	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
 	# The horn: held for as long as the key is.
-	var held: Node = mine if mine != null and not Net.ui_open and InputMap.has_action("horn") and Input.is_action_pressed("horn") else null
+	# (not for a moment after a menu closes: a pad's B closes menus and is the horn)
+	var held: Node = mine if mine != null and not Net.ui_open and Time.get_ticks_msec() >= Net.look_from and InputMap.has_action("horn") and Input.is_action_pressed("horn") else null
 	if held != _horn_car:
 		if _horn_car != null and is_instance_valid(_horn_car):
 			_horn_car.honk(false)

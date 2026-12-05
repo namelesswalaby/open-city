@@ -33,7 +33,7 @@ func run(m: Node) -> void:
 	for id in all:
 		if not KNOWN.has(str(all[id].get("when", ""))) or str(all[id].get("text", "")) == "" or int(all[id].get("times", 0)) < 1:
 			odd.append(id)
-		longest = maxi(longest, str(all[id]["text"]).length())
+		longest = maxi(longest, maxi(str(all[id]["text"]).length(), str(all[id].get("pad", "")).length()))      # (a pad's line too)
 	_say(all.size() >= 12 and odd.is_empty() and longest <= 120, "%d hints in the files, each for a situation the game knows, each with words and a number of times (odd ones: %s); the longest is %d letters, one line" % [all.size(), odd, longest])
 	_say(not main.help.visible and not Options.keep and Options.hints_seen.is_empty(), "the list of every control is not on the screen, and a test run starts with no hint seen and writes nothing")
 

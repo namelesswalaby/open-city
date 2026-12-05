@@ -44,6 +44,7 @@ extends Node
 ##   player_winded {id, winded}           a player ran out of stamina, or got enough back to run again (their own machine)
 ##   player_drowning {id, health}         the host took health from a player out of breath under water (host only; core/combat.gd)
 ##   view_under_water {under}             this machine's camera went under the water, or came out (core/water_view.gd)
+##   player_lifted {id}            this machine's own player was found under the ground and put back on it (this machine only)
 ##   player_climbed {id, height, vault}   this machine's own player finished a climb (this machine only; see core/player.gd)
 ##   hit_seen {id, entity, amount, from, known, flinched, voiced}   someone was hit: a player (id) or anyone else (entity), shown on this
 ##                                 machine as a flinch and a sound (every machine; see _struck in core/combat.gd)
@@ -53,6 +54,21 @@ var counts: Dictionary = {}      # how many times each event has fired, for test
 
 
 func _ready() -> void:
+	_start_scripts()
+
+
+## Throw away every mod script and every listener, and start the scripts again, as at
+## the start of the program (main.leave_to_title). A script's state belongs to one game.
+func restart() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	_listeners.clear()
+	counts.clear()
+	_start_scripts()
+
+
+func _start_scripts() -> void:
 	for mod in Mods.mods:
 		var dir: String = str(mod["dir"]).path_join("scripts")
 		if not DirAccess.dir_exists_absolute(dir):

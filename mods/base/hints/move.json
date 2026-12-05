@@ -3,5 +3,6 @@
   "order": 10,
   "times": 2,
   "seconds": 7,
-  "text": "WASD  move        Shift  run        Space  jump or climb"
+  "text": "WASD  move        Shift  run        Space  jump or climb",
+  "pad": "Left stick  move        Right stick  look        X  run        A  jump or climb"
 }

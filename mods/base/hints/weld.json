@@ -3,5 +3,6 @@
   "order": 55,
   "times": 2,
   "seconds": 7,
-  "text": "F  weld it to what it touches        G  unweld        X  delete"
+  "text": "F  weld it to what it touches        G  unweld        X  delete",
+  "pad": "D-pad right  weld it to what it touches        D-pad down  delete        D-pad left  undo"
 }

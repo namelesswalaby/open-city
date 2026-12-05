@@ -22,13 +22,18 @@ Tried on the Mac on 2026-12-05 (DEVLOG iteration 102) and corrected where it was
 
 ## Git
 
-walaby makes the commits and does the cloning, in GitHub Desktop. Claude runs **no git
-commands** on either machine. Two copies of the folder only stay in step through him, so:
+Changed 2026-12-05 (DEVLOG, "walaby's direction"): Claude commits and pushes each change
+as soon as it is tested and written up in the DEVLOG, because walaby and a few others
+test from the repository. `CLAUDE.md` has the rule and its limits (no forced push, no
+rewriting what is pushed, no release, no change to who can see the repository).
 
-- **Only one machine writes at a time.** Before starting work, ask walaby whether the
-  Mac's copy has everything from the Windows machine (the newest DEVLOG entry is the
-  quick check: its heading carries a date and a time).
-- At the end of a session say plainly what changed, so he knows what to commit.
+- **Only one machine writes at a time.** Before starting work, fetch and fast-forward
+  (`git pull --ff-only`); if that fails, the two copies have gone different ways: stop
+  and ask walaby.
+- The Mac has no git identity of its own. The repository's is set to the name
+  `namelesswalaby` with GitHub's no-reply address (`git config user.email` in this folder
+  only), so no personal mail address goes into new commits.
+- One commit per iteration or fix, its message the DEVLOG heading.
 
 ## What to install (ask walaby before downloading anything)
 

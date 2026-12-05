@@ -8,6 +8,8 @@ const MAX_PLAYERS := 16
 var ui_open := true
 var no_capture := false      # set by automated windowed runs so they do not grab the real mouse
 var look_from := 0            # mouse-look is ignored until this time (ms), see main._set_ui_open
+var title_note := ""          # a line for the title screen after leaving a game ("The host left the game")
+var been_to_title := false    # a game was left for the title screen: --host and --join on the command line are spent
 
 ## A guest simulates the car it is driving on its own machine, so the car answers the
 ## controls at once; the host still runs the real one and the guest keeps correcting
@@ -92,3 +94,13 @@ func _send_shared_to(peer: int) -> void:
 func _share(key: String, value) -> void:
 	shared[key] = value
 	shared_changed.emit(key, value)
+
+
+## Back to how it was before any game (main.leave_to_title): no link, nothing shared.
+func reset() -> void:
+	if multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()      # (not null: scripts still ask who they are until the scene is rebuilt)
+	shared.clear()
+	ui_open = true
+	look_from = 0

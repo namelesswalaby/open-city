@@ -42,8 +42,13 @@ physics toybox. Read these first, in this order:
 
 ## Hard rules for working here
 
-- **No git commands.** The owner makes the commits. Nothing is pushed or published
-  anywhere until he says so.
+- **Commit and push each change as soon as it is tested and in the DEVLOG** (the owner's
+  word, 2026-12-05: he and a few others test from the repository, so they need changes
+  quickly). One commit per iteration or fix, its message the DEVLOG heading, pushed to
+  `origin main`. Before starting work, fetch and fast-forward; if the two have gone
+  different ways, stop and ask. Never force a push, rewrite what is already pushed, tag
+  or make a release, or change who can see the repository: publishing is still his to say.
+  Before each push, check that nothing private is in it (his name, mail address, folders).
 - **Never stop Godot by its program name.** The owner's editor is the same program with
   this project open. Stop only a copy you started yourself, by its process id, and put a
   time limit on every run.

@@ -3,5 +3,6 @@
   "order": 50,
   "times": 2,
   "seconds": 7,
-  "text": "Left mouse  pick it up        then  Right mouse  freeze it in place        Wheel  push and pull"
+  "text": "Left mouse  pick it up        then  Right mouse  freeze it in place        Wheel  push and pull",
+  "pad": "RT  pick it up        then  LT  freeze it in place"
 }

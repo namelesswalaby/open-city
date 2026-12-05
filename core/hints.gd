@@ -9,6 +9,8 @@ extends Label
 ##   times     how many times it is ever shown on this machine (it is remembered); and
 ##             never twice in a row: only again when the situation has ended and come back
 ##   seconds   how long it stays up
+##   pad       (optional) the same line for someone playing with a pad, shown instead of
+##             "text" while the pad is what they last touched (core/controls.gd)
 ## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft,
 ## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands.
 ## A script adds its own by setting a flag: Hints.flags["wanted"] = true (the police do).
@@ -17,6 +19,7 @@ extends Label
 ## also be switched off or started again.
 
 const Options := preload("res://core/options.gd")
+const Controls := preload("res://core/controls.gd")
 const GAP := 2.5                 # seconds with nothing up between two hints
 const FIRST := 3.0               # seconds into a game before the first
 
@@ -108,6 +111,7 @@ func _process(delta: float) -> void:
 			_spent.erase(id)
 	if showing != "":
 		var def: Dictionary = _def(showing)
+		text = line_of(def)             # (the player may have put the pad down, or picked it up)
 		if now >= _until or not holds.has(str(def.get("when", "always"))):
 			showing = ""
 			_quiet_until = now + GAP
@@ -119,7 +123,7 @@ func _process(delta: float) -> void:
 		if holds.has(str(def.get("when", "always"))) and not _spent.has(pair[0]) and int(Options.hints_seen.get(pair[0], 0)) < int(def.get("times", 2)):
 			showing = pair[0]
 			_spent[pair[0]] = true
-			text = str(def.get("text", ""))
+			text = line_of(def)
 			_until = now + float(def.get("seconds", 7.0))
 			shown_log.append(pair[0])
 			Options.hint_shown(pair[0])
@@ -134,6 +138,13 @@ func begin() -> void:
 	_quiet_until = FIRST
 	showing = ""
 	_spent.clear()
+
+
+## A hint's words for the device in use.
+static func line_of(def: Dictionary) -> String:
+	if Controls.pad and def.has("pad"):
+		return str(def["pad"])
+	return str(def.get("text", ""))
 
 
 func _def(id: String) -> Dictionary:

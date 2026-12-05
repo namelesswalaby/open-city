@@ -5,7 +5,9 @@ extends Node
 ## A car in deep water drowns its engine; things asleep in the air wake when gravity
 ## changes; heavy gravity slows the legs; the map's teleport; the clock that moves, and the
 ## one that follows the real time; the radio's volume; and a player who lost a hand comes
-## back with it after dying and after being caught. Ends with NOTES: PASS or FAIL.
+## back with it after dying and after being caught. From walaby's first evening on the
+## pad (2026-12-05): getting out of a van lying on its side, and a player under the
+## ground put back on it. Ends with NOTES: PASS or FAIL.
 
 var main: Node
 var city: Node
@@ -70,11 +72,31 @@ func run(m: Node) -> void:
 	box.queue_free()
 
 	# --- gravity: heavy legs ---
+	# Walk down the clearest way: whichever way the player happened to face, a wall or a kerb
+	# ahead used to cut the walk short now and then (once 0.00 m, once 3.40 m against 4.9).
+	var room := -1.0
+	var space := me.get_world_3d().direct_space_state
+	for i in 8:
+		var turn := i * PI / 4.0
+		var fwd := Vector3(-sin(turn), 0, -cos(turn))
+		var q := PhysicsRayQueryParameters3D.create(home + Vector3.UP * 0.5, home + Vector3.UP * 0.5 + fwd * 12.0)
+		q.exclude = [me.get_rid()]
+		var hit := space.intersect_ray(q)
+		var free_m: float = 12.0 if hit.is_empty() else home.distance_to(hit.position)
+		if free_m > room:
+			room = free_m
+			me.rotation.y = turn
+	print("NOTES walking with %.1f m clear ahead" % room)
 	var paces: Array = []
 	for g in [9.8, 30.0]:
 		Rules.set_value("base:gravity", g)
 		me.global_position = home
 		await _wait(0.4)
+		var settle := 0.0             # (put back at home it drops and lands first; a landing holds the legs still)
+		while (not me.is_on_floor() or me.stance != "") and settle < 3.0:
+			await _wait(0.1)
+			settle += 0.1
+		print("NOTES walking at gravity %.1f from stance '%s', on the floor %s, after %.1f s" % [g, me.stance, me.is_on_floor(), settle])
 		Input.action_press("move_fwd")
 		await _wait(0.5)
 		var from := me.global_position
@@ -149,8 +171,55 @@ func run(m: Node) -> void:
 			await _wait(float(Rules.get_value("base:respawn_time", 3.0)) + 0.8)
 		_say(gone and combat.lost_of(1).is_empty() and me.figure.parts.has("forearm_r") and is_equal_approx(combat.health_of(1), combat.max_health()),
 			"a player who lost a hand (%s) and was %s comes back with it, at full health (lost now %s, health %.0f)" % [gone, way, combat.lost_of(1), combat.health_of(1)])
+	await _on_its_side(me)
 	print("NOTES: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## A van on its side, driver's side down: getting out used to put you 1.9 m along the
+## van's own left, which pointed into the ground, and you could not come back up.
+func _on_its_side(me: Node3D) -> void:
+	await _wait(1.0)
+	var at: Vector3 = me.global_position + Vector3(4.0, 0, 0)
+	at.y = city.surface(at.x, at.z) + 1.0                 # (main.ground adds the height to the y it is given)
+	var lying := Basis(Vector3(0, 0, 1), -PI / 2.0)          # its +X (the left) points down
+	var van: Node3D = main.spawn_entity({"id": "base:van", "xform": Transform3D(lying, at), "transient": true})
+	van.freeze = true             # held on its side, side down on the ground (left alone it can roll back onto its wheels)
+	await _wait(0.5)
+	var left_down: bool = van.global_basis.x.y < -0.7
+	print("NOTES the van lies with its middle %.2f m above the ground, its left pointing %s" % [van.global_position.y - city.surface(van.global_position.x, van.global_position.z), van.global_basis.x])
+	var old_spot: Vector3 = van.global_position + van.global_basis.x * 1.9 + Vector3.UP * 0.4      # how it was done before
+	var new_spot: Vector3 = me.exit_spot(van)
+	var floor_old: float = city.surface(old_spot.x, old_spot.z)
+	var floor_new: float = city.surface(new_spot.x, new_spot.z)
+	_say(left_down and old_spot.y < floor_old - 0.1 and new_spot.y >= floor_new,
+		"a van on its left side: the old way out was %.2f m under the ground, the new one is %.2f m above it" % [floor_old - old_spot.y, new_spot.y - floor_new])
+	me.global_position = van.global_position + Vector3(0, 0, 3.0)
+	await _wait(0.2)
+	me._use()
+	var waited := 0.0
+	while not me.in_car and waited < 3.0:
+		await _wait(0.1)
+		waited += 0.1
+	var got_in: bool = me.in_car
+	me._use()
+	await _wait(1.5)
+	var ground_y: float = city.surface(me.global_position.x, me.global_position.z)
+	_say(left_down and got_in and not me.in_car and me.global_position.y > ground_y - 0.3 and me.lifted == 0,
+		"out of a van lying on its left side (left down: %s, got in: %s), the player stands %.2f m from the ground, not under it, and did not need lifting (%d)" % [left_down, got_in, me.global_position.y - ground_y, me.lifted])
+	van.queue_free()
+	await _wait(0.3)
+	# --- under the ground, however it happened ---
+	var spot: Vector3 = me.global_position
+	spot.y = city.surface(spot.x, spot.z)                 # (main.ground adds the height to the y it is given)
+	me.global_position = spot + Vector3.DOWN * 3.0
+	me.velocity = Vector3.ZERO
+	for i in 15:
+		await _wait(0.1)
+		if i % 5 == 0:
+			print("NOTES under: %.1f s, %.2f m from the ground, stance '%s', on the floor %s" % [(i + 1) * 0.1, me.global_position.y - city.surface(me.global_position.x, me.global_position.z), me.stance, me.is_on_floor()])
+	var now_y: float = me.global_position.y - city.surface(me.global_position.x, me.global_position.z)
+	_say(me.lifted == 1 and now_y > -0.3, "a player put 3 m under the ground is back on top within 1.5 s (%.2f m from it, lifted %d)" % [now_y, me.lifted])
 
 
 func _say(ok: bool, what: String) -> void:

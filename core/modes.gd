@@ -105,3 +105,14 @@ func _set_state(key: String, value) -> void:
 @rpc("authority", "call_local", "reliable")
 func _announce(text: String) -> void:
 	announced.emit(text)
+
+
+## No mode running (main.leave_to_title). The next game starts its own.
+func reset() -> void:
+	if current != null:
+		if current.has_method("_mode_end"):
+			current._mode_end()
+		current.queue_free()
+		current = null
+	current_id = ""
+	state = {}

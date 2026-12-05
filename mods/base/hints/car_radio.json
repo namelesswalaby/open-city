@@ -3,5 +3,6 @@
   "order": 40,
   "times": 2,
   "seconds": 7,
-  "text": ", and .  turn the radio dial        Up and Down arrows  radio volume        H  horn"
+  "text": ", and .  turn the radio dial        Up and Down arrows  radio volume        H  horn",
+  "pad": "LB RB  turn the radio dial        B  horn"
 }

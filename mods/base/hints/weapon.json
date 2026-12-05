@@ -3,5 +3,6 @@
   "order": 60,
   "times": 2,
   "seconds": 7,
-  "text": "Left mouse  use it        1  bare hands        2 to 9  other weapons"
+  "text": "Left mouse  use it        1  bare hands        2 to 9  other weapons",
+  "pad": "RT  use it        LB RB  change weapon"
 }

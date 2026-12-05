@@ -24,8 +24,11 @@ There is no download yet. `powershell -File tools/build.ps1` makes a Windows bui
 runs without Godot (see [CONTRIBUTING.md](CONTRIBUTING.md)); it has only been run on the
 machine that made it.
 
-The keys are listed at the bottom of the screen. Q opens a menu that spawns anything; R
-changes the rules of the world (traffic, police, time of day).
+Controls are taught a few at a time as you play, and F1 lists them all. Keyboard and
+mouse, or an Xbox-style pad (left stick move, right stick look, triggers fire and guard
+on foot, drive and brake in a car). Q (or the pad's d-pad up) opens a menu that spawns
+anything; R changes the rules of the world (traffic, police, time of day). Every binding
+is in `mods/base/controls/default.json`.
 
 ## The editor's viewport is empty. That is on purpose.
 

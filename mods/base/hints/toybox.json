@@ -3,5 +3,6 @@
   "order": 80,
   "times": 2,
   "seconds": 8,
-  "text": "Q  spawn menu        R  rules of the game        M  map"
+  "text": "Q  spawn menu        R  rules of the game        M  map",
+  "pad": "D-pad up  spawn menu        Back  map"
 }
