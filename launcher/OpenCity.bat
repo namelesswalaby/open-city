@@ -63,8 +63,13 @@ function Fetch-File($url, $to, $what) {
     Say "  fetching $what ..."
     $part = "$to.part"
     if (Test-Path $part) { Remove-Item $part -Force }
-    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $part -Headers @{ 'User-Agent' = 'OpenCityLauncher' }
-    if (-not (Test-Path $part) -or (Get-Item $part).Length -lt 1000) { throw "the download of $what came back empty" }
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $part -Headers @{ 'User-Agent' = 'OpenCityLauncher' }
+        if (-not (Test-Path $part) -or (Get-Item $part).Length -lt 1000) { throw "the download of $what came back empty" }
+    } catch {
+        if (Test-Path $part) { Remove-Item $part -Force }      # (half a download is not left lying about)
+        throw
+    }
     if (Test-Path $to) { Remove-Item $to -Force }
     Move-Item $part $to
     Say ("  ... {0:N0} MB" -f ((Get-Item $to).Length / 1MB))
@@ -115,7 +120,16 @@ function Get-Godot($version) {
     $asset = $(if ($OnWindows) { "Godot_v${version}_win64.exe.zip" } elseif ($OnMac) { "Godot_v${version}_macos.universal.zip" } else { "Godot_v${version}_linux.x86_64.zip" })
     Say "The Godot engine ($version) is not here yet. This happens once."
     $zip = Join-Path $Files $asset
-    Fetch-File "$GodotAt/$version/$asset" $zip "Godot $version (about 60 to 130 MB)"
+    Fetch-File "$GodotAt/$version/$asset" $zip "Godot $version"
+    # Checked against the list of checksums Godot publishes beside its downloads: what is
+    # about to be run is the program Godot released, or it is not run.
+    $sums = Fetch-Text "$GodotAt/$version/SHA512-SUMS.txt"
+    $wanted = ''
+    if ($sums) { foreach ($line in ($sums -split "`n")) { $parts = $line.Trim() -split '\s+'; if ($parts.Count -ge 2 -and $parts[1].TrimStart('*') -eq $asset) { $wanted = $parts[0].ToLower() } } }
+    $got = (Get-FileHash -LiteralPath $zip -Algorithm SHA512).Hash.ToLower()
+    if (-not $wanted) { Remove-Item $zip -Force; throw "Godot's list of checksums could not be read, so the download was not used" }
+    if ($got -ne $wanted) { Remove-Item $zip -Force; throw "the download of Godot does not match the checksum Godot publishes, so it was not used" }
+    Say '  ... and it is the file Godot published (checksum matches)'
     Unpack $zip (Join-Path (Join-Path $Files 'godot') $version)
     Remove-Item $zip -Force
     if (-not (Test-Path $exe)) { throw "Godot was unpacked but $exe is not there" }
@@ -124,7 +138,7 @@ function Get-Godot($version) {
 
 function Get-Game($sha) {
     $zip = Join-Path $Files 'game.zip'
-    Fetch-File "$Site/$Repo/archive/$sha.zip" $zip 'the game (about 90 MB)'
+    Fetch-File "$Site/$Repo/archive/$sha.zip" $zip 'the game'
     $fresh = Join-Path $Files 'game.new'
     Unpack $zip $fresh
     Remove-Item $zip -Force
@@ -178,20 +192,40 @@ Say ''
 if ($Repo -eq 'OWNER/REPOSITORY') { Fail 'this copy of the launcher was not told where the game is kept.' }
 New-Item -ItemType Directory -Force $Files | Out-Null
 
+function Game-Running {
+    # Is a copy of the game that this launcher started still running (its Godot is in OpenCityFiles)?
+    $under = (Join-Path $Files 'godot')
+    if ($OnWindows) {
+        foreach ($p in Get-Process -ErrorAction SilentlyContinue) {
+            $path = $null
+            try { $path = $p.Path } catch {}
+            if ($path -and $path.StartsWith($under, [StringComparison]::OrdinalIgnoreCase)) { return $true }
+        }
+        return $false
+    }
+    $found = & pgrep -f "$under/" 2>$null
+    return [bool]$found
+}
+
 $have = $(if ((Test-Path $Mark) -and (Test-Path (Join-Path $Game 'project.godot'))) { (Get-Content -Raw $Mark).Trim() } else { '' })
 $haveVersion = $(if ($have) { Version-In (Get-Content -Raw (Join-Path $Game 'project.godot')) } else { 'none' })
 $newest = Fetch-Text "$Api/repos/$Repo/commits/$Branch"
 if ($newest) { $newest = $newest.Trim() }
 if ($newest -and ($newest -notmatch '^[0-9a-f]{40}$')) { $newest = $null }
 
-if (-not $newest) {
+$running = ($have -and (Game-Running))
+if ($running) {
+    # (Its files are in use: fetching a newer game now would change them under it.)
+    Say "Open City is already running here (version $haveVersion). Starting another copy of the same; it will look for a newer version when no copy is running."
+} elseif (-not $newest) {
     if (-not $have) { Fail "GitHub could not be reached, and the game is not on this computer yet. Check the network and start this again." }
     Say "You have version $haveVersion. GitHub could not be reached, so this is the one that starts."
 } elseif ($newest -eq $have) {
     Say "You have version $haveVersion, which is the newest."
 } else {
     $newestVersion = Version-In (Fetch-Text "$Raw/$Repo/$newest/project.godot")
-    Say "You have version $haveVersion. The newest is $newestVersion."
+    if ($newestVersion -eq $haveVersion) { Say "You have version $haveVersion. There is a newer build of it ($($newest.Substring(0, 7)))." }
+    else { Say "You have version $haveVersion. The newest is $newestVersion." }
     try { Get-Game $newest }
     catch {
         if (-not $have) { Fail "the game could not be fetched: $($_.Exception.Message)" }
@@ -201,7 +235,7 @@ if (-not $newest) {
 
 $godot = Godot-Wanted
 try { Get-Godot $godot } catch { Fail "Godot could not be fetched: $($_.Exception.Message)" }
-try { Prepare-Game $godot } catch { Fail $_.Exception.Message }
+if (-not $running) { try { Prepare-Game $godot } catch { Fail $_.Exception.Message } }
 
 if ($env:OC_NO_START) { Say 'Ready. (Not started: OC_NO_START is set.)'; exit 0 }
 Say 'Starting ...'

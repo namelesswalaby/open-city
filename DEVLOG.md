@@ -7915,6 +7915,69 @@ once**: the check for private things before a push matters more, not less.
 great"; her words and tool go in, her audio stays out of the public repository, see
 "Questions for walaby"). Then the launcher script's five faults from "Windows 3".
 
+## Iteration 107 (2026-12-05 18:31): the launcher script's five faults, found on Windows, fixed on the Mac
+
+The Windows PC ran `launcher/OpenCity.bat` on real Windows ("Windows 3") and left five
+faults in the script for the Mac's lane. walaby's friends are using the launcher
+tonight, and the PC's `OpenCityLauncher.exe` fetches the newest script at each start, so
+these reach them the next time they start it.
+
+**What changed** (`launcher/OpenCity.bat` and `launcher/OpenCity.command`, kept in step)
+
+- **Godot's download is checked against the checksums Godot publishes** (`SHA512-SUMS.txt`
+  beside its downloads). If the list cannot be read, or the file does not match, the
+  download is thrown away and nothing is run. It says so either way.
+- **With the game already running from these files, nothing is fetched under it**: it
+  says the game is running, starts another copy of the same version (two players on one
+  machine, or a host and a guest), and looks for a newer version the next time no copy
+  is running.
+- A newer commit with the same version number reads "You have version 0.106. There is a
+  newer build of it (e5b79df)." instead of "The newest is 0.106."
+- A download that fails leaves no half file behind.
+- It no longer guesses sizes ("about 90 MB" was 120 MB from GitHub): it says how big
+  each download was once it has it.
+- `tools/launcher_test.sh`: 20 verdicts, 10 for each launcher. New: the checksum line on
+  a first start; a newer commit with the same version; a newer version whose zip is not
+  there; the game running from the launcher's own files (a copy started with no window
+  and stopped by its process id); and a "release" of Godot whose checksum list is wrong.
+- The version is 0.107.
+
+**What was verified** (on the Mac)
+
+- `tools/launcher_test.sh`: `LAUNCHER: PASS`, 20 of 20.
+- **The new checks were shown to fail**: against the launchers as they were in iteration
+  106 the same test fails 8 of 20, four for each: no checksum line on a first start, the
+  newer build misnamed, the game fetched under a running copy, and a Godot with a wrong
+  checksum unpacked and used (exit 0).
+- Against GitHub itself: the launcher's own code reads Godot's real checksum list and
+  finds the Windows zip's line (the same value `curl` shows).
+- The `.bat` parses in PowerShell and still has Windows line endings.
+
+**Not verified**
+
+- **The changed `.bat` has not run on Windows.** Windows PowerShell 5 was not available
+  here; the new lines use nothing newer than it has (`Get-FileHash`, `Get-Process`), but
+  that is read, not run. **The Windows PC should start `launcher\OpenCity.bat` once
+  after pulling this**, because every friend's launcher takes this script at its next
+  start.
+- "Leaves no half file behind" is checked only with a download that is refused outright,
+  which never made a half file before either. The PC's test with a download broken off
+  half way is the one that shows it; it was run on the old script.
+- A whole real first start against GitHub with the checksum step (it would fetch Godot
+  again, 80 to 130 MB).
+
+**Where this still falls short**
+
+- Every update is still the whole game again, 120 MB. With a push every half hour that
+  is a lot to ask of a friend's connection: **fetching only the files that changed is the
+  next thing for the launcher.**
+- The game's own files are not checked against anything (they come from GitHub over
+  https, by commit).
+
+**Backlog**: Claudia's first episode with a voice that may be shared (her chat is finding
+one, on walaby's word: "Ok yeah find a free voice I guess"). Then the launcher fetching
+only what changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8225,6 +8288,8 @@ great"; her words and tool go in, her audio stays out of the public repository, 
   still omit her use?" (Answered from the licence itself, macOS 26, section 2.F: yes, it
   names non-profit and public sharing with the commercial uses. **Her audio stays out of
   the repository until she is recorded by a person or given a voice that may be shared.**)
+  Then: "Ok yeah find a free voice I guess". (His word to find and download a synthetic
+  voice whose licence allows sharing; Claudia's chat is doing it.)
 - 2026-12-05, about 16:50, on the Windows PC, asked what graphics should start with:
   "Building windows". (Windows 2.) And while it was being made: "dont let compacting slow
   you down as the game becomes more complicated. maybe schedule compacting around certain

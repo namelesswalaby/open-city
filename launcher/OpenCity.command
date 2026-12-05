@@ -29,8 +29,9 @@ fetch_text() { curl -fsSL --max-time 20 -A OpenCityLauncher -H "Accept: applicat
 fetch_file() {     # url, to, what
   echo "  fetching $3 ..."
   rm -f "${2:?}.part"
-  curl -fL --progress-bar -A OpenCityLauncher -o "$2.part" "$1" || return 1
-  [ "$(stat -f%z "$2.part" 2>/dev/null || echo 0)" -gt 1000 ] || return 1
+  # (Half a download is not left lying about.)
+  curl -fL --progress-bar -A OpenCityLauncher -o "$2.part" "$1" || { rm -f "${2:?}.part"; return 1; }
+  [ "$(stat -f%z "$2.part" 2>/dev/null || echo 0)" -gt 1000 ] || { rm -f "${2:?}.part"; return 1; }
   mv -f "$2.part" "$2"
 }
 version_in() { sed -n 's/^config\/version="\(.*\)"$/\1/p' "$1" 2>/dev/null | head -1; }
@@ -47,7 +48,15 @@ get_godot() {      # version
   [ -x "$exe" ] && return 0
   echo "The Godot engine ($version) is not here yet. This happens once."
   local asset="Godot_v${version}_macos.universal.zip"
-  fetch_file "$GODOT_AT/$version/$asset" "$FILES/$asset" "Godot $version (about 130 MB)" || return 1
+  fetch_file "$GODOT_AT/$version/$asset" "$FILES/$asset" "Godot $version" || return 1
+  # Checked against the list of checksums Godot publishes beside its downloads: what is
+  # about to be run is the program Godot released, or it is not run.
+  local wanted got
+  wanted=$(curl -fsSL --max-time 20 -A OpenCityLauncher "$GODOT_AT/$version/SHA512-SUMS.txt" 2>/dev/null | awk -v f="$asset" '{ n = $2; sub(/^\*/, "", n); if (n == f) print tolower($1) }' | head -1)
+  got=$(/usr/bin/shasum -a 512 "$FILES/$asset" | awk '{ print tolower($1) }')
+  if [ -z "$wanted" ]; then rm -f "${FILES:?}/${asset:?}"; echo "  Godot's list of checksums could not be read, so the download was not used"; return 1; fi
+  if [ "$got" != "$wanted" ]; then rm -f "${FILES:?}/${asset:?}"; echo "  the download of Godot does not match the checksum Godot publishes, so it was not used"; return 1; fi
+  echo "  ... and it is the file Godot published (checksum matches)"
   rm -rf "${FILES:?}/godot/${version:?}"; mkdir -p "$FILES/godot/$version"
   /usr/bin/ditto -x -k "$FILES/$asset" "$FILES/godot/$version" || return 1
   rm -f "${FILES:?}/${asset:?}"
@@ -56,7 +65,7 @@ get_godot() {      # version
 
 get_game() {       # commit
   local commit="${1:?}"
-  fetch_file "$SITE/$REPO/archive/$commit.zip" "$FILES/game.zip" "the game (about 90 MB)" || return 1
+  fetch_file "$SITE/$REPO/archive/$commit.zip" "$FILES/game.zip" "the game" || return 1
   rm -rf "${FILES:?}/game.new"; mkdir -p "$FILES/game.new"
   /usr/bin/ditto -x -k "$FILES/game.zip" "$FILES/game.new" || return 1
   rm -f "${FILES:?}/game.zip"
@@ -97,7 +106,14 @@ if [ -f "$MARK" ] && [ -f "$GAME/project.godot" ]; then have=$(tr -d '[:space:]'
 newest=$(fetch_text "$API/repos/$REPO/commits/$BRANCH" | tr -d '[:space:]')
 echo "$newest" | grep -Eq '^[0-9a-f]{40}$' || newest=""
 
-if [ -z "$newest" ]; then
+# Is a copy of the game that this launcher started still running (its Godot is in OpenCityFiles)?
+running=""
+[ -n "$have" ] && pgrep -f "$FILES/godot/" > /dev/null 2>&1 && running=1
+
+if [ -n "$running" ]; then
+  # (Its files are in use: fetching a newer game now would change them under it.)
+  echo "Open City is already running here (version $have_version). Starting another copy of the same; it will look for a newer version when no copy is running."
+elif [ -z "$newest" ]; then
   [ -z "$have" ] && fail "GitHub could not be reached, and the game is not on this computer yet. Check the network and start this again."
   echo "You have version $have_version. GitHub could not be reached, so this is the one that starts."
 elif [ "$newest" = "$have" ]; then
@@ -105,7 +121,8 @@ elif [ "$newest" = "$have" ]; then
 else
   fetch_text "$RAW/$REPO/$newest/project.godot" > "$FILES/newest_project.txt"
   newest_version=$(version_in "$FILES/newest_project.txt"); rm -f "${FILES:?}/newest_project.txt"
-  echo "You have version $have_version. The newest is ${newest_version:-?}."
+  if [ "${newest_version:-?}" = "$have_version" ]; then echo "You have version $have_version. There is a newer build of it ($(printf '%s' "$newest" | cut -c1-7))."
+  else echo "You have version $have_version. The newest is ${newest_version:-?}."; fi
   if ! get_game "$newest"; then
     [ -z "$have" ] && fail "the game could not be fetched."
     echo "  the newer one could not be fetched; starting the one you have."
@@ -114,7 +131,7 @@ fi
 
 godot=$(godot_wanted)
 get_godot "$godot" || fail "Godot could not be fetched."
-prepare_game "$godot" || fail "Godot could not prepare the game: see $FILES/prepare.log"
+[ -n "$running" ] || prepare_game "$godot" || fail "Godot could not prepare the game: see $FILES/prepare.log"
 
 if [ -n "$OC_NO_START" ]; then echo "Ready. (Not started: OC_NO_START is set.)"; exit 0; fi
 echo "Starting ..."
