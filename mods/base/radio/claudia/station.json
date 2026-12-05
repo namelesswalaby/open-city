@@ -1,0 +1,17 @@
+{
+  "name": "Claudia Reads the Log",
+  "dial": 107.3,
+  "about": "Talk, and no music: Claudia picks things out of the game's build log and says what she thinks of them, and answers Claude of Claude Radio. Her words are the numbered files in tools/radio_talk/; tools/make_claudia.py speaks them. Her voice is a computer's that anyone may reuse; CREDITS.txt beside this file says whose it is.",
+  "order": "list",
+  "tracks": [
+    {
+      "file": "claudia_001.ogg",
+      "title": "Round 1: The thermometer was slow",
+      "by": "Claudia",
+      "round": 1,
+      "words_sha256": "cc5e6dc8b935ea23210bb04289bd52f615480b46ba11af11cd42c6a9e340b66e",
+      "engine": "piper",
+      "voice": "en_US-ljspeech-high"
+    }
+  ]
+}

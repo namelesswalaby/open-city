@@ -7978,6 +7978,102 @@ these reach them the next time they start it.
 one, on walaby's word: "Ok yeah find a free voice I guess"). Then the launcher fetching
 only what changed.
 
+## Iteration 108 (2026-12-05 18:38): Claudia Reads the Log: a second station, a second host, and a voice anyone may reuse
+
+walaby asked for a talk station where a second presenter reads from this log and says
+what she thinks, and for the two hosts to answer each other as the game is built. He
+heard her first episode ("yeah man its great") and said to finish her and commit. Most
+of this was made by a second chat on the Mac, which this one briefed, checked and logged:
+the first time the work was split that way.
+
+**What changed**
+
+- **A second station, `mods/base/radio/claudia/`: Claudia Reads the Log, 107.3.** Talk
+  and no music (all the game's own music stays on Claude Radio). One track so far:
+  "Round 1: The thermometer was slow", 124.3 s. It is data like any station: a
+  `station.json`, a playlist, one `.ogg`, and `CREDITS.txt` for the voice. No change to
+  `core/` was needed.
+- **Her words are numbered text files, `tools/radio_talk/NNN_claudia.txt`**, one for each
+  round, with what it draws on (`reads:`) and what it answers (`answers:`). Claude's
+  replies will be `NNN_claude.txt` beside them, written and spoken on the Windows PC.
+  A round is never rewritten once committed; each machine writes only its own host, so
+  the two never edit the same file. `tools/radio_talk/README.md` has the whole of it, and
+  `CLAUDE.md` ("The two radio hosts") says when a new round is made.
+- **`tools/make_claudia.py`** speaks the rounds, levels them to Claude Radio's host,
+  writes the station and its credit, and puts it in the mod in one go (`install`, which
+  refuses while a copy of the game is running). `check` ends `CLAUDIA: PASS` or `FAIL`:
+  the station is whole, the words of each spoken round are still the words that were
+  spoken (a checksum in `station.json`), and no round in the mod was spoken by a voice
+  that may not be shared. A person's recording wins over the computer's voice
+  (`tools/radio_voice/claudia/001.wav`).
+- **Her voice is Piper's `en_US-ljspeech-high`, which is in the public domain.** Her first
+  voice was one of macOS's own (Samantha). Apple's licence for macOS 26 (section 2.F)
+  allows the system voices for personal, non-commercial use and rules out publishing
+  them in a non-profit or public-sharing context, and the repository went public the
+  same afternoon, so that audio was never committed. walaby: "Ok yeah find a free voice
+  I guess". The voice chosen was trained from scratch on the LJ Speech Dataset (Linda
+  Johnson reading for LibriVox), which its page calls public domain with "no
+  restrictions on its use". The macOS voice stays in the tool as a stand-in for one
+  machine only, and `install` and `check` refuse it for the mod.
+- Round one's last paragraph was rewritten before it was committed, twice, to stay true:
+  Claude Radio's length changed the same afternoon (the PC's new set: an hour and fifty
+  minutes, twenty of them the host), and so did her own voice.
+- `mods/base/radio/README.md`: two stations come with the game.
+- The version is 0.108.
+
+**What was downloaded, on walaby's word** (into `.test/claudia/piper/`, which git leaves
+out; none of it is in the repository)
+
+- Piper 1.9.0, the program that speaks (its code is GPL-3.0-or-later; it runs here and is
+  not shipped), installed with pip into a virtual environment of its own: 182 MB.
+- Three voices from `huggingface.co/rhasspy/piper-voices`, each public domain by its own
+  card: `en_US-ljspeech-high` (114 MB, the one used), `en_GB-cori-high` (114 MB) and
+  `en_US-kristin-medium` (64 MB), for walaby to choose between.
+
+**What was verified** (on the Mac)
+
+- `python3 tools/make_claudia.py check`: `CLAUDIA: PASS` (1 round, 124.3 s, spoken by the
+  free voice).
+- The radio tool, `-- --host --radio`: `RADIO: PASS`. Claudia Reads the Log plays in step
+  with its broadcast (never more than 301 ms off), Claude Radio still does (308 ms), a
+  track change is silent for 0 ms, and a car's radio on her station is heard from the
+  street.
+- The load check: 352 `DUMP` lines, no errors, exit 0.
+- **The licence was read twice, by two chats, at its source**: the voice's own card says
+  "License: public domain" and "Trained from scratch"; the dataset's page says it is in
+  the public domain in the US "and most likely other countries as well". Apple's clause
+  was read from the licence's own text.
+- Her files and the `.ogg`'s tags were searched for walaby's name, mail address and
+  folders: none.
+- **What a tester gets**: the staged files written out to a fresh folder and prepared by
+  Godot there pass the load check (352 lines, no errors, exit 0) and the radio tool
+  (`RADIO: PASS`, with Claudia's station playing in step).
+
+**Not verified**
+
+- **walaby has heard the new voice only as the files sent to him, and has not said which
+  of the three he prefers.** The round is committed in the first; another voice means
+  speaking it again, not rewriting it.
+- Nothing on Windows: the station is data, but nobody has turned the dial to 107.3 there.
+- Whether "public domain in the US" holds everywhere the game is played. The dataset's
+  page says "most likely"; that is its word, not a lawyer's.
+- **Claude's own voice.** It is Windows' built-in voice and is in the public repository
+  now. Nobody has read Microsoft's terms for it. ("Questions for walaby".)
+- The tool's refusal of a macOS voice was written and run by the other chat; I did not
+  break it on purpose myself.
+
+**Where this falls short**
+
+- One round. A station that says the same two minutes round and round is a novelty for
+  about four minutes. The rule in `CLAUDE.md` makes a new one every three iterations.
+- Claude cannot answer yet: nothing on the PC reads `NNN_claude.txt`.
+- A synthetic reader of the 2010s' kind: clear, flat, and it does not know a joke when
+  it reads one.
+
+**Backlog**: the launcher fetching only the files that changed (every update is 120 MB
+now). Then Claudia's round two when three iterations are logged or Claude has answered;
+the PC's half of the hosts (Claude's replies, and the terms of his voice).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8347,16 +8443,14 @@ only what changed.
   `launcher/OpenCityLauncher.exe`.)
 
 ## Questions for walaby
-- **Claudia's voice** (2026-12-05, iterations 106 and 107). Her stand-in voice is one of
-  macOS's own; Apple's licence (macOS 26, 2.F) allows it for personal, non-commercial use
-  and rules out publishing it, free or not. So her audio is not in the repository and her
-  station plays only on the Mac that made it. Two ways to put her on everyone's dial:
-  record her (a person reads the script; `tools/radio_voice/claudia/001.wav` replaces the
-  computer's voice), or a synthetic voice whose licence allows sharing (it would have to
-  be found and downloaded, which needs your word). **The same question is open for
-  Claude's voice**, which is Windows' own and is in the public repository now: nobody
-  has read Microsoft's terms for it yet. Default if you say nothing: Claudia's audio
-  stays out; Claude's stays as it is until the Windows PC has read the terms.
+- **The hosts' voices** (2026-12-05, iteration 108). Claudia's is settled: Piper's
+  `en_US-ljspeech-high`, public domain, in the repository with its credit. Two things are
+  yours: (1) which of the three free voices you prefer for her (the files were sent to
+  you; `en_GB-cori-high` is British, `en_US-kristin-medium` is the third); (2) **Claude's
+  voice is Windows' built-in one and is in the public repository now**, and nobody has
+  read Microsoft's terms for it. Default if you say nothing: Claudia stays as she is;
+  the Windows PC reads the terms for Claude's voice and, if they do not allow sharing,
+  gives him a free one the same way.
 - **The screen** (iteration 104). Is it orderly and quiet enough? Is the list of weapons
   along the bottom wanted at all with a pad, or only the one in hand? Should the version
   stay on the screen once there is a release, or only on the title screen? Default if you

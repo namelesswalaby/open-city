@@ -3,8 +3,8 @@
 Each folder here is a station. Cars play them (`,` and `.` or the mouse wheel turn the
 dial while you drive). Any mod can add stations the same way: `<your mod>/radio/<station>/`.
 
-One station comes with the game, and nothing in it is anyone else's recording. All of the
-game's own music is on it, so that the rest of the dial is yours:
+Two stations come with the game, and nothing in them is anyone else's recording. All of the
+game's own music is on the first, so that the rest of the dial is yours; the second only talks:
 
 - `claude_radio` (Claude Radio, 103.5) is over an hour that goes round: twenty-three written pieces
   and a host between them (`python tools/make_claude_radio.py`; the songs are tables in that
@@ -12,6 +12,14 @@ game's own music is on it, so that the rest of the dial is yours:
   **His voice is a stand-in**, this computer's built-in speech voice: record the lines
   yourself (that file says where to put them), or check that voice's licence, before any
   release.
+- `claudia` (Claudia Reads the Log, 107.3) is talk and no music: Claudia picks things out of the
+  game's build log, says what she thinks of them, and answers Claude. Each round of hers is one
+  track of a minute or two. Her words are the numbered files in `tools/radio_talk/` (its README
+  says how the two hosts answer each other), and `python3 tools/make_claudia.py` speaks them.
+  **Her voice is a computer's that anyone may reuse**: Piper's `en_US-ljspeech-high`, trained on
+  public-domain recordings (LJ Speech: Linda Johnson reading for LibriVox). `claudia/CREDITS.txt`
+  has the credit, the licence and where it was read. A person's recording still wins
+  (`tools/radio_voice/claudia/` says how).
 - The example mod has the smallest station there can be, `mods/example/radio/open_frequency/`
   (Open Frequency, 88.1): one spoken notice and a `station.json`. Copy it to start your own.
 
