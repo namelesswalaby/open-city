@@ -11,6 +11,7 @@ param(
     [string]$Extra = "",
     [int]$Seconds = 400
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test\flight"
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -18,10 +19,10 @@ $tag = "lag$Lag" + $Extra.Replace('-', '_')
 $more = @()
 if ($Extra) { $more = @($Extra) }
 $h = Start-Process $Godot -ArgumentList (@('--headless','--path',$proj,'--','--host','--rule=base:traffic=0','--rule=base:pedestrians=0','--rule=base:police=0') + $more) `
-    -RedirectStandardOutput "$out\host_$tag.log" -RedirectStandardError "$out\host_$tag.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\host_$tag.log" -RedirectStandardError "$out\host_$tag.err" -PassThru @hide
 Start-Sleep -Seconds 3
 $c = Start-Process $Godot -ArgumentList (@('--headless','--path',$proj,'--','--join=127.0.0.1','--flight',"--lag=$Lag") + $more) `
-    -RedirectStandardOutput "$out\guest_$tag.log" -RedirectStandardError "$out\guest_$tag.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\guest_$tag.log" -RedirectStandardError "$out\guest_$tag.err" -PassThru @hide
 $c.WaitForExit($Seconds * 1000) | Out-Null
 if (-not $c.HasExited) { $c.Kill() }
 if (-not $h.HasExited) { $h.Kill() }      # (this host was started here, a moment ago, by this script)

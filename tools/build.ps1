@@ -18,6 +18,7 @@ param(
     [switch]$Zip,        # also write .test/build/OpenCity-windows.zip
     [switch]$NoCheck     # make the build and stop
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 if (-not (Test-Path $Godot)) { "Godot was not found at $Godot. Pass yours:  -Godot `"C:\path\to\godot.exe`""; exit 1 }
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test"
@@ -34,7 +35,7 @@ function Say($ok, $what) {
 function Run($exe, $name, $arguments, $seconds, [switch]$Shown) {
     $o = Join-Path $logs "$name.log"; $e = Join-Path $logs "$name.err"
     if ($Shown) { $p = Start-Process $exe -ArgumentList $arguments -RedirectStandardOutput $o -RedirectStandardError $e -PassThru }
-    else { $p = Start-Process $exe -ArgumentList $arguments -RedirectStandardOutput $o -RedirectStandardError $e -PassThru -WindowStyle Hidden }
+    else { $p = Start-Process $exe -ArgumentList $arguments -RedirectStandardOutput $o -RedirectStandardError $e -PassThru @hide }
     $p.WaitForExit($seconds * 1000) | Out-Null
     $done = $p.HasExited
     if (-not $done) { $p.Kill() }      # (started here, a moment ago, by this script)
@@ -143,9 +144,9 @@ $bad | Select-Object -First 5 | ForEach-Object { "   " + $_.Substring(0, [math]:
 $test | Where-Object { $_ -like 'MISMATCHES*' -or $_ -like 'ERRORS*' } | ForEach-Object { "   $_" }
 
 # 8. Somebody with the build hosts; somebody running the project from the editor joins.
-$h = Start-Process $exe -ArgumentList '--headless','--','--host','--dump=14' -RedirectStandardOutput (Join-Path $logs "mix_host.log") -RedirectStandardError (Join-Path $logs "mix_host.err") -PassThru -WindowStyle Hidden
+$h = Start-Process $exe -ArgumentList '--headless','--','--host','--dump=14' -RedirectStandardOutput (Join-Path $logs "mix_host.log") -RedirectStandardError (Join-Path $logs "mix_host.err") -PassThru @hide
 Start-Sleep -Seconds 2
-$g = Start-Process $Godot -ArgumentList '--headless','--path',$proj,'--','--join=127.0.0.1','--dump=9' -RedirectStandardOutput (Join-Path $logs "mix_guest.log") -RedirectStandardError (Join-Path $logs "mix_guest.err") -PassThru -WindowStyle Hidden
+$g = Start-Process $Godot -ArgumentList '--headless','--path',$proj,'--','--join=127.0.0.1','--dump=9' -RedirectStandardOutput (Join-Path $logs "mix_guest.log") -RedirectStandardError (Join-Path $logs "mix_guest.err") -PassThru @hide
 $h.WaitForExit(40000) | Out-Null; $g.WaitForExit(15000) | Out-Null
 if (-not $h.HasExited) { $h.Kill() }; if (-not $g.HasExited) { $g.Kill() }
 $mm = "" + (Get-Content (Join-Path $logs "mix_guest.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'MODCHECK*' } | Select-Object -First 1)

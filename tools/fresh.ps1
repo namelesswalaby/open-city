@@ -15,6 +15,7 @@ param(
     [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
     [switch]$NoWindow
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 if (-not (Test-Path $Godot)) { "Godot was not found at $Godot. Pass yours:  -Godot `"C:\path\to\godot.exe`""; exit 1 }
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test"
@@ -51,7 +52,7 @@ $drive = @($text | Where-Object { $_.Extension -ne '.md' } | Select-String -Patt
 
 function Run($name, $arguments, $seconds, [switch]$Hidden) {
     $o = Join-Path $logs "$name.log"; $e = Join-Path $logs "$name.err"
-    if ($Hidden) { $p = Start-Process $Godot -ArgumentList $arguments -RedirectStandardOutput $o -RedirectStandardError $e -PassThru -WindowStyle Hidden }
+    if ($Hidden) { $p = Start-Process $Godot -ArgumentList $arguments -RedirectStandardOutput $o -RedirectStandardError $e -PassThru @hide }
     else { $p = Start-Process $Godot -ArgumentList $arguments -RedirectStandardOutput $o -RedirectStandardError $e -PassThru }
     $p.WaitForExit($seconds * 1000) | Out-Null
     $done = $p.HasExited

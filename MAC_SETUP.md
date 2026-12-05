@@ -3,7 +3,7 @@
 Written 2026-12-05 on the Windows machine, for Claude in a chat opened in this folder on
 walaby's Mac. The plan: the build loop runs on the Mac, and the Windows machine is left
 free for walaby to play and test. Read `CLAUDE.md` first; everything in it holds here too.
-Nothing below has been tried on a Mac yet: where it turns out wrong, fix this file.
+Tried on the Mac on 2026-12-05 (DEVLOG iteration 102) and corrected where it was wrong.
 
 ## What does not travel with the folder
 
@@ -37,7 +37,7 @@ commands** on either machine. Two copies of the folder only stay in step through
 | Godot, the standard build (not .NET) | **4.7.2**, the same as Windows | `/Applications/Godot.app/Contents/MacOS/Godot` |
 | Blender | 5.3 | `/Applications/Blender.app/Contents/MacOS/Blender` (`art/build.py` looks there already; `OC_BLENDER` overrides) |
 | Python 3, with Pillow | any recent | `python3 -m pip install pillow` (only `tools/map_picture.py` needs Pillow) |
-| PowerShell 7 | any recent | `brew install --cask powershell`, then `pwsh` (the test scripts are PowerShell) |
+| PowerShell 7 | any recent | `brew install powershell` (a formula, not a cask; it brings .NET, 800 MB), then `pwsh` (the test scripts are PowerShell) |
 | Godot's export templates | 4.7.2 | only if a macOS build is wanted; not needed to run the tests |
 
 ## First run, in this order
@@ -50,27 +50,30 @@ coreutils` gives `gtimeout`, or start it in the background and stop it by its pr
    scene made of them: `"$G" --headless --path . --import`
 2. **Is a copy of the game already running?** (before every launch; the editor does not count)
 
-       pgrep -fl -i 'godot|OpenCity' | grep -v -- '--editor' | wc -l
+       ps -axo pid=,command= | grep -iE '^ *[0-9]+ [^ ]*(/godot|opencity)[^ /]*( |$)' | grep -v -- '--editor' | wc -l
+
+   (Not `pgrep -f`: it also counts the shell running the check when that command line
+   names Godot.)
 
    Anything but 0: edit and parse-check only. Never stop Godot by its name; stop only a
    copy you started, by its process id.
 3. **The load check**: `"$G" --headless --path . -- --host --dump=8` must print 352 lines
    that start with `DUMP` and no `ERROR` or `Parse Error`.
-4. **The host's checks alone**: `"$G" --headless --path . -- --host --autotest --dump=14`,
-   no `CHECK FAIL` line.
+4. **The host's checks alone**: `"$G" --headless --path . -- --host --autotest --dump=14`.
+   With no guest, the 40 checks that need one print `CHECK FAIL` (124 ok on 2026-12-05);
+   the line to look for is `AUTOTEST the script finished`. It froze once here on its
+   first run and has not been explained: give it a time limit.
 5. **One tool**, headless: `"$G" --headless --path . -- --host --carfire` ends with
    `CARFIRE: PASS`. Then the same without `--headless`, to see that a window opens and
    pictures land in `.test/carfire/`.
-6. **The two-copy test**: `pwsh -File tools/test.ps1 -Godot "$G"`. Expect to have to fix
-   the script first; see below.
+6. **The two-copy test**: `pwsh -File tools/test.ps1` (about a minute; `RESULT: PASS`,
+   177 checks on 2026-12-05).
 
 ## What is known to be Windows-only
 
-- Every `tools/*.ps1` defaults to the Windows machine's Godot path: pass `-Godot`.
-- They start the two copies with `Start-Process ... -WindowStyle Hidden`, which PowerShell
-  on macOS refuses. The fix belongs in the scripts (leave the switch out when not on
-  Windows: `$IsWindows`), so that one set of scripts serves both machines. Check that
-  stopping a copy by its process id works the same way.
+- Every `tools/*.ps1` loads `tools/_platform.ps1`, which finds the Mac's Godot when the
+  Windows path is missing and leaves `-WindowStyle Hidden` out off Windows. Only
+  `test.ps1` has been run on the Mac; the others were changed the same way, untried.
 - `tools/build.ps1` makes the Windows build only, and `export_presets.cfg` has only the
   "Windows" preset. A macOS build is new work: ask walaby before starting it.
 - `project.godot` picks Direct3D 12 for Windows only. On the Mac Godot uses Metal, so

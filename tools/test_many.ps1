@@ -7,6 +7,7 @@ param(
     [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
     [int]$Runs = 6
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test"
 $keep = Join-Path $out "runs"

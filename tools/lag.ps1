@@ -13,6 +13,7 @@ param(
     [switch]$Window,
     [int]$Seconds = 150
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test\lag"
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -22,10 +23,10 @@ if (-not $Window) { $guestArgs = @('--headless') + $guestArgs }
 if ($NoPredict) { $guestArgs += '--no-predict' }
 
 $h = Start-Process $Godot -ArgumentList '--headless','--path',$proj,'--','--host','--rule=base:traffic=0','--rule=base:pedestrians=0','--rule=base:police=0' `
-    -RedirectStandardOutput "$out\host_$tag.log" -RedirectStandardError "$out\host_$tag.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\host_$tag.log" -RedirectStandardError "$out\host_$tag.err" -PassThru @hide
 Start-Sleep -Seconds 3
 $c = Start-Process $Godot -ArgumentList $guestArgs `
-    -RedirectStandardOutput "$out\guest_$tag.log" -RedirectStandardError "$out\guest_$tag.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\guest_$tag.log" -RedirectStandardError "$out\guest_$tag.err" -PassThru @hide
 $c.WaitForExit($Seconds * 1000) | Out-Null
 if (-not $c.HasExited) { $c.Kill() }
 if (-not $h.HasExited) { $h.Kill() }      # (this host was started here, a moment ago, by this script)

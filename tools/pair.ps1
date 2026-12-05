@@ -6,13 +6,14 @@ param(
     [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
     [int]$Seconds = 170
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test\watch"
 New-Item -ItemType Directory -Force $out | Out-Null
 Get-ChildItem $out -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
 $h = Start-Process $Godot -ArgumentList '--headless','--path',$proj,'--','--host','--stage' `
-    -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru @hide
 Start-Sleep -Seconds 3
 $c = Start-Process $Godot -ArgumentList '--path',$proj,'--','--join=127.0.0.1','--watch' `
     -RedirectStandardOutput "$out\guest.log" -RedirectStandardError "$out\guest.err" -PassThru

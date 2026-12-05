@@ -9,6 +9,7 @@ param(
     [int]$HostSeconds = 32,      # the host writes its lists after this long, or when its script has finished if that is later
     [int]$ClientSeconds = 70     # the guest writes its lists when the host says; this is only for a host that never does
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test"
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -19,10 +20,10 @@ $start = @('--headless','--path',$proj,'--')
 if ($Game) { $Godot = (Resolve-Path $Game).Path; $start = @('--headless','--') }
 
 $h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds")) `
-    -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru @hide
 Start-Sleep -Seconds 2
 $c = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--bot',"--dump=$ClientSeconds")) `
-    -RedirectStandardOutput "$out\client.log" -RedirectStandardError "$out\client.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\client.log" -RedirectStandardError "$out\client.err" -PassThru @hide
 $h.WaitForExit(($HostSeconds + 30) * 1000) | Out-Null
 $c.WaitForExit(10000) | Out-Null
 if (-not $h.HasExited) { $h.Kill() }
@@ -65,9 +66,9 @@ if (-not $hr -or $hr -ne $cr) { $problems += "shared state differs: host [$hr] c
 if (-not (Select-String -Path (Join-Path $out "client.log") -Pattern '^MODCHECK ok' -Quiet)) { $problems += "guest did not confirm matching mods" }
 
 # Second, short scenario: a guest who lacks the example mod must be told so.
-$h2 = Start-Process $Godot -ArgumentList ($start + @('--host','--dump=6')) -RedirectStandardOutput (Join-Path $out "host2.log") -RedirectStandardError (Join-Path $out "host2.err") -PassThru -WindowStyle Hidden
+$h2 = Start-Process $Godot -ArgumentList ($start + @('--host','--dump=6')) -RedirectStandardOutput (Join-Path $out "host2.log") -RedirectStandardError (Join-Path $out "host2.err") -PassThru @hide
 Start-Sleep -Seconds 2
-$c2 = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--skip-mod=example')) -RedirectStandardOutput (Join-Path $out "client2.log") -RedirectStandardError (Join-Path $out "client2.err") -PassThru -WindowStyle Hidden
+$c2 = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--skip-mod=example')) -RedirectStandardOutput (Join-Path $out "client2.log") -RedirectStandardError (Join-Path $out "client2.err") -PassThru @hide
 $h2.WaitForExit(30000) | Out-Null; $c2.WaitForExit(10000) | Out-Null
 if (-not $h2.HasExited) { $h2.Kill() }; if (-not $c2.HasExited) { $c2.Kill() }
 $mm = Get-Content (Join-Path $out "client2.log") | Where-Object { $_ -like 'MODCHECK*' }

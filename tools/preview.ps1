@@ -12,6 +12,7 @@ param(
     [switch]$Pictures,
     [int]$Seconds = 900
 )
+. (Join-Path $PSScriptRoot '_platform.ps1')
 if (-not (Test-Path $Godot)) { "Godot was not found at $Godot. Pass yours:  -Godot `"C:\path\to\godot.exe`""; exit 1 }
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test\preview"
@@ -19,7 +20,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $what = '--preview'
 if ($Only.Count -gt 0) { $what = '--preview=' + ($Only -join ',') }
 $p = Start-Process $Godot -ArgumentList '--headless','--path',$proj,'--','--host',$what `
-    -RedirectStandardOutput "$out\bake.log" -RedirectStandardError "$out\bake.err" -PassThru -WindowStyle Hidden
+    -RedirectStandardOutput "$out\bake.log" -RedirectStandardError "$out\bake.err" -PassThru @hide
 $p.WaitForExit($Seconds * 1000) | Out-Null
 if (-not $p.HasExited) { $p.Kill(); "The bake did not finish in $Seconds seconds and was stopped." }
 Get-Content "$out\bake.log" | Where-Object { $_ -like 'PREVIEW*' }
