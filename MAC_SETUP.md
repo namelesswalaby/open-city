@@ -34,6 +34,11 @@ rewriting what is pushed, no release, no change to who can see the repository).
   `namelesswalaby` with GitHub's no-reply address (`git config user.email` in this folder
   only), so no personal mail address goes into new commits.
 - One commit per iteration or fix, its message the DEVLOG heading.
+- Pushing needs a sign-in. The GitHub command-line tool (`gh`) is signed in on the Mac;
+  git is pointed at it for this folder only:
+  `git config --local credential.https://github.com.helper ''` and then
+  `git config --local --add credential.https://github.com.helper '!gh auth git-credential'`.
+  A fresh copy of the folder needs both lines again ("could not read Username" means that).
 
 ## What to install (ask walaby before downloading anything)
 
