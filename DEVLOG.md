@@ -7719,6 +7719,79 @@ it since the car glass: "the same glass for building windows".
 - A wall does not shelter a window from a blast on its other side.
 - Bullets leave no marks on the wall beside the window.
 
+## Windows 3 (2026-12-05 17:26): the launcher runs on Windows, and is a program too
+
+walaby asked for "an executable I can give my friends", and, told that it would be
+unsigned and would still fetch Godot once, said "ok build it" and "alright go ahead".
+Iteration 105 owed a real run of `launcher/OpenCity.bat` on Windows first.
+
+**What changed**
+
+- **`launcher/OpenCityLauncher.exe`** (18 KB), made by `tools/build_launcher.ps1` from
+  `launcher/OpenCityLauncher.cs` with the C# compiler that comes with Windows. It is not
+  a second launcher: it runs the script of `launcher/OpenCity.bat` and nothing else.
+  Each start it asks the repository for the newest `OpenCity.bat` and uses that, so **the
+  launcher now updates itself**; with no network it uses the script it had last time,
+  and on a first start with no network the copy put inside it when it was built. The
+  script it runs is kept as plain text in `OpenCityFiles/launcher-script.txt`.
+- `tools/build_launcher.ps1` also checks what it made: started in a folder of its own
+  with nowhere to fetch from, the program must run the script inside it as far as "GitHub
+  could not be reached" (exit code 1), and the script it kept must be the repository's.
+- `README.md` ("Run it") tells a Windows player to download the `.exe`;
+  `CONTRIBUTING.md` has the build command in its table.
+- `launcher/OpenCity.bat` needed no change for Windows.
+- The repository now answers a stranger (GitHub said 404 at about 17:00 and 200 from
+  about 17:15), so the launchers fetch from it as they are.
+
+**Verified** (this PC, Windows 11, Windows PowerShell 5)
+
+- **`launcher/OpenCity.bat` as it is stored in the repository**, alone in a new folder
+  outside the project with a space and an apostrophe in its name, started through `cmd`,
+  against GitHub itself: "You have version none. The newest is 0.105."; the game
+  (120 MB) and Godot 4.7.2 (82 MB) fetched, 588 files prepared, the game started: its
+  window was up and answering, its log had two mods loaded and no errors. Stopped by its
+  process id.
+- **A real update**: `main` moved from 91c431f to cc11242 during the test, and the next
+  start fetched it and was ready in 16.5 s. With a mod folder of the tester's own added
+  and an older commit marked, it fetched again, said "keeping your mod: mine", 13.3 s,
+  and left nothing lying about. With nothing new: 1.6 s, nothing fetched.
+- The game it fetched passes the load check with the Godot it fetched: 352 `DUMP`
+  lines, three mods, no errors, exit 0.
+- A download broken off half way (a stand-in server on this machine dropped it): it
+  said so, went on with the copy it had, exit 0.
+- **`OpenCityLauncher.exe`**, alone in a new folder with a space, brackets and an
+  apostrophe in its name, against GitHub itself: first start 29 s to a running game
+  (window up and answering, two mods, no errors; stopped by its process id); second
+  start under a second, "which is the newest". The script it kept is byte for byte the
+  one on `main`.
+- `tools/build_launcher.ps1`: `RESULT: PASS`.
+- The `.exe` was searched for walaby's name, mail address and folders: none.
+
+**Not verified**
+
+- A double-click in Explorer on a downloaded copy of either file, so what SmartScreen
+  and the browser say has not been seen; nor what an antivirus makes of a small unsigned
+  program that fetches and starts others.
+- Any machine but this one. No network at all on Windows. The `pause` after a failure.
+- The `.exe`'s check has not been shown to fail (nothing was broken on purpose).
+- The game was not played from the fetched files, only seen as a window and a log.
+
+**Faults seen in the script, not Windows' own, left for the Mac's lane**
+
+- A newer commit with the same version number reads "You have version 0.105. The newest
+  is 0.105." and then fetches.
+- A download that fails leaves `game.zip.part` (up to 120 MB) until the next fetch.
+- It says the game is "about 90 MB"; GitHub's zip of it is 120 MB.
+- Godot's download is not checked against the checksum Godot publishes.
+- With the game already running it would replace the files under it; it should start a
+  second copy without updating.
+
+**Where this falls short**
+
+- The `.exe` is not signed and has no icon; it is still a console window with words.
+- It has to be made again on Windows when the `.cs` changes (the script inside it is
+  only the fallback, so a changed `.bat` does not need it at once).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8072,9 +8145,16 @@ it since the car glass: "the same glass for building windows".
   break the one-music-station rule. Make one short episode first, for his ear. The Mac
   should put its voice and station in new files: `tools/make_claude_radio*.py` are the
   Windows machine's. He may also have pasted this into the Mac's chat himself.)
+- 2026-12-05, late afternoon, **the launcher as a program**: "can we get a sub task to make
+  a windows launcher"; "ok so do we have an executable I can give my friends which
+  produces a launcher that auto updates from the git"; told it would be unsigned and
+  fetch Godot once: "ok build it", "alright go ahead". (**Done, Windows 3**:
+  `launcher/OpenCityLauncher.exe`.)
 
 ## Questions for walaby
-- **The launcher: where does it fetch the game from?** (2026-12-05, iteration 105) The
+- **The launcher: where does it fetch the game from?** (2026-12-05, iteration 105) **Answered
+  the same afternoon (Windows 3): the repository answers a stranger, and the launchers
+  fetch from it as they are.** The
   launcher needs no builds: it fetches the game's own files and Godot. But it can only
   fetch from somewhere a friend's machine can read without an account, and the repository
   is private. Two ways: (1) make `namelesswalaby/open-city` public as it is (the launcher
@@ -8373,10 +8453,11 @@ its items are done when a block reaches them, or when a test fails.
 
 -8. **A launcher for walaby's testers** (asked for 2026-12-05). **Its first version is
    made (iteration 105)**: `launcher/OpenCity.bat` and `launcher/OpenCity.command` fetch
-   the game's files and Godot and keep them up to date; no builds. Owed: a double-click
-   on a real Windows PC; walaby's word on where it fetches from ("Questions for walaby");
-   then smaller updates (only what changed), a launcher that updates itself, and a window
-   instead of a console.
+   the game's files and Godot and keep them up to date; no builds. **Run on Windows
+   against GitHub itself, and made a program that updates itself (Windows 3)**:
+   `launcher/OpenCityLauncher.exe`. Owed: a double-click on a downloaded copy on a
+   friend's PC; the five faults listed in Windows 3; then smaller updates (only what
+   changed), an icon, and a window instead of a console.
 
 -7. **Owed from iterations 103 and 104.** A real pad of each kind in a tester's hands (is
    it drawn as the right kind?); every tool to count its checks and fail when one did not

@@ -20,7 +20,15 @@ no menus beyond the first one. `DEVLOG.md` ends with a plain list of what is mis
 2. Open this folder as a project and press F5.
 3. Choose "Host a game". A second copy can "Join a game" at the host's address (port 24565).
 
-There is no download yet. `powershell -File tools/build.ps1` makes a Windows build that
+**On Windows, with nothing installed:** download
+[launcher/OpenCityLauncher.exe](launcher/OpenCityLauncher.exe), put it in a folder of its
+own and start it. It fetches the game and the Godot engine into `OpenCityFiles` beside
+itself, and each time it is started it fetches the newest version before starting the
+game. It is not signed, so Windows warns the first time ("Windows protected your PC":
+More info, Run anyway). [launcher/OpenCity.bat](launcher/OpenCity.bat) is the same
+launcher as plain text you can read first, and `launcher/OpenCity.command` is the Mac's.
+
+There is no other download yet. `powershell -File tools/build.ps1` makes a Windows build that
 runs without Godot (see [CONTRIBUTING.md](CONTRIBUTING.md)); it has only been run on the
 machine that made it.
 
