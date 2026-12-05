@@ -3,6 +3,6 @@
   "order": 95,
   "times": 1,
   "seconds": 7,
-  "text": "N  walk on by itself        W or S  stops it        Esc  options: run with one press",
-  "pad": "Start  options: run with one press of X, look speed, and the way back to the title screen"
+  "text": "[N]  walk on by itself        [W] or [S]  stops it        [Esc]  options: run with one press",
+  "pad": "{start}  options: run with one press of {x}, look speed, and the way back to the title screen"
 }

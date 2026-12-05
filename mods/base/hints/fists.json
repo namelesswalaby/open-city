@@ -3,6 +3,6 @@
   "order": 70,
   "times": 1,
   "seconds": 7,
-  "text": "Left mouse  punch        Right mouse  guard        2 to 9  weapons",
-  "pad": "RT  punch        LT  guard        LB RB  weapons"
+  "text": "[Left mouse]  punch        [Right mouse]  guard        [2] to [9]  weapons",
+  "pad": "{rt}  punch        {lt}  guard        {lb} {rb}  weapons"
 }

@@ -1,22 +1,23 @@
 extends Control
-## The stamina bar: shown for this machine's own player while they are not fresh, just
-## above where the breath bar goes. Stamina itself is in core/player.gd.
+## The stamina bar: shown for this machine's own player while they are not fresh, beside
+## the health at the bottom left of the screen (main.vital). Stamina itself is in core/player.gd.
 ##
 ## The settings are a data file, hud/stamina.json in a mod. A later mod's file of the same
 ## name replaces an earlier one's:
-##     { "bar": "#ffd866", "bar_low": "#ff8a3d", "low_at": 0.25, "bar_back": "#00000080", "bar_size": [150, 8] }
+##     { "bar": "#ffd866", "bar_low": "#ff8a3d", "low_at": 0.25, "bar_back": "#ffffff24", "bar_size": [80, 8] }
 ##   bar, bar_low  the bar's colour, and its colour once no more than "low_at" (0..1) is left or the player is spent
 ##   bar_back      what is behind it          bar_size   its width and height in pixels
 ##
 ## For script mods, through get_tree().current_scene.stamina_view:
 ##     stamina_view.shown    what the bar shows, 0..1          stamina_view.spent   drawn in the low colour
 
-const DEFAULTS := {"bar": "#ffd866", "bar_low": "#ff8a3d", "low_at": 0.25, "bar_back": "#00000080", "bar_size": [150, 8]}
+const DEFAULTS := {"bar": "#ffd866", "bar_low": "#ff8a3d", "low_at": 0.25, "bar_back": "#ffffff24", "bar_size": [80, 8]}
 
 var main: Node
 var conf: Dictionary = DEFAULTS.duplicate()
 var shown := 1.0
 var spent := false
+var bar: Control                   # the bar itself (a Ui.Bar); its parent holds it and its name
 
 
 func setup(m: Node) -> void:
@@ -27,10 +28,12 @@ func setup(m: Node) -> void:
 		if str(id).get_slice(":", 1) == "stamina":
 			conf = DEFAULTS.duplicate()
 			conf.merge(found[id], true)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.hud.add_child(self)
-	main.hud.move_child(self, 0)       # under the words on the screen
+	var size_of: Array = conf["bar_size"]
+	bar = main.vital("STAMINA", float(size_of[0]), float(size_of[1]), Color.from_string(str(conf["bar"]), Color.WHITE))
+	bar.back = Color.from_string(str(conf["bar_back"]), bar.back)
+	bar.get_parent().hide()
 
 
 func _process(_delta: float) -> void:
@@ -40,15 +43,6 @@ func _process(_delta: float) -> void:
 	if not is_equal_approx(left, shown) or low != spent:
 		shown = left
 		spent = low
-		queue_redraw()
-
-
-func _draw() -> void:
-	if shown >= 0.999:
-		return
-	var bar: Array = conf["bar_size"]
-	var w := float(bar[0])
-	var h := float(bar[1])
-	var at := Vector2(size.x - 14.0 - w, size.y - 84.0 - h - 8.0)
-	draw_rect(Rect2(at - Vector2(2, 2), Vector2(w + 4, h + 4)), Color.from_string(str(conf["bar_back"]), Color(0, 0, 0, 0.5)))
-	draw_rect(Rect2(at, Vector2(w * clampf(shown, 0.0, 1.0), h)), Color.from_string(str(conf["bar_low" if spent else "bar"]), Color.WHITE))
+		bar.value = shown
+		bar.colour = Color.from_string(str(conf["bar_low" if spent else "bar"]), Color.WHITE)
+	bar.get_parent().visible = shown < 0.999

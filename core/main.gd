@@ -23,6 +23,8 @@ const Look := preload("res://core/look.gd")
 const Options := preload("res://core/options.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
+const Ui := preload("res://core/ui.gd")
+const HelpView := preload("res://core/help_view.gd")
 
 const MAP_ID := "base:city"
 const MAX_ENTITIES := 400
@@ -111,18 +113,23 @@ func _ready() -> void:
 	map_view.setup(self)
 	hurt_view = HurtView.new()
 	hurt_view.setup(self)
+	stamina_view = StaminaView.new()       # (before the water: its bar stands next to the health)
+	stamina_view.setup(self)
 	water_view = WaterView.new()
 	water_view.setup(self)
-	stamina_view = StaminaView.new()
-	stamina_view.setup(self)
 	flight_view = FlightView.new()
 	flight_view.setup(self)
 	_build_rules_panel()
 	options_panel = Options.new()
+	options_panel.add_theme_stylebox_override("panel", Ui.menu_box())
 	options_panel.closed = func():
 		options_panel.hide()
 		_set_ui_open(false)
 	options_panel.leave = func(): leave_to_title()
+	options_panel.show_help = func():        # the list of every control, for someone with no F1 under their thumb
+		options_panel.hide()
+		_set_ui_open(false)
+		help.show()
 	var options_layer := CanvasLayer.new()
 	options_layer.layer = 5
 	add_child(options_layer)
@@ -149,7 +156,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--travel") or arg == "--pad" or arg.begins_with("--title"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -208,6 +215,10 @@ func _ready() -> void:
 				title_tool.name = "TitleTool"
 				get_tree().root.add_child.call_deferred(title_tool)
 				title_tool.run.call_deferred(arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--ui":              # development tool: what is drawn over the game, and that it stays orderly (tools/ui.gd), then quit
+			var ui_tool: Node = load("res://tools/ui.gd").new()
+			add_child(ui_tool)
+			ui_tool.run(self)
 		elif arg == "--pad":             # development tool: playing with a pad, fed in as a real pad's input (tools/pad.gd), then quit
 			var pad_tool: Node = load("res://tools/pad.gd").new()
 			add_child(pad_tool)
@@ -708,6 +719,9 @@ func _build_ui() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 40)
 	box.add_child(title)
+	var edition := Ui.label(version_text(), Ui.SMALL, Ui.DIM)
+	edition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(edition)
 	var port_row := HBoxContainer.new()
 	box.add_child(port_row)
 	var port_label := Label.new()
@@ -746,10 +760,18 @@ func _build_ui() -> void:
 	box.add_child(how)
 	host_btn.call_deferred("grab_focus")       # (so a pad or the keyboard can start at once: A or Enter hosts)
 
-	# In-game overlay
+	# In-game overlay. Everything on it sits in one frame (a margin in from the screen's
+	# edges) and is placed by Ui.place, so no two things can lie over each other:
+	#     top left      the status panel: version, mode, and lines scripts add (status_line)
+	#     top middle    short messages (toast)
+	#     middle        the list of every control (F1)
+	#     bottom        a stack: the hint, the flying instruments, then a row with the
+	#                   vitals (health, stamina, breath) on the left and the weapons on the right
+	# (The corner map keeps the top right: core/map_view.gd.)
 	hud = Control.new()
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.theme = Ui.theme()
 	hud.hide()
 	layer.add_child(hud)
 	var cross := Label.new()
@@ -757,37 +779,67 @@ func _build_ui() -> void:
 	cross.set_anchors_preset(Control.PRESET_CENTER)
 	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(cross)
-	help = Label.new()
-	help.text = "WASD move   Shift run   Space jump / climb / brake   C crouch / dive   Q spawn menu   R rules   E enter or exit car   M map
-1 hands: left mouse punches, or picks up a loose thing (right mouse freezes it in place, wheel pushes / pulls); right mouse with nothing carried: guard   2-7 weapons
-F weld two things   G unweld   Z undo last spawn   X delete   V camera   N walk on by itself   Esc options (run switch, pad, sound, leave)   F1 this list
-In a car:  V looks out from the driver's seat   H sounds the horn   T siren   , and . (or the wheel) turn the radio dial   Up and Down arrows radio volume
-In an aircraft:  W throttle   S wheel brakes   A D roll and steer   Down arrow nose up   Up arrow nose down
-Pad on foot:  left stick move   right stick look   RT fire / punch / pick up   LT guard / freeze   LB RB weapons   A jump   X or L3 run   B crouch   Y use   R3 camera
-Pad in a car:  RT drive   LT brake and reverse   left stick steer   A handbrake   B horn   X siren   LB RB radio dial   Pad anywhere:  Start options   Back map   D-pad up spawn menu, right weld, left undo, down delete"
-	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	help.position += Vector2(12, -120)
-	help.add_theme_font_size_override("font_size", 13)
-	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	help.hide()                    # F1 shows it; what is on the screen instead is one hint at a time (core/hints.gd)
-	hud.add_child(help)
+	frame = MarginContainer.new()
+	frame.name = "Frame"
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		frame.add_theme_constant_override("margin_" + side, Ui.MARGIN)
+	hud.add_child(frame)
+
+	status_panel = Ui.place(Ui.panel(), Ui.BEGIN, Ui.BEGIN)
+	status_panel.name = "Status"
+	frame.add_child(status_panel)
+	status_box = VBoxContainer.new()
+	status_box.add_theme_constant_override("separation", 0)
+	status_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_panel.add_child(status_box)
+	status_line("version", "Open City  %s" % version_text(), Ui.DIM, Ui.SMALL)
+	mode_label = status_line("mode", " ")
+
+	toast_panel = Ui.place(Ui.panel(14, 6), Ui.MID, Ui.BEGIN)
+	toast_panel.name = "Toast"
+	toast_panel.hide()
+	frame.add_child(toast_panel)
+	toast_label = Ui.label()
+	toast_panel.add_child(toast_label)
+
+	help = HelpView.new()            # F1 shows it; what is on the screen instead is one hint at a time (core/hints.gd)
+	frame.add_child(help.setup())
+
+	bottom = VBoxContainer.new()
+	bottom.name = "Bottom"
+	bottom.add_theme_constant_override("separation", 8)
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.size_flags_vertical = Control.SIZE_SHRINK_END
+	frame.add_child(bottom)
+	var row := HBoxContainer.new()
+	row.name = "Row"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(row)
+	vitals_panel = Ui.place(Ui.panel(), Ui.BEGIN, Ui.END)
+	vitals_panel.name = "Vitals"
+	vitals_panel.hide()              # (until something is put in it)
+	row.add_child(vitals_panel)
+	vitals = HBoxContainer.new()
+	vitals.add_theme_constant_override("separation", 16)
+	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vitals_panel.add_child(vitals)
+	var between := Control.new()
+	between.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	between.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(between)
+	weapons_panel = Ui.place(Ui.panel(6, 5), Ui.END, Ui.END)
+	weapons_panel.name = "Weapons"
+	weapons_panel.hide()
+	row.add_child(weapons_panel)
 	hints = Hints.new()
 	hints.setup(self)
-
-	toast_label = Label.new()
-	toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	toast_label.position.y = 60
-	toast_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(toast_label)
-
-	mode_label = Label.new()
-	mode_label.position = Vector2(12, 10)
-	mode_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(mode_label)
+	Ui.hush(frame)
 
 	# Spawn menu
 	spawn_menu = PanelContainer.new()
+	spawn_menu.add_theme_stylebox_override("panel", Ui.menu_box())
 	spawn_menu.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	spawn_menu.position.x = 20
 	spawn_menu.hide()
@@ -3227,6 +3279,7 @@ func _check(label: String, ok: bool) -> void:
 var welds: Node3D
 var spawned_by: Dictionary = {}    # peer id -> things they spawned, oldest first
 var toast_label: Label
+var toast_panel: PanelContainer
 var _toast_id := 0
 var _radio_volume_db := -5.0      # --radio-volume=DB
 var _car_volume_db := -3.0        # --car-volume=DB
@@ -3295,11 +3348,13 @@ func toast(text: String) -> void:
 	if toast_label == null:
 		return
 	toast_label.text = text
+	toast_panel.visible = text != ""
 	_toast_id += 1
 	var id := _toast_id
 	await get_tree().create_timer(2.5).timeout
 	if id == _toast_id:
 		toast_label.text = ""
+		toast_panel.hide()
 
 
 # --- rules: the world's settings, changed by the host, seen by everyone ---
@@ -3314,8 +3369,8 @@ const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
 var env: Environment
 var rules_panel: PanelContainer
 var options_panel: PanelContainer      # core/options.gd: Esc
-var help: Label                        # every control at once: F1
-var hints: Label                       # core/hints.gd: one control at a time, when it first matters
+var help: HelpView                     # every control at once: F1 (core/help_view.gd)
+var hints: Hints                       # core/hints.gd: one control at a time, when it first matters
 var _rule_controls: Dictionary = {}
 
 
@@ -3374,6 +3429,7 @@ func _build_rules_panel() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	rules_panel = PanelContainer.new()
+	rules_panel.add_theme_stylebox_override("panel", Ui.menu_box())
 	rules_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	rules_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	rules_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -3446,6 +3502,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		help.visible = not help.visible
 		return
 	var any_open := spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible
+	if help.visible and not any_open and event.is_action_pressed("pause"):
+		help.hide()                # Esc or Start puts the list away before it does anything else (B stays crouch: the game goes on under the list)
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("menu"):
 		map_view.close()
 		options_panel.hide()
@@ -3485,9 +3545,64 @@ var mode_label: Label
 var mode_picker: OptionButton
 
 
+# --- the overlay's parts (built in _build_ui; how they look is core/ui.gd) ---
+
+var frame: MarginContainer             # everything on the overlay sits in this; place a thing with Ui.place
+var status_panel: PanelContainer       # top left
+var status_box: VBoxContainer          # ...and its lines
+var bottom: VBoxContainer              # the stack along the bottom; its last child is the row of vitals and weapons
+var vitals_panel: PanelContainer       # bottom left
+var vitals: HBoxContainer              # ...health, then whatever vital() adds
+var weapons_panel: PanelContainer      # bottom right: core/combat.gd fills it
+var _status_lines: Dictionary = {}     # id -> Label
+
+
+## The game's version as it is shown ("v0.104"): project.godot's application/config/version.
+static func version_text() -> String:
+	var v := str(ProjectSettings.get_setting("application/config/version", ""))
+	return "v%s" % v if v != "" else "unversioned"
+
+
+## For script mods: a line of the status panel (top left), under the version and the mode.
+## Lines stay in the order they were first set; "" takes the line away.
+##     main.status_line("wanted", "WANTED 2 / 5", Color(1, 0.45, 0.38))
+func status_line(id: String, text: String, colour: Color = Ui.TEXT, size: int = Ui.SIZE) -> Label:
+	if status_box == null:
+		return null
+	var line: Label = _status_lines.get(id)
+	if line == null:
+		line = Ui.label("", size, colour)
+		_status_lines[id] = line
+		status_box.add_child(line)
+	line.text = text
+	line.visible = text != ""
+	line.add_theme_color_override("font_color", colour)
+	line.add_theme_font_size_override("font_size", size)
+	return line
+
+
+## For script mods: a level shown as a bar beside the health (stamina and breath are made
+## this way). Returns the bar: set its value (0 to 1) and colour, and show or hide its
+## parent, which holds the bar and its name.
+##     var bar = main.vital("FUEL", 80, 8, Color.ORANGE);  bar.value = 0.4;  bar.get_parent().show()
+func vital(title: String, wide: float, tall: float, colour: Color) -> Ui.Bar:
+	var group := HBoxContainer.new()
+	group.add_theme_constant_override("separation", 6)
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words := Ui.label(title, Ui.SMALL, Ui.DIM)
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	group.add_child(words)
+	var bar: Ui.Bar = Ui.Bar.new().setup(wide, tall, colour)
+	group.add_child(bar)
+	vitals.add_child(group)
+	vitals_panel.show()
+	return bar
+
+
 func _refresh_mode() -> void:
 	if mode_label:
-		mode_label.text = "%s\n%s" % [Modes.display_name(), str(Modes.state.get("hud", ""))]
+		mode_label.text = Modes.display_name()
+		status_line("mode_hud", str(Modes.state.get("hud", "")), Ui.TEXT, Ui.SMALL)
 	if mode_picker:
 		for i in mode_picker.item_count:
 			if mode_picker.get_item_metadata(i) == Modes.current_id:
@@ -3506,15 +3621,7 @@ func _on_mod_check(report: Dictionary) -> void:
 		lines.append("Different version: " + ", ".join(report["different"]))
 	if not report["extra"].is_empty():
 		lines.append("Only you have: " + ", ".join(report["extra"]))
-	var warning := Label.new()
-	warning.text = "\n".join(lines)
-	warning.add_theme_color_override("font_color", Color(1, 0.45, 0.35))
-	warning.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	warning.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	warning.position += Vector2(-12, 10)
-	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(warning)
+	status_line("mods", "\n".join(lines), Ui.WARN, Ui.SMALL)
 
 
 ## For script mods: a point lifted onto the ground. Its y means "this far above the ground here".

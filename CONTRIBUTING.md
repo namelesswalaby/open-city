@@ -64,7 +64,7 @@ folder documents the file format in the comment at its top:
 | `props/` | a loose physics object | `core/prop.gd` |
 | `npcs/` | a kind of pedestrian | `core/npc.gd` |
 | `hints/` | one control taught at a time: when, in what order, how often | `core/hints.gd` |
-| `controls/` | every key and pad button, the right stick's speed and dead zone | `core/controls.gd` |
+| `controls/` | every key and pad button, the right stick's speed and dead zone, what each kind of pad (Xbox, PlayStation) calls its buttons and how they are drawn, and the list of every control that F1 shows | `core/controls.gd` |
 | `figures/` | how a model's parts are coloured, swung and broken off | `core/figure.gd` |
 | `weapons/` | a weapon, fists included | `core/combat.gd` |
 | `movement/` | how a player moves on foot | `core/movement.gd` |
@@ -177,6 +177,30 @@ Put a `.gd` file in your mod's `scripts/` folder. It extends `Node` and listens 
 `Hooks.on("event_name", callable)`. `mods/example/scripts/greeter.gd` is twelve lines and
 shows it; `core/hooks.gd` lists the events.
 
+### Put something on the screen
+
+What is drawn over the game is one thing, not loose text: quiet dark panels, one family of
+sizes, one margin, colour only where it means something. `core/ui.gd` holds the look
+(`Ui.panel()`, `Ui.label()`, `Ui.Bar`, `Ui.line()`), and `core/main.gd` lays it out in one
+frame so that nothing can lie over anything else. From a script mod:
+
+- a line in the panel at the top left: `main.status_line("wanted", "WANTED 2 / 5", colour)`
+  (an empty string takes it away);
+- a bar beside the health: `var bar = main.vital("FUEL", 80, 8, colour)`, then set
+  `bar.value` (0 to 1) and show or hide `bar.get_parent()`;
+- a short message at the top: `main.toast("...")`;
+- a line with buttons drawn in it: `Ui.line("{a}  jump        [Space]  jump")`. `{name}` is a
+  pad's button, drawn as the pad in the player's hands shows it; `[Text]` is a keyboard
+  key. Hints (`hints/`) and the list of every control (`controls/`, its `"help"` part) are
+  written the same way, and a new kind of pad is a block of data in a controls file.
+
+`-- --host --ui` checks that everything stays on the screen and clear of everything else,
+and saves pictures in `.test/ui/`: look at them after changing anything here.
+
+The game's version is `config/version` in `project.godot`, shown at the top left and on
+the title screen. It is `0.` and the number of the DEVLOG's iteration: set it when the
+entry is written.
+
 ## Checking a change
 
 Everything below prints a last line that says PASS or FAIL. Logs and pictures go to
@@ -185,16 +209,16 @@ if yours is not where the scripts expect.
 
 | What | Command | Looks for |
 |---|---|---|
-| Does it load? | `godot --headless --path . -- --host --dump=8` | no `ERROR` or `Parse Error` lines |
+| Does it load? | `godot --headless --path . -- --host --dump=8` | no `ERROR` or `Parse Error` lines, and an exit code of 0 (a crash while quitting comes after everything it prints) |
 | Do host and guest agree? | `powershell -File tools/test.ps1` | `RESULT: PASS` (two copies, no windows, a scripted run, then every object's position compared) |
 | The same, several times | `powershell -File tools/test_many.ps1 -Runs 8` | `PASSED 8 of 8` (for a check that fails only now and then: each run's logs are kept in `.test/runs/`) |
 | Does a guest see what the host does? | `powershell -File tools/pair.ps1` | `WATCH: PASS` (the guest's window is photographed and measured; pictures in `.test/watch/`) |
 | Keyboard and mouse | `godot --path . -- --host --playtest` | `PLAYTEST: PASS` |
 | One part of it alone (ten seconds) | `godot --path . -- --host --playtest --only=fists` (or `--only=police`, a minute) | `PLAYTEST (fists only): PASS` |
-| The host's checks alone, no guest (under a minute) | `godot --headless --path . -- --host --autotest --dump=14` | no `CHECK FAIL` line |
+| The host's checks alone, no guest (under a minute) | `godot --headless --path . -- --host --autotest --dump=14` | no `ERROR` line, and it ends by itself. About 40 `CHECK FAIL` lines are expected here: they are the checks that need a guest, and only the two-copy test above can pass them |
 | People and cars in the distance | `godot --path . -- --host --crowd --far-only` | `CROWD: PASS`, pictures in `.test/crowd/` |
 | The map's details | `godot --headless --path . -- --host --mapaudit` (after changing a block or the map; `--mapaudit=farm` lists every case in one block) | `MAPAUDIT: PASS`: nothing stands inside a wall, in a doorway or on something else |
-| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --cardamage --carfire --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene`; `--pad` and `-- --title` need a window, so leave out `--headless`; `--title` is run without `--host`) | `FLIGHT: PASS` and so on |
+| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --cardamage --carfire --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene`; `--pad`, `--ui` and `-- --title` need a window, so leave out `--headless`; `--title` is run without `--host`) | `FLIGHT: PASS` and so on |
 | A guest flying | `powershell -File tools/flight.ps1 -Lag 150` | `RESULT: PASS` |
 | Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, has Godot import it, and runs the game, the two-copy test and the previews from there) |
 | The editor previews | `powershell -File tools/preview.ps1 -Pictures` | `RESULT: PASS` |

@@ -3,6 +3,6 @@
   "order": 100,
   "times": 2,
   "seconds": 7,
-  "text": "F1  every control        Esc  options",
-  "pad": "Back  map        Start  options        F1 on the keyboard  every control"
+  "text": "[F1]  every control        [Esc]  options",
+  "pad": "{back}  map        {start}  options, and the list of every control"
 }

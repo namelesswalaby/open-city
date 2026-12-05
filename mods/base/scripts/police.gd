@@ -63,7 +63,6 @@ var _was_at: Dictionary = {}       # peer id -> where they were a step ago (thei
 var _sent: Dictionary = {}
 var _arrest_sent: Dictionary = {}
 var _tick := 0.0
-var _label: Label
 var _held: Label
 var _busted: Label
 var _busted_until := 0
@@ -506,8 +505,7 @@ func _on_shared(key: String, value) -> void:
 	if main == null or main.get("hud") == null:
 		return
 	var own := multiplayer.get_unique_id()
-	if _label == null:
-		_label = _text(main, Vector2(12, 64), 16, Color(1, 0.5, 0.4))
+	if _held == null:
 		_held = _text(main, Vector2(0, 0), 22, Color(1.0, 0.85, 0.3))
 		_held.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)       # across the screen, its words in the middle
 		_held.offset_top = 150
@@ -519,7 +517,7 @@ func _on_shared(key: String, value) -> void:
 	match key:
 		"heat":
 			var mine := int(value.get(own, 0))
-			_label.text = "WANTED %d / 5" % mine if mine > 0 else ""
+			main.status_line("wanted", "WANTED %d / 5" % mine if mine > 0 else "", Color(1.0, 0.45, 0.38))       # (in the panel at the top left)
 			preload("res://core/hints.gd").flags["wanted"] = mine > 0       # (a situation the control hints know about)
 		"arrest":
 			var part := int(value.get(own, 0))

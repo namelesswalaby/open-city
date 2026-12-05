@@ -7315,6 +7315,158 @@ listed above that were not rerun. Options, next: tabs, mouse sensitivity, full s
 rebinding in the menu, a pad button for walking on. Then building windows, view shake and
 scorch marks, and the countryside interiors once walaby has judged the jail.
 
+## Iteration 104 (2026-12-05 15:11): the screen put in order, a version number, and each pad's own buttons
+
+Asked for by walaby while testing with others (his words are under "walaby's direction"):
+a version number at the top left, the screen tidied so it is one orderly thing and not
+floating text, and the buttons of the pad in the player's hands drawn in the control
+hints, an Xbox pad's and a PlayStation pad's (one of his testers plays with a PS5 pad).
+Also here: the results of the ten freeze runs and the tools owed from iteration 103.
+
+**What changed**
+
+- **One look for everything drawn over the game** (`core/ui.gd`): quiet dark panels with
+  round corners, three sizes of text, one margin from the screen's edges, colour only where
+  it means something (low health, wanted, a button's own colour). Nothing is loose text
+  any more.
+- **One frame, so nothing can lie over anything else** (`core/main.gd`). Top left: a
+  status panel (version, mode, the mode's own line, and lines scripts add). Top middle:
+  messages. Top right: the corner map, as before. Bottom: a stack, from the top down the
+  hint, the flying instruments, then a row with health, stamina and breath on the left and
+  the weapons on the right. Before this every piece had its own hand-set position, and
+  several met: a long hint ran through the stamina and breath bars, the F1 list ran off
+  the bottom of the screen and through the hint and the weapons, and the warning about
+  mods that differ sat on the corner map.
+- **The version** is `config/version` in `project.godot`: `0.` and the iteration, so this
+  is **v0.104**. It is the first line at the top left ("Open City  v0.104", above the
+  mode) and under the name on the title screen. `CLAUDE.md` and `CONTRIBUTING.md` say to
+  set it with each entry, and the new tool fails if it falls behind the DEVLOG.
+- **Buttons are drawn** (`core/pad_glyph.gd`), not spelled: a keyboard key as a keycap, an
+  Xbox pad's A B X Y as coloured letters, a PlayStation pad's as cross, circle, square and
+  triangle, bumpers and triggers as pills (LB RB LT RT, or L1 R1 L2 R2), the sticks, the
+  d-pad with one arm lit, and the small middle buttons by the mark printed on them. They
+  are drawn by code from a few lines of data: there is no picture file, and a new kind of
+  pad is a block in a controls file.
+- **The pad's kind is told from its name** (`core/controls.gd`, the `"pads"` part of
+  `mods/base/controls/default.json`): words to look for in the name the machine gives it,
+  and the maker's USB number. A pad that fits nothing is drawn as an Xbox pad. The options
+  menu has "Buttons shown as: the pad in use / Xbox / PlayStation", for a pad that is
+  told wrong. Godot gives every pad the same button positions, so the bindings did not
+  change: only what is drawn.
+- **Hints are written with their buttons in them**: `"[E]  get in"`, `"{y}  get in"`. All
+  16 base hints were rewritten that way. The hint is now a panel in the bottom stack.
+- **The list of every control (F1) is data and is laid out** (`core/help_view.gd`, the
+  `"help"` part of the controls file): six sections, 35 rows, three columns, in the
+  middle of the screen. It shows the device last touched and changes when the other is
+  touched. A row with no pad button keeps its key. The options menu has a button for it
+  ("Every control"), since a pad has no F1; Esc or Start puts it away. The game goes on
+  under it.
+- **Health is a bar and a number; the weapons are a row with the one in hand lifted.**
+  With keys each weapon has its number; with a pad the two bumpers stand at the ends
+  instead. Stamina and breath are bars beside the health, each with its name, shown when
+  they matter. (`hud/stamina.json` and `hud/water.json`: `bar_size` is now 80 by 8 and
+  `bar_back` a light tone, since the bars sit in a dark panel.)
+- **For script mods**: `main.status_line(id, text, colour)` puts a line in the status
+  panel (the police's WANTED line and the mods warning use it), `main.vital(title, wide,
+  tall, colour)` a bar beside the health, `Ui.line("{a}  jump")` a line with buttons in it.
+  A plain `Label` a mod adds to `main.hud` now gets the common size and a soft outline
+  without doing anything.
+- **The options menu is two columns** (sound and hints, controls and pad) and the menus
+  (options, spawn, rules) wear the same round panel in slate. It was at the height of the
+  window; it now has room.
+
+**Verified** (on the Mac, Godot 4.7.2)
+
+- Load check: 352 `DUMP` lines, no errors.
+- Two-copy test: `RESULT: PASS`, 177 checks (164 host, 13 guest), 449 objects on each
+  side, 0 frames over 60 ms on either.
+- **New tool, `-- --host --ui`** (needs a window), 14 checks, `UI: PASS`, pictures in
+  `.test/ui/`:
+  - the version is the first line at the top left and is the DEVLOG's last iteration or
+    the next;
+  - ten pad names are each taken for the right kind (Xbox Series, XInput, 360, PS5, PS4,
+    DualSense, a Sony "Wireless Controller", a Logitech taken as Xbox), and a pad that
+    says only "Wireless Controller" is known by its maker's number;
+  - no hint and no row of the list names a button a pad does not have, and every button
+    of both kinds has a drawing;
+  - **the list does not lie**: 31 of its 35 rows say which actions they speak of, and
+    every key and button they show is bound to one of them;
+  - nothing on the overlay takes a click from the game;
+  - **everything stays on the screen and clear of everything else**, with keys, an Xbox
+    pad and a PlayStation pad, with a message up, wanted, both bars showing, the flying
+    line, and each of the 16 hints in turn (the widest is 799 px of 1152);
+  - health, the weapons row and the wanted line follow the game; the hint by a car draws
+    a keycap, a triangle, or the plugged-in pad's button; the list is three columns, on
+    the screen, in all three; the options button shows it, Esc puts it away.
+- **The checks can fail.** Four things broken at once (the message put at the top left,
+  a hint naming `{xx}`, the horn's row changed to J and Y, the version set to 0.102) gave
+  six FAIL lines, each naming its cause ("Status over Toast", "base:siren: {xx}",
+  "horn: key J", "horn: button y"). And the first run of the tool failed two checks on
+  real faults: 43 containers of the new list would have taken clicks, and the list check
+  itself took the mouse's buttons for unbound keys.
+- Rerun because the overlay, the hints or the options changed under them, all PASS:
+  `--hints --pad --options --footing --swim --notes --flight --playtest`, and `-- --title`.
+- **Owed from iteration 103, all PASS on the Mac**: `--police --carfire --cardamage
+  --heavy --temper --takecar --traffic --flight --limp`.
+- **What a guest sees**: `tools/pair.ps1`, run on the Mac for the first time. The first run failed one check
+  of 89 (the fight, below: the test's own timing); with that put right, 3 runs of 3 gave
+  `WATCH: PASS`, 89 checks each. The guest's pictures (1280 by 720) show its own overlay
+  in order: version and mode, its health as a bar and a number, its weapon lifted in the row.
+- **The ten freeze runs** owed from iteration 102 (`--headless --host --autotest
+  --dump=14`, each with a time limit): 10 of 10 ended by themselves in 46 to 47 s, none
+  froze, each with 124 checks ok, 40 `CHECK FAIL` and no errors. The 40 are the checks
+  that need a guest. `CONTRIBUTING.md` said that run shows no `CHECK FAIL` line: corrected.
+
+**What went wrong on the way**
+
+1. **A crash on quitting, and walaby saw it** ("godot had an error and had to close").
+   I had hooked a small function onto Godot's input system to hear a pad being unplugged.
+   The game ran, the load check printed its 352 lines, and then Godot crashed as it shut
+   down (signal 11, in a lock, after the scripts were unloaded), which put macOS's crash
+   window on his screen. Seen first as exit code 134 on the load check. The hook is gone:
+   the pad's name is compared each time it is touched instead. **The load check now
+   also wants an exit code of 0**, not only clean lines: `CLAUDE.md` and `CONTRIBUTING.md`
+   say so.
+2. *A name used twice.* `status` was already the title screen's line. A parse error, and
+   the game then sat at a grey window until its time limit, since `main.gd` never ran.
+3. *The guest-view test failed once*: "fight: seen here with fists up, and swinging".
+   Not the overlay. The guest watched for 0.7 s for a swing that shows for 0.18 s, and a
+   fighter's blows are 0.54 to 1.46 s apart (temper, and a throw of the dice, both newer
+   than the check), so the window could fall between two blows. It now waits up to 1.5 s
+   for the swing. **Looser in time, the same in what it asks.**
+4. *My own harness*: the title tool run with `--host` fails its first two checks, because
+   alone it must start at the title screen. Run as `-- --title` it passes.
+
+**Not verified**
+
+- **No real pad of either kind has been plugged in.** What a real Xbox or PS5 pad calls
+  itself on Windows and on the Mac is taken from what such pads usually say, not seen.
+  If a tester's pad is drawn as the wrong kind, the options menu's choice puts it right,
+  and its name (it is in the `--ui` tool's output on that machine) is what the data needs.
+- A PS4 pad's small button is "Share", not "Create": it is drawn as a PS5 pad. A Switch
+  pad (A and B the other way round) is drawn as an Xbox pad.
+- Whether it is pleasing is walaby's to say: pictures were looked at by me only.
+- The overlay at a window size other than 1152 by 648 (the project stretches, so it
+  should scale, but nobody looked), on a very wide screen, and in full screen.
+- More weapons than nine: the row would grow past the vitals. More than three columns'
+  worth of list from a mod.
+- The spawn menu, the rules panel and the map still look as they did inside their panels
+  (Godot's own buttons). The crosshair is still a plus sign.
+- Nothing on Windows. The PC needs this pulled.
+- The first-run freeze of iteration 102 is still not explained: ten runs did not show it.
+
+**Where this falls short of the bar**
+
+- The best PS2-era games show a weapon as a picture and health as a meter by the map;
+  this is tidy text and bars, with no weapon pictures and no icons at all.
+- No way to size or move the overlay, and no way to switch it off for a clean picture.
+
+**Backlog**: the police tool's run-over is next (several runs on the Mac, with its
+recording). Then, from walaby today: a launcher his testers can be handed, which keeps
+the game up to date (see "Questions for walaby"). Options after that: mouse sensitivity,
+full screen, rebinding in the menu. Then building windows, view shake and scorch marks,
+and the countryside interiors once walaby has judged the jail.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -7573,8 +7725,44 @@ scorch marks, and the countryside interiors once walaby has judged the jail.
   commands" in `CLAUDE.md`. Still his alone: a release, a forced push, who can see the
   repository. The Mac's commits carry the name namelesswalaby and GitHub's no-reply
   address, not a personal one.)
+- 2026-12-05, early afternoon, testing with others: "lets get a version number in the top
+  left above sandbox, and can we clean up the UI a bit, get some xbox buttons for the
+  control display when you detect a controller. one of my testers uses a ps5 controller
+  so maybe we can get some functionality for that too? you can do the police too". And:
+  "yeah we will test the controllers just put the functionality in there for us meat
+  sacks. lets get something consistent on the ui so it looks nice and orderly and isnt
+  just floating text, something aesthtically pleasing that doesnt distract". (Iteration
+  104. **Taken as the standard for anything put on the screen from now on**: orderly, in
+  panels, quiet. His verdict on how it looks is owed.) Of the radio's second edition, of
+  which act one waits for his ear: "let me finish listening to that".
+- 2026-12-05, about 14:35: "godot had an error and had to close". (A test run of mine
+  crashed as it quit and put the crash window on his screen: iteration 104, "What went
+  wrong". Nothing of his was open.)
+- 2026-12-05, mid afternoon: "my buddy says you can make a launcher that manages the
+  latest update from the git so its easier for my testers", then "I wanna make it where
+  I can distribute the launcher that makes it easy on the user", and, told that a private
+  repository's builds cannot be fetched by a tester's machine without an account: "oh
+  well if we have to make it public we can do that". (**Wanted: a launcher he hands to
+  testers, which fetches the latest build itself; no Godot and no git on their side.**
+  Where the builds are kept is under "Questions for walaby". Nothing has been made
+  public.) Also: "if you want to dispatch agents for certain tasks you can".
 
 ## Questions for walaby
+- **The launcher: where do the builds live?** (2026-12-05) The repository is private, so
+  a tester's machine cannot fetch from it without a GitHub account that has been let in.
+  Three ways: (1) a second, public repository that holds only the builds (the launcher
+  reads its latest release; the source stays private until you choose); (2) make this
+  repository public, and put the builds on its releases; (3) keep everything private and
+  have each tester paste a GitHub token into the launcher once. My suggestion: (1) now.
+  (2) is one click later, but cannot be taken back, and the whole history should be read
+  for your name, address and folders first. Either way it needs your word that Claude may
+  upload a build each iteration: making a release is yours to say (`CLAUDE.md`). Default
+  if you say nothing: the launcher is built and tried against a folder on this machine,
+  and nothing is uploaded anywhere.
+- **The screen** (iteration 104). Is it orderly and quiet enough? Is the list of weapons
+  along the bottom wanted at all with a pad, or only the one in hand? Should the version
+  stay on the screen once there is a release, or only on the title screen? Default if you
+  say nothing: as it is.
 - **The pad** (iteration 103). Nobody has held one against it. Is the layout right (it is
   in the entry, and in F1's list)? Is looking too fast or too slow at the shipped speed?
   Should aiming with a pad get help (a soft pull towards whoever is nearest the
@@ -7855,16 +8043,22 @@ air vehicles. What a first public release also needs, none of it started:
 **From 2026-12-03 21:21 the blocks under "The bar" above come first.** What follows is the older list;
 its items are done when a block reaches them, or when a test fails.
 
--7. **Owed from iteration 103.** A real pad in walaby's hands; the tools not rerun after
-   the car's input changed (`--police --carfire --cardamage --heavy --temper --takecar
-   --traffic --flight --limp`); every tool to count its checks and fail when one did not
-   run, as `--title` does; the map and the rules panel from a pad.
+-8. **A launcher for walaby's testers** (asked for 2026-12-05): a small program he hands
+   out, which shows the version it has and the newest one, fetches the latest build and
+   starts it. Needs builds made here for Windows and the Mac, and his answer on where
+   they are kept ("Questions for walaby").
 
--6. **Owed from the Mac's setup (iteration 102).** Run the host's checks alone ten times on
-   the Mac (`--host --autotest --dump=14`, each with a time limit) to see whether the
-   freeze after "player 1 joined" comes back, and run the changed `tools/*.ps1` once on
-   Windows. Also settle whether that run should show `CHECK FAIL` lines with no guest
-   (40 here), and correct `CONTRIBUTING.md` if so.
+-7. **Owed from iterations 103 and 104.** A real pad of each kind in a tester's hands (is
+   it drawn as the right kind?); every tool to count its checks and fail when one did not
+   run, as `--title` and `--ui` do; the map and the rules panel from a pad; the spawn
+   menu, the rules panel and the map in the new look; the overlay at other window sizes.
+   (Done in 104: the tools not rerun after the car's input changed all pass.)
+
+-6. **Owed from the Mac's setup (iteration 102).** Run the changed `tools/*.ps1` once on
+   Windows. The police tool's run-over (iteration 101): several runs on the Mac with its
+   recording. (Done in 104: ten runs of the host's checks alone, none froze; the first-run
+   freeze is still unexplained. `CONTRIBUTING.md` now says the 40 `CHECK FAIL` lines of
+   that run are expected.)
 
 -5. **From the first two-player evening (2026-12-04), after iteration 87, in this order.**
    (0) Owed first: why an arrival now has 60 to 160 ms frames (`--arrive` fails; see

@@ -275,7 +275,10 @@ func watch(m: Node) -> void:
 				var guard_seen := false
 				var swing_seen := false
 				var t := 0.0
-				while t < 0.7 and them != null and is_instance_valid(them):       # (the host moves on 2.2 s after it spoke)
+				# At least 0.7 s, and up to 1.5 s for a swing: blows come 0.54 to 1.46 s apart (the
+				# fighter's temper and a throw of the dice), and a swing shows for 0.18 s, so 0.7 s
+				# alone could fall between two blows. (The host moves on 2 s after it spoke.)
+				while (t < 0.7 or (t < 1.5 and not swing_seen)) and them != null and is_instance_valid(them):
 					await get_tree().process_frame
 					t += get_process_delta_time()
 					guard_seen = guard_seen or (them.guard and them.figure.pose == "guard")

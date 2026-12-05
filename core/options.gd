@@ -17,12 +17,16 @@ extends PanelContainer
 ## controls file's, 0.25 to 2.5), "pad_dead" (the stick's dead zone, also a multiplier,
 ## 0.5 to 3) and "pad_invert" (up and down swapped). See core/controls.gd.
 ##
+## "pad_kind" is which pad's buttons the hints and the list of controls draw: "" for
+## whatever pad is in the hand, or a kind from the controls files ("xbox", "playstation").
+##
 ## And how running works: "run_toggle" off, the run key is held; on, a press switches
 ## running on and another switches it off (it also drops when you stand still).
 ##
 ## A sound joins in by playing on a bus made with Options.bus(): anything else that
 ## makes a sound, a mod included, picks one of the names "Cars", "Effects", "Voices".
 
+const Controls := preload("res://core/controls.gd")
 const LEAST := -41.0
 const MOST := 6.0
 const PATH := "user://options.cfg"
@@ -38,6 +42,7 @@ static var hints_seen: Dictionary = {}   # hint id -> times shown on this machin
 static var pad_look := 1.0               # right stick turn speed, times the controls file's
 static var pad_dead := 1.0               # right stick dead zone, times the controls file's
 static var pad_invert := false           # push up to look down
+static var pad_kind := ""                # draw this kind of pad's buttons ("" = the pad in use)
 static var run_toggle := false           # the run key switches running on and off instead of being held
 static var writes := 0                   # times the file was written (for tests)
 static var _buses: Dictionary = {}       # bus name -> [group, the level it has with the group at 0]
@@ -48,6 +53,8 @@ var _hints_box: CheckBox
 var _pad_sliders: Dictionary = {}         # "look" / "dead" -> [slider, readout]
 var _invert_box: CheckBox
 var _run_box: CheckBox
+var _kind_pick: OptionButton
+var show_help: Callable                  # called when "Every control" is pressed
 var closed: Callable                     # called when Resume is pressed
 var leave: Callable                      # called when "Leave to the title screen" is pressed
 
@@ -60,6 +67,7 @@ static func start(use_file: bool) -> void:
 	pad_look = 1.0
 	pad_dead = 1.0
 	pad_invert = false
+	pad_kind = ""
 	run_toggle = false
 	keep = use_file
 	if use_file:
@@ -74,7 +82,9 @@ static func start(use_file: bool) -> void:
 			pad_look = clampf(float(file.get_value("pad", "look", 1.0)), 0.25, 2.5)
 			pad_dead = clampf(float(file.get_value("pad", "dead", 1.0)), 0.5, 3.0)
 			pad_invert = bool(file.get_value("pad", "invert", false))
+			pad_kind = str(file.get_value("pad", "kind", ""))
 			run_toggle = bool(file.get_value("controls", "run_toggle", false))
+	Controls.kind_forced = pad_kind
 	bus("Effects", "effects", 0.0)
 	bus("Voices", "voices", 0.0)
 	_apply()
@@ -120,6 +130,7 @@ static func save() -> void:
 	file.set_value("pad", "look", pad_look)
 	file.set_value("pad", "dead", pad_dead)
 	file.set_value("pad", "invert", pad_invert)
+	file.set_value("pad", "kind", pad_kind)
 	file.set_value("controls", "run_toggle", run_toggle)
 	file.save(path)
 	writes += 1
@@ -160,6 +171,14 @@ static func set_pad(key: String, v: float, write: bool = true) -> void:
 		save()
 
 
+## Which pad's buttons to draw: "" for the one in use, or a kind the controls files know.
+static func set_pad_kind(k: String, write: bool = true) -> void:
+	pad_kind = k if Controls.pads.has(k) else ""
+	Controls.kind_forced = pad_kind
+	if write:
+		save()
+
+
 static func set_run_toggle(on: bool, write: bool = true) -> void:
 	run_toggle = on
 	if write:
@@ -178,16 +197,23 @@ func _ready() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		pad.add_theme_constant_override("margin_" + side, 14)
 	add_child(pad)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 8)
-	pad.add_child(list)
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 8)
+	pad.add_child(all)
 	var heading := Label.new()
 	heading.text = "OPTIONS"
-	list.add_child(heading)
+	all.add_child(heading)
 	var note := Label.new()
 	note.text = "This machine's own settings. They are remembered."
 	note.add_theme_font_size_override("font_size", 12)
-	list.add_child(note)
+	all.add_child(note)
+	# Two columns: sound and hints on the left, the controls and the pad on the right.
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 28)
+	all.add_child(columns)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	columns.add_child(list)
 	_section(list, "SOUND")
 	for row_def in ROWS:
 		var group: String = row_def[0]
@@ -214,16 +240,7 @@ func _ready() -> void:
 		slider.value_changed.connect(func(v: float):
 			set_value(group, v)
 			readout.text = text_of(v))
-	_section(list, "CONTROLS")
-	_run_box = CheckBox.new()
-	_run_box.text = "Run: one press switches it on, another off (instead of holding)"
-	_run_box.focus_mode = Control.FOCUS_ALL
-	_run_box.toggled.connect(func(on: bool): set_run_toggle(on))
-	list.add_child(_run_box)
-	var auto := Label.new()
-	auto.text = "N walks on by itself; forward or back stops it. With the run switch on, it runs."
-	auto.add_theme_font_size_override("font_size", 12)
-	list.add_child(auto)
+	_section(list, "HINTS")
 	var hint_row := HBoxContainer.new()
 	list.add_child(hint_row)
 	_hints_box = CheckBox.new()
@@ -238,6 +255,27 @@ func _ready() -> void:
 		set_hints(true, true)
 		refresh())
 	hint_row.add_child(again)
+	var every := Button.new()
+	every.text = "Every control (F1)"
+	every.focus_mode = Control.FOCUS_ALL
+	every.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	every.pressed.connect(func():
+		if show_help.is_valid():
+			show_help.call())
+	list.add_child(every)
+	list = VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	columns.add_child(list)
+	_section(list, "CONTROLS")
+	_run_box = CheckBox.new()
+	_run_box.text = "Run: one press switches it on, another off (instead of holding)"
+	_run_box.focus_mode = Control.FOCUS_ALL
+	_run_box.toggled.connect(func(on: bool): set_run_toggle(on))
+	list.add_child(_run_box)
+	var auto := Label.new()
+	auto.text = "N walks on by itself; forward or back stops it. With the run switch on, it runs."
+	auto.add_theme_font_size_override("font_size", 12)
+	list.add_child(auto)
 	_section(list, "PAD")
 	for pad_def in [["look", "Look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0]]:
 		var key: String = pad_def[0]
@@ -268,10 +306,22 @@ func _ready() -> void:
 	_invert_box.focus_mode = Control.FOCUS_ALL
 	_invert_box.toggled.connect(func(on: bool): set_pad("invert", 1.0 if on else 0.0))
 	list.add_child(_invert_box)
-	var f1 := Label.new()
-	f1.text = "F1 in the game lists every control."
-	f1.add_theme_font_size_override("font_size", 12)
-	list.add_child(f1)
+	var kind_row := HBoxContainer.new()
+	list.add_child(kind_row)
+	var kind_label := Label.new()
+	kind_label.text = "Buttons shown as"
+	kind_label.custom_minimum_size.x = LABEL_WIDE
+	kind_row.add_child(kind_label)
+	_kind_pick = OptionButton.new()
+	_kind_pick.focus_mode = Control.FOCUS_ALL
+	_kind_pick.add_item("The pad in use")
+	_kind_pick.set_item_metadata(0, "")
+	for k in Controls.kinds():
+		_kind_pick.add_item(str(Controls.pads[k].get("name", k)))
+		_kind_pick.set_item_metadata(_kind_pick.item_count - 1, k)
+	_kind_pick.item_selected.connect(func(i: int): set_pad_kind(str(_kind_pick.get_item_metadata(i))))
+	kind_row.add_child(_kind_pick)
+	list = all
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	list.add_child(buttons)
@@ -284,6 +334,7 @@ func _ready() -> void:
 		set_pad("look", 1.0)
 		set_pad("dead", 1.0)
 		set_pad("invert", 0.0)
+		set_pad_kind("")
 		set_run_toggle(false)
 		refresh())
 	buttons.add_child(reset)
@@ -336,6 +387,10 @@ func refresh() -> void:
 		_invert_box.set_pressed_no_signal(pad_invert)
 	if _run_box != null:
 		_run_box.set_pressed_no_signal(run_toggle)
+	if _kind_pick != null:
+		for i in _kind_pick.item_count:
+			if str(_kind_pick.get_item_metadata(i)) == pad_kind:
+				_kind_pick.select(i)
 
 
 func _process(_delta: float) -> void:

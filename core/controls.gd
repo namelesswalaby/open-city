@@ -23,6 +23,26 @@ extends RefCounted
 ##
 ## The look speed and the dead zone of the sticks can also be set in the options menu
 ## (core/options.gd keeps them as "pad_look" and "pad_dead", multipliers on these numbers).
+##
+## The same files say what each kind of pad calls its buttons and how they are drawn:
+##     "pads": { "playstation": { "name": "PlayStation", "order": 20,
+##                 "match": ["ps5", "dualsense", "sony"], "vendors": [1356],
+##                 "glyphs": { "a": { "draw": "shape", "shape": "cross", "color": "#7c9ef0", "say": "Cross" },
+##                             "rt": { "draw": "pill", "text": "R2" } } } }
+##   match, vendors   a pad is of this kind if its name (as the machine gives it, any case)
+##                    holds one of the words, or its maker's USB number is one of these
+##   default          true on the kind used for a pad that fits none
+##   glyphs           for each button's name above (and lt rt for the triggers), what
+##                    core/pad_glyph.gd draws; "say" is its name in words
+## and the list of every control that F1 shows (core/help_view.gd):
+##     "help": { "car": { "order": 40, "title": "In a car", "rows": [
+##                 { "what": "horn", "keys": "[H]", "pad": "{b}", "actions": ["horn"] } ] } }
+##   keys, pad    a line with buttons in it: [Text] is a keyboard key, {name} a pad's button
+##                (a b x y lb rb lt rt back start l3 r3 up down left right, and ls rs for
+##                the sticks, dpad for the whole d-pad). Hints (core/hints.gd) are written the same way.
+##   actions      (optional) the actions the row speaks of: a tool checks that every key
+##                and button the row shows really is bound to one of them
+## A later mod's pad or help section of the same name replaces the earlier one whole.
 
 const BUTTONS := {
 	"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,
@@ -44,6 +64,25 @@ static var pad := false                 # the last thing this machine's player t
 static var look: Dictionary = LOOK.duplicate()
 static var bound: Dictionary = {}       # action -> its definition as read (for tests and the help list)
 static var problems: Array = []         # names in the files that mean nothing (for the load check)
+static var pads: Dictionary = {}        # kind of pad -> what the files say of it
+static var help: Dictionary = {}        # section -> its title and rows, for the list of every control
+static var kind := ""                   # the kind of the pad last touched ("" until one is)
+static var kind_forced := ""            # from the options: draw this kind's buttons whatever is plugged in
+static var _kinds: Dictionary = {}      # device number -> [its name, its kind] (worked out once for each name)
+
+## Buttons every kind of pad draws the same way, unless its file says otherwise.
+const GENERIC := {
+	"ls": {"draw": "stick", "text": "L", "say": "Left stick"},
+	"rs": {"draw": "stick", "text": "R", "say": "Right stick"},
+	"l3": {"draw": "stick", "text": "L", "press": true, "say": "Left stick pressed in"},
+	"r3": {"draw": "stick", "text": "R", "press": true, "say": "Right stick pressed in"},
+	"dpad": {"draw": "dpad", "arm": "", "say": "D-pad"},
+	"up": {"draw": "dpad", "arm": "up", "say": "D-pad up"},
+	"down": {"draw": "dpad", "arm": "down", "say": "D-pad down"},
+	"left": {"draw": "dpad", "arm": "left", "say": "D-pad left"},
+	"right": {"draw": "dpad", "arm": "right", "say": "D-pad right"},
+}
+const TOKENS := ["a", "b", "x", "y", "back", "start", "guide", "l3", "r3", "lb", "rb", "lt", "rt", "up", "down", "left", "right", "ls", "rs", "dpad"]
 
 
 ## Make every action in the files. An action that already exists (Godot's own ui_accept
@@ -53,8 +92,15 @@ static func setup(files: Dictionary) -> void:
 	var trigger_dead := 0.35
 	look = LOOK.duplicate()
 	problems = []
+	pads = {}
+	help = {}
 	for id in files:              # (in the order the mods were loaded: Mods.data keeps it)
 		var f: Dictionary = files[id]
+		for part in [["pads", pads], ["help", help]]:
+			if f.get(part[0]) is Dictionary:
+				for key in f[part[0]]:
+					if f[part[0]][key] is Dictionary:
+						part[1][key] = f[part[0]][key]
 		var acts = f.get("actions", {})
 		if acts is Dictionary:
 			for a in acts:
@@ -113,8 +159,10 @@ static func _add(action: String, ev: InputEvent) -> void:
 static func note(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed:
 		pad = true
+		_touched(event.device)
 	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
 		pad = true
+		_touched(event.device)
 	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
 		pad = false
 	elif event is InputEventMouseMotion and event.relative.length() > 4.0:
@@ -137,4 +185,106 @@ static func look_step(delta: float, speed_scale: float = 1.0, dead_scale: float 
 	var out := v / push * amount * float(look.get("speed", 3.2)) * speed_scale * delta
 	if bool(look.get("invert_y", false)):
 		out.y = -out.y
+	return out
+
+
+
+# --- kinds of pad, and lines with buttons drawn in them ---
+
+static func _touched(device: int) -> void:
+	var joy_name := Input.get_joy_name(device)       # (a pad unplugged and another put in its place may be another kind)
+	if not _kinds.has(device) or _kinds[device][0] != joy_name:
+		_kinds[device] = [joy_name, kind_for(joy_name, Input.get_joy_info(device))]
+	kind = _kinds[device][1]
+
+
+## The kinds in the files, the order they are tried in.
+static func kinds() -> Array:
+	var out: Array = pads.keys()
+	out.sort_custom(func(a, b): return float(pads[a].get("order", 50)) < float(pads[b].get("order", 50)) or (float(pads[a].get("order", 50)) == float(pads[b].get("order", 50)) and str(a) < str(b)))
+	return out
+
+
+## Which kind a pad is, from the name the machine gives it and what else it says of it.
+static func kind_for(joy_name: String, info: Dictionary = {}) -> String:
+	var said := (joy_name + " " + str(info.get("raw_name", ""))).to_lower()
+	var maker = info.get("vendor_id", 0)
+	var vendor: int = int(maker) if (maker is int or maker is float) else str(maker).to_int()
+	var fallback := ""
+	for k in kinds():
+		var def: Dictionary = pads[k]
+		if fallback == "" or (bool(def.get("default", false)) and not bool(pads[fallback].get("default", false))):
+			fallback = k
+		if vendor != 0:
+			for v in def.get("vendors", []):
+				if int(v) == vendor:
+					return k
+		for word in def.get("match", []):
+			if str(word) != "" and said.contains(str(word).to_lower()):
+				return k
+	return fallback
+
+
+## The kind whose buttons are drawn now: the options' choice, else the pad last touched,
+## else the kind used when nothing is known.
+static func kind_now() -> String:
+	if pads.has(kind_forced):
+		return kind_forced
+	if pads.has(kind):
+		return kind
+	return kind_for("")
+
+
+## What to draw for one of a pad's buttons (core/pad_glyph.gd). `k` is a kind ("" = the one in use).
+static func glyph(token: String, k: String = "") -> Dictionary:
+	var which := k if pads.has(k) else kind_now()
+	var own = (pads.get(which, {}) as Dictionary).get("glyphs", {})
+	if own is Dictionary and own.get(token) is Dictionary:
+		return own[token]
+	if GENERIC.has(token):
+		return GENERIC[token]
+	return {"draw": "pill", "text": token.to_upper()}
+
+
+## A line cut into its pieces: ["text", words], ["pad", a button's name], ["key", a key's name].
+static func pieces(markup: String) -> Array:
+	var out: Array = []
+	var words := ""
+	var i := 0
+	while i < markup.length():
+		var c := markup[i]
+		var close := "}" if c == "{" else ("]" if c == "[" else "")
+		var end := markup.find(close, i + 1) if close != "" else -1
+		if end > i + 1:
+			if words != "":
+				out.append(["text", words])
+				words = ""
+			out.append(["pad" if c == "{" else "key", markup.substr(i + 1, end - i - 1)])
+			i = end + 1
+		else:
+			words += c
+			i += 1
+	if words != "":
+		out.append(["text", words])
+	return out
+
+
+## The same line as plain words: a key by its name, a pad's button by what that pad calls it.
+static func plain(markup: String, k: String = "") -> String:
+	var out := ""
+	for piece in pieces(markup):
+		if piece[0] == "pad":
+			var g := glyph(str(piece[1]), k)
+			out += str(g.get("say", g.get("text", str(piece[1]).to_upper())))
+		else:
+			out += str(piece[1])
+	return out
+
+
+## Pad buttons a line names that no pad has (a slip of the pen in a hint or the list).
+static func odd_tokens(markup: String) -> Array:
+	var out: Array = []
+	for piece in pieces(markup):
+		if piece[0] == "pad" and not TOKENS.has(str(piece[1])):
+			out.append(str(piece[1]))
 	return out

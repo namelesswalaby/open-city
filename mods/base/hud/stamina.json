@@ -2,6 +2,6 @@
   "bar": "#ffd866",
   "bar_low": "#ff8a3d",
   "low_at": 0.25,
-  "bar_back": "#00000080",
-  "bar_size": [150, 8]
+  "bar_back": "#ffffff24",
+  "bar_size": [80, 8]
 }

@@ -41,5 +41,92 @@
     "ui_cancel":   { "buttons": ["b"] }
   },
   "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false },
-  "trigger": 0.35
+  "trigger": 0.35,
+  "pads": {
+    "xbox": {
+      "name": "Xbox", "order": 10, "default": true,
+      "match": ["xbox", "x-box", "xinput", "microsoft"],
+      "vendors": [1118],
+      "glyphs": {
+        "a": { "draw": "face", "text": "A", "color": "#7ed957" },
+        "b": { "draw": "face", "text": "B", "color": "#ff6b5e" },
+        "x": { "draw": "face", "text": "X", "color": "#5aa9ff" },
+        "y": { "draw": "face", "text": "Y", "color": "#ffd24a" },
+        "lb": { "draw": "pill", "text": "LB" },
+        "rb": { "draw": "pill", "text": "RB" },
+        "lt": { "draw": "pill", "text": "LT" },
+        "rt": { "draw": "pill", "text": "RT" },
+        "start": { "draw": "lines", "say": "Menu" },
+        "back": { "draw": "squares", "say": "View" }
+      }
+    },
+    "playstation": {
+      "name": "PlayStation", "order": 20,
+      "match": ["playstation", "ps5", "ps4", "ps3", "dualsense", "dualshock", "sony"],
+      "vendors": [1356],
+      "glyphs": {
+        "a": { "draw": "shape", "shape": "cross", "color": "#7c9ef0", "say": "Cross" },
+        "b": { "draw": "shape", "shape": "circle", "color": "#f0606a", "say": "Circle" },
+        "x": { "draw": "shape", "shape": "square", "color": "#e69ad6", "say": "Square" },
+        "y": { "draw": "shape", "shape": "triangle", "color": "#5fd6a8", "say": "Triangle" },
+        "lb": { "draw": "pill", "text": "L1" },
+        "rb": { "draw": "pill", "text": "R1" },
+        "lt": { "draw": "pill", "text": "L2" },
+        "rt": { "draw": "pill", "text": "R2" },
+        "l3": { "draw": "pill", "text": "L3" },
+        "r3": { "draw": "pill", "text": "R3" },
+        "start": { "draw": "lines", "say": "Options" },
+        "back": { "draw": "pill", "text": "Create" }
+      }
+    }
+  },
+  "help": {
+    "foot": { "order": 10, "title": "On foot", "rows": [
+      { "what": "move", "keys": "[W] [A] [S] [D]", "pad": "{ls}", "actions": ["move_fwd", "move_left", "move_back", "move_right"] },
+      { "what": "look", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },
+      { "what": "run", "keys": "[Shift]", "pad": "{x} or {l3}", "actions": ["sprint"] },
+      { "what": "jump, climb", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] },
+      { "what": "crouch, dive", "keys": "[C]", "pad": "{b}", "actions": ["crouch"] },
+      { "what": "walk on by itself", "keys": "[N]", "actions": ["auto_move"] },
+      { "what": "get in, get out", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "camera", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
+    ] },
+    "hands": { "order": 20, "title": "Hands and weapons", "rows": [
+      { "what": "punch, fire, pick up", "keys": "[Left mouse]", "pad": "{rt}", "actions": ["fire"] },
+      { "what": "guard, freeze a thing", "keys": "[Right mouse]", "pad": "{lt}", "actions": ["aim"] },
+      { "what": "push, pull a thing", "keys": "[Wheel]" },
+      { "what": "bare hands", "keys": "[1]" },
+      { "what": "weapons", "keys": "[2] to [9]", "pad": "{lb} {rb}", "actions": ["weapon_prev", "weapon_next"] }
+    ] },
+    "build": { "order": 30, "title": "Building", "rows": [
+      { "what": "spawn menu", "keys": "[Q]", "pad": "{up}", "actions": ["menu"] },
+      { "what": "weld two things", "keys": "[F]", "pad": "{right}", "actions": ["weld"] },
+      { "what": "unweld", "keys": "[G]", "actions": ["unweld"] },
+      { "what": "undo the last spawn", "keys": "[Z]", "pad": "{left}", "actions": ["undo"] },
+      { "what": "delete", "keys": "[X]", "pad": "{down}", "actions": ["remove"] }
+    ] },
+    "car": { "order": 40, "title": "In a car", "rows": [
+      { "what": "drive", "keys": "[W]", "pad": "{rt}", "actions": ["drive_fwd"] },
+      { "what": "brake, reverse", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
+      { "what": "steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
+      { "what": "handbrake", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] },
+      { "what": "horn", "keys": "[H]", "pad": "{b}", "actions": ["horn"] },
+      { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },
+      { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] },
+      { "what": "radio volume", "keys": "[Up] [Down]" },
+      { "what": "the driver's eyes", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
+    ] },
+    "aircraft": { "order": 50, "title": "In an aircraft", "rows": [
+      { "what": "throttle", "keys": "[W]", "pad": "{rt}", "actions": ["drive_fwd"] },
+      { "what": "wheel brakes", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
+      { "what": "roll, steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
+      { "what": "nose up, nose down", "keys": "[Down] [Up]", "pad": "{ls}", "actions": ["pitch_up", "pitch_down"] }
+    ] },
+    "any": { "order": 60, "title": "Anywhere", "rows": [
+      { "what": "map", "keys": "[M]", "pad": "{back}", "actions": ["map"] },
+      { "what": "rules of the game", "keys": "[R]", "actions": ["rules"] },
+      { "what": "options", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
+      { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control" }
+    ] }
+  }
 }

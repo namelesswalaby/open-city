@@ -3,6 +3,6 @@
   "order": 30,
   "times": 2,
   "seconds": 7,
-  "text": "WASD  swim        C  dive        Space at the bank  climb out",
-  "pad": "Left stick  swim        B  dive        A at the bank  climb out"
+  "text": "[W] [A] [S] [D]  swim        [C]  dive        [Space]  at the bank: climb out",
+  "pad": "{ls}  swim        {b}  dive        {a}  at the bank: climb out"
 }

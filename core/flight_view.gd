@@ -1,12 +1,13 @@
 extends Control
 ## The flying instruments: shown for this machine's own player while they are at the
 ## controls of an aircraft (a vehicle whose file has "flight"; see core/vehicle.gd). One
-## line at the bottom of the screen: airspeed, height above the ground, climb, throttle,
-## and a warning when the wing is close to letting go or has let go.
+## line in the stack at the bottom of the screen, just above the health and the weapons:
+## airspeed, height above the ground, climb, throttle, and a warning when the wing is
+## close to letting go or has let go.
 ##
 ## The settings are a data file, hud/flight.json in a mod. A later mod's file of the same
 ## name replaces an earlier one's:
-##     { "units": "m/s", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#00000080", "font_size": 16, "warn_at": 1.15 }
+##     { "units": "m/s", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#0d0f1499", "font_size": 15, "warn_at": 1.15 }
 ##   units     "m/s", "km/h" or "knots" for the airspeed (height is always metres)
 ##   text      the readout's colour     warn, stall   its colour when slow, and when stalled
 ##   back      what is behind it        warn_at       "slow" is under this many times the stall speed, off the ground
@@ -15,7 +16,8 @@ extends Control
 ##     flight_view.showing   is the readout up?           flight_view.line   the words on it
 ##     flight_view.state     "" (fine), "slow" or "stall"
 
-const DEFAULTS := {"units": "m/s", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#00000080", "font_size": 16, "warn_at": 1.15}
+const DEFAULTS := {"units": "m/s", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#0d0f1499", "font_size": 15, "warn_at": 1.15}
+const Ui := preload("res://core/ui.gd")
 const PER := {"m/s": 1.0, "km/h": 3.6, "knots": 1.944}
 
 var main: Node
@@ -23,6 +25,8 @@ var conf: Dictionary = DEFAULTS.duplicate()
 var showing := false
 var line := ""
 var state := ""
+var _panel: PanelContainer
+var _words: Label
 
 
 func setup(m: Node) -> void:
@@ -33,10 +37,15 @@ func setup(m: Node) -> void:
 		if str(id).get_slice(":", 1) == "flight":
 			conf = DEFAULTS.duplicate()
 			conf.merge(found[id], true)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.hud.add_child(self)
-	main.hud.move_child(self, 0)       # under the words on the screen
+	_panel = Ui.place(Ui.panel(14, 6, Color.from_string(str(conf["back"]), Ui.BACK)), Ui.MID, Ui.END)
+	_panel.name = "Flight"
+	_words = Ui.label("", int(conf["font_size"]))
+	_panel.add_child(_words)
+	_panel.hide()
+	main.bottom.add_child(_panel)
+	main.bottom.move_child(_panel, main.bottom.get_child_count() - 2)      # just above the bottom row
 
 
 func _process(_delta: float) -> void:
@@ -47,7 +56,7 @@ func _process(_delta: float) -> void:
 			showing = false
 			line = ""
 			state = ""
-			queue_redraw()
+			_panel.hide()
 		return
 	# What this machine knows: on the host, and on a guest flying its own aircraft, the
 	# flight sums themselves; on a guest whose aircraft the host moves, the speed it is told.
@@ -75,16 +84,6 @@ func _process(_delta: float) -> void:
 		showing = true
 		line = words
 		state = now
-		queue_redraw()
-
-
-func _draw() -> void:
-	if not showing:
-		return
-	var font := get_theme_default_font()
-	var px := int(conf["font_size"])
-	var wide := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var at := Vector2((size.x - wide) * 0.5, size.y - 128.0)
-	draw_rect(Rect2(at - Vector2(10, px + 4), Vector2(wide + 20, px + 14)), Color.from_string(str(conf["back"]), Color(0, 0, 0, 0.5)))
-	var key := "stall" if state == "stall" else ("warn" if state == "slow" else "text")
-	draw_string(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color.from_string(str(conf[key]), Color.WHITE))
+		_words.text = line
+		_words.add_theme_color_override("font_color", Color.from_string(str(conf["stall" if state == "stall" else ("warn" if state == "slow" else "text")]), Color.WHITE))
+		_panel.show()

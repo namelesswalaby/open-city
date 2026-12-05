@@ -58,7 +58,8 @@ physics toybox. Read these first, in this order:
 - Do not edit `core/` or `mods/` while a test run is in flight.
 - Run the load check on its own after every script change, before anything long:
   `godot --headless --path . -- --host --dump=8` must print 352 `DUMP` lines and no
-  `ERROR` or `Parse Error`.
+  `ERROR` or `Parse Error`, and exit with code 0 (a crash while quitting prints nothing
+  wrong before it, and puts a crash window on the owner's screen).
 - Files changed while the editor is open make it ask to reload. That is expected.
 - Treat the owner's name, mail address and folders as private: never in a request to an
   outside service, never in a file that will be published (`tools/fresh.ps1` checks).
@@ -89,6 +90,8 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 - New entries go just above the line `## walaby's direction (2026-12-02, before bed, and while watching)`.
 - The heading carries the date **and the time, read from the clock** when the entry is
   written (`## Iteration N (YYYY-MM-DD HH:MM): title`). Never a made-up time.
+- The game's version (`config/version` in `project.godot`, shown on the screen) is `0.N`
+  for iteration N: set it with the entry. `-- --host --ui` fails if it falls behind.
 - When the owner says something that steers the project, quote it under "walaby's
   direction" with the date. When something needs his decision, put it under "Questions
   for walaby" with the default that will be taken if he says nothing.

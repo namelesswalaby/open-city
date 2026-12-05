@@ -13,7 +13,7 @@ const Hints := preload("res://core/hints.gd")
 const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_water", "near_loose", "carrying", "armed", "bare_hands", "wanted"]
 
 var main: Node
-var hints: Label
+var hints: Control                # main.hints (core/hints.gd)
 var failed := 0
 var dir := ""
 

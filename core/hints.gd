@@ -1,6 +1,8 @@
-extends Label
+extends PanelContainer
 ## Controls taught a few at a time: one short line at the bottom of the screen when a
 ## thing first becomes possible, in place of every control at once. F1 shows them all.
+## The line's keys are drawn as keycaps and a pad's buttons as that pad shows them
+## (core/ui.gd, core/pad_glyph.gd): "[E]  get in", "{y}  get in".
 ##
 ## A hint is a file in a mod's hints/ folder:
 ##     { "when": "near_car", "order": 20, "times": 3, "seconds": 6, "text": "E  get in" }
@@ -9,8 +11,10 @@ extends Label
 ##   times     how many times it is ever shown on this machine (it is remembered); and
 ##             never twice in a row: only again when the situation has ended and come back
 ##   seconds   how long it stays up
+##   text      the line: [Text] is a keyboard key, the rest is words
 ##   pad       (optional) the same line for someone playing with a pad, shown instead of
-##             "text" while the pad is what they last touched (core/controls.gd)
+##             "text" while the pad is what they last touched: {a} {rt} {ls} and so on are
+##             its buttons (core/controls.gd has the names)
 ## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft,
 ## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands.
 ## A script adds its own by setting a flag: Hints.flags["wanted"] = true (the police do).
@@ -20,6 +24,7 @@ extends Label
 
 const Options := preload("res://core/options.gd")
 const Controls := preload("res://core/controls.gd")
+const Ui := preload("res://core/ui.gd")
 const GAP := 2.5                 # seconds with nothing up between two hints
 const FIRST := 3.0               # seconds into a game before the first
 
@@ -27,6 +32,9 @@ static var flags: Dictionary = {}       # situation -> true, set by scripts
 
 var main: Node
 var showing := ""                # the hint that is up, "" for none
+var text := ""                   # its line as plain words (a button by its name on the pad in use)
+var _drawn := ""                 # the line and device the row was last built for
+var _row: Control
 var shown_log: Array = []        # every hint shown this run, in order (for tests)
 var _hints: Array = []           # [id, def], lowest order first
 var _until := 0.0
@@ -41,18 +49,30 @@ func setup(m: Node) -> void:
 	for id in all:
 		_hints.append([id, all[id]])
 	_hints.sort_custom(func(a, b): return float(a[1].get("order", 50)) < float(b[1].get("order", 50)) or (float(a[1].get("order", 50)) == float(b[1].get("order", 50)) and a[0] < b[0]))
-	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	offset_top = -112
-	offset_bottom = -82
-	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name = "Hint"
+	add_theme_stylebox_override("panel", Ui.box(14, 6))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_font_size_override("font_size", 19)
-	add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
-	add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	add_theme_constant_override("outline_size", 6)
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	modulate.a = 0.0
+	hide()
 	_quiet_until = FIRST
-	main.hud.add_child(self)
+	main.bottom.add_child(self)
+	main.bottom.move_child(self, 0)        # the top of the stack along the bottom of the screen
+
+
+## Put a hint's line on the panel, for the device in use (again when that changes).
+func _write(def: Dictionary) -> void:
+	var markup := line_of(def)
+	var key := "%s|%s" % [markup, Controls.kind_now() if Controls.pad else "keys"]
+	if key == _drawn:
+		return
+	_drawn = key
+	text = Controls.plain(markup)
+	if _row != null:
+		remove_child(_row)
+		_row.queue_free()
+	_row = Ui.line(markup)
+	add_child(_row)
 
 
 ## Which situations hold for this machine's player right now.
@@ -97,12 +117,13 @@ func situations() -> Dictionary:
 
 func _process(delta: float) -> void:
 	modulate.a = move_toward(modulate.a, 1.0 if showing != "" else 0.0, delta * 4.0)
+	visible = modulate.a > 0.01
 	_tick -= delta
 	if _tick > 0.0:
 		return
 	_tick = 0.2
 	var now := Time.get_ticks_msec() / 1000.0 - _started
-	if not main.in_game or not Options.hints_on or Net.ui_open:
+	if not main.in_game or not Options.hints_on or Net.ui_open or main.help.visible:      # (the list says it all)
 		showing = ""
 		return
 	var holds := situations()
@@ -111,7 +132,7 @@ func _process(delta: float) -> void:
 			_spent.erase(id)
 	if showing != "":
 		var def: Dictionary = _def(showing)
-		text = line_of(def)             # (the player may have put the pad down, or picked it up)
+		_write(def)                     # (the player may have put the pad down, or picked it up)
 		if now >= _until or not holds.has(str(def.get("when", "always"))):
 			showing = ""
 			_quiet_until = now + GAP
@@ -123,7 +144,7 @@ func _process(delta: float) -> void:
 		if holds.has(str(def.get("when", "always"))) and not _spent.has(pair[0]) and int(Options.hints_seen.get(pair[0], 0)) < int(def.get("times", 2)):
 			showing = pair[0]
 			_spent[pair[0]] = true
-			text = line_of(def)
+			_write(def)
 			_until = now + float(def.get("seconds", 7.0))
 			shown_log.append(pair[0])
 			Options.hint_shown(pair[0])
@@ -140,7 +161,7 @@ func begin() -> void:
 	_spent.clear()
 
 
-## A hint's words for the device in use.
+## A hint's line (with its buttons still as names in brackets) for the device in use.
 static func line_of(def: Dictionary) -> String:
 	if Controls.pad and def.has("pad"):
 		return str(def["pad"])

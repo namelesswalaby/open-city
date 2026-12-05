@@ -3,6 +3,6 @@
   "order": 30,
   "times": 3,
   "seconds": 10,
-  "text": "W  throttle        Down arrow  nose up        Up arrow  nose down        A D  roll and steer        S  wheel brakes",
-  "pad": "RT  throttle        Left stick  back for nose up, forward for nose down, sideways to roll        LT  wheel brakes"
+  "text": "[W]  throttle        [Down]  nose up        [Up]  nose down        [A] [D]  roll and steer        [S]  wheel brakes",
+  "pad": "{rt}  throttle        {ls}  back for nose up, forward for nose down, sideways to roll        {lt}  wheel brakes"
 }

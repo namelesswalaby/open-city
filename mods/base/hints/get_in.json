@@ -3,6 +3,6 @@
   "order": 20,
   "times": 3,
   "seconds": 6,
-  "text": "E  get in",
-  "pad": "Y  get in"
+  "text": "[E]  get in",
+  "pad": "{y}  get in"
 }

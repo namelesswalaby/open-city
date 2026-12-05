@@ -84,6 +84,8 @@ const Player := preload("res://core/player.gd")
 const Prop := preload("res://core/prop.gd")
 const Look := preload("res://core/look.gd")
 const Movement := preload("res://core/movement.gd")
+const Ui := preload("res://core/ui.gd")
+const Controls := preload("res://core/controls.gd")
 
 var main: Node
 var weapons: Dictionary = {}       # "mod:name" -> weapon data
@@ -122,8 +124,12 @@ var _hit_at: Dictionary = {}       # peer id -> when a car last hit them
 var _next_shot: Dictionary = {}    # peer id -> earliest time of their next shot
 var _felt_due: Dictionary = {}     # peer id -> what to tell them they felt this tick: {amount, from (summed, by weight), weight, quiet}
 var _fx: Node3D
+var hud_weapons: Array = []         # the names in the row of weapons on the screen, hands first (for tests)
+var hud_current := 0               # which of them is lifted
+var _health_bar: Ui.Bar
 var _health_label: Label
-var _weapon_label: Label
+var _weapon_row: HBoxContainer
+var _hud_health := -1
 var _hud_text := ""
 
 
@@ -1161,37 +1167,55 @@ func _process(_delta: float) -> void:
 			stats["own_unanswered"] += 1
 	if main == null or main.get("hud") == null or not main.get("in_game") or DisplayServer.get_name() == "headless":
 		return
-	if _health_label == null:
-		_health_label = _corner_label(-58, 20)
-		_weapon_label = _corner_label(-30, 13)
 	var me: Node = main.local_player()
 	if me == null:
 		return
-	var parts: Array = ["1 Hands" if me.weapon != "" else "[1 Hands]"]
+	if _health_bar == null:
+		_health_bar = main.vital("HEALTH", 100, 8, Ui.TEXT)
+		_health_label = Ui.label("", Ui.SIZE)
+		_health_label.custom_minimum_size.x = 30
+		_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_health_bar.get_parent().add_child(_health_label)
+		main.vitals.move_child(_health_bar.get_parent(), 0)       # health first, whatever was put there before
+		_weapon_row = HBoxContainer.new()
+		_weapon_row.add_theme_constant_override("separation", 2)
+		_weapon_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		main.weapons_panel.add_child(_weapon_row)
+		main.weapons_panel.show()
+	var hp := int(ceil(health_of(me.peer_id)))
+	_health_bar.value = hp / maxf(max_health(), 1.0)          # (the most health is a rule, and can change)
+	if hp != _hud_health:
+		_hud_health = hp
+		_health_bar.colour = Ui.WARN if hp <= 30 else Ui.TEXT
+		_health_label.text = str(hp) if hp > 0 else "DEAD"
+		_health_label.add_theme_color_override("font_color", Ui.WARN if hp <= 30 else Ui.TEXT)
+	# The weapons in a row, the one in hand lifted. With keys each has its number; with a
+	# pad the bumpers that step through them stand at the ends.
+	var names: Array = ["Hands"]
+	var held := 0
 	if bool(Rules.get_value("base:weapons", true)):
 		for i in order.size():
-			var label := "%d %s" % [i + 2, str(weapons[order[i]].get("name", order[i]))]
-			parts.append("[%s]" % label if me.weapon == order[i] else label)
-	var text := "%d|%s" % [int(ceil(health_of(me.peer_id))), "   ".join(parts)]
+			names.append(str(weapons[order[i]].get("name", order[i])))
+			if me.weapon == order[i]:
+				held = i + 1
+	var device: String = Controls.kind_now() if Controls.pad else "keys"
+	var text := "%s|%d|%s" % [device, held, "|".join(names)]
 	if text == _hud_text:
 		return
 	_hud_text = text
-	var hp := int(ceil(health_of(me.peer_id)))
-	_health_label.text = "HEALTH %d" % hp if hp > 0 else "DEAD"
-	_health_label.add_theme_color_override("font_color", Color(1, 0.4, 0.35) if hp <= 30 else Color.WHITE)
-	_weapon_label.text = "   ".join(parts)
-
-
-func _corner_label(y: float, font_size: int) -> Label:
-	var l := Label.new()
-	l.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.position += Vector2(-14, y)
-	l.add_theme_font_size_override("font_size", font_size)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	main.hud.add_child(l)
-	return l
+	hud_weapons = names
+	hud_current = held
+	for old in _weapon_row.get_children():
+		_weapon_row.remove_child(old)
+		old.queue_free()
+	if device != "keys" and names.size() > 1:
+		_weapon_row.add_child(Ui.line("{lb}", Ui.SMALL))
+	for i in names.size():
+		var chip := Ui.panel(7, 2, Ui.LIFT if i == held else Color(0, 0, 0, 0))
+		chip.add_child(Ui.label(str(names[i]) if device != "keys" else "%d  %s" % [i + 1, names[i]], Ui.SMALL, Ui.TEXT if i == held else Ui.DIM))
+		_weapon_row.add_child(chip)
+	if device != "keys" and names.size() > 1:
+		_weapon_row.add_child(Ui.line("{rb}", Ui.SMALL))
 
 
 func _now() -> float:

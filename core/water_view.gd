@@ -1,12 +1,12 @@
 extends Control
 ## What being in the water is like for this machine's player: with the camera under the
 ## surface the screen takes the colour of the water and everything heard is muffled, and
-## while the lungs are not full a bar shows how much breath is left.
+## while the lungs are not full a bar beside the health shows how much breath is left.
 ##
 ## The settings are a data file, hud/water.json in a mod. A later mod's file of the same
 ## name replaces an earlier one's:
 ##     { "color": "#17485e", "wash": 0.5, "muffle_hz": 700,
-##       "bar": "#8fd8ff", "bar_low": "#ff6a55", "low_at": 0.25, "bar_back": "#00000080", "bar_size": [150, 8] }
+##       "bar": "#8fd8ff", "bar_low": "#ff6a55", "low_at": 0.25, "bar_back": "#ffffff24", "bar_size": [80, 8] }
 ##   color, wash   the colour laid over the view under water, and how solid it is (0..1)
 ##   muffle_hz     under water, everything on the Master bus is low-passed here (0 = leave the sound alone)
 ##   bar, bar_low  the breath bar's colour, and its colour once no more than "low_at" (0..1) is left
@@ -20,13 +20,14 @@ extends Control
 ## A player's own swimming is in core/player.gd; drowning harm is the host's (core/combat.gd).
 
 const DEFAULTS := {"color": "#17485e", "wash": 0.5, "muffle_hz": 700.0, "bar": "#8fd8ff", "bar_low": "#ff6a55", "low_at": 0.25,
-	"bar_back": "#00000080", "bar_size": [150, 8]}
+	"bar_back": "#ffffff24", "bar_size": [80, 8]}
 
 var main: Node
 var conf: Dictionary = DEFAULTS.duplicate()
 var under := false
 var breath := 1.0
 var stats := {"went_under": 0}
+var bar: Control                   # the breath bar (a Ui.Bar); its parent holds it and its name
 var _wash: ColorRect
 var _muffle := -1                  # where the low-pass sits among the Master bus's effects, or -1
 
@@ -50,6 +51,10 @@ func setup(m: Node) -> void:
 	_wash.color = Color(c.r, c.g, c.b, clampf(float(conf["wash"]), 0.0, 1.0))
 	_wash.visible = false
 	add_child(_wash)
+	var size_of: Array = conf["bar_size"]
+	bar = main.vital("BREATH", float(size_of[0]), float(size_of[1]), Color.from_string(str(conf["bar"]), Color.WHITE))
+	bar.back = Color.from_string(str(conf["bar_back"]), bar.back)
+	bar.get_parent().hide()
 	if float(conf["muffle_hz"]) > 0.0:
 		var low := AudioEffectLowPassFilter.new()
 		low.cutoff_hz = float(conf["muffle_hz"])
@@ -85,16 +90,6 @@ func _process(_delta: float) -> void:
 	var left: float = float(me.breath) if me != null else 1.0
 	if not is_equal_approx(left, breath):
 		breath = left
-		queue_redraw()
-
-
-func _draw() -> void:
-	if breath >= 0.999:
-		return
-	var bar: Array = conf["bar_size"]
-	var w := float(bar[0])
-	var h := float(bar[1])
-	var at := Vector2(size.x - 14.0 - w, size.y - 84.0)
-	draw_rect(Rect2(at - Vector2(2, 2), Vector2(w + 4, h + 4)), Color.from_string(str(conf["bar_back"]), Color(0, 0, 0, 0.5)))
-	var low: bool = breath <= float(conf["low_at"])
-	draw_rect(Rect2(at, Vector2(w * clampf(breath, 0.0, 1.0), h)), Color.from_string(str(conf["bar_low" if low else "bar"]), Color.WHITE))
+		bar.value = breath
+		bar.colour = Color.from_string(str(conf["bar_low" if breath <= float(conf["low_at"]) else "bar"]), Color.WHITE)
+	bar.get_parent().visible = breath < 0.999
