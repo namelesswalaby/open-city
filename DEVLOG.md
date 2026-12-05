@@ -7746,6 +7746,14 @@ and the countryside interiors once walaby has judged the jail.
   testers, which fetches the latest build itself; no Godot and no git on their side.**
   Where the builds are kept is under "Questions for walaby". Nothing has been made
   public.) Also: "if you want to dispatch agents for certain tasks you can".
+- 2026-12-05, 16:28 by the Windows machine's clock, **the two machines, again**: "ya know I
+  said to send development to the mac mini but ive been using both all day. maybe we can
+  change the instructions again to set up the mac mini for systems and testing and
+  implementation and then we can still use the pc here for graphics updates since the pc
+  has the big gpu in it". (So both machines write, each in its own lane: `CLAUDE.md`,
+  "Two machines", written on the Windows machine with this note. The Mac's entries stay
+  "Iteration N"; the Windows machine's are "Graphics N". Two entries added to this file
+  at the same place are both kept, in time order.)
 
 ## Questions for walaby
 - **The launcher: where do the builds live?** (2026-12-05) The repository is private, so

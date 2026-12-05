@@ -45,8 +45,8 @@ physics toybox. Read these first, in this order:
 - **Commit and push each change as soon as it is tested and in the DEVLOG** (the owner's
   word, 2026-12-05: he and a few others test from the repository, so they need changes
   quickly). One commit per iteration or fix, its message the DEVLOG heading, pushed to
-  `origin main`. Before starting work, fetch and fast-forward; if the two have gone
-  different ways, stop and ask. Never force a push, rewrite what is already pushed, tag
+  `origin main`. Before starting work, fetch and fast-forward; "Two machines" below says
+  what to do when both have pushed. Never force a push, rewrite what is already pushed, tag
   or make a release, or change who can see the repository: publishing is still his to say.
   Before each push, check that nothing private is in it (his name, mail address, folders).
 - **Never stop Godot by its program name.** The owner's editor is the same program with
@@ -63,6 +63,31 @@ physics toybox. Read these first, in this order:
 - Files changed while the editor is open make it ask to reload. That is expected.
 - Treat the owner's name, mail address and folders as private: never in a request to an
   outside service, never in a file that will be published (`tools/fresh.ps1` checks).
+
+## Two machines (walaby's word, 2026-12-05)
+
+He works on both machines through the day, so both write, each in its own lane:
+
+- **The Mac: systems, implementation and testing.** Game logic in `core/`, data and rules
+  in `mods/base/`, the tests and tools in `tools/`, the build loop. Its DEVLOG entries are
+  headed `## Iteration N (...)`.
+- **The Windows PC: how the game looks**, because the big graphics card is there. Models
+  and `art/`, shaders, materials, lighting, particles and other effects, and the pictures
+  a look is judged by. Also what only Windows can make: the Windows build, and Claude
+  Radio (its host's stand-in voice is Windows' own). Its DEVLOG entries are headed
+  `## Graphics N (...)`, so the two machines' numbers never meet.
+- **Stay in your lane's files.** When a change needs a file from the other lane, keep it
+  small, say so in the DEVLOG entry, and push it at once.
+- **Before each commit, fetch.** If the other machine has pushed, `git pull --rebase`.
+  When the only clash is that both added to `DEVLOG.md` (two entries at the same place,
+  two backlog lines), keep both, in the order of their times, and carry on: that is
+  expected, not a reason to stop. Stop and ask walaby only when the same code or data has
+  been changed in two different ways.
+- **A look is judged on the Windows PC.** It draws with Direct3D 12 and the Mac with
+  Metal, so pictures differ; the Mac's tests of a graphics change say that it runs, not
+  that it looks right.
+- Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
+  this folder only on each machine (`git config --local user.email`).
 
 ## Testing
 

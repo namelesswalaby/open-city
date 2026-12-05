@@ -27,9 +27,12 @@ as soon as it is tested and written up in the DEVLOG, because walaby and a few o
 test from the repository. `CLAUDE.md` has the rule and its limits (no forced push, no
 rewriting what is pushed, no release, no change to who can see the repository).
 
-- **Only one machine writes at a time.** Before starting work, fetch and fast-forward
-  (`git pull --ff-only`); if that fails, the two copies have gone different ways: stop
-  and ask walaby.
+- **Both machines write, each in its own lane** (changed again 2026-12-05; `CLAUDE.md`,
+  "Two machines"): the Mac does systems, implementation and testing, the Windows machine
+  does how the game looks, the Windows build and Claude Radio. Before starting work,
+  fetch and fast-forward; before each commit, fetch again and `git pull --rebase` if the
+  other machine has pushed. Two DEVLOG entries added at the same place are kept, both, in
+  time order. Stop and ask walaby only when the same code or data was changed two ways.
 - The Mac has no git identity of its own. The repository's is set to the name
   `namelesswalaby` with GitHub's no-reply address (`git config user.email` in this folder
   only), so no personal mail address goes into new commits.
@@ -106,5 +109,6 @@ coreutils` gives `gtimeout`, or start it in the background and stop it by its pr
 Add a DEVLOG entry (the heading's time read from this machine's clock) saying what was
 installed, which checks passed with their numbers, what had to change in the scripts, and
 what was not tried. Then the build loop can be started here with the `/loop` text in
-`CLAUDE.local.md`. The Windows machine then becomes the place walaby plays, the second
-machine for guest tests over the real network, and where the Windows build is made.
+`CLAUDE.local.md`. The Windows machine is where walaby plays, the second machine for
+guest tests over the real network, where the Windows build is made, and (since later on
+2026-12-05) where graphics work is done: see "Two machines" in `CLAUDE.md`.
