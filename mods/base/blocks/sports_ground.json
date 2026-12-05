@@ -7,7 +7,7 @@
   "kinds": { "base:sign": 3, "base:bin": 2, "base:bench": 1, "base:bus_shelter": 1 }
  },
  "lamps": [
-  [ -34, 36 ],
+  [ -17, 36 ],
   [ 34, 36 ]
  ],
  "paint": [

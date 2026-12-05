@@ -94,13 +94,7 @@ func _exit_tree() -> void:
 
 
 func _bus(bus_name: String, db: float) -> void:
-	var i := AudioServer.get_bus_index(bus_name)
-	if i == -1:
-		AudioServer.add_bus()
-		i = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(i, bus_name)
-		AudioServer.set_bus_send(i, "Master")
-	AudioServer.set_bus_volume_db(i, db)
+	preload("res://core/options.gd").bus(bus_name, "cars", db)      # (under the options menu's "Cars" level)
 
 
 func _new_voice() -> Dictionary:
@@ -207,7 +201,7 @@ static func rev(state: Dictionary, speed: float, load: float, delta: float, s: D
 
 
 func _running(car: Node) -> bool:
-	return car.is_inside_tree() and (int(car.get("driver_id")) != 0 or car.get("autopilot") == true) and not car.get("wrecked")
+	return car.is_inside_tree() and (int(car.get("driver_id")) != 0 or car.get("autopilot") == true) and not car.get("wrecked") and not car.get("flooded")
 
 
 ## What a car is doing by ear: {gear, rpm, load, speed, slide, engine (playing), pitch,
@@ -293,13 +287,72 @@ func _physics_process(delta: float) -> void:
 		v["slide"] = move_toward(v["slide"], slip, delta * (8.0 if slip > v["slide"] else 4.0))
 
 
+# --- sirens: heard from much further than an engine, so they have voices of their own ---
+const SIREN_FAR := 160.0
+const SIRENS := 4
+var sirens: Dictionary = {}          # car -> its AudioStreamPlayer3D (the nearest few whose siren is going)
+var _siren_streams: Dictionary = {}
+var _siren_scan := 0.0
+
+func _sirens_step(delta: float, on: bool) -> void:
+	_siren_scan -= delta
+	if _siren_scan <= 0.0:
+		_siren_scan = 0.25
+		var ears = _ears() if on else null
+		var near: Array = []
+		if ears != null:
+			for car: Node3D in get_tree().get_nodes_in_group("vehicles"):
+				if car.get("siren") == true and str(car.get("siren_file")) != "":
+					var d: float = car.global_position.distance_to(ears)
+					if d < SIREN_FAR:
+						near.append([d, car])
+			near.sort_custom(func(a, b): return a[0] < b[0])
+		var wanted: Array = near.slice(0, SIRENS).map(func(e): return e[1])
+		for car in sirens.keys():
+			if not is_instance_valid(car) or not car.is_inside_tree() or not car in wanted:
+				sirens[car].queue_free()
+				sirens.erase(car)
+		for car in wanted:
+			if sirens.has(car):
+				continue
+			var path: String = Mods.dir_of(str(car.def_id).get_slice(":", 0)).path_join(str(car.siren_file))
+			if not _siren_streams.has(path):
+				_siren_streams[path] = _looped(Mods.sound(path))
+			if _siren_streams[path] == null:
+				continue
+			var def: Dictionary = Mods.defs.get(str(car.def_id), {})
+			var p := AudioStreamPlayer3D.new()
+			p.bus = "Cars"
+			p.stream = _siren_streams[path]
+			p.unit_size = float(def.get("siren_reach", 30.0))
+			p.volume_db = float(def.get("siren_gain_db", -4.0))
+			p.max_distance = SIREN_FAR + 20.0
+			p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
+			add_child(p)
+			p.global_position = car.global_position
+			p.play(randf() * p.stream.get_length())
+			sirens[car] = p
+			stats["sirens"] = int(stats.get("sirens", 0)) + 1
+	for car in sirens:
+		if is_instance_valid(car) and car.is_inside_tree():      # (a car put away with its block is still a thing for a moment, but nowhere)
+			sirens[car].global_position = car.global_position + Vector3.UP * 1.5
+
+
 func _process(delta: float) -> void:
 	if _hushed:
+		_sirens_step(delta, false)
 		return
 	if main == null or not main.get("in_game"):
+		_sirens_step(delta, false)
 		for v in _voices:
 			_silence(v)
 		return
+	_sirens_step(delta, true)
+	# T: the driver's siren, in a vehicle that has one.
+	var siren_me: Node = main.local_player()
+	var siren_car: Node = siren_me.vehicle if siren_me and is_instance_valid(siren_me.vehicle) else null
+	if siren_car != null and not Net.ui_open and InputMap.has_action("siren") and Input.is_action_just_pressed("siren") and str(siren_car.get("siren_file")) != "":
+		siren_car.rpc_id(1, "set_siren", not siren_car.siren)
 	var me: Node = main.local_player()
 	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
 	# The horn: held for as long as the key is.

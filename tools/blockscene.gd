@@ -5,7 +5,7 @@ extends Node
 ## It checks that the block is read from its scene and not from a data file; that every
 ## piece of the scene is in the game, turned as the map turns the block and stood on level
 ## ground; that the models are solid where they have walls and open where they have doors
-## (the front door, the bars of the cells and their gateways, a garage bay); that the
+## (the front door, the rooms' doorways, the bars of the cells and their gateways, a garage bay); that the
 ## host's player can stand inside; that the scene's things (cars, furniture, the window
 ## glass) came out, and stay where they were put; and that the rooms' lamps are the city's
 ## to switch.
@@ -18,14 +18,22 @@ const ID := "base:police_station"
 const VIEWS := [
 	{"name": "01_front", "from": [-30, 7, 52], "at": [-6, 4, 6]},
 	{"name": "02_door", "from": [-12, 1.7, 24], "at": [-11, 2.2, 10]},
-	{"name": "03_hall_and_cells", "from": [-2.5, 1.8, 12.6], "at": [-14, 1.2, 6.2]},
-	{"name": "04_in_a_cell", "from": [-12.2, 1.7, 4.8], "at": [-9, 1.2, 12]},
+	{"name": "03_lobby", "from": [-2.5, 1.8, 12.6], "at": [-14, 1.2, 6.2]},
+	{"name": "04_front_desk", "from": [-10, 1.7, 11.5], "at": [-6, 1.3, 6]},
 	{"name": "05_garage_and_yard", "from": [44, 7, 34], "at": [18, 2, 0]},
 	{"name": "06_in_the_garage", "from": [22, 1.8, 14], "at": [22, 1.6, 0]},
 	{"name": "07_back_yard", "from": [30, 9, -46], "at": [-6, 3, -14]},
 	{"name": "08_from_above", "from": [10, 70, 70], "at": [0, 0, -4]},
 	{"name": "09_front_at_night", "from": [-30, 5, 44], "at": [-8, 3, 8], "hour": 22.5},
 	{"name": "10_hall_at_night", "from": [-2.5, 1.8, 12.6], "at": [-14, 1.2, 6.2], "hour": 22.5},
+	{"name": "11_squad_room", "from": [-22.3, 2.4, 3.3], "at": [-12, 0.8, -2]},
+	{"name": "12_corridor", "from": [-22, 1.7, -5.75], "at": [10, 1.5, -5.75]},
+	{"name": "13_day_room", "from": [1.5, 2.5, -7.2], "at": [12, 0.8, -12]},
+	{"name": "14_in_a_cell", "from": [7.9, 1.7, -15.2], "at": [7.4, 1.3, -9]},
+	{"name": "15_booking", "from": [1.6, 2.5, -4.3], "at": [11, 0.8, 2.5]},
+	{"name": "16_exercise_yard", "from": [26, 2.6, -13], "at": [16, 1.0, -8]},
+	{"name": "17_visitation", "from": [-2.6, 1.7, 3.4], "at": [0, 1.2, -2]},
+	{"name": "18_day_room_at_night", "from": [1.5, 2.5, -7.2], "at": [12, 0.8, -12], "hour": 22.5},
 ]
 
 var main: Node
@@ -100,7 +108,7 @@ func run(m: Node) -> void:
 			lamps.append(child)
 		if str(child.name).contains("@"):
 			stray += 1
-	_say(station != null and garage != null and walls == 19 and lamps.size() == 6 and stray == 0 and root.get_node_or_null("Buildings") == null,
+	_say(station != null and garage != null and walls == 19 and lamps.size() == 26 and stray == 0 and root.get_node_or_null("Buildings") == null,
 		"in the game: the station %s, the garage %s, %d lengths of yard wall, %d room lamps, %d nodes that lost their names, no mesh of drawn buildings (%s)" % [
 			"is there" if station else "MISSING", "is there" if garage else "MISSING", walls, lamps.size(), stray, root.get_node_or_null("Buildings") == null])
 	if station == null or garage == null:
@@ -127,11 +135,24 @@ func run(m: Node) -> void:
 		["the front door", [-12, 1.0, 17], [-12, 1.0, 10], false, station],
 		["the wall beside the front door", [-15.5, 1.0, 17], [-15.5, 1.0, 10], true, station],
 		["the window (over its sill)", [-5.5, 0.5, 17], [-5.5, 0.5, 10], true, station],
-		["the bars of the cells", [-14.0, 1.0, 8.0], [-14.0, 1.0, 6.0], true, station],
-		["the first cell's gateway", [-15.55, 1.0, 8.0], [-15.55, 1.0, 6.0], false, station],
-		["the second cell's gateway", [-12.15, 1.0, 8.0], [-12.15, 1.0, 6.0], false, station],
-		["the wall between the cells", [-14.5, 1.0, 5.5], [-12.5, 1.0, 5.5], true, station],
-		["the brick block behind the office", [-9, 1.0, 6.0], [-9, 1.0, 2.0], true, station],
+		["the wall between the lobby and the block", [-13, 1.0, 6.0], [-13, 1.0, 2.0], true, station],
+		["the front desk's sill", [-6.25, 0.5, 8.0], [-6.25, 0.5, 6.5], true, station],
+		["the opening over the front desk", [-6.25, 1.6, 8.0], [-6.25, 1.6, 6.5], false, station],
+		["the staff door behind the desk", [-6, 1.0, 5.5], [-6, 1.0, 2.5], false, station],
+		["the visitors' door", [-2.1, 1.0, 5.5], [-2.1, 1.0, 2.8], false, station],
+		["the corridor from end to end", [-22, 1.0, -5.75], [14, 1.0, -5.75], false, station],
+		["the wall beside the jail's gate", [-4, 1.0, -5.05], [-2, 1.0, -5.05], true, station],
+		["the bars of a cell", [7.2, 1.0, -12.0], [7.2, 1.0, -13.5], true, station],
+		["that cell's gateway", [8.35, 1.0, -12.0], [8.35, 1.0, -13.5], false, station],
+		["the wall between two cells", [5.5, 1.0, -14.5], [7.5, 1.0, -14.5], true, station],
+		["the bars of a holding cell", [7.3, 1.0, 0.0], [7.3, 1.0, 2.0], true, station],
+		["a holding cell's gateway", [8.6, 1.0, 0.0], [8.6, 1.0, 2.0], false, station],
+		["the door from the garage into booking (the station's wall)", [16.5, 1.0, 1.0], [13.5, 1.0, 1.0], false, station],
+		["the door from the garage into booking (the garage's wall)", [16.5, 1.0, 1.0], [13.5, 1.0, 1.0], false, garage],
+		["the door to the exercise yard", [16, 1.0, -9.5], [13.5, 1.0, -9.5], false, station],
+		["the east wall beside that door", [16, 1.0, -11.5], [13.5, 1.0, -11.5], true, station],
+		["the back door", [-4, 1.0, -17.5], [-4, 1.0, -14.5], false, station],
+		["the solid floors above", [-30, 5.0, -6], [-10, 5.0, -6], true, station],
 		["a garage bay", [18.8, 1.0, 14], [18.8, 1.0, 6], false, garage],
 		["the pier between the bays", [22, 1.0, 14], [22, 1.0, 6], true, garage],
 		["the garage's back wall", [22, 1.0, 2], [22, 1.0, -4], true, garage],
@@ -143,20 +164,23 @@ func run(m: Node) -> void:
 			wrong.append("%s %s" % [line[0], "stops nothing" if line[3] else "is shut"])
 	var wall_piece := root.get_node_or_null("North") as Node3D
 	var wall_stops := wall_piece != null and _stops(wall_piece, wall_piece.global_position + Vector3(0, 1, 3), wall_piece.global_position + Vector3(0, 1, -3))
-	_say(wrong.is_empty() and wall_stops, "%d lines through the station and the garage: walls, bars and the window sill stop them, the doorways, the cells' gateways and a garage bay do not%s; a length of yard wall stops one (%s)" % [
+	_say(wrong.is_empty() and wall_stops, "%d lines through the station and the garage: walls, bars and sills stop them, the doorways, the corridor, the cells' gateways and a garage bay do not%s; a length of yard wall stops one (%s)" % [
 		lines.size(), "" if wrong.is_empty() else " (WRONG: %s)" % ", ".join(wrong), wall_stops])
 
-	# 5. The player inside: in the hall, then in a cell, standing on the floor.
+	# 5. The player inside: stood on the floor where it was put, with that building's
+	# ceiling over its head (the levelled ground alone would hold a player up, so standing
+	# proves nothing about being indoors: breaking the scene on purpose showed that).
 	var stood: Array = []
 	var notes: Array = []
-	for spot in [[-7.0, 10.5], [-11.7, 5.8], [22.0, 6.0]]:
+	for spot in [[-7.0, 10.5, station], [-18.2, -0.4, station], [7.0, -8.0, station], [7.9, -14.0, station], [22.0, 6.0, garage]]:
 		await _put(_w(spot[0], 1.2, spot[1]))
 		await _wait(1.0)
 		var back: Vector3 = me.global_position - _w(spot[0], 0, spot[1])
 		var feet: float = me.global_position.y - floor_y      # (the player's own zero is at its feet or its middle: either way under 1.3 m)
-		stood.append(Vector2(back.x, back.z).length() < 0.5 and me.is_on_floor() and feet > -0.05 and feet < 1.3)
-		notes.append("%.2f m off, %.2f m above the floor, on the floor %s" % [Vector2(back.x, back.z).length(), feet, me.is_on_floor()])
-	_say(not stood.has(false), "the player put in the hall, in a cell and in the garage stands on the floor where it was put (%s)" % "; ".join(notes))
+		var roofed := _stops(spot[2], _w(spot[0], 2.0, spot[1]), _w(spot[0], 9.0, spot[1]))
+		stood.append(Vector2(back.x, back.z).length() < 0.5 and me.is_on_floor() and feet > -0.05 and feet < 1.3 and roofed)
+		notes.append("%.2f m off, %.2f m above the floor, on the floor %s, under a ceiling %s" % [Vector2(back.x, back.z).length(), feet, me.is_on_floor(), roofed])
+	_say(not stood.has(false), "the player put in the lobby, the squad room, the day room, a cell and the garage stands on the floor where it was put, indoors (%s)" % "; ".join(notes))
 
 	# 6. The scene's things came out and are where the scene has them.
 	var half: float = city.cell_size * 0.5
@@ -177,7 +201,7 @@ func run(m: Node) -> void:
 			short.append("%s %d of %d" % [id, counts.get(id, 0), wanted[id]])
 	var bunk_off := 99.0
 	var glass_off := 99.0
-	var bunk_at: Vector3 = _w(-14.8, 0.295, 4.7)
+	var bunk_at: Vector3 = _w(1.55, 0.295, -14.45)
 	var glass_at: Vector3 = _w(-5.5, 1.7, 12.875)
 	for e in main.entities.get_children():
 		if str(e.get("def_id")) == "base:bunk":
@@ -185,8 +209,8 @@ func run(m: Node) -> void:
 		elif str(e.get("def_id")) == "base:glass_pane":
 			glass_off = minf(glass_off, e.global_position.distance_to(glass_at))
 	_say(short.is_empty() and fallen.is_empty() and int(wanted.get("base:police_car", 0)) == 4 and bunk_off < 0.3 and glass_off < 0.05,
-		"the scene lists %d things of %d kinds and all are out%s, none under the ground%s; 4 patrol cars; a cell's bunk is %.2f m from where the scene has it, the window's glass %.2f m" % [
-			block.get("entities", []).size(), wanted.size(), "" if short.is_empty() else " (SHORT: %s)" % ", ".join(short), "" if fallen.is_empty() else " (FELL: %s)" % ", ".join(fallen), bunk_off, glass_off])
+		"the scene lists %d things of %d kinds and all are out%s, none under the ground%s; %d patrol cars (4 wanted); a cell's bunk is %.2f m from where the scene has it, the window's glass %.2f m" % [
+			block.get("entities", []).size(), wanted.size(), "" if short.is_empty() else " (SHORT: %s)" % ", ".join(short), "" if fallen.is_empty() else " (FELL: %s)" % ", ".join(fallen), int(wanted.get("base:police_car", 0)), bunk_off, glass_off])
 
 	# 7. The rooms' lamps are the city's to switch.
 	city._light_rooms(root, true)
@@ -194,7 +218,7 @@ func run(m: Node) -> void:
 	city._light_rooms(root, false)
 	var off := lamps.filter(func(l): return l.visible).size()
 	city._light_cell(cell_at)
-	_say(on == 6 and off == 0, "the rooms' lamps go on and off with the city's switch: %d on, then %d on" % [on, off])
+	_say(on == 26 and off == 0, "the rooms' lamps go on and off with the city's switch: %d on, then %d on" % [on, off])
 
 	# 8. What standing the scene's pieces in a block costs: it is done in one step of building a block.
 	var costs: Array = []

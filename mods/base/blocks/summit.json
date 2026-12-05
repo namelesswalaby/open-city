@@ -4,6 +4,7 @@
  "pavement_ring": false,
  "street_mix": false,
  "paint_reach": 50,
+ "roadside": true,
  "name": "Summit",
  "rough": 0.0,
  "ground_color": "#6c6b55",

@@ -1,0 +1,60 @@
+{
+  "name": "Soldier",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.7,
+  "mass": 70,
+  "speed": 1.6,
+  "fights_back": 1.0,
+  "figure": "base:person",
+  "skin": "#d9a77f",
+  "build": {
+    "height": [
+      0.93,
+      1.07
+    ],
+    "width": [
+      0.9,
+      1.16
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#3f472c"
+    ],
+    "skin": [
+      "#e0b08a",
+      "#c68e62",
+      "#8d5a3b",
+      "#5e3b28",
+      "#f0c8a0"
+    ],
+    "hair": [
+      "#2a1d14",
+      "#14110f",
+      "#6b4a2b",
+      "#a8843c",
+      "#8c8c8c",
+      "#7a2f1c"
+    ],
+    "trousers": [
+      "#3f472c"
+    ],
+    "shoes": [
+      "#1c1c1f"
+    ]
+  },
+  "no_ambient": true,
+  "color": "#4a5233",
+  "flees": false,
+  "health": 240,
+  "run_speed": 5.4,
+  "fights_with": "base:smg",
+  "strike_every": 0.2,
+  "shoots_from": 30,
+  "aim_spread": 3.0,
+  "aim_damage": 1.0,
+  "stands_blows": 120,
+  "anger_time": 40,
+  "corpse_time": 30
+}

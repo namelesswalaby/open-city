@@ -1,0 +1,1 @@
+{ "name": "Teleport from map", "type": "bool", "default": true, "help": "Middle mouse button on the big map (M) puts you there. For looking round and for testing." }

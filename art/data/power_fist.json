@@ -1,0 +1,44 @@
+{
+  "model": "power_fist",
+  "file": "mods/base/models/power_fist.glb",
+  "bytes": 11880,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.12,
+  "triangles": 156,
+  "size_m": [
+    0.22,
+    0.53,
+    0.23
+  ],
+  "roles": [
+    "band",
+    "dark",
+    "grip",
+    "metal",
+    "plate",
+    "shell",
+    "steel",
+    "wood"
+  ],
+  "notes": "Power fist, 53 cm. Zero is the hand inside it; the knuckles are at (0, -0.19, 0), the cuff runs back along +Y.",
+  "parts": [
+    {
+      "name": "power_fist",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "plate",
+        "metal",
+        "steel",
+        "dark"
+      ]
+    }
+  ]
+}

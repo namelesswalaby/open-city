@@ -7,12 +7,12 @@
   "kinds": { "base:sign": 3, "base:bin": 2, "base:bus_shelter": 1 }
  },
  "lamps": [
-  [ -24, 14 ],
-  [ 0, 14 ],
-  [ 24, 14 ],
-  [ -24, 32 ],
-  [ 0, 32 ],
-  [ 24, 32 ]
+  [ -23, 14 ],
+  [ 1, 14 ],
+  [ 25, 14 ],
+  [ -23, 32 ],
+  [ 1, 32 ],
+  [ 25, 32 ]
  ],
  "paint": [
   { "pos": [ 0, 0, 2.5 ], "size": [ 70, 0, 5 ], "color": "#9a938a" },
@@ -69,7 +69,7 @@
   { "id": "trolleys_e_post1", "pos": [ 20.9, 0, 22.1 ], "size": [ 0.35, 2.3, 0.35 ], "color": "#c8c8c8", "windows": false, "detail": false, "pad": false },
   { "id": "trolleys_e_post2", "pos": [ 17.1, 0, 23.9 ], "size": [ 0.35, 2.3, 0.35 ], "color": "#c8c8c8", "windows": false, "detail": false, "pad": false },
   { "id": "trolleys_e_post3", "pos": [ 20.9, 0, 23.9 ], "size": [ 0.35, 2.3, 0.35 ], "color": "#c8c8c8", "windows": false, "detail": false, "pad": false },
-  { "id": "loading_dock", "pos": [ 26, 0, -33.5 ], "size": [ 12, 1.1, 5 ], "color": "#8a8478", "windows": false, "detail": false, "pad": false }
+  { "id": "loading_dock", "pos": [ 17.5, 0, -33.5 ], "size": [ 12, 1.1, 5 ], "color": "#8a8478", "windows": false, "detail": false, "pad": false }
  ],
  "entities": [
   { "id": "base:sedan", "pos": [ -32.5, 0.35, 15 ], "yaw": 0, "asleep": false, "color": "#c9c6b8" },
@@ -83,9 +83,19 @@
   { "id": "base:sedan", "pos": [ 23.5, 0.35, 15 ], "yaw": 0, "asleep": false, "color": "#56606b" },
   { "id": "base:trash_can", "pos": [ -8, 0.4, 4 ] },
   { "id": "base:trash_can", "pos": [ 12, 0.4, 4 ] },
-  { "id": "base:dumpster", "pos": [ 16, 0.7, -34 ] },
+  { "id": "base:dumpster", "pos": [ 33, 0.7, -33 ] },
   { "id": "base:barrier", "pos": [ -36, 0.45, 8 ] },
   { "id": "base:cone", "pos": [ 8, 0.3, 8 ] },
-  { "id": "base:cone", "pos": [ -2, 0.3, 8 ] }
+  { "id": "base:cone", "pos": [ -2, 0.3, 8 ] },
+  { "id": "base:shopping_trolley", "pos": [ -20.2, 0.515, 23 ], "yaw": 90 },
+  { "id": "base:shopping_trolley", "pos": [ -19.1, 0.515, 23 ], "yaw": 90 },
+  { "id": "base:shopping_trolley", "pos": [ -18.0, 0.515, 23 ], "yaw": 90 },
+  { "id": "base:shopping_trolley", "pos": [ 18.0, 0.515, 23 ], "yaw": 90 },
+  { "id": "base:shopping_trolley", "pos": [ 19.1, 0.515, 23 ], "yaw": 90 },
+  { "id": "base:shopping_trolley", "pos": [ 9, 0.515, 12.2 ], "yaw": 30 }
+ ],
+ "street_things": [
+  [ "base:ticket_machine", -10, 7.2, 0 ],
+  [ "base:ticket_machine", 16, 7.2, 0 ]
  ]
 }

@@ -50,5 +50,8 @@
   { "id": "base:trash_can", "pos": [ 20, 0.4, -13 ] },
   { "id": "base:cone", "pos": [ -3, 0.35, -24 ] },
   { "id": "base:cone", "pos": [ 3, 0.35, -24 ] }
+ ],
+ "street_things": [
+  [ "base:ticket_machine", 16, 14.4, 180 ]
  ]
 }

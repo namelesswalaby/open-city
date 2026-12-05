@@ -18,6 +18,35 @@ extends "res://core/prop.gd"
 ## Spawn data can settle it for one person: "fighter": true or false.
 ## The rule base:fight_back switches all of it off. Events: npc_angry {entity, at},
 ## npc_struck {entity, at, hits}.
+##
+## Someone can carry a gun (or any weapon that is not a hand weapon):
+##     "fights_with": "base:pistol"   what they fight with
+##     "armed": 0.06           how many of these people carry it (1 = all; if not given, all
+##                             of them do when "fights_with" is a gun). Spawn data can
+##                             settle it: "armed": true or false (and spawn data that gives
+##                             "fighter" without it means bare hands). Those who carry fight
+##                             whoever hurts them, with whatever it was, and do not run from shots.
+##     "shoots_from": 16       metres: nearer than this, with a clear view, they stand and fire
+##     "aim_spread": 4.0       degrees their shots scatter by; "aim_damage": 0.6 of the weapon's harm
+## People differ, and the data file says by how much:
+##     "nerve": [0.05, 0.95]   how hard each is to frighten, 0 to 1 (a range to draw from, or one
+##                             number). A shot is heard as a danger from 1.5 - nerve times as far
+##                             as the weapon's noise carries, and they run for that much longer:
+##                             the timid bolt from a shot a street away, the bold only from one
+##                             close by. Those who hit back ("fights_back") are the boldest of
+##                             the kind. Someone armed with less nerve than "runs_below" (0.35)
+##                             runs from shots all the same, and still fires back if hurt.
+##     "temper": [0.0, 1.0]    how quick each is to anger, 0 to 1. They stay after you for
+##                             0.5 + temper times "anger_time" and strike that much more often.
+##     "draws_at": 0.6         someone armed with at least this much temper goes for a player who
+##                             fires a gun near them (within 0.6 of how far its noise carries),
+##                             hurt or not. Left out: nobody does (officers wait for their orders).
+## With neither given a person has 0.5 of each, which changes nothing. Spawn data can settle
+## either for one person: "nerve": 0.9, "temper": 0.1. Host only; nothing of it is sent.
+## The gun is in the hand only while they are after someone (`drawn`, shared with everyone).
+## For script mods: go_after(peer, seconds) sets someone on a player (the police do it for
+## their officers); `hold_fire` keeps them from using the weapon (an arrest, not a fight).
+## Event: npc_fired {entity, at, hits}.
 
 var walk_speed := 1.6
 var path: Array = []          # points to walk between, in a loop
@@ -50,6 +79,19 @@ var angry := 0.0              # seconds left going after `foe` (host only)
 var foe := 0                  # the player they are after (peer id; host only)
 var guard := false            # fists up. Set by the host, shared with everyone.
 var strikes := 0              # blows thrown. Set by the host, shared: each machine swings the arm when it goes up.
+var carries := ""             # the gun they carry, "" = none (host only; see "armed")
+var drawn := ""               # the weapon in their hand just now. Set by the host, shared with everyone.
+var hold_fire := false        # after someone but not to hurt them (host only; script mods set it)
+var relentless := false       # set on by go_after(): does not give up because the quarry is in a car or far off
+var nerve := 0.5              # 0 to 1: how hard to frighten (host only)
+var temper := 0.5             # 0 to 1: how quick to anger (host only)
+var draws_at := 2.0           # armed, with this much temper: goes for someone shooting nearby (2 = never)
+var shoots_from := 16.0
+var aim_spread := 4.0
+var aim_damage := 0.6
+var shots := 0                # shots fired (host only; for tests)
+var _drawn_shown := ""
+var _gun: Node3D
 var _stun := 0.0              # seconds left reeling from a blow taken standing (host only)
 var _next_strike := 0.0
 var _strikes_shown := 0
@@ -91,6 +133,25 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	anger_time = float(def.get("anger_time", 20.0))
 	stands_blows = float(def.get("stands_blows", 25.0))
 	fighter = bool(data["fighter"]) if data.has("fighter") else Figure.number_for(pick, "nerve") % 1000 < int(float(def.get("fights_back", 0.0)) * 1000.0)
+	shoots_from = float(def.get("shoots_from", 16.0))
+	aim_spread = float(def.get("aim_spread", 4.0))
+	aim_damage = float(def.get("aim_damage", 0.6))
+	# Nerve is drawn with the number that settles who hits back, so those are the boldest.
+	nerve = float(data["nerve"]) if data.has("nerve") else _span(def.get("nerve"), 1.0 - (Figure.number_for(pick, "nerve") % 1000) / 999.0)
+	temper = float(data["temper"]) if data.has("temper") else _span(def.get("temper"), (Figure.number_for(pick, "temper") % 1000) / 999.0)
+	draws_at = float(def.get("draws_at", 2.0))
+	anger_time *= 0.5 + temper
+	strike_every *= 1.25 - 0.5 * temper
+	var gun_kind := str(Mods.data("weapons").get(fights_with, {}).get("kind", "melee")) if fights_with != "" else "melee"
+	if gun_kind != "melee":
+		# (Spawn data that settles "fighter" for one person and says nothing of "armed" means their hands.)
+		var has_it: bool = bool(data["armed"]) if data.has("armed") else (not data.has("fighter") and Figure.number_for(pick, "armed") % 1000 < int(float(def.get("armed", 1.0)) * 1000.0))
+		if has_it:
+			carries = fights_with
+			fighter = true
+			flees = flees and nerve < float(def.get("runs_below", 0.35))
+		else:
+			fights_with = ""            # this one has only their hands
 	var slippery := PhysicsMaterial.new()
 	slippery.friction = 0.0
 	physics_material_override = slippery
@@ -136,6 +197,14 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		add_child(head)
 
 
+## A share (0 to 1) of the way through what a data file gives: a range [low, high], or one
+## number for everybody. With nothing given, 0.5.
+func _span(given, share: float) -> float:
+	if given is Array and given.size() >= 2:
+		return lerpf(float(given[0]), float(given[1]), share)
+	return float(given) if given is float or given is int else 0.5
+
+
 ## A number between range[0] and range[1], always the same for the same pick and name.
 func _between(span, pick: int, what: String) -> float:
 	if not span is Array or span.size() < 2:
@@ -144,7 +213,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:lost", ".:limp", ".:guard", ".:strikes"]
+	return [".:lost", ".:limp", ".:guard", ".:strikes", ".:drawn"]
 
 
 func can_pick_up() -> bool:
@@ -165,9 +234,14 @@ func _process(delta: float) -> void:
 			_strike_left -= delta
 		else:
 			var wanted := "guard" if guard and not limp else ""
+			if drawn != "" and _gun != null and not limp:
+				wanted = str(_gun.get_meta("pose", "aim"))
 			figure.flip = false
 			if figure.pose != wanted:
 				figure.pose = wanted
+	if drawn != _drawn_shown:
+		_drawn_shown = drawn
+		_show_drawn()
 	if limp != _limp_shown:
 		_limp_shown = limp
 		if _limp:
@@ -175,6 +249,60 @@ func _process(delta: float) -> void:
 				_limp.start()
 			else:
 				_limp.stop()
+
+
+## Put the drawn weapon in the hand, or take it out (every machine, for looks).
+func _show_drawn() -> void:
+	if figure == null:
+		return
+	if is_instance_valid(_gun) and is_same(figure.held, _gun):
+		figure.hold(null)
+	_gun = null
+	var combat = get_tree().current_scene.get("combat")
+	var def: Dictionary = combat.weapons.get(drawn, {}) if combat != null else {}
+	if def.is_empty() or not (def.has("size") or def.has("model")):
+		return
+	var model: Node3D = Mods.model(str(def.get("mod_dir", "")).path_join(str(def["model"]))) if def.has("model") else null
+	if model != null:
+		Look.convert(model, {}, true)
+	else:
+		var size: Vector3 = _v3(def.get("size", []), Vector3(0.08, 0.14, 0.3))
+		model = Node3D.new()
+		var box := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		box.mesh = bm
+		box.material_override = Look.mat(def.get("color", "#2a2a2e"), {"rough": 0.6})
+		box.position = Vector3(0, size.y * 0.25, size.z * 0.5 - 0.06)
+		model.add_child(box)
+	model.name = "Held"
+	model.set_meta("pose", str(def.get("pose", "aim")))
+	var follow: Variant = null
+	if def.has("held_turn"):
+		follow = Basis.from_euler(_v3(def["held_turn"], Vector3.ZERO) * (PI / 180.0))
+	if figure.hold(model, follow):
+		_gun = model
+	else:
+		model.free()
+
+
+## For script mods (host only): set this person on a player for `seconds`. They run at
+## them and use what they fight with, unless `hold_fire` is set. Call it again to keep
+## them at it; calm() calls them off.
+func go_after(peer: int, seconds: float = 20.0) -> void:
+	if dead or legless:
+		return
+	if angry <= 0.0 or foe != peer:
+		Hooks.emit("npc_angry", {"entity": self, "at": peer})
+	angry = seconds
+	foe = peer
+	scared = 0.0
+	relentless = true
+
+
+func calm() -> void:
+	if angry > 0.0:
+		_calm()
 
 
 ## Make the body match `lost`. Quiet = no flying pieces (someone who joined afterwards).
@@ -287,15 +415,39 @@ func _physics_process(delta: float) -> void:
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
 
 
-## A gun went off. Called on everyone on foot; those close enough run.
-func hear_shot(from: Vector3, radius: float) -> void:
-	if not multiplayer.is_server() or dead or not flees or freeze or holder != 0:
+## A gun went off. Called on everyone on foot; those close enough run: how close is a
+## matter of nerve. `by`: the player who fired it (0 for nobody: an officer, a burst).
+## Someone armed and quick to anger goes for that player instead.
+func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
+	if not multiplayer.is_server() or dead or freeze or holder != 0:
 		return
-	if global_position.distance_to(from) > radius:
+	var away := global_position.distance_to(from)
+	if carries != "" and by != 0 and temper >= draws_at and angry <= 0.0 and knocked <= 0.0 and not legless and away <= radius * 0.6 and bool(Rules.get_value("base:fight_back", true)):
+		Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "shots"})
+		angry = anger_time
+		foe = by
+		scared = 0.0
+		sleeping = false
+		_next_strike = Time.get_ticks_msec() / 1000.0 + randf_range(0.7, 1.3)      # (a moment to turn and draw before the first shot)
+		return
+	if not flees or angry > 0.0 or away > radius * (1.5 - nerve):
 		return
 	if scared <= 0.0:
 		Hooks.emit("npc_scared", {"entity": self, "from": from})
-	scared = randf_range(6.0, 9.0)
+	scared = randf_range(6.0, 9.0) * (1.5 - nerve)
+	_danger = from
+	_haven = null
+	sleeping = false
+
+
+## Something nobody stands beside (a car alight): whoever is within `radius` of it moves
+## off, even someone who does not run from gunfire. Someone in a fight stays in it. Host only.
+func back_off(from: Vector3, radius: float) -> void:
+	if not multiplayer.is_server() or dead or freeze or holder != 0 or angry > 0.0 or global_position.distance_to(from) > radius:
+		return
+	if scared <= 0.0:
+		Hooks.emit("npc_scared", {"entity": self, "from": from})
+	scared = maxf(scared, 3.0)
 	_danger = from
 	_haven = null
 	sleeping = false
@@ -354,7 +506,7 @@ func _provoked(by: int, info: Dictionary) -> void:
 	var scene := get_tree().current_scene
 	var combat = scene.get("combat")
 	var weapon: Dictionary = combat.weapons.get(str(info.get("weapon", "")), {}) if combat else {}
-	if str(weapon.get("kind", "")) != "melee" or freeze:
+	if (str(weapon.get("kind", "")) != "melee" and carries == "") or freeze:
 		return                       # (guns are loud: hear_shot() has already sent them running)
 	var who: Node3D = scene.players.get_node_or_null(str(by))
 	if fighter and bool(Rules.get_value("base:fight_back", true)):
@@ -375,6 +527,8 @@ func _calm() -> void:
 	angry = 0.0
 	foe = 0
 	guard = false
+	drawn = ""
+	relentless = false
 	_stuck = 0.0
 	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)      # (to a stop at once, so the slowdown is not taken for a blow)
 
@@ -386,10 +540,17 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	var who: Node3D = scene.players.get_node_or_null(str(foe))
 	var to := (who.global_position - global_position) if who != null else Vector3.ZERO
 	to.y = 0.0
-	if angry <= 0.0 or who == null or who.dead or who.in_car or to.length() > 45.0 or not bool(Rules.get_value("base:fight_back", true)):
+	if angry <= 0.0 or who == null or who.dead or ((who.in_car or to.length() > 45.0 or not bool(Rules.get_value("base:fight_back", true))) and not relentless):
 		_calm()
 		return
-	guard = true
+	var scene_combat = scene.combat
+	var with_now: String = fights_with if fights_with != "" else str(scene_combat.bare)
+	var ranged: bool = str(scene_combat.weapons.get(with_now, {}).get("kind", "melee")) != "melee" and not has_lost_hand()
+	guard = not ranged and not hold_fire
+	drawn = with_now if ranged and not hold_fire else ""
+	if ranged and not hold_fire:
+		_gunfight(delta, flat, pace, who, to, with_now)
+		return
 	var way := to.normalized() if to.length() > 0.05 else Vector3.FORWARD
 	angular_velocity.y = wrapf(atan2(way.x, way.z) - rotation.y, -PI, PI) * 8.0
 	if _stun > 0.0:
@@ -406,7 +567,7 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 	_stuck = 0.0
 	var now := Time.get_ticks_msec() / 1000.0
-	if now < _next_strike or absf(who.global_position.y - global_position.y) > 2.0:
+	if hold_fire or who.in_car or now < _next_strike or absf(who.global_position.y - global_position.y) > 2.0:
 		return                       # (someone on a roof or a floor above is out of reach, however near on the map)
 	_next_strike = now + strike_every
 	strikes += 1
@@ -416,6 +577,48 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	if hits > 0:
 		who.shove.rpc_id(foe, way * 2.5)
 	Hooks.emit("npc_struck", {"entity": self, "at": foe, "hits": hits})
+
+
+func has_lost_hand() -> bool:
+	return figure != null and not figure.can_hold()
+
+
+## In a fight with a gun (host only): close to `shoots_from`, then stand and fire while
+## there is a clear view; with none, come closer.
+var _no_view := 0.0
+func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector3, with: String) -> void:
+	var way := to.normalized() if to.length() > 0.05 else Vector3.FORWARD
+	angular_velocity.y = wrapf(atan2(way.x, way.z) - rotation.y, -PI, PI) * 8.0
+	if _stun > 0.0:
+		_stun -= delta
+		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+		return
+	_no_view = maxf(0.0, _no_view - delta)
+	if to.length() > shoots_from or (_no_view > 0.0 and to.length() > 2.5):
+		_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
+		if _stuck > 0.4:
+			way = (way + way.cross(Vector3.UP) * 1.5).normalized()
+		linear_velocity = Vector3(way.x * pace, linear_velocity.y, way.z * pace)
+		walked += flat.length() * delta
+		return
+	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+	_stuck = 0.0
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _next_strike:
+		return
+	var from: Vector3 = global_position + Vector3.UP * 0.5
+	var aim: Vector3 = who.global_position + Vector3.UP * (0.6 if who.in_car else 0.4)
+	var q := PhysicsRayQueryParameters3D.create(from, aim)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit and hit.collider != who and hit.collider.get("driver_id") != foe:
+		_no_view = 0.8                # something in the way: move up
+		_next_strike = now + 0.2
+		return
+	_next_strike = now + strike_every * randf_range(0.8, 1.3)
+	shots += 1
+	var hits: int = get_tree().current_scene.combat.shoot(with, from + way * 0.4, aim, 0, [get_rid()], aim_spread, aim_damage)
+	Hooks.emit("npc_fired", {"entity": self, "at": foe, "hits": hits})
 
 
 ## Thrown down by something that is not a blow (put out of a car): on the ground, limp,

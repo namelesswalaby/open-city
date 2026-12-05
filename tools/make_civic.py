@@ -107,6 +107,7 @@ town_hall = {
         {"id": "base:van", "pos": [22.5, 0.3, -31], "asleep": False, "color": "#d8d4c8"},
     ],
 }
+town_hall["street_things"] = [["base:ticket_machine", 33, -24.3, 180]]      # at the edge of the car park behind
 save("town_hall", town_hall)
 
 # --- Police station: a brick station with a public counter, blue lamps at the door, a yard of patrol cars, a mast. ---

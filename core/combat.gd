@@ -7,7 +7,8 @@ extends Node
 ##       "rate": 3.5, "spread": 0.6, "pellets": 1, "push": 250, "auto": false,
 ##       "sound": "sounds/pistol.wav", "size": [0.07, 0.14, 0.3], "color": "#2a2a2e",
 ##       "model": "models/pistol.glb", "muzzle": [0, 0.078, 0.17], "pose": "aim", "view": [0.2, -0.19, -0.42] }
-##   kind     "hitscan" (a gun) or "melee" (no tracer, short reach)
+##   kind     "hitscan" (a gun), "melee" (no tracer, short reach) or "launcher" (throws a shell
+##            that bursts where it lands: see below)
 ##   rate     shots per second        spread   degrees        pellets  rays per shot
 ##   push     how hard a hit shoves a loose object            auto     hold to keep firing
 ##   sound    an audio file inside the same mod (.wav, .ogg or .mp3). Swap the file to change it.
@@ -36,6 +37,23 @@ extends Node
 ##   bleeds   { "rate": 2.0, "time": 8.0 }: whoever it hits goes on losing this much health a
 ##            second for this long (a cut). A new cut starts the time again; it does not add up.
 ##            A blow taken on the guard does not cut.
+##   throw    the most speed (metres a second) one use may give a loose thing or a person: "push"
+##            is cut down to the thing's weight times this. With it a huge push throws a bin and a
+##            car at the same speed instead of sending the bin into orbit (the power fist).
+##            lift: how much of the shove goes upwards (0.4: thrown up and away). puff: the size
+##            of the dust where a blow lands. floors: true makes every blow of it put people down.
+##   A "launcher" throws a shell instead of casting a ray:
+##     "speed": 45        metres a second as it leaves. It falls as everything falls ("drop": 1 is
+##                        the world's gravity, 0 flies straight). It is thrown so that its arc
+##                        passes through the point under the crosshair, when that is in reach.
+##     "fuse": 5          seconds after which it bursts in the air if it has hit nothing
+##     "shell": "models/grenade.glb"     what flies (its nose along +Z); without it, a small ball
+##     "blast": { "radius": 7, "damage": 150, "push": 12000, "throw": 15, "lift": 0.5,
+##                "sound": "sounds/explosion.wav", "loudness": 45, "noise": 120 }
+##                        what a burst does: everything inside the radius that a wall does not
+##                        shelter is hurt and thrown, most at the middle and nothing at the edge
+##                        ("push" and "throw" as above); the bang; how far people hear it.
+##                        (explode() also takes "skip": a body the burst leaves alone.)
 ##   bare_hands  true on one weapon: it is what a player with nothing in their hands does on
 ##            left mouse when there is nothing to pick up there (a punch). The first one in
 ##            slot order counts; with none, empty hands only pick things up.
@@ -57,6 +75,10 @@ extends Node
 ## makes its "hurt" sound, on every machine (the figure's "flinch" and "voice"; event
 ## hit_seen). Bleeding does neither.
 ##     combat.shoot(weapon_id, from, aim, by, exclude)   fire a weapon from anywhere
+##     combat.explode(at, {"radius": 7, "damage": 150}, by_peer, weapon_id)
+##                        a burst anywhere (host only). What is left out of the dictionary is taken
+##                        from the weapon named, or from the first weapon that has a "blast".
+##                        Event: explosion {at, radius, by, weapon, hurt}.
 
 const Player := preload("res://core/player.gd")
 const Prop := preload("res://core/prop.gd")
@@ -75,6 +97,8 @@ var _struck_due: Dictionary = {}   # host: a body hit this tick -> {node, amount
 var last_own_shown := 0            # when this machine last showed a shot of its own player's (ms), for the tests
 var _mine: Dictionary = {}         # guest: shots of its own it has already shown (their numbers), so the host's word of them is not shown twice
 var _later: Array = []             # testing a slow network (Net.lag): [when (ms), what to do]
+var shells: Array = []             # shells in the air, as this machine sees them: {weapon, at, vel, by, age, fuse, drop, exclude, node}. The host's are the ones that burst.
+var blasts := {"count": 0, "hurt": 0, "seen": 0, "last": Vector3.ZERO, "thrown": 0}     # bursts the host made and how many things they hurt; bursts this machine showed, and where the last was; things a weapon with "throw" threw
 
 const RUN_OVER_FROM := 4.0         # a car faster than this (m/s) hurts a player it hits
 const RUN_OVER_DAMAGE := 6.0       # health lost per m/s above that
@@ -127,6 +151,8 @@ func setup(m: Node) -> void:
 	Hooks.on("player_joined", func(info):
 		health[info.id] = max_health()
 		_share())
+	# Caught by the police: patched up before being let go, as after a death.
+	Hooks.on("player_busted", func(info): heal(int(info.id)))
 	Hooks.on("player_left", func(info):
 		_whole_again(info.id)
 		health.erase(info.id)
@@ -226,7 +252,7 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	# A blow that floors: a player keeps their feet, but is thrown back.
 	if p and bool(info.get("floors", false)) and info.get("dir") is Vector3 and not info.has("blocked"):
 		var back: Vector3 = info["dir"]
-		p.shove.rpc_id(peer, Vector3(back.x, 0.0, back.z).normalized() * 5.0 + Vector3.UP * 2.0)
+		p.shove.rpc_id(peer, Vector3(back.x, 0.0, back.z).normalized() * float(info.get("throw", 5.0)) + Vector3.UP * (2.0 + float(info.get("throw", 0.0)) * float(info.get("lift", 0.0))))
 	if p and p.figure and info.has("at") and not p.in_car:
 		var can_sever: bool = bool(Rules.get_value("base:gore", true)) and bool(info.get("sever", true))
 		var r: Dictionary = p.figure.hit(info["at"], amount, _wear.get_or_add(peer, {}), can_sever)
@@ -433,6 +459,8 @@ func _felt(amount: float, from: Vector3, known: bool, quiet: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if main != null and not shells.is_empty():
+		_move_shells(delta)
 	if main == null or not multiplayer.is_server():
 		return
 	_run_over()
@@ -612,11 +640,14 @@ func _fire_here(weapon_id: String, aim: Vector3, number: int, move: String = "")
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var reach := float(def.get("range", 60.0))
 	var ends := PackedVector3Array()
-	for d: Vector3 in _spray(def, from, aim, -float(def.get("spread", 0.0)) * (1.0 - p.steadiness()), number):
-		var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
-		q.exclude = [p.get_rid()]
-		var hit: Dictionary = space.intersect_ray(q)
-		ends.append(hit.position if not hit.is_empty() else from + d * reach)
+	if str(def.get("kind", "hitscan")) == "launcher":
+		ends.append(from + _launch_way(def, from, aim))       # (the shell is made where the shot is shown)
+	else:
+		for d: Vector3 in _spray(def, from, aim, -float(def.get("spread", 0.0)) * (1.0 - p.steadiness()), number):
+			var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
+			q.exclude = [p.get_rid()]
+			var hit: Dictionary = space.intersect_ray(q)
+			ends.append(hit.position if not hit.is_empty() else from + d * reach)
 	stats["own_at_once"] += 1
 	_show_shot(weapon_id, from, ends, multiplayer.get_unique_id(), move)
 	return true
@@ -681,6 +712,17 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	var def: Dictionary = weapons.get(weapon_id, {})
 	if def.is_empty() or not multiplayer.is_server() or (aim - from).length() < 0.05:
 		return 0
+	if str(def.get("kind", "hitscan")) == "launcher":
+		# A shell, not a ray: every machine makes its own to look at where the shot is shown
+		# (_show_shot), and the host's is the one that bursts.
+		var way := _launch_way(def, from, aim)
+		stats["shots"] += 1
+		get_tree().call_group("npcs", "hear_shot", from, float(def.get("noise", 45.0)), by)
+		if by != 0:
+			last_move[by] = ""
+		Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": 0, "from": from, "move": ""})
+		_fired.rpc(weapon_id, from, PackedVector3Array([from + way]), by, number, "")
+		return 0
 	var reach := float(def.get("range", 60.0))
 	var amount := float(def.get("damage", 10.0)) * damage_scale
 	var push := float(def.get("push", 100.0))
@@ -702,17 +744,25 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		elif def.get("behind") is Dictionary and _unaware(target, from, def["behind"]):
 			move = "behind"
 		var how: Dictionary = move_of(def, move)
+		var details := {"weapon": weapon_id, "at": hit.position, "dir": d, "from": from, "sever": bool(def.get("severs", true)),
+			"floors": bool(how.get("floors", def.get("floors", false))), "move": move, "bleeds": def.get("bleeds")}
+		if def.has("throw"):
+			details["throw"] = float(def["throw"])
+			details["lift"] = float(def.get("lift", 0.0))
 		if target is RigidBody3D and not target.freeze:
+			var shove := push * float(how.get("push", 1.0))
+			if def.has("throw"):                 # no faster than this, whatever it weighs
+				shove = minf(shove, target.mass * float(def["throw"]))
+				blasts["thrown"] += 1
 			target.sleeping = false
-			target.apply_impulse(d * push * float(how.get("push", 1.0)), hit.position - target.global_position)
-		damage(target, amount * float(how.get("damage", 1.0)), by, {"weapon": weapon_id, "at": hit.position, "dir": d, "from": from, "sever": bool(def.get("severs", true)),
-			"floors": bool(how.get("floors", false)), "move": move, "bleeds": def.get("bleeds")})
+			target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
+		damage(target, amount * float(how.get("damage", 1.0)), by, details)
 	stats["shots"] += 1
 	stats["hits"] += hits
 	# Gunfire is loud: everyone on foot nearby hears it. "noise" in the weapon file is the distance.
 	var noise := float(def.get("noise", 0.0 if str(def.get("kind", "hitscan")) == "melee" else 45.0))
 	if noise > 0.0:
-		get_tree().call_group("npcs", "hear_shot", from, noise)
+		get_tree().call_group("npcs", "hear_shot", from, noise, by)
 	if by != 0:
 		last_move[by] = move
 	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move})
@@ -745,9 +795,12 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 	stats["seen"] += 1
 	if by != 0 and by == multiplayer.get_unique_id():
 		last_own_shown = Time.get_ticks_msec()
+	var def: Dictionary = weapons.get(weapon_id, {})
+	var launcher := str(def.get("kind", "hitscan")) == "launcher"
+	if launcher and not ends.is_empty():
+		_add_shell(weapon_id, from, (ends[0] - from).normalized(), by)
 	if DisplayServer.get_name() == "headless":
 		return
-	var def: Dictionary = weapons.get(weapon_id, {})
 	var gun := str(def.get("kind", "hitscan")) != "melee"
 	# What you see starts at the muzzle of the gun in the shooter's hand (the shot itself
 	# was worked out by the host from the shooter's chest).
@@ -765,7 +818,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		flash.light_color = Color(1.0, 0.85, 0.55)
 		_fx.add_child(flash)
 		get_tree().create_timer(0.05).timeout.connect(flash.queue_free)
-		if not ends.is_empty() and ends[0].distance_to(start) > 0.3:
+		if not ends.is_empty() and (launcher or ends[0].distance_to(start) > 0.3):
 			# The flame at the muzzle: a small bright block, a different size and turn each shot.
 			var flame := MeshInstance3D.new()
 			var fm := BoxMesh.new()
@@ -779,10 +832,12 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 			flame.rotate(along, randf() * TAU)
 			get_tree().create_timer(0.05).timeout.connect(flame.queue_free)
 	for end in ends:
+		if launcher:
+			break
 		if gun:
 			_tracer(start, end)
 		if end.distance_to(from) < float(def.get("range", 60.0)) - 0.01:
-			_puff(end, 0.10 if gun else 0.16)
+			_puff(end, float(def.get("puff", 0.10 if gun else 0.16)))
 	var stream: AudioStream = Mods.sound(str(def.get("mod_dir", "")).path_join(str(def.get("sound", ""))))
 	if stream:
 		var player := AudioStreamPlayer3D.new()
@@ -791,9 +846,270 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		player.unit_size = float(def.get("loudness", 14.0))
 		player.max_distance = 250.0
 		player.pitch_scale = randf_range(0.96, 1.04)
+		player.bus = "Effects"
 		_fx.add_child(player)
 		player.finished.connect(player.queue_free)
 		player.play()
+
+
+# --- shells and bursts ---
+
+func _gravity() -> float:
+	return float(PhysicsServer3D.area_get_param(main.get_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY))
+
+
+## The way a launcher's shell leaves so that its arc passes through `aim` (the lower of the
+## two arcs that do). When the point is out of reach, or nothing pulls the shell down,
+## straight at it.
+func _launch_way(def: Dictionary, from: Vector3, aim: Vector3) -> Vector3:
+	var straight := (aim - from).normalized()
+	var g := _gravity() * float(def.get("drop", 1.0))
+	var v := float(def.get("speed", 45.0))
+	var flat := Vector3(aim.x - from.x, 0.0, aim.z - from.z)
+	var across := flat.length()
+	if g <= 0.01 or across < 0.5:
+		return straight
+	var up := aim.y - from.y
+	var under := v * v * v * v - g * (g * across * across + 2.0 * up * v * v)
+	if under < 0.0:
+		return straight
+	var rise := atan2(v * v - sqrt(under), g * across)
+	return (flat / across * cos(rise) + Vector3.UP * sin(rise)).normalized()
+
+
+## A shell leaves, on this machine. It flies the same arc on every machine; the host's
+## bursts where it lands, the others just stop there and are told of the burst.
+func _add_shell(weapon_id: String, from: Vector3, way: Vector3, by: int) -> void:
+	var def: Dictionary = weapons.get(weapon_id, {})
+	var shooter: Node = main.players.get_node_or_null(str(by)) if by != 0 else null
+	var s := {"weapon": weapon_id, "at": from + way * 0.7, "vel": way * float(def.get("speed", 45.0)), "by": by, "age": 0.0,
+		"fuse": float(def.get("fuse", 5.0)), "drop": float(def.get("drop", 1.0)), "exclude": [shooter.get_rid()] if shooter is CollisionObject3D else [], "node": null}
+	if DisplayServer.get_name() != "headless":
+		var node: Node3D = null
+		if def.has("shell"):
+			node = Mods.model(str(def.get("mod_dir", "")).path_join(str(def["shell"])))
+			if node:
+				Look.convert(node, {}, true)
+		if node == null:
+			var ball := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.05
+			sm.height = 0.1
+			sm.radial_segments = 6
+			sm.rings = 3
+			ball.mesh = sm
+			ball.material_override = Look.mat("#3a3f33")
+			node = ball
+		_fx.add_child(node)
+		node.global_position = s["at"]
+		s["node"] = node
+	shells.append(s)
+
+
+func _move_shells(delta: float) -> void:
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var g := _gravity()
+	var still: Array = []
+	for s: Dictionary in shells:
+		s["age"] += delta
+		var vel: Vector3 = s["vel"]
+		vel.y -= g * float(s["drop"]) * delta
+		var at: Vector3 = s["at"]
+		var to: Vector3 = at + vel * delta
+		var q := PhysicsRayQueryParameters3D.create(at, to)
+		q.exclude = s["exclude"]
+		var hit: Dictionary = space.intersect_ray(q)
+		var where := to
+		var over: bool = float(s["age"]) >= float(s["fuse"]) or to.y < -300.0
+		if not hit.is_empty():
+			over = true
+			where = hit.position + hit.normal * 0.12
+		var node = s["node"]
+		if not over:
+			s["at"] = to
+			s["vel"] = vel
+			if node != null and is_instance_valid(node):
+				node.look_at_from_position(to, to - vel, Vector3.UP if absf(vel.normalized().y) < 0.99 else Vector3.RIGHT)      # nose (+Z) first
+				s["puffs"] = int(s.get("puffs", 0)) + 1
+				if int(s["puffs"]) % 2 == 0:        # a thin trail of smoke, so the arc can be seen
+					_puff(at, 0.06)
+			still.append(s)
+			continue
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+		if multiplayer.is_server():
+			explode(where, {}, int(s["by"]), str(s["weapon"]))
+	shells = still
+
+
+## What a burst does and looks like: the "blast" of the weapon named, or of the first
+## weapon that has one, with `conf` on top.
+func _blast_of(weapon_id: String, conf: Dictionary = {}) -> Dictionary:
+	var base: Dictionary = {}
+	var found = weapons.get(weapon_id, {}).get("blast")
+	if not (found is Dictionary):
+		for id in order:
+			if weapons[id].get("blast") is Dictionary:
+				found = weapons[id]["blast"]
+				weapon_id = id
+				break
+	if found is Dictionary:
+		base = found.duplicate()
+	base.merge(conf, true)
+	base["from_weapon"] = weapon_id
+	return base
+
+
+## Host only: a burst at a point. Everything loose or alive inside the radius, and not
+## sheltered by a wall, is hurt and thrown: most at the middle, nothing at the edge.
+## Returns how many things it hurt. See the top of this file for `conf`.
+func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String = "") -> int:
+	if main == null or not multiplayer.is_server():
+		return 0
+	var b := _blast_of(weapon_id, conf)
+	var radius := maxf(0.5, float(b.get("radius", 6.0)))
+	var harm := float(b.get("damage", 120.0))
+	var push := float(b.get("push", 8000.0))
+	var throw := float(b.get("throw", 15.0))
+	var lift := float(b.get("lift", 0.5))
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var ball := SphereShape3D.new()
+	ball.radius = radius
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.transform = Transform3D(Basis.IDENTITY, at)
+	var seen: Dictionary = {}
+	var hurt := 0
+	for found in space.intersect_shape(q, 128):
+		var body = found.get("collider")
+		if body == null or not is_instance_valid(body) or seen.has(body):
+			continue
+		seen[body] = true
+		if body == b.get("skip"):          # (a car that bursts deals with itself)
+			continue
+		if not (body is RigidBody3D or body is Player or body.has_method("hurt")):
+			continue
+		var size = body.get("body_size")
+		# Its middle. (A player's zero is at their feet; a car's is on the road under it.)
+		var mid: Vector3 = body.global_position
+		if body is Player:
+			mid += Vector3.UP * 0.9
+		elif size is Vector3:
+			mid += body.global_basis.y * size.y * 0.5
+		var reach: float = minf(size.x, size.z) * 0.5 if size is Vector3 else 0.3      # (a car is hit at its side, not its middle)
+		var gap := mid.distance_to(at)
+		var share := clampf(1.0 - maxf(0.0, gap - reach) / radius, 0.0, 1.0)
+		if share <= 0.0:
+			continue
+		# A wall between the burst and the body shelters it.
+		var see := PhysicsRayQueryParameters3D.create(at, mid)
+		see.exclude = [body.get_rid()]
+		var wall: Dictionary = space.intersect_ray(see)
+		if not wall.is_empty() and wall.collider is StaticBody3D and wall.position.distance_to(at) < gap - 0.3:
+			continue
+		var way := (mid - at).normalized() if gap > 0.05 else Vector3.UP
+		var thrown_way := (way + Vector3.UP * lift).normalized()
+		# It lands on the side of the body that faces the burst: that door, that arm.
+		var touch: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(at, mid))
+		var landed: Vector3 = touch.position if not touch.is_empty() and touch.collider == body else mid
+		hurt += 1
+		damage(body, harm * share, by, {"weapon": weapon_id, "at": landed, "dir": way, "from": at, "floors": true, "blast": true})
+		if not is_instance_valid(body) or not body.is_inside_tree():
+			continue
+		if body is Player:
+			if not body.in_car:
+				body.shove.rpc_id(body.peer_id, thrown_way * throw * share)
+		elif body is RigidBody3D and not body.freeze:
+			body.sleeping = false
+			body.apply_impulse(thrown_way * minf(push, body.mass * throw) * share, (mid - body.global_position) + (at - mid).limit_length(0.4))
+	blasts["count"] += 1
+	blasts["hurt"] += hurt
+	get_tree().call_group("npcs", "hear_shot", at, float(b.get("noise", 120.0)))
+	Hooks.emit("explosion", {"at": at, "radius": radius, "by": by, "weapon": weapon_id, "hurt": hurt})
+	_exploded.rpc(at, radius, str(b["from_weapon"]))
+	return hurt
+
+
+## The host's word of a burst, on every machine: the flash, the ball of fire, the smoke,
+## the bits and the bang.
+@rpc("authority", "call_local", "reliable")
+func _exploded(at: Vector3, radius: float, weapon_id: String) -> void:
+	blasts["seen"] += 1
+	blasts["last"] = at
+	if DisplayServer.get_name() == "headless":
+		return
+	var b := _blast_of(weapon_id)
+	var flash := OmniLight3D.new()
+	flash.position = at + Vector3.UP * 0.5
+	flash.omni_range = radius * 3.0
+	flash.light_energy = 8.0
+	flash.light_color = Color(1.0, 0.72, 0.35)
+	_fx.add_child(flash)
+	var dim := flash.create_tween()
+	dim.tween_property(flash, "light_energy", 0.0, 0.35)
+	dim.tween_callback(flash.queue_free)
+	# The ball of fire: bright, then orange, then gone, in a quarter of a second.
+	for layer in [[0.5, Color(1.0, 0.93, 0.6), 0.16], [0.75, Color(1.0, 0.55, 0.15), 0.26]]:
+		var fire := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.0
+		sm.height = 2.0
+		sm.radial_segments = 8
+		sm.rings = 4
+		fire.mesh = sm
+		fire.material_override = _glow_mat(layer[1])
+		fire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fire.position = at
+		fire.scale = Vector3.ONE * radius * 0.12
+		_fx.add_child(fire)
+		var grow := fire.create_tween()
+		grow.tween_property(fire, "scale", Vector3.ONE * radius * float(layer[0]) * 0.6, float(layer[2]))
+		grow.tween_callback(fire.queue_free)
+	_fx.add_child(_blast_bits(at, 12, 2.4, Color(0.16, 0.16, 0.16, 0.45), radius * 0.16, Vector3(0, 1.2, 0), radius * 0.2, radius * 0.5, false))
+	_fx.add_child(_blast_bits(at, 22, 0.9, Color(1.0, 0.7, 0.3), 0.07, Vector3(0, -12.0, 0), radius * 1.2, radius * 2.4, true))
+	var stream: AudioStream = Mods.sound(str(weapons.get(str(b.get("from_weapon", "")), {}).get("mod_dir", "")).path_join(str(b.get("sound", ""))))
+	if stream:
+		var player := AudioStreamPlayer3D.new()
+		player.stream = stream
+		player.position = at
+		player.unit_size = float(b.get("loudness", 45.0))
+		player.max_distance = 900.0
+		player.pitch_scale = randf_range(0.94, 1.04)
+		player.bus = "Effects"
+		_fx.add_child(player)
+		player.finished.connect(player.queue_free)
+		player.play()
+
+
+## One part of what a burst throws out: `count` balls of `size`, as smoke or as sparks.
+func _blast_bits(at: Vector3, count: int, life: float, color: Color, size: float, pull: Vector3, slow: float, fast: float, sparks: bool) -> CPUParticles3D:
+	var bits := CPUParticles3D.new()
+	bits.position = at
+	bits.amount = count
+	bits.lifetime = life
+	bits.one_shot = true
+	bits.explosiveness = 1.0
+	bits.local_coords = false
+	var bit := SphereMesh.new()
+	bit.radius = size
+	bit.height = size * 2.0
+	bit.radial_segments = 6
+	bit.rings = 3
+	bit.material = Look.mat(color, {"unshaded": true}) if sparks else Look.mat(color, {"rough": 1.0})
+	bits.mesh = bit
+	bits.direction = Vector3.UP
+	bits.spread = 85.0
+	bits.gravity = pull
+	bits.initial_velocity_min = slow
+	bits.initial_velocity_max = fast
+	if not sparks:
+		bits.damping_min = 2.0
+		bits.damping_max = 4.0
+	bits.scale_amount_min = 0.6
+	bits.scale_amount_max = 1.6
+	bits.emitting = true
+	get_tree().create_timer(life + 0.5).timeout.connect(bits.queue_free)
+	return bits
 
 
 func _tracer(from: Vector3, to: Vector3) -> void:

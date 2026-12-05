@@ -1,1 +1,1 @@
-{ "name": "Retro look", "type": "bool", "default": true, "help": "Low resolution, wobbling corners and fewer colours, like a mid-90s console. Off gives the clean picture." }
+{ "name": "Retro look", "type": "bool", "default": false, "help": "Off (as the game ships): the clean picture, at the full size of the screen, in every colour. On: low resolution, wobbling corners and fewer colours, like a mid-90s console." }

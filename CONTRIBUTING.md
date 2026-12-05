@@ -16,7 +16,7 @@ To see the city without playing it, open the scenes in `preview/`:
 | Scene | What it is |
 |---|---|
 | `preview/city.scn` | The whole map as the game draws it from far away: the land, every building as a plain box, the sea. |
-| `preview/blocks/<name>.scn` | One kind of block, exactly as the game built it: ground, buildings, rooms and furniture, street things, parked vehicles. One scene for each file in `mods/base/blocks/`. |
+| `preview/blocks/<name>.scn` | One kind of block, exactly as the game built it: ground, buildings, rooms and furniture, street things, parked vehicles. One scene for each data file in `mods/base/blocks/`. A block that is already a real scene (`<name>.tscn` there) has no snapshot: open the scene itself. |
 
 They are **snapshots**. Nothing in the game reads them, they hold no scripts, and editing
 one changes nothing. Each scene's root node has a description (hover over it in the Scene
@@ -60,9 +60,10 @@ folder documents the file format in the comment at its top:
 |---|---|---|
 | `blocks/` | one 100 m block of town: buildings, paint, street things, things to spawn | `core/city.gd`, `core/map_builder.gd`, `core/building_detail.gd` |
 | `maps/` | which block stands in which cell, the height of the land, the roads, any water standing above the sea | `core/city.gd` |
-| `vehicles/` | a car, van or aircraft (an aircraft is a vehicle with a `"flight"` section) | `core/vehicle.gd` |
+| `vehicles/` | a car, van or aircraft (an aircraft is a vehicle with a `"flight"` section; `"burn"` says how it burns and bursts when wrecked) | `core/vehicle.gd` |
 | `props/` | a loose physics object | `core/prop.gd` |
 | `npcs/` | a kind of pedestrian | `core/npc.gd` |
+| `hints/` | one control taught at a time: when, in what order, how often | `core/hints.gd` |
 | `figures/` | how a model's parts are coloured, swung and broken off | `core/figure.gd` |
 | `weapons/` | a weapon, fists included | `core/combat.gd` |
 | `movement/` | how a player moves on foot | `core/movement.gd` |
@@ -188,9 +189,13 @@ if yours is not where the scripts expect.
 | The same, several times | `powershell -File tools/test_many.ps1 -Runs 8` | `PASSED 8 of 8` (for a check that fails only now and then: each run's logs are kept in `.test/runs/`) |
 | Does a guest see what the host does? | `powershell -File tools/pair.ps1` | `WATCH: PASS` (the guest's window is photographed and measured; pictures in `.test/watch/`) |
 | Keyboard and mouse | `godot --path . -- --host --playtest` | `PLAYTEST: PASS` |
-| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --arrive --uplands --blockscene`) | `FLIGHT: PASS` and so on |
+| One part of it alone (ten seconds) | `godot --path . -- --host --playtest --only=fists` (or `--only=police`, a minute) | `PLAYTEST (fists only): PASS` |
+| The host's checks alone, no guest (under a minute) | `godot --headless --path . -- --host --autotest --dump=14` | no `CHECK FAIL` line |
+| People and cars in the distance | `godot --path . -- --host --crowd --far-only` | `CROWD: PASS`, pictures in `.test/crowd/` |
+| The map's details | `godot --headless --path . -- --host --mapaudit` (after changing a block or the map; `--mapaudit=farm` lists every case in one block) | `MAPAUDIT: PASS`: nothing stands inside a wall, in a doorway or on something else |
+| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --cardamage --carfire --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene`) | `FLIGHT: PASS` and so on |
 | A guest flying | `powershell -File tools/flight.ps1 -Lag 150` | `RESULT: PASS` |
-| Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, and runs the game, the two-copy test and the previews from there) |
+| Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, has Godot import it, and runs the game, the two-copy test and the previews from there) |
 | The editor previews | `powershell -File tools/preview.ps1 -Pictures` | `RESULT: PASS` |
 | Does a build run? | `powershell -File tools/build.ps1` | `RESULT: PASS` (makes the build described below and runs the game, the two-copy test and a dropped-in mod from it) |
 
@@ -207,6 +212,11 @@ of its own.
 
 You need Godot 4.7, Python 3 for the generators (`tools/map_picture.py` also needs
 Pillow), and Blender only if you build models.
+
+A copy that has never been opened in the editor has no imported models, and a block that is a
+scene (the police station) is assembled from them: started from the command line it prints
+`Failed loading resource` errors and that block is missing. Open the project in the editor
+once, or run `godot --headless --path . --import`, before the first test run.
 
 ## Making a build that runs without the editor
 
@@ -236,8 +246,12 @@ backlog. Things a newcomer will meet early:
   bring a map of its own and have it chosen.
 - Only one block, the police station, is a scene you can edit in the editor so far. The
   rest are still data files, and their previews are for looking only.
-- A build made by `tools/build.ps1` does not yet carry block scenes or the models they use
-  (it leaves `mods/` out of the pack and loads models from loose files). Until that is
-  done the police station is missing from a build.
+- In a build, a block scene is a loose file in `mods/` like everything else, but the
+  models it is assembled from are inside the pack (they need Godot's importer). So
+  somebody with only the build can move things in a scene's text but cannot add a new
+  model to one; that needs the project and Godot.
+- The police station's two upper floors are solid, its ground-floor windows are panes on
+  the outside of the wall (no openings), and no door in it opens or locks: every doorway
+  and cell gate stands open. The cells hold nobody yet.
 - The test scripts are PowerShell and default to one machine's Godot path.
 - `core/main.gd` is very long and does too many jobs.

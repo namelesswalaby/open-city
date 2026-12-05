@@ -1,0 +1,45 @@
+{
+  "model": "field_gate",
+  "file": "mods/base/models/field_gate.glb",
+  "bytes": 8948,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 132,
+  "size_m": [
+    8.2,
+    0.37,
+    1.65
+  ],
+  "roles": [
+    "cup",
+    "gate",
+    "head",
+    "hull",
+    "metal",
+    "pile",
+    "pole",
+    "rail",
+    "reed",
+    "rock",
+    "wood"
+  ],
+  "notes": "Field gate standing open. A 3.8 m gateway in the middle of 5 m of fence; the gate lies back along +X on the field side.",
+  "parts": [
+    {
+      "name": "field_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "rail",
+        "gate"
+      ]
+    }
+  ]
+}

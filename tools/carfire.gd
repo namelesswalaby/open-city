@@ -1,0 +1,272 @@
+extends Node
+## Development tool: a wrecked vehicle burns and bursts (core/vehicle.gd "burn", `fire`).
+##     -- --host --carfire            (--carfire=street: only the traffic driver, half a minute)
+## On the street: a traffic car that is wrecked catches fire, its driver is out and running
+## before it bursts. Then on a floor of its own: a car out of health is alight at once and
+## bursts when its "time" is up, not before; the burst throws the car up, strips panels and
+## glass, hurts and throws someone lying near and not someone far; someone who runs has run, and
+## someone who does not run from gunfire has backed off all the same;
+## the car parked beside it catches fire from the burst and bursts in its turn, the one
+## further off does not; with the rule off nothing burns; a fire put out never bursts;
+## whoever is at the wheel when it bursts is killed.
+## With a window it saves pictures in .test/carfire/. Ends with CARFIRE: PASS or FAIL.
+
+const AT := Vector3(0, 0, 0)       # the stage: a floor of its own, high over the map, with nothing else on it
+const FLOOR := 300.0
+
+var main: Node
+var combat: Node
+var me: Node3D
+var failed := 0
+var dir := ""
+var shot: Camera3D
+var only := ""
+
+
+func run(m: Node) -> void:
+	main = m
+	combat = m.combat
+	if DisplayServer.get_name() != "headless":
+		dir = ProjectSettings.globalize_path("res://.test/carfire")
+		DirAccess.make_dir_recursive_absolute(dir)
+	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:bleeding"]:
+		Rules.set_value(rule, 0)
+	Rules.set_value("base:time_of_day", 13.0)
+	await _wait(1.5)
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	var sedan: Dictionary = Mods.defs.get("base:sedan", {})
+	var truck: Dictionary = Mods.defs.get("base:army_truck", {})
+	_say(Rules.get_value("base:vehicle_fire", null) == true and Mods.sound(Mods.dir_of("base").path_join("sounds/fire.wav")) != null and not sedan.has("burn") and truck.get("burn") is Dictionary,
+		"the rule 'Cars burn' is on, the fire's sound loads, a saloon burns as any car does and the army truck's file says how it burns (%s)" % [truck.get("burn")])
+
+	# --- on the street: a traffic car's driver gets out and runs ---
+	Rules.set_value("base:traffic", 2)
+	var taxi: Node3D = null
+	var waited := 0.0
+	while taxi == null and waited < 25.0:
+		await _wait(0.25)
+		waited += 0.25
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			var gap: float = v.global_position.distance_to(me.global_position)
+			if v.autopilot and v.driver_id == 0 and not v.wrecked and gap > 14.0 and gap < 90.0 and v.linear_velocity.length() > 3.0:
+				taxi = v
+				break
+	if taxi == null:
+		_say(false, "no traffic car came by in %.0f s to set alight" % waited)
+	else:
+		var out_before := int(Hooks.counts.get("driver_put_out", 0))
+		var people_before: Array = get_tree().get_nodes_in_group("npcs")
+		var lit_at: Vector3 = taxi.global_position
+		taxi.hurt(taxi.health + 1.0, 0, {})
+		await _wait(0.5)
+		var driver: Node3D = null
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if not people_before.has(n) and n.global_position.distance_to(taxi.global_position) < 8.0:
+				driver = n
+		var bailed: bool = int(Hooks.counts.get("driver_put_out", 0)) == out_before + 1 and driver != null and not taxi.autopilot and taxi.fire == 1 and taxi.driver_seen()["who"] == -1
+		var trail: Array = []
+		var took := 0.5
+		while taxi.fire != 2 and took < 12.0:
+			await _wait(0.5)
+			took += 0.5
+			if driver != null and is_instance_valid(driver):
+				trail.append("%.1f s: %.1f m from the car (car %.1f m/s), limp %s, scared %.1f, runs from shots %s, angry %.1f, speed %.1f, health %.0f" % [took, driver.global_position.distance_to(taxi.global_position), taxi.linear_velocity.length(), driver.limp, driver.scared, driver.flees, driver.angry, driver.linear_velocity.length(), driver.health])
+		if ran_short(driver, taxi):
+			for line in trail:
+				print("CARFIRE   driver ", line)
+		var ran: float = driver.global_position.distance_to(taxi.global_position) if driver != null and is_instance_valid(driver) else -1.0
+		_say(bailed and taxi.fire == 2 and ran > 9.0 and not driver.dead,
+			"a traffic car set alight %.0f m off: its driver is out on the road at once (%s; nobody at the wheel), and is %.1f m away and alive when it bursts %.1f s later" % [lit_at.distance_to(me.global_position), bailed, ran, took])
+	Rules.set_value("base:traffic", 0)
+	await _wait(1.0)
+	if only == "street":
+		print("CARFIRE (street only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+		get_tree().quit()
+		return
+
+	# --- the stage ---
+	var stage := StaticBody3D.new()
+	var stage_shape := CollisionShape3D.new()
+	var stage_box := BoxShape3D.new()
+	stage_box.size = Vector3(200, 1, 200)
+	stage_shape.shape = stage_box
+	stage.add_child(stage_shape)
+	var stage_looks := MeshInstance3D.new()
+	var stage_mesh := BoxMesh.new()
+	stage_mesh.size = stage_box.size
+	stage_looks.mesh = stage_mesh
+	stage_looks.material_override = preload("res://core/look.gd").mat("#5d6b55")
+	stage.add_child(stage_looks)
+	main.add_child(stage)
+	stage.global_position = AT + Vector3(0, FLOOR - 0.5, 0)
+	await _wait(0.3)
+	me.velocity = Vector3.ZERO
+	me.global_position = _on(Vector3(0, 0, 30), 0.05)
+	combat.heal(1)
+	await _wait(0.5)
+	if dir != "":
+		shot = Camera3D.new()
+		add_child(shot)
+		shot.look_at_from_position(_on(Vector3(7, 0, 9), 3.2), _on(Vector3.ZERO, 0.8))
+		shot.make_current()
+
+	# --- one car: alight at once, bursts on time, and what the burst does ---
+	var car: Node3D = await _car(Vector3.ZERO)
+	var burn_time := float(car.burn.get("time", 6.0))
+	var near: Node3D = await _someone(_on(Vector3(3.6, 0, 0), 0.95), false)
+	near.thrown(near.global_position, Vector3.ZERO, 60.0, 0.0)          # (knocked down, so it stays where it is: anyone on their feet backs off, see below)
+	await _wait(1.0)
+	var near_at: Vector3 = near.global_position
+	var stander: Node3D = await _someone(_on(Vector3(-3.0, 0, -3.0), 0.95), false)
+	var far: Node3D = await _someone(_on(Vector3(17.0, 0, 0), 0.95), false)
+	var runner: Node3D = await _someone(_on(Vector3(-5.0, 0, 1.0), 0.95), true)
+	var bursts: int = combat.blasts["count"]
+	var seen: int = combat.blasts["seen"]
+	var events := int(Hooks.counts.get("vehicle_exploded", 0))
+	var parts_before: int = car.figure.parts.size()
+	var rest_y: float = car.global_position.y
+	car.hurt(car.health + 1.0, 1, {})
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_say(car.wrecked and car.fire == 1 and int(combat.blasts["count"]) == bursts and car.fire_stats["lit"] == 1 and (dir == "" or (is_instance_valid(car._fire_node) and not car._wreck_shown)),
+		"a car out of health is a wreck and alight at once (fire %d), still in its paint, and has not burst" % car.fire)
+	if dir != "":
+		await _wait(1.6)
+		await _picture("1_alight")
+	var early: int = combat.blasts["count"]
+	var took: float = (1.6 if dir != "" else 0.0) + await _until_burnt(car, 12.0)
+	_say(early == bursts and absf(took - burn_time) < 0.3 and int(combat.blasts["count"]) == bursts + 1 and int(combat.blasts["seen"]) == seen + 1 and int(Hooks.counts.get("vehicle_exploded", 0)) == events + 1 and car.fire == 2,
+		"it bursts when its %.0f s are up and not before: after %.2f s, one burst, shown here, event vehicle_exploded" % [burn_time, took])
+	if dir != "":
+		await _wait(0.06)
+		await _picture("2_burst")
+	var peak := rest_y
+	for i in 70:
+		await get_tree().physics_frame
+		peak = maxf(peak, car.global_position.y)
+	await _wait(0.6)
+	var gone: Array = car.lost.split(",", false)
+	var glass_left: Array = car.figure.parts.keys().filter(func(part): return car.figure.is_glass(part))
+	_say(peak - rest_y > 0.25 and peak - rest_y < 3.0 and gone.size() >= 4 and glass_left.is_empty() and gone.has("windscreen") and car.figure.parts.size() < parts_before - 3 and car.marks != "" and (dir == "" or car._wreck_shown),
+		"the burst throws the car %.2f m up, takes %d of its %d parts off (%s), leaves no glass, marks the rest ('%s'), and it is burnt out" % [peak - rest_y, gone.size(), parts_before, car.lost, car.marks])
+	_say(near.health < 900.0 and near.global_position.distance_to(near_at) > 1.0 and is_equal_approx(far.health, 1000.0) and not far.limp,
+		"someone lying 3.6 m from it is hurt (%.0f) and thrown %.1f m; someone 17 m off is untouched (%.0f)" % [1000.0 - near.health, near.global_position.distance_to(near_at), 1000.0 - far.health])
+	var ran: float = runner.global_position.distance_to(car.global_position)
+	_say(ran > 9.0 and 1000.0 - runner.health < 30.0, "someone 5 m off who can run ran when it caught: %.1f m away when it burst, harm %.0f" % [ran, 1000.0 - runner.health])
+	var stood_off: float = stander.global_position.distance_to(car.global_position)
+	_say(not stander.flees and stood_off > 9.0 and 1000.0 - stander.health < 30.0, "someone 4 m off who does not run from gunfire still backs off from a car alight: %.1f m away when it burst, harm %.0f" % [stood_off, 1000.0 - stander.health])
+	if dir != "":
+		await _wait(0.8)
+		await _picture("3_burnt_out")
+	for thing in [car, near, far, runner, stander]:
+		thing.queue_free()
+	await _wait(0.4)
+
+	# --- the car beside it goes too; the one across the road does not ---
+	var first: Node3D = await _car(Vector3.ZERO)
+	var beside: Node3D = await _car(Vector3(2.8, 0, 0))
+	var across: Node3D = await _car(Vector3(-15.0, 0, 0))      # (on the far side: the burst throws the second car the other way, and it bursts where it lands)
+	bursts = combat.blasts["count"]
+	first.hurt(first.health + 1.0, 1, {})
+	await _until_burnt(first, 12.0)
+	await get_tree().physics_frame
+	var caught: int = beside.fire
+	var beside_health: float = beside.health
+	if dir != "":
+		await _wait(1.5)
+		await _picture("4_the_next_one_alight")
+	var second: float = (1.5 if dir != "" else 0.0) + await _until_burnt(beside, 12.0)
+	await _wait(0.5)
+	var thrown: float = beside.global_position.distance_to(_on(Vector3(2.8, 0, 0), 0.0))
+	_say(caught == 1 and absf(second - burn_time) < 0.4 and int(combat.blasts["count"]) == bursts + 2 and across.fire == 0 and not across.wrecked and is_equal_approx(across.health, across.full_health),
+		"a car parked 2.8 m beside it is set alight by the burst (health %.0f, thrown %.1f m) and bursts %.2f s after it; one 15 m off on the other side is untouched (%.0f of %.0f); %d bursts in all" % [beside_health, thrown, second, across.health, across.full_health, int(combat.blasts["count"]) - bursts])
+	for thing in [first, beside, across]:
+		thing.queue_free()
+	await _wait(0.4)
+
+	# --- the rule off; and a fire put out ---
+	Rules.set_value("base:vehicle_fire", false)
+	car = await _car(Vector3.ZERO)
+	bursts = combat.blasts["count"]
+	car.hurt(car.health + 1.0, 1, {})
+	await _wait(burn_time + 1.0)
+	_say(car.wrecked and car.fire == 0 and int(combat.blasts["count"]) == bursts and (dir == "" or car._wreck_shown), "with the rule 'Cars burn' off a wreck just dies: fire %d, no burst in %.0f s" % [car.fire, burn_time + 1.0])
+	car.queue_free()
+	Rules.set_value("base:vehicle_fire", true)
+	car = await _car(Vector3.ZERO)
+	car.hurt(car.health + 1.0, 1, {})
+	await _wait(1.0)
+	var was: int = car.fire
+	car.douse()
+	await _wait(burn_time)
+	_say(was == 1 and car.fire == 2 and int(combat.blasts["count"]) == bursts and car.fire_stats["doused"] == 1 and car.lost == "", "a fire that is put out (as water does) never bursts: fire %d then %d, no burst in %.0f s, nothing lost" % [was, car.fire, burn_time])
+	car.queue_free()
+	await _wait(0.4)
+
+	# --- still at the wheel ---
+	car = await _car(Vector3(0, 0, 20))
+	me.pending_vehicle = car
+	car.request_enter()
+	await _wait(0.8)
+	var seated: bool = me.in_car and car.driver_id == 1
+	car.hurt(car.health + 1.0, 0, {})
+	await _until_burnt(car, 12.0)
+	await _wait(0.3)
+	_say(seated and combat.is_dead(1), "whoever is still at the wheel when it bursts is killed (at the wheel %s, health %.0f)" % [seated, combat.health_of(1)])
+
+	print("CARFIRE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit()
+
+
+func ran_short(driver, car) -> bool:
+	return driver == null or not is_instance_valid(driver) or driver.global_position.distance_to(car.global_position) <= 9.0
+
+
+## Wait for a burning car to be burnt out. Returns the seconds it took (`most` if it never was).
+func _until_burnt(car: Node3D, most: float) -> float:
+	var took := 0.0
+	while is_instance_valid(car) and car.fire != 2 and took < most:
+		await get_tree().physics_frame
+		took += 1.0 / Engine.physics_ticks_per_second
+	return took
+
+
+func _car(at: Vector3) -> Node3D:
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), _on(at, 0.6)), "transient": true})
+	await _wait(1.2)
+	return car
+
+
+## A point on the stage: over (or under) `v`, `up` metres above the floor.
+func _on(v: Vector3, up: float) -> Vector3:
+	return Vector3(AT.x + v.x, AT.y + FLOOR + up, AT.z + v.z)
+
+
+## Someone with health to spare, who stands and takes it or (runs) is easily frightened.
+func _someone(at: Vector3, runs: bool) -> Node3D:
+	var who: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at], "transient": true, "armed": false})
+	await _wait(0.4)
+	who.health = 1000.0
+	who.flees = runs
+	who.nerve = 0.2
+	return who
+
+
+func _say(ok: bool, what: String) -> void:
+	print("CARFIRE %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+func _picture(file: String) -> void:
+	if dir == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join(file + ".png"))
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout

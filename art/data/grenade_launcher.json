@@ -1,0 +1,44 @@
+{
+  "model": "grenade_launcher",
+  "file": "mods/base/models/grenade_launcher.glb",
+  "bytes": 12644,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 184,
+  "size_m": [
+    0.164,
+    0.866,
+    0.269
+  ],
+  "roles": [
+    "band",
+    "dark",
+    "grip",
+    "metal",
+    "plate",
+    "shell",
+    "steel",
+    "wood"
+  ],
+  "notes": "Grenade launcher, 86 cm. Zero is the hand on the grip; the muzzle is at (0, -0.52, 0.085).",
+  "parts": [
+    {
+      "name": "grenade_launcher",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 184,
+      "roles": [
+        "metal",
+        "grip",
+        "dark",
+        "wood"
+      ]
+    }
+  ]
+}

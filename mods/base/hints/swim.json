@@ -1,0 +1,7 @@
+{
+  "when": "in_water",
+  "order": 30,
+  "times": 2,
+  "seconds": 7,
+  "text": "WASD  swim        C  dive        Space at the bank  climb out"
+}

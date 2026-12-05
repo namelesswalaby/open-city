@@ -6,6 +6,7 @@
  "pavement_ring": false,
  "ground_color": "#4d6b3c",
  "verge_color": "#4d6b3c",
+ "roadside": true,
  "paint": [
   { "pos": [ -8, 0, 6 ], "size": [ 18, 0, 14 ], "color": "#6a6248" },
   { "pos": [ -8, 0, 26 ], "size": [ 3, 0, 26 ], "color": "#6a6248" }

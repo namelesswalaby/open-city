@@ -1,4 +1,5 @@
 {
+  "siren": "sounds/siren_hi_lo.wav", "siren_gain_db": -4, "siren_reach": 30,
   "name": "Ambulance",
   "color": "#e9e6dc",
   "mass": 1700,

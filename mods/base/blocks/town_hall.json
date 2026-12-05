@@ -70,5 +70,8 @@
   { "id": "base:sedan", "pos": [ -12.5, 0.3, -31 ], "asleep": false, "color": "#7a2a25" },
   { "id": "base:sedan", "pos": [ 7.5, 0.3, -31 ], "asleep": false, "color": "#c9c2b0" },
   { "id": "base:van", "pos": [ 22.5, 0.3, -31 ], "asleep": false, "color": "#d8d4c8" }
+ ],
+ "street_things": [
+  [ "base:ticket_machine", 33, -24.3, 180 ]
  ]
 }

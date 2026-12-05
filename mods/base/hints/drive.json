@@ -1,0 +1,7 @@
+{
+  "when": "in_car",
+  "order": 30,
+  "times": 2,
+  "seconds": 8,
+  "text": "W  drive        S  brake and reverse        A D  steer        Space  handbrake        E  get out"
+}

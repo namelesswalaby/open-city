@@ -2,7 +2,9 @@
 # arrive (everything but what git ignores: .godot, .test, CLAUDE.local.md, and .git itself), in
 # .test/fresh/, and then, in the copy:
 #   1. looks through its text files for this machine's own paths and names;
-#   2. starts the game with no window, with nothing imported and no editor ever opened on it;
+#   2. has Godot import the models (godot --headless --import: what opening the editor once
+#      does), then starts the game with no window. Blocks that are scenes are assembled from
+#      imported models, so a copy that was never imported cannot build them;
 #   3. starts it in a window (unless -NoWindow);
 #   4. runs the two-copy test (tools/test.ps1) from the copy;
 #   5. opens three of the editor preview scenes with no game running (tools/preview_look.gd).
@@ -58,7 +60,11 @@ function Run($name, $arguments, $seconds, [switch]$Hidden) {
     return @{ done = $done; lines = $lines; bad = @($lines | Where-Object { $_ -match 'SCRIPT ERROR|Parse Error|^ERROR' -and $_ -notmatch 'unref|PagedAllocator|BUG' }) }
 }
 
-# 2. With no window, nothing imported, no editor ever opened on the copy.
+# 2. Import, as opening the editor once would, then with no window.
+$r = Run "import" @('--headless','--path',$copy,'--import') 300 -Hidden
+$imported = @(Get-ChildItem (Join-Path $copy ".godot\imported") -Filter "*.scn" -ErrorAction SilentlyContinue).Count
+$models = @($files | Where-Object { $_.Extension -eq '.glb' }).Count
+Say ($r.done -and $imported -ge $models -and $models -gt 0) "Godot imports the copy with no window: $imported of $models models imported"
 $r = Run "load" @('--headless','--path',$copy,'--','--host','--dump=8') 120 -Hidden
 $objects = @($r.lines | Where-Object { $_ -like 'DUMP *' }).Count
 $mods = $r.lines | Where-Object { $_ -like 'Mods:*' } | Select-Object -First 1

@@ -6,6 +6,8 @@
   "mass": 70,
   "speed": 1.6,
   "fights_back": 0.3,
+  "nerve": [0.05, 0.95], "temper": [0.0, 1.0], "draws_at": 0.6,
+  "fights_with": "base:pistol", "armed": 0.1, "shoots_from": 12, "aim_spread": 7.0, "aim_damage": 0.5, "strike_every": 1.3,
   "figure": "base:person",
   "skin": "#d9a77f",
   "colors": ["#3b6ea5", "#a5463b", "#4f8a4a", "#8a7a3b", "#6b4a8a", "#2f2f35", "#c9c2b0", "#b3672d"],

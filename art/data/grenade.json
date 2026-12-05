@@ -1,0 +1,43 @@
+{
+  "model": "grenade",
+  "file": "mods/base/models/grenade.glb",
+  "bytes": 5892,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 58,
+  "size_m": [
+    0.08,
+    0.146,
+    0.069
+  ],
+  "roles": [
+    "band",
+    "dark",
+    "grip",
+    "metal",
+    "plate",
+    "shell",
+    "steel",
+    "wood"
+  ],
+  "notes": "Grenade, 15 cm. Zero is its middle; the nose is at (0, -0.086, 0).",
+  "parts": [
+    {
+      "name": "grenade",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 58,
+      "roles": [
+        "metal",
+        "shell",
+        "band"
+      ]
+    }
+  ]
+}

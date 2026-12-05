@@ -24,6 +24,7 @@ const Look := preload("res://core/look.gd")
 ## The table of blocks with every mod's block scenes added: "mod:name" -> description.
 static func merge(blocks: Dictionary) -> Dictionary:
 	var out: Dictionary = blocks.duplicate()
+	var told := false
 	for m in Mods.mods:
 		var dir := str(m["dir"]).path_join("blocks")
 		if not DirAccess.dir_exists_absolute(dir):
@@ -33,10 +34,32 @@ static func merge(blocks: Dictionary) -> Dictionary:
 		for f: String in files:
 			if f.get_extension() != "tscn":
 				continue
+			var missing := _not_imported(dir.path_join(f))
+			if not missing.is_empty() and not told:
+				told = true
+				print("IMPORT NEEDED: %s is assembled from models Godot has not imported yet (%s). Open the project in the editor once, or run  godot --headless --path . --import  and start again. Until then that block is missing its buildings and Godot's own errors follow." % [dir.path_join(f), ", ".join(missing)])
 			var block := read(dir.path_join(f))
 			if not block.is_empty():
 				out["%s:%s" % [m["id"], f.get_basename()]] = block
 	return out
+
+
+## The models a block scene is assembled from that Godot has not imported: a copy of the
+## project that was never opened in the editor has none of them (the game runs straight
+## from a download in every other way, so this is said in plain words, once).
+static func _not_imported(path: String) -> Array:
+	var missing: Array = []
+	if not OS.has_feature("editor"):      # a build carries its models ready-made in its pack
+		return missing
+	var text := FileAccess.get_file_as_string(path)
+	var find := RegEx.new()
+	find.compile("path=\"(res://[^\"]+\\.(?:glb|gltf))\"")
+	for hit in find.search_all(text):
+		var model := hit.get_string(1)
+		var made := ConfigFile.new()
+		if made.load(model + ".import") != OK or not FileAccess.file_exists(str(made.get_value("remap", "path", ""))):
+			missing.append(model.get_file())
+	return missing
 
 
 ## One block scene as a description. Empty if it cannot be read.

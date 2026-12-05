@@ -85,6 +85,9 @@ func _shape() -> void:
 	for k: Vector2i in city.cells:
 		var cell: Dictionary = city.cells[k]
 		var o: Vector3 = city.origin(k)
+		var drawn_at := {}                   # how far above or below the ground each building's own file puts it (a water tower's foot is sunk 3 m on purpose)
+		for b in cell["block"].get("buildings", []):
+			drawn_at[str(b.get("id", ""))] = float(b.get("pos", [0, 0, 0])[1])
 		for b in city._on_land(k).get("buildings", []):
 			var pos: Array = b["pos"]
 			var size: Array = b["size"]
@@ -99,7 +102,7 @@ func _shape() -> void:
 						worst_floor = maxf(worst_floor, absf(city.height(x, z) - floor_y))
 			elif b.get("on_pad", false):
 				solid += 1
-				worst_solid = maxf(worst_solid, absf(city.height(o.x + pos[0], o.z + pos[2]) - floor_y))
+				worst_solid = maxf(worst_solid, absf(city.height(o.x + pos[0], o.z + pos[2]) + (0.0 if cell["level"] else float(drawn_at.get(str(b.get("id", "")), 0.0))) - floor_y))
 			if float(pos[1]) < 0.5 and floor_y < city.water_level + 0.2:
 				in_water += 1
 		# The four edges of the cell, worked out from this side and from the neighbour's.

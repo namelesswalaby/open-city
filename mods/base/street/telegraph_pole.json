@@ -1,0 +1,9 @@
+{
+  "name": "Telegraph pole",
+  "model": "models/telegraph_pole.glb",
+  "share": 0,
+  "wires": [ [-0.7, 7.2, 0], [0.7, 7.2, 0] ],
+  "wire_color": "#1b1c1e",
+  "wire_sag": 0.7,
+  "solid": [ {"size": [0.26, 7.6, 0.26]} ]
+}

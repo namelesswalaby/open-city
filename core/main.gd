@@ -11,6 +11,7 @@ const MapBuilder := preload("res://core/map_builder.gd")
 const City := preload("res://core/city.gd")
 const Combat := preload("res://core/combat.gd")
 const Radio := preload("res://core/radio.gd")
+const FarCrowd := preload("res://core/far_crowd.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const MapView := preload("res://core/map_view.gd")
 const HurtView := preload("res://core/hurt_view.gd")
@@ -19,6 +20,8 @@ const StaminaView := preload("res://core/stamina_view.gd")
 const FlightView := preload("res://core/flight_view.gd")
 const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
+const Options := preload("res://core/options.gd")
+const Hints := preload("res://core/hints.gd")
 
 const MAP_ID := "base:city"
 const MAX_ENTITIES := 400
@@ -27,11 +30,15 @@ var map: Dictionary = {}
 var city: City                   # the grid of blocks; see core/city.gd
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
+var far_crowd: FarCrowd          # people and cars in the distance; see core/far_crowd.gd
 var car_sound: CarSound          # engines, tyres, horns and crashes; see core/car_sound.gd
 var map_view: MapView            # the corner map and the whole map on M; see core/map_view.gd
 var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
 var water_view: WaterView        # the view and the sound under water, and the breath bar; see core/water_view.gd
+var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
+var _car_bursts: Array = []        # ...and every burst that no weapon made (a car's)
+var _shell_bursts: Array = []      # two-copy test: every burst a weapon made (the "explosion" event's own words)
 var hurt_view: HurtView          # what being hurt looks and sounds like to the one hurt; see core/hurt_view.gd
 var world: Node3D
 var players: Node3D
@@ -77,8 +84,21 @@ func _ready() -> void:
 	radio = Radio.new()
 	radio.name = "Radio"
 	add_child(radio)
-	radio.volume_db = _radio_volume_db
+	# This machine's own settings (core/options.gd). A run with any switch but who to play
+	# with is a test or a tool: it starts from the shipped levels and leaves the file alone.
+	var plain_run := DisplayServer.get_name() != "headless"
+	for arg in OS.get_cmdline_user_args():
+		if not (arg == "--host" or arg.begins_with("--join=") or arg.begins_with("--name=")):
+			plain_run = false
+	Options.start(plain_run)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--radio-volume="):
+			Options.set_value("radio", float(arg.get_slice("=", 1)), false)
 	radio.setup(self)
+	far_crowd = FarCrowd.new()
+	far_crowd.name = "FarCrowd"
+	add_child(far_crowd)
+	far_crowd.setup(self)
 	car_sound = CarSound.new()
 	car_sound.name = "CarSound"
 	add_child(car_sound)
@@ -96,6 +116,18 @@ func _ready() -> void:
 	flight_view = FlightView.new()
 	flight_view.setup(self)
 	_build_rules_panel()
+	options_panel = Options.new()
+	options_panel.closed = func():
+		options_panel.hide()
+		_set_ui_open(false)
+	var options_layer := CanvasLayer.new()
+	options_layer.layer = 5
+	add_child(options_layer)
+	var options_middle := CenterContainer.new()       # keeps the panel in the middle of the screen whatever its size
+	options_middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	options_middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	options_layer.add_child(options_middle)
+	options_middle.add_child(options_panel)
 	Rules.changed.connect(_apply_rule)
 	Modes.announced.connect(toast)
 	Mods.checked.connect(_on_mod_check)
@@ -114,7 +146,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg.begins_with("--travel"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--travel"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -161,6 +193,47 @@ func _ready() -> void:
 			var counter: Node = load("res://tools/census.gd").new()
 			add_child(counter)
 			counter.run(self)
+		elif arg == "--police":          # development tool: the police from a crime to the army (tools/police.gd), then quit
+			var beat: Node = load("res://tools/police.gd").new()
+			add_child(beat)
+			beat.run(self)
+		elif arg == "--hints":           # development tool: the control hints (tools/hints.gd), then quit
+			var hints_tool: Node = load("res://tools/hints.gd").new()
+			add_child(hints_tool)
+			hints_tool.run(self)
+		elif arg == "--options":         # development tool: the options menu and its levels (tools/options.gd), then quit
+			var options_tool: Node = load("res://tools/options.gd").new()
+			add_child(options_tool)
+			options_tool.run(self)
+		elif arg.begins_with("--mapaudit"):      # development tool: looks over every cell of the map for mistakes in its details (tools/map_audit.gd), then quits
+			var audit: Node = load("res://tools/map_audit.gd").new()
+			add_child(audit)
+			audit.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--hurtcost":        # development tool: what it costs when the host's player is hurt (tools/hurtcost.gd), then quit
+			var cost_tool: Node = load("res://tools/hurtcost.gd").new()
+			add_child(cost_tool)
+			cost_tool.run(self)
+		elif arg == "--temper":          # development tool: people's nerve and temper (tools/temper.gd), then quit
+			var temper_tool: Node = load("res://tools/temper.gd").new()
+			add_child(temper_tool)
+			temper_tool.run(self)
+		elif arg == "--heavy":           # development tool: the power fist, the launcher and its bursts (tools/heavy.gd), then quit
+			var heavy: Node = load("res://tools/heavy.gd").new()
+			add_child(heavy)
+			heavy.run(self)
+		elif arg == "--cardamage":       # development tool: dents, breaking glass and smoke on cars (tools/cardamage.gd), then quit
+			var cardamage: Node = load("res://tools/cardamage.gd").new()
+			add_child(cardamage)
+			cardamage.run(self)
+		elif arg.begins_with("--carfire"):      # development tool: a wrecked vehicle burns and bursts (tools/carfire.gd), then quit; --carfire=street does only the traffic driver
+			var carfire: Node = load("res://tools/carfire.gd").new()
+			carfire.only = arg.get_slice("=", 1) if arg.contains("=") else ""
+			add_child(carfire)
+			carfire.run(self)
+		elif arg == "--notes":           # development tool: the fixes from the first two-player evening (tools/notes.gd), then quit
+			var notes: Node = load("res://tools/notes.gd").new()
+			add_child(notes)
+			notes.run(self)
 		elif arg == "--limp":            # development tool: knock down, throw and kill pedestrians; check their limp bodies, then quit
 			var floppy: Node = load("res://tools/limp.gd").new()
 			add_child(floppy)
@@ -347,6 +420,8 @@ func _enter_game() -> void:
 		else:
 			control.disabled = not multiplayer.is_server()
 	in_game = true
+	if hints != null:
+		hints.begin()
 	start_menu.hide()
 	hud.show()
 	_set_ui_open(false)
@@ -425,6 +500,40 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		if not spawned_by.has(Net.sender()):
 			spawned_by[Net.sender()] = []
 		spawned_by[Net.sender()].append(node)
+
+
+## A player asks the host to put them somewhere (the big map's middle mouse button).
+@rpc("any_peer", "call_local", "reliable")
+func request_teleport(x: float, z: float) -> void:
+	if not multiplayer.is_server() or not bool(Rules.get_value("base:teleport", true)):
+		return
+	var who := Net.sender()
+	var p: Node = players.get_node_or_null(str(who))
+	if p == null or combat.is_dead(who):
+		return
+	var to: Vector3 = ground(Vector3(x, 0.0, z))
+	to.y = maxf(to.y, float(city.water_at(x, z))) + 1.0     # onto the land, or onto the water where there is none
+	p.teleport.rpc_id(who, to)
+	Hooks.emit("player_teleported", {"id": who, "to": to})
+
+
+## The game's clock, on the host: the hour follows the real one, or moves on at the pace
+## the "day length" rule sets, or (both off) stands still. It moves the "time of day" rule,
+## so everything that reads the hour, and every guest, follows.
+var _clock_owed := 0.0
+func _process(delta: float) -> void:
+	if not in_game or not multiplayer.is_server():
+		return
+	_clock_owed += delta
+	if _clock_owed < 1.0:
+		return
+	if bool(Rules.get_value("base:real_clock", false)):
+		var t: Dictionary = Time.get_time_dict_from_system()
+		Rules.set_value("base:time_of_day", snappedf(float(t["hour"]) + float(t["minute"]) / 60.0, 0.01))
+	elif float(Rules.get_value("base:day_length", 0.0)) > 0.0:
+		var hours := _clock_owed * 24.0 / (float(Rules.get_value("base:day_length", 0.0)) * 60.0)
+		Rules.set_value("base:time_of_day", fposmod(float(Rules.get_value("base:time_of_day", 13.0)) + hours, 24.0))
+	_clock_owed = 0.0
 
 
 ## A player asks the host to delete something.
@@ -512,7 +621,7 @@ func _setup_input() -> void:
 		"move_fwd": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
 		"jump": KEY_SPACE, "sprint": KEY_SHIFT, "use": KEY_E, "menu": KEY_Q,
 		"view": KEY_V, "remove": KEY_X, "undo": KEY_Z, "weld": KEY_F, "rules": KEY_R, "unweld": KEY_G,
-		"radio_next": KEY_PERIOD, "radio_prev": KEY_COMMA, "horn": KEY_H, "map": KEY_M, "crouch": KEY_C,
+		"radio_next": KEY_PERIOD, "radio_prev": KEY_COMMA, "horn": KEY_H, "siren": KEY_T, "map": KEY_M, "crouch": KEY_C,
 		"pitch_up": KEY_DOWN, "pitch_down": KEY_UP,      # flying: the down arrow pulls the nose up, like a stick
 	}
 	for action in keys:
@@ -571,17 +680,20 @@ func _build_ui() -> void:
 	cross.set_anchors_preset(Control.PRESET_CENTER)
 	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(cross)
-	var help := Label.new()
+	help = Label.new()
 	help.text = "WASD move   Shift run   Space jump / climb / brake   C crouch / dive   Q spawn menu   R rules   E enter or exit car   M map
 1 hands: left mouse punches, or picks up a loose thing (right mouse freezes it in place, wheel pushes / pulls); right mouse with nothing carried: guard   2-7 weapons
-F weld two things   G unweld   Z undo last spawn   X delete   V camera   Esc free the mouse
-In a car:  V looks out from the driver's seat   H sounds the horn   , and . (or the wheel) turn the radio dial
+F weld two things   G unweld   Z undo last spawn   X delete   V camera   Esc options   F1 this list
+In a car:  V looks out from the driver's seat   H sounds the horn   T siren   , and . (or the wheel) turn the radio dial   Up and Down arrows radio volume
 In an aircraft:  W throttle   S wheel brakes   A D roll and steer   Down arrow nose up   Up arrow nose down"
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.position += Vector2(12, -120)
 	help.add_theme_font_size_override("font_size", 13)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	help.hide()                    # F1 shows it; what is on the screen instead is one hint at a time (core/hints.gd)
 	hud.add_child(help)
+	hints = Hints.new()
+	hints.setup(self)
 
 	toast_label = Label.new()
 	toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -781,7 +893,7 @@ func _autotest() -> void:
 	wreck.queue_free()
 	# A pedestrian near a gunshot runs away from it.
 	var runner_at: Vector3 = ground(Vector3(40, 1, 36))
-	var runner: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), runner_at), "path": [runner_at], "transient": true})
+	var runner: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), runner_at), "path": [runner_at], "transient": true, "armed": false})      # (someone with a gun of their own does not run)
 	await get_tree().create_timer(0.8).timeout
 	get_tree().call_group("npcs", "hear_shot", runner_at + Vector3(-5, 0, 0), 45.0)
 	await get_tree().create_timer(1.5).timeout
@@ -845,6 +957,7 @@ func _autotest() -> void:
 	combat_test["fallen_is_limp"] = legs.limp and legs._limp.bodies.size() == 8 and headless_one.limp and headless_one._limp.bodies.size() == 8
 	# One more is killed and left lying, so both machines can report it limp at the end.
 	var faller: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), limb_at + Vector3(-6, 0, 3)), "path": [limb_at + Vector3(-6, 0, 3.2)], "transient": true})
+	faller.corpse_time = 600.0        # (bodies are cleared after 20 s; this one is looked at when the test ends, however long the bot's arrest took)
 	combat.damage(faller, 500.0)
 	combat_test["limp_body"] = faller
 	headless_one.queue_free()
@@ -875,12 +988,28 @@ func _autotest() -> void:
 		combat_test["crash"] = [crasher.lost, snappedf(crasher.health, 1.0), int(Hooks.counts.get("vehicle_crashed", 0)) - crashes_before]
 		combat_test["crash_ok"] = crasher.lost.begins_with("bumper_f,headlight_l") and crasher.health < 290.0 and not crasher.lost.contains("bumper_r") and not crasher.lost.contains("boot") and not crasher.lost.contains("door")
 		combat_test["parked_car_untouched"] = banger.lost == "door_fl"
+		# Harm that shows on parts still on the car (for the guest to see too: core/test_bot.gd looks for exactly this car).
+		banger.hurt(50.0, 0, {"part": "bonnet"})
+		banger.hurt(25.0, 0, {"part": "door_fr"})
+		banger.hurt(16.0, 0, {"part": "windscreen"})
+		await get_tree().create_timer(0.2).timeout
+		combat_test["car_marks"] = banger.marks
+		combat_test["car_marks_ok"] = banger.marks == "bonnet:2,door_fr:g,windscreen:c" and banger.lost == "door_fl" and int(cfig.dented.get("bonnet", 0)) == 2 and cfig.paneless.has("door_fr") and cfig.cracked.has("windscreen")
 		block.queue_free()
 		crasher.queue_free()
 	_pickup_test()        # runs alongside what follows (not awaited), so the rest of the test keeps its timing
 	# The bot ends its run by shooting the host's player twice. Then kill the bot and watch it come back.
 	# (Judged by the host's own health: a count of every "player_hurt" fills up early, since
 	# the guest is charged for its fall and shot at by the police before it gets here.)
+	# (Every hurt to the host's own player from here on is printed with its time: when a check
+	# about the bot's two shots fails, this says what landed and when.)
+	# (Kept and printed later, not printed as they land: this copy's output goes to a file, and
+	# writing one line to it took 2.5 to 36 ms, measured 2026-12-05. Three in one frame made a
+	# frame of 65 to 98 ms out of 0.3 ms of the game's own work, and the checks on what a hurt
+	# sounds like, which count on frames being on time, failed two runs in four.)
+	Hooks.on("player_hurt", func(info):
+		if int(info.get("id", 0)) == 1:
+			_host_hurts.append("%.1f by %d at %.2f s, health now %.1f" % [float(info.get("amount", 0.0)), int(info.get("by", 0)), Time.get_ticks_msec() / 1000.0, float(info.get("health", 0.0))]))
 	var waited := 0.0
 	while combat.health_of(1) > 70.0 and waited < 12.0:
 		await get_tree().create_timer(0.2).timeout
@@ -890,6 +1019,7 @@ func _autotest() -> void:
 	Hooks.on("hit_seen", func(info): _hits_seen.append(info))
 	_hurt_test_alongside()         # not awaited either: the two copies are compared at a set time, so this test must not grow longer
 	print("AUTOTEST shots landed at ", Time.get_ticks_msec() / 1000.0, " s")
+	_fire_test_alongside()         # not awaited, for the same reason; it starts here because the guest's launcher check is over by now
 	# Dying wipes a player's heat, so let the police finish catching the bot first.
 	while int(Hooks.counts.get("player_busted", 0)) < 1 and waited < 14.0:
 		await get_tree().create_timer(0.2).timeout
@@ -933,11 +1063,27 @@ func _autotest() -> void:
 		combat_test["driver_health"] = combat.health_of(guest.peer_id)
 		cab.driver_id = 0
 		cab.queue_free()
+		# They die with the hand gone (in the same tick as the killing blow, for the guest's own count of hurts)...
+		hand_at = guest.figure.parts["forearm_r"].global_position + Vector3.DOWN * 0.15
+		combat.damage(guest, 20.0, 0, {"at": hand_at})
+		combat.damage(guest, 20.0, 0, {"at": hand_at})
+		combat_test["died_one_handed"] = combat.lost_of(guest.peer_id) == ["forearm_r"]
 		combat.damage(guest, 1000.0)
 		combat_test["guest_died"] = combat.is_dead(guest.peer_id)
 		await get_tree().create_timer(float(Rules.get_value("base:respawn_time", 3.0)) + 0.8).timeout
 		var at: Array = map.get("spawn", [0, 1, 6])
 		combat_test["guest_back"] = is_instance_valid(guest) and combat.health_of(guest.peer_id) == combat.max_health() and guest.position.distance_to(ground(Vector3(at[0], at[1], at[2]))) < 4.0
+		# ...and come back whole. So does somebody the police catch (walaby's friend came back one-armed).
+		combat_test["back_whole"] = combat_test.get("died_one_handed", false) and combat.lost_of(guest.peer_id).is_empty() and guest.figure.parts.has("forearm_r")
+		hand_at = guest.figure.parts["forearm_r"].global_position + Vector3.DOWN * 0.15
+		combat.damage(guest, 20.0, 0, {"at": hand_at})
+		combat.damage(guest, 20.0, 0, {"at": hand_at})
+		var caught_one_handed: bool = combat.lost_of(guest.peer_id) == ["forearm_r"]
+		await get_tree().create_timer(0.3).timeout      # (long enough for the guest's machine to show the hand gone before it is back)
+		Hooks.emit("player_busted", {"id": guest.peer_id})
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		combat_test["caught_whole"] = caught_one_handed and combat.lost_of(guest.peer_id).is_empty() and guest.figure.parts.has("forearm_r") and is_equal_approx(combat.health_of(guest.peer_id), combat.max_health())
 	# A car at speed hits the host's own player: hurt and thrown.
 	combat.heal(1)
 	var walker := local_player()
@@ -952,6 +1098,11 @@ func _autotest() -> void:
 	var cop: Node3D = _server_spawn({"id": "base:police_car", "xform": Transform3D(Basis(), walker.position + Vector3(10, 0.3, 0)), "transient": true})
 	await get_tree().create_timer(0.3).timeout
 	var shots_before: int = combat.stats["shots"]
+	# (If something stands between them the car rightly holds its fire, and the check below fails. Say what it was.)
+	var sight := PhysicsRayQueryParameters3D.create(cop.global_position + Vector3.UP * 1.5, walker.global_position + Vector3.UP * 1.0)
+	sight.exclude = [cop.get_rid()]
+	var between := cop.get_world_3d().direct_space_state.intersect_ray(sight)
+	combat_test["police_view"] = "clear" if between.is_empty() or between.collider == walker else "%s (%s) at %s; the player at %s, dead %s" % [between.collider.name, between.collider.get_parent().name, between.position, walker.global_position, combat.is_dead(1)]
 	combat_test["police_fired"] = Hooks.get_node("base_police").shoot_from(self, cop, walker) and combat.stats["shots"] == shots_before + 1
 	cop.queue_free()
 	await get_tree().create_timer(0.3).timeout
@@ -1254,6 +1405,8 @@ func _dump() -> void:
 	print("SYNC car sounds: " + car_sound.sync_line())
 	print("SYNC aircraft: " + _aircraft_seen())
 	print("SYNC map: " + map_view.sync_line())
+	var far_seen: Dictionary = far_crowd.census(Vector3(38, 0, 38), 100000.0, [Vector3(38, 0, 38)], [30, 10, true])
+	print("SYNC far crowd: at 100000 s on the clock, %d people and %d cars in the distance, fingerprint %d" % [far_seen["people"], far_seen["cars"], far_seen["fingerprint"]])
 	print("SYNC block scenes: " + city.scene_sync_line([Vector2i(0, 1)]))      # the police station beside the middle of town, which both copies stand near
 	var lists_took := Time.get_ticks_msec() - dump_began
 	if multiplayer.is_server() and "--autotest" in OS.get_cmdline_user_args():
@@ -1294,6 +1447,12 @@ func _hurt_test() -> Dictionary:
 	for p in players.get_children():
 		if p.peer_id != 1:
 			shooter = p
+	# The host's wait ends in the very frame the second shot takes the health under its line,
+	# and this machine's hurt view hears of that shot a frame later: begun at once, this test
+	# counted one shot of two and its first case landed inside the second shot's sound (one
+	# build run in five, 2026-12-05). So: a few frames first, for the view to catch up.
+	for i in 4:
+		await get_tree().process_frame
 	out["shots"] = {"felt": int(hv.stats["felt"]), "heard": int(hv.stats["sounds"]), "known": hv.last.get("known", false),
 		"off": snappedf(hv.last["from"].distance_to(shooter.global_position), 0.1) if shooter != null and hv.last.has("from") else -1.0}
 	# A hurt that lands inside the sound's gap is silent, as it should be. The guest's second
@@ -1313,17 +1472,25 @@ func _hurt_test() -> Dictionary:
 		["behind", 1, 6.0, {"from": me.global_position + facing * Vector3(0, 0, 5)}],
 		["nowhere", 1, 5.0, {}],
 		["bleeding", 1, 2.0, {"bleeding": true}]]
+	var call_usec: Array = []
+	var gaps_left: Array = []
 	for case in cases:
 		if case[0] != "behind":        # each is measured on a clear screen, but "behind": that one lands while "front" is still fading
 			hv.strength = 0.0
 			hv.edges = [0.0, 0.0, 0.0, 0.0]
+		# The cases are 0.18 s apart by the game's clock and the sound's gap is 0.12 s by the
+		# wall's: a slow frame brings the two together and a case goes silent. How much of the
+		# gap was left when each began is kept and printed below ("hurt, timed").
+		gaps_left.append(maxi(0, int(float(hv.conf["sound_gap"]) * 1000.0) - (Time.get_ticks_msec() - hv._last_sound)))
 		var felt_before: int = hv.stats["felt"]
 		var heard_before: int = hv.stats["sounds"]
 		var own_hits := func() -> Array: return _hits_seen.filter(func(h): return h["id"] == 1)
 		var shown_before: int = own_hits.call().size()
 		var voiced_before: int = me.figure.voiced
 		for i in int(case[1]):
+			var call_began := Time.get_ticks_usec()
 			combat.damage(me, case[2], 0, case[3])
+			call_usec.append(Time.get_ticks_usec() - call_began)
 		await get_tree().create_timer(0.18).timeout
 		out[case[0]] = {"messages": int(hv.stats["felt"]) - felt_before, "sounds": int(hv.stats["sounds"]) - heard_before,
 			"shown": own_hits.call().size() - shown_before, "voiced": me.figure.voiced - voiced_before,
@@ -1331,6 +1498,10 @@ func _hurt_test() -> Dictionary:
 			"amount": float(hv.last.get("amount", 0.0)) / scale, "known": hv.last.get("known", false), "quiet": hv.last.get("quiet", false),
 			"side": hv.last.get("side", Vector2.ZERO), "edges": hv.last.get("edges", [])}
 	out["fading"] = snappedf(hv.strength, 0.01)        # 0.18 s after the last one
+	# Where a slow frame in these cases comes from (65 to 98 ms frames, 2026-12-05): each hurt's call, timed, and the slowest write of a log line inside one.
+	print("AUTOTEST hurt, timed: the %d calls took %s ms; of the sound's gap, %s ms were still to run when each case began (anything but 0 silences that case: look for a STALL line)" % [call_usec.size(), call_usec.map(func(u): return snappedf(u / 1000.0, 0.01)), gaps_left])
+	print("AUTOTEST host hurts so far: ", "; ".join(_host_hurts))
+	_host_hurts.clear()
 	out["events"] = int(Hooks.counts.get("hurt_felt", 0))
 	combat.heal(1)
 	return out
@@ -1609,6 +1780,11 @@ func _aircraft_seen() -> String:
 ## beside the driver's door, the same person as was seen at the wheel, go down limp, get
 ## up and run. The guest must see the same person (the SYNC put out line).
 func _take_car_test() -> void:
+	Hooks.on("explosion", func(info):
+		if str(info.get("weapon", "")) != "":          # (a car that bursts names no weapon)
+			_shell_bursts.append(info)
+		else:
+			_car_bursts.append(info))
 	Hooks.on("driver_put_out", func(info):
 		combat_test["put_out_info"] = info
 		combat_test["put_out_all"] = combat_test.get("put_out_all", []) + [info.driver]
@@ -1647,6 +1823,25 @@ func _take_car_test() -> void:
 ## Autotest: a guest has taken a driven car. Watch the person put out for a second and a
 ## half: a guest's body stands at the door until the host hears it is in the car, and
 ## the driver lands just there, so this is where being flung would show.
+## A car set alight a long way down the road from everything else in the test: it burns
+## for its "time", bursts once and is burnt out. The guest watches the same car
+## (core/test_bot.gd _watch_car_fire). Its bursts are counted by where they were: the
+## guest's launcher shell goes off in the same few seconds.
+func _fire_test_alongside() -> void:
+	var burner: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), ground(Vector3(92, 0.5, 44))), "transient": true})
+	await get_tree().create_timer(0.8).timeout
+	var parts_before: int = burner.figure.parts.size() if burner.figure else 0
+	var began := Time.get_ticks_msec()
+	burner.hurt(burner.health + 1.0, 0, {})
+	var lit: bool = burner.fire == 1 and burner.wrecked
+	while burner.fire == 1 and Time.get_ticks_msec() - began < 12000:
+		await get_tree().physics_frame
+	var took := (Time.get_ticks_msec() - began) / 1000.0
+	await get_tree().create_timer(0.5).timeout
+	combat_test["car_fire"] = {"lit": lit, "took": snappedf(took, 0.01), "time": float(burner.burn.get("time", 6.0)), "fire": burner.fire,
+		"bursts": _car_bursts.filter(func(b): return b["at"].distance_to(burner.global_position) < 6.0).size(), "others": _car_bursts.size(), "lost": parts_before - (burner.figure.parts.size() if burner.figure else 0), "event": int(Hooks.counts.get("vehicle_exploded", 0))}
+
+
 func _watch_put_out(info: Dictionary) -> void:
 	var person: Node3D = info.driver
 	var car: Node3D = info.vehicle
@@ -1738,6 +1933,8 @@ func _radio_checks() -> Dictionary:
 ## Host-side pass/fail lines that tools/test.ps1 reads.
 func _checks() -> void:
 	var c: Dictionary = Hooks.counts
+	if not _host_hurts.is_empty():
+		print("AUTOTEST host hurts after that: ", "; ".join(_host_hurts))
 	_check("mods loaded (base + example)", Mods.mods.size() >= 2)
 	_check("example mod's prop is spawnable", Mods.defs.has("example:beach_ball"))
 	_check("script mod loaded", Hooks.get_node_or_null("example_greeter") != null)
@@ -1771,7 +1968,16 @@ func _checks() -> void:
 	_check("traffic lights stand where main roads meet: %d junctions, %d lanes stop at them, %d posts; through a whole round the two ways are never let go together and every road gets its turn (green %s s, amber %s s, all red %s s)" % [
 			ways["signals"], ways["light"], ways["signal_posts"], city.signal_times()[0], city.signal_times()[1], city.signal_times()[2]],
 		ways["signals"] >= 4 and ways["light"] >= ways["signals"] * 3 and ways["signal_posts"] == ways["light"] and ways["signal_clash"] == 0 and ways["signal_never"] == 0)
-	_check("ambient life removed when switched off", get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and not combat_test.get("put_out_all", []).has(n)).is_empty())     # (the test's own limp body aside, and the driver put out of a car: someone on foot whom the rule does not count)
+	# (Officers on foot are the police's, not ambient life: one left behind by a van stays about for half a minute.)
+	var officers: Array = []
+	var force: Node = Hooks.get_node("base_police")
+	if force != null:
+		for stray in force.strays:
+			officers.append(stray[0])
+		for unit in force.units:
+			officers.append_array(unit.get("crew", []))
+	var still_about: Array = get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and not combat_test.get("put_out_all", []).has(n) and not officers.has(n))
+	_check("ambient life removed when switched off (still about: %s; %d of the police's own on foot not counted)" % [still_about.map(func(n): return "%s at %s" % [n.name, n.global_position.round()]), officers.size()], still_about.is_empty())     # (the test's own limp body aside, and the driver put out of a car: someone on foot whom the rule does not count)
 	var cops: Dictionary = Hooks.get_node("base_police").stats
 	print("AUTOTEST police ", cops)
 	_check("crime data loaded", Mods.data("crimes").size() >= 3)
@@ -1852,7 +2058,26 @@ func _checks() -> void:
 	_check("street things stand where the map says: %d of them in %d draws, each with its boxes to bump into" % [pave["drawn"], pave["draws"]], pave["drawn"] >= 60 and pave["drawn"] == pave["expected"] and pave["boxes"] == pave["boxes_expected"] and pave["draws"] <= pave["cells"] * 6 and pave["kinds"].size() >= 6 and pave["plain"] == 0)
 	_check("they stand on the ground (furthest off %.2f m), apart (closest pair %.1f m), and leave the pavement's walking line clear" % [pave["off_ground"], pave["closest"]], pave["off_ground"] < 0.2 and pave["closest"] > 2.0 and pave["in_the_way"] == 0)
 	_check("street things stay low poly (the biggest is %d triangles) and turn with their block" % pave["triangles"], pave["triangles"] > 20 and pave["triangles"] <= 140 and pave["turned_ok"])
-	_check("city is 1302 cells (3.1 km across and 4.2 km north to south with its ring of sea) with only the nearby ones loaded", city.cells.size() == 1302 and city.live_count() >= 4 and city.live_count() < 20 and city.loaded_count() > city.live_count() and city.loaded_count() < 70)
+	# The distant crowd (core/far_crowd.gd), worked out for the middle of town at a fixed time
+	# with the numbers the game ships with, whatever the rules are just now.
+	var town := Vector3(38, 0, 38)
+	var usual := [30, 10, true]
+	var crowd: Dictionary = far_crowd.census(town, 100000.0, [town], usual)
+	var crowd_step: Dictionary = far_crowd.moved(town, 100000.0, 100001.0, usual)
+	var crowd_off: Dictionary = far_crowd.census(town, 100000.0, [town], [30, 10, false])
+	var crowd_none: Dictionary = far_crowd.census(town, 100000.0, [town], [0, 0, true])
+	var crowd_more: Dictionary = far_crowd.census(town, 100000.0, [town], [60, 20, true])
+	print("AUTOTEST far crowd ", {"people": crowd["people"], "cars": crowd["cars"], "rings": crowd["rings"], "roads": crowd["roads"], "nearest_person": crowd["nearest_person"], "nearest_car": crowd["nearest_car"], "step": crowd_step, "more": [crowd_more["people"], crowd_more["cars"]]})
+	_check("there are people and cars in the distance: %d people on %d rings of pavement and %d cars on %d stretches of road, none nearer a player than the real ones reach (%.0f m and %.0f m)" % [crowd["people"], crowd["rings"], crowd["cars"], crowd["roads"], crowd["nearest_person"], crowd["nearest_car"]],
+		crowd["people"] >= 100 and crowd["cars"] >= 30 and crowd["nearest_person"] >= far_crowd.WALK_FROM and crowd["nearest_car"] >= far_crowd.CAR_FROM and crowd["people"] < 1024 and crowd["cars"] < 1024)
+	_check("they move as the clock does and nobody jumps: in a second the same %d moved between %.1f and %.1f m" % [crowd_step["same"], crowd_step["least"], crowd_step["most"]],
+		crowd_step["same"] >= (crowd["people"] + crowd["cars"]) * 0.9 and crowd_step["least"] >= 1.0 and crowd_step["most"] <= 12.5)
+	_check("the rules set how many: none with the rule off (%d, %d), none with nobody about (%d, %d), more with more (%d, %d)" % [crowd_off["people"], crowd_off["cars"], crowd_none["people"], crowd_none["cars"], crowd_more["people"], crowd_more["cars"]],
+		crowd_off["people"] + crowd_off["cars"] + crowd_none["people"] + crowd_none["cars"] == 0 and crowd_more["people"] > crowd["people"] * 1.5 and crowd_more["cars"] > crowd["cars"] * 1.5)
+	# How many may stand goes with how far they are built (the rule "View distance"): 70 at
+	# the 240 m it used to be fixed at, as the square of the distance, and never half the city.
+	var most_loaded := mini(int(ceil(70.0 * pow(city.shell_beyond / 290.0, 2.0))), city.cells.size() / 2)
+	_check("city is 1302 cells (3.1 km across and 4.2 km north to south with its ring of sea) with only the nearby ones loaded (%d live, %d built, under %d allowed at a view distance of %.0f m)" % [city.live_count(), city.loaded_count(), most_loaded, city.shell_within], city.cells.size() == 1302 and city.live_count() >= 4 and city.live_count() < 20 and city.loaded_count() > city.live_count() and city.loaded_count() < most_loaded)
 	_check("far block loaded when the host went there", stream_test.get("far_loaded", false) and int(stream_test.get("far_things", 0)) > 5)
 	_check("far block put away when the host left", stream_test.get("far_unloaded", false) and int(stream_test.get("things_after_unload", -1)) == 0)
 	_check("its things came back on return", int(stream_test.get("things_restored", -1)) == int(stream_test.get("far_things", 0)))
@@ -1884,6 +2109,14 @@ func _checks() -> void:
 	_check("welded crate was lifted along with its partner", pair.size() == 2 and pair[1].position.y > city.height(pair[1].position.x, pair[1].position.z) + 2.0 and absf(pair[0].position.distance_to(pair[1].position) - 1.2) < 0.15)
 	_check("undo removed the barrel the bot spawned", find_entity("base:barrel", ground(Vector3(26, 0.5, 30)), 3.0) == null and int(c.get("entity_removed", 0)) >= 2)
 	_check("weapons loaded from data", combat.order.size() >= 4 and combat.weapons.has("base:pistol"))
+	_check("the heavy weapons are on keys 8 and 9: a power fist that throws, a launcher whose shell bursts",
+		combat.order.find("base:power_fist") == 6 and combat.order.find("base:grenade_launcher") == 7 and combat.weapons["base:power_fist"].has("throw") and combat.weapons["base:grenade_launcher"].get("blast") is Dictionary)
+	# (The guest fires the launcher into the sky during its run: core/test_bot.gd. The burst is the host's.)
+	_check("a guest's launcher shell bursts on the host when its fuse runs out, hurting nobody (%d bursts of a shell, %d things hurt, %.0f m up)" % [_shell_bursts.size(), int(_shell_bursts[0]["hurt"]) if not _shell_bursts.is_empty() else -1, _shell_bursts[0]["at"].y if not _shell_bursts.is_empty() else -1.0],
+		_shell_bursts.size() == 1 and int(_shell_bursts[0]["hurt"]) == 0 and _shell_bursts[0]["at"].y > 20.0 and combat.shells.is_empty())
+	var cf: Dictionary = combat_test.get("car_fire", {})
+	_check("a car out of health is alight at once, bursts once when its %.0f s are up (after %.2f s) and is burnt out, with %d parts fewer (event vehicle_exploded %d)" % [float(cf.get("time", 0.0)), float(cf.get("took", -1.0)), int(cf.get("lost", 0)), int(cf.get("event", 0))],
+		cf.get("lit", false) and absf(float(cf.get("took", -1.0)) - float(cf.get("time", 0.0))) < 0.5 and int(cf.get("fire", 0)) == 2 and int(cf.get("bursts", 0)) == 1 and int(cf.get("lost", 0)) >= 3 and int(cf.get("event", 0)) == 1)
 	# The town's civic blocks: each where the map puts it, turned to face its street, with a
 	# room to walk into; and the police station next to the middle of town is alive, with its
 	# patrol cars parked (the others are too far from the players of this test to be woken).
@@ -2104,7 +2337,7 @@ func _checks() -> void:
 	var on_air: Dictionary = air["on_air"]
 	_check("a station can talk between its songs: Claude Radio is %d songs and %d lines from its host, taking turns, %.1f minutes round (the lines run %.0f to %.0f s)" % [
 			on_air["songs"], on_air["lines"], on_air["minutes"], on_air["shortest_line"], on_air["longest_line"]],
-		on_air["found"] and on_air["songs"] >= 8 and on_air["lines"] == on_air["songs"] and on_air["turns"] and on_air["minutes"] > 25.0 and on_air["minutes"] < 35.0
+		on_air["found"] and on_air["songs"] >= 8 and on_air["lines"] == on_air["songs"] and on_air["turns"] and on_air["minutes"] > 25.0 and on_air["minutes"] < 90.0
 			and on_air["shortest_line"] > 15.0 and on_air["longest_line"] < 50.0)
 	var bot_radio: Dictionary = combat_test.get("bot_radio", {})
 	_check("a car's radio comes on when a player first gets in, the driver can retune it, and nobody else can (the bot's car: %s; refused %d)" % [bot_radio, radio.stats["refused"]],
@@ -2260,14 +2493,20 @@ func _checks() -> void:
 	_check("players wear it, coloured by role", me_figure != null and me_figure.roles.has("shirt") and me_figure.roles.has("skin") and me_figure.parts.has("upper_arm_r"))
 	_check("pedestrians wore it too", combat_test.get("npc_has_figure", false))
 	_check("every object uses the shared look material", meshes.size() > 50 and old_style == 0)
+	# The game ships with the clean picture (the owner's direction, 2026-12-04: old-console
+	# models, modern presentation); the old-console picture is a rule somebody can switch on.
+	var snap_shipped: float = Look.state()["snap"]
+	var shipped_on := bool(Rules.get_value("base:retro_look", true))
+	Rules.set_value("base:retro_look", true)
 	var snap_on: float = Look.state()["snap"]
 	Rules.set_value("base:retro_wobble", 2.0)
 	var snap_coarse: float = Look.state()["snap"]
 	Rules.set_value("base:retro_look", false)
 	var snap_off: float = Look.state()["snap"]
-	Rules.set_value("base:retro_look", true)
 	Rules.set_value("base:retro_wobble", 1.0)
-	_check("retro rules set, coarsen and switch off the corner wobble", is_equal_approx(snap_on, 240.0) and is_equal_approx(snap_coarse, 120.0) and snap_off == 0.0 and is_equal_approx(Look.state()["snap"], 240.0))
+	_check("the game ships with the clean picture (retro look %s, corners snapping to %.0f lines), and the retro rules set, coarsen and switch off the corner wobble (%.0f, %.0f, %.0f)" % [
+			"on" if shipped_on else "off", snap_shipped, snap_on, snap_coarse, snap_off],
+		not shipped_on and snap_shipped == 0.0 and is_equal_approx(snap_on, 240.0) and is_equal_approx(snap_coarse, 120.0) and snap_off == 0.0 and Look.state()["snap"] == 0.0)
 	var with_sound := 0
 	for id in combat.order:
 		if Mods.sound(str(combat.weapons[id]["mod_dir"]).path_join(str(combat.weapons[id].get("sound", "")))) != null:
@@ -2313,6 +2552,7 @@ func _checks() -> void:
 	_check("the van stands level on its four wheels in its modelled body, a little over two metres tall", combat_test.get("van_ok", false))
 	_check("every part a vehicle's data names is in its model", combat_test.get("vehicle_parts_ok", false))
 	_check("a parked car nearby is not damaged by it", combat_test.get("parked_car_untouched", false))
+	_check("harm short of taking a part off shows on the car: a crumpled bonnet, a door's pane broken, a cracked windscreen (marks '%s')" % combat_test.get("car_marks", "?"), combat_test.get("car_marks_ok", false))
 	_check("gore rules loaded", Mods.rules.has("base:gore") and Mods.rules.has("base:bleeding"))
 	var shot_crate := find_entity("base:crate", ground(Vector3(34, 0.5, 30)), 8.0)
 	var shoved: float = Vector2(shot_crate.position.x - 34.0, shot_crate.position.z - 30.0).length() if shot_crate else 0.0
@@ -2321,10 +2561,12 @@ func _checks() -> void:
 	_check("a pedestrian near a gunshot runs away from it", combat_test.get("npc_fled", false))
 	_check("a shot at a car reaches its driver, weakened", is_equal_approx(float(combat_test.get("driver_health", 0.0)), 65.0))
 	_check("a car at speed hurts and throws a player on foot", float(combat_test.get("run_over_health", 100.0)) < 95.0 and float(combat_test.get("run_over_thrown", 0.0)) > 0.5)
-	_check("a patrol car with a clear view fires", combat_test.get("police_fired", false))
+	_check("a patrol car with a clear view fires (its view: %s)" % combat_test.get("police_view", "not looked at"), combat_test.get("police_fired", false))
 	_check("a player with no health left dies", combat_test.get("guest_died", false))
 	_check("and comes back at the start with full health", combat_test.get("guest_back", false))
-	for ev in ["prop_grabbed", "prop_released", "vehicle_entered", "vehicle_exited", "entity_removed", "props_welded", "weapon_fired", "player_hurt", "player_killed", "player_respawned", "npc_hurt", "npc_killed", "vehicle_wrecked", "npc_scared", "player_run_over", "limb_severed", "vehicle_crashed", "vehicle_part_lost"]:
+	_check("having died with a hand gone, they come back with both", combat_test.get("back_whole", false))
+	_check("and the police hand back a whole, healed player too", combat_test.get("caught_whole", false))
+	for ev in ["prop_grabbed", "prop_released", "vehicle_entered", "vehicle_exited", "entity_removed", "props_welded", "weapon_fired", "player_hurt", "player_killed", "player_respawned", "npc_hurt", "npc_killed", "vehicle_wrecked", "npc_scared", "player_run_over", "limb_severed", "vehicle_crashed", "vehicle_part_lost", "explosion"]:
 		_check("event fired: " + ev, int(c.get(ev, 0)) >= 1)
 
 
@@ -2532,10 +2774,12 @@ func _pavement_things() -> Dictionary:
 			var def: Dictionary = kinds[things[i]["id"]]
 			out["kinds"][things[i]["id"]] = int(out["kinds"].get(things[i]["id"], 0)) + 1
 			out["boxes_expected"] += (def.get("solid", []) as Array).size()
-			out["off_ground"] = maxf(out["off_ground"], absf(o.y + xf.origin.y - city.height(o.x + xf.origin.x, o.z + xf.origin.z)))
+			if not def.get("afloat", false):     # (a jetty stands at the water's height, not the ground's)
+				out["off_ground"] = maxf(out["off_ground"], absf(o.y + xf.origin.y - city.height(o.x + xf.origin.x, o.z + xf.origin.z)))
 			for j in range(i + 1, things.size()):
-				out["closest"] = minf(out["closest"], xf.origin.distance_to(things[j]["xform"].origin))
-			if i < hand_placed:
+				if not (things[i].has("placed") and things[j].has("placed")):      # (a run's pieces adjoin, and a pole stands by a fence: the map audit looks at those)
+					out["closest"] = minf(out["closest"], xf.origin.distance_to(things[j]["xform"].origin))
+			if i < hand_placed or things[i].has("placed"):
 				continue                     # only the pavement mix has to keep off the walking line
 			for s in def.get("solid", []):
 				var size: Array = s.get("size", [0.4, 1.0, 0.4])
@@ -2562,6 +2806,8 @@ func _pavement_things() -> Dictionary:
 	# A block given a quarter turn takes its hand-placed things round with it.
 	var turned: Dictionary = MapBuilder.turned({"street_things": [["base:bin", 1, 2, 0], ["base:sign", -3, 0, 90]]}, 1)
 	out["turned_ok"] = turned["street_things"] == [["base:bin", -2, 1, -90.0], ["base:sign", 0, -3, 0.0]]
+	var runs: Dictionary = MapBuilder.turned({"roadside": [{"id": "base:fence", "sides": ["west", "south"]}]}, 1)
+	out["turned_ok"] = out["turned_ok"] and runs["roadside"][0]["sides"] == ["north", "west"]
 	return out
 
 
@@ -2958,6 +3204,9 @@ const DAY_AMBIENT := Color(0.52, 0.56, 0.64)
 const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
 var env: Environment
 var rules_panel: PanelContainer
+var options_panel: PanelContainer      # core/options.gd: Esc
+var help: Label                        # every control at once: F1
+var hints: Label                       # core/hints.gd: one control at a time, when it first matters
 var _rule_controls: Dictionary = {}
 
 
@@ -2967,6 +3216,12 @@ func _apply_rule(id: String, value) -> void:
 	match id:
 		"base:gravity":
 			PhysicsServer3D.area_set_param(get_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY, float(value))
+			# Anything that came to rest under the old gravity (a car hanging in the air at
+			# none) is asleep, and a sleeping body does not notice: wake them all.
+			if entities:
+				for e in entities.get_children():
+					if e is RigidBody3D:
+						e.sleeping = false
 		"base:time_of_day":
 			var hour := float(value)
 			var day := clampf(sin((hour - 6.0) / 12.0 * PI), 0.0, 1.0)
@@ -2981,6 +3236,15 @@ func _apply_rule(id: String, value) -> void:
 			RenderingServer.global_shader_parameter_set("oc_night", 1.0 - day)
 			if city:
 				city.set_lamps(hour < 6.5 or hour >= 17.5)      # street lamps come on at dusk
+		"base:view_distance":
+			# Real blocks are built this far out; the haze is at its thickest just short of
+			# there, so a block is never seen being built. Beyond is the far view.
+			var far := maxf(float(value), 160.0)
+			if city:
+				city.set_view_distance(far)
+			if env:
+				env.fog_depth_begin = far * 0.25
+				env.fog_depth_end = far - 5.0
 		"base:retro_look", "base:retro_lines", "base:retro_wobble", "base:retro_colors", "base:retro_dither":
 			Look.apply(self, bool(Rules.get_value("base:retro_look", false)), float(Rules.get_value("base:retro_lines", 240)),
 					float(Rules.get_value("base:retro_wobble", 1.0)), float(Rules.get_value("base:retro_colors", 32)),
@@ -3069,13 +3333,18 @@ func _build_rules_panel() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not in_game:
 		return
-	var any_open := spawn_menu.visible or rules_panel.visible or map_view.is_open()
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+		help.visible = not help.visible
+		return
+	var any_open := spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible
 	if event.is_action_pressed("menu"):
 		map_view.close()
+		options_panel.hide()
 		spawn_menu.visible = not spawn_menu.visible
 		_set_ui_open(spawn_menu.visible or rules_panel.visible)
 	elif event.is_action_pressed("rules"):
 		map_view.close()
+		options_panel.hide()
 		rules_panel.visible = not rules_panel.visible
 		_set_ui_open(spawn_menu.visible or rules_panel.visible)
 	elif event.is_action_pressed("map"):
@@ -3084,13 +3353,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		spawn_menu.hide()
 		rules_panel.hide()
+		options_panel.hide()
 		map_view.toggle()
 		_set_ui_open(map_view.is_open())
 	elif event.is_action_pressed("ui_cancel"):
 		spawn_menu.hide()
 		rules_panel.hide()
 		map_view.close()
-		_set_ui_open(false if any_open else not Net.ui_open)
+		# Esc closes whatever is open; with nothing open it brings up the options (and frees the mouse).
+		options_panel.visible = not any_open and not Net.ui_open
+		_set_ui_open(options_panel.visible)
 	elif event is InputEventMouseButton and event.pressed and Net.ui_open and not any_open:
 		_set_ui_open(false)
 

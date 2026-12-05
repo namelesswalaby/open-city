@@ -1,0 +1,7 @@
+{
+  "when": "has_siren",
+  "order": 45,
+  "times": 2,
+  "seconds": 6,
+  "text": "T  siren"
+}

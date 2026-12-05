@@ -1,41 +1,72 @@
 extends Node
-## Police: crimes raise a player's heat, heat brings patrol cars, patrol cars catch you.
-## An ordinary script mod. Turn it off with the rule base:police = 0, or turn it up.
+## Police: crimes raise a player's heat, heat brings units, their officers get out and
+## catch you, or, wanted badly enough, shoot. Wanted worse still, it is no longer the
+## police who come. An ordinary script mod. Turn it off with the rule base:police = 0,
+## or turn it up.
 ##
 ## What counts as a crime is data: each file in a mod's crimes/ folder names an
 ## event and how much heat it adds, e.g.
 ##     { "name": "Vandalism", "event": "prop_broken", "heat": 1.0 }
 ## The event must say who did it in its "by" field.
-##
 ## A crime file may add "cooldown": seconds during which the same player repeating it adds nothing.
 ##
-## How the police fight is data too: files in a mod's police/ folder, e.g. base's response.json:
-##     { "shoot_level": 2, "weapon": "base:pistol", "fire_range": 28, "fire_every": 1.1,
-##       "spread": 3.5, "damage": 0.6 }
-## From heat level `shoot_level` up, patrol cars with a clear view open fire.
+## How they respond is data too: files in a mod's police/ folder (base's is response.json).
+##     "level_at": [1, 2, 6, 14, 26]  the heat at which each wanted level (1 to 5) begins
+##     "heat_most": 30                heat never goes above this
+##     "cool": 0.15                   out of their sight, a level's worth of heat drains in 1 / cool seconds
+##     "ladder": [ ... ]              one line per level: what is sent while a player is at it
+##         { "units": 2, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" }
+##                                    how many vehicles in all, which kind new ones are, how many
+##                                    people each carries and who they are (a file in npcs/)
+##     "shoot_level": 2               from this level they use their weapons; below it they only arrest
+##     "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5
+##                                    an officer on foot this close (metres) to someone moving slower
+##                                    than this (m/s), for this long, has caught them
+##     "dismount_at": 14              a vehicle this close to someone on foot stops and its crew get out
+##     "remount_beyond": 40           the quarry this far from the vehicle: the crew near it get back in
+##     "bail_at": 0.4                 a vehicle with less than this share of its health left is abandoned
+##     "reinforce_every": 5           seconds between new units for one player
+##     "arrive_from": 45, "arrive_within": 170, "clear_of": 15
+##                                    a unit turns up on a road at least and at most this far away,
+##                                    and not within clear_of metres of any vehicle or wreck
+##     "weapon", "fire_range", "fire_every", "spread", "damage"
+##                                    shots from a moving vehicle, at someone who is in one
 ##
-## Heat runs 0 to 5. Each whole point is a level; more levels bring more cars.
-## Stay away from every patrol car for a while and heat drains. Get boxed in on
-## foot or stopped, and you are caught: heat resets and you go back to the start.
+## A level is a whole number, 0 to 5. Stay out of sight of every unit and officer and heat
+## drains. Caught: heat resets and you go back to the start, healed. Killing an officer is
+## a crime of its own (event officer_killed).
+## Events: crime_committed, heat_changed, police_dismounted {vehicle, crew}, player_busted {id},
+## officer_killed {entity, by}, vehicle_stolen.
 
-const UNIT_ID := "base:police_car"
-const BUST_RADIUS := 6.0      # a patrol car this close...
-const BUST_TIME := 3.0        # ...for this long catches you
-const LOSE_RADIUS := 35.0     # no patrol car within this: heat drains
+const LOSE_RADIUS := 35.0     # no unit or officer within this: heat drains
 const GRACE := 8.0            # seconds after a crime before heat can drain
-const DRAIN := 0.15           # heat lost per second while out of sight
+const BRAKING := 5.0          # m/s2 a unit counts on when it slows for someone on foot
+const ON_THE_WAY := 25.0      # a unit that has not reached its quarry yet keeps their heat up for this long
 
 var heat: Dictionary = {}          # peer id -> heat (host only)
-var units: Array = []              # [{node, target, stuck, reverse, idle}]
-var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "shots": 0}
-var response := {"shoot_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6}
+var units: Array = []              # [{node, target, row, crew_in, crew, stuck, reverse, idle, path, fire}]
+var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
+var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": []}
+var response := {
+	"shoot_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
+	"level_at": [1, 2, 6, 14, 26], "heat_most": 30.0, "cool": 0.15,
+	"arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
+	"dismount_at": 14.0, "remount_beyond": 40.0, "bail_at": 0.4,
+	"reinforce_every": 5.0, "arrive_from": 45.0, "arrive_within": 170.0, "clear_of": 15.0,
+	"ladder": [{"units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer"}],
+}
+var arrest: Dictionary = {}        # peer id -> seconds an officer has had hold of them (host only)
 var _crime_at: Dictionary = {}
-
 var _last_crime: Dictionary = {}
-var _bust_clock: Dictionary = {}
+var _last_unit: Dictionary = {}    # peer id -> when a unit was last sent for them
+var _was_at: Dictionary = {}       # peer id -> where they were a step ago (their speed, as the host sees it)
 var _sent: Dictionary = {}
+var _arrest_sent: Dictionary = {}
 var _tick := 0.0
 var _label: Label
+var _held: Label
+var _busted: Label
+var _busted_until := 0
 
 
 func _ready() -> void:
@@ -47,11 +78,30 @@ func _ready() -> void:
 		response.merge(files[id], true)
 	Hooks.on("player_left", func(info): heat.erase(info.id))
 	Hooks.on("player_killed", func(info): heat.erase(info.id))      # dying wipes the slate
+	Hooks.on("npc_killed", func(info):
+		var who = info.get("entity")
+		if multiplayer.is_server() and who != null and who.has_meta("police_unit") and int(info.get("by", 0)) != 0:
+			Hooks.emit("officer_killed", {"entity": who, "by": int(info.get("by", 0))}))
+	Hooks.on("npc_fired", func(info):       # an officer's shot on foot counts with those from a vehicle
+		var who = info.get("entity")
+		if who != null and who.has_meta("police_unit"):
+			stats["shots"] += 1)
 	Net.shared_changed.connect(_on_shared)
 
 
 func level_of(peer: int) -> int:
-	return int(floor(float(heat.get(peer, 0.0))))
+	var h := float(heat.get(peer, 0.0))
+	var level := 0
+	for at in response["level_at"]:
+		if h >= float(at):
+			level += 1
+	return mini(level, 5)
+
+
+## What is sent at a level (1 to 5): the ladder's line for it, or its last line.
+func row_of(level: int) -> Dictionary:
+	var ladder: Array = response["ladder"]
+	return ladder[clampi(level - 1, 0, ladder.size() - 1)] if not ladder.is_empty() else {}
 
 
 func _on_crime(info: Dictionary, crime: Dictionary) -> void:
@@ -64,10 +114,19 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 	if _now() - float(_crime_at.get(key, -1000.0)) < float(crime.get("cooldown", 0.0)):
 		return
 	_crime_at[key] = _now()
-	heat[by] = minf(5.0, float(heat.get(by, 0.0)) + float(crime.get("heat", 1.0)))
+	heat[by] = minf(float(response["heat_most"]), float(heat.get(by, 0.0)) + float(crime.get("heat", 1.0)))
 	_last_crime[by] = _now()
 	stats["crimes"] += 1
 	Hooks.emit("crime_committed", {"by": by, "crime": crime, "heat": heat[by]})
+
+
+## How much heat a second drains at this heat, out of sight: a level's worth in 1 / cool seconds.
+func _drain_at(peer: int) -> float:
+	var level := level_of(peer)
+	var steps: Array = response["level_at"]
+	var from := float(steps[level - 1]) if level >= 1 and level - 1 < steps.size() else 0.0
+	var to := float(steps[level]) if level < steps.size() else float(response["heat_most"])
+	return float(response["cool"]) * maxf(1.0, to - from)
 
 
 func _physics_process(delta: float) -> void:
@@ -82,21 +141,39 @@ func _physics_process(delta: float) -> void:
 		var p: Node3D = main.players.get_node_or_null(str(peer))
 		if p == null:
 			heat.erase(peer)
+			arrest.erase(peer)
 			continue
+		var here: Vector3 = p.global_position
+		var speed: float = (here - (_was_at.get(peer, here) as Vector3)).length() / maxf(delta, 0.001)
+		_was_at[peer] = here
 		var in_sight := false
-		var boxed_in := false
+		var held := false
 		for u in units:
-			if u["target"] == peer and is_instance_valid(u["node"]):
-				var d: float = u["node"].global_position.distance_to(p.global_position)
-				in_sight = in_sight or d < LOSE_RADIUS
-				boxed_in = boxed_in or d < BUST_RADIUS
+			if u["target"] != peer:
+				continue
+			if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(here) < LOSE_RADIUS:
+				in_sight = true
+				u["met"] = true
+			# A unit still on its way to them for the first time: they are not forgotten before it gets there.
+			if not u.get("met", false) and _now() - float(u.get("born", 0.0)) < ON_THE_WAY:
+				in_sight = true
+			for o in u["crew"]:
+				if not _able(o):
+					continue
+				var off: Vector3 = o.global_position - here
+				in_sight = in_sight or off.length() < LOSE_RADIUS
+				var reach: float = float(response["arrest_reach"]) + (1.6 if p.in_car else 0.0)
+				if Vector2(off.x, off.z).length() <= reach and absf(off.y) < 2.0 and speed < float(response["arrest_speed"]):
+					held = true
 		if not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE:
-			heat[peer] = float(heat[peer]) - DRAIN * delta
-		_bust_clock[peer] = float(_bust_clock.get(peer, 0.0)) + delta if boxed_in and level_of(peer) >= 1 else 0.0
-		if _bust_clock[peer] >= BUST_TIME:
+			heat[peer] = float(heat[peer]) - _drain_at(peer) * delta
+		# An officer who has hold of someone for long enough has caught them; let go, the hold wears off twice as fast.
+		arrest[peer] = float(arrest.get(peer, 0.0)) + delta if held and level_of(peer) >= 1 else maxf(0.0, float(arrest.get(peer, 0.0)) - delta * 2.0)
+		if float(arrest[peer]) >= float(response["arrest_time"]):
 			_bust(main, peer, p)
 		elif float(heat[peer]) <= 0.0:
 			heat.erase(peer)
+			arrest.erase(peer)
 
 	_tick -= delta
 	if _tick <= 0.0:
@@ -106,97 +183,215 @@ func _physics_process(delta: float) -> void:
 	_drive(main, delta)
 
 
+## On their feet and able to act.
+func _able(o) -> bool:
+	return is_instance_valid(o) and not o.dead and not o.legless and o.knocked <= 0.0 and not o.freeze and o.holder == 0
+
+
 func _bust(main: Node, peer: int, p: Node) -> void:
 	stats["busts"] += 1
+	stats["when"].append("arrest %.1f s" % (Time.get_ticks_msec() / 1000.0))
 	heat.erase(peer)
-	_bust_clock.erase(peer)
+	arrest.erase(peer)
 	var at: Array = main.map.get("spawn", [0, 1, 6])
 	p.teleport.rpc_id(peer, main.ground(Vector3(at[0], at[1], at[2])))
 	Modes.announce("Player %d was caught by the police" % peer)
+	Net.share("busted", {"id": peer, "n": stats["busts"]})
 	Hooks.emit("player_busted", {"id": peer})
 
 
 func _manage_units(main: Node, strength: float) -> void:
-	units = units.filter(func(u): return is_instance_valid(u["node"]))
-	# Send home any car whose target is no longer wanted.
+	# Officers whose vehicle left without them wander off and are cleared away.
+	for s in strays.duplicate():
+		if not is_instance_valid(s[0]) or s[0].dead:
+			strays.erase(s)
+		elif _now() >= float(s[1]):
+			s[0].queue_free()
+			strays.erase(s)
 	for u in units.duplicate():
-		if level_of(u["target"]) < 1:
+		u["crew"] = u["crew"].filter(func(o): return is_instance_valid(o) and not o.dead)
+		var car = u["node"]
+		var car_ok: bool = is_instance_valid(car) and not car.wrecked and not car.flooded and car.driver_id == 0
+		# Nobody left in it or from it: it is no longer a unit. (The vehicle stays where it is.)
+		if (u["crew_in"] == 0 or not car_ok) and u["crew"].is_empty():
+			if is_instance_valid(car):
+				car.siren = false
+				if car.driver_id == 0:
+					car.autopilot = false
+			units.erase(u)
+			continue
+		var level := level_of(u["target"])
+		if level < 1:
+			# Their quarry is no longer wanted: back in, those who are near it, and away.
 			u["idle"] += 0.5
+			for o in u["crew"]:
+				o.calm()
 			if u["idle"] >= 2.0:
-				u["node"].queue_free()
+				for o in u["crew"]:
+					if car_ok and o.global_position.distance_to(car.global_position) < 12.0:
+						o.queue_free()
+					else:
+						strays.append([o, _now() + 30.0])
+				if car_ok:
+					car.queue_free()
+				elif is_instance_valid(car):
+					car.siren = false
 				units.erase(u)
-	# Refresh each car's route to its target.
-	for u in units:
+			continue
+		u["idle"] = 0.0
 		var quarry: Node3D = main.players.get_node_or_null(str(u["target"]))
-		if quarry:
-			u["path"] = main.find_path(u["node"].global_position, quarry.global_position)
-	if not Mods.defs.has(UNIT_ID):
-		return
+		if quarry == null:
+			continue
+		for o in u["crew"]:
+			o.hold_fire = level < int(response["shoot_level"])
+			o.go_after(u["target"], 5.0)
+		if car_ok:
+			car.siren = true
+			# The quarry has got well away from a parked vehicle: those near it get back in and it follows.
+			var far: bool = car.global_position.distance_to(quarry.global_position) > float(response["remount_beyond"])
+			if far and not u["crew"].is_empty() and float(car.health) / _full_health(car) >= float(response["bail_at"]):
+				for o in u["crew"]:
+					if o.global_position.distance_to(car.global_position) < 12.0 and _able(o):
+						o.queue_free()
+						u["crew_in"] += 1
+					else:
+						strays.append([o, _now() + 30.0])
+				u["crew"] = []
+				if u["crew_in"] > 0:
+					stats["remounts"] += 1
+			if u["crew_in"] > 0:
+				u["path"] = main.find_path(car.global_position, quarry.global_position)
 	for peer in heat:
-		var want := int(ceil(level_of(peer) * strength))
+		var level := level_of(peer)
+		stats["max_level"] = maxi(stats["max_level"], level)
+		if level < 1:
+			continue
+		var row := row_of(level)
+		var vehicle_id := str(row.get("vehicle", ""))
+		if not Mods.defs.has(vehicle_id):
+			continue
+		var want := int(ceil(float(row.get("units", level)) * strength))
 		var have := units.filter(func(u): return u["target"] == peer).size()
-		stats["max_level"] = maxi(stats["max_level"], level_of(peer))
-		if have >= want:
+		if have >= want or _now() - float(_last_unit.get(peer, -1000.0)) < float(response["reinforce_every"]):
 			continue
 		var p: Node3D = main.players.get_node_or_null(str(peer))
 		if p == null:
 			continue
-		var at := _arrival_point(main, p.global_position)
-		var toward := (p.global_position - at)
+		var at = _arrival_point(main, peer, p.global_position)
+		if at == null:
+			continue
+		var toward: Vector3 = p.global_position - at
 		toward.y = 0.0
 		if toward.length() < 1.0:
 			continue
 		var xform := Transform3D(Basis.looking_at(-toward.normalized(), Vector3.UP), main.ground(Vector3(at.x, 0.5, at.z)))
-		var node: Node = main.spawn_entity({"id": UNIT_ID, "xform": xform, "transient": true})
+		var node: Node = main.spawn_entity({"id": vehicle_id, "xform": xform, "transient": true})
 		if node:
 			node.autopilot = true
-			units.append({"node": node, "target": peer, "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array()})
+			node.siren = true
+			units.append({"node": node, "target": peer, "row": row, "crew_in": int(row.get("crew", 2)), "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": _now(), "met": false})
 			stats["units_spawned"] += 1
+			stats["arrivals"].append(at)
+			stats["when"].append("sent %.1f s" % (Time.get_ticks_msec() / 1000.0))
+			_last_unit[peer] = _now()
 
 
-## Where a patrol car turns up: on the road, not on top of the player.
-func _arrival_point(main: Node, target: Vector3) -> Vector3:
-	var options: Array = main.city.road_points_near(target, 170.0)
+func _full_health(car: Node) -> float:
+	return maxf(1.0, float(Mods.defs.get(str(car.def_id), {}).get("health", 300.0)))
+
+
+## Where a unit turns up: on a road, a drive away, not on top of another vehicle or a
+## wreck, and by choice not from the side others have come from. null if nowhere will do.
+func _arrival_point(main: Node, peer: int, target: Vector3):
+	var options: Array = main.city.road_points_near(target, float(response["arrive_within"]))
 	if options.is_empty():
-		return target + Vector3(40, 0, 0)
-	var best: Vector3 = options[0]
+		return null
+	var all_cars: Array = get_tree().get_nodes_in_group("vehicles")
+	var bearings: Array = []
+	for u in units:
+		if u["target"] == peer and is_instance_valid(u["node"]):
+			var off: Vector3 = u["node"].global_position - target
+			bearings.append(atan2(off.x, off.z))
+	options.sort_custom(func(a, b): return a.distance_squared_to(target) < b.distance_squared_to(target))
+	var best = null
 	var best_score := INF
+	var tried := 0
 	for o in options:
 		var d: float = o.distance_to(target)
-		var taken := false
-		for u in units:
-			if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(o) < 8.0:
-				taken = true
-		# Prefer the shortest actual drive (around buildings) from a point at least 30 m away.
+		if d < float(response["arrive_from"]):
+			continue
+		var blocked := false
+		for car in all_cars:
+			if car.global_position.distance_to(o) < float(response["clear_of"]):
+				blocked = true
+				break
+		for other in main.players.get_children():
+			if other.global_position.distance_to(o) < float(response["arrive_from"]) * 0.6:
+				blocked = true
+		if blocked:
+			continue
+		tried += 1
+		if tried > 14:              # (the nearest that will do are enough to choose from: each costs a route)
+			break
 		var route: PackedVector3Array = main.find_path(o, target)
 		var drive := 0.0
 		for i in range(1, route.size()):
 			drive += route[i - 1].distance_to(route[i])
 		if route.size() < 2:
 			drive = d * 3.0
-		var score := drive if d >= 30.0 else 1000.0 - d
-		if taken:
-			score += 500.0
+		var score := drive + randf() * 40.0
+		var way := atan2(o.x - target.x, o.z - target.z)
+		for b in bearings:
+			if absf(wrapf(way - float(b), -PI, PI)) < PI / 3.0:
+				score += 120.0          # others have come from that side already
 		if score < best_score:
 			best_score = score
 			best = o
 	return best
 
 
+## The crew get out: one at each door, and after the quarry on foot.
+func _dismount(main: Node, u: Dictionary, shaken: bool = false) -> void:
+	var car: Node3D = u["node"]
+	var half: float = 1.7
+	var out: Array = []
+	for i in int(u["crew_in"]):
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var at: Vector3 = car.global_transform * Vector3(side * half, 1.0, 0.5 - float(i / 2) * 1.3)
+		var o: Node = main.spawn_entity({"id": str(u["row"].get("npc", "base:officer")), "xform": Transform3D(Basis(Vector3.UP, car.global_rotation.y), at),
+			"transient": true, "fighter": true, "armed": true, "pick": randi() % 100000})
+		if o == null:
+			continue
+		o.set_meta("police_unit", true)
+		o.hold_fire = level_of(u["target"]) < int(response["shoot_level"])
+		o.go_after(u["target"], 5.0)
+		if shaken:
+			o.hurt(35.0, 0, {})
+		out.append(o)
+	u["crew"] = u["crew"] + out
+	u["crew_in"] = 0
+	stats["dismounts"] += 1
+	stats["when"].append("on foot %.1f s" % (Time.get_ticks_msec() / 1000.0))
+	Hooks.emit("police_dismounted", {"vehicle": car, "crew": out})
+
+
 func _drive(main: Node, delta: float) -> void:
-	for u in units.duplicate():
+	for u in units:
 		var v = u["node"]
-		if not is_instance_valid(v):
-			units.erase(u)
+		if not is_instance_valid(v) or u["crew_in"] <= 0:
+			if is_instance_valid(v) and v.autopilot and v.driver_id == 0 and not v.wrecked:
+				v.in_throttle = 0.0          # parked, its crew on foot
+				v.in_steer = 0.0
+				v.in_brake = 1.0
 			continue
-		if v.wrecked:                  # shot to pieces: it stays where it died
-			units.erase(u)
-			continue
-		if v.driver_id != 0:           # someone stole a patrol car
+		if v.driver_id != 0:           # someone stole it with the crew still aboard: they are put out
 			v.autopilot = false
 			v.set_meta("data", {"id": v.def_id, "xform": v.transform})
-			units.erase(u)
+			_dismount(main, u)
 			Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
+			continue
+		if v.wrecked or v.flooded:      # wrecked under them: whoever can gets out, the worse for it
+			_dismount(main, u, true)
 			continue
 		var p: Node3D = main.players.get_node_or_null(str(u["target"]))
 		if p == null or level_of(u["target"]) < 1:
@@ -206,9 +401,28 @@ func _drive(main: Node, delta: float) -> void:
 			continue
 		var here: Vector3 = v.global_position
 		var dist := Vector2(p.global_position.x - here.x, p.global_position.z - here.z).length()
-		# Open fire on anyone wanted badly enough, when there is a clear view.
+		var speed: float = v.linear_velocity.length()
+		# Shot to pieces or burning: out, wherever it is.
+		if float(v.health) / _full_health(v) < float(response["bail_at"]):
+			v.in_throttle = 0.0
+			v.in_brake = 1.0
+			if speed < 4.0:
+				_dismount(main, u)
+			continue
+		# Near someone on foot, or beside a car that has stopped: stop and get out.
+		var quarry_car = p.vehicle if p.in_car and is_instance_valid(p.vehicle) else null
+		var stopped: bool = quarry_car == null or quarry_car.linear_velocity.length() < 2.0
+		if stopped and dist < (float(response["dismount_at"]) if quarry_car == null else 9.0):
+			v.in_throttle = 0.0
+			v.in_steer = 0.0
+			v.in_brake = 1.0
+			u["stuck"] = 0.0
+			if speed < 2.5:
+				_dismount(main, u)
+			continue
+		# From a moving vehicle, at someone in one, when wanted badly enough and there is a clear view.
 		u["fire"] = float(u.get("fire", 1.0)) - delta
-		if u["fire"] <= 0.0 and level_of(u["target"]) >= int(response["shoot_level"]) and dist < float(response["fire_range"]):
+		if quarry_car != null and u["fire"] <= 0.0 and level_of(u["target"]) >= int(response["shoot_level"]) and dist < float(response["fire_range"]):
 			u["fire"] = float(response["fire_every"]) * randf_range(0.8, 1.3) if shoot_from(main, v, p) else 0.3
 		# Follow the route around buildings: aim at the first corner of it that is a little way ahead.
 		var aim: Vector3 = p.global_position
@@ -218,7 +432,6 @@ func _drive(main: Node, delta: float) -> void:
 				break
 		var local: Vector3 = v.global_transform.affine_inverse() * Vector3(aim.x, here.y, aim.z)
 		var angle := atan2(local.x, local.z)
-		var speed: float = v.linear_velocity.length()
 		if u["reverse"] > 0.0:           # backing out after getting stuck
 			u["reverse"] -= delta
 			v.in_throttle = -0.8
@@ -234,6 +447,10 @@ func _drive(main: Node, delta: float) -> void:
 		var want := (10.0 + 2.0 * level_of(u["target"])) if absf(angle) < 0.4 else 5.0
 		if dist < 12.0:
 			want = minf(want, 4.0)
+		# Coming up on someone on foot: no faster than it can stop from before the place it stops at.
+		# (It used to arrive at full speed and run its quarry down: seen in a window, iteration 89.)
+		if quarry_car == null:
+			want = minf(want, 2.0 + sqrt(2.0 * BRAKING * maxf(0.0, dist - float(response["dismount_at"]) - 3.0)))
 		v.in_steer = clampf(angle * 1.6, -1.0, 1.0)
 		v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
 		v.in_brake = 1.0 if speed > want + 2.0 else 0.0
@@ -243,7 +460,7 @@ func _drive(main: Node, delta: float) -> void:
 			u["reverse"] = 1.2
 
 
-## One shot from a patrol car at a player, if nothing is in the way. Returns true if it fired.
+## One shot from a vehicle at a player, if nothing is in the way. Returns true if it fired.
 func shoot_from(main: Node, car: Node3D, p: Node3D) -> bool:
 	if main.combat.is_dead(p.peer_id):
 		return false
@@ -269,23 +486,67 @@ func _share_levels() -> void:
 		_sent = levels.duplicate()
 		Net.share("heat", levels)
 		Hooks.emit("heat_changed", {"levels": levels})
+	# How far along an arrest is, in quarters: enough to draw, little enough to send.
+	var holds: Dictionary = {}
+	for peer in arrest:
+		var part := int(ceil(float(arrest[peer]) / float(response["arrest_time"]) * 4.0))
+		if part > 0:
+			holds[peer] = part
+	if holds != _arrest_sent:
+		_arrest_sent = holds.duplicate()
+		Net.share("arrest", holds)
 
 
-## Runs on every player's machine: show this player's own heat.
+## Runs on every player's machine: this player's own wanted level, an officer's hold on
+## them, and being caught.
 func _on_shared(key: String, value) -> void:
-	if key != "heat":
+	if key != "heat" and key != "arrest" and key != "busted":
 		return
 	var main := get_tree().current_scene
 	if main == null or main.get("hud") == null:
 		return
+	var own := multiplayer.get_unique_id()
 	if _label == null:
-		_label = Label.new()
-		_label.position = Vector2(12, 64)
-		_label.add_theme_color_override("font_color", Color(1, 0.5, 0.4))
-		_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		main.hud.add_child(_label)
-	var mine := int(value.get(multiplayer.get_unique_id(), 0))
-	_label.text = "HEAT %d / 5" % mine if mine > 0 else ""
+		_label = _text(main, Vector2(12, 64), 16, Color(1, 0.5, 0.4))
+		_held = _text(main, Vector2(0, 0), 22, Color(1.0, 0.85, 0.3))
+		_held.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)       # across the screen, its words in the middle
+		_held.offset_top = 150
+		_held.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_busted = _text(main, Vector2(0, 0), 64, Color(1.0, 0.3, 0.25))
+		_busted.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_busted.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_busted.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	match key:
+		"heat":
+			var mine := int(value.get(own, 0))
+			_label.text = "WANTED %d / 5" % mine if mine > 0 else ""
+			preload("res://core/hints.gd").flags["wanted"] = mine > 0       # (a situation the control hints know about)
+		"arrest":
+			var part := int(value.get(own, 0))
+			_held.text = "An officer has hold of you: get away!  [%s%s]" % ["#".repeat(part), "-".repeat(4 - mini(part, 4))] if part > 0 else ""
+		"busted":
+			if int(value.get("id", 0)) == own:
+				_busted.text = "BUSTED\n"
+				_held.text = ""
+				_busted_until = Time.get_ticks_msec() + 3000
+				main.toast("Caught by the police: back to the start, patched up, your slate clean")
+
+
+func _text(main: Node, at: Vector2, size: int, colour: Color) -> Label:
+	var l := Label.new()
+	l.position = at
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", colour)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.07))
+	l.add_theme_constant_override("outline_size", 6 if size > 20 else 3)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main.hud.add_child(l)
+	return l
+
+
+func _process(_delta: float) -> void:
+	if _busted != null and _busted.text != "" and Time.get_ticks_msec() >= _busted_until:
+		_busted.text = ""
 
 
 func _now() -> float:

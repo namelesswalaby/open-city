@@ -1,0 +1,5 @@
+{ "name": "Power Fist", "slot": 7, "kind": "melee", "damage": 180, "range": 2.8, "rate": 1.0, "push": 16000, "throw": 13, "lift": 0.35, "floors": true, "puff": 0.4,
+  "sound": "sounds/power_fist.wav", "loudness": 10, "noise": 30, "kick": 0,
+  "model": "models/power_fist.glb", "muzzle": [0, 0, 0.19], "held_turn": [90, 0, 0],
+  "pose": "guard", "strike_pose": "punch", "strike_time": 0.2,
+  "view": [0.27, -0.3, -0.78], "view_turn": [0, 22, 0], "view_swing": { "turn": [0, 0, 0], "move": [-0.12, 0.1, -0.4], "time": 0.3 } }

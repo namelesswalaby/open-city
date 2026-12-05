@@ -14,6 +14,9 @@ func run(m: Node) -> void:
 	Hooks.on("vehicle_crash_heard", func(info): _crashes.append(info))
 	Hooks.on("hurt_felt", _on_hurt_felt)
 	Hooks.on("hit_seen", func(info): _hits.append(info))
+	_watch_own_hand()
+	_watch_car_marks()
+	_watch_car_fire()
 	var me := multiplayer.get_unique_id()
 	await _wait(2.0)           # let everything the host already has arrive first
 
@@ -239,7 +242,13 @@ func run(m: Node) -> void:
 	var body: Node3D = main.local_player()
 	body.global_position = main.ground(Vector3(30, 1, 30))
 	main.rpc_id(1, "request_spawn", "base:crate", Transform3D(Basis(), main.ground(Vector3(34, 0.5, 30))))
-	await _wait(1.0)
+	# The launcher, into the sky, where its burst hurts nobody: this machine shows its own shell
+	# at once, and sees the host's burst when the fuse runs out.
+	await _wait(0.4)           # (so the host has seen this body arrive: it fires the shell from where it sees it)
+	var sky: Vector3 = body.global_position + Vector3(0.3, 80.0, 0.0)
+	main.combat.pull_trigger("base:grenade_launcher", sky)
+	_watch_blast(main.combat.shells.size(), body.global_position.y)
+	await _wait(1.2)
 	var barrel: Node3D = main.find_entity("base:crate", main.ground(Vector3(34, 0.5, 30)), 1.5)
 	if barrel:
 		main.combat.pull_trigger("base:pistol", barrel.global_position)
@@ -250,7 +259,7 @@ func run(m: Node) -> void:
 		await _wait(0.5)
 	print("BOT fired: crate ", barrel != null, ", health seen for host ", main.combat.health_of(1), ", at ", Time.get_ticks_msec() / 1000, " s")
 	var shot: Dictionary = main.combat.stats
-	var shots_fine: bool = int(shot["own_at_once"]) == 3 and int(shot["own_echoes"]) == 3 and int(shot["own_late"]) == 0
+	var shots_fine: bool = int(shot["own_at_once"]) == 4 and int(shot["own_echoes"]) == 4 and int(shot["own_late"]) == 0      # (three with the pistol, and the launcher before them)
 	print("CHECK ", "ok" if shots_fine else "FAIL", ": a guest shows its own shots without waiting, and the host's word of each is not shown a second time (",
 		shot["own_at_once"], " shown at once, ", shot["own_echoes"], " answered by the host, ", shot["own_late"], " shown late, ", shot["seen"], " shots shown in all)")
 	# The car taken from its driver, earlier: by now the driver has had time to get up and run.
@@ -267,6 +276,26 @@ func run(m: Node) -> void:
 			") and sees its driver on the road: wearing ", wears, " where the driver wore ", put_out["wore"], ", limp ", put_out["limp"], " ", snappedf(put_out["landed"], 0.1),
 			" m from the car, and later up (", got_up, ") and ", snappedf(ran, 0.1), " m away")
 	print("BOT done")
+
+
+## This guest has just fired the launcher into the sky. `at_once`: how many shells this
+## machine had in the air the moment it fired (one: its own, without waiting for the host).
+## The host's word of the shot must not make a second, and the host's burst must be seen
+## here when the fuse runs out, high up.
+func _watch_blast(at_once: int, ground_y: float) -> void:
+	var combat: Node = main.combat
+	var most := at_once
+	var began := Time.get_ticks_msec()
+	while int(combat.blasts["seen"]) == 0 and Time.get_ticks_msec() - began < 9000:
+		most = maxi(most, combat.shells.size())
+		await get_tree().physics_frame
+	var took := (Time.get_ticks_msec() - began) / 1000.0
+	var up: float = combat.blasts["last"].y - ground_y
+	var fuse := float(combat.weapons["base:grenade_launcher"].get("fuse", 5.0))
+	await _wait(0.3)
+	var ok: bool = at_once == 1 and most == 1 and int(combat.blasts["seen"]) == 1 and absf(took - fuse) < 0.6 and up > 30.0 and combat.shells.is_empty()
+	print("CHECK ", "ok" if ok else "FAIL", ": a guest fires the launcher: its own shell is in the air at once (", at_once, "), the host's word of the shot does not make a second (most at one time ", most,
+		"), and it sees the host's burst when the fuse runs out (", snappedf(took, 0.01), " s later, ", snappedf(up, 0.1), " m up, ", combat.blasts["seen"], " seen; ", combat.shells.size(), " shells left)")
 
 
 ## Near its end the host's test hurts this guest: a scratch from four metres to one side,
@@ -315,6 +344,87 @@ func _on_hurt_felt(info: Dictionary) -> void:
 		" ".join(_felt.map(func(f): return "%s%s" % [snappedf(f["amount"], 0.1), "q" if f["quiet"] else ("@%s m" % f["away"] if f["known"] else "")])),
 		"), the scratch from one side as coming from ", from_side[0]["away"] if not from_side.is_empty() else "?", " m away, ",
 		loud.size(), " with a full flash, bleeding (q) a soft pulse with no sound; sounds played ", view.stats["sounds"], " (", sounds_due, " due: never two within ", gap, " ms)")
+
+
+## Near its end the host's test takes this guest's hand off three times, and it should come
+## back three times: after a full heal, after dying, and after being caught by the police.
+## What is counted here is the guest's own body on the guest's own machine.
+func _watch_own_hand() -> void:
+	var gone := 0
+	var back := 0
+	var had := true
+	var first_gone := 0
+	while first_gone == 0 or Time.get_ticks_msec() - first_gone < 7000:
+		await get_tree().physics_frame
+		var body: Node = main.local_player()
+		if body == null or body.figure == null:
+			continue
+		var has: bool = body.figure.parts.has("forearm_r")
+		if has != had:
+			had = has
+			if has:
+				back += 1
+			else:
+				gone += 1
+				if first_gone == 0:
+					first_gone = Time.get_ticks_msec()
+	print("CHECK ", "ok" if gone == 3 and back == 3 and had else "FAIL", ": a guest sees its own hand come back after a heal, a death and an arrest (gone ", gone, " times, back ", back, ", whole at the end ", had, ")")
+
+
+## The host's test dents a parked car's bonnet, breaks the pane in one of its doors and
+## cracks its windscreen, none of which takes a part off. The guest is sent one short
+## string for all of it and must end up with the same car.
+func _watch_car_marks() -> void:
+	var began := Time.get_ticks_msec()
+	var car: Node = null
+	while car == null and Time.get_ticks_msec() - began < 120000:
+		await _wait(0.25)
+		for body in get_tree().current_scene.find_children("*", "VehicleBody3D", true, false):
+			if str(body.get("marks")).contains("bonnet:2"):
+				car = body
+	if car != null:
+		await _wait(0.5)
+	var fig: Node = car.figure if car != null else null
+	var moved := 0.0
+	if fig != null and fig.parts.has("bonnet") and fig.parts["bonnet"].has_meta("whole"):
+		var a: PackedVector3Array = fig.parts["bonnet"].get_meta("whole").surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var b: PackedVector3Array = fig.parts["bonnet"].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for k in a.size():
+			moved = maxf(moved, a[k].distance_to(b[k]))
+	var ok: bool = fig != null and int(fig.dented.get("bonnet", 0)) == 2 and moved > 0.03 and fig.paneless.has("door_fr") and fig.parts.has("door_fr") and fig.cracked.has("windscreen") and fig.parts.has("windscreen") and not fig.parts.has("door_fl")
+	print("CHECK ", "ok" if ok else "FAIL", ": a guest sees the harm that stays on a car: its bonnet crumpled (corners moved up to ", snappedf(moved, 0.001), " m), a door's pane gone with the door still on, the windscreen cracked (marks '", car.marks if car != null else "no such car", "', ", fig.shattered if fig != null else -1, " panes seen to burst)")
+
+
+## The host's test sets a car alight far down the road (core/main.gd _fire_test_alongside).
+## The guest is sent one number, `fire`, and the host's word of the burst: it must see the
+## car burn in its paint, see one burst, and end with the same burnt-out wreck short of
+## the parts the burst took.
+func _watch_car_fire() -> void:
+	var began := Time.get_ticks_msec()
+	var spot: Vector3 = main.ground(Vector3(92, 0.5, 44))
+	var car: Node = null
+	while car == null and Time.get_ticks_msec() - began < 150000:
+		await get_tree().process_frame
+		for body in get_tree().get_nodes_in_group("vehicles"):
+			if int(body.get("fire")) == 1 and body.global_position.distance_to(spot) < 8.0:
+				car = body
+	if car == null:
+		print("CHECK FAIL: a guest sees a car burn and burst (it never saw one alight)")
+		return
+	var seen_before: int = main.combat.blasts["seen"]
+	var parts_before: int = car.figure.parts.size() if car.figure else 0
+	await get_tree().process_frame
+	var in_paint: bool = not car._wreck_shown and car.wrecked and int(car.fire_stats["lit"]) == 1
+	var lit_at := Time.get_ticks_msec()
+	while car.fire == 1 and Time.get_ticks_msec() - lit_at < 12000:
+		await get_tree().process_frame
+	var took := (Time.get_ticks_msec() - lit_at) / 1000.0
+	await _wait(0.6)
+	var bursts: int = int(main.combat.blasts["seen"]) - seen_before
+	var fewer: int = parts_before - (car.figure.parts.size() if car.figure else 0)
+	var near: float = main.combat.blasts["last"].distance_to(car.global_position)
+	var ok: bool = in_paint and car.fire == 2 and car._wreck_shown and bursts >= 1 and int(car.fire_stats["bursts"]) == 1 and fewer >= 3 and took > 4.0 and took < 7.0 and near < 6.0
+	print("CHECK ", "ok" if ok else "FAIL", ": a guest sees a car burn and burst: alight and still in its paint (", in_paint, "), burnt out ", snappedf(took, 0.01), " s later (fire ", car.fire, ", blackened ", car._wreck_shown, "), its burst shown ", snappedf(near, 0.1), " m from it (", bursts, " bursts shown in those seconds, its own shell's among them), ", fewer, " parts fewer (lost '", car.lost, "')")
 
 
 ## A crouch, which the host must see as a shorter body. Then a real fall: lifted 6.5 m and

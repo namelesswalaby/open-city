@@ -12,6 +12,7 @@ or one from another game.
 """
 import json, os, random, re
 import furnish
+import gardens
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "mods", "base", "blocks")
 WHITE = "#d8d8d0"
@@ -88,8 +89,10 @@ close = {
     "entities": [],
     "scatter": [{"kind": "tree", "count": 7, "area": [-38, -38, 38, 38], "gap": 7, "height": [4, 7], "seed": 31,
                  "clear": [[-33, -37, 33, 39]], "models": ["models/tree_oak.glb", "models/tree_poplar.glb"]},
-                {"kind": "tree", "count": 2, "area": [-3, -22, 3, -14], "gap": 4, "height": [4, 6], "seed": 32, "models": ["models/tree_oak.glb"]}],
+                {"kind": "tree", "count": 2, "area": [-3, -22, 3, -14], "gap": 4, "height": [4, 6], "seed": 32, "models": ["models/tree_oak.glb"],
+                 "anywhere": True}],        # the island in the turning head
 }
+plots = random.Random(37)               # (its own dice, so the gardens do not change which drives have cars)
 n = 0
 for side in (-1, 1):
     for i, z in enumerate((-27, -8, 11, 30)):
@@ -105,15 +108,26 @@ for side in (-1, 1):
         close["buildings"].append(plain("hedge_%d" % n, side * 33.5, 0, z, 0.7, 1.3, 15, GREEN))
         if random.random() < 0.8:
             close["entities"].append(car(side * 9.0, z - 8.2, 90 if side < 0 else -90, "base:pickup" if n == 3 else "base:sedan"))
-        if random.random() < 0.5:
-            close["entities"].append({"id": "base:trash_can", "pos": [side * 5.2, 0.5, z - 5.4]})
+        close["entities"].append({"id": "base:trash_can", "pos": [side * 5.2, 0.5, z - 5.4]} if random.random() < 0.5
+                                 else {"id": "base:trash_can", "pos": [side * 14.2, 0.5, z - 6.1]})       # the bin: out by the close, or up by the house
+        # The plot's far boundary, from the close back to the hedge, and a short return along
+        # the close (the door and the drive are on the other half of the front).
+        kind = "wall" if plots.random() < 0.5 else "hedge"
+        close["buildings"] += gardens.boundary("side_%d" % n, side * 6.4, z + 7.4, side * 33.1, z + 7.4, plots, kind)[0]
+        close["buildings"] += gardens.boundary("front_%d" % n, side * 5.8, z + 4.2, side * 5.8, z + 7.7, plots, kind)[0]
+        # Behind the bungalow: a washing line, or a table and chairs.
+        dice = plots.random()
+        if dice < 0.4:
+            close["buildings"] += gardens.washing_line("washing_%d" % n, side * 30.6, z - 1.5, 3.6, False, plots)[0]
+        elif dice < 0.8:
+            close["entities"] += gardens.table_and_chairs(side * 30.6, z + 2.5, False, plots)[1]
         n += 1
 for side in (-1, 1):
     close["buildings"].append({"id": "head_%s" % ("w" if side < 0 else "e"), "pos": [side * 14, 0, -31], "size": [14, 3.4, 10], "color": render[(n + 4) % len(render)],
                                "floor_height": 3.0, "window_spacing": 2.6, "roof": "pitched", "door": "south", "facade": "base:render"})
     close["paint"].append({"pos": [side * 10, 0, -24.5], "size": [3.2, 0, 3.5], "color": "#8d8d88"})
     n += 1
-close["entities"].append(car(6, -19, 180))
+close["entities"].append(car(10, -23.6, 180))          # on the east head house's drive
 close["entities"].append({"id": "base:ball", "pos": [-12, 0.3, 20]})
 save("bungalows", close)
 
@@ -173,7 +187,7 @@ retail = {
     "level": True,                      # one big floor and its car park
     "ground_color": TARMAC,
     "street_mix": {"fill": 0.35, "kinds": {"base:sign": 3, "base:bin": 2, "base:bus_shelter": 1}},
-    "lamps": [[-24, 14], [0, 14], [24, 14], [-24, 32], [0, 32], [24, 32]],
+    "lamps": [[-23, 14], [1, 14], [25, 14], [-23, 32], [1, 32], [25, 32]],      # on the lines between bays
     "paint": [
         {"pos": [0, 0, 2.5], "size": [70, 0, 5], "color": "#9a938a"},            # the walk along the shop front
         {"pos": [0, 0, 23], "size": [0.3, 0, 26], "color": YELLOW},              # the lane up the middle
@@ -205,15 +219,19 @@ retail = {
         plain("fascia_name", 3, 7.5, 0.6, 16, 1.2, 0.2, "#e9e4d4"),
         post("pylon", 36, 36, 9, "#c8c8c8", 0.6), plain("pylon_sign", 36, 9, 36, 4.5, 3, 0.6, "#b5452f"),
     ] + canopy("trolleys_w", -19, 23, 5, 3, 2.3, "#8f9aa0") + canopy("trolleys_e", 19, 23, 5, 3, 2.3, "#8f9aa0")
-      + [plain("loading_dock", 26, 0, -33.5, 12, 1.1, 5, "#8a8478")],
+      + [plain("loading_dock", 17.5, 0, -33.5, 12, 1.1, 5, "#8a8478")],          # beside the back door, not across it
     "entities": [
         car(-32.5, 15, 0), car(-26.5, 15, 180), car(-17.5, 15, 0), car(-8.5, 15, 0, "base:pickup"),
         car(-29.5, 31, 0), car(-14.5, 31, 180), car(8.5, 15, 0), car(17.5, 15, 180, "base:van"), car(23.5, 15, 0),
         {"id": "base:trash_can", "pos": [-8, 0.4, 4]}, {"id": "base:trash_can", "pos": [12, 0.4, 4]},
-        {"id": "base:dumpster", "pos": [16, 0.7, -34]}, {"id": "base:barrier", "pos": [-36, 0.45, 8]},
+        {"id": "base:dumpster", "pos": [33, 0.7, -33]}, {"id": "base:barrier", "pos": [-36, 0.45, 8]},
         {"id": "base:cone", "pos": [8, 0.3, 8]}, {"id": "base:cone", "pos": [-2, 0.3, 8]},
     ],
 }
+# Ticket machines on the walk along the front, trolleys under the two shelters and one left among the cars.
+retail["street_things"] = [["base:ticket_machine", -10, 7.2, 0], ["base:ticket_machine", 16, 7.2, 0]]
+retail["entities"] += [{"id": "base:shopping_trolley", "pos": [x, 0.51, 23], "yaw": 90} for x in (-20.2, -19.1, -18.0, 18.0, 19.1)]
+retail["entities"].append({"id": "base:shopping_trolley", "pos": [9, 0.51, 12.2], "yaw": 30})
 save("retail", retail)
 
 # --- Works: a factory shed with a chimney, a boiler house, tanks, an office, a yard. ---
@@ -222,7 +240,7 @@ works = {
     "name": "Works",
     "ground_color": "#4a4a4e",
     "street_mix": WORKING,
-    "lamps": [[-30, 30], [0, 30], [30, 30], [34, -8], [-36, -30]],
+    "lamps": [[-30, 30], [0, 30], [32.3, 30], [34, -8], [15, -16]],
     "paint": [
         {"pos": [0, 0, 22], "size": [74, 0, 0.25], "color": YELLOW},
         {"pos": [-22, 0, 9.5], "size": [8, 0, 7], "color": "#5a5a5e"}, {"pos": [-6, 0, 9.5], "size": [8, 0, 7], "color": "#5a5a5e"},      # aprons at the shed doors
@@ -268,7 +286,7 @@ sheds = {
     "buildings": [],
     "entities": [
         car(30, 31, 90, "base:van", "#d8d4c8"), car(-31, 30, 0, "base:pickup"),
-        {"id": "base:dumpster", "pos": [36, 0.7, 2]}, {"id": "base:barrier", "pos": [0, 0.45, 37]},
+        {"id": "base:dumpster", "pos": [37.3, 0.7, 2], "yaw": 90}, {"id": "base:barrier", "pos": [0, 0.45, 37]},
         {"id": "base:cone", "pos": [-8, 0.3, 14]}, {"id": "base:cone", "pos": [8, 0.3, 14]},
     ],
 }
@@ -343,10 +361,14 @@ farm = {
     ],
     "buildings": [
         {"id": "farmhouse", "pos": [8, 0, 8], "size": [11, 6.5, 8.5], "color": "#cfc6b0", "facade": "base:render", "roof": "pitched", "roof_color": "#5a4636",
-         "floor_height": 2.9, "door": "east"},
+         "floor_height": 2.9, "door": "east", "pad": "yard"},
         {"id": "barn", "pos": [30, 0, -10], "size": [13, 8.5, 24], "color": "#8a3a2c", "windows": False, "facade": "base:planks", "roof": "pitched",
-         "roof_color": "#4a4f57", "front": "none"},
-        {"id": "cow_shed", "pos": [12, 0, -19], "size": [20, 4.6, 9], "color": "#7c8288", "windows": False, "facade": "base:sheet", "roof": "pitched", "front": "none"},
+         "roof_color": "#4a4f57", "front": "none", "pad": "yard"},
+        {"id": "cow_shed", "pos": [12, 0, -19], "size": [20, 4.6, 9], "color": "#7c8288", "windows": False, "facade": "base:sheet", "roof": "pitched", "front": "none",
+         "pad": "yard"},
+        # The yard is one level floor: a slab of packed earth under all of it, so the ground between
+        # the buildings does not roll (a pickup stood across a bank there, nose down).
+        plain("yard_floor", 20, -0.32, -4, 36, 0.3, 40, "#7a6a52", pad="yard", footing=False, on_map=False),      # (just under the ground: it is there to level it)
         plain("silo", 4, 0, -8, 4.4, 13, 4.4, "#a8a8a0", facade="base:sheet"), plain("silo_cap", 4, 13, -8, 3.4, 1.4, 3.4, "#8f9296"),
         plain("trough", 16, 0, -11, 4, 0.7, 1, "#6f7478"),
         plain("paddock_s", 30, 0, 38, 13, 1.1, 0.18, "#6b5a44"), plain("paddock_w", 23.5, 0, 30, 0.18, 1.1, 16, "#6b5a44"),
@@ -355,12 +377,26 @@ farm = {
     ] + [plain("bale_%d" % i, 22 + (i % 3) * 1.8, (i // 3) * 1.3, 4 + (i % 2) * 0.3, 1.6, 1.3, 1.4, "#c9b25a") for i in range(8)],
     "entities": [
         car(20, 0, 20, "base:pickup", "#3d6b4a"), car(13, 14, 90, "base:sedan"),
-        {"id": "base:barrel", "pos": [24, 0.45, -18]}, {"id": "base:barrel", "pos": [25, 0.45, -18.4]},
-        {"id": "base:crate", "pos": [22, 0.5, -20]}, {"id": "base:tire", "pos": [27, 0.11, 2]}, {"id": "base:plank", "pos": [26, 0.2, 6]},
+        {"id": "base:barrel", "pos": [31, 0.45, 2.6]}, {"id": "base:barrel", "pos": [32, 0.45, 3.0]},       # against the barn's south end
+        {"id": "base:crate", "pos": [20, 0.5, -13.7]}, {"id": "base:tire", "pos": [28.5, 0.11, 2.6]}, {"id": "base:plank", "pos": [26, 0.2, 6.6]},
     ],
     "scatter": [{"kind": "tree", "count": 6, "area": [0, -38, 38, 22], "gap": 6, "height": [6, 10], "seed": 37,
                  "clear": [[2.5, -26, 38, 20]], "models": ["models/tree_oak.glb", "models/tree_poplar.glb"]}],
 }
+# The paddock: fenced on its fourth side with a gate standing open, a trough, a hay feeder,
+# and a field shelter in its far corner (three walls and a roof, open to the yard).
+PLANK, TIN = "#6b5038", "#4a4f57"
+farm["buildings"] += [
+    plain("paddock_nw", 25.6, 0, 22, 4.2, 1.1, 0.18, "#6b5a44"), plain("paddock_ne", 34.4, 0, 22, 4.2, 1.1, 0.18, "#6b5a44"),
+    plain("paddock_trough", 26, 0, 25, 2.4, 0.6, 0.8, "#6f7478"),
+    plain("feeder", 27, 0, 32.5, 1.8, 1.0, 1.8, "#5a4a3a"), plain("feeder_hay", 27, 1.0, 32.5, 1.5, 0.5, 1.5, "#c9b25a"),
+    plain("shelter_back", 33, 0, 36.9, 6.0, 2.3, 0.2, PLANK, pad="shelter"),
+    plain("shelter_w", 30.1, 0, 35, 0.2, 2.3, 3.6, PLANK, pad="shelter"), plain("shelter_e", 35.9, 0, 35, 0.2, 2.3, 3.6, PLANK, pad="shelter"),
+    plain("shelter_roof", 33, 2.3, 35, 6.4, 0.2, 4.4, TIN),
+    plain("shelter_bale", 34.6, 0, 35.8, 1.6, 1.3, 1.4, "#c9b25a"),
+]
+farm["street_things"] = [["base:field_gate", 30, 22, 180]]
+farm["entities"] += [{"id": "base:barrel", "pos": [31, 0.45, 35.9]}, {"id": "base:tire", "pos": [25, 0.11, 36.5]}]
 save("farm", farm)
 
 # --- Village green: a church with its yard, a pub, cottages, a green with a pond. ---
@@ -422,7 +458,7 @@ station = {
     "name": "Filling Station",
     "ground_color": "#55555a",
     "street_mix": {"fill": 0.3, "kinds": {"base:sign": 3, "base:bin": 2, "base:hydrant": 1}},
-    "lamps": [[-34, 30], [34, 30], [-34, -30], [8, -30]],
+    "lamps": [[-34, 30], [34, 30], [-18, -30], [8, -30]],
     "paint": [
         {"pos": [-10, 0, 14], "size": [44, 0, 26], "color": "#6a6a6e"},          # the forecourt
         {"pos": [-10, 0, 14], "size": [32, 0, 1.4], "color": "#8d8d88"},         # the pump island
@@ -470,7 +506,7 @@ ground = {
     "level": True,
     "ground_color": "#5a8a4a",
     "street_mix": {"fill": 0.3, "kinds": {"base:sign": 3, "base:bin": 2, "base:bench": 1, "base:bus_shelter": 1}},
-    "lamps": [[-34, 36], [34, 36]],
+    "lamps": [[-17, 36], [34, 36]],
     "paint": [{"pos": [-30 + i * 10, 0, 6], "size": [5, 0, 40], "color": "#528044"} for i in range(7)] + [
         {"pos": [0, 0, -14], "size": [64, 0, 0.3], "color": WHITE}, {"pos": [0, 0, 26], "size": [64, 0, 0.3], "color": WHITE},
         {"pos": [-32, 0, 6], "size": [0.3, 0, 40], "color": WHITE}, {"pos": [32, 0, 6], "size": [0.3, 0, 40], "color": WHITE},

@@ -468,6 +468,7 @@ lines = ["{",
          '  "seabed": %d,' % SEABED,
          '  "verge_color": "#5f6e48",',
          '  "street_mix": { "fill": 0.5 },',
+         '  "roadside": [ { "id": "base:telegraph_pole", "every": 33.3333, "reach": 50, "back": 0.7, "turn": 90, "sides": ["west", "north"], "wired": true } ],',
          '  "traffic_lights": { "green": 12, "amber": 3, "gap": 1.5 },',
          '  "legend": {']
 lines += ['    %s: %s%s' % (json.dumps(k), json.dumps(v), "," if n < len(LEGEND) - 1 else "") for n, (k, v) in enumerate(LEGEND.items())]

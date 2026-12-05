@@ -658,9 +658,12 @@ pitch, the wheels have no fairings or brakes to see, one livery (the game tints 
 
 ### police station (2026-12-04): the first buildings, and the first with a solid shape of their own
 
-`art/police_station.py` builds three models: the station (3,168 triangles: a brick block
-38 x 10 x 20 m, a walk-in front office with two barred cells, a canopy, a sign board, two
-blue lamps, a mast), a two-bay garage (444) and six metres of yard wall (72).
+`art/police_station.py` builds three models: the station (7,428 triangles: a brick block
+38 x 10 x 20 m whose ground floor is the rooms of a county station and jail, a walk-in
+front office, a canopy, a sign board, two blue lamps, a mast), a two-bay garage (492, with
+a door into booking) and six metres of yard wall (72). The first version (3,168
+triangles) had a solid block and two cells in the front office; the rooms came later the
+same day and are listed in the script by "Inside the block".
 
 - **A building is measured the game's way** (x east, y up, z south) through the script's
   `Build` helper, which turns each box into Blender's axes. Walls with doorways and
@@ -679,3 +682,48 @@ blue lamps, a mast), a two-bay garage (444) and six metres of yard wall (72).
 - Not good yet: windows are flat dark panes; no doors that open; the sign has no letters;
   the main block cannot be entered; nothing casts a lamp's glow.
 
+
+### country and shore (2026-12-05): pole, fence, gate, rocks, reeds, boat, jetty
+
+![pole](data/telegraph_pole_front.png) ![gate](data/field_gate_front.png) ![rock](data/rock_a_front.png)
+![reeds](data/reeds_front.png) ![boat](data/boat_front.png) ![jetty](data/jetty_front.png)
+
+`art/country.py`. One part each: telegraph pole 76 triangles, fence 48, field gate 132,
+rocks 70, 36 and 66, reeds 132, boat 108, jetty 132 (the game's own test holds a street
+thing to 140: the first gate, boat and jetty were over it and lost a brace, a lining and
+their cross-beams). Drawn in batches like the
+pavement's things; a field has up to 68 lengths of fence.
+
+What worked:
+- **A rock is a lathe that is not allowed to be round.** Five or six sides, each ring
+  turned from the last, the centre drifting as it rises, squashed one way. Three sizes
+  as three models, not one model scaled: the solid box is then the right size too.
+- **A fence is a length, not a run.** One 5 m piece with its posts a quarter of the way
+  in from each end, so pieces stood end to end have evenly spaced posts and no post is
+  doubled. The game leans each piece to the slope along its length.
+- **An open gate folded back against the fence** keeps the gateway clear for a car and
+  keeps the gate out of the field, where it would be in the way of whatever is there.
+- **The jetty's zero is on its deck, where it leaves the land**, and it carries 2 m of
+  deck behind that to bury in the bank, and legs far longer than they look: the game
+  stands it at the water's height and the sea bed falls away under it.
+
+What did not:
+- The boat's bottom and sides do not quite meet at the bow: a sliver shows from below.
+  Not fixed; a boat on the shore is seen from above.
+
+### car parks (2026-12-05): ticket machine, trolley bay, shopping trolley
+
+![machine](data/ticket_machine_front.png) ![bay](data/trolley_bay_front.png) ![trolley](data/shopping_trolley_front.png)
+
+`art/car_park.py`. One part each: ticket machine 96 triangles, trolley bay 108, shopping
+trolley 180 (a loose prop, so the street things' limit of 140 does not apply to it).
+
+What worked:
+- **The bay is four posts, a rail down each side and across the back, and a roof**, with
+  nothing across the front for a trolley to catch on. Its file says `"holds": true` so the map audit lets things stand in it.
+- **The trolley's basket is five thin solid panels, not wire**: at this size wire reads as
+  a pale box anyway, and a mesh of bars would cost hundreds of triangles.
+
+What to watch:
+- A prop's data file must give the model's real size (the game's test measures it): the
+  trolley is 0.56 x 1.01 x 0.96, not the round numbers first written down.

@@ -6,5 +6,16 @@
   "pavement_ring": false,
   "nav": false,
   "ground_color": "#6b7a4c",
-  "verge_color": "#6b7a4c"
+  "verge_color": "#6b7a4c",
+  "roadside": true,
+  "scatter": [
+    { "kind": "thing", "things": ["base:jetty"], "chance": 0.14, "count": 1, "tries": 200, "area": [-46, -46, 46, 46],
+      "water": [0.15, 0.6], "turn": "downhill", "level": 0.45, "over": [12, 1.0], "gap": 6, "seed": 34 },
+    { "kind": "thing", "things": ["base:boat"], "chance": 0.3, "count": 2, "tries": 200, "area": [-48, -48, 48, 48],
+      "water": [0.3, 0.9], "steep": 0.3, "turn": "downhill", "turned": 180, "gap": 5, "seed": 33 },
+    { "kind": "thing", "things": ["base:rock_a", "base:rock_b", "base:rock_b", "base:rock_c", "base:rock_c"], "count": 8, "tries": 260,
+      "area": [-50, -50, 50, 50], "water": [-0.8, 1.6], "gap": 3.5, "seed": 31 },
+    { "kind": "thing", "things": ["base:reeds"], "count": 9, "tries": 260, "area": [-50, -50, 50, 50],
+      "water": [-0.35, 0.1], "gap": 2.3, "seed": 32 }
+  ]
 }

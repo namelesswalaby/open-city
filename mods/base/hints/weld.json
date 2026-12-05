@@ -1,0 +1,7 @@
+{
+  "when": "carrying",
+  "order": 55,
+  "times": 2,
+  "seconds": 7,
+  "text": "F  weld it to what it touches        G  unweld        X  delete"
+}

@@ -1,0 +1,7 @@
+{
+  "when": "on_foot",
+  "order": 90,
+  "times": 1,
+  "seconds": 6,
+  "text": "V  camera        C  crouch"
+}

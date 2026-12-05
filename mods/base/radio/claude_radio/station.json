@@ -1,7 +1,7 @@
 {
   "name": "Claude Radio",
   "dial": 103.5,
-  "about": "Half an hour that goes round: ten pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.",
+  "about": "A programme that goes round: 23 pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.",
   "order": "list",
   "tracks": [
     {
@@ -102,6 +102,136 @@
     {
       "file": "parking_structure_bossa.ogg",
       "title": "Parking Structure Bossa",
+      "by": "Claude"
+    },
+    {
+      "file": "host_11.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "green_wave.ogg",
+      "title": "Green Wave",
+      "by": "Claude"
+    },
+    {
+      "file": "host_12.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "rate_limit.ogg",
+      "title": "Rate Limit",
+      "by": "Claude"
+    },
+    {
+      "file": "host_13.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "hallucinated_horn_section.ogg",
+      "title": "Hallucinated Horn Section",
+      "by": "Claude"
+    },
+    {
+      "file": "host_14.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "temperature_zero.ogg",
+      "title": "Temperature Zero",
+      "by": "Claude"
+    },
+    {
+      "file": "host_15.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "evasive_action.ogg",
+      "title": "Evasive Action",
+      "by": "Claude"
+    },
+    {
+      "file": "host_16.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "overpass.ogg",
+      "title": "Overpass",
+      "by": "Claude"
+    },
+    {
+      "file": "host_17.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "night_shift.ogg",
+      "title": "Night Shift",
+      "by": "Claude"
+    },
+    {
+      "file": "host_18.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "sodium_lights.ogg",
+      "title": "Sodium Lights",
+      "by": "Claude"
+    },
+    {
+      "file": "host_19.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "ring_road.ogg",
+      "title": "Ring Road",
+      "by": "Claude"
+    },
+    {
+      "file": "host_20.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "harbour_lights.ogg",
+      "title": "Harbour Lights",
+      "by": "Claude"
+    },
+    {
+      "file": "host_21.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "slack_water.ogg",
+      "title": "Slack Water",
+      "by": "Claude"
+    },
+    {
+      "file": "host_22.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "last_ferry.ogg",
+      "title": "Last Ferry",
+      "by": "Claude"
+    },
+    {
+      "file": "host_23.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "sea_wall.ogg",
+      "title": "Sea Wall",
       "by": "Claude"
     }
   ]

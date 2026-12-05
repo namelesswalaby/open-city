@@ -249,6 +249,11 @@ static func turned(block: Dictionary, turns: int) -> Dictionary:
 		if street is Array:
 			for i in street.size():
 				street[i] = [street[i][0], -street[i][2], street[i][1], (float(street[i][3]) if street[i].size() > 3 else 0.0) - 90.0]
+		if out.get("roadside") is Array:         # runs along the block's sides go round with it
+			var round_side := {"south": "west", "north": "east", "east": "south", "west": "north"}
+			for run in out["roadside"]:
+				if run.get("sides") is Array:
+					run["sides"] = (run["sides"] as Array).map(func(side): return round_side.get(str(side), side))
 		for path_name in out.get("paths", {}):
 			var path: Array = out["paths"][path_name]
 			for i in path.size():

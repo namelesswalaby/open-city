@@ -1,0 +1,13 @@
+{
+  "name": "Open Frequency",
+  "dial": 88.1,
+  "order": "list",
+  "about": "Nobody broadcasts here: one notice saying how to make a station of your own. Copy this folder into your mod, put your music in it, and list it here.",
+  "tracks": [
+    {
+      "file": "notice.ogg",
+      "title": "This frequency is open",
+      "by": "Claude Radio"
+    }
+  ]
+}

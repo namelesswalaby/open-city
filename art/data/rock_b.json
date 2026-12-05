@@ -1,0 +1,44 @@
+{
+  "model": "rock_b",
+  "file": "mods/base/models/rock_b.glb",
+  "bytes": 3704,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.0,
+  "triangles": 36,
+  "size_m": [
+    1.453,
+    1.157,
+    1.22
+  ],
+  "roles": [
+    "cup",
+    "gate",
+    "head",
+    "hull",
+    "metal",
+    "pile",
+    "pole",
+    "rail",
+    "reed",
+    "rock",
+    "wood"
+  ],
+  "notes": "A rock, 1.4 m across and 0.8 m high.",
+  "parts": [
+    {
+      "name": "rock_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "rock"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@ this script is kept so the arithmetic behind them (rows of bays, stacks, fences)
 """
 import json, os, random, re
 import furnish
+import gardens
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "mods", "base", "blocks")
 WHITE = "#d8d8d0"
@@ -91,6 +92,7 @@ offices = {
         {"id": "base:cone", "pos": [3, 0.35, -24]},
     ],
 }
+offices["street_things"] = [["base:ticket_machine", 16, 14.4, 180]]      # on the car park's south side, facing the cars
 save("offices", offices)
 
 # --- shops: two rows of shops facing a car park ---
@@ -115,9 +117,9 @@ shops = {
         {"id": "base:bench", "pos": [20, 0.25, 14.6]},
         {"id": "base:trash_can", "pos": [-6, 0.4, -14.4]},
         {"id": "base:trash_can", "pos": [6, 0.4, 14.4]},
-        {"id": "base:dumpster", "pos": [35.5, 0.7, -26]},
-        {"id": "base:crate", "pos": [-35.5, 0.5, 26]},
-        {"id": "base:crate", "pos": [-35.5, 0.5, 24.6]},
+        {"id": "base:dumpster", "pos": [37.3, 0.7, -26], "yaw": 90},       # down the side of the end shop (the row ends at x = 36)
+        {"id": "base:crate", "pos": [-36.8, 0.5, 26]},
+        {"id": "base:crate", "pos": [-36.8, 0.5, 24.6]},
     ],
 }
 random.seed(7)
@@ -128,6 +130,27 @@ for row, z, facing in (("n", -25.5, "south"), ("s", 25.5, "north")):
                 "color": shop_colours[(i + (0 if row == "n" else 5)) % len(shop_colours)], "floor_height": 3.0,
                 "roof": "flat", "front": "shop"}
         shops["buildings"].append(shop)
+# The shops face the streets; their backs are to the car park. Against the back wall of
+# each (but not the two with a door there) is one of a few heaps of what shops put out.
+# And most fronts have an awning ("awning": the game's own dice give one to six in ten).
+alley = random.Random(41)               # (its own dice: the shops' heights above are not changed by this)
+HEAPS = [
+    [("base:dumpster", 0.0, 0.7, 0.0)],
+    [("base:crate", -0.6, 0.5, 0.0), ("base:crate", 0.5, 0.5, 0.0), ("base:crate", 0.5, 1.5, 0.0)],
+    [("base:barrel", -0.5, 0.45, 0.0), ("base:barrel", 0.4, 0.45, 0.1), ("base:tire", 1.4, 0.15, 0.2)],
+    [("base:trash_can", -0.4, 0.5, 0.0), ("base:trash_can", 0.4, 0.5, 0.0), ("base:crate", 1.6, 0.5, 0.0)],
+    [("base:crate", 0.0, 0.5, 0.0), ("base:plank", 1.8, 0.1, 0.3)],
+    [],
+]
+for row, s in enumerate((-1, 1)):
+    for i in range(6):
+        shops["buildings"][row * 6 + i]["awning"] = alley.random() < 0.85
+        x = -30 + i * 12 + alley.uniform(-3, 3)
+        heap = alley.choice(HEAPS)
+        if (row, i) in ((0, 2), (1, 3)):
+            continue                    # the grocer and the cafe: their doors and windows are here
+        for kind, dx, y, dz in heap:
+            shops["entities"].append({"id": kind, "pos": [round(x + dx, 1), y, round(s * (17.3 - dz), 1)]})
 # Two of them can be walked into: a grocer on the north row, a cafe on the south row.
 grocer = shops["buildings"][2]
 grocer.update({
@@ -160,6 +183,10 @@ cafe.update({
         {"id": "base:barrel", "pos": [5, 0.45, 6.4]},
     ],
 })
+# The car park: a trolley bay in one of the bays with trolleys in it, one left out, and a ticket machine.
+shops["street_things"] = [["base:trolley_bay", 22.5, -8.5, 0], ["base:ticket_machine", 27, -13.6, 0]]
+shops["entities"] += [{"id": "base:shopping_trolley", "pos": [22.5, 0.51, z]} for z in (-10.2, -9.1, -8.0)]
+shops["entities"].append({"id": "base:shopping_trolley", "pos": [13, 0.51, -3.5], "yaw": 40})
 save("shops", shops)
 
 # --- houses: detached houses with gardens, following the slope of the land ---
@@ -181,6 +208,7 @@ houses = {
                  "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"]}],
 }
 random.seed(11)
+extras = random.Random(23)              # (its own dice, so what it adds does not change which houses have cars and bins)
 n = 0
 for z, front in ((-27, -1), (27, 1)):
     for i in range(4):
@@ -196,8 +224,37 @@ for z, front in ((-27, -1), (27, 1)):
         if random.random() < 0.75:
             houses["entities"].append({"id": "base:pickup" if n % 4 == 2 else "base:sedan", "pos": [x + 5.5, 0.4, z + front * 1.0], "yaw": 0 if front > 0 else 180,
                                        "asleep": False, "color": random.choice(car_colours)})
-        if random.random() < 0.5:
-            houses["entities"].append({"id": "base:trash_can", "pos": [x + 3.2, 0.5, z + front * 9.5]})
+        houses["entities"].append({"id": "base:trash_can", "pos": [x + 3.2, 0.5, z + front * 9.5]} if random.random() < 0.5
+                                  else {"id": "base:trash_can", "pos": [x + 8.0, 0.5, z + front * 10.4]})       # the bin: by the gate, or out by the drive
+        # A flagged path from the front door to the pavement. The door is on the wall nearest the
+        # edge of the block (building_detail.street_wall): the end houses face the side street.
+        hx = x - 2
+        to_side, to_front = 50 - (abs(hx) + 5), 50 - (27 + 4.5)
+        if to_side < to_front:
+            side = -1 if hx < 0 else 1
+            houses["paint"].append({"pos": [side * (abs(hx) + 5 + 39.5) / 2, 0, z], "size": [39.5 - (abs(hx) + 5), 0, 1.4], "color": "#b0aa9c"})
+        else:
+            houses["paint"].append({"pos": [hx, 0, front * (31.5 + 39.5) / 2], "size": [1.4, 0, 8], "color": "#b0aa9c"})
+        # The front garden: most have a low wall or a hedge along the pavement, from the plot's
+        # edge to the drive, with a way through where the path is.
+        if extras.random() < 0.85:
+            made, _ = gardens.boundary("front_%d" % n, x - 9.3, front * 38.6, x + 3.6, front * 38.6, extras,
+                                       gap=None if to_side < to_front else (hx - 1.0, hx + 1.0))
+            houses["buildings"] += made
+        # Behind: a washing line, or a table and chairs, in the strip between the house and the back hedge.
+        dice = extras.random()
+        if dice < 0.4:
+            houses["buildings"] += gardens.washing_line("washing_%d" % n, x - 1.6, z - front * 6.3, 3.6, True, extras)[0]
+        elif dice < 0.75:
+            houses["entities"] += gardens.table_and_chairs(x - 1.5, z - front * 6.4, True, extras)[1]
+        # Some have a garage at the top of the drive, some a shed in the back corner.
+        dice = extras.random()
+        if dice < 0.45:
+            houses["buildings"].append({"id": "garage_%d" % n, "pos": [x + 5.5, 0, z - front * 6.2], "size": [3.6, 2.5, 3.2], "color": "#b7b0a2",
+                                        "windows": False, "roof": "flat", "clutter": False, "front": "none"})
+        elif dice < 0.8:
+            houses["buildings"].append({"id": "shed_%d" % n, "pos": [x - 5.6, 0, z - front * 6.6], "size": [2.4, 2.1, 2.0], "color": "#6b5038",
+                                        "windows": False, "roof": "flat", "clutter": False, "front": "none", "detail": False})
         n += 1
 save("houses", houses)
 
@@ -257,7 +314,7 @@ field = {
     "pavement_ring": False,
     "ground_color": "#7d8a4a",
     "verge_color": "#66783f",
-    "paint": [{"pos": [0, 0, -39 + 6 + i * 12], "size": [78, 0, 6], "color": "#8f8a4c" if i % 2 else "#6f7f3f"} for i in range(6)]
+    "paint": [{"pos": [0, 0, -39 + 6 + i * 12], "size": [78, 0, 6], "color": "#8f8a4c" if i % 2 else "#6f7f3f", "plant": True} for i in range(6)]
     + [{"pos": [24, 0, 20], "size": [22, 0, 20], "color": "#7a6a52"}],
     "buildings": [
         {"id": "barn", "pos": [26, 0, 22], "size": [14, 7.5, 10], "color": "#8a3a2c", "windows": False, "facade": "base:planks"},
@@ -271,10 +328,10 @@ field = {
     "scatter": [{"kind": "tree", "count": 7, "area": [-40, -40, 40, -34], "gap": 5, "height": [9, 13], "seed": 4,
                  "models": ["models/tree_poplar.glb"], "leaves": ["#4a7a40", "#527f3e", "#44733c"]}],      # a windbreak along the top edge
 }
-# Post-and-rail fence down two sides, in short lengths so it steps with the ground.
-for i in range(8):
-    field["buildings"].append({"id": "fence_w%d" % i, "pos": [-41, 0, -35 + i * 10], "size": [0.18, 1.1, 9.2], "color": "#6b5a44", "windows": False})
-    field["buildings"].append({"id": "fence_s%d" % i, "pos": [-35 + i * 10, 0, 41], "size": [9.2, 1.1, 0.18], "color": "#6b5a44", "windows": False})
+# Post-and-rail fence (mods/base/street/fence.json) down two sides whatever is there, and
+# along the other two where a road runs. Each run has a gate standing open somewhere in it.
+FENCE = {"id": "base:fence", "every": 5, "reach": 42.5, "back": 1.7, "gate": {"id": "base:field_gate", "at": [-20, 10, 25]}}
+field["roadside"] = [dict(FENCE, sides=["west", "south"], always=True), dict(FENCE, sides=["north", "east"])]
 save("field", field)
 
 # --- woods: trees, a clearing and a hut ---
@@ -286,6 +343,7 @@ woods = {
     "pavement_ring": False,
     "ground_color": "#4d6b3c",
     "verge_color": "#4d6b3c",
+    "roadside": True,                   # the map's telegraph poles pass
     "paint": [
         {"pos": [-8, 0, 6], "size": [18, 0, 14], "color": "#6a6248"},
         {"pos": [-8, 0, 26], "size": [3, 0, 26], "color": "#6a6248"},

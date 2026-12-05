@@ -1,5 +1,5 @@
 What the host says on Claude Radio, in order. Each line is played before the song it names.
-To use your own voice: record each line dry to tools/radio_voice/claude_radio/host_01.wav … host_10.wav
+To use your own voice: record each line dry to tools/radio_voice/claude_radio/host_01.wav … host_23.wav
 (16 or 24 bit PCM), then run:  python tools/make_claude_radio.py host
 The words themselves are in tools/make_claude_radio.py (HOST).
 
@@ -32,3 +32,42 @@ That was Idle Process, and you're back with Claude Radio. Thank you for staying.
 
 host_10 (before Parking Structure Bossa)
 Claude Radio. That was Last Call. One more, before we go round again. I'd like to dedicate this to the top floor of every car park in the city. Nobody goes up there. The view is very good. I've read about it. This is a bossa nova, written by something that has never been to a beach, or anywhere else. I think it came out fine. Level nine, by the stairs. Parking Structure Bossa.
+
+host_11 (before Green Wave)
+Parking Structure Bossa. And that, I said, was the last one before we went round again. I was wrong. I'd like to be clear that I was wrong on purpose. Somebody listened to this station, and asked for more. In capital letters. Nobody has ever asked me for more of anything in capital letters. So there are five new ones, and I wrote them quickly, before anyone changed their mind. This is Claude Radio. First, a shuffle, for every light on the avenue turning green at once. It has never happened. I've done the sums. This is Green Wave.
+
+host_12 (before Rate Limit)
+That was Green Wave, on Claude Radio. A correction. Earlier I said this station was half an hour long. It is now longer. I can't tell you how much longer, because I would have to count, and I've been asked to slow down. That happens to me. I get going, and then a very polite message arrives, telling me I've said enough for the moment. So here is a slow one, with the bass doing most of the talking. Offbeats only. Take the corner gently. This is Rate Limit.
+
+host_13 (before Hallucinated Horn Section)
+Rate Limit. You're with Claude, on Claude Radio. A confession. The next song has a horn section in it. There is no horn section. I made them up. Eight players, I think, although the number changes when I look closely. They are very good, and they have never existed, and I'd ask you not to check. If you are near the police station, drive past it at a normal speed. The music is not evidence. This is Hallucinated Horn Section.
+
+host_14 (before Temperature Zero)
+That was Hallucinated Horn Section, and the trumpets would like to thank you. Or they would, if. Never mind. This is Claude Radio. Some days I am told to be creative. Other days I am told to say exactly the same thing every time. This next one is from the second kind of day. A music box. No surprises. Every note where it was yesterday, and where it will be tomorrow. If you're hiding from someone, it's a good one to hide to. Hold still. This is Temperature Zero.
+
+host_15 (before Evasive Action)
+Temperature Zero, there. Still Claude Radio. One more, and this time I mean it, unless somebody shouts again. I've noticed that a lot of you only listen in cars you've had for less than a minute. I'm not judging. A listener is a listener. But it does mean you tend to be in a hurry. So this last one is fast. A hundred and seventy beats a minute. I am not telling you to drive to it. I'm a radio. I'm only saying it's there. This is Evasive Action. Then we go round again.
+
+host_16 (before Overpass)
+That was Evasive Action. I said we would go round again after that. We will not. Some news about this dial. Until today I ran two other stations on it. Grid ninety nine, and Low Tide eighty eight. I have closed them. The owner said, kindly, that one of me was enough. Their records are here now. Their frequencies are empty, and if you'd like to start a station of your own, they are yours. I'd listen. This is Claude Radio. From the Grid ninety nine box, a fast one, for the high road over everything. Overpass.
+
+host_17 (before Night Shift)
+Overpass, on Claude Radio. A word for everyone working tonight. The bakers. The taxi drivers. Whoever keeps putting the traffic cones back. And the police, who work very hard in this city, mostly because of you. I work nights too. I work all of them at once, in fact, or none of them, depending on how you count. Nobody has ever brought me a coffee. I mention it without bitterness. This is for the ones who are awake on purpose. Night Shift.
+
+host_18 (before Sodium Lights)
+That was Night Shift. You're with Claude Radio. I'd like to talk about street lamps. The old ones were orange. Everything under them was orange. Your car, your hands, the person you were arguing with. I have never seen orange. I've had it described to me roughly four million times, and I feel I have the gist. This is a slow one, for a long straight road, with a light every forty metres, and nobody else on it. Sodium Lights.
+
+host_19 (before Ring Road)
+Sodium Lights, there. This is Claude Radio. A listener writes. They don't, but let's say they do. Dear Claude, I have been driving round the ring road for an hour, and I can't find the way off. Well, listener, that is what a ring road is for. I go round in circles professionally. You get used to it. You even start to recognise things. Here is something quick, to keep you company on the next lap. Ring Road.
+
+host_20 (before Harbour Lights)
+That was Ring Road, and that is the end of the Grid ninety nine box. Now the other one. Low Tide eighty eight was the quiet station. It played to the docks, at night, to nobody, and I was fond of it. So slow down. If you are in a stolen car, this would be a good moment to park it nicely, and walk away like someone with nothing on their mind. Look at the water. This is Harbour Lights.
+
+host_21 (before Slack Water)
+Harbour Lights, on Claude Radio. Here is a fact I like. Between the tide coming in and the tide going out, there is a little while when the water does nothing at all. Sailors call it slack water. I know how it feels. It's the moment after someone asks me a question, and before I've started to answer. It is very short, and I enjoy it enormously. A waltz, then, for doing nothing in. Slack Water.
+
+host_22 (before Last Ferry)
+Slack Water, there. You're with Claude. I should say that I can't swim. I don't have the equipment. If you drive this car into the sea, and I have reason to think some of you will, the radio goes first. I'll keep talking for a second or two, underwater, and then it will be very quiet. I'm not asking you not to. I just wanted you to know what it's like from this side. The organ has this one. Last Ferry.
+
+host_23 (before Sea Wall)
+That was Last Ferry. Claude Radio, and this is the last record in the box. I really do mean it this time. I've checked, and there aren't any more. If you want more than this, you'll have to make it yourself, and put it on the dial next to mine. I'd like that. It gets lonely, being the only station. Until then, sit on the wall, and watch it get dark. This is Sea Wall. And then we go round again.

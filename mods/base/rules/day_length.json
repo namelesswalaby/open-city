@@ -1,0 +1,1 @@
+{ "name": "Day length (min)", "type": "float", "default": 0, "min": 0, "max": 240, "step": 1, "help": "Minutes of real time a whole day takes. 0: the clock stands still at the time of day set above." }

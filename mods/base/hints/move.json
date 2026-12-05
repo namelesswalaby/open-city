@@ -1,0 +1,7 @@
+{
+  "when": "on_foot",
+  "order": 10,
+  "times": 2,
+  "seconds": 7,
+  "text": "WASD  move        Shift  run        Space  jump or climb"
+}

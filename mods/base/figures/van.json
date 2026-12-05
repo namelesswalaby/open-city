@@ -2,6 +2,7 @@
   "name": "Panel van",
   "model": "models/van.glb",
   "blood": "",
+  "glass_sound": "sounds/glass.wav", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
   "debris_time": 40,
   "debris_mass": 14,
   "crash": {
@@ -20,7 +21,7 @@
     "door_br":     { "scale": 0.6, "health": 70 },
     "bumper_f":    { "scale": 0.3, "health": 60 },
     "bumper_r":    { "scale": 0.3, "health": 55 },
-    "windscreen":  { "scale": 0.4, "health": 25 },
+    "windscreen":  { "scale": 0.4, "health": 40, "glass": true },
     "headlight_l": { "scale": 0.2, "health": 10 },
     "headlight_r": { "scale": 0.2, "health": 10 },
     "taillight_l": { "scale": 0.2, "health": 10 },

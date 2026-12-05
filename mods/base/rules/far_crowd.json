@@ -1,0 +1,1 @@
+{"name": "Distant crowd", "type": "bool", "default": true, "help": "People and cars in the distance, past where the real ones are: simple stand-ins that cannot be touched. How many follows the Pedestrians and Traffic rules."}

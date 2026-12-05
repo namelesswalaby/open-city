@@ -1,0 +1,60 @@
+{
+  "name": "Police Officer",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.7,
+  "mass": 70,
+  "speed": 1.6,
+  "fights_back": 1.0,
+  "figure": "base:person",
+  "skin": "#d9a77f",
+  "build": {
+    "height": [
+      0.93,
+      1.07
+    ],
+    "width": [
+      0.9,
+      1.16
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#1f2a44"
+    ],
+    "skin": [
+      "#e0b08a",
+      "#c68e62",
+      "#8d5a3b",
+      "#5e3b28",
+      "#f0c8a0"
+    ],
+    "hair": [
+      "#2a1d14",
+      "#14110f",
+      "#6b4a2b",
+      "#a8843c",
+      "#8c8c8c",
+      "#7a2f1c"
+    ],
+    "trousers": [
+      "#1f2933"
+    ],
+    "shoes": [
+      "#1c1c1f"
+    ]
+  },
+  "no_ambient": true,
+  "color": "#27324d",
+  "flees": false,
+  "health": 120,
+  "run_speed": 5.2,
+  "fights_with": "base:pistol",
+  "strike_every": 1.0,
+  "shoots_from": 16,
+  "aim_spread": 4.0,
+  "aim_damage": 0.6,
+  "stands_blows": 60,
+  "anger_time": 30,
+  "corpse_time": 30
+}

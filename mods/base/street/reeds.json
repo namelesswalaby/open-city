@@ -1,0 +1,7 @@
+{
+  "name": "Reeds",
+  "model": "models/reeds.glb",
+  "share": 0,
+  "tinted": ["reed"],
+  "tints": ["#6f8a42", "#7f8f4a", "#8a8a4a", "#5f7f3f"]
+}

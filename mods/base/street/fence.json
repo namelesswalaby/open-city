@@ -1,0 +1,7 @@
+{
+  "name": "Post-and-rail fence",
+  "model": "models/fence.glb",
+  "share": 0,
+  "tilts": 5.0,
+  "solid": [ {"size": [5.0, 1.1, 0.12]} ]
+}

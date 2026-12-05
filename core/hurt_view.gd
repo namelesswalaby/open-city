@@ -61,6 +61,7 @@ func setup(m: Node) -> void:
 	main.hud.move_child(self, 0)       # under the words on the screen, so they stay readable
 	_voice = AudioStreamPlayer.new()
 	_voice.volume_db = float(conf["sound_gain_db"])
+	_voice.bus = "Effects"
 	add_child(_voice)
 	set_process(false)
 

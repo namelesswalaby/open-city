@@ -19,6 +19,22 @@ extends VehicleBody3D
 ## The driver shows while someone drives: a player (in that player's own colours) or
 ## the game itself (`autopilot`, traffic and police). No "driver": nobody is shown.
 ##
+## Fire. A vehicle that runs out of health catches fire, and a few seconds later it bursts
+## (core/combat.gd explode) and is a burnt-out wreck. "burn" in the vehicle's file changes
+## how; every part of it is optional, and "burn": false means it never burns:
+##     "burn": { "time": 6,            seconds alight before it bursts
+##               "blast": { "radius": 8, "damage": 600, "push": 14000, "throw": 14 },
+##                                      the burst: as a weapon's "blast", on top of the launcher's
+##               "inside": 1000,        harm to whoever is still at the wheel when it bursts
+##               "hop": 4.5,            m/s it is thrown up by its own burst
+##               "strip": [0.5, 1.3],   each panel takes between these shares of what it can
+##                                      stand: over 1 it comes off, under it stays on, crumpled
+##               "scare": 16,           people within about this many metres run when it catches
+##               "sound": "sounds/fire.wav", "gain_db": -3, "reach": 9 }      the fire, a loop
+## `fire` is shared with everyone: 0 not alight, 1 burning, 2 burnt out. Water puts it out
+## (douse()). The rule "Cars burn" (base:vehicle_fire) off: a wreck just dies, as before.
+## Event: vehicle_exploded {vehicle, by}.
+##
 ## Sound (optional):  "sounds": "base:car", "sound_pitch": 0.86, "horn_pitch": 0.9
 ## names a sound set (a file in a mod's car_sounds/ folder: engine, tyres, horn, crashes)
 ## and how much higher or lower than the recording this vehicle's engine and horn are.
@@ -57,15 +73,37 @@ extends VehicleBody3D
 const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
+const CarSound := preload("res://core/car_sound.gd")
 
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
 var autopilot := false             # the game is driving (traffic, police, tests), not a player. Set by the host, shared with everyone.
 var lights_on := false            # headlights and tail lights. Set by the host, shared with everyone.
 var wrecked := false              # out of health: will not drive again. Shared with everyone.
+var marks := ""                   # damage that shows on parts still on the car: "bonnet:2,door_fl:g,windscreen:c" (a dent's stage, glass gone, glass cracked). Set by the host, shared with everyone.
+var fire := 0                     # 0 not alight, 1 burning (it will burst), 2 burnt out. Set by the host, shared with everyone.
+var burn: Dictionary = {}         # "burn" from the vehicle's file (see the top of this file)
+var burns := true                 # "burn": false in the file = it never catches fire
+var fire_stats := {"lit": 0, "bursts": 0, "doused": 0}      # tests: what this machine has shown of it (lit, bursts) and the host has done (doused)
+var _burn_left := 0.0             # host: seconds until it bursts
+var _fire_by := 0                 # host: who wrecked it, and so who its burst is blamed on
+var _fire_shown := 0
+var _fire_node: Node3D
+var smoke := 0                    # 0 none, 1 a wisp from under the bonnet, 2 thick and dark: how near it is to wrecked. Set by the host, shared.
+var full_health := 300.0
+var _marks_shown := ""
+var _smoke_shown := 0
+var _smoke_node: CPUParticles3D
+var siren := false                # the siren is going (a vehicle whose file has a "siren" sound). Set by the host, shared with everyone.
+var siren_file := ""              # "siren": "sounds/siren_wail.wav" in the vehicle's file ("siren_gain_db", "siren_reach" too)
+var _lamps: Array = []            # the roof lights ("lights" in the file): they flash in turn while the siren is going
+var flooded := false              # went into water deeper than its "wade": the engine is dead for good. Shared with everyone.
+var wade := 0.9                   # metres of water over its floor that drown the engine ("wade" in the vehicle's file)
+var _flood_shown := false
 var radio := "?"                  # the station its radio is on: a station id, "" = off, "?" = never switched on. Set by the host, shared with everyone (core/radio.gd).
 var has_radio := true             # "radio": false in the vehicle's file = it has none
 var health := 300.0
+var _wet := -INF                  # host: metres of water over the floor, as last measured
 var shot_through := 0.35          # share of a shot's damage that reaches the driver ("shot_through")
 var body_size := Vector3(1.8, 0.7, 4.2)
 
@@ -170,7 +208,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	brake_power = float(def.get("brake", 40.0))
 	max_steer = float(def.get("max_steer", 0.5))
 	health = float(def.get("health", 300.0))
+	full_health = health
+	wade = float(def.get("wade", 0.9))
+	siren_file = str(def.get("siren", ""))
 	shot_through = float(def.get("shot_through", 0.35))
+	burns = not (def.get("burn") is bool and not def["burn"])
+	burn = def["burn"] if def.get("burn") is Dictionary else {}
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, 0.3, 0)
 	fly = def.get("flight", {})
@@ -226,6 +269,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		lamp.position = _v3(l.get("pos"), Vector3(0, 1.6, 0))
 		lamp.material_override = Look.mat(l.get("color", "#ffffff"), {"glow": l.get("color", "#ffffff")})
 		add_child(lamp)
+		_lamps.append(lamp)
 
 	# Headlights at the front (+Z), tail lights at the back. "headlights": false leaves them off.
 	if def.get("headlights", true):
@@ -334,7 +378,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	var shared: Array = [".:driver_id", ".:autopilot", ".:lights_on", ".:wrecked", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
+	var shared: Array = [".:driver_id", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty():
 		shared.append(".:air_seen")
 	nb.attach(self, shared)
@@ -422,11 +466,27 @@ func _process(_delta: float) -> void:
 				w.basis = Basis(Vector3.UP, off) * w.basis
 	if not _air_parts.is_empty():
 		_show_air(_delta)
-	if wrecked and not _wreck_shown:
+	if not _lamps.is_empty() and (siren or not _lamps[0].visible or not _lamps[-1].visible):
+		var beat := int(Time.get_ticks_msec() / 220)
+		for i in _lamps.size():
+			_lamps[i].visible = not siren or (beat + i) % 2 == 0
+	if marks != _marks_shown:
+		_show_marks(_age < 30 and not multiplayer.is_server())
+	if smoke != _smoke_shown:
+		_show_smoke()
+	if flooded and not _flood_shown:
+		_flood_shown = true
+		if driver_id != 0 and driver_id == multiplayer.get_unique_id():
+			get_tree().current_scene.toast("The engine is flooded. Get out and swim (E)")
+	if fire != _fire_shown:
+		_show_fire()
+	if wrecked and fire != 1 and not _wreck_shown:      # (while it burns it still has its paint)
 		_wreck_shown = true
 		for m in _body_mats:              # burnt out
 			Look.tint(m, Look.color_of(m).lerp(Color(0.05, 0.05, 0.05), 0.85))
 			m.set_shader_parameter("rough", 1.0)
+		if is_instance_valid(_smoke_node):
+			_smoke_node.queue_free()
 		_add_smoke()
 
 
@@ -654,12 +714,201 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			_show_lost(false)          # at once, so the next hit finds it gone
 			_part_gone(r["severed"])
 			Hooks.emit("vehicle_part_lost", {"vehicle": self, "part": r["severed"], "by": by})
+		_mark_damage()
 	if wrecked:
 		return
 	health -= amount
+	smoke = 2 if health < full_health * 0.25 else (1 if health < full_health * 0.5 else 0)
 	if health <= 0.0:
+		if burns and _wet <= 0.3 and bool(Rules.get_value("base:vehicle_fire", true)):
+			fire = 1
+			_burn_left = float(burn.get("time", 6.0))
+			_fire_by = by
+			_warn()
 		wrecked = true
 		Hooks.emit("vehicle_wrecked", {"vehicle": self, "by": by})
+
+
+## Host only: it is alight. People who run from danger run ("scare"); everyone else who is
+## within reach of the burst to come moves off too (core/npc.gd back_off).
+func _warn() -> void:
+	get_tree().call_group("npcs", "hear_shot", global_position, float(burn.get("scare", 16.0)))
+	get_tree().call_group("npcs", "back_off", global_position, float(burn.get("blast", {}).get("radius", 8.0)) + 3.0)
+
+
+## Host only: put the fire out (water does it). It does not burst; it is a burnt-out wreck.
+func douse() -> void:
+	if multiplayer.is_server() and fire == 1:
+		fire = 2
+		fire_stats["doused"] += 1
+
+
+## Host only: the fire reaches the tank. Whoever is still inside takes the worst of it,
+## panels and glass go, the car is thrown up, and everything near is hurt and thrown as by
+## any burst (the car beside it may catch fire in its turn).
+func _burst() -> void:
+	fire = 2
+	var main: Node = get_tree().current_scene
+	var combat = main.get("combat")
+	if combat == null:
+		return
+	if driver_id != 0:
+		combat.damage(main.players.get_node_or_null(str(driver_id)), float(burn.get("inside", 1000.0)), _fire_by, {"blast": true})
+	if figure and bool(Rules.get_value("base:vehicle_damage", true)):
+		var strip: Array = burn.get("strip", [0.5, 1.3])
+		var specs: Dictionary = figure.def.get("parts", {})
+		for part_name in specs.keys():
+			var stands := float(specs[part_name].get("health", 0.0))
+			if stands <= 0.0 or not figure.parts.has(part_name) or _wheels.has(part_name):
+				continue
+			var share := 1.0 if figure.is_glass(part_name) else randf_range(float(strip[0]), float(strip[1]))
+			hurt(maxf(0.0, stands * share - float(_wear.get(part_name, 0.0))) + 0.01, _fire_by, {"part": part_name})
+	var blast: Dictionary = {"radius": 8.0, "damage": 600.0, "push": 14000.0, "throw": 14.0}
+	blast.merge(burn.get("blast", {}), true)
+	blast["skip"] = self
+	sleeping = false
+	apply_central_impulse(Vector3.UP * mass * float(burn.get("hop", 4.5)))
+	apply_torque_impulse(global_basis * Vector3(randf_range(-0.6, 0.6), 0.0, randf_range(-1.0, 1.0)) * mass)
+	Hooks.emit("vehicle_exploded", {"vehicle": self, "by": _fire_by})
+	combat.explode(global_transform * Vector3(0, 0.25 + body_size.y * 0.5, 0), blast, _fire_by)
+
+
+## Host only: work out what shows on the parts still on the car from the harm each has
+## taken. A panel is dented at a third of what it can stand and crumpled at two thirds
+## (a part with no "health", the body shell, at "dents_at" in the figure file: [60, 160]).
+## Glass in a panel (a door's pane) goes at "glass_at" (20); a part that is all glass is
+## cracked at a third and bursts when it comes off.
+func _mark_damage() -> void:
+	var out: Array = []
+	var specs: Dictionary = figure.def.get("parts", {})
+	var shell: Array = figure.def.get("dents_at", [60.0, 160.0])
+	for part_name in _wear:
+		if not figure.parts.has(part_name):
+			continue
+		var wear := float(_wear[part_name])
+		var spec: Dictionary = specs.get(part_name, {})
+		var stands := float(spec.get("health", 0.0))
+		if figure.is_glass(part_name):
+			if wear >= stands * 0.33:
+				out.append(part_name + ":c")
+			continue
+		var stage := 0
+		if stands > 0.0:
+			stage = 2 if wear >= stands * 0.66 else (1 if wear >= stands * 0.33 else 0)
+		elif shell.size() >= 2:
+			stage = 2 if wear >= float(shell[1]) else (1 if wear >= float(shell[0]) else 0)
+		if stage > 0:
+			out.append("%s:%d" % [part_name, stage])
+		if wear >= float(spec.get("glass_at", 20.0)) and not figure.glass_of(part_name).is_empty() or figure.paneless.has(part_name):
+			out.append(part_name + ":g")
+	out.sort()
+	marks = ",".join(out)
+
+
+## Every machine: make the car look as `marks` says. Quiet = no flying glass (it happened before we were here).
+func _show_marks(quiet: bool) -> void:
+	_marks_shown = marks
+	if figure == null:
+		return
+	for entry in marks.split(",", false):
+		var part_name := entry.get_slice(":", 0)
+		match entry.get_slice(":", 1):
+			"g":
+				figure.break_glass(part_name, quiet)
+			"c":
+				figure.crack(part_name)
+			var stage:
+				figure.set_dent(part_name, int(stage))
+
+
+## Every machine: flames while it burns, and nothing of them once it is burnt out.
+func _show_fire() -> void:
+	if fire == 1 and _fire_shown != 1:
+		fire_stats["lit"] += 1
+	elif fire == 2 and _fire_shown == 1:
+		fire_stats["bursts"] += 1        # (or it was doused: the host's "doused" says which)
+	_fire_shown = fire
+	if is_instance_valid(_fire_node):
+		_fire_node.queue_free()
+	_fire_node = null
+	if fire != 1 or DisplayServer.get_name() == "headless":
+		return
+	if is_instance_valid(_smoke_node):
+		_smoke_node.queue_free()
+	_fire_node = Node3D.new()
+	_fire_node.position = Vector3(0, 0.25 + body_size.y, body_size.z * 0.28)        # over the engine
+	add_child(_fire_node)
+	var flames := CPUParticles3D.new()
+	flames.amount = 34
+	flames.lifetime = 0.7
+	flames.local_coords = false
+	var lick := SphereMesh.new()
+	lick.radius = 0.22
+	lick.height = 0.6
+	lick.radial_segments = 5
+	lick.rings = 2
+	var hot := StandardMaterial3D.new()
+	hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hot.vertex_color_use_as_albedo = true
+	lick.material = hot
+	flames.mesh = lick
+	flames.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	flames.emission_box_extents = Vector3(body_size.x * 0.36, 0.1, body_size.z * 0.2)
+	flames.direction = Vector3.UP
+	flames.spread = 14.0
+	flames.gravity = Vector3(0, 3.0, 0)
+	flames.initial_velocity_min = 1.2
+	flames.initial_velocity_max = 2.6
+	flames.scale_amount_min = 0.7
+	flames.scale_amount_max = 1.5
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0.0, 1.0))
+	shrink.add_point(Vector2(1.0, 0.15))
+	flames.scale_amount_curve = shrink
+	var heat := Gradient.new()
+	heat.set_color(0, Color(1.0, 0.92, 0.5))
+	heat.set_color(1, Color(0.75, 0.12, 0.03))
+	heat.add_point(0.4, Color(1.0, 0.55, 0.12))
+	flames.color_ramp = heat
+	flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fire_node.add_child(flames)
+	var soot := _add_smoke(3)
+	if soot:
+		soot.reparent(_fire_node)
+		soot.position = Vector3(0, 0.5, 0)
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(0, 0.6, 0)
+	glow.omni_range = 9.0
+	glow.light_color = Color(1.0, 0.6, 0.25)
+	glow.light_energy = 2.5
+	_fire_node.add_child(glow)
+	var flicker := glow.create_tween().set_loops()
+	flicker.tween_property(glow, "light_energy", 3.4, 0.09)
+	flicker.tween_property(glow, "light_energy", 1.9, 0.13)
+	flicker.tween_property(glow, "light_energy", 2.9, 0.07)
+	var file := str(burn.get("sound", "sounds/fire.wav"))
+	var found: AudioStream = Mods.sound(_mod_dir.path_join(file))
+	if found == null:                   # (a mod's vehicle that brings no fire of its own burns with the base game's)
+		found = Mods.sound(Mods.dir_of("base").path_join(file))
+	var stream: AudioStream = CarSound._looped(found)
+	if stream:
+		var voice := AudioStreamPlayer3D.new()
+		voice.stream = stream
+		voice.bus = "Effects"
+		voice.unit_size = float(burn.get("reach", 9.0))
+		voice.volume_db = float(burn.get("gain_db", -3.0))
+		voice.max_distance = 150.0
+		_fire_node.add_child(voice)
+		voice.play(randf() * stream.get_length())
+
+
+func _show_smoke() -> void:
+	_smoke_shown = smoke
+	if is_instance_valid(_smoke_node):
+		_smoke_node.queue_free()
+	_smoke_node = null
+	if smoke > 0 and not wrecked and fire == 0:
+		_smoke_node = _add_smoke(smoke)
 
 
 ## Host only: what losing a part does to the driving.
@@ -703,14 +952,15 @@ func _crash(dv: Vector3) -> void:
 		hurt(damage, _bumped_by, {"at": at, "crash": true})
 
 
-func _add_smoke() -> void:
+## Smoke from under the bonnet. how: 3 a burnt-out wreck (as before), 2 thick and dark, 1 a grey wisp.
+func _add_smoke(how: int = 3) -> CPUParticles3D:
 	if DisplayServer.get_name() == "headless":
-		return
-	var smoke := CPUParticles3D.new()
-	smoke.position = Vector3(0, 1.0, 1.2)
-	smoke.amount = 20
-	smoke.lifetime = 2.6
-	smoke.local_coords = false
+		return null
+	var puffs := CPUParticles3D.new()
+	puffs.position = Vector3(0, 1.0, 1.2)
+	puffs.amount = [0, 7, 16, 20][how]
+	puffs.lifetime = 2.6
+	puffs.local_coords = false
 	var puff := SphereMesh.new()
 	puff.radius = 0.3
 	puff.height = 0.6
@@ -718,18 +968,19 @@ func _add_smoke() -> void:
 	puff.rings = 3
 	var soot := StandardMaterial3D.new()
 	soot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	soot.albedo_color = Color(0.09, 0.09, 0.09, 0.55)
+	soot.albedo_color = [Color.BLACK, Color(0.62, 0.62, 0.62, 0.28), Color(0.2, 0.2, 0.2, 0.5), Color(0.09, 0.09, 0.09, 0.55)][how]
 	soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	puff.material = soot
-	smoke.mesh = puff
-	smoke.direction = Vector3.UP
-	smoke.spread = 12.0
-	smoke.gravity = Vector3(0, 0.6, 0)
-	smoke.initial_velocity_min = 1.0
-	smoke.initial_velocity_max = 2.0
-	smoke.scale_amount_min = 0.6
-	smoke.scale_amount_max = 1.7
-	add_child(smoke)
+	puffs.mesh = puff
+	puffs.direction = Vector3.UP
+	puffs.spread = 12.0
+	puffs.gravity = Vector3(0, 0.6, 0)
+	puffs.initial_velocity_min = 1.0
+	puffs.initial_velocity_max = 2.0
+	puffs.scale_amount_min = 0.6
+	puffs.scale_amount_max = 1.7 if how >= 2 else 1.0
+	add_child(puffs)
+	return puffs
 
 
 func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool = true) -> void:
@@ -772,13 +1023,34 @@ func _physics_process(delta: float) -> void:
 			_bumped = 0
 			_crash(dv)
 	_last_dv = dv.length()
+	# Water: deeper than it can wade and the engine drowns, for good. The water drags at it either way.
+	if _age % 6 == 0:
+		var city = get_tree().current_scene.get("city")
+		_wet = float(city.water_at(global_position.x, global_position.z)) - global_position.y if city != null else -INF
+		if _wet > wade and not flooded:
+			flooded = true
+			horn = false
+			Hooks.emit("vehicle_flooded", {"vehicle": self, "driver": driver_id})
+	if fire == 1:
+		if _wet > 0.3:
+			douse()
+		else:
+			_burn_left -= delta
+			if _age % 30 == 0:           # it may still be rolling: people run from where it is now
+				_warn()
+			if _burn_left <= 0.0:
+				_burst()
+	if _wet > 0.3:
+		apply_central_force(-linear_velocity * mass * clampf(_wet / maxf(wade, 0.1), 0.0, 1.0) * 1.6)
 	# Lights are on when someone is driving and it is dark.
 	var hour := float(Rules.get_value("base:time_of_day", 13.0))
-	lights_on = (driver_id != 0 or autopilot) and (hour < 6.5 or hour >= 17.5) and not wrecked
+	lights_on = (driver_id != 0 or autopilot) and (hour < 6.5 or hour >= 17.5) and not wrecked and not flooded
+	if siren and (wrecked or flooded or (driver_id == 0 and not autopilot)):
+		siren = false
 	if horn and ((_horn_off > 0 and Time.get_ticks_msec() >= _horn_off) or wrecked or (driver_id == 0 and not autopilot)):
 		horn = false
 		_horn_off = 0
-	if (driver_id == 0 and not autopilot) or wrecked:
+	if (driver_id == 0 and not autopilot) or wrecked or flooded:
 		engine_force = 0.0
 		brake = brake_power * 0.25
 		steering = move_toward(steering, 0.0, delta * 2.5)
@@ -836,7 +1108,7 @@ func _fly(throttle: float, pitch: float, roll: float) -> void:
 	var wing_l := not has_lost("wing_l")
 	var wing_r := not has_lost("wing_r")
 	var wings := (0.5 if wing_l else 0.0) + (0.5 if wing_r else 0.0)
-	if throttle > 0.0 and not wrecked and not has_lost("propeller"):
+	if throttle > 0.0 and not wrecked and not flooded and not has_lost("propeller"):
 		apply_central_force(fwd * throttle * thrust * float(Rules.get_value("base:vehicle_power", 1.0)) * clampf(1.0 - 0.6 * vf / top, 0.2, 1.0))
 	# How the air meets it: from below the nose (aoa) and from its left (slip).
 	var aoa := 0.0
@@ -955,6 +1227,13 @@ func honk_for(seconds: float) -> void:
 		_horn_off = Time.get_ticks_msec() + int(seconds * 1000.0)
 
 
+## The driver switches the siren on or off (a vehicle that has one). Guests ask the host.
+@rpc("any_peer", "call_local", "reliable")
+func set_siren(on: bool) -> void:
+	if multiplayer.is_server() and Net.sender() == driver_id and driver_id != 0 and siren_file != "":
+		siren = on and not wrecked and not flooded
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func set_horn(on: bool) -> void:
 	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == driver_id and driver_id != 0:
@@ -1004,7 +1283,7 @@ func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pi
 ## own player is driving, simulate it here and keep it agreeing with the host.
 func _guest_step(delta: float) -> void:
 	var now := Time.get_ticks_msec()
-	var mine: bool = driver_id == multiplayer.get_unique_id() and driver_id != 0 and not wrecked
+	var mine: bool = driver_id == multiplayer.get_unique_id() and driver_id != 0 and not wrecked and not flooded
 	if (mine and Net.predict) != predicting:
 		_set_predicting(mine and Net.predict)
 	if predicting:        # where the last step, driven by controls number _seq, left the car

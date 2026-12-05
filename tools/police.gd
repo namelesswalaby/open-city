@@ -1,0 +1,260 @@
+extends Node
+## Development tool: the police (mods/base/scripts/police.gd), from a crime to the army.
+##     -- --host --police
+## The wanted ladder is read and checked; a player wanted a little is arrested by an
+## officer on foot, not shot and not touched by a car; units arrive from different
+## places and never beside a wreck; wanted more, the officers fire; a crew leaves a
+## vehicle that is shot up or wrecked; killing an officer makes it worse; at five it is
+## soldiers in a truck; the siren goes while they chase; and some ordinary people carry
+## a gun and use it. Ends with POLICE: PASS or FAIL.
+
+const Figure := preload("res://core/figure.gd")
+
+var main: Node
+var cops: Node
+var failed := 0
+var held_most := 0
+var fired := 0
+var busted := 0
+var officer_killed := 0
+var out_events: Array = []
+var ran_down: Array = []
+var dir := ""                  # pictures go here (windowed runs only)
+var _held_pictured := false
+
+
+func run(m: Node) -> void:
+	main = m
+	cops = Hooks.get_node("base_police")
+	for rule in ["base:pedestrians", "base:traffic"]:
+		Rules.set_value(rule, 0)
+	Rules.set_value("base:time_of_day", 13.0)
+	if DisplayServer.get_name() != "headless":
+		get_window().size = Vector2i(1280, 720)
+		dir = ProjectSettings.globalize_path("res://.test/police")
+		DirAccess.make_dir_recursive_absolute(dir)
+	Net.shared_changed.connect(func(key, value):
+		if key == "arrest":
+			held_most = maxi(held_most, int(value.get(1, 0)))
+			if int(value.get(1, 0)) >= 2 and not _held_pictured:
+				_held_pictured = true
+				_picture("1_held"))
+	Hooks.on("npc_fired", func(_info): fired += 1)
+	Hooks.on("player_busted", func(_info): busted += 1)
+	Hooks.on("officer_killed", func(_info): officer_killed += 1)
+	Hooks.on("police_dismounted", func(info): out_events.append(info))
+	# (Whatever runs the player down says what it was: a count alone explains nothing.)
+	Hooks.on("player_run_over", func(info):
+		var v: Node = info.get("vehicle")
+		ran_down.append("%s at %.1f m/s, %.1f s into the run: the game driving %s, wrecked %s, fire %d, crew aboard %s" % [v.def_id, float(info.get("speed", 0.0)), Time.get_ticks_msec() / 1000.0, v.autopilot, v.wrecked, v.fire,
+			cops.units.filter(func(u): return u["node"] == v).map(func(u): return u["crew_in"])]))
+	await _wait(1.5)
+	var me: Node3D = main.local_player()
+	var combat: Node = main.combat
+	var home := me.global_position
+
+	# --- the ladder, as data ---
+	var ladder: Array = cops.response["ladder"]
+	var known := ladder.all(func(row): return Mods.defs.has(str(row.get("vehicle"))) and Mods.defs.has(str(row.get("npc"))))
+	var levels: Array = []
+	for h in [0.9, 1.0, 2.0, 5.9, 6.0, 14.0, 25.9, 26.0, 30.0]:
+		cops.heat[99] = h
+		levels.append(cops.level_of(99))
+	cops.heat.erase(99)
+	_say(ladder.size() == 5 and known and levels == [0, 1, 2, 2, 3, 4, 4, 5, 5], "the ladder has a line for each of five levels, every vehicle and person on it is known (%s), and heat becomes levels as the file says (%s)" % [known, levels])
+
+	# --- wanted a little: arrested by an officer on foot ---
+	var health_before: float = combat.health_of(1)
+	cops.heat[1] = 1.2
+	cops._last_crime[1] = cops._now()
+	var waited := 0.0
+	var first_car: Node = null
+	var first_from := -1.0
+	var siren_on := false
+	var nearest_car := INF
+	while busted == 0 and waited < 40.0:
+		await _wait(0.1)
+		waited += 0.1
+		if first_car == null and not cops.units.is_empty():
+			first_car = cops.units[0]["node"]
+			first_from = first_car.global_position.distance_to(me.global_position)
+		if first_car != null and is_instance_valid(first_car):
+			siren_on = siren_on or first_car.siren
+			nearest_car = minf(nearest_car, first_car.global_position.distance_to(me.global_position))
+	var officer_shots := 0
+	for o in get_tree().get_nodes_in_group("npcs"):
+		officer_shots += int(o.shots)
+	await _picture("2_busted")
+	_say(first_car != null and first_from >= float(cops.response["arrive_from"]) - 1.0, "a unit turned up a drive away, not beside the player (%.0f m off)" % first_from)
+	_say(busted == 1 and int(cops.stats["dismounts"]) >= 1 and held_most >= 1, "its officers got out and one caught the player on foot after %.1f s (dismounts %d; the hold was shown growing, to %d quarters)" % [waited, int(cops.stats["dismounts"]), held_most])
+	_say(nearest_car > 4.0, "the car stopped short: it was never nearer than %.1f m, so it is the officer who makes the arrest" % nearest_car)
+	_say(officer_shots == 0 and fired == 0 and is_equal_approx(combat.health_of(1), health_before), "wanted that little, nobody fired (%d shots) and the player was not hurt" % officer_shots)
+	_say(siren_on, "its siren was going on the way")
+	await _wait(3.5)
+	_say(cops.units.is_empty() and cops.heat.is_empty(), "with the player caught, the unit went home (%d units left)" % cops.units.size())
+
+	# --- arrivals: from different places, never beside a wreck ---
+	cops.stats["arrivals"] = []
+	cops._last_unit.clear()
+	var wreck: Node = null
+	cops.heat[1] = 6.5             # level 3: three units
+	waited = 0.0
+	while cops.stats["arrivals"].size() < 3 and waited < 30.0:
+		await _wait(0.1)
+		waited += 0.1
+		cops.heat[1] = 6.5
+		cops._last_crime[1] = cops._now()
+		combat.heal(1)
+		if wreck == null and cops.stats["arrivals"].size() == 1:
+			# A wreck where the first one came from: the best place by the old reckoning.
+			var spot: Vector3 = cops.stats["arrivals"][0]
+			await _wait(1.5)        # (the unit has driven off it)
+			wreck = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), main.ground(Vector3(spot.x, 0.6, spot.z))), "transient": true})
+			wreck.hurt(100000.0, 0, {})
+	var came: Array = cops.stats["arrivals"]
+	var closest_pair := INF
+	var from_wreck := INF
+	for i in came.size():
+		for j in range(i + 1, came.size()):
+			closest_pair = minf(closest_pair, came[i].distance_to(came[j]))
+		if i > 0 and wreck != null:
+			from_wreck = minf(from_wreck, came[i].distance_to(wreck.global_position))
+	_say(came.size() == 3 and closest_pair >= float(cops.response["clear_of"]) and wreck != null and wreck.wrecked and from_wreck >= float(cops.response["clear_of"]),
+		"three units came from three places (the nearest two %.0f m apart), none within %.0f m of the wreck left where the first came from (%.0f m)" % [closest_pair, float(cops.response["clear_of"]), from_wreck])
+	var kinds: Array = cops.units.map(func(u): return str(u["node"].def_id) if is_instance_valid(u["node"]) else "?")
+	_say(kinds.has("base:police_van"), "at level three it is vans that are sent (%s)" % [kinds])
+
+	# --- wanted more: they fire ---
+	fired = 0
+	waited = 0.0
+	var hurt_most := 0.0
+	while fired < 3 and waited < 25.0:
+		await _wait(0.1)
+		waited += 0.1
+		cops.heat[1] = 6.5
+		cops._last_crime[1] = cops._now()
+		hurt_most = maxf(hurt_most, combat.max_health() - combat.health_of(1))
+		combat.heal(1)
+	await _picture("3_firing")
+	var armed_shown := 0
+	for u in cops.units:
+		for o in u["crew"]:
+			if is_instance_valid(o) and o.drawn != "" and o._gun != null:
+				armed_shown += 1
+	_say(fired >= 3 and armed_shown >= 1, "wanted at level three, officers on foot fire (%d shots in %.1f s, the worst of it %.0f health) with a gun in the hand (%d seen)" % [fired, waited, hurt_most, armed_shown])
+
+	# --- killing an officer ---
+	var victim: Node = null
+	for u in cops.units:
+		for o in u["crew"]:
+			if victim == null and is_instance_valid(o) and not o.dead:
+				victim = o
+	cops.heat[1] = 6.5
+	var heat_was := float(cops.heat[1])
+	if victim != null:
+		victim.hurt(100000.0, 1, {})
+	await _wait(0.2)
+	_say(victim != null and officer_killed == 1 and float(cops.heat.get(1, 0.0)) >= heat_was + 2.9, "killing an officer is a crime on top of the killing (heat %.1f to %.1f)" % [heat_was, float(cops.heat.get(1, 0.0))])
+
+	# --- everyone home, then a vehicle shot up, and one wrecked, with the crew aboard ---
+	cops.heat.clear()
+	await _wait(3.5)
+	_say(cops.units.is_empty(), "nobody wanted: every unit went home (%d left)" % cops.units.size())
+	for way in ["shot up", "wrecked"]:
+		cops._last_unit.clear()
+		out_events.clear()
+		cops.heat[1] = 2.5
+		waited = 0.0
+		while cops.units.is_empty() and waited < 5.0:
+			await _wait(0.1)
+			waited += 0.1
+			cops._last_crime[1] = cops._now()
+		if cops.units.is_empty():
+			_say(false, "a unit came to be %s" % way)
+			continue
+		var unit: Dictionary = cops.units[0]
+		var car: Node = unit["node"]
+		var far_off: float = car.global_position.distance_to(me.global_position)
+		if way == "shot up":
+			car.health = cops._full_health(car) * 0.3
+		else:
+			car.hurt(100000.0, 0, {})
+		await _wait(2.5)
+		var crew: Array = unit["crew"]
+		_say(int(unit["crew_in"]) == 0 and crew.size() == 2 and out_events.size() == 1 and far_off > 30.0 and (way == "shot up" or (car.wrecked and not car.siren)),
+			"a patrol car %s %.0f m away: its two officers got out there (%d out, %d still aboard)" % [way, far_off, crew.size(), int(unit["crew_in"])])
+		cops.heat.clear()
+		await _wait(3.5)
+		combat.heal(1)
+
+	# --- five: the army ---
+	cops._last_unit.clear()
+	out_events.clear()
+	cops.heat[1] = 27.0
+	waited = 0.0
+	while out_events.is_empty() and waited < 30.0:
+		await _wait(0.1)
+		waited += 0.1
+		cops.heat[1] = 27.0
+		cops._last_crime[1] = cops._now()
+		combat.heal(1)
+	var level_then: int = cops.level_of(1)
+	var run_down := int(Hooks.counts.get("player_run_over", 0))
+	await _wait(1.5)
+	await _picture("4_army")
+	if dir != "":
+		main.map_view.open()
+		await _wait(0.3)
+		await _picture("5_map")
+		main.map_view.close()
+	var truck: String = str(out_events[0]["vehicle"].def_id) if not out_events.is_empty() else "?"
+	var troops: Array = out_events[0]["crew"].map(func(o): return str(o.def_id)) if not out_events.is_empty() else []
+	_say(level_then == 5 and truck == "base:army_truck" and troops.size() == 4 and troops.all(func(t): return t == "base:soldier"), "at five it is the army: a %s, and out of it %s" % [truck, troops])
+	_say(run_down == 0, "and in all of this no unit ran the player down on its way in (player_run_over: %d) %s" % [run_down, ran_down])
+	cops.heat.clear()
+	Rules.set_value("base:police", 0)
+	await _wait(3.5)
+	combat.heal(1)
+
+	# --- the siren, as heard ---
+	_say(int(main.car_sound.stats.get("sirens", 0)) >= 1, "sirens were given a voice on this machine (%d times)" % int(main.car_sound.stats.get("sirens", 0)))
+
+	# --- ordinary people with a gun ---
+	var share := 0
+	for pick in 2000:
+		if Figure.number_for(pick, "armed") % 1000 < int(float(Mods.defs["base:pedestrian"].get("armed", 0.0)) * 1000.0):
+			share += 1
+	fired = 0
+	var at: Vector3 = main.ground(Vector3(home.x + 7.0, 0.95, home.z))
+	var gunman: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "transient": true, "armed": true})
+	var plain: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at + Vector3(0, 0, 4)), "transient": true, "armed": false, "fighter": false})
+	await _wait(1.0)
+	var quiet: bool = gunman.drawn == "" and gunman.carries == "base:pistol" and plain.carries == ""
+	gunman.hurt(5.0, 1, {"weapon": "base:pistol"})
+	plain.hurt(5.0, 1, {"weapon": "base:pistol"})
+	waited = 0.0
+	while fired < 1 and waited < 12.0:
+		await _wait(0.1)
+		waited += 0.1
+		combat.heal(1)
+	_say(share > 40 and share < 220 and quiet and fired >= 1 and gunman.drawn == "base:pistol" and plain.angry <= 0.0 and plain.drawn == "",
+		"%d in 2000 ordinary people carry a pistol; one who does keeps it out of sight (%s), and shot at, draws it and fires back (%d shots after %.1f s); one who does not, does not" % [share, quiet, fired, waited])
+	print("POLICE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit()
+
+
+func _say(ok: bool, what: String) -> void:
+	print("POLICE %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+func _picture(file: String) -> void:
+	if dir == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join(file + ".png"))
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout

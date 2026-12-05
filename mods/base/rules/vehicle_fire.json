@@ -1,0 +1,1 @@
+{ "name": "Cars burn", "type": "bool", "default": true, "help": "A vehicle that is wrecked catches fire and bursts a few seconds later, hurting what is near. Off: a wreck just dies." }

@@ -1,0 +1,102 @@
+{
+  "name": "Army Truck",
+  "color": "#4a5233",
+  "mass": 2600,
+  "health": 1200,
+  "burn": {"time": 8, "blast": {"radius": 10, "damage": 800}},
+  "engine_force": 6200,
+  "brake": 45,
+  "max_steer": 0.46,
+  "grip": 2.5,
+  "suspension_stiffness": 62,
+  "body": [
+    1.9,
+    0.52,
+    4.9
+  ],
+  "cabin": [
+    1.8,
+    0.95,
+    1.3
+  ],
+  "cabin_at": 0.4,
+  "solid": [
+    {
+      "size": [
+        1.9,
+        0.3,
+        1.4
+      ],
+      "pos": [
+        0,
+        0.92,
+        1.75
+      ]
+    },
+    {
+      "size": [
+        0.14,
+        0.36,
+        2.2
+      ],
+      "pos": [
+        0.89,
+        0.95,
+        -1.35
+      ]
+    },
+    {
+      "size": [
+        0.14,
+        0.36,
+        2.2
+      ],
+      "pos": [
+        -0.89,
+        0.95,
+        -1.35
+      ]
+    },
+    {
+      "size": [
+        1.64,
+        0.36,
+        0.08
+      ],
+      "pos": [
+        0,
+        0.95,
+        -2.41
+      ]
+    }
+  ],
+  "wheel_radius": 0.4,
+  "wheel_base": 3.1,
+  "track": 1.68,
+  "sounds": "base:car",
+  "sound_pitch": 0.92,
+  "horn_pitch": 0.94,
+  "figure": "base:pickup",
+  "crash_from": 3.5,
+  "crash_damage": 14,
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.4,
+      1.14,
+      0.2
+    ],
+    "looks": "base:pedestrian",
+    "colors": {
+      "shirt": "#4a5233"
+    }
+  },
+  "no_ambient": true,
+  "shot_through": 0.12,
+  "map_mark": {
+    "color": "#8fae4a",
+    "shape": "square",
+    "size": 4.5,
+    "when": "wanted"
+  }
+}

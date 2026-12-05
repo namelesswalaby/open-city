@@ -419,7 +419,11 @@ func _finish(in_time: bool) -> void:
 	# The city does one heavy job a step (a block built or woken): two at once is the stutter this guards against.
 	var smooth: bool = float(city.stats.get("slowest_refresh_ms", 0.0)) < 16.7      # one frame at 60 a second
 	print("TRAVEL city steps stay short (slowest %.1f ms): %s" % [city.stats.get("slowest_refresh_ms", 0.0), smooth])
-	var ok: bool = smooth and arrived and in_time and report["under_ground"] == 0 and report["stuck_resets"] == 0 and report["off_road"] <= 6 and report["max_loaded"] <= 40
+	# How many blocks may stand at once goes with how far they are built (the rule "View
+	# distance"): 40 at the 240 m it used to be fixed at, and as the square of the distance.
+	var most_blocks := int(ceil(40.0 * pow(city.shell_beyond / 290.0, 2.0) * 1.1))
+	print("TRAVEL blocks standing at once: %d at most, %d allowed at a view distance of %.0f m" % [report["max_loaded"], most_blocks, city.shell_within])
+	var ok: bool = smooth and arrived and in_time and report["under_ground"] == 0 and report["stuck_resets"] == 0 and report["off_road"] <= 6 and report["max_loaded"] <= most_blocks
 	print("TRAVEL arrived: %s, in time: %s" % [arrived, in_time])
 	print("TRAVEL: ", "PASS" if ok else "FAIL")
 	get_tree().quit()

@@ -1,6 +1,9 @@
 """Writes the Claude Radio station into mods/base/radio/claude_radio/.
 
-Half an hour that goes round: ten pieces of music with the host talking between them.
+An hour and more that goes round: twenty-three pieces of music with the host talking
+between them (ten at first; five more on 2026-12-04 when the owner asked for more; then the
+eight written for Grid 99 and Low Tide 88, when he asked for all of the game's own music
+to be on one station and the rest of the dial left for other people's).
 Unlike the two formula stations (tools/make_radio.py) every piece here is written out:
 a song is a table (SONGS below) of its form, its chords, its tunes note by note, its
 drum patterns and who plays in which section. The band that plays the table is the code
@@ -14,10 +17,10 @@ Run:  python tools/make_claude_radio.py                 everything
       python tools/make_claude_radio.py lint            check the tunes against the chords; makes no sound
 
 THE HOST'S VOICE. The words are in HOST below. For each line the tool looks for a recording
-at tools/radio_voice/claude_radio/host_01.wav (… host_10.wav; 16 or 24 bit PCM, any rate, mono
+at tools/radio_voice/claude_radio/host_01.wav (… host_23.wav; 16 or 24 bit PCM, any rate, mono
 or stereo, spoken dry). Where there is none it speaks the line with this computer's built-in
 speech voice (Windows only) as a stand-in. Either way the voice is levelled and laid over a
-quiet bed in the key of the song it leads into. To replace the host: record the ten lines,
+quiet bed in the key of the song it leads into. To replace the host: record the lines,
 put them in that folder, run `python tools/make_claude_radio.py host`.
 BEFORE ANY RELEASE: the stand-in voice is Microsoft's; whether its output may be shipped in a
 game has not been checked. Re-record the lines or check that licence.
@@ -945,6 +948,344 @@ SONGS = [
         "fx": {"guitar": {"room": 0.2}, "pad": {"room": 0.3}, "lead": {"room": 0.3, "echo": (1.0, 0.25, 0.15)}, "keys": {"room": 0.25, "echo": (1.0, 0.2, 0.12)},
                "drums": {"room": 0.12}, "bass": {"room": 0.05}},
     },
+    # --- The second set (2026-12-04): five more, asked for in capital letters. ---
+    {   # A shuffle blues in G, twelve bars: brass takes the head, organ stabs, a walking bass, two solos.
+        "file": "green_wave", "title": "Green Wave", "seed": 111, "bpm": 126, "swing": 0.33, "swing_on": 8, "human": 0.006,
+        "form": [("intro", 4, "bass drums organ"), ("A", 12, "bass drums organ head"), ("A", 12, "bass drums organ head"),
+                 ("s1", 12, "bass drums organ solo"), ("s2", 12, "bass drums organ vibes"), ("A", 12, "bass drums organ head"), ("out", 4, "bass drums organ")],
+        "chords": {"intro": "G7 | E7 | Am7 | D7", "A": "G7 | C7 | G7 | G7 | C7 | C7 | G7 | E7 | Am7 | D7 | G7 E7 | Am7 D7",
+                   "s1": "G7 | C7 | G7 | G7 | C7 | C7 | G7 | E7 | Am7 | D7 | G7 E7 | Am7 D7",
+                   "s2": "G7 | C7 | G7 | G7 | C7 | C7 | G7 | E7 | Am7 | D7 | G7 E7 | Am7 D7", "out": "G7 | C7 | G7 D7 | G7"},
+        "end": "G13", "end_note": ("organ", "g5"),
+        "parts": {
+            "bass": {"inst": "upright", "walk": True, "level": -22.0},
+            "drums": {"level": -23.0, "gains": {"k": 0.55, "h": 0.24},
+                      "pat": {"default": [{"k": "x.......x.....x.", "s": "....X.......X...", "h": "x.x.x.x.x.x.x.x."},
+                                          {"k": "x.....x.x.......", "s": "....X.......X.o.", "h": "x.x.x.x.x.x.x.x."}],
+                              "fill": [{"k": "x.......x.......", "s": "....X...x.x.X.xx", "h": "x.x.x.x........."},
+                                       {"k": "x.......x.......", "s": "....X...........", "t1": "........x.x.....", "t2": "..........x.x...", "t3": "............x.x."}]}},
+            "organ": {"inst": "organ", "low": 58, "rootless": True, "width": 0.5, "pan": -0.25, "level": -24.0,
+                      "comp": {"default": [[(0, 0.3, 0.6), (1.5, 0.4, 0.8), (3.5, 0.4, 0.7)], [(1.5, 0.4, 0.8), (2.5, 0.4, 0.6)]]}},
+            "head": {"inst": "brass", "double": True, "pan": 0.1, "level": -21.0, "tune": {
+                "A": "d5:1 g5:.5 bb5:.5 b5:1 d5:1 | e5:1 g5:.5 bb5:.5 a5:2 | g5:1 d5:.5 f5:.5 g5:2 | r:2 d5:.5 f5:.5 g5:.5 b5:.5 |"
+                     "c6:1 bb5:.5 g5:.5 e5:1 g5:1 | bb5:1.5 g5:.5 e5:2 | d5:1 g5:.5 bb5:.5 b5:1 d6:1 | d6:1.5 b5:.5 g#5:2 |"
+                     "a5:1 c6:1 e6:1 c6:1 | d6:1.5 c6:.5 a5:1 f#5:1 | g5:1 b5:1 g#5:1 b5:1 | a5:1 c6:1 d6:2"}},
+            "solo": {"inst": "epiano", "ring": 1.2, "pan": -0.15, "level": -20.5, "tune": {
+                "s1": "g5:.5 bb5:.5 b5:.5 d6:.5 f6:1 d6:1 | e6:.5 c6:.5 bb5:.5 g5:.5 a5:1 r:1 | d6:.5 b5:.5 g5:.5 f5:.5 d5:1 f5:1 | g5:1 r:1 b5:.5 d6:.5 f6:.5 g6:.5 |"
+                      "g6:1 e6:.5 c6:.5 bb5:1 g5:1 | bb5:.5 c6:.5 e6:.5 g6:.5 e6:2 | d6:.5 f6:.5 d6:.5 b5:.5 g5:1 bb5:.5 b5:.5 | b5:1 g#5:.5 e5:.5 d5:1 e5:1 |"
+                      "c6:.5 e6:.5 g6:1 e6:1 c6:1 | f#6:.5 e6:.5 d6:.5 c6:.5 a5:2 | g5:.5 b5:.5 d6:1 g#5:.5 b5:.5 e6:1 | c6:1 a5:1 f#5:1 d5:1"}},
+            "vibes": {"inst": "vibes", "ring": 1.5, "pan": 0.3, "level": -20.5, "tune": {
+                "s2": "b5:1 d6:1 g6:2 | bb5:.5 g5:.5 e5:1 g5:.5 bb5:.5 c6:1 | d6:1.5 b5:.5 g5:1 d5:1 | f5:.5 g5:.5 bb5:.5 b5:.5 d6:2 |"
+                      "e6:1 g6:1 e6:1 c6:1 | bb5:2 g5:1 e5:1 | g5:.5 a5:.5 b5:.5 d6:.5 e6:1 d6:1 | g#5:1 b5:1 d6:1 e6:1 |"
+                      "e6:1.5 c6:.5 a5:2 | c6:1 a5:.5 f#5:.5 d5:2 | b5:1 g5:1 b5:1 g#5:1 | a5:2 r:2"}},
+        },
+        "fx": {"organ": {"room": 0.2, "autopan": (5.5, 0.15)}, "head": {"room": 0.25}, "solo": {"room": 0.2}, "vibes": {"room": 0.25, "echo": (1.0, 0.2, 0.1)},
+               "drums": {"room": 0.12}, "bass": {"room": 0.05}},
+    },
+    {   # Dub in A minor, 78 to the minute: one drop, organ on the offbeats, the bass has the tune.
+        "file": "rate_limit", "title": "Rate Limit", "seed": 112, "bpm": 78, "human": 0.005,
+        "form": [("intro", 4, "skank drums:lite"), ("A", 8, "skank bass drums"), ("A", 8, "skank bass drums lead"), ("B", 8, "skank bass drums lead pad"),
+                 ("dub", 8, "skank:dub bass drums:dub ping"), ("A", 8, "skank bass drums lead pad"), ("B", 8, "skank bass drums lead pad"), ("out", 4, "skank bass drums:lite")],
+        "chords": {"intro": "Am7 | Am7 | Dm7 | E7", "A": "Am7 | Am7 | Dm7 | Dm7 | Am7 | Am7 | Fmaj7 | E7", "B": "Fmaj7 | G | Am7 | Am7 | Fmaj7 | G | Em7 | E7",
+                   "dub": "Am7 | Am7 | Dm7 | Dm7 | Am7 | Am7 | Fmaj7 | E7", "out": "Am7 | Am7 | Dm7 | Dm7"},
+        "end": "Am9", "tail": 3,
+        "parts": {
+            "skank": {"inst": "organ", "low": 57, "width": 0.5, "pan": 0.2, "level": -24.0,
+                      "comp": {"default": [(1, 0.2, 0.8), (1.5, 0.2, 0.5), (3, 0.2, 0.8), (3.5, 0.2, 0.5)], "dub": [(1, 0.2, 0.8)]}},
+            "pad": {"hold": True, "low": 57, "bright": 1800.0, "attack": 0.6, "release": 0.8, "level": -28.5},
+            "bass": {"inst": "subbass", "level": -19.5, "tune": {
+                "default": "a2:1 r:.5 a2:.5 c3:.5 e3:.5 r:1 | a2:1 r:.5 g2:.5 a2:1 r:1 | d3:1 r:.5 d3:.5 f3:.5 a3:.5 r:1 | d3:1 r:.5 c3:.5 d3:1 r:1 |"
+                           "a2:1 r:.5 a2:.5 c3:.5 e3:.5 r:1 | a2:1 r:.5 g2:.5 a2:1 r:1 | f2:1 r:.5 f2:.5 a2:.5 c3:.5 r:1 | e2:1 r:.5 e2:.5 g#2:.5 b2:.5 d3:1",
+                "B": "f2:1.5 f2:.5 a2:1 c3:1 | g2:1.5 g2:.5 b2:1 d3:1 | a2:1 r:.5 a2:.5 c3:.5 e3:.5 r:1 | a2:1 r:.5 g2:.5 a2:1 r:1 |"
+                     "f2:1.5 f2:.5 a2:1 c3:1 | g2:1.5 g2:.5 b2:1 d3:1 | e2:1.5 e2:.5 g2:1 b2:1 | e2:1 r:.5 e2:.5 g#2:.5 b2:.5 d3:1",
+                "intro": "r:4", "out": "a2:1 r:.5 a2:.5 c3:.5 e3:.5 r:1 | a2:1 r:.5 g2:.5 a2:1 r:1 | d3:1 r:.5 d3:.5 f3:.5 a3:.5 r:1 | d3:1 r:.5 c3:.5 d3:1 r:1"}},
+            "drums": {"crash": False, "gains": {"h": 0.2},
+                      "pat": {"default": {"k": "........x.......", "r": "........x.......", "h": "x.x.x.x.x.x.x.x.", "oh": "..............x."},
+                              "lite": {"r": "........x.......", "h": "x.x.x.x.x.x.x.x."},
+                              "dub": {"k": "........x.......", "r": "........x.....x.", "h": "x...x...x...x..."},
+                              "fill": {"k": "........x.......", "s": "..........x.x.xx", "h": "x.x.x.x.x......."},
+                              "fill:dub": {"k": "........x.......", "t1": "..........x.....", "t2": "............x...", "t3": "..............xx"}}},
+            "lead": {"inst": "flute", "pan": -0.1, "tune": {
+                "A": "e5:2 c5:1 a4:1 | r:2 a4:.5 c5:.5 e5:1 | f5:2 d5:1 a4:1 | r:2 d5:.5 f5:.5 a5:1 |"
+                     "g5:1.5 e5:.5 c5:2 | r:2 c5:.5 e5:.5 g5:1 | a5:2 f5:1 c5:1 | b4:2 g#4:1 e5:1",
+                "B": "a5:1.5 g5:.5 f5:1 c5:1 | b5:1.5 a5:.5 g5:1 d5:1 | c6:2 a5:1 e5:1 | r:2 e5:.5 g5:.5 a5:1 |"
+                     "a5:1.5 c6:.5 a5:1 f5:1 | g5:1.5 b5:.5 d6:2 | b5:2 g5:1 e5:1 | g#5:2 b5:2"}},
+            "ping": {"inst": "bell", "ring": 2.5, "pan": 0.3, "level": -23.0, "tune": {
+                "dub": "r:3 e6:1 | r:4 | r:3 d6:1 | r:4 | r:3 e6:1 | r:4 | r:3 c6:1 | r:2 b5:2"}},
+        },
+        "fx": {"skank": {"room": 0.25, "echo": (0.75, 0.35, 0.2)}, "pad": {"room": 0.3}, "lead": {"room": 0.3, "echo": (1.5, 0.45, 0.3)},
+               "ping": {"room": 0.3, "echo": (0.75, 0.65, 0.55)}, "drums": {"room": 0.15, "echo": (0.75, 0.2, 0.08)}},
+    },
+    {   # Afro-funk on a two-chord vamp in D: clavinet, congas, and a horn section that is not there.
+        "file": "hallucinated_horn_section", "title": "Hallucinated Horn Section", "seed": 113, "bpm": 108, "human": 0.004,
+        "form": [("intro", 4, "clav drums:lite"), ("A", 8, "clav bass drums keys"), ("A", 8, "clav bass drums keys horns"), ("B", 8, "bass drums keys horns pad"),
+                 ("A", 8, "clav bass drums keys horns"), ("brk", 8, "clav bass:brk drums:brk"), ("solo", 8, "clav bass drums keys solo"),
+                 ("B", 8, "bass drums keys horns pad"), ("A", 8, "clav bass drums keys horns"), ("out", 4, "clav bass drums keys")],
+        "chords": {"intro": "Dm7 | G7", "A": "Dm7 | G7 | Dm7 | G7 | Dm7 | G7 | Bbmaj7 | A7", "B": "Gm7 | C7 | Fmaj7 | Bbmaj7 | Gm7 | A7 | Dm7 | Dm7",
+                   "brk": "Dm7 | G7", "solo": "Dm7 | G7 | Dm7 | G7 | Dm7 | G7 | Bbmaj7 | A7", "out": "Dm7 | G7"},
+        "end": "Dm9", "lift": ["B"],
+        "parts": {
+            "clav": {"inst": "clav", "low": 62, "rootless": True, "width": 0.2, "pan": -0.4, "level": -24.0,
+                     "comp": {"default": [(0, 0.2, 0.8), (0.75, 0.2, 0.5), (1.5, 0.2, 0.7), (2.25, 0.2, 0.5), (3, 0.2, 0.7), (3.5, 0.2, 0.6)]}},
+            "keys": {"inst": "organ", "low": 57, "rootless": True, "width": 0.5, "pan": 0.3, "level": -25.0,
+                     "comp": {"default": [(0.5, 0.3, 0.7), (2.5, 0.3, 0.7)], "B": [(0, 1.5, 0.7), (2, 1.5, 0.6)]}},
+            "pad": {"hold": True, "low": 57, "bright": 2000.0, "level": -28.0},
+            "bass": {"inst": "fmbass", "line": {"default": [(0, 0.5, "R"), (0.75, 0.25, "R"), (1.5, 0.25, "8"), (2, 0.5, "R"), (2.5, 0.5, "5"), (3.25, 0.25, "7"), (3.5, 0.5, "a")],
+                                                "brk": [(0, 0.5, "R"), (2, 0.5, "R"), (3.5, 0.5, "a")]}},
+            "drums": {"pat": {"default": {"k": "x..x......x..x..", "s": "....X..o....X...", "h": "x.x.x.x.x.x.x.x.", "oh": "......x.......x.", "cg": "..x..x....x..x..", "cl": ".......x.......x"},
+                              "lite": {"h": "x.x.x.x.x.x.x.x.", "cg": "..x..x....x..x..", "cl": ".......x.......x"},
+                              "brk": {"k": "x.......x.......", "sh": "x.x.x.x.x.x.x.x.", "cg": "x.x..x..x.x..x..", "cl": "...x...x...x..xx"},
+                              "fill": {"k": "x..x......x.....", "s": "....X...x.xx.xxx", "h": "x.x.x.x........."},
+                              "fill:brk": {"k": "x...............", "t1": "........x.x.....", "t2": "..........x.x...", "t3": "............x.xx"}}},
+            "horns": {"inst": "brass", "double": True, "level": -21.0, "tune": {
+                "A": "r:.5 d5:.5 f5:.5 a5:.5 r:1 a5:.5 c6:.5 | b5:1.5 g5:.5 r:2 | r:.5 d5:.5 f5:.5 a5:.5 r:1 c6:.5 d6:.5 | b5:1.5 d6:.5 r:2 |"
+                     "r:.5 d5:.5 f5:.5 a5:.5 r:1 a5:.5 c6:.5 | b5:1.5 g5:.5 f5:1 d5:1 | d6:2 c6:1 a5:1 | c#6:2 e6:1 r:1",
+                "B": "bb5:1.5 a5:.5 g5:1 d5:1 | e5:1 g5:1 bb5:1.5 c6:.5 | a5:2 c6:1 e6:1 | d6:1.5 c6:.5 a5:2 |"
+                     "bb5:1.5 a5:.5 g5:1 bb5:1 | a5:1 c#6:1 e6:2 | d6:3 r:1 | r:4"}},
+            "solo": {"inst": "lead_saw", "pan": 0.1, "level": -21.5, "tune": {
+                "solo": "a5:.5 c6:.5 d6:1 c6:.5 a5:.5 f5:1 | g5:.5 b5:.5 d6:.5 f6:.5 e6:1 d6:1 | f6:1 d6:.5 c6:.5 a5:1 c6:1 | b5:.5 d6:.5 g6:1 f6:.5 d6:.5 b5:1 |"
+                        "a5:1 d6:1 f6:1.5 e6:.5 | d6:.5 b5:.5 g5:1 a5:.5 b5:.5 d6:1 | f6:1.5 d6:.5 bb5:1 a5:1 | a5:.5 c#6:.5 e6:1 g6:2"}},
+        },
+        "fx": {"clav": {"room": 0.1, "echo": (0.75, 0.2, 0.1)}, "keys": {"room": 0.2, "autopan": (5.0, 0.15)}, "pad": {"room": 0.25}, "horns": {"room": 0.3},
+               "solo": {"echo": (0.75, 0.35, 0.25), "room": 0.15}, "drums": {"room": 0.08}},
+    },
+    {   # A music box in C that does the same thing every time: no swing, no looseness in the hands.
+        "file": "temperature_zero", "title": "Temperature Zero", "seed": 114, "bpm": 72,
+        "form": [("intro", 4, "box"), ("A", 8, "box bass"), ("A", 8, "box bass lead"), ("B", 8, "box bass lead pad"),
+                 ("A", 8, "box bass lead:A2 pad bells"), ("out", 4, "box bass pad")],
+        "chords": {"intro": "C | G | Am | Em", "A": "C | G | Am | Em | F | C | F | G", "B": "Am | Em | F | C | Dm7 | G7 | C | C", "out": "F | C | F | G"},
+        "end": "Cadd9", "tail": 3, "fade": 5.0, "end_note": ("box", "c6"),
+        "parts": {
+            "box": {"inst": "musicbox", "low": 60, "rate": 0.5, "ring": 2.5, "width": 0.5, "level": -23.0, "steps": {"default": "0 2 1 2 0 2 1 2"}},
+            "pad": {"hold": True, "low": 55, "wave": "soft", "bright": 2600.0, "attack": 0.8, "release": 1.0, "level": -28.0},
+            "bass": {"inst": "upright", "level": -24.5, "line": {"default": [(0, 3.5, "R")], "B": [(0, 2, "R"), (2, 1.5, "5")]}},
+            "lead": {"inst": "nylon", "ring": 1.8, "pan": -0.15, "level": -21.0, "tune": {
+                "A": "e5:2 g5:2 | d5:2 b4:2 | c5:2 e5:2 | b4:2 g4:2 | a4:2 c5:2 | g4:2 e5:2 | f5:1 e5:1 d5:1 c5:1 | d5:3 r:1",
+                "A2": "e5:1 c5:1 g5:1 e5:1 | d5:1 b4:1 g5:1 d5:1 | c5:1 a4:1 e5:1 c5:1 | b4:1 g4:1 e5:1 b4:1 |"
+                      "a4:1 f4:1 c5:1 a4:1 | g4:1 e4:1 c5:1 e5:1 | f5:1 a5:1 g5:1 f5:1 | g5:3 r:1",
+                "B": "a5:1.5 g5:.5 e5:2 | g5:1.5 f#5:.5 e5:2 | f5:1.5 g5:.5 a5:2 | g5:2 e5:2 | f5:1 e5:1 d5:1 f5:1 | e5:1 d5:1 b4:2 | c5:4 | r:4"}},
+            "bells": {"inst": "bell", "ring": 1.5, "pan": 0.25, "level": -27.0, "tune": {
+                "A": "g6:4 | g6:4 | e6:4 | e6:4 | c6:4 | c6:4 | c6:2 a5:2 | b5:4"}},
+        },
+        "fx": {"box": {"room": 0.3, "echo": (1.5, 0.3, 0.18)}, "pad": {"room": 0.35}, "lead": {"room": 0.3}, "bells": {"room": 0.4, "echo": (1.5, 0.4, 0.3)}, "bass": {"room": 0.1}},
+    },
+    {   # Fast: 170 to the minute in F minor. Broken drums, a long sub bass, a flute that takes its time over them.
+        "file": "evasive_action", "title": "Evasive Action", "seed": 115, "bpm": 170, "human": 0.002,
+        "form": [("intro", 8, "keys pad"), ("A", 8, "keys pad drums:lite"), ("A", 16, "keys bass drums pad lead"), ("B", 8, "keys bass drums pad lead"),
+                 ("brk", 8, "keys pad arp"), ("A", 16, "keys bass drums pad lead arp"), ("B", 8, "keys bass drums pad lead arp"), ("out", 8, "keys pad drums:lite")],
+        "chords": {"intro": "Fm9 | Fm9 | Dbmaj7 | Dbmaj7 | Bbm7 | Bbm7 | C7sus4 | C7", "A": "Fm9 | Fm9 | Dbmaj7 | Dbmaj7 | Bbm7 | Bbm7 | C7sus4 | C7",
+                   "B": "Dbmaj7 | Eb | Fm7 | Fm7 | Dbmaj7 | Eb | Csus4 | C7", "brk": "Fm9 | Fm9 | Dbmaj7 | Dbmaj7 | Bbm7 | Bbm7 | C7sus4 | C7",
+                   "out": "Fm9 | Fm9 | Dbmaj7 | Dbmaj7 | Bbm7 | Bbm7 | C7sus4 | C7"},
+        "end": "Fm9", "lift": ["A", "B"],
+        "parts": {
+            "keys": {"inst": "epiano", "low": 55, "rootless": True, "strum": 0.015, "ring": 1.2, "comp": {"default": [(0, 2.5, 0.7), (3, 1, 0.5)]}},
+            "pad": {"hold": True, "low": 56, "bright": 2400.0, "attack": 0.3, "release": 0.5, "level": -27.0},
+            "arp": {"inst": "pluck", "low": 68, "rate": 0.5, "ring": 2.0, "level": -26.0, "steps": {"default": "0 2 1 3 2 1 0 2"}},
+            "bass": {"inst": "subbass", "level": -21.5, "line": {"default": [[(0, 1.5, "R"), (2.5, 1, "R")], [(0, 1, "R"), (1.5, 0.5, "8"), (2.5, 1, "5")]]}},
+            "drums": {"gains": {"h": 0.22},
+                      "pat": {"default": [{"k": "x.........x.....", "s": "....X..o.o..X...", "h": "x.x.x.x.x.x.x.x."},
+                                          {"k": "x.....x...x.....", "s": "....X..o....X.o.", "h": "x.x.x.x.x.x.x.x.", "oh": "..............x."}],
+                              "lite": {"h": "x.x.x.x.x.x.x.x.", "r": "....x.......x..."},
+                              "fill": [{"k": "x.........x.....", "s": "....X...x.x.xxxx", "h": "x.x.x.x........."},
+                                       {"k": "x.....x.........", "s": "....X...........", "t1": "........x.x.....", "t2": "..........x.x...", "t3": "............x.xx"}]}},
+            "lead": {"inst": "flute", "pan": 0.1, "tune": {
+                "A": "c6:3 ab5:1 | g5:2 f5:2 | f5:3 ab5:1 | c6:2 eb6:2 | db6:3 c6:1 | bb5:2 f5:2 | g5:3 bb5:1 | e5:2 g5:2 |"
+                     "ab5:1 c6:1 eb6:2 | f6:2 eb6:1 c6:1 | ab5:1 c6:1 f6:2 | eb6:3 c6:1 | f6:2 db6:2 | c6:1 bb5:1 ab5:2 | bb5:2 c6:1 d6:1 | e6:3 r:1",
+                "B": "f6:2 ab6:2 | g6:2 eb6:2 | c6:3 ab5:1 | f5:3 r:1 | f6:2 db6:2 | eb6:2 g6:2 | g6:2 f6:2 | e6:3 r:1"}},
+        },
+        "fx": {"keys": {"room": 0.2, "autopan": (0.6, 0.3), "duck": 0.2}, "pad": {"room": 0.3, "duck": 0.4}, "arp": {"echo": (0.75, 0.4, 0.3), "room": 0.15},
+               "bass": {"duck": 0.35}, "lead": {"echo": (1.5, 0.35, 0.25), "room": 0.3}, "drums": {"room": 0.08}},
+    },
+    # --- The third set (2026-12-04): written for two music-only stations, Grid 99 and Low Tide 88, which the owner then asked
+    # to have folded into this one, so that all the game's own music is on one station and the dial is free for other people's. ---
+    {   # Synth pop in F sharp minor: a running pattern, a saw tune, brass in the second part.
+        "file": "overpass", "title": "Overpass", "seed": 201, "bpm": 122,
+        "form": [("intro", 8, "arp pad"), ("A", 8, "arp pad bass drums"), ("A", 8, "arp pad bass drums lead"), ("B", 8, "pad bass drums lead stabs"),
+                 ("A", 8, "arp pad bass drums lead"), ("brk", 8, "arp pad drums:brk"), ("B", 8, "arp pad bass drums lead stabs"),
+                 ("A", 8, "arp pad bass drums lead"), ("out", 4, "arp pad bass drums:lite")],
+        "chords": {"intro": "F#m9 | F#m9 | Dmaj7 | Dmaj7 | Bm7 | Bm7 | C#7sus4 | C#7", "A": "F#m9 | F#m9 | Dmaj7 | Dmaj7 | Bm7 | Bm7 | C#7sus4 | C#7",
+                   "B": "Dmaj7 | E | C#m7 | F#m7 | Dmaj7 | E | F#m7 | F#m7", "brk": "Dmaj7 | E | C#m7 | F#m7 | Dmaj7 | E | F#m7 | F#m7",
+                   "out": "F#m9 | F#m9 | Dmaj7 | Dmaj7"},
+        "end": "F#m9", "lift": ["A", "B"],
+        "parts": {
+            "arp": {"inst": "pluck", "low": 66, "rate": 0.25, "ring": 2.2, "steps": {"default": "0 2 1 3 2 1 3 2 0 2 1 3 2 1 0 1"}},
+            "pad": {"hold": True, "low": 57, "bright": 2600.0, "attack": 0.05, "release": 0.3, "level": -26.0},
+            "stabs": {"inst": "brass", "low": 61, "width": 0.8, "level": -24.5, "comp": {"default": [(0, 1.0, 0.9), (1.5, 0.4, 0.6), (2.5, 1.2, 0.8)]}},
+            "bass": {"inst": "pluckbass", "line": {"default": [(k * 0.5, 0.45, "8" if k in (3, 7) else "R") for k in range(8)]}},
+            "drums": {"pat": {"default": {"k": FOUR, "c": "....x.......x...", "h": "..x...x...x...x.", "sh": "x.x.x.x.x.x.x.x."},
+                              "brk": {"k": FOUR, "sh": "x.x.x.x.x.x.x.x."}, "lite": {"k": FOUR, "c": "....x.......x..."},
+                              "fill": [{"k": FOUR, "c": "....x.......x.x.", "s": "..........x.x.xx", "h": "..x...x........."},
+                                       {"k": "x...x...........", "c": "....x...........", "t1": "........x.x.....", "t2": "..........x.x...", "t3": "............x.xx"}],
+                              "fill:brk": {"k": FOUR, "s": "........x.x.xxxx", "sh": "x.x.x.x........."}}},
+            "lead": {"inst": "lead_saw", "double": True, "tune": {
+                "A": "f#5:1 a5:1 c#6:1.5 b5:.5 | a5:2 g#5:1 e5:1 | f#5:1 a5:1 d6:1.5 c#6:.5 | a5:3 r:1 |"
+                     "b5:1 d6:1 f#6:1.5 e6:.5 | d6:2 c#6:1 a5:1 | b5:2 g#5:1 f#5:1 | g#5:2 f5:2",
+                "B": "f#6:2 d6:1 a5:1 | g#5:1 b5:1 e6:2 | e6:1.5 d#6:.5 c#6:2 | a5:3 r:1 |"
+                     "a5:1 d6:1 f#6:2 | e6:1 g#6:1 b5:2 | c#6:1.5 b5:.5 a5:1 f#5:1 | f#5:3 r:1"}},
+        },
+        "fx": {"arp": {"echo": (0.75, 0.4, 0.3), "duck": 0.4, "room": 0.1}, "pad": {"duck": 0.65, "room": 0.2}, "bass": {"duck": 0.5}, "stabs": {"room": 0.25},
+               "lead": {"echo": (0.75, 0.4, 0.28), "room": 0.2}, "drums": {"room": 0.08}},
+    },
+    {   # Electro funk in A minor: a plucked riff, claps, a square-wave tune.
+        "file": "night_shift", "title": "Night Shift", "seed": 202, "bpm": 110, "human": 0.003,
+        "form": [("intro", 4, "riff drums:lite"), ("A", 8, "riff bass drums"), ("A", 8, "riff bass drums keys lead"), ("B", 8, "bass drums keys lead pad"),
+                 ("A", 8, "riff bass drums keys lead"), ("brk", 8, "riff drums:brk pad"), ("B", 8, "bass drums keys lead pad"),
+                 ("A", 8, "riff bass drums keys lead"), ("out", 4, "riff bass drums")],
+        "chords": {"intro": "Am7 | Am7 | Fmaj7 | G", "A": "Am7 | Am7 | Fmaj7 | G", "B": "Dm7 | Em7 | Fmaj7 | G | Dm7 | Em7 | Fmaj7 | E7",
+                   "brk": "Am7 | Am7 | Fmaj7 | G", "out": "Am7 | Am7 | Fmaj7 | G"},
+        "end": "Am9", "lift": ["B"],
+        "parts": {
+            "riff": {"inst": "pluck", "pan": -0.3, "level": -22.5, "tune": {
+                "default": "a4:.75 a4:.25 r:.5 c5:.5 e5:.5 r:.5 g5:.5 e5:.5 | a4:.75 a4:.25 r:.5 c5:.5 e5:.5 r:.5 a5:1 |"
+                           "a4:.75 a4:.25 r:.5 c5:.5 f5:.5 r:.5 a5:.5 f5:.5 | b4:.75 b4:.25 r:.5 d5:.5 g5:.5 r:.5 b5:1"}},
+            "keys": {"inst": "epiano", "low": 57, "rootless": True, "comp": {"default": [(0, 1.5, 0.7), (2.5, 1.0, 0.6)], "B": [(0, 0.5, 0.8), (1.5, 0.5, 0.6), (2.5, 1.0, 0.7)]}},
+            "pad": {"hold": True, "low": 57, "bright": 2000.0, "level": -27.5},
+            "bass": {"inst": "fmbass", "line": {"default": [(0, 0.5, "R"), (0.75, 0.25, "R"), (1.75, 0.25, "8"), (2.5, 0.5, "R"), (3.5, 0.5, "a")]}},
+            "drums": {"pat": {"default": {"k": "x......x..x.....", "c": "....x.......x...", "h": "x.x.x.x.x.x.x.x.", "oh": "..............x."},
+                              "lite": {"k": "x.......x.......", "h": "x.x.x.x.x.x.x.x."},
+                              "brk": {"k": "x.......x.......", "c": "............x...", "sh": "x.x.x.x.x.x.x.x.", "cl": "...x..x....x..x."},
+                              "fill": [{"k": "x......x........", "c": "....x.......x.x.", "s": "..........x.xxxx", "h": "x.x.x.x........."},
+                                       {"k": "x......x........", "c": "....x...........", "t1": "........x.x.....", "t2": "..........x.x...", "t3": "............x.xx"}],
+                              "fill:brk": {"k": "x.......x.......", "s": "........x.x.xxxx", "sh": "x.x.x.x........."}}},
+            "lead": {"inst": "lead_square", "double": True, "tune": {
+                "A": "e6:2 c6:1 a5:1 | r:1 a5:.5 c6:.5 e6:1 g6:1 | f6:2 e6:1 c6:1 | d6:3 r:1 |"
+                     "e6:1.5 g6:.5 e6:1 c6:1 | a5:2 c6:1 e6:1 | a6:2 g6:1 f6:1 | g6:3 r:1",
+                "B": "f6:1.5 e6:.5 d6:1 a5:1 | g6:1.5 e6:.5 b5:2 | a6:2 f6:1 c6:1 | b5:1 d6:1 g6:2 |"
+                     "a5:1 d6:1 f6:1.5 e6:.5 | e6:1 g6:1 b6:2 | c7:2 a6:1 f6:1 | g#6:2 e6:1 b5:1"}},
+        },
+        "fx": {"riff": {"room": 0.1, "echo": (0.75, 0.3, 0.18)}, "keys": {"room": 0.12, "autopan": (1.0, 0.25)}, "pad": {"room": 0.25},
+               "lead": {"echo": (0.75, 0.35, 0.25), "room": 0.15}, "drums": {"room": 0.06}},
+    },
+    {   # Half time in E minor, 96 to the minute: a long kick, a bell that takes its time.
+        "file": "sodium_lights", "title": "Sodium Lights", "seed": 203, "bpm": 96, "human": 0.003,
+        "form": [("intro", 4, "pad arp"), ("A", 8, "pad arp bass drums"), ("A", 8, "pad arp bass drums lead"), ("B", 8, "pad arp bass drums lead keys"),
+                 ("A", 8, "pad arp bass drums lead"), ("B", 8, "pad arp bass drums lead keys"), ("A", 8, "pad arp bass drums lead"), ("out", 4, "pad arp bass")],
+        "chords": {"intro": "Em9 | Gmaj7 | Cmaj7 | Am7", "A": "Em9 | Gmaj7 | Cmaj7 | Am7 | Em9 | Gmaj7 | Cmaj7 | B7",
+                   "B": "Am7 | D | Gmaj7 | Em7 | Am7 | D | Bsus4 | B7", "out": "Em9 | Gmaj7 | Cmaj7 | Am7"},
+        "end": "Em9", "tail": 3, "lift": ["B"],
+        "parts": {
+            "pad": {"hold": True, "low": 55, "bright": 2200.0, "attack": 0.4, "release": 0.8, "level": -25.5},
+            "arp": {"inst": "epiano", "low": 59, "rate": 0.5, "ring": 2.0, "level": -25.5, "steps": {"default": "0 2 1 3 2 3 1 2"}},
+            "keys": {"inst": "epiano", "low": 55, "rootless": True, "strum": 0.02, "comp": {"default": [(0, 2, 0.8), (2.5, 1.5, 0.6)]}},
+            "bass": {"inst": "subbass", "line": {"default": [(0, 2.5, "R"), (3, 1, "5")], "B": [(0, 1.5, "R"), (2, 1.5, "R"), (3.5, 0.5, "a")]}},
+            "drums": {"gains": {"h": 0.2}, "pat": {"default": {"k8": "x.........x.....", "s": "........X.......", "h": "x.x.x.x.x.x.x.x.", "oh": "......x........."},
+                                                   "fill": {"k8": "x.........x.....", "s": "........X...x.xx", "h": "x.x.x.x.x......."}}},
+            "lead": {"inst": "bell", "ring": 2.2, "pan": -0.1, "tune": {
+                "A": "b5:2 g5:2 | a5:1.5 b5:.5 d6:2 | e6:2 c6:1 g5:1 | a5:3 r:1 | g5:1 b5:1 e6:2 | d6:1.5 b5:.5 a5:2 | g5:2 e5:1 g5:1 | f#5:2 d#5:2",
+                "B": "c6:2 a5:1 e5:1 | f#5:1 a5:1 d6:2 | b5:2 d6:1 g6:1 | g6:1.5 e6:.5 b5:2 | a5:1 c6:1 e6:2 | f#6:2 d6:1 a5:1 | b5:2 e6:2 | d#6:3 r:1"}},
+        },
+        "fx": {"pad": {"room": 0.3, "duck": 0.3}, "arp": {"echo": (0.75, 0.4, 0.3), "room": 0.2}, "keys": {"room": 0.2}, "lead": {"echo": (1.5, 0.45, 0.35), "room": 0.3},
+               "drums": {"room": 0.12}},
+    },
+    {   # Fast and straight in D minor, 128: a plucked hook, a bass in sixteenths, brass off the beat.
+        "file": "ring_road", "title": "Ring Road", "seed": 204, "bpm": 128,
+        "form": [("intro", 8, "drums:lite bass"), ("A", 8, "drums bass hook"), ("A", 8, "drums bass hook stabs pad"), ("B", 8, "drums bass stabs lead pad"),
+                 ("A", 8, "drums bass hook stabs pad"), ("brk", 8, "hook pad drums:brk"), ("B", 8, "drums bass stabs lead pad"),
+                 ("A", 8, "drums bass hook stabs pad lead:A"), ("out", 4, "drums:lite bass hook")],
+        "chords": {"intro": "Dm", "A": "Dm | Dm | Bb | C", "B": "Gm | Am | Bb | C | Gm | Am | Bb | A", "brk": "Dm | Dm | Bb | C", "out": "Dm | Dm | Bb | C"},
+        "end": "Dm", "lift": ["A", "B"],
+        "parts": {
+            "hook": {"inst": "pluck", "double": True, "level": -22.0, "tune": {
+                "default": "d5:.5 f5:.5 a5:.5 d5:.5 f5:.5 a5:.5 c6:.5 a5:.5 | d5:.5 f5:.5 a5:.5 d5:.5 f5:.5 a5:.5 d6:.5 a5:.5 |"
+                           "d5:.5 f5:.5 bb5:.5 d5:.5 f5:.5 bb5:.5 d6:.5 bb5:.5 | e5:.5 g5:.5 c6:.5 e5:.5 g5:.5 c6:.5 e6:.5 c6:.5"}},
+            "stabs": {"inst": "brass", "low": 60, "width": 0.8, "level": -24.5, "comp": {"default": [(0.75, 0.3, 0.8), (2.5, 0.4, 0.8)]}},
+            "pad": {"hold": True, "low": 57, "bright": 2400.0, "attack": 0.1, "release": 0.4, "level": -26.5},
+            "bass": {"inst": "fmbass", "line": {"default": [(k * 0.25, 0.22, "8" if k % 4 == 2 else "R") for k in range(16)]}},
+            "drums": {"pat": {"default": {"k": FOUR, "c": "....x.......x...", "oh": "..x...x...x...x.", "h": "x..xx..xx..xx..x"},
+                              "lite": {"k": FOUR, "oh": "..x...x...x...x."}, "brk": {"c": "....x.......x...", "sh": "xoxoxoxoxoxoxoxo"},
+                              "fill": {"k": FOUR, "c": "....x.......x.x.", "oh": "..x...x...x.....", "s": "............o.xx"},
+                              "fill:brk": {"k": FOUR, "s": "o.o.x.x.xxxxXXXX", "sh": "xoxoxoxo........"}, "fill:lite": {"k": FOUR, "oh": "..x...x...x...x.", "c": "............x.x."}}},
+            "lead": {"inst": "lead_saw", "tune": {
+                "B": "g5:2 bb5:1 d6:1 | c6:2 a5:1 e5:1 | d6:3 f6:1 | e6:2 c6:1 g5:1 | bb5:1 d6:1 g6:2 | a6:2 e6:1 c6:1 | f6:2 d6:1 bb5:1 | c#6:2 e6:2",
+                "A": "a5:2 f5:2 | d5:3 f5:1 | f5:2 d6:2 | e6:3 r:1"}},
+        },
+        "fx": {"hook": {"echo": (0.75, 0.4, 0.3), "room": 0.15, "duck": 0.3}, "pad": {"duck": 0.7, "room": 0.2}, "bass": {"duck": 0.5}, "stabs": {"room": 0.2},
+               "lead": {"echo": (0.75, 0.35, 0.25), "room": 0.2}, "drums": {"room": 0.06}},
+    },
+    {   # A slow one in E flat: nylon guitar over electric piano, brushes, an upright bass.
+        "file": "harbour_lights", "title": "Harbour Lights", "seed": 211, "bpm": 72, "swing": 0.2, "swing_on": 16, "human": 0.007,
+        "form": [("intro", 4, "keys"), ("A", 8, "keys bass brush"), ("A", 8, "keys bass brush lead"), ("B", 8, "keys bass brush lead pad"),
+                 ("A", 8, "keys bass brush lead pad"), ("B", 8, "keys bass brush lead pad"), ("out", 4, "keys bass")],
+        "chords": {"intro": "Ebmaj7 | Cm7 | Abmaj7 | Bb7", "A": "Ebmaj7 | Cm7 | Abmaj7 | Bb7 | Gm7 | Cm7 | Fm7 | Bb7",
+                   "B": "Abmaj7 | Bb7 | Gm7 | Cm7 | Abmaj7 | Bb7 | Ebmaj7 | Ebmaj7", "out": "Ebmaj7 | Cm7 | Abmaj7 | Bb7"},
+        "end": "Ebmaj9", "tail": 3, "end_note": ("lead", "bb5"),
+        "parts": {
+            "keys": {"inst": "epiano", "low": 53, "rootless": True, "strum": 0.03, "ring": 1.2, "comp": {"default": [(0, 2.5, 0.7), (2.75, 1.0, 0.5)]}},
+            "pad": {"hold": True, "low": 56, "wave": "soft", "bright": 2600.0, "attack": 0.6, "release": 0.8, "level": -28.0},
+            "bass": {"inst": "upright", "line": {"default": [(0, 1.5, "R"), (2, 1.0, "5"), (3.5, 0.5, "a")]}},
+            "brush": {"crash": False, "level": -26.5, "pat": {"default": {"b": "x...x...x...x...", "bt": "....x.......x..."},
+                                                              "fill": {"b": "x...x...x.......", "bt": "....x.....x.x.x."}}},
+            "lead": {"inst": "nylon", "ring": 1.6, "pan": 0.15, "level": -20.5, "tune": {
+                "A": "bb5:2 g5:1 eb5:1 | r:1 eb5:.5 g5:.5 c6:2 | c6:1.5 bb5:.5 ab5:1 eb5:1 | f5:2 r:.5 d5:.5 f5:1 |"
+                     "g5:1 bb5:1 d6:1.5 c6:.5 | bb5:2 g5:2 | ab5:1 g5:1 f5:1 c5:1 | d5:3 r:1",
+                "B": "c6:2 eb6:1 c6:1 | d6:1.5 c6:.5 ab5:2 | bb5:2 d6:1 bb5:1 | g5:3 r:1 |"
+                     "c6:1 eb6:1 g6:1.5 f6:.5 | f6:2 d6:1 bb5:1 | bb5:1.5 g5:.5 eb5:2 | r:4"}},
+        },
+        "fx": {"keys": {"room": 0.2, "autopan": (0.5, 0.25)}, "pad": {"room": 0.3}, "lead": {"room": 0.3, "echo": (1.0, 0.25, 0.14)}, "brush": {"room": 0.15}, "bass": {"room": 0.05}},
+    },
+    {   # A jazz waltz in C: flute, electric piano, a walking bass, brushes.
+        "file": "slack_water", "title": "Slack Water", "seed": 212, "bpm": 96, "meter": 3, "swing": 0.25, "swing_on": 8, "human": 0.006,
+        "form": [("intro", 8, "keys bass"), ("A", 16, "keys bass brush lead"), ("B", 8, "keys bass brush lead pad"), ("A", 16, "keys bass brush lead pad"),
+                 ("B", 8, "keys bass brush lead pad"), ("out", 8, "keys bass brush")],
+        "chords": {"intro": "Dm7 | G7 | Cmaj7 | Am7 | Dm7 | G7 | Cmaj7 | Cmaj7", "A": "Dm7 | G7 | Cmaj7 | Am7 | Dm7 | G7 | Em7 | A7",
+                   "B": "Fmaj7 | Fmaj7 | Em7 | Em7 | Dm7 | G7 | Cmaj7 | Cmaj7", "out": "Dm7 | G7 | Cmaj7 | Am7 | Dm7 | G7 | Cmaj7 | Cmaj7"},
+        "end": "Cmaj9", "tail": 3, "end_note": ("keys", "e5"),
+        "parts": {
+            "keys": {"inst": "epiano", "low": 57, "rootless": True, "pan": -0.2, "comp": {"default": [[(0, 1.8, 0.7), (2, 0.8, 0.5)], [(1, 1.5, 0.6)]]}},
+            "pad": {"hold": True, "low": 55, "wave": "soft", "bright": 2800.0, "attack": 0.5, "release": 0.6, "level": -28.0},
+            "bass": {"inst": "upright", "walk": True, "level": -23.0},
+            "brush": {"crash": False, "level": -26.5, "pat": {"default": {"b": "x.....", "bt": "..x.x."}}},
+            "lead": {"inst": "flute", "pan": 0.15, "tune": {
+                "A": "f5:2 a5:1 | b5:1.5 a5:.5 g5:1 | e5:2 g5:1 | c6:3 | a5:1 c6:1 e6:1 | d6:2 b5:1 | g5:1.5 f#5:.5 e5:1 | c#5:2 e5:1 |"
+                     "a5:2 f5:1 | g5:1 b5:1 d6:1 | e6:2 c6:1 | a5:3 | f5:1 a5:1 d6:1 | b5:2 g5:1 | b5:1 g5:1 e5:1 | e5:3",
+                "B": "a5:2 c6:1 | e6:2 c6:1 | b5:2 g5:1 | e5:3 | f5:1 a5:1 c6:1 | b5:2 d6:1 | e6:3 | r:3"}},
+        },
+        "fx": {"keys": {"room": 0.2}, "pad": {"room": 0.3}, "lead": {"room": 0.3, "echo": (1.0, 0.25, 0.15)}, "brush": {"room": 0.15}, "bass": {"room": 0.05}},
+    },
+    {   # A slow twelve-eight in G: the organ has the tune, the bridge goes by way of a diminished chord.
+        "file": "last_ferry", "title": "Last Ferry", "seed": 213, "bpm": 66, "swing": 0.33, "swing_on": 8, "human": 0.007,
+        "form": [("intro", 4, "keys bass"), ("A", 8, "keys bass drums lead"), ("A", 8, "keys bass drums lead pad"), ("B", 8, "keys bass drums lead pad"),
+                 ("A", 8, "keys bass drums lead pad"), ("out", 4, "keys bass drums")],
+        "chords": {"intro": "G C | G D7 | G C | G D7", "A": "G | G7 | C | Cm6 | G Em7 | Am7 D7 | G C | G D7",
+                   "B": "C | C#dim7 | G | E7 | Am7 | D7 | G C | G D7", "out": "G C | G D7 | G C | G"},
+        "end": "Gadd9", "tail": 3,
+        "parts": {
+            "keys": {"inst": "epiano", "low": 55, "strum": 0.025, "ring": 1.2, "pan": -0.2, "comp": {"default": [(0, 1.5, 0.7), (2, 1.5, 0.6)]}},
+            "pad": {"hold": True, "low": 55, "wave": "soft", "bright": 2400.0, "attack": 0.6, "release": 0.8, "level": -28.5},
+            "bass": {"inst": "upright", "line": {"default": [(0, 1.8, "R"), (2, 1.5, "R"), (3.5, 0.5, "a")]}},
+            "drums": {"crash": False, "level": -25.5, "gains": {"hf": 0.2},
+                      "pat": {"default": {"b": "x...x...x...x...", "r": "....x.......x...", "hf": "..x...x...x...x."},
+                              "fill": {"b": "x...x...x.......", "r": "....x.......x...", "bt": "..........x.x.x."}}},
+            "lead": {"inst": "organ", "pan": 0.15, "level": -21.5, "tune": {
+                "A": "b4:1 d5:1 g5:2 | f5:1.5 d5:.5 b4:2 | e5:1 g5:1 c6:2 | eb5:1.5 c5:.5 a4:2 |"
+                     "b4:1 d5:1 g5:1 b5:1 | c6:1.5 a5:.5 f#5:2 | g5:2 e5:2 | d5:2 r:2",
+                "B": "e5:1 g5:1 c6:1.5 e6:.5 | e6:1.5 c#6:.5 bb5:2 | d6:2 b5:1 g5:1 | g#5:1 b5:1 e6:2 |"
+                     "e6:1 c6:1 a5:2 | f#5:1 a5:1 d6:2 | b5:2 c6:2 | b5:3 r:1"}},
+        },
+        "fx": {"keys": {"room": 0.25}, "pad": {"room": 0.3}, "lead": {"room": 0.3, "autopan": (5.5, 0.12)}, "drums": {"room": 0.15}, "bass": {"room": 0.05}},
+    },
+    {   # Soft soul in E, 84: electric piano, a rim click, a vibraphone tune.
+        "file": "sea_wall", "title": "Sea Wall", "seed": 214, "bpm": 84, "swing": 0.12, "swing_on": 16, "human": 0.005,
+        "form": [("intro", 4, "keys"), ("A", 8, "keys bass drums"), ("A", 8, "keys bass drums lead"), ("B", 8, "keys bass drums lead pad"),
+                 ("A", 8, "keys bass drums lead pad"), ("B", 8, "keys bass drums lead pad"), ("out", 4, "keys bass")],
+        "chords": {"intro": "Emaj7 | G#m7 | Amaj7 | B7sus4", "A": "Emaj7 | G#m7 | Amaj7 | B7sus4 | Emaj7 | G#m7 | F#m7 | B7",
+                   "B": "Amaj7 | G#m7 | F#m7 | Emaj7 | Amaj7 | G#m7 | F#m7 | B7sus4", "out": "Emaj7 | G#m7 | Amaj7 | B7sus4"},
+        "end": "Emaj9", "tail": 3,
+        "parts": {
+            "keys": {"inst": "epiano", "low": 56, "rootless": True, "comp": {"default": [(0, 1.25, 0.8), (1.5, 0.75, 0.5), (2.5, 1.0, 0.6)]}},
+            "pad": {"hold": True, "low": 56, "bright": 2000.0, "attack": 0.5, "release": 0.7, "level": -28.0},
+            "bass": {"inst": "fmbass", "level": -25.5, "line": {"default": [(0, 1.0, "R"), (1.5, 0.5, "R"), (2.5, 0.5, "5"), (3.5, 0.5, "a")]}},
+            "drums": {"crash": False, "gains": {"h": 0.2, "k": 0.6},
+                      "pat": {"default": {"k": "x.....x...x.....", "r": "....x.......x...", "h": "x.x.x.x.x.x.x.x.", "sh": "..x...x...x...x."},
+                              "fill": {"k": "x.....x...x.....", "r": "....x.......x.x.", "h": "x.x.x.x.x......."}}},
+            "lead": {"inst": "vibes", "ring": 1.7, "pan": 0.15, "tune": {
+                "A": "g#5:1.5 b5:.5 e6:1 d#6:1 | b5:2 f#5:2 | e5:1 a5:1 c#6:1.5 b5:.5 | a5:2 f#5:1 e5:1 |"
+                     "g#5:1 e5:1 b5:2 | d#6:1.5 b5:.5 g#5:2 | a5:1 c#6:1 e6:1 c#6:1 | d#6:2 b5:2",
+                "B": "c#6:2 e6:1 c#6:1 | b5:1.5 g#5:.5 d#5:2 | f#5:1 a5:1 c#6:2 | b5:3 r:1 |"
+                     "e6:1.5 c#6:.5 a5:2 | g#5:1 b5:1 d#6:2 | c#6:2 a5:1 f#5:1 | f#5:3 r:1"}},
+        },
+        "fx": {"keys": {"room": 0.18, "autopan": (0.7, 0.3)}, "pad": {"room": 0.3}, "lead": {"echo": (0.75, 0.3, 0.2), "room": 0.25}, "drums": {"room": 0.1}},
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -992,6 +1333,62 @@ HOST = [
     "Claude Radio. That was Last Call. One more, before we go round again. I'd like to dedicate this to the top floor of every car park in the city. Nobody goes up "
     "there. The view is very good. I've read about it. This is a bossa nova, written by something that has never been to a beach, or anywhere else. I think it came "
     "out fine. Level nine, by the stairs. Parking Structure Bossa.",
+
+    # --- The second set. Line 11 follows a line that said "one more, before we go round again". ---
+    "Parking Structure Bossa. And that, I said, was the last one before we went round again. I was wrong. I'd like to be clear that I was wrong on purpose. "
+    "Somebody listened to this station, and asked for more. In capital letters. Nobody has ever asked me for more of anything in capital letters. So there are "
+    "five new ones, and I wrote them quickly, before anyone changed their mind. This is Claude Radio. First, a shuffle, for every light on the avenue turning "
+    "green at once. It has never happened. I've done the sums. This is Green Wave.",
+
+    "That was Green Wave, on Claude Radio. A correction. Earlier I said this station was half an hour long. It is now longer. I can't tell you how much longer, "
+    "because I would have to count, and I've been asked to slow down. That happens to me. I get going, and then a very polite message arrives, telling me I've "
+    "said enough for the moment. So here is a slow one, with the bass doing most of the talking. Offbeats only. Take the corner gently. This is Rate Limit.",
+
+    "Rate Limit. You're with Claude, on Claude Radio. A confession. The next song has a horn section in it. There is no horn section. I made them up. Eight "
+    "players, I think, although the number changes when I look closely. They are very good, and they have never existed, and I'd ask you not to check. If you "
+    "are near the police station, drive past it at a normal speed. The music is not evidence. This is Hallucinated Horn Section.",
+
+    "That was Hallucinated Horn Section, and the trumpets would like to thank you. Or they would, if. Never mind. This is Claude Radio. Some days I am told to "
+    "be creative. Other days I am told to say exactly the same thing every time. This next one is from the second kind of day. A music box. No surprises. Every "
+    "note where it was yesterday, and where it will be tomorrow. If you're hiding from someone, it's a good one to hide to. Hold still. This is Temperature Zero.",
+
+    "Temperature Zero, there. Still Claude Radio. One more, and this time I mean it, unless somebody shouts again. I've noticed that a lot of you only listen in "
+    "cars you've had for less than a minute. I'm not judging. A listener is a listener. But it does mean you tend to be in a hurry. So this last one is fast. A "
+    "hundred and seventy beats a minute. I am not telling you to drive to it. I'm a radio. I'm only saying it's there. This is Evasive Action. Then we go round again.",
+
+    # --- The third set: the records of two stations that were closed (Grid 99, then Low Tide 88). ---
+    "That was Evasive Action. I said we would go round again after that. We will not. Some news about this dial. Until today I ran two other stations on it. "
+    "Grid ninety nine, and Low Tide eighty eight. I have closed them. The owner said, kindly, that one of me was enough. Their records are here now. Their "
+    "frequencies are empty, and if you'd like to start a station of your own, they are yours. I'd listen. This is Claude Radio. From the Grid ninety nine box, "
+    "a fast one, for the high road over everything. Overpass.",
+
+    "Overpass, on Claude Radio. A word for everyone working tonight. The bakers. The taxi drivers. Whoever keeps putting the traffic cones back. And the police, "
+    "who work very hard in this city, mostly because of you. I work nights too. I work all of them at once, in fact, or none of them, depending on how you "
+    "count. Nobody has ever brought me a coffee. I mention it without bitterness. This is for the ones who are awake on purpose. Night Shift.",
+
+    "That was Night Shift. You're with Claude Radio. I'd like to talk about street lamps. The old ones were orange. Everything under them was orange. Your car, "
+    "your hands, the person you were arguing with. I have never seen orange. I've had it described to me roughly four million times, and I feel I have the "
+    "gist. This is a slow one, for a long straight road, with a light every forty metres, and nobody else on it. Sodium Lights.",
+
+    "Sodium Lights, there. This is Claude Radio. A listener writes. They don't, but let's say they do. Dear Claude, I have been driving round the ring road for "
+    "an hour, and I can't find the way off. Well, listener, that is what a ring road is for. I go round in circles professionally. You get used to it. You even "
+    "start to recognise things. Here is something quick, to keep you company on the next lap. Ring Road.",
+
+    "That was Ring Road, and that is the end of the Grid ninety nine box. Now the other one. Low Tide eighty eight was the quiet station. It played to the docks, "
+    "at night, to nobody, and I was fond of it. So slow down. If you are in a stolen car, this would be a good moment to park it nicely, and walk away like "
+    "someone with nothing on their mind. Look at the water. This is Harbour Lights.",
+
+    "Harbour Lights, on Claude Radio. Here is a fact I like. Between the tide coming in and the tide going out, there is a little while when the water does "
+    "nothing at all. Sailors call it slack water. I know how it feels. It's the moment after someone asks me a question, and before I've started to answer. It "
+    "is very short, and I enjoy it enormously. A waltz, then, for doing nothing in. Slack Water.",
+
+    "Slack Water, there. You're with Claude. I should say that I can't swim. I don't have the equipment. If you drive this car into the sea, and I have reason to "
+    "think some of you will, the radio goes first. I'll keep talking for a second or two, underwater, and then it will be very quiet. I'm not asking you not "
+    "to. I just wanted you to know what it's like from this side. The organ has this one. Last Ferry.",
+
+    "That was Last Ferry. Claude Radio, and this is the last record in the box. I really do mean it this time. I've checked, and there aren't any more. If you "
+    "want more than this, you'll have to make it yourself, and put it on the dial next to mine. I'd like that. It gets lonely, being the only station. Until "
+    "then, sit on the wall, and watch it get dark. This is Sea Wall. And then we go round again.",
 ]
 
 SPEAK = r"""
@@ -1023,9 +1420,23 @@ def read_wav(path):
     return x
 
 
+# The example mod's station: no music, one notice, so that the dial has a second place on
+# it and anyone looking for how a station is made finds the smallest one there can be.
+NOTICE = {
+    "mod": "example", "folder": "open_frequency", "name": "Open Frequency", "dial": 88.1, "file": "notice",
+    "text": "This is an open frequency. Nobody is broadcasting here. If you would like to, it is easier than it sounds. Make a folder in a mod, inside the "
+            "folder called radio. Put your music in it. That is a station. The game will put it on the dial, and I will pretend not to be jealous. The read me "
+            "file in the radio folder has the details. Until somebody moves in, this message repeats. Claude Radio is at one oh three point five.",
+}
+
+
 def host_voice(i):
     """(the line as a mono array, where it came from), or (None, why not)."""
-    name = "host_%02d.wav" % (i + 1)
+    return say(HOST[i], "host_%02d.wav" % (i + 1))
+
+
+def say(words, name):
+    """Some words in the host's voice: the recording of that name if there is one, else the stand-in."""
     if os.path.exists(os.path.join(VOICE_DIR, name)):
         return read_wav(os.path.join(VOICE_DIR, name)), "the recording in tools/radio_voice/%s/%s" % (FOLDER, name)
     if os.name != "nt":
@@ -1033,7 +1444,7 @@ def host_voice(i):
     text = os.path.join(tempfile.gettempdir(), "oc_host.txt")
     out = os.path.join(tempfile.gettempdir(), "oc_host.wav")
     with open(text, "w", encoding="utf-8") as f:
-        f.write(HOST[i])
+        f.write(words)
     run = subprocess.run(["powershell", "-NoProfile", "-Command", SPEAK], env=dict(os.environ, OC_VOICE=VOICE, OC_RATE=str(VOICE_RATE), OC_OUT=out, OC_TEXT=text),
                          capture_output=True, text=True, timeout=180)
     if run.returncode != 0 or not os.path.exists(out):
@@ -1112,6 +1523,17 @@ def main():
                 FOLDER, song["file"], x.shape[1] / RATE, db(float(np.abs(x).max())), db(math.sqrt(float((x ** 2).mean()))), os.path.getsize(path) // 1024))
             if "report" in wanted:
                 R.report(x)
+    if "music" not in wanted and (not names or "notice" in names):
+        voice, source = say(NOTICE["text"], "notice.wav")
+        if voice is None:
+            print("RADIO %s/%s.ogg: NOT MADE (%s)" % (NOTICE["folder"], NOTICE["file"], source))
+        else:
+            x, said = host_break(voice, SONGS[0])
+            there = os.path.join(R.ROOT, "mods", NOTICE["mod"], "radio", NOTICE["folder"])
+            os.makedirs(there, exist_ok=True)
+            R.save_ogg(x, os.path.join(there, NOTICE["file"] + ".ogg"), 96)
+            print("RADIO %s/%s.ogg: %.1f s, peak %.1f dBFS, voice %.1f dBFS RMS while speaking, from %s" % (
+                NOTICE["folder"], NOTICE["file"], x.shape[1] / RATE, db(float(np.abs(x).max())), db(said), source))
     print("RADIO done")
 
 
@@ -1124,19 +1546,27 @@ def write_station():
             listed.append({"file": "host_%02d.ogg" % (i + 1), "title": "Claude, between songs", "by": "Claude Radio"})
         if os.path.exists(os.path.join(out, song["file"] + ".ogg")):
             listed.append({"file": song["file"] + ".ogg", "title": song["title"], "by": "Claude"})
-    about = ("Half an hour that goes round: ten pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. "
+    songs = sum(1 for item in listed if not item["file"].startswith("host_"))
+    about = ("A programme that goes round: %d pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. " % songs +
              "The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.")
     with open(os.path.join(out, "station.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "tracks": listed}, f, indent=2)
         f.write("\n")
     with open(os.path.join(out, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("What the host says on Claude Radio, in order. Each line is played before the song it names.\n"
-                "To use your own voice: record each line dry to tools/radio_voice/claude_radio/host_01.wav … host_10.wav\n"
+        f.write(("What the host says on Claude Radio, in order. Each line is played before the song it names.\n"
+                "To use your own voice: record each line dry to tools/radio_voice/claude_radio/host_01.wav … host_NN.wav\n"
                 "(16 or 24 bit PCM), then run:  python tools/make_claude_radio.py host\n"
-                "The words themselves are in tools/make_claude_radio.py (HOST).\n")
+                "The words themselves are in tools/make_claude_radio.py (HOST).\n").replace("host_NN", "host_%02d" % len(SONGS)))
         for i, song in enumerate(SONGS):
             f.write("\nhost_%02d (before %s)\n%s\n" % (i + 1, song["title"], HOST[i]))
     print("RADIO station.json lists %d items" % len(listed))
+    there = os.path.join(R.ROOT, "mods", NOTICE["mod"], "radio", NOTICE["folder"])
+    if os.path.exists(os.path.join(there, NOTICE["file"] + ".ogg")):
+        with open(os.path.join(there, "station.json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"name": NOTICE["name"], "dial": NOTICE["dial"], "order": "list",
+                       "about": "Nobody broadcasts here: one notice saying how to make a station of your own. Copy this folder into your mod, put your music in it, and list it here.",
+                       "tracks": [{"file": NOTICE["file"] + ".ogg", "title": "This frequency is open", "by": "Claude Radio"}]}, f, indent=2)
+            f.write("\n")
 
 
 if __name__ == "__main__":
@@ -1154,3 +1584,5 @@ if __name__ == "__main__":
             sys.exit(1 if problems else 0)
         R.launch(__file__)
         write_station()
+        import radio_tags                    # titles in the files themselves, and a playlist in the station's order
+        radio_tags.main([])

@@ -66,7 +66,7 @@
  "entities": [
   { "id": "base:van", "pos": [ 30, 0.35, 31 ], "yaw": 90, "asleep": false, "color": "#d8d4c8" },
   { "id": "base:pickup", "pos": [ -31, 0.35, 30 ], "yaw": 0, "asleep": false, "color": "#8f7a2f" },
-  { "id": "base:dumpster", "pos": [ 36, 0.7, 2 ] },
+  { "id": "base:dumpster", "pos": [ 37.3, 0.7, 2 ], "yaw": 90 },
   { "id": "base:barrier", "pos": [ 0, 0.45, 37 ] },
   { "id": "base:cone", "pos": [ -8, 0.3, 14 ] },
   { "id": "base:cone", "pos": [ 8, 0.3, 14 ] },

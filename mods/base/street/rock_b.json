@@ -1,0 +1,8 @@
+{
+  "name": "A rock",
+  "model": "models/rock_b.glb",
+  "share": 0,
+  "tinted": ["rock"],
+  "tints": ["#8a8a82", "#77776f", "#9a968a", "#6e7068"],
+  "solid": [ {"size": [1.2, 0.7, 1.0], "pos": [0, 0.3, 0]} ]
+}

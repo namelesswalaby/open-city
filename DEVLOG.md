@@ -5354,7 +5354,7 @@ iteration 76 was slow and failed. A new chat, opened in this folder, did this.
 **Backlog**: unchanged in order. -4 continues: the long frame, walaby's verdict on the
 scene in the editor, build and fresh-copy, then the other blocks.
 
-**Added 13:45, correcting the long-frame finding above.** Ten more two-copy runs (10 of 10
+**Added at about 13:36 (the 13:45 first written here was not read from the clock), correcting the long-frame finding above.** Ten more two-copy runs (10 of 10
 passed), alternating the station's pieces drawn and hidden: drawn 342, 381, 174, 167, 318
 ms; hidden 344, 159, 324, 159, 181 ms. The frame comes in two sizes, about 165 ms (at 4.0
 s) and about 335 ms (at 4.2 s, with a 70 to 97 ms frame at 5.3 s), and which one a run
@@ -5363,6 +5363,1737 @@ the single data-file run at 161 ms above proved nothing: the scene runs hit 167 
 too. Not known: what picks the slow kind. The morning's 11 runs were all the fast kind;
 the editor was open with the station scene during these. Owed: a round with the editor
 closed, and the same alternation with the data file.
+
+## Iteration 79 (2026-12-04 13:52): the station becomes a station and jail, and the build carries it
+
+walaby, on the station's inside: "maybe we should study some police stations first? a lot
+of county seats will have combination jails and police stations", then "Yes, build it" to
+the layout I described. That layout is the general pattern of a small county station and
+jail as I know it. **No real floor plans were looked up**, and no real building is copied.
+
+**What changed**
+
+- `art/police_station.py`: the block's ground floor is now rooms (3.3 m ceiling); the two
+  floors above stay solid. West of a barred gate, the police side: squad room, two
+  interview rooms, records behind the front desk, lockers, evidence, armoury, dispatch, a
+  back hall from the yard door. East of it, the jail: visitation split by glass, booking
+  with a property room and two holding cells, a control room with a window onto the day
+  room, a kitchen, the day room and five cells. A corridor runs the length between them.
+  The lobby lost its two cells and gained a walled front desk. The garage has a door into
+  booking, so it serves as the sally port. Station 3,168 -> 7,428 triangles, garage 444 -> 492.
+- `mods/base/blocks/police_station.tscn`: 98 -> 207 nodes. Furniture for every room (115
+  things, was 33), 26 room lamps (was 6), and an exercise yard east of the block made of
+  four lengths of the yard wall scaled to 3.5 m. The scene was rewritten by a throwaway
+  script, not by hand in the editor; the copy from before is not kept in the project.
+- `tools/build.ps1`: the models that block scenes name go into the pack (the scene stays
+  a loose file). `core/mod_loader.gd`: a build no longer looks for mods inside its own
+  pack. That was needed: with a `mods/` folder in the pack the base game loaded twice
+  ("3 loaded" where 2 were there).
+- The load check's count is now 323 `DUMP` lines, not 241 (the station is near the start
+  and has 82 more things). `CLAUDE.md` says so. Neither stricter nor looser.
+
+**Verified**
+
+- `--blockscene`: PASS with no window, in a window, and on the built copy. Its lines
+  through walls and doors went from 11 to 24 (corridor end to end, the jail gate's wall,
+  cell bars and gateways, holding cells, the door from the garage through both walls, the
+  yard door, the back door, the solid floors above); the player is stood in 5 places (was
+  3); lamps 26 on, 0 off. These checks changed because the building changed: the four old
+  lines about the lobby's cells are gone with the cells. Stricter overall.
+- **Not shown able to fail this time**: the new lines passed on the first run and I did
+  not break the model to see one fail. Owed.
+- Two-copy test: 3 of 3, host and guest print the same `SYNC block scenes ... 51 pieces`.
+- `tools/build.ps1 -Zip`: RESULT: PASS. The build starts with and without a window (323
+  objects, 0 errors), the two-copy test passes on it (163 checks), a guest from the
+  project joins a host from the build with the same mods, and a dropped-in mod loads.
+  64 MB zipped at `.test/build/OpenCity-windows.zip`.
+- 18 pictures in `.test/blockscene/`; I looked at 12 (lobby, desk, squad room, corridor,
+  day room by day and night, a cell, booking, visitation, exercise yard, two outside).
+
+**Not verified, and what is wrong**
+
+- Nobody has walked through it by hand. The pictures show rooms, not whether a door is
+  awkward to get through or furniture is in the way.
+- A guest walking in, in a window. Police, traffic and pedestrians with the new building.
+- Bringing the station's block to life now takes 73 ms on the host with no window (24 ms
+  routes, 49 ms for its 115 things), which is a long frame of its own. Before, 30 ms.
+- In the two-copy test the host's long frame at 4.2 s was the slow kind in all 3 runs
+  (325 to 334 ms, and 75 to 93 ms at 5.3 s). Still not explained; see the correction
+  under iteration 78. With the station heavier it may now always be the slow kind.
+- No door opens, shuts or locks; cell gates stand open; nobody is held. The armoury and
+  evidence room hold lockers and crates, no weapons. The exercise yard's wall is the lot
+  wall stretched, and its ground is not levelled with the building's.
+- The ground-floor windows are panes outside a blank wall. Lamps have no shadows, so
+  light shows through walls. The upper floors are solid.
+- The time on the correction under iteration 78 ("Added 13:45") was not read from the
+  clock; it was written at about 13:36. Corrected there.
+- `tools/fresh.ps1` and `tools/preview.gd` are still as they were (owed from 78).
+
+**Backlog**: unchanged in order. Under -4: walaby's verdict on the jail, the long frame,
+show the new checks can fail, fresh-copy and preview tools, then the other blocks. The
+jail mechanic (arrest, being held, doors that lock) is the natural next use of this.
+
+## Iteration 80 (2026-12-04 15:03): the station's checks are shown to fail, and a fresh copy needs importing
+
+walaby said "ok go ahead" after the build; I took it as the owed testing work from 78 and
+79, not as a go to convert other blocks. No game code changed: `tools/` and docs only.
+
+**Showing the checks can fail.** The station's scene was broken on purpose four times
+(the good file kept outside the project and put back after each run, compared byte for
+byte), and `--blockscene` run on each:
+
+- A: station moved 3 m east, a room lamp and a patrol car removed: FAIL (5).
+- B: station moved 3 m south, one cell's bunk moved 1 m: FAIL (3).
+- C: station sunk 2 m, garage moved 2 m south: FAIL (4).
+- D: station moved 30 m west, garage moved away: FAIL (4).
+
+Between them: the count of lamps (25 of 26), the lamps' switch, the station's place, the
+level ground (2.00 m and 1.33 m off), the things list (3 cars for 4), the bunk and the
+window glass all failed when they should. Of the 24 lines through walls and doors, 20 were
+seen to fail in at least one run. **Not seen to fail**: the opening over the front desk,
+a holding cell's gateway, the garage's side of the door into booking, and a garage bay
+(all four are "this is open" lines; none of my four breaks put a wall across them).
+Not broken at all: "read from the scene", "read twice the same", and the timing line.
+
+**What breaking it found.**
+
+- The check "the player stands inside" passed in runs A and B with the building 3 m from
+  where the player was put. The levelled ground holds a player up with no building there,
+  so it proved nothing about being indoors. It now also needs that building's ceiling over
+  the player's head. Stricter. With the change: passes on the good scene, fails in D (4 of
+  5 spots have no ceiling) and in C (the player falls 3.8 m into the sunk building).
+- The things line printed "4 patrol cars" as fixed words even when the scene held 3. It
+  now prints the count.
+- The lines through the station are measured from the station's own floor, so sinking the
+  building (C) moves them with it and they pass. That is as meant (check 3 catches the
+  height) but worth knowing.
+
+**A fresh copy.** `tools/fresh.ps1` as it was: FAIL (3). A copy Godot has never imported
+starts, but cannot build the station: 68 errors (`Failed loading resource` for the three
+models), the block comes out with 26 pieces, not 51, and two checks of the two-copy test
+fail. Blocks from data files never needed importing; a block scene does. This is how a
+clone would arrive for anyone who runs a test before opening the editor.
+
+- `tools/fresh.ps1` now has Godot import the copy first (`--headless --import`, what
+  opening the editor once does) and says how many models came out. After: RESULT: PASS
+  (42 of 42 models imported, 323 objects with and without a window, 0 errors, two-copy
+  163 checks, previews 4 of 4). This check got **looser** in one way: it no longer shows
+  that a copy runs with nothing imported, because that is no longer true.
+- `CONTRIBUTING.md` says so: open the editor once, or run the import, before the first
+  test run. The README's own steps (open in the editor, press F5) already import.
+- Not done: the game does not say this plainly itself. A never-imported copy prints
+  Godot's 68 errors, not one line saying "import the project first".
+
+**The preview tool.** `tools/preview.gd` skips a block that is a real scene, says which
+scene to open, and deletes that block's old snapshot (`preview/blocks/police_station.scn`
+was a picture of the station before it had a jail, and is gone). Run on `police_station`
+and `park`: PASS, one made, one skipped. `preview/blocks/park.scn` was written again by
+that run. `preview.ps1` over every block was not rerun.
+
+**Verified**: load check 323 `DUMP` lines, 0 errors. `--blockscene` PASS on the good scene
+with the stricter check (no window). The scene file is back as it was (byte compare).
+
+**Not verified**: `--blockscene` in a window and on the built copy with the stricter
+check; the build in `.test/build/` is from 13:52 and was not rebuilt (nothing in it
+changed). Still open from 79: the long start frame, a guest walking in, a hand
+walk-through, walaby's verdict on the jail.
+
+**Backlog**: unchanged in order. Under -4 now: walaby's verdict on the jail, the long
+frame, one plain line when the project was never imported, then the other blocks.
+
+## Iteration 81 (2026-12-04 15:19): one plain line when the project was never imported (not run yet)
+
+Written while walaby was playing the build, so nothing was started: **edited only, no
+parse check, no load check, no test**. All owed.
+
+- `core/block_scene.gd`: before reading a block scene, `_not_imported()` looks up each
+  model the scene names, reads the model's `.import` file and checks that the imported
+  copy it points at exists. If any is missing it prints one `IMPORT NEEDED:` line, once,
+  naming the scene and the models and saying what to do (open the editor once, or run
+  `godot --headless --path . --import`). It then reads the scene as before, so Godot's
+  own errors still follow. It does nothing in a build, whose models are in the pack.
+- It is a `print`, not an error, so no test's count of errors changes.
+
+**Owed before this can be trusted**: the load check (323, no errors, and no
+`IMPORT NEEDED` line on this imported project); a never-imported copy (`.test/fresh/`
+made without its import step) must print the line once; the build must not print it.
+
+**Backlog**: unchanged. Under -4: walaby's verdict on the jail, the checks owed above,
+the long frame, then the other blocks.
+
+## Iteration 82 (2026-12-04 15:33): more Claude Radio, tags and playlists, and 81's checks paid
+
+walaby played the build and said "OMG CLAUDE RADIO IS SO GOOD WE NEED MORE". So: more.
+
+**Five more songs and five more lines from the host** (`tools/make_claude_radio.py`,
+`SONGS` and `HOST`), each a kind the station did not have:
+
+- Green Wave: a twelve-bar shuffle in G. Brass head, organ, walking bass, two solos. 133 s.
+- Rate Limit: dub in A minor at 78. One drop, organ on the offbeats, the bass has a
+  written tune (a bass can now be a `tune` part; nothing in the band had to change). 182 s.
+- Hallucinated Horn Section: afro-funk on a two-chord vamp, clavinet and congas. 165 s.
+- Temperature Zero: a music box in C with no swing and no looseness, on purpose. 142 s.
+- Evasive Action: 170 to the minute, broken drums, sub bass, a slow flute over it. 116 s.
+
+The host's first new line owns up to the old tenth line having said "one more, before we
+go round again", so the first ten lines were not made again. The station is now 15 songs
+and 15 lines, 46.0 minutes round. All levelled as before (-16.0 dBFS RMS, peaks -1.0 to
+-1.3; the voice -17.0 while speaking). The tunes pass the tool's own lint against their
+chords. **I have not heard any of it.**
+
+**Tags and playlists** (he asked for an order that loads easily in a player):
+`tools/radio_tags.py`, new, needs only Python. For every station it writes title, artist,
+album (the station) and track number into each `.ogg` from `station.json`, and a
+`<station>.m3u8` playlist in the station's order. It rewrites the file's comment packet
+and none of the sound. 36 files tagged across the three stations. `make_claude_radio.py`
+runs it after writing the station.
+
+**The check that changed**: "a station can talk between its songs" allowed Claude Radio
+25 to 35 minutes; now 25 to 60. **Looser**, because the station is longer.
+
+**Verified**
+
+- Two-copy test: PASS twice (after the songs, and again after tagging): "Claude Radio is
+  15 songs and 15 lines from its host, taking turns, 46.0 minutes round (the lines run 30
+  to 44 s)"; 3 stations, 36 tracks read. Load check 323, 0 errors, both times.
+- The tag writer, on copies first: every page's checksum right afterwards, pages numbered
+  in order, the sound's bytes and the setup packet identical before and after, a second
+  run changes nothing, and Godot loads the tagged file at the same length (133.4 s).
+- `tools/build.ps1 -Zip` after the songs: RESULT: PASS (163 checks on the build, 30 sound
+  files in its Claude Radio folder, 74 MB zipped). A second build, to carry the tags and
+  playlists, was started as this was written; its result is not in this entry.
+  **Added 15:37, read from the clock: that second build said RESULT: FAIL (1).** Seven of
+  its steps passed (the two-copy test on the build among them, 163 checks) and the build
+  carries the tags and playlists. The step that failed: "a guest run from the project
+  joins a host run from the build": the guest printed `MODCHECK ok` and then listed 0
+  objects, where it should list 323. I repeated that one step by hand three times straight
+  after: 323 objects each time. **Not explained.** The step gives the guest 9 s in the
+  game before the host leaves at 14 s, and the guest's log stops right after it joined, so
+  my guess is that the guest was slow to get going that once (the editor was open and 36
+  sound files had just changed under it), but I did not measure it and a rerun that
+  passes explains nothing. The step was not loosened. If it fails again, time the guest.
+- **Iteration 81's owed checks**: the `IMPORT NEEDED` line prints once on a never-imported
+  copy, naming the scene and its three models (Godot's 68 errors still follow it), and
+  does not print on this project. The build passes with that code in it.
+- The host's long frame at 4.2 s: 160 ms in one run today and 322 ms in the next. So it is
+  still of two kinds with the heavier station, not always the slow one as 79 guessed.
+
+**Not verified**
+
+- Nobody has listened to the new songs or lines but walaby, if he has by now. Whether a
+  bass tune sits right at -19.5, whether the dub echo is too much: his ears.
+- The playlists were not opened in VLC by me; the tags were read back by this tool and
+  by nothing else.
+- The new lines use the same stand-in voice (this PC's speech voice), so the open
+  question about shipping it now covers 15 lines, not 10. It matters more if the station
+  is used to promote the game, as he suggested.
+- No windowed run; the radio was not heard from a car today.
+
+**Backlog**: unchanged in order. Added under "Questions for walaby": whether Grid 99 and
+Low Tide (which he called cheesy next to this) should be rewritten the same way.
+
+## Iteration 83 (2026-12-04 16:00): the clean picture by default, and the two older stations written out
+
+Two things walaby asked for this afternoon. Both are quoted under "walaby's direction".
+
+**1. Graphics, step 1 of 3: the clean picture is how the game ships.** He meant
+old-console *models* shown with modern means, not an old-console *picture*. So:
+
+- `mods/base/rules/retro_look.json`: default `true` -> `false`. With it off there is no
+  cut to 240 lines, no cut to 32 shades, no dot pattern (the "screen door" he saw), no
+  wobbling corners. The rule and its four companions are still there to switch on.
+- `project.godot`: `anti_aliasing/quality/msaa_3d=2` (4x), so edges are smooth. This is a
+  project setting, not a rule: it is the same for everyone and cannot be changed in play.
+- The models, colours, haze and distances are untouched.
+- Before and after, same camera: `.test/look/before_retro.png`, `.test/look/after_clean.png`.
+  The dots are gone and the road lines and lamp posts are clean lines. What the clean
+  picture shows up is the haze: it closes a few blocks out. That is step 2.
+
+Checks that changed, and how:
+
+- `core/main.gd`, was "retro rules set, coarsen and switch off the corner wobble": it
+  assumed the look was on at the start. Now it first asserts the game ships with it off
+  (rule off, corners snapping to 0 lines), then switches it on and tests the same three
+  numbers as before, and leaves it off. **Stricter** (one more thing asserted).
+  **Shown to fail**: with the default put back to `true` the test said `CHECK FAIL: the
+  game ships with the clean picture (retro look on, corners snapping to 240 lines)` and
+  RESULT: FAIL; put right again (byte compare) it passes.
+- `tools/playtest.gd`: after its retro pictures it now leaves the look off, as shipped,
+  where it used to leave it on. Its three checks of the retro look itself are unchanged
+  and pass (dots 0.9995 against 0.47, 230 colours against 1652, speckle 0.55/0.31/0.08).
+
+**Not done, said plainly:** steps 2 and 3. Real buildings are still built only within
+240 m and the haze still closes at 235 m; the population is what it was. The cost of 4x
+smoothing was not measured (no frame times taken with and without). No setting on
+screen for the smoothing. The dither and line rules now do nothing unless "Retro look"
+is switched on, and the rules menu does not say so.
+
+**2. Grid 99 and Low Tide 88 are written songs now** ("Yes, rewrite them").
+`tools/make_station_songs.py`, new: four songs a station as tables, played by the Claude
+Radio band (`make_claude_radio.render`), no host.
+
+- Grid 99 (9.2 minutes, was 2.8): Overpass, Night Shift, Sodium Lights, Ring Road.
+- Low Tide 88 (9.7 minutes, was 2.9): Harbour Lights, Slack Water, Last Ferry, Sea Wall.
+- All at -16.0 dBFS RMS, peaks -1.0 to -1.4. Tagged and with playlists
+  (`tools/radio_tags.py`). The tunes pass the lint against their chords.
+- Grid 99's old "Green Wave" file is gone (Claude Radio has a song of that name now);
+  the tool takes away sound files a station no longer lists.
+- `tools/make_radio.py` no longer writes the stations unless run with `formula` (it would
+  put the old loops back over the songs). It is still the workshop the other two borrow.
+- My first run of the new tool made nothing: an edit of mine had broken a line in
+  `make_radio.py`. Found from the error, fixed, run again.
+- While writing them I caught myself twice writing a tune that was an earlier one moved
+  to another key (Evasive Action's into Overpass, the bossa's into Harbour Lights) and
+  wrote those again from scratch. There may be others I did not catch: the lint checks
+  notes against chords, not one song against another.
+
+**Verified**
+
+- Load check: 323, 0 errors, after each change.
+- Two-copy test: PASS after the stations ("3 stations, 38 tracks, 3895 s of music") and
+  PASS after the look. Host's long start frame 171 ms and 165 ms in these two runs.
+- `--playtest` in a window: PASS, 105 lines ok.
+- `--blockscene` in a window with the clean look: PASS, 18 pictures. This also pays the
+  "stricter player-indoors check in a window" owed from iteration 80.
+- `tools/build.ps1 -Zip`: RESULT: PASS twice (after the stations; after the look). The
+  guest-joins-the-build step that failed once in 82 passed both times. 83 MB zipped.
+  The build's `retro_look.json` says `false`.
+
+**Not verified**
+
+- Nobody has heard the eight new songs but walaby, if he has. I have not.
+- The clean look was seen in two still pictures, not in motion, not at night by me, and
+  not on his screen.
+- A guest's picture: the rule is the host's and is sent to guests as every rule is, but
+  no guest picture was taken.
+- `tools/fresh.ps1` and `tools/preview.ps1` were not rerun after today's later changes.
+
+**Backlog**: graphics steps 2 (see further: build real buildings further out, push the
+haze back, measure at each step) and 3 (more people and cars: cheap far-off ones) now
+come first, by his word. Then as before: his verdict on the jail, the other blocks as
+scenes, the mechanics.
+
+## Iteration 84 (2026-12-04 16:39): one radio station again, see 800 m, and the real screen door
+
+Three things: a correction from walaby about the radio, graphics step 2, and a fault found
+while looking at the pictures for it.
+
+**1. All the game's own music is on one station** (walaby: "youve made three different
+radio stations now, thats not what I intended. can we put all of your music on one radio
+station? I want to allow other to make their own radio stations if they want").
+
+- Grid 99 and Low Tide 88 are closed. Their eight songs (Overpass, Night Shift, Sodium
+  Lights, Ring Road, Harbour Lights, Slack Water, Last Ferry, Sea Wall) are the third set
+  on Claude Radio, as tables in `tools/make_claude_radio.py` like the rest. The sound
+  files were moved, not rendered again. `tools/make_station_songs.py` is deleted;
+  `mods/base/radio/grid_99/` and `low_tide/` are gone.
+- Eight new lines from the host (16 to 23), one before each. Line 16 says the two
+  stations were closed and that their frequencies are free for anybody's own station.
+- Claude Radio is now 23 songs and 23 lines, 46 items, 69.7 minutes round (was 15 and 15,
+  about 45 minutes). Tags and `claude_radio.m3u8` rewritten for the new order.
+- **A second station, in the example mod** (told to walaby first; he said "yeah thats
+  fine"): `mods/example/radio/open_frequency/` (Open Frequency, 88.1). No music: one
+  35-second notice in the host's voice saying nobody broadcasts here and how to make a
+  station. It is there so the dial has a second place on it without the base game owning
+  it, so the tests that need two stations still have two, and as the smallest station
+  there can be for someone to copy. The same tool writes it (`... make_claude_radio.py
+  notice`).
+- `tools/radio_tags.py` now covers every mod's `radio/` folder, not only the base game's.
+- `mods/base/radio/README.md` says one station comes with the game and the rest of the
+  dial is the reader's.
+- **A check got looser**: Claude Radio's length limit in `core/main.gd` was "under 60
+  minutes", now "under 90", because the station is 69.7. The other radio checks are
+  unchanged and now run against one real station and the example one.
+
+**2. Graphics step 2: see further** ("Yes, step 2").
+
+- New rule `base:view_distance` ("View distance", `mods/base/rules/view_distance.json`):
+  how far real buildings are built round each player, 160 to 1200 m, **default 800**
+  (it was a fixed 240). The haze goes with it (starts at a quarter of the distance, closes
+  5 m short of it). Beyond it the far view's boxes stand as before. In `core/city.gd`
+  the two distances are variables now (`shell_within`, `shell_beyond`) set by
+  `set_view_distance()`. The host sets the rule; a guest cannot choose its own yet.
+- Measured in a window on this machine, standing then driving across the city, before
+  choosing the default:
+
+  | view | blocks built | fps standing | fps driving | worst 1% frame | graphics memory |
+  |---|---|---|---|---|---|
+  | 240 m | 33 | 502 | 425 | 6.4 ms | 702 MB |
+  | 500 m | 98 | 446 | 361 | 8.8 ms | 752 MB |
+  | 800 m | 211 (251 driving) | 377 | 308 | 10.0 ms | 819 MB |
+
+  So seeing more than three times as far costs about a quarter of the frame rate here,
+  and leaves a great deal over. **Only this machine was measured.** A weak machine can
+  turn the rule down; that is what it is for.
+- **Two checks got looser, and both now print their numbers**:
+  - `core/main.gd`, "only the nearby ones loaded": was "fewer than 70 blocks built". It
+    failed at 800 m (193 built), which is the check doing its job. It now allows 70 at
+    240 m, growing as the square of the view distance, and never half the city: 602 at
+    800 m (230 built when it ran).
+  - `tools/travel.gd`: was "at most 40 blocks standing at once". Now 40 at 240 m, growing
+    the same way, plus a tenth: 379 at 800 m (251 at most on the drive).
+  Shown to fail: the old limit in `main.gd` failed on the first run at 800 m; the limit
+  in `travel.gd`, halved once by hand, gave `TRAVEL: FAIL` (251 against 190) and was put
+  back.
+
+**3. The screen door was real, and was not the retro look.** Enlarging a picture taken
+for step 2 showed speckle on the glass of some painted-on windows, dot by dot: a screen
+door, with the clean picture on. Cause: in the buildings' shader (`core/building_detail.gd`)
+each wall carries one number that picks its windows' shades; it is the same at the four
+corners, but what reaches each dot is worked out from them and can be off in its last
+digits, and the hash it feeds turned that into noise. The number is now rounded before
+use. Seen before and after in the same view (`.test/look/v800/play_look_plain.png` and
+`.test/look/v800b/play_look_plain.png`): six windows, five speckled before, none after.
+This may be what walaby meant by "still a screen door effect"; it has been in the game
+since the facades were made, under the retro dots where it could not be told apart.
+
+**Verified**
+
+- Load check after each script change: 323 `DUMP` lines, 0 errors (three times).
+- `tools/test.ps1`: first run RESULT: FAIL, one check, the block limit above, explained
+  and changed; second run RESULT: PASS, 163 checks ok, host and guest agree, 0 stalls.
+  The radio lines in it: 2 stations, 47 tracks; Claude Radio 23 and 23 taking turns, lines
+  30 to 44 s; a guest's car radio retuned to the example station and its clock within
+  2 ms of the host's.
+- `--playtest` in a window: PASS at 240 m and at 800 m, and again after the window fix.
+- `--travel=cross` in a window at 800 m: PASS. 2.45 km in 2.6 minutes, 251 blocks at
+  most, 432 loads, average 325 fps, worst 1 in 100 frames 9.7 ms, longest frame 60.3 ms
+  (10 frames over 25 ms, 3 over 40 ms), slowest city step 9.6 ms.
+- `tools/build.ps1 -Zip`: RESULT: PASS, 163 checks on the build, guest joins the build
+  with the same mods, 85 MB zipped (was 83).
+- `python tools/radio_tags.py`: PASS, 2 stations, 47 files.
+
+**Not verified**
+
+- The longest frame on the drive, 60.3 ms, is longer than I would like and I did not
+  compare it with the same drive at 240 m in this iteration (the earlier measuring runs
+  gave worst-1% figures, not the longest frame). Building three times as many blocks
+  while driving is the likely cause. Owed: the same drive at 240 m, and the `STALL` lines.
+- The difference 800 m makes at street level is small in still pictures, because the far
+  view's boxes were already there; it shows in real roofs, trees and lamps further off.
+  No picture from the air was taken. walaby should judge it by flying or from a rooftop.
+- No machine but this one. No guest picture at 800 m; a guest builds the same distance
+  (the rule is sent), which the two-copy test covers with no window only.
+- Nobody has heard host lines 16 to 23 or the notice but the machine that spoke them.
+  The stand-in voice's licence is still unchecked, and there are now 24 files of it.
+- The window fix was checked on one house in one view by day. Lit windows at night use
+  the same number; one night picture looks right, no closer look was taken.
+- That house leans in the picture, before and after. I did not find out why (it may be
+  something the playtest does to it). Owed.
+- `tools/fresh.ps1` and `tools/preview.ps1` not rerun.
+
+**Backlog**: graphics step 3 (more people and cars, with cheap far-off ones) is next when
+walaby says go; with it, a view-distance choice for each player and not only the host.
+Then as before: his verdict on the jail, the other blocks as scenes, the mechanics.
+
+## Iteration 85 (2026-12-04 17:17): graphics step 3, people and cars in the distance (stopped part-way)
+
+walaby said "Yes, step 3". This entry is written with the work stopped by him mid-test, so
+it says where things stand, not that they are finished.
+
+**What changed**
+
+- `core/far_crowd.gd`, new: the far crowd. Past where the real pedestrians and traffic
+  live (about 110 m for people, 150 m for cars) the streets are filled with stand-ins: a
+  person is three boxes, a car nine, all drawn in two batches. Nobody there can be
+  touched and nothing is sent over the network. People walk their block's ring of
+  pavement out to 360 m; cars drive straight along their line of road out to 700 m (or
+  the view distance), through every junction, stopping for nothing. Cars have head and
+  tail lamps at night.
+- Every machine works the crowd out for itself from the radio's shared clock and whole
+  numbers, with no random numbers, so host and guest see the same cars on the same road.
+- Positions are worked out ten times a second (people on one frame, cars on another) and
+  the picture carries each one forward in between at its own speed.
+- How many follows the Pedestrians and Traffic rules, so a far street is about as busy as
+  the near one. New rule `base:far_crowd` ("Distant crowd", on).
+- **The defaults went up**: Pedestrians 8 to 30, Traffic 3 to 10.
+- `CLAUDE.md`: the load check lists **352** things now, not 323 (22 more people and 7 more
+  cars are out after eight seconds). The same number three runs in a row.
+- `tools/crowd.gd`: a last part, from a camera 55 m up: counts, cost, that nobody is on the
+  real ones' ground, pictures by day, without, by night, from the street
+  (`.test/crowd/far_*.png`). `--crowd --far-only` runs that part alone.
+- `tools/playtest.gd`: the fist-fight check now prints which step of the combination each
+  click made and when.
+
+**Verified**
+
+- Baseline before the change, `--crowd` in a window: 8 people and 3 cars 286 fps; 40 and
+  12, 235; 80 and 25, 150; 150 and 27, 100 (physics 8.7 ms a step).
+- The far crowd, same tool, rules at 30 and 10: about 310 people on 56 rings and 113 to
+  131 cars on 306 stretches of road. First version cost 2.24 ms a frame and **failed my
+  own "they are cheap" check** (134 fps against 197), which is that check shown to fail.
+  After the rework: 0.07 to 0.08 ms a frame; frame rate with and without within the
+  run-to-run spread (254 against 208, 228 against 272).
+- Full `--crowd` after: CROWD: PASS, the four steps 267, 215, 138, 90 fps (a little under
+  the baseline at every step; not looked into).
+- `tools/test.ps1`: RESULT: PASS, 166 checks (three new). New: 312 people and 104 cars in
+  the distance for the middle of town, nearest 110 m and 154 m; in one second the same
+  454 moved between 1.1 and 12.0 m; none with the rule off or the numbers at 0; 565 and
+  215 with the numbers doubled. Host and guest print the same fingerprint for the crowd
+  (3635748591). One guest frame of 61 ms.
+- `--travel=cross` in a window with 30 people and 10 cars: PASS, but slower going: 2.47 km
+  in 3.5 minutes (was 2.6), held up 26 s by traffic (was 1), average 233 fps (was 325),
+  worst 1 in 100 frames 11.4 ms, longest 67.2 ms.
+
+**Not verified, and one failure not explained**
+
+- **`--playtest` fails one check, every time, since this iteration** (three runs): "three
+  clicks are two punches and a kick". The new print shows the second click made no blow
+  (moves c0, c0, c1: it came inside the first blow's waiting time, about 0.39 s after it).
+  The game's rule there is unchanged; what moved is the test's timing after a picture is
+  saved. With the distant crowd turned off it still fails, so the far crowd is not it;
+  that run also failed two other checks I have not read. The next suspect is the 30 people
+  and 10 cars that now exist for the first second before the test sends them away. The
+  run that would tell was stopped. **Not fixed, not loosened.**
+- Nothing new has been shown to fail except the cost check. The three checks in
+  `core/main.gd` and the fingerprint line are untested that way.
+- The far crowd has only been looked at in still pictures from above. In motion, from a
+  car, at the 110 m and 150 m edges where a stand-in vanishes and a real one may or may
+  not be there: not seen.
+- In one pair of pictures the haze differed between "with" and "without"; three pictures
+  taken again were the same. Not explained.
+- No rebuild: `.test/build` does not have this iteration.
+- Where it falls short of the bar: far cars drive through red lights and through each
+  other at junctions; nothing is handed over between far and real, so a car you watch
+  come towards you disappears at 150 m; people only walk rings, not the paths inside
+  blocks; no far aircraft, no far police.
+
+**Finished (added 17:34, read from the clock)**. walaby: "go ahead and finish what you
+were working on before we address anything else", and, on how: "we're wasting a lot of time
+rotating thru tests you dont need to do. if theres a specific test you need to do write a
+new protocol or whatever for it and get the data you need."
+
+- **The playtest failure is explained, and it was the test.** A player may strike again
+  0.40 s after a blow (`core/player.gd`, 1 / the fists' rate). The test clicked its second
+  punch 0.38 to 0.41 s after the first, on the edge; the click was dropped before it ever
+  reached the host's rule (the new print shows the host's own wait unmoved). Busier frames
+  tipped it over. Shown both ways with the fist-fight part alone: clicks 0.30 s apart
+  fail the same way (c0, c0, c1); 0.45 s apart pass (c0, c1, c2). The test now waits
+  0.45 s. **The check asserts what it did before; only its rhythm moved off the edge.**
+  Alone it had always passed, which is why only the long run showed it.
+- **New narrow runs**, so one question does not cost three minutes:
+  `-- --host --playtest --only=fists` (ten seconds; the fist-fight part is a function of
+  its own now), `-- --host --crowd --far-only` (the distant crowd alone), and the host's
+  half of the two-copy test by itself, `--headless ... -- --host --autotest --dump=14`
+  (under a minute; every `CHECK` line, no guest).
+- **The new checks shown to fail**, in one two-copy run with the far crowd broken three
+  ways and one host-only run with a fourth: no keep-clear round players ("none nearer"
+  FAIL, 25 m and 24 m); walkers slowed ("nobody jumps" FAIL, least 0.4 m); the guest's
+  cars put 7 m along (fingerprints 3398216914 against 591779037, RESULT: FAIL); the on/off
+  rule ignored ("the rules set how many" FAIL, 312 and 104 with the rule off). File
+  restored, compared byte for byte.
+- **Final runs**: load check 352 lines, 0 errors. `--playtest`, the whole of it once:
+  PASS. `tools/build.ps1 -Zip`: RESULT: PASS, the two-copy test on the build 166 checks
+  ok, 85 MB zipped. The build has this iteration.
+- **Still not verified**: the distant crowd in motion and at the 110 m and 150 m edges
+  (walaby to judge; the tool's street picture had the camera inside the player's head);
+  the two other checks that failed once in the run with the far crowd off (not seen
+  again in two full runs since, not explained); the haze difference in one pair of
+  pictures; why every `--crowd` step is a little under the baseline; any machine but
+  this one.
+
+**Backlog** (as first written; the first three items are now done): finish this (explain the playtest failure, prove the new checks, see it in
+motion, rebuild). A way to run one part of `--playtest` alone (walaby asked why the whole
+battery runs to check one thing; for that tool the answer was "because it cannot do less",
+which is a fault in the tool). Then his new direction on the music, below.
+
+## Iteration 86 (2026-12-04 18:13): Claude Radio, second edition: the first act, as a draft
+
+walaby: "ok go ahead and start the music rewrite". His direction for it is quoted under
+"walaby's direction" (violate the listener's expectations enjoyably; the playlist as one
+performance; "specifically in the composition of the individual tracks as they juxtapose
+to each other"; the same for the bumpers; do not lose the original).
+
+**What changed**
+
+- `tools/make_claude_radio_2.py`, new. The same band (the first edition's instruments and
+  `render`, imported, unchanged) playing a new set written in order, each piece against
+  the one before. It writes to `.test/radio_second_edition/`, **not into the game**. The
+  station in the game, its 23 songs, its script and its tool are untouched.
+- Two small helpers there: `up()` moves a tune or a line of chords to another key, and
+  `bars()` takes bars out of one. That is how a piece can change key half way through a
+  phrase, or quote another piece, from one written tune.
+- **Act one, six pieces and six lines from the host, 14.3 minutes**:
+  1. *Already Started*: no beginning (it comes in on the last two bars of a phrase and a
+     drum fill); the tune's second time moves up a tone at bar 5 and stays; a five-bar
+     middle; it stops dead on the chord before the last, two bars of nothing, then a music
+     box asks again and is not answered.
+  2. *Paid in Full*: starts on the chord the first kept back. A waltz; the first piece's
+     tune at half speed; a middle in G nobody asked for; a third strain where the first
+     should return; then a proper ending, which after the first piece is the surprise.
+  3. *Seven*: seven-bar phrases, a nine-bar middle, a drum fill that lasts four bars and
+     then one more nearly empty one.
+  4. *No Tricks*: a plain blues twice; the third time up a semitone every four bars; then
+     four bars walking back down to finish at home.
+  5. *Almost*: the tune reaches the note under its top note five times and turns back;
+     when the band lands, the tune is not there; a music box plays the note at the very
+     end, after the drums have gone.
+  6. *Round Again (Not Really)*: begins as the first did, so that it sounds as if the hour
+     has gone round (the host says "from the top" first); four bars in it goes to the
+     tune of *Seven* in B minor with its eighth bar given back, and ends on the chord.
+- The order is song, host, song, host: music first, because the first joke is that it
+  had already started. The host's lines carry the debts: a chord owed after 1, paid at
+  the start of 2; "no tricks" before 4 and the excuse after; a lie before 6 and the
+  owning-up after.
+
+**Verified**
+
+- `python tools/make_claude_radio_2.py lint`: clean. Every note that starts a bar or is
+  held fits its chord, in every key the pieces move through (the moved tunes are checked
+  as moved). Bars: 50, 56, 53, 44, 44, 35.
+- Rendered: 12 files, each song at -16.0 dBFS RMS with peaks at -1.0 to -1.1 dBFS; the
+  voice at -17.0 dBFS RMS. Tagged, with a playlist in order (`second_edition.m3u8`).
+- No file under `core/` or `mods/` was changed, so no game test was run or owed.
+
+**Not verified**
+
+- **I have not heard any of it, and nobody has.** Whether a surprise lands as a smirk or
+  as a mistake is exactly the thing a table cannot show. In particular: the silence in
+  1 (reverb rings into it; is it long enough to read as a stop?); whether 6 really is
+  taken for 1 for its first six bars (they are the same notes, but each piece is levelled
+  on its own and the small looseness in the playing is drawn afresh); whether seven bars
+  feels short or merely odd at that speed.
+- The lint's rule (long notes fit the chord) is still the same rule that makes tunes safe.
+  I leaned on rhythm, rests on the first beat and repeated shapes to get away from
+  arpeggios; I cannot say it worked.
+- The game's own check wants a station to take turns host, song, starting with the host
+  and with as many lines as songs. This set starts with a song. If it goes into the game
+  that check has to change, and that will be said when it does.
+- The voice is the same stand-in, licence unchecked.
+
+**Backlog**: walaby listens and says whether this is the direction. If yes: acts two and
+three in the same way (the whole hour as one set), then the question of how the two
+editions live in the game (his rule is one station for the game's own music). The ring
+road the host mentions and the map lacks: his idea, noted, not started. Graphics step 3
+is still waiting for his eye on the distant crowd in motion.
+
+## Iteration 87 (2026-12-04 19:21): the first evening two people played it: the notes, and the quick ones fixed
+
+walaby and a friend played over the internet and sent three lots of notes (quoted in full
+under "walaby's direction"). This entry does the ones that were faults or an hour's work;
+the bigger ones are ordered in the backlog below.
+
+**What changed**
+
+- **"he respawned still missing an arm".** Dying was not the cause: a death already put
+  every limb back. Being **caught by the police** was: it sent the player back to the
+  start and healed nothing. `core/combat.gd` now gives a full heal (limbs included) on
+  `player_busted`. Dying with a hand gone had never been tested either; it is now.
+- **"one can currently drive underwater".** A vehicle in water deeper than its `wade`
+  (a new number in a vehicle's file, 0.9 m if not given) is `flooded`, for good: no
+  engine, no lights, no horn, no engine sound, and the water drags at it, so it sinks
+  and stays. Shared with guests like `wrecked`; a guest's own car stops being predicted.
+  The driver is told ("The engine is flooded. Get out and swim (E)"). Event
+  `vehicle_flooded`. Aircraft too.
+- **"when gravity was normalized cars remain suspended in the air until being shot".**
+  They were asleep, and a sleeping body does not notice gravity changing. Every loose
+  body is now woken when the gravity rule changes, on every machine.
+- **"when gravity is maxed the player movement speed is unaffected".** Above Earth's
+  gravity the walking pace falls with the square root: 58% at the rule's maximum of 30.
+  Below it nothing changes. (My choice of curve; say if it should bite harder.)
+- **"a way to change the time in game and maybe even set game time to local time".**
+  The hour could already be set (R, "Time of day"); it never moved. Two new rules:
+  `base:day_length` (minutes a whole day takes, 0 = stands still, the default) and
+  `base:real_clock` (the hour follows the host's machine). The host moves the
+  "time of day" rule once a second, so guests, lamps and headlights follow.
+- **"a teleport function to move around the map for testing".** Middle mouse button on
+  the big map (M). The host does it (`request_teleport`), onto the land or the water's
+  surface; rule `base:teleport` (on by default) switches it off for a game mode. A
+  driver is taken out of the car first.
+- **"quick adjust the radio volume with up and down".** In a car (not an aircraft: the
+  arrows are its stick) up and down move the radio 2 dB a press, from mute to +6 dB,
+  shown on screen in dB. This machine only; not yet remembered between runs (that
+  belongs to the options menu).
+- **"make the player icon on the map stand out".** The arrow is now yellow with a white
+  and a dark edge, a little larger; on the big map larger again with a ring round it.
+
+**Verified**
+
+- `tools/notes.gd`, new (`-- --host --notes`, headless, about a minute), 14 checks,
+  `NOTES: PASS`: a car put in 3 m of water is flooded and 6.1 m under with no engine
+  force, one on land drives (3200 N) and `vehicle_flooded` fired once; a crate asleep in
+  the air at no gravity fell 4.5 m when gravity came back; walking 4.97 m in a second at
+  9.8 and 2.86 m at 30; teleport lands 0.0 m off and does nothing with the rule off; the
+  clock stood at 13.00, moved 1.21 hours in 3.3 s at a day a minute, and matched the
+  machine's clock (19.20); the radio's two buses, mute and the +6 dB stop; a player who
+  lost a hand comes back with it both when caught and when killed.
+- **Shown to fail**: with the heal on arrest, the waking, the flooding and the slower
+  pace each taken out, that run failed exactly the five checks that guard them, and
+  "caught ... comes back with it" failed with the forearm still listed: the friend's
+  fault reproduced. Files put back afterwards.
+- Two-copy test, new checks: the host's "having died with a hand gone, they come back
+  with both" and "the police hand back a whole, healed player too", and the **guest's
+  own** "a guest sees its own hand come back after a heal, a death and an arrest (gone 3
+  times, back 3)". The first run said gone 2, back 2: my test took the hand and gave it
+  back inside one frame, so the guest never showed it gone; the host now waits 0.3 s
+  between. The older checks there did not change.
+- Load check: 352 `DUMP` lines, no errors.
+
+**Not verified, and what failed**
+
+- **The two-copy test's result is FAIL**, twice. First run: five older checks (the far
+  block's things after 0.6 s, the arrival, taking a driven car, the guest's radio) with
+  46 host frames and 66 guest frames over 60 ms. Second run: one, "somebody arriving far
+  away ... longest frame meanwhile 158 ms" (limit 100), with 15 and 49 long frames. I
+  looked for the cause rather than run it a third time: `--arrive` on its own fails the
+  same way now (63 and 89 ms frames), and **fails more with this entry's vehicle and
+  clock code switched off** (78 to 106 ms, four checks), so these fixes are not it.
+  What it is I have not found: the machine was 5% busy when I looked afterwards, so I
+  cannot blame it; the likelier cause is the 800 m view and the distant crowd
+  (iterations 84 and 85) making an arrival dearer, and `--arrive` was not rerun then.
+  That is a "not verified" list having grown quietly, and it is the first thing owed.
+- Nothing here was looked at in a window: the map arrow's new look, the toast texts, a
+  sunk car, a day passing. The volume keys and the middle mouse button were tested
+  through the functions they call, not by pressing them.
+- A flooded car as a **guest** sees and drives it: only the shared flag is covered.
+- Traffic and patrol cars that drive into water are flooded and stay there; nothing
+  clears them but their block being put away.
+- Playtest, travel, crowd, build: not rerun. The zip sent to the friend predates all of
+  this.
+
+## Iteration 88 (2026-12-04 21:33): the police, reworked: officers on foot, a ladder to the army, sirens (headless only)
+
+walaby: "Yes, police next", then "lets wait a bit im gonna play ready or not and need my
+gpu", then (asked whether work could go on beside another game) "go". So this was
+written and tested **with no window and no second copy**: everything that needs the
+graphics card is owed, and listed.
+
+His notes this answers: "the cops car is able to be blown up but the cops dont get out.
+the cops sit in the car and shoot out"; "its unclear how exactly the police capture you,
+it seems like if they touch you for a couple of seconds with their car then you are
+arrested"; "emergency need sirens"; "some should pedestrians should be armed"; "we need
+to revamp the cops because they seem to be spawning in the exact same place which makes
+them stack up on already destroyed cop cars. five stars is easy to get and maintain when
+five stars should be bringing the army."
+
+**What changed**
+
+- **People can carry and use guns** (`core/npc.gd`). A person whose file gives a gun in
+  `fights_with` closes to `shoots_from`, stands and fires while there is a clear view
+  (`aim_spread`, `aim_damage`), and comes closer when there is not. The gun is in the
+  hand only while they are after someone (`drawn`, shared, so guests see it; the weapon's
+  own pose). `armed` says how many of a kind carry. For script mods: `go_after(peer,
+  seconds)`, `calm()`, `hold_fire`. Event `npc_fired`.
+- **Some ordinary people are armed**: 6% of pedestrians carry a pistol (`"armed": 0.06`
+  in `npcs/pedestrian.json`). They do not run from shots, and they shoot back at whoever
+  hurts them, with whatever it was. The rest are as before.
+- **Officers are people now**: `npcs/officer.json` (pistol), `armed_officer.json` (SMG),
+  `soldier.json` (SMG, harder to stop, better aim), in uniform colours, none of them
+  spawned as passers-by.
+- **The police script is rewritten** (`mods/base/scripts/police.gd`, data in
+  `police/response.json`):
+  - **A vehicle no longer arrests anybody.** It stops 14 m short of someone on foot (or
+    beside a car that has stopped) and **its crew get out**, one at each door, and run
+    at the quarry. An officer within 2.2 m of someone moving slower than 3.5 m/s for
+    1.5 s has caught them. The hold is shown to the player as it grows ("An officer has
+    hold of you: get away!" with a bar), and being caught says **BUSTED** across the
+    screen and why. Break away and the hold wears off.
+  - **Below level 2 they only arrest; from level 2 they fire**, on foot. From a moving
+    vehicle they fire only at someone who is in a vehicle too.
+  - **A crew leaves a vehicle that is done for**: under 40% health they stop and get
+    out; wrecked or flooded under them, they get out the worse for it. Parked crews
+    whose quarry gets 40 m away get back in and follow; the ones not near it are left
+    behind and cleared away later.
+  - **Arrivals**: a unit turns up on a road at least 45 m off, never within 15 m of any
+    vehicle **or wreck**, not close to any player, by choice not from the side another
+    unit came from, with some chance in it, and no more often than one every 5 s for a
+    player.
+  - **The ladder is a file**: 1: one patrol car, two officers. 2: two cars. 3: three
+    units, new ones vans of four. 4: four, armed response with SMGs. 5: five, **army
+    trucks of four soldiers**. New vehicles `police_van.json` and `army_truck.json`
+    (the van's and the pickup's bodies in new colours; the truck takes four times a
+    car's damage).
+  - **Five is further away**: heat now runs to 30 and the levels begin at 1, 2, 6, 14
+    and 26 (they were 1, 2, 3, 4, 5 of 5). One and two are where they were. Killing an
+    officer is a crime of its own (`crimes/kill_officer.json`) on top of the killing.
+    Out of sight a level still drains in the same 6.7 s.
+  - The HUD line reads "WANTED n / 5" (was "HEAT").
+- **Sirens** (`core/vehicle.gd`, `core/car_sound.gd`, `tools/make_sounds.py`): a vehicle
+  file may name a siren loop (`"siren"`, `"siren_gain_db"`, `"siren_reach"`). Two are
+  synthesised, each a swappable file: `siren_wail.wav` (650 to 1350 Hz over 3 s; patrol
+  car, police van) and `siren_hi_lo.wav` (520 and 700 Hz, 0.6 s each; ambulance, fire
+  engine). Both are reedy tones, odd harmonics strongest, peak -6 dBFS, made to loop
+  without a click (a whole number of cycles). Heard to 160 m with Doppler, the nearest
+  four at once, on the "Cars" bus. The roof lights flash in turn while it goes. Units
+  run theirs while they chase; **a player driving one switches it with T**.
+
+**Verified** (all headless, this machine, while another game was running)
+
+- `tools/police.gd`, new (`-- --host --police`, about two minutes), 17 checks,
+  `POLICE: PASS`: the ladder and the heat-to-level table; a unit turned up 50 m off; its
+  officers got out and one made the arrest after 8.0 s with the hold shown growing; the
+  car was never nearer than 7.6 m; at level 1 nobody fired and the player was unhurt;
+  the siren was on; the unit went home; three units came from three places (nearest two
+  71 m apart) and none within 15 m of a wreck put where the first had come from; vans at
+  three; officers on foot fired with guns shown in hand; killing one raised heat 6.5 to
+  9.5; a patrol car shot to 30% and one wrecked outright each put two officers out; at
+  five an army truck and four soldiers; a siren got a voice; 114 of 2000 people carry a
+  pistol, and one who does drew and fired back 3.9 s after being shot at.
+- **Shown to fail**: with hold-fire, the officer-killed crime, the sirens and the
+  arrival rules taken out, eight checks failed, among them "three units came from three
+  places (the nearest two **0 m apart**) ... (**1 m**) from the wreck": walaby's stacked
+  cars, reproduced. Put back afterwards. (My first attempt at that run was a syntax
+  error of my own in the breakage, not a result.)
+- The siren check failed in the first real run: with no window there is no camera and I
+  had asked for one. It now listens from where the engine sounds do. A finding about my
+  code, fixed, not a flaky test.
+- Host-only checks (`--autotest`, no guest): the same list of failures as the last such
+  run kept from iteration 85, plus the two guest-only checks added in iteration 87;
+  nothing else moved. Before a fix it had three more: 6% of test pedestrians had become
+  armed. Now spawn data that settles `fighter` and says nothing of `armed` means bare
+  hands, and **one old check changed**: the person who must run from a gunshot is
+  spawned with `"armed": false`. Neither stricter nor looser; it pins who is being
+  tested.
+- `--fight`, `--limp`, `--notes`, `--takecar`: PASS. Load check: 352, no errors.
+
+**Not verified**
+
+- **Nothing was seen or heard.** Not the sirens (levels, whether the wail is bearable
+  for a minute, the Doppler), not officers getting out of a door, not a gun in an
+  officer's hand, not BUSTED on the screen, not the flashing lights, not the new
+  vehicles' colours. walaby is the audio engineer here: the sirens are stand-ins.
+- **The two-copy test, the playtest, the build: not run** (they need the graphics card,
+  and it still owed an answer from iteration 87 about slow arrivals). The two-copy test
+  depends on this work: its guest must now be caught by an officer on foot within the
+  14 s it waits, where a car used to do it. Unproved.
+- **A guest's view of any of it**: the gun in hand, the siren, the hold bar and BUSTED
+  go over the shared state and were only exercised on the host.
+- Officers run straight at their quarry and slide along walls; they do not use the
+  route-finder, climb, or follow into an interior on purpose.
+- Soldiers are officers with better numbers; the truck is a recoloured pickup. No
+  roadblocks, no helicopter, no armour that looks like armour. Against the bar this is
+  the ladder's shape, not yet its weight.
+- An arrest inside a moving car, crews getting back in, and strays being cleared were
+  not each tested, only run through.
+- The pace of escalation (how many officers down before the army) is a guess in a file.
+
+## Iteration 89 (2026-12-04 22:07): what was owed from 87 and 88, paid in a window: three faults found, a new zip
+
+walaby: "GPU is free, go".
+
+**What the window and the second copy found, and what changed**
+
+- **The guest was never caught.** In the two-copy test the unit took longer to arrive
+  than the 8 s before heat may drain, so the guest's one point of heat was gone before
+  the officers were. Now a unit that has not yet reached its quarry keeps their heat up
+  (for at most 25 s). The longer wait also made two timed body checks expire (a corpse
+  cleared away, a hair piece); both were that one cause, and both pass again.
+- **Units ran their quarry down.** Pictures of the police test showed a van on top of
+  the player and, at five, a truck that killed them on arrival: a unit doing 20 m/s
+  cannot stop in the 14 m it stops at. It now slows for someone on foot from as far out
+  as it needs (5 m/s2). New check: nobody is run over by an arriving unit.
+- **The arrest line and BUSTED were off the screen** (cut off at the left edge): I had
+  placed them by anchor without a width. Both are now centred; seen in pictures.
+- An engine error on the guest ("!is_inside_tree()") from the siren code following a
+  car that had been put away with its block. Guarded.
+- The playtest counted "a patrol car arrives and opens fire" by shots from the car.
+  Officers' shots on foot now count in the same number, so **that old check is
+  unchanged in its words and limit, and wider in what satisfies it** (looser, strictly:
+  a shot from an officer on foot now passes it). Its police part can be run alone:
+  `-- --host --playtest --only=police` (a minute).
+- The two-copy test prints every hurt to the host's player with its time
+  ("AUTOTEST host hurt ..."), for the next time a check about the guest's two shots fails.
+
+**Verified**
+
+- Two-copy test: **PASS, 169 checks, 0 host frames over 60 ms**, 1 on the guest (66 ms),
+  including "patrol car caught the bot" (by an officer on foot now) and the guest's own
+  "sees its own hand come back after a heal, a death and an arrest (gone 3 times, back 3)".
+- **The slow arrivals of iteration 87 were the machine.** With nothing else using it,
+  `--arrive` passes (longest 56 ms for the player's own arrival, 23 ms for somebody
+  else's) and the two-copy check reads 21 ms where it read 158. The tell: the "old way"
+  stop that tool measures for comparison was 367 ms now and 830 ms then, so the same
+  work took 2.3 times as long that evening. I measured the machine as idle a few
+  minutes after those runs and wrongly leaned towards blaming the game. What I still
+  owe is a smaller margin: 56 ms against a limit of 60.
+- `--police` in a window and headless: PASS, 18 checks. Pictures in `.test/police/`:
+  officers at the player with the hold line; BUSTED centred; a firefight at three; the
+  army at five with the player alive; the big map with the new arrow, which stands out.
+- Playtest: PASS. `--notes`: PASS (iteration 87's). Load check 352.
+- Build: PASS, its own two-copy test 169 ok on the built copy; the zip is rebuilt
+  (`.test/build/OpenCity-windows.zip`, 89.8 MB, 22:05).
+
+**Not verified, and unexplained**
+
+- **Two failures that did not come back.** (1) One two-copy run failed two hurt checks:
+  the host felt one of the guest's two shots where it expects two. Two later runs show
+  both shots landing 0.5 s apart as they should. (2) One playtest run had the player
+  unhurt after 45 s with two crews out; the part alone and a second whole run both pass
+  with officers firing from 13 m. Neither is explained. Both now print what happened.
+- The check that no unit runs the player down was not shown to fail on purpose (the
+  fault itself was seen in a picture and a death, before the check existed).
+- **Nobody has listened to the sirens.** Still walaby's ears.
+- A guest's view of officers' guns, the hold bar and BUSTED: the guest's machine is only
+  tested for the hand coming back.
+- Officers still run in straight lines. No roadblocks.
+
+## Iteration 90 (2026-12-04 23:10): cars that show what was done to them: cracked and bursting glass, dents, smoke
+
+walaby, after the first two-player evening: "we need to work on the destruction of the
+cars as the glass just falls out as a panel instead of breaking and it seems the only
+damage to the cars is the doors and the windshield." He said "Yes, car damage" tonight.
+
+**What changed**
+
+- **Glass breaks.** A part marked `"glass": true` in its figure file (windscreen, rear
+  window) is *cracked* at a third of what it can stand (a web of cracks drawn once and
+  laid over the pane by the game's own surface shader) and at its full health it
+  *bursts*: a pane's worth of slivers thrown outward and a breaking-glass sound, and no
+  panel drops off. Their health went from 25 to 40, so one pistol shot cracks a
+  windscreen and the next few finish it.
+- **A door's pane goes before the door.** Anything in a part made of the model's "glass"
+  material breaks out at `"glass_at"` (20) and the part stays on. The van's side windows
+  are in its body shell and go the same way.
+- **Panels dent.** Every part with health is dented at a third and crumpled at two
+  thirds, then comes off as before. The body shell, which cannot come off, dents at 60
+  and 160 (`"dents_at"`). A dent pushes each corner of the mesh towards the middle of
+  the car by its own fixed share of `"dent_depth"` (0.06 m a stage), and the faces are
+  lit by the way they now lie. No new models: it works on every car as built.
+- **Smoke before the wreck**: a grey wisp under half health, thick and dark under a
+  quarter, then the wreck's own.
+- **One string for all of it.** The host works out `marks`
+  ("bonnet:2,door_fr:g,windscreen:c") from the harm each part has taken; guests are
+  sent that and `smoke`, and build the same car. Dents are the same to the last corner
+  on every machine because nothing in them is random.
+- `sounds/glass.wav` is made by `tools/make_sounds.py` (a crack of high-passed noise,
+  then 46 short rings between 2.5 and 9 kHz thinning out over 0.9 s); a figure file
+  names it (`"glass_sound"`, `"glass_gain_db"`), so it can be swapped for a recording.
+- New tool `tools/cardamage.gd` (`--cardamage`), 30 checks over sedan, van and pickup;
+  with a window it saves six pictures in `.test/cardamage/`.
+
+**Verified**
+
+- `--cardamage`: PASS, 30 checks, headless and in a window. The pictures were looked
+  at: the cracked windscreen reads as cracked, the slivers show in the air, the
+  crumpled door and bumper show, the smoke shows.
+- **Shown to fail**: with the bursting switched off and dents made the same depth at
+  both stages, 9 of its checks failed (a panel dropped off again; "crumpled" no deeper
+  than "dented").
+- Two-copy test: PASS, 171 checks (two new). The guest's own line: "a guest sees the
+  harm that stays on a car: its bonnet crumpled (corners moved up to 0.109 m), a door's
+  pane gone with the door still on, the windscreen cracked".
+- Playtest: PASS. Build: PASS, new zip `.test/build/OpenCity-windows.zip`.
+- Load check: 352 `DUMP` lines, no errors.
+
+**Faults found on the way**
+
+- The first cracked glass used a stock Godot material, and the old check "every object
+  uses the shared look material" caught it. It is now the game's shader with the
+  cracks added.
+- The build's two-copy run failed once on "ambient life removed when switched off".
+  It was not rerun blind: the check now names who is still about, and no longer counts
+  the police's own officers on foot (**looser**, on purpose: an officer left behind by
+  a van stays for half a minute and is not ambient life). **The cause was not proven**:
+  the rebuilt run passed with nobody about and no officers on foot, so whether it was
+  an officer is a guess. If it comes back, the line will say who.
+
+**Not verified, and where it falls short of the bar**
+
+- **Nobody has heard the glass.** It is a synthesised stand-in; walaby should judge it.
+- The guest saw the finished state, but its count of panes *seen to burst* was 0: the
+  car's harm was done before it looked, or arrived with the car. A guest watching glass
+  burst as it happens has not been tested.
+- Bullets do not leave holes; a dent is not where the blow landed, only on the part
+  that took it; wheels do not buckle and tyres do not burst; wings are not separate
+  parts on these models (a hit there dents the shell). The best PS2-era cars deform
+  where they are hit and lose tyres. This is short of that.
+- Dented panels are for looks only: the collision shape does not change.
+- Aircraft and the emergency and police vehicles use the same figures where they share
+  a model, but only sedan, van and pickup were run through the tool.
+- **Building windows** do not break yet (the same `break_glass` is meant to serve them).
+- `--shots` (the picture sheet that takes a windscreen out) was not rerun in a window.
+- Still owed from before: sirens by ear; the guest's view of the police HUD and guns.
+
+## Iteration 91 (2026-12-04 23:22): an options menu: five levels in dB, remembered
+
+walaby, after the first two-player evening: "we need to start working on some menus,
+like an optoins menu where we can adjust different volumes." He said "Yes, options
+menu" tonight.
+
+**What changed**
+
+- **Esc opens OPTIONS** (it used to only free the mouse; it still does that). Esc with
+  another menu open closes that one, as before. The help line says "Esc options".
+- **Five sliders, in dB**: Master, Radio, Cars, Effects, Voices. Each runs from -41
+  (shown as "off": the bus is muted) to +6, in steps of 1. Master, Cars, Effects and
+  Voices are trims around the level the game was mixed at (0); Radio is the radio's own
+  level (-5 as shipped). "As shipped" puts all five back.
+- **The radio's volume keys and the Radio slider are one number**: turn it down from
+  the car with the arrows and the slider has moved; move the slider and the arrows
+  carry on from there.
+- **Remembered**: written to `user://options.cfg` when a level changes, read when the
+  game starts. These are the machine's own settings, not rules: never sent to anyone.
+  A run started with any test or tool switch starts from the shipped levels and neither
+  reads nor writes the file, so a test cannot change what the player hears.
+- **Two new buses**, "Effects" (gunshots, the sound of being hurt, falls, splashes) and
+  "Voices" (what people say and shout); those sounds used to play straight on Master.
+  "Cars" (engines, tyres, horns, sirens, crashes, glass) and the two radio buses now
+  belong to `core/options.gd` too. A mod's sound joins a level by naming the bus.
+- New: `core/options.gd`, `tools/options.gd` (`--options`, 11 checks, a picture in
+  `.test/options/` when it has a window).
+
+**Verified**
+
+- `--options`: PASS, 11 checks, headless and in a window (in a window the pistol shot
+  was found on the "Effects" bus; headless makes no shot sound and that check passes
+  empty, which its line says). The picture was looked at.
+- **Shown to fail**: with muting and the file write taken out, 3 checks failed.
+- **A fault the picture found**: the first menu sat in the top-left corner, mostly off
+  the screen, with every check passing. It is centred now and the test checks where it
+  is on the screen.
+- `--notes` (the radio's volume): PASS. Playtest: PASS. Build: PASS, its two-copy test
+  171 checks; new zip `.test/build/OpenCity-windows.zip`.
+- Load check: 352 `DUMP` lines, no errors.
+
+**Not verified**
+
+- **The real file on a real run.** The test writes and reads a file of its own through
+  the same code, but a plain start of the game reading `user://options.cfg` back has
+  not been run, because that is walaby's file. Worth one look: move a slider, quit,
+  start again.
+- **Nothing was listened to.** The levels are checked as bus numbers, not by ear.
+- Footsteps and city air do not exist yet; when they do they need a bus (Effects, or
+  an "Ambience" level of their own).
+- The menu holds levels only: no mouse sensitivity, no full screen, no key bindings.
+- The sliders cannot be worked from a controller.
+
+## Iteration 92 (2026-12-04 23:49): controls taught a few at a time
+
+walaby, after the first two-player evening: "the control description at the bottom of
+the screen is conscise but it looks like a big wall of text on the screen and everyone
+looks past it. maybe introduce mechanics a few at a time for new players?" He said
+"Yes, controls hints" tonight.
+
+**What changed**
+
+- **The five lines of controls are off the screen.** F1 shows them (and puts them
+  away); they gained the siren, the radio volume and F1 itself.
+- **One hint at a time**, a single line at the bottom middle, when the thing it is
+  about first becomes possible: how to move when a game starts; "E get in" standing by
+  a car; driving, then the radio, then (in a car that has one) the siren, in the seat;
+  flying in an aircraft; swimming in water; picking up by a loose thing; welding while
+  carrying; a weapon in hand; fists; what WANTED means when the police first want you;
+  then the spawn menu, rules and map, the camera, and F1 and Esc.
+- **Rules of showing**: nothing for the first 3 s; 2.5 s of nothing between two; a
+  hint goes the moment its situation ends (walk away from the car) and under an open
+  menu; the lowest `order` that fits goes first (the police one ahead of everything);
+  never the same one twice running, only again when its situation has ended and come
+  back; and only `times` times ever on this machine, which is remembered with the
+  options.
+- **Hints are data**: 15 files in `mods/base/hints/`
+  (`{ "when": "near_car", "order": 20, "times": 3, "seconds": 6, "text": "E  get in" }`).
+  A mod adds its own, and a script adds a situation by setting a flag (the police set
+  "wanted").
+- **In the options**: a "Show control hints" box and "Show them all again".
+- New: `core/hints.gd`, `tools/hints.gd` (`--hints`, 11 checks, four pictures in
+  `.test/hints/`).
+
+**Verified**
+
+- `--hints`: PASS in a window (11 checks) and headless (10: see below). The pictures
+  were looked at: one line, readable over the road, clear of the health and weapon bar.
+- **Shown to fail**: with the "not twice running" and "times" rules taken out, 3 checks
+  failed.
+- **Two faults the test found in the design**, both fixed: the first version showed
+  "how to move" twice in a row before anything else got a turn; and the police hint
+  lost its place to "how to move" when the player had just stepped out of a car.
+- `--options`: PASS. Playtest: PASS. Build: PASS, its two-copy test 171 checks; new zip
+  `.test/build/OpenCity-windows.zip`.
+- Load check: 352 `DUMP` lines, no errors.
+
+**Not verified**
+
+- **Headless, nobody gets into the car** (a key press does not reach the player with no
+  window), so the three driver's-seat hints are checked only in a window. The tool says
+  so in a `HINTS note` line instead of passing quietly.
+- The aircraft, water, loose-thing and carrying hints were not each brought up in the
+  test: their situations are worked out by the same function, but only on foot, by a
+  car, in a car, armed and wanted were exercised.
+- A guest's hints. They are worked out on each machine from its own player, so there
+  is no reason they should differ, but the bot does not look.
+- **Whether a new player reads them.** That is the point of the change and only people
+  playing can show it: the friend from the first evening is the test.
+- The remembered counts in the real options file on a plain start (as iteration 91).
+- The words name keys, not what a rebound key or a controller would be.
+
+## Iteration 93 (2026-12-05 01:41): a power fist and a grenade launcher
+
+walaby, after the first two-player evening: "we need a power fist weapon, and some kind
+of explosive like a grenade launcher." He said "Yes, weapons" tonight.
+
+**What changed**
+
+- **Power fist, key 8.** An armoured glove with a ram on its back (`art/heavy.py`). One
+  blow does 180 harm, puts anyone down and throws what it hits up and away: a person, a
+  ball, a dumpster and a car all leave at about 10 to 13 m/s. That is a new weapon field,
+  `throw`: the push is cut down to the thing's weight times this speed, so a push big
+  enough to move a car does not send a ball into orbit. `lift`, `floors` and `puff` are
+  new fields too. It dents and takes doors off a car through the damage of iteration 90.
+- **Launcher, key 9.** A fat single barrel with a drum. A new weapon kind, `launcher`:
+  it throws a shell (32 m/s, falling as everything falls, a thin trail of smoke behind
+  it) instead of casting a ray. The shell is thrown so that its arc comes down on the
+  point under the crosshair when that is in reach (about 100 m); further off it goes
+  where you look and falls short. It bursts on whatever it hits, or after 5 s in the air.
+- **Bursts.** `combat.explode(at, conf, by, weapon)` on the host: everything loose or
+  alive within 7 m is hurt (260 at the middle, nothing at the edge) and thrown (up to
+  15 m/s), on the side of it that faces the burst, so the near door of a car is the one
+  that dents. A wall in between shelters. It hurts whoever fired it. People within 120 m
+  hear it and run. A flash, a ball of fire, smoke, sparks and a bang on every machine.
+  A script mod can call it; event `explosion`.
+- **Over the network** the shell is not an object that is sent: every machine flies its
+  own from the same start, the host's is the one that bursts, and the burst is the host's
+  word. A guest shows its own shell at once, as it does its own shots.
+- **Sounds**, synthesised stand-ins, each a file to swap: `power_fist.wav` (a 52 Hz thump
+  with a long body), `launcher.wav` (a hollow thump at 85 Hz), `explosion.wav` (a crack
+  over a 36 Hz thump and 1.9 s of low-passed rumble). All on the Effects bus.
+- The hints that said "2 to 7 weapons" say "2 to 9".
+- New: `art/heavy.py` (three models, 156, 184 and 58 triangles), two weapon files,
+  `tools/heavy.gd` (`--heavy`, 13 checks, ten pictures in `.test/heavy/`).
+
+**Verified**
+
+- `--heavy`: PASS headless and in a window, on a floor of its own 300 m over the map.
+  One blow of the fist: sedan (1100 kg) 10.2 m/s, dumpster (250 kg) 11.2, ball (1 kg)
+  12.9, against a `throw` of 13; the sedan lost both front doors and 156 of 300 health.
+  A person: limp, 12.5 m/s, 13.6 m away 1.4 s later (a bare fist: 0.4 m). A shell aimed
+  at a point 26 m off burst 0.63 m from it after 0.83 s. A burst: harm 113 at 2 m and 38
+  at 5.5 m, a car beside it from 300 to 143 and moved 6 m, nobody touched at 11 m or
+  behind a wall at 4.5 m. A burst 4 m from the player: 16 health left, thrown 1.2 m.
+  Fired into the sky: burst after 5.03 s.
+- **Shown to fail**: with the `throw` limit taken out the ball left at 499 m/s and the
+  check failed; with the wall test taken out the sheltered person took 87 and that check
+  failed.
+- **Faults the test found**, all fixed: a burst did nothing to cars (a car's zero is on
+  the road under it, so the ground was taken for a wall in the way); the fist's first
+  aim in the test went into the floor for the same reason; bystanders ran from the bang
+  of the launcher before the shell landed (right for the game, so the test's people are
+  told not to flee); my first stage had buildings in the line of fire.
+- **Two-copy test: PASS**, and 4 checks bigger: the heavy weapons load; **the guest
+  fires the launcher into the sky**, has its own shell in the air at once, never two, and
+  sees the host's burst 5.03 s later; the host's burst hurt nothing; event `explosion`.
+  An old check changed for this: the guest's "own shots shown at once" count is now 4,
+  not 3 (the launcher shot comes before its three pistol shots). Neither stricter nor
+  looser for the pistol; it now covers one more weapon.
+- `--fight`, `--hints`, `--cardamage`: PASS. `--weapons` (pose pictures) ran through
+  both new weapons with no errors. Playtest: PASS. Build: PASS, its two-copy test 175
+  checks; new zip `.test/build/OpenCity-windows.zip`.
+- Load check: 352 `DUMP` lines, no errors. The pictures were looked at: both weapons in
+  the hand and through the player's eyes, the trail, the burst, the aftermath.
+
+**Not verified**
+
+- **Nobody has fired either by hand.** Whether the arc feels right, whether 13 m/s is a
+  satisfying punch, whether one grenade should kill at 2 m: walaby's to say.
+- **The three sounds by ear**, and their level against the guns.
+- A guest hit by a burst, a guest watching a car thrown, a guest using the fist: the
+  parts are the same ones the two-copy test already covers (hurt, shove, car marks), but
+  the bot does not do these.
+- A shell fired at something moving, into water (it goes on to the bed), or from a
+  moving car (weapons do not fire from cars yet).
+- The burst with the old-console look at 240 lines on a big screen was seen only at the
+  test's window size.
+
+**Where this falls short of the bar**
+
+- A wrecked car still does not catch fire and explode, and a burst does not set one
+  off. That is the obvious next use of `explode`.
+- No shake of the view and no ringing in the ears near a burst; no scorch on the ground.
+- Building windows do not break in a burst (they do not break at all yet).
+- No ammunition: both weapons are in every player's hands from the start, without limit.
+- The fist has one move: no charged blow, no ground slam, no guard.
+- ~~Pedestrians are still not armed, which was the other half of walaby's sentence.~~
+  (Wrong: they have been since iteration 88. See iteration 94.)
+
+## Iteration 94 (2026-12-05 01:49): nerve and temper
+
+walaby said "Yes, armed peds". **A correction first**: iteration 93 said pedestrians
+were still not armed. That was wrong. Iteration 88 armed 6% of them with a pistol,
+drawn on whoever hurts them. What was missing from the backlog line was the rest of it:
+"in their files, with nerve and temper", from his "the NPCs should have some kind of
+personality". This is that. The wrong sentence in iteration 93 is struck there.
+
+walaby's game was open from the editor from 01:46 while this was written, so at first
+it was only parse-checked (scripts loaded inside the project with no game started). The
+runs were made afterwards and are listed below.
+
+**What changed**
+
+- **Nerve** (`"nerve": [0.05, 0.95]` in `npcs/pedestrian.json`, a range each person is
+  drawn from, the same person always the same). A shot is a danger from 1.5 - nerve
+  times as far as the weapon's noise carries, and they run for that much longer. With a
+  pistol (45 m): the most timid bolt from 65 m away, the boldest only inside 25 m. So a
+  shot no longer empties the street as one: the near and the nervous go, others look on.
+  The people who hit back are the boldest of the kind (it is the same draw).
+- **Temper** (`"temper": [0.0, 1.0]`). They stay after you for 0.5 + temper times
+  `anger_time` (10 to 30 s for a pedestrian) and strike or fire that much more often.
+- **Armed and quick to anger** (`"draws_at": 0.6`): someone who carries a gun and has at
+  least that much temper goes for a player who fires a gun within 0.6 of its noise
+  (27 m for a pistol), hurt or not: they draw and shoot. Until now an armed person only
+  ever answered being hurt, which is why nobody noticed them. A shot that no player
+  fired (an officer's, a burst) does not do it, nor does anything with the rule
+  `base:fight_back` off.
+- **Armed with no nerve** (`"runs_below"`, 0.35): runs from shots like anyone else, and
+  still fires back if hurt.
+- **More of them carry**: `"armed"` 0.06 to 0.1. With the draw above, about 4 in 100
+  passers-by will go for a shooter. My number, not his: it is one line in the file.
+- A kind with neither `nerve` nor `temper` in its file has 0.5 of each, which changes
+  nothing: officers and soldiers are as they were, and `draws_at` left out means never.
+  Spawn data can settle either for one person. All of it is the host's; nothing is sent.
+- `combat` tells those who hear a shot who fired it (`hear_shot(from, radius, by)`).
+- New: `tools/temper.gd` (`--temper`, 10 checks).
+
+**The owed runs, paid (2026-12-05 02:16)**, after walaby said the game was closed:
+
+- Load check: 352 `DUMP` lines, no errors.
+- `--temper`: PASS, 10 checks. Of 60 people: nerve 0.05 to 0.94, temper 0.01 to 0.99;
+  the 16 who hit back have nerve 0.69 and up, the rest 0.67 and down; 5 carry a gun.
+  A pistol shot 35 m off: nerve 0.1 runs for 9.6 s, nerve 0.9 does not. At 15 m both
+  run, 10.2 s against 5.3 s. Armed, temper 0.9: after the shooter for 28 s, drawn and
+  firing 1.2 s later; temper 0.2: stands, and when hurt fires back for 14 s.
+- **Shown to fail**: with the temper test taken out of `hear_shot` the cool one went for
+  the shooter too and the check failed.
+- **One fault the run found in the game**: the quick-tempered drew and fired in the same
+  frame as the shot they heard. They now take 0.7 to 1.3 s to turn and draw.
+  (And one in the test: it looked for the drawn gun only after the first shot.)
+- Two-copy: PASS, 175 checks. No check about who runs from a shot had to change.
+- `--fight`, `--police`, `--crowd`, `--heavy`: PASS. `--census` ran through.
+  Playtest: PASS; no armed passer-by shot its player this time.
+- Build: see iteration 95, which went into the same zip.
+
+**Still not verified**
+
+- A guest watching an armed passer-by draw on the host.
+- A street full of people when a gun goes off, seen by eye: whether "some run, some
+  look on" reads as character or as people being slow.
+- The playtest passed once; with 1 passer-by in 25 now willing to shoot back it could
+  one day lose health it does not expect.
+
+**Where this falls short of the bar**
+
+- Nerve and temper change fear and anger only. Nobody yet backs away from a raised gun,
+  puts their hands up, phones the police, or comes to the help of someone being beaten.
+- An armed passer-by goes for the shooter and for nobody else: no sides, no gangs.
+- There is nothing to see of a person's nature before they act on it.
+
+## Iteration 95 (2026-12-05 02:16): traffic no longer appears in front of you
+
+walaby, before lying down: "traffic spawns right in front of the player, like you see
+the car spawn from the air and gently come to the ground before drving".
+
+**The cause.** A new car could appear anywhere from 45 to 140 m from the nearest player,
+whichever way they were looking; it was put half a metre above the road and let down;
+and it started from a standstill.
+
+**What changed** (`mods/base/scripts/ambient.gd`)
+
+- A car does not appear where a player is looking (within 65 degrees of where they
+  face, nothing solid in between) nearer than 100 m. Behind a player, round a corner or
+  behind a building it may still appear from 45 m. Every player counts, guests too.
+- It appears on the road (8 cm up, not 50) and already doing 6 m/s along it.
+- The search for a place tries 30 spots a tick, not 12, since more are turned down.
+
+**Verified**
+
+- `--traffic`: PASS, with two new checks that work out for themselves what the watcher
+  could see (not the game's word for it). Of 65 cars that appeared in 150 s, 6 were in
+  sight, the nearest of those 108 m off; the nearest out of sight 52 m; 7 places in
+  plain view were passed over. Highest at first sight 0.08 m, slowest 6.0 m/s.
+- **Shown to fail, which is also the fault reproduced**: with the three changes taken
+  out, a car appeared in sight 58 m off, 0.50 m in the air, at 0.0 m/s. Both checks
+  failed.
+- A mistake of mine the run caught: my first height check read 4 m below ground
+  (`city.ground` adds the height it is given).
+- Load check 352 lines. Build: PASS on the second try, two-copy 175 checks, new zip
+  `.test/build/OpenCity-windows.zip` with iterations 93 to 95 in it.
+- **The first build failed, and why.** Two checks at the end of the two-copy test look
+  at a dead body left lying. Bodies are cleared after 20 s. In that run the officer
+  took 12.2 s to arrest the bot (0 to 3.2 s in the four other runs tonight), the test
+  ran 8 s longer, and the body was gone. The test's body now stays 600 s. That makes
+  the two checks no stricter or looser about the game; they no longer depend on how
+  long the arrest takes. **Not proven**: the rebuilt run had a 3.2 s arrest, so the
+  slow case has not come round again. Why that arrest was slow is not known.
+
+**Not verified**
+
+- By eye, in a window, driving fast down a long straight road: whether 100 m is far
+  enough at speed, and whether the roads feel emptier ahead. The count of cars wanted is
+  unchanged, but more of them now start behind you.
+- With a guest: the rule reads each player's facing from the host's copy.
+- Walkers still appear from 28 m whichever way you look. Nobody has complained; the
+  same view test would fit them.
+- The far crowd's hand-over to real cars (iteration notes on "far crowd") was not looked
+  at again.
+
+## Iteration 96 (2026-12-05 02:52): the map's details gone over, and a tool that does it
+
+walaby, before lying down: "review the city map for errors in details and find ways to add
+details". Done by a tool, so that it can be done again after every change, and then by eye.
+
+**The tool** (`tools/map_audit.gd`, `-- --host --mapaudit`, headless, about 20 s; one block
+in full with `--mapaudit=farm`). It walks all 1302 cells as they really are on the map
+(turned, stood on their ground, trees where the seed puts them, street furniture where the
+mix puts it): 24,961 buildings, 6,274 things, 1,494 lot lamps, 18,697 trees, 3,586 pieces
+of street furniture, 330 doors. It looks for a thing, lamp, tree or piece of street
+furniture inside a building or inside each other; something built into a room you walk
+into; something standing in a doorway; a thing at the wrong height; anything under water;
+anything a block puts out in the road; a tree growing out of a car park, drive or track.
+It can fail: its first honest run failed on 62 kinds of mistake. Two kinds of noise were
+taken out on the way and are not looked for: buildings sharing space (a tower on a hall, a
+door on a shed: that is how shapes are made) and things on banks (the game already moves
+those when a block wakes).
+
+**What was wrong, and is fixed** (in the generators, then regenerated; every generator was
+first shown to reproduce its files byte for byte):
+
+- Shops (40 cells): the dumpster and two crates stood *inside* the end shops, never seen.
+  Now down the side of the row.
+- Farm (26 cells): two barrels, a crate and a tyre stood in the barn's and cow shed's
+  walls. Moved. The pickup stood nose down across the bank between two buildings' level
+  patches (seen in `.test/districts/n20_farm_yard.png`): the yard is now one level floor
+  (the three buildings share a patch, and a slab just under the ground levels the rest).
+- Lot lamps inside buildings: works (22 cells), filling station, sports ground, hangars;
+  the air terminal's four came up through its porch roof. Lamps in parked cars: retail,
+  works. All moved.
+- Warehouses (19 cells): a dumpster half inside a loading dock.
+- Bungalows (50 cells): the head house's car overlapped the next drive's pickup.
+- Retail: the loading dock was built across the back door. Now beside it.
+- **Trees** (about 300 cells of bungalows, estate, farm, moor, crags, forestry, school,
+  park, woods): through bin stores, hedges, rocks and benches, in a doorway on the
+  estate, on a lamp, on drives and car parks. Fixed in `core/city.gd` and not block by
+  block: a scatter now plants nothing in or against a building, wall or hedge, on a car or
+  prop, by a lamp, in a doorway, on painted ground that is not grass, or on a pavement
+  with a road. A paint entry that is not green but can be planted says `"plant": true`
+  (peat, crops); a scatter that means to ignore all this says `"anywhere": true` (the
+  island in the bungalows' turning head). 138 fewer trees on the whole map.
+
+**Detail added** (a first pass; more ideas below):
+
+- Houses (the commonest block): a flagged path from every front door to the pavement
+  (the end houses face the side street, as their doors do), and behind them a garage at
+  the top of the drive or a shed in the back corner on about three in four plots.
+
+**Verified**
+
+- `MAPAUDIT: PASS` after the fixes. Load check 352 lines, no errors.
+- Two-copy test PASS (175 checks, no stalls on either side); play test PASS; build PASS
+  with a new zip (`.test/build/OpenCity-windows.zip`, 02:50).
+- `--traffic`, `--crowd`, `--uplands`, `--navcheck` PASS; `--census` ran through (204
+  frames a second standing).
+- Pictures retaken and looked at: shops, houses, bungalows, estate, retail, warehouses,
+  docks, farm (`.test/districts/`).
+
+**A check changed, and one still fails**
+
+- `--slopes` had not been run since the uplands were added, and failed twice. One was the
+  check, not the game: "solid buildings stand on the ground where they are" took a
+  building whose file sinks its foot on purpose (the reservoir tower, 3 m) for a mistake.
+  It now allows for what the file says. Looser, and it should be said that this check
+  proves little: it compares a number with itself plus the file's offset.
+- The other still fails and is **not fixed**: two planks (field at (1, -23), woods at
+  (5, -23)) lie on ground steeper than the limit with nothing gentler within 8 m. Their
+  files and the code that moves them were not touched tonight, so this is older than this
+  work, but that is reasoning, not a measurement: the old files were not rerun.
+
+**Not verified**
+
+- Nothing here was walked by hand. The fixed places were checked by the tool and from
+  the air, not from the pavement.
+- The farm's level yard makes a bank of up to about 1.5 m where the track meets it on
+  sloping cells; seen in one picture, not driven.
+- What a guest sees: the two-copy test compares objects, and trees are placed by the same
+  seed on both, but no guest picture was taken of a changed block.
+- The audit reads data. A model that pokes through a wall, or a scene block's insides
+  (the police station), it cannot see.
+
+**More detail that could be added** (not done; walaby to pick):
+
+1. Bungalows and houses: front garden walls or low hedges, a bin by each drive, washing
+   lines and garden furniture behind.
+2. Shops: a back alley's worth of clutter (crates, bins, a parked van) behind each row,
+   and awnings on more fronts.
+3. The shore: it is bare grass down to the water for the length of the coast road. Rocks,
+   reeds, a few boats pulled up, a jetty.
+4. Country lanes: nothing lines them. Fence runs, telegraph poles, a bus stop at the
+   village, field gates.
+5. The farm's paddock is empty: a trough, a feeder, a field shelter.
+6. Car parks: trolley bays and ticket machines exist at the retail block only.
+
+## Iteration 97 (2026-12-05 08:31): the shore and the country lanes
+
+walaby picked "Shore and lanes" from the six ideas of iteration 96.
+
+**What changed**
+
+- **Nine new models** (`art/country.py`, built in Blender): a telegraph pole, a 5 m length
+  of post-and-rail fence, a field gate standing open, three rocks, a clump of reeds, a
+  rowing boat, a jetty. Each is a street thing with a file in `mods/base/street/`
+  (`"share": 0`, so the pavement mix never picks them).
+- **Runs along roads** (`core/city.gd`, `_roadside`). The map file has
+  `"roadside": [...]`: telegraph poles every 33.3 m on the west and north sides of blocks
+  that take them, with two wires strung pole to pole, on across block edges. A block
+  takes them with `"roadside": true` (woods, shore, moor, crags, forestry, summit,
+  viewpoint) and can add runs of its own, which turn with the block. The dam and
+  reservoir blocks say false: the first audit found a pole in the dam's parapet.
+- **Fields are fenced with the fence model.** The plank slabs down two sides are gone.
+  Now: fence on two sides always, and on the other two where a road runs, each run with
+  one open gate at one of three places. A car can drive into a field through a gateway.
+- **The shore** (`mods/base/blocks/shore.json`, a new scatter kind `"thing"`,
+  `_scattered_things`). Things are placed by how far the ground is above the water, so
+  they follow the waterline wherever it runs in a cell: rocks from 0.8 m under to 1.6 m
+  over, reeds in the shallows, boats pulled up bow first on 3 cells in 10, a jetty on 1 in
+  7 where there is deep water 12 m out. The boat lies to the slope; the jetty stands at
+  the water's height and can be walked on. On the map: 920 poles, 10318 lengths of fence,
+  646 gates, 1298 rocks, 565 clumps of reeds, 49 boats, 17 jetties.
+- `MapBuilder.turned` takes a block's runs round with it.
+- Pictures: five new `--districts` views (`s01` to `s05`).
+
+**Testing, and what it found**
+
+- `--mapaudit` now also checks: a wire that ends where no pole stands, a wire longer than
+  the gap, a jetty that does not run from land to deep water, a boat in the water or
+  leaning, reeds out of the shallows. It prints how many of each kind the map has.
+  Shown to fail by breaking the game once: the wire check (78 cells), the boat check (31)
+  and the reeds check (176) all fired. **The jetty check did not fire** when the rule
+  that keeps jetties to deep water was loosened: the sea bed falls fast enough that all
+  17 still passed. It has not been shown to fail.
+- The audit's older checks caught two real mistakes in the first version: poles in the
+  dam's parapet, and a pole 0.4 m from the field fence (the fence moved in to 1.7 m).
+- The two-copy test failed the first time, on three checks, all rightly:
+  - the wires used a plain material, not the shared look (fixed: `Look.mat`);
+  - gate 168, boat 156 and jetty 180 triangles against the limit of 140 (trimmed to 132,
+    108 and 132: the check was not changed);
+  - "closest pair" 1.0 m: a pole beside a fence. **This check is looser now**: two things
+    that both belong to a run or a scatter are not compared (the audit looks at those).
+    The same test's "off the ground" skips a kind marked `"afloat"` (the jetty) and its
+    walking-line test skips runs and scatters. Also looser, for the new kinds only.
+  - one check is stricter: a turned block must take its runs' sides round.
+- After the fixes: load check 352 lines, no errors. Two-copy test PASS, no stalls.
+  `--mapaudit` PASS. `--uplands`, `--navcheck` (fences cut the walking mesh; 0 bad
+  blocks), `--traffic`, `--flight`, `--swim` PASS. Play test PASS.
+  Build PASS (175 checks on the build), new zip `.test/build/OpenCity-windows.zip` (08:31).
+- `--slopes` still FAIL (1): the same two planks as iteration 96. Not touched.
+
+**Not verified**
+
+- Nothing was walked or driven by hand: not a gateway, not a jetty, not a fence hit at speed.
+  A fence is solid and does not break; a car stops dead on it, as it did on the old slabs.
+- What a guest sees: the two-copy test compares street things in the 25 middle blocks
+  only, and none of the new kinds stands there. The placing uses the same seeded sums
+  as the pavement mix, but no guest was put on a shore or a lane.
+- Wires are one-pixel lines. Not looked at by night or from far off.
+- Fences and poles were not added to the farm, the airport's outside, or the lake's
+  south lane where the village has pavements.
+- The cost of a field cell (up to 68 fence boxes) was not measured on its own; the
+  two-copy test and the traffic tool showed no stall, and neither goes far into the fields.
+
+**Left of the six ideas**: gardens; shop back alleys and awnings; the farm's paddock; car parks.
+
+## Iteration 98 (2026-12-05 09:01): gardens, and what shops put out the back
+
+walaby picked "Gardens and alleys" from the four ideas left.
+
+**What changed**
+
+- `tools/gardens.py` (new): a low wall or hedge along a boundary, a washing line, a table
+  and chairs, for the block generators. It draws no dice of its own; every other block
+  file came out byte for byte as before.
+- **Houses** (64 cells, `tools/make_blocks.py`): 6 of the 8 plots have a low brick wall or
+  a clipped hedge along the pavement from the plot's edge to the drive, with a way through
+  where the path is. Behind, 2 have a washing line and 4 a table and two chairs. Every
+  house now has its bin (half had one): by the gate or out by the drive.
+- **Bungalows** (50 cells, `tools/make_districts.py`): each plot has a wall or hedge down
+  its far side from the close to the back hedge, with a short return along the close;
+  of the 6 plots, 3 have a washing line and 3 a table and chairs, and all have a bin.
+- **Shops** (40 cells): a heap against the back wall of each shop but the two with a door
+  there: a dumpster, stacked crates, barrels and a tyre, bins, a crate and a plank, or
+  nothing. 10 of the 12 shop fronts have an awning: a building's file can now say
+  `"awning": true` or `false` (`core/building_detail.gd`); left out, the dice decide as before.
+
+**A mistake of mine, found in the pictures**
+
+- The idea was "a back alley". These shops face the streets: their backs are to the car
+  park. My first version painted a dark strip along the street side and put dumpsters,
+  crates and a van in front of the shop windows. The map audit passed it, rightly by its
+  own rules: nothing was inside anything. The picture showed it. The heaps are now on
+  the car park side; the strip and the van are gone.
+- The audit cannot tell a shop's front from its back. Not added: it would need to know
+  which wall the detail code picks, and that is worth doing only if this happens again.
+
+**Testing, and what it found**
+
+- `--mapaudit`: one real catch (a crate stacked across two others, so half of it stood in
+  the air on one sloping cell). Fixed; PASS.
+- The two-copy test failed once on "a patrol car with a clear view fires". **Not
+  explained.** The player stood where it did in every passing run and nothing of this
+  work is near. The check now looks along the car's view itself and says what is in the
+  way; in the ten runs since, the view was clear and it passed every time.
+- Then 2 of 4 runs failed on "a player who is hurt is told so": one of the hurt sounds
+  was silent. Cause found: the test's cases are 0.18 s apart by the game's clock, the
+  sound's gap is 0.12 s by the wall's, and a frame of 81 or 98 ms in the case before
+  (the `STALL` lines name `player_hurt x3` and `x4`) brought them together. The test now
+  waits the gap out before each case, as it already did before the first. Neither
+  stricter nor looser about the game: a hurt inside the gap is still meant to be silent.
+  After it: 6 of 6.
+- **The slow frame is the game's, not yet explained**: four of the last ten runs had a
+  65 to 98 ms frame on the host exactly when the host's player takes three or four hurts
+  at once. With no window. It did not show in earlier iterations' runs. Not looked into.
+- Load check 352 lines, no errors. Play test PASS. `--navcheck` PASS. Build PASS, new
+  zip `.test/build/OpenCity-windows.zip` (08:59).
+- `--slopes` still FAIL (1): the same two planks. It now counts 11144 things on sloping
+  blocks (8926 before): the new garden things are among them and none is stuck on a bank.
+
+**Not verified**
+
+- Nothing walked by hand. A washing line's sheets are solid boxes: you bump into laundry.
+- Garden chairs are loose props; whether they sit square to their table was not looked at
+  closely (one picture from above).
+- No picture of a guest's screen. `--uplands`, `--traffic`, `--flight`, `--swim` and
+  `--crowd` were not rerun: nothing they cover changed.
+
+**Left of the six ideas**: the farm's paddock; car parks.
+
+## Iteration 99 (2026-12-05 09:28): the slow frame when a player is hurt was the test writing its log
+
+Iteration 98 left a 65 to 98 ms frame on the host, in four runs of ten, when its player
+took three or four hurts at once. walaby: "Yes, look into it".
+
+**What it was**
+
+- Not the game. `tools/hurtcost.gd` (new, `-- --host --hurtcost`) hurts the host's player
+  the same ways twelve times each, in an empty town and again with 29 people and 31
+  vehicles about: the calls take under 0.5 ms and no frame after them is slow.
+- In the two-copy test the same calls took 2.5 to 36 ms each. The test had a listener that
+  printed a line for every hurt to the host's player, from inside the call. Timed on its
+  own, writing that one line took up to 36 ms and was all but 0.1 ms of the call: this
+  copy's output goes to a file, and Godot's editor program pushes every line to the file
+  as it is printed. Three hurts in a frame, three writes, one long frame.
+- That long frame is what made "a player who is hurt is told so" fail (iteration 98): the
+  cases are 0.18 s apart by the game's clock, the sound's gap is 0.12 s by the wall's.
+
+**What changed**
+
+- `core/main.gd` (test code only): the listener keeps its lines and prints them once the
+  cases are over. The hurt cases time each call and say how much of the sound's gap was
+  left when each began, so the next failure of this kind explains itself.
+- **Taken back out**: iteration 98's wait before each case. It was the wrong fix. In six
+  runs it fired twice and both runs failed, because waiting lets the flash from the case
+  before fade, which another part of the same check measures.
+- `tools/hurtcost.gd` stays as a tool, listed in `CONTRIBUTING.md`.
+
+**Verified**
+
+- Two-copy test, six runs: 6 of 6. The hurt calls took 0.02 to 0.14 ms in every run
+  (2.5 to 36 before); no frame over 60 ms on the host in any of them.
+- Before the fix, with the wait still in: 4 of 6.
+- Load check 352 lines, no errors. `--hurtcost` PASS. Build PASS, new zip (09:26).
+
+**Not verified**
+
+- `--hurtcost` has not been shown to fail: nothing slow was put in the hurt path to see it
+  say so.
+- Other lines the test prints in frames that some check is timing. Only this one was
+  found; the guest's copy still shows one frame of 470 to 720 ms at about 31 s ("no
+  events") in every one of the six runs, which has not been looked into.
+- Whether the game's own prints matter to a player. A build made by `tools/build.ps1`
+  uses the release program, which does not push each line out as it is printed, and a
+  player's output goes nowhere. Run from the editor, a print in a busy frame costs
+  what it cost here.
+- The one failure of "a patrol car with a clear view fires" (iteration 98) is still not
+  explained. It has not happened again in 24 runs; the check will name what blocks the
+  view if it does.
+
+## Iteration 100 (2026-12-05 10:03): the paddock and the car parks
+
+walaby picked "Paddock, car parks", the last two of the six detail ideas from iteration 96.
+
+**What changed**
+
+- **Three new models** (`art/car_park.py`): a ticket machine (96 triangles), a trolley bay
+  with a glass roof (108) and a shopping trolley (180). The machine and the bay are street
+  things (`mods/base/street/ticket_machine.json`, `trolley_bay.json`, both `"share": 0`, so
+  the pavement mix never picks them). The trolley is a loose prop, 12 kg, that can be shoved
+  about and is in the spawn menu (`mods/base/props/shopping_trolley.json`).
+- **Car parks.** Shops: a trolley bay with three trolleys in it, one left out among the
+  cars, a ticket machine. Retail: two ticket machines, five trolleys by the shop front and
+  one stray. Offices and the town hall: a ticket machine each.
+- **The farm's paddock** is no longer an empty square: bare earth at the two ends, a water
+  trough, a hay feeder, a three-sided field shelter with a roof and a bale in it, a field
+  gate standing open (the model from iteration 97), a barrel and a tyre.
+- All of it is written by the generators (`tools/make_blocks.py`, `make_districts.py`,
+  `make_civic.py`). Only the farm, offices, retail, shops and town hall block files changed.
+- **A street thing may say it holds others** (`"holds": true`, the trolley bay). The map
+  audit's "where a thing stands" does not count what is inside such a thing as standing in
+  it. **Looser**, for kinds that say so only.
+- Four views in `tools/shots.gd` (`--districts=p0`): p01 to p04.
+
+**Two faults in the two-copy test, found on the build**
+
+The first build run failed four checks that had passed four times from source. Neither
+cause was the new content.
+
+1. *The hurt cases began before the hurt view knew of the guest's second shot.* The host
+   waits for its health to drop under a line, and that happens in the frame the second shot
+   lands; this machine's hurt view is told a frame later. Begun at once, the test counted one
+   shot of two and its first case fell inside the second shot's sound and flash ("harm from
+   the right" lit the top edge at 0.99). One build run in five. The test now lets four
+   frames pass first. Neither stricter nor looser: the same things are checked, in the
+   right order. This is the rest of what iteration 99 took to be only the log's cost.
+2. *An arrest took 14 s where nine other runs took 3 to 7 s*, the host's 12 s wait ran out
+   and four checks fell out of step. **Not explained**: the log did not say what the
+   officer did in that time. The police figures now carry times (`"when": ["sent 12.7 s",
+   "on foot 26.6 s", "arrest 30.6 s"]`), so the next slow one says whether the car or the
+   officer on foot was slow.
+
+Also caught by an existing check: "rooms are furnished" failed three runs of three because
+the trolley's file said 1.0 m long and its model is 0.96. The file was corrected.
+
+**Verified**
+
+- Load check: 352 `DUMP` lines, 0 errors.
+- Two-copy test from source: 4 of 4 after the size fix, 4 of 4 again after the test fix.
+- Build with zip (`tools/build.ps1 -Zip`): `RESULT: PASS`, 175 checks on the build, 86 MB zip.
+  Before the test fix: 1 failed build run, then 4 of 5 on the same build.
+- `MAPAUDIT: PASS`, `NAVCHECK: PASS`, `PLAYTEST: PASS`.
+- The audit was seen to fail on this work (trolleys in the bay) before `"holds"`.
+- Pictures of all four places looked at.
+
+**Not verified**
+
+- `--slopes` still fails on the same two planks (field (1, -23), woods (5, -23)); not
+  touched here.
+- The frame fix for the hurt cases is argued from the log (one shot counted, the second
+  10 ms before the first case), not shown by making the race happen on purpose. 5 runs
+  passed after it; it failed 1 in 5 before, so that is not yet proof.
+- The slow arrest, above. The guest's one frame of about half a second at 31 s is still
+  in every run and still not looked into.
+- Nobody has pushed a trolley by hand, or driven into the bay. A guest's view of a shoved
+  trolley is covered only by the general prop checks.
+- No sound of its own for a trolley (it uses the default prop knocks).
+
+**Backlog**: all six detail ideas from iteration 96 are done. Next in order is unchanged
+below; the two open test questions (the slow arrest, the guest's long frame) are the
+cheapest things to look at next.
+
+## Iteration 101 (2026-12-05 12:02): a wrecked car burns, then bursts
+
+Picked from the head of the backlog ("Left of (5): wrecked cars that burn and explode"),
+and from the bar's block D, where it was the first thing listed as missing.
+
+**What changed**
+
+- **A vehicle out of health catches fire** instead of going black at once. It burns in its
+  paint for 6 s (flames over the engine, the wreck's dark smoke, a flickering orange
+  light, a fire sound), then **bursts** through `combat.explode` and is the burnt-out
+  wreck of before. One shared number, `fire` (0 not alight, 1 burning, 2 burnt out), is
+  all a guest is sent; the burst itself is the host's word, as any burst is.
+- **The burst**: radius 8 m, harm 600 at the middle (a launcher's shell is 7 m and 260).
+  It throws the car itself about 1 m up with a little spin, bursts all its glass and
+  gives each panel between half and 1.3 times what it can stand, so about a third come
+  off and the rest are left crumpled. Whoever is still at the wheel takes 1000.
+- **Chains.** A car parked beside it (2.8 m between their middles) is wrecked by the
+  burst, thrown some 9 m and bursts in its turn 6 s later, where it landed.
+- **People get clear.** People who run from danger run when it catches (16 m), and again
+  every half second from where the car is *now*, because a wreck coasts. Everyone else on
+  their feet within 11 m backs off too, even those who do not run from gunfire
+  (`npc.back_off`, new); someone in a fight stays in it. A traffic car's driver is out of
+  the door and running the moment it is alight (`ambient.gd`; the police already left a
+  wrecked car in iteration 88).
+- **Water puts it out** (`douse()`): no burst. A car wrecked under water does not light.
+- **Data**: `"burn"` in a vehicle's file (`time`, `blast`, `inside`, `hop`, `strip`,
+  `scare`, `sound`, `gain_db`, `reach`; `"burn": false` never burns), documented at the
+  top of `core/vehicle.gd`. Seven vehicles use the defaults; the army truck burns 8 s and
+  bursts wider and harder (10 m, 800), the aircraft 4 s (9 m, 700). Rule **"Cars burn"**
+  (`base:vehicle_fire`); off, a wreck just dies as before. Event `vehicle_exploded`.
+  `explode()` takes `"skip"`, a body the burst leaves alone (the car deals with itself).
+- **Sound**: `sounds/fire.wav`, a 4 s loop made by `tools/make_sounds.py`: a roar (noise
+  between about 60 and 450 Hz whose level wanders a few times a second) under a crackle
+  of some fourteen short snaps a second, and a little hiss. Peak -6 dBFS, RMS -21 dBFS:
+  the snaps set the peak, so the crest factor is high. The last 250 ms is cross-faded into
+  the first at equal power. On the Effects bus, 150 m at most. A stand-in to be replaced.
+- New tool `tools/carfire.gd` (`--carfire`, 13 checks, four pictures in `.test/carfire/`;
+  `--carfire=street` is the traffic driver alone, half a minute).
+- `MAC_SETUP.md`, at walaby's asking: how a chat on his Mac sets itself up (see his words below).
+
+**Verified**
+
+- `--carfire`: PASS headless (twice in its first form, once in its last) and once in a
+  window. Alight at once and not burst; burst after 6.02 s; the car 1.04 m up, 6 to 8 of
+  19 parts off, no glass left; someone lying 3.6 m off hurt 236 and thrown 4.4 m, someone
+  17 m off untouched; a runner 40 m away by the burst; someone who does not run from
+  gunfire 17 m away; the car beside it at -22 health and burst 6.00 s after the first,
+  one 15 m off on the other side untouched; rule off, no fire and no burst in 7 s; doused,
+  no burst; at the wheel, dead.
+- **Shown to fail**: with `"skip"` taken out and the driver's bail-out switched off, the
+  two checks that guard them failed. Both put back.
+- **Two-copy test: PASS**, two checks bigger. The host sets a car alight 60 m down the
+  road from everything else; **the guest watches the same car**: alight and still in its
+  paint, burnt out 6.0 s later, its burst shown 0.4 m from it, 8 parts fewer.
+- An old check changed: "a guest's launcher shell bursts on the host" now reads the shell's
+  own `explosion` event (how many it hurt, how high) instead of the totals for all bursts,
+  because a car's burst is now among them. **Neither stricter nor looser** for the shell.
+- `--cardamage`, `--heavy`: PASS. Playtest: PASS, one check bigger ("the wreck is alight";
+  the playtest then puts it out, because its burst would land among the checks that follow).
+- Build with zip: `RESULT: PASS`, 177 checks on the build, 86 MB, `.test/build/OpenCity-windows.zip`.
+- Load check: 352 `DUMP` lines, no errors, after each script change.
+- The four pictures were looked at: the flames and smoke read as a car on fire, the burst
+  is the launcher's ball of fire, the wreck is black with its panels round it.
+
+**Faults found on the way**
+
+1. *A driver who walked back to his burning car.* The street check failed 2 runs in 14:
+   the driver was 2.6 m from the car when it burst. Not rerun blind: the tool was made to
+   print the driver every half second, and the second failure showed him not frightened
+   at all and walking at 1.6 m/s. He was one of the people whose file says they do not run
+   from gunfire. That is what `back_off` is for. After it: 10 of 10, never nearer than 23 m.
+   **Not proven** that one of those ten was such a driver (about one in seven is); the
+   check on the stage, with a bystander who is set not to run, is the one that proves it.
+2. *My own test layout.* The second car is thrown towards wherever the third stands, and
+   set it off: three in a row. Right for the game, wrong for a check that says "the far one
+   is untouched". The third car now stands on the other side.
+3. *My own counting.* The two new two-copy checks failed twice with "2 bursts". Only one
+   car had burst: the other was the guest's launcher shell, whose 5 s fuse runs out in the
+   same seconds. The checks now count the bursts at the car.
+4. **Not explained: the police tool.** `--police` passed once, then failed 4 runs of 5 on
+   "no unit ran the player down" (once also "the player was not hurt" in the first arrest,
+   and once the armed bystander never fired), then passed 5 of 5. The run-overs happened
+   before any car is wrecked in that tool, so fire is not the obvious cause, and nothing
+   else in this change touches a unit driving in. The tool now records what ran the player
+   down (vehicle, speed, when, who was driving) from its first second, and it has not
+   happened since. Whether it is older than today is not known: the tool was last run in
+   iteration 88 and 89. Iteration 100's "slow arrest" may be the same thing.
+
+**Not verified**
+
+- **Nobody has seen or heard it by hand.** The fire sound and its level against the burst
+  (the same `explosion.wav` as the launcher's) are walaby's to judge. The loop's seam was
+  measured (a step of 1138 against a usual 1215 between samples), not listened to.
+- A guest *in* a burning car, a guest caught by the burst, a guest's own traffic nearby:
+  the bot only watches from 60 m.
+- The army truck, the aircraft, police cars and vans: their files load, none was burnt.
+- An aircraft that is wrecked in the air burns for 4 s and bursts wherever it is by then.
+  Not tried.
+- Water putting a fire out was checked by calling `douse()`, not by driving into the sea.
+- The playtest's wreck is put out by the test, so a burst beside a player at a keyboard
+  has only been seen from the tool's camera.
+- `--slopes` still fails on the same two planks; the guest's long frame at 31 s; the
+  frame fix for the hurt cases: all as iteration 100 left them.
+- The police tool, above.
+
+**Where this falls short of the bar**
+
+- A launcher's shell on a car does not wreck it (260 against 300 health, less what the
+  panels soak up), so it takes two. In the best PS2-era games an explosive sets a car off
+  at once. One number in the launcher's file; walaby's call (asked below).
+- A car on its roof does not catch fire by itself. Shots to the fuel tank do nothing special.
+- The fire hurts nobody until the burst: you can stand in the flames. No scorch on the
+  road, no shake of the view, no ringing in the ears; the wreck does not go on burning.
+- The burst's light and fire are the launcher's: a car's is no bigger to look at though it
+  does more than twice the harm.
+- Building windows still do not break, in a burst or otherwise.
+
+**Backlog**: unchanged in order. Next cheapest: the police tool's run-over (now that it
+says what did it), then building windows, ammunition, the countryside interiors (waiting
+on walaby's verdict on the jail).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
@@ -5495,8 +7226,139 @@ closed, and the same alternation with the data file.
   we should study some police stations first? a lot of county seats will have combination
   jails and police stations". (So: the station's inside is to be laid out the way a real
   county station and jail is, before it is built out. No real building is to be copied.)
+- 2026-12-04, mid-afternoon (between 15:19 and 15:26 by the clock), after playing the build: "OMG CLAUDE RADIO IS SO GOOD WE NEED
+  MORE", and a few minutes later: "dude the claude radio is so good we could use it to
+  promote the game". (So: more of the station, same kind of thing: songs and the host
+  between them. Five more of each were written at once, iteration 82. Using it to promote
+  the game is his to decide and nothing has been published; the host's stand-in voice is
+  still the one thing in it that may not be ours to give away.)
+- 2026-12-04, a little later: "technically all of the songs in the game so far are yours,
+  but the stuff you wrote before claude radio is cheesy compared to the stuff on claude
+  radio". (The two older stations, Grid 99 and Low Tide, are loops made by formula in
+  `tools/make_radio.py`; Claude Radio's songs are written out note by note. He has not
+  asked for them to be redone; asked under "Questions for walaby".)
+
+- 2026-12-04, late afternoon, **on graphics, and it changes the look**: "there's still a
+  screen door effect going on, and the draw distance isnt very far. I know I said like
+  ps1/ps2 era graphics but I meant like in terms of the tech like but presented with
+  modern tech. so we should be able to do larger populations and draw distances with
+  these less demanding graphics right? the idea is to scale down the graphics so we can
+  scale up presentation". (So: the old-console *models* stay (few polygons, flat colour),
+  but the old-console *picture* does not: no cut-down resolution, no reduced colours, no
+  dot pattern, by default. What the simple models save is to be spent on seeing further
+  and on more people and cars. The "retro" rules stay as an option for whoever wants
+  them. Where things stand now: the picture is cut to 240 lines and 32 shades with a dot
+  pattern (`core/look.gd`, rules `base:retro_*`); real buildings are built within 240 m
+  and the haze closes at 235 m (`core/city.gd`, `core/main.gd`); beyond that are boxes.)
+
+- 2026-12-04, between 16:00 and 16:38 by the clock, **on the radio, a correction**: "oh youve made three different
+  radio stations now, thats not what I intended. can we put all of your music on one radio
+  station? I want to allow other to make their own radio stations if they want". (So: the
+  game's own music lives on Claude Radio and nowhere else; the rest of the dial is for
+  other people. Done in iteration 84. Told that the example mod would get a one-notice
+  station so the dial is not a single place, he said: "yeah thats fine buddy, good job".)
+- 2026-12-04: graphics steps, each started on his word: "Yes, start step 1" (the clean
+  picture, iteration 83), "Yes, step 2" (see further, iteration 84). Step 3 (more people
+  and cars) has not been started and waits for the same.
+
+- 2026-12-04, between 16:39 and 17:16 by the clock: "Yes, step 3" (more people and cars).
+- 2026-12-04, same hour, **on the music, and it sets how the next of it is written**: "I love
+  your music so much. theres some tracks that the melodies leave a little bit to be desired
+  but overall I am impressed" and "it makes me want to ask you for more radio but I'm afraid
+  if we do more music it will become derivative". Then: "writing and performing music is
+  often about finding ways to violate the listeners expectations in ways that are enjoyable.
+  try to think of the entire playlist as a performance. so if you think they are expecting
+  you to zig, you zag but do it with a smirk". He wants to hear the songs, and maybe the
+  host's script, rewritten with that in mind, **without losing the original**. (Told him:
+  21 of the 23 songs are intro, A, A, B, A in 8-bar sections, with only the arrangement
+  changing between repeats, which is the sameness to break. Not started: scope to be
+  agreed first.)
+- 2026-12-04, same message: the host mentions a ring road and the map has none: "now you got
+  me thinking of how we implement that". An idea, not yet a request.
+- 2026-12-04, same message: "do you need to run the full battery of tests every time you
+  need to check one thing?" (No. See iteration 85's backlog.)
+
+- 2026-12-04, evening, clarifying the music direction: "when I talk about violating
+  expectations, I mean specifically in the composition of the individual tracks as they
+  juxtapose to each other. but the same goes for the humor in your bumpers I suppose."
+  Then: "ok go ahead and start the music rewrite" (iteration 86).
+- 2026-12-04, evening: he sent the build to a friend to test, forwarded the game's port
+  himself, and moved to a larger plan "so you can keep working around the clock".
+
+- 2026-12-04, evening, after playing with a friend over the internet (the first time two
+  people on two machines played it), three messages:
+  "ok so he respawned still missing an arm, so lets make sure thats not happening. the
+  cops car is able to be blown up but the cops dont get out. the cops sit in the car and
+  shoot out. one can currnetly drive underwater. we need to start working on some menus,
+  like an optoins menu where we can adjust different volumes. can we get breakable glass
+  in buildings? also we need to decide on what buildings get interiors, like many of the
+  small buildings out in the countryside should have accessible interiors as they are
+  mostly one room. its unclear how exactly the police capture you, it seems like if they
+  touch you for a couple of seconds with their car then you are arrested. we need to work
+  on the destruction of the cars as the glass just falls out as a panel instead of
+  breaking and it seems the only damage to the cars is the doors and the windshield. we
+  also need a way to change the time in game and maybe even set game time to local time?
+  can we make the player icon on the map stand out a little more, maybe an outline? oh it
+  might be cool if in the car you could wuick adjust the radio volume with up and down on
+  the keyboard d pad. we need a teleport function to move around the map for testing. the
+  control description at the bottom of the screen is conscise but it looks like a big
+  wall of text on the screen and everyone looks past it. maybe introduce mechanics a few
+  at a time for new players?"
+  "emergency need sirens. we need a power fist weapon, and some kind of explosive like a
+  grenade launcher. some should pedestrians should be armed. when gravity is maxed the
+  player movement speed is unaffected. we need to revamp the cops because they seem to be
+  spawning in the exact same place which makes them stack up on already destroyed cop
+  cars. five stars is easy to get and maintain when five stars should be bringing the
+  army."
+  "player spawned cars, reduced gravity to make cars float. when gravity was normalized
+  cars remain suspended in the air until being shot by player."
+  2026-12-05, before lying down: "if you run out of stuff to do, review the city map for
+  errors in details and find ways to add details. also traffic spawns right in front of
+  the player, like you see the car spawn from the air and gently come to the ground
+  before drving". (Traffic: iteration 95. The map review follows it.)
+  (Done in iteration 87: the arm, driving underwater, the hanging cars, gravity and pace,
+  the clock, teleport, radio volume keys, the map arrow. The rest is the head of the
+  backlog, in the order given there.)
+
+- 2026-12-05, late morning, during iteration 101: "alright ive got my mac studio up and
+  running, would it help if we let the rsi development continue over there and leave this
+  computer open for testing?" (Answered: yes, mostly because his playing here would stop
+  blocking the tests; it needs Godot 4.7.2, Blender, Python and PowerShell 7 there, the
+  folder kept in step by him through git, and a new chat opened in the folder.) Then: "ok
+  can you create some setup instructions for claude on that machine to get it all set up".
+  (Written: `MAC_SETUP.md`. Nothing in it has been tried on a Mac yet.)
 
 ## Questions for walaby
+- **Cars on fire** (iteration 101). A wreck burns 6 s and then bursts; the car beside it
+  goes too. Is 6 s right (long enough to get out and clear, short enough to be a threat)?
+  Should one launcher shell set a car off at once (now it takes two)? Is the chain along a
+  row of parked cars what you want, or too much? Default if you say nothing: as it is.
+- **Which buildings get interiors** (2026-12-04, his note: "we need to decide"). My
+  proposal: every one-room building in the countryside (cabins, sheds, barns, the filling
+  station's shop) gets a walk-in interior first, because one room is one model; in town,
+  shops at street level next; towers stay shells but for a lobby. Default if you say
+  nothing: the countryside one-room buildings, after the police work, and made as scenes
+  only once you have given your verdict on the jail.
+- **Does the day pass by default?** (iteration 87) The clock can now move, but stands
+  still unless the host sets "Day length". Default if you say nothing: still, as before;
+  my suggestion is 48 minutes a day once you have watched a dusk.
+- **Five stars** (his note: "should be bringing the army"). Proposed ladder: 1 patrol
+  car; 2 more cars, officers get out and chase on foot; 3 roadblocks and a van; 4 armed
+  response with rifles; 5 soldiers and an armoured vehicle, original designs. Default if
+  you say nothing: that ladder.
+- **View distance** (2026-12-04, iteration 84): the default is now 800 m, measured on
+  this machine only (about a quarter of the frame rate against 240 m, 308 fps driving).
+  Is that far enough, and does it hold up on your screen while flying? Default if you say
+  nothing: 800 m stays, and step 3 waits for your word.
+- **A leaning house and speckled windows** (iteration 84): the speckle on window glass is
+  fixed; say if a screen door is still there, and where, because that speckle may not be
+  the one you meant.
+- **Grid 99 and Low Tide** (2026-12-04): you called them cheesy next to Claude Radio. Do
+  you want them rewritten as written-out songs with the Claude Radio band (each with its
+  own character and no host), or left as stand-ins for your own or modders' music?
+  Default if you say nothing: left as they are.
+  **Answered 2026-12-04**: first "Yes, rewrite them", then the correction above: all of
+  it on one station. Both stations are closed (iteration 84).
 - **The uplands were started without your answer** (2026-12-04, iteration 76), as the
   default for "Which other regions?" below. Say if you wanted the second town or the
   islands instead, or next. Also yours to judge: the old cove on the north coast is now a
@@ -5657,12 +7519,15 @@ proper move for the quiet kill).
 **C. Guns.** Has: pistol, submachine gun, shotgun; free aim; kick; shots that take limbs
 off. Missing: ammunition and reloading; weapons as things picked up and carried in
 slots by kind; holding a target; more kinds (rifle, long-range rifle with a scope, a
-heavy weapon, a flame weapon); thrown things (grenade, fire bottle); body armour;
+flame weapon; a launcher and a power fist came in iteration 93); thrown things
+(grenade, fire bottle); body armour;
 crouching to steady the aim; skill that grows with use; firing from a car.
 
 **D. Vehicles.** Has: saloon, pickup, van, patrol car; parts that come off; taking a car
 and putting its driver out; the driver's seat view; radio, horn, engine and crash
-sounds. Missing: fire and explosion for a wrecked car; tyres that burst; passengers
+sounds; a wreck that burns and bursts, and sets off the car beside it (iteration 101; left
+of it: fire that hurts, a car on its roof catching, an explosive setting one off at once).
+Missing: tyres that burst; passengers
 (a second player in the car, people carried); motorbike and bicycle (and falling
 off); boats; a helicopter and more aeroplanes than the one light aircraft of iteration 70 (and a parachute); more car kinds with handling
 of their own (sports car, lorry, bus, taxi, ambulance, fire engine); a garage that
@@ -5739,6 +7604,42 @@ air vehicles. What a first public release also needs, none of it started:
 **From 2026-12-03 21:21 the blocks under "The bar" above come first.** What follows is the older list;
 its items are done when a block reaches them, or when a test fails.
 
+-5. **From the first two-player evening (2026-12-04), after iteration 87, in this order.**
+   (0) Owed first: why an arrival now has 60 to 160 ms frames (`--arrive` fails; see
+   iteration 87), then the full round and a new zip.
+   **(0) and (0b) are paid (iteration 89).** **(2) has its first version (iteration 90)**:
+   glass cracks and bursts, panels and the shell dent, smoke in stages. Left of (2):
+   building windows, bullet holes, tyres, dents where the blow lands.
+   **(3) has its first version (iteration 91)**: Esc, five levels, remembered. Left of
+   (3): mouse sensitivity, full screen, key bindings.
+   **(4) has its first version (iteration 92)**: one hint at a time, F1 for the list.
+   **(5) has its first version (iteration 93)**: the power fist and the launcher, with
+   bursts. Pedestrians were armed in iteration 88; **nerve and temper are in
+   (iteration 94)**, and traffic no longer appears in view (iteration 95). Next, by
+   walaby's word of 2026-12-05 (first pass done, iteration 96; the shore and the lanes, iteration 97; gardens and shop backs, iteration 98; the paddock and the car parks, iteration 100; all six ideas done): go over the city map for errors in its details and add
+   detail. **Wrecked cars burn and burst (iteration 101).** Left of (5): view shake and
+   scorch marks; ammunition.
+   (0b) Owed from iteration 88, when the graphics card is free: the two-copy test (its
+   guest must be caught by an officer on foot), the playtest, a look and a listen in a
+   window, the guest's side, then the build and a new zip.
+   **(1) is done as far as headless goes (iteration 88)**; left of it: roadblocks, officers
+   finding their way round buildings, a siren walaby has passed.
+   (1) **Police, as one piece of work**: units arrive from different places and never
+   on top of a wreck; officers get out when the car is wrecked, burning or stopped, and
+   fight on foot instead of shooting from the seats; sirens (a made sound, swappable);
+   being arrested made plain (an officer on foot reaches you and it is shown on screen,
+   not a car touching you for two seconds); the wanted ladder up to soldiers at five,
+   and five made hard to reach and to keep.
+   (2) **Vehicle damage**: glass that shatters into pieces; dents and panels beyond the
+   doors and windscreen (bonnet, boot, bumpers, wings, wheels); the same glass for
+   **building windows**.
+   (3) **An options menu**: volumes per bus (master, radio, effects, voices), remembered
+   between runs; the radio's volume keys write to it.
+   (4) **Controls taught a few at a time** instead of the line of text at the bottom:
+   a hint when a thing first becomes possible (near a car, holding a weapon, in water).
+   (5) **Weapons**: a power fist, a grenade launcher; some pedestrians armed (in their
+   files, with nerve and temper).
+   (6) **Interiors for one-room countryside buildings** (see the question).
 -4. **Next, by walaby's decision of 2026-12-04: the world as real Godot scenes.** Blocks
    become scenes assembled in the editor from models built in Blender; the game loads
    block scenes round the players. Proposed and **not yet confirmed by him**: one block

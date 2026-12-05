@@ -24,6 +24,20 @@ func run(m: Node) -> void:
 		Rules.set_value(rule, 0)
 	await _wait(1.0)
 	me = main.local_player()
+	# One part alone, when that is all that is being looked at (the whole run is three minutes).
+	if "--only=police" in OS.get_cmdline_user_args():
+		for rule in ["base:pedestrians", "base:traffic"]:
+			Rules.set_value(rule, 0)
+		await _wait(1.0)
+		await _police()
+		print("PLAYTEST (police only): ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
+		get_tree().quit()
+		return
+	if "--only=fists" in OS.get_cmdline_user_args():
+		await _fists(36.0)
+		print("PLAYTEST (fists only): ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
+		get_tree().quit()
+		return
 
 	# --- on foot ---
 	_place(Vector3(0, 0.1, 9), 0.0)
@@ -346,6 +360,8 @@ func run(m: Node) -> void:
 	_check("5 takes out the shotgun; a few blasts wreck a car", me.weapon == "base:shotgun" and banger.wrecked, banger.health)
 	await _wait(1.5)
 	await _shot("play_wreck")
+	_check("the wreck is alight", banger.fire == 1, banger.fire)
+	banger.douse()          # (put out here: its burst would land in the middle of the checks that follow; tools/carfire.gd is where it bursts)
 
 	_place(Vector3(20, 0.1, 36), 0.0)
 	var bag: Node3D = main.spawn_entity({"id": "base:barrel", "xform": Transform3D(Basis(), main.ground(Vector3(20, 0.5, 34.4))), "asleep": false})
@@ -804,39 +820,7 @@ func run(m: Node) -> void:
 	_check("back at the start with full health", not me.dead and is_equal_approx(combat.health_of(1), 100.0) and me.position.distance_to(main.ground(Vector3(home[0], home[1], home[2]))) < 4.0, [combat.health_of(1), me.position])
 
 	# --- the city pushes back ---
-	Rules.set_value("base:police", 1)
-	var cops: Node = Hooks.get_node("base_police")
-	_place(Vector3(12, 0.1, 35), 0.0)
-	var mark_at: Vector3 = main.ground(Vector3(12, 1.0, 28))
-	var watcher_at: Vector3 = main.ground(Vector3(19, 1.0, 27))
-	var mark: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), mark_at), "path": [mark_at], "transient": true})
-	var watcher: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), watcher_at), "path": [watcher_at], "transient": true})
-	await _wait(1.0)
-	_key_tap(KEY_3)
-	await _wait(0.3)
-	for i in 10:                   # a shot that lands on a limb counts for less, so allow a few more
-		if mark.dead:
-			break
-		await _aim_at(mark.position)
-		_mouse_button(MOUSE_BUTTON_LEFT, true)
-		await get_tree().physics_frame
-		_mouse_button(MOUSE_BUTTON_LEFT, false)
-		await _wait(0.35)
-	await _wait(0.5)
-	_check("a bystander runs from the gunfire", watcher.scared > 0.0 and watcher.position.distance_to(watcher_at) > 2.0, watcher.position.distance_to(watcher_at))
-	_check("killing someone makes you wanted enough to be shot at", cops.level_of(1) >= int(cops.response["shoot_level"]), cops.heat)
-	var health_before: float = combat.health_of(1)
-	var waited := 0.0
-	while cops.stats["shots"] < 1 and waited < 30.0:
-		await _wait(0.25)
-		waited += 0.25
-	_check("a patrol car arrives and opens fire", cops.stats["shots"] >= 1, [waited, cops.stats])
-	await _shot("play_police_fire")
-	waited = 0.0
-	while combat.health_of(1) >= health_before and not me.dead and waited < 15.0:
-		await _wait(0.25)
-		waited += 0.25
-	_check("and its shots hurt", combat.health_of(1) < health_before or me.dead, [combat.health_of(1), cops.stats])
+	await _police()
 	Rules.set_value("base:police", 0)
 
 	# --- the look ---
@@ -869,6 +853,7 @@ func run(m: Node) -> void:
 			await _shot("play_look_dither_full")
 	await _shot("play_look_dither_none")
 	Rules.set_value("base:retro_dither", 0.4)
+	Rules.set_value("base:retro_look", false)        # back to how the game ships: the clean picture
 	_check("the dot pattern between shades follows the rule Retro dither: much of the top of the picture is patterned at 1, less as the game ships, least at 0 (what is left there is things, not sky)",
 		speckle[0] > speckle[1] + 0.05 and speckle[1] > speckle[2] + 0.05 and speckle[2] < 0.15, speckle)
 
@@ -1062,56 +1047,7 @@ func run(m: Node) -> void:
 			duck_stance, duck_tall, duck_eye, duck_eye_up, duck_legs, duck_arms, duck_crept, duck_after],
 			"fall: stance '%s', pose '%s', then '%s', health lost %.1f" % [plunge_stance, plunge_pose, plunge_landed, plunge_lost]])
 
-	# Fighting by hand, with the real mouse: fists out, the right button puts the guard up and
-	# turns to the one standing ahead and to one side; three clicks are two punches and a kick
-	# that floors them; a click at them lying there is a stamp.
-	_place(Vector3(-6, 0.1, course_z), 0.0)
-	main.combat.heal(1)
-	_key_tap(KEY_2)
-	var spar_at: Vector3 = main.ground(Vector3(-6 + 0.9, 0.9, course_z - 1.7))
-	var spar: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), spar_at), "path": [spar_at], "transient": true, "fighter": false})
-	await _wait(0.6)
-	spar.freeze = true
-	spar.health = 1000.0
-	_mouse_button(MOUSE_BUTTON_RIGHT, true)
-	await _wait(0.7)
-	var spar_stance: String = me.stance
-	var spar_pose: String = me.figure.pose
-	var spar_locked: bool = me.locked == spar
-	var spar_to: Vector3 = spar.global_position - me.global_position
-	spar_to.y = 0.0
-	var spar_off: float = rad_to_deg((-me.global_basis.z).angle_to(spar_to))
-	var spar_mark: bool = is_instance_valid(me._lock_mark)
-	await _shot("play_guard")
-	var spar_blows: Array = []
-	var spar_down: Array = []
-	for spar_i in 3:
-		_mouse_button(MOUSE_BUTTON_LEFT, true)
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-		_mouse_button(MOUSE_BUTTON_LEFT, false)
-		await _wait(0.1)
-		spar_blows.append(me.last_strike)
-		if spar_i == 2:
-			await _shot("play_kick")
-		await _wait(0.36)
-		spar_down.append(spar.knocked > 0.0)
-	await _wait(0.5)
-	_mouse_button(MOUSE_BUTTON_LEFT, true)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	_mouse_button(MOUSE_BUTTON_LEFT, false)
-	await _wait(0.1)
-	spar_blows.append(me.last_strike)
-	var spar_health: float = spar.health
-	_mouse_button(MOUSE_BUTTON_RIGHT, false)
-	await _wait(0.4)
-	_check("fists out, the right button puts the guard up at the one ahead; three clicks are two punches and a kick that floors them; a click at them down is a stamp",
-		spar_stance == "block" and spar_pose == "block" and spar_locked and spar_off < 4.0 and spar_mark and spar_blows == ["punch", "punch", "kick", "stomp"] and spar_down == [false, false, true]
-			and spar_health < 1000.0 - 40.0 and me.stance == "" and me.locked == null and not is_instance_valid(me._lock_mark),
-		["guard: stance '%s', pose '%s', facing the one ahead %s (%.1f degrees off), marked %s" % [spar_stance, spar_pose, spar_locked, spar_off, spar_mark],
-			"blows: %s, down after each of the first three: %s, their health %.1f of 1000" % [spar_blows, spar_down, spar_health], "let go: stance '%s'" % me.stance])
-	spar.queue_free()
+	await _fists(course_z)
 
 	# The things to hit with, by the real keys and mouse: 6 is the bat (it is in the hand and
 	# swings with the arm; a click hurts the one ahead); 7 is the knife (one click in the back
@@ -1237,6 +1173,64 @@ func run(m: Node) -> void:
 
 
 # --- hands ---
+
+## Fighting by hand. A part of its own so that it can be run alone:
+##     -- --host --playtest --only=fists
+func _fists(course_z: float) -> void:
+	# Fighting by hand, with the real mouse: fists out, the right button puts the guard up and
+	# turns to the one standing ahead and to one side; three clicks are two punches and a kick
+	# that floors them; a click at them lying there is a stamp.
+	_place(Vector3(-6, 0.1, course_z), 0.0)
+	main.combat.heal(1)
+	_key_tap(KEY_2)
+	var spar_at: Vector3 = main.ground(Vector3(-6 + 0.9, 0.9, course_z - 1.7))
+	var spar: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), spar_at), "path": [spar_at], "transient": true, "fighter": false})
+	await _wait(0.6)
+	spar.freeze = true
+	spar.health = 1000.0
+	_mouse_button(MOUSE_BUTTON_RIGHT, true)
+	await _wait(0.7)
+	var spar_stance: String = me.stance
+	var spar_pose: String = me.figure.pose
+	var spar_locked: bool = me.locked == spar
+	var spar_to: Vector3 = spar.global_position - me.global_position
+	spar_to.y = 0.0
+	var spar_off: float = rad_to_deg((-me.global_basis.z).angle_to(spar_to))
+	var spar_mark: bool = is_instance_valid(me._lock_mark)
+	await _shot("play_guard")
+	var spar_blows: Array = []
+	var spar_down: Array = []
+	var spar_when: Array = []
+	var spar_began := Time.get_ticks_msec()
+	for spar_i in 3:
+		_mouse_button(MOUSE_BUTTON_LEFT, true)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_mouse_button(MOUSE_BUTTON_LEFT, false)
+		await _wait(0.1)
+		spar_blows.append(me.last_strike)
+		spar_when.append("%s at %d ms (may strike again from %d ms)" % [main.combat.last_move.get(1, "?"), Time.get_ticks_msec() - spar_began, int(float(main.combat._next_shot.get(1, 0.0)) * 1000.0) - spar_began])      # when a run fails: which step of the combination, and how long after the first click
+		if spar_i == 2:
+			await _shot("play_kick")
+		await _wait(0.45)
+		spar_down.append(spar.knocked > 0.0)
+	await _wait(0.5)
+	_mouse_button(MOUSE_BUTTON_LEFT, true)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_mouse_button(MOUSE_BUTTON_LEFT, false)
+	await _wait(0.1)
+	spar_blows.append(me.last_strike)
+	var spar_health: float = spar.health
+	_mouse_button(MOUSE_BUTTON_RIGHT, false)
+	await _wait(0.4)
+	_check("fists out, the right button puts the guard up at the one ahead; three clicks are two punches and a kick that floors them; a click at them down is a stamp",
+		spar_stance == "block" and spar_pose == "block" and spar_locked and spar_off < 4.0 and spar_mark and spar_blows == ["punch", "punch", "kick", "stomp"] and spar_down == [false, false, true]
+			and spar_health < 1000.0 - 40.0 and me.stance == "" and me.locked == null and not is_instance_valid(me._lock_mark),
+		["guard: stance '%s', pose '%s', facing the one ahead %s (%.1f degrees off), marked %s" % [spar_stance, spar_pose, spar_locked, spar_off, spar_mark], "moves: %s" % str(spar_when),
+			"blows: %s, down after each of the first three: %s, their health %.1f of 1000" % [spar_blows, spar_down, spar_health], "let go: stance '%s'" % me.stance])
+	spar.queue_free()
+
 
 func _key(code: Key, down: bool) -> void:
 	var e := InputEventKey.new()
@@ -1376,3 +1370,49 @@ func _shot(file: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+## The city pushes back: kill someone in front of a bystander, be wanted for it, and be
+## shot at by the officers who come. On its own (a minute):
+##     -- --host --playtest --only=police
+func _police() -> void:
+	var combat: Node = main.combat
+	Rules.set_value("base:police", 1)
+	var cops: Node = Hooks.get_node("base_police")
+	_place(Vector3(12, 0.1, 35), 0.0)
+	var mark_at: Vector3 = main.ground(Vector3(12, 1.0, 28))
+	var watcher_at: Vector3 = main.ground(Vector3(19, 1.0, 27))
+	var mark: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), mark_at), "path": [mark_at], "transient": true})
+	var watcher: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), watcher_at), "path": [watcher_at], "transient": true})
+	await _wait(1.0)
+	_key_tap(KEY_3)
+	await _wait(0.3)
+	for i in 10:                   # a shot that lands on a limb counts for less, so allow a few more
+		if mark.dead:
+			break
+		await _aim_at(mark.position)
+		_mouse_button(MOUSE_BUTTON_LEFT, true)
+		await get_tree().physics_frame
+		_mouse_button(MOUSE_BUTTON_LEFT, false)
+		await _wait(0.35)
+	await _wait(0.5)
+	_check("a bystander runs from the gunfire", watcher.scared > 0.0 and watcher.position.distance_to(watcher_at) > 2.0, watcher.position.distance_to(watcher_at))
+	_check("killing someone makes you wanted enough to be shot at", cops.level_of(1) >= int(cops.response["shoot_level"]), cops.heat)
+	var health_before: float = combat.health_of(1)
+	var waited := 0.0
+	while cops.stats["shots"] < 1 and waited < 30.0:
+		await _wait(0.25)
+		waited += 0.25
+	_check("a patrol car arrives and opens fire", cops.stats["shots"] >= 1, [waited, cops.stats])
+	await _shot("play_police_fire")
+	waited = 0.0
+	while combat.health_of(1) >= health_before and not me.dead and waited < 15.0:
+		await _wait(0.25)
+		waited += 0.25
+	var crew_now: Array = []          # what each officer is doing, for when this fails
+	for u in cops.units:
+		for o in u["crew"]:
+			if is_instance_valid(o):
+				crew_now.append("%s %.0f m off, drawn '%s', holding fire %s, fired %d, angry %.0f, knocked %.1f" % [o.def_id, o.global_position.distance_to(me.global_position), o.drawn, o.hold_fire, o.shots, o.angry, o.knocked])
+	_check("and its shots hurt", combat.health_of(1) < health_before or me.dead, [combat.health_of(1), cops.stats, crew_now])
+

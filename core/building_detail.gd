@@ -114,7 +114,10 @@ void fragment() {
 		vec4 w = fa[s];
 		vec4 o = fc[s];
 		vec4 g = fd[s];
-		float seed = UV2.x;
+		// Rounded: the number is the same at a wall's four corners, but what reaches a dot is
+		// worked out from them and can be off in its last digits, and the hash below turns
+		// that into speckle on the glass (seen 2026-12-04: a screen door on some windows).
+		float seed = floor(UV2.x * 256.0 + 0.5) / 256.0;
 		float x0 = 0.5 - w.x * 0.5;
 		float x1 = 0.5 + w.x * 0.5;
 		float y0 = w.z;
@@ -529,7 +532,8 @@ static func _front(m: Dictionary, b: Dictionary, size: Vector3, wall: Color, kin
 		_slab(m, face + along * (-front_w * 0.5 + front_w * (gap + 0.5) / panes) + Vector3.UP * 1.12, along, out, 1.1, 2.1, 0.12, leaf)
 		_slab(m, face + Vector3.UP * 0.2, along, out, front_w, 0.4, 0.2, wall.darkened(0.4))
 		_slab(m, face + Vector3.UP * 2.95, along, out, width - 0.3, 0.8, 0.3, band)
-		if rng.randf() < 0.6:                           # an awning over the pavement
+		var roll := rng.randf()
+		if b.get("awning", roll < 0.6):                 # an awning over the pavement: the dice, unless the building's file says ("awning": true or false)
 			_slab(m, face + out * 0.75 + Vector3.UP * 2.5, along, out, front_w, 0.12, 1.5, band.darkened(0.25))
 		return
 	var offset := 0.0 if width < 7.0 else width * rng.randf_range(-0.28, 0.28)

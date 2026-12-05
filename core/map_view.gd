@@ -544,13 +544,21 @@ func _draw_mark(on: Control, p: Vector2, mark: Dictionary) -> void:
 
 
 ## The local player: an arrow pointing the way they face.
-func _draw_arrow(on: Control, p: Vector2, way: Vector2) -> void:
+## Three layers so that it reads on any ground: a dark edge, a white edge, and a fill no
+## other mark uses. On the whole map it is larger and has a ring round it (big).
+const ARROW_FILL := Color(1.0, 0.82, 0.1)
+func _draw_arrow(on: Control, p: Vector2, way: Vector2, big: bool = false) -> void:
 	if way.length() < 0.5:
 		way = Vector2(0, -1)
 	var side := Vector2(-way.y, way.x)
-	for grow in [1.8, 0.0]:
-		var pts := PackedVector2Array([p + way * (8.0 + grow * 1.4), p - way * (5.0 + grow) + side * (5.5 + grow), p - way * (2.0 + grow * 0.4), p - way * (5.0 + grow) - side * (5.5 + grow)])
-		on.draw_colored_polygon(pts, Color(0.05, 0.05, 0.07) if grow > 0.0 else Color.WHITE)
+	var k := 1.5 if big else 1.15
+	if big:
+		on.draw_arc(p, 19.0, 0.0, TAU, 40, Color(0.05, 0.05, 0.07), 5.0, true)
+		on.draw_arc(p, 19.0, 0.0, TAU, 40, Color.WHITE, 2.0, true)
+	for layer in [[3.6, Color(0.05, 0.05, 0.07)], [1.8, Color.WHITE], [0.0, ARROW_FILL]]:
+		var grow: float = layer[0]
+		var pts := PackedVector2Array([p + way * (8.0 * k + grow * 1.4), p - way * (5.0 * k + grow) + side * (5.5 * k + grow), p - way * (2.0 * k + grow * 0.4), p - way * (5.0 * k + grow) - side * (5.5 * k + grow)])
+		on.draw_colored_polygon(pts, layer[1])
 
 
 # --- the whole map: north is up ---
@@ -602,7 +610,7 @@ func _keep_in() -> void:
 func _draw_full() -> void:
 	full.draw_rect(Rect2(Vector2.ZERO, full.size), Color(0.03, 0.04, 0.06, 0.82))
 	full.draw_string(_font, Vector2(40, 32), str(city.map.get("name", "MAP")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
-	full.draw_string(_font, Vector2(40, full.size.y - 12), "Left mouse: set a waypoint (again on it, or right mouse: clear it)    Wheel: closer or further    Drag: move the map    M or Esc: back to the game",
+	full.draw_string(_font, Vector2(40, full.size.y - 12), "Left mouse: set a waypoint (again on it, or right mouse: clear it)    Middle mouse: go there    Wheel: closer or further    Drag: move the map    M or Esc: back to the game",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.85, 0.85))
 
 
@@ -627,7 +635,7 @@ func _draw_sheet() -> void:
 	if not me.is_empty():
 		var p := to_sheet(me["at"].x, me["at"].z)
 		if inside.has_point(p):
-			_draw_arrow(sheet, p, me["way"])
+			_draw_arrow(sheet, p, me["way"], true)
 		if waypoint != null:
 			var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
 			var tag := to_sheet(waypoint.x, waypoint.z) + Vector2(10, 4)
@@ -660,6 +668,14 @@ func _on_sheet_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_RIGHT:
 				if event.pressed:
 					clear_waypoint()
+			MOUSE_BUTTON_MIDDLE:
+				if event.pressed:
+					if bool(Rules.get_value("base:teleport", true)):
+						var to := from_sheet(event.position)
+						main.rpc_id(1, "request_teleport", to.x, to.y)
+						main.toast("Teleported")
+					else:
+						main.toast("Teleporting is switched off in this game")
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed:
 					var under := from_sheet(event.position)

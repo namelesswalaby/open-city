@@ -4,6 +4,7 @@
  "pavement_ring": false,
  "street_mix": false,
  "paint_reach": 50,
+ "roadside": false,
  "rough": 0.0,
  "nav": false,
  "ground_color": "#77735f",

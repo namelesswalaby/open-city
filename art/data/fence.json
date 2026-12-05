@@ -1,0 +1,44 @@
+{
+  "model": "fence",
+  "file": "mods/base/models/fence.glb",
+  "bytes": 3648,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 48,
+  "size_m": [
+    5.0,
+    0.15,
+    1.45
+  ],
+  "roles": [
+    "cup",
+    "gate",
+    "head",
+    "hull",
+    "metal",
+    "pile",
+    "pole",
+    "rail",
+    "reed",
+    "rock",
+    "wood"
+  ],
+  "notes": "Post-and-rail fence, 5 m long along X, 1.1 m tall. The rails are on the front of the posts.",
+  "parts": [
+    {
+      "name": "fence",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "rail"
+      ]
+    }
+  ]
+}

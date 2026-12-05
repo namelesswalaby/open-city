@@ -52,7 +52,7 @@ physics toybox. Read these first, in this order:
   parse-check only, and log the tests as owed.
 - Do not edit `core/` or `mods/` while a test run is in flight.
 - Run the load check on its own after every script change, before anything long:
-  `godot --headless --path . -- --host --dump=8` must print 241 `DUMP` lines and no
+  `godot --headless --path . -- --host --dump=8` must print 352 `DUMP` lines and no
   `ERROR` or `Parse Error`.
 - Files changed while the editor is open make it ask to reload. That is expected.
 - Treat the owner's name, mail address and folders as private: never in a request to an

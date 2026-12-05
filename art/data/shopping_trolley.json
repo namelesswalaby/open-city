@@ -1,0 +1,45 @@
+{
+  "model": "shopping_trolley",
+  "file": "mods/base/models/shopping_trolley.glb",
+  "bytes": 12676,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 180,
+  "size_m": [
+    0.56,
+    0.96,
+    1.01
+  ],
+  "roles": [
+    "dark",
+    "glass",
+    "handle",
+    "label",
+    "machine",
+    "metal",
+    "sign",
+    "wheel",
+    "wire"
+  ],
+  "notes": "Shopping trolley, 0.56 m wide, 1.0 m long, 1.02 m high. You push it from behind (+Y here).",
+  "parts": [
+    {
+      "name": "shopping_trolley",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "wire",
+        "metal",
+        "wheel",
+        "handle"
+      ]
+    }
+  ]
+}

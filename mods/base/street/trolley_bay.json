@@ -1,0 +1,10 @@
+{
+  "name": "Trolley bay",
+  "model": "models/trolley_bay.glb",
+  "share": 0,
+  "holds": true,
+  "tinted": ["sign"],
+  "tints": ["#27508c", "#b3352b", "#2f6b4a"],
+  "see_through": { "glass": "#8fb4c870" },
+  "solid": [ {"size": [0.08, 1.0, 4.8], "pos": [-1.25, 0.5, 0]}, {"size": [0.08, 1.0, 4.8], "pos": [1.25, 0.5, 0]}, {"size": [2.5, 1.0, 0.08], "pos": [0, 0.5, -2.4]} ]
+}

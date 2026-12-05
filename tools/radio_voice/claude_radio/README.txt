@@ -1,4 +1,4 @@
-Recordings of the Claude Radio host go here: host_01.wav to host_10.wav.
+Recordings of the Claude Radio host go here: host_01.wav to host_23.wav (and notice.wav, the notice on the example mod's open frequency).
 
 The words for each line are in mods/base/radio/claude_radio/host_script.txt.
 Record them dry (no music, no effects), 16 or 24 bit PCM .wav, any sample rate, mono or stereo.

@@ -283,6 +283,7 @@ func voice(kind: String) -> bool:
 	speaker.stream = stream
 	speaker.position = Vector3(0.0, 1.5 * size.y, 0.0)
 	speaker.volume_db = float(conf.get("gain_db", -4.0))
+	speaker.bus = "Voices"
 	speaker.unit_size = float(conf.get("loudness", 4.0))
 	speaker.max_distance = float(conf.get("far", 60.0))
 	speaker.pitch_scale = voice_pitch() * randf_range(0.97, 1.03)
@@ -484,6 +485,11 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	var joint := part.global_transform if is_inside_tree() else Transform3D.IDENTITY
 	var stump_at := part.position
 	_cap_stump(part_name, part, stump)
+	if is_glass(part_name) and not quiet and is_inside_tree():      # glass does not drop off as a panel: it bursts
+		_burst(part.global_transform, _box_of(part))
+		stump.remove_child(part)
+		part.queue_free()
+		return null
 	stump.remove_child(part)
 	if quiet or not is_inside_tree():
 		part.queue_free()
@@ -613,3 +619,273 @@ func _blood(amount: int, burst: float, speed: float) -> CPUParticles3D:
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.3
 	return p
+
+# --- damage that shows on a part that is still there: a car's panels and glass ---
+#
+# A figure file can say:
+#     "parts": { "windscreen": { "health": 40, "glass": true } }
+#                              a part that is all glass: it does not drop off as a panel, it
+#                              bursts into pieces (and before that it can be cracked: crack())
+#     "dent_depth": 0.05       metres a panel's skin is pushed in, per stage (set_dent)
+#     "glass_sound": "sounds/glass.wav", "glass_gain_db": -3
+# Glass is whatever in the model has the material called "glass": a door's pane as well as
+# a windscreen. All of this is for looks: the caller decides when (see core/vehicle.gd).
+
+var dented: Dictionary = {}          # part -> stage shown (1, 2)
+var cracked: Dictionary = {}         # glass parts shown cracked
+var paneless: Dictionary = {}        # parts whose glass has been broken out of them
+var shattered := 0                   # panes burst on this machine (for tests)
+var _cracked_mat: Material
+var _no_glass: ShaderMaterial
+
+
+func is_glass(part_name: String) -> bool:
+	return bool(def.get("parts", {}).get(part_name, {}).get("glass", false))
+
+
+## The meshes that are this part's own: not those of the parts that hang from it.
+func _own_meshes(part: Node3D) -> Array:
+	var out: Array = []
+	for n in [part] + part.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var walk: Node = mi
+		while walk != part and not parts.has(str(walk.name)):
+			walk = walk.get_parent()
+		if walk == part:
+			out.append(mi)
+	return out
+
+
+## Every glass surface of a part's own meshes: [[mesh instance, surface], ...].
+func glass_of(part_name: String) -> Array:
+	var out: Array = []
+	var part: Node3D = parts.get(part_name)
+	var glass = roles.get("glass")
+	if part == null or glass == null:
+		return out
+	for mi: MeshInstance3D in _own_meshes(part):
+		for i in mi.mesh.get_surface_count():
+			var now: Material = mi.get_surface_override_material(i)
+			if now == glass or (now != null and now == _cracked_mat):
+				out.append([mi, i])
+	return out
+
+
+## Push a panel's skin in: stage 1 a dent, 2 crumpled, 0 as new. Every corner of the mesh
+## moves towards the middle of the body by its own share of the depth, the same share
+## whatever the stage and on every machine, so a deeper dent is the same dent, deeper.
+func set_dent(part_name: String, stage: int) -> bool:
+	var part: Node3D = parts.get(part_name)
+	if part == null or int(dented.get(part_name, 0)) == stage:
+		return false
+	dented[part_name] = stage
+	var depth: float = float(def.get("dent_depth", 0.05)) * stage
+	var seed := float(part_name.hash() % 1000)
+	for mi: MeshInstance3D in _own_meshes(part):
+		if not mi.has_meta("whole"):
+			mi.set_meta("whole", mi.mesh)
+		var src: Mesh = mi.get_meta("whole")
+		if stage <= 0:
+			mi.mesh = src
+			continue
+		# The middle of the body (a little above the floor), as this mesh sees it.
+		var to_figure := Transform3D.IDENTITY
+		var walk: Node3D = mi
+		while walk != self and walk != null:
+			to_figure = walk.transform * to_figure
+			walk = walk.get_parent() as Node3D
+		var middle: Vector3 = to_figure.affine_inverse() * Vector3(0, 0.75, 0)
+		var kept: Array = []
+		for i in src.get_surface_count():
+			kept.append(mi.get_surface_override_material(i))
+		var bent := ArrayMesh.new()
+		for i in src.get_surface_count():
+			var arrays: Array = src.surface_get_arrays(i)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for k in verts.size():
+				var v := verts[k]
+				var cell := Vector3(roundf(v.x * 40.0), roundf(v.y * 40.0), roundf(v.z * 40.0))      # corners that meet move together
+				var share := absf(sin(cell.dot(Vector3(12.9898, 78.233, 37.719)) + seed) * 43758.5453)
+				share -= floorf(share)
+				var inward := (middle - v)
+				inward.y *= 0.35
+				verts[k] = v + inward.normalized() * depth * (share * 1.5 - 0.25)
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			# Each face is lit by the way it now faces, or a dent would not show.
+			var normals = arrays[Mesh.ARRAY_NORMAL]
+			if normals != null and src.surface_get_primitive_type(i) == Mesh.PRIMITIVE_TRIANGLES:
+				var index = arrays[Mesh.ARRAY_INDEX]
+				var corners: int = index.size() if index != null else verts.size()
+				for t in range(0, corners - 2, 3):
+					var a: int = index[t] if index != null else t
+					var b: int = index[t + 1] if index != null else t + 1
+					var c: int = index[t + 2] if index != null else t + 2
+					var face := (verts[c] - verts[a]).cross(verts[b] - verts[a])
+					if face.length_squared() < 1e-12:
+						continue
+					face = face.normalized()
+					if face.dot(normals[a] + normals[b] + normals[c]) < 0.0:
+						face = -face
+					for k in [a, b, c]:
+						normals[k] = (normals[k] * 0.35 + face * 0.65).normalized()
+				arrays[Mesh.ARRAY_NORMAL] = normals
+			bent.add_surface_from_arrays(src.surface_get_primitive_type(i), arrays)
+		mi.mesh = bent
+		for i in kept.size():
+			mi.set_surface_override_material(i, kept[i])
+	return true
+
+
+## A glass part shows cracks (crazed, no longer clear) without yet giving way.
+func crack(part_name: String) -> bool:
+	if cracked.has(part_name) or not parts.has(part_name):
+		return false
+	var panes := glass_of(part_name)
+	if panes.is_empty():
+		return false
+	if _cracked_mat == null:
+		_cracked_mat = _crazed()
+	for pane in panes:
+		pane[0].set_surface_override_material(pane[1], _cracked_mat)
+	cracked[part_name] = true
+	return true
+
+
+## Glass with cracks across it: the pane's own colour, and a web of white lines laid over
+## it from three sides (so it needs nothing from the model). One picture, drawn once.
+static var _crack_picture: ImageTexture
+static var _crack_shader: Shader
+
+func _crazed() -> Material:
+	if _crack_picture == null:
+		var img := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.8, 0.88, 0.92, 0.42))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		for hit in 3:                                     # three blows, each a star of cracks with rings between them
+			var at := Vector2(rng.randf_range(40, 216), rng.randf_range(40, 216))
+			var spokes := rng.randi_range(9, 13)
+			for k in spokes:
+				var way := Vector2.from_angle(TAU * k / spokes + rng.randf_range(-0.2, 0.2))
+				var p := at
+				for step in int(rng.randf_range(90, 220)):
+					way = way.rotated(rng.randf_range(-0.07, 0.07))
+					p += way
+					img.set_pixel(posmod(int(p.x), 256), posmod(int(p.y), 256), Color(1, 1, 1, 0.95))
+					if step < 60:                     # thicker near the blow
+						img.set_pixel(posmod(int(p.x) + 1, 256), posmod(int(p.y), 256), Color(1, 1, 1, 0.95))
+			for ring in 4:
+				var radius := 10.0 + ring * rng.randf_range(11.0, 16.0)
+				var from := rng.randf() * TAU
+				for step in int(radius * 4.0):
+					var p := at + Vector2.from_angle(from + step / radius * 0.6) * (radius + sin(step * 0.4) * 1.5)
+					img.set_pixel(posmod(int(p.x), 256), posmod(int(p.y), 256), Color(1, 1, 1, 0.9))
+			for dx in range(-3, 4):
+				for dy in range(-3, 4):
+					img.set_pixel(posmod(int(at.x) + dx, 256), posmod(int(at.y) + dy, 256), Color(1, 1, 1, 1))
+		img.generate_mipmaps()
+		_crack_picture = ImageTexture.create_from_image(img)
+	if _crack_shader == null:      # the game's own surface shader (core/look.gd), with the picture laid over it by where the glass is on the model
+		var code: String = Look.SURFACE
+		code = code.replace("//@mode", "render_mode cull_disabled;
+uniform sampler2D cracks : filter_linear_mipmap, repeat_enable;
+varying vec3 oc_at;
+varying vec3 oc_facing;")
+		code = code.replace("//@snap", "oc_at = VERTEX;
+	oc_facing = abs(NORMAL);
+	//@snap")
+		code = code.replace("//@alpha", "vec2 oc_uv = oc_facing.y > 0.75 ? oc_at.xz : (oc_facing.x > oc_facing.z ? oc_at.zy : oc_at.xy);
+	vec4 oc_crack = texture(cracks, oc_uv * 1.1);
+	ALBEDO = oc_crack.rgb;
+	ALPHA = oc_crack.a;")
+		_crack_shader = Shader.new()
+		_crack_shader.code = Look.with_snap(code)
+	var m := ShaderMaterial.new()
+	m.shader = _crack_shader
+	m.set_shader_parameter("cracks", _crack_picture)
+	m.set_shader_parameter("rough", 0.5)
+	return m
+
+
+## The glass in a part bursts out of it; the part stays (a door keeps its skin). Quiet = it
+## is simply gone (someone who joined afterwards). False if it has none left.
+func break_glass(part_name: String, quiet: bool = false) -> bool:
+	if paneless.has(part_name):
+		return false
+	var panes := glass_of(part_name)
+	if panes.is_empty():
+		return false
+	paneless[part_name] = true
+	if _no_glass == null:
+		_no_glass = Look.mat(Color(0, 0, 0, 0.0), {"unshaded": true})
+	for pane in panes:
+		var mi: MeshInstance3D = pane[0]
+		if not quiet and is_inside_tree():
+			_burst(mi.global_transform, _surface_box(mi.mesh, pane[1]))
+		mi.set_surface_override_material(pane[1], _no_glass)
+	return true
+
+
+func _surface_box(mesh: Mesh, surface: int) -> AABB:
+	var verts: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+	if verts.is_empty():
+		return mesh.get_aabb()
+	var box := AABB(verts[0], Vector3.ZERO)
+	for v in verts:
+		box = box.expand(v)
+	return box
+
+
+## A pane's worth of pieces flying from where it was (`box` in the space `xform` gives), and the sound of it.
+func _burst(xform: Transform3D, box: AABB) -> void:
+	shattered += 1
+	var at: Vector3 = xform * box.get_center()
+	var file := str(def.get("glass_sound", ""))
+	var sound: AudioStream = Mods.sound(mod_dir.path_join(file)) if file != "" else null
+	if sound != null:
+		var voice := AudioStreamPlayer3D.new()
+		voice.stream = sound
+		voice.volume_db = float(def.get("glass_gain_db", -3.0))
+		voice.unit_size = 8.0
+		voice.max_distance = 70.0
+		voice.pitch_scale = randf_range(0.92, 1.1)
+		if AudioServer.get_bus_index("Cars") != -1:
+			voice.bus = "Cars"
+		get_tree().current_scene.add_child(voice)
+		voice.global_position = at
+		voice.play()
+		voice.finished.connect(voice.queue_free)
+	if DisplayServer.get_name() == "headless":
+		return
+	var bits := CPUParticles3D.new()
+	bits.one_shot = true
+	bits.emitting = false
+	bits.amount = clampi(int(box.size.length() * 34.0), 12, 60)
+	bits.lifetime = 1.3
+	bits.explosiveness = 1.0
+	bits.local_coords = false
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	bits.emission_box_extents = (box.size * xform.basis.get_scale() * 0.5).max(Vector3(0.02, 0.02, 0.02))
+	var piece := PrismMesh.new()                    # a thin three-cornered sliver
+	piece.size = Vector3(0.09, 0.11, 0.006)
+	var glass = roles.get("glass")
+	piece.material = glass if glass != null else Look.mat(Color(0.56, 0.7, 0.78), {"rough": 0.1})
+	bits.mesh = piece
+	var out := (at - global_position) * Vector3(1, 0, 1)
+	bits.direction = (out.normalized() if out.length() > 0.05 else Vector3.UP) + Vector3.UP * 0.3
+	bits.spread = 55.0
+	bits.initial_velocity_min = 0.6
+	bits.initial_velocity_max = 3.4
+	bits.gravity = Vector3(0, -9.8, 0)
+	bits.angle_min = 0.0
+	bits.angle_max = 360.0
+	bits.angular_velocity_min = -400.0
+	bits.angular_velocity_max = 400.0
+	bits.scale_amount_min = 0.35
+	bits.scale_amount_max = 1.3
+	get_tree().current_scene.add_child(bits)
+	bits.global_transform = Transform3D(xform.basis.orthonormalized(), at)
+	bits.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(bits.queue_free)

@@ -74,6 +74,31 @@ A weapon of `"kind": "melee"` can have moves; `core/combat.gd` lists every field
 - `bleeds`: `{ "rate": 2.0, "time": 8.0 }`: whoever it hits loses that much health a second
   for that long. A new cut starts the time again. A blow taken on the guard does not cut.
 
+## Heavy weapons: throwing, shells, bursts
+
+`power_fist.json` and `grenade_launcher.json` are the examples; `art/heavy.py` builds their
+models and the grenade.
+
+- `throw`: the most speed, in metres a second, one use may give a loose thing or a person.
+  `push` is cut down to the thing's weight times this, so a very large `push` throws a
+  ball, a dumpster and a car at much the same speed. `lift`: how much of the shove goes
+  upwards. `floors`: `true` makes every blow put people down. `puff`: the size of the dust
+  where a blow lands.
+- `"kind": "launcher"` throws a shell instead of casting a ray. `speed` (metres a second),
+  `drop` (1 falls as everything falls, 0 flies straight), `fuse` (seconds until it bursts
+  in the air if it has hit nothing), `shell` (the model that flies, nose along +Z). The
+  shell is thrown so that its arc comes down on the point under the crosshair, when that
+  is in reach; further than that it goes straight where you look and falls short.
+- `blast`: what a burst does. `radius` (metres), `damage` (at the middle; nothing at the
+  edge), `push` and `throw` (as above), `lift`, `sound`, `loudness`, and `noise` (how far
+  away people hear it and run). A wall between the burst and a body shelters it. It hurts
+  whoever fired it too.
+
+A script mod can make a burst anywhere, on the host:
+`get_tree().current_scene.combat.explode(at, {"radius": 4, "damage": 80}, by_peer, "base:grenade_launcher")`.
+What the dictionary leaves out is taken from the weapon named.
+`godot --headless --path . -- --host --heavy` checks all of this.
+
 A new pose for a move goes in `figures/person.json` under `"poses"`. To see every pose a
 weapon uses, from the side, the front and through the player's eyes:
 `godot --path . -- --host --weapons` writes pictures to `.test/weapons/`.

@@ -24,6 +24,7 @@ var ambient: Node
 var failed := 0
 var watching := false
 var seen: Dictionary = {}          # car (instance id) -> {"driver", "kind", "share", "top", "road"}
+var births: Array = []           # each car that appeared while watching: {away, in_sight, up, speed}
 var together: Array = []           # [seconds, junction] each time two cars were moving through one junction
 var hits_traffic: Array = []       # traffic into traffic: [seconds, where, speed]
 var hits_other: Array = []         # traffic into anything else
@@ -142,6 +143,13 @@ func run(m: Node) -> void:
 	print("TRAFFIC backed up and went round %d times; given up on %d; drivers sent out: %s; kinds: %s" % [st["went_round"], st["gave_up"], st["drivers"], st.get("car_kinds", {})])
 	var crossings: int = st["stops"] + st["rolled"]
 	_say(seen.size() >= 6, "there is traffic to watch (%d cars)" % seen.size())
+	var shown: Array = births.filter(func(b): return b["in_sight"])
+	var nearest_shown: float = shown.map(func(b): return b["away"]).min() if not shown.is_empty() else INF
+	var highest: float = births.map(func(b): return b["up"]).max() if not births.is_empty() else INF
+	var slowest: float = births.map(func(b): return b["speed"]).min() if not births.is_empty() else 0.0
+	_say(births.size() >= 6 and nearest_shown >= 100.0, "no car appears where the watcher is looking nearer than 100 m: of %d that appeared, %d were in sight, the nearest of those %.0f m off; the nearest out of sight %.0f m (%d places in plain view were passed over)" % [
+		births.size(), shown.size(), nearest_shown, births.filter(func(b): return not b["in_sight"]).map(func(b): return b["away"]).min() if births.size() > shown.size() else INF, int(st.get("cars_not_shown", 0))])
+	_say(births.size() >= 6 and highest <= 0.3 and highest >= -0.15 and slowest >= 3.0, "a new car is on the road and under way, not let down from the air: the highest %.2f m above the ground at first sight, the slowest doing %.1f m/s" % [highest, slowest])
 	# What kinds of junction are near enough to have been used?
 	var kinds := {"stop": 0, "give_way": 0, "light": 0, "": 0}
 	for seg in city.road_segments_near([Vector3(at.x, 0, at.y)], 250.0):
@@ -186,6 +194,19 @@ func _physics_process(delta: float) -> void:
 		var id: int = v.get_instance_id()
 		if not seen.has(id):
 			seen[id] = {"driver": c["driver"], "kind": v.def_id, "share": 0.0, "top": 0.0, "road": 0.0}
+			# Where it appeared, as the watcher would have seen it: worked out here, not taken from the game's word.
+			if Time.get_ticks_msec() - int(c.get("born", 0)) < 150:
+				var me: Node3D = main.local_player()
+				var eye: Vector3 = me.global_position + Vector3.UP * 1.6
+				var to: Vector3 = c["from"] + Vector3.UP * 1.0 - eye
+				var flat := Vector3(to.x, 0.0, to.z)
+				var facing: Vector3 = -me.global_basis.z
+				facing.y = 0.0
+				var q := PhysicsRayQueryParameters3D.create(eye, eye + to)
+				q.exclude = [me.get_rid()]
+				var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+				var in_sight: bool = rad_to_deg(facing.angle_to(flat)) <= 65.0 and (hit.is_empty() or not (hit.collider is StaticBody3D))
+				births.append({"away": flat.length(), "in_sight": in_sight, "up": v.global_position.y - city.ground(v.global_position * Vector3(1, 0, 1)).y, "speed": v.linear_velocity.length()})
 		var speed: float = v.linear_velocity.length()
 		var from: Vector3 = city.corner_pos(c["a"])
 		var to: Vector3 = city.corner_pos(c["b"])

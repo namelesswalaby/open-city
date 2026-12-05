@@ -1,4 +1,5 @@
 extends Node
+const Options := preload("res://core/options.gd")
 ## Car radios.
 ##
 ## A station is a folder: <mod>/radio/<station>/ with audio files in it (.ogg, .wav, .mp3)
@@ -57,10 +58,11 @@ func setup(m: Node) -> void:
 	_find_stations()
 	# The clock starts somewhere in the first hour, so a new game does not always open on track one.
 	_base = randf() * 3600.0
-	_bus("Radio", volume_db, null)
+	volume_db = Options.value("radio")
+	Options.bus("Radio", "radio", 0.0)
 	var muffle := AudioEffectLowPassFilter.new()
 	muffle.cutoff_hz = 800.0
-	_bus("RadioOutside", volume_db - 4.0, muffle)
+	Options.bus("RadioOutside", "radio", -4.0, muffle)
 	_inside = AudioStreamPlayer.new()
 	_inside.bus = "Radio"
 	add_child(_inside)
@@ -73,18 +75,6 @@ func setup(m: Node) -> void:
 		_outside.append(p)
 		_outside_cars.append(null)
 	Hooks.on("vehicle_entered", _on_entered)
-
-
-func _bus(bus_name: String, db: float, effect: AudioEffect) -> void:
-	var i := AudioServer.get_bus_index(bus_name)
-	if i == -1:
-		AudioServer.add_bus()
-		i = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(i, bus_name)
-		AudioServer.set_bus_send(i, "Master")
-		if effect:
-			AudioServer.add_bus_effect(i, effect)
-	AudioServer.set_bus_volume_db(i, db)
 
 
 func _find_stations() -> void:
@@ -362,6 +352,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		step(1)
 	elif event.is_action_pressed("radio_prev") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 		step(-1)
+	# The up and down arrows: louder and quieter (not in an aircraft, whose stick they are).
+	elif event is InputEventKey and event.pressed and (event.physical_keycode == KEY_UP or event.physical_keycode == KEY_DOWN) and me.vehicle.get("has_radio") != false and (me.vehicle.get("fly") as Dictionary).is_empty():
+		set_volume(Options.value("radio") + (VOLUME_STEP if event.physical_keycode == KEY_UP else -VOLUME_STEP))
+		main.toast("Radio: off (volume)" if volume_db <= VOLUME_LEAST else "Radio: %+d dB" % roundi(volume_db))
+
+
+## The radio's level on this machine, in dB (the "Radio" bus; a radio heard from outside
+## stays 4 dB under it). At the bottom of its range the bus is muted.
+const VOLUME_STEP := 2.0
+const VOLUME_LEAST := Options.LEAST
+const VOLUME_MOST := Options.MOST
+func set_volume(db: float) -> void:
+	Options.set_value("radio", db)       # the options menu's "Radio" level is this same number, and it is remembered
+	volume_db = Options.value("radio")
 
 
 # --- playing ---

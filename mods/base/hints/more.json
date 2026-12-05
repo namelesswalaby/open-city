@@ -1,0 +1,7 @@
+{
+  "when": "always",
+  "order": 100,
+  "times": 2,
+  "seconds": 7,
+  "text": "F1  every control        Esc  options"
+}

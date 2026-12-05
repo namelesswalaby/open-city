@@ -1,0 +1,46 @@
+{
+  "model": "telegraph_pole",
+  "file": "mods/base/models/telegraph_pole.glb",
+  "bytes": 6704,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.12,
+  "triangles": 76,
+  "size_m": [
+    1.6,
+    0.266,
+    8.0
+  ],
+  "roles": [
+    "cup",
+    "gate",
+    "head",
+    "hull",
+    "metal",
+    "pile",
+    "pole",
+    "rail",
+    "reed",
+    "rock",
+    "wood"
+  ],
+  "notes": "Telegraph pole, 7.6 m. The cross-arm runs along X; wires leave from (-0.7, 7.2, 0) and (0.7, 7.2, 0).",
+  "parts": [
+    {
+      "name": "telegraph_pole",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 76,
+      "roles": [
+        "pole",
+        "cup",
+        "metal"
+      ]
+    }
+  ]
+}

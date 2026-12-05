@@ -1,0 +1,46 @@
+{
+  "model": "ticket_machine",
+  "file": "mods/base/models/ticket_machine.glb",
+  "bytes": 8632,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.12,
+  "triangles": 96,
+  "size_m": [
+    0.5,
+    0.4,
+    2.31
+  ],
+  "roles": [
+    "dark",
+    "glass",
+    "handle",
+    "label",
+    "machine",
+    "metal",
+    "sign",
+    "wheel",
+    "wire"
+  ],
+  "notes": "Ticket machine, 2.16 m to the top of its plate. Screen, slot and tray on the front.",
+  "parts": [
+    {
+      "name": "ticket_machine",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "metal",
+        "machine",
+        "dark",
+        "label",
+        "sign"
+      ]
+    }
+  ]
+}

@@ -514,7 +514,8 @@ func _physics_process(delta: float) -> void:
 	var pace: float = float(moves["crouch"]["speed"]) if stance == "crouch" else float(moves["sprint"] if running else moves["walk"])
 	if stance == "block":
 		pace *= float(moves["guard"]["speed"])
-	var speed := pace * float(Rules.get_value("base:player_speed", 1.0))
+	# Heavier than on Earth, legs carry less: at three times the weight, a little over half the pace.
+	var speed := pace * float(Rules.get_value("base:player_speed", 1.0)) * clampf(sqrt(9.8 / maxf(float(Rules.get_value("base:gravity", 9.8)), 9.8)), 0.4, 1.0)
 	_working = running and dir != Vector3.ZERO and is_on_floor()
 	if figure:
 		speed *= figure.speed_factor()      # a lost leg slows you down
@@ -900,6 +901,7 @@ func _thud() -> void:
 	var voice := AudioStreamPlayer3D.new()
 	voice.stream = stream
 	voice.volume_db = float(conf["fall"].get("thud_gain_db", -5.0))
+	voice.bus = "Effects"
 	voice.unit_size = 4.0
 	voice.max_distance = 50.0
 	_main.add_child(voice)
@@ -922,6 +924,7 @@ func _splash() -> void:
 		var voice := AudioStreamPlayer3D.new()
 		voice.stream = stream
 		voice.volume_db = float(conf["swim"].get("splash_gain_db", -6.0))
+		voice.bus = "Effects"
 		voice.unit_size = 5.0
 		voice.max_distance = 70.0
 		_main.add_child(voice)

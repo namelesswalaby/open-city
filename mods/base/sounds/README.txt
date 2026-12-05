@@ -15,6 +15,12 @@ recording (.wav, .ogg or .mp3). Keep the file name, or point the game at a new f
             when they are hurt themselves. Played flat, not placed in the world.
             The settings are explained at the top of core/hurt_view.gd.
 
+  Fire      fire.wav is a vehicle alight: a loop, played from the car for as long as it
+            burns (about six seconds, then explosion.wav). It must loop without a click.
+            A vehicle's file can name another: "burn": {"sound": "sounds/my_fire.wav",
+            "gain_db": -3, "reach": 9}. On the bus "Effects". The placeholder peaks at
+            -6 dBFS: a roar between about 60 and 450 Hz with a crackle on top.
+
 Mono files are placed in the world (louder when closer). 44.1 kHz or 48 kHz, 16-bit is fine.
 
 The car files, and what a replacement needs to be:

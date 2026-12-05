@@ -35,7 +35,8 @@ func run(m: Node) -> void:
 	me.rotation.y = PI * 0.25
 	city.refresh()
 	var ambient: Node = Hooks.get_node("base_ambient")
-	for step in STEPS:
+	var steps: Array = [] if "--far-only" in OS.get_cmdline_user_args() else STEPS
+	for step in steps:
 		Rules.set_value("base:pedestrians", step[0])
 		Rules.set_value("base:traffic", step[1])
 		ambient.stats.erase("nearest_walker_spawn")
@@ -104,9 +105,69 @@ func run(m: Node) -> void:
 			get_viewport().get_texture().get_image().save_png(dir.path_join("crowd_%d_people_%d_cars.png" % [step[0], step[1]]))
 		else:
 			_say(physics_ms / maxf(1.0, samples) < 12.0, "the simulation keeps up (physics %.1f ms a step)" % (physics_ms / maxf(1.0, samples)))
+	if windowed:
+		await _from_above()
 	print("CROWD ambient: ", ambient.stats)
 	print("CROWD: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## The distant crowd (core/far_crowd.gd), seen from a camera high over the corner: how
+## many there are, what drawing them costs (the same view with them and without), that
+## none of them is on ground that belongs to the real ones, and pictures by day and night.
+func _from_above() -> void:
+	var far: Node = main.far_crowd
+	Rules.set_value("base:pedestrians", 30)      # the numbers the game ships with
+	Rules.set_value("base:traffic", 10)
+	await _wait(8.0)                             # the town round the corner has finished being built
+	var me: Node3D = main.local_player()
+	var cam := Camera3D.new()
+	cam.far = 2000.0
+	main.add_child(cam)
+	cam.global_position = me.global_position + Vector3(-30, 55, -30)
+	cam.look_at(me.global_position + Vector3(260, 0, 200), Vector3.UP)
+	cam.make_current()
+	var rates: Dictionary = {}
+	for on in [true, false, true]:
+		Rules.set_value("base:far_crowd", on)
+		await _wait(2.0)
+		var frames := 0
+		var began := Time.get_ticks_usec()
+		far.stats["usec"] = 0
+		far.stats["frames"] = 0
+		while Time.get_ticks_usec() - began < 5000000:
+			await get_tree().process_frame
+			frames += 1
+		rates[on] = frames / 5.0
+	var each: float = far.stats["usec"] / 1000.0 / maxf(1.0, far.stats["frames"])
+	var seen: Dictionary = far.census(cam.global_position, main.radio.now(), [me.global_position])
+	print("CROWD far: %d people on %d rings of pavement and %d cars on %d stretches of road, with the rules at %d people and %d cars; working them out takes %.2f ms a frame; %.0f frames a second with them, %.0f without; the nearest is %.0f m (person) and %.0f m (car) from the player" % [
+		far.stats["people"], far.stats["rings"], far.stats["cars"], far.stats["roads"], int(Rules.get_value("base:pedestrians", 0)), int(Rules.get_value("base:traffic", 0)),
+		each, rates[true], rates[false], seen["nearest_person"], seen["nearest_car"]])
+	_say(int(far.stats["people"]) >= 40 and int(far.stats["cars"]) >= 10, "there are people and cars in the distance (%d and %d)" % [far.stats["people"], far.stats["cars"]])
+	_say(seen["nearest_person"] >= far.WALK_FROM and seen["nearest_car"] >= far.CAR_FROM, "none of them is on the real ones' ground")
+	_say(each < 1.5 and rates[true] > rates[false] * 0.8, "they are cheap (%.2f ms a frame; %.0f frames a second against %.0f)" % [each, rates[true], rates[false]])
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("far_day.png"))
+	Rules.set_value("base:far_crowd", false)
+	await _wait(0.8)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("far_day_without.png"))
+	Rules.set_value("base:far_crowd", true)
+	await _wait(0.8)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("far_day_again.png"))
+	Rules.set_value("base:time_of_day", 22.0)
+	await _wait(1.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("far_night.png"))
+	cam.global_position = me.global_position + Vector3(0, 1.7, 0)
+	cam.look_at(me.global_position + Vector3(300, 1.7, 0), Vector3.UP)
+	Rules.set_value("base:time_of_day", 13.0)
+	await _wait(1.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir.path_join("far_street.png"))
+	cam.queue_free()
 
 
 func _say(ok: bool, what: String) -> void:

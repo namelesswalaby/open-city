@@ -1,0 +1,45 @@
+{
+  "model": "jetty",
+  "file": "mods/base/models/jetty.glb",
+  "bytes": 8856,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 132,
+  "size_m": [
+    1.8,
+    14.0,
+    5.25
+  ],
+  "roles": [
+    "cup",
+    "gate",
+    "head",
+    "hull",
+    "metal",
+    "pile",
+    "pole",
+    "rail",
+    "reed",
+    "rock",
+    "wood"
+  ],
+  "notes": "Jetty. Zero is on the deck where it leaves the land; it runs 12 m out along the front, with 2 m more behind to bury in the bank. Piles go 4.5 m down.",
+  "parts": [
+    {
+      "name": "jetty",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "pile",
+        "wood"
+      ]
+    }
+  ]
+}

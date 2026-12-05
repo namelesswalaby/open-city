@@ -1,0 +1,45 @@
+{
+  "model": "boat",
+  "file": "mods/base/models/boat.glb",
+  "bytes": 7656,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 108,
+  "size_m": [
+    1.456,
+    3.669,
+    0.66
+  ],
+  "roles": [
+    "cup",
+    "gate",
+    "head",
+    "hull",
+    "metal",
+    "pile",
+    "pole",
+    "rail",
+    "reed",
+    "rock",
+    "wood"
+  ],
+  "notes": "Rowing boat, 3.6 m long and 1.4 m wide. The bow is at the front. 'hull' is tinted per boat by the game.",
+  "parts": [
+    {
+      "name": "boat",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "hull",
+        "wood"
+      ]
+    }
+  ]
+}

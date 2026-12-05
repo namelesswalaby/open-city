@@ -4,6 +4,7 @@
  "pavement_ring": false,
  "street_mix": false,
  "paint_reach": 50,
+ "roadside": true,
  "name": "Forestry",
  "rough": 3.5,
  "ground_color": "#3f5136",

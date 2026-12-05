@@ -3,16 +3,17 @@
 Each folder here is a station. Cars play them (`,` and `.` or the mouse wheel turn the
 dial while you drive). Any mod can add stations the same way: `<your mod>/radio/<station>/`.
 
-Three stations come with the game, and nothing in them is anyone else's recording:
+One station comes with the game, and nothing in it is anyone else's recording. All of the
+game's own music is on it, so that the rest of the dial is yours:
 
-- `low_tide` and `grid_99` are stand-ins made by formula (`python tools/make_radio.py`).
-  Replace them.
-- `claude_radio` (Claude Radio, 103.5) is half an hour that goes round: ten written pieces
+- `claude_radio` (Claude Radio, 103.5) is over an hour that goes round: twenty-three written pieces
   and a host between them (`python tools/make_claude_radio.py`; the songs are tables in that
   file, and it says how to add one). The host's words are in `claude_radio/host_script.txt`.
   **His voice is a stand-in**, this computer's built-in speech voice: record the lines
   yourself (that file says where to put them), or check that voice's licence, before any
   release.
+- The example mod has the smallest station there can be, `mods/example/radio/open_frequency/`
+  (Open Frequency, 88.1): one spoken notice and a `station.json`. Copy it to start your own.
 
 ## The quickest way to make a station
 
@@ -28,7 +29,7 @@ Put this in the folder to name things and choose the order:
 
 ```json
 {
-  "name": "Low Tide 88",
+  "name": "My Station",
   "dial": 88.1,
   "about": "Slow evening music.",
   "order": "list",
@@ -70,3 +71,11 @@ Put this in the folder to name things and choose the order:
   `Radio` (the car you are in) and `RadioOutside` (other cars' radios heard from the
   street: placed in the world, low-passed at 800 Hz and 4 dB down).
 - Loudness on your own machine: start the game with `--radio-volume=-5` (dB; the default).
+
+## Playing a station outside the game
+
+Each station folder has a playlist in the station's own order (`claude_radio/claude_radio.m3u8`
+and so on): open it in a player such as VLC. The `.ogg` files carry tags (title, artist, the
+station as the album, the track number), written from `station.json` by
+`python tools/radio_tags.py`. The game reads neither; run that tool again after you change a
+station's list.

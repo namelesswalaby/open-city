@@ -1,0 +1,457 @@
+extends Node3D
+## The far crowd: people and cars seen in the distance, where there are no real ones.
+##
+## Real pedestrians and traffic (mods/base/scripts/ambient.gd) are whole things: bodies,
+## drivers, limbs, a place on the network. They live within about 110 m (people) and
+## 140 m (cars) of a player, because that is what a whole thing costs. With real buildings
+## out to 800 m that left every street past the first corner empty. This fills them: a
+## stand-in person is three boxes and a stand-in car nine, all of them drawn in two
+## batches and moved by arithmetic. Nobody here can be hit, stopped or spoken to, and
+## nothing here is sent over the network.
+##
+## Every machine works the same crowd out for itself: where somebody is depends only on
+## the shared clock (the radio's, which guests keep within a few milliseconds of the
+## host's), on which pavement or road they belong to, and on the rules. So a host and a
+## guest looking down the same street see the same cars on it.
+##
+## - A person belongs to one block's ring of pavement and walks round it for ever.
+## - A car belongs to one straight line of road and drives along it for ever, straight
+##   through every junction. It does not stop for lights or for anything else. From where
+##   it can be seen from, it does not need to.
+## - Anybody nearer than WALK_FROM / CAR_FROM to any player is not drawn: that ground
+##   belongs to the real ones. Nothing is handed over: a far car that drives up to you
+##   vanishes at CAR_FROM, and a real one is put on the road by the other script.
+##
+## How many there are follows the rules "Pedestrians" and "Traffic" (so a street far off
+## is about as busy as the one you stand in), times the rule "Distant crowd".
+
+const WALK_FROM := 110.0         # people nearer than this to a player are the real ones' business
+const WALK_TO := 360.0           # past this a person is two dots high; not worth drawing
+const CAR_FROM := 150.0
+const CAR_TO := 700.0            # ...or as far as real blocks are built, if that is less
+const WALK_SLOT := 20.0          # a ring of pavement has a place for somebody every so many metres; the rule says how many are taken
+const CAR_SLOT := 80.0           # the same along a line of road, each way (the real traffic's own spacing)
+const WALK_STEP := 20.5          # a ring's shape is kept as points this far apart (its side is 82 m)
+const NEAR_PAVEMENT := 1200.0    # metres of pavement the real people are spread over, in the middle of town
+const NEAR_SEGMENTS := 22.0      # stretches of road the real traffic is spread over
+const REFRESH := 0.5             # seconds between looking again at which blocks and roads are in range
+const PLACE_EVERY := 0.1         # seconds between working out where everybody is (the picture carries them on in between)
+
+const SHADER := """
+shader_type spatial;
+global uniform float oc_night;
+uniform float since = 0.0;       // seconds since everybody was last put in place
+varying vec3 paint;
+varying float lamp;
+void vertex() {
+	// A corner's own colour (alpha 1), or the one this person or car was given (alpha 0).
+	paint = mix(INSTANCE_CUSTOM.rgb, COLOR.rgb, COLOR.a);
+	lamp = UV.x;
+	// Each is put in place a few times a second; in between it is carried forward here, at
+	// its own speed (the fourth number it was given), the way it faces.
+	VERTEX.z += INSTANCE_CUSTOM.a * since;
+	VERTEX.y += UV.y * abs(sin(TIME * 7.0 + INSTANCE_CUSTOM.a * 40.0)) * 0.05;      // a walker's step
+}
+void fragment() {
+	ALBEDO = paint;
+	ROUGHNESS = 1.0;
+	EMISSION = paint * lamp * (0.15 + 2.5 * oc_night);      // head and tail lamps
+}
+"""
+
+var main: Node
+var city: Node3D
+var stats := {"people": 0, "cars": 0, "rings": 0, "roads": 0, "usec": 0, "frames": 0}
+
+var _people: MultiMesh
+var _cars: MultiMesh
+var _walkers: Array = []         # everybody on a ring of pavement in range: [key, slot, points, where they start, metres a second (signed), how far in from the line, how tall, shirt]
+var _lanes: Array = []           # each side of each stretch of road in range: [line and way, low end along the line, points, the lane's offset, way, speed, where car 0 starts]
+var _rings := 0
+var _roads := 0
+var _mats: Array = []            # the people's material and the cars'
+var _placed := [0.0, 0.0]        # how long ago each was put in place
+var _turn := 0
+var _shapes: Dictionary = {}     # ring or road key -> its points, kept once worked out
+var _timer := 0.0
+var _on := true
+var _walk_fill := 0.0
+var _car_fill := 0.0
+
+
+func setup(m: Node) -> void:
+	main = m
+	city = main.city
+	var shader := Shader.new()
+	shader.code = SHADER
+	for i in 2:
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		_mats.append(mat)
+	_people = _batch("People", _person_mesh(), _mats[0])
+	_cars = _batch("Cars", _car_mesh(), _mats[1])
+
+
+func _batch(called: String, mesh: Mesh, mat: Material) -> MultiMesh:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = 1024
+	mm.visible_instance_count = 0
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = called
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.custom_aabb = AABB(Vector3(-1e5, -1e3, -1e5), Vector3(2e5, 2e3, 2e5))      # they are all over the map: never left out for being "off screen"
+	add_child(mmi)
+	return mm
+
+
+func _process(delta: float) -> void:
+	if main == null or city == null or not main.get("in_game") or DisplayServer.get_name() == "headless":
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not main.radio.clock_known():
+		return
+	var began := Time.get_ticks_usec()
+	var eye := cam.global_position
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = REFRESH
+		_look_round(eye)
+	# People on one frame, cars on another, each every PLACE_EVERY.
+	_placed[0] += delta
+	_placed[1] += delta
+	if _placed[_turn] >= PLACE_EVERY:
+		if _turn == 0:
+			stats["people"] = _place_people(eye, main.radio.now(), _anchors(), true)
+			_people.visible_instance_count = stats["people"]
+		else:
+			stats["cars"] = _place_cars(eye, main.radio.now(), _anchors(), true)
+			_cars.visible_instance_count = stats["cars"]
+		_placed[_turn] = 0.0
+		_turn = 1 - _turn
+	_mats[0].set_shader_parameter("since", _placed[0])
+	_mats[1].set_shader_parameter("since", _placed[1])
+	stats["usec"] += Time.get_ticks_usec() - began
+	stats["frames"] += 1
+
+
+func _anchors() -> Array:
+	var out: Array = []
+	for p in main.players.get_children():
+		out.append(p.global_position)
+	return out
+
+
+## Which rings of pavement and stretches of road are near enough to somewhere to matter,
+## and how full the rules say they are.
+func _look_round(eye: Vector3, rules: Array = []) -> void:
+	_on = bool(Rules.get_value("base:far_crowd", true)) if rules.is_empty() else bool(rules[2])
+	var share := 1.0 if _on else 0.0
+	var want_people := float(Rules.get_value("base:pedestrians", 0)) if rules.is_empty() else float(rules[0])
+	var want_cars := float(Rules.get_value("base:traffic", 0)) if rules.is_empty() else float(rules[1])
+	_walk_fill = clampf(want_people * WALK_SLOT / NEAR_PAVEMENT, 0.0, 1.0) * share
+	_car_fill = clampf(want_cars / NEAR_SEGMENTS * 0.5 * CAR_SLOT / city.cell_size, 0.0, 1.0) * share
+	_walkers.clear()
+	_lanes.clear()
+	_rings = 0
+	_roads = 0
+	if not _on:
+		return
+	var size: float = city.cell_size
+	var reach := int(ceil((WALK_TO + size) / size))
+	var mid: Vector2i = city.cell_of(eye)
+	if _walk_fill > 0.0:
+		for dy in range(-reach, reach + 1):
+			for dx in range(-reach, reach + 1):
+				var k := mid + Vector2i(dx, dy)
+				if not city.cells.has(k) or not city.cells[k]["block"].get("pavement_ring", true):
+					continue
+				var o: Vector3 = city.origin(k)
+				if Vector2(o.x - eye.x, o.z - eye.z).length() > WALK_TO + size * 0.75:
+					continue
+				_rings += 1
+				var key := k.x * 4099 + k.y
+				var pts := _ring_shape(k)
+				for slot in int(pts.size() * WALK_STEP / WALK_SLOT):
+					if _h(key, slot, 1) >= _walk_fill:
+						continue
+					var way := 1.0 if _h(key, slot, 2) < 0.5 else -1.0
+					_walkers.append([key, slot, pts, slot * WALK_SLOT + _h(key, slot, 3) * WALK_SLOT, way * (1.25 + 0.6 * _h(key, slot, 4)),
+							(_h(key, slot, 5) - 0.5) * 1.6, 0.92 + 0.16 * _h(key, slot, 6), _shirt(_h(key, slot, 7), _h(key, slot, 8), _h(key, slot, 9))])
+	if _car_fill > 0.0:
+		var far := minf(CAR_TO, float(city.shell_within))
+		for seg in city.road_segments_near([eye], far + size * 0.5):
+			var a: Vector2i = seg[0]
+			var b: Vector2i = seg[1]
+			if b < a:
+				a = seg[1]
+				b = seg[0]
+			var upright := a.x == b.x                       # the road runs along z
+			var line := (a.x * 2 + 1) if upright else (a.y * 2)
+			var low := float(a.y if upright else a.x) * size
+			var shape := _road_shape(a, b)
+			var along: Vector3 = ((shape[shape.size() - 1] - shape[0]) * Vector3(1, 0, 1)).normalized()
+			_roads += 1
+			var lane: float = city.LANE
+			for way: int in [1, -1]:
+				_lanes.append([line * 2 + (1 if way > 0 else 0), low, shape, along.cross(Vector3.UP) * (lane * way), way, 8.0 + 4.0 * _h(line, way, 11), _h(line, way, 12) * CAR_SLOT])
+	stats["rings"] = _rings
+	stats["roads"] = _roads
+
+
+## A block's ring of pavement as points on the ground, WALK_STEP apart, closed.
+func _ring_shape(k: Vector2i) -> PackedVector3Array:
+	var key := Vector3i(k.x, k.y, 0)
+	if _shapes.has(key):
+		return _shapes[key]
+	var r: float = city.cell_size * 0.5 - city.ROAD_HALF - 2.0      # the line the real people walk (city.pavement_loops)
+	var o: Vector3 = city.origin(k)
+	var corners := [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]
+	var per_side := int(round(2.0 * r / WALK_STEP))
+	var pts := PackedVector3Array()
+	for side in 4:
+		for i in per_side:
+			var p: Vector3 = corners[side].lerp(corners[(side + 1) % 4], float(i) / per_side)
+			pts.append(Vector3(o.x + p.x, city.height(o.x + p.x, o.z + p.z), o.z + p.z))
+	_shapes[key] = pts
+	return pts
+
+
+## The middle of the road between two junctions as points on the ground, low end first.
+func _road_shape(a: Vector2i, b: Vector2i) -> PackedVector3Array:
+	var key := Vector3i(a.x, a.y, 1 if a.x == b.x else 2)
+	if _shapes.has(key):
+		return _shapes[key]
+	var pa: Vector3 = city.corner_pos(a)
+	var pb: Vector3 = city.corner_pos(b)
+	var pts := PackedVector3Array()
+	for i in 6:
+		var p := pa.lerp(pb, i / 5.0)
+		pts.append(Vector3(p.x, city.height(p.x, p.z), p.z))
+	_shapes[key] = pts
+	return pts
+
+
+## Puts the people where they are at a time on the clock, as seen from somewhere, leaving
+## out whoever is too near one of the anchors (the players). Returns how many. With `draw`
+## off nothing is drawn and `into` gets a line of numbers for each: what the tests compare
+## between two machines.
+func _place_people(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array = []) -> int:
+	var people := 0
+	var most := _people.instance_count
+	var from2 := WALK_FROM * WALK_FROM
+	var to2 := WALK_TO * WALK_TO
+	for w: Array in _walkers:
+		var pts: PackedVector3Array = w[2]
+		var n := pts.size()
+		var speed: float = w[4]
+		var s := fposmod(w[3] + speed * t, n * WALK_STEP) / WALK_STEP
+		var i := int(s)
+		var p0 := pts[i % n]
+		var p1 := pts[(i + 1) % n]
+		var p := p0.lerp(p1, s - i)
+		if _flat2(p, eye) > to2 or _too_near(p, anchors, from2):
+			continue
+		if people >= most:
+			break
+		if draw:
+			var dir := (p1 - p0).normalized() * signf(speed)
+			var shirt: Color = w[7]
+			shirt.a = absf(speed)
+			_people.set_instance_transform(people, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, w[6], 1)), p + dir.cross(Vector3.UP) * w[5]))
+			_people.set_instance_custom_data(people, shirt)
+		elif into.size() < 4000:
+			into.append("p %d %d %.1f %.1f" % [w[0], w[1], p.x, p.z])
+		people += 1
+	return people
+
+
+## The same for the cars.
+func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array = []) -> int:
+	var cars := 0
+	var most := _cars.instance_count
+	var from2 := CAR_FROM * CAR_FROM
+	var to := minf(CAR_TO, float(city.shell_within))
+	var to2 := to * to
+	var size: float = city.cell_size
+	for l: Array in _lanes:
+		var mine: int = l[0]
+		var low: float = l[1]
+		var way: int = l[4]
+		var speed: float = l[5]
+		var base: float = l[6] + way * speed * t           # where car number 0 of this line is, along the line
+		var number := int(ceil((low - base) / CAR_SLOT))
+		while base + number * CAR_SLOT < low + size:
+			var along := base + number * CAR_SLOT - low
+			number += 1
+			if _h(mine, number - 1, 13) >= _car_fill:
+				continue
+			var pts: PackedVector3Array = l[2]
+			var u := along / size * (pts.size() - 1)
+			var i := mini(int(u), pts.size() - 2)
+			var offset: Vector3 = l[3]
+			var p := pts[i].lerp(pts[i + 1], u - i) + offset
+			if _flat2(p, eye) > to2 or _too_near(p, anchors, from2):
+				continue
+			if cars >= most:
+				break
+			if draw:
+				var dir := (pts[i + 1] - pts[i]).normalized() * float(way)
+				var long := 0.9 + 0.3 * _h(mine, number - 1, 14)
+				var high := 0.95 + 0.4 * _h(mine, number - 1, 15) * _h(mine, number - 1, 15)
+				var paint := _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18))
+				paint.a = speed / long                          # carried forward along its own length, which is stretched
+				# A vehicle's front is +Z, so look "backwards" along the road (as the real traffic does).
+				_cars.set_instance_transform(cars, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, high, long)), p))
+				_cars.set_instance_custom_data(cars, paint)
+			elif into.size() < 4000:
+				into.append("c %d %d %.1f %.1f" % [mine, number - 1, p.x, p.z])
+			cars += 1
+	return cars
+
+
+func _flat2(a: Vector3, b: Vector3) -> float:
+	var dx := a.x - b.x
+	var dz := a.z - b.z
+	return dx * dx + dz * dz
+
+
+func _too_near(p: Vector3, anchors: Array, within2: float) -> bool:
+	for a: Vector3 in anchors:
+		var dx := p.x - a.x
+		var dz := p.z - a.z
+		if dx * dx + dz * dz < within2:
+			return true
+	return false
+
+
+## A number from 0 to 1 that is always the same for the same three whole numbers, on
+## every machine (so nothing here uses the engine's random numbers).
+static func _h(a: int, b: int, c: int) -> float:
+	var x := ((a & 0xFFFFF) * 73856093) ^ ((b & 0xFFFFF) * 19349663) ^ ((c & 0xFFFFF) * 83492791)
+	x = ((x ^ (x >> 13)) & 0x7FFFFFFF) * 1274126177
+	x = (x ^ (x >> 16)) & 0x7FFFFFFF
+	x = ((x ^ (x >> 11)) & 0xFFFFFF) * 2654435
+	return float((x >> 4) & 0xFFFFFF) / 16777216.0
+
+
+func _shirt(hue: float, strength: float, light: float) -> Color:
+	var c := Color.from_hsv(hue, 0.25 + 0.5 * strength, 0.35 + 0.5 * light).srgb_to_linear()
+	return Color(c.r, c.g, c.b, 0.0)             # the fourth number is filled in with their speed
+
+
+func _paint(hue: float, strength: float, light: float) -> Color:
+	var c := Color.from_hsv(hue, 0.2 + 0.5 * strength, 0.4 + 0.5 * light).srgb_to_linear()      # the real traffic's own range of colours
+	return Color(c.r, c.g, c.b, 0.0)
+
+
+# --- the two models ---
+
+static func _person_mesh() -> ArrayMesh:
+	var m := _begin()
+	var dark := Color("26282f")
+	var skin := Color("c99a78")
+	_box(m, Vector3(0, 0.43, 0), Vector3(0.34, 0.86, 0.24), dark, 0.0, 1.0)                    # legs
+	_box(m, Vector3(0, 1.16, 0), Vector3(0.46, 0.6, 0.26), Color(1, 1, 1, 0), 0.0, 1.0)         # shirt: the colour each is given
+	_box(m, Vector3(0, 1.6, 0), Vector3(0.22, 0.26, 0.22), skin, 0.0, 1.0)                      # head
+	return _end(m)
+
+
+static func _car_mesh() -> ArrayMesh:
+	var m := _begin()
+	var glass := Color("1b2026")
+	var tyre := Color("17171a")
+	_box(m, Vector3(0, 0.62, 0), Vector3(1.78, 0.62, 4.3), Color(1, 1, 1, 0))                   # body: the colour each is given
+	_box(m, Vector3(0, 1.18, -0.25), Vector3(1.6, 0.52, 2.2), glass)                            # cabin
+	for x in [-0.8, 0.8]:
+		for z in [-1.35, 1.35]:
+			_box(m, Vector3(x, 0.32, z), Vector3(0.24, 0.64, 0.64), tyre)
+		_box(m, Vector3(x * 0.78, 0.68, 2.16), Vector3(0.32, 0.18, 0.06), Color("fff2cc"), 1.0)   # head lamps (the front is +Z)
+		_box(m, Vector3(x * 0.78, 0.72, -2.16), Vector3(0.32, 0.16, 0.06), Color("d01818"), 0.6) # tail lamps
+	return _end(m)
+
+
+static func _begin() -> Dictionary:
+	return {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "uv": PackedVector2Array(), "i": PackedInt32Array()}
+
+
+static func _end(m: Dictionary) -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = m["v"]
+	arrays[Mesh.ARRAY_NORMAL] = m["n"]
+	arrays[Mesh.ARRAY_COLOR] = m["c"]
+	arrays[Mesh.ARRAY_TEX_UV] = m["uv"]
+	arrays[Mesh.ARRAY_INDEX] = m["i"]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## A box. `colour` with alpha 0 means "whatever colour this one is given"; `lamp` is how
+## brightly it shines at night; `step` 1 makes it bob as a walker does.
+static func _box(m: Dictionary, at: Vector3, size: Vector3, colour: Color, lamp: float = 0.0, step: float = 0.0) -> void:
+	var h := size * 0.5
+	var lin := colour.srgb_to_linear()
+	lin.a = colour.a
+	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD]:
+		var u := Vector3(n.y, n.z, n.x)
+		var v := n.cross(u)
+		var first: int = m["v"].size()
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			m["v"].append(at + (n + u * corner.x + v * corner.y) * h)
+			m["n"].append(n)
+			m["c"].append(lin)
+			m["uv"].append(Vector2(lamp, step))
+		m["i"].append_array([first, first + 2, first + 1, first, first + 3, first + 2])
+
+
+# --- for the tests ---
+
+## Who is about at a time on the clock, as seen from somewhere, with players at some
+## places: counts, how far the nearest of each is from the nearest anchor, and a number
+## that two machines agree on only if they worked out the same crowd. `rules`, if given,
+## is [pedestrians, traffic, distant crowd on] to use in place of the rules as they stand.
+func census(eye: Vector3, t: float, anchors: Array, rules: Array = []) -> Dictionary:
+	_look_round(eye, rules)
+	var lines: Array = []
+	var counts := Vector2i(_place_people(eye, t, anchors, false, lines), _place_cars(eye, t, anchors, false, lines))
+	var nearest_person := INF
+	var nearest_car := INF
+	for l: String in lines:
+		var parts := l.split(" ")
+		var p := Vector3(float(parts[parts.size() - 2]), 0, float(parts[parts.size() - 1]))
+		for a: Vector3 in anchors:
+			var d := Vector2(p.x - a.x, p.z - a.z).length()
+			if l.begins_with("p"):
+				nearest_person = minf(nearest_person, d)
+			else:
+				nearest_car = minf(nearest_car, d)
+	_timer = 0.0
+	return {"people": counts.x, "cars": counts.y, "rings": _rings, "roads": _roads, "nearest_person": nearest_person, "nearest_car": nearest_car,
+			"fingerprint": hash("\n".join(lines)), "lines": lines}
+
+
+## Where the crowd has got to between two times: how far the same people and cars moved,
+## at most (nobody jumps), and how many were the same ones.
+func moved(eye: Vector3, t: float, later: float, rules: Array = []) -> Dictionary:
+	var a: Dictionary = {}
+	for l: String in census(eye, t, [], rules)["lines"]:
+		var parts := l.split(" ")
+		a[" ".join(parts.slice(0, parts.size() - 2))] = Vector2(float(parts[parts.size() - 2]), float(parts[parts.size() - 1]))
+	var same := 0
+	var least := INF
+	var most := 0.0
+	for l: String in census(eye, later, [], rules)["lines"]:
+		var parts := l.split(" ")
+		var who := " ".join(parts.slice(0, parts.size() - 2))
+		if a.has(who):
+			same += 1
+			var d: float = a[who].distance_to(Vector2(float(parts[parts.size() - 2]), float(parts[parts.size() - 1])))
+			least = minf(least, d)
+			most = maxf(most, d)
+	return {"same": same, "least": least, "most": most}

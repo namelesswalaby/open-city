@@ -30,6 +30,9 @@ const ACROSS_LIMIT := 12.0      # seconds a car turning across oncoming traffic 
 const STAY_ON := 3.0            # on a main road, carrying straight on is this many times likelier than each turning
 const DRIVER := {"speed": [1.0, 1.0], "corner": 1.0, "stop": "full", "pause": [0.5, 1.0], "gap": 1.0}     # when no mod has any drivers
 const CAR_NEAR := 45.0          # cars appear at least this far from every player...
+const CAR_SEEN_NEAR := 100.0    # ...and at least this far where a player is looking with nothing in between (nobody watches one appear)
+const VIEW_HALF := 65.0         # degrees either side of where a player faces that count as looking
+const CAR_STARTS_AT := 6.0      # metres a second a new car is already doing, along its road
 const CAR_FAR := 140.0          # ...and no farther than this from one of them
 const CAR_GONE := 175.0         # cars this far from every player are removed
 const WALKER_NEAR := 28.0       # people appear at least this far from every player (nobody pops up beside you)...
@@ -188,7 +191,7 @@ func _keep_population(main: Node) -> void:
 	want_cars = mini(want_cars, int(segments.size() * city.cell_size / CAR_SPACING))
 	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
 	if cars.size() < want_cars and not segments.is_empty() and not car_kinds.is_empty():
-		for attempt in 12:
+		for attempt in 30:
 			var seg: Array = segments.pick_random()
 			var a: Vector2i = seg[0]
 			var b: Vector2i = seg[1]
@@ -200,6 +203,16 @@ func _keep_population(main: Node) -> void:
 			var d := _nearest(at, anchors)
 			if d < CAR_NEAR or d > CAR_FAR or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
 				continue
+			var watched := _in_view(main, at)
+			if watched < CAR_SEEN_NEAR:
+				stats["cars_not_shown"] = int(stats.get("cars_not_shown", 0)) + 1      # (a place in plain view: try another)
+				continue
+			if watched < INF:
+				stats["nearest_car_spawn_seen"] = minf(float(stats.get("nearest_car_spawn_seen", INF)), watched)
+			else:
+				stats["nearest_car_spawn_unseen"] = minf(float(stats.get("nearest_car_spawn_unseen", INF)), d)
+			# On the road, not above it (it used to be let down from half a metre up), and already under way.
+			at.y -= 0.42
 			# A vehicle's front is +Z, so look "backwards" along the road.
 			var xform := Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at)
 			var colour := "#" + Color.from_hsv(randf(), randf_range(0.2, 0.7), randf_range(0.4, 0.9)).to_html(false)
@@ -209,7 +222,9 @@ func _keep_population(main: Node) -> void:
 				seen[node.def_id] = int(seen.get(node.def_id, 0)) + 1
 				stats["car_kinds"] = seen
 				node.autopilot = true
-				var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0}
+				node.linear_velocity = flat.normalized() * CAR_STARTS_AT
+				stats["cars_sent"] = int(stats.get("cars_sent", 0)) + 1
+				var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0}
 				car.merge(_new_driver(node))
 				cars.append(car)
 			break
@@ -244,6 +259,10 @@ func _drive(main: Node, delta: float) -> void:
 			cars.erase(c)
 			continue
 		if v.wrecked:                 # a wreck is no longer traffic; it stays until its block is put away
+			if v.fire == 1 and v.autopilot and v.driver_id == 0 and bool(Rules.get_value("base:drivers_put_out", true)):
+				v.put_out_driver(0)       # alight: the driver is out of the door and running
+				v.autopilot = false
+				stats["bailed"] = int(stats.get("bailed", 0)) + 1
 			cars.erase(c)
 			continue
 		if v.driver_id != 0:          # a player took it: it is their car now
@@ -657,6 +676,27 @@ func _ahead(v: Node3D, speed: float, city: Node) -> Object:
 			return hit["collider"]
 		from = to
 	return null
+
+
+## How far the nearest player who can see this spot is from it: one facing it (within
+## VIEW_HALF degrees) with no building or hill in between. INF if nobody can.
+func _in_view(main: Node, at: Vector3) -> float:
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var best := INF
+	for p in main.players.get_children():
+		var eye: Vector3 = p.global_position + Vector3.UP * 1.6
+		var to: Vector3 = at + Vector3.UP * 1.0 - eye
+		var flat := Vector3(to.x, 0.0, to.z)
+		var facing: Vector3 = -p.global_basis.z
+		facing.y = 0.0
+		if flat.length() >= best or flat.length() < 0.1 or facing.length() < 0.01 or rad_to_deg(facing.angle_to(flat)) > VIEW_HALF:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(eye, eye + to)
+		q.exclude = [p.get_rid()]
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty() or not (hit.collider is StaticBody3D):      # (a car in the way hides little)
+			best = flat.length()
+	return best
 
 
 func _space_is_clear(at: Vector3, radius: float) -> bool:

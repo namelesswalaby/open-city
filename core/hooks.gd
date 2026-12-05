@@ -18,6 +18,7 @@ extends Node
 ##   vehicle_entered {vehicle, driver}
 ##   vehicle_exited  {vehicle, driver}
 ##   weapon_fired    {by, weapon, hits, from, move}     move: which of a hand weapon's moves ("c0", "running", "ground"; "" for none)
+##   explosion       {at, radius, by, weapon, hurt}     a burst (a launcher's shell, or combat.explode from a mod); hurt: how many things
 ##   player_hurt     {id, by, amount, health}
 ##   player_killed   {id, by, weapon}
 ##   player_respawned {id}
@@ -29,6 +30,7 @@ extends Node
 ##   cell_loaded / cell_unloaded   {cell}   a block's ground and buildings were built / taken down (every machine)
 ##   cell_woke / cell_slept        {cell}   a block's things were brought out / put away (host)
 ##   vehicle_wrecked {vehicle, by}
+##   vehicle_exploded {vehicle, by}         a wreck that was burning has burst (core/vehicle.gd "burn")
 ##   driver_put_out  {vehicle, driver, by}  a player took a car the game was driving; driver is the person now on the road
 ##   vehicle_crash_heard {vehicle, strength, sound}   a crash sound was played: strength in m/s, sound 0 = the lightest (every machine)
 ##   npc_angry {entity, at}        someone a player punched is going after them (host); npc_struck {entity, at, hits} each blow they throw

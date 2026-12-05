@@ -77,11 +77,11 @@ def patches(rng, count, colors, small=8.0, big=22.0, reach=36.0):
     out = []
     for n in range(count):
         w, d = rng.uniform(small, big), rng.uniform(small, big)
-        out.append({"pos": [round(rng.uniform(-reach, reach), 1), 0, round(rng.uniform(-reach, reach), 1)], "size": [round(w, 1), 0, round(d, 1)], "color": colors[n % len(colors)]})
+        out.append({"pos": [round(rng.uniform(-reach, reach), 1), 0, round(rng.uniform(-reach, reach), 1)], "size": [round(w, 1), 0, round(d, 1)], "color": colors[n % len(colors)], "plant": True})
     return out
 
 
-OPEN = {"roads": False, "road_speed": 13, "pavement_ring": False, "street_mix": False, "paint_reach": 50}
+OPEN = {"roads": False, "road_speed": 13, "pavement_ring": False, "street_mix": False, "paint_reach": 50, "roadside": True}
 
 # --- moor: heather, bracken and peat, a drystone wall, a few boulders and wind-bent pines ---
 rng = random.Random(761)
@@ -143,7 +143,7 @@ forestry["entities"] = [{"id": "base:plank", "pos": [-15, 0.3, 21]}, {"id": "bas
 save("forestry", forestry)
 
 # --- the reservoir: open water over a bare bed (the map's "waters" says how high it stands) ---
-WET = dict(OPEN, road_speed=11, rough=0.0, nav=False, ground_color="#77735f", verge_color="#77735f", map_color="#77735f")
+WET = dict(OPEN, road_speed=11, rough=0.0, nav=False, roadside=False, ground_color="#77735f", verge_color="#77735f", map_color="#77735f")
 reservoir = dict(WET, name="Reservoir", rough=1.2)
 save("reservoir", reservoir)
 
@@ -195,7 +195,7 @@ for n, z in enumerate([bridge_to + length / 3, bridge_to + 2 * length / 3]):    
 save("reservoir_tower", tower)
 
 # --- the dam's dry side: a grassed bank falling south from the crest ---
-DRY = dict(OPEN, road_speed=11, rough=0.0, ground_color="#5f7a48", verge_color="#5f7a48", map_color="#7d9a5e")
+DRY = dict(OPEN, road_speed=11, rough=0.0, roadside=False, ground_color="#5f7a48", verge_color="#5f7a48", map_color="#7d9a5e")
 bank = dict(DRY, name="Dam, the bank")
 bank["paint"] = [
     {"pos": [0, 0, -14], "size": [100, 0, 2.2], "color": "#8f8a76"},      # a berm path a third of the way down

@@ -82,8 +82,7 @@ const Batch := preload("res://core/batch.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const BlockScene := preload("res://core/block_scene.gd")
 
-const SHELL_WITHIN := 240.0      # a block this close to a player has its ground and buildings built
-const SHELL_BEYOND := 290.0      # ...and they are taken down beyond this
+const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
 const LIVE_WITHIN := 110.0       # a block this close to a player is brought to life
 const SLEEP_BEYOND := 160.0      # a block this far from every player has its things put away
 const LIT_WITHIN := 130.0        # street lamps only cast light this close (far ones still glow)
@@ -117,12 +116,17 @@ const STREET_SLOTS := [-33.0, -22.0, -11.0, 11.0, 22.0, 33.0]      # places alon
 const STOP_LINE_AT := 11.6       # a stop line is this far from the middle of its junction (as the ground shader paints it and the traffic script expects it)
 const KERB_LINE := 0.65          # things on the kerb line stand this far in from the kerb...
 const BACK_LINE := 3.45          # ...and things on the back line this far, against the lot
+const SCATTER_ROOM := 0.7        # a scattered tree stands at least this far from a building's wall (half that from a fence or a hedge)
+const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kept clear of them
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
+const WIRE_PIECES := 6           # a wire between two poles hangs in this many straight pieces
 
 var main: Node
 var map: Dictionary = {}
 var cell_size := 100.0
+var shell_within := 240.0        # a block this close to a player has its ground and buildings built (the rule "View distance" sets it)
+var shell_beyond := 290.0        # ...and they are taken down beyond this
 var water_level := 0.0
 var seabed := -6.0
 var waters: Array = []           # the map's "waters": water standing above the sea, each {name, level, cells}
@@ -147,6 +151,7 @@ var _lamp_mat: ShaderMaterial
 var _flat: Dictionary = {}       # model file -> the model flattened for drawing in batches (null if missing)
 var _see_through: Dictionary = {}  # colour -> the see-through material for it (a shelter's glass)
 var _solid_shapes: Dictionary = {} # street thing id -> its collision boxes, made once
+var _wire_mats: Dictionary = {}    # colour -> the material telegraph wires of that colour are drawn with
 var _ground_shader: Shader
 var _ground_indices := PackedInt32Array()
 var _segments: Array = []
@@ -843,6 +848,12 @@ func pavement_loops() -> Array:
 
 # --- loading and unloading ---
 
+## How far real blocks are built from a player, in metres (the rule "View distance").
+func set_view_distance(metres: float) -> void:
+	shell_within = maxf(metres, SLEEP_BEYOND)
+	shell_beyond = shell_within + SHELL_KEEP
+
+
 ## Build what is near, take down what is far. Safe to call any time (for example right
 ## after moving a player a long way). The far ring is built nearest first, a piece each
 ## step. Blocks close to a player that are missing altogether (someone has arrived from
@@ -865,17 +876,17 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 		var d := _distance_to_cell(k, anchors)
 		var sudden := false          # someone has arrived from nowhere (a respawn, a teleport): no time to queue
 		if cell["root"] == null:
-			if (at_once and d <= LIVE_WITHIN) or (everything and d <= SHELL_WITHIN) or (d <= RIDING_NEEDS and not riders.is_empty() and _distance_to_cell(k, riders) <= RIDING_NEEDS):
+			if (at_once and d <= LIVE_WITHIN) or (everything and d <= shell_within) or (d <= RIDING_NEEDS and not riders.is_empty() and _distance_to_cell(k, riders) <= RIDING_NEEDS):
 				_load(k)
 				sudden = true
-			elif d <= SHELL_WITHIN or (cell.has("building") and d <= SHELL_BEYOND):
+			elif d <= shell_within or (cell.has("building") and d <= shell_beyond):
 				wanted.append([d, k])        # (a block half built is finished unless it is left far behind)
 				if d <= LIVE_WITHIN:
 					hurry = true             # it should have been there long ago
 					missing += 1
 			elif cell.has("building"):
 				_drop_build(k)
-		elif d > SHELL_BEYOND:
+		elif d > shell_beyond:
 			_unload(k)
 		if cell["root"] != null:
 			if host and not cell["live"] and (d <= LIVE_WITHIN or (cell.has("waking") and d <= SLEEP_BEYOND)):
@@ -1621,10 +1632,14 @@ func _on_land(k: Vector2i) -> Dictionary:
 ##   "scatter": [ { "kind": "tree", "count": 40, "area": [-40, -40, 40, 40], "gap": 4,
 ##                  "height": [5, 9], "seed": 1, "leaves": ["#3f6b3a", "#4a7a40"],
 ##                  "clear": [[x, z, radius], [x0, z0, x1, z1], ...],      (circles and rectangles kept empty)
+##                  "anywhere": true,                                      (see below; leave it out)
 ##                  "models": ["models/tree_oak.glb", ...] } ]              (see _plant_trees)
 func _scatter(k: Vector2i, root: Node3D) -> void:
 	for s in cells[k]["block"].get("scatter", []):
-		if str(s.get("kind", "tree")) != "tree":
+		var kind := str(s.get("kind", "tree"))
+		if kind == "thing":
+			continue                             # street things: stood with the rest of them (see _scattered_things)
+		if kind != "tree":
 			push_warning("City: scatter kind '%s' is not known." % s.get("kind"))
 			continue
 		_plant_trees(k, root, scatter_spots(k, s), s)
@@ -1632,8 +1647,16 @@ func _scatter(k: Vector2i, root: Node3D) -> void:
 
 ## Where one "scatter" entry puts its things in one cell: [[foot, height, turn], ...], with
 ## foot relative to the cell's origin. Always the same for the same cell and seed.
+## Nothing is planted where the block has stood something else: in or against a building,
+## a wall or a hedge, on a car or a prop, by a lamp, in a doorway, on ground painted as
+## anything but grass (a car park, a drive, a track; a paint entry that is not green but
+## can be planted says "plant": true), or out on a pavement that has a road.
+## "clear" is for what the block's data cannot show; "anywhere": true turns all of this off.
 func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
+	if str(s.get("kind", "tree")) != "tree":
+		return []
 	var o := origin(k)
+	var taken: Array = [] if s.get("anywhere", false) else _taken(k)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (k.x * 73856093) ^ (k.y * 19349663) ^ (int(s.get("seed", 0)) * 83492791)
 	var area: Array = s.get("area", [-40, -40, 40, 40])
@@ -1655,10 +1678,73 @@ func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 		for spot in spots:
 			if Vector2(x - spot[0].x, z - spot[0].z).length() < gap:
 				ok = false
+		for r: Rect2 in taken:
+			if r.has_point(Vector2(x, z)):
+				ok = false
+				break
 		var y := height(o.x + x, o.z + z)
 		if ok and y > water_of(k) + 0.3:
 			spots.append([Vector3(x, y - o.y, z), rng.randf_range(tall[0], tall[1]), rng.randf() * TAU])
 	return spots
+
+
+## The parts of a cell where a scatter plants nothing (see scatter_spots), as rectangles
+## from the cell's middle. Worked out once for each cell.
+func _taken(k: Vector2i) -> Array:
+	var cell: Dictionary = cells[k]
+	if cell.has("taken"):
+		return cell["taken"]
+	var block: Dictionary = cell["block"]
+	var out: Array = []
+	for b in block.get("buildings", []):
+		var p: Array = b.get("pos", [0, 0, 0])
+		var size: Array = b.get("size", [10, 4, 10])
+		if float(p[1]) > 3.0:
+			continue                             # a canopy: a tree can stand under it
+		var room := SCATTER_ROOM if minf(size[0], size[2]) >= 1.0 else SCATTER_ROOM * 0.75
+		out.append(Rect2(p[0] - size[0] * 0.5, p[2] - size[2] * 0.5, size[0], size[2]).grow(room))
+		if b.get("enterable", false):
+			for w in MapBuilder._walls(Vector3(size[0], 0, size[2])):
+				for op in b.get("openings", []):
+					if str(op.get("wall", "south")) != w["name"] or float(op.get("sill", 0.0)) > 0.3:
+						continue
+					var way: Vector3 = (w["at"] as Vector3).normalized()
+					var mid: Vector3 = Vector3(p[0], 0, p[2]) + w["at"] + (w["along"] as Vector3) * float(op.get("center", 0)) + way * SCATTER_DOOR * 0.5
+					var half := float(op.get("width", 1.4)) * 0.5 + SCATTER_ROOM
+					var span := Vector2(half, SCATTER_DOOR * 0.5) if absf(way.z) > 0.5 else Vector2(SCATTER_DOOR * 0.5, half)
+					out.append(Rect2(Vector2(mid.x, mid.z) - span, span * 2.0))
+	for e in block.get("entities", []):
+		var p: Array = e.get("pos", [0, 0, 0])
+		var def: Dictionary = Mods.defs.get(str(e.get("id", "")), {})
+		var reach := 3.0 if def.has("body") else 1.2      # a vehicle, or a prop
+		if def.get("size") is Array:
+			reach = maxf(reach, maxf(float(def["size"][0]), float(def["size"][2])) * 0.5 + 0.6)
+		out.append(Rect2(p[0] - reach, p[2] - reach, reach * 2.0, reach * 2.0))
+	for p in block.get("lamps", []):
+		out.append(Rect2(p[0] - 1.0, p[1] - 1.0, 2.0, 2.0))
+	if block.get("street_things", []) is Array:
+		for t in block.get("street_things", []):
+			if t is Array and t.size() >= 3:
+				out.append(Rect2(float(t[1]) - 1.5, float(t[2]) - 1.5, 3.0, 3.0))
+	for q in block.get("paint", []):
+		var c := _rgb(q.get("color", "#808080"))
+		if q.get("plant", c.g > maxf(c.r, c.b) * 1.08):
+			continue                             # grass, or paint that says "plant": true (peat, a crop)
+		var p: Array = q.get("pos", [0, 0, 0])
+		var size: Array = q.get("size", [1, 0, 1])
+		out.append(Rect2(p[0] - size[0] * 0.5, p[2] - size[2] * 0.5, size[0], size[2]).grow(0.3))
+	var edge := cell_size * 0.5 - ROAD_HALF - (BACK_LINE + 0.6)      # the pavement, from its back line out
+	var far := cell_size                                             # (well past the cell)
+	for side in 4:
+		if not _side_has_road(k, side):
+			continue
+		match side:
+			0: out.append(Rect2(-far, -far, far - edge, far * 2.0))
+			1: out.append(Rect2(edge, -far, far - edge, far * 2.0))
+			2: out.append(Rect2(-far, -far, far * 2.0, far - edge))
+			3: out.append(Rect2(-far, edge, far * 2.0, far - edge))
+	cell["taken"] = out
+	return out
 
 
 ## The full path of a model named in a block or map file. "mod:file" looks in that mod;
@@ -2263,6 +2349,8 @@ func _stand_lamps(body: Node3D, spots: Array, path: String, label: String) -> vo
 ## 0 looks south, +Z). Round every block with a pavement the map's "street_mix" stands a
 ## scatter of them, the same on every machine:
 ##     "street_mix": { "fill": 0.5, "kinds": {"base:bin": 3, "base:bench": 1} }
+## Out of town, runs of them line the roads (poles, fences: _roadside) and a block can
+## scatter them (rocks along a shore: _scattered_things).
 ## "fill" is the chance that each of the six places along a side has something; "kinds"
 ## (optional) replaces the kinds' own shares. A block can give its own "street_mix", or
 ## false for none. "street_things": false in the map file leaves them all out.
@@ -2284,6 +2372,8 @@ func street_things(k: Vector2i) -> Array:
 			if t is Array and t.size() >= 3 and kinds.has(str(t[0])):
 				var turn := deg_to_rad(float(t[3])) if t.size() > 3 else 0.0
 				out.append({"id": str(t[0]), "xform": _stood(kinds[str(t[0])], o, Vector2(t[1], t[2]), turn), "tint": rng.randi()})
+	out.append_array(_roadside(k))
+	out.append_array(_scattered_things(k))
 	var mix = block.get("street_mix", map.get("street_mix", {}))
 	if not mix is Dictionary or not block.get("pavement_ring", true):
 		return out
@@ -2333,6 +2423,206 @@ func street_things(k: Vector2i) -> Array:
 				"traffic":
 					face = Vector2(n.y, -n.x)      # traffic keeps right, so the near lane comes from this way
 			out.append({"id": id, "xform": _stood(def, o, at, atan2(face.x, face.y)), "tint": tint})
+	return out
+
+
+const SIDE_NAMES := ["west", "east", "north", "south"]
+const SIDE_OUT := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]
+
+
+## What lines the roads out of town: runs of street things along the sides of blocks that
+## have no pavement. The map file gives the runs every such block gets:
+##     "roadside": [ { "id": "base:telegraph_pole",
+##                     "every": 33.333,          metres from one to the next
+##                     "reach": 50,              the run covers this far either way from the middle of the side
+##                     "back": 0.7,              how far in from the road's edge
+##                     "turn": 90,               degrees; 0 has its front to the road
+##                     "sides": ["west", "north"],      which sides of a block (all four if left out)
+##                     "always": true,           even on a side with no road (a field's boundary)
+##                     "wired": true,            wires are strung from each to the next (the kind's "wires")
+##                     "gate": { "id": "base:field_gate", "at": [-20, 10, 25] } } ]
+##                                               one piece of each run, the nearest to one of these
+##                                               places along it, is this kind instead
+## A block takes them with "roadside": true, or with a list of its own runs, which are added
+## to the map's (and are turned with the block). Nothing is stood in water or on a traffic
+## light. Returns the same as street_things.
+func _roadside(k: Vector2i) -> Array:
+	var out: Array = []
+	var kinds: Dictionary = Mods.data("street")
+	var o := origin(k)
+	var kerb := cell_size * 0.5 - ROAD_HALF
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (k.x * 73856093) ^ (k.y * 19349663) ^ 0x5bd1e995
+	for e in _roadside_runs(k):
+		for side in 4:
+			var gate_pick := rng.randi()
+			if not _run_on_side(k, e, side):
+				continue
+			var def: Dictionary = kinds[str(e["id"])]
+			var n: Vector2 = SIDE_OUT[side]
+			var turn := atan2(n.x, n.y) + deg_to_rad(float(e.get("turn", 0.0)))
+			var every := maxf(float(e.get("every", 10.0)), 0.5)
+			var reach := float(e.get("reach", cell_size * 0.5))
+			var count := maxi(1, roundi(reach * 2.0 / every))
+			var gate_at := -1
+			var gate: Dictionary = e.get("gate", {})
+			if kinds.has(str(gate.get("id", ""))) and not (gate.get("at", []) as Array).is_empty():
+				gate_at = clampi(roundi((float(gate["at"][gate_pick % gate["at"].size()]) + reach) / every - 0.5), 0, count - 1)
+			var last := -1                       # the one before this in the run, if a wire is to be strung from it
+			for i in count + 1:
+				var along := -reach + every * (i + 0.5)
+				var at := n * (kerb - float(e.get("back", 1.0))) + Vector2(-n.y, n.x) * along
+				var tint := rng.randi()
+				if i == count:                   # one past the end: the first of the next block's run, for the wire to reach
+					var next := k + Vector2i(roundi(-n.y), roundi(n.x))
+					var joins := false
+					for other in _roadside_runs(next):
+						if str(other["id"]) == str(e["id"]) and _run_on_side(next, other, side):
+							joins = true
+					if last >= 0 and joins and height(o.x + at.x, o.z + at.y) >= water_of(next) + 0.3:
+						out[last]["wire_to"] = _stood(def, o, at, turn)
+					break
+				var stood := not (height(o.x + at.x, o.z + at.y) < water_of(k) + 0.3)
+				for post in signal_posts:
+					if Vector2(post[2].x - o.x - at.x, post[2].z - o.z - at.y).length() < every * 0.5 + 0.6:
+						stood = false
+				if not stood:
+					last = -1
+					continue
+				var piece := {"id": str(gate["id"]) if i == gate_at else str(e["id"]), "tint": tint, "placed": "roadside"}
+				piece["xform"] = _stood(kinds[piece["id"]], o, at, turn)
+				if e.get("wired", false):
+					if last >= 0:
+						out[last]["wire_to"] = piece["xform"]
+					last = out.size()
+				out.append(piece)
+	return out
+
+
+## The runs a cell's block has along its sides (see _roadside): the map's and its own.
+func _roadside_runs(k: Vector2i) -> Array:
+	var out: Array = []
+	if not cells.has(k):
+		return out
+	var own = cells[k]["block"].get("roadside", false)
+	if own is bool and not own:
+		return out
+	var kinds: Dictionary = Mods.data("street")
+	for e in (map.get("roadside", []) as Array) + (own if own is Array else []):
+		if e is Dictionary and kinds.has(str(e.get("id", ""))):
+			out.append(e)
+	return out
+
+
+func _run_on_side(k: Vector2i, e: Dictionary, side: int) -> bool:
+	return (e.get("sides", SIDE_NAMES) as Array).has(SIDE_NAMES[side]) and (e.get("always", false) or _side_has_road(k, side))
+
+
+## Street things a block scatters: a "scatter" entry with "kind": "thing".
+##     { "kind": "thing", "things": ["base:rock_a", "base:rock_b"],     one of these each time
+##       "count": 9, "tries": 260,          how many, and how many places are tried for them
+##       "area": [-50, -50, 50, 50], "gap": 3, "seed": 31, "clear": [...],     as for trees
+##       "water": [-0.8, 1.6],              only where the ground is this far above the water (the
+##                                          shoreline, wherever it runs in this cell)
+##       "chance": 0.3,                     only this share of cells have any
+##       "steep": 0.35,                     not where the ground falls more than this in a metre
+##       "turn": "downhill", "turned": 180, its front looks down the slope (and is then turned this
+##                                          many degrees); left out, it is turned any way
+##       "level": 0.5,                      it stands this far above the water, not on the ground
+##       "over": [12, 1.0] }                with "turn": the ground this far ahead of it is at least
+##                                          this far under water (a jetty reaches deep water)
+## A kind whose file says "lies": true is laid flat on the slope. Things keep clear of what
+## trees keep clear of, of roads, and of things scattered before them in the same block.
+## Worked out once for each cell; returns the same as street_things.
+func _scattered_things(k: Vector2i) -> Array:
+	var cell: Dictionary = cells[k]
+	if cell.has("scattered"):
+		return cell["scattered"]
+	var out: Array = []
+	cell["scattered"] = out
+	var kinds: Dictionary = Mods.data("street")
+	var o := origin(k)
+	var water := water_of(k)
+	var half := cell_size * 0.5
+	var used: Array = []                 # [where, how much room it wants], of everything stood so far
+	var span: Array = []                 # the lowest and highest ground in the cell, roughly; found when first wanted
+	for s in cell["block"].get("scatter", []):
+		if str(s.get("kind", "tree")) != "thing":
+			continue
+		var ids: Array = (s.get("things", []) as Array).filter(func(id): return kinds.has(str(id)))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = (k.x * 73856093) ^ (k.y * 19349663) ^ (int(s.get("seed", 0)) * 83492791)
+		if ids.is_empty() or (s.has("chance") and rng.randf() >= float(s["chance"])):
+			continue
+		var band: Array = s.get("water", [0.3, 1.0e6])
+		if span.is_empty():
+			span = [INF, -INF]
+			for ix in 6:
+				for iz in 6:
+					var h := height(o.x - half + ix * cell_size / 5.0, o.z - half + iz * cell_size / 5.0)
+					span = [minf(span[0], h), maxf(span[1], h)]
+		if span[0] - 1.0 > water + float(band[1]) or span[1] + 1.0 < water + float(band[0]):
+			continue                             # open sea, or dry land: no shoreline here to look along
+		var taken: Array = [] if s.get("anywhere", false) else _taken(k)
+		var area: Array = s.get("area", [-40, -40, 40, 40])
+		var gap := float(s.get("gap", 4.0))
+		var count := int(s.get("count", 10))
+		var made := 0
+		for attempt in int(s.get("tries", count * 6)):
+			if made >= count:
+				break
+			var x := rng.randf_range(area[0], area[2])
+			var z := rng.randf_range(area[1], area[3])
+			var id := str(ids[rng.randi() % ids.size()])
+			var turn := rng.randf() * TAU
+			var tint := rng.randi()
+			var y := height(o.x + x, o.z + z)
+			if y < water + float(band[0]) or y > water + float(band[1]):
+				continue
+			var ok := true
+			for c in s.get("clear", []):
+				if c.size() >= 4:
+					if x > minf(c[0], c[2]) and x < maxf(c[0], c[2]) and z > minf(c[1], c[3]) and z < maxf(c[1], c[3]):
+						ok = false
+				elif Vector2(x - c[0], z - c[1]).length() < float(c[2]):
+					ok = false
+			for u in used:
+				if Vector2(x, z).distance_to(u[0]) < maxf(gap, u[1]):
+					ok = false
+			for r: Rect2 in taken:
+				if r.has_point(Vector2(x, z)):
+					ok = false
+					break
+			for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:      # the junctions at the cell's corners
+				if roads.has(k + corner) and maxf(absf(x - (corner.x - 0.5) * cell_size), absf(z - (corner.y - 0.5) * cell_size)) < ROAD_HALF + 3.0:
+					ok = false
+			if ok and s.has("steep") and Vector2(height(o.x + x + 1.0, o.z + z) - height(o.x + x - 1.0, o.z + z), height(o.x + x, o.z + z + 1.0) - height(o.x + x, o.z + z - 1.0)).length() * 0.5 > float(s["steep"]):
+				ok = false
+			if not ok:
+				continue
+			var def: Dictionary = kinds[id]
+			var up := normal(o.x + x, o.z + z)
+			var down := Vector2(up.x, up.z)
+			if str(s.get("turn", "")) == "downhill":
+				if down.length() < 0.02:
+					continue                         # level ground: no way is down
+				down = down.normalized()
+				if s.has("over"):
+					var reach := float(s["over"][0])
+					if height(o.x + x + down.x * reach, o.z + z + down.y * reach) > water - float(s["over"][1]) or height(o.x + x + down.x * reach * 0.5, o.z + z + down.y * reach * 0.5) > water - 0.2:
+						continue
+				turn = atan2(down.x, down.y) + deg_to_rad(float(s.get("turned", 0.0)))
+			var xform := _stood(def, o, Vector2(x, z), turn)
+			if def.get("lies", false):
+				xform.basis = Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, turn)
+			if s.has("level"):
+				xform = Transform3D(Basis(Vector3.UP, turn), Vector3(x, water + float(s["level"]) - o.y, z))
+			out.append({"id": id, "xform": xform, "tint": tint, "placed": "scatter"})
+			used.append([Vector2(x, z), float(s.get("room", gap))])
+			if s.has("over"):                    # something long: its whole length is kept clear
+				for step in range(1, 5):
+					used.append([Vector2(x, z) + down * float(s["over"][0]) * step / 4.0, float(s.get("room", gap))])
+			made += 1
 	return out
 
 
@@ -2409,6 +2699,34 @@ func _stand_street_things(k: Vector2i, root: Node3D) -> void:
 				cs.shape = pair[0]
 				cs.transform = xf * Transform3D(Basis(), pair[1])
 				body.add_child(cs)
+	# Wires, from each pole to the next: lines, hanging a little, all of a block's in one draw.
+	var lines := PackedVector3Array()
+	var wire_color := "#1b1c1e"
+	for t in things:
+		if not t.has("wire_to"):
+			continue
+		var def: Dictionary = kinds[t["id"]]
+		wire_color = str(def.get("wire_color", wire_color))
+		for at in def.get("wires", []):
+			var from: Vector3 = t["xform"] * Vector3(at[0], at[1], at[2])
+			var to: Vector3 = t["wire_to"] * Vector3(at[0], at[1], at[2])
+			for i in WIRE_PIECES:
+				for f: float in [float(i) / WIRE_PIECES, float(i + 1) / WIRE_PIECES]:
+					lines.append(from.lerp(to, f) - Vector3(0, float(def.get("wire_sag", 0.6)) * 4.0 * f * (1.0 - f), 0))
+	if not lines.is_empty():
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = lines
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+		if not _wire_mats.has(wire_color):
+			_wire_mats[wire_color] = Look.mat(wire_color, {"unshaded": true})
+		var wires := MeshInstance3D.new()
+		wires.name = "Wires"
+		wires.mesh = mesh
+		wires.material_override = _wire_mats[wire_color]
+		wires.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(wires)
 
 
 const SIGNAL_LAMPS := [["lamp_red", "#ff2a1a"], ["lamp_amber", "#ffb21a"], ["lamp_green", "#2aff6a"]]

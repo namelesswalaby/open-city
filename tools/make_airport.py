@@ -152,7 +152,7 @@ hangars["entities"] = [
     # Light aircraft: one in each shed, nose to the great door, and one out on the concrete.
     plane(-23, 6, 0), plane(17, 4, 0, "#d9b23a"), plane(33, 31, 0, "#9fb6c8"),
 ]
-hangars["lamps"] = [[-6, -30], [6, -12], [-45, 24], [45, 24]]
+hangars["lamps"] = [[-6, -30], [0, -12], [-45, 24], [45, 24]]
 save("hangars", hangars)
 
 # The car park: in from the airport road, and a lane along the front that runs on past the terminal.
@@ -251,7 +251,7 @@ terminal["entities"] = [
     {"id": "base:cone", "pos": [-17, 0.3, 33]}, {"id": "base:cone", "pos": [-23, 0.3, 33]}, {"id": "base:cone", "pos": [17, 0.3, 33]}, {"id": "base:cone", "pos": [23, 0.3, 33]},
     car(2, 30, 90, "base:pickup", "#d8d8d0"),
 ]
-terminal["lamps"] = [[-40, -16.5], [-20, -16.5], [20, -16.5], [40, -16.5], [-44, 24], [0, 24], [26, 24]]
+terminal["lamps"] = [[-40, -18.5], [-20, -18.5], [20, -18.5], [40, -18.5], [-44, 24], [0, 24], [26, 24]]      # clear of the porch roof
 terminal["scatter"] = [{"kind": "tree", "count": 6, "area": [-28, -40, 46, -30], "gap": 9, "height": [5, 8], "seed": 74, "models": ["models/tree_oak.glb"]}]
 save("air_terminal", terminal)
 

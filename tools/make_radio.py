@@ -463,5 +463,13 @@ def main():
 if __name__ == "__main__":      # (not when tools/make_claude_radio.py borrows the parts above)
     if INSIDE:
         main()
+    elif "formula" not in sys.argv[1:]:
+        # Since 2026-12-04 all the game's own music is on one station, Claude Radio, by the
+        # owner's word; the rest of the dial is for other people's. This file is still the
+        # workshop that tool borrows from, and it can still make the two old formula
+        # stations, but only when asked.
+        print("Grid 99 and Low Tide are closed: their songs were written out and are on Claude Radio (tools/make_claude_radio.py).")
+        print("To make the old formula loops, as two stations of their own again:  python tools/make_radio.py formula")
     else:
+        sys.argv.remove("formula")
         launch()

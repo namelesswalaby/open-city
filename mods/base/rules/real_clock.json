@@ -1,0 +1,1 @@
+{ "name": "Clock: real time", "type": "bool", "default": false, "help": "The time of day follows the real clock on the host's machine." }

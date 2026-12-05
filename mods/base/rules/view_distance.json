@@ -1,0 +1,1 @@
+{ "name": "View distance", "type": "float", "default": 800, "min": 160, "max": 1200, "step": 20, "help": "How far away, in metres, real buildings and streets are built. Beyond it the city is plain shapes in the haze. Further costs memory and time spent building as you travel." }

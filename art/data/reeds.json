@@ -1,0 +1,45 @@
+{
+  "model": "reeds",
+  "file": "mods/base/models/reeds.glb",
+  "bytes": 8996,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.01,
+  "triangles": 132,
+  "size_m": [
+    1.255,
+    1.063,
+    2.405
+  ],
+  "roles": [
+    "cup",
+    "gate",
+    "head",
+    "hull",
+    "metal",
+    "pile",
+    "pole",
+    "rail",
+    "reed",
+    "rock",
+    "wood"
+  ],
+  "notes": "A clump of reeds, 1.9 m above its zero and half a metre below it (it stands in shallow water).",
+  "parts": [
+    {
+      "name": "reeds",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "reed",
+        "head"
+      ]
+    }
+  ]
+}

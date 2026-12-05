@@ -4,9 +4,10 @@
 Run with:  python art/build.py police_station
 Writes three models to mods/base/models/ and their records to art/data/:
 
-  police_station.glb   the station: a three-storey brick block with a single-storey front
-                       office you walk into (a counter hall and two barred cells), a
-                       canopy, a sign board, two blue lamps, and a mast on the roof.
+  police_station.glb   the station and jail: a three-storey brick block whose ground floor
+                       is rooms (see the list by "Inside the block"), a single-storey front
+                       office you walk into, a canopy, a sign board, two blue lamps, and a
+                       mast on the roof. The two upper floors are solid.
                        Its zero is on the ground in the middle of its footprint; the
                        front door faces the front (-Y here, +Z in the game).
   police_garage.glb    a two-bay garage you can drive into. Zero in the middle of its floor.
@@ -130,12 +131,51 @@ class Build:
 m = start()
 s = Build("police_station")
 
-# The main block: 38 x 10 x 20, three floors, solid all through.
+# The main block: 38 x 10 x 20. The ground floor is rooms (the police side to the west, the
+# jail to the east, a corridor between two bands of rooms); the two floors above are solid.
 BX, BZ, BH = 38.0, 20.0, 10.0
 bz = -4.5                                   # its middle in z
-s.box((0, BH / 2, bz), (BX, BH, BZ), m["brick"], solid=True)
+south, north = bz + BZ / 2, bz - BZ / 2
+GF = 3.3                                    # the ground floor's ceiling
+H = GF - 0.02
+STAFF, VISIT = -2.0, 1.9                    # the two doors from the front office, in x
+YARD_Z, SALLY_Z = -8.0, 2.5                 # the two doors in the east wall, in z
+
+
+def door(mid, width=1.0):
+    return (mid, width, 0.0, 2.1)
+
+
+s.box((0, (GF + BH) / 2, bz), (BX, BH - GF, BZ), m["brick"], solid=True)
+s.wall("x", north + T / 2, -BX / 2, BX / 2, GF, m["brick"], gaps=[door(0.0, 1.2)])
+s.wall("x", south - T / 2, -BX / 2, BX / 2, GF, m["brick"], gaps=[door(STAFF), door(VISIT)])
+s.wall("z", -BX / 2 + T / 2, north + T, south - T, GF, m["brick"])
+s.wall("z", BX / 2 - T / 2, north + T, south - T, GF, m["brick"], gaps=[door(YARD_Z, 1.1), door(SALLY_Z, 1.2)])
+s.box((0, 0.02, bz), (BX - 0.5, 0.02, BZ - 0.5), m["floor"])
+s.box((0, GF - 0.02, bz), (BX - 0.5, 0.02, BZ - 0.5), m["ceiling"])
 s.box((0, -1.0, bz), (BX, 2.0, BZ), m["footing"])                           # below the ground, for a slope
-s.box((0, 0.45, bz), (BX + 0.3, 0.9, BZ + 0.3), m["stone"])                 # plinth
+
+
+def plinth(along, at, a, b, gaps=()):
+    """A stone plinth along the foot of an outer wall, broken at doors."""
+    runs, cursor = [], a
+    for mid, width in sorted(gaps):
+        runs.append((cursor, mid - width / 2))
+        cursor = mid + width / 2
+    runs.append((cursor, b))
+    for p0, p1 in runs:
+        if p1 - p0 > 0.05:
+            if along == "x":
+                s.box(((p0 + p1) / 2, 0.45, at), (p1 - p0, 0.9, 0.2), m["stone"])
+            else:
+                s.box((at, 0.45, (p0 + p1) / 2), (0.2, 0.9, p1 - p0), m["stone"])
+
+
+plinth("x", north - 0.05, -BX / 2 - 0.15, BX / 2 + 0.15, gaps=[(0.0, 1.5)])
+plinth("x", south + 0.05, -BX / 2 - 0.15, -13.0)
+plinth("x", south + 0.05, 3.0, BX / 2 + 0.15)
+plinth("z", -BX / 2 - 0.05, north, south)
+plinth("z", BX / 2 + 0.05, north, -0.5, gaps=[(YARD_Z, 1.4)])                # (the garage stands against the rest)
 s.box((0, 3.75, bz), (BX + 0.16, 0.22, BZ + 0.16), m["trim"])               # a string course over the ground floor
 s.box((0, BH - 0.2, bz), (BX + 0.5, 0.4, BZ + 0.5), m["trim"])              # cornice
 for x, z, sx, sz in ((0, bz - BZ / 2 + 0.15, BX, 0.3), (0, bz + BZ / 2 - 0.15, BX, 0.3),
@@ -144,7 +184,6 @@ for x, z, sx, sz in ((0, bz - BZ / 2 + 0.15, BX, 0.3), (0, bz + BZ / 2 - 0.15, B
 s.box((0, BH + 0.03, bz), (BX - 0.6, 0.06, BZ - 0.6), m["roof"])
 
 # Windows: a pane a hand's breadth proud of the wall and a stone sill under it.
-south, north = bz + BZ / 2, bz - BZ / 2
 for floor in range(3):
     y = 1.15 + 3.3 * floor
     for j in range(7):
@@ -162,9 +201,8 @@ for floor in range(3):
                 continue                                                    # the garage stands against this one
             s.box((side * (BX / 2 + 0.03), y + 0.85, z), (0.08, 1.7, 2.4), m["glass"])
             s.box((side * (BX / 2 + 0.1), y - 0.08, z), (0.24, 0.16, 2.7), m["trim"])
-# The back door, to the yard, and its step.
-s.box((0, 1.15, north - 0.04), (1.3, 2.3, 0.1), m["door"])
-s.box((0, 2.42, north - 0.08), (1.7, 0.24, 0.18), m["trim"])
+# The back door, to the yard (an open doorway), and its step.
+s.box((0, 2.3, north - 0.08), (1.7, 0.24, 0.18), m["trim"])
 s.box((0, 0.08, north - 0.5), (2.0, 0.16, 1.0), m["stone"], solid=True)
 
 # On the roof: a stair hut, three coolers, and the mast with its arm and two dishes.
@@ -185,7 +223,7 @@ OX, OH = -5.0, 4.2                          # its middle in x, and its height
 w, e, n_, f = OX - 8.0, OX + 8.0, 5.5, 14.5                                 # west, east, back and front faces
 door_x, win_x = OX - 3.0, OX + 3.5
 s.wall("x", f - T / 2, w, e, OH, m["stone"], gaps=[(door_x, 1.8, 0.0, 2.3), (win_x, 5.0, 0.9, 2.5)])
-s.wall("x", n_ + T / 2, w, e, OH, m["stone"])
+s.wall("x", n_ + T / 2, w, e, OH, m["stone"], gaps=[door(STAFF), door(VISIT)])
 s.wall("z", w + T / 2, n_ + T, f - T, OH, m["stone"])
 s.wall("z", e - T / 2, n_ + T, f - T, OH, m["stone"])
 s.box((OX, OH + 0.15, 10.0), (16.4, 0.3, 9.4), m["trim"], solid=True)       # the roof and its edge
@@ -204,23 +242,80 @@ for x in (door_x - 2.6, door_x + 2.6):
     s.box((x, 3.3, f + 0.4), (0.5, 0.6, 0.5), m["blue"])
     s.box((x, 3.64, f + 0.4), (0.6, 0.08, 0.6), m["dark"])
 
-# Inside: two cells along the back wall, shut off from the hall by bars with a gate each.
-CELL = 8.5                                  # the line of the bars, in z
-c0, c1, c2 = w + T, OX - 4.4, OX - 1.0      # the cells' walls, in x
-s.wall("z", c1, n_ + T, CELL, OH - 0.04, m["inner"], thick=INNER)
-s.wall("z", c2, n_ + T, CELL, OH - 0.04, m["inner"], thick=INNER)
-gates = (c0 + 1.2, c0 + 4.6)                # the middle of each gateway
-s.wall("x", CELL, c0, c2 + INNER / 2, OH - 0.04, m["inner"], thick=INNER, bottom=2.3)      # the wall over the bars
-runs = [c0, gates[0] - 0.6, gates[0] + 0.6, gates[1] - 0.6, gates[1] + 0.6, c2]
-for i in (0, 2, 4):
-    s.bars("x", CELL, runs[i], runs[i + 1], 2.3, m["bars"])
-for g in gates:                             # each gate stands open, swung into the hall
-    s.bars("z", g - 0.6, CELL + 0.05, CELL + 1.2, 2.2, m["bars"])
-# Lamp fittings: two in the hall, one in each cell (the lights are nodes in the scene).
-for x, z in ((OX - 3.875, 10.0), (OX + 3.875, 10.0), (OX - 6.1, 7.1), (OX - 2.7, 7.1)):
-    s.fitting(x, OH - 0.04, z, m["white"])
+# Inside the front office (the lobby): the front desk is a walled corner with a wide
+# opening over a sill, a door at its side for the staff, and the staff door behind it.
+OT = OH - 0.04
+s.wall("x", 8.6, -5.0, 0.5, OT, m["inner"], thick=INNER, gaps=[(-2.25, 4.0, 1.05, 2.2)])
+s.wall("z", -5.0, n_ + T, 8.6, OT, m["inner"], thick=INNER, gaps=[door(7.3, 0.9)])
+s.wall("z", 0.5, n_ + T, 8.6, OT, m["inner"], thick=INNER)
 
-s.done("police_station", "The police station: brick block 38 x 10 x 20 m and a walk-in front office 16 x 4.2 x 9 m with two barred cells. "
+# Inside the block. Its rooms, in metres from the model's zero:
+#   corridor            z -5.25 to -3.25, the whole length; a barred gate across it at x = 1
+#   squad room          x -18.75 to -5, south of the corridor
+#   interview 1 and 2   x -5 to -2 and -2 to 1, z -3.25 to 1.5
+#   records             x -5 to 1, z 1.5 to 5.25 (behind the front desk)
+#   visitation          x 1 to 5, south of the corridor, split by a glazed sill at z = 1
+#   booking             x 5 to 18.75, south of the corridor; in it the property room
+#                       (x 5 to 8.5, z 1.5 to 5.25) and two holding cells (x 10.5 to 16.5, z 2.6 to 5.25)
+#   lockers, evidence, armoury, dispatch   north of the corridor, x -18.75, -14, -9.5, -6 to -1
+#   back hall           x -1 to 1, from the yard door to the corridor
+#   control room        x 1 to 5, z -9.5 to -5.25, a window onto the day room
+#   kitchen             x 1 to 5, z -14.25 to -9.5
+#   day room            x 5 to 18.75, z -11.25 to -5.25, and five cells north of it
+X0, X1, Z0, Z1 = -BX / 2 + T, BX / 2 - T, north + T, south - T
+CS, CN = -3.25, -5.25                       # the corridor's two walls
+CB, HB = -11.25, 2.6                        # the line of the cell block's bars, and the holding cells'
+
+
+def iw(along, at, a, b, gaps=()):
+    s.wall(along, at, a, b, H, m["inner"], gaps=gaps, thick=INNER)
+
+
+def cell_front(z, x0, x1, swing):
+    """Bars across a cell's front with a gateway at its east end, the gate standing open."""
+    gate = x1 - 0.9
+    s.bars("x", z, x0, gate - 0.5, 2.3, m["bars"])
+    s.bars("x", z, gate + 0.5, x1, 2.3, m["bars"])
+    s.bars("z", gate + 0.5, min(z + swing * 0.05, z + swing * 1.0), max(z + swing * 0.05, z + swing * 1.0), 2.2, m["bars"])
+
+
+iw("x", CS, X0, X1, gaps=[door(-12.0), door(-3.5), door(-0.5), door(3.0), door(12.0)])
+iw("x", CN, X0, X1, gaps=[door(-16.4), door(-11.75), door(-7.75), door(-3.5), (0.0, 2.0 - INNER, 0.0, H), door(3.0), door(8.0)])
+for x in (-14.0, -9.5, -6.0, -1.0):
+    iw("z", x, Z0, CN)
+iw("z", 1.0, Z0, Z1, gaps=[door(-4.25)])                                    # the jail begins here
+s.bars("x", CS - 0.14, 1.1, 2.0, 2.1, m["bars"])                            # its gate, open against the wall
+iw("z", 5.0, Z0, Z1, gaps=[door(-10.4), (-7.4, 3.0, 1.0, 2.2), (-4.25, 2.0 - INNER, 0.0, H)])
+iw("x", -9.5, 1.0, 5.0)
+CELLS = [(5.0 + 2.75 * i, 5.0 + 2.75 * (i + 1)) for i in range(5)]
+for x0, x1 in CELLS:
+    if x0 > 5.0:
+        iw("z", x0, Z0, CB)
+    cell_front(CB, x0 + INNER / 2, min(x1, X1) - INNER / 2, 1)
+s.wall("x", CB, 5.0, X1, H, m["inner"], thick=INNER, bottom=2.3)
+iw("z", -5.0, CS, Z1, gaps=[door(3.4)])
+iw("z", -2.0, CS, 1.5)
+iw("x", 1.5, -5.0, 1.0)
+iw("x", 1.0, 1.0, 5.0, gaps=[(3.0, 3.4, 1.0, 2.2)])
+iw("x", 1.5, 5.0, 8.5)
+iw("z", 8.5, 1.5, Z1, gaps=[door(3.4)])
+HOLD = [(10.5, 13.5), (13.5, 16.5)]
+for x in (10.5, 13.5, 16.5):
+    iw("z", x, HB, Z1)
+for x0, x1 in HOLD:
+    cell_front(HB, x0 + INNER / 2, x1 - INNER / 2, -1)
+s.wall("x", HB, 10.5, 16.5, H, m["inner"], thick=INNER, bottom=2.3)
+
+# Lamp fittings, one under each of the scene's room lamps: (x, z), then the ceiling's height.
+LAMPS = [(OX - 3.875, 10.0, OH), (OX + 3.875, 10.0, OH), (-2.25, 7.2, OH),
+         (-15.0, 1.0, GF), (-8.5, 1.0, GF), (-2.0, 3.4, GF), (-3.5, -0.9, GF), (-0.5, -0.9, GF), (3.0, 1.0, GF),
+         (12.0, -0.5, GF), (6.75, 3.4, GF), (13.5, 3.9, GF), (-10.0, -4.25, GF), (10.0, -4.25, GF),
+         (-16.4, -9.75, GF), (-11.75, -9.75, GF), (-7.75, -9.75, GF), (-3.5, -9.75, GF), (0.0, -9.75, GF),
+         (3.0, -7.4, GF), (3.0, -11.9, GF), (9.0, -8.25, GF), (15.0, -8.25, GF), (12.0, -12.75, GF)]
+for x, z, top in LAMPS:
+    s.fitting(x, top - 0.04, z, m["white"])
+
+s.done("police_station", "The police station and jail: brick block 38 x 10 x 20 m whose ground floor is rooms (police side, jail side, five cells and two holding cells), and a walk-in front office 16 x 4.2 x 9 m. "
        "Zero on the ground at the middle of the footprint; the front door faces front. Solid shape: 'solid-colonly'.")
 
 
@@ -231,7 +326,7 @@ GX, GH, GZ = 14.0, 4.6, 12.0
 bays = (-3.2, 3.2)
 g.wall("x", GZ / 2 - T / 2, -GX / 2, GX / 2, GH, m["garage"], gaps=[(b, 4.4, 0.0, 3.4) for b in bays])
 g.wall("x", -GZ / 2 + T / 2, -GX / 2, GX / 2, GH, m["garage"])
-g.wall("z", -GX / 2 + T / 2, -GZ / 2 + T, GZ / 2 - T, GH, m["garage"])
+g.wall("z", -GX / 2 + T / 2, -GZ / 2 + T, GZ / 2 - T, GH, m["garage"], gaps=[(-3.0, 1.2, 0.0, 2.1)])   # the door into booking
 g.wall("z", GX / 2 - T / 2, -GZ / 2 + T, GZ / 2 - T, GH, m["garage"], gaps=[(0.0, 5.0, 2.6, 3.6)])
 g.box((GX / 2 - T / 2, 3.1, 0.0), (0.06, 1.0, 5.0), m["glass"])              # a high strip of window on the east side
 g.box((0, GH + 0.15, 0), (GX + 0.4, 0.3, GZ + 0.4), m["trim"], solid=True)

@@ -15,6 +15,10 @@ extends Node
 ## They are snapshots: nothing reads them, and editing one changes nothing in the game.
 ## Change the data file (the scene's root says which) and run this again.
 ##
+## A block that is already a real scene (mods/<mod>/blocks/<name>.tscn, core/block_scene.gd)
+## gets no snapshot: open the scene itself. A snapshot left over from when that block was a
+## data file is deleted, so that nobody opens the wrong one.
+##
 ## Prints one PREVIEW line per scene and ends with PREVIEW: PASS or FAIL.
 
 const OUT := "res://preview"
@@ -50,12 +54,21 @@ func run(m: Node, only: String) -> void:
 	var wanted: Array = Array(only.split(",", false))
 	var bytes := 0
 	var made := 0
+	var skipped := 0
 	for id: String in ids:
 		var short := id.get_slice(":", 1)
 		if not wanted.is_empty() and not wanted.has(short) and not wanted.has(id):
 			continue
 		var k: Vector2i = pick[id]
 		var cell: Dictionary = city.cells[k]
+		if cell["block"].has("scene"):
+			var old := "%s/blocks/%s.scn" % [OUT, short]
+			var had := FileAccess.file_exists(old)
+			if had:
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(old))
+			skipped += 1
+			print("PREVIEW skip: block %s is a real scene, open %s in the editor%s" % [id, cell["block"]["scene"], " (its old snapshot was deleted)" if had else ""])
+			continue
 		var centre: Vector3 = city.origin(k)
 		me.position = centre + Vector3(0, 2, 0)
 		city.refresh(true)
@@ -113,7 +126,7 @@ func run(m: Node, only: String) -> void:
 		bytes += size
 		_say(pieces > 0 and size > 0 and city.loaded_count() == 0, "the whole map: %d pieces, %d KB" % [pieces, size / 1024])
 		whole.free()
-	print("PREVIEW: %s, %d blocks, %.1f MB in %s" % ["PASS" if failed == 0 and made > 0 else "FAIL (%d)" % failed, made, bytes / 1048576.0, OUT])
+	print("PREVIEW: %s, %d blocks, %d more that are real scenes and need none, %.1f MB in %s" % ["PASS" if failed == 0 and made + skipped > 0 else "FAIL (%d)" % failed, made, skipped, bytes / 1048576.0, OUT])
 	main.quit_quietly()
 
 
