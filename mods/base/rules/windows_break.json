@@ -1,0 +1,1 @@
+{ "name": "Windows break", "type": "bool", "default": true, "help": "A building's window breaks when a bullet lands on it or something bursts near it. Off: glass in buildings takes no harm." }

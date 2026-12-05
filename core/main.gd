@@ -11,6 +11,7 @@ const MapBuilder := preload("res://core/map_builder.gd")
 const City := preload("res://core/city.gd")
 const Combat := preload("res://core/combat.gd")
 const Radio := preload("res://core/radio.gd")
+const Windows := preload("res://core/windows.gd")
 const FarCrowd := preload("res://core/far_crowd.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const MapView := preload("res://core/map_view.gd")
@@ -33,6 +34,7 @@ var map: Dictionary = {}
 var city: City                   # the grid of blocks; see core/city.gd
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
+var windows: Windows             # building windows that break; see core/windows.gd
 var far_crowd: FarCrowd          # people and cars in the distance; see core/far_crowd.gd
 var car_sound: CarSound          # engines, tyres, horns and crashes; see core/car_sound.gd
 var map_view: MapView            # the corner map and the whole map on M; see core/map_view.gd
@@ -85,6 +87,10 @@ func _ready() -> void:
 	combat.name = "Combat"
 	add_child(combat)
 	combat.setup(self)
+	windows = Windows.new()
+	windows.name = "Windows"
+	add_child(windows)
+	windows.setup(self)
 	radio = Radio.new()
 	radio.name = "Radio"
 	add_child(radio)
@@ -156,7 +162,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -251,6 +257,10 @@ func _ready() -> void:
 			var cardamage: Node = load("res://tools/cardamage.gd").new()
 			add_child(cardamage)
 			cardamage.run(self)
+		elif arg == "--windows":         # development tool: building windows break when shot or caught in a blast (tools/windows.gd), then quit
+			var panes: Node = load("res://tools/windows.gd").new()
+			add_child(panes)
+			panes.run(self)
 		elif arg.begins_with("--carfire"):      # development tool: a wrecked vehicle burns and bursts (tools/carfire.gd), then quit; --carfire=street does only the traffic driver
 			var carfire: Node = load("res://tools/carfire.gd").new()
 			carfire.only = arg.get_slice("=", 1) if arg.contains("=") else ""
@@ -1128,6 +1138,12 @@ func _autotest() -> void:
 		combat_test["car_marks_ok"] = banger.marks == "bonnet:2,door_fr:g,windscreen:c" and banger.lost == "door_fl" and int(cfig.dented.get("bonnet", 0)) == 2 and cfig.paneless.has("door_fr") and cfig.cracked.has("windscreen")
 		block.queue_free()
 		crasher.queue_free()
+		# A building's window, shot out (for the guest to see too: core/test_bot.gd waits for it).
+		var pane_at: Vector3 = windows.nearest(Vector3(58, 5, 50), 80.0)
+		var pane_broke: bool = pane_at != Vector3.INF and windows.shot(pane_at)
+		await get_tree().create_timer(0.2).timeout
+		combat_test["window"] = [pane_at.snappedf(0.1), windows.broken.size(), windows.shown()]
+		combat_test["window_ok"] = pane_broke and windows.broken.size() == 1 and windows.shown() == 1 and Net.shared.get("windows", PackedVector3Array()).size() == 1
 	_pickup_test()        # runs alongside what follows (not awaited), so the rest of the test keeps its timing
 	# The bot ends its run by shooting the host's player twice. Then kill the bot and watch it come back.
 	# (Judged by the host's own health: a count of every "player_hurt" fills up early, since
@@ -2714,6 +2730,7 @@ func _checks() -> void:
 	_check("the van stands level on its four wheels in its modelled body, a little over two metres tall", combat_test.get("van_ok", false))
 	_check("every part a vehicle's data names is in its model", combat_test.get("vehicle_parts_ok", false))
 	_check("a parked car nearby is not damaged by it", combat_test.get("parked_car_untouched", false))
+	_check("a bullet breaks a building's window, and everyone is sent which (the pane at, broken, shown here: %s)" % [combat_test.get("window", "?")], combat_test.get("window_ok", false))
 	_check("harm short of taking a part off shows on the car: a crumpled bonnet, a door's pane broken, a cracked windscreen (marks '%s')" % combat_test.get("car_marks", "?"), combat_test.get("car_marks_ok", false))
 	_check("gore rules loaded", Mods.rules.has("base:gore") and Mods.rules.has("base:bleeding"))
 	var shot_crate := find_entity("base:crate", ground(Vector3(34, 0.5, 30)), 8.0)

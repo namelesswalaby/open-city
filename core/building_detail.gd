@@ -279,7 +279,7 @@ static func roof_height(b: Dictionary, size: Vector3) -> float:
 ## "style" (its facade: see facade_place()) for each building, then finish() it.
 static func sink() -> Dictionary:
 	return {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "uv": PackedVector2Array(), "uv2": PackedVector2Array(),
-		"i": PackedInt32Array(), "at": Vector3.ZERO, "body": null, "style": 0}
+		"i": PackedInt32Array(), "at": Vector3.ZERO, "body": null, "style": 0, "walls": []}
 
 
 ## Makes the gathered buildings one mesh, "Buildings", under `parent`. Nothing if there are none.
@@ -300,6 +300,7 @@ static func finish(m: Dictionary, parent: Node3D) -> void:
 	mi.name = "Buildings"
 	mi.mesh = mesh
 	mi.material_override = _the_material()
+	mi.set_meta("walls", m.get("walls", []))      # where the walls with windows are, for window_at()
 	parent.add_child(mi)
 
 
@@ -341,6 +342,10 @@ static func window_box(m: Dictionary, b: Dictionary, size: Vector3, wall: Color,
 		# Which windows are lit must differ from wall to wall: each wall has a number of its own.
 		wall_number += 1.0
 		_quad(m, corners[0], corners[1], corners[2], corners[3], wall, counts, Vector2(own + wall_number * 7.31, which))
+		if windows and m.has("walls"):
+			var at: Vector3 = m.get("at", Vector3.ZERO)
+			var low := mid + n * absf(n.dot(h)) - Vector3.UP * h.y + at
+			m["walls"].append({"o": low - along * (width * 0.5), "u": along * width, "v": Vector3.UP * size.y, "n": n, "bays": bays, "floors": floors, "style": style})
 	var lin := wall.srgb_to_linear()
 	var roof := Color(lin.r * 0.55, lin.g * 0.55, lin.b * 0.55).linear_to_srgb() if windows else wall
 	_quad(m, mid + Vector3(-h.x, h.y, -h.z), mid + Vector3(-h.x, h.y, h.z), mid + Vector3(h.x, h.y, h.z), mid + Vector3(h.x, h.y, -h.z), roof)
@@ -350,6 +355,71 @@ static func window_box(m: Dictionary, b: Dictionary, size: Vector3, wall: Color,
 	cs.shape = bs
 	cs.position = mid
 	m["body"].add_child(cs)
+
+
+## A facade's window as the shader draws it: [width of a bay, height of a floor, sill, windows on the ground floor, glass colour].
+static func _window_of(style: int) -> Array:
+	var d: Dictionary = _facades[style] if style < _facades.size() else {}
+	var w: Dictionary = d.get("window", {})
+	var glass := Color.from_string(str(d.get("glass", "")), Color.BLACK) if d.has("glass") else Color(0.16, 0.21, 0.28).linear_to_srgb()
+	return [clampf(float(w.get("width", 0.52)), 0.05, 1.0), clampf(float(w.get("height", 0.46)), 0.05, 0.95), clampf(float(w.get("sill", 0.34)), 0.0, 0.9),
+		bool(d.get("ground_windows", true)), glass]
+
+
+## The pane of window `ix` across and `iy` up on a wall (one of the "walls" a block's Buildings
+## mesh carries), in the block's own space: {} if that floor has no windows, else its lower
+## corner "o", its sides "u" and "v", the way it faces "n", its middle "mid" and its glass colour.
+static func pane(wall: Dictionary, ix: int, iy: int) -> Dictionary:
+	var w := _window_of(int(wall["style"]))
+	if ix < 0 or iy < 0 or ix >= int(wall["bays"]) or iy >= int(wall["floors"]) or (iy == 0 and not w[3]):
+		return {}
+	var u: Vector3 = wall["u"] / float(wall["bays"])
+	var v: Vector3 = wall["v"] / float(wall["floors"])
+	var o: Vector3 = wall["o"] + u * (float(ix) + 0.5 - float(w[0]) * 0.5) + v * (float(iy) + float(w[2]))
+	return {"o": o, "u": u * float(w[0]), "v": v * float(w[1]), "n": wall["n"], "mid": o + (u * float(w[0]) + v * float(w[1])) * 0.5, "glass": w[4], "ix": ix, "iy": iy}
+
+
+## The pane of painted-on glass at `p` (in the block's own space), if `p` is on one: see pane(). {} if it is on wall, or on nothing.
+static func window_at(walls: Array, p: Vector3) -> Dictionary:
+	for wall: Dictionary in walls:
+		var rel: Vector3 = p - wall["o"]
+		if absf(rel.dot(wall["n"])) > 0.2:
+			continue
+		var s: float = rel.dot(wall["u"]) / wall["u"].length_squared()
+		var t: float = rel.dot(wall["v"]) / wall["v"].length_squared()
+		if s < 0.0 or s > 1.0 or t < 0.0 or t > 1.0:
+			continue
+		var got := pane(wall, mini(int(s * float(wall["bays"])), int(wall["bays"]) - 1), mini(int(t * float(wall["floors"])), int(wall["floors"]) - 1))
+		if got.is_empty():
+			continue
+		var in_pane: Vector3 = p - got["o"]
+		var a: float = in_pane.dot(got["u"]) / got["u"].length_squared()
+		var b: float = in_pane.dot(got["v"]) / got["v"].length_squared()
+		if a >= 0.0 and a <= 1.0 and b >= 0.0 and b <= 1.0:
+			return got
+	return {}
+
+
+## Every pane whose middle is within `radius` of `p` (in the block's own space), nearest first, `most` at the most.
+static func windows_near(walls: Array, p: Vector3, radius: float, most: int) -> Array:
+	var found: Array = []
+	for wall: Dictionary in walls:
+		var rel: Vector3 = p - wall["o"]
+		if absf(rel.dot(wall["n"])) > radius:
+			continue
+		var s: float = rel.dot(wall["u"]) / wall["u"].length()
+		var t: float = rel.dot(wall["v"]) / wall["v"].length()
+		var bay: float = wall["u"].length() / float(wall["bays"])
+		var storey: float = wall["v"].length() / float(wall["floors"])
+		if s < -radius or t < -radius or s > wall["u"].length() + radius or t > wall["v"].length() + radius:
+			continue
+		for ix in range(maxi(0, int(floorf((s - radius) / bay))), mini(int(wall["bays"]) - 1, int(floorf((s + radius) / bay))) + 1):
+			for iy in range(maxi(0, int(floorf((t - radius) / storey))), mini(int(wall["floors"]) - 1, int(floorf((t + radius) / storey))) + 1):
+				var got := pane(wall, ix, iy)
+				if not got.is_empty() and got["mid"].distance_to(p) <= radius:
+					found.append(got)
+	found.sort_custom(func(a, b): return a["mid"].distance_squared_to(p) < b["mid"].distance_squared_to(p))
+	return found.slice(0, most)
 
 
 ## The detail for one building. Into `into` (see sink()) if given, where the rest of the

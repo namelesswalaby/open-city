@@ -763,6 +763,8 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 			target.sleeping = false
 			target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
 		damage(target, amount * float(how.get("damage", 1.0)), by, details)
+		if target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
+			main.windows.shot(hit.position)
 	stats["shots"] += 1
 	stats["hits"] += hits
 	# Gunfire is loud: everyone on foot nearby hears it. "noise" in the weapon file is the distance.
@@ -1032,6 +1034,8 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 	blasts["hurt"] += hurt
 	get_tree().call_group("npcs", "hear_shot", at, float(b.get("noise", 120.0)))
 	Hooks.emit("explosion", {"at": at, "radius": radius, "by": by, "weapon": weapon_id, "hurt": hurt})
+	if main.get("windows") != null:
+		main.windows.blast(at, radius)
 	_exploded.rpc(at, radius, str(b["from_weapon"]))
 	return hurt
 

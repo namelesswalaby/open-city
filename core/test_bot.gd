@@ -17,6 +17,7 @@ func run(m: Node) -> void:
 	_watch_own_hand()
 	_watch_car_marks()
 	_watch_car_fire()
+	_watch_window()
 	var me := multiplayer.get_unique_id()
 	await _wait(2.0)           # let everything the host already has arrive first
 
@@ -369,6 +370,21 @@ func _watch_own_hand() -> void:
 				if first_gone == 0:
 					first_gone = Time.get_ticks_msec()
 	print("CHECK ", "ok" if gone == 3 and back == 3 and had else "FAIL", ": a guest sees its own hand come back after a heal, a death and an arrest (gone ", gone, " times, back ", back, ", whole at the end ", had, ")")
+
+
+## The host's test shoots out one window of a building near the cars. The guest is sent
+## where, and must show that pane broken on its own machine, with the sound of it.
+func _watch_window() -> void:
+	var began := Time.get_ticks_msec()
+	var panes: Node = main.windows
+	while panes.broken.is_empty() and Time.get_ticks_msec() - began < 120000:
+		await _wait(0.25)
+	await _wait(1.0)
+	var at: Vector3 = panes.broken[0] if not panes.broken.is_empty() else Vector3.INF
+	var me: Node3D = main.local_player()
+	print("CHECK ", "ok" if panes.broken.size() == 1 and panes.shown() == 1 and panes.counts["bursts"] == 1 else "FAIL",
+		": a guest sees a building's window the host's bullet broke: told of ", panes.broken.size(), ", shows ", panes.shown(), " on its own machine, heard ", panes.counts["bursts"],
+		" break (the pane is ", snappedf(at.distance_to(me.global_position), 1.0) if me != null and at != Vector3.INF else -1.0, " m from this guest)")
 
 
 ## The host's test dents a parked car's bonnet, breaks the pane in one of its doors and

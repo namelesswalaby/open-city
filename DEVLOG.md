@@ -7652,6 +7652,73 @@ and then, and it follows as the next iteration.
 which is made and waits for walaby's ear. Then the launcher on a real Windows PC, and
 smaller updates (fetch only what changed).
 
+## Windows 2 (2026-12-05 17:14): building windows break
+
+walaby, asked what graphics should start with: "Building windows". The backlog has had
+it since the car glass: "the same glass for building windows".
+
+**What changed**
+
+- **A building's window breaks when a bullet lands on it or something bursts near it**
+  (`core/windows.gd`, new). The windows are painted on the walls by one shader, so a
+  broken one is a pane laid over the painted one: the dark room behind, a hole with
+  straight-edged shards still in the frame, and cracks running out from where it was
+  hit. Each pane's hole is its own (the pattern comes from where the pane is). It breaks
+  with the car glass's sound, pitched lower, and slivers fall out into the street.
+- **The host decides, and everyone is sent which.** The host keeps the middles of the
+  broken panes (`Net.share("windows", ...)`, so a guest who joins later has them too);
+  each machine shows the panes of the blocks it has built, and a block built later gets
+  its panes within half a second, without the sound. The sound and the falling glass go
+  as a message of their own to those who were there. The newest 240 are kept (the oldest
+  is mended), a blast breaks 24 at the most and plays four voices, not twenty-four.
+- **Where the windows are** is now kept with each block's building mesh
+  (`core/building_detail.gd`: `window_box` notes each wall, `pane()`, `window_at()` and
+  `windows_near()` answer from the same numbers the shader paints with).
+- **A rule, "Windows break"** (`mods/base/rules/windows_break.json`, on), a hook
+  `window_broken`, and `windows.mend()` for a mod that wants them whole again.
+- **In the Mac's lane, kept small:** two lines each in `core/combat.gd` (`shoot` and
+  `explode` tell the windows), the node made in `core/main.gd` with the tool's switch
+  and one step of the host's test, and one watcher in `core/test_bot.gd`.
+
+**Verified** (this PC, Direct3D 12)
+
+- Load check: 352 `DUMP` lines, no errors, exit 0 (also after rebasing on iteration 105).
+- `-- --host --windows` (new, `tools/windows.gd`): 8 checks, `WINDOWS: PASS`, with no
+  window and with one. A bullet on a pane breaks that pane and no other; one on the
+  wall between two windows breaks nothing; the same pane again is not broken twice;
+  rule off, nothing breaks; a blast reaching 7 m broke 16 more, the furthest 6.6 m away;
+  a huge blast broke 24; the list stopped at 240 and all 240 were shown; three panes
+  taken away came back with no new sound; mended, none is left.
+- **The check can fail:** with the line in `shoot` switched off, three of the eight
+  failed (`WINDOWS: FAIL (3)`).
+- **What a guest sees** (`tools/test.ps1`, `RESULT: PASS`, host 165 checks ok, guest 15):
+  the host's test shoots out the window nearest the test cars; the guest, 54 m away, was
+  told of 1, showed 1 and heard 1 break. Its first run failed twice over, and both were
+  the game, not the machine: the guest heard nothing (the first list a machine was sent
+  was taken for old news; the sound is now its own message), and the host stopped for
+  997 ms (looking for panes within 80 m walked every wall's windows far past the wall's
+  ends; the search now stays on the wall). The second run had no such stop.
+- Pictures in `.test/windows/` (whole, shot, blast, after, many, night, close), looked
+  at: the pane sits right over the painted glass in daylight and at night, and a lit
+  window's edge no longer shows past a broken pane from the side.
+
+**Not verified**
+
+- By hand: nobody has shot a window with a gun in their hands yet, or heard it.
+- A guest far enough away that the block is not built, who then walks up (the put-back
+  is tested on the host by taking panes away, not by travelling).
+- The Mac (Metal). The other tools were not rerun; the pair test covers shooting and
+  blasts.
+
+**Where it falls short of the bar**
+
+- The room behind is a flat dark, not a room; you cannot climb through.
+- Shop fronts and the glass of block scenes (the police station) are models of their
+  own and do not break this way yet. Melee and thrown bodies do not break a pane, and a
+  car driven into a wall does not either.
+- A wall does not shelter a window from a blast on its other side.
+- Bullets leave no marks on the wall beside the window.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -7955,6 +8022,10 @@ smaller updates (fetch only what changed).
   (Answered: it is a preference, not a danger; what it does is tie the name he publishes
   under to his own, for good. **Whether the repository goes public is still his to say,
   and he has not said it.**)
+- 2026-12-05, about 16:50, on the Windows PC, asked what graphics should start with:
+  "Building windows". (Windows 2.) And while it was being made: "dont let compacting slow
+  you down as the game becomes more complicated. maybe schedule compacting around certain
+  tasks and using agents or sub chats for others to run simultaneously".
 - 2026-12-05, 16:28 by the Windows machine's clock, **the two machines, again**: "ya know I
   said to send development to the mac mini but ive been using both all day. maybe we can
   change the instructions again to set up the mac mini for systems and testing and
@@ -8349,7 +8420,9 @@ its items are done when a block reaches them, or when a test fails.
    and five made hard to reach and to keep.
    (2) **Vehicle damage**: glass that shatters into pieces; dents and panels beyond the
    doors and windscreen (bonnet, boot, bumpers, wings, wheels); the same glass for
-   **building windows**.
+   **building windows** (**its first version is made, Windows 2**: painted windows break
+   to a bullet or a blast; owed: shop fronts and block scenes' glass, a room behind, a
+   way through, bodies and cars breaking panes).
    (3) **An options menu**: volumes per bus (master, radio, effects, voices), remembered
    between runs; the radio's volume keys write to it.
    (4) **Controls taught a few at a time** instead of the line of text at the bottom:
