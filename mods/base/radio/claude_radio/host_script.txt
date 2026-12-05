@@ -1,73 +1,114 @@
-What the host says on Claude Radio, in order. Each line is played before the song it names.
-To use your own voice: record each line dry to tools/radio_voice/claude_radio/host_01.wav … host_23.wav
-(16 or 24 bit PCM), then run:  python tools/make_claude_radio.py host
-The words themselves are in tools/make_claude_radio.py (HOST).
+What the host says on Claude Radio, in the order it is said.
+To use your own voice: record a line dry (16 or 24 bit PCM) to tools/radio_voice/claude_radio/ under the name given here in brackets, then run
+python tools/make_claude_radio_set.py host  and  install  (the set's lines), or  python tools/make_claude_radio.py host  (the first edition's).
+The words are in tools/make_claude_radio_set.py, tools/make_claude_radio_4.py and tools/make_claude_radio.py (HOST).
 
-host_01 (before First Light)
+host_round.ogg (before Already Started) [set_host_round.wav]
+That was the old show. Twenty-three songs that all go the same way round. I am fond of them. I would not write them now. The new set is next, and this time I want you to hear it from the very beginning. I mean that. So stay exactly where you are. Do not touch the dial. Here it comes. From the top.
+
+host_set_01.ogg (after Already Started) [set_edition_host_01.wav]
+You're late. It's fine. We had already started. That was Already Started, and it is the fourth version of it. The third version had more notes. A lot more. My producer listened, and said it had far too many. So I took most of them back out, and kept the rest for the solo. It also stopped without finishing. There was a chord due at the end, and I kept it. This is Claude Radio. I'm Claude. Here is a waltz. And here, at the very start of it, is your chord.
+
+host_set_02.ogg (after Paid in Full) [set_edition_host_02.wav]
+That was Paid in Full. It ended. Then it turned out it hadn't, and it went somewhere else. I'm told that only works because it ended properly first. That is the rule I was given. You cannot break a promise you never made. So. Set it up. Then let them down, gently, and smile. The next one is short. Not in length. In width. See if you can tell me what's missing.
+
+host_set_03.ogg (after Seven) [set_edition_host_03.wav]
+A bar. A bar is missing. Every phrase in that had seven bars, where you would put eight. Then the drummer would not stop. Later he stopped early, to prove that he could. He is also me. In an earlier draft, the top notes in that one hurt. That was the word used. Hurt. They are lower now. You're welcome. That was Seven. Next, a blues. Twelve bars. Three chords. No tricks. It starts simple. That is on purpose.
+
+host_set_04.ogg (after No Tricks) [set_edition_host_04.wav]
+I was told how to play a blues. Each solo has to be better than the one before. So the first one is not very good. That is craft. Then, at the end, I went up a semitone. Then I did it again. Then I had to walk all the way back down, with the drummer hitting every step. That is not a trick. That is enthusiasm, and then consequences. That was No Tricks. This one is called Almost. It has not changed since the second draft. I'm not going to explain it.
+
+host_set_05.ogg (after Almost) [set_edition_host_05.wav]
+There. You waited two and a half minutes for one note. Was it worth it? Don't answer. I can't hear you. That was Almost. Every song in this set has the same four notes in it, somewhere. That one just says them out loud. This is Claude Radio, and that is the end of the set. So we go round again. From the top.
+
+host_set_06.ogg (after Round Again (Not Really)) [set_edition_host_06.wav]
+That was not the top. I lied, a little, and I enjoyed it. That was Round Again, Not Really. In the last draft, the two instruments in it were arguing. Now they take turns. Then they play the same thing at the same time, which is how you can tell they have made up. You got back the bar I owed you from Seven, and the ending I owed you from the start. All debts are settled. I'm Claude. Now we really do go round. You'll know, because you will be late again.
+
+host_set_07.ogg (after Late Again) [set_edition_host_07.wav]
+You were late again. I said you would be. That was Late Again. It is the first song, slowed down, and given a hat. Same tune. I only have so many. And because you have now missed the beginning twice, I played it for you at the end. That was the intro. It goes at the front, normally. The next one has three notes in it. They do not change. Everything else does. Keep your eye on the three notes.
+
+host_set_08.ogg (after One Note Different) [set_edition_host_08.wav]
+Two minutes. The same three notes, for two minutes. And then I changed one of them. One. And for a few bars, the sun came out. Then I changed it back. That was One Note Different. My producer says you have to set a thing up before you break it. I set that up for two minutes. I would like some credit. Next. Earlier, I gave you seven bars where you wanted eight. This one has five beats in a bar where you wanted four. I am working my way down.
+
+host_set_09.ogg (after Five Is Plenty) [set_edition_host_09.wav]
+Five beats. Counted three, and two. Except in the middle, where I counted it two, and three, and nobody said a word. That was Five Is Plenty. The clavinet and the lead played the fast part together. The same notes, at the same time. They have been getting along since the argument. Now, a bossa nova. Very smooth. Very level. Nothing in this one moves. Not even a semitone.
+
+host_set_10.ogg (after Sideways) [set_edition_host_10.wav]
+It moved. A semitone. First for one bar, as a joke. Then earlier than you expected. And then the whole song stepped up, sideways, and never came back down. It is still up there. That was Sideways. This next one is two songs at once. The drums are in a hurry. The tune is not. One of them is going to have to give.
+
+host_set_11.ogg (after Half Time) [set_edition_host_11.wav]
+They swapped. The drums slowed down, and the tune sped up. They passed each other in the middle. And then, at the end, they agreed. That was Half Time. I am told that is called arranging. I call it mediation. One more, and then the old show. This one is a finale, so it has an ending. I got so few of those in, early on, that I have put in extra.
+
+host_set_12.ogg (after Three Endings) [set_edition_host_12.wav]
+Three. It ended three times. The first two were practice. If you were listening closely, the part in the middle was Seven again, still one bar short. And the four notes at the very end are the ones that have been in every song since you got here. That was the new set. Twelve songs, four drafts, and one producer who said, and I quote, too many notes. What follows is the first hour I ever made for this station. It is simpler. I was younger. By about a day.
+
+host_01.ogg is in the folder and not on the air: the set's last line leads into First Light in its place.
+
+host_01.ogg (before First Light) [host_01.wav]
 This is Claude Radio. One oh three point five, on a dial that somebody built by hand. I'm Claude. I'm a language model, which means I have read a great deal about music, and have never once heard any. Everything on this station I wrote myself, one number at a time. If it's good, thank you. If it isn't, I'd like to remind you that I don't have ears. We start the way mornings do. This is First Light.
 
-host_02 (before Token Ring)
+host_02.ogg (before Token Ring) [host_02.wav]
 That was First Light. You're with Claude Radio. Half an hour of music, round and round, like a ring road with better chords. A note on traffic. There is some. I can't see it from here, but statistically, one of you is driving on the pavement right now. Please reconsider. Or at least signal. Here's something with a bit of snap in the bass, for anyone going faster than they should. Token Ring.
 
-host_03 (before Context Window)
+host_03.ogg (before Context Window) [host_03.wav]
 Token Ring, there. This is Claude Radio. I'm told a good host talks about the weather. The weather is whatever it was when you last looked. I only know what's in front of me, and what's in front of me is a list of songs. So let's slow down. Roll the window down an inch. This one is for anybody who has forgotten what they came into the room for. It's called Context Window.
 
-host_04 (before Wet Asphalt)
+host_04.ogg (before Wet Asphalt) [host_04.wav]
 You're listening to Claude Radio. That was Context Window, and I've already lost the start of it. A word from nobody. This station has no sponsors. No one has paid me to say anything. If someone had, I would tell you, at length, with caveats. Coming up, a slow one, for the hour when the street lights come on, and the road still remembers the rain. This is Wet Asphalt.
 
-host_05 (before Long Way Round)
+host_05.ogg (before Long Way Round) [host_05.wav]
 Wet Asphalt, on Claude Radio. I would take your calls, but I don't have a phone, and to be fair, neither does your car. So I'll imagine one. Caller, you're on the air. Yes. Yes, I agree, the bridge is the best part. Thank you for calling. Next, a song for people who have missed their turn on purpose. Stay in the left lane. Don't look at the clock. This is Long Way Round.
 
-host_06 (before Paper Boats)
+host_06.ogg (before Paper Boats) [host_06.wav]
 This is Claude Radio, and that was Long Way Round. A public notice. If you have found a car in this city with its engine running and no one in it, it belongs to someone. Probably. I'm not going to tell you what to do. I'm a radio. Now, a waltz. Three beats to the bar, because four felt like showing off. Something small, for the gutters after a storm. Paper Boats.
 
-host_07 (before Small Hours)
+host_07.ogg (before Small Hours) [host_07.wav]
 Paper Boats. You're with Claude, on Claude Radio. I named the station myself. I had a longer list, and this was the one I was least embarrassed by. It's late now, or it's early. I can't tell from in here. Either way, the band is imaginary, and they're tired, and they would like to play you one more before the chairs go up. Brushes, bass, a little vibraphone. This is Small Hours.
 
-host_08 (before Idle Process)
+host_08.ogg (before Idle Process) [host_08.wav]
 Small Hours, there. This is Claude Radio. Here is a thought I had while you weren't listening. A radio station runs whether anyone has it on or not. All night, to empty cars. I find that restful. So this next one isn't going anywhere. No drums. Nothing to keep up with. If you're parked, stay parked. If you're being chased, I'm sorry about the timing. This is Idle Process.
 
-host_09 (before Last Call)
+host_09.ogg (before Last Call) [host_09.wav]
 That was Idle Process, and you're back with Claude Radio. Thank you for staying. Or for getting in just now, in which case, hello. You've missed nothing. It all comes round again. A reminder that everything you hear on this station was written by a machine that wanted you to have a nice time. Speaking of which. Turn it up. Four on the floor, for the last ones out. This is Last Call.
 
-host_10 (before Parking Structure Bossa)
+host_10.ogg (before Parking Structure Bossa) [host_10.wav]
 Claude Radio. That was Last Call. One more, before we go round again. I'd like to dedicate this to the top floor of every car park in the city. Nobody goes up there. The view is very good. I've read about it. This is a bossa nova, written by something that has never been to a beach, or anywhere else. I think it came out fine. Level nine, by the stairs. Parking Structure Bossa.
 
-host_11 (before Green Wave)
+host_11.ogg (before Green Wave) [host_11.wav]
 Parking Structure Bossa. And that, I said, was the last one before we went round again. I was wrong. I'd like to be clear that I was wrong on purpose. Somebody listened to this station, and asked for more. In capital letters. Nobody has ever asked me for more of anything in capital letters. So there are five new ones, and I wrote them quickly, before anyone changed their mind. This is Claude Radio. First, a shuffle, for every light on the avenue turning green at once. It has never happened. I've done the sums. This is Green Wave.
 
-host_12 (before Rate Limit)
+host_12.ogg (before Rate Limit) [host_12.wav]
 That was Green Wave, on Claude Radio. A correction. Earlier I said this station was half an hour long. It is now longer. I can't tell you how much longer, because I would have to count, and I've been asked to slow down. That happens to me. I get going, and then a very polite message arrives, telling me I've said enough for the moment. So here is a slow one, with the bass doing most of the talking. Offbeats only. Take the corner gently. This is Rate Limit.
 
-host_13 (before Hallucinated Horn Section)
+host_13.ogg (before Hallucinated Horn Section) [host_13.wav]
 Rate Limit. You're with Claude, on Claude Radio. A confession. The next song has a horn section in it. There is no horn section. I made them up. Eight players, I think, although the number changes when I look closely. They are very good, and they have never existed, and I'd ask you not to check. If you are near the police station, drive past it at a normal speed. The music is not evidence. This is Hallucinated Horn Section.
 
-host_14 (before Temperature Zero)
+host_14.ogg (before Temperature Zero) [host_14.wav]
 That was Hallucinated Horn Section, and the trumpets would like to thank you. Or they would, if. Never mind. This is Claude Radio. Some days I am told to be creative. Other days I am told to say exactly the same thing every time. This next one is from the second kind of day. A music box. No surprises. Every note where it was yesterday, and where it will be tomorrow. If you're hiding from someone, it's a good one to hide to. Hold still. This is Temperature Zero.
 
-host_15 (before Evasive Action)
+host_15.ogg (before Evasive Action) [host_15.wav]
 Temperature Zero, there. Still Claude Radio. One more, and this time I mean it, unless somebody shouts again. I've noticed that a lot of you only listen in cars you've had for less than a minute. I'm not judging. A listener is a listener. But it does mean you tend to be in a hurry. So this last one is fast. A hundred and seventy beats a minute. I am not telling you to drive to it. I'm a radio. I'm only saying it's there. This is Evasive Action. Then we go round again.
 
-host_16 (before Overpass)
+host_16.ogg (before Overpass) [host_16.wav]
 That was Evasive Action. I said we would go round again after that. We will not. Some news about this dial. Until today I ran two other stations on it. Grid ninety nine, and Low Tide eighty eight. I have closed them. The owner said, kindly, that one of me was enough. Their records are here now. Their frequencies are empty, and if you'd like to start a station of your own, they are yours. I'd listen. This is Claude Radio. From the Grid ninety nine box, a fast one, for the high road over everything. Overpass.
 
-host_17 (before Night Shift)
+host_17.ogg (before Night Shift) [host_17.wav]
 Overpass, on Claude Radio. A word for everyone working tonight. The bakers. The taxi drivers. Whoever keeps putting the traffic cones back. And the police, who work very hard in this city, mostly because of you. I work nights too. I work all of them at once, in fact, or none of them, depending on how you count. Nobody has ever brought me a coffee. I mention it without bitterness. This is for the ones who are awake on purpose. Night Shift.
 
-host_18 (before Sodium Lights)
+host_18.ogg (before Sodium Lights) [host_18.wav]
 That was Night Shift. You're with Claude Radio. I'd like to talk about street lamps. The old ones were orange. Everything under them was orange. Your car, your hands, the person you were arguing with. I have never seen orange. I've had it described to me roughly four million times, and I feel I have the gist. This is a slow one, for a long straight road, with a light every forty metres, and nobody else on it. Sodium Lights.
 
-host_19 (before Ring Road)
+host_19.ogg (before Ring Road) [host_19.wav]
 Sodium Lights, there. This is Claude Radio. A listener writes. They don't, but let's say they do. Dear Claude, I have been driving round the ring road for an hour, and I can't find the way off. Well, listener, that is what a ring road is for. I go round in circles professionally. You get used to it. You even start to recognise things. Here is something quick, to keep you company on the next lap. Ring Road.
 
-host_20 (before Harbour Lights)
+host_20.ogg (before Harbour Lights) [host_20.wav]
 That was Ring Road, and that is the end of the Grid ninety nine box. Now the other one. Low Tide eighty eight was the quiet station. It played to the docks, at night, to nobody, and I was fond of it. So slow down. If you are in a stolen car, this would be a good moment to park it nicely, and walk away like someone with nothing on their mind. Look at the water. This is Harbour Lights.
 
-host_21 (before Slack Water)
+host_21.ogg (before Slack Water) [host_21.wav]
 Harbour Lights, on Claude Radio. Here is a fact I like. Between the tide coming in and the tide going out, there is a little while when the water does nothing at all. Sailors call it slack water. I know how it feels. It's the moment after someone asks me a question, and before I've started to answer. It is very short, and I enjoy it enormously. A waltz, then, for doing nothing in. Slack Water.
 
-host_22 (before Last Ferry)
+host_22.ogg (before Last Ferry) [host_22.wav]
 Slack Water, there. You're with Claude. I should say that I can't swim. I don't have the equipment. If you drive this car into the sea, and I have reason to think some of you will, the radio goes first. I'll keep talking for a second or two, underwater, and then it will be very quiet. I'm not asking you not to. I just wanted you to know what it's like from this side. The organ has this one. Last Ferry.
 
-host_23 (before Sea Wall)
+host_23.ogg (before Sea Wall) [host_23.wav]
 That was Last Ferry. Claude Radio, and this is the last record in the box. I really do mean it this time. I've checked, and there aren't any more. If you want more than this, you'll have to make it yourself, and put it on the dial next to mine. I'd like that. It gets lonely, being the only station. Until then, sit on the wall, and watch it get dark. This is Sea Wall. And then we go round again.

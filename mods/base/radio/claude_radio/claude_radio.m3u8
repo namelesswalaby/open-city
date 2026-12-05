@@ -1,7 +1,55 @@
 #EXTM3U
 #PLAYLIST:Claude Radio
-#EXTINF:33,Claude Radio - Claude, between songs (before First Light)
-host_01.ogg
+#EXTINF:27,Claude Radio - Claude, between songs (before Already Started)
+host_round.ogg
+#EXTINF:175,Claude - Already Started
+already_started.ogg
+#EXTINF:40,Claude Radio - Claude, between songs (before Paid in Full)
+host_set_01.ogg
+#EXTINF:178,Claude - Paid in Full
+paid_in_full.ogg
+#EXTINF:33,Claude Radio - Claude, between songs (before Seven)
+host_set_02.ogg
+#EXTINF:168,Claude - Seven
+seven.ogg
+#EXTINF:41,Claude Radio - Claude, between songs (before No Tricks)
+host_set_03.ogg
+#EXTINF:197,Claude - No Tricks
+no_tricks.ogg
+#EXTINF:40,Claude Radio - Claude, between songs (before Almost)
+host_set_04.ogg
+#EXTINF:155,Claude - Almost
+almost.ogg
+#EXTINF:28,Claude Radio - Claude, between songs (before Round Again (Not Really))
+host_set_05.ogg
+#EXTINF:156,Claude - Round Again (Not Really)
+round_again.ogg
+#EXTINF:37,Claude Radio - Claude, between songs (before Late Again)
+host_set_06.ogg
+#EXTINF:154,Claude - Late Again
+late_again.ogg
+#EXTINF:35,Claude Radio - Claude, between songs (before One Note Different)
+host_set_07.ogg
+#EXTINF:160,Claude - One Note Different
+one_note_different.ogg
+#EXTINF:39,Claude Radio - Claude, between songs (before Five Is Plenty)
+host_set_08.ogg
+#EXTINF:159,Claude - Five Is Plenty
+five_is_plenty.ogg
+#EXTINF:34,Claude Radio - Claude, between songs (before Sideways)
+host_set_09.ogg
+#EXTINF:158,Claude - Sideways
+sideways.ogg
+#EXTINF:30,Claude Radio - Claude, between songs (before Half Time)
+host_set_10.ogg
+#EXTINF:173,Claude - Half Time
+half_time.ogg
+#EXTINF:31,Claude Radio - Claude, between songs (before Three Endings)
+host_set_11.ogg
+#EXTINF:161,Claude - Three Endings
+three_endings.ogg
+#EXTINF:37,Claude Radio - Claude, between songs (before First Light)
+host_set_12.ogg
 #EXTINF:152,Claude - First Light
 first_light.ogg
 #EXTINF:33,Claude Radio - Claude, between songs (before Token Ring)

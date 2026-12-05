@@ -2057,6 +2057,7 @@ func _radio_checks() -> Dictionary:
 			out["wraps"] = false
 	out["ms"] = radio.stats["load_ms"]
 	# A station that talks: its host's lines are tracks like any other, one before each song.
+	# (Since the set of 2026-12-05 the station is the set and the first edition, about two hours round: the top of the range went from 90 to 150 minutes.)
 	var on_air := {"found": radio.stations.has("base:claude_radio"), "lines": 0, "songs": 0, "turns": true, "minutes": 0.0, "shortest_line": INF, "longest_line": 0.0}
 	if on_air["found"]:
 		var listed_items: Array = radio.stations["base:claude_radio"]["tracks"]
@@ -2498,7 +2499,7 @@ func _checks() -> void:
 	var on_air: Dictionary = air["on_air"]
 	_check("a station can talk between its songs: Claude Radio is %d songs and %d lines from its host, taking turns, %.1f minutes round (the lines run %.0f to %.0f s)" % [
 			on_air["songs"], on_air["lines"], on_air["minutes"], on_air["shortest_line"], on_air["longest_line"]],
-		on_air["found"] and on_air["songs"] >= 8 and on_air["lines"] == on_air["songs"] and on_air["turns"] and on_air["minutes"] > 25.0 and on_air["minutes"] < 90.0
+		on_air["found"] and on_air["songs"] >= 8 and on_air["lines"] == on_air["songs"] and on_air["turns"] and on_air["minutes"] > 25.0 and on_air["minutes"] < 150.0
 			and on_air["shortest_line"] > 15.0 and on_air["longest_line"] < 50.0)
 	var bot_radio: Dictionary = combat_test.get("bot_radio", {})
 	_check("a car's radio comes on when a player first gets in, the driver can retune it, and nobody else can (the bot's car: %s; refused %d)" % [bot_radio, radio.stats["refused"]],

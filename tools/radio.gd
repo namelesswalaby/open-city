@@ -61,8 +61,13 @@ func run(m: Node) -> void:
 			if DisplayServer.get_name() != "headless":
 				_say(loudest > -40.0, "and sound is coming out of the bus")
 	# One track ending and the next beginning: the clock is put a second and a half before
-	# the end of whatever the first station is playing.
+	# the end of whatever is playing on the station with the most tracks. (It used to be the
+	# first station on the dial; since Open Frequency, which has one track and so never
+	# "moves on" to a different one, that could not pass.)
 	var first: String = radio.dial[0]
+	for d in radio.dial:
+		if radio.stations[d]["tracks"].size() > radio.stations[first]["tracks"].size():
+			first = d
 	radio.ask(car, first)
 	await _wait(0.8)
 	var was: Dictionary = radio.what_is_on(first)

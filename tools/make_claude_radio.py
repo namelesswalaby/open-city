@@ -162,7 +162,7 @@ def lint(song):
                 found.append("%s has no tune for %s" % (name, bar["section"]))
                 continue
             tune = parse_tune(text, meter)
-            for b, length, m in tune[bar["i"] % len(tune)]:
+            for b, length, m, *_ in tune[bar["i"] % len(tune)]:
                 span = meter / len(bar["chords"])
                 chord = bar["chords"][min(len(bar["chords"]) - 1, int(b / span))]
                 if (b == 0 or length >= 1.5) and (m - chord["root"]) % 12 not in fits(chord):
@@ -581,12 +581,13 @@ def render(song):
             elif kind == "tune":
                 text = pick(p["tune"], variant, sect)
                 tune = parse_tune(text, meter) if text else [[]]
-                for b, length, m in tune[bar["i"] % len(tune)]:
+                for b, length, m, *more in tune[bar["i"] % len(tune)]:       # a fourth number, if a tune's reader gives one, leans on the note (over 1) or ghosts it (under 1)
                     at = when(bi, b, True)
-                    vel = 0.9 if b == 0 else 0.8
-                    mix.add(name, INST[p["inst"]](m, length * beat * p.get("ring", 1.0), vel), at, vel, p.get("pan", 0.0))
+                    loud = (0.9 if b == 0 else 0.8) * (more[0] if more else 1.0)
+                    vel = min(1.0, loud)
+                    mix.add(name, INST[p["inst"]](m, length * beat * p.get("ring", 1.0), vel), at, loud, p.get("pan", 0.0))
                     if p.get("double"):                                  # the same an octave under, quieter
-                        mix.add(name, INST[p["inst"]](m - 12, length * beat * p.get("ring", 1.0), vel), at, vel * 0.45, -p.get("pan", 0.0))
+                        mix.add(name, INST[p["inst"]](m - 12, length * beat * p.get("ring", 1.0), vel), at, loud * 0.45, -p.get("pan", 0.0))
             elif kind == "hold":
                 span = meter / len(bar["chords"])
                 for ci, chord in enumerate(bar["chords"]):
@@ -643,6 +644,13 @@ def render(song):
         duck[i:i + n] = np.minimum(duck[i:i + n], 1.0 - np.exp(-np.arange(n) / RATE * 9.0))
     out = np.zeros((2, mix.n))
     t = np.arange(mix.n) / RATE
+
+    def opened(x, how):
+        """A filter that opens: (hertz, from bar, to bar). Dull up to the first bar, clear from the second on."""
+        fc, a, b = how
+        g = np.clip((t - a * meter * beat) / max(1e-6, (b - a) * meter * beat), 0.0, 1.0) ** 2
+        return lowpass(x, fc) * (1.0 - g) + x * g
+
     for name, x in mix.bus.items():
         if not x.any():
             continue
@@ -659,6 +667,11 @@ def render(song):
             x = x * np.stack([1.0 + sway, 1.0 - sway])
         level = p.get("level", LEVEL[kind_of(p)]) if p else {"fx": -29.0, "dust": song.get("dust", -40.0)}[name]
         x = x * (10.0 ** (level / 20.0) / active_rms(x))
+        if "drive" in fx:                                                # grit: the part pushed into a soft clip, then put back at its level
+            x = np.tanh(x / 10.0 ** (level / 20.0) * fx["drive"])
+            x = x * (10.0 ** (level / 20.0) / active_rms(x))
+        if "open" in fx:
+            x = opened(x, fx["open"])
         if "echo" in fx:
             x = echo(x, fx["echo"][0] * beat, fx["echo"][1], fx["echo"][2])
         if "room" in fx:
@@ -666,6 +679,8 @@ def render(song):
         out += x
     if "lowpass" in song:
         out = lowpass(out, song["lowpass"])
+    if "open" in song:                                                   # the whole band, as if a door were opening on it
+        out = opened(out, song["open"])
     _memo.clear()
     R._cache.clear()
     return master(ride(out, int(total * meter * beat * RATE)), song.get("fade", 3.0))
@@ -1567,6 +1582,12 @@ def write_station():
                        "about": "Nobody broadcasts here: one notice saying how to make a station of your own. Copy this folder into your mod, put your music in it, and list it here.",
                        "tracks": [{"file": NOTICE["file"] + ".ogg", "title": "This frequency is open", "by": "Claude Radio"}]}, f, indent=2)
             f.write("\n")
+    try:                                                                 # the station also carries the set, and its list is that tool's to write
+        import make_claude_radio_set
+        if os.path.exists(os.path.join(out, "host_round.ogg")):
+            make_claude_radio_set.write_station()
+    except ImportError:
+        pass
 
 
 if __name__ == "__main__":

@@ -75,7 +75,7 @@ He works on both machines through the day, so both write, each in its own lane:
   and `art/`, shaders, materials, lighting, particles and other effects, and the pictures
   a look is judged by. Also what only Windows can make: the Windows build, and Claude
   Radio (its host's stand-in voice is Windows' own). Its DEVLOG entries are headed
-  `## Graphics N (...)`, so the two machines' numbers never meet.
+  `## Windows N (...)`, so the two machines' numbers never meet.
 - **Stay in your lane's files.** When a change needs a file from the other lane, keep it
   small, say so in the DEVLOG entry, and push it at once.
 - **Before each commit, fetch.** If the other machine has pushed, `git pull --rebase`.

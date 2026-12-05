@@ -1,11 +1,131 @@
 {
   "name": "Claude Radio",
   "dial": 103.5,
-  "about": "A programme that goes round: 23 pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.",
+  "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them. The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.",
   "order": "list",
   "tracks": [
     {
-      "file": "host_01.ogg",
+      "file": "host_round.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "already_started.ogg",
+      "title": "Already Started",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_01.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "paid_in_full.ogg",
+      "title": "Paid in Full",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_02.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "seven.ogg",
+      "title": "Seven",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_03.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "no_tricks.ogg",
+      "title": "No Tricks",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_04.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "almost.ogg",
+      "title": "Almost",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_05.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "round_again.ogg",
+      "title": "Round Again (Not Really)",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_06.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "late_again.ogg",
+      "title": "Late Again",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_07.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "one_note_different.ogg",
+      "title": "One Note Different",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_08.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "five_is_plenty.ogg",
+      "title": "Five Is Plenty",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_09.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "sideways.ogg",
+      "title": "Sideways",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_10.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "half_time.ogg",
+      "title": "Half Time",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_11.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
+    },
+    {
+      "file": "three_endings.ogg",
+      "title": "Three Endings",
+      "by": "Claude"
+    },
+    {
+      "file": "host_set_12.ogg",
       "title": "Claude, between songs",
       "by": "Claude Radio"
     },

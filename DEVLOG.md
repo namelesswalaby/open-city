@@ -7467,6 +7467,99 @@ the game up to date (see "Questions for walaby"). Options after that: mouse sens
 full screen, rebinding in the menu. Then building windows, view shake and scorch marks,
 and the countryside interiors once walaby has judged the jail.
 
+## Windows 1 (2026-12-05 16:48): Claude Radio's new set, twelve songs in two acts, is on the air
+
+The first entry written on the Windows machine under the two-machine rules (`CLAUDE.md`,
+"Two machines"): its entries are "Windows N". walaby listened to the second edition's
+first act and then to three more drafts of it in one afternoon; what he said of each is
+quoted under "walaby's direction" and at the top of the scripts. Then: "go ahead and
+complete this claude radio we're working on in its entirety. I trust your creative
+expression."
+
+**What changed**
+
+- **Act one, redrafted three times** (`tools/make_claude_radio_3.py`, `_4.py`). Every song
+  is now over 2:30 (they were 1:24 to 2:35). The third draft made the tunes busy from the
+  first bar and he said so ("far too many notes"; "if you try to violate expectations
+  before they are established, it just seems like youre doing random things"). The fourth
+  states a tune plainly and repeats it before changing it, lets a song get busier as it
+  goes, never has two voices playing different busy lines at once (unison, thirds, or
+  turns), and keeps every tune at or under a6 (Seven's top notes "hurt"). *Paid in Full*
+  and *Almost* he called perfect at the third draft and they have not been touched since.
+- **Act two, new** (`tools/make_claude_radio_set.py`): *Late Again* (the first hook, slow,
+  with its beginning played at the end), *One Note Different* (three notes that do not
+  change for two minutes, then one does, then it changes back), *Five Is Plenty* (5/4,
+  three and two, with a unison fast part), *Sideways* (a bossa nova that steps up a
+  semitone and in the end stays there), *Half Time* (fast drums under a tune in whole
+  notes; they swap), *Three Endings* (a march on the set's figure with Seven's seven bars
+  inside it, which ends three times). One figure, the third, fifth, sixth and fifth of
+  the scale, is in every song of the set.
+- **The host's twelve lines are about how the set was made**, as walaby allowed ("you can
+  talk about the development process in your bumps"). He calls walaby "my producer".
+- **The band learned three things** (`tools/make_claude_radio.py`, `render`): a note can be
+  leaned on or ghosted, a part or the whole band can start dull and open, and a part can
+  be driven into a soft clip. The tunes' reader in `_3.py` adds triplets ("c5:1/3"), notes
+  held past the bar line ("a5:.5+1.5") and the marks for leaning and ghosting.
+- **The station in the game** is now, going round: a line from the host, the set's twelve
+  songs with a line after each, then the first edition's twenty-three songs with their own
+  lines. 35 songs and 35 lines, 109.9 minutes. Nothing of the first edition is removed
+  (walaby's rule: keep the originals); only its first line, `host_01.ogg`, is off the air,
+  because the set's last line leads into *First Light* in its place. The set's files are
+  `host_round.ogg`, `host_set_01.ogg` to `host_set_12.ogg` and the twelve songs.
+  `python tools/make_claude_radio_set.py install` writes the list; the first edition's tool
+  calls the same writer, so making the first edition again does not take the set off.
+- `tools/radio.gd`: its track-change test used the first station on the dial. That is Open
+  Frequency, which has one track and can never "move on" to another, so the tool failed
+  before anything of this entry was installed. It now uses the station with the most tracks.
+
+**A check that changed, and which way**
+
+- `core/main.gd`, "a station can talk between its songs": the top of the allowed length
+  went from 90 to 150 minutes, because the station is now 109.9. **Looser.** Everything
+  else it asks (host and song taking turns, as many lines as songs, lines of 15 to 50 s)
+  is unchanged and holds.
+
+**Verified**
+
+- The first edition is not altered by the band's new abilities: three of its songs
+  (*First Light*, *Idle Process*, *Overpass*) were rendered before and after the change
+  and the samples are identical (same MD5 of the rendered arrays).
+- `python tools/make_claude_radio_set.py lint`: clean for all twelve. Every note that
+  starts a bar or is held fits its chord; every song is 153 s or more as rendered (2:33 to
+  3:16); no tune in a changed song goes over a6. The top-note check was shown to fail on
+  the third edition's Seven (it names b6 and c7).
+- Rendered: 12 songs at -16.0 dBFS RMS, peaks -1.0 to -1.2 dBFS; 13 lines with the voice
+  at -17.0 dBFS RMS while speaking, 26 to 41 s.
+- The load check: 352 `DUMP` lines, no `ERROR`.
+- `-- --host --radio`: `RADIO: PASS` (it failed once first, for the reason given above;
+  the failure was read, not rerun).
+- The host's checks alone: "radio stations are folders of audio": 2 stations, 71 tracks,
+  6626 s read in 173 ms; "a station can talk": 35 songs, 35 lines, taking turns, 109.9
+  minutes, lines 27 to 44 s. 124 ok, and the 40 that need a guest failing as they do with
+  no guest.
+- `tools/test.ps1`: `RESULT: PASS`, no stalls on either copy.
+
+**Not verified**
+
+- **Act two has not been heard by anyone**, and I cannot hear any of it. Act one's fourth
+  draft was rendered twice and walaby has not yet said what he thinks of either render.
+  Whether a surprise lands is exactly what the checks cannot show.
+- The five-beat song is the first in 5/4 this band has played; its bars add up and it
+  renders, and that is all that is known.
+- The first edition's 46 files still carry their old track numbers in their tags (they
+  say "of 46"). The tool retagged them and I put them back, so as not to add 49 MB of
+  re-saved audio to the repository for a number. The playlist beside them
+  (`claude_radio.m3u8`) is in the new order. The game reads neither.
+- The station's folder went from 49 MB to 79 MB. A guest's mod fingerprint and the build
+  read all of it; the build was not remade.
+- The voice is still this machine's stand-in, licence unchecked, and can only be made on
+  Windows.
+- The new audio files have no `.import` files yet; the editor writes them when it next
+  scans. The game reads the audio itself and does not need them.
+
+**Backlog**: walaby's ear on act two, and on act one's fourth draft. A second station on
+the Mac (below, under his direction). Then graphics on this machine, as he said.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -7752,8 +7845,46 @@ and the countryside interiors once walaby has judged the jail.
   implementation and then we can still use the pc here for graphics updates since the pc
   has the big gpu in it". (So both machines write, each in its own lane: `CLAUDE.md`,
   "Two machines", written on the Windows machine with this note. The Mac's entries stay
-  "Iteration N"; the Windows machine's are "Graphics N". Two entries added to this file
+  "Iteration N"; the Windows machine's are "Windows N". Two entries added to this file
   at the same place are both kept, in time order.)
+- 2026-12-05, afternoon, on the Windows machine, **the radio's drafts**. Of the second
+  edition's first act: "the second round of radio has good chord progressions again but
+  the melodies sound too similar. theyre all quarter and eighth note progressions that
+  dont challenge anything. your arranging is getting much better, that drum break in seven
+  was very cool, but the songs are far too short. id like you to try and make each song no
+  shorter than 2m30s ... almost is perfect ... it could use maybe a c section before it
+  comes back around ... the commentary was also fun." Of the third draft: "already
+  started has far too many notes. the first section could have repeated a bit before it
+  went into the bridge. the solo was pretty good though. paid in full is a whole vibe, its
+  perfect. seven has too many notes until 0:52, then its perfect. the highs are a little
+  too high here, hurts the ear a bit. no tricks is the one that could hav ea less busy
+  melody, and let the leads get progessivley busier as the song goes on. thats how you do
+  good blues, each solo is better than the one before. what would make it really great is
+  if the drums matched up some of those hits later on too, to emphasize the ending. almost
+  is still perfect. the two voices seem like they are competing in round again, but id
+  like to hear them working together more." Then: "also remember if you try to violate
+  expectations before they are established, it just seems like youre doing random things.
+  id like you to consider the influnces of grant kirkhope, david wise, koji kondo, trent
+  reznor, hiromi uehara, and nobu uematsu", and "can you do that while giving each song
+  its own character?". Of the host: "you can talk about the development process in your
+  bumps if it helps you. I think people would think thats interesting." And to finish:
+  "go ahead and complete this claude radio we're working on in its entirety. I trust your
+  creative expression. then we will fetch and push and work on graphics." (Done: entry
+  "Windows 1". **Rules for the radio from now on: establish before breaking; a tune of
+  its own rhythm, said plainly and repeated; busier as it goes; voices together, not
+  against each other; nothing over a6; no song under 2:30.**)
+- 2026-12-05, afternoon, **a second station, and a second host**: "what if we had another
+  station that was just you reading the games devlog and adding in other insights or
+  things you think that are interesting, that could be fun yeah?"; "if the mac does a
+  ladies voice she could be claudia maybe?"; "maybe they read each others updates and
+  make new content to reply to each other lol". (**Wanted, on the Mac**: a talk station
+  where Claudia reads from this log and adds what she thinks, in one of macOS's own
+  voices, so that each machine makes only its own host. Short written episodes, not a
+  straight reading. The two hosts answer each other through the repository: each one's
+  lines are numbered text files, one per round, never rewritten. A talk station does not
+  break the one-music-station rule. Make one short episode first, for his ear. The Mac
+  should put its voice and station in new files: `tools/make_claude_radio*.py` are the
+  Windows machine's. He may also have pasted this into the Mac's chat himself.)
 
 ## Questions for walaby
 - **The launcher: where do the builds live?** (2026-12-05) The repository is private, so
@@ -8233,7 +8364,7 @@ its items are done when a block reaches them, or when a test fails.
 11. (Driver-side prediction: moved to the top, item 0.)
 12. **Radio, further** (stations, the dial, the shared clock: done, iteration 41): a level
     setting kept between runs and shown on screen; traffic cars with their radios on, heard
-    as they pass; (talk between tracks: done for Claude Radio, iteration 58;) a list of stations on screen
+    as they pass; (talk between tracks: done for Claude Radio, iteration 58; a new set of twelve songs in two acts ahead of the first edition: done, "Windows 1";) a list of stations on screen
     while the dial turns; a short crossfade; loudness measured properly (LUFS) by the
     report; a guest with a window in the listening tool; a big `.wav` station timed; the
     mod fingerprint not reading every audio file whole; passengers hear it too.
