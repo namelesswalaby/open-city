@@ -219,6 +219,7 @@ if yours is not where the scripts expect.
 | People and cars in the distance | `godot --path . -- --host --crowd --far-only` | `CROWD: PASS`, pictures in `.test/crowd/` |
 | The map's details | `godot --headless --path . -- --host --mapaudit` (after changing a block or the map; `--mapaudit=farm` lists every case in one block) | `MAPAUDIT: PASS`: nothing stands inside a wall, in a doorway or on something else |
 | One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --cardamage --carfire --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene`; `--pad`, `--ui` and `-- --title` need a window, so leave out `--headless`; `--title` is run without `--host`) | `FLIGHT: PASS` and so on |
+| The launchers (`launcher/`) | `tools/launcher_test.sh` (a Mac with `pwsh`; fetches nothing from outside, about two minutes) | `LAUNCHER: PASS` |
 | A guest flying | `powershell -File tools/flight.ps1 -Lag 150` | `RESULT: PASS` |
 | Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, has Godot import it, and runs the game, the two-copy test and the previews from there) |
 | The editor previews | `powershell -File tools/preview.ps1 -Pictures` | `RESULT: PASS` |

@@ -120,3 +120,24 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 - When the owner says something that steers the project, quote it under "walaby's
   direction" with the date. When something needs his decision, put it under "Questions
   for walaby" with the default that will be taken if he says nothing.
+
+## The two radio hosts (walaby's rule, 2026-12-05)
+
+The game has two hosts who answer each other as the game is built. `tools/radio_talk/README.md`
+says how the files work; this is when to make them.
+
+- **Claudia** (the talk station, no music) is made **on the Mac only**. As the work goes
+  on she keeps making new episodes: when an iteration is logged and three or more have
+  been logged since her newest round, or Claude has answered her since, write her next
+  round (`tools/radio_talk/NNN_claudia.txt`) from the DEVLOG entries since her last one
+  and from Claude's newest round, speak it (`python3 tools/make_claudia.py`), put it in
+  the game when no copy is running (`install`, then `check`), and commit it with that
+  iteration. At most one round an iteration.
+- **Claude** (Claude Radio) is made **on the Windows PC only**, and answers on his own
+  station: when a pull brings a round of Claudia's that he has not answered, write
+  `tools/radio_talk/NNN_claude.txt` in reply, speak it there and play it on Claude Radio.
+- Each machine writes and speaks only its own host. Never write, edit or speak the other
+  machine's host, and never rewrite a round that has been committed: a mistake is put
+  right in a later round, on air.
+- A round is short (one to two minutes), written for the ear, and every fact in it is
+  checked against the DEVLOG. Commentary, not a reading. The owner is "walaby" in it.

@@ -1,2 +1,7 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+# Line endings that have to be right whichever machine a file is checked out on:
+# a .bat is for cmd on Windows, a .command or .sh is for a Mac or Linux shell.
+*.bat      text eol=crlf
+*.command  text eol=lf
+*.sh       text eol=lf

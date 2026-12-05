@@ -7560,6 +7560,98 @@ expression."
 **Backlog**: walaby's ear on act two, and on act one's fourth draft. A second station on
 the Mac (below, under his direction). Then graphics on this machine, as he said.
 
+## Iteration 105 (2026-12-05 17:03): a launcher: one file that fetches the game and keeps it up to date
+
+walaby's friends were coming online to play, so the launcher jumped the queue ("right now
+we need to get the launcher working"). The people-and-cars fix that was in hand (the
+police tool's run-over) is not in this commit: it is tested but one case still fails now
+and then, and it follows as the next iteration.
+
+**What changed**
+
+- **`launcher/OpenCity.bat` (Windows) and `launcher/OpenCity.command` (the Mac).** One
+  file of plain text each: nothing to build, nothing to install, and anyone can read what
+  it does before running it. Put in a folder of its own and started, it makes
+  `OpenCityFiles` beside itself and:
+  - asks GitHub which commit of the game is the newest, and says what is here and what
+    is newest ("You have version 0.104. The newest is 0.105.");
+  - fetches the game as GitHub's zip of that commit when it is newer (your own mods in
+    `game/mods/` are carried over, and so is what Godot had worked out about the files,
+    so an update is prepared in seconds);
+  - fetches the Godot engine once, from Godot's own releases on GitHub, in the version
+    the game asks for (`launcher.json` at the top of the repository: `4.7.2-stable`);
+  - lets Godot prepare the files (a headless `--import`), and starts the game;
+  - with no network, starts what is there; with no network and no game, stops and says so.
+- **No exported build is needed.** The launcher runs the game from its own files with the
+  Godot editor's program, as walaby and the testers do now. So there are no export
+  templates to fetch, no build to make and upload each iteration, and the base game stays
+  loose files a player can mod. A push is the release.
+- **It points at `namelesswalaby/open-city`.** That repository is private today, so until
+  walaby makes it public (or says to use a public copy) the launcher reports that GitHub
+  could not be reached. Nothing has been made public by this change.
+- `tools/launcher_test.sh`: tries both launchers on a Mac against a stand-in for GitHub
+  on the same machine (the game's zip is made from the checkout's last commit; the
+  "download" of Godot is a zip of the Godot installed there), so nothing is fetched from
+  anywhere. Ends `LAUNCHER: PASS` or `FAIL`, and counts its verdicts.
+- `CLAUDE.md`: "The two radio hosts", walaby's rule of today (below, under his direction).
+- The version is 0.105.
+
+**What was verified** (on the Mac)
+
+- `tools/launcher_test.sh`: `LAUNCHER: PASS`, 12 of 12, six for each launcher: a first
+  start fetches the game (92 MB) and Godot (163 MB as zipped here) and gets it ready; the
+  game it fetched passes the load check with the Godot it fetched (352 `DUMP` lines, no
+  errors, exit 0); a newer commit is fetched in its place, a player's own mod is kept and
+  nothing is left lying about; with nothing new it fetches nothing; with no network it
+  starts what is there; with no network and no game it stops with exit 1 and says why.
+- Started for real once through the Windows launcher's script (run by PowerShell on the
+  Mac): the game came up in a window, loaded three mods (the base game, the example and
+  the test's own) and the map, and ran until I stopped that copy by its process id.
+- Godot's own download for this version exists (the Windows zip answers 200).
+- Every commit was searched for walaby's name, mail address and home folders: no file in
+  any commit has them. **The first two commits carry his real mail address as their
+  author** ("Initial commit", "first 100 devlogs"); he has been told, and asked whether
+  that matters to him before the repository is made public.
+
+**What went wrong on the way**
+
+- The first line of the `.bat` held the two characters that end a PowerShell comment, so
+  PowerShell read cmd's lines as its own: four parse errors, found by parsing it.
+- GitHub's stand-in answered with bytes where PowerShell expected text, and the launcher
+  took "no network" from it. It now takes either.
+- My first real start piped the launcher's output through a filter; the game inherited
+  the pipe and my command waited on the game for three and a half minutes. The launcher
+  was right; the test was wrong.
+- A safety check refused to write the Mac launcher because it deleted folders named by
+  variables that could, if empty, name the whole disk. Every delete in it now stops the
+  script if its folder's name is empty.
+
+**Not verified**
+
+- **The `.bat` has never run on Windows.** Not cmd handing the file to PowerShell, not
+  Windows PowerShell 5 (the Mac has PowerShell 7), not `tar` unpacking there, not a
+  folder with a space or an apostrophe in its name, not what SmartScreen says about a
+  downloaded `.bat`. The Windows PC is where it has to be double-clicked first.
+- **GitHub itself**: the real addresses, a private repository's answer, how often it may
+  be asked (60 times an hour for each network address, without an account).
+- The Mac file as a download: macOS will want a right-click and Open the first time, and
+  may not keep the file's permission to run if it is sent through a chat program.
+- The game started from the fetched files was looked at only as a process and its first
+  lines of output, not played.
+
+**Where this falls short**
+
+- **Every update fetches the whole game again**: 92 MB, most of it sound and models that
+  did not change. Fine for a handful of testers; not for many.
+- The launcher does not update itself. A newer launcher has to be handed out again.
+- It is a console window with words in it, not a window with a button.
+- It runs the editor's build of Godot, which is slower than an exported game and shows
+  no splash of its own.
+
+**Backlog**: the people-and-cars fix (the run-over) next, then Claudia's first episode,
+which is made and waits for walaby's ear. Then the launcher on a real Windows PC, and
+smaller updates (fetch only what changed).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -7839,6 +7931,30 @@ the Mac (below, under his direction). Then graphics on this machine, as he said.
   testers, which fetches the latest build itself; no Godot and no git on their side.**
   Where the builds are kept is under "Questions for walaby". Nothing has been made
   public.) Also: "if you want to dispatch agents for certain tasks you can".
+- 2026-12-05, about 16:20, **a second radio station, and a second host**: "what if we
+  had another station that was just you reading the games devlog and adding in other
+  insights or things you think that are interesting", "if the mac does a ladies voice she
+  could be claudia maybe?", and of Claude and Claudia: "maybe they read each others
+  updates and make new content to reply to each other lol". (A talk station, no music;
+  Claudia's voice is the Mac's and made there, Claude's is made on the Windows PC; they
+  answer each other through numbered text files that are never rewritten. One short
+  first episode, then his ear before more.) Then, about 16:40: "We should make a rule
+  for Claudia to keep generating new episodes as the development continues and Claude
+  responds on his own channel". (**The rule is in `CLAUDE.md`, "The two radio hosts".**
+  How often is my choice until he says: a new episode of hers once three iterations have
+  been logged since her last, or once Claude has answered.)
+- 2026-12-05, about 16:30: "can we start splitting up tasks into different agents or
+  chats so we can speed this up or is that not a good idea". (Answered: yes for work that
+  does not need the game running, since one machine tests one copy at a time and there is
+  one DEVLOG. Claudia's episode was the first piece given its own chat.)
+- 2026-12-05, about 16:45, **the launcher, now**: "ok right now we need to get the
+  launcher working because my friends are coming online and they want to play". (Iteration
+  105.) Told that the repository's first two commits show his real mail address: "should I
+  care if my real email is out there? because its my first and last name and ive had it
+  about 21 years" and "I guess I just dont understand why that would be a problem".
+  (Answered: it is a preference, not a danger; what it does is tie the name he publishes
+  under to his own, for good. **Whether the repository goes public is still his to say,
+  and he has not said it.**)
 - 2026-12-05, 16:28 by the Windows machine's clock, **the two machines, again**: "ya know I
   said to send development to the mac mini but ive been using both all day. maybe we can
   change the instructions again to set up the mac mini for systems and testing and
@@ -7887,17 +8003,19 @@ the Mac (below, under his direction). Then graphics on this machine, as he said.
   Windows machine's. He may also have pasted this into the Mac's chat himself.)
 
 ## Questions for walaby
-- **The launcher: where do the builds live?** (2026-12-05) The repository is private, so
-  a tester's machine cannot fetch from it without a GitHub account that has been let in.
-  Three ways: (1) a second, public repository that holds only the builds (the launcher
-  reads its latest release; the source stays private until you choose); (2) make this
-  repository public, and put the builds on its releases; (3) keep everything private and
-  have each tester paste a GitHub token into the launcher once. My suggestion: (1) now.
-  (2) is one click later, but cannot be taken back, and the whole history should be read
-  for your name, address and folders first. Either way it needs your word that Claude may
-  upload a build each iteration: making a release is yours to say (`CLAUDE.md`). Default
-  if you say nothing: the launcher is built and tried against a folder on this machine,
-  and nothing is uploaded anywhere.
+- **The launcher: where does it fetch the game from?** (2026-12-05, iteration 105) The
+  launcher needs no builds: it fetches the game's own files and Godot. But it can only
+  fetch from somewhere a friend's machine can read without an account, and the repository
+  is private. Two ways: (1) make `namelesswalaby/open-city` public as it is (the launcher
+  already points there; its first two commits show your real mail address, and that
+  cannot be taken back); (2) a second, public repository holding the game's current files
+  with no history, refreshed on every push (the launcher's address changes in one line).
+  Either way the DEVLOG and everything else in the repository becomes public. Default if
+  you say nothing: nothing is made public, and the launcher waits.
+- **Claudia's voice in a public repository** (2026-12-05). Her stand-in voice is one of
+  macOS's own, which Apple's licence allows for personal, non-commercial use. Default if
+  you say nothing: her words and her tool are committed, her recorded audio is kept out
+  of any repository that is public, until she is recorded by a person or you decide.
 - **The screen** (iteration 104). Is it orderly and quiet enough? Is the list of weapons
   along the bottom wanted at all with a pad, or only the one in hand? Should the version
   stay on the screen once there is a release, or only on the title screen? Default if you
@@ -8182,10 +8300,12 @@ air vehicles. What a first public release also needs, none of it started:
 **From 2026-12-03 21:21 the blocks under "The bar" above come first.** What follows is the older list;
 its items are done when a block reaches them, or when a test fails.
 
--8. **A launcher for walaby's testers** (asked for 2026-12-05): a small program he hands
-   out, which shows the version it has and the newest one, fetches the latest build and
-   starts it. Needs builds made here for Windows and the Mac, and his answer on where
-   they are kept ("Questions for walaby").
+-8. **A launcher for walaby's testers** (asked for 2026-12-05). **Its first version is
+   made (iteration 105)**: `launcher/OpenCity.bat` and `launcher/OpenCity.command` fetch
+   the game's files and Godot and keep them up to date; no builds. Owed: a double-click
+   on a real Windows PC; walaby's word on where it fetches from ("Questions for walaby");
+   then smaller updates (only what changed), a launcher that updates itself, and a window
+   instead of a console.
 
 -7. **Owed from iterations 103 and 104.** A real pad of each kind in a tester's hands (is
    it drawn as the right kind?); every tool to count its checks and fail when one did not
