@@ -14204,6 +14204,19 @@ watcher now has the Mac's slots.
   runs five, and the PC is to get a second. The jet stays at 130 m/s (iteration 135's
   question is answered: the loader is made to keep up, not the jet slowed).
 
+- 2026-12-06 (between 10:12 and 10:18 by the clock), **privacy**: "lets create some rules
+  going forward to protect me please", after Claudia found folder paths of both machines in
+  `NOW.md` (posted by sessions, one by Claudia herself) and he asked why she would not force a
+  push to remove them. The rules are `CLAUDE.md`, "walaby's privacy". What enforces them:
+  `tools/hooks/pre-push` runs `tools/privacy.py` on every push and refuses one with his name,
+  mail address, a user or machine name, a machine's folder, or a commit not made with GitHub's
+  no-reply address (`PRIVACY: PASS`; shown to fail on purpose, and a real push of a test commit
+  with a drive's folder was refused before anything was sent). The words it looks for are kept
+  on each machine in `.git/info/private_words`, never in the repository. The watchers scrub
+  folders from the reports they post (`WATCHROLE: PASS`, shown to fail without the scrub) and
+  tell every session the rules. The Mac's clone has the guard on; the PC turns it on itself
+  (queued).
+
 ## Questions for walaby
 - **How fast the jet is** (Iteration 135, 2026-12-06 09:42). At 130 m/s the jet crosses the
   800 m view in six seconds and needs more squares a second than the loader gives. The

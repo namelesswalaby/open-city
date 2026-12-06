@@ -524,24 +524,18 @@ def gate(line, status_text, today):
 
 # ---------------------------------------------------------------- privacy
 
-PRIVATE = [
-    (re.compile(r"[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com|anthropic\.com|example\.)[A-Za-z0-9-]+\.(com|net|org|io|me)\b"), "a mail address"),
-    (re.compile(r"/Users/[a-z][a-z0-9_-]+|[A-Za-z]:[\\/]Users[\\/][A-Za-z]|/home/[a-z][a-z0-9_-]+"), "a home folder"),
-    (re.compile(r"/Volumes/[A-Za-z]"), "a drive's folder"),
-]
+import privacy  # noqa: E402  (one list of what is private, for the push guard and this report)
+PRIVATE = privacy.PRIVATE
 
 
 def private_words():
-    p = os.path.join(TEST, "private_words.txt")   # never committed (.test/ is ignored): his name and the like
-    if not os.path.exists(p):
-        return []
-    return [w.strip() for w in open(p, encoding="utf-8") if w.strip() and not w.startswith("#")]
+    return privacy.private_words()   # <git dir>/info/private_words and .test/private_words.txt, never committed
 
 
 def private_in(diff_text, extra_words):
     """[(file, what)] for added lines that hold something private. The text found is never printed."""
     out, f = [], "?"
-    pats = PRIVATE + [(re.compile(r"\b" + re.escape(w) + r"\b", re.I), "a private word (.test/private_words.txt)") for w in extra_words]
+    pats = PRIVATE + [(re.compile(r"\b" + re.escape(w) + r"\b", re.I), "a private word (<git dir>/info/private_words)") for w in extra_words]
     for line in diff_text.splitlines():
         if line.startswith("+++ "):
             f = line[6:] if line.startswith("+++ b/") else line[4:]
@@ -795,7 +789,7 @@ def selftest():
     diff = "+++ b/DEVLOG.md\n+see someone@" + "mailbox.com\n+++ b/tools/x.py\n+ok noreply@anthropic.com and 123+x@users.noreply.github.com\n"
     pv = private_in(diff, ["Zebedee"])
     check("a mail address in a push is flagged, and not the no-reply ones", pv == [("DEVLOG.md", "a mail address")])
-    check("a private word is flagged", private_in("+++ b/a.md\n+hello zebedee\n", ["Zebedee"]) == [("a.md", "a private word (.test/private_words.txt)")])
+    check("a private word is flagged", private_in("+++ b/a.md\n+hello zebedee\n", ["Zebedee"]) == [("a.md", "a private word (<git dir>/info/private_words)")])
     # the budget
     now = dt.datetime(2026, 12, 6, 2, 0)
     rows = [(dt.datetime(2026, 12, 6, 1, 3), "mac", "verifier", "opus", 1.32), (dt.datetime(2026, 12, 6, 1, 50), "mac", "builder", "opus", 30.0),

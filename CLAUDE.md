@@ -52,7 +52,8 @@ physics toybox. Read these first, in this order:
   `origin main`. Before starting work, fetch and fast-forward; "Two machines" below says
   what to do when both have pushed. Never force a push, rewrite what is already pushed, tag
   or make a release, or change who can see the repository: publishing is still his to say.
-  Before each push, check that nothing private is in it (his name, mail address, folders).
+  Before each push, check that nothing private is in it ("walaby's privacy" below; the
+  push guard checks too).
 - **Never stop Godot by its program name.** The owner's editor is the same program with
   this project open. Stop only a copy you started yourself, by its process id, and put a
   time limit on every run.
@@ -68,7 +69,36 @@ physics toybox. Read these first, in this order:
   wrong before it, and puts a crash window on the owner's screen).
 - Files changed while the editor is open make it ask to reload. That is expected.
 - Treat the owner's name, mail address and folders as private: never in a request to an
-  outside service, never in a file that will be published (`tools/fresh.ps1` checks).
+  outside service, never in a file that will be published ("walaby's privacy" below).
+
+## walaby's privacy (his word, 2026-12-06: "lets create some rules going forward to protect me please")
+
+The repository is public: every file, every commit message and every commit's author is published
+the moment it is pushed, and a push cannot be taken back (a rewrite leaves copies with GitHub and in
+every clone). So:
+
+- **What never goes in**: his real name, his mail address, his user names (on either machine), the
+  machines' names, any folder of a machine (`/Users/...`, `C:\Users\...`, `/Volumes/...`, `/home/...`).
+  Write paths from the project's root (`.test/oc12/`, `tools/x.py`), and say "the scratchpad" or
+  `$TMPDIR` for a temporary one. He is "walaby", the publisher "namelesswalaby", and nothing else.
+- **Every commit** is made as `namelesswalaby` with GitHub's no-reply address, set per clone
+  (`git config --local user.email`); a commit made any other way is refused at the push.
+- **Pictures**: one committed shows the game alone, never a desktop, a window's title bar, a file
+  browser, a terminal or a notification. **Sound**: never a voice built into macOS or Windows
+  (CLAUDE.local.md has why), never a recording of a real person who has not agreed.
+- **Reports and notes** written into `NOW.md` or the DEVLOG follow the same rule; the watchers scrub
+  folders from the reports they post (`tools/watch_role.py`, `scrub`), and tell every session these
+  rules (`PRIVACY_RULE` in `tools/watch.sh`).
+- **The push guard**: `tools/hooks/pre-push` runs `tools/privacy.py` on every push and refuses one
+  that holds any of the above, saying what kind and where, never the text. Each clone turns it on once:
+  `git config core.hooksPath tools/hooks`. Its private words (his name, user and machine names) live
+  in `.git/info/private_words` on each machine, never in the repository. **Never push with
+  `--no-verify`**: only walaby may override the guard, by hand. A refused push is mended in the
+  unpushed commit (edit, amend or a new commit, rebase your own unpushed work) and pushed again.
+- **Found one already pushed?** Say so to walaby at once (Claudia; the PC under "Back to Claudia"
+  with `[ask!]`), take it out of the files with a new commit, and do not rewrite history: that is his
+  to decide. `tools/manage.py` lists any it finds under "Needs walaby" in `STATUS.md`.
+- **On the radio** the rules under "The two radio hosts" hold as well.
 
 ## Two machines (walaby's word, 2026-12-05)
 

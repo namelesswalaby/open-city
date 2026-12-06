@@ -133,8 +133,11 @@ manage() {   # Mo: STATUS.md (and a [vera] line for a landed build), written and
   rmwt
 }
 
+# walaby's privacy (his word, 2026-12-06: "lets create some rules going forward to protect me please"), told to every session
+PRIVACY_RULE="Privacy: the repository is public, and every file you commit (NOW.md and DEVLOG.md included) and every commit message is published. Never write a folder path from this machine (no /Users/..., C:\\Users\\..., /Volumes/...; write paths from the project's root, and say 'the scratchpad' or '\$TMPDIR' for temporary ones), a user or machine name, or walaby's real name or mail address; he is 'walaby'. A picture you commit shows the game alone, never a desktop, a window title or a file browser. tools/hooks/pre-push refuses a push that holds one of these: then take it out of your unpushed commit and push again; never use --no-verify."
+
 run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2 not logged in
-  local role="$1" model="$2" effort="$3" minutes="$4" label="$5" prompt="$6" t
+  local role="$1" model="$2" effort="$3" minutes="$4" label="$5" prompt="$6 $PRIVACY_RULE" t
   TOOLARR=(); while IFS= read -r t; do TOOLARR+=("$t"); done < <(python3 "$ROOTDIR/tools/watch_role.py" tools "$role")
   OUT=$(mktemp)
   ( cd "${WORKDIR:-$ROOTDIR}" && perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" --model "$model" --effort "$effort" --output-format stream-json --verbose ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \

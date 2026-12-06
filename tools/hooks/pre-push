@@ -1,0 +1,7 @@
+#!/bin/sh
+# walaby's privacy guard (tools/privacy.py): a push with his name, mail address, a user or machine
+# name, a home or drive folder, or a commit not made with GitHub's no-reply address is refused.
+# Installed per clone with: git config core.hooksPath tools/hooks   (CONTRIBUTING.md, "Privacy")
+top=$(git rev-parse --show-toplevel)
+py=python3; command -v python3 >/dev/null 2>&1 || py=python
+exec "$py" "$top/tools/privacy.py" hook
