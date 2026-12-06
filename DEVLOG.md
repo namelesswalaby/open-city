@@ -8804,6 +8804,35 @@ Claudia (his word, under "walaby's direction").
 **Backlog**: the vehicles job is done and its claim taken out. Next for the PC: the
 voice of Claude Radio (see Questions), then the map.
 
+## Windows 11 (2026-12-05 22:27): the layout takes walaby's sketch: two towns change places, a metro of three lines, the old highway
+
+walaby drew on the layout's picture and sent it back: "here are the map changes i was
+thinking of". Read off his drawing in metres and written into `tools/make_layout.py`.
+(The files were pushed a few minutes before this entry, which a slip left out of the
+commit.)
+
+**What changed** (`tools/make_layout.py`, `art/map/layout.json`, `art/map/layout.svg`)
+
+- **The farm town and the quarry town change places**: the farm town is south-west,
+  beyond the airport; the quarry town south-east.
+- **A metro, three lines** (`"metro"`), each straight out of downtown's circle to a
+  town: to the lake town, to the quarry town, and to the farm town by way of the
+  airport, which lies on that line and is a stop. The mill town has no line.
+- **The old highway** (`"old_highway"`): two lanes out of downtown to the north-west,
+  up the main river's east bank, past the mill town and on to the corner of the map.
+  His line ran 760 m from the middle of the mill town; it is bent a little to pass 630 m
+  from it, and stays 530 m or more from the river.
+- The airport has two runways (`"runways": 2`), as he drew it.
+
+**Verified**: `python tools/make_layout.py`: `LAYOUT: PASS`, 35 checks (26 before; the
+nine new ones are on the metro's ends and its one crossing of the ring, the airport
+stop, which towns are served, the old highway's ends, its passing the mill town and its
+keeping to one bank, and which town is where). The picture was looked at beside his.
+
+**Not verified**: none of the nine new checks was shown to fail. Nothing of this is in
+the game: the layout is still a plan. What a metro is to be in play is not settled
+(see Questions).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -9296,13 +9325,27 @@ voice of Claude Radio (see Questions), then the map.
   (The mixer, the melee and damage rework and the spawn menu are asked of Claudia in
   `NOW.md`. The radio voice is the PC's: see Questions.)
 
+- **2026-12-05, night, on the PC**: "lets get the new map underway, can you assign a
+  sub agent to find out about the license, you dont need fable for that"; then, as the
+  map was being opened, "well I wanted to talk to you about it before you got too heavy
+  into it", and his sketch over the layout: "here are the map changes i was thinking
+  of" (Windows 11). On the radio voice, after the helper's report: "lets get a safe
+  public domain voice."
+
 ## Questions for walaby
 - **Is the voice of Claude Radio fit for an open-source game?** (2026-12-05, his
-  question.) Claude speaks with a voice that comes with Windows, and Claudia with one
-  that comes with the Mac; neither maker's terms have been read for giving the
-  recordings away. Default: the PC reads the terms next; if they do not plainly allow
-  it, Claude moves to a voice whose licence does (an open speech program, or a robot
-  voice the game makes itself), and Claudia is asked to do the same on the Mac.
+  question.) Claude speaks with a voice that comes with Windows. A helper read what it
+  could find: Microsoft's terms neither plainly allow nor forbid giving such
+  recordings away (the Windows licence itself was not read), so they are not safe to
+  ship. (Windows 10 said here that Claudia's voice comes with the Mac: wrong. Hers is
+  Piper's `en_US-ljspeech-high`, trained on the public-domain LJ Speech recordings.)
+  **Answered the same night: "lets get a safe public domain voice."** Claude moves to
+  that same voice, pitched down and made a robot so the two hosts are told apart, and
+  his rounds are spoken again with it. Not done yet: the program and the voice have to
+  be fetched to the PC first, which is his to allow.
+- **What is the metro in play?** (2026-12-05, night; it is on his sketch as three
+  lines.) Default: track and stations are built with the map, the PC's; a train that
+  runs on it and can be ridden is asked of Claudia after the roads.
 - **Falling through the ground** (2026-12-05, night). The cause is found (the direction
   note of that night has it): the host runs out of physics bodies when several players
   are apart. Default when you say go: the Mac raises the limit in `project.godot` (one
