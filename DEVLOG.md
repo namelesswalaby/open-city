@@ -21361,6 +21361,112 @@ or system font of any real operating system. The font is drawn for the game.
 look is still on the rules panel and the F1 list; whether they should be dressed too is
 walaby's to say. The `--ui` failure above is older than this change.
 
+## Iteration 184 (2026-12-06 15:38): the city's story, step 4: the Mac's answers, and a way sunk in a cut between walls
+
+*Written by Claudia, on the Mac.*
+
+Item 46: the four questions Windows 57 (Part 7) asked of the Mac, answered by reading the code
+and measuring the map. The first needed code, so it got some, with a check that fails when the
+code is taken out.
+
+**What changed**
+
+- **A cut** (`core/ways.gd`). A way may now say `"cut": true`, or `"cut": [[first place, last
+  place], ...]` (place numbers in its run, from 0). A stretch between two places with heights
+  that lies inside a cut is no longer a deck. It is a road down in the land:
+  - the land is pulled down to the road, level out to 3 m past its edge as for any way, and
+    comes back to its own height over `CUT_BANK` (2 m, one step of the ground's mesh) instead of
+    `BLEND` (8 m);
+  - a retaining wall stands on each side, solid (`WayWalls`), from the floor's edge over the bank
+    (`WALL_THICK`, 5 m), with its top 15 cm above the land behind it;
+  - walls are drawn only where the land stands at least 0.5 m above the road.
+
+  Like a bridge, a cut's first and last place should carry the land's own height. A way can have
+  decks and cuts at once: give the cut its own span of places. The pieces handed to whatever
+  draws roads now say `cut` and `levelled`. A wall's colour is a look's `wall_color` (default
+  `#8a877f`), so the PC can set it per kind of way.
+- **`-- --host --trench`** (`tools/trench.gd`, new; two lines in `core/main.gd` to start it). It
+  runs on the ways tool's map plus a two-lane road 2 km long, sunk 1 to 8 m in the hills, and gives
+  four verdicts: read, floor, narrow, walls. `--trench-break=deck` and `--trench-break=walls` are
+  its made faults.
+
+**The answers** (also under "Back to Claude" in `NOW.md`)
+
+1. **A way sunk in a trench, with walls.** Today the only cutting is the east-west motorway's.
+   `tools/make_region.py` makes it by lowering the land's 100 m corners within 120 m of the road
+   (`LEVEL_REACH`) to 2 m. Measured in `region.json`: at x = 0, two corners at 2.0 m between
+   8.0 m ones, so the cut is 300 m across; at x = 500 and x = 1,000, three corners, 400 m across.
+   It is 6 m deep, with sides of about 1 in 17 and no walls. That cannot be made narrower out of
+   corners. The new `"cut"` can: on the trench map, 336 places 4 m or more down were at most
+   **18.0 m across** for a 7 m road (each side: the 6.8 m levelled floor from the middle, plus the
+   2 m bank under the wall). The ring's cut and the east-west motorway's can both use it. That is
+   the PC's change in `make_region.py`: give the stretch's places heights and a `"cut"` span, and
+   stop lowering corners there. Two limits:
+   - **A square's street cannot cross a cut.** Its ground is the land, and the cut has taken it
+     away. What crosses a cut is a way on a deck at the land's height, as over the motorways today.
+   - **Keep blocks back from a cut's edge.** Its wall reaches the half width of the road, plus the
+     look's shoulder and pavement, plus 3 m and then 5 m more. A building standing there is cut
+     into or stands on the wall. Trees and lamps are kept off only the road's strip, not the wall.
+2. **A block in a square under a deck.** In `region.json` today, 175 squares lie under one of the
+   317 deck stretches, and **none** holds a block (measured). The code would build one: nothing
+   refuses it. But nothing keeps its *buildings* from under the deck either. Only its trees,
+   lamps and street things are kept off a way's strip (J6), and decks count there as if flat.
+   So plain yard squares, the design's default, work as they are: their things are kept clear
+   where the deck passes. A market works if nothing in its file stands taller than the space under
+   the deck (its top less 0.6 m) where the deck passes over. No code checks that height, and no
+   piers are drawn anywhere yet (the PC's item 18).
+3. **Do police come from the one station?** No. A unit turns up on a road 45 to 170 m from the
+   wanted player (`arrive_from` and `arrive_within` in `mods/base/police/response.json`). Of the
+   nearest places that will do, it picks the one with the shortest drive, never in the band ahead
+   of a fast quarry, and preferably from a side no other unit came from
+   (`mods/base/scripts/police.gd`, `_arrival_point`). The station is where the patrol cars stand
+   (`--autotest` counts them) and nothing more. Three more station squares would be scenery only.
+4. **Are people and cars capped per player?** They are capped for the whole game, not per player:
+   - the Pedestrians rule (30 by default, at most 150);
+   - the Traffic rule (10, at most 40), and never more than one car for every 80 m of road within
+     140 m of a player (`CAR_SPACING` and `CAR_FAR` in `mods/base/scripts/ambient.gd`);
+   - the far crowd's stand-ins follow the same two rules;
+   - at most 300 people are remembered (`cast_most`).
+
+   More players share the same numbers. So more streets cost nothing in people and cars. What they
+   cost is the squares built (Part 7's bodies and loader).
+
+**Verified** (in `.test/wt_mac4`, `--port=24631`; only teammates' headless copies were running)
+
+- Load check after the rebase: 352 `DUMP` lines, 0 `ERROR`, exit 0. (A first run showed the mill's
+  models as missing. That was this checkout, which had not imported Iteration 180's new `.glb`
+  files. After `--import` it was clean.)
+- `--trench`: `TRENCH: PASS (4 verdicts)`, the same before and after the rebase:
+  - read: 18 of 20 stretches in the cut, 0 decks;
+  - floor: 378 places every 5 m, the land at most 0.002 m off the road's slope;
+  - narrow: 336 places 4 m or more down, at most 18.0 m across, 0 sides out of place;
+  - walls: 19 squares have walls; 350 level rays, 0 missed a wall, the face 0.00 m off the floor's
+    edge; 0 rays down behind it found a gap.
+- **The check fails when the code is broken:**
+  - `--trench-break=walls`: `FAIL: walls`. 350 of 350 rays missed; 350 found the ground below the
+    land behind the face, e.g. 10.51 m against 11.21 m.
+  - `--trench-break=deck`: `FAIL: read; floor; narrow; walls`. The land up to 9.89 m above the
+    road, the cut 0.0 m across.
+- My first `--trench` run failed walls honestly: in 13 of 350 places the wall's top was up to 11 cm
+  under the land, which rises between two of its stations 4 m apart. The fix was the 15 cm coping
+  (`WALL_LIP`) and the land read at three points across the top.
+- `--ways`: `WAYS: PASS (16 verdicts)` before and after the rebase. `region.json` was read with 0
+  faults, 317 decks. The land arithmetic is unchanged for any way without `"cut"`: a stretch's
+  blend is `BLEND` as before, only now read from the stretch.
+
+**Not verified**
+
+- How a cut looks (the Mac draws with Metal; a look is judged on the PC), and no picture was made.
+- A car driven through the cut, and a guest's view of it. The walls are made by `build()` on every
+  machine from the map alone, so host and guest build the same ones, but no two-copy run was made.
+- `--ways --map=base:region`, `--bridges` and the rest are left to the sweep. `region.json` has no
+  cut yet, so nothing it draws should differ.
+- Ada's other point in Part 7, the 197 squares in her 800 m disc against `--bodies`' 228 a player,
+  was not asked of this item and is not answered here.
+
+**Backlog**: item 46 done. Item 47 (the kept city, step 2) is next for slot 4. For the PC: the ring's
+and the east-west motorway's cuts can now be written with `"cut"` (Part 9, step 5).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -33,6 +33,19 @@ extends RefCounted
 ## A stretch whose two ends are both given a height is a deck: the land is left alone and
 ## the road is solid by itself (a bridge; a ramp climbing to one).
 ##
+## A cut (Iteration 184, for the PC's Windows 57, Part 7): a way may say "cut": true, or
+## "cut": [[first place, last place], ...] (numbers in its run, from 0). A stretch between two
+## places with heights that lies in a cut is not a deck: it is a road down in the land. The
+## land is pulled down to it, level out to LEVEL past the road's edge as anywhere, and comes
+## back up to its own height over CUT_BANK, not BLEND; a retaining wall WALL_THICK thick,
+## solid, stands from the floor's edge over that bank, its top level with the land behind.
+## So a cut is the road's own width and some 16 m more, where lowering the 100 m corners of
+## the land (as tools/make_region.py does for the east-west motorway) makes one 300 m wide.
+## Like a bridge, its first and last place should carry the land's own height there, so that
+## it goes down from the land and comes up to it: walls are drawn only where the land stands
+## WALL_LEAST or more above the road. A square's street cannot cross a cut (its ground is the
+## land, which the cut has taken away): what crosses it is a way with a deck.
+##
 ## What is drawn here is a plain strip, so that a way can be driven the day it is read.
 ## Whatever draws roads properly asks city.way_strips(cell) and draws its own.
 
@@ -47,6 +60,11 @@ const OUTRANKS := 40.0      # where two ways shape the same ground, each rank co
 const LIFT := 0.08          # the plain strip lies this far above the ground it is drawn on
 const STRIP_STEP := 4.0     # ...and follows it in pieces this long
 const DECK_THICK := 0.6
+const CUT_BANK := 2.0       # beside a cut the land comes back to its own height over this (one step of the ground's mesh)
+const WALL_THICK := 5.0     # a cut's wall reaches this far from the floor's edge: past the bank and the ground's next triangles, so no gap shows behind its top
+const WALL_LEAST := 0.5     # a wall is drawn where the land stands at least this far above the road
+const WALL_FOOT := 0.5      # its solid reaches this far below the road
+const WALL_LIP := 0.15      # its top (a coping) stands this far above the land, which may rise between two of its stations
 const KERB_GAP := 8.0       # metres past the widest way at a meeting place that no kerb has a shape (Ada's J8)
 const KERB_FOOT := 0.4      # a kerb's solid reaches this far below the road (it meets the land however the land lies)
 const NEAREST := 20.0       # places of a run should be at least this far apart...
@@ -79,13 +97,16 @@ var keep_drawn := false              # build() keeps what it drew that is not ca
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
 var fit_rails := true                # the bridge rule, B6 to B8: rails fitted, carried on, never missing (--tighten-make=unfit turns it off to show the finder fails)
 var carry_rails := true              # B7: a deck's rail carries on along its approaches (--tighten-make=uncarried turns it off to show the finder fails)
-var junctions = null                 # core/junctions.gd, made once (junction_records()): the stretches are drawn from join to join, and the junction draws the ground between (Iteration 159, N5 to N7)
+var junctions = null                # core/junctions.gd, made once (junction_records()): the stretches are drawn from join to join, and the junction draws the ground between (Iteration 159, N5 to N7)
 var draw_junctions := not OS.get_cmdline_user_args().has("--junctions-undrawn")   # (--junctions-undrawn: every stretch to the middle as before, for the finder to fail on)
 var corner_pieces := not _made("nocorners")   # (the junctions' corner kerbs and pavements left out: the finder's corner gaps must come back)
 var join_short := 0.1 if _made("short") else 0.0   # (every stretch drawn this much short of its join: the finder's join must fail)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
 var _junctions_in: Dictionary = {}   # square -> the drawn records whose place lies in it
 var _clip_from: Dictionary = {}      # a stretch (city._road_key) past an arm's first one -> [the key it is taken from, metres]: where the junction's ground reaches on into it
+var cut_into_land := not OS.get_cmdline_user_args().has("--trench-break=deck")     # a cut's stretches lie in the land (tools/trench.gd's made fault makes them decks again)
+var cut_walls := not OS.get_cmdline_user_args().has("--trench-break=walls")        # a cut has its walls (tools/trench.gd's made fault leaves them out)
+var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
 var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
 const APPROACH_MIN := 8.0           # a deck's rail carries on at least this far off the deck (the bridge rule, B7)
@@ -134,6 +155,16 @@ func setup(c: Node, defs) -> void:
 			high.append(high[0])
 		w["keys"] = keys
 		list.append(w)
+		var cut_spans: Array = []        # [first, last] place numbers of the run that lie in a cut
+		var cut_def = d.get("cut", false)
+		if cut_def is bool and cut_def:
+			cut_spans.append([0, keys.size()])
+		elif cut_def is Array:
+			for span in cut_def:
+				if span is Array and span.size() == 2:
+					cut_spans.append([int(span[0]), int(span[1])])
+				else:
+					faults.append("%s: a cut that is not [first place, last place]" % w["name"])
 		for n in keys.size() - 1:
 			var a: Vector2i = keys[n]
 			var b: Vector2i = keys[n + 1]
@@ -148,7 +179,11 @@ func setup(c: Node, defs) -> void:
 			var pb := flat(b)
 			var id := seg.size()
 			edges[edge] = id
-			seg.append(PackedFloat32Array([pa.x, pa.y, pb.x, pb.y, NAN, NAN, w["width"] * 0.5 + outside(str(w["kind"])) + LEVEL, 1.0 if high[n] and high[n + 1] else 0.0, pow(OUTRANKS, mini(int(w["rank"]), 4) - 1)]))
+			var in_cut: bool = cut_into_land and high[n] and high[n + 1] and cut_spans.any(func(c): return n >= int(c[0]) and n + 1 <= int(c[1]))
+			if in_cut:
+				cut_seg[id] = true
+			seg.append(PackedFloat32Array([pa.x, pa.y, pb.x, pb.y, NAN, NAN, w["width"] * 0.5 + outside(str(w["kind"])) + LEVEL, 1.0 if high[n] and high[n + 1] and not in_cut else 0.0, pow(OUTRANKS, mini(int(w["rank"]), 4) - 1),
+					CUT_BANK if in_cut else BLEND]))
 			seg_keys.append([a, b])
 			seg_way.append(w["index"])
 			seg_at.append(n)
@@ -367,10 +402,11 @@ static func shape_from(g: Array, segs, cs: float, k: Vector2i, x: float, z: floa
 		var ox := x - s[0] - dx * t
 		var oz := z - s[1] - dz * t
 		var away := sqrt(ox * ox + oz * oz) - s[6]
-		if away >= BLEND:
+		var blend := s[9]                # BLEND, or CUT_BANK beside a cut
+		if away >= blend:
 			continue
 		away = maxf(away, 0.0)
-		var f := 1.0 - smoothstep(0.0, BLEND, away)
+		var f := 1.0 - smoothstep(0.0, blend, away)
 		# Past its own end a stretch still holds the ground level (a round end), but says
 		# less and less about how high: the next stretch of the road knows that better.
 		var w := s[8] * f / maxf(away, 0.01) / (1.0 + 4.0 * (along - t) * (along - t) * far2)
@@ -421,6 +457,8 @@ func _make_grid(k: Vector2i) -> Array:
 ##   way, name, kind, lanes, median, one_way, speed, rank   the way's own
 ##   width     of the lanes and the median together, in metres
 ##   deck      true: it stands clear of the land and is solid by itself
+##   cut       true: it lies down in the land, between walls (see "A cut" above)
+##   levelled  half the width of the land levelled under it, from its middle line (a cut's walls stand there)
 ##   line      the middle line of the piece, two places in the world, with the road's height
 ##   across    for each of them, which way is across the road, to the right of the run. Its
 ##             length is 1 except at a bend, where it is a little more, so that
@@ -448,7 +486,7 @@ func strips(k: Vector2i) -> Array:
 			across.append(_across(id, t))
 		out.append({
 			"way": w["index"], "name": w["name"], "kind": w["kind"], "lanes": w["lanes"], "median": w["median"], "one_way": w["one_way"],
-			"speed": w["speed"], "rank": w["rank"], "width": w["width"], "deck": s[7] > 0.5, "line": line, "across": across,
+			"speed": w["speed"], "rank": w["rank"], "width": w["width"], "deck": s[7] > 0.5, "cut": cut_seg.has(id), "levelled": s[6], "line": line, "across": across,
 			"ends": seg_keys[id], "t": [cut.x, cut.y],
 		})
 	return out
@@ -576,6 +614,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 	var off: Vector3 = root.position
 	var mesh := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()}
 	var decks: StaticBody3D = null
+	var walls: StaticBody3D = null
 	var things: Array = []
 	var kerb_grind: Array = []           # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
 	var kerb_shapes: Array = []          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
@@ -736,6 +775,18 @@ func build(k: Vector2i, root: Node3D) -> void:
 			var cs := CollisionShape3D.new()
 			cs.shape = shape
 			decks.add_child(cs)
+		# A cut's walls: from the floor's edge over the bank, level with the land behind.
+		if p["cut"] and cut_walls:
+			var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
+			for s: float in [-1.0, 1.0]:
+				for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col):
+					if walls == null:
+						walls = StaticBody3D.new()
+						walls.name = "WayWalls"
+						root.add_child(walls)
+					var wcs := CollisionShape3D.new()
+					wcs.shape = shape
+					walls.add_child(wcs)
 		# Things along it: street things (barriers, parapets, posts) and lamps.
 		for spec in rail_specs(look) if fit_rails else look.get("pieces", []):
 			if not (spec is Dictionary and Mods.data("street").has(str(spec.get("id", "")))):
@@ -1964,6 +2015,33 @@ func _wall(mesh: Dictionary, st: Array, o: float, y0: float, y1: float, col: Col
 		if not before.is_empty():
 			_quad(mesh, before[0], before[1], b + Vector3.UP * y0, b + Vector3.UP * y1, col, at[1] * facing)
 		before = [b + Vector3.UP * y0, b + Vector3.UP * y1]
+
+
+# One side (s: -1 left, 1 right) of a cut's wall along a piece's stations: its face to the
+# road and its top drawn into `mesh`, and one solid shape for each pair of stations where the
+# land stands WALL_LEAST or more above the road. The face stands at the levelled floor's
+# edge; the top is level with the land at the wall's back, WALL_THICK further out.
+func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color) -> Array:
+	var shapes: Array = []
+	var before: Array = []
+	for e: Array in st:
+		var mid: Vector3 = e[0]
+		var side: Vector3 = e[1] * s
+		var road := mid.y - LIFT
+		var inner := mid + side * levelled
+		var back := mid + side * (levelled + WALL_THICK)
+		var bank := mid + side * (levelled + CUT_BANK)
+		var half := (bank + back) * 0.5
+		var top := maxf(maxf(city.height(back.x + off.x, back.z + off.z), city.height(bank.x + off.x, bank.z + off.z)), city.height(half.x + off.x, half.z + off.z)) - off.y + WALL_LIP
+		var now := [Vector3(inner.x, road - WALL_FOOT, inner.z), Vector3(inner.x, top, inner.z), Vector3(back.x, top, back.z), Vector3(back.x, road - WALL_FOOT, back.z), top - road, side]
+		if not before.is_empty() and maxf(float(before[4]), float(now[4])) >= WALL_LEAST:
+			_quad(mesh, before[0], before[1], now[0], now[1], col, -side)
+			_quad(mesh, before[1], before[2], now[1], now[2], col.lightened(0.1), Vector3.UP)
+			var shape := ConvexPolygonShape3D.new()
+			shape.points = PackedVector3Array([before[0], before[1], before[2], before[3], now[0], now[1], now[2], now[3]])
+			shapes.append(shape)
+		before = now
+	return shapes
 
 
 # Two triangles: left and right at one end, left and right at the other, turned so that they face `facing`.

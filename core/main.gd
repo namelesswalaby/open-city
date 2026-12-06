@@ -96,6 +96,8 @@ func _ready() -> void:
 			map = load("res://tools/country.gd").made_map(map)
 		elif arg == "--waytraffic" or (arg == "--ways" and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map="))):
 			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways
+		elif arg == "--trench":                # the trench check: the ways tool's map and a road in a cut (tools/trench.gd)
+			map = load("res://tools/trench.gd").made_map(map)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--tighten-make=")):
 		map = load("res://tools/tighten.gd").made_map(map)    # the tightening tool's made faults (tools/tighten.gd)
 	if Array(OS.get_cmdline_user_args()).has("--land"):
@@ -356,6 +358,10 @@ func _ready() -> void:
 			var ways_tool: Node = load("res://tools/ways.gd").new()
 			add_child(ways_tool)
 			ways_tool.run(self)
+		elif arg == "--trench":          # check: a way sunk in a cut between walls (tools/trench.gd), then quit
+			var trench_tool: Node = load("res://tools/trench.gd").new()
+			add_child(trench_tool)
+			trench_tool.run(self)
 		elif arg == "--waytraffic":      # development tool: traffic on ways, on the ways tool's map (tools/way_traffic.gd), then quit
 			var way_traffic: Node = load("res://tools/way_traffic.gd").new()
 			add_child(way_traffic)
