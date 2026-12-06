@@ -18300,6 +18300,14 @@ a car door) is next in the wounds' files.
   history should also be written as lore the game can use: "Yes, as lore too" (13:16 by the
   clock): a `mods/base/lore/` file, original names, moddable (the PC's item 22).
 
+- 2026-12-06 (13:25 by the clock, when Claudia wrote it down), **a tracker he can read instead of
+  asking**: "can we build some kind of html tracker so I can get status updates like what agent
+  is doin what on what machine and if youre waiting on me to check things, cuz i feel like im
+  wasting tokens asking you all the time". The free manager script gains a "For you" part (can he
+  play on the PC now, what waits for his eye, his questions) and writes `docs/status.html` too
+  (Mac item 37). Asked whether to turn on GitHub Pages for it: "Yes, turn it on". Claudia turned
+  it on, served from `main`'s `/docs`: https://namelesswalaby.github.io/open-city/status.html.
+
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
