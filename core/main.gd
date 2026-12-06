@@ -178,6 +178,10 @@ func _ready() -> void:
 	Modes.state_changed.connect(func(_k, _v): _refresh_mode())
 	for rule_id in Rules.values:
 		_apply_rule(rule_id, Rules.values[rule_id])
+	# A test or a tool has nobody to click: its dead come back by themselves, as before the
+	# click (Iteration 151). The host's own check turns the click on for its part; --rule= wins.
+	if not plays_only():
+		Rules.set_value("base:respawn_on_click", false)
 
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
@@ -1473,9 +1477,21 @@ func _autotest() -> void:
 		combat.damage(guest, 20.0, 0, {"at": hand_at})
 		combat.damage(guest, 20.0, 0, {"at": hand_at})
 		combat_test["died_one_handed"] = combat.lost_of(guest.peer_id) == ["forearm_r"]
+		# This death waits for a click (base:respawn_on_click, walaby 2026-12-06: "wait for player
+		# click to respawn"). The guest's bot clicks at once, which is too soon and not heard, then
+		# again 1.5 s after the respawn time (core/test_bot.gd, _watch_own_death).
+		Rules.set_value("base:respawn_on_click", true)
+		await get_tree().create_timer(0.2).timeout
 		combat.damage(guest, 1000.0)
 		combat_test["guest_died"] = combat.is_dead(guest.peer_id)
 		await get_tree().create_timer(float(Rules.get_value("base:respawn_time", 3.0)) + 0.8).timeout
+		combat_test["guest_waits"] = combat.is_dead(guest.peer_id)
+		var waited_from := Time.get_ticks_msec()
+		while combat.is_dead(guest.peer_id) and Time.get_ticks_msec() - waited_from < 4000:
+			await get_tree().physics_frame
+		combat_test["guest_clicked_back_in"] = (Time.get_ticks_msec() - waited_from) / 1000.0
+		Rules.set_value("base:respawn_on_click", false)
+		await get_tree().create_timer(0.8).timeout
 		var at: Array = map.get("spawn", [0, 1, 6])
 		combat_test["guest_back"] = is_instance_valid(guest) and combat.health_of(guest.peer_id) == combat.max_health() and guest.position.distance_to(ground(Vector3(at[0], at[1], at[2]))) < 4.0
 		# ...and come back whole. So does somebody the police catch (walaby's friend came back one-armed).
@@ -1518,6 +1534,22 @@ func _autotest() -> void:
 		var left_at: Vector3 = guest.figure.parts["forearm_l"].global_position + Vector3.DOWN * 0.15
 		combat.damage(guest, 20.0, 0, {"at": left_at})
 		combat.damage(guest, 20.0, 0, {"at": left_at})
+	# A throw while in a vehicle is not kept for later (walaby, 2026-12-06: a shell into his tank
+	# threw him "super high up in the air" when he came back), and none survives a respawn.
+	var tank_seat: Node = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), ground(Vector3(walker.position.x + 6, 0.5, walker.position.z))), "transient": true})
+	await get_tree().physics_frame
+	walker.vehicle = tank_seat
+	walker.in_car = true
+	combat.damage(walker, 5.0, 0, {"dir": Vector3(1, 0, 0), "floors": true, "throw": 30.0, "lift": 1.0})
+	walker.shove(Vector3(0, 40, 0))
+	combat_test["no_throw_kept_in_car"] = walker._knock
+	walker.vehicle = null
+	walker.in_car = false
+	tank_seat.queue_free()
+	walker._knock = Vector3(3, 40, 0)
+	walker.teleport(walker.position)
+	combat_test["no_throw_after_teleport"] = walker._knock
+	combat.heal(1)
 	print("AUTOTEST combat ", combat_test, " ", combat.stats, " at ", Time.get_ticks_msec() / 1000.0, " s")
 	autotest_done = true
 
@@ -3041,7 +3073,11 @@ func _checks() -> void:
 	_check("a car at speed hurts and throws a player on foot", float(combat_test.get("run_over_health", 100.0)) < 95.0 and float(combat_test.get("run_over_thrown", 0.0)) > 0.5)
 	_check("a patrol car with a clear view fires (its view: %s)" % combat_test.get("police_view", "not looked at"), combat_test.get("police_fired", false))
 	_check("a player with no health left dies", combat_test.get("guest_died", false))
+	_check("a dead player lies where they fell until they click, not coming back when the respawn time is up", combat_test.get("guest_waits", false))
+	_check("a guest's click after the respawn time brings them back, one that came too soon did not (back %.1f s after the time; the click is 0.7 s after)" % float(combat_test.get("guest_clicked_back_in", -1.0)), float(combat_test.get("guest_clicked_back_in", 9.0)) > 0.2 and float(combat_test.get("guest_clicked_back_in", 9.0)) < 2.5)
 	_check("and comes back at the start with full health", combat_test.get("guest_back", false))
+	_check("a blow that throws, taken in a vehicle, is not kept for getting out (kept %s)" % str(combat_test.get("no_throw_kept_in_car", "?")), combat_test.get("no_throw_kept_in_car", Vector3.ONE) == Vector3.ZERO)
+	_check("a teleport or respawn leaves behind what was throwing them (left %s)" % str(combat_test.get("no_throw_after_teleport", "?")), combat_test.get("no_throw_after_teleport", Vector3.ONE) == Vector3.ZERO)
 	_check("having died with a hand gone, they come back with both", combat_test.get("back_whole", false))
 	_check("and the police hand back a whole, healed player too", combat_test.get("caught_whole", false))
 	for ev in ["prop_grabbed", "prop_released", "vehicle_entered", "vehicle_exited", "entity_removed", "props_welded", "weapon_fired", "player_hurt", "player_killed", "player_respawned", "npc_hurt", "npc_killed", "vehicle_wrecked", "npc_scared", "player_run_over", "limb_severed", "vehicle_crashed", "vehicle_part_lost", "explosion"]:

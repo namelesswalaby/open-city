@@ -1,0 +1,1 @@
+{ "name": "Respawn on click", "type": "bool", "default": true, "help": "A dead player lies where they fell until they click (or press jump) to come back, no sooner than the respawn time. Off: they come back by themselves when it is up." }

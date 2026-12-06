@@ -213,6 +213,10 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local or cam == null or Net.ui_open:
 		return
+	# Dead: a click, or jump (a pad's A), asks the host to come back (base:respawn_on_click).
+	if dead and ((event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("jump") or event.is_action_pressed("fire")):
+		ask_back()
+		return
 	if event is InputEventMouseMotion:
 		# Grabbing the mouse can produce one huge fake movement; ignore the first moments.
 		if Time.get_ticks_msec() < Net.look_from:
@@ -1718,10 +1722,19 @@ func _weld_click() -> void:
 		scene.toast("Welded")
 
 
+## Dead, and the respawn time is up: ask the host to come back. The host does nothing
+## until the time is up, and nothing at all with base:respawn_on_click off.
+func ask_back() -> void:
+	if dead and _main and _main.get("combat"):
+		_main.combat.ask_back.rpc_id(1)
+
+
 ## The host throws this player (hit by a car, an explosion a mod adds).
 @rpc("any_peer", "call_local", "reliable")
 func shove(v: Vector3) -> void:
-	if Net.sender() == 1 and is_local:
+	# Not while in a vehicle: driving never spends a throw, so it was kept, and thrown them
+	# on getting out, or on coming back from dying in it (walaby, 2026-12-06, the army).
+	if Net.sender() == 1 and is_local and vehicle == null:
 		_knock = v
 
 
@@ -1735,5 +1748,7 @@ func teleport(to: Vector3) -> void:
 	_release(false)
 	global_position = to
 	velocity = Vector3.ZERO
+	_knock = Vector3.ZERO           # what threw them stays where they were
+	_swim_v = Vector2.ZERO
 	_held_for_ground = 0
 	get_tree().current_scene.city.refresh(false, false)    # the blocks round here go to the front of the queue (we wait for our own: see _physics_process)

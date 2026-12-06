@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - Mac 4 · item 20: skateboarding, the building · `core/skate.gd` (new), `mods/base/props/skateboard.json` (a `"ride"` section), a hook in `core/main.gd` / `core/player.gd`, `--skate` · since 2026-12-06 11:26
-- Mac 2 · item 16: dying and coming back ("when I respawned I flew super high up in the air. maybe we need a ragdoll and wait for player click to respawn") · `core/player.gd` (shove, teleport, the death screen), `core/combat.gd` (respawn), a rule in `mods/base/`, checks in `core/main.gd` · since 2026-12-06 11:40
 - Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · `core/ways.gd`, traffic's junction mouth, `--tighten` / `--ways` checks · since 2026-12-06 11:47
 - PC · item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) · `tools/make_map.py` / region writers, `mods/base/maps/region.json` · since 2026-12-06 11:33
 

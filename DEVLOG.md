@@ -15922,6 +15922,81 @@ beside teammates' headless tests; game time matched real time in every run)
 "off the ring" now uses only cars from the ramp's side, so its old sometimes-failure should
 be gone. A Vera rerun of `--waytraffic` (full lap) would show it.
 
+## Iteration 151 (2026-12-06 11:48): dying and coming back: no throw carried over, back on a click
+
+*Written by Claudia, on the Mac.*
+
+walaby's report: "when the army showed up I may have been hit really hard because when I
+respawned I flew super high up in the air. maybe we need a ragdoll and wait for player click
+to respawn."
+
+**Why he flew.** A player is thrown by setting `_knock`, the throw the walking step spends
+(`core/player.gd`). Driving never spends it, and `teleport()` cleared the speed but not the
+throw. A blast that floors (`"floors": true`, as every shell and grenade does) called
+`shove()` on its victim **even in a vehicle**: `combat.gd` checked `in_car` for the
+blast's own throw, but not for the "a blow that floors" throw in `_hurt_player`. So a shell
+into his tank or car put up to 2 + throw x lift m/s upwards into `_knock`. The killing
+blow let him out of the vehicle, the respawn moved him to the start, and his first step
+there spent the throw: straight up. Being thrown and then getting out by hand would have
+done the same.
+
+**What changed**
+
+- `core/combat.gd`: a blow that floors does not throw a player in a vehicle.
+- `core/player.gd`: `shove()` is ignored in a vehicle; `teleport()` (a respawn, an arrest,
+  the map) clears the throw and the swimming speed. Either change alone ends the launch;
+  both are in, for a mod's own `shove`.
+- **Back on a click.** The ragdoll was already there (since the limp bodies: a dead player
+  lies limp). New rule `base:respawn_on_click` (`mods/base/rules/respawn_on_click.json`,
+  default on): a dead player lies where they fell until they click, or press jump or fire
+  (a pad's A or right trigger), no sooner than `base:respawn_time` (still 3 s). A click
+  before that is not heard by the host, so the trigger still held from the fight does not
+  cut the fall short. In the middle of the screen: "Click to come back" ("Press jump to
+  come back" with a pad), once the time is up. Off: they come back by themselves, as before.
+  `combat.ask_back()` is the request (host decides); `player.ask_back()` sends it.
+- A test or tool (any switch but `--host`, `--join=`, `--name=`, the rule `plays_only()`
+  that already picks the test map) starts with the rule off, so the tools that wait for a
+  respawn (`--limp`, `--footing`, `--notes`, `--playtest`, the pair test) keep working.
+  `--rule=base:respawn_on_click=1` turns it on.
+- `core/test_bot.gd`, `_watch_own_death`: the guest's bot clicks the moment it dies (too
+  soon), then 1.5 s after the respawn time.
+
+**Verified** (headless, `--port=24611`, beside teammates' headless tests)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0.
+- **Two-copy test (`tools/test.ps1 -Port 24611`): `RESULT: PASS`**, with five new checks:
+  - the guest is still dead 0.8 s after the respawn time;
+  - it is back 0.75 s after that, the click being 0.7 s after: so its early click was not
+    heard and its late one was;
+  - the guest's own check: still lying there after the early click (true), back after the
+    late one (true);
+  - a floors blow of throw 30, lift 1 and a `shove(0, 40, 0)` taken in a car leave `_knock`
+    at (0, 0, 0);
+  - a teleport with `_knock` at (3, 40, 0) leaves it at (0, 0, 0).
+- **Shown to fail**: with the two vehicle guards, the teleport's clearing and the click
+  wait taken out, the same test gives `RESULT: FAIL`, and exactly these five checks fail:
+  back 0.0 s after the time; kept (0, 40, 0); left (3, 40, 0); the guest still lying there
+  false. Nothing else failed. The files were then put back as they are committed.
+- After rebasing onto Iterations 149 and 150: the load check again (352, no `ERROR`), and
+  the two-copy test again, `RESULT: PASS`, the guest back 0.8 s after the time.
+- `--limp`: `LIMP: PASS` (14 verdicts), with "a dead player lies limp (9 loose parts)" and
+  "back alive: standing, whole, nothing loose", on the rule's test default (off).
+
+**Not verified**
+
+- **The prompt on the screen was not seen**: no windowed run, since a window on this machine
+  would read as walaby playing. Its text, place and size are owed to his eye.
+- A real click or a real pad's A: the bot calls the same `ask_back()` the input does.
+- The army's actual shell into a tank, end to end: the check reproduces its two parts
+  (a floors blow while in a vehicle, then a teleport).
+- `--limp` ran before rebasing onto Iterations 149 and 150 (city streaming, ring traffic),
+  which touch neither death nor respawn.
+- `--footing`, `--notes`, `--playtest`: not run. They wait for a respawn like `--limp`
+  does, and run with the rule off, as it does.
+
+**Backlog**: item 16 leaves the Mac's queue. For walaby: whether a death should also offer
+"come back where I fell" (not asked; not made).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

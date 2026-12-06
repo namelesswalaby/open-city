@@ -111,7 +111,8 @@ const RUN_OVER_FROM := 4.0         # a car faster than this (m/s) hurts a player
 const RUN_OVER_DAMAGE := 6.0       # health lost per m/s above that
 
 var lost: Dictionary = {}          # peer id -> [part names cut off]. Shared with everyone as "lost".
-var _dead: Dictionary = {}         # peer id -> time they come back
+var _dead: Dictionary = {}         # peer id -> the soonest time they may come back
+var _asked: Dictionary = {}        # peer id -> true: dead, and has clicked to come back (base:respawn_on_click)
 var _wear: Dictionary = {}         # peer id -> {part: damage taken}
 var _bleed: Dictionary = {}        # peer id -> health lost per second
 var _bled_by: Dictionary = {}      # peer id -> who to blame if they bleed out
@@ -135,6 +136,8 @@ var _health_bar: Ui.Bar
 var _health_label: Label
 var _weapon_row: HBoxContainer
 var _hud_health := -1
+var _back_label: Label             # dead: how to come back, in the middle of the screen
+var _dead_since := -1              # when this machine saw its own player die (ms), -1 alive
 var _hud_text := ""
 
 
@@ -169,6 +172,7 @@ func setup(m: Node) -> void:
 		_whole_again(info.id)
 		health.erase(info.id)
 		_dead.erase(info.id)
+		_asked.erase(info.id)
 		_next_shot.erase(info.id)
 		_share())
 	Net.shared_changed.connect(func(key, value):
@@ -268,7 +272,9 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	if info.get("bleeds") is Dictionary and not info.has("blocked"):
 		_cuts[peer] = [float(info["bleeds"].get("rate", 2.0)), _now() + float(info["bleeds"].get("time", 8.0)), by]
 	# A blow that floors: a player keeps their feet, but is thrown back.
-	if p and bool(info.get("floors", false)) and info.get("dir") is Vector3 and not info.has("blocked"):
+	# (Not in a vehicle: a throw there was kept until they got out, and a shell into a tank threw its
+	# driver into the sky when they came back from dying in it. walaby, 2026-12-06.)
+	if p and not p.in_car and bool(info.get("floors", false)) and info.get("dir") is Vector3 and not info.has("blocked"):
 		var back: Vector3 = info["dir"]
 		p.shove.rpc_id(peer, Vector3(back.x, 0.0, back.z).normalized() * float(info.get("throw", 5.0)) + Vector3.UP * (2.0 + float(info.get("throw", 0.0)) * float(info.get("lift", 0.0))))
 	if p and p.figure and info.has("at") and not p.in_car:
@@ -302,6 +308,7 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	Hooks.emit("player_hurt", {"id": peer, "by": 0 if info.has("bleeding") else by, "amount": amount, "health": health[peer]})
 	if float(health[peer]) <= 0.0:
 		_dead[peer] = _now() + float(Rules.get_value("base:respawn_time", 3.0))
+		_asked.erase(peer)
 		_bleed.erase(peer)
 		_cuts.erase(peer)
 		for e in main.entities.get_children():      # let go of everything
@@ -393,6 +400,24 @@ func _tell_hurt() -> void:
 		var known: bool = float(due["weight"]) > 0.0
 		_felt.rpc_id(peer, due["amount"], due["from"] / float(due["weight"]) if known else Vector3.ZERO, known, due["quiet"])
 	_felt_due.clear()
+
+
+## Whether a dead player lies where they fell until they ask to come back (the rule
+## base:respawn_on_click), rather than coming back by themselves after the respawn time.
+func waits_for_click() -> bool:
+	return bool(Rules.get_value("base:respawn_on_click", true))
+
+
+## A dead player asks to come back (a click, or jump, on their machine). Heard only once the
+## respawn time has passed, so the trigger still held from the fight that killed them, or a
+## click in the first moment, does not cut the fall short.
+@rpc("any_peer", "call_local", "reliable")
+func ask_back() -> void:
+	if not multiplayer.is_server():
+		return
+	var peer := Net.sender()
+	if _dead.has(peer) and _now() >= float(_dead[peer]):
+		_asked[peer] = true
 
 
 ## Drowning. A player's breath is kept on their own machine (the host has no way to know
@@ -499,9 +524,10 @@ func _physics_process(delta: float) -> void:
 			elif rate > 0.0 and not _dead.has(peer):
 				_hurt_player(peer, float(_cuts[peer][0]) * rate * 0.5, int(_cuts[peer][2]), {"bleeding": true})
 	for peer in _dead.keys():
-		if _now() < float(_dead[peer]):
+		if _now() < float(_dead[peer]) or (waits_for_click() and not _asked.has(peer)):
 			continue
 		_dead.erase(peer)
+		_asked.erase(peer)
 		var p: Node = main.players.get_node_or_null(str(peer))
 		if p == null:
 			health.erase(peer)
@@ -1228,6 +1254,29 @@ func _glow_mat(color: Color) -> ShaderMaterial:
 
 # --- what the local player sees ---
 
+## Dead: the body lies where it fell (its ragdoll), and once the respawn time is up the
+## screen says how to come back. With base:respawn_on_click off it says nothing.
+func _back_prompt(me: Node, at: int) -> void:
+	if _back_label == null:
+		_back_label = Ui.label("", Ui.SIZE + 7, Ui.TEXT)
+		_back_label.add_theme_constant_override("outline_size", 6)
+		_back_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		_back_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_back_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_back_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_back_label.position.y += 60
+		main.hud.add_child(_back_label)
+	if not me.dead:
+		_dead_since = -1
+	elif _dead_since < 0:
+		_dead_since = at
+	var text := ""
+	if me.dead and waits_for_click() and at - _dead_since >= int(float(Rules.get_value("base:respawn_time", 3.0)) * 1000.0):
+		text = "Press jump to come back" if Controls.pad else "Click to come back"
+	if _back_label.text != text:
+		_back_label.text = text
+		_back_label.visible = text != ""
+
 func _process(_delta: float) -> void:
 	var at := Time.get_ticks_msec()
 	while not _later.is_empty() and at >= float(_later[0][0]):
@@ -1261,6 +1310,7 @@ func _process(_delta: float) -> void:
 		_health_bar.colour = Ui.WARN if hp <= 30 else Ui.TEXT
 		_health_label.text = str(hp) if hp > 0 else "DEAD"
 		_health_label.add_theme_color_override("font_color", Ui.WARN if hp <= 30 else Ui.TEXT)
+	_back_prompt(me, at)
 	# The weapons in a row, the one in hand lifted. With keys each has its number; with a
 	# pad the bumpers that step through them stand at the ends.
 	var names: Array = ["Hands"]

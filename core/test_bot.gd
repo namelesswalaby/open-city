@@ -18,6 +18,7 @@ func run(m: Node) -> void:
 	_watch_car_marks()
 	_watch_car_fire()
 	_watch_window()
+	_watch_own_death()
 	var me := multiplayer.get_unique_id()
 	await _wait(2.0)           # let everything the host already has arrive first
 
@@ -397,6 +398,24 @@ func _watch_own_hand() -> void:
 				if first_gone == 0:
 					first_gone = Time.get_ticks_msec()
 	print("CHECK ", "ok" if gone == 3 and back == 3 and had else "FAIL", ": a guest sees its own hand come back after a heal, a death and an arrest (gone ", gone, " times, back ", back, ", whole at the end ", had, ")")
+
+
+## Dead, with base:respawn_on_click on: click at once (too soon: the host must not hear it),
+## then 1.5 s after the respawn time by this machine's clock. The host times the coming back.
+func _watch_own_death() -> void:
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 240000:
+		await get_tree().physics_frame
+		var body: Node = main.local_player()
+		if body == null or not body.dead or not bool(Rules.get_value("base:respawn_on_click", true)):
+			continue
+		body.ask_back()
+		await _wait(float(Rules.get_value("base:respawn_time", 3.0)) + 1.5)
+		var still: bool = body.dead
+		body.ask_back()
+		await _wait(1.5)
+		print("CHECK ", "ok" if still and not body.dead else "FAIL", ": a guest that clicked too soon is still lying there (", still, "), and its click after the respawn time brings it back (back ", not body.dead, ")")
+		return
 
 
 ## The host's test shoots out one window of a building near the cars. The guest is sent
