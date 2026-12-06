@@ -280,7 +280,15 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	burns = not (def.get("burn") is bool and not def["burn"])
 	burn = def["burn"] if def.get("burn") is Dictionary else {}
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0, 0.3, 0)
+	# "center_of_mass": where its weight sits, [x, y, z] from the body's zero (the wheel mounts
+	# are 0.45 above it, the road about 0.05 below). Godot's tyres push sideways at about the
+	# zero's height (VehicleWheel3D's roll_influence scales the contact's height, measured from
+	# the body's zero, not from its centre of mass), so every metre the centre of mass sits
+	# above the zero is a lever every corner leans on: at 0.3 a sedan rolled over at full lock
+	# at 13 m/s and a pickup leant 25 degrees in a lane change; at 0.15 they lean 1 to 3 degrees
+	# (tools/roll.gd, item 54). A side hit acts on the body's boxes, not the tyres, and is not
+	# damped by this.
+	center_of_mass = _v3(def.get("center_of_mass"), Vector3(0, 0.15, 0))
 	fly = def.get("flight", {})
 	if not fly.is_empty():
 		center_of_mass = _v3(fly.get("center_of_mass"), Vector3(0, 0.9, 0.1))

@@ -23506,6 +23506,93 @@ A kept square's pieces other than the buildings and trees come to about 2.3 ms w
 last part). New: the ground's solid at 4.0 ms (from Iteration 198); the shared `"x,y,n"` keys of a
 square's ways' things and its own things.
 
+## Iteration 200 (2026-12-06 17:43): a lane change no longer tips a car; a hard hit does not yet flip one
+*Written by Claudia, on the Mac.*
+
+Item 54, from walaby's recording as the PC read it (Windows 67, fault 2): a van leant about
+25 degrees in a plain lane change, a side touch from a pickup turned it over the median
+barrier, and a car turned over riding up a slip road's nose.
+
+**Why, measured** (`-- --host --roll`, a new test; the airport's runway):
+- Every car had its centre of mass at 0.3 m above the body's zero, fixed in code
+  (`core/vehicle.gd`). Godot's tyres push sideways at about the zero's height:
+  `roll_influence` (0.1) scales the contact point's height measured from the body's zero,
+  not from the centre of mass. So the 0.3 m was a lever that every corner leant on, and the
+  0.1 did nothing to shorten it. The centre of mass stood 0.25 to 0.33 m above the road.
+- How hard each one is to roll (inertia about its long axis, from its boxes): sedan 657,
+  police car 687, pickup 970, van 2079, army truck 2086, fire engine 3852 kg m². Springs
+  45 to 66 per kg; the tyres' grip 2.4 to 2.6.
+- Before (old centre of mass), at about 22 m/s: the keyboard's lane change (full lock 0.35 s
+  each way) leant the pickup **25.4** degrees, the police car 17.7, the army truck 17.3, the
+  van 12.4. Full lock at 13 m/s **turned over** the sedan, the pickup, the police car and the
+  army truck (up -0.38, -0.15, -0.78, -0.16). The van was the stiffest, at 11.8 degrees.
+  `tools/handbrake.gd` had already noted the full-lock rollover "as a finding of its own".
+- The two 2.6 t trucks also sat on their springs' limit: 2,600 kg is 6,370 N on each
+  wheel, and Godot's spring pushes 6,000 N at most. So they rode on their bump stops, the
+  outer side could not push back when they leant, and the fire engine dragged its belly. It
+  reached only 13 m/s in 15 s; now it reaches 21.6.
+- The contact points of a collision were not recorded one by one. The tool measures what
+  the touch does instead: a pickup touching a moving van's side, then a pickup square into a
+  parked van's side.
+
+**What changed**:
+- `"center_of_mass"` is a data key on every road vehicle (`mods/base/vehicles/`): 0.15 for
+  the sedan, police car, pickup, van, police van, ambulance, fire engine and army truck. The
+  tank keeps 0.3 in its file, unchanged. The code's default for a file that does not say is
+  now 0.15. Aircraft and bikes set their own and are not touched.
+- `"suspension_max_force": 12000` for the army truck and the fire engine.
+- `tools/roll.gd` (`--roll`, about six minutes, 39 verdicts), shaped to walaby's word of
+  16:50, which came in while this was being built ("the way the vehicles rolled was kinda
+  funny, and as long as you land on your wheels it adds humor to the game"). So it puts **no
+  ceiling on how far a car leans**. For eight vehicles: a gentle lane change at 22 m/s and the
+  keyboard's lane change must leave it on its wheels; full lock at 13 m/s is measured, not
+  judged. A pickup touches the side of a van driven at 20 m/s (3 m/s across, leaning on it for
+  0.4 s), with and without a 0.8 m barrier on the van's other side: the van stays up. A pickup
+  into a parked van's side at 9 m/s: the van stays up. At 22 m/s: **it must go over**.
+  `--rollcom=Y` tries every car with its centre of mass at Y. It is in the sweep
+  (`tools/sweep.json`, `roll`, with `--rollcom=1.0` as its break) and in CONTRIBUTING's list.
+
+**Verified** (headless, own checkout, port 24611):
+- `--roll` with the new numbers: **FAIL, 39 verdicts, 1 failed, and the one is the hard
+  hit**. A pickup at 22 m/s into a parked van's side leans it 41.4 degrees (up 0.75), and it
+  falls back onto its wheels. Every lane change leaves every vehicle upright: the keyboard's
+  leans 2.0 to 3.3 degrees, the gentle one 0.7 to 1.5. Full lock at 13 m/s: 1.6 to 3.3
+  degrees. Van side touch: 5.1 degrees; with the barrier, 7.8. The t-bone at 9 m/s rocks the
+  van 19 degrees, and it lands back on its wheels.
+- The earlier shape of the tool (lean ceilings, run before walaby's word): with the old
+  centre of mass it failed 7 (the four full-lock rollovers, three keyboard lane changes over
+  16 degrees); with the new numbers it passed all 54.
+- The t-bone check can fail: with `--rollcom=1.0` the van ends on its side (up -0.02).
+- The load check: 352 `DUMP` lines, no `ERROR`, exit 0. `--handbrake`: PASS, 18 verdicts (the
+  drift still swings the tail out). `--vehicles`: PASS, 0 failed.
+
+**Not verified, and what is wrong**:
+- **The hard hit does not send the van over.** 0.15 is too steady for walaby's taste: the
+  sweep's `roll` will be red until it is tuned. The next item: try `--rollcom` between 0.15
+  and 0.3 (the lane change must still not tip, and the 22 m/s hit must flip the van). Or keep
+  the corners flat and give a hard hit more roll another way. That other way is a design
+  choice, not made here.
+- **Whether a car that flips lands on its wheels** more often than on its roof (walaby's
+  point 2): no check yet. Wanted: a set of flips, and the share that end on wheels.
+- **The side-touch check has not been shown to fail.** Even with the old centre of mass, or
+  one of 1.0, the touch leant the van only 9 to 10 degrees. So the turnover walaby saw was a
+  harder push than this test makes: traffic steering into the van for longer, or the
+  barrier's real shape. The check stands as a floor, not as a copy of that crash.
+- The slip road's nose: no test rides a car up one.
+- How it feels by hand: 1 to 3 degrees in a corner is far flatter than the 25 he found funny.
+  The number is one per car, in its file.
+- The two-copy test and the traffic checks are left to the sweep. Traffic drives the same
+  cars, so its cornering changed too.
+- An aside on ports: one `--handbrake` run went on port 24621, slot 3's. Nothing else was
+  running on it at the time, and it passed.
+
+**Against the bar**: a PS2-era sandbox's car rides flat and rolls only on a hard hit. Corners
+now meet that, but the hard hit does not yet roll it. walaby wants more life than the bar here:
+flips are welcome, so long as the car lands on its wheels.
+
+**Backlog**: item 54 leaves the Mac's queue, done in part. Next, in order: (1) tune the centre
+of mass so a 22 m/s hit flips a van while a lane change still does not tip it (`--roll` goes
+green); (2) the landing-on-wheels share; (3) a slip road's nose in the test.
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

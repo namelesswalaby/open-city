@@ -2,6 +2,7 @@
   "name": "Army Truck",
   "color": "#4a5233",
   "mass": 2600,
+  "center_of_mass": [0, 0.15, 0],
   "health": 1200,
   "burn": {"time": 8, "blast": {"radius": 10, "damage": 800}},
   "engine_force": 6200,
@@ -9,6 +10,7 @@
   "max_steer": 0.46,
   "grip": 2.5,
   "suspension_stiffness": 62,
+  "suspension_max_force": 12000,
   "body": [
     1.9,
     0.52,

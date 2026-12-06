@@ -5,6 +5,7 @@
   "traffic_share": 0.4,
   "traffic_speed": 0.92,
   "mass": 1700,
+  "center_of_mass": [0, 0.15, 0],
   "health": 400,
   "engine_force": 3700,
   "brake": 45,

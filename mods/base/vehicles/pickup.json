@@ -4,6 +4,7 @@
   "color": "#3d6b8f",
   "traffic_share": 0.5,
   "mass": 1500,
+  "center_of_mass": [0, 0.15, 0],
   "health": 380,
   "engine_force": 3900,
   "brake": 45,

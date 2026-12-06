@@ -3,6 +3,7 @@
   "doors": {"least": 20, "keeps": 0.35, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#1f2a44",
   "mass": 1700,
+  "center_of_mass": [0, 0.15, 0],
   "health": 600,
   "engine_force": 4300,
   "brake": 45,

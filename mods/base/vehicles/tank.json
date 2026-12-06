@@ -3,6 +3,7 @@
   "color": "#59633f",
   "no_ambient": true,
   "mass": 30000,
+  "center_of_mass": [0, 0.3, 0],
   "engine_force": 23000,
   "brake": 900,
   "max_steer": 0.01,

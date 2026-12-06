@@ -12,6 +12,7 @@
     {"name": "traffic", "args": ["--host", "--traffic"], "pass": "^TRAFFIC: PASS"},
     {"name": "takecar", "args": ["--host", "--takecar"], "pass": "^TAKECAR: PASS"},
     {"name": "handbrake", "args": ["--host", "--handbrake"], "pass": "^HANDBRAKE: PASS"},
+    {"name": "roll", "args": ["--host", "--roll"], "pass": "^ROLL: PASS", "secs": 540, "break": ["--rollcom=1.0"]},
     {"name": "fight", "args": ["--host", "--fight"], "pass": "^FIGHT: PASS"},
     {"name": "onfoot", "args": ["--host", "--onfoot"], "pass": "^ONFOOT: PASS"},
     {"name": "footing", "args": ["--host", "--footing"], "pass": "^FOOTING: PASS"},

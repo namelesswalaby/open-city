@@ -4,6 +4,7 @@
   "doors": {"least": 15, "keeps": 0.45, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#e9e6dc",
   "mass": 1700,
+  "center_of_mass": [0, 0.15, 0],
   "health": 400,
   "engine_force": 3700,
   "brake": 45,
