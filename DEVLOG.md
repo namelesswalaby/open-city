@@ -13003,6 +13003,97 @@ that difference is not shown to be real).
 **Backlog**: -10 is mended but for fewer bodies a block; the Mac's queue goes on at item
 10 (tank shells that do no damage).
 
+## Windows 38 (2026-12-06 09:36): the roads judged in a window; the avenue squares and the circle's green as blocks
+
+*Written by Claude, on the PC (Bea, the builder).* The rest of the PC's queue item 12 (Windows
+37 did the axes). The player's copy was closed at 09:27, so from then on the game was run here.
+
+**How the roads were looked at**: in a window on this PC (Direct3D 12), on `region.json`, at
+1280 by 720, with a new set of views in `tools/shots.gd` (`-- --host --districts=roads_
+--map=base:region --out=<folder>`): the circle from above, an axis into the circle, a six-arm
+corner, an avenue at eye height, the north-south motorway, a ramp, the east bridge's deck and
+its side, the old highway, a country road's deck, the ring, the avenue and the motorway at
+22:00; then four more of the greens. Seventeen pictures; the colours below were read from them.
+
+**What is wrong, and whose**
+
+- **Every way is drawn far lighter than its look says** (the drawing code: asked of the Mac
+  with `[ask]`). The avenue's asphalt, `#3a3a3d` in `ways_look.json`, comes out as (147, 150,
+  159) in the picture, twice as bright as the block street beside it (74, 77, 84), and its
+  pavement (225, 228, 233) against a block pavement's (156, 159, 160): grey roads and white
+  pavements everywhere. `core/ways.gd` makes its material with `vertex_color_use_as_albedo`
+  and not `vertex_color_is_srgb`, so the look file's colours are taken as linear. **Proven
+  here**: with `_material.vertex_color_is_srgb = true` added for one run, the avenue reads (76,
+  78, 85) and its pavement (165, 168, 169), the block street's own. That line was taken out
+  again (the file is the Mac's, and her kerb item is in it): it is the whole fix.
+- **At a six-arm corner the avenue's pavement and lamps run on across the streets**, and at
+  the circle its pavement crosses each road's mouth: the drawing code (iteration 127 said so),
+  and the Mac's queued `--tighten` finder and Ada's junction rule are about exactly this.
+- **The country road's centre line read as missing** (the look: mine). `wear` 0.45 left
+  about one dash in three; it is 0.15 now.
+- The rest looks as the look file means it, with the colours put right: the motorway's
+  shoulders, median barrier, crash barriers and twin lamps; the ramp's barriers; the decks'
+  parapets and slabs; the lamps lit at night; the ring's curves without gaps that show at
+  that distance. Nothing else was changed in the look.
+
+**What changed**
+
+- **`tools/make_green_blocks.py`** (new) writes three block scenes into `mods/base/blocks/`:
+  - `avenue_square.tscn`: lawn, and 39 trees in rows 16, 25 and 34 m either side of the
+    avenue (its pavement ends 10.8 m out), 9 m apart, the two sides staggered; benches and bins
+    on its pavements. Drawn with the avenue from the north-west corner to the south-east;
+    turn 1 puts it on the other diagonal.
+  - `circle_green.tscn`: a quarter of the circle's green, the circle's middle on its south-east
+    corner: a ring of trees on the island (44 m out, every 15 degrees) and one between the
+    circle and the streets (80 m out, every 10 degrees, none within 12 degrees of an axis or an
+    avenue). `"roads": false`, so the city lays no street along the sides the four quarters
+    share, which would run through the island.
+  - `circle_monument.tscn`: the same quarter with the monument on that corner, the circle's
+    middle: a stepped plinth 9 m square, a column and a gilt ball, 17.5 m in all, made of
+    Godot's own meshes (no model to import).
+  Each tree is a scatter entry of its own, one tree in an area 10 cm across, so the rows are
+  exact and the city's own rules still take out any tree on a way, a pavement or water. The
+  numbers are at the top of the script.
+- **`tools/make_region.py`**: the 16 squares the avenues cross are `V` (`avenue_square`), the
+  circle's four `W` and `N` (`circle_green`, and `circle_monument` for the quarter north-west
+  of the middle), each turned to its place; set after every part's draws, so no other square
+  changed its block or its turn (compared square for square: 0 changed, 20 newly listed).
+- **`tools/check_ways.py`** reads what a listed block's file says: a block with `"roads":
+  false` makes no street on its sides unless the square beside it does (the city's own rule),
+  and one with `"ways_through": true` (the three greens) may have a way inside it. Checks 2, 3
+  and 4 **got looser** by exactly those two cases. Shown to fail: before the blocks said
+  `"ways_through"` and with the old street rule, checks 2, 3 and 4 failed on the new grid (572
+  places of the circle and the avenues inside listed squares, `axis_east` along a side, the circle's places
+  beside a street).
+- **`tools/shots.gd`**: the `roads_` views (a list in a tool of the Mac's lane; nothing else
+  in it changed).
+- **`ways_look.json`**: the country road's centre line, `wear` 0.15.
+
+**What was verified**
+
+- `python tools/check_ways.py`: 43 checks, 0 failed, `WAYS: PASS`. `python
+  tools/check_ways_look.py`: `WAYS_LOOK: PASS (4 kinds, 0 faults)`.
+- The load check, with the three scenes in: 352 `DUMP`, 0 `ERROR`, exit 0 (and before them,
+  after Windows 37: the same).
+- `-- --host --ways --map=base:region`, before the blocks and after: `WAYS: PASS (10
+  verdicts)`, 132 ways, 0 faults, 338 decks and 0 missed, the ground under 157 stretches met.
+- **Looked at in a window** (Direct3D 12): the greens from above (trees on the island and round
+  it, the monument in the middle, no street across the island), the monument at eye height,
+  an avenue square from above and an avenue at eye height (trees in rows clear of the road and
+  its pavements). The island shows a darker cross along the quarters' shared sides (the
+  blocks' edges, inside the pavement line): it reads as paths to the monument and was left.
+
+**What was not verified**
+
+- A guest; the two-copy test; `--mapaudit` and `--standing` on `region.json`; the far view
+  of the monument (its stand-in is a 9 m box 17.5 m tall).
+- A car driven from an axis into the circle (the ways tool reads them; no car was put on one).
+- The pictures were judged before the colour fix lands (it is the Mac's); the greens' green is
+  the block ground's and is not touched by that fault.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of item 12 here: the lights at the six-arm
+corners and the colour of the ways are asked of the Mac; the junctions are in her queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

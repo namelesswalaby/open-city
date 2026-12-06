@@ -118,6 +118,7 @@ MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
 PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
+GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle_monument"}     # block scenes by tools/make_green_blocks.py
 PLAT = {                    # the city inside the ring, tonight: 100 squares round the circle (DEVLOG, Windows 15)
     "origin": [-7, -9],
     "rows": [
@@ -589,6 +590,7 @@ def build():
 
     # The circle and its avenues. Traffic keeps right, so it goes round against the clock.
     cx, cz = (snap_corner(v) for v in lay["circle"]["at"])      # on the nearest corner, [-2, -4]: the avenues are then exact diagonals of the squares
+    circle_mid = (cx, cz)                                         # (cx and cz are used again below, for the towns)
     places = 19
     radius = 62.0
     round_pts = [(round(cx + radius * math.cos(-2 * math.pi * n / places), 1), round(cz + radius * math.sin(-2 * math.pi * n / places), 1)) for n in range(places)]
@@ -1268,6 +1270,25 @@ def build():
                     turns[part["origin"][1] + dj - gj0][part["origin"][0] + di - gi0] = "3"
         for ch, block in part["legend"].items():
             assert legend.setdefault(ch, block) == block, ("one letter, two blocks", ch)
+    # The plat's greens (Windows 37): every square its avenues cross, and the circle's four, are
+    # listed after every part's draws (so no other square's turn moves), each turned to its place:
+    # an avenue square's drawing has the avenue from its north-west corner to its south-east one
+    # (turn 0; turn 1 the other diagonal); a quarter of the circle's green has the circle's middle
+    # on its south-east corner (turn 0), and the quarter north-west of the middle carries the monument.
+    for ch, block in GREENS.items():
+        assert legend.setdefault(ch, block) == block, ("one letter, two blocks", ch)
+    for dj, row in enumerate(PLAT["rows"]):
+        for di, ch in enumerate(row):
+            if ch != ".":
+                continue
+            i, j = PLAT["origin"][0] + di, PLAT["origin"][1] + dj
+            dx, dz = i * CELL - circle_mid[0], j * CELL - circle_mid[1]      # the square's middle from the circle's
+            if abs(dx) < CELL and abs(dz) < CELL:            # one of the circle's four
+                ch, t = ("N", 0) if dx < 0 and dz < 0 else ("W", {(1, -1): 1, (1, 1): 2, (-1, 1): 3}[(1 if dx > 0 else -1, 1 if dz > 0 else -1)])
+            else:
+                ch, t = "V", 0 if dx * dz > 0 else 1
+            grid_[j - gj0][i - gi0] = ch
+            turns[j - gj0][i - gi0] = str(t)
     g_rows = ["".join(r) for r in grid_]
     out_rivers = []
     for r in lay["rivers"]:

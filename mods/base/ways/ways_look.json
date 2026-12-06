@@ -68,7 +68,7 @@
     "ragged": 0.25,
     "kerb": null,
     "paint": [
-      { "at": "centre", "width": 0.1, "color": "#d6d2c2", "dash": [3.0, 9.0], "wear": 0.45 }
+      { "at": "centre", "width": 0.1, "color": "#d6d2c2", "dash": [3.0, 9.0], "wear": 0.15, "_note": "0.45 was judged in a window (Windows 37): the line read as missing" }
     ],
     "crossings": null,
     "pieces": [

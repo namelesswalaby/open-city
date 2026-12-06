@@ -203,6 +203,24 @@ const DISTRICTS := [
 	{"name": "d37_barn", "from": [406, 2.5, 18], "at": [426, 3, 26]},
 	{"name": "d38_office_wall", "from": [-288, 3, -372], "at": [-300, 7, -390]},
 	{"name": "d39_towers_night", "from": [-452, 12, -52], "at": [-500, 30, -100], "hour": 21.5},
+	# The ways of region.json as the game draws them (Windows 37):  -- --host --districts=roads_ --map=base:region
+	{"name": "roads_01_circle", "from": [-170, 45, -370], "at": [-250, 0, -450], "settle": 5.0},
+	{"name": "roads_02_axis_into_circle", "from": [-250, 2.5, -585], "at": [-253, 1, -470]},
+	{"name": "roads_03_six_arm_corner", "from": [-122, 20, -522], "at": [-150, 0, -550]},
+	{"name": "roads_04_avenue", "from": [-178, 1.8, -518], "at": [-50, 2, -650]},
+	{"name": "roads_05_motorway", "from": [445, 7, -1000], "at": [418, 0, -700], "settle": 4.0},
+	{"name": "roads_06_ramp", "from": [262, 3, -763], "at": [330, 0, -722]},
+	{"name": "roads_07_bridge_deck", "from": [300, 14, -444], "at": [420, 13, -450]},
+	{"name": "roads_08_bridge_side", "from": [380, 3, -395], "at": [400, 10, -450]},
+	{"name": "roads_09_country", "from": [-788, 2.5, -1012], "at": [-868, 0, -1152], "settle": 4.0},
+	{"name": "roads_10_country_deck", "from": [-1735, 9, -2712], "at": [-1774, 6, -2781], "settle": 5.0},
+	{"name": "roads_11_ring_deck", "from": [560, 16, 3330], "at": [430, 11, 3375], "settle": 5.0},
+	{"name": "roads_14_greens_from_above", "from": [-120, 70, -330], "at": [-250, 0, -450], "settle": 6.0},
+	{"name": "roads_15_monument", "from": [-215, 2.0, -420], "at": [-250, 8, -450], "settle": 5.0},
+	{"name": "roads_16_avenue_square", "from": [-395, 12, -575], "at": [-460, 2, -640], "settle": 5.0},
+	{"name": "roads_17_avenue_trees_walk", "from": [-340, 1.7, -545], "at": [-450, 3, -655], "settle": 5.0},
+	{"name": "roads_12_avenue_night", "from": [-178, 1.8, -518], "at": [-50, 2, -650], "hour": 22.0},
+	{"name": "roads_13_motorway_night", "from": [445, 7, -1000], "at": [418, 0, -700], "hour": 22.0, "settle": 4.0},
 ]
 
 var main: Node

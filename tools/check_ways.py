@@ -4,7 +4,7 @@ land and water under them. Reads only the file: nothing of tools/make_region.py.
 Run:  python tools/check_ways.py [mods/base/maps/region.json]
 Ends with "WAYS: PASS" or "WAYS: FAIL" (and exits 1).
 """
-import json, math, os, sys
+import json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
@@ -419,10 +419,32 @@ check('every letter of the grid is in the legend, every legend block is a file i
 def cpos(c):
     return ((c[0] - 0.5) * CELL, (c[1] - 0.5) * CELL)
 
+def block_says(letter):
+    """What a listed block's file says about streets and ways: (makes streets, may carry a way).
+    A block with "roads": false makes no street on its sides (the city lays one only where a
+    square beside it does: core/city.gd, _build_roads); one with "ways_through": true is drawn
+    round a way that crosses it (the plat's greens, Windows 37). Read from the .json, or from
+    the `more` of a block scene (.tscn), which is where a scene keeps such settings."""
+    name = str(legend.get(letter, "")).split(":")[-1]
+    for ext in (".tscn", ".json"):
+        p = os.path.join(BLOCKS, name + ext)
+        if os.path.exists(p):
+            text = open(p, encoding="utf-8").read()
+            if ext == ".json":
+                b = json.loads(text)
+                return b.get("roads", True) is not False, b.get("ways_through", False) is True
+            more = re.search(r"^more = (.*)$", text, re.M)
+            more = more.group(1) if more else ""
+            return '"roads": false' not in more, '"ways_through": true' in more
+    return True, False
+
+says = {ch: block_says(ch) for ch in set(listed.values())}
 streets = set()                 # sides between two neighbouring corners: (corner, corner), sorted
 for (i, j) in listed:
-    for a, b in (((i, j), (i + 1, j)), ((i, j + 1), (i + 1, j + 1)), ((i, j), (i, j + 1)), ((i + 1, j), (i + 1, j + 1))):
-        streets.add((a, b))
+    for a, b, other in (((i, j), (i + 1, j), (i, j - 1)), ((i, j + 1), (i + 1, j + 1), (i, j + 1)),
+                        ((i, j), (i, j + 1), (i - 1, j)), ((i + 1, j), (i + 1, j + 1), (i + 1, j))):
+        if says[listed[(i, j)]][0] or (other in listed and says[listed[other]][0]):
+            streets.add((a, b))
 for entry in m.get("main_roads", []):
     run = entry.get("run", []) if isinstance(entry, dict) else entry
     for n in range(len(run) - 1):
@@ -460,7 +482,7 @@ for wn, pn, a, b in segs:
     for k in range(parts + 1):
         x, z = a[0] + (b[0] - a[0]) * k / parts, a[1] + (b[1] - a[1]) * k / parts
         sq = (int(round(x / CELL)), int(round(z / CELL)))
-        if sq in listed:
+        if sq in listed and not says[listed[sq]][1]:
             fx, fz = x - sq[0] * CELL, z - sq[1] * CELL
             if CELL / 2 - max(abs(fx), abs(fz)) > 8.0:
                 inside.append("%s in square %s at (%.0f, %.0f)" % (w["name"], list(sq), x, z))

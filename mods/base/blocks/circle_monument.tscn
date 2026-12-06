@@ -1,0 +1,67 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.6039, 0.5922, 0.5569, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="m0"]
+material = SubResource("mat0")
+size = Vector3(9, 0.8, 9)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.6588, 0.6471, 0.6078, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="m1"]
+material = SubResource("mat1")
+size = Vector3(6, 1.2, 6)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.7412, 0.7255, 0.6824, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="m2"]
+material = SubResource("mat2")
+top_radius = 0.88
+bottom_radius = 1.1
+height = 14
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.7882, 0.6510, 0.2902, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="m3"]
+material = SubResource("mat3")
+radius = 1.6
+height = 3.2
+
+[node name="circle_monument" type="Node3D"]
+script = ExtResource("block")
+title = "The Circle's Green, the Monument"
+ground_color = Color(0.3098, 0.4784, 0.2706, 1)
+more = {"roads": false, "ways_through": true, "scatter": [{"kind": "tree", "count": 1, "area": [6.33, 44.21, 6.43, 44.31], "gap": 1, "seed": 1, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [9.3, 33.11, 9.4, 33.21], "gap": 1, "seed": 2, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [15.04, 23.16, 15.14, 23.26], "gap": 1, "seed": 3, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [23.16, 15.04, 23.26, 15.14], "gap": 1, "seed": 4, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [33.11, 9.3, 33.21, 9.4], "gap": 1, "seed": 5, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [44.21, 6.33, 44.31, 6.43], "gap": 1, "seed": 6, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [-27.32, 29.24, -27.22, 29.34], "gap": 1, "seed": 7, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [-22.55, 16.14, -22.45, 16.24], "gap": 1, "seed": 8, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [16.14, -22.55, 16.24, -22.45], "gap": 1, "seed": 9, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}, {"kind": "tree", "count": 1, "area": [29.24, -27.32, 29.34, -27.22], "gap": 1, "seed": 10, "models": ["models/tree_oak.glb"], "leaves": ["#3f6b3a", "#4a7a40", "#356034"], "height": [7, 10]}]}
+
+[node name="Monument" type="Node3D" parent="."]
+
+[node name="Plinth" type="MeshInstance3D" parent="Monument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0.4, 50)
+mesh = SubResource("m0")
+metadata/pad = "monument"
+metadata/height = 17.5
+
+[node name="Step" type="MeshInstance3D" parent="Monument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1.4, 50)
+mesh = SubResource("m1")
+metadata/pad = false
+
+[node name="Column" type="MeshInstance3D" parent="Monument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 9, 50)
+mesh = SubResource("m2")
+metadata/pad = false
+
+[node name="Top" type="MeshInstance3D" parent="Monument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 16.6, 50)
+mesh = SubResource("m3")
+metadata/pad = false
