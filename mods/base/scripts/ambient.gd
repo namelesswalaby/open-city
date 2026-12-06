@@ -57,6 +57,22 @@ const CAR_SPACING := 80.0       # quiet roads stay quiet: at most one car for th
 const STUCK_AFTER := 5.0        # seconds not moving before a car backs up and goes round
 const HONK_AFTER := 2.0         # seconds held up by something that is not traffic before a driver may sound the horn
 const GIVE_UP_AFTER := 30.0     # seconds not moving before a car nobody is near is removed
+# A wreck in the lane (or anything else standing there that is not traffic: a car left by a
+# player, a van on its roof). A car sees it by where it lies on the road, not by a look along
+# its own nose (which missed a van lying half over the middle line, and four cars ran into it).
+const WRECK_LOOK := 70.0        # metres ahead along its stretch a car looks for one
+const WRECK_SHORT := 8.0        # metres from its nose to the wreck a car waits, when it cannot go round yet (more than a car's length, and room to turn out)
+const WRECK_PASS_FROM := 30.0   # metres short of it a car starts round, if the way is clear
+const WRECK_CLEAR := 0.7        # metres it leaves between itself and the wreck as it goes by, at the least...
+const WRECK_ROOMY := 1.5        # ...and this much where the road is wide enough
+const WRECK_TURN_OUT := 2.4     # metres it needs ahead for each metre it must move aside, so it waits that far back (at least WRECK_SHORT)
+const WRECK_ROUND_SPEED := 6.0  # metres a second going round
+const WRECK_CREEP := 2.0        # ...and while it is still not out far enough to clear it, near it
+const WRECK_ROUND_LOOK := 5.0   # metres ahead it steers for while going round (10 elsewhere): it turns out sooner
+const WRECK_STILL := 1.5        # anything slower than this (m/s) counts as standing
+const WRECK_LEFT := 4.0         # seconds a car that is not a wreck must have stood to be gone round (a player's stopping for a moment is waited behind)
+const WRECK_QUEUE_ZONE := 30.0  # metres from the middle of the junction ahead in which a standing car that is not a wreck is queued behind, as at its line
+var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wreck-blind: the old way, a look along the nose only: tools/wreck.gd must fail)
 
 var walkers: Array = []         # [{node, from, age}]
 var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
@@ -349,12 +365,23 @@ func _drive(main: Node, delta: float) -> void:
 		var bx: float = sizes.y
 		c["dodge"] = maxf(0.0, c["dodge"] - delta)
 		var aside: float = c["side"] * 3.4 if c["dodge"] > 0.0 else 0.0
+		# A wreck in the lane ahead: going round it (decided below, when the way was clear), or not.
+		var block: Dictionary = {}
+		if see_wrecks:
+			if c.get("round") != null and (not is_instance_valid(c["round"]) or c.get("round_ab") != [c["a"], c["b"]] or done > float(c["round_end"])):
+				c["round"] = null
+				stats["wreck_passed"] = int(stats.get("wreck_passed", 0)) + 1
+			if c.get("round") != null:
+				aside = float(c["round_aside"])
+			else:
+				block = _blocker(c, v, from, dir, done, span.length(), all_cars, city)
 		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"]) + aside
-		var target: Vector3 = from + dir * clampf(done + 10.0, 7.0, span.length()) + _right(dir) * lane
+		var look_on := WRECK_ROUND_LOOK if c.get("round") != null else 10.0
+		var target: Vector3 = from + dir * clampf(done + look_on, 7.0, span.length()) + _right(dir) * lane
 		if on_way:
 			# A way bends at its places and is driven fast: look further ahead, and past the
 			# place into the next stretch (in its own lane there), so the bend is followed.
-			var look := maxf(10.0, v.linear_velocity.length() * 0.7)
+			var look := maxf(look_on, v.linear_velocity.length() * 0.7)
 			if done + look > span.length() and c["next"] != c["a"]:
 				var there: Vector3 = city.corner_pos(c["b"])
 				var onward_dir: Vector3 = ((city.corner_pos(c["next"]) - there) * Vector3(1, 0, 1)).normalized()
@@ -400,6 +427,8 @@ func _drive(main: Node, delta: float) -> void:
 		# Behind another traffic car going the same way, it simply queues: only the car at
 		# the front of a queue tries to get round whatever is stopping it.
 		var thing: Object = _ahead(v, speed * c["gap"], city, c if on_way or city.is_way(c["b"], c["next"]) else {})
+		if thing != null and ((c.get("round") != null and is_same(thing, c["round"])) or (not block.is_empty() and is_same(thing, block["node"]))):
+			thing = null                  # the wreck it is going round, or coming up to: dealt with below, not by standing on the brakes where the look first met it
 		var queued: bool = thing != null and thing.get("autopilot") == true and not thing.wrecked and thing.global_basis.z.dot(v.global_basis.z) > 0.5
 		# The traffic car ahead in this lane of this stretch, by how far along the road it
 		# is, not by a look along this car's nose (which misses a car round a bend, or one
@@ -514,6 +543,44 @@ func _drive(main: Node, delta: float) -> void:
 		c["stopping"] = stop_for < INF
 		if stop_for < INF:            # (aiming a good metre short: a car is still rolling a little when its plan says stop)
 			want = minf(want, sqrt(2.0 * SLOWING * maxf(0.0, stop_for - 1.3 - 0.08 * speed)))
+		# The wreck: round it now if the way is clear and it is near enough; otherwise come
+		# to a stand WRECK_SHORT m short of it and wait for the way to clear (not stuck: it
+		# does not back up into the car behind).
+		var wreck_wait := false
+		if c.get("round") != null:
+			want = minf(want, WRECK_ROUND_SPEED)
+			var f: Array = _footprint(v, from, dir)
+			var w_at: Array = c["round_lies"]
+			var out_far: bool = f[2] > w_at[3] + 0.2 or f[3] < w_at[2] - 0.2
+			if not out_far and w_at[0] - f[1] < 6.0:
+				want = minf(want, WRECK_CREEP)      # not out far enough yet: slowly, turning out
+		elif not block.is_empty():
+			var to_wreck: float = float(block["near"]) - done - c["half"]
+			var side_off = _round_side(c, v, from, dir, done, block, all_cars, city) if to_wreck < WRECK_PASS_FROM else null
+			if side_off != null:
+				c["round"] = block["node"]
+				c["round_aside"] = side_off
+				c["round_ab"] = [c["a"], c["b"]]
+				c["round_end"] = float(block["far"]) + c["half"] + 3.0
+				c["round_lies"] = [block["near"], block["far"], block["left"], block["right"]]
+				stats["wreck_round"] = int(stats.get("wreck_round", 0)) + 1
+				want = minf(want, WRECK_ROUND_SPEED)
+			else:
+				var hw: float = float(c.get("hw", 0.9))
+				var edges: Vector2 = _road_edges(c, city, hw)
+				var lane_mid: float = _lane_off(city, c["a"], c["b"], c["lane"])
+				var shift := INF                  # how far aside it must go, the nearer way round
+				for o in _round_options(block, hw, edges.x, edges.y):
+					shift = minf(shift, absf(o - lane_mid))
+				if shift == INF:
+					shift = 0.0                   # no way round: it waits WRECK_SHORT back
+				var wait_at: float = maxf(WRECK_SHORT, WRECK_TURN_OUT * shift + 2.0)       # (far enough back to turn out round it from a stand)
+				want = minf(want, sqrt(2.0 * SLOWING * maxf(0.0, to_wreck - wait_at)))
+				wreck_wait = to_wreck < wait_at + 4.0
+				if wreck_wait and not c.get("wreck_waited", false):
+					c["wreck_waited"] = true
+					stats["wreck_waited"] = int(stats.get("wreck_waited", 0)) + 1
+				waiting = waiting or wreck_wait       # (so the cars queued behind it are waiting too, not stuck)
 		if queued and _at_lights.has(thing):
 			waiting = true
 		if waiting:
@@ -571,7 +638,7 @@ func _drive(main: Node, delta: float) -> void:
 					hold = true
 					waiting = true
 					_at_lights[v] = true       # (standing at a line, as at a red light: the cars queued behind it are waiting, not stuck)
-		c["still"] = c["still"] + delta * (0.2 if queued else 1.0) if speed < 0.5 and c["back"] <= 0.0 and not hold and not waiting else 0.0
+		c["still"] = c["still"] + delta * (0.2 if queued else 1.0) if speed < 0.5 and c["back"] <= 0.0 and not hold and not waiting and not wreck_wait else 0.0
 		c["idle"] = c["idle"] + delta if speed < 0.5 and not hold and not waiting else 0.0
 		if c["idle"] > GIVE_UP_AFTER:
 			var near := INF
@@ -724,6 +791,7 @@ func _new_driver(v: Node) -> Dictionary:
 		"pause_range": driver["pause"],
 		"gap": float(driver["gap"]),
 		"half": float(body[2]) * 0.5,      # from the middle of the car to its nose
+		"hw": float(body[0]) * 0.5,        # from the middle of the car to its side
 		"line": "",                        # at a stop line: "" coming up to it, "held" standing at it, "go" let across
 		"in": null,                        # the junction it has been let across and has not yet left
 		"held": 0.0, "pause": 0.0, "stood": false, "past": 0.0,
@@ -1037,6 +1105,146 @@ func _ahead(v: Node3D, speed: float, city: Node, c: Dictionary = {}) -> Object:
 		if not hit.is_empty() and hit["normal"].y <= 0.7:
 			return hit["collider"]
 		from = to
+	return null
+
+
+## Where a vehicle lies on a stretch of road, however it lies (on its wheels, its roof or its
+## side): [nearest along, farthest along, leftmost, rightmost], in metres along the stretch from
+## `from` and right of its line, from the corners of its body and cabin.
+func _footprint(o: Node3D, from: Vector3, dir: Vector3) -> Array:
+	var def: Dictionary = Mods.defs.get(o.get("def_id"), {})
+	var body: Array = def.get("body", [1.8, 0.7, 4.4])
+	var tall: float = float(body[1]) + (float(def["cabin"][1]) if def.get("cabin") is Array else 0.6)
+	var b: Basis = o.global_basis
+	var hx: Vector3 = b.x * float(body[0]) * 0.5
+	var hy: Vector3 = b.y * tall * 0.5
+	var hz: Vector3 = b.z * float(body[2]) * 0.5
+	var right := _right(dir)
+	var mid: Vector3 = o.global_position + b.y * tall * 0.25
+	var out := [INF, -INF, INF, -INF]
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var p: Vector3 = (mid + hx * sx + hy * sy + hz * sz - from) * Vector3(1, 0, 1)
+				var along: float = p.dot(dir)
+				var side: float = p.dot(right)
+				out[0] = minf(out[0], along)
+				out[1] = maxf(out[1], along)
+				out[2] = minf(out[2], side)
+				out[3] = maxf(out[3], side)
+	return out
+
+
+## The nearest thing standing in this car's lane ahead on its stretch that is not traffic (a
+## wreck, a car left there): {node, near, far, left, right} in the stretch's metres (as
+## `_footprint`), or {} if the lane is clear. Traffic that has stopped is queued behind
+## instead (`_drive`, "leader").
+func _blocker(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: float, length: float, all_cars: Array, city: Node) -> Dictionary:
+	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"])
+	var hw: float = float(c.get("hw", 0.9)) + WRECK_CLEAR * 0.5
+	var best: Dictionary = {}
+	for o in all_cars:
+		if o == v or not is_instance_valid(o) or o.get("def_id") == null:
+			continue
+		if not o.wrecked and o.get("autopilot") == true:
+			continue                     # traffic, or police: followed as traffic, not gone round
+		var now := Time.get_ticks_msec()
+		if o.linear_velocity.length() > WRECK_STILL:
+			o.set_meta("moved_ms", now)
+			continue
+		if not o.wrecked and now - int(o.get_meta("moved_ms", 0)) < int(WRECK_LEFT * 1000.0):
+			continue                     # a car (a player's) that has only just stopped: waited behind, as at a line
+		var d: Vector3 = (o.global_position - v.global_position) * Vector3(1, 0, 1)
+		if d.length() > WRECK_LOOK + 6.0 or absf(o.global_position.y - v.global_position.y) > 4.0:
+			continue
+		var f: Array = _footprint(o, from, dir)
+		if f[1] < done or f[0] - done > WRECK_LOOK or f[0] > length + 2.0:
+			continue                     # behind its middle, or too far, or past the end of this stretch
+		if f[3] < lane - hw or f[2] > lane + hw:
+			continue                     # not in this car's way
+		if not o.wrecked and f[0] > length - WRECK_QUEUE_ZONE:
+			continue                     # a car standing near the junction ahead is queued behind (waiting at its line), not gone round
+		if best.is_empty() or f[0] < best["near"]:
+			best = {"node": o, "near": f[0], "far": f[1], "left": f[2], "right": f[3]}
+	return best
+
+
+## How far left (x) and right (y) of the road's middle line the middle of a car this wide may
+## go, on the stretch it is on: not onto the pavement, not over a median.
+func _road_edges(c: Dictionary, city: Node, hw: float) -> Vector2:
+	var w = city.way_of(c["a"], c["b"])
+	var lo: float = -city.ROAD_HALF + hw + 0.3       # left edge of the road (across the middle line: the oncoming lane)
+	var hi: float = city.ROAD_HALF - hw - 0.3        # right edge (the kerb)
+	if w != null:
+		var each: int = int(w["lanes"]) if w["one_way"] else maxi(1, int(w["lanes"]) / 2)
+		if w["one_way"]:
+			hi = each * city.LANE * 0.5 - hw - 0.2
+			lo = -hi
+		else:
+			var med: float = float(w["median"]) * 0.5
+			hi = med + each * city.LANE - hw - 0.2
+			lo = med + hw + 0.2 if med > 0.4 else -hi      # a median is not driven over
+	return Vector2(lo, hi)
+
+
+## Where the middle of a car may drive to pass the wreck `block`, each side that the road has
+## room for, roomily if it can.
+func _round_options(block: Dictionary, hw: float, lo: float, hi: float) -> Array:
+	var options: Array = []
+	for clear in [WRECK_ROOMY, WRECK_CLEAR]:
+		var go_left: float = float(block["left"]) - clear - hw
+		if go_left >= lo:
+			options.append(go_left)
+			break
+	for clear in [WRECK_ROOMY, WRECK_CLEAR]:
+		var go_right: float = float(block["right"]) + clear + hw
+		if go_right <= hi:
+			options.append(go_right)
+			break
+	return options
+
+
+## Which way round the wreck `block` this car can go now: how far right (+) or left (-) of
+## its lane's middle to drive, or null when neither side is clear. A side is clear when
+## the road is wide enough there (not over a median, not onto the pavement), and nothing is
+## in that strip from a little behind the car to past the wreck, or coming the other way
+## near enough to meet it there.
+func _round_side(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: float, block: Dictionary, all_cars: Array, city: Node):
+	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"])
+	var hw: float = float(c.get("hw", 0.9))
+	var edges: Vector2 = _road_edges(c, city, hw)
+	var lo: float = edges.x
+	var hi: float = edges.y
+	var options: Array = _round_options(block, hw, lo, hi)
+	options.sort_custom(func(x, y): return absf(x - lane) < absf(y - lane))
+	var end: float = float(block["far"]) + c["half"] + 4.0
+	var takes: float = maxf(0.0, end - done) / WRECK_ROUND_SPEED + 2.0     # seconds to get by
+	for at in options:
+		var a_lo: float = minf(at, lane) - hw - 0.5
+		var a_hi: float = maxf(at, lane) + hw + 0.5
+		var clear := true
+		for o in all_cars:
+			if o == v or o == block["node"] or not is_instance_valid(o) or o.get("def_id") == null:
+				continue
+			var d: Vector3 = (o.global_position - v.global_position) * Vector3(1, 0, 1)
+			if d.length() > 160.0:
+				continue
+			var f: Array = _footprint(o, from, dir)
+			if f[3] < a_lo or f[2] > a_hi:
+				continue                 # not in the strip the car will drive
+			var vel: float = o.linear_velocity.dot(dir)
+			if f[1] < done - c["half"]:
+				# Behind it: only what is coming up the other lane faster than it (the queue behind, in its own lane, does not count).
+				var mid_side: float = (f[2] + f[3]) * 0.5
+				if absf(mid_side - lane) > hw and vel > v.linear_velocity.dot(dir) + 1.0 and f[1] > done - c["half"] - 6.0 - vel * 2.0:
+					clear = false
+					break
+				continue
+			if f[0] < end + maxf(0.0, -vel) * takes:
+				clear = false            # in the strip ahead before it is by, or coming the other way to meet it there
+				break
+		if clear:
+			return at - lane
 	return null
 
 

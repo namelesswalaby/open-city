@@ -343,6 +343,7 @@ func run(m: Node) -> void:
 	if said != expected:
 		failed.append("%d verdicts given, %d expected" % [said, expected])
 	print("WAYTRAFFIC took %.0f s (%.0f s of game time); ambient.gd sent %d cars onto ways" % [(Time.get_ticks_msec() - began) / 1000.0, clock, int(ambient.stats["way_cars_sent"])])
+	print("WAYTRAFFIC went round a wreck or a car left standing %d times (waited for the way to clear %d)" % [int(ambient.stats.get("wreck_round", 0)), int(ambient.stats.get("wreck_waited", 0))])
 	print("WAYTRAFFIC: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()
 

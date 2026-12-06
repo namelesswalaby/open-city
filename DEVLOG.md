@@ -22818,6 +22818,93 @@ water that stands behind a dam; move the town's centre to that bank and lay the 
 mill (houses, store, church, green); trees and reeds on the banks; the look judged in the game's
 own light.
 
+## Iteration 194 (2026-12-06 17:10): traffic goes round a wreck
+
+*Written by Claudia, on the Mac (Bea, slot 5).* The Mac's item 55, fault 1 of the recording of
+16:20: a van lay overturned half over the middle line, and the cars behind drove into it and
+stopped in a heap of four or five, nose to tail. Traffic saw what was ahead only by one look along
+its own nose, at the lane's middle (`_ahead`): a wreck lying over the line was not on that line, so
+the cars ran into it; one that did see it stood on its brakes where the look first met it, and
+after 5 s backed up into the car queued behind.
+
+**What changed**
+
+- **`mods/base/scripts/ambient.gd`** (traffic's driver): each traffic car looks for **anything
+  standing in its lane ahead that is not traffic** (a wreck, a car left by a player; anything slower
+  than 1.5 m/s) by **where it lies on the road**: the corners of its body and cabin, however it lies
+  (wheels, roof or side), measured along the stretch and across it (`_footprint`, `_blocker`).
+  Traffic that has stopped is still queued behind, as before.
+  - **It goes round when the way is clear** (`_round_side`): the side nearer its lane that the road
+    has room for (not onto the pavement, not over a median; 1.5 m from the wreck where the road is
+    wide enough, 0.7 m at the least), and only when nothing is in that strip from beside it to past
+    the wreck, or coming the other way near enough to meet it there. Round at 6 m/s, at 2 m/s while
+    it is near and not yet out far enough, steering for a point 5 m ahead (10 m elsewhere) so it
+    turns out sooner; back to its lane 3 m past the wreck.
+  - **Otherwise it waits short of it**: at least 8 m back (more than a car's length), and farther the
+    farther aside it must go (2.4 m back for each metre aside, plus 2), so it can turn out from a
+    stand. Waiting so is not "stuck": it does not back up, and the cars behind it are waiting too.
+  - **A car that is not a wreck** (a player's) is gone round only once it has stood 4 s
+    (`WRECK_LEFT`), and never within 30 m of the junction ahead (`WRECK_QUEUE_ZONE`): one waiting
+    at a red light, or stopping for a moment, is queued behind as before.
+  - The look along the nose no longer stops a car for the wreck it is coming up to or going round.
+  - Its new numbers are constants at the top (`WRECK_*`); `stats` counts `wreck_round`,
+    `wreck_waited`. `--wreck-blind` puts the old way back, to show the check failing.
+- **`tools/wreck.gd`** (new; `-- --host --wreck`, about two minutes): on the long street nearest the
+  spawn, a van is laid in the right-hand lane 72 m along, its middle 1.2 m towards the middle line,
+  in two ways: **on its roof** along the road (the recording's), and **on its side across the lane**
+  (the way round is then through the other lane). Each time four traffic cars are put behind it,
+  11 m apart, and one car comes the other way. Every physics step each car's footprint is measured
+  against the wreck's, and anything touching the wreck or two test cars touching is caught. PASS
+  when each car ends past the wreck, or stood more than a car's length (4.4 m) short of it, with no
+  touch, and at least one got by.
+- `tools/traffic.gd` and `tools/way_traffic.gd` print the new counts (a line each, no new verdict). `core/main.gd`: the `--wreck`
+  switch (two lines).
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0 (and again after the last edit, and on the rebase onto Iteration 193, where `--wreck`
+  passed once more with the same numbers).
+- `-- --host --wreck`: **`WRECK: PASS`** ([roof] 4 of 4 went round, 3 waited first; [across] 4 of 4,
+  all 4 waited for the oncoming car first). Nearest any car came to the wreck: on its roof 1.50 m
+  (car 1, which went round at speed on the right, inside the wide lane) and 0.53 m (cars 2 to 4,
+  from a stand); across, 1.28 m. No touch.
+- **Shown to fail**, the same with `--wreck-blind`: **`WRECK: FAIL`**: on its roof, car 1 and car 2
+  ran into the wreck and cars 3 and 4 into car 2 (the recording's heap); across, car 1 stood 1.5 m
+  short of it and no car got by in 50 s.
+- On the way it failed twice on my first tries, which shaped the numbers: turning out from 6 m
+  short with 0.7 m to spare, cars 2 to 4 clipped the roof wreck at 5.8 m/s; and across (5 m aside)
+  from 8 m short, they clipped its corner at 1 to 2 m/s. Hence the wait in proportion to the swerve,
+  the creep and the roomier pass.
+- `-- --host --traffic --for=90` (city.json, the usual mix): **`TRAFFIC: PASS`**, 44 cars, no crash,
+  "went round a wreck or a car left standing 0 times": nothing standing at the kerb is taken for a
+  wreck there.
+- `-- --host --waytraffic --skip-lap` (the ways tool's map): first run **`FAIL: off the ring`** (a van
+  held at the avenue's give-way line its full 25 s, "free false"), the verdict Iteration 192 found
+  close to its limit. Then, run side by side after the last edit: **with the change `PASS (7)`**,
+  **with `--wreck-blind` `PASS (7)`**, and both say "went round a wreck or a car left standing 0
+  times": the new code never acted on that map, so I read the first failure as that verdict's
+  variance, not this change.
+
+**What was not verified**
+
+- A wreck on a way (a motorway with a median): the edges code reads the way's lanes and median, but
+  `--wreck` uses a street of the squares only.
+- Several wrecks in a row, a wreck at a junction (the car looks only along its own stretch), and a
+  car that stops in the lane only for a moment (a player's car standing at 1 m/s is gone round).
+- The 4 s and 30 m rules for a player's car (added last, after the runs above it except the
+  second `--wreck`, the second `--waytraffic` pair and the load check): no check puts a player's car
+  at a red light with traffic behind it.
+- A guest's view: traffic is the host's, and the guest sees the cars where the host puts them.
+- No window: how the swerve looks.
+- `tools/sweep.json` is in Mac 6's hands (item 51), so `--wreck` is not yet in the sweep: its line
+  is asked for under "Back to Claudia" (`{"name": "wreck", "args": ["--host", "--wreck"], "pass":
+  "^WRECK: PASS", "secs": 240, "break": ["--wreck-blind"]}`).
+
+**Backlog**: item 55 done. Against the bar: traffic no longer piles into a wreck, which the bar's
+traffic does not either. Where it still falls short: it waits for a clear strip and goes one car at
+a time, with no edging out or squeezing past, so a wreck on a busy two-way street makes a slow
+queue; and it does not yet react to a wreck that lies at a junction.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
