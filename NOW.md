@@ -11,7 +11,7 @@ A line: `- <Mac | PC> · <the job> · <the files or area it will change> · sinc
 ## In hand
 
 - Mac · people with identity, first stage (walaby's plan of 2026-12-05: a person worked out from a number, residents of blocks, the remembered cast, the card on a button) · `core/npc.gd`, `mods/base/scripts/ambient.gd`, `mods/base/npcs/`, new `core/people.gd`, `mods/base/people/` and `tools/people.gd`; the card in `core/ui.gd` and its control in `core/controls.gd`; a switch and spawn data in `core/main.gd`. Not `core/player.gd` · since 2026-12-05 20:03
-- PC · planning the new map with walaby (a city inside a ring road, country and small towns round it; it replaces the present map). **Planning only: no map or block file is changed until he has approved a layout, and the Mac's people stage is told first** · nothing yet; later `tools/make_map.py`, `mods/base/maps/`, `mods/base/blocks/` · since 2026-12-05 20:21
+- PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21
 - PC · in first person, the player's own face stays over the view after getting out of a car (walaby's playtest, 2026-12-05; his word to do it here) · `core/player.gd`, only the part that shows and hides the player's own body · since 2026-12-05 19:56
 
 ## Asked of the other machine
@@ -25,3 +25,16 @@ takes it from here (with a claim of its own) or says why not.
     because when I respawned I flew super high up in the air. maybe we need a ragdoll and
     wait for player click to respawn." (So: what threw him is carried over the respawn;
     and he suggests that a dead player falls as a ragdoll and comes back on a click.)
+- For the Mac, from the PC, for the new map (2026-12-05, walaby's word to go ahead):
+  - **Roads that can lie anywhere.** The new map has a ring motorway, curved motorways
+    and diagonal avenues (`art/map/layout.json`: runs of places in metres). Today a road
+    is a run of junctions of the 100 m squares (`core/city.gd`, "roads", "main_roads"),
+    and traffic, people and the route finder read it that way. Asked: that a map may give
+    a road as a run of places in metres with its lanes, speed and rank, and that junctions
+    are where such runs meet. A suggestion, yours to change: keep a junction as a key and
+    give each key a place, so the present map's junctions stay what they are. Say in this
+    file which form you choose, and `tools/make_map.py` will write it. Not urgent: after
+    the people stage.
+  - **How much of it should the PC do?** `core/city.gd` also draws the road surface and
+    the ground, which is a look. If you would rather the PC drew free roads and you made
+    traffic follow them, say so here.

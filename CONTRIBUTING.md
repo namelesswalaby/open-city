@@ -145,6 +145,10 @@ or edit the file and leave the script alone from then on.
 | everything at the airport (`air_*`, `hangars`, `apron`, `taxiway*`, `runway*`, `airfield`) | `python tools/make_airport.py` |
 | the uplands: `moor`, `crags`, `forestry`, `summit`, `viewpoint`, `reservoir*`, `dam_*` | `python tools/make_uplands.py` |
 
+The new map (a ring road, country and towns; DEVLOG "Windows 8") is planned in
+`tools/make_layout.py`: `python tools/make_layout.py` checks the layout (`LAYOUT: PASS`)
+and writes `art/map/layout.json` and a picture beside it. The game does not read it yet.
+
 To put a new block on the map, give it a letter in `LEGEND` in `tools/make_map.py`, draw
 the letter into `GRID`, and run `python tools/make_map.py`, which writes
 `mods/base/maps/city.json`. Then run `tools/preview.ps1 -Only yourblock` and open the scene.

@@ -8356,6 +8356,60 @@ lane, each was asked separately, and neither could see the other had begun.
 - **Not verified**: nothing here can be tested but by use. The first use is the Mac's
   NPC overhaul.
 
+## Windows 8 (2026-12-05 20:33): the new map's layout, agreed and written down
+
+walaby asked for a city that is not a grid: a ring road, country and small towns round
+it, shaped like a blend of two Midwestern cities. He agreed a layout from two sketches
+this evening. This entry writes it down as numbers and checks; **nothing the game reads
+has changed**, and the present map is still the map.
+
+**The layout** (`tools/make_layout.py`, which writes `art/map/layout.json` and a picture,
+`art/map/layout.svg`; `art/` is not in the player's copy):
+
+- The map is 20.0 km by 20.8 km (today's is 2.9 km by 4 km: about 36 times the area).
+- A city inside a ring motorway 7.0 km across. Two motorways cross beside the centre,
+  one of them in a cutting through the middle. Two rivers meet beside downtown. Downtown
+  has a circle with four diagonal avenues; there are a capitol district, a college town
+  to the east, industry to the south-west and a race oval to the west.
+- Outside the ring: farmland on a grid of country roads a mile apart, a reservoir, an
+  airport just outside the ring to the south-west, and four towns (mill, lake, farm,
+  quarry) about 9 km from the centre.
+- **From a plane you cannot see the other side** (his condition). A pilot's sight is set
+  at 3.5 km (the game draws to 2.5 km today). Every town is more than 5.5 km beyond the
+  ring and the nearest two towns are 10.7 km apart, so from over a town you see that
+  town and fields. He chose more farmland over a bigger city to get the margin.
+- The names in the file are kinds (mill_town), not names. A list of real ones is owed.
+
+**Verified**
+
+- `python tools/make_layout.py`: `LAYOUT: PASS`, 26 checks: each town out of sight of the
+  ring (5,549 to 6,158 m beyond it) and of every other town (10,664 to 18,992 m), 2 km
+  or more of country behind each town, each motorway crossing the ring twice, the east
+  river ending in the main one (17 m from its middle) inside the ring, the districts
+  inside the ring, the airport and its runway outside it.
+- The checks can fail: with the farm town pulled in to 2,514 m from the ring and the east
+  river stopped 829 m short, those two checks failed and nothing else did.
+
+**Not verified**
+
+- Nothing was run in the game: no game file changed, so no load check or test was owed.
+- Whether 3.5 km of sight looks like weather and not like a wall. That is judged on this
+  PC when there is ground to fly over.
+- Whether 7 km of city and 20 km of map feel right to drive. The first drivable stage
+  (ground, ring, motorways, rivers, nothing else) is where that is found out.
+
+**What comes next, and what it waits for**
+
+1. Roads that can lie anywhere. Today a road runs from junction to junction of the 100 m
+   squares (`core/city.gd`), which traffic, people and the route finder read: the Mac's.
+   Asked for in `NOW.md`.
+2. Ground and water at the new size, empty, as a second map beside the present one.
+3. The city inside the ring, from the blocks there are; 4. the country and the towns;
+5. the new map becomes the one the game starts on.
+
+Still owed by this PC from before: the first-person face fix is edited and untested
+(walaby's game was open); its line stays in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8761,6 +8815,11 @@ lane, each was asked separately, and neither could see the other had begun.
   machines".** A blend of the two cities' shapes with names of our own, at the game's
   scale; it replaces the present map. Planning first: nothing is built until he approves
   a layout.)
+- 2026-12-05, about 20:30, **how big**: shown a first sketch 12.5 km across, "it needs to
+  be big enough that you can't see the other side when youre in a plane". Told that haze
+  decides that more than size, and that pushing the towns out is cheap: "farmland costs
+  almost nothing, do it that way". Shown the second sketch, 20 km across: "yeah thats the
+  layout, go ahead". (**Windows 8; `tools/make_layout.py` holds it and checks it.**)
 - 2026-12-05, evening, **a pause, and people who are somebody**. "Just pause development
   until further notice"; then, talking it through while paused: "I wonder if there is a
   way to achieve that feeling of rimworld style NPCs in our toy box as it's supposed to
@@ -8785,6 +8844,9 @@ lane, each was asked separately, and neither could see the other had begun.
   the Mac's job now**, claimed in `NOW.md`.)
 
 ## Questions for walaby
+- **The new map's names** (Windows 8). The city, its two rivers, the districts and the
+  four towns have no names yet. Default if you say nothing: the PC proposes a list, all
+  our own, for you to strike through, before anything with a name on it is built.
 - **The hosts' voices** (2026-12-05, iteration 108). Claudia's is settled: Piper's
   `en_US-ljspeech-high`, public domain, in the repository with its credit. Two things are
   yours: (1) which of the three free voices you prefer for her (the files were sent to
