@@ -146,7 +146,7 @@ function Run-Session([string]$Model, [string]$Effort, [string]$Prompt, [string]$
     if ($text) { Add-Content -Path $Log -Value $text -Encoding UTF8 }
     Say "WATCH: session ended with code $rc"
     Remove-Item $inFile, $outFile -ErrorAction SilentlyContinue
-    if ($text -match "Not logged in") { return 2 }
+    if ($text -match '(?i)Not logged in|Failed to authenticate|authentication_error|OAuth access token has expired|Please run /login') { return 2 }
     if ($rc -eq 0) { return 0 } else { return 1 }
 }
 
@@ -182,7 +182,7 @@ function Step {
             if ($rs -ne 0) {
                 $drop = @($mail | ForEach-Object { $_.Hash })
                 if (Test-Path $MailSeen) { Set-Content -Path $MailSeen -Value @(Get-Content $MailSeen | Where-Object { $drop -notcontains $_ }) }
-                if ($rs -eq 2) { Say "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login); mail will be delivered when the watcher is started again"; return $false }
+                if ($rs -eq 2) { Say "WATCH: STOP: the claude program is not signed in (or its sign-in has expired): run it once by hand and type /login; mail will be delivered when the watcher is started again"; return $false }
                 Say "WATCH: the mail session failed; it will be tried again in ten minutes"; Start-Sleep -Seconds 600
             }
         }
@@ -215,7 +215,7 @@ function Step {
     $rs = Run-Session $model $effort $prompt $claude
     if ($rs -ne 0) {
         Remove-Item $State -ErrorAction SilentlyContinue
-        if ($rs -eq 2) { Say "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login), then start the watcher again"; return $false }
+        if ($rs -eq 2) { Say "WATCH: STOP: the claude program is not signed in (or its sign-in has expired): run it once by hand and type /login, then start the watcher again"; return $false }
         Say "WATCH: the session failed; it will be tried again in ten minutes"; Start-Sleep -Seconds 600
     }
     return $true
