@@ -1,4 +1,4 @@
-Written 2026-12-06 13:53 by `tools/manage.py` from `origin/main` (41d006d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:55 by `tools/manage.py` from `origin/main` (12c4031), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -38,14 +38,14 @@ Written 2026-12-06 13:53 by `tools/manage.py` from `origin/main` (41d006d), the 
 
 - **Mac** · Vera · Check Iteration 165 (2026-12-06 13: 40): traffic through a six-arm corner: lamps out of th · since 13:44
 - **Mac 2** · Bea · roads drawn in Godot's editor, a scene of roads · since 13:47
-- **Mac 3** · idle, nothing queued for it
+- **Mac 3** · Bea · the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
 - **Mac 6** · Bea · police never turn up in front of a fast player · since 13:52
 - **PC** · Bea · the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · since 12:58
 - **PC 2** · Bea · Skating questions for the study, so walaby's skate · since 13:47
 
-**Next for the Mac:** [vera] Check Iteration 166 (2026-12-06 13: 44): blood on the ground, and a round · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
+**Next for the Mac:** [vera] Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's th · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
 **Next for the PC:** [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s
 
@@ -60,6 +60,7 @@ Written 2026-12-06 13:53 by `tools/manage.py` from `origin/main` (41d006d), the 
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · since 13:45
 - Mac 2 · item 35: roads drawn in Godot's editor, a scene of roads · since 13:47
 - Mac 6 · item 29: police never turn up in front of a fast player · since 13:52
+- Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
