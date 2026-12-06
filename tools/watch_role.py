@@ -38,9 +38,22 @@ def resolve(text):
     return role, model or r["model"], effort or r["effort"], int(os.environ.get("OC_WATCH_MINUTES") or r["minutes"]), r["brief"]
 
 
-def tools(role):
-    godot = os.environ.get("OC_GODOT") or MAC_GODOT
-    return [t.replace("{godot}", godot) for t in CFG["tool_sets"][CFG["roles"][role]["tools"]]]
+PC_GODOT = r"G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe"
+# What only Windows needs, all read-only. Its python is "python" ("python3" is the Microsoft Store's
+# stand-in); the Mac's `ps` is not there, so where a role may run `ps` it may run the game's own lister
+# (tools/godot_running.py: names each copy editor, test or game) and `tasklist`. Never taskkill.
+PC_EXTRA = {"Bash(python3:*)": ["Bash(python:*)"],
+            "Bash(ps:*)": ["Bash(python tools/godot_running.py:*)", "Bash(tasklist:*)"]}
+
+
+def tools(role, windows=None):
+    windows = os.name == "nt" if windows is None else windows
+    godot = os.environ.get("OC_GODOT") or (PC_GODOT if windows else MAC_GODOT)
+    out = [t.replace("{godot}", godot) for t in CFG["tool_sets"][CFG["roles"][role]["tools"]]]
+    if windows:
+        for t in list(out):
+            out += [x for x in PC_EXTRA.get(t, []) if x not in out]
+    return out
 
 
 HEADER = ["time", "machine", "role", "model", "effort", "cost_usd", "turns", "seconds", "input", "output", "cache_read", "cache_write", "status", "label"]
@@ -195,6 +208,11 @@ def main(argv):
         got = open(f).read()
         check("a note goes at the end of its own section", got.index("- new") > got.index("- a") and got.index("- new") < got.index("## Next"))
         check("the verifier has no Edit", "Edit" not in tools("verifier") and "Write" not in tools("verifier"))
+        pc, mac = tools("verifier", windows=True), tools("verifier", windows=False)
+        check("Vera on the PC can see whether Godot is running", "Bash(python tools/godot_running.py:*)" in pc and "Bash(tasklist:*)" in pc and "Bash(python:*)" in pc)
+        check("the Mac's tools are as written", "Bash(tasklist:*)" not in mac and "Bash(python:*)" not in mac)
+        stop = re.compile(r"taskkill|Stop-Process|kill|pkill|wmic|Get-Process|Invoke-|powershell", re.I)
+        check("no role may stop or change a process", not any(stop.search(t) for r in CFG["roles"] for w in (True, False) for t in tools(r, w)))
         print("WATCHROLE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
         return 0 if not bad else 1
     else:

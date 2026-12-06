@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · Vera on the PC can see whether Godot is running (Bea; was PC queue item 1) · `tools/watch_role.py` PC tool differences, DEVLOG · since 2026-12-06 03:58
 - Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, alongside) · `core/` traffic on ways, `tools/way_traffic.gd` or a tool of its own, DEVLOG · since 2026-12-06 03:03
 
 ## Queue for the Mac (Claudia), in order

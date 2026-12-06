@@ -10585,6 +10585,52 @@ that nobody puts committed rounds back by hand. Not this item.
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Windows 24 (2026-12-06 04:00): Vera on the PC can see whether Godot is running
+
+Her check of Windows 21 ran no Godot test because nothing she was allowed could list
+processes: the report tool set gives `ps`, which Windows has not, and `Get-Process`,
+`Get-CimInstance` and `tasklist` were refused.
+
+**What changed**
+
+- New `tools/godot_running.py`, read-only: lists every Godot or OpenCity process with its
+  command line, says each is `editor`, `test` (headless; "your folder" or "another folder:
+  a teammate's test") or `game` (a window: walaby may be playing), and ends
+  `GODOT: none running` or `GODOT: N running (G with a window, T headless, E editor)`. On
+  Windows it asks `Get-CimInstance` itself, on the Mac `ps`. It stops nothing.
+- `tools/watch_role.py`: the PC's differences now live here (`PC_EXTRA`), not only in
+  `watch.ps1`, so `watch_role.py tools <role>` on the PC prints what a session really gets.
+  Where a role may run `python3` it also gets `python`; where it may run `ps` (builder and
+  verifier) it also gets `python tools/godot_running.py` and `tasklist`. Nothing that kills.
+  The Mac's lists are unchanged.
+- `tools/watch.ps1` (the PC's own file): no longer adds `python` twice, and tells every
+  session `to see whether a copy of Godot is running, and whose, run: python tools/godot_running.py`.
+
+**What was verified**
+
+- `python tools/watch_role.py tools verifier` on the PC lists `Bash(python:*)`,
+  `Bash(python tools/godot_running.py:*)` and `Bash(tasklist:*)` after the roster's own.
+- `WATCHROLE: PASS`, three new checks: Vera on the PC has the lister; the Mac's tools are
+  as written; no role on either machine has anything matching taskkill, Stop-Process,
+  kill, wmic, Get-Process, Invoke- or powershell. Each was broken once and failed
+  (`taskkill` added to the PC list; the `ps` key renamed).
+- `GODOTRUNNING: PASS` (11 checks: the three kinds, `--path` with quotes and `=`, the
+  counts, the listing runs, the code holds no way to stop a process; that last one was
+  broken once with a `Stop-Process` and failed).
+- Against a real copy: during the load check it printed `test pid 30756 (your folder): ...
+  --headless --path . -- --host --dump=8` and `GODOT: 1 running (0 with a window, 1
+  headless, 0 editor)`; with nothing running, `GODOT: none running`.
+- Load check (nothing in `core/` or `mods/` changed): 352 `DUMP`, 0 `ERROR`, exit 0.
+
+**What was not verified**
+
+- A real Vera session using it: that is the next queue item (her check of Windows 21).
+- The lister's Mac half (`ps -axo`) was not run; the Mac's watcher does not use it.
+- A windowed game or the editor seen by it: neither was open, so `game` and `editor` are
+  checked only on written command lines.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

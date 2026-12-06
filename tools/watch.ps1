@@ -181,11 +181,12 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     $tools = @(Role-Py tools $Role | Where-Object { $_ })
     # This PC's python is "python" ("python3" is the Microsoft Store's stand-in), and its Godot
     # is started as "$G" ... from Git Bash: allow both forms where the roster allows the Mac's.
-    if ($tools -contains "Bash(python3:*)") { $tools += "Bash(python:*)" }
+    # (python, and godot_running.py where `ps` is allowed, come from watch_role.py's PC_EXTRA.)
+    if ($tools -contains "Bash(python3:*)" -and -not ($tools -contains "Bash(python:*)")) { $tools += "Bash(python:*)" }
     if ($tools | Where-Object { $_ -like "Bash(*godot*" }) { $tools += "Bash(*godot.windows.opt.tools.64.exe*)" }
     $tmp = Join-Path $env:TEMP ("oc_watch_{0}" -f [guid]::NewGuid().ToString("N").Substring(0, 8))
     $inFile = "$tmp.in"; $outFile = "$tmp.out"
-    $Prompt = $Prompt + " (On this PC: Python is 'python', not 'python3'; Godot is " + $env:OC_GODOT + "; the shell is Git Bash.)"
+    $Prompt = $Prompt + " (On this PC: Python is 'python', not 'python3'; Godot is " + $env:OC_GODOT + "; the shell is Git Bash; to see whether a copy of Godot is running, and whose, run: python tools/godot_running.py)"
     [System.IO.File]::WriteAllText($inFile, $Prompt, (New-Object System.Text.UTF8Encoding($false)))
     $budget = if ($env:OC_WATCH_BUDGET) { " --max-budget-usd $($env:OC_WATCH_BUDGET)" } else { "" }
     $allowed = ($tools | ForEach-Object { '"' + $_ + '"' }) -join " "
