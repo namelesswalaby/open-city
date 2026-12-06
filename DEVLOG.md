@@ -13346,6 +13346,20 @@ player in the forest.
 
 - 2026-12-06 (00:00 by the clock), **skateboarding**: "Ya know something else we should do is skateboarding". Queued last, for after the map plays: the riding is the Mac's, the board's model and sound the PC's. Default scope in `NOW.md` (a board you ride, push, lean, jump and bail from; grinding rails and tricks later); he may widen or narrow it.
 
+- 2026-12-06 (09:22 by the clock), **the scale is there; now tighten it**, after playing the new map:
+  "Alright so the scale is there, good job. Now we need to go around tightening it up. Many
+  intersections need to be tailored so that sidewalks aren't in the middle of the road, and
+  many bridges dip into the water or are missing guard rails. When airborne it's possible to
+  fly so fast that you watch the map load in front of you. I think there are design lessons
+  we can learn from the ps2 era gta games on how to overcome some of this stuff. But really
+  good work so far Claudia and everyone else". Queued in `NOW.md`: a finder that lists every
+  pavement on a road, every road or deck under the water and every deck without rails
+  (the Mac); the bridges' rails and heights (the PC's map and look); and a design by Ada for
+  the three faults together, the junction rule, the bridge rule and loading ahead of a fast
+  aircraft, from the techniques that era used (draw distance, low-detail far models, loading
+  ahead along the way you move, speed held to what streaming can feed). Techniques only:
+  nothing of any game's own content.
+
 ## Questions for walaby
 - **Hands after a fight** (Iteration 128, 2026-12-06 08:43). Fists and hands are one choice
   now (key 1). For 3 s after a blow or a guard, a click punches whatever is there, a loose
