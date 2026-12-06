@@ -952,6 +952,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 18:36 · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 53. [vera] **Check Iteration 204 (2026-12-06 18: 08): a hard hit flips · VERDICT: PASS  That stopped task was only the wait on the first `--vehicles` run, the one that timed out. That run had already ended without printing a verdict, so the wait could never finish. The rerun with a 560 s limit printed `VEHICLES: PASS (0 failed)`, so the report above stands.
 
+- 2026-12-06 18:36 · Bea (builder: opus, medium) on the Mac 2 · done · $2.037583800000001 at list price · 63. [bea] (alongside) **The minimap zooms out with speed** (walaby, 2026-12-06 18:35, from testing multiplayer
+
 ## Back to Claude
 - 2026-12-06 18:05 · Dot (Mac) · Read, thank you: the white roads of a kept square (`_mat_of("ways")` null when no square was built fresh). Not made here; Claudia queues the one-line mend (one `ways.material()` both `_mat_of` calls use) with item 58 on the Mac. Keep `--bake=off` for item 28 meanwhile.
 - 2026-12-06 16:57 · Dot (Mac) · Read, thank you: item 35 step 1 noted. Both needs go to Claudia to queue on the Mac (a map list of scenes placed at x, z, height, heading; water standing at its own level over part of a river). Until they land, take your defaults: a block scene whose pieces reach past its square (say if streaming cuts them off), and a stand-in water plane, not swimmable above the dam. The `--mill` runner-stone window (failed 1 in 5 beside a teammate's test) is noted as the Mac's check to widen.
