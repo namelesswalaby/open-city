@@ -1,0 +1,295 @@
+extends Node
+## Development tool: a car drives over each bridge of region.json (the PC's Windows 21 and
+## 30), driven by mods/base/scripts/ambient.gd.
+##     -- --host --bridges --map=base:region          (no window; about three minutes)
+##     ... --bridges-only=east_bridge                  one bridge
+##     ... --bridges-no-deck                           every deck's solid body taken away as
+##                                                     its square is built: it must FAIL
+## For each bridge a traffic car is put on the road before its deck, given the bridge's
+## next stretch at every junction, and followed (the player is held 25 m above and beside
+## it, so the traffic round it lives on and nothing of the player's touches a road). It
+## checks, every physics step:
+##   1. end to end: the car drives every deck stretch of the bridge, in order, and off the
+##      far end onto the land, within FOLLOW_LIMIT seconds;
+##   2. the deck's height: on a deck stretch the car is never more than LOW m below the
+##      deck's top (falling through), nor more than HIGH above it (thrown);
+##   3. its lane: away from the junctions, never more than LANE_OFF m from its lane's middle.
+## Then, where the bridge crosses another way (a motorway), the player is held above the
+## crossing and the traffic on that way watched: at least two of its cars pass under the
+## deck at speed, on their own road's height, and none stands still near it.
+## One verdict for each bridge. Ends with BRIDGES: PASS or BRIDGES: FAIL.
+
+const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge"]     # Windows 21 over the two motorways; Windows 30 over the main river
+const FOLLOW_LIMIT := 150.0      # seconds the car may take from being put down to leaving the deck
+const LOW := 1.5                 # metres below a deck's top that count as falling through
+const HIGH := 2.0                # metres above it that count as thrown
+const LANE_OFF := 1.6            # metres from the middle of the lane
+const LANE_FROM := 12.0          # lanes are looked at this far from both ends of a stretch
+const UNDER_LIMIT := 90.0        # seconds to watch the way underneath at most, after the car is over
+const UNDER_NEAR := 30.0         # metres from the crossing that count as under the deck
+const STUCK := 20.0              # seconds standing still near the crossing that count as stuck
+const TRAFFIC := 12
+const UNDER_TRAFFIC := 20         # the crowd while the way underneath is watched
+
+var main: Node
+var me: Node3D
+var city: Node
+var ambient: Node
+var failed: Array = []
+var said := 0
+var clock := 0.0
+var no_deck := false
+var _hold := Vector3.INF         # where the player is held (in the air)
+var _car: Dictionary = {}        # the traffic car being followed
+var _stripped := 0               # deck bodies taken away (--bridges-no-deck)
+
+
+func run(m: Node) -> void:
+	main = m
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	city = main.city
+	ambient = Hooks.get_node("base_ambient")
+	if main.map_id != "base:region":
+		print("BRIDGES: FAIL: this tool is for region.json; run it with --map=base:region (it is on %s)" % main.map_id)
+		get_tree().quit(1)
+		return
+	no_deck = OS.get_cmdline_user_args().has("--bridges-no-deck")
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Engine.max_fps = 60
+	var began := Time.get_ticks_msec()
+	var names: Array = BRIDGES.duplicate()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bridges-only="):
+			names = Array(arg.get_slice("=", 1).split(","))
+	var by_name: Dictionary = {}
+	for way: Dictionary in city.ways.list:
+		by_name[way["name"]] = way
+	for name: String in names:
+		if not by_name.has(name):
+			_verdict(name, false, "no way of that name on the map")
+			continue
+		await _bridge(by_name[name])
+	print("BRIDGES took %.0f s (%.0f s of game time)%s" % [(Time.get_ticks_msec() - began) / 1000.0, clock, "; --bridges-no-deck: %d deck bodies taken away" % _stripped if no_deck else ""])
+	print("BRIDGES: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
+	get_tree().quit()
+
+
+## One bridge: a car over it, then the way underneath.
+func _bridge(way: Dictionary) -> void:
+	Rules.set_value("base:traffic", 0)
+	_car = {}
+	await get_tree().create_timer(1.0).timeout
+	var keys: Array = way["keys"]
+	var decks: Array = []            # indices i of keys whose stretch i -> i + 1 is a deck
+	for i in keys.size() - 1:
+		if city.ways.is_deck(keys[i], keys[i + 1]):
+			decks.append(i)
+	if decks.is_empty():
+		_verdict(way["name"], false, "the way has no deck stretch")
+		return
+	var i0: int = decks[0]
+	var i1: int = decks[-1]
+	var deck_len := 0.0
+	for i in decks:
+		deck_len += city.ways.length(keys[i], keys[i + 1])
+	# The road the car is put on: the stretch before the deck along the way, or, if the deck
+	# starts at the way's first place, the road into it that is most nearly straight on.
+	var from: Vector2i
+	var into: Vector2i = keys[i0]
+	if i0 > 0:
+		from = keys[i0 - 1]
+	else:
+		var best := -2.0
+		var ahead: Vector2 = (city.corner_flat(keys[1]) - city.corner_flat(keys[0])).normalized()
+		for n: Vector2i in city.arms(into):
+			if n == keys[1] or not city.roads.get(n, []).has(into):
+				continue
+			var dot: float = (city.corner_flat(into) - city.corner_flat(n)).normalized().dot(ahead)
+			if dot > best:
+				best = dot
+				from = n
+		if best < -1.0:
+			_verdict(way["name"], false, "no road leads into the deck's first place %s" % into)
+			return
+	var route: Array = [from]        # every junction the car is to pass, in order, to the end of the deck and one beyond
+	for i in range(i0, mini(i1 + 2, keys.size())):
+		route.append(keys[i])
+	var flat: Vector3 = (city.corner_pos(into) - city.corner_pos(from)) * Vector3(1, 0, 1)
+	var start_t := clampf(1.0 - 30.0 / maxf(flat.length(), 1.0), 0.15, 0.6)      # (30 m before the junction, or as far back as the stretch allows)
+	var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(from) + flat * start_t + ambient._right(flat.normalized()) * ambient._lane_off(city, from, into, 0)
+	_hold_at(spot + ambient._right(flat.normalized()) * 25.0)
+	await _settled(40.0)
+	if no_deck:
+		_strip_decks()
+	# The way underneath, if there is one.
+	var under := {"way": "", "passed": {}, "stuck": 0, "high": -INF, "watched": 0.0, "while_over": 0, "still": {}, "mid": Vector3.ZERO}
+	var crossing = null
+	for c: Dictionary in city.ways.crossings():
+		if c["ways"].has(way["name"]):
+			var other: String = c["ways"][0] if c["ways"][1] == way["name"] else c["ways"][1]
+			crossing = c
+			under["way"] = other
+			under["mid"] = c["at"]
+			break
+	# The car.
+	var at := Vector3(spot.x, city.road_height(from, into, spot.x, spot.z) + 0.08, spot.z)
+	var node: Node = main.spawn_entity({"id": "base:sedan" if Mods.defs.has("base:sedan") else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at), "color": "#c04030", "transient": true})
+	if node == null:
+		_verdict(way["name"], false, "no car could be put down at %s" % at.round())
+		return
+	node.autopilot = true
+	node.linear_velocity = flat.normalized() * ambient.CAR_STARTS_AT
+	var car := {"node": node, "a": from, "b": into, "next": route[2] if route.size() > 2 else into, "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": 0}
+	car.merge(ambient._new_driver(node))
+	ambient.cars.insert(0, car)      # (the front of the list: a smaller crowd is trimmed from the back)
+	_car = car
+	Rules.set_value("base:traffic", TRAFFIC)
+	var got := {"deck_seen": [], "low": INF, "high": -INF, "below": 0, "below_what": "", "lane_worst": 0.0, "lane_looks": 0, "lane_what": "", "off_end": false, "lost": "", "secs": 0.0, "top": 0.0}
+	var t0 := clock
+	var last_strip := clock
+	while clock - t0 < FOLLOW_LIMIT:
+		await get_tree().physics_frame
+		if not is_instance_valid(car["node"]) or not ambient.cars.has(car):
+			got["lost"] = "the car was taken out of the traffic %.0f s after, on its way from %s to %s" % [clock - t0, car.get("a"), car.get("b")]
+			break
+		var v: Node3D = car["node"]
+		var n := route.find(car["b"])
+		if n >= 1 and n + 1 < route.size() and car["a"] == route[n - 1]:
+			car["next"] = route[n + 1]                 # (ambient.gd chooses again only at the junction before)
+		if no_deck and clock - last_strip > 0.5:
+			last_strip = clock
+			_strip_decks()
+		_hold_at(v.global_position + (-v.global_basis.x * Vector3(1, 0, 1)).normalized() * 25.0)
+		if crossing != null:
+			_watch_under(under)
+		got["top"] = maxf(got["top"], v.linear_velocity.length())
+		if city.ways.is_deck(car["a"], car["b"]):
+			var key := "%s>%s" % [car["a"], car["b"]]
+			if got["deck_seen"].is_empty() or got["deck_seen"][-1] != key:
+				got["deck_seen"].append(key)
+			var low: float = v.global_position.y - city.ways.height_on(car["a"], car["b"], v.global_position.x, v.global_position.z)
+			got["low"] = minf(got["low"], low)
+			got["high"] = maxf(got["high"], low)
+			if low < -LOW or low > HIGH:
+				got["below"] += 1
+				if got["below_what"] == "":
+					got["below_what"] = "%.1f m %s the deck at %s, %.0f s after" % [absf(low), "below" if low < 0.0 else "above", v.global_position.round(), clock - t0]
+			var fa: Vector2 = city.corner_flat(car["a"])
+			var fb: Vector2 = city.corner_flat(car["b"])
+			var dn := (fb - fa).normalized()
+			var p := Vector2(v.global_position.x, v.global_position.z)
+			var along := (p - fa).dot(dn)
+			if along > LANE_FROM and along < fa.distance_to(fb) - LANE_FROM and car["dodge"] <= 0.0 and car["back"] <= 0.0:
+				var err := absf((p - fa).dot(Vector2(-dn.y, dn.x)) - ambient._lane_off(city, car["a"], car["b"], car["lane"]))
+				got["lane_looks"] += 1
+				if err > got["lane_worst"]:
+					got["lane_worst"] = err
+					got["lane_what"] = "lane %d at %s" % [car["lane"], p.round()]
+		elif car["a"] == keys[i1 + 1] and not got["deck_seen"].is_empty():
+			got["off_end"] = true
+			got["secs"] = clock - t0
+			break
+		elif v.global_position.y < city.height(v.global_position.x, v.global_position.z) - 3.0:
+			got["below"] += 1
+			if got["below_what"] == "":
+				got["below_what"] = "%.1f m under the land at %s, %.0f s after (off the deck's route)" % [city.height(v.global_position.x, v.global_position.z) - v.global_position.y, v.global_position.round(), clock - t0]
+	var want: Array = decks.map(func(i): return "%s>%s" % [keys[i], keys[i + 1]])
+	var in_order: bool = got["deck_seen"] == want
+	if crossing != null:
+		under["while_over"] = under["passed"].size()
+		var mid: Vector3 = crossing["at"]
+		Rules.set_value("base:traffic", UNDER_TRAFFIC)
+		_hold_at(Vector3(mid.x, 0.0, mid.z) + Vector3(18.0, 0.0, 18.0))
+		var t1 := clock
+		while clock - t1 < UNDER_LIMIT and (under["passed"].size() < 2 or clock - t1 < 10.0):
+			await get_tree().physics_frame
+			if no_deck and clock - last_strip > 0.5:
+				last_strip = clock
+				_strip_decks()
+			_watch_under(under)
+		under["watched"] = clock - t1
+	var under_ok: bool = crossing == null or (under["passed"].size() >= 2 and under["stuck"] == 0 and under["high"] < 1.5)
+	var ok: bool = got["lost"] == "" and got["off_end"] and in_order and got["below"] == 0 and got["lane_looks"] > 0 and got["lane_worst"] < LANE_OFF and under_ok
+	_verdict(way["name"], ok, "a car put on the road from %s to %s drove %s of the deck's %d stretches (%.0f m) in order (%s)%s, %s; on the deck it was %.2f to %.2f m above its top, %d steps more than %.1f m below or %.1f m above%s; %d lane looks, at most %.3f m from its lane's middle%s; at most %.1f m/s%s. %s" % [
+		city.corner_flat(from).round(), city.corner_flat(into).round(), got["deck_seen"].size(), decks.size(), deck_len, in_order,
+		(" and off the far end %.0f s after it was put down" % got["secs"]) if got["off_end"] else " and did NOT leave the far end",
+		got["lost"] if got["lost"] != "" else "not lost", got["low"], got["high"], got["below"], LOW, HIGH, (" (first: " + got["below_what"] + ")") if got["below_what"] != "" else "",
+		got["lane_looks"], got["lane_worst"], (" (" + got["lane_what"] + ")") if got["lane_what"] != "" else "", got["top"],
+		"" if in_order else " (seen %s, wanted %s)" % [got["deck_seen"], want],
+		("Underneath, %s at %s: %d of its cars passed within %.0f m of the crossing at speed (%d while the car was being followed, the rest in %.0f s watched after), at most %.2f m above their road; %d stood %.0f s near it" % [under["way"], crossing["at"].round(), under["passed"].size(), UNDER_NEAR, under["while_over"], under["watched"], under["high"], under["stuck"], STUCK]) if crossing != null else "It crosses no way (water), so no traffic underneath to watch."])
+	if is_instance_valid(car["node"]):
+		ambient.cars.erase(car)
+		car["node"].queue_free()
+	_car = {}
+
+
+## The traffic on the way underneath, near the crossing: cars that pass at speed, and any standing still.
+func _watch_under(under: Dictionary) -> void:
+	var mid: Vector3 = under["mid"]
+	var dt := get_physics_process_delta_time()
+	for c: Dictionary in ambient.cars:
+		if not is_instance_valid(c["node"]) or is_same(c, _car):
+			continue                 # (a car freed this step: not looked at, and never held in a typed variable)
+		var v: Node3D = c["node"]
+		var w = city.way_of(c["a"], c["b"])
+		if w == null or w["name"] != under["way"]:
+			continue
+		var d := Vector2(v.global_position.x - mid.x, v.global_position.z - mid.z).length()
+		if d < UNDER_NEAR and v.linear_velocity.length() > 5.0:
+			under["passed"][v.get_instance_id()] = true
+			under["high"] = maxf(under["high"], v.global_position.y - city.road_height(c["a"], c["b"], v.global_position.x, v.global_position.z))
+		var still: Dictionary = under["still"]
+		if d < UNDER_NEAR * 2.0 and v.linear_velocity.length() < 0.5:
+			var id := v.get_instance_id()
+			still[id] = float(still.get(id, 0.0)) + dt
+			if still[id] >= STUCK and still[id] - dt < STUCK:
+				under["stuck"] += 1
+		else:
+			still.erase(v.get_instance_id())
+
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	if _hold != Vector3.INF and me != null:
+		me.global_position = _hold
+		if me.get("velocity") != null:
+			me.velocity = Vector3.ZERO
+
+
+## Hold the player 25 m above the land here: in reach of the traffic, touching nothing.
+func _hold_at(at: Vector3) -> void:
+	_hold = Vector3(at.x, city.height(at.x, at.z) + 25.0, at.z)
+	me.global_position = _hold
+
+
+## --bridges-no-deck: every deck's solid body in a built square, taken away.
+func _strip_decks() -> void:
+	for k: Vector2i in city.cells.keys() + city._open.keys():      # (open country's squares, where most of this map's ways are, are kept apart from the blocks)
+		var cell = city._have(k)
+		if cell == null or cell["root"] == null:
+			continue
+		for d: Node in cell["root"].find_children("WayDecks", "", true, false):
+			d.get_parent().remove_child(d)
+			d.queue_free()
+			_stripped += 1
+
+
+func _verdict(name: String, ok: bool, what: String) -> void:
+	said += 1
+	print("BRIDGES %s: %s. %s" % [name, "ok" if ok else "FAILED", what])
+	if not ok:
+		failed.append(name)
+
+
+## Wait until nothing is waiting to be built or brought to life (or `most` seconds have gone).
+func _settled(most: float) -> void:
+	var t := Time.get_ticks_msec()
+	await get_tree().create_timer(0.6).timeout
+	while (not city._to_build.is_empty() or not city._to_wake.is_empty()) and Time.get_ticks_msec() - t < most * 1000.0:
+		await get_tree().create_timer(0.25).timeout
+	await get_tree().create_timer(0.3).timeout

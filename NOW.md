@@ -17,8 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 2 · A car drives over each motorway bridge, and the ways tool's "built" verdict on a big map (Bea) · `tools/junction_traffic.gd` or a new `tools/bridge_drive.gd`, `tools/ways.gd`, DEVLOG · since 2026-12-06 07:28
-
 
 ## Queue for the Mac (Claudia), in order
 

@@ -35,6 +35,8 @@ const VERDICTS := 13
 const OWN_NAME := "Ways (the ways tool's own map)"
 const ANY_VERDICTS := 10     # on a map not its own (see _any_map)
 const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
+const DECK_GROUP := 600.0    # on another map, decks within this of a group's first are built and looked at together ("built")
+const DECK_WAIT := 60.0      # seconds a group's squares may take to be built
 
 
 var main: Node
@@ -569,37 +571,81 @@ func _any_map(ways: RefCounted) -> void:
 
 	# 7. Built: every deck solid along its length and across its width (rays down onto it),
 	#    and the ground under the strip where the form says, near the start.
+	#    The decks are looked at a group at a time: the squares under one group (decks within
+	#    DECK_GROUP m of its first) are built, and waited for, before its rays are cast. Built
+	#    all at once (314 decks across 20 km on region.json), the squares were not all there
+	#    when the rays went down, and 15 to 68 decks were said to be missing that were not.
 	var deck_ids: Array = []
 	for id in ways.seg.size():
 		if ways.seg[id][7] > 0.5:
 			deck_ids.append(id)
-			var m: Vector3 = (city.corner_pos(ways.seg_keys[id][0]) + city.corner_pos(ways.seg_keys[id][1])) * 0.5
-			city.extra_anchors.append(Vector3(m.x, 0.0, m.z))
-	city.refresh(false, false)
-	await _settled(180.0)
+	var groups: Array = []           # [[deck ids]]
+	var left: Array = deck_ids.duplicate()
+	while not left.is_empty():
+		var first: Vector3 = _deck_mid(ways, left[0])
+		var group: Array = left.filter(func(id): return _deck_mid(ways, id).distance_to(first) < DECK_GROUP)
+		groups.append(group)
+		left = left.filter(func(id): return not group.has(id))
 	var deck_rays := 0
 	var deck_missed: Array = []
+	var deck_unbuilt: Array = []     # decks whose squares were not built in time: not looked at, and a failure
 	var deck_off := 0.0
-	for id in deck_ids:
-		var w: Dictionary = ways.list[ways.seg_way[id]]
-		var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
-		var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
-		var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized()
-		var half: float = float(w["width"]) * 0.5
-		var steps := maxi(2, int(a.distance_to(b) / 3.0))
-		var missed := 0
-		for n in range(1, steps):
-			var c := a.lerp(b, float(n) / steps)
-			for off: float in [-half, 0.0, half]:
-				var p := c + side * off
-				var hit := _ray_named(p.x, p.z, c.y + 3.0, c.y - 3.0, "WayDecks")
-				deck_rays += 1
-				if hit.is_empty():
-					missed += 1
-				else:
-					deck_off = maxf(deck_off, absf(hit["position"].y - c.y))
-		if missed > 0:
-			deck_missed.append("%s from place %d: %d" % [w["name"], ways.seg_at[id], missed])
+	var deck_waits := 0.0
+	var no_slab := OS.get_cmdline_user_args().has("--ways-no-slab")      # (shows the verdict can fail: every deck's solid body taken away once its square is built)
+	for group: Array in groups:
+		city.extra_anchors.clear()
+		var cells: Dictionary = {}
+		for id in group:
+			for p: Vector3 in _deck_points(ways, id):
+				city.extra_anchors.append(Vector3(p.x, 0.0, p.z))
+			var a0: Vector3 = city.corner_pos(ways.seg_keys[id][0])
+			var b0: Vector3 = city.corner_pos(ways.seg_keys[id][1])
+			var across: Vector3 = Vector3(-(b0.z - a0.z), 0.0, b0.x - a0.x).normalized() * float(ways.list[ways.seg_way[id]]["width"]) * 0.5
+			for p: Vector3 in _deck_points(ways, id, 3.0):
+				for s: float in [-1.0, 0.0, 1.0]:
+					cells[city.cell_of(p + across * s)] = true      # (every square a ray of this deck comes down in, its edges' too)
+		city.refresh(false, false)
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < DECK_WAIT * 1000.0 and cells.keys().any(func(k): return city.in_map(k) and not city.is_loaded(k)):      # (a square off the map is never built: its rays are counted as not built)
+			await get_tree().create_timer(0.2).timeout
+		deck_waits = maxf(deck_waits, (Time.get_ticks_msec() - t0) / 1000.0)
+		await get_tree().physics_frame
+		await get_tree().physics_frame        # (bodies made this step are in the space the next)
+		if no_slab:
+			for k: Vector2i in cells:
+				var cell = city._have(k)
+				if cell != null and cell["root"] != null:
+					for d: Node in cell["root"].find_children("WayDecks", "", true, false):
+						d.get_parent().remove_child(d)
+						d.queue_free()
+			await get_tree().physics_frame
+		for id in group:
+			var w: Dictionary = ways.list[ways.seg_way[id]]
+			var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
+			var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
+			var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized()
+			var half: float = float(w["width"]) * 0.5
+			var steps := maxi(2, int(a.distance_to(b) / 3.0))
+			var missed := 0
+			var unbuilt := 0
+			for n in range(1, steps):
+				var c := a.lerp(b, float(n) / steps)
+				for off: float in [-half, 0.0, half]:
+					var p := c + side * off
+					if not city.is_loaded(city.cell_of(p)):
+						unbuilt += 1
+						continue
+					var hit := _ray_named(p.x, p.z, c.y + 3.0, c.y - 3.0, "WayDecks")
+					deck_rays += 1
+					if hit.is_empty():
+						missed += 1
+					else:
+						deck_off = maxf(deck_off, absf(hit["position"].y - c.y))
+			if missed > 0:
+				deck_missed.append("%s from place %d: %d" % [w["name"], ways.seg_at[id], missed])
+			if unbuilt > 0:
+				deck_unbuilt.append("%s from place %d: %d" % [w["name"], ways.seg_at[id], unbuilt])
+	print("WAYS decks: %d in %d groups (decks within %.0f m of a group's first), the longest wait for a group's squares %.1f s%s" % [deck_ids.size(), groups.size(), DECK_GROUP, deck_waits, "; --ways-no-slab: every deck's solid body taken away" if no_slab else ""])
 	var ground_rays := 0
 	var ground_missed := 0
 	var ground_off := 0.0
@@ -645,9 +691,10 @@ func _any_map(ways: RefCounted) -> void:
 					ground_off = absf(hit["position"].y - c.y)
 					ground_where = "%s at %s: %.2f against %.2f" % [w["name"], p.round(), hit["position"].y, c.y]
 	city.extra_anchors.clear()
-	_verdict("built", deck_missed.is_empty() and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
-		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, at most %.3f m from their height; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
-			deck_ids.size(), deck_rays, deck_missed.size(), (" (" + ", ".join(deck_missed.slice(0, 6)) + ")") if not deck_missed.is_empty() else "", deck_off,
+	_verdict("built", deck_missed.is_empty() and deck_unbuilt.is_empty() and deck_rays > 0 and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
+		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, %d with squares not built in %.0f s%s, at most %.3f m from their height; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
+			deck_ids.size(), deck_rays, deck_missed.size(), (" (" + ", ".join(deck_missed.slice(0, 6)) + ")") if not deck_missed.is_empty() else "",
+			deck_unbuilt.size(), DECK_WAIT, (" (" + ", ".join(deck_unbuilt.slice(0, 6)) + ")") if not deck_unbuilt.is_empty() else "", deck_off,
 			stretches_looked, ground_rays, edge_slips, ground_missed, (" (first at %s; what they met first: %s)" % [missed_where, missed_by]) if ground_missed > 0 else "", ground_off, ground_where if ground_where != "" else "none", Ways.LIFT])
 
 	# 8. The map draws every stretch.
@@ -820,6 +867,23 @@ func _settled(most: float) -> void:
 
 func _ray_from(x: float, z: float, top: float, bottom: float) -> Dictionary:
 	return city.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, top, z), Vector3(x, bottom, z)))
+
+
+## The middle of a deck stretch.
+func _deck_mid(ways: RefCounted, id: int) -> Vector3:
+	return (city.corner_pos(ways.seg_keys[id][0]) + city.corner_pos(ways.seg_keys[id][1])) * 0.5
+
+
+## Points along a deck stretch, no more than 50 m apart, its ends included: the squares
+## under them are the ones its rays need.
+func _deck_points(ways: RefCounted, id: int, apart: float = 50.0) -> Array:
+	var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
+	var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
+	var n := maxi(1, ceili(a.distance_to(b) / apart))
+	var out: Array = []
+	for i in n + 1:
+		out.append(a.lerp(b, float(i) / n))
+	return out
 
 
 ## A ray straight down that passes through whatever is not called `name` (a tree, a car)

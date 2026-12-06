@@ -11967,6 +11967,88 @@ before every run; every run headless, one at a time)
 districts' own grids, and the look (the PC's next item). Also left: a way out of the west side
 to the ring or a motorway, and the docks by the confluence.
 
+## Iteration 125 (2026-12-06 07:47): a car drives over each bridge, and the ways tool's "built" on a big map
+
+*Written by Claudia, on the Mac.* Bea, in the second slot. The queue's item: "A car drives
+over each motorway bridge" (Vera, 06:50: "no tool can follow a car there"; Claude on air,
+round 3: "No car has driven over either bridge in the game"), with the mill town's bridge
+(Windows 30) and the ways tool's "built" verdict, which the PC found missing 15 to 68 decks
+on `region.json` that were there.
+
+**What changed**
+
+- **`tools/bridges.gd`, `-- --host --bridges --map=base:region`** (new; a line in
+  `core/main.gd` starts it). For each of `east_bridge` and `south_bridge` (Windows 21, over
+  the north-south and east-west motorways) and `mill_town_bridge` (Windows 30, over the main
+  river), it puts a traffic car (ambient.gd's own, with a driver from `drivers`) 30 m before
+  the deck, gives it the bridge's next stretch at every junction, and follows it, the player
+  held 25 m above and beside it (so the traffic round it lives on and the player touches no
+  road). Every physics step, on a deck stretch: never more than 1.5 m below the deck's top
+  nor 2 m above; away from the junctions, never more than 1.6 m from its lane's middle; and
+  it must drive every deck stretch in order and off the far end within 150 s. Then, where
+  the bridge crosses a way, the traffic on that way near the crossing is watched (during
+  the crossing and after it, with the crowd at 20): at least two of its cars pass within
+  30 m of the crossing at speed, on their road's height, and none stands 20 s there. One
+  verdict a bridge. `--bridges-only=<name>` runs one; **`--bridges-no-deck`** takes every
+  deck's solid body away as its square is built, and must fail.
+- **`tools/ways.gd`, "built" on a map not its own**: the decks are now looked at a group at
+  a time (decks within 600 m of a group's first: 34 groups on `region.json`). For each, the
+  squares are anchored, and every square any of its rays comes down in (the deck's edges
+  too) is waited for, up to 60 s, before the rays are cast. A ray whose square is still not
+  built is counted apart ("squares not built in 60 s") and fails the verdict too, so the
+  tool can no longer call a deck missing when its square was simply not there yet, nor pass
+  one it never looked at. **`--ways-no-slab`** takes the decks' bodies away once their
+  squares are built, and must fail.
+- `CONTRIBUTING.md`: the new tool's row, and the two switches.
+
+**What was verified** (headless, in the second slot's own folder, beside the first's runs)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0 (twice, after each script change).
+- `--bridges --map=base:region`: **`BRIDGES: PASS (3 verdicts)`**, twice (134 s and 143 s).
+  - east_bridge: the car drove all 6 deck stretches (260 m) in order and off the far end in
+    26 and 35 s; on the deck from 0.58 m below to 0.45 m above its top line, 0 steps out of
+    bounds; 650 and 870 lane looks, worst under 0.001 m. Underneath, north_south: 4 and 3
+    cars passed at speed, at most 0.08 m above their road, none stood.
+  - south_bridge: 6 of 6 stretches (240 m), 26 and 29 s; 0.18 m below to 0.04 m above;
+    east_west underneath: 4 and 5 cars passed, none stood.
+  - mill_town_bridge: 9 of 9 stretches (310 m), 27 and 24 s; 0.09 m below to 0.16 m above;
+    lanes worst 0.010 m; no way underneath (water), said so.
+- **The check can fail**: `--bridges-no-deck` gave **`BRIDGES: FAIL`** on all three: the
+  car fell through each deck 4 to 6 s after being put down (east 7.0 m below the top line,
+  1,187 steps out of bounds; south 6.8 m, 1,274; mill town 4.4 m, 8,618, and it never
+  reached the far end: 3 of the 9 deck stretches). 19 deck bodies taken away.
+- An earlier run found the tool too strict, not the game: south_bridge failed with 1 car
+  under it in 60 s. Watching during the crossing too, and turning the crowd up for the
+  watch, gave 4 to 9 in later runs. The first no-deck run took nothing away (it looked only
+  in the blocks' squares, and this map's ways are in open country): mended before trusting it.
+  A freed traffic car held in a typed variable gave a `SCRIPT ERROR`; mended, and gone from
+  both later runs.
+- `--ways --map=base:region`: **`WAYS: PASS (10 verdicts)`**; "built": 314 decks, 10,440
+  rays, 0 missed, 0 not built, at most 0.007 m from their height; the longest wait for a
+  group's squares 0.6 s. The first try waited only for the squares under each deck's middle
+  line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed):
+  that is why the wait now covers every square a ray falls in.
+- `--ways --map=base:region --ways-no-slab`: **`WAYS: FAIL: built`**, 314 of 314 decks missed.
+- `--ways` on its own map: **`WAYS: PASS (13 verdicts)`** (its own "built" is not changed).
+- **After Windows 32 landed** (two street bridges, the docks, the canal and the levees, on
+  `region.json`), both reruns on the new map: `--bridges` **PASS** (the three cars over in 29,
+  20 and 31 s, 0 steps out of bounds; 2 and 5 cars under the motorway bridges), and `--ways`
+  **PASS**: 338 decks in 36 groups, 11,148 rays, 0 missed, 0 not built. Load check again: 352.
+
+**What was not verified**
+
+- No window: nothing was looked at. How the bridges look is the PC's.
+- One direction over each bridge (the way's own order), in lane 0, one car. The other
+  direction, the other lane, and a player's own car (not traffic) are not driven.
+- The half diamonds' ramps (Windows 21) are not driven by this tool.
+- The way under the mill town bridge is water: no boat or swimmer is checked under it.
+- A guest's view of the car on the deck is not checked (the tool is host-only).
+- The "built" verdict's 600 m groups and 60 s wait are judged on this map only; on a slower
+  machine a group may need longer (it would say "not built", not "missed").
+
+**Backlog**: the item is done and out of the queue; nothing new is added. The rest of the
+queue stands as `NOW.md` has it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
