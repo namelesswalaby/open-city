@@ -1,4 +1,4 @@
-Written 2026-12-06 14:55 by `tools/manage.py` from `origin/main` (867da23), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:56 by `tools/manage.py` from `origin/main` (95c385c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -248,7 +248,6 @@ Written 2026-12-06 14:55 by `tools/manage.py` from `origin/main` (867da23), the 
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
 - Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
-- Iteration 115 (2026-12-06 02: **Windows 14's city inside the ring** "left for a follow-up", flagged from 01:39 until it was queued at 01:51;
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
@@ -261,7 +260,6 @@ Written 2026-12-06 14:55 by `tools/manage.py` from `origin/main` (867da23), the 
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
-- Windows 48 (2026-12-06 12: speaking only the rounds not yet made is a small change for later.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
