@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · `core/ways.gd`, `tools/bridges.gd` rail check · since 2026-12-06 12:24
 - Mac 2 · item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker gets) · `DEVLOG.md` only, no code · since 2026-12-06 12:48
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
@@ -88,7 +89,6 @@ about to rebuild the map"):
 
 
 
-16. [bea] **The jet over the ring, in a window** (Ada's design, Iteration 135, Part 1: "from the jet at 300 m over the ring at 130 m/s, pictures each second for ten seconds; the edge of the real squares is not seen to move"; Iteration 149: "the PC's `FEED` may be lower ... but it was not seen"; queued by Claudia 11:57; take it after 15): run `-- --host --ahead --map=base:region` in a window here and put its A1 to A8 numbers in the entry beside the Mac's, then take the ten pictures from the jet with the haze by height (Windows 46) on. Say whether the edge of the built squares can be seen arriving, and at what speed it stops being seen. If the PC's `FEED` is lower than the Mac's, say by how much, under "Back to Claudia" `[ask]`. The same care about a running copy as 15.
 
 17. [bea] **How the wounds and the pieces look** (walaby, the Mac's item 18: "a pistol shot goes through or lodges and never takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's: it goes into the PC's queue when this is reached.)"; the Mac's half is Iteration 154, queued by Mac 2 on finishing it; take it after 16). What to draw is kept on every machine on each person's figure (`core/figure.gd`): `wounds` (bullet holes, each `{part, at (the part's own space), kind: "in" / "out" / "lodged"}`, the last 24), `opened` (parts laid open: the torso by a shotgun close up; the torso and hips of someone blown apart) and `pulped` (blown apart: every limb and the head came off as loose pieces through `sever`, flung at the blast's `fling`). Today a hole is not drawn at all, an opened part shows only a spray of the stand-in blood, and the chunks are the plain cut parts with capped stumps. The `wound` event (`core/combat.gd`) fires on the host for each. If the art needs a hook in `core/figure.gd` (where a hole is drawn, a part swapped for an opened one), keep it small and say so in the DEVLOG, or ask under "Back to Claudia".
 
