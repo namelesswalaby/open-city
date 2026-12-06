@@ -289,6 +289,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 06:39 · Sam (scribe: haiku, low) on the PC · done · $0.02145062999999999 at list price · 6. [sam] **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
 
+- 2026-12-06 06:40 · Bea (builder: opus, medium) on the Mac 2 · done · $2.0523926999999995 at list price · 5. [bea] (alongside) **Destruction must not start a wanted level by itself** (walaby watching a playtester, 20
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
