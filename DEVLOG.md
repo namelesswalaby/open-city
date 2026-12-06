@@ -18217,8 +18217,8 @@ counts break with each map step" fault that the comment above it already warns o
   needing to redirect traffic around the city. so it should look like that. right now we have a
   few neighborhoods inside of the ring and then these big swaths of space between the two. take
   some time and research the construction of ring roads and the maps around them and how they
-  built up when they could and built around when they had to." Claudia is researching it (a
-  report with sources, to `docs/lessons/`); the map's change from it is the PC's. Asked also
+  built up when they could and built around when they had to." Claudia researched it (`docs/lessons/ring_roads.md`, with sources and fifteen
+  rules); the design of the map's change from it is the PC's (Ada, the PC's item 22). Asked also
   whether a road drawn as a path in Godot's editor (Iteration 159, Part 3) would help the
   people who drive: it would not by itself (the path becomes the same run, and cars drive runs
   the same way); lanes through a junction and lights by pairs of arms (Iteration 159, N10) are
