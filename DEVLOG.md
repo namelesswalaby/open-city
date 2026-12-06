@@ -16998,6 +16998,393 @@ the first time it is needed (`Mods.model`, 49 to 78 ms the first time). Question
 none new. The margin is set so that the jet is not slowed (his word), at the cost of more frames
 just over 12 ms.
 
+## Iteration 159 (2026-12-06 13:00): one road network: the advice weighed, the junction as a node, the streets as ways (a design; nothing built)
+
+*Written by Claudia, on the Mac (Mac 2, Ada, the architect).* A design; nothing built, no
+code or data changed but the version. Queue item 27. The items that build it are listed at
+the end, in order, each with its machine: Claudia's to queue.
+
+walaby, 2026-12-06, passing on a programmer friend's advice: build "a network system for
+building roads like games like cities skylines has. Then use that network system to
+construct the roads. Even if roads arent editable in game it still lets the map maker make
+roads much faster and then you can have pathfinding built into the network instead of
+placing it on top of the assets after"; "you can also get it to generate procedural
+intersections instead of having to make an intersection asset for each possible
+intersection". With it, his photo of an avenue crossing at v0.154.
+
+### The advice against what is here
+
+| The advice | In already | Not in |
+|---|---|---|
+| A network the roads are built from | The ways (Iteration 113): a run of places with lanes, median, speed, rank and kind; the game makes the surface, kerbs, paint, barriers and lamps from the kind's look. `region.json` has 133 ways, 4,953 stretches. | **The town's streets are not in it.** 1,662 stretches at 910 corners are implied by the blocks, painted on the blocks' ground by the ground shader, with no kerb that has a height; their lamps are the blocks', their lights the city's. Two road systems. |
+| Routes built into the network, not laid on the models after | In, for cars: `city.roads` is one graph of junctions, streets and ways alike. Traffic, `city.route()` and police cars drive it. Nothing is placed by hand after a road is drawn. | **Lanes through a junction** are not in it: traffic works out each turn as it drives (`ambient.gd`), which is where a six-arm corner goes wrong (item 21). **People have no network**: they walk a ring round each block. |
+| Junctions made by rule, not one model for each | No junction model exists anywhere. A junction is made wherever runs share a place. | **Made by taking away, not by building.** Each arm is drawn to the middle and cut where it lies in another's lanes (Iteration 153). Nothing owns the junction's ground. |
+| The map maker works faster | The run is the tool: `tools/make_region.py` writes curves, arcs and bends as runs. | Nothing is drawn by hand in Godot's editor (Part 3). |
+
+So the friend is right about the aim, and about a third of it is still to do. It is not a new
+system: it is the ways, finished.
+
+**The photo, fault by fault.** Every one is the same fault: three owners stand and paint
+things at one corner, and none knows the others.
+
+| In the photo | Who made it | Why |
+|---|---|---|
+| Lamps in the road | the block's ring of lamps (`core/city.gd`) | it knows the squares' streets only, not the avenue across its corner (J6, not built) |
+| A light's post on the road | `signal_posts` (`core/city.gd`) | placed from `STOP_LINE_AT` and a half width, then walked back a metre at a time until clear of other *lanes* (`_in_other_road`): a search, and it does not know where a pavement is |
+| Crossings in pieces | the ground shader | the street's crossing is paint square to the grid; the avenue's strip lies over part of it. Ways draw no crossings yet |
+| Pale wedges at the corners | nobody | each pavement is cut where it meets the other road; the piece between is nobody's (J3's fill, not built) |
+| Two surfaces with seams | both ways | both strips run to the middle (J2, not built) |
+
+Why the lamps lean is item 12's to measure. One likely cause is in rule N9 below.
+
+### Part 1. The junction as a node
+
+This takes Iteration 135's junction rule (J1 to J8) and turns it round: J1 stays the law the
+finder measures, but the shape is **built from the arms**, so the cut has nothing left to cut
+at a junction.
+
+**N1. One record, one owner.** A new script, `core/junctions.gd` (the Mac's), makes one
+record for every place with three arms or more. It is made from the map alone (no chance, no
+order of loading), so every machine makes the same one. Everything at a junction is drawn,
+made solid and stood from that record. **Inside a junction's ground nothing else draws or
+stands anything**: not an arm's stretch, not a block, not the city's lights.
+
+**N2. The arms**, in order round the place by bearing. Each: the junction at its far end; its
+direction out (along its first stretch, and on through its way's bends where the junction is
+longer than that stretch, as `_cut_from()` does); `paved`, `outer`, the kerb's width and
+height; kind, rank, whether traffic comes in along it; its median; its look's
+`corner_radius` and `crossings`. A street of the squares is an arm like any other: `paved`
+7.0, `outer` 11.0, kerb height 0 until Part 2.
+
+**N3. Through, or a meeting.** Two arms of one way that carry on (150 degrees or more apart)
+and have the right of way over every other arm (`city.right_of_way()`), at a junction
+without lights, are a **through road**. Everything else is a **meeting**.
+- At a meeting the junction owns all the ground between the arms' joins (N5).
+- A through road is not cut. Its own stretches draw its carriageway straight through, with
+  its lines, its median and the median's things. The junction owns what lies outside the
+  through road's `paved` on each side where an arm joins: the mouth's surface, the corners,
+  the pavements. It tells the through road the **gap** on that side (from the first tangent
+  point to the last, along the through road's line): there the road leaves out its kerb,
+  pavement, edge things and edge line. A gap is worked out, not searched for.
+- (The sum below, done for a slip leaving a motorway at 10 degrees as if it were a meeting,
+  gives a junction 100 m long that would have to draw the motorway's barriers and lamps
+  again. That is why the through road keeps its own.)
+
+**N4. The corner** between two neighbouring arms `i` and `j`, an angle `a` apart.
+- 150 degrees or more: no corner. The edge carries on, mitred, as now.
+- Otherwise the **corner point** is J3's: `d_i = (paved_j + paved_i cos a) / sin a` along
+  arm `i`, and the same with `i` and `j` changed over along arm `j`.
+- **The radius** `r` is the lesser of the two arms' `corner_radius`, and never more than
+  `TANGENT_MOST x tan(a / 2)`, with `TANGENT_MOST` 6.0 m. The kerb leaves each arm's edge
+  at its **tangent point**, `t = r / tan(a / 2)` further out than the corner point, and runs
+  round an arc of radius `r` to the other arm's tangent point. (At 90 degrees `t = r`. The
+  limit keeps a sharp corner's curve short: at 45 degrees a look's 4.0 m becomes 2.49 m.)
+- The pavement's **back corner** is J3's sum with `outer` in place of `paved`, and sharp: it
+  is where two lots meet.
+
+**N5. The mouth, the join.** An arm's **mouth** is the nearest distance along it at which a
+line square across it, edge to edge, is clear of every other arm's lanes and is outside both
+its tangent points: the greater of `ways.mouth()` (Iteration 153) and `d + t` on each side.
+The junction's ground ends on that arm at its **join**: `mouth + 5.0`, or its furthest back
+corner if that is further; square across the arm from back edge to back edge. (5.0 holds
+J5's numbers: the crossing 0.7 to 3.3 m outside the mouth, the line a lane waits at 4.3 to
+4.75.) **An arm's stretch is drawn from one join to the other and never nearer a place.**
+The stretch and the junction take the join's two end points from one function, so they meet
+with no gap and no overlap.
+
+**N6. The surface is one piece.** Its outline goes arm by arm: across the arm at its join,
+along its edge to the tangent point, round the arc, along the next arm's edge to its join.
+One mesh, drawn once, in the surface colour of the arm of highest rank, following the land
+in rings no more than 4 m apart as a strip does (on a deck: the slope of the arm of highest
+rank). So paving never lies on paving (J2), because nothing else is drawn there.
+
+**N7. Kerbs and pavements, corner by corner.** One line for each corner: from one arm's join
+along its edge, round the arc, to the next arm's join. The kerb stone and the pavement behind
+it, out to the back edges and the back corner, are drawn from that line, and **their solid
+is made from the same line** (J8). So a corner is filled by construction, and a kerb at a
+junction has no end: it runs from join to join.
+- Where only one of the two arms has a kerb (an avenue meeting a country road), its kerb and
+  pavement end at its own join with J4's drop, and the corner is the paving's edge, rounded
+  the same.
+- Where the two kerbs differ in height or the pavements in width, they change evenly round
+  the arc.
+- On a side that carries on (150 degrees or more), the kerb and pavement carry on along the
+  edge, the junction's to draw.
+
+**N8. Paint.** An arm's lines and median end at its join. Inside, the junction paints, for
+each arm that is not part of a through road:
+- the line a lane waits at, across the lanes that come in (traffic keeps right), 4.3 to 4.75 m
+  outside the mouth: solid or broken as `city.line_at()` says, nothing where it says nothing;
+- the crossing, 0.7 to 3.3 m outside the mouth, **square across the arm, kerb to kerb**, if
+  the arm's look has `crossings` and both corners beside it have a pavement. The kerb is
+  dropped to 0.02 m for the crossing's width, over 1.5 m each side;
+- nothing else. A through road's edge line is left out across the gap (N3). A median carries
+  through only where no arm's traffic may cross it (Iteration 150); otherwise it ends at
+  the mouths.
+The look's own numbers are used (`crossings` in `ways_look.json`, Windows 43): these are
+their defaults.
+
+**N9. Slots: where things stand, and who keeps out.** The record lists places, and only the
+junction stands things on them:
+- `signal`, one for each arm traffic comes in along, if the junction has lights: on the
+  driver's own side, level with the middle of the waiting line (`mouth + 4.5`), 0.65 m behind
+  the kerb's face (the blocks' `KERB_LINE`); where that side has no pavement, 1.0 m outside
+  `paved`. It faces the traffic it is for.
+- `lamp`, one for each corner that has a pavement: on the line that halves the corner, 0.65 m
+  behind the arc. The model is the higher arm's look's.
+- `sign`: a place kept 1.5 m outside the waiting line, 0.65 m behind the kerb. Nothing stands
+  there yet.
+- **A thing in a slot is upright**: turned about the vertical only, never tipped to the
+  ground's slope.
+- **Its height is the top of what it stands on.** `city.ground()` is to give the pavement's
+  top where a place lies on a way's or a junction's pavement (`ways.top_at()`). Today a thing
+  stood on an avenue's pavement is stood at the land's height, 0.15 m inside the pavement's
+  solid. If the lamps in the photo are bodies, that alone would push them over: item 12
+  measures it.
+- **Keep out.** `junctions.ground_of(place)` says which junction owns a place. The blocks'
+  lamps, street mix, hedges, fences and scattered trees, and a way's own things along a
+  stretch, stand nothing within a junction's ground and 0.5 m more. Between junctions J6
+  holds as written (a way's `outer + 0.5`).
+
+**N10. What traffic and feet read.**
+- `wait_at(junction, arm)`: `mouth + 4.5`. `inside(junction, place)`: within the surface's
+  outline. These take the place of the sums in `ambient.gd` (`_sizes`) and of
+  `STOP_LINE_AT`.
+- `turns(junction)`, later: for each arm in and arm out, one path from the lane's middle at
+  the waiting line to the lane's middle at the other mouth, and which pairs of paths cross.
+  This is "lanes in the network". It waits for item 21's findings.
+- `crossings(junction)` and each corner's walking point, later: with a line along each
+  stretch's pavement they are a network for feet (People, stage two).
+
+**N11. What the map may not do** (the PC's `tools/check_ways.py`, after it is measured): two
+junctions nearer each other along a way than their two joins and 4 m (their grounds would
+overlap). J7's two refusals stay.
+
+**The photo's faults after this**
+
+| Fault | Cannot arise because |
+|---|---|
+| Lamps in the road | nothing but the junction stands anything in its ground (N9); a slot is behind a kerb by construction |
+| A post on the road | the same; a `signal` slot is 0.65 m behind the kerb's face, not a search |
+| Crossings in pieces, off square | one crossing an arm, laid across that arm at its mouth (N8); the shader's is under the junction's one surface, and goes with Part 2 |
+| Pale wedges | the corner's pavement is one piece from join to join (N7) |
+| Surfaces on each other | arms end at their joins; the junction's surface is one mesh (N5, N6) |
+
+**Checks for Part 1** (each shown to fail once)
+
+- **A tool of its own, `tools/junction_shape.gd`** (`-- --host --jshape`, ending
+  `JSHAPE: PASS` or `FAIL`), on stub maps, reading the record only:
+  1. *the sums*: for the seven junctions in the table under "Verified", every mouth, tangent
+     and back corner within 0.01 m of those numbers. They were worked out by a script apart
+     from the game. Fails with `corner_radius` ignored.
+  2. *the mouth by brute force*: no point of any join's line lies in another arm's lanes,
+     walked every 0.05 m (as verdict 15 of `--ways` does). Fails with `--jshape-break-mouth`.
+  3. *the outline goes round once*: seen from the place, no edge of the surface's outline
+     turns back, and its triangles' area is the outline's area to 0.1 m2.
+  4. *the arc is true*: both tangent points are `r` from the arc's centre to 1 mm.
+  5. *a slot is on a pavement or a verge*: no slot within 0.3 m of any arm's lanes or of the
+     surface; every slot's up is exactly up. Fails with a slot moved 1 m towards the road.
+  6. *the same on every machine*: the record's numbers, hashed, are equal on a host and a
+     guest (the two-copy test prints both).
+  7. *through or meeting*: a slip onto a motorway and a side road onto a main road are
+     through; four streets with lights, a six-arm corner and the circle's arms are meetings.
+  8. *on the real map*: on `region.json`, every junction makes a record with no fault, and
+     the count of pairs of junctions whose grounds overlap is printed (N11's measure).
+- **`--tighten`** (the finder), once it is drawn: the counts item 12 adds (lamps and posts
+  in a carriageway, crossings off square, paving on paving) are all 0 on `region.json`, with
+  kerb and line still 0. A new count, **corner gaps**: at each corner, points every 0.5 m
+  between the arc and the back edges must lie on a drawn pavement piece. Fails with the
+  corner pieces switched off.
+- **The join**: for every arm of every built junction, the stretch's two end points and the
+  junction's are the same to 1 mm. Fails with the stretch drawn 0.1 m short.
+- **`--kerbs`**: 0 kerb shapes with a top corner in a carriageway, as now; and a car driven
+  round each corner of the stub's junctions at 10 m/s, 1 m inside the kerb, never rises more
+  than 0.05 m (135's check, still owed).
+- **Traffic**: a waiting car's front is 3.5 to 5.5 m outside the mouth and none stands inside
+  the surface (135's check, still owed); `--junctions`, `--traffic`, `--waytraffic` pass.
+- **A look, on the PC**: Windows 49's pictures (`qc_j*`), again.
+
+### Part 2. The squares' streets become ways
+
+**Yes, in the game; not in the map file.**
+
+- **S1. The map's form does not change.** A block still brings its streets; `roads` and
+  `main_roads` still mean what they mean. That rule is worth keeping: a modder puts down a
+  block and has streets. `tools/make_map.py` and `tools/make_region.py` change nothing.
+- **S2. When the map is read, the streets are handed to `core/ways.gd` as ways** of kind
+  `street` (`main_street` for a main road, which has the double line): each straight run of
+  stretches of one rank and speed is one way, its places the corners, its keys the corners'
+  own. `city.roads` is the same graph as before, to the last entry.
+- **S3. The `street` look** (the PC's `ways_look.json`): `lanes` 2, `shoulder` 3.5 (where
+  cars park), a kerb 0.3 wide and 0.15 high, `pavement` 3.7. That is `paved` 7.0 and `outer`
+  11.0: today's painted widths, to the centimetre.
+- **S4. The land does not change.** A street way does not shape the land: the city's own
+  law (a junction flat, a street level from kerb to kerb, eased at its ends) has shaped it
+  already. So every height in the town stays where it is.
+- **S5. `is_way()` is asked 15 times** (9 in `core/city.gd`, 5 in `ambient.gd`, 1 in
+  `core/far_crowd.gd`) and each time means "not a street of the squares". A new
+  `city.is_street(a, b)` answers that. On the day of the change each of the 15 becomes
+  `not is_street`, so nothing behaves differently; each is then looked at alone.
+- **S6. The ground shader's street paint goes last**, when the strips have been judged.
+
+**What it costs**
+
+| | Day one | Later |
+|---|---|---|
+| Traffic | Nothing: the same graph, and a car still drives 3.5 m right of the middle (`_lane_off` asks `is_street`). With radius 0 a street corner's waiting line is at 11.5 m, against today's 11.6. | A radius of 4 m moves the line out to 15.5 m. Lights are phased north-south and east-west, which only a grid can be: phases by pairs of arms is its own item, with `turns` (N10). A street as two lanes each way, which the bar has and we do not, is its own item too. |
+| People | The ring they walk (41 m from a block's middle) is on the pavement, now 0.15 m higher and solid: they stand on it. | The foot network (N10), with stage two. |
+| Police | Cars: the same routes. On foot: a 0.15 m step at every kerb in town. Avenues have had it since Iteration 136; a check is owed that a person and an officer walk up one. | |
+| The map file | Nothing (S1). | |
+| Blocks | Things on a pavement stand 0.15 m higher (N9's `ground()`). A block's paint within 7 m of the squares' line would be under the strip: the finder lists any. Block scenes (four today) need a look for things drawn on their own pavement. | |
+| The loader, bodies | The cost that could hurt. 1,662 more stretches with two solid kerbs each. Kerb shapes go into a square's one `WayThings` body, so bodies do not rise; shapes do. Item 25 is counting bodies now. | A kerb's solid is one shape a station; a straight street on an even slope needs far fewer than one every 4 m. Stations in a straight line to 0.02 m become one shape. |
+| Far view, map | 1,662 more stretches in the far ribbon and on the map; `far_crowd.gd`'s one question. | |
+
+**Steps**, each leaving the game playable:
+
+1. *Behind a switch* (`"streets_as_ways": true` in a map, `--streets-as-ways` for tools), on
+   the tools' stub maps and `city.json`. Measure before anything is turned on for players.
+2. *Turned on for `region.json` and `city.json`*, when step 1's numbers hold and the PC has
+   judged it in a window.
+3. *The shader's street paint, `STOP_LINE_AT`, `signal_posts` and the blocks' corner lamps
+   taken out*; the 15 `is_street` questions retired one by one.
+
+**Checks for Part 2**
+
+- *The same graph*: for every junction, the set of junctions it joins is equal with the
+  switch on and off. Fails if a street way is left out.
+- *The same land*: `city.height()` at 10,000 places in the town differs by 0.000 m. It is not
+  known whether the land between 7 and 11 m from the line is level across; step 1 measures
+  it. If it is not, to 0.03 m, the pavement's back edge takes the land's height there.
+- *The same widths*: `paved_of()` 7.0 and `outside` 11.0 for a street.
+- *Traffic*: `--traffic`, `--junctions`, `--waytraffic` pass on and off; the count of cars
+  through in `--traffic` within its run-to-run spread (three runs each).
+- *Bodies and shapes*: `--bodies` with the switch on: bodies a block no higher than off;
+  shapes a block printed, and under a number item 25's builder sets.
+- *The loader*: `--ahead` with the switch on: AHEAD's count of 80 holds, and the slowest
+  frame is no worse than off by more than 2 ms.
+- *A kerb everywhere*: a car driven at a street's kerb at 3 m/s is turned away and at 15 m/s
+  rides up (as `--kerbs` does on an avenue); a person walks up one.
+- *What a guest sees*: the two-copy test with the switch on.
+- `--tighten` on both maps: every count 0.
+
+### Part 3. What a map maker gets
+
+- **The run stays the tool.** A script writes 4,953 stretches faster than a hand draws them,
+  and `tools/make_region.py` already has curves, arcs, bends and meetings.
+- **Junctions cost the map maker nothing**: give two runs the same place. After Part 1 that
+  is true of how they look too.
+- **In Godot's own editor, one thing is worth having, and it is small**: a way drawn as a
+  `Path3D`. Within the rule that the world is real Godot scenes, as a block is: a map may
+  have a scene of roads (`mods/<mod>/maps/<map>_roads.tscn`), each way one `Path3D` whose
+  script (`@tool`, like `core/blocks/block.gd`) carries `kind`, `lanes`, `median`, `speed`,
+  `rank`, `one_way` and `closed` in the inspector. The game reads each curve into a run (a
+  place wherever the curve has bent 20 degrees or gone 150 m, never nearer than 20 m: the
+  ways' own limits) and everything after is as now. A point at height 0 lies on the land; any
+  other height is the road's own (a deck). In the editor the script draws the strip with
+  `core/ways.gd`'s own code, flat, so the map maker sees the road and where two paths share
+  a place. A scene's ways are added to the file's list; nothing is written back.
+- It is not needed for the map we have, which the PC writes by script. It is for the modder
+  who "can just use godot". So it is last in the order, and a question for walaby below.
+
+### Against the bar
+
+| | The best PS2-era crime sandbox | Open City today | After this |
+|---|---|---|---|
+| Roads and routes | models made by hand, route points laid over them after (the friend's warning, and the cause of that era's cars driving into things) | one source for both | the same |
+| A junction's ground | one modelled surface, rounded raised kerbs, pavement round every corner | **below**: the photo | at the bar by construction; texture is the PC's |
+| Kerbs in town | raised everywhere | **below**: paint on 1,662 stretches, raised on 125 | at the bar |
+| Crossings, waiting lines | in the texture, square to the road | **below** where a way meets streets | at the bar |
+| Lights, lamps | on the pavement's corner | **below**: in the road | at the bar |
+| Lanes | two or three each way, cars change lane | **below**: streets have one line each way; turns are worked out, not given | `turns` gets there for junctions; two lanes a street is its own item |
+| People crossing | at crossings, by the lights | **below**: they walk round one block | the foot network makes it possible; stage two builds it |
+| Bends | short straight pieces | the same (20 degrees at most a place) | the same |
+
+**What changed**
+
+- `DEVLOG.md`: this design, two questions for walaby, and his direction already quoted
+  (12:46). `project.godot`: the version, 0.159. `NOW.md`: item 27 out; a note to Claudia.
+
+**Verified**
+
+- **The sums of N4 and N5, by a script apart from the game** (in the scratchpad, not
+  committed): arms given as bearing, `paved`, `outer` and radius; the mouth also found by
+  brute force, walking each arm inwards every 0.02 m; the outline built and checked to go
+  round once, and each arc's far tangent point to lie `r` from its centre.
+
+  | Junction (as a meeting) | Corner point | Radius used | Tangent | Mouth | Waits at | Join | Outline |
+  |---|---|---|---|---|---|---|---|
+  | four streets (7.0, 11.0), radius 0 | 7.00 | 0 | 0 | 7.00 | 11.50 | 12.00 | 196.0 m2 |
+  | four streets, radius 4 | 7.00 | 4.00 | 4.00 | 11.00 | 15.50 | 16.00 | 434.2 m2 |
+  | a street ends on a street, radius 4 | 7.00 | 4.00 | 4.00 | 11.00 | 15.50 | 16.00 | 371.1 m2 |
+  | two avenues (4.0, 8.0) at 90, radius 4 | 4.00 | 4.00 | 4.00 | 8.00 | 12.50 | 13.00 | 206.2 m2 |
+  | two avenues at 60, radius 4: the sharp corners | 6.93 | 3.46 | 6.00 | 12.93 | 17.43 | 17.93 | 358.3 m2 |
+  | the same: the wide corners (120) | 2.31 | 4.00 | 2.31 | | | | |
+  | six arms: four streets, an avenue through at 45, radius 4: a street | 12.66 | 2.49 | 6.00 | 18.66 | 23.16 | 23.66 | 1,014.7 m2 |
+  | the same: the avenue | 13.90 | 2.49 | 6.00 | 19.90 | 24.40 | 24.90 | |
+  | a slip (3.25) leaves a motorway (13.5) at 10, radius 0 | 95.28 / 96.18 | 0 | 0 | 95.28 / 96.18 | | 100.28 / 101.18 | 2,706.4 m2 |
+
+  Every outline went round once. The avenue's 13.90 at the six-arm corner is the number
+  Iteration 153 measured in the game for an avenue coming to a corner of the squares between
+  two streets, with no radius: the same sum. The back corner at
+  the six-arm corner is 22.31 m along a street and 23.56 along the avenue: inside the join,
+  as N5 asks. The last row is why N3 has a through road.
+- **Counts from `region.json`** (a script reading the file): 755 blocks, all wanting streets;
+  1,659 street stretches from block sides and 3 more from `main_roads`, at 910 corners (634
+  of four arms, 236 of three, 40 of two); 133 ways with 4,953 stretches (country 3,826,
+  motorway 617, ramp 383, avenue 125); 36 corners of the squares where a way meets a street.
+- **Read in the code, not run**: `is_way` asked 15 times; `_lane_off` gives a street 3.5 m
+  and a two-lane way 1.75; ways draw no crossings (`core/ways.gd` has none); the street's
+  kerb is a colour in the ground shader; `signal_posts` is placed by `_in_other_road`'s walk.
+
+**Not verified**
+
+- Nothing was run in the game: no load check was needed for a version line, and none was
+  made. The design's own checks do not exist until the first item builds them.
+- **Whether the lamps lean because they are stood inside the pavement's solid** (N9): a
+  guess from the code, for item 12 to measure.
+- **Whether the land between 7 and 11 m from a street's line is level across** (Part 2, the
+  same land): not read to the end.
+- **How many junctions' grounds would overlap on `region.json`** (N11): the first item
+  prints it. With joins of 16 to 25 m a ramp that ends near a corner may be too near.
+- **The cost of 1,662 street stretches to the loader and to shapes**: not measured; step 1
+  of Part 2 is there to measure it before anything is turned on.
+- **The four block scenes** were not opened.
+- The radius numbers (4.0 m, the 6.0 m limit) are a start: a look is judged on the PC.
+- Through roads were not put through the script: N3's gap is a design, with check 7 and the
+  join check to hold it.
+
+**Backlog**: item 27 leaves the Mac's queue. **To queue, in this order:**
+
+1. **Mac, `[bea high]`: the junction's record** (`core/junctions.gd`, N1 to N5, N9's places,
+   N10's `wait_at` and `inside`) and `--jshape` with its eight checks. Nothing drawn
+   differently. It prints N11's count.
+2. **Mac, `[bea]`: drawn from the record** (N3's gap, N5's joins, N6, N7 and the kerbs'
+   solid), with every look's radius still 0. The finder's corner gaps and paving on paving go
+   to 0.
+3. **Mac, `[bea]`: paint and slots** (N8, N9): crossings and waiting lines on ways, lights
+   and corner lamps from slots, the keep-out, `ground()` on a pavement's top. The finder's
+   lamps, posts and crossings go to 0.
+4. **PC: the radius and the judging**: `corner_radius` for each kind in `ways_look.json`
+   (a start: avenue 4, country 6, ramp and motorway 0), and `qc_j*` again. After 2.
+5. **Mac, `[vera]`**: 1 to 3 checked.
+6. **PC: the `street` and `main_street` looks** (S3) in `ways_look.json`, in the colours the
+   ground shader uses now.
+7. **Mac, `[bea high]`: streets as ways behind the switch** (Part 2, step 1), with its
+   measures. After 3 and 6, and after item 25 (bodies).
+8. **PC: the town with the switch on, in a window**; the four block scenes looked at.
+9. **Mac, `[bea]`: the switch on for both maps** (step 2), then the shader's street paint
+   and the old lights' places out (step 3).
+10. **Mac, `[bea high]`: `turns`, and lights phased by pairs of arms** (N10). After item 21.
+11. **Mac, `[bea]`: the foot network** (N10), with People, stage two (held).
+12. **Mac, `[bea]`: a scene of roads** (Part 3), if walaby says yes.
+
+**Item 12 in the Mac's queue (the junction surface) meets items 1 to 3 here.** It was
+written before this design and builds J2, the corner fill and the crossings by cutting. What
+is worth keeping of it either way: why the lamps lean, J6 for the blocks' things between
+junctions, and the finder's new counts, which are the measure items 2 and 3 are held to.
+The surface, the corner fill and the crossings are better built once, from the record.
+Claudia's to decide; a note is under "Back to Claudia".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -17610,6 +17997,17 @@ just over 12 ms.
   built from their arms) goes to Ada (Mac item 27).
 
 ## Questions for walaby
+- **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
+  entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
+  it, a slow one is turned away); the town's streets have a painted one. When the streets
+  become ways they get the same kerb, on all 1,662 stretches. You will feel it driving and on
+  the board. Default: yes, measured behind a switch first, and turned on when the PC has
+  judged it in a window.
+- **Roads drawn in Godot's editor** (the same entry, Part 3). The map we have is written by a
+  script and stays so. For somebody making a map by hand, a road could be a path drawn in a
+  Godot scene, with its lanes and kind in the inspector, read by the game as a run. One
+  builder's item. Default: queued last, after the junctions and the streets; say if you
+  want it sooner or not at all.
 - **Skateboarding: three things that are yours to say** (Iteration 147, 2026-12-06 11:24; the design is
   that entry). (1) Steering: the board leans with A and D (the left stick) and the mouse looks
   around, as in a car; the other way is a board that goes where the view points. (2) A bail
