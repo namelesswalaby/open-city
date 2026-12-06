@@ -1,4 +1,4 @@
-Written 2026-12-06 15:23 by `tools/manage.py` from `origin/main` (51d00a9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:24 by `tools/manage.py` from `origin/main` (052070b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -52,13 +52,13 @@ Written 2026-12-06 15:23 by `tools/manage.py` from `origin/main` (51d00a9), the 
 - **Mac** · Vera · Check Iteration 178 (2026-12-06 15: 13): single player: play alone, with no network and no · since 15:23
 - **Mac 2** · Bea · fewer solid bodies a block (static solid things merged per block) · since 14:49
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · the city's story, step 4: the Mac's answers to Windows 57 Part 7 (a sunk way's trench, a block ... · since 15:23
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · since 15:07
 - **PC** · Bea · the main menu dressed like a late-nineties desktop (a Theme from a data file) · since 15:15
 - **PC 2** · Bea · walaby cannot play ("1 of 97 files could not be written", the host's port) · since 15:09
 
-**Next for the Mac:** [vera] Check Iteration 178 (2026-12-06 15: 13): single player: play alone, with  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
+**Next for the Mac:** [vera] Check Iteration 179 (2026-12-06 15: 22): the kept city, step 1: the measu · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
 **Next for the PC:** [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] The main menu, dressed like a desktop of the late nineties (walaby, 2026-1 · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -74,11 +74,12 @@ Written 2026-12-06 15:23 by `tools/manage.py` from `origin/main` (51d00a9), the 
 
 ## In hand
 
-- Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
+- Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24 (1 h)
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per bl · since 14:49
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from wa · since 15:07
 - PC · item 31: the main menu dressed like a late-nineties desktop (a Theme f · since 15:17
 - PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the · since 15:11
+- Mac 4 · item 46: the city's story, step 4: the Mac's answers to Windows 57 Par · since 15:23
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
