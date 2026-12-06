@@ -1,17 +1,17 @@
-Written 2026-12-06 10:55 by `tools/manage.py` from `origin/main` (1a19dc2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:56 by `tools/manage.py` from `origin/main` (2cb79b3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
-- **Mac 2**: item 12: teleport into a building with no interior, and its outside wall (since 10:46)
 - **Mac**: item 13: lights at a six-arm corner (since 10:53)
 - **Mac 4**: item 15: a handbrake for drifting (since 10:52)
 - **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
+- **Mac 2**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 10:53: running Vera (verifier: opus, medium) on item 12 ([vera] **Check Windows 43 (2026-12-06 10: 51): the junction rule's map) since 10:53
 
-**Next for the Mac:** [vera] Check Iteration 142 (2026-12-06 10: 52): ways drawn in their look's colou · [vera] Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th
+**Next for the Mac:** [vera] (alongside) Check Iteration 142 (2026-12-06 10: 52): ways drawn in their  · [vera] (alongside) Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
 **Next for the PC:** [vera] Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7),  · [bea] (alongside) A script walaby runs himself, for the study's five numbers (wa · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
@@ -23,13 +23,13 @@ Written 2026-12-06 10:55 by `tools/manage.py` from `origin/main` (1a19dc2), the 
 ## In hand
 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
-- Mac 2 · item 12: teleport into a building with no interior, and its outside wa · since 10:46
 - Mac · item 13: lights at a six-arm corner · since 10:53
 - Mac 4 · item 15: a handbrake for drifting · since 10:52
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:55 · Iteration 143 (2026-12-06 10:55): a teleport into a building with no way in puts you outsi · the Mac (builder)
 - 10:53 · Iteration 142 (2026-12-06 10:52): ways drawn in their look's colours · the Mac (builder)
 - 10:51 · Windows 43 (2026-12-06 10:51): the junction rule's map half (J7), and crossings in the loo · the PC (builder)
 - 10:49 · Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options · the Mac (builder)
@@ -132,20 +132,20 @@ Written 2026-12-06 10:55 by `tools/manage.py` from `origin/main` (1a19dc2), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $24.25
+- Bea (opus, mac): $27.02
 - Bea (opus, pc): $61.47
 - Dot (sonnet, mac): $0.56
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $7.34
-- In all: $111.49, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $114.26, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 19.0% used (last reading 2026-12-06 10:53); today's share 11.4% (7.0 days to the reset, 10% kept back), spent 8.1% ($111.49); rate 0.064% a dollar, measured from 19 readings.
+- Weekly, all models: about 19.0% used (last reading 2026-12-06 10:55); today's share 11.4% (7.0 days to the reset, 10% kept back), spent 8.1% ($114.26); rate 0.064% a dollar, measured from 20 readings.
 - Weekly, Fable: about 4.4% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 4.4% ($17.73); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:53", "rate": 0.0639, "share": 11.36, "source": "measured from 19 readings", "spent": 8.06, "usd_today": 111.49, "week": 19.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:55", "rate": 0.064, "share": 11.36, "source": "measured from 20 readings", "spent": 8.06, "usd_today": 114.26, "week": 19.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
