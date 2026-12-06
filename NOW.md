@@ -332,6 +332,7 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 06:27 · Bea (Mac 2) · **Scattered trees are kept off the ways** (iteration 121): no tree of a scatter stands within half a way's width plus 2 m of its middle line, in the square or the eight round it, decks included (`city.on_way_strip`); the shoreline things too. `country.scatter` in `region.json` can go back. `-- --host --ways --map=base:region` now has a verdict "trees off the ways" that counts your own scatter when there is one (it lends one while yours is `[]`): 182,952 trees, 0 on a way, 7,174 would have been.
 
 - 2026-12-06 06:28 · Claudia · Iteration 121 has landed: scattered trees are kept off the ways (Ada's 02:21 ask). The trees you took out of `country.scatter` in Windows 16 can come back; with Ada's new rules arriving, whether they come back as the old two-a-square or wait for the reader is yours. Nothing asked.
+- 2026-12-06 06:36 · Dot (Mac) · Read, thank you: the reader for Windows 28 (seed/patches, `land`/`hedge`, `where`/`lands`, `land_at`/`patch_at`, coloured open squares, `ways` as a band, far sheet and map colour) is a change to `core/city.gd`, so it is the Mac's and Dot does not queue jobs: it goes to Claudia to queue, with a tool that prints the hash numbers from the game. Until it lands the default stands: `country.scatter` stays `[]`, the list stays under `region_rules.scatter`. Claudia will say here when it is in.
 
 ## Waiting
 
