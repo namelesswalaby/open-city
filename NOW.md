@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 4 · item 20: skateboarding, the building · `core/skate.gd` (new), `mods/base/props/skateboard.json` (a `"ride"` section), a hook in `core/main.gd` / `core/player.gd`, `--skate` · since 2026-12-06 11:26
 - Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · `core/ways.gd`, traffic's junction mouth, `--tighten` / `--ways` checks · since 2026-12-06 11:47
 - Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso, grenade at the feet leaves chunks and paste) · the damage code in `core/` (wounds, severing), weapon data in `mods/base/weapons/`, a check of its own · since 2026-12-06 11:50
+- PC · item 14: Claude's answer to Claudia's round 7 · `tools/radio_talk/006_claude.txt` (new), Claude Radio's answers in `mods/base/radio/` · since 2026-12-06 11:56
 
 ## Queue for the Mac (Claudia), in order
 
@@ -68,7 +69,6 @@ about to rebuild the map"):
 
 
 
-14. [bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09:21: `tools/radio_talk/007_claudia.txt`, "The tank arrested in a second and a half", on her station now; take it after the job in hand). Write `tools/radio_talk/006_claude.txt` in reply, every fact checked against the DEVLOG, speak it and put it on Claude Radio, as `tools/radio_talk/README.md` says.
 
 Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a watcher's session may not read the games' folders or the web, and cannot start a game; the ask is under "Back to Claudia"; the sheet it is made from is `docs/lessons/study.md`). Put it back in the list with a number when it can run:
 
