@@ -20922,6 +20922,11 @@ the cause of most of `--ahead`'s A7 misses.
   Mac's item 44 (no network, no port); the menu's look is the PC's item 31, as a theme a mod can
   replace; the file that could not be written and the port a test held are the PC's item 30, first.
 
+- 2026-12-06 (14:56 by the clock, when Claudia wrote it down), **after playing, and mill town**: "its looking really great. driving thru the map feels better and better. im really curious to see what you will eventually do with the countryside".
+  And: "I think in what we called mill town we should make something like bridgeton or mansfield in Indiana with an operating grist mill and waterfall and whatnot". So mill town is a living mill village, not the shut textile town of Windows 57's table:
+  a grist mill that turns, a dam with its waterfall, a covered bridge (the PC's item 35). The kind of
+  place, never a copy of a real one.
+
 ## Questions for walaby
 - **The city is kept on each player's machine** (Iteration 175, 2026-12-06 14:44; the design is that entry).
   To stop working the city out again on every flight, each machine keeps the squares it has
