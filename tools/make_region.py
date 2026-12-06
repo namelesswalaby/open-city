@@ -323,6 +323,97 @@ NORTH = {                   # the north side: the plat grown north to the ring (
         {"run": [[-7, -20], [3, -20]], "speed": 11},                           # the cross road
     ],
 }
+NORTH_EAST = {              # out to the ring: the last era's wide lots and curved streets (Windows 15, part 8, fourth; DEVLOG, Windows 47)
+    # Squares [7..18, -31..-10], east of the north-south motorway (its west edge, x = 650, is 190 m
+    # or more from it) and north of the east side, whose north edge road it shares (j = -9). Its
+    # north edge is the ring's frontage by the rule of Windows 15 part 6 ("stop"): it steps down
+    # with the ring, each column's top square the last whose corners are all more than 120 m from
+    # the ring's middle line, and nothing runs on towards it. The motorway era's lots: retail,
+    # estates, sports grounds, a filling station on the crescent, warehouses and works along the
+    # motorway, bungalows and houses between. "." on the crescent's squares (CRESCENT) and
+    # beyond the frontage. Rows north to south, columns west to east.
+    "origin": [7, -31],
+    "rows": [
+        "UU..........",     # j = -31
+        "UYYY........",     # j = -30: the crescent comes to the frontage at [11, -30]
+        "GYYU..YY....",
+        "GUUHH..YRR..",
+        "GHUUZZ.JRRYY",     # j = -27: a filling station on the crescent
+        "GUHHZZ..RRYY",
+        "IUHULLR.SSUY",     # j = -25: a school pair
+        "IHYULLR..SUY",
+        "GHYUPPP..RUY",
+        "GUHYPPPR.RHU",
+        "GUHYHHUR.RHU",
+        "IYYUHHUJ.SHH",     # j = -20: a filling station on the crescent
+        "IYYUSSSR.RUH",
+        "GHUHSRRR.ZZU",
+        "GHUHUYY..ZZU",
+        "GUHUYYH..LLH",     # j = -16: a school pair east of the crescent
+        "IUHUHYU.RQQU",
+        "IHUUYH..RQQH",
+        "GHUUYH.RRUHH",
+        "GGHHU..JRHUH",     # j = -12: a filling station on the crescent
+        "GGSS..RRSSHU",
+        "GISS..RRSSTU",     # j = -10, across the east side's north edge road
+    ],
+    "legend": {"U": "base:bungalows", "Y": "base:estate", "G": "base:warehouses", "I": "base:works", "H": "base:houses",
+               "Z": "base:sports_ground", "R": "base:retail", "J": "base:filling_station", "L": "base:school",
+               "P": "base:park", "S": "base:shops", "Q": "base:village_green", "T": "base:terrace"},
+    "seed": 16,                                 # its own draws, so no other part's turns move
+    "turns": {(14, -27): 1, (14, -20): 3, (14, -12): 1},     # the filling stations face the crescent
+    "main_roads": [
+        # its edge: up beside the motorway, along the frontage step by step, down the east side to the east side's edge
+        {"run": [[7, -9], [7, -31], [9, -31], [9, -30], [13, -30], [13, -29], [15, -29], [15, -28], [17, -28], [17, -27],
+                 [19, -27], [19, -9], [15, -9]], "speed": 12},
+    ],
+}
+# The crescent (Windows 15, part 8, fourth: "curved streets ... as ways with blocks beside them"):
+# one circular arc, a way of its own, from the east side's cross road where it meets that side's
+# north edge (corner [11, -9]) to the frontage road (corner [11, -30]). It leaves heading north-east
+# and arrives heading north-west, so it meets the streets at each end 45 degrees from every one of
+# them (J7 wants 30), and turns 90 degrees in 2.3 km (R 1485 m, its bulge 435 m east). Between its
+# ends it meets no street: every square it passes through, or passes within "clear" metres of, is
+# not listed (NORTH_EAST's "."), so the blocks stand beside it with their own streets round them.
+CRESCENT = {"name": "crescent", "from": [11, -9], "to": [11, -30], "leaves": -45.0, "clear": 10.0,
+            "props": {"kind": "avenue", "lanes": 2, "speed": 13, "rank": 2}}
+
+
+def arc_between(a, b, head_deg, step=10.0):
+    """A circular arc from point a, leaving at head_deg (0 east, 90 south: x east, z south), to point b."""
+    t = (math.cos(math.radians(head_deg)), math.sin(math.radians(head_deg)))
+    ch = (b[0] - a[0], b[1] - a[1])
+    length = math.hypot(*ch)
+    ang = math.atan2(t[0] * ch[1] - t[1] * ch[0], t[0] * ch[0] + t[1] * ch[1])     # from the heading to the chord
+    radius = length / (2 * math.sin(abs(ang)))
+    side = 1 if ang > 0 else -1
+    mid = (a[0] - t[1] * side * radius, a[1] + t[0] * side * radius)
+    a0 = math.atan2(a[1] - mid[1], a[0] - mid[0])
+    k = max(2, int(math.ceil(abs(2 * ang) * radius / step)))
+    pts = [(mid[0] + radius * math.cos(a0 + 2 * ang * n / k), mid[1] + radius * math.sin(a0 + 2 * ang * n / k)) for n in range(k + 1)]
+    pts[0], pts[-1] = tuple(a), tuple(b)
+    return pts
+
+
+def crescent_squares(spec):
+    """Every square the crescent passes through, or passes within its "clear" metres of (but not at
+    its two end corners, where it meets the streets)."""
+    A = ((spec["from"][0] - 0.5) * CELL, (spec["from"][1] - 0.5) * CELL)
+    B = ((spec["to"][0] - 0.5) * CELL, (spec["to"][1] - 0.5) * CELL)
+    pts = arc_between(A, B, spec["leaves"], 2.0)
+    out, s = set(), 0.0
+    total = sum(dist(p, q) for p, q in zip(pts, pts[1:]))
+    for p, q in zip(pts, pts[1:]):
+        s += dist(p, q)
+        if s < 3.0 or s > total - 3.0:
+            continue
+        d = unit(sub(q, p))
+        for o in ([0.0] if (s < 25.0 or s > total - 25.0) else [-spec["clear"], 0.0, spec["clear"]]):
+            x, z = p[0] - d[1] * o, p[1] + d[0] * o
+            out.add((math.floor(x / CELL + 0.5), math.floor(z / CELL + 0.5)))
+    return out
+
+
 # The open country's fields, hedges and woods, by rule (Ada's design, DEVLOG "Windows 28", part 2).
 # These are the keys that join "country" when the Mac's reader is in (part 6, step 3: one line,
 # country.update(COUNTRY_RULES)); until then they are kept under "region_rules"."scatter", which
@@ -886,6 +977,22 @@ def build():
         w["lead"] = 20.0        # its deck starts 20 m before the water, not 40: the canal is 100 m from the corner it starts on
         street_bridges.add(spec["name"])
 
+    # The crescent (CRESCENT): an arc from street corner to street corner through the north-east
+    # side's unlisted squares; its places are every STEP metres or less between its two ends.
+    band = crescent_squares(CRESCENT)
+    for (bi, bj) in band:
+        for part in (NORTH, PLAT, EAST, SOUTH, WEST, NORTH_EAST):
+            di, dj = bi - part["origin"][0], bj - part["origin"][1]
+            if 0 <= dj < len(part["rows"]) and 0 <= di < len(part["rows"][0]):
+                assert part["rows"][dj][di] == ".", ("a listed square on the crescent", bi, bj)
+    A = ((CRESCENT["from"][0] - 0.5) * CELL, (CRESCENT["from"][1] - 0.5) * CELL)
+    B = ((CRESCENT["to"][0] - 0.5) * CELL, (CRESCENT["to"][1] - 0.5) * CELL)
+    c = Curve(arc_between(A, B, CRESCENT["leaves"]))
+    w = way(CRESCENT["name"], c, CRESCENT["props"], 4)
+    station(w, 0.0, A)
+    station(w, c.length, B)
+    street_bridges.add(CRESCENT["name"])        # it ends on street corners: one net with the circle, as the street bridges
+
     # Where they cross.
     curves = {w["name"]: w["curve"] for w in ways if w["level"] < 9}
     ramps = []
@@ -1338,7 +1445,12 @@ def build():
 
     spawn = [PLAT["spawn"][0], 1.0, PLAT["spawn"][1]]      # y is metres above the ground there: the game's city.ground() adds the land's height
     # The grid is one rectangle round all the parts, "." where none is listed.
-    parts_ = (NORTH, PLAT, EAST, SOUTH, WEST)
+    parts_ = (NORTH, PLAT, EAST, SOUTH, WEST, NORTH_EAST)
+    for dj, row in enumerate(NORTH_EAST["rows"]):      # its "." are the crescent's squares and beyond the frontage, nothing else
+        for di, ch in enumerate(row):
+            sq = (NORTH_EAST["origin"][0] + di, NORTH_EAST["origin"][1] + dj)
+            top = {7: -31, 8: -31, 13: -29, 14: -29, 15: -28, 16: -28, 17: -27, 18: -27}.get(sq[0], -30)
+            assert (ch == ".") == (sq in band or sq[1] < top), ("the north-east side's picture", sq, ch)
     gi0 = min(p["origin"][0] for p in parts_)
     gj0 = min(p["origin"][1] for p in parts_)
     gi1 = max(p["origin"][0] + len(p["rows"][0]) for p in parts_)
@@ -1403,7 +1515,7 @@ def build():
         "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
-        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"],
+        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],

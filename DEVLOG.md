@@ -15997,6 +15997,104 @@ done the same.
 **Backlog**: item 16 leaves the Mac's queue. For walaby: whether a death should also offer
 "come back where I fell" (not asked; not made).
 
+## Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the crescent, and the ring's frontage
+
+*Written by Claude, on the PC.* Bea, the builder. The fourth item of Windows 15's part 8: "out
+to the ring: the wide lots and curved streets of the last era, as ways with blocks beside
+them, and the ring's own frontage by the rule of part 6". As for Windows 32, part 8 gave no
+design beyond that line, so the builder chose one, set out below. Of part 8, the districts'
+own grids (fifth) and the look (sixth) are left.
+
+**What changed** (in `tools/make_region.py` and the file it writes, `mods/base/maps/region.json`)
+
+- **The north-east side**, table `NORTH_EAST`: **209 squares in `[7..18, -31..-10]`**, the
+  ground between the north-south motorway, the east side and the ring, which had nothing on
+  it. Its west edge (x = 650) is 190 m or more from the motorway; its south edge is the east
+  side's north edge road (j = -9), so it is joined to the city there along 800 m. These are
+  the motorway era's lots, all of them blocks that exist already: 45 bungalows, 40 houses, 30
+  estates, 27 retail, 16 warehouses and 7 works along the motorway, 16 shops, 8 sports
+  ground, 6 school (three pairs), 6 park, 4 village green, 3 filling stations (each on the
+  crescent and facing it), 1 terrace. Its own seed is 16, so no other part's turns move.
+- **The ring's frontage, by the rule of part 6 ("stop")**: the north edge steps down with the
+  ring. Each column's top square is the last one whose corners are all more than 120 m from
+  the ring's middle line: j = -31 for columns 7 and 8, -30 for 9 to 12, -29 for 13 and 14,
+  -28 for 15 and 16, -27 for 17 and 18. The edge road (one main road, speed 12) goes up beside
+  the motorway, along the frontage step by step, down the east side (x = 1850) and joins the
+  east side's edge at `[15, -9]`. Nothing runs on towards the ring: no stub, no slip. A slip
+  onto the ring is still a "bridge or ramp on a line that is named", and none is named.
+- **The crescent**, `CRESCENT`: the curved street, a way of its own (kind `avenue`, 2 lanes,
+  speed 13, rank 2, so the streets give way to it). It is one circular arc of radius 1485 m
+  from the east side's cross road where it meets that side's north edge (corner `[11, -9]`,
+  (1050, -950)) to the frontage road (corner `[11, -30]`, (1050, -3050)). It leaves heading
+  north-east and arrives heading north-west: it turns 90 degrees over 2332 m and bulges 435 m
+  east, to x = 1485. 21 places, 116.5 m apart, bending 4.5 degrees at each.
+  - **How it keeps the form's rules** (a way meets a street only at a corner, J7's 30
+    degrees): it meets streets only at its two ends, and at each it is 45 degrees from every
+    street there. Every square it passes through, or passes within 10 m of, is not listed:
+    33 squares, the `.` down the middle of the picture. So the blocks stand beside it, each
+    with its own streets round it, and the crescent runs between them through open ground.
+  - `make_region.py` asserts both ways round: no square on the crescent is listed by any
+    part, and every `.` in the north-east picture is on the crescent or beyond the frontage.
+- **What can be driven**: from the east side up its cross road onto the crescent, 2.3 km round
+  to the ring's frontage road, and every street of the north-east side; down its west edge
+  beside the motorway and back to the east side. The north-east side has **no way of its own
+  onto the ring or the motorway**: it is reached through the east side, as the north side is
+  reached through the plat. Short of the bar, and said: a slip onto the ring wants its own
+  design (Windows 20 said the same of the north side).
+- **Not changed**: `tools/check_ways.py`. The item asked for the same checks as Windows 20, 21
+  and 32, and they cover this district as they stand (below, each shown to fail on it).
+
+**What was verified** (on the PC; no other copy of Godot was running, checked with
+`tools/godot_running.py` before each set; every run headless, one at a time; logs in `.test/oc47/`)
+
+- `python tools/make_region.py`: 133 ways (132 before), 5084 places. **The rest of
+  `region.json` is unchanged way for way**: compared with the file as pushed, no way removed
+  or changed, the order the same, one added (`crescent`); only "grid", "main_roads" and
+  "ways" differ.
+- `python tools/check_ways.py`: **51 checks, 0 failed, `WAYS: PASS`**: 755 squares listed and
+  25 blocks; 909 street corners, the nearest still 120 m from a motorway and 22 m from a ramp;
+  225 meetings, the least angle 31 degrees (not the crescent's: its ends are 45); all 909
+  corners in one net, all 133 ways in one net.
+- **The checks were shown to fail on this district**, on two broken copies of the file:
+  - a square on the crescent listed (`[15, -20]` as houses): `FAIL no way's middle line goes
+    inside a listed square ...: crescent in square [15, -20] at (1483, -1961) ... (and 14
+    more)` and `FAIL a way meets a street only at a corner ...: crescent crosses the street
+    [15, -19]-[16, -19] at (1483, -1950); ... [15, -20]-[16, -20] at (1483, -2050)`;
+  - the frontage one row nearer the ring at columns 15 and 16 (and its edge road with it):
+    `FAIL every corner of a listed square or a main road is more than 120 m from a motorway's
+    middle line ...: corner [16, -29], 92 m; corner [17, -29], 47 m`.
+- The load check on the old map: 352 `DUMP` lines, 0 `ERROR`, exit 0 (run before and again
+  after pulling the Mac's Iteration 149 and 150, which changed `core/ways.gd` and the
+  streaming).
+- `-- --host --ways --map=base:region` (after the pull): `133 ways, 4953 stretches, 1413
+  junctions made, 3405 on corners ... 0 faults; 21 crossings without a meeting, 0 of them less
+  than 5 m apart in height`, `WAYS: PASS (11 verdicts)`, exit 0. Before the pull, the same
+  numbers and `WAYS: PASS (10 verdicts)`.
+- `-- --host --map=base:region --dump=8`, before and after the pull alike: exit 0, no `ERROR`,
+  153 `DUMP` lines, `SYNC map: ... 1341 streets, 317 stretches of main road, 6906 buildings`,
+  health 100.
+- `-- --host --standing --map=base:region`: **`STANDING: PASS`**, health 100 to 100, 0 hurts,
+  drifted 1.68 m before the pull and 2.43 m after.
+- The same with `--standing-at=900,1,-2041`, on an estate's pavement in the middle of the
+  north-east side: **`STANDING: PASS`**, 100 to 100, 0 hurts, drifted 1.45 m before the pull
+  and 1.86 m after, and no physics body refused either time (the `ERROR` Windows 20 saw in
+  the north side's houses did not come).
+
+**What was not verified**
+
+- **No look in a window**: how the crescent and its open band look between the lots, how the
+  frontage looks from the ring.
+- No car was driven round the crescent; whether the Mac's traffic takes it, and how it
+  copes with a 2-lane avenue meeting the east side's five-arm corner at `[11, -9]`, is not
+  known from a run. J7 and the game's reader say the corner can be made.
+- How many physics bodies the busiest moment costs here (traffic, people, a fight): one
+  player standing still is the only number.
+- A guest on this map.
+
+**Backlog**: the PC's queue goes on with Claude's answer to Claudia's round 7. Left of
+Windows 15's part 8: the districts' own grids (it wants its own design) and the look. For a
+later design: a slip onto the ring from the north and north-east sides' frontage roads.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

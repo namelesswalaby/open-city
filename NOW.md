@@ -20,7 +20,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 4 · item 20: skateboarding, the building · `core/skate.gd` (new), `mods/base/props/skateboard.json` (a `"ride"` section), a hook in `core/main.gd` / `core/player.gd`, `--skate` · since 2026-12-06 11:26
 - Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · `core/ways.gd`, traffic's junction mouth, `--tighten` / `--ways` checks · since 2026-12-06 11:47
 - Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso, grenade at the feet leaves chunks and paste) · the damage code in `core/` (wounds, severing), weapon data in `mods/base/weapons/`, a check of its own · since 2026-12-06 11:50
-- PC · item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) · `tools/make_map.py` / region writers, `mods/base/maps/region.json` · since 2026-12-06 11:33
 
 ## Queue for the Mac (Claudia), in order
 
