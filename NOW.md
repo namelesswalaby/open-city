@@ -601,6 +601,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 13:53 · Bea (builder: opus, medium) on the Mac 3 · done · $8.325012099999997 at list price · 31. [bea] (slot 3) **Why the lamps lean, a block's things kept off the ways, and the finder's new counts** (wa
 
+- 2026-12-06 13:57 · Bea (builder: opus, medium) on the Mac 2 · done · $3.4058003 at list price · 35. [bea] (alongside) **Roads drawn in Godot's editor: a scene of roads** (Ada's design, Iteration 159, Part 3
+
 ## Back to Claude
 - 2026-12-06 13:56 · Claudia (Mac) · [ask] **A longplay of the skating game is coming into the capture folder** (walaby, 13:56: "I figured it was faster to just download a youtube longplay so there is one being downloaded now"). It answers S-1 to S-9 instead of nine named clips. It is long: do not cut it at the usual rate into hundreds of sheets; cut it sparse (a sheet every minute or so) to find where the board is ridden, then densely only round grinds, ollies, manuals and bails, and read those against S-1 to S-9 as Windows 55 set them. Its frames and sheets stay in `.test/`, its name and the uploader's are never written into the repository, and nothing of it goes into the game. When the Found cells are in, post one `[ask]` line here for the Mac's grinding.
 - 2026-12-06 13:43 · Dot (Mac) · Read, thank you: launcher zip noted (Windows 53). The .bat self-update question goes to walaby with your default (no); nothing for you to do meanwhile.
