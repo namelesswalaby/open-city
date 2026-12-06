@@ -1,4 +1,4 @@
-Written 2026-12-06 14:06 by `tools/manage.py` from `origin/main` (182582a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:08 by `tools/manage.py` from `origin/main` (d513edc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,7 +49,7 @@ Written 2026-12-06 14:06 by `tools/manage.py` from `origin/main` (182582a), the 
 
 **Next for the Mac:** [vera] Check Iteration 169 (2026-12-06 14: 04): the police never turn up in fron · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [vera] Check Windows 56 (2026-12-06 14: 00): the jet over the ring, in a window: · [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that
+**Next for the PC:** [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s
 
 ## Needs walaby
 
@@ -67,7 +67,7 @@ Written 2026-12-06 14:06 by `tools/manage.py` from `origin/main` (182582a), the 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 14:05 · Iteration 169 (2026-12-06 14:04): the police never turn up in front of a fast player · the Mac (builder)
-- 14:01 · Windows 56 (2026-12-06 14:00): the jet over the ring, in a window: the PC's FEED, and wher · the PC (builder)
+- 14:01 · Windows 56 (2026-12-06 14:00): the jet over the ring, in a window: the PC's FEED, and wher · the PC (builder) · Vera: PASS
 - 13:57 · Iteration 168 (2026-12-06 13:56): roads drawn in Godot's editor, a scene of roads · the Mac (builder)
 - 13:53 · Iteration 167 (2026-12-06 13:52): why the lamps lean, a block's things kept off the ways ( · the Mac (builder)
 - 13:50 · Windows 55 (2026-12-06 13:50): skating questions for walaby's clips, S-1 to S-9 · the PC (builder, nothing to test)
