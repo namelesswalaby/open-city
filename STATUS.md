@@ -1,4 +1,4 @@
-Written 2026-12-06 12:30 by `tools/manage.py` from `origin/main` (9ae5b84), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:32 by `tools/manage.py` from `origin/main` (6d0dc0e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,13 +8,14 @@ Written 2026-12-06 12:30 by `tools/manage.py` from `origin/main` (9ae5b84), the 
 - **Mac 4**: item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board,  (since 12:01)
 - **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
 - **Mac 2**: item 24: one radio station, stories between the songs, the daily look (since 12:29)
+- **PC**: item 15: the city QC in pictures (five bridges, four junctions and the circle, in a window) (since 12:33)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 153 (2026-12-06 12: 22): the junction cut: no kerb, pavement or line in an (since 12:27)
-- **PC heartbeat** 12:15: running Bea (builder: opus, medium) on item 14 ([bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09) since 11:54, 20 of 90 min
-- **PC 2 heartbeat** 12:19: idle: nothing queued since 11:28
+- **PC heartbeat** 12:31: running Bea (builder: opus, medium) on item 15 ([bea] **The city QC in pictures, judged on the PC** (walaby, 2026-12-0) since 12:31
+- **PC 2 heartbeat** 12:30: idle: nothing queued since 11:28
 
 **Next for the Mac:** [vera] Check Iteration 154 (2026-12-06 12: 23): damage by weapon: a pistol goes  · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12- · [bea high] Traffic through a six-arm corner (Iteration 148's backlog, and Vera's
 
-**Next for the PC:** [bea] The city QC in pictures, judged on the PC (walaby, 2026-12-06 09:22: "Many · [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid
+**Next for the PC:** [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid · [bea] Study: read what the recordings give (the PC's watcher, 2026-12-06 12:21, 
 
 ## Needs walaby
 
@@ -26,6 +27,7 @@ Written 2026-12-06 12:30 by `tools/manage.py` from `origin/main` (9ae5b84), the 
 - Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help  · since 12:01
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
 - Mac 2 · item 24: one radio station, stories between the songs, the daily look · since 12:29
+- PC · item 15: the city QC in pictures (five bridges, four junctions and the · since 12:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
