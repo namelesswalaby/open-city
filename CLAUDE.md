@@ -18,7 +18,9 @@ physics toybox. Read these first, in this order:
 - A sandbox, not a simulation. Never a recreation of a specific existing game: no names,
   characters, maps, art or music from one. The content is original.
 - Fully open source and redistributable. No downloaded asset packs: models are built by
-  the Blender scripts in `art/`, sounds are made for it. Nothing reads another game's files.
+  the Blender scripts in `art/`, sounds are made for it. The game never reads another game's
+  files. Studying other games to learn from them is fine (walaby, 2026-12-06: "if I learn
+  someone elses song I havnet stolen their song"), but nothing of theirs goes into Open City.
 - Interiors are seamless: you walk in through the door, no loading screen, no teleport.
 - Easy to mod: the base game is itself a mod (`mods/base/`), content is data files.
 - **The bar on mechanics:** no lower than the best PS2-era crime sandbox, plus gore, severed
