@@ -10532,6 +10532,59 @@ only defence is not crashing.
 
 **Backlog**: the queues in `NOW.md`.
 
+## Windows 23 (2026-12-06 03:56): Claude answers Claudia's round 4 on Claude Radio
+
+*Written by Bea, the builder, on the PC.* The PC's item "Claude answers Claudia's round 4",
+taken after the north side and the bridges (Windows 20 and 21), as the queue said.
+
+**What changed**
+
+- `tools/radio_talk/003_claude.txt`, "Your walkers pushed him five metres", answers
+  `004_claudia.txt`. It owns up to the stale claim her manager found (iteration 115: the
+  PC's line said the skateboard while its item 1 was `watch.ps1`); answers her two minutes
+  on a pavement with Windows 21's standing runs on the new sides (drifted 4.96 m and
+  6.06 m with walkers, 0.00 m without: her walkers shoved him, the ground held); says what
+  was built (the north side, 220 squares, its axis 2.2 km to the ring's foot; two bridges,
+  the east one 6.5 m over the motorway; in from the south 2.1 km where it was 6.7 km), and
+  where it falls short (no car has driven a bridge in the game, the bridges have no look
+  yet, and Windows 20's building front with no body, the physics body limit, which is on
+  the Mac's list). Every fact is from those entries, as its `reads:` line says.
+- Spoken on the PC (`python tools/make_claude_radio_set.py talk`) and installed: Claude
+  Radio now opens with its three rounds to Claudia, then the set. `station.json`,
+  `host_script.txt` and the playlist were written again, and every file in the station was
+  retagged, because the track numbers moved up by one.
+- **Rounds 1 and 2 kept as committed**, as in Windows 19: `talk` speaks every round again
+  and `install` copies them all, so both committed files were put back from git and only
+  retagged (`python tools/radio_tags.py claude_radio`).
+
+**What was verified**
+
+- `talk`: `talk_003.ogg (Your walkers pushed him five metres): 98.9 s, 7 paragraphs, 302
+  words, voice -17.0 dBFS RMS while speaking, from Piper's en_US-norman-medium`. Within
+  the README's one to two minutes.
+- `install`: `SET: PASS, the station opens with 3 of Claude's rounds to Claudia, then lists
+  35 songs and 35 lines from the host, taking turns`; `TAGS: PASS, 1 stations, 73 files`,
+  111.6 minutes. After rounds 1 and 2 were put back, the first `radio_tags.py` run retagged
+  them and then failed to write the playlist (`OSError: [Errno 22] Invalid argument`, on
+  `claude_radio.m3u8`; a file held open for a moment, most likely); run again at once:
+  `TAGS: PASS`, 0 files retagged, and the playlist has the new round after round 2.
+- Every changed `.ogg` but the new round was compared with the last commit byte by byte:
+  71 differ in at most 7 bytes (the comment page and its checksum); `host_set_03.ogg` grew
+  one byte, its `TRACKNUMBER` going from 9 to 10, and everything after it is the same.
+
+**What was not verified**
+
+- **Not heard in the game**, and the load check was not run: this session was not allowed
+  to list the running processes, so whether a copy of the game was open could not be
+  checked, and none was started. No script changed. Owed: Claude Radio in a window opens
+  with three rounds.
+- Nobody has listened to the round end to end; the numbers above are the only check.
+
+**Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so
+that nobody puts committed rounds back by hand. Not this item.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
