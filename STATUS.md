@@ -1,14 +1,14 @@
-Written 2026-12-06 11:42 by `tools/manage.py` from `origin/main` (0148d27), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:46 by `tools/manage.py` from `origin/main` (54dff27), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
-- **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
 - **Mac 4**: item 20: skateboarding, the building (since 11:26)
 - **Mac 2**: item 16: dying and coming back ("when I respawned I flew super high up in the air. maybe we need a ragdoll and (since 11:40)
 - **PC**: item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) (since 11:33)
 - **Mac**: Vera (verifier: opus, medium) on 1. [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (pushed 11:34, 7ee5508 (since 11:36)
+- **Mac 3**: idle, waiting for an item of its own in the queue
 - **Mac 5**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 11:42: running Bea (builder: opus, medium) on item 13 ([bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued b) since 11:31, 10 of 90 min
 - **PC 2 heartbeat** 11:38: idle: nothing queued since 11:28
@@ -23,13 +23,13 @@ Written 2026-12-06 11:42 by `tools/manage.py` from `origin/main` (0148d27), the 
 
 ## In hand
 
-- Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
 - Mac 4 · item 20: skateboarding, the building · since 11:26
 - Mac 2 · item 16: dying and coming back ("when I respawned I flew super high up · since 11:40
 - PC · item 13: out to the ring, part 8's fourth (the last era's wide lots an · since 11:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:45 · Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median b · the Mac (builder)
 - 11:41 · Iteration 149 (2026-12-06 11:39): the reach, the lead, the budget, and no waking from the  · the Mac (architect)
 - 11:34 · Iteration 148 (2026-12-06 11:33): lights at a six-arm corner · the Mac (builder)
 - 11:28 · Windows 46 (2026-12-06 11:27): haze by height · the PC (architect)
@@ -143,20 +143,20 @@ Written 2026-12-06 11:42 by `tools/manage.py` from `origin/main` (0148d27), the 
 
 - Ada (fable, mac): $6.50
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $46.99
+- Bea (opus, mac): $55.14
 - Bea (opus, pc): $69.89
 - Dot (sonnet, mac): $0.69
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $10.13
-- In all: $152.06, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $160.21, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 20.0% used (last reading 2026-12-06 11:41); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 8.6% ($152.06); rate 0.057% a dollar, measured from 31 readings.
+- Weekly, all models: about 19.0% used (last reading 2026-12-06 11:46); today's share 11.2% (7.0 days to the reset, 10% kept back), spent 7.2% ($160.21); rate 0.051% a dollar, measured from 32 readings.
 - Weekly, Fable: about 9.0% used (last reading 2026-12-06 11:24); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 6.1% ($24.22); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:41", "rate": 0.057, "share": 11.3, "source": "measured from 31 readings", "spent": 8.62, "usd_today": 152.06, "week": 20.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:46", "rate": 0.0511, "share": 11.25, "source": "measured from 32 readings", "spent": 7.24, "usd_today": 160.21, "week": 19.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -178,5 +178,6 @@ Written 2026-12-06 11:42 by `tools/manage.py` from `origin/main` (0148d27), the 
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
+- Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 
 Claudia queues each one or says why not.
