@@ -1,4 +1,4 @@
-Written 2026-12-06 14:05 by `tools/manage.py` from `origin/main` (acba5c8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:06 by `tools/manage.py` from `origin/main` (182582a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -43,11 +43,11 @@ Written 2026-12-06 14:05 by `tools/manage.py` from `origin/main` (acba5c8), the 
 - **Mac 3** · Bea · the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
-- **Mac 6** · idle, nothing queued for it
+- **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
 - **PC** · Vera · Check Windows 56 (2026-12-06 14: 00): the jet over the ring, · since 14:03
 - **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
 
-**Next for the Mac:** [vera] Check Iteration 168 (2026-12-06 13: 56): roads drawn in Godot's editor, a · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
+**Next for the Mac:** [vera] Check Iteration 169 (2026-12-06 14: 04): the police never turn up in fron · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
 **Next for the PC:** [vera] Check Windows 56 (2026-12-06 14: 00): the jet over the ring, in a window: · [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that
 
@@ -61,6 +61,7 @@ Written 2026-12-06 14:05 by `tools/manage.py` from `origin/main` (acba5c8), the 
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · since 13:45
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumbl · since 13:59
+- Mac 6 · item 41: the sweep (every headless check by a script on each build) · since 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
