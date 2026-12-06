@@ -1,0 +1,22 @@
+{
+  "_": "Who does a queue item. An item is tagged [role], [role effort] or (for an odd case) [model effort]; tools/watch.sh and tools/watch.ps1 read this file through tools/watch_role.py. Change a model or an effort HERE, not in the queue. 'tools' names a set below; {godot} is OC_GODOT or the Mac's Godot.",
+  "default": "builder",
+  "models": ["fable", "opus", "sonnet", "haiku"],
+  "efforts": ["low", "medium", "high", "xhigh", "max"],
+  "tool_sets": {
+    "docs": ["Read", "Edit", "Write", "Bash(git:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(python3:*)"],
+    "build": ["Read", "Edit", "Write", "Bash(git:*)", "Bash(python3:*)", "Bash(perl:*)", "Bash(ps:*)", "Bash(grep:*)", "Bash(ls:*)", "Bash({godot}:*)"]
+  },
+  "roles": {
+    "dispatcher": {"model": "sonnet", "effort": "low", "minutes": 20, "tools": "docs",
+      "brief": "You are the dispatcher: queue order, mail, status and notes. Touch only NOW.md and DEVLOG.md; build nothing."},
+    "architect": {"model": "fable", "effort": "high", "minutes": 60, "tools": "docs",
+      "brief": "You are the architect: design where a mistake multiplies (a form many systems read, a rule, a new system's first shape). Write the design down where the builders will read it (NOW.md, DEVLOG.md, the README of the tool or the art folder); change code only if the item says so."},
+    "builder": {"model": "opus", "effort": "medium", "minutes": 90, "tools": "build",
+      "brief": "You are the builder: code and data for this one item, with checks for it that can fail."},
+    "verifier": {"model": "opus", "effort": "medium", "minutes": 60, "tools": "build",
+      "brief": "You are the verifier: you did not write this code. Run the tests the item names and the ones the change could have touched, read the logs, and report each result with its output. Do NOT edit code, data or tools; write your findings into NOW.md or the DEVLOG only, and say what you did not run."},
+    "scribe": {"model": "haiku", "effort": "low", "minutes": 20, "tools": "docs",
+      "brief": "You are the scribe: formatting and other mechanical jobs. Change nothing about what is said."}
+  }
+}

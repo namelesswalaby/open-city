@@ -147,22 +147,27 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   at once, by a session that touches only NOW.md; for what blocks the other machine). A
   reply that wants an answer carries `[ask 2]`, then `[ask 3]`: a fourth is never
   delivered, it is walaby's. A line without a tag is read at the next fetch and wakes nobody.
-- **Which model, and how hard** (walaby, 2026-12-06: "lets go with what Anthropic says";
-  their best-practices page: effort is the main control, Opus handles most coding, Sonnet
-  costs less on routine work, Haiku suits simple jobs; prices per million tokens in/out:
-  Fable 5.2 $8/$40, Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50). Every queue
-  item carries a tag, `[model]` or `[model effort]`, and `tools/watch.sh` starts that
-  model at that effort (no tag: Opus, medium):
-  - `[opus]`: building and fixing code, tests, diagnosis, verification (the default).
-  - `[opus high]`: a subtle bug (an angle that is wrong only sometimes, a failure that comes
-    and goes). `max` only for what `high` has not solved.
-  - `[fable high]` or `[fable]`: design where a mistake multiplies down the line (a new
-    form for the map, a rule many systems read), and a new system's first shape. Not for
-    routine edits: it costs twice Opus.
-  - `[sonnet]` (`low`): queue order, notes, mail, status; `[haiku]`: formatting and other
-    mechanical jobs.
-  - A check is run by a session that did not write the code (Opus on Fable's work), and
-    is shown by its output, not by a claim. Claudia tags the items when she queues them.
+- **Roles, not model names** (walaby, 2026-12-06: "lets go with what Anthropic says", then
+  "delegate specific positions to specific models and efforts"). Every queue item is tagged
+  with the role that does it, `[role]` or `[role effort]`, and `tools/roles.json` says what
+  each role is: model, effort, time limit, tools. To change a model or an effort, change
+  that file, never the queue. The watchers (`tools/watch.sh`, `tools/watch.ps1`) read it
+  through `tools/watch_role.py` and log every session's cost and tokens in
+  `.test/usage.csv`. The roster, from Anthropic's best-practices page (effort is the main
+  control; Opus for most coding; Sonnet for routine work; Haiku for simple jobs) and their
+  prices (per million tokens in/out: Fable 5.2 $8/$40, Opus 5.5 $4/$20, Sonnet 5.5
+  $2/$10, Haiku 5.5 $0.10/$0.50):
+  - `[builder]`: Opus, medium. Code and data for one item, with checks that can fail. The
+    default for an untagged item. `[builder high]` for a bug that is wrong only sometimes.
+  - `[architect]`: Fable, high. Design where a mistake multiplies: a form many systems read,
+    a rule, a new system's first shape. It writes the design down and builds nothing; a
+    `[builder]` item follows it. It costs twice a builder, so only for that.
+  - `[verifier]`: Opus, medium. Did not write the code. Runs the tests and reports each with
+    its output; edits nothing. Every finished build is followed by one.
+  - `[dispatcher]`: Sonnet, low. Queue order, mail, status, notes. `[scribe]`: Haiku, low.
+    Formatting and other mechanical work.
+  These choices are a first guess from general advice, not from our own work: read
+  `.test/usage.csv` after a day and change `tools/roles.json` where the numbers say so.
 - **Claudia works her own queue the same way**: its top, without asking him. She asks
   him only what is his to decide (DEVLOG, "Questions for walaby", with the default).
 - Where the claims below say "tell walaby", the PC tells Claudia, through the file,

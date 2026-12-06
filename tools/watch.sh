@@ -15,14 +15,16 @@
 #   tools/watch.sh --once          one look, then exit
 #   tools/watch.sh --dry-run       say what it would do; start nothing, merge nothing
 #   OC_MACHINE=pc                  which queue (default mac)
-#   [opus] [fable high] ...        a tag in the queue item picks the model and, after a space, the
-#                                  effort (low medium high xhigh max). Untagged: Opus at medium,
-#                                  Anthropic's own advice (Opus for most coding, effort the main knob).
-#                                  CLAUDE.md, "Which model", says what goes where.
-#   OC_WATCH_MINUTES=90            a session is stopped after this long (wall clock)
+#   [builder] [architect high] ...  a tag in the queue item names the ROLE (and, after a space, the
+#                                  effort); tools/roles.json says what each role is: model, effort,
+#                                  time limit, tools. Untagged: builder (Opus, medium). [fable high]
+#                                  alone still works (a builder on that model). CLAUDE.md, "Which
+#                                  model", says what goes where.
+#   OC_WATCH_MINUTES=<n>           overrides the role's time limit (wall clock; the role's own: roles.json)
 #   OC_WATCH_BUDGET=<dollars>      optional dollar ceiling (only if billed per use; unset by default)
 #   OC_CLAUDE=/path/to/claude      the claude program (else PATH, else the desktop app's copy)
 #
+# Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py).
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 
 cd "$(dirname "$0")/.." || exit 1
@@ -74,17 +76,22 @@ mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
   done
 }
 
-run_session() {   # model, effort, prompt -> 0 ran, 1 failed, 2 not logged in
+run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2 not logged in
+  local role="$1" model="$2" effort="$3" minutes="$4" label="$5" prompt="$6" t
+  TOOLARR=(); while IFS= read -r t; do TOOLARR+=("$t"); done < <(python3 tools/watch_role.py tools "$role")
   OUT=$(mktemp)
-  perl -e 'alarm shift; exec @ARGV' $(( ${OC_WATCH_MINUTES:-90} * 60 )) "$C" -p "$3" --model "$1" --effort "$2" ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
-    --permission-mode acceptEdits \
-    --allowedTools ${OC_WATCH_TOOLS:-Read Edit Write "Bash(git:*)" "Bash(python3:*)" "Bash(perl:*)" "Bash(ps:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(/Applications/Godot.app/Contents/MacOS/Godot:*)"} \
-    >"$OUT" 2>&1
+  perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" --model "$model" --effort "$effort" --output-format json ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
+    --permission-mode acceptEdits --allowedTools "${TOOLARR[@]}" >"$OUT" 2>&1
   RC=$?
-  cat "$OUT" >> "$LOG"
-  log "WATCH: session ended with code $RC"
-  if grep -q 'Not logged in' "$OUT"; then rm -f "$OUT"; return 2; fi
-  rm -f "$OUT"; [ "$RC" = 0 ] && return 0 || return 1
+  DG=$(python3 tools/watch_role.py digest "$MACHINE" "$role" "$model" "$effort" "$label" < "$OUT")
+  printf '%s\n' "$DG" >> "$LOG"
+  log "WATCH: session ended with code $RC ($role, $model, $effort)"
+  rm -f "$OUT"
+  case "$(printf '%s\n' "$DG" | tail -1)" in
+    "STATUS: login") return 2 ;;
+    "STATUS: ok") return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 step() {
@@ -105,7 +112,8 @@ step() {
       LINES=$(printf '%s\n' "$MAIL" | cut -f2-)
       LIMIT=""; [ "$KIND" = busy ] && LIMIT=" Another session of yours has a job in hand in this folder: touch nothing but NOW.md, commit only NOW.md (git add NOW.md; git pull --rebase --autostash; git push), and do not start any other work."
       log "WATCH: answering $N line(s) of mail ($(printf '%s' "$LINES" | head -1 | cut -c1-90))"
-      run_session sonnet low "You are $WHO, started by tools/watch.sh because mail came into your inbox ('$INBOX' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$OTHER'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$LIMIT The mail: $LINES"
+      IFS=$'\t' read -r _r DMODEL DEFFORT DMIN DBRIEF <<< "$(python3 tools/watch_role.py resolve "[dispatcher]")"
+      run_session dispatcher "$DMODEL" "$DEFFORT" "$DMIN" "mail" "$DBRIEF You are $WHO, started by tools/watch.sh because mail came into your inbox ('$INBOX' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$OTHER'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$LIMIT The mail: $LINES"
       RS=$?
       if [ "$RS" != 0 ]; then
         printf '%s\n' "$MAIL" | cut -f1 | while read -r hh; do grep -vx "$hh" "$MAILSEEN" > "$MAILSEEN.t"; mv "$MAILSEEN.t" "$MAILSEEN"; done
@@ -129,12 +137,10 @@ step() {
   if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
-  TAG=$(printf %s "$TEXT" | grep -oiE '\[(fable|opus|sonnet|haiku)( (low|medium|high|xhigh|max))?\]' | head -1 | tr -d '[]' | tr 'A-Z' 'a-z')
-  MODEL=${TAG%% *}; MODEL=${MODEL:-${OC_WATCH_MODEL:-opus}}
-  EFFORT=medium; case "$TAG" in *" "*) EFFORT=${TAG#* } ;; esac
+  IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 tools/watch_role.py resolve "$TEXT")"
   echo "$ID" > "$STATE"
-  log "WATCH: starting $WHO ($MODEL, $EFFORT) on: ${TEXT:0:110}"
-  run_session "$MODEL" "$EFFORT" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
+  log "WATCH: starting $WHO ($ROLE: $MODEL, $EFFORT) on: ${TEXT:0:110}"
+  run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
   RS=$?
   if [ "$RS" != 0 ]; then
     rm -f "$STATE"
