@@ -245,10 +245,15 @@ func run(m: Node) -> void:
 	await _wait(0.3)
 	_check("Q opens the spawn menu", main.spawn_menu.visible and Net.ui_open)
 	var count: int = main.entities.get_child_count()
-	var buttons: Array = main.spawn_menu.find_children("*", "Button", true, false)
-	if not buttons.is_empty():
-		var button: Button = buttons[buttons.size() - 2]
-		# (The list is longer than the screen since the six vehicles of Windows 10: scroll to the button first, as a player would.)
+	# (The menu comes in screens since Iteration 146: the first lists the kinds. Click the
+	# props, then the first prop, as a player would. tools/spawnmenu.gd checks the number pad.)
+	var clicked: Array = []
+	for pick in [1, 0]:
+		var buttons: Array = main._spawn_list.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
+		if buttons.size() <= pick:
+			break
+		var button: Button = buttons[pick]
+		clicked.append(button.text)
 		var holder: Node = button.get_parent()
 		while holder != null and not holder is ScrollContainer:
 			holder = holder.get_parent()
@@ -260,7 +265,7 @@ func run(m: Node) -> void:
 		_mouse_button(MOUSE_BUTTON_LEFT, true, at)
 		_mouse_button(MOUSE_BUTTON_LEFT, false, at)
 		await _wait(0.4)
-		_check("clicking a spawn button makes that thing", main.entities.get_child_count() == count + 1, button.text)
+	_check("clicking a kind, then a thing in it, makes that thing", clicked.size() == 2 and main.entities.get_child_count() == count + 1, clicked)
 	if main.spawn_menu.visible:
 		_key_tap(KEY_Q)
 	await _wait(0.2)

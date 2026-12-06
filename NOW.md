@@ -22,7 +22,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) · `core/city.gd` (streaming), a check in `tools/` · since 2026-12-06 10:58
 - Mac 4 · item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) · `DEVLOG.md` only · since 2026-12-06 11:12
 - PC · item 13: haze by height (Ada's Part 1, 4) · the fog/haze in `core/far_view.gd` or `core/main.gd`'s environment, a check in `tools/` · since 2026-12-06 11:13
-- Mac 2 · item 17: the spawn menu worked from the number pad · the spawn menu in `core/main.gd`, a check in `core/main.gd` or `tools/` · since 2026-12-06 11:20
 - PC 2 · item 13: recordings into contact sheets · `.test/study/` (not committed), `tools/watch.ps1` (cutting new clips), the shot list in `docs/lessons/study.md` · since 2026-12-06 11:19
 
 ## Queue for the Mac (Claudia), in order
@@ -47,10 +46,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;
    and he suggests that a dead player falls as a ragdoll and comes back on a click.)
-17. [bea] (alongside) **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
-   (so it becomes screens of nine, by kind). The PC made the present list scroll
-   (`core/main.gd`, Windows 10) because six more vehicles had pushed its last buttons
-   off the screen.
 18. [bea high] (alongside) **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:

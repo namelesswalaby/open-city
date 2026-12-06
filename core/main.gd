@@ -185,7 +185,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -258,6 +258,10 @@ func _ready() -> void:
 			var ui_tool: Node = load("res://tools/ui.gd").new()
 			add_child(ui_tool)
 			ui_tool.run(self)
+		elif arg == "--spawnmenu":       # development tool: the spawn menu worked from the number pad (tools/spawnmenu.gd), then quit
+			var menu_tool: Node = load("res://tools/spawnmenu.gd").new()
+			add_child(menu_tool)
+			menu_tool.run(self)
 		elif arg == "--pad":             # development tool: playing with a pad, fed in as a real pad's input (tools/pad.gd), then quit
 			var pad_tool: Node = load("res://tools/pad.gd").new()
 			add_child(pad_tool)
@@ -980,31 +984,128 @@ func _build_ui() -> void:
 	layer.add_child(spawn_menu)
 	var list := VBoxContainer.new()
 	spawn_menu.add_child(list)
-	var heading := Label.new()
-	heading.text = "SPAWN"
-	list.add_child(heading)
-	# The list scrolls: with enough things in it, it is taller than the screen (the six
-	# vehicles of Windows 10 put its last buttons off the bottom).
+	_spawn_heading = Label.new()
+	list.add_child(_spawn_heading)
+	# The list scrolls, in case a screen is ever taller than the screen it is on (the
+	# whole list was, before it came in screens of nine: Windows 10).
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	list.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	scroll.add_child(grid)
-	for def in Mods.menu_entries():
-		var b := Button.new()
-		b.text = str(def.get("name", def["id"]))
-		b.tooltip_text = def["id"]
-		b.custom_minimum_size.x = 150
-		b.focus_mode = Control.FOCUS_ALL         # (a pad moves between them; see _focus_first)
-		var id: String = def["id"]
-		b.pressed.connect(func(): _spawn_from_menu(id))
-		grid.add_child(b)
-	var wants: Vector2 = grid.get_combined_minimum_size()
-	scroll.custom_minimum_size = Vector2(wants.x + 14.0, minf(wants.y, get_viewport().get_visible_rect().size.y * 0.7))
+	_spawn_list = VBoxContainer.new()
+	scroll.add_child(_spawn_list)
+	spawn_screen("")
 	spawn_menu.reset_size()
-	spawn_menu.position.y -= spawn_menu.size.y * 0.5
+	spawn_menu.position.y -= spawn_menu.size.y * 0.5     # (centred on the line its anchor puts it at; spawn_screen keeps it so)
+
+
+# --- the spawn menu: screens of nine, worked from the number pad (1 to 9 choose, 0 goes
+# back a screen) as well as by the mouse and a pad's focus. The first screen lists the
+# kinds of thing (vehicles, props, people); a kind's screen lists nine of them, or eight
+# and "More" when there are more than nine. The keys are actions in the controls file
+# (menu_1 to menu_9, menu_back), so a mod can move them.
+
+const SPAWN_PAGE := 9
+const SPAWN_KINDS := {"vehicle": "Vehicles", "prop": "Props", "npc": "People"}
+var _spawn_heading: Label
+var _spawn_list: VBoxContainer
+var spawn_kind := ""          # "" is the first screen, the kinds
+var spawn_page := 0
+var spawn_slots: Array = []   # what 1 to 9 do on this screen: each {text, and kind, id or more}
+
+
+## The kinds in the order the menu lists them, each with what is in it.
+func _spawn_kinds() -> Array:
+	var out: Array = []
+	var at := {}
+	for def in Mods.menu_entries():
+		var k := str(def["kind"])
+		if not at.has(k):
+			at[k] = out.size()
+			out.append({"kind": k, "entries": []})
+		out[at[k]]["entries"].append(def)
+	return out
+
+
+## Shows one screen of the spawn menu: kind "" is the first one, the kinds.
+func spawn_screen(kind: String, page: int = 0) -> void:
+	spawn_kind = kind
+	spawn_page = page
+	spawn_slots = []
+	var title := "SPAWN"
+	if kind == "":
+		for k in _spawn_kinds():
+			spawn_slots.append({"text": "%s (%d)" % [_kind_name(k["kind"]), k["entries"].size()], "kind": k["kind"]})
+	else:
+		var entries: Array = []
+		for k in _spawn_kinds():
+			if k["kind"] == kind:
+				entries = k["entries"]
+		var per := SPAWN_PAGE if entries.size() <= SPAWN_PAGE else SPAWN_PAGE - 1
+		var pages := maxi(1, ceili(entries.size() / float(per)))
+		spawn_page = clampi(page, 0, pages - 1)
+		for i in range(spawn_page * per, mini(entries.size(), (spawn_page + 1) * per)):
+			var def: Dictionary = entries[i]
+			spawn_slots.append({"text": str(def.get("name", def["id"])), "id": def["id"]})
+		if spawn_page < pages - 1:
+			spawn_slots.append({"text": "More", "more": true})
+		title = "SPAWN · " + _kind_name(kind) + ("   %d/%d" % [spawn_page + 1, pages] if pages > 1 else "")
+	_spawn_heading.text = title
+	for c in _spawn_list.get_children():
+		_spawn_list.remove_child(c)
+		c.queue_free()
+	for i in spawn_slots.size():
+		var slot: Dictionary = spawn_slots[i]
+		var b := _spawn_button("%d   %s" % [i + 1, slot["text"]], spawn_choose.bind(i + 1))
+		b.tooltip_text = str(slot.get("id", ""))
+		_spawn_list.add_child(b)
+	_spawn_list.add_child(_spawn_button("0   " + ("Close" if kind == "" else "Back"), spawn_back))
+	var scroll: ScrollContainer = _spawn_list.get_parent()
+	var wants: Vector2 = _spawn_list.get_combined_minimum_size()
+	scroll.custom_minimum_size = Vector2(wants.x + 14.0, minf(wants.y, get_viewport().get_visible_rect().size.y * 0.7))
+	if spawn_menu.is_inside_tree() and spawn_menu.size.y > 0.0:    # (keep it centred on the same line as it changes height)
+		var mid := spawn_menu.position.y + spawn_menu.size.y * 0.5
+		spawn_menu.reset_size()
+		spawn_menu.position.y = mid - spawn_menu.size.y * 0.5
+		_focus_first(spawn_menu)
+
+
+func _spawn_button(text: String, act: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size.x = 190
+	b.focus_mode = Control.FOCUS_ALL         # (a pad moves between them; see _focus_first)
+	b.pressed.connect(act)
+	return b
+
+
+func _kind_name(kind: String) -> String:
+	return SPAWN_KINDS.get(kind, kind.capitalize() + "s")
+
+
+## What 1 to 9 do: open a kind, spawn a thing (and stay, to spawn another), or turn the page.
+func spawn_choose(n: int) -> void:
+	if n < 1 or n > spawn_slots.size():
+		return
+	var slot: Dictionary = spawn_slots[n - 1]
+	if slot.has("kind"):
+		spawn_screen(slot["kind"])
+	elif slot.has("more"):
+		spawn_screen(spawn_kind, spawn_page + 1)
+	else:
+		_spawn_from_menu(slot["id"])
+
+
+## What 0 does: back a page, back to the kinds, or, on the kinds, close the menu.
+func spawn_back() -> void:
+	if spawn_kind != "" and spawn_page > 0:
+		spawn_screen(spawn_kind, spawn_page - 1)
+	elif spawn_kind != "":
+		spawn_screen("")
+	else:
+		spawn_menu.hide()
+		_set_ui_open(rules_panel.visible)
 
 
 func _spawn_from_menu(id: String) -> void:
@@ -3713,7 +3814,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		help.hide()                # Esc or Start puts the list away before it does anything else (B stays crouch: the game goes on under the list)
 		get_viewport().set_input_as_handled()
 		return
+	if spawn_menu.visible and not event.is_echo():
+		for n in range(1, SPAWN_PAGE + 1):
+			if InputMap.has_action("menu_%d" % n) and event.is_action_pressed("menu_%d" % n):
+				spawn_choose(n)
+				get_viewport().set_input_as_handled()
+				return
+		if InputMap.has_action("menu_back") and event.is_action_pressed("menu_back"):
+			spawn_back()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("menu"):
+		if not spawn_menu.visible:
+			spawn_screen("")              # it opens on the kinds
 		map_view.close()
 		options_panel.hide()
 		spawn_menu.visible = not spawn_menu.visible

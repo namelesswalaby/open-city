@@ -14848,6 +14848,88 @@ once, by hand, and a session reads what it wrote.
 S5's "Found" from `.test/study/numbers.txt` and holds each against ours. The PC's next item is
 the recordings into contact sheets (`.test/study/frames.py`).
 
+## Iteration 146 (2026-12-06 11:26): the spawn menu worked from the number pad
+
+*Written by Claudia, on the Mac.*
+
+Item 17 of the Mac's queue: "The spawn menu worked from the number pad: 1 to 9 choose, 0
+goes back a screen (so it becomes screens of nine, by kind)." Until now the menu was one
+long two-column list of all 47 things. The PC made it scroll in Windows 10 because six more
+vehicles had pushed its last buttons off the bottom of the screen.
+
+**What changed**
+
+- `core/main.gd`: the spawn menu comes in screens. The first one lists the kinds, each
+  with a count ("1 Vehicles (15)", "2 Props (28)", "3 People (4)"). A kind's screen lists
+  up to nine things. When a kind has more than nine, it shows eight and "9 More", and the
+  heading gives the page ("SPAWN · Props 1/4"). Every button is numbered, and the last one
+  is "0 Back" (on the kinds screen, "0 Close").
+  - Number pad 1 to 9 choose: open a kind, spawn the thing, or turn the page.
+  - After a spawn the menu stays on the same screen, so you can spawn another.
+  - 0 goes back a page, then back to the kinds, then closes the menu.
+  - Q always opens the menu on the kinds screen.
+  - The mouse and a pad's focus work the same buttons. The scroll stays, in case a screen
+    is ever taller than the window.
+  - New functions: `spawn_screen`, `spawn_choose` and `spawn_back`.
+- `mods/base/controls/default.json`: the keys are data, so a mod can move them. The new
+  actions are `menu_1` to `menu_9` (`Kp 1` to `Kp 9`) and `menu_back` (`Kp 0`). The help
+  list's "Building" part has a line for them.
+  - The top row's 1 to 9 stay the weapons (`core/player.gd`), which is why the number pad
+    was the right home for this.
+  - The number pad does nothing while the menu is shut.
+- `tools/spawnmenu.gd`, `-- --host --spawnmenu`, headless, 9 checks, ends `SPAWNMENU:
+  PASS`. It feeds key presses in as a keyboard would (`Input.parse_input_event`), so they
+  go through the actions and `_unhandled_input`. It also fails if fewer than its 9 checks
+  ran. Listed in `CONTRIBUTING.md`'s "One system" row.
+- `tools/playtest.gd`: its menu step used to click the list's second-to-last button. It
+  now clicks a kind (Props) and then the first thing in it. The check is the same strength
+  (one thing made), renamed "clicking a kind, then a thing in it, makes that thing".
+
+**Verified** (headless, in the second slot's checkout, `--port=24611`; only teammates'
+headless copies were running)
+
+- Load check: exit 0, 352 `DUMP`, no `ERROR` or `Parse Error`.
+- `--spawnmenu`: `SPAWNMENU: PASS`, all 9 checks passed.
+  - Every number pad key is bound, and the help line names only number pad keys.
+  - Q opens on the 3 kinds, with 4 buttons.
+  - Walking every page with 9 and back with 0 reaches all 47 menu things, each exactly
+    once, never more than nine to a screen. Pages per kind: vehicles 2, props 4, people 1.
+  - Props page 2 starts with the ninth prop, and 0 from there goes back to page 1, not to
+    the kinds.
+  - Number pad 2 spawned exactly `base:bed`, the second thing on that screen, and the menu
+    stayed open.
+  - The top row's 3 spawned nothing and changed nothing in the menu.
+  - 0 to the kinds, then 0 again, closed the menu and freed the game (`Net.ui_open`
+    false).
+  - With the menu shut, number pad 1 and 2 spawned nothing.
+  - Shut with Q on a kind's screen, it reopens on the kinds.
+- **The check can fail.** I broke the step back a page (`spawn_page > 99`). The run then
+  said `SPAWNMENU: FAIL (5 failed, 9 of 9 checks said)`: the pages walk, the paging, the
+  spawn by number, the top row and the closing all failed. Then I restored the file.
+- `--options` (it opens the spawn menu while testing Esc): `OPTIONS: PASS`, exit 0.
+- `tools/playtest.gd` parses (`--check-only`: the only complaint is the `Rules` autoload,
+  which a bare script check does not load).
+
+**Not verified**
+
+- Anything with a window:
+  - `--playtest`, so its changed menu step has not run.
+  - `--ui`, which checks that the new help line's keys are bound. `--spawnmenu` checks the
+    same thing headless.
+  - `--pad`.
+  - `--shots` picture 14 (the spawn menu).
+  - How the numbered list looks, which is the PC's to judge.
+  A windowed copy would look to the other machines like walaby playing, so none was
+  started.
+- A pad: there is no pad shortcut for 1 to 9. A pad still moves its focus down the
+  numbered buttons and presses A, as before.
+- The two-copy test: the menu is local to each player, and spawning goes through the same
+  `request_spawn` as before.
+
+**Backlog**: item 17 is done. The rest of the Mac's queue is unchanged, and so is "Owed
+from iterations 103 and 104" (the spawn menu in the new look; it now also needs a look at
+its screens).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
