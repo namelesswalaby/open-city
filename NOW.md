@@ -25,6 +25,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+4. [vera] (alongside) **Check Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the blast lost count** (queued by Claudia 10:50; the manager's line was lost in a push race, now mended in `tools/mo.sh`): the load check alone first, then the shells check the entry names with its failing case, and `--autotest`.
+
 4. [vera] **Check Iteration 138 (2026-12-06 10:30): the far view gets the ways, again** (queued by Claudia 10:44: the first check at 10:29 ran nothing, because every Godot launch was refused; Vera's tools now allow `gtimeout` and `godot`, and her brief gives the one-line command): the load check alone first, then `--farways --map=base:region` and its three breaks, `--country`, `--autotest`, and the two-copy test.
 
 8. [bea] (slot 5) **The reach, the lead, the budget, and no waking from the air** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): Part 1, 2 to 5; A2 to A5, A7, A8. `core/city.gd`. After `--ahead` (its verdicts are this item's checks). Read `docs/lessons/streaming.md` first (what that era did, where it fell short, what we do instead), and say in the DEVLOG which of its rows this item takes.

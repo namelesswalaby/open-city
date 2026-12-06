@@ -22,7 +22,10 @@ once() {
   git worktree remove --force "$WT" >/dev/null 2>&1; rm -rf "$WT"; git worktree prune
   git fetch -q origin 2>>"$LOG"   # main and heartbeat/pc
   git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 || { log "MO: could not make a checkout"; return; }
-  local mo msg try
+  local mo msg try st="$MAIN/.test/manage_state.json"
+  # the manager remembers what it has seen as it writes; a retry after a lost race must see the same
+  # builds again, or their [vera] lines are lost (2026-12-06: Iterations 137 and 139)
+  cp "$st" "$st.before" 2>/dev/null
   mo=$(cd "$WT" && python3 "$ROOTDIR/tools/manage.py" write 2>&1)
   if printf '%s\n' "$mo" | grep -q '^MANAGE: changed'; then
     msg="STATUS: the manager's report"; printf '%s\n' "$mo" | grep -q 'queued a' && msg="NOW: the manager queues a check of what landed; STATUS"
@@ -33,6 +36,7 @@ once() {
       fi
       # a lost race: start again from origin, write the report afresh
       ( cd "$WT" && git fetch -q origin && git reset -q --hard origin/main ) >>"$LOG" 2>&1
+      cp "$st.before" "$st" 2>/dev/null
       mo=$(cd "$WT" && python3 "$ROOTDIR/tools/manage.py" write 2>&1)
       printf '%s\n' "$mo" | grep -q '^MANAGE: changed' || break
       [ "$try" = 3 ] && log "MO: the report did not push after 3 tries"
