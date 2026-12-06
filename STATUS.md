@@ -1,4 +1,4 @@
-Written 2026-12-06 15:53 by `tools/manage.py` from `origin/main` (3a9e0e5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:58 by `tools/manage.py` from `origin/main` (fa4e94d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -52,7 +52,7 @@ Written 2026-12-06 15:53 by `tools/manage.py` from `origin/main` (3a9e0e5), the 
 - **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the ... · since 15:30
-- **Mac 4** · Bea · the kept city, step 2: the stamp and the index (`_bake_inputs`, K3, F7 on, K5; `--bake` on by ... · since 15:41
+- **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 65 (2026-12-06 15: 51): two planks off the bank · since 15:53
@@ -75,11 +75,12 @@ Written 2026-12-06 15:53 by `tools/manage.py` from `origin/main` (3a9e0e5), the 
 ## In hand
 
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
-- Mac 4 · item 47: the kept city, step 2: the stamp and the index (`_bake_inputs · since 15:41
 - PC 2 · item 32: the city's story, step 1: the layout (`tools/make_layout.py`, · since 15:43
+- **FLAG** PC 2's claim (item 32: the city's story, step 1: the l) looks done: 'Iteration 185 (2026-12-06 15:46): the city's story, step 2: ' landed at 15:47 and the line is still here
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:56 · Iteration 186 (2026-12-06 15:55): the kept city, step 2: the stamp and the index, and the  · the Mac (builder)
 - 15:52 · Windows 65 (2026-12-06 15:51): two planks off the banks · the PC (builder)
 - 15:47 · Iteration 185 (2026-12-06 15:46): the city's story, step 2: districts read · the Mac (builder) · Vera: PASS
 - 15:41 · Windows 64 (2026-12-06 15:40): the heartbeat says which game windows are open, and whose;  · the PC (builder, the sweep covers it)
@@ -247,20 +248,20 @@ Written 2026-12-06 15:53 by `tools/manage.py` from `origin/main` (3a9e0e5), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $225.41
+- Bea (opus, mac): $229.91
 - Bea (opus, pc): $124.54
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $33.17
-- In all: $430.13, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $34.26
+- In all: $435.72, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 38.0% used (last reading 2026-12-06 15:53); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 26.8% ($430.13); rate 0.060% a dollar, measured from 98 readings.
+- Weekly, all models: about 38.0% used (last reading 2026-12-06 15:58); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 26.8% ($435.72); rate 0.060% a dollar, measured from 100 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:53", "rate": 0.0604, "share": 11.33, "source": "measured from 98 readings", "spent": 26.83, "usd_today": 430.13, "week": 38.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:58", "rate": 0.0603, "share": 11.33, "source": "measured from 100 readings", "spent": 26.83, "usd_today": 435.72, "week": 38.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
