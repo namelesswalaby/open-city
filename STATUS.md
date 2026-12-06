@@ -1,4 +1,4 @@
-Written 2026-12-06 12:53 by `tools/manage.py` from `origin/main` (85abab6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:55 by `tools/manage.py` from `origin/main` (e9517f2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,8 +7,8 @@ Written 2026-12-06 12:53 by `tools/manage.py` from `origin/main` (85abab6), the 
 - **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
 - **Mac 2**: item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker ge (since 12:48)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
+- **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 158 (2026-12-06 12: 50): the loader's last of Part 1: no square dropped ha (since 12:53)
-- **Mac 5**: Bea (builder: opus, high) on 23. [bea high] (slot 5) A square's heights worked out off the main thread (Ada's design, Iteration 1 (since 12:53)
 - **PC heartbeat** 12:51: running Bea (builder: opus, medium) on item 15 ([bea] **The city QC in pictures, judged on the PC** (walaby, 2026-12-0) since 12:31, 20 of 90 min
 - **PC 2 heartbeat** 12:53: running Vera (verifier: opus, medium) on item 1 ([vera] (alongside) **Check Windows 47 (2026-12-06 11: 48): out to the ) since 12:53
 
@@ -25,6 +25,7 @@ Written 2026-12-06 12:53 by `tools/manage.py` from `origin/main` (85abab6), the 
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
 - Mac 2 · item 27: one road network, a design (the junction as a node, the squar · since 12:48
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
+- Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
