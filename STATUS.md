@@ -1,4 +1,4 @@
-Written 2026-12-06 17:52 by `tools/manage.py` from `origin/main` (7820325), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:53 by `tools/manage.py` from `origin/main` (d186368), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 17:52 by `tools/manage.py` from `origin/main` (7820325), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Bea on item 28, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -56,9 +56,9 @@ Written 2026-12-06 17:52 by `tools/manage.py` from `origin/main` (7820325), the 
 - **Mac 5** · Bea · the sweep's shove failure (a parked car shoved in one trial) · since 17:17
 - **Mac 6** · Bea · --ahead's A7, the buildings piece of a square paced over frames · since 17:35
 - **PC** · Bea · the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · since 17:49
-- **PC 2** · Bea · the mill village, step 4 (the Wend's banks meeting the falls set) · since 16:54
+- **PC 2** · Bea · (Step 1 done in Windows 70: the falls over the dam · since 16:54
 
-**Next for the Mac:** [vera] Check Iteration 200 (2026-12-06 17: 43): a lane change no longer tips a c · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design
+**Next for the Mac:** [vera] Check Iteration 201 (2026-12-06 17: 51): the kept city, step 4, third par · [vera] Check Iteration 200 (2026-12-06 17: 43): a lane change no longer tips a c · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design
 
 **Next for the PC:** [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check,
 
@@ -82,11 +82,11 @@ Written 2026-12-06 17:52 by `tools/manage.py` from `origin/main` (7820325), the 
 - Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over fram · since 17:35
 - Mac 4 · item 58 (third part): the materials nobody can name, named, then the t · since 17:42
 - Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · since 17:47
-- PC 2 · item 35: the mill village, step 4 (the Wend's banks meeting the falls  · since 17:40
 - PC · item 28: the edge of the built squares unseen from the jet (the blue s · since 17:51
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 17:53 · Windows 74 (2026-12-06 17:53): the mill village, step 4: banks that meet the falls set · the PC (builder)
 - 17:51 · Iteration 201 (2026-12-06 17:51): the kept city, step 4, third part: a square's trees kept · the Mac (builder)
 - 17:44 · Iteration 200 (2026-12-06 17:43): a lane change no longer tips a car; a hard hit does not  · the Mac (builder)
 - 17:41 · Iteration 199 (2026-12-06 17:36): the kept city, step 4, second part: a square's street th · the Mac (builder) · Vera: PASS
@@ -289,14 +289,14 @@ Written 2026-12-06 17:52 by `tools/manage.py` from `origin/main` (7820325), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:49", "rate": 0.0582, "share": 11.31, "source": "measured from 133 readings", "spent": 32.7, "usd_today": 539.2, "week": 44.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:51)
+## Process (today since 00:00, measured to the newest commit, 17:52)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 486 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 437 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 452 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 464 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 464 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 240 min watched (longest 1 min, from 13:52)
+- **Mac**: 49 min idle with an item it may take in the queue, of 487 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 438 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 453 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 465 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 465 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 241 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 160 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
