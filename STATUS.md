@@ -1,4 +1,4 @@
-Written 2026-12-06 17:16 by `tools/manage.py` from `origin/main` (cefa269), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:17 by `tools/manage.py` from `origin/main` (3b6cc46), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -53,12 +53,12 @@ Written 2026-12-06 17:16 by `tools/manage.py` from `origin/main` (cefa269), the 
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · the kept city, step 4 (heights, the ground's look, rows, buildings kept) · since 17:15
-- **Mac 5** · idle, nothing queued for it
+- **Mac 5** · Bea · the sweep's shove failure (a parked car shoved in one trial) · since 17:17
 - **Mac 6** · Bea · Count what gore, wrecks and a full street of traffic add to the solid bodies (the · since 17:03
 - **PC** · Bea · why the window draws 30 fps in the air, `--ahead` measured again · since 17:07
 - **PC 2** · Bea · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in ... · since 16:54
 
-**Next for the Mac:** [vera] Check Iteration 194 (2026-12-06 17: 10): traffic goes round a wreck (push · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
+**Next for the Mac:** [vera] Check Iteration 197 (2026-12-06 17: 15): no grass through a deck's end (p · [vera] Check Iteration 194 (2026-12-06 17: 10): traffic goes round a wreck (push · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107
 
 **Next for the PC:** [vera] Check Windows 71 (2026-12-06 17: 07): the mill village, step 2: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
@@ -82,6 +82,7 @@ Written 2026-12-06 17:16 by `tools/manage.py` from `origin/main` (cefa269), the 
 - PC · item 27: why the window draws 30 fps in the air, `--ahead` measured ag · since 17:09
 - PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reachi · since 17:14
 - Mac 4 · item 58: the kept city, step 4 (heights, the ground's look, rows, buil · since 17:15
+- Mac 5 · item 59: the sweep's shove failure (a parked car shoved in one trial) · since 17:17
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -282,16 +283,16 @@ Written 2026-12-06 17:16 by `tools/manage.py` from `origin/main` (cefa269), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:16", "rate": 0.0589, "share": 11.32, "source": "measured from 123 readings", "spent": 29.74, "usd_today": 512.14, "week": 41.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:15)
+## Process (today since 00:00, measured to the newest commit, 17:16)
 
-- **Mac**: 45 min idle with an item it may take in the queue, of 450 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 401 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 416 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 428 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 7 min idle with an item it may take in the queue, of 428 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 204 min watched (longest 1 min, from 13:52)
+- **Mac**: 45 min idle with an item it may take in the queue, of 451 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 402 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 417 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 429 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 7 min idle with an item it may take in the queue, of 429 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 205 min watched (longest 1 min, from 13:52)
 
-Items unclaimed over 10 minutes after they were queued: 156 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 157 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -304,13 +305,13 @@ Items unclaimed over 10 minutes after they were queued: 156 today. Of them, the 
 - PC 16. Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers (slot 1): queued 16:27, taken 16:50, 23 min unclaimed, **16 min of them next for a free slot**
 - PC 15. The city QC in pictures, judged on the PC (slot 1): queued 11:56, taken 12:32, 35 min unclaimed, **15 min of them next for a free slot**
 
-Sessions that ended without a landed entry (1 of 57 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 57 builder and architect sessions on the Mac):
 
-- Mac 3, 16:57-17:16, builder: No grass through a deck's end
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $332.38 over 87 landed Iteration entries: $3.82 each, of which builders and architects $3.30 each
+- The Mac: $336.28 over 88 landed Iteration entries: $3.82 each, of which builders and architects $3.30 each
 - The PC: $175.86 over 66 landed Windows entries: $2.66 each, of which builders and architects $2.66 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
