@@ -29,6 +29,7 @@ const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
 const MenuTheme := preload("res://core/menu_theme.gd")
 const HelpView := preload("res://core/help_view.gd")
+const HowTo := preload("res://core/howto.gd")
 const Haze := preload("res://core/haze.gd")
 
 # The map a player starts on (walaby, 2026-12-06: "make the new map the one that loads up").
@@ -173,6 +174,10 @@ func _ready() -> void:
 		options_panel.hide()
 		_set_ui_open(false)
 		help.show()
+	options_panel.show_howto = func():       # the how-to-play card again (core/howto.gd)
+		options_panel.hide()
+		_set_ui_open(false)
+		howto.show_card("menu")
 	var options_layer := CanvasLayer.new()
 	options_layer.layer = 5
 	add_child(options_layer)
@@ -205,7 +210,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--districtlook":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--blood" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--blood" or arg == "--howto" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -302,6 +307,10 @@ func _ready() -> void:
 			var pad_tool: Node = load("res://tools/pad.gd").new()
 			add_child(pad_tool)
 			pad_tool.run(self)
+		elif arg == "--howto":           # development tool, both halves (host and a guest): the how-to-play card (tools/howto.gd), then quit
+			var howto_tool: Node = load("res://tools/howto.gd").new()
+			add_child(howto_tool)
+			howto_tool.run(self)
 		elif arg == "--hints":           # development tool: the control hints (tools/hints.gd), then quit
 			var hints_tool: Node = load("res://tools/hints.gd").new()
 			add_child(hints_tool)
@@ -735,6 +744,8 @@ func _enter_game() -> void:
 	in_game = true
 	if hints != null:
 		hints.begin()
+	if howto != null:
+		howto.begin()            # the how-to-play card, the first time on this machine
 	start_menu.hide()
 	hud.show()
 	_set_ui_open(false)
@@ -1029,6 +1040,12 @@ func _build_ui() -> void:
 	join_btn.text = "Join a game"
 	join_btn.pressed.connect(func(): _join(address.text.strip_edges()))
 	box.add_child(join_btn)
+	var howto_btn := Button.new()
+	howto_btn.name = "HowToButton"
+	howto_btn.text = "How to play"
+	howto_btn.tooltip_text = "The essential controls on one card. F1 in a game shows every control."
+	howto_btn.pressed.connect(func(): howto.show_card("title"))
+	box.add_child(howto_btn)
 	status = Label.new()
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1117,6 +1134,10 @@ func _build_ui() -> void:
 	row.add_child(weapons_panel)
 	hints = Hints.new()
 	hints.setup(self)
+	if howto == null:
+		howto = HowTo.new()          # the how-to-play card, on a layer of its own (over the title too)
+		add_child(howto)
+		howto.setup(self)
 	Ui.hush(frame)
 
 	# Spawn menu
@@ -3888,6 +3909,7 @@ var rules_panel: PanelContainer
 var options_panel: PanelContainer      # core/options.gd: Esc
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters
+var howto: HowTo                       # core/howto.gd: the essentials on one card, at a first spawn and from the menus
 var _rule_controls: Dictionary = {}
 
 

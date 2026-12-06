@@ -80,6 +80,7 @@ static var keep := false                 # write changes to `path` (switched on 
 static var path := PATH
 static var hints_on := true              # show the control hints (core/hints.gd)
 static var hints_seen: Dictionary = {}   # hint id -> times shown on this machine
+static var howto_seen := false           # the how-to-play card has come up on this machine (core/howto.gd)
 static var pad_look := 1.0               # right stick turn speed, times the controls file's
 static var pad_dead := 1.0               # right stick dead zone, times the controls file's
 static var pad_invert := false           # push up to look down
@@ -101,6 +102,7 @@ var _invert_box: CheckBox
 var _run_box: CheckBox
 var _kind_pick: OptionButton
 var show_help: Callable                  # called when "Every control" is pressed
+var show_howto: Callable                 # called when "How to play" is pressed
 var closed: Callable                     # called when Resume is pressed
 var leave: Callable                      # called when "Leave to the title screen" is pressed
 
@@ -110,6 +112,7 @@ static func start(use_file: bool) -> void:
 	values = SHIPPED.duplicate()
 	hints_on = true
 	hints_seen = {}
+	howto_seen = false
 	pad_look = 1.0
 	pad_dead = 1.0
 	pad_invert = false
@@ -133,6 +136,7 @@ static func start(use_file: bool) -> void:
 			var seen = file.get_value("hints", "seen", {})
 			if seen is Dictionary:
 				hints_seen = seen
+			howto_seen = bool(file.get_value("howto", "seen", false))
 			pad_look = clampf(float(file.get_value("pad", "look", 1.0)), 0.25, 2.5)
 			pad_dead = clampf(float(file.get_value("pad", "dead", 1.0)), 0.5, 3.0)
 			pad_invert = bool(file.get_value("pad", "invert", false))
@@ -199,6 +203,7 @@ static func save() -> void:
 		file.set_value("volume", g, values[g])
 	file.set_value("hints", "on", hints_on)
 	file.set_value("hints", "seen", hints_seen)
+	file.set_value("howto", "seen", howto_seen)
 	file.set_value("pad", "look", pad_look)
 	file.set_value("pad", "dead", pad_dead)
 	file.set_value("pad", "invert", pad_invert)
@@ -217,10 +222,17 @@ static func hint_shown(id: String) -> void:
 	save()
 
 
+## The how-to-play card has been shown at a spawn: not again by itself on this machine.
+static func card_seen() -> void:
+	howto_seen = true
+	save()
+
+
 static func set_hints(on: bool, forget: bool = false) -> void:
 	hints_on = on
 	if forget:
 		hints_seen = {}
+		howto_seen = false               # (and the how-to-play card comes up at the next spawn)
 	save()
 
 
@@ -373,7 +385,17 @@ func _ready() -> void:
 	every.pressed.connect(func():
 		if show_help.is_valid():
 			show_help.call())
-	list.add_child(every)
+	var how := Button.new()
+	how.name = "HowToButton"
+	how.text = "How to play"
+	how.focus_mode = Control.FOCUS_ALL
+	how.pressed.connect(func():
+		if show_howto.is_valid():
+			show_howto.call())
+	var every_row := HBoxContainer.new()
+	every_row.add_child(how)
+	every_row.add_child(every)
+	list.add_child(every_row)
 	list = VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
 	columns.add_child(list)

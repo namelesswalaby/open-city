@@ -56,6 +56,7 @@ extends RefCounted
 ##   actions      (optional) the actions the row speaks of: a tool checks that every key
 ##                and button the row shows really is bound to one of them
 ## A later mod's pad or help section of the same name replaces the earlier one whole.
+## The how-to-play card (core/howto.gd) is the "howto" part, read the same way.
 
 const BUTTONS := {
 	"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,
@@ -94,6 +95,7 @@ static var bound: Dictionary = {}       # action -> its definition as read (for 
 static var problems: Array = []         # names in the files that mean nothing (for the load check)
 static var pads: Dictionary = {}        # kind of pad -> what the files say of it
 static var help: Dictionary = {}        # section -> its title and rows, for the list of every control
+static var howto: Dictionary = {}       # the how-to-play card's parts (core/howto.gd, mods/base/controls/howto.json)
 static var kind := ""                   # the kind of the pad last touched ("" until one is)
 static var last_device := -1            # the pad touched last (its rumble and light: core/rumble.gd)
 static var kind_forced := ""            # from the options: draw this kind's buttons whatever is plugged in
@@ -126,6 +128,7 @@ static func setup(files: Dictionary) -> void:
 	problems = []
 	pads = {}
 	help = {}
+	howto = {}
 	for id in files:              # (in the order the mods were loaded: Mods.data keeps it)
 		var f: Dictionary = files[id]
 		for part in [["pads", pads], ["help", help]]:
@@ -133,6 +136,9 @@ static func setup(files: Dictionary) -> void:
 				for key in f[part[0]]:
 					if f[part[0]][key] is Dictionary:
 						part[1][key] = f[part[0]][key]
+		if f.get("howto") is Dictionary:
+			for key in f["howto"]:
+				howto[key] = f["howto"][key]
 		var acts = f.get("actions", {})
 		if acts is Dictionary:
 			for a in acts:

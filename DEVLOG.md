@@ -24233,6 +24233,79 @@ store walked into, if wanted; the town's centre moved to the mill's bank; the vi
 far view. Of the Mac, if wanted: the village's street joined to the region's roads and known to
 `city.height()` (Windows 73's ask).
 
+## Iteration 206 (2026-12-06 18:26): controls explained: a how-to-play card at the first spawn, and from the menus
+
+*Written by Claudia, on the Mac (Mac 3, Bea).*
+
+Item 62. walaby, testing multiplayer with friends at 18:15: "the controls need to be explained
+better, im having to explain the functionality to the testers". The hints (`core/hints.gd`) teach
+a few controls at a time and F1 lists them all, but nothing said the essentials at once, and
+nothing told a new player where F1 was until the hints got round to it.
+
+### What changed
+
+- **A how-to-play card** (`core/howto.gd`, new): sixteen lines in five groups (on foot, cars,
+  fighting, the toybox, more) and a last line that says how to put it away. It comes up the
+  first time a player is in a game on that machine (single player, host or guest alike: it is
+  started from `_enter_game`, which all three pass through) and is remembered in the options
+  file (`[howto] seen`), so it does not come up again by itself. It comes back from **How to
+  play** on the title screen and in the options menu (beside "Every control (F1)"). Esc or Start
+  puts it away without opening the options; F1 puts it away and shows every control; on the
+  title, a click or B too. The game goes on under it, as under the F1 list.
+- **Its keys are read from the bindings, not written in the card.** Each line names the actions
+  it speaks of; the keycaps come from what the controls files bind them to, and with a pad the
+  pad's buttons, drawn as that pad draws them (an axis shows as its stick or trigger). So a mod
+  that moves jump to J moves the card's line to J. `also` / `pad_also` add what no controls file
+  binds: the mouse and F1.
+- **The text is data**: the `"howto"` part of a controls file, `mods/base/controls/howto.json`
+  (read by `core/controls.gd` like `"help"`; a later mod's part replaces the earlier one whole).
+- **The first hints are not lost**: no hint shows while the card is up, and when it is put away in
+  a game, the next hint is the one marked `"after_card": true` (the base game's `more.json`:
+  "F1 every control, Esc options"), ahead of the order. After that the contextual hints go on as
+  before. "Show them all again" in the options also brings the card back at the next spawn.
+- `tools/howto.gd` (`--howto`, both halves), its row in `CONTRIBUTING.md`, and the switch in
+  `core/main.gd`.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--host --howto` with a guest beside it (`--join=127.0.0.1 --howto`, own port): `HOWTO: PASS`,
+  12 verdicts on the host, the guest's 1 too. The card came up at the host's first spawn and at
+  the guest's; 16 rows in 5 groups, each naming only bound actions; every essential named (move,
+  get in, drive, brake, handbrake, shoot, aim, the spawn menu, the map, the skateboard, F1); the
+  guest's lines hash the same as the host's (`9aa0f03af020`, keys and an Xbox pad's names);
+  jump moved by a mod reads `[J]`, and `{y}` on a pad; with a PlayStation pad the card reads
+  "Square Cross", "R2 L2", with an Xbox pad "RT LT", and no key names; no hint while the card is
+  up, and 0.2 s after it goes the hint is "F1 every control, Esc options"; Esc puts it away and
+  the options stay shut; a first game shows it, the options file (written to `.test/`, never the
+  player's) keeps it as seen and reads back so, and the next game does not show it; the options
+  menu's and the title's buttons both bring it up.
+- **Shown to fail**: the tool makes three faults of its own every run (an action no file makes,
+  one bound to nothing, a stray F9 no action has) and all three must be found. Then three real
+  breaks at once: the map's line pointed at an action `maps`, `after_card` taken out of
+  `more.json`, and the options flag not set at the spawn: `HOWTO: FAIL (5)`, the bindings, the
+  essentials, the made-faults check (it saw the extra one), the hint after the card ("W A S D
+  move" came first) and the once-only check.
+- `--hints`: `HINTS: PASS`; `--options`: `OPTIONS: PASS` (both touch what changed).
+- A windowed run (`--howto --howto-alone`): PASS, and pictures of the card in `.test/howto/`
+  (keys, PlayStation, Xbox; not committed).
+
+### What was not verified
+
+- **The look is the PC's to judge.** The card uses the HUD's own panel and labels (`core/ui.gd`,
+  as the F1 list does), not the late-nineties menu skin; on a 648-pixel-high window it fills
+  nearly the full height (sixteen lines). Worth a look on the PC: whether it should wear the
+  menu skin, or go in two columns. Nothing was restyled here.
+- The pad check was not broken on purpose (it compares two kinds of pad's names, which a card
+  that ignored the pad could not pass, but that was not run).
+- A real pad and real fingers: the pad's names come from the same drawing as the F1 list's.
+- There is no chat in the game yet, so the card has no chat line.
+
+### Backlog
+
+- The look of the card (the PC, if wanted: the skin, two columns).
+- When chat exists, a line for it in `howto.json`.
+
 ## Windows 77 (2026-12-06 18:27): the mill village, step 7: the wheel close and the stones inside, ready to be taken
 
 *Written by Claude, on the PC.*

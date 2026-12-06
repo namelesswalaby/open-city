@@ -1,0 +1,53 @@
+{
+  "about": "The how-to-play card (core/howto.gd): the essentials, shown the first time a player spawns, and again from the title screen and the options menu. Each row names the actions it speaks of, and its keys and pad buttons are read from what those actions are bound to, so a mod that moves a control moves it here too. 'also' and 'pad_also' add what no controls file binds (the mouse, F1). A mod's howto replaces each of these parts whole.",
+  "howto": {
+    "title": "HOW TO PLAY",
+    "note": "the essentials; F1 has every control",
+    "close": { "what": "put this card away", "actions": ["pause"] },
+    "foot": {
+      "order": 10,
+      "title": "On foot",
+      "rows": [
+        { "what": "move", "actions": ["move_fwd", "move_left", "move_back", "move_right"] },
+        { "what": "look", "also": "Mouse", "actions": ["look_left", "look_right", "look_up", "look_down"] },
+        { "what": "run, and jump or climb", "actions": ["sprint", "jump"] }
+      ]
+    },
+    "car": {
+      "order": 20,
+      "title": "Cars",
+      "rows": [
+        { "what": "get in, get out", "actions": ["use"] },
+        { "what": "drive, brake and reverse", "actions": ["drive_fwd", "drive_back"] },
+        { "what": "steer", "actions": ["steer_left", "steer_right"] },
+        { "what": "handbrake", "actions": ["handbrake"] }
+      ]
+    },
+    "fight": {
+      "order": 30,
+      "title": "Fighting",
+      "rows": [
+        { "what": "punch, shoot, pick up", "also": "[Left mouse]", "actions": ["fire"] },
+        { "what": "aim, guard", "also": "[Right mouse]", "actions": ["aim"] },
+        { "what": "weapons", "also": "[1] to [9]", "actions": ["weapon_prev", "weapon_next"] }
+      ]
+    },
+    "toybox": {
+      "order": 40,
+      "title": "The toybox",
+      "rows": [
+        { "what": "spawn menu: cars, things, a skateboard", "actions": ["menu"] },
+        { "what": "on a skateboard: get on, get off", "actions": ["use"] },
+        { "what": "the map", "actions": ["map"] }
+      ]
+    },
+    "more": {
+      "order": 50,
+      "title": "More",
+      "rows": [
+        { "what": "options, and this card again", "actions": ["pause"] },
+        { "what": "every control", "also": "[F1]", "pad_also": "{start} then Every control" }
+      ]
+    }
+  }
+}

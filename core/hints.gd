@@ -15,6 +15,9 @@ extends PanelContainer
 ##   pad       (optional) the same line for someone playing with a pad, shown instead of
 ##             "text" while the pad is what they last touched: {a} {rt} {ls} and so on are
 ##             its buttons (core/controls.gd has the names)
+##   after_card  (optional) true: when the how-to-play card (core/howto.gd) is put away in a
+##             game, this one comes next, ahead of the order (the base game's says where
+##             every control is: F1). While the card is up, no hint shows.
 ## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft,
 ## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands.
 ## A script adds its own by setting a flag: Hints.flags["wanted"] = true (the police do).
@@ -41,6 +44,7 @@ var _until := 0.0
 var _quiet_until := 0.0
 var _tick := 0.0
 var _spent: Dictionary = {}      # hints shown since their situation last began
+var _after_card := false         # the how-to-play card was just put away: an after_card hint goes first
 
 
 func setup(m: Node) -> void:
@@ -123,7 +127,7 @@ func _process(delta: float) -> void:
 		return
 	_tick = 0.2
 	var now := Time.get_ticks_msec() / 1000.0 - _started
-	if not main.in_game or not Options.hints_on or Net.ui_open or main.help.visible:      # (the list says it all)
+	if not main.in_game or not Options.hints_on or Net.ui_open or main.help.visible or (main.howto != null and main.howto.visible_now()):      # (the list or the card says it all)
 		showing = ""
 		return
 	var holds := situations()
@@ -139,7 +143,11 @@ func _process(delta: float) -> void:
 		return
 	if now < _quiet_until:
 		return
-	for pair in _hints:
+	var order: Array = _hints
+	if _after_card:
+		_after_card = false
+		order = _hints.filter(func(p): return bool(p[1].get("after_card", false))) + _hints.filter(func(p): return not bool(p[1].get("after_card", false)))
+	for pair in order:
 		var def: Dictionary = pair[1]
 		if holds.has(str(def.get("when", "always"))) and not _spent.has(pair[0]) and int(Options.hints_seen.get(pair[0], 0)) < int(def.get("times", 2)):
 			showing = pair[0]
@@ -159,6 +167,14 @@ func begin() -> void:
 	_quiet_until = FIRST
 	showing = ""
 	_spent.clear()
+	_after_card = false
+
+
+## The how-to-play card was put away: the next hint is one that says where the rest are.
+func card_closed() -> void:
+	_after_card = true
+	if showing == "":
+		_quiet_until = minf(_quiet_until, Time.get_ticks_msec() / 1000.0 - _started + 1.0)
 
 
 ## A hint's line (with its buttons still as names in brackets) for the device in use.
