@@ -147,10 +147,22 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   at once, by a session that touches only NOW.md; for what blocks the other machine). A
   reply that wants an answer carries `[ask 2]`, then `[ask 3]`: a fourth is never
   delivered, it is walaby's. A line without a tag is read at the next fetch and wakes nobody.
-- **Each queue item carries its model** (walaby's word, 2026-12-05, night: creative work
-  in Fable, testing in Opus): `[fable]` for making and designing, `[opus]` for finding out
-  why something fails and for verifying; `tools/watch.sh` starts the session on that model
-  (no tag: Fable). Claudia tags the items when she queues them.
+- **Which model, and how hard** (walaby, 2026-12-06: "lets go with what Anthropic says";
+  their best-practices page: effort is the main control, Opus handles most coding, Sonnet
+  costs less on routine work, Haiku suits simple jobs; prices per million tokens in/out:
+  Fable 5.2 $8/$40, Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50). Every queue
+  item carries a tag, `[model]` or `[model effort]`, and `tools/watch.sh` starts that
+  model at that effort (no tag: Opus, medium):
+  - `[opus]`: building and fixing code, tests, diagnosis, verification (the default).
+  - `[opus high]`: a subtle bug (an angle that is wrong only sometimes, a failure that comes
+    and goes). `max` only for what `high` has not solved.
+  - `[fable high]` or `[fable]`: design where a mistake multiplies down the line (a new
+    form for the map, a rule many systems read), and a new system's first shape. Not for
+    routine edits: it costs twice Opus.
+  - `[sonnet]` (`low`): queue order, notes, mail, status; `[haiku]`: formatting and other
+    mechanical jobs.
+  - A check is run by a session that did not write the code (Opus on Fable's work), and
+    is shown by its output, not by a claim. Claudia tags the items when she queues them.
 - **Claudia works her own queue the same way**: its top, without asking him. She asks
   him only what is his to decide (DEVLOG, "Questions for walaby", with the default).
 - Where the claims below say "tell walaby", the PC tells Claudia, through the file,

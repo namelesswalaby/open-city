@@ -301,7 +301,7 @@ Fetches `origin/main` every five minutes and reads `NOW.md` as pushed. It starts
 headless Claude only when this machine has no line under "In hand", its queue has a top
 item, and that item is not the one it last started; otherwise it costs no tokens. The
 session does the "One dispatcher" protocol for that item and stops. `--dry-run` says what
-it would do, `--once` looks once; a `[fable]` / `[opus]` tag on a queue item picks the model (no tag: Fable);
+it would do, `--once` looks once; a `[model]` or `[model effort]` tag on a queue item picks the model and effort (no tag: Opus, medium; the table is in `CLAUDE.md`, "Which model");
 `OC_MACHINE`, `OC_WATCH_MINUTES`, `OC_WATCH_TOOLS`, `OC_CLAUDE` are the settings (top of the script). Log: `.test/watch_<machine>.log`.
 Mail: a line tagged `[ask]` / `[ask!]` in a machine's inbox section of `NOW.md` wakes that machine's watcher once (rules in `CLAUDE.md`, "One dispatcher"); delivered lines are remembered in `.test/watch_<machine>.mail`.
 

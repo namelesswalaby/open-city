@@ -15,8 +15,10 @@
 #   tools/watch.sh --once          one look, then exit
 #   tools/watch.sh --dry-run       say what it would do; start nothing, merge nothing
 #   OC_MACHINE=pc                  which queue (default mac)
-#   [fable] [opus] [sonnet] [haiku]  a tag in the queue item picks the model (creative work
-#                                  fable, testing opus); untagged: OC_WATCH_MODEL, else fable
+#   [opus] [fable high] ...        a tag in the queue item picks the model and, after a space, the
+#                                  effort (low medium high xhigh max). Untagged: Opus at medium,
+#                                  Anthropic's own advice (Opus for most coding, effort the main knob).
+#                                  CLAUDE.md, "Which model", says what goes where.
 #   OC_WATCH_MINUTES=90            a session is stopped after this long (wall clock)
 #   OC_WATCH_BUDGET=<dollars>      optional dollar ceiling (only if billed per use; unset by default)
 #   OC_CLAUDE=/path/to/claude      the claude program (else PATH, else the desktop app's copy)
@@ -72,9 +74,9 @@ mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
   done
 }
 
-run_session() {   # model, prompt -> 0 ran, 1 failed, 2 not logged in
+run_session() {   # model, effort, prompt -> 0 ran, 1 failed, 2 not logged in
   OUT=$(mktemp)
-  perl -e 'alarm shift; exec @ARGV' $(( ${OC_WATCH_MINUTES:-90} * 60 )) "$C" -p "$2" --model "$1" ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
+  perl -e 'alarm shift; exec @ARGV' $(( ${OC_WATCH_MINUTES:-90} * 60 )) "$C" -p "$3" --model "$1" --effort "$2" ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
     --permission-mode acceptEdits \
     --allowedTools ${OC_WATCH_TOOLS:-Read Edit Write "Bash(git:*)" "Bash(python3:*)" "Bash(perl:*)" "Bash(ps:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(/Applications/Godot.app/Contents/MacOS/Godot:*)"} \
     >"$OUT" 2>&1
@@ -103,7 +105,7 @@ step() {
       LINES=$(printf '%s\n' "$MAIL" | cut -f2-)
       LIMIT=""; [ "$KIND" = busy ] && LIMIT=" Another session of yours has a job in hand in this folder: touch nothing but NOW.md, commit only NOW.md (git add NOW.md; git pull --rebase --autostash; git push), and do not start any other work."
       log "WATCH: answering $N line(s) of mail ($(printf '%s' "$LINES" | head -1 | cut -c1-90))"
-      run_session sonnet "You are $WHO, started by tools/watch.sh because mail came into your inbox ('$INBOX' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$OTHER'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$LIMIT The mail: $LINES"
+      run_session sonnet low "You are $WHO, started by tools/watch.sh because mail came into your inbox ('$INBOX' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$OTHER'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$LIMIT The mail: $LINES"
       RS=$?
       if [ "$RS" != 0 ]; then
         printf '%s\n' "$MAIL" | cut -f1 | while read -r hh; do grep -vx "$hh" "$MAILSEEN" > "$MAILSEEN.t"; mv "$MAILSEEN.t" "$MAILSEEN"; done
@@ -127,11 +129,12 @@ step() {
   if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
-  MODEL=$(printf %s "$TEXT" | grep -oiE '\[(fable|opus|sonnet|haiku)\]' | head -1 | tr -d '[]' | tr 'A-Z' 'a-z')
-  MODEL=${MODEL:-${OC_WATCH_MODEL:-fable}}
+  TAG=$(printf %s "$TEXT" | grep -oiE '\[(fable|opus|sonnet|haiku)( (low|medium|high|xhigh|max))?\]' | head -1 | tr -d '[]' | tr 'A-Z' 'a-z')
+  MODEL=${TAG%% *}; MODEL=${MODEL:-${OC_WATCH_MODEL:-opus}}
+  EFFORT=medium; case "$TAG" in *" "*) EFFORT=${TAG#* } ;; esac
   echo "$ID" > "$STATE"
-  log "WATCH: starting $WHO ($MODEL) on: ${TEXT:0:110}"
-  run_session "$MODEL" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
+  log "WATCH: starting $WHO ($MODEL, $EFFORT) on: ${TEXT:0:110}"
+  run_session "$MODEL" "$EFFORT" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
   RS=$?
   if [ "$RS" != 0 ]; then
     rm -f "$STATE"

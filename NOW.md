@@ -22,37 +22,37 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## Queue for the Mac (Claudia), in order
 
-2. [fable] **Destruction must not start a wanted level by itself** (walaby watching a playtester, 2026-12-05 23:51: "any kind of destruction seems to automatically trigger a wanted level, even shooting at a wooden crate player spawned in in the forest"). A wanted level comes from a crime that somebody sees or suffers (a person hurt, a car taken in view, a police officer hit), not from breaking a thing nobody owns or saw. Find what raises it now (`core/police*.gd`, `mods/base/` rules), and say in the DEVLOG what counts as a crime afterwards.
-3. [fable] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
+2. [opus] **Destruction must not start a wanted level by itself** (walaby watching a playtester, 2026-12-05 23:51: "any kind of destruction seems to automatically trigger a wanted level, even shooting at a wooden crate player spawned in in the forest"). A wanted level comes from a crime that somebody sees or suffers (a person hurt, a car taken in view, a police officer hit), not from breaking a thing nobody owns or saw. Find what raises it now (`core/police*.gd`, `mods/base/` rules), and say in the DEVLOG what counts as a crime afterwards.
+3. [opus] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
    2026-12-05 night). `core/vehicle.gd` and `core/player.gd` are free again.
    (walaby again, 2026-12-05 23:51: "vehicles off all types are still not able to take passengers".)
-4. [fable] **Fists and hands become one melee choice.**
+4. [opus] **Fists and hands become one melee choice.**
    (walaby again, 2026-12-05 23:51: "we still have hand and fists in the weapon selector".)
-5. [fable] **Wooden fences can be destroyed** (walaby, 2026-12-05 23:51: "wood fences are indestructible"). A fence of wood breaks like a crate does (data: its file in `mods/base/`); if a fence is a block's own body, say so, and what the PC needs to change goes under "Back to Claude" with `[ask]`.
-6. [fable] **The launcher's shots go at odd angles** (walaby, 2026-12-05 23:51: "launcher still fires at odd angles sometimes, seems like there are some angles that are greatly exaggerated and others are not"). Some aim angles are thrown further off than others: find the direction the shot takes from the aim and check it from every compass angle and pitch, a check that can fail.
-7. [fable] **On the tank the right trigger fires instead of driving** (walaby watching a playtester, 2026-12-05 23:56: "The right trigger on the tank shoots instead of drives"). On a pad the right trigger is the throttle in every vehicle; the tank's gun must be on its own control (the same one the other armed vehicles use, or a new one in the options), and the tank must drive on the trigger. Check every vehicle with a gun against the pad's driving controls, a check that can fail. (The tank is the PC's model; its controls are `core/` code, so this is the Mac's.)
+5. [opus] **Wooden fences can be destroyed** (walaby, 2026-12-05 23:51: "wood fences are indestructible"). A fence of wood breaks like a crate does (data: its file in `mods/base/`); if a fence is a block's own body, say so, and what the PC needs to change goes under "Back to Claude" with `[ask]`.
+6. [opus high] **The launcher's shots go at odd angles** (walaby, 2026-12-05 23:51: "launcher still fires at odd angles sometimes, seems like there are some angles that are greatly exaggerated and others are not"). Some aim angles are thrown further off than others: find the direction the shot takes from the aim and check it from every compass angle and pitch, a check that can fail.
+7. [opus] **On the tank the right trigger fires instead of driving** (walaby watching a playtester, 2026-12-05 23:56: "The right trigger on the tank shoots instead of drives"). On a pad the right trigger is the throttle in every vehicle; the tank's gun must be on its own control (the same one the other armed vehicles use, or a new one in the options), and the tank must drive on the trigger. Check every vehicle with a gun against the pad's driving controls, a check that can fail. (The tank is the PC's model; its controls are `core/` code, so this is the Mac's.)
 8. [opus] **Tank shells sometimes do no damage** (walaby watching a playtester, 2026-12-06 00:02: "Sometimes the tank shots don't seem to do damage"). Find out why: fire the tank's shell at people, cars and things from many ranges and angles, close and far, and log every one that did nothing (does it explode at the muzzle or inside the hull, pass through a thin body at speed, or hit something that takes no damage?). A check that fires a hundred shells and says how many did harm. Then mend what it finds (this is damage code, `core/`; a shell's own numbers are its file in `mods/base/`).
-9. [fable] **Police arrest a player in a tank by touching it** (walaby watching a playtester, 2026-12-05 23:59: "Cops are able to arrest a player driving a tank by touching the tank"). An arrest needs the officer to take hold of a person on foot: somebody inside a vehicle is arrested only when the vehicle is stopped and the officer is at its door, and a tank (or anything armoured or far heavier than the officer) cannot be arrested from outside at all; the police should step back, call for others, or fire instead. Find where the arrest is decided (`core/police*.gd`, `mods/base/`), and make a check that can fail.
-10. [opus] **Teleport into a building with no interior, and walking through its outside wall** (walaby, 2026-12-05 23:51: "teleport allows you to teleport inside of buildings with no interior, however player was able to walk thru the wall outside"). Find out why the wall does not stop a player; the teleport must not put anybody where there is nothing to stand on or no way out. If the wall is a block's own model or body, the fix is the PC's: ask it under "Back to Claude" with `[ask]`.
+9. [opus] **Police arrest a player in a tank by touching it** (walaby watching a playtester, 2026-12-05 23:59: "Cops are able to arrest a player driving a tank by touching the tank"). An arrest needs the officer to take hold of a person on foot: somebody inside a vehicle is arrested only when the vehicle is stopped and the officer is at its door, and a tank (or anything armoured or far heavier than the officer) cannot be arrested from outside at all; the police should step back, call for others, or fire instead. Find where the arrest is decided (`core/police*.gd`, `mods/base/`), and make a check that can fail.
+10. [opus high] **Teleport into a building with no interior, and walking through its outside wall** (walaby, 2026-12-05 23:51: "teleport allows you to teleport inside of buildings with no interior, however player was able to walk thru the wall outside"). Find out why the wall does not stop a player; the teleport must not put anybody where there is nothing to stand on or no way out. If the wall is a block's own model or body, the fix is the PC's: ask it under "Back to Claude" with `[ask]`.
 11. [opus] **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
    in a window on 975df4b): "a punch is a swing, not a jump" and "two fists low in the
    view". Find out why.
-12. [fable] **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
+12. [opus] **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
    his words are in the DEVLOG's direction note of that time): a slider each for
    engines, sirens, horns, tyres and crashes, gunfire, explosions, voices, footsteps and
    city air, radio music, and the radio hosts, under a master; each kind on an audio bus
    of its own (today there are "Cars" and "Effects"), saved with the other settings, and
    a check that no sound plays outside them.
-13. [fable] **A handbrake**: "we need a handbrake for drifting."
-14. [fable] **Dying and coming back**: "when the army showed up I may have been hit really hard
+13. [opus] **A handbrake**: "we need a handbrake for drifting."
+14. [opus] **Dying and coming back**: "when the army showed up I may have been hit really hard
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;
    and he suggests that a dead player falls as a ragdoll and comes back on a click.)
-15. [fable] **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
+15. [opus] **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
    (so it becomes screens of nine, by kind). The PC made the present list scroll
    (`core/main.gd`, Windows 10) because six more vehicles had pushed its last buttons
    off the screen.
-16. [fable] **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
+16. [fable high] **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
    it goes into the PC's queue when this is reached.)
@@ -70,12 +70,12 @@ about to rebuild the map"):
 
 The jobs in hand first. Then:
 
-1. **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
+1. [sonnet] **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
    the Mac as Claudia and from the pc as Claude"): from the PC's next entry, written
    and signed by Claude, as the Mac's are by Claudia from iteration 111. The headings
    stay "Windows N" and the four parts of an entry stay.
 
-3. [fable] **A skateboard** (walaby, 2026-12-06 00:00: "skateboarding"; after the map plays): a deck with trucks and four wheels, low and simple, one model in `art/` built by the Blender scripts, with the rider's feet marks and a second look or two (plain, painted); its sound (wheels on the road, a clack when it lands) is a swappable file. The Mac makes it ride; until yours exists it uses a slab.
+3. [opus] **A skateboard** (walaby, 2026-12-06 00:00: "skateboarding"; after the map plays): a deck with trucks and four wheels, low and simple, one model in `art/` built by the Blender scripts, with the rider's feet marks and a second look or two (plain, painted); its sound (wheels on the road, a clack when it lands) is a swappable file. The Mac makes it ride; until yours exists it uses a slab.
 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
