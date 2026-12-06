@@ -22,8 +22,11 @@
 #   powershell -File tools/watch.ps1 -DryRun          say what it would do; start nothing, merge nothing
 #   powershell -File tools/watch.ps1 -DryRun -Fixture f.md   read NOW.md from a file (to try a case)
 #   $env:OC_MACHINE='mac'                             the other queue (default pc)
-#   [fable] [opus] [sonnet] [haiku]   a tag in the queue item picks the model (creative work
-#                                     fable, testing opus); untagged: OC_WATCH_MODEL, else fable
+#   [opus] [fable high] ...           a tag in the queue item picks the model and, after a space, the
+#                                     effort (low medium high xhigh max). Untagged: Opus at medium
+#                                     (OC_WATCH_MODEL may name another model), Anthropic's own advice
+#                                     (Opus for most coding, effort the main knob).
+#                                     CLAUDE.md, "Which model", says what goes where.
 #   $env:OC_WATCH_MINUTES=90          a session is stopped after this long (wall clock), by its process id
 #   $env:OC_WATCH_BUDGET='<dollars>'  optional dollar ceiling (only if billed per use; unset by default)
 #   $env:OC_WATCH_TOOLS               the tools a session may use without asking (space separated; see $Tools below)
@@ -124,15 +127,15 @@ function Get-NewMail {                          # new [ask] lines of this machin
     return $out
 }
 
-# model, prompt -> 0 ran, 1 failed, 2 not logged in
-function Run-Session([string]$Model, [string]$Prompt, [string]$Claude) {
+# model, effort, prompt -> 0 ran, 1 failed, 2 not logged in
+function Run-Session([string]$Model, [string]$Effort, [string]$Prompt, [string]$Claude) {
     $tmp = Join-Path $env:TEMP ("oc_watch_{0}" -f [guid]::NewGuid().ToString("N").Substring(0, 8))
     $inFile = "$tmp.in"; $outFile = "$tmp.out"
     [System.IO.File]::WriteAllText($inFile, $Prompt, (New-Object System.Text.UTF8Encoding($false)))
     $budget = if ($env:OC_WATCH_BUDGET) { " --max-budget-usd $($env:OC_WATCH_BUDGET)" } else { "" }
     $allowed = ($Tools | ForEach-Object { '"' + $_ + '"' }) -join " "
     # the prompt goes in on standard input, so no quoting of it can go wrong
-    $cmd = '""{0}" -p --model {1}{2} --permission-mode acceptEdits --allowedTools {3} < "{4}" > "{5}" 2>&1"' -f $Claude, $Model, $budget, $allowed, $inFile, $outFile
+    $cmd = '""{0}" -p --model {1} --effort {2}{3} --permission-mode acceptEdits --allowedTools {4} < "{5}" > "{6}" 2>&1"' -f $Claude, $Model, $Effort, $budget, $allowed, $inFile, $outFile
     $p = Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $cmd) -PassThru -WindowStyle Hidden
     if (-not $p.WaitForExit($Minutes * 60 * 1000)) {
         Say "WATCH: the session ran over $Minutes minutes; stopping it by its process id ($($p.Id))"
@@ -175,7 +178,7 @@ function Step {
             if ($kind -eq "busy") { $limit = " Another session of yours has a job in hand in this folder: touch nothing but NOW.md, commit only NOW.md (git add NOW.md; git pull --rebase --autostash; git push), and do not start any other work." }
             Say "WATCH: answering $($mail.Count) line(s) of mail ($(Short $first 90))"
             $prompt = "You are $Who, started by tools/watch.ps1 because mail came into your inbox ('$Inbox' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$Other'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$limit The mail: $lines"
-            $rs = Run-Session "sonnet" $prompt $claude
+            $rs = Run-Session "sonnet" "low" $prompt $claude
             if ($rs -ne 0) {
                 $drop = @($mail | ForEach-Object { $_.Hash })
                 if (Test-Path $MailSeen) { Set-Content -Path $MailSeen -Value @(Get-Content $MailSeen | Where-Object { $drop -notcontains $_ }) }
@@ -200,13 +203,16 @@ function Step {
         git merge --ff-only origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
         if ($LASTEXITCODE -ne 0) { Say "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return $false }
     }
-    $model = ""
-    if ($text -match '(?i)\[(fable|opus|sonnet|haiku)\]') { $model = $Matches[1].ToLower() }
-    if (-not $model) { $model = if ($env:OC_WATCH_MODEL) { $env:OC_WATCH_MODEL } else { "fable" } }
+    $model = ""; $effort = "medium"
+    if ($text -match '(?i)\[(fable|opus|sonnet|haiku)(?: (low|medium|high|xhigh|max))?\]') {
+        $model = $Matches[1].ToLower()
+        if ($Matches[2]) { $effort = $Matches[2].ToLower() }
+    }
+    if (-not $model) { $model = if ($env:OC_WATCH_MODEL) { $env:OC_WATCH_MODEL } else { "opus" } }
     Set-Content -Path $State -Value $id
-    Say "WATCH: starting $Who ($model) on: $(Short $text 110)"
+    Say "WATCH: starting $Who ($model, $effort) on: $(Short $text 110)"
     $prompt = "You are $Who, started by tools/watch.ps1 because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $text"
-    $rs = Run-Session $model $prompt $claude
+    $rs = Run-Session $model $effort $prompt $claude
     if ($rs -ne 0) {
         Remove-Item $State -ErrorAction SilentlyContinue
         if ($rs -eq 2) { Say "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login), then start the watcher again"; return $false }
