@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 Kept by Claudia: what has landed and wants his eye or his hands, newest first. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
+- Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
 - Iteration 157 and 152: skateboarding (use key by a board; push, ollie with jump, a kerb, a bail; the poses).
 - Iteration 160: rails on every bridge deck (drive into one).
@@ -131,6 +132,8 @@ about to rebuild the map"):
 
 
 
+
+25. [bea] (alongside) **Skating questions for the study, so walaby's skateboard clips are read against them** (walaby, 2026-12-06 13:47: "I have tony hawk pro skater and can record some footy of it if you need to know how to do the systems"; Claudia said yes). Add a section to `docs/lessons/study.md`, "Looking: skating", questions S-1 to S-9, each with what to read off the frames and our number beside it from Iterations 152, 157 and the grinding of the Mac's item 40 (read `mods/base/` board data and `core/` skateboard code; do not change them): S-1 pushing from standstill to top speed (seconds, top speed against a running person); S-2 an ollie on flat ground from the side (height against the 1.8 m person, time in the air); S-3 onto a long straight rail and to its end (how the board finds the rail: how near, how fast, what angle is forgiven; does it snap on; speed along it; how it leaves at the end); S-4 onto a kerb or ledge from a shallow and a steep angle; S-5 a grind round a curve; S-6 losing balance on a grind (what tells the player, how long before the fall); S-7 a manual across flat ground and losing it; S-8 a bad landing off a ramp, and a bail; S-9 hitting a kerb or a wall at speed. Add the same nine to the shot list, one clip each, 5 to 15 s, named `S-1` and so on, the camera the game's own. The watcher's contact sheets of the new clips are read against them in the same session if they have come in, else by a later one. Learned, never taken: no trick names, no scoring, nothing of the game's look or sound goes into Open City. When the "Found" cells are in, write one line under "Back to Claudia" with `[ask]`, so the grinding is tuned from them on the Mac. Files: `docs/lessons/study.md`, `DEVLOG.md`. Recordings and frames stay in the PC's `.test/`.
 
 Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a watcher's session may not read the games' folders or the web, and cannot start a game; the ask is under "Back to Claudia"; the sheet it is made from is `docs/lessons/study.md`). Put it back in the list with a number when it can run:
 
