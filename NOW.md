@@ -21,6 +21,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - PC · item 13: the junction rule's map half (J7) · `tools/check_ways.py`, `ways_look.json`, map ways if J7 refuses any · since 2026-12-06 10:31
 - Mac 3 · item 12: ways drawn in their look's colours · `core/ways.gd` (the material), a check in `tools/ways.gd` · since 2026-12-06 10:48
 - Mac 2 · item 12: teleport into a building with no interior, and its outside wall · the teleport in `core/` (main/player), a check in `tools/` · since 2026-12-06 10:46
+- Mac 4 · item 15: a handbrake for drifting · the car's physics (`core/` vehicle), its key in the controls, car data in `mods/base/vehicles/`, a check in `tools/` · since 2026-12-06 10:52
 
 ## Queue for the Mac (Claudia), in order
 
