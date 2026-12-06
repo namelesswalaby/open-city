@@ -167,6 +167,8 @@ about to rebuild the map"):
 
 
 
+17. [vera] **Check Windows 65 (2026-12-06 15: 51): two planks off the banks** (pushed 15:52, 5f6d623; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5f6d623`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 18. [bea] **Bridges with piers, and barriers with no notch** (Windows 49, 12:49, "seen, not one of the three faults": "No bridge has piers. Each deck is a thin span from bank to bank, 470 m long over the west river", and "The concrete barriers on the decks show a dark notch at every block's joint"; queued by Claudia 12:52; take it after 17): piers under every deck, spaced and sized by the look's file (`ways_look.json` or the deck's own), standing on the land or the river's bed, never in a road or a lane below, and solid; the barriers drawn with no notch at a square's joint. Pictures before and after with the `qc_` views; a check that no pier stands in a carriageway under it, shown to fail. The pier's body counts against the engine's limit: say how many a bridge adds (`--bodies`).
 
 
