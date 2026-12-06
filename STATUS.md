@@ -1,4 +1,4 @@
-Written 2026-12-06 15:08 by `tools/manage.py` from `origin/main` (7134ed8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:09 by `tools/manage.py` from `origin/main` (669e102), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -52,9 +52,9 @@ Written 2026-12-06 15:08 by `tools/manage.py` from `origin/main` (7134ed8), the 
 
 **Next for the Mac:** [vera] Check Iteration 177 (2026-12-06 15: 03): the loader measures its own supp · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [vera] Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows che · [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
+**Next for the PC:** [vera] Check Windows 59 (2026-12-06 15: 07): the sweep's pictures at one size (p · [vera] Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows che · [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s
 
-**The sweep:** at Iteration 169 (d7ecc8f), 52 of 61 passing, 15 min; also red: `ahead`, `arrive`, `country`, `options`, `slopes`, `standing`, `traffic`, `twocopy`, `vehicles`.
+**The sweep:** at Iteration 169 (d7ecc8f), 52 of 61 passing, 15 min; also red: `ahead`, `arrive`, `country`, `options`, `slopes`, `standing`, `traffic`, `twocopy`, `vehicles`; now sweeping eb32d00.
 
 ## Needs walaby
 
@@ -75,6 +75,7 @@ Written 2026-12-06 15:08 by `tools/manage.py` from `origin/main` (7134ed8), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:08 · Windows 60 (2026-12-06 15:08): the sweep's line on sweep/pc with no mark in front · the PC (builder)
 - 15:07 · Windows 59 (2026-12-06 15:07): the sweep's pictures at one size · the PC (builder)
 - 15:06 · Iteration 176: the second sweep's time, 30 minutes at the item's own pace · the Mac (builder, nothing to test) · Vera: PASS
 - 15:03 · Iteration 177 (2026-12-06 15:03): the loader measures its own supply, and the reach for a  · the Mac (builder)
@@ -230,19 +231,19 @@ Written 2026-12-06 15:08 by `tools/manage.py` from `origin/main` (7134ed8), the 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
 - Bea (opus, mac): $187.00
-- Bea (opus, pc): $96.39
+- Bea (opus, pc): $103.54
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $27.98
-- In all: $358.38, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $365.54, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 31.0% used (last reading 2026-12-06 15:06); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 19.9% ($358.38); rate 0.062% a dollar, measured from 85 readings.
+- Weekly, all models: about 31.4% used (last reading 2026-12-06 15:06); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 20.4% ($365.54); rate 0.062% a dollar, measured from 85 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:06", "rate": 0.0619, "share": 11.34, "source": "measured from 85 readings", "spent": 19.93, "usd_today": 358.38, "week": 31.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:06", "rate": 0.0619, "share": 11.34, "source": "measured from 85 readings", "spent": 20.37, "usd_today": 365.54, "week": 31.44}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
