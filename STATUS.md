@@ -1,4 +1,4 @@
-Written 2026-12-06 17:54 by `tools/manage.py` from `origin/main` (a41dff6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:56 by `tools/manage.py` from `origin/main` (8e8c6ed), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -56,7 +56,7 @@ Written 2026-12-06 17:54 by `tools/manage.py` from `origin/main` (a41dff6), the 
 - **Mac 5** · Bea · the sweep's shove failure (a parked car shoved in one trial) · since 17:17
 - **Mac 6** · Bea · --ahead's A7, the buildings piece of a square paced over frames · since 17:35
 - **PC** · Bea · the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · since 17:49
-- **PC 2** · Bea · (Step 1 done in Windows 70: the falls over the dam · since 16:54
+- **PC 2** · Bea · item 35, step 5: ledges and boulders below the falls, trees and reeds on the mill's banks · since 16:54
 
 **Next for the Mac:** [vera] Check Iteration 201 (2026-12-06 17: 51): the kept city, step 4, third par · [vera] Check Iteration 200 (2026-12-06 17: 43): a lane change no longer tips a c · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design
 
@@ -83,6 +83,7 @@ Written 2026-12-06 17:54 by `tools/manage.py` from `origin/main` (a41dff6), the 
 - Mac 4 · item 58 (third part): the materials nobody can name, named, then the t · since 17:42
 - Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · since 17:47
 - PC · item 28: the edge of the built squares unseen from the jet (the blue s · since 17:51
+- PC 2 · item 35, step 5: ledges and boulders below the falls, trees and reeds  · since 17:56
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -289,16 +290,16 @@ Written 2026-12-06 17:54 by `tools/manage.py` from `origin/main` (a41dff6), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:49", "rate": 0.0582, "share": 11.31, "source": "measured from 133 readings", "spent": 32.94, "usd_today": 543.43, "week": 44.25}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:53)
+## Process (today since 00:00, measured to the newest commit, 17:55)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 488 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 439 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 454 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 466 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 466 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 242 min watched (longest 1 min, from 13:52)
+- **Mac**: 49 min idle with an item it may take in the queue, of 490 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 441 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 456 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 468 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 468 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 244 min watched (longest 1 min, from 13:52)
 
-Items unclaimed over 10 minutes after they were queued: 160 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 161 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
