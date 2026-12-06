@@ -412,10 +412,10 @@ function Study-Pass {
     $ft = Join-Path $sd "folders.txt"
     if (-not (Test-Path $ft)) {
         $tpl = @("# The study's folders, on this machine only: never committed, never written into NOW.md or the DEVLOG.",
-                 "# captures: where Windows Game Bar saves clips (Win+Alt+R). older_game: the older game's own folder, for read_settings.py.",
-                 "captures=%USERPROFILE%\Videos\Captures", "older_game=")
+                 "# captures: NVIDIA's capture folder itself (its recorder's own key starts and stops a clip); frames.py --new looks two folders down in it, one per program, the desktop's included. older_game: the older game's own folder, for read_settings.py.",
+                 "captures=%USERPROFILE%\Videos", "older_game=")
         [System.IO.File]::WriteAllLines($ft, $tpl, (New-Object System.Text.UTF8Encoding($false)))
-        Say "WATCH: study: wrote a template .test/study/folders.txt (captures: Game Bar's own folder; older_game: empty)"
+        Say "WATCH: study: wrote a template .test/study/folders.txt (captures: NVIDIA's default folder; older_game: empty)"
     }
     $out = @(python $fp --new 2>&1 | ForEach-Object { "$_" })
     $last = ($out | Select-Object -Last 1)

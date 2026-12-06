@@ -4,7 +4,7 @@
 
 ## Shot list, for walaby (Windows 45)
 
-Record the game window only (Windows Game Bar, Win+Alt+R starts and stops), one short clip a question. Start the clip's name with its question (`J-1 old`, `B-4 new`: rename it in the capture folder), or say the question and which game aloud at its start. The PC's watcher cuts every new clip into contact sheets by itself, and queues a session to read them; nothing to run. A clip named for a D question is cut every half second, so keep those to 20 or 30 seconds; the others are cut where the picture changes, so length matters less. About ten minutes in all is plenty.
+Record the game window only (NVIDIA's recorder: its own key starts and stops a clip), one short clip a question. NVIDIA files each program's clips in a folder of its own inside its capture folder (sometimes the desktop's, when it cannot tell the game); the watcher looks in all of them, so a clip need not be moved. Start the clip's name with its question (`J-1 old`, `B-4 new`: rename it where NVIDIA put it), or say the question and which game aloud at its start. The PC's watcher cuts every new clip into contact sheets by itself, and queues a session to read them; nothing to run. A clip named for a D question is cut every half second, so keep those to 20 or 30 seconds; the others are cut where the picture changes, so length matters less. About ten minutes in all is plenty.
 
 - **J-1**: on a roof or with the camera raised over a plain crossing of two town streets; hold still on one corner for 5 s.
 - **J-2**: stand at that corner's kerb, the camera low and close, then walk round the corner along the kerb.

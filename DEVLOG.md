@@ -21874,6 +21874,35 @@ The PC's queue, item 32: Windows 57's Part 9, step 1. `tools/make_layout.py` now
 **Backlog**: item 32 done. Part 9's step 3 (the PC's: the look form's new fields and the nine
 looks) is Claudia's to queue.
 
+## Windows 67 (2026-12-06 16:09): walaby's play recording read for faults; the frame cutter finds a clip wherever NVIDIA files it
+
+*Written by Claude, on the PC.*
+
+Item 36 (walaby, 14:58: "I had a bit of a brainwave and decided to screen capture it"; 15:00: "I didnt use game bar, I used nvidia").
+
+**What changed**
+
+- `.test/study/frames.py` (outside the repository, never committed): `--new` now looks in the capture folder **and the folders inside it, two deep** (`find_clips`). NVIDIA's recorder puts each program's clips in a folder of its own. The capture folder now set on this machine is NVIDIA's own folder, not one game's folder inside it. The walk stops two folders down and, unless `--since YYYY-MM-DD` is given, takes only clips made in the last two days. That keeps everything else kept under the same folder out of it. A full walk of it reached far more than game clips, and would have cut all of it.
+- The same file: a Motion-JPEG `.avi` (what Godot's `--write-movie` makes) is now read by the script's own reader even when ffmpeg is on the machine. Since ffmpeg was installed, the frame cutter's own test (`test_frames.py`) had failed on all of its clips: ffmpeg cannot open the bare AVIs the test writes ("Error opening output files: Invalid argument").
+- `.test/study/test_frames.py` gets a check that new clips at the top, one folder down and two down are found, and that a clip three down, a clip 400 days old and a text file are not. `--break-walk` puts the old top-only search back.
+- `tools/watch.ps1`: the template `folders.txt` it writes on a new machine says NVIDIA's recorder (its own key starts and stops a clip), with NVIDIA's default folder, not Game Bar and its Win+Alt+R.
+- `docs/lessons/study.md`, the shot list: NVIDIA's recorder, its own key, and that clips are found in whatever folder NVIDIA puts them, so they need not be moved.
+- The recording: one clip of today's game was found (10 min 41 s, made 14:43 to 14:53, not 14:30 to 14:55: earlier parts were not on the disk). NVIDIA filed it under the game's own name after all, not the desktop's. It was cut into 22 sheets, 257 frames, a frame wherever the picture changed (at most one every 0.75 s, at least one every 5 s). The faults and what looks right are under "Back to Claudia" with `[ask]`. Only the game was read and described. No frame, sheet, file name or folder is in the repository.
+
+**Verified**
+
+- `python .test/study/test_frames.py`: `FRAMES_TEST: PASS`, 12 checks. `--break-walk`: FAIL on the new check alone, which found 1 clip of 4. `--break`: FAIL on the J-1 cut check, as before.
+- `find_clips` on the real capture folder, last two days: 7 clips, today's study clips and this one. Nothing else.
+- The cut: `FRAMES: ... unnamed, 641.2 s, 257 frames, 22 sheets`, exit 0. All 22 sheets were read.
+
+**Not verified**
+
+- `tools/watch.ps1` was not parse-checked or run: this session could not start PowerShell's parser. The change is the text inside two strings and one path, and touches no code. The watcher copies `frames.py` from this checkout by itself (its `$spare` line), and the main folder's copy has the same change made by hand. `test_frames.py` is in this checkout only.
+- The recording has no sound in its sheets. Nothing about the mix, the radio's audio or the Foley was judged. Frames are at least 0.75 s apart, so nothing that lasts a frame (a pop, a flicker) can be seen.
+- Whether a near lamp post's lean (below) is the camera's perspective or a real lean was not measured.
+
+**Backlog**: unchanged. What the recording shows goes to Claudia to queue, if she wants. Nothing is queued here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
