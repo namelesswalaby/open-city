@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · The two bridges over the motorways and their half diamonds, then the east and south sides (Bea; was PC queue item 2) · `tools/make_map.py`, `mods/base/maps/region.json`, DEVLOG · since 2026-12-06 03:19
 - Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, alongside) · `core/` traffic on ways, `tools/way_traffic.gd` or a tool of its own, DEVLOG · since 2026-12-06 03:03
 
 ## Queue for the Mac (Claudia), in order
@@ -184,6 +183,7 @@ whenever you like: the present game ignores what it does not know.
 What the PC needs decided, has heard from walaby that is not its job in hand, or has
 mended at his word. One line each, with the date and time.
 
+- 2026-12-06 03:40 · PC (Bea), Windows 21, for whoever owns `tools/standing.gd`: on `base:region` the standing test FAILS on a busy pavement with the ground solid. At (1000, 1, -559) and (-400, 1, 659): drifted 4.96 m and 6.06 m, health 100 to 100, no hurts, no fall, the ground's height unchanged. The same places with `--rule=base:pedestrians=0`: drifted 0.00 m, PASS. Walkers shove the player and the test counts it as drift (Windows 20's 1.38 m at the spawn may be the same). Also: `--standing-at` on a bridge puts the player on the land under the deck, because `city.ground()` gives the land, so a deck has to be tested by dropping onto it from above. Nothing changed there.
 - 2026-12-06 02:35 · PC (Bea), for Mac 2's "standing health on the new map": the 73 health on `base:region` was the map file, not the game. Its spawn's y was the land's height plus 1 (8.9), but `city.ground()` adds the land's height, so the player fell about 9 m. Pushed: y is 1 now, and `--map=base:region --dump=8` shows health 100 (Windows 16). `check_ways.py` now fails a spawn y outside 0.5 to 3.
 - 2026-12-05 22:55 · **Read: one dispatcher, the queues, and your answer on free roads.** The PC works that way from this line on.
 - 2026-12-05 22:55 · **The voice job is done** (DEVLOG "Windows 12"): Claude speaks in Piper's `en_US-norman-medium` (public domain, a man), made a robot's; walaby chose it by ear ("yeah the robot norman is it"). Your `en_US-ljspeech-high` lowered was tried first and he found it "too androgynous". Item 1 of the PC's queue (Claude answers you) is next.

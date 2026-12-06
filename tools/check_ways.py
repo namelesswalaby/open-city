@@ -504,6 +504,108 @@ if streets:
     check("every street corner can be reached by road: the streets and the ways are one net", not cut_off,
           few(["corner %s" % list(c) for c in cut_off]) if cut_off else "%d corners" % len(street_corners))
 
+# In and out from every direction (Windows 21, the bridges): a short drive takes a car from
+# each carriageway of each motorway that passes the city into its streets, and from its streets
+# onto each carriageway going away. Routes follow one-way runs, and a ramp is reached only from
+# the carriageway it leaves (it sets off along it, a few degrees to the side) and joins only the
+# one it runs with. A city reached only by a long detour (round by the ring, say) fails.
+ROUTE_FROM, ROUTE_MOST = 2000.0, 5000.0     # start (or end) this far from the circle; a route longer than this is a detour
+if streets and "circle" in [w["name"] for w in ways]:
+    import heapq
+    centre_run = [w for w in ways if w["name"] == "circle"][0]["run"]
+    centre = (sum(p[0] for p in centre_run) / len(centre_run), sum(p[1] for p in centre_run) / len(centre_run))
+
+    def heading(a, b):
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+        return ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+
+    def nodes_at(wn, pn):
+        return [(wn, pn, 1)] + ([] if ways[wn].get("one_way") else [(wn, pn, -1)])
+
+    def way_heading(wn, pn, d):
+        """Which way a car on way wn, going d (1 along the run, -1 against it), is heading at place pn."""
+        run = ways[wn]["run"]
+        n = len(run)
+        closed = ways[wn].get("closed")
+        a = run[pn - 1] if pn > 0 else (run[-1] if closed else run[pn])
+        b = run[pn + 1] if pn < n - 1 else (run[0] if closed else run[pn])
+        h = heading(a, b)
+        return (h[0] * d, h[1] * d)
+
+    graph = {}
+    def edge(a, b, cost):
+        graph.setdefault(a, []).append((b, cost))
+    for wn, w in enumerate(ways):
+        run, n = w["run"], len(w["run"])
+        for pn in range(n - (0 if w.get("closed") else 1)):
+            qn = (pn + 1) % n
+            L = math.hypot(run[qn][0] - run[pn][0], run[qn][1] - run[pn][1])
+            edge((wn, pn, 1), (wn, qn, 1), L)
+            if not w.get("one_way"):
+                edge((wn, qn, -1), (wn, pn, -1), L)
+        for pn, p in enumerate(run):
+            if near_corner(p) and (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5)) in street_corners:
+                for nd in nodes_at(wn, pn):
+                    edge(nd, "city", 0.0)
+                    edge("city", nd, 0.0)
+    for (wn, pn), others in joins.items():
+        for on, opn in others:
+            for a in nodes_at(wn, pn):
+                for b in nodes_at(on, opn):
+                    if ways[wn]["kind"] == "motorway" or ways[on]["kind"] == "motorway":
+                        # a carriageway and a ramp: only where the ramp runs the same way as the carriageway
+                        ha, hb = way_heading(wn, pn, a[2]), way_heading(on, opn, b[2])
+                        if ha[0] * hb[0] + ha[1] * hb[1] <= 0.5:
+                            continue
+                    edge(a, b, 0.0)
+
+    def drive(start, goal):
+        best = {start: 0.0}
+        todo = [(0.0, 0, start)]
+        tie = 0
+        while todo:
+            c, _, nd = heapq.heappop(todo)
+            if nd == goal:
+                return c
+            if c > best.get(nd, 1e18) or c > ROUTE_MOST * 3:
+                continue
+            for nx, k in graph.get(nd, ()):
+                if c + k < best.get(nx, 1e18):
+                    best[nx] = c + k
+                    tie += 1
+                    heapq.heappush(todo, (c + k, tie, nx))
+        return None
+
+    def compass(p):
+        a = math.degrees(math.atan2(-(p[1] - centre[1]), p[0] - centre[0])) % 360
+        return ["east", "north", "west", "south"][int(((a + 45) % 360) // 90)]
+
+    routes, bad_routes = [], []
+    for wn, w in enumerate(ways):
+        if w["kind"] != "motorway" or w.get("closed"):
+            continue
+        run = w["run"]
+        far = [math.hypot(p[0] - centre[0], p[1] - centre[1]) for p in run]
+        k0 = far.index(min(far))
+        if far[k0] > 1000.0:
+            continue                    # it does not pass the city
+        before = [k for k in range(k0) if far[k] >= ROUTE_FROM]
+        after = [k for k in range(k0 + 1, len(run)) if far[k] >= ROUTE_FROM]
+        if not before or not after:
+            continue
+        up, down = before[-1], after[0]
+        for d in (1, -1):
+            come, go = (up, down) if d == 1 else (down, up)
+            for label, a, b, at in (("in from the %s" % compass(run[come]), (wn, come, d), "city", run[come]),
+                                    ("out to the %s" % compass(run[go]), "city", (wn, go, d), run[go])):
+                L = drive(a, b)
+                said = "%s on %s %s" % (label, w["name"], "%.1f km" % (L / 1000) if L is not None else "no way")
+                routes.append(said)
+                if L is None or L > ROUTE_MOST:
+                    bad_routes.append(said)
+    check("the city can be entered from each carriageway of each motorway that passes it, and left onto each, within %.0f km of driving from %.0f km out" % (ROUTE_MOST / 1000, ROUTE_FROM / 1000),
+          bool(routes) and not bad_routes, few(bad_routes, 8) if bad_routes else "; ".join(routes))
+
 if listed:
     sq = (int(round(sp[0] / CELL)), int(round(sp[2] / CELL)))
     sides = [abs(sp[0] - (sq[0] - 0.5) * CELL), abs(sp[0] - (sq[0] + 0.5) * CELL), abs(sp[2] - (sq[1] - 0.5) * CELL), abs(sp[2] - (sq[1] + 0.5) * CELL)]

@@ -128,7 +128,76 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         {"run": [[-7, -4], [-3, -4]], "speed": 11}, {"run": [[-1, -4], [3, -4]], "speed": 11},
     ],
     "spawn": (-200.0, -559.0),
-    "slips": {"off_z": -1200.0, "off_corner": [3, -8], "on_z": -450.0, "on_corner": [3, -7]},     # where each leaves or joins the motorway, and its corner                  # the south pavement of the offices at [-2, -6], looking across at the circle
+    # where each slip leaves or joins the motorway, and its corner. The on slip joined at z = -450 until
+    # Windows 21: that is under the east bridge, so it joins 110 m north of it now.
+    "slips": {"off_z": -1200.0, "off_corner": [3, -8], "on_z": -560.0, "on_corner": [3, -7]},
+}
+# The two bridges over the motorways and the half diamond on the far side of each (Windows 15,
+# part 6; DEVLOG, Windows 21). A bridge is a way of its own along a line of corners, from the
+# plat's last corner to the far side's first, along the plat's axis carried on. Its deck is
+# level "flat" metres each side of the crossing, then comes down at "grade" (None: to the
+# land, at the deck's end, "reach" from the crossing); a deck end above the land stands on a
+# bank. The half diamond is on the far side's carriageway (traffic keeps right, so the one
+# with the far side on its right): an off ramp leaves it "off" metres before the crossing and
+# comes to the bridge road at "meet" metres from the plat's corner, and an on ramp sets off
+# from there and joins it "on" metres after the crossing.
+BRIDGES = [
+    {"name": "east_bridge", "from": [3, -4], "to": [7, -4], "over": "north_south", "flat": 20.0, "reach": 130.0, "grade": None,
+     "meet": 320.0, "off": 150.0, "on": 220.0, "tilt": 35.0, "ramps": ("north_south_to_east_side_1", "east_side_to_north_south_1")},
+    {"name": "south_bridge", "from": [-2, 1], "to": [-2, 5], "over": "east_west", "flat": 20.0, "reach": 120.0, "grade": 0.0125,
+     "meet": 310.0, "off": 360.0, "on": 190.0, "tilt": 35.0, "ramps": ("east_west_to_south_side_1", "south_side_to_east_west_1")},
+]
+EAST = {                    # the east side, over the east bridge (DEVLOG, Windows 21)
+    # Squares [7..14, -9..-1]. Its west edge (x = 650) is 230 m from the north-south motorway and
+    # 80 m from the half diamond; its south edge (z = -50) 200 m from the east-west motorway's
+    # cutting. Works and warehouses by the motorways, offices and shops along the axis, terraces
+    # and houses out to the east.
+    "origin": [7, -9],
+    "rows": [
+        "GGITTHHU",         # j = -9
+        "GIISTHHU",
+        "RRSSTTHH",
+        "MMSPPTHU",
+        "JMSPPSTH",         # j = -5: the filling station where the bridge comes in
+        "MMSSLSTH",         # j = -4: south of the axis; a school at [11, -4]
+        "GRSMMSTU",
+        "GGISTTHU",
+        "IIGGTTHH",         # j = -1, above the cutting
+    ],
+    "legend": {"G": "base:warehouses", "I": "base:works", "T": "base:terrace", "H": "base:houses", "U": "base:bungalows",
+               "S": "base:shops", "R": "base:retail", "M": "base:offices", "P": "base:park", "J": "base:filling_station",
+               "L": "base:school"},
+    "seed": 13,
+    "turns": {(7, -5): 0, (11, -4): 2},         # the filling station and the school face the axis
+    "main_roads": [
+        {"run": [[7, -9], [15, -9], [15, 0], [7, 0], [7, -9]], "speed": 12},     # its edge
+        {"run": [[7, -4], [15, -4]], "speed": 11},                               # the plat's east axis carried on over the bridge
+        {"run": [[11, -9], [11, 0]], "speed": 11},                               # a cross road
+    ],
+}
+SOUTH = {                   # the south side, over the south bridge (DEVLOG, Windows 21)
+    # Squares [-6..2, 5..9]. Its north edge (z = 450) is 250 m from the cutting's motorway and 90 m
+    # from the half diamond; its east edge (x = 250) 140 m from the north-south motorway; its west
+    # edge (x = -650) a square back from the main river's bed. The land falls from 8 m in the
+    # east to 2 m by the river. Shops along the axis, terraces and houses on the slope, a park
+    # and a green by the water, warehouses and works by the interchange.
+    "origin": [-6, 5],
+    "rows": [
+        "PTTSSTTGG",        # j = 5
+        "PTHSSHTGI",
+        "PHHSRHTII",
+        "PHUSLUHTT",        # j = 8: a school on the axis
+        "QHUUHUHHT",        # j = 9: the green by the river
+    ],
+    "legend": {"P": "base:park", "T": "base:terrace", "S": "base:shops", "G": "base:warehouses", "H": "base:houses",
+               "I": "base:works", "R": "base:retail", "U": "base:bungalows", "L": "base:school", "Q": "base:village_green"},
+    "seed": 14,
+    "turns": {(-2, 8): 1},                      # the school faces the axis (its west side)
+    "main_roads": [
+        {"run": [[-6, 5], [3, 5], [3, 10], [-6, 10], [-6, 5]], "speed": 12},     # its edge
+        {"run": [[-2, 5], [-2, 10]], "speed": 11},                               # the plat's south axis carried on over the bridge
+        {"run": [[-6, 7], [3, 7]], "speed": 11},                                 # a cross road
+    ],
 }
 NORTH = {                   # the north side: the plat grown north to the ring (Windows 15, part 8, first; DEVLOG, Windows 20)
     # Squares [-7..2, -31..-10], the plat's ten columns carried north. Its last corner line,
@@ -687,6 +756,73 @@ def build():
         station(r, c.length, last)
         ramps.append(r)
 
+    # The two bridges and their half diamonds (BRIDGES). Each bridge's places are set here, not
+    # by the deck rule below: its deck is set for a street (BRIDGES' numbers), and its heights
+    # are filled in once the land is known.
+    def project(c, p):
+        """How far along c is the point of it nearest p."""
+        best = (1e18, 0.0)
+        for n in range(len(c.p) - 1):
+            a, b = c.p[n], c.p[n + 1]
+            ab = sub(b, a)
+            L = dot(ab, ab)
+            t = 0.0 if L == 0 else min(1.0, max(0.0, dot(sub(p, a), ab) / L))
+            q = add(a, mul(ab, t))
+            d = dist(p, q)
+            if d < best[0]:
+                best = (d, c.s[n] + t * (c.s[n + 1] - c.s[n]))
+        return best[1]
+    made_bridges = []
+    for spec in BRIDGES:
+        A = ((spec["from"][0] - 0.5) * CELL, (spec["from"][1] - 0.5) * CELL)
+        B = ((spec["to"][0] - 0.5) * CELL, (spec["to"][1] - 0.5) * CELL)
+        u = unit(sub(B, A))
+        M = by_name[spec["over"]]
+        mc = M["curve"]
+        hit = [(meet(A, B, mc.p[n], mc.p[n + 1]), n) for n in range(len(mc.p) - 1)]
+        hit = [(h, n) for h, n in hit if h]
+        assert len(hit) == 1, (spec["name"], len(hit))
+        (t_b, t_m), n = hit[0]
+        s_cross = t_b * dist(A, B)                                  # along the bridge
+        s_m = mc.s[n] + t_m * (mc.s[n + 1] - mc.s[n])               # along the motorway
+        M["under"].append(s_m)
+        # the carriageway with the far side on its right, and which way along the motorway's run it goes
+        sg = 1 if dot(sub(B, mc.at(s_m)), right_of(mc.tan(s_m))) > 0 else -1
+        def going(s): return mul(mc.tan(s), sg)
+        across = right_of(u) if dot(right_of(u), going(s_m)) > 0 else mul(right_of(u), -1)     # along the carriageway, at the bridge road
+        # the bridge's places: its corner, the deck, the half diamond's meeting, the far corner
+        lo, hi = s_cross - spec["reach"], s_cross + spec["reach"]
+        parts = int(math.ceil((hi - lo) / DECK_STEP))
+        deck = [lo + (hi - lo) * k / parts for k in range(parts + 1)]
+        along = [0.0] + deck + [spec["meet"], dist(A, B)]
+        assert all(along[k + 1] - along[k] >= 20.0 for k in range(len(along) - 1)), (spec["name"], along)
+        pts = [add(A, mul(u, s)) for s in along]
+        bw = way(spec["name"], Curve(pts), {"kind": "avenue", "lanes": 2, "speed": 11, "rank": 2}, 9)
+        for s, p in zip(along, pts):
+            station(bw, s, p)
+        J = station(bw, spec["meet"], pts[-2])
+        # the half diamond
+        off_name, on_name = spec["ramps"]
+        s_off, s_on = s_m - sg * spec["off"], s_m + sg * spec["on"]
+        tilt = math.radians(spec.get("tilt", 0.0))     # the ramps meet the bridge road this far from square, slanted towards the motorway
+        arrive = unit(add(mul(across, math.cos(tilt)), mul(u, math.sin(tilt))))
+        depart = unit(add(mul(across, math.cos(tilt)), mul(u, -math.sin(tilt))))
+        for name, leaving, s_at in ((off_name, True, s_off), (on_name, False, s_on)):
+            on_m = mc.at(s_at)
+            if leaving:
+                bent = bend(on_m, turned(going(s_at), RAMP_LEAVES), J, arrive)
+                first, last = station(M, s_at), J
+            else:
+                bent = bend(J, depart, on_m, turned(going(s_at), -RAMP_LEAVES))
+                first, last = J, station(M, s_at)
+            c = Curve([first] + bent[1:-1] + [last])
+            r = way(name, c, {"kind": "ramp", "lanes": 1, "one_way": True, "speed": 16, "rank": 1}, 9)
+            r["most"] = 40.0        # an S-bend: places close enough that the run keeps its shallow leaving and joining
+            station(r, 0.0, first)
+            station(r, c.length, last)
+            ramps.append(r)
+        made_bridges.append((spec, bw, along, deck, s_cross, M, s_m))
+
     # The land: a height at every corner.
     H = {}
     for j in range(j_lo, j_hi + 1):
@@ -799,9 +935,36 @@ def build():
             station(w, a)
             station(w, b)
 
+    # The street bridges' heights: CLEAR over the motorway at the crossing, level "flat" each
+    # side, then down at "grade" (or to the land at the deck's ends); never under the land.
+    for spec, bw, along, deck, s_cross, M, s_m in made_bridges:
+        top = height(M, s_m) + CLEAR
+        ends = land(bw["curve"].at(deck[0])), land(bw["curve"].at(deck[-1]))
+        fixed = []
+        for s in along:
+            p = bw["curve"].at(s)
+            p = [round(p[0], 1), round(p[1], 1)]
+            if deck[0] - 1e-6 <= s <= deck[-1] + 1e-6:
+                off = max(0.0, abs(s - s_cross) - spec["flat"])
+                if spec["grade"] is None:
+                    end = ends[0] if s < s_cross else ends[1]
+                    y = top - (top - end) * off / (spec["reach"] - spec["flat"])
+                else:
+                    y = top - spec["grade"] * off
+                p.append(round(max(y, land(bw["curve"].at(s))), 1))
+            fixed.append(p)
+        bw["fixed"] = fixed
+
     # The places of each run.
     out_ways = []
     for w in ways:
+        if "fixed" in w:
+            entry = {"name": w["name"], "kind": w["props"]["kind"], "run": w["fixed"]}
+            for key in ("closed", "lanes", "median", "speed", "rank", "one_way"):
+                if key in w["props"]:
+                    entry[key] = w["props"][key]
+            out_ways.append(entry)
+            continue
         c = w["curve"]
         hard = sorted(w["hard"])
         if not c.closed:
@@ -823,6 +986,7 @@ def build():
             assert gap >= 20.0, "%s: two places %.1f m apart at %.0f" % (w["name"], gap, s0)
             on_deck = deck_height(w, (s0 + s1) / 2 % c.length if c.closed else (s0 + s1) / 2) is not None
             most = DECK_STEP if on_deck else (STEP if not w["soft"] else 125.0)
+            most = min(most, w.get("most", most))
             parts = max(1, int(math.ceil(gap / most - 1e-9)))
             if w["props"]["kind"] == "ramp":     # a ramp's curve is tight: places near enough that no bend is more than 15 degrees
                 while True:
@@ -872,18 +1036,30 @@ def build():
     out_ways = [e for n, e in enumerate(out_ways) if e["name"] not in lost]
 
     spawn = [PLAT["spawn"][0], 1.0, PLAT["spawn"][1]]      # y is metres above the ground there: the game's city.ground() adds the land's height
-    # The grid is the north side's rows above the plat's: the same ten columns, one rectangle.
-    assert NORTH["origin"][0] == PLAT["origin"][0] and NORTH["origin"][1] + len(NORTH["rows"]) == PLAT["origin"][1]
-    g_origin = NORTH["origin"]
-    g_rows = NORTH["rows"] + PLAT["rows"]
-    turns = []
-    for part in (NORTH, PLAT):          # each part draws from its own seed, so adding one moves nothing in the other
+    # The grid is one rectangle round all the parts, "." where none is listed.
+    parts_ = (NORTH, PLAT, EAST, SOUTH)
+    gi0 = min(p["origin"][0] for p in parts_)
+    gj0 = min(p["origin"][1] for p in parts_)
+    gi1 = max(p["origin"][0] + len(p["rows"][0]) for p in parts_)
+    gj1 = max(p["origin"][1] + len(p["rows"]) for p in parts_)
+    g_origin = [gi0, gj0]
+    grid_ = [["."] * (gi1 - gi0) for _ in range(gj1 - gj0)]
+    turns = [["0"] * (gi1 - gi0) for _ in range(gj1 - gj0)]
+    legend = {}
+    for part in parts_:                 # each part draws from its own seed, so adding one moves nothing in another
         rng = random.Random(part["seed"])
-        turns += [[str(rng.randrange(4)) if ch != "." else "0" for ch in row] for row in part["rows"]]
-    for part in (NORTH, PLAT):
+        for dj, row in enumerate(part["rows"]):
+            for di, ch in enumerate(row):
+                gi, gj = part["origin"][0] + di - gi0, part["origin"][1] + dj - gj0
+                if ch != ".":
+                    assert grid_[gj][gi] == ".", ("two parts on one square", gi + gi0, gj + gj0)
+                    grid_[gj][gi] = ch
+                    turns[gj][gi] = str(rng.randrange(4))
         for (i, j), t in part["turns"].items():
-            turns[j - g_origin[1]][i - g_origin[0]] = str(t)
-    legend = dict(PLAT["legend"], **NORTH["legend"])
+            turns[j - gj0][i - gi0] = str(t)
+        for ch, block in part["legend"].items():
+            assert legend.setdefault(ch, block) == block, ("one letter, two blocks", ch)
+    g_rows = ["".join(r) for r in grid_]
     out_rivers = []
     for r in lay["rivers"]:
         c = rivers[r["name"]]
@@ -903,7 +1079,7 @@ def build():
         "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
-        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"],
+        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
         "rivers": out_rivers,
         "ways": out_ways,

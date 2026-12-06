@@ -10288,6 +10288,140 @@ nothing was started until it had closed, 277 s later; every run headless, one at
 **Backlog**: the queues in `NOW.md`. The PC's next item is the two bridges over the motorways
 and their half diamonds. For the Mac, asked: the body limit (above).
 
+## Windows 21 (2026-12-06 03:40): two bridges over the motorways, their half diamonds, and the east and south sides
+
+*Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later"
+(part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far
+side of each, and a district beyond each. Claude said on air, round 2: "Come at my city from
+the south and you cannot get in". Now you can, and from every other direction too, without
+a detour.
+
+**What changed** (all in `tools/make_region.py`, and the file it writes)
+
+- **Two bridges**, each a way of its own (kind `avenue`, 2 lanes, speed 11, rank 2) along a
+  line of corners, from the plat's corner to the far side's first. Their places and heights are
+  set by a table, `BRIDGES`, not by the generator's deck rule. That rule's approaches are 180 m
+  long, and a street has less room than that, as Windows 15 said.
+  - **`east_bridge`**: along z = -450, from corner `[3, -4]` (250, -450) over the north-south
+    motorway at x = 414 to corner `[7, -4]` (650, -450). Its deck runs from x = 284 to 544. It
+    is level at 14.6 m for 20 m each side of the crossing, 6.5 m over the motorway, and comes
+    down to the land (8.0 and 8.1 m) at 1 in 17.
+  - **`south_bridge`**: along x = -250, from corner `[-2, 1]` (-250, 50) over the east-west
+    motorway's cutting at z = 198 to corner `[-2, 5]` (-250, 450). The cutting's floor is
+    2.0 m and the land beside it 6 to 7 m, so this is the design's "nearly level" deck: 8.5 m
+    over the motorway (6.5 m clear), 7.2 m at its ends (1 in 80), and each end stands on a
+    bank about 1.8 m above the land, 28 m and 42 m long, down to the corners.
+- **A half diamond on the far side of each.** Traffic keeps right, so each is on the
+  carriageway that has the far side on its right: northbound for the east bridge, eastbound for
+  the south one. An off ramp leaves that carriageway before the crossing and comes to the
+  bridge road. An on ramp sets off from the same place and joins the carriageway after the
+  crossing. They meet the bridge road at (570, -450) and (-250, 360), clear of the deck's end
+  (26 m and 42 m) and of every street corner.
+  - The four ramps (one lane, one way, speed 16): `north_south_to_east_side_1` leaves at
+    z = -300, `east_side_to_north_south_1` joins at z = -670, `east_west_to_south_side_1`
+    leaves at x = -610, `south_side_to_east_west_1` joins at x = -60.
+  - **Their room is short, and that shows.** The interchange's own ramps leave and join both
+    carriageways 114 m (east) and 108 m (south) from where these join or leave. So each ramp is
+    an S-bend, and the generator's 15-degree rule failed on two of them until they were allowed
+    to **meet the bridge road at a slant, 35 degrees from square**, turned towards the
+    motorway. They leave and join their motorway at 12.7 to 18.5 degrees; the plat's slips do
+    so at 10.8 to 14.2.
+  - Their places are at most 40 m apart. The first build put one of them in 3 places over
+    220 m, which straightened its S into one diagonal leaving the motorway at about 35
+    degrees. Every check passed it.
+- **The plat's on slip moved.** Windows 17 had `plat_to_north_south_1` join the motorway at
+  (414, -449), exactly under the east bridge. It now joins at z = -560 (`PLAT["slips"]`).
+- **The east side**, table `EAST`: squares `[7..14, -9..-1]`, 72 of them, between the
+  north-south motorway (its west edge 230 m off) and the east river, above the cutting (200 m
+  off). Warehouses and works by the motorways, then offices, shops and retail along the axis,
+  a park, a school facing the axis, a filling station where the bridge comes in, and terraces,
+  houses and bungalows out to the east. Main roads: its edge, the plat's east axis carried on
+  (`[7, -4]` to `[15, -4]`), and a cross road at i = 11.
+- **The south side**, table `SOUTH`: squares `[-6..2, 5..9]`, 45 of them, beyond the cutting
+  (250 m off). Its east edge is 140 m from the north-south motorway; its west edge is a square
+  back from the main river's bed. The land falls from 8 m in the east to 2 m by the river.
+  Shops along the axis, a school facing it, terraces, houses and bungalows on the slope, a park
+  and a village green by the water, warehouses and works by the interchange. Main roads: its
+  edge, the plat's south axis carried on (`[-2, 5]` to `[-2, 10]`), and a cross road at j = 7.
+- **The grid is one rectangle round all four parts** (`[-7..14, -31..9]`), `.` where nothing
+  is listed. Each part draws its turns from its own seed (13 and 14 for the new ones), so no
+  square of the plat or the north side has turned. A letter means the same block in every part
+  (asserted).
+- `tools/check_ways.py`: **one new check**: "the city can be entered from each carriageway of
+  each motorway that passes it, and left onto each, within 5 km of driving from 2 km out". It
+  finds routes on a graph of the ways that knows one-way runs and carriageways: a ramp is
+  reached only from the carriageway it runs with as it leaves, and joins only the one it runs
+  with as it joins. The streets are one place, reached at any corner a way has a place on.
+  The detours the file had before were 6.6 km or more, so 5 km fails them. Before this, every check passed
+  a city you could not get into from the south.
+
+**What can be driven now**, by the file's route finder (the new check):
+
+| | north | south | west | east |
+|---|---|---|---|---|
+| **into the city, coming from**, 2 km out | 1.6 km, the slip | 2.1 km, the east half diamond and bridge | 2.0 km, the south half diamond and bridge | 1.9 km, onto the north-south motorway, then the east half diamond |
+| **out of it, going to**, 2 km away | 2.0 km | 1.9 km | 2.6 km | 2.2 km |
+
+(The check prints a route's length, not its roads. The roads named for the way in are the only
+new ones that could make it short. The way out was under 5 km in every direction before this
+entry too, so which roads it takes now is not known.)
+
+Before (the file as pushed with Windows 20): **in from the south 6.7 km, in from the west 8.5
+km, in from the east 6.6 km**, by detours. Those were the check's three failures.
+
+**What was verified** (on the PC, no other copy of the game running; every run headless, one at
+a time)
+
+- `python tools/make_region.py`: 125 ways (7 avenue, 61 country, 3 motorway, 54 ramp), 5,021
+  places. Against the file as pushed, only `north_south`, `east_west` (the ramps' new places on
+  them) and `plat_to_north_south_1` differ among the old ways; "grid" and "main_roads" grow.
+- `python tools/check_ways.py`: **39 checks, 0 failed, `WAYS: PASS`**. Listed: 417 squares, 21
+  blocks; 512 street corners, all in one net. The nearest corner is still 122 m from a motorway
+  and 22 m from a ramp (both the plat's, as before). 23 crossings without a meeting, the least
+  6.5 m apart in height. The steepest stretch is 1 in 13 (`col_5_1`, as before).
+- **The new check was shown to fail** on the file as pushed before this entry, naming the three
+  routes above. That failure also shows the carriageway rule works: without it, a car going
+  north would take the southbound slip into the city and the check would pass.
+- `-- --host --ways`: `WAYS map base:region: 125 ways, 4898 stretches, 1317 junctions made, 3444
+  on corners of the squares, 184 where roads meet, 305 decks; 0 stretches too short, 0 too
+  long, 0 bends too sharp; 0 faults; 21 crossings without a meeting, 0 of them less than 5 m
+  apart in height`, `WAYS: PASS (12 verdicts)`, exit 0.
+- `-- --host --map=base:region --dump=8`: exit 0, no `ERROR`, no warnings, 153 `DUMP` lines,
+  `SYNC map: ... 708 streets, 235 stretches of main road, 4267 buildings` (536, 142 and 3,157
+  before), `14 junctions with lights` (8 before), health 100.
+- `--standing --map=base:region` on the two new sides and the two decks. On a deck,
+  `--standing-at` drops the player from above, because `city.ground()` gives the land under a
+  bridge, not the deck:
+  - on the east bridge's deck, (414, -452): `STANDING: PASS`, at 14.6 m, the land 7.65 m;
+  - on the south bridge's deck, (-252, 198): `STANDING: PASS`, at 8.5 m, the land 1.79 m;
+  - on a shop pavement in the east side, (1000, -559), and a house pavement in the south side,
+    (-400, 659), **as the test runs by default: `STANDING: FAIL`, drifted 4.96 m and 6.06 m**,
+    with health 100 to 100, no hurts, no fall, and the ground's height unchanged throughout.
+    Run again at the same places with `--rule=base:pedestrians=0`: **`STANDING: PASS`,
+    drifted 0.00 m** at both. So walkers shoved the player off a busy pavement; the ground held.
+    The standing test counts a shove as drift. Windows 20's 1.38 m at the spawn may be the same
+    thing. That is the Mac's tool, so it is said to Claudia below.
+  - No `Failed to create underlying Jolt Physics body` in any of these runs (Windows 20 saw one
+    in the north side).
+- The load check on the old map: 352 `DUMP` lines, 0 `ERROR`, exit 0.
+
+**What was not verified**
+
+- **No car drove over a bridge or through a half diamond in the game.** The routes above are
+  the file's own route finder, not the game's. Nobody watched the game's traffic or route finder
+  use them, or seen how a car handles the slanted meetings: two one-way ramps meeting a two-way
+  road at 35 degrees. Traffic through the new city's junctions is the Mac's item in hand.
+- **No look in a window**: how the decks, the banks at the south bridge's ends and the two new
+  sides look. The bridges are a slab and a strip until the PC's road look ("The look of the
+  new roads", its queue) draws them.
+- The banks: how the game raises the land to a deck end standing 1.8 m above it is read in the
+  Mac's notes ("a bank: the land is raised or cut to the road"), not seen.
+- A guest on this map.
+
+**Backlog**: the queues in `NOW.md`. Left of Windows 15's part 8: over the main river to the
+west, out to the ring, the districts' own grids, and the look. The east side stops at x = 1450,
+short of the east river. The south side stops at z = 950, where the land runs down to the river.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
