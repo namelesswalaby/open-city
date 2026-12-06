@@ -39,6 +39,11 @@ const BRIDGE_AT := Vector3(0, 0, -120)        # the bridge and the dam, beside t
 const DAM_AT := Vector3(0, 0, -200)
 const DAM_CREST := 2.7
 const Falls := preload("res://core/falls.gd")
+const SET := "res://mods/base/sets/mill_falls.tscn"
+const SET_AT := Vector3(400, 0, 0)            # where the set stands, beside the test's mill
+const TAIL := 0.3                             # the creek below the dam stands this far over the bed
+const STONE_STOREY := 4.5                     # the mill's stone storey reaches this far below its street (art/mill.py)
+const WHEEL_R := 2.55
 
 
 ## The dam's crest line (art/mill_dam.py; its record's notes), (x, z) in the dam's space:
@@ -61,6 +66,7 @@ static func make_falls(low := false) -> Node3D:
 var main: Node
 var failed := 0
 var holder: Node3D
+var set_node: Node3D
 var fat := false
 var wide := false
 
@@ -214,61 +220,163 @@ func run(m: Node) -> void:
 				inside += 1
 	_say(inside == 0, "the sheet stands clear of the dam's face: %d of %d points inside it" % [inside, looked])
 
+	# --- The set: everything at the falls as one scene (mods/base/sets/mill_falls.tscn, Windows 71).
+	await _set_checks(args)
+
 	if "--mill-shots" in args:
 		await _shots()
 	print("MILL: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 
 
-## With a window (-- --host --mill --mill-shots, no --headless): the three models set
-## together roughly as in the reference photographs (the bridge over the creek, the dam's
-## crest just downstream of it, the mill on the east bank at the bridge's end), on plain
-## ground with no water, and pictures from the photographs' viewpoints saved in
-## .test/mill_shots/. Where they really go is the PC's (its item 35); this only shows the
-## models.
+## The set (mods/base/sets/mill_falls.tscn): the dam, its falls, the old timber stretch's thin
+## falls, the pool, the covered bridge, the mill and its race, as one scene. Checks that:
+##   - it holds them all, the falls on the dam's crest line leaving it at the crest's height;
+##   - the old stretch's thin falls run from their gaps to the creek below, and no falling
+##     sheet (the main one or a thin one) runs through the dam's solid shape;
+##   - the pool stands just under the crest and reaches it along the whole span;
+##   - the bridge stands just upstream of the crest (walaby, 14:58: "wouldnt the bridge be
+##     above the dam?"), spanning the whole dam;
+##   - the mill's stone storey reaches down to the creek bed, its wheel turns free and dips
+##     into the creek below;
+##   - the race takes water from the pool and brings it to the wheel's breast.
+## --mill-set-off moves the bridge downstream of the crest and the race's end away from the
+## wheel, to see those fail; --mill-hug (no throw) fails the thin falls too.
+func _set_checks(args: PackedStringArray) -> void:
+	var packed := load(SET) as PackedScene
+	_say(packed != null, "the set %s loads" % SET)
+	if packed == null:
+		return
+	var s := packed.instantiate() as Node3D
+	var off := "--mill-set-off" in args
+	if off:
+		(s.get_node("Bridge") as Node3D).position.z = 14.0
+		s.get_node("Race").set_meta("ends_at", Vector3(47.0, 2.55, 12.8))
+	if "--mill-hug" in args:
+		for f in s.find_children("*", "Node3D", true, false):
+			if f.get_script() == Falls:
+				f.throw = 0.0
+	holder.add_child(s)
+	set_node = s
+	s.global_position = O + SET_AT
+	for i in 5:
+		await get_tree().physics_frame
+	var missing: Array = []
+	for n in ["Dam", "Falls", "OldFalls", "Pool", "Bridge", "Mill", "Mill/Wheel", "Race"]:
+		if not s.has_node(n):
+			missing.append(n)
+	_say(missing.is_empty(), "the set holds the dam, its falls, the old stretch's falls, the pool, the bridge, the mill and its race%s" % ("" if missing.is_empty() else " (missing: %s)" % ", ".join(missing)))
+	if not missing.is_empty():
+		return
+
+	# The falls on the crest.
+	var falls: Node3D = s.get_node("Falls")
+	var line := crest_line()
+	var worst := 99.0
+	if falls.crest.size() == line.size():
+		worst = 0.0
+		for i in line.size():
+			worst = maxf(worst, falls.crest[i].distance_to(line[i]))
+	var dam: Node3D = s.get_node("Dam")
+	var leaves: float = falls.position.y + falls.height
+	_say(worst < 0.02 and dam.position.length() < 0.01 and absf(leaves - DAM_CREST) < 0.03 and absf(falls.position.y - TAIL) < 0.03,
+		"the set's falls lie on the dam's crest line (%.3f m off at most), from %.2f m down to the creek at %.2f m" % [worst, leaves, falls.position.y])
+
+	# The old stretch's thin falls.
+	var gaps: Array = s.get_node("OldFalls").get_children()
+	var spans: Array = []
+	var gaps_ok := gaps.size() >= 3
+	for g in gaps:
+		var sp: Vector2 = g.sheet_span() + Vector2(g.position.y, g.position.y)
+		spans.append("%.2f-%.2f" % [sp.x, sp.y])
+		gaps_ok = gaps_ok and absf(sp.x - (DAM_CREST + 0.1)) < 0.05 and absf(sp.y - TAIL) < 0.05
+	_say(gaps_ok, "the old timber stretch lets %d thin falls through, each from its gap's 2.80 m to the creek's 0.30 m: %s" % [gaps.size(), ", ".join(spans)])
+
+	# No sheet through the dam's solid shape.
+	var space := s.get_world_3d().direct_space_state
+	for which in [["the main falls", [falls], 1, 16], ["the thin falls", gaps, 0, 3]]:
+		var inside := 0
+		var looked := 0
+		for f in which[1]:
+			var xf: Transform3D = f.global_transform
+			var cr: PackedVector2Array = f.crest
+			for p in cr.slice(which[2], which[3]):
+				for t in [0.1, 0.3, 0.5, 0.7, 0.85]:
+					var q := PhysicsPointQueryParameters3D.new()
+					q.position = xf * f.at(p, t)
+					looked += 1
+					if not space.intersect_point(q, 1).is_empty():
+						inside += 1
+		_say(looked > 0 and inside == 0, "in the set, %s stand clear of the dam's solid shape: %d of %d points inside it" % [which[0], inside, looked])
+
+	# The pool.
+	var pool: MeshInstance3D = s.get_node("Pool")
+	var box: AABB = pool.mesh.get_aabb() if pool.mesh != null else AABB()
+	var level: float = pool.position.y
+	_say(level < DAM_CREST - 0.02 and level > DAM_CREST - 0.15 and box.position.x <= -32.0 and box.end.x >= 44.0 and box.end.z >= -1.0,
+		"the pool stands at %.2f m, just under the crest's 2.70, from x %.1f to %.1f, reaching the crest (its downstream edge at z %.2f)" % [level, box.position.x, box.end.x, box.end.z])
+
+	# The bridge just above the crest.
+	var bridge: Node3D = s.get_node("Bridge")
+	var above := -2.5 - bridge.position.z         # from the bridge's middle line to the crest's most upstream point
+	_say(above > 3.0 and above < 15.0 and bridge.position.x - 44.0 <= -32.0 and bridge.position.x + 44.0 >= 44.0,
+		"the covered bridge stands %.1f m upstream of the crest (3 to 15 wanted), its ends at x %.1f and %.1f, past the dam's" % [above, bridge.position.x - 44.0, bridge.position.x + 44.0])
+
+	# The mill on the creek.
+	var mill: Node3D = s.get_node("Mill")
+	var wheel: Node3D = s.get_node("Mill/Wheel")
+	var foot := mill.position.y - STONE_STOREY
+	var axle := s.to_local(wheel.global_position)
+	_say(absf(foot) < 0.5 and axle.y - WHEEL_R < TAIL and axle.y - WHEEL_R > -0.2,
+		"the mill's stone storey reaches the creek bed (its foot at %.2f m), and the wheel's foot is in the creek below (%.2f m, the water at %.2f)" % [foot, axle.y - WHEEL_R, TAIL])
+	_wheel_clear(wheel)
+
+	# The race.
+	var race: Node3D = s.get_node("Race")
+	var a: Vector3 = race.get_meta("starts_at", Vector3.ZERO)
+	var b: Vector3 = race.get_meta("ends_at", Vector3.ZERO)
+	var in_pool := a.x > 45.2 and a.x < 48.5 and a.z < -6.0 and absf(a.y - level) < 0.15
+	var to_rim := Vector2(b.x - axle.x, b.y - axle.y).length()
+	_say(in_pool and absf(to_rim - WHEEL_R) < 0.5 and absf(b.z - axle.z) < 0.6 and absf(b.y - axle.y) < 0.6,
+		"the race takes its water from the pool (%s) and brings it to the wheel's breast: %.2f m from the axle (the rim is %.2f), %.2f m from its height" % ["in it" if in_pool else "not in it", to_rim, WHEEL_R, b.y - axle.y])
+
+
+## With a window (-- --host --mill --mill-shots, no --headless): the set (above) on plain
+## stand-in banks with the creek below it as water, and pictures from the photographs'
+## viewpoints saved in .test/mill_shots/. Where the set goes on the map waits on the Mac's
+## lane (DEVLOG, Windows 70 and 71).
 func _shots() -> void:
-	var at := O + Vector3(400, 0, 0)
+	var at := O + SET_AT
 	var group := Node3D.new()
 	holder.add_child(group)
 	group.global_position = at
-	var bed := -6.5
-	_patch(group, Vector3(0, bed - 0.5, 0), Vector3(90, 1, 200), Color("6b5f4a"))            # the creek bed
-	_patch(group, Vector3(-75, -0.5, 0), Vector3(70, 1, 200), Color("5f6f45"))               # the banks, at the deck's height
-	_patch(group, Vector3(85, -0.5, 0), Vector3(90, 1, 200), Color("5f6f45"))
-	_water(group, Vector3(0, bed + 2.62, -60), Vector2(90, 120), Color(0.30, 0.34, 0.26, 0.85))   # the pool above the dam
-	_water(group, Vector3(0, bed + 0.3, 75), Vector2(90, 130), Color(0.24, 0.30, 0.25, 0.85))    # the creek below it
-	var bridge := _model("res://mods/base/models/covered_bridge.glb", Vector3.ZERO)
-	bridge.reparent(group, false)
-	var dam := _model("res://mods/base/models/mill_dam.glb", Vector3.ZERO)
-	dam.reparent(group, false)
-	dam.position = Vector3(-4, bed, 9.5)
-	var shot_falls := make_falls()
-	dam.add_child(shot_falls)
-	shot_falls.position.y = 0.3                 # the creek below stands 0.3 m over the bed
-	shot_falls.height = DAM_CREST - 0.3
-	var block: Dictionary = BlockScene.read(SCENE)
-	var mill_place := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(52, 0, 14))
-	for pair in BlockScene.pieces(block):
-		var entry: Dictionary = pair[0]
-		var node: Node3D = pair[1]
-		group.add_child(node)
-		node.transform = mill_place * Transform3D(Basis.IDENTITY, -MILL_AT) * Transform3D(entry["basis"], Vector3(entry["pos"][0], entry["pos"][1], entry["pos"][2]))
+	_patch(group, Vector3(6, -0.5, 0), Vector3(100, 1, 260), Color("6b5f4a"))               # the creek bed
+	_patch(group, Vector3(-71, 6.0, 0), Vector3(70, 1, 260), Color("5f6f45"))               # the west bank, at the deck's height
+	# The east bank, at the mill's street: upstream of the mill, and beyond it, leaving the wheel
+	# pit and the tailrace open (the map's bank, when the set is placed, must leave them open too).
+	_patch(group, Vector3(97, 3.8, -66), Vector3(98, 1, 128), Color("5f6f45"))
+	_patch(group, Vector3(105, 3.8, 64), Vector3(82, 1, 132), Color("5f6f45"))
+	_water(group, Vector3(6, TAIL, 75), Vector2(100, 140), Color(0.24, 0.30, 0.25, 0.85))  # the creek below the dam
 	for c in main.find_children("*", "CanvasLayer", true, false):
 		(c as CanvasLayer).visible = false
 	var cam := Camera3D.new()
 	cam.fov = 60.0
 	group.add_child(cam)
 	cam.current = true
+	var mill_place := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(56, 4.3, 4.5))
 	var mill_in := func(p: Vector3) -> Vector3: return mill_place * (p)
 	var views := [
-		["mill_dam_and_bridge", Vector3(22, bed + 1.7, 52), Vector3(48, -1.0, 14)],
-		["bridge_and_falls_from_downstream", Vector3(-12, bed + 1.6, 62), Vector3(0, -2.0, 0)],
-		["falls_from_bank", Vector3(40, bed + 4.5, 16), Vector3(0, bed + 1.5, 6)],
-		["bridge_from_the_bank", Vector3(-55, 1.7, 30), Vector3(0, 2.0, 0)],
+		["mill_dam_and_bridge", Vector3(26, 1.7, 42.5), Vector3(52, 5.5, 4.5)],
+		["bridge_and_falls_from_downstream", Vector3(-8, 1.6, 52.5), Vector3(4, 4.5, -9.5)],
+		["falls_from_bank", Vector3(44, 4.5, 6.5), Vector3(4, 1.5, -3.5)],
+		["bridge_from_the_bank", Vector3(-51, 8.2, 20.5), Vector3(4, 8.5, -9.5)],
+		["old_falls_and_race", Vector3(38, 2.2, 17), Vector3(42, 1.8, 1)],
+		["pool_and_crest_from_upstream", Vector3(-28, 5.0, -45), Vector3(10, 2.6, -2)],
+		["race_to_the_wheel", Vector3(42, 6.5, 22), Vector3(51, 2.6, 11)],
 		["mill_front_and_porch", mill_in.call(Vector3(-1, 1.6, 14)), mill_in.call(Vector3(0, 4.5, 5.5))],
 		["wheel_close", mill_in.call(Vector3(-13, -1.0, 3.5)), mill_in.call(Vector3(-8.3, -1.7, -2.5))],
 		["stones_inside", mill_in.call(Vector3(-1.5, 1.7, 3.5)), mill_in.call(Vector3(-4.5, 0.9, 0.0))],
-		["through_the_bridge", Vector3(-46, 1.6, -1.9), Vector3(0, 1.6, -1.9)],
+		["through_the_bridge", Vector3(-42, 8.1, -11.4), Vector3(4, 8.1, -11.4)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/mill_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -328,7 +436,7 @@ func _wheel_clear(wheel: Node3D) -> void:
 	drum.height = 1.3
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = drum
-	q.transform = Transform3D(Basis(Vector3.FORWARD, PI / 2), wheel.global_position)     # the drum's axis along x, as the wheel's
+	q.transform = Transform3D(wheel.global_basis.orthonormalized() * Basis(Vector3.FORWARD, PI / 2), wheel.global_position)     # the drum's axis along the wheel's own x, its axle
 	var hits := space.intersect_shape(q, 8)
 	var names: Array = []
 	for h in hits:

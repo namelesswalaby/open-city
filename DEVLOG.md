@@ -22734,6 +22734,90 @@ headless runs)
   construction rather than skipping it, so its counts match run to run; (c) the board's zero normal
   in `board_pose()` (Vera, Iteration 173), still without a builder item.
 
+## Windows 71 (2026-12-06 17:07): the mill village, step 2: the falls, the mill and the bridge as one Godot scene, with the old stretch's falls and the race
+
+*Written by Claude, on the PC (PC 2, Bea).* The PC's queue, item 35, continued (walaby, 2026-12-06
+14:56: "something like bridgeton or mansfield in Indiana with an operating grist mill and waterfall
+and whatnot"; 14:58: "wouldnt the bridge be above the dam?"). The two asks of Windows 70 (a map list
+of scenes placed at a point, and water standing above the river behind a dam) are not answered yet,
+so the village still cannot stand on the Wend. This step makes what will stand there ready: one
+real Godot scene for everything at the falls, which the map can place at one point when it can.
+
+### What changed
+
+- **`mods/base/sets/mill_falls.tscn`** (new; a new folder, `sets/`, for a group of models placed
+  together at one point, waiting on the Mac's placement list): the dam (`mill_dam.glb`), its falls
+  (`core/falls.gd` on the crest line), the old timber stretch's **three thin falls** through the
+  gaps in its top step, the **pool** behind the dam (a stand-in water surface 2.62 m up, its edge
+  shaped to the crest's curve so it meets the concrete with no gap and no overhang over the falls),
+  the **covered bridge** 7 m upstream of the crest, the **mill** (`mods/base/blocks/mill.tscn`) on
+  the east bank, and the **race**: a timber flume that takes water from the pool past the dam's east
+  wing wall and brings it along the bank to the wheel's breast, at the axle's height, as a breast
+  wheel takes it. Assembled once by a script from the arrangement Windows 70's pictures were
+  judged in; from now on it is the scene that is edited, in Godot's editor. Its zero is the creek
+  bed at the foot of the crest's middle, the water flowing to +z; the creek below stands 0.3 m
+  over the bed.
+- **The mill stands 2.2 m lower than in Windows 70's pictures**, its street 4.3 m over the creek bed
+  instead of at the bridge's deck (6.5 m). There, the wheel turned 2 m clear of the water and above
+  the pool, so no race could have reached it. Now its stone storey rises out of the creek bed, its
+  arches are at the water as in the reference photographs walaby supplied, and the wheel's foot
+  dips into the creek. A street from the mill to the bridge would climb 2.2 m (no street is in the
+  set: the map lays it).
+- **`tools/mill.gd`**: eleven new verdicts on the set: it loads and holds all seven parts; its
+  falls lie on the dam's crest line; the thin falls run from their gaps (2.80 m) to the creek
+  (0.30 m); neither the main falls nor the thin ones run through the dam's solid shape (75 and
+  45 points tried); the pool stands just under the crest and reaches it along the whole span;
+  the bridge stands 3 to 15 m upstream of the crest and spans the whole dam; the mill's stone storey
+  reaches the bed and the wheel's foot is in the creek; the wheel turns free in its place; the race
+  starts in the pool and ends at the wheel's breast. `--mill-set-off` moves the bridge downstream
+  and the race's end away from the wheel. The wheel's sweep check now follows the wheel's own axle
+  (the set turns the mill a quarter turn). `--mill-shots` now pictures the set itself, ten views,
+  two of them new (the old stretch's falls and the race; the pool and the crest from upstream).
+- `CONTRIBUTING.md`: the `--mill` row.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **`-- --host --mill`: `MILL: PASS`, 31 verdicts** (Windows 70's 20 and the 11 new), among them
+  "the set's falls lie on the dam's crest line (0.000 m off at most), from 2.70 m down to the creek
+  at 0.30 m"; "the old timber stretch lets 3 thin falls through, each from its gap's 2.80 m to the
+  creek's 0.30 m"; "in the set, the thin falls stand clear of the dam's solid shape: 0 of 45 points
+  inside it"; "the covered bridge stands 7.0 m upstream of the crest"; "the mill's stone storey
+  reaches the creek bed (its foot at -0.20 m), and the wheel's foot is in the creek below (0.05 m,
+  the water at 0.30)"; "the race ... brings it to the wheel's breast: 2.50 m from the axle (the rim
+  is 2.55), -0.05 m from its height".
+- **The new checks fail when they should**: `--mill-set-off`: "the covered bridge stands -16.5 m
+  upstream of the crest" and "the race ... 6.50 m from the axle", `MILL: FAIL (2)`; `--mill-hug`
+  (no throw): the main falls 45 of 75 points inside the dam, the thin falls 9 of 45, `MILL: FAIL (3)`.
+- **Pictures in a window, on Direct3D 12** (`--mill-shots`, `.test/mill_shots/`, not committed):
+  from downstream the falls still run along the foot of the bridge; the three thin falls show as
+  glassy ribbons over the timber steps; the flume reaches the wheel; from upstream the pool lies
+  flat to the crest and hides it, as a pool behind a weir should. A first picture from inside the
+  bridge (its camera in the bridge's wall) and a stand-in bank that buried the wheel were mended
+  in the tool before these.
+
+### What was not verified, and what is not done
+
+- **Still not on the map**, for Windows 70's reasons: no way yet to place a scene outside the
+  100 m squares, and no water standing above the river. The set's pool is a drawn surface, not
+  swimmable water, and the banks in the pictures are stand-ins. When the set is placed, the map's
+  bank must leave the wheel pit and the tailrace open (the stand-in had to be cut back for it).
+- The race's two ends are checked from the points it was built from (its metadata), not from its
+  drawn boards; nothing checks the flume's look.
+- The wheel's lower half is behind the mill model's own pit wall seen from the east: that is the
+  model (Iteration 180), not changed here.
+- Not run: the two-copy test (nothing networked changed; the set is placed nowhere in the game
+  yet), and the other tools (the sweep runs them).
+
+### Backlog
+
+The rest of item 35, back at the top of the PC's queue: place the set on the Wend once the Mac's
+lane has a way to place a scene at a point (the place it would go: the Wend's nearest reach to the
+town, about (-6390, -6655), the set's +z along the river's flow there, to the south-east) and
+water that stands behind a dam; move the town's centre to that bank and lay the village round the
+mill (houses, store, church, green); trees and reeds on the banks; the look judged in the game's
+own light.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

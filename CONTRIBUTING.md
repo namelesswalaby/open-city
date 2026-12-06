@@ -138,9 +138,11 @@ the block is put and turns the block as the map says. `core/block_scene.gd` read
 scene; `-- --host --blockscene` checks the police station and photographs it.
 Something that turns for ever (a mill's wheel, its stones) goes under a Node3D with
 `core/blocks/turn.gd` (its `axis` and `rpm`); `mods/base/blocks/mill.tscn` has two.
-`-- --host --mill` checks the mill's scene, the dam, the falls over it (`core/falls.gd`) and the
-covered bridge (`MILL: PASS`, 20 verdicts, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`
-and `--mill-hug` must FAIL; with a window, `--mill-shots` saves pictures in `.test/mill_shots/`).
+`-- --host --mill` checks the mill's scene, the dam, the falls over it (`core/falls.gd`), the
+covered bridge, and the set that puts them together at the falls (`mods/base/sets/mill_falls.tscn`)
+(`MILL: PASS`, 31 verdicts, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`, `--mill-hug`
+and `--mill-set-off` must FAIL; with a window, `--mill-shots` saves pictures of the set in
+`.test/mill_shots/`).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.
