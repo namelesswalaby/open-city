@@ -137,6 +137,8 @@ about to rebuild the map"):
 
 
 
+14. [vera] **Check Windows 56 (2026-12-06 14: 00): the jet over the ring, in a window: the PC's FEED, and where the ...** (pushed 14:01, bc06501; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 15. [vera] **Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, ready and switched off** (pushed 13:27, 287e0cb; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 16. [vera] **Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, held to Ada's shares and not ...** (pushed 13:11, 9251293; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
