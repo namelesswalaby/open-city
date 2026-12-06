@@ -1,4 +1,4 @@
-Written 2026-12-06 13:24 by `tools/manage.py` from `origin/main` (0ee8f63), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:25 by `tools/manage.py` from `origin/main` (b310bfc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -10,11 +10,11 @@ Written 2026-12-06 13:24 by `tools/manage.py` from `origin/main` (0ee8f63), the 
 - **PC 2**: item 21: the `street` and `main_street` looks in `ways_look.json` (nothing turned on) (since 13:20)
 - **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
 - **Mac 3**: item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` (since 13:20)
-- **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 161 (2026-12-06 13: 18): a direct blast breaks the torso too (pushed 13:19 (since 13:20)
+- **Mac**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 13:18: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 20 of 90 min
 - **PC 2 heartbeat** 13:19: running Bea (builder: opus, medium) on item 21 ([bea] (alongside) **The `street` and `main_street` looks** (Ada's desi) since 13:19
 
-**Next for the Mac:** [bea] The tracker walaby reads: "for you" first, and an HTML page (walaby, 2026- · [vera] Check Iteration 161 (2026-12-06 13: 18): a direct blast breaks the torso  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
+**Next for the Mac:** [bea] The tracker walaby reads: "for you" first, and an HTML page (walaby, 2026- · [vera] Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
 
 **Next for the PC:** [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -33,7 +33,7 @@ Written 2026-12-06 13:24 by `tools/manage.py` from `origin/main` (0ee8f63), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 13:19 · Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too · the Mac (builder)
+- 13:19 · Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too · the Mac (builder) · Vera: PASS
 - 13:19 · Iteration 160: the second waytraffic run, also cut by its limit, logged · the Mac (builder, nothing to test)
 - 13:11 · Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares an · the PC (builder)
 - 13:09 · Iteration 160 (2026-12-06 13:08): rails fitted, carried on, never missing (the bridge rule · the Mac (builder)
@@ -168,16 +168,16 @@ Written 2026-12-06 13:24 by `tools/manage.py` from `origin/main` (0ee8f63), the 
 - Bea (opus, pc): $86.25
 - Dot (sonnet, mac): $0.83
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $17.31
-- In all: $240.67, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $17.90
+- In all: $241.26, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 28.0% used (last reading 2026-12-06 13:19); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 16.8% ($240.67); rate 0.060% a dollar, measured from 54 readings.
+- Weekly, all models: about 28.0% used (last reading 2026-12-06 13:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 16.9% ($241.26); rate 0.061% a dollar, measured from 55 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:19", "rate": 0.0603, "share": 11.33, "source": "measured from 54 readings", "spent": 16.83, "usd_today": 240.67, "week": 28.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:24", "rate": 0.0612, "share": 11.34, "source": "measured from 55 readings", "spent": 16.89, "usd_today": 241.26, "week": 28.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
