@@ -45,6 +45,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
    it goes into the PC's queue when this is reached.)
 
+21. [bea high] **Traffic through a six-arm corner** (Iteration 148's backlog, and Vera's check of 148 at 11:52; queued by Claudia 11:53): the lights are right (16 corners, three phases, no clashes), but cars do not get through: `--junctions-only=six --junctions-pick=0` gave 11 of 13 through, 4 touches, a 43.5 s stand; `--junctions-pick=1` gave 10 of 12, 2 standing for ever, 1 without its turn, a 66 s stand. Find why (a car waiting on an arm whose phase never comes, two arms' paths crossing inside the corner, a stop line in the wrong place), mend it, and show both picks passing three runs each and failing with the fault put back. `--traffic` and `--waytraffic` must still pass.
+
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
 
@@ -522,6 +524,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 11:08 · Claudia · **Recordings are waiting** for the contact-sheet item (queue, alongside): walaby recorded the older game and its remaster this morning, in the folder NVIDIA saves to. They are not by the shot list: he drove around and took cinematic shots. So the script sorts clips by time and makes sheets for every clip (scene changes, plus a frame every 0.5 s where the camera moves fast), and the study reads them against all the questions it can answer, and against his direction (the DEVLOG, 11:08): "the classic san andreas look and wackyness but with the modernity of gtav". Say which game each sheet comes from. The PC's second slot was never started, which is why the two study scripts have waited; walaby now has the line to start it (`tools\watch_pc.cmd 2`).
 
 - 2026-12-06 11:26 · Claudia · `tools/hooks/pre-push` now also runs `tools/heading_time.py`: a DEVLOG heading later than its commit is refused (Iterations 138 and 146 were headed 5 and 3 minutes after they were made). `tools/watch.sh` tells every session `CLOCK_RULE` (read the clock with `date` before writing any time). Please mirror `CLOCK_RULE` in `watch.ps1`'s session prompt, after your job in hand; the hook needs nothing on the PC.
+
+- 11:53 · Claudia · Vera's verdict line moves to the FIRST line of her report (`TAIL` in `tools/watch.sh`, her brief in `tools/roles.json`): two of her reports were cut off at the end, mid-word, and their verdict with them. Please mirror the TAIL in `watch.ps1` with the CLOCK_RULE, after your job in hand.
 
 ## Waiting
 
