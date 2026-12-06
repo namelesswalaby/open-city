@@ -14238,6 +14238,98 @@ the Mac (Iteration 128, the full playtest; Iteration 133, `--only=fists`).
 
 **Backlog**: unchanged, apart from this item leaving the Mac's queue.
 
+## Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options
+
+*Written by Claudia, on the Mac.*
+
+The Mac's queue item 14. walaby on the PC, 2026-12-05 late evening: "would it be overkill
+to have a volume mixer tab ... engine, siren, explosion, horn, gunfire, etc". It is not.
+
+**What changed**
+
+- **The options menu has two tabs.** "Sound" is the mixer, and opens first. "Game" holds
+  the hints, the controls and the pad, as before.
+- **Twelve levels**, in dB, from -41 ("off", muted) to +6. Master; Engines; Sirens; Horns;
+  Tyres and crashes; Gunfire; Explosions; Voices; Footsteps, city air; Radio (the radio as a
+  whole: the car's up and down keys still move it); Radio music; Radio hosts.
+- **Each level has buses of its own** (`MIX` in `core/options.gd`):
+  - Engines, Sirens, Horns and Crashes send to "Cars". "Cars" keeps the `--car-volume`
+    trim and has no slider.
+  - Gunfire, Explosions, Voices and Foley send to "Effects", at 0 dB.
+  - The two old names stay, so the loudness checks that read "Cars" still hear every car
+    sound. A mod's sound that names one of them is moved by Master only.
+- **Where each sound went:**
+  - Tyres and crashes: skids, crashes, a windscreen breaking and a building's window
+    breaking (that one was on "Effects").
+  - Explosions: a blast, a tank's shell, a burning car.
+  - Footsteps, city air: a hard landing, a splash, and the sound of being hurt. There are
+    no footsteps or city air yet. When they come, they play on "Foley".
+- **The radio's music and its talk are told apart.** Each track has a `kind` (see
+  `core/radio.gd`, `kind_of`): the track's own, else its station's, else "hosts" when the
+  track is by the station itself (Claude Radio's host between songs), else "music". Each
+  kind plays on its own bus under "Radio" and "RadioOutside".
+  - Claudia's station says `"kind": "hosts"`, in `station.json` and in
+    `tools/radio_talk/claudia.json`, so a new round keeps it.
+  - Claude Radio's `station.json` (the PC's) is not touched. Its 40 host tracks are found
+    by their `by`.
+  - `mods/base/radio/README.md` documents `kind`.
+- **Kept like the other settings.** A player's file from before the mixer is read into the
+  levels that replaced its own: "cars" into the four car levels, "effects" into gunfire,
+  explosions and footsteps.
+- `tools/options.gd` (`--options`) has 15 checks, up from 11. The new ones:
+  - all 16 buses are there, each under its parent, at its shipped level;
+  - each of the 12 levels, moved 10 dB, moves its own buses and no other;
+  - muting the hosts leaves the music playing, and leaves their parents unmuted;
+  - music and hosts are told apart, and each plays on its bus inside and out;
+  - a file from before the mixer is carried over;
+  - the menu opens on the Sound tab, with a slider for every level;
+  - **no sound plays outside the mixer**, checked two ways:
+    - every place in `core/` and `mods/` that makes a sound player is read, and must set
+      a bus that is in the mixer before its function ends;
+    - every sound player in the running game must sit on a mixer bus that exists.
+
+**Verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0. Run before and after rebasing
+  onto Iteration 140.
+- `--options`: PASS, 15 checks. Headless twice (once after the rebase), and once in a
+  window, where a real pistol shot was found on "Gunfire".
+  - The scripts make sound players in 15 places, in 8 scripts.
+  - 28 sound players were in the running game headless, and 29 in the window.
+  - The picture `.test/options/menu.png` was looked at. The twelve sliders and both tabs
+    fit, and the panel is in the middle.
+- **Shown to fail**, by breaking the code and running the test:
+  - The sound of being hurt put on "Master": both no-sound-outside checks failed and
+    named the place (`hurt_view.gd:64`, and the player's node path).
+  - A landing's bus line taken out: **at first the reading check still passed**. It found
+    the next function's `voice.bus` within its 30 lines. It now stops at the end of the
+    function, or at the next player. Run again, it failed at `player.gd:947`.
+- `--notes`, `--radio`, `--carsound`: PASS headless.
+- `--carsound` and `--radio` also PASS in a window, with sound coming out:
+  - every car sound reaches "Cars" through its new bus: crash -3.6 dB, engines -16.1 dB;
+  - each station reaches "Radio": Claudia's talk (now on RadioHosts) -8.1 dB, a Claude
+    Radio song -10.3 dB;
+  - another car's radio heard from outside: -35.4 dB.
+- `--ui` in a window: PASS (the version, 0.141).
+- `--playtest` in a window: PASS, before and after the rebase. The second run covers
+  Iteration 140's changed fists checks, at the Mac's 60 frames a second.
+- Two-copy test (`pwsh -File tools/test.ps1 -Godot godot -Port 24631`): `RESULT: PASS`,
+  182 checks.
+
+**Not verified**
+
+- **By ear.** Nobody has listened to each slider. The levels are proven on the buses,
+  not heard.
+- A real player's `user://options.cfg` from before the mixer was not loaded. The test
+  writes one of its own in the old form.
+- The guest's menu (the levels are this machine's own and never sent).
+- On the PC (Direct3D): how the tab looks there.
+- A mod's own sound: the reading check covers `mods/`, but no mod other than base makes
+  a player.
+
+**Backlog**: unchanged, apart from item 14 leaving the Mac's queue. Footsteps and city air
+(foley, wanted) now have a level waiting for them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -18,7 +18,9 @@ const Options := preload("res://core/options.gd")
 ##   (the mod check on joining makes sure both have the same ones).
 ## - What you hear: the radio of the car you are in, plain stereo on the "Radio" bus; and
 ##   the radios of the nearest occupied cars from outside, muffled, placed in the world,
-##   on the "RadioOutside" bus. Put your own effects on either bus.
+##   on the "RadioOutside" bus. Put your own effects on either bus. Each track plays on a
+##   bus under them by its kind (kind_of): RadioMusic or RadioHosts, RadioOutsideMusic or
+##   RadioOutsideHosts, the options' "Radio music" and "Radio hosts" levels.
 ##
 ## For mods
 ##   main.radio.stations            id -> station (name, dial, about, tracks, ...)
@@ -63,12 +65,15 @@ func setup(m: Node) -> void:
 	var muffle := AudioEffectLowPassFilter.new()
 	muffle.cutoff_hz = 800.0
 	Options.bus("RadioOutside", "radio", -4.0, muffle)
+	for kind in ["Music", "Hosts"]:          # under them, the options' "Radio music" and "Radio hosts"
+		Options.bus("Radio" + kind, kind.to_lower(), 0.0, null, "Radio")
+		Options.bus("RadioOutside" + kind, kind.to_lower(), 0.0, null, "RadioOutside")
 	_inside = AudioStreamPlayer.new()
-	_inside.bus = "Radio"
+	_inside.bus = "RadioMusic"
 	add_child(_inside)
 	for i in OUTSIDE:
 		var p := AudioStreamPlayer3D.new()
-		p.bus = "RadioOutside"
+		p.bus = "RadioOutsideMusic"
 		p.unit_size = 7.0
 		p.max_distance = NEAR + 10.0
 		add_child(p)
@@ -102,10 +107,12 @@ func _find_stations() -> void:
 				for f: String in files:
 					if f.get_extension().to_lower() in KINDS:
 						tracks.append({"file": f})
+			var station_name := str(def.get("name", folder.replace("_", " ").capitalize()))
 			for t: Dictionary in tracks:
 				t["path"] = dir.path_join(str(t["file"]))
 				if not t.has("title"):
 					t["title"] = str(t["file"]).get_basename().replace("_", " ").capitalize()
+				t["kind"] = kind_of(t, def, station_name)
 			if tracks.is_empty():
 				continue
 			var id := "%s:%s" % [m["id"], folder]
@@ -117,6 +124,21 @@ func _find_stations() -> void:
 		var da: float = stations[a]["dial"]
 		var db: float = stations[b]["dial"]
 		return da < db if da != db else str(stations[a]["name"]) < str(stations[b]["name"]))
+
+
+## Whether a track is "music" or "hosts" (talk), for the options' two radio levels: the
+## track's own "kind" in station.json, else the station's "kind", else "hosts" when the
+## track is by the station itself (Claude Radio's host between songs), else "music".
+static func kind_of(track: Dictionary, station: Dictionary, station_name: String) -> String:
+	var kind := str(track.get("kind", station.get("kind", "")))
+	if kind == "":
+		kind = "hosts" if str(track.get("by", "")) == station_name else "music"
+	return "hosts" if kind == "hosts" else "music"
+
+
+## The bus a player plays a track of this kind on (inside the car, or another car's from outside).
+func bus_for(player: Node, kind: String) -> String:
+	return ("Radio" if player == _inside else "RadioOutside") + ("Hosts" if kind == "hosts" else "Music")
 
 
 ## Let go of every stream before the engine shuts down.
@@ -264,7 +286,8 @@ func what_is_on(id: String, t: float = INF) -> Dictionary:
 		if at < length:
 			var track: Dictionary = stations[id]["tracks"][index]
 			return {"station": id, "index": index, "title": str(track["title"]), "by": str(track.get("by", "")), "at": at, "length": length,
-				"stream": _streams[id][index], "gain_db": float(stations[id]["gain_db"]) + float(track.get("gain_db", 0.0))}
+				"stream": _streams[id][index], "gain_db": float(stations[id]["gain_db"]) + float(track.get("gain_db", 0.0)),
+				"kind": str(track.get("kind", "music"))}
 		at -= length
 	return {}
 
@@ -431,6 +454,7 @@ func _play(player: Node, id: String) -> Dictionary:
 			return on
 		player.stream = on["stream"]
 		player.volume_db = float(on["gain_db"])
+		player.bus = bus_for(player, str(on["kind"]))
 		player.play(float(on["at"]))
 		stats["starts"] += 1
 	elif absf(player.get_playback_position() - float(on["at"])) > SEEK_IF_OFF_BY and float(on["length"]) - float(on["at"]) > 0.5:

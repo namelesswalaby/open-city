@@ -1,14 +1,19 @@
 extends Node
-## Development tool: the options menu and the levels it keeps (core/options.gd).
+## Development tool: the options menu, its mixer and the levels it keeps (core/options.gd).
 ##     -- --host --options
-## The buses and where they sit as shipped; a level moves its buses and the bottom of the
-## slider mutes them; the radio's own volume and the menu's "Radio" are one number; the
-## levels are written to a file and read back (a file of the test's own: the player's is
-## not touched, and a test run does not read it); Esc opens the menu and closes it; a
-## gunshot plays on the "Effects" bus. With a window it saves .test/options/menu.png.
+## Every mixer bus is there, under its parent, where it sits as shipped; each level moves
+## its own buses and no other, and the bottom of a slider mutes them; the radio's own
+## volume and the menu's "Radio" are one number; a radio track plays on the music or the
+## hosts bus by its kind; the levels are written to a file and read back, a file from
+## before the mixer too (a file of the test's own: the player's is not touched, and a test
+## run does not read it); Esc opens the menu on its Sound tab, with a slider for every
+## level, and closes it; and no sound plays outside the mixer: every sound player the code
+## makes names a mixer bus (read from the scripts), and every one in the running game is
+## on one. With a window it saves .test/options/menu.png.
 ## Ends with OPTIONS: PASS or FAIL.
 
 const Options := preload("res://core/options.gd")
+const Radio := preload("res://core/radio.gd")
 
 var main: Node
 var failed := 0
@@ -23,38 +28,101 @@ func run(m: Node) -> void:
 	var cars_base: float = main.car_sound.volume_db
 
 	_say(not Options.keep and Options.values == Options.SHIPPED, "a test run starts from the shipped levels and will not write the file (%s)" % [Options.values])
-	_say(_db("Master") == 0.0 and _db("Radio") == -5.0 and _db("RadioOutside") == -9.0 and _db("Cars") == cars_base and _db("Effects") == 0.0 and _db("Voices") == 0.0,
-		"as shipped: master %+.0f, radio %+.0f (heard from outside %+.0f), cars %+.0f, effects %+.0f, voices %+.0f dB" % [_db("Master"), _db("Radio"), _db("RadioOutside"), _db("Cars"), _db("Effects"), _db("Voices")])
 
-	Options.set_value("cars", -10.0)
-	Options.set_value("effects", 4.0)
-	Options.set_value("voices", -20.0)
-	Options.set_value("master", -6.0)
-	_say(_db("Cars") == cars_base - 10.0 and _db("Effects") == 4.0 and _db("Voices") == -20.0 and _db("Master") == -6.0 and _db("Radio") == -5.0,
-		"each level moves its own bus and no other: cars %+.0f (10 under its %+.0f), effects %+.0f, voices %+.0f, master %+.0f, radio still %+.0f" % [_db("Cars"), cars_base, _db("Effects"), _db("Voices"), _db("Master"), _db("Radio")])
+	# --- the buses as shipped ---
+	var parents := {"Cars": "Master", "Effects": "Master", "Radio": "Master", "RadioOutside": "Master",
+		"RadioMusic": "Radio", "RadioHosts": "Radio", "RadioOutsideMusic": "RadioOutside", "RadioOutsideHosts": "RadioOutside"}
+	for b in Options.CAR_BUSES:
+		parents[b] = "Cars"
+	for b in ["Gunfire", "Explosions", "Voices", "Foley"]:
+		parents[b] = "Effects"
+	var shipped := {"Cars": cars_base, "Radio": -5.0, "RadioOutside": -9.0}
+	var wrong: Array = []
+	for b: String in Options.mixer_buses():
+		var i := AudioServer.get_bus_index(b)
+		if i == -1:
+			wrong.append("%s missing" % b)
+			continue
+		if str(AudioServer.get_bus_send(i)) != str(parents.get(b, "?")):
+			wrong.append("%s sends to %s" % [b, AudioServer.get_bus_send(i)])
+		if _db(b) != float(shipped.get(b, 0.0)) or _muted(b):
+			wrong.append("%s at %+.1f dB%s" % [b, _db(b), " (muted)" if _muted(b) else ""])
+	_say(wrong.is_empty() and Options.mixer_buses().size() == 16 and Options.MIX.size() == 12,
+		"%d buses for %d levels, each under its parent and where it sits as shipped (cars %+.0f, radio -5, from outside -9, the rest 0)%s" % [Options.mixer_buses().size(), Options.MIX.size(), cars_base, "" if wrong.is_empty() else ": " + ", ".join(wrong)])
+
+	# --- each level moves its own buses and no other ---
+	var before := _levels()
+	wrong = []
+	for row in Options.MIX:
+		var group: String = row[0]
+		Options.set_value(group, Options.value(group) - 10.0)
+		var now := _levels()
+		for b: String in now:
+			var moved: bool = not is_equal_approx(now[b], before[b])
+			var should: bool = b in row[2]
+			if moved != should or (should and not is_equal_approx(now[b], before[b] - 10.0)):
+				wrong.append("%s moved %s" % [group, b])
+		if group == "master" and not is_equal_approx(AudioServer.get_bus_volume_db(0), -10.0):
+			wrong.append("master is at %+.1f" % AudioServer.get_bus_volume_db(0))
+		Options.set_value(group, Options.SHIPPED[group])
+	_say(wrong.is_empty() and _levels() == before, "each of the %d levels, 10 dB down, moves its own buses by 10 and no other bus%s" % [Options.MIX.size(), "" if wrong.is_empty() else ": " + ", ".join(wrong)])
+
 	Options.set_value("voices", -500.0)
-	Options.set_value("effects", 500.0)
-	_say(Options.value("voices") == Options.LEAST and _muted("Voices") and not _muted("Effects") and Options.value("effects") == Options.MOST and Options.text_of(Options.LEAST) == "off",
-		"a level stops at %.0f, where it is muted and reads 'off', and at %+.0f" % [Options.LEAST, Options.MOST])
-	Options.set_value("voices", 0.0)
-	_say(not _muted("Voices") and _db("Voices") == 0.0, "brought back up, it sounds again")
+	Options.set_value("gunfire", 500.0)
+	Options.set_value("hosts", Options.LEAST)
+	_say(Options.value("voices") == Options.LEAST and _muted("Voices") and not _muted("Gunfire") and Options.value("gunfire") == Options.MOST
+		and _muted("RadioHosts") and _muted("RadioOutsideHosts") and not _muted("RadioMusic") and not _muted("Effects") and Options.text_of(Options.LEAST) == "off",
+		"a level stops at %.0f, where it is muted and reads 'off' (voices; the radio hosts inside and out, the music still on; their parents not muted), and at %+.0f" % [Options.LEAST, Options.MOST])
+	for g in ["voices", "gunfire", "hosts"]:
+		Options.set_value(g, 0.0)
+	_say(not _muted("Voices") and _db("Voices") == 0.0 and not _muted("RadioHosts"), "brought back up, they sound again")
 
 	main.radio.set_volume(-12.0)
 	var from_car: bool = Options.value("radio") == -12.0 and _db("Radio") == -12.0 and _db("RadioOutside") == -16.0
 	Options.set_value("radio", Options.LEAST)
 	_say(from_car and _muted("Radio") and _muted("RadioOutside"), "the radio's volume keys and the menu's Radio level are one number (-12 from the car: %s), and at the bottom both radio buses are muted" % from_car)
+	Options.set_value("radio", Options.SHIPPED["radio"])
+
+	# --- the radio's music and its hosts ---
+	var rules: bool = Radio.kind_of({"kind": "hosts"}, {}, "S") == "hosts" and Radio.kind_of({"by": "S"}, {}, "S") == "hosts" \
+		and Radio.kind_of({"by": "S", "kind": "music"}, {}, "S") == "music" and Radio.kind_of({"by": "X"}, {"kind": "hosts"}, "S") == "hosts" \
+		and Radio.kind_of({"by": "X"}, {}, "S") == "music" and Radio.kind_of({}, {"kind": "nonsense"}, "S") == "music"
+	var counts := {}
+	for id in main.radio.stations:
+		for t: Dictionary in main.radio.stations[id]["tracks"]:
+			var key := "%s %s" % [id, t["kind"]]
+			counts[key] = int(counts.get(key, 0)) + 1
+	var talk_only: bool = counts.has("base:claudia hosts") and not counts.has("base:claudia music")
+	var both: bool = int(counts.get("base:claude_radio hosts", 0)) > 0 and int(counts.get("base:claude_radio music", 0)) > 0
+	var buses: bool = main.radio.bus_for(main.radio._inside, "hosts") == "RadioHosts" and main.radio.bus_for(main.radio._inside, "music") == "RadioMusic" \
+		and main.radio.bus_for(main.radio._outside[0], "hosts") == "RadioOutsideHosts" and main.radio.bus_for(main.radio._outside[0], "music") == "RadioOutsideMusic"
+	_say(rules and talk_only and both and buses, "a track is music or hosts by its own kind, its station's, or being by the station (%s); Claudia's station is all talk, Claude Radio both (%s); each plays on its bus inside and out (%s)" % [rules, counts, buses])
 
 	# --- kept between runs: in a file of the test's own ---
 	Options.path = "user://options_test.cfg"
 	Options.keep = true
 	var writes: int = Options.writes
 	Options.set_value("radio", -8.0)
-	Options.set_value("cars", -3.0)
+	Options.set_value("sirens", -3.0)
+	Options.set_value("master", -6.0)
 	var wrote: int = Options.writes - writes
 	Options.values = Options.SHIPPED.duplicate()
 	Options.start(true)
-	_say(wrote == 2 and Options.value("radio") == -8.0 and Options.value("cars") == -3.0 and Options.value("master") == -6.0 and _db("Radio") == -8.0,
-		"levels are written when they change (%d writes) and read back at the start: radio %+.0f, cars %+.0f, master %+.0f" % [wrote, Options.value("radio"), Options.value("cars"), Options.value("master")])
+	_say(wrote == 3 and Options.value("radio") == -8.0 and Options.value("sirens") == -3.0 and Options.value("master") == -6.0 and _db("Radio") == -8.0 and _db("Sirens") == -3.0 and Options.value("horns") == 0.0,
+		"levels are written when they change (%d writes) and read back at the start: radio %+.0f, sirens %+.0f (bus %+.0f), master %+.0f, horns untouched %+.0f" % [wrote, Options.value("radio"), Options.value("sirens"), _db("Sirens"), Options.value("master"), Options.value("horns")])
+	var old := ConfigFile.new()          # a player's file from before the mixer
+	old.set_value("volume", "master", -2.0)
+	old.set_value("volume", "cars", -7.0)
+	old.set_value("volume", "effects", -4.0)
+	old.set_value("volume", "voices", -1.0)
+	old.save(Options.path)
+	Options.start(true)
+	var carried: bool = Options.value("master") == -2.0 and Options.value("voices") == -1.0 and Options.value("music") == 0.0
+	for g in Options.OLD["cars"]:
+		carried = carried and Options.value(g) == -7.0
+	for g in Options.OLD["effects"]:
+		carried = carried and Options.value(g) == -4.0
+	_say(carried and _db("Engines") == -7.0 and _db("Foley") == -4.0, "a file from before the mixer is read into the levels that replaced its own (cars -7 into engines, sirens, horns, tyres; effects -4 into gunfire, explosions, footsteps): %s" % [Options.values])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Options.path))
 	Options.path = Options.PATH
 	Options.start(false)
@@ -66,8 +134,12 @@ func run(m: Node) -> void:
 	var was_open: bool = panel.visible or Net.ui_open
 	await _esc()
 	var opened: bool = panel.visible and Net.ui_open
-	panel._sliders["cars"].value = -7.0
-	var slid: bool = Options.value("cars") == -7.0 and panel._readouts["cars"].text == "-7 dB"
+	var tab_ok: bool = panel.tabs.get_tab_count() == 2 and panel.tabs.current_tab == 0 and panel.tabs.get_tab_title(0) == "Sound"
+	var rows_ok: bool = panel._sliders.size() == Options.MIX.size()
+	for row in Options.MIX:
+		rows_ok = rows_ok and panel._sliders.has(row[0]) and panel._sliders[row[0]].is_visible_in_tree()
+	panel._sliders["explosions"].value = -7.0
+	var slid: bool = Options.value("explosions") == -7.0 and panel._readouts["explosions"].text == "-7 dB" and _db("Explosions") == -7.0
 	main.radio.set_volume(-15.0)
 	await _wait(0.2)
 	var followed: bool = panel._sliders["radio"].value == -15.0 and panel._readouts["radio"].text == "-15 dB"
@@ -81,26 +153,104 @@ func run(m: Node) -> void:
 		get_viewport().get_texture().get_image().save_png(dir.path_join("menu.png"))
 	var screen: Vector2 = get_viewport().get_visible_rect().size
 	var in_view: bool = Rect2(Vector2.ZERO, screen).encloses(panel.get_global_rect()) and panel.get_global_rect().get_center().distance_to(screen * 0.5) < 4.0
+	panel.tabs.current_tab = 1
+	await _wait(0.1)
+	var game_ok: bool = panel._run_box.is_visible_in_tree() and not panel._sliders["master"].is_visible_in_tree()
+	panel.tabs.current_tab = 0
 	await _esc()
-	_say(not was_open and opened and in_view and slid and followed and not panel.visible and not Net.ui_open,
-		"Esc opens the options in the middle of the screen (at %s) and frees the mouse (%s); a slider moves its level and its readout (%s); the radio turned down from the car shows there at once (%s); Esc closes it" % [panel.get_global_rect(), opened, slid, followed])
+	_say(not was_open and opened and tab_ok and rows_ok and in_view and slid and followed and game_ok and not panel.visible and not Net.ui_open,
+		"Esc opens the options in the middle of the screen (at %s, the screen %s) and frees the mouse (%s), on the Sound tab (%s) with a slider for each of the %d levels (%s); a slider moves its level, its readout and its bus (%s); the radio turned down from the car shows there at once (%s); the Game tab holds the rest (%s); Esc closes it" % [panel.get_global_rect(), screen, opened, tab_ok, Options.MIX.size(), rows_ok, slid, followed, game_ok])
 	main.spawn_menu.show()
 	await _esc()
 	_say(not panel.visible and not main.spawn_menu.visible and not Net.ui_open, "with another menu open, Esc closes that one and does not open the options")
 	for group in Options.SHIPPED:
 		Options.set_value(group, Options.SHIPPED[group])
 
-	# --- what plays where ---
+	# --- no sound outside the mixer ---
 	var me: Node3D = main.local_player()
-	var before: Array = main.combat._fx.get_children()
+	var fx_before: Array = main.combat._fx.get_children()
 	main.combat.shoot("base:pistol", me.global_position + Vector3.UP * 1.4, me.global_position + Vector3(0, 1.4, -40), me.peer_id, [me.get_rid()])
 	var shot_bus := "none"
 	for node in main.combat._fx.get_children():
-		if node is AudioStreamPlayer3D and not before.has(node):
+		if node is AudioStreamPlayer3D and not fx_before.has(node):
 			shot_bus = str(node.bus)
-	_say(shot_bus == "Effects" or (DisplayServer.get_name() == "headless" and shot_bus == "none"), "a pistol shot plays on the Effects bus (on '%s')" % shot_bus)
+	_say(shot_bus == "Gunfire" or (DisplayServer.get_name() == "headless" and shot_bus == "none"), "a pistol shot plays on the Gunfire bus (on '%s')" % shot_bus)
+	var made := _scan_scripts()
+	_say(made["sites"] >= 15 and made["wrong"].is_empty(), "every sound player the scripts make names a mixer bus (%d places in %d scripts)%s" % [made["sites"], made["files"], "" if made["wrong"].is_empty() else ": " + "; ".join(made["wrong"])])
+	var playing := _sweep(get_tree().root)
+	_say(playing["count"] >= 10 and playing["wrong"].is_empty(), "every sound player in the running game (%d of them) is on a mixer bus that exists%s" % [playing["count"], "" if playing["wrong"].is_empty() else ": " + "; ".join(playing["wrong"])])
 	print("OPTIONS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## Every mixer bus's level now.
+func _levels() -> Dictionary:
+	var out := {}
+	for b: String in Options.mixer_buses():
+		out[b] = _db(b)
+	return out
+
+
+## Reads every script in core/ and mods/: each AudioStreamPlayer it makes must have its
+## bus set within the lines after, and every bus a script names must be a mixer bus.
+func _scan_scripts() -> Dictionary:
+	var out := {"sites": 0, "files": 0, "wrong": []}
+	var allowed: Array = Options.mixer_buses()
+	var made := RegEx.create_from_string("(?:var\\s+)?([A-Za-z_][A-Za-z_0-9]*)\\s*(?::=|=|:\\s*\\w+\\s*=)\\s*AudioStreamPlayer(?:2D|3D)?\\.new\\(\\)")
+	var named := RegEx.create_from_string("\"([A-Z][A-Za-z]*)\"")
+	for path: String in _scripts("res://core") + _scripts("res://mods"):
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		var here := 0
+		for n in lines.size():
+			var line: String = lines[n]
+			if ".bus = " in line:
+				for word in named.search_all(line):
+					if not word.get_string(1) in allowed:
+						out["wrong"].append("%s:%d plays on '%s'" % [path.get_file(), n + 1, word.get_string(1)])
+			var found := made.search(line)
+			if found == null:
+				continue
+			here += 1
+			var who := found.get_string(1)
+			var set_bus := false
+			for k in range(n + 1, mini(n + 30, lines.size())):
+				if lines[k].begins_with("func ") or lines[k].begins_with("static func ") or made.search(lines[k]) != null:
+					break                   # (the end of the function, or the next player: its bus is not this one's)
+				if lines[k].strip_edges().begins_with(who + ".bus = "):
+					set_bus = true
+					break
+			if not set_bus:
+				out["wrong"].append("%s:%d makes '%s' and never sets its bus" % [path.get_file(), n + 1, who])
+		if here > 0:
+			out["files"] += 1
+			out["sites"] += here
+	return out
+
+
+func _scripts(dir: String) -> Array:
+	var out: Array = []
+	for f: String in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for d: String in DirAccess.get_directories_at(dir):
+		out.append_array(_scripts(dir.path_join(d)))
+	return out
+
+
+## Every sound player under `node`, and any whose bus is not a mixer bus (or is not there).
+func _sweep(node: Node) -> Dictionary:
+	var out := {"count": 0, "wrong": []}
+	var allowed: Array = Options.mixer_buses()
+	var stack: Array = [node]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is AudioStreamPlayer or n is AudioStreamPlayer3D or n is AudioStreamPlayer2D:
+			out["count"] += 1
+			var b := str(n.bus)
+			if not b in allowed or AudioServer.get_bus_index(b) == -1:
+				out["wrong"].append("%s on '%s'" % [n.get_path(), b])
+		stack.append_array(n.get_children())
+	return out
 
 
 func _db(bus_name: String) -> float:

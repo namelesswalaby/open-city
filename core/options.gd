@@ -1,17 +1,32 @@
 extends PanelContainer
 ## The options menu (Esc), and what it keeps: this machine's own settings, which are not
-## the game's rules and are never sent to anyone. So far: five levels, in dB.
+## the game's rules and are never sent to anyone. Two tabs: "Sound", the mixer, and "Game"
+## (hints, controls, the pad).
 ##
-##     Master    everything (bus 0)
-##     Radio     the car radio, as its own level (-5 as shipped); the up and down arrows
-##               in a car move the same number
-##     Cars      engines, tyres, horns, sirens, crashes, breaking glass
-##     Effects   gunshots, blows, falls, splashes
-##     Voices    what people say and shout
+## The mixer: a level each, in dB, every one on buses of its own (MIX below):
 ##
-## Master, Cars, Effects and Voices are trims: 0 is the level the game was mixed at. At
-## the bottom of a slider (LEAST) the thing is muted. They are written to PATH when they
-## change and read when the game starts; a test run neither reads nor writes it.
+##     Master               everything (bus 0)
+##     Engines              cars', bikes' and aircraft's engines            bus Engines
+##     Sirens               police, ambulance and fire sirens               bus Sirens
+##     Horns                                                                bus Horns
+##     Tyres and crashes    skids, crashes, breaking glass                  bus Crashes
+##     Gunfire              every shot, a launcher's too                    bus Gunfire
+##     Explosions           blasts, a tank's shell, a burning car           bus Explosions
+##     Voices               what people say and shout                       bus Voices
+##     Footsteps, city air  the body: steps, falls, splashes, being hurt    bus Foley
+##     Radio                the car radio as a whole, its own level (-5 as shipped); the
+##                          up and down arrows in a car move the same number
+##                                                         buses Radio, RadioOutside
+##     Radio music          the radio's songs          buses RadioMusic, RadioOutsideMusic
+##     Radio hosts          the radio's talk           buses RadioHosts, RadioOutsideHosts
+##                          (which is which: core/radio.gd, a track's "kind")
+##
+## The car buses send to "Cars" (the --car-volume trim, no slider of its own) and the rest
+## to "Effects" (0 dB): the two old names, which a mod's sound may still pick, and then
+## only Master moves it. Everything but Radio is a trim: 0 is the level the game was mixed
+## at. At the bottom of a slider (LEAST) the thing is muted. They are written to PATH when
+## they change and read when the game starts; a test run neither reads nor writes it. A
+## file from before the mixer ("cars", "effects") is read into the levels that replaced them.
 ##
 ## A pad's right stick, kept with them: "pad_look" (look speed, a multiplier on the
 ## controls file's, 0.25 to 2.5), "pad_dead" (the stick's dead zone, also a multiplier,
@@ -23,16 +38,36 @@ extends PanelContainer
 ## And how running works: "run_toggle" off, the run key is held; on, a press switches
 ## running on and another switches it off (it also drops when you stand still).
 ##
-## A sound joins in by playing on a bus made with Options.bus(): anything else that
-## makes a sound, a mod included, picks one of the names "Cars", "Effects", "Voices".
+## A sound joins in by playing on one of the buses in MIX (a mod's sound too: pick the
+## name that says what it is). `-- --host --options` fails if any sound plays elsewhere.
 
 const Controls := preload("res://core/controls.gd")
 const LEAST := -41.0
 const MOST := 6.0
 const PATH := "user://options.cfg"
 const LABEL_WIDE := 100
-const ROWS := [["master", "Master"], ["radio", "Radio"], ["cars", "Cars"], ["effects", "Effects"], ["voices", "Voices"]]
-const SHIPPED := {"master": 0.0, "radio": -5.0, "cars": 0.0, "effects": 0.0, "voices": 0.0}
+const MIX_LABEL_WIDE := 160
+## [level, its name in the menu, the buses it moves]. start() makes these buses in this
+## order (a bus sends only to one made before it), all but the radio's: core/radio.gd
+## makes Radio and RadioOutside (with the muffle), then the music and hosts buses under them.
+const MIX := [
+	["master", "Master", []],
+	["engines", "Engines", ["Engines"]],
+	["sirens", "Sirens", ["Sirens"]],
+	["horns", "Horns", ["Horns"]],
+	["crashes", "Tyres and crashes", ["Crashes"]],
+	["gunfire", "Gunfire", ["Gunfire"]],
+	["explosions", "Explosions", ["Explosions"]],
+	["voices", "Voices", ["Voices"]],
+	["foley", "Footsteps, city air", ["Foley"]],
+	["radio", "Radio", ["Radio", "RadioOutside"]],
+	["music", "Radio music", ["RadioMusic", "RadioOutsideMusic"]],
+	["hosts", "Radio hosts", ["RadioHosts", "RadioOutsideHosts"]],
+]
+const CAR_BUSES := ["Engines", "Sirens", "Horns", "Crashes"]
+const OLD := {"cars": ["engines", "sirens", "horns", "crashes"], "effects": ["gunfire", "explosions", "foley"]}
+const SHIPPED := {"master": 0.0, "engines": 0.0, "sirens": 0.0, "horns": 0.0, "crashes": 0.0, "gunfire": 0.0,
+	"explosions": 0.0, "voices": 0.0, "foley": 0.0, "radio": -5.0, "music": 0.0, "hosts": 0.0}
 
 static var values: Dictionary = SHIPPED.duplicate()
 static var keep := false                 # write changes to `path` (switched on by start())
@@ -47,6 +82,7 @@ static var run_toggle := false           # the run key switches running on and o
 static var writes := 0                   # times the file was written (for tests)
 static var _buses: Dictionary = {}       # bus name -> [group, the level it has with the group at 0]
 
+var tabs: TabContainer                   # "Sound" (the mixer) and "Game"
 var _sliders: Dictionary = {}
 var _readouts: Dictionary = {}
 var _hints_box: CheckBox
@@ -73,8 +109,12 @@ static func start(use_file: bool) -> void:
 	if use_file:
 		var file := ConfigFile.new()
 		if file.load(path) == OK:
+			for old in OLD:            # a file from before the mixer
+				if file.has_section_key("volume", old):
+					for group in OLD[old]:
+						values[group] = clampf(float(file.get_value("volume", old)), LEAST, MOST)
 			for group in SHIPPED:
-				values[group] = clampf(float(file.get_value("volume", group, SHIPPED[group])), LEAST, MOST)
+				values[group] = clampf(float(file.get_value("volume", group, values[group])), LEAST, MOST)
 			hints_on = bool(file.get_value("hints", "on", true))
 			var seen = file.get_value("hints", "seen", {})
 			if seen is Dictionary:
@@ -85,19 +125,32 @@ static func start(use_file: bool) -> void:
 			pad_kind = str(file.get_value("pad", "kind", ""))
 			run_toggle = bool(file.get_value("controls", "run_toggle", false))
 	Controls.kind_forced = pad_kind
-	bus("Effects", "effects", 0.0)
-	bus("Voices", "voices", 0.0)
+	bus("Cars", "", float(_buses.get("Cars", ["", -3.0])[1]))
+	bus("Effects", "", 0.0)
+	for row in MIX:
+		for bus_name: String in row[2]:
+			if not bus_name.begins_with("Radio"):
+				bus(bus_name, row[0], 0.0, null, "Cars" if bus_name in CAR_BUSES else "Effects")
 	_apply()
 
 
-## Make a bus (once) and put it under one of the levels. `base_db` is where it sits with that level at 0.
-static func bus(bus_name: String, group: String, base_db: float, effect: AudioEffect = null) -> void:
+## Every bus a sound may play on: the mixer's, and the two old names.
+static func mixer_buses() -> Array:
+	var out := ["Cars", "Effects"]
+	for row in MIX:
+		out.append_array(row[2])
+	return out
+
+
+## Make a bus (once), sending to `send`, and put it under one of the levels ("" for none:
+## it stays at `base_db`). `base_db` is where it sits with that level at 0.
+static func bus(bus_name: String, group: String, base_db: float, effect: AudioEffect = null, send: String = "Master") -> void:
 	var i := AudioServer.get_bus_index(bus_name)
 	if i == -1:
 		AudioServer.add_bus()
 		i = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, bus_name)
-		AudioServer.set_bus_send(i, "Master")
+		AudioServer.set_bus_send(i, send if AudioServer.get_bus_index(send) != -1 else "Master")
 		if effect:
 			AudioServer.add_bus_effect(i, effect)
 	_buses[bus_name] = [group, base_db]
@@ -155,9 +208,10 @@ static func _apply() -> void:
 		var i := AudioServer.get_bus_index(bus_name)
 		if i == -1:
 			continue
-		var level := value(_buses[bus_name][0])
+		var group: String = _buses[bus_name][0]
+		var level := value(group) if group != "" else 0.0
 		AudioServer.set_bus_volume_db(i, float(_buses[bus_name][1]) + level)
-		AudioServer.set_bus_mute(i, level <= LEAST)
+		AudioServer.set_bus_mute(i, group != "" and level <= LEAST)
 
 
 ## Set one of the pad's numbers ("look", "dead", or "invert" as 0 or 1) and keep it.
@@ -207,21 +261,23 @@ func _ready() -> void:
 	note.text = "This machine's own settings. They are remembered."
 	note.add_theme_font_size_override("font_size", 12)
 	all.add_child(note)
-	# Two columns: sound and hints on the left, the controls and the pad on the right.
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 28)
-	all.add_child(columns)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 8)
-	columns.add_child(list)
-	_section(list, "SOUND")
-	for row_def in ROWS:
+	# Two tabs: the mixer, and the rest (hints on the left, the controls and the pad on the right).
+	tabs = TabContainer.new()
+	tabs.focus_mode = Control.FOCUS_ALL
+	all.add_child(tabs)
+	var mixer := VBoxContainer.new()
+	mixer.name = "Sound"
+	mixer.add_theme_constant_override("separation", 3)
+	tabs.add_child(mixer)
+	for row_def in MIX:
 		var group: String = row_def[0]
+		if group == "radio" or group == "engines":
+			mixer.add_child(HSeparator.new())
 		var row := HBoxContainer.new()
-		list.add_child(row)
+		mixer.add_child(row)
 		var label := Label.new()
 		label.text = row_def[1]
-		label.custom_minimum_size.x = LABEL_WIDE
+		label.custom_minimum_size.x = MIX_LABEL_WIDE
 		row.add_child(label)
 		var slider := HSlider.new()
 		slider.min_value = LEAST
@@ -240,6 +296,13 @@ func _ready() -> void:
 		slider.value_changed.connect(func(v: float):
 			set_value(group, v)
 			readout.text = text_of(v))
+	var columns := HBoxContainer.new()
+	columns.name = "Game"
+	columns.add_theme_constant_override("separation", 28)
+	tabs.add_child(columns)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	columns.add_child(list)
 	_section(list, "HINTS")
 	var hint_row := HBoxContainer.new()
 	list.add_child(hint_row)

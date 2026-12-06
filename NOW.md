@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · a new `tools/ahead.gd`, its hook in `core/main.gd` · since 2026-12-06 10:10
-- Mac 4 · item 14: a volume mixer tab in the options · `core/options.gd`, the sound players' buses in `core/` (car_sound, combat, figure, radio, player, vehicle, windows, hurt_view, steps/air), `tools/options.gd` · since 2026-12-06 10:28
 - PC · item 13: the junction rule's map half (J7) · `tools/check_ways.py`, `ways_look.json`, map ways if J7 refuses any · since 2026-12-06 10:31
 - Mac 3 · item 12: ways drawn in their look's colours · `core/ways.gd` (the material), a check in `tools/ways.gd` · since 2026-12-06 10:48
 - Mac 2 · item 12: teleport into a building with no interior, and its outside wall · the teleport in `core/` (main/player), a check in `tools/` · since 2026-12-06 10:46

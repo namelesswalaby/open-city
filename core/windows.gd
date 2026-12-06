@@ -297,8 +297,7 @@ func _burst(pane: Dictionary, heard: bool = true) -> void:
 		voice.unit_size = 10.0
 		voice.max_distance = 90.0
 		voice.pitch_scale = randf_range(0.82, 1.0)       # a bigger sheet than a car's
-		if AudioServer.get_bus_index("Effects") != -1:
-			voice.bus = "Effects"
+		voice.bus = "Crashes"
 		add_child(voice)
 		voice.global_position = at
 		voice.play()

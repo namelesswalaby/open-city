@@ -884,7 +884,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		player.unit_size = float(def.get("loudness", 14.0))
 		player.max_distance = 250.0
 		player.pitch_scale = randf_range(0.96, 1.04)
-		player.bus = "Effects"
+		player.bus = "Gunfire"
 		_fx.add_child(player)
 		player.finished.connect(player.queue_free)
 		player.play()
@@ -1153,7 +1153,7 @@ func _exploded(at: Vector3, radius: float, weapon_id: String) -> void:
 		player.unit_size = float(b.get("loudness", 45.0))
 		player.max_distance = 900.0
 		player.pitch_scale = randf_range(0.94, 1.04)
-		player.bus = "Effects"
+		player.bus = "Explosions"
 		_fx.add_child(player)
 		player.finished.connect(player.queue_free)
 		player.play()

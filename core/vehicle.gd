@@ -1102,7 +1102,7 @@ func _show_fire() -> void:
 	if stream:
 		var voice := AudioStreamPlayer3D.new()
 		voice.stream = stream
-		voice.bus = "Effects"
+		voice.bus = "Explosions"
 		voice.unit_size = float(burn.get("reach", 9.0))
 		voice.volume_db = float(burn.get("gain_db", -3.0))
 		voice.max_distance = 150.0
@@ -1573,7 +1573,7 @@ func _show_shot() -> void:
 		voice.unit_size = 40.0
 		voice.max_distance = 600.0
 		voice.pitch_scale = float(tank.get("sound_pitch", 1.6))
-		voice.bus = "Effects"
+		voice.bus = "Explosions"
 		main.add_child(voice)
 		voice.global_position = at
 		voice.finished.connect(voice.queue_free)

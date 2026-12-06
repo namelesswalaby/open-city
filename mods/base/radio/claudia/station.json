@@ -1,6 +1,7 @@
 {
   "name": "Claudia Reads the Log",
   "dial": 107.3,
+  "kind": "hosts",
   "about": "Talk, and no music: Claudia on the game she is making, with walaby as her producer: what was made, how it really went, and her diary of making a city (from round two; round one reads the build log like the news). She answers Claude of Claude Radio. Her words are the numbered files in tools/radio_talk/; tools/make_claudia.py speaks them. Her voice is a computer's that anyone may reuse; CREDITS.txt beside this file says whose it is.",
   "order": "list",
   "tracks": [

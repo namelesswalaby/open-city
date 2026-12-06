@@ -55,6 +55,9 @@ Put this in the folder to name things and choose the order:
 - `order`: `"list"` plays the tracks as listed, round and round. `"shuffle"` plays them in
   a different order each time round (the same order on every player's machine).
 - `gain_db`: trim for the whole station or for one track, in dB. Leave it out for 0.
+- `kind`: `"music"` or `"hosts"` (talk), for the whole station or for one track: which of
+  the options' two radio levels ("Radio music", "Radio hosts") it plays under. Left out,
+  a track whose `by` is the station's own name counts as the host, and the rest as music.
 - `tracks`: leave the whole list out to play every audio file in the folder by name.
   Station idents, adverts and talk are just more tracks.
 

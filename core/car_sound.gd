@@ -94,7 +94,7 @@ func _exit_tree() -> void:
 
 
 func _bus(bus_name: String, db: float) -> void:
-	preload("res://core/options.gd").bus(bus_name, "cars", db)      # (under the options menu's "Cars" level)
+	preload("res://core/options.gd").bus(bus_name, "", db)      # (the parent of the menu's Engines, Sirens, Horns, Tyres and crashes)
 
 
 func _new_voice() -> Dictionary:
@@ -102,7 +102,7 @@ func _new_voice() -> Dictionary:
 		"load": 0.0, "gear": 0, "rpm": 0.0, "shifts": 0, "slide": 0.0, "side": 0.0, "pull": 0.0}
 	for part in ["engine", "skid", "horn"]:
 		var p := AudioStreamPlayer3D.new()
-		p.bus = "Cars"
+		p.bus = {"engine": "Engines", "skid": "Crashes", "horn": "Horns"}[part]
 		p.max_distance = NEAR + 15.0
 		add_child(p)
 		v[part] = p
@@ -322,7 +322,7 @@ func _sirens_step(delta: float, on: bool) -> void:
 				continue
 			var def: Dictionary = Mods.defs.get(str(car.def_id), {})
 			var p := AudioStreamPlayer3D.new()
-			p.bus = "Cars"
+			p.bus = "Sirens"
 			p.stream = _siren_streams[path]
 			p.unit_size = float(def.get("siren_reach", 30.0))
 			p.volume_db = float(def.get("siren_gain_db", -4.0))
@@ -512,7 +512,7 @@ func _crash_heard(car_path: NodePath, strength: float) -> void:
 	if _crashing >= CRASHES_AT_ONCE or ears == null or car.global_position.distance_to(ears) > NEAR * 2.0:
 		return
 	var p := AudioStreamPlayer3D.new()
-	p.bus = "Cars"
+	p.bus = "Crashes"
 	p.stream = list[i]
 	p.unit_size = s["crash_reach"]
 	p.max_distance = NEAR * 2.0

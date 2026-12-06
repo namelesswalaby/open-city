@@ -851,8 +851,7 @@ func _burst(xform: Transform3D, box: AABB) -> void:
 		voice.unit_size = 8.0
 		voice.max_distance = 70.0
 		voice.pitch_scale = randf_range(0.92, 1.1)
-		if AudioServer.get_bus_index("Cars") != -1:
-			voice.bus = "Cars"
+		voice.bus = "Crashes"
 		get_tree().current_scene.add_child(voice)
 		voice.global_position = at
 		voice.play()

@@ -947,7 +947,7 @@ func _thud() -> void:
 	var voice := AudioStreamPlayer3D.new()
 	voice.stream = stream
 	voice.volume_db = float(conf["fall"].get("thud_gain_db", -5.0))
-	voice.bus = "Effects"
+	voice.bus = "Foley"
 	voice.unit_size = 4.0
 	voice.max_distance = 50.0
 	_main.add_child(voice)
@@ -970,7 +970,7 @@ func _splash() -> void:
 		var voice := AudioStreamPlayer3D.new()
 		voice.stream = stream
 		voice.volume_db = float(conf["swim"].get("splash_gain_db", -6.0))
-		voice.bus = "Effects"
+		voice.bus = "Foley"
 		voice.unit_size = 5.0
 		voice.max_distance = 70.0
 		_main.add_child(voice)
