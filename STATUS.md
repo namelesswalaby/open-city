@@ -1,4 +1,4 @@
-Written 2026-12-06 13:27 by `tools/manage.py` from `origin/main` (ff527d4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:28 by `tools/manage.py` from `origin/main` (536318a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -10,12 +10,12 @@ Written 2026-12-06 13:27 by `tools/manage.py` from `origin/main` (ff527d4), the 
 - **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
 - **Mac 3**: item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` (since 13:20)
 - **Mac**: item 37: the tracker walaby reads ("For you" first, and `docs/status.html`) (since 13:25)
-- **PC heartbeat** 13:18: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 20 of 90 min
-- **PC 2 heartbeat** 13:19: running Bea (builder: opus, medium) on item 21 ([bea] (alongside) **The `street` and `main_street` looks** (Ada's desi) since 13:19
+- **PC heartbeat** 13:28: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 30 of 90 min
+- **PC 2 heartbeat** 13:28: running Bea (builder: opus, medium) on item 23 ([bea] (alongside) **The launcher as a zip in the repository, one link ) since 13:28
 
 **Next for the Mac:** [vera] Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
 
-**Next for the PC:** [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
+**Next for the PC:** [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s
 
 ## Needs walaby
 
@@ -165,19 +165,19 @@ Written 2026-12-06 13:27 by `tools/manage.py` from `origin/main` (ff527d4), the 
 - Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
 - Bea (opus, mac): $105.46
-- Bea (opus, pc): $86.25
+- Bea (opus, pc): $88.50
 - Dot (sonnet, mac): $0.83
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $17.90
-- In all: $241.26, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $243.51, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 28.0% used (last reading 2026-12-06 13:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 16.9% ($241.26); rate 0.061% a dollar, measured from 55 readings.
+- Weekly, all models: about 28.1% used (last reading 2026-12-06 13:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 17.0% ($243.51); rate 0.061% a dollar, measured from 55 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:24", "rate": 0.0612, "share": 11.34, "source": "measured from 55 readings", "spent": 16.89, "usd_today": 241.26, "week": 28.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:24", "rate": 0.0612, "share": 11.34, "source": "measured from 55 readings", "spent": 17.02, "usd_today": 243.51, "week": 28.14}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
