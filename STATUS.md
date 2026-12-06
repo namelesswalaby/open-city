@@ -1,4 +1,4 @@
-Written 2026-12-06 15:16 by `tools/manage.py` from `origin/main` (0f464f9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:23 by `tools/manage.py` from `origin/main` (51d00a9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,16 +49,16 @@ Written 2026-12-06 15:16 by `tools/manage.py` from `origin/main` (0f464f9), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 177 (2026-12-06 15: 03): the loader measures its own supply, and the reach · since 15:06
+- **Mac** · Vera · Check Iteration 178 (2026-12-06 15: 13): single player: play alone, with no network and no · since 15:23
 - **Mac 2** · Bea · fewer solid bodies a block (static solid things merged per block) · since 14:49
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
-- **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
+- **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · since 15:07
 - **PC** · Bea · the main menu dressed like a late-nineties desktop (a Theme from a data file) · since 15:15
 - **PC 2** · Bea · walaby cannot play ("1 of 97 files could not be written", the host's port) · since 15:09
 
-**Next for the Mac:** [vera] Check Iteration 177 (2026-12-06 15: 03): the loader measures its own supp · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
+**Next for the Mac:** [vera] Check Iteration 178 (2026-12-06 15: 13): single player: play alone, with  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
 **Next for the PC:** [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] The main menu, dressed like a desktop of the late nineties (walaby, 2026-1 · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -75,7 +75,6 @@ Written 2026-12-06 15:16 by `tools/manage.py` from `origin/main` (0f464f9), the 
 ## In hand
 
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
-- Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a  · since 14:46
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per bl · since 14:49
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from wa · since 15:07
 - PC · item 31: the main menu dressed like a late-nineties desktop (a Theme f · since 15:17
@@ -83,12 +82,13 @@ Written 2026-12-06 15:16 by `tools/manage.py` from `origin/main` (0f464f9), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:22 · Iteration 179 (2026-12-06 15:22): the kept city, step 1: the measure (K0), and a square's  · the Mac (builder)
 - 15:14 · Iteration 178 (2026-12-06 15:13): single player: play alone, with no network and no port · the Mac (builder)
 - 15:10 · Windows 61 (2026-12-06 15:09): how the wounds and the pieces look: holes, a torso laid ope · the PC (builder) · Vera: PASS
 - 15:08 · Windows 60 (2026-12-06 15:08): the sweep's line on sweep/pc with no mark in front · the PC (builder, the sweep covers it)
 - 15:07 · Windows 59 (2026-12-06 15:07): the sweep's pictures at one size · the PC (builder, the sweep covers it)
 - 15:06 · Iteration 176: the second sweep's time, 30 minutes at the item's own pace · the Mac (builder, nothing to test) · Vera: PASS
-- 15:03 · Iteration 177 (2026-12-06 15:03): the loader measures its own supply, and the reach for a  · the Mac (builder)
+- 15:03 · Iteration 177 (2026-12-06 15:03): the loader measures its own supply, and the reach for a  · the Mac (builder) · Vera: PASS
 - 14:50 · Iteration 176 (2026-12-06 14:49): the sweep: every headless check, by a script, on each ne · the Mac (builder, the sweep covers it) · Vera: PASS
 - 14:44 · Iteration 175 (2026-12-06 14:44): the city kept, not built as you fly: the design (a squar · the Mac (architect, the sweep covers it)
 - 14:41 · Windows 58 (2026-12-06 14:39): the PC's own sweep: the Windows checks and the pictures, by · the PC (builder, the sweep covers it)
@@ -239,20 +239,20 @@ Written 2026-12-06 15:16 by `tools/manage.py` from `origin/main` (0f464f9), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $189.23
+- Bea (opus, mac): $195.70
 - Bea (opus, pc): $110.27
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $27.98
-- In all: $374.50, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $29.07
+- In all: $382.06, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 35.0% used (last reading 2026-12-06 15:15); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 23.9% ($374.50); rate 0.062% a dollar, measured from 86 readings.
+- Weekly, all models: about 35.0% used (last reading 2026-12-06 15:22); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 23.9% ($382.06); rate 0.062% a dollar, measured from 88 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:15", "rate": 0.0619, "share": 11.34, "source": "measured from 86 readings", "spent": 23.93, "usd_today": 374.5, "week": 35.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:22", "rate": 0.0616, "share": 11.34, "source": "measured from 88 readings", "spent": 23.91, "usd_today": 382.06, "week": 35.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
