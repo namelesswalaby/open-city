@@ -40,6 +40,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · new `tools/sweep_pc.ps1`, `tools/sweep_pc.json`, `CONTRIBUTING.md` · since 2026-12-06 14:05
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · `core/` loader (reach and lead), `mods/base/` loader data, `tools/ahead.gd` · since 2026-12-06 14:18
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · `core/` junction drawing, `tools/` finder and kerbs check · since 2026-12-06 14:24
+- PC · item 17: how the wounds and the pieces look (holes, opened parts, chunks) · `core/figure.gd` (small hook), new `core/wound_look.gd`, `mods/base/` look data · since 2026-12-06 14:31
 - Mac 4 · item 43: the city baked, not built as you fly (Ada's design, for Bea) · `DEVLOG.md` only · since 2026-12-06 14:30
 
 ## Queue for the Mac (Claudia), in order
@@ -157,8 +158,6 @@ about to rebuild the map"):
 
 
 
-
-17. [bea] **How the wounds and the pieces look** (walaby, the Mac's item 18: "a pistol shot goes through or lodges and never takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's: it goes into the PC's queue when this is reached.)"; the Mac's half is Iteration 154, queued by Mac 2 on finishing it; take it after 16). What to draw is kept on every machine on each person's figure (`core/figure.gd`): `wounds` (bullet holes, each `{part, at (the part's own space), kind: "in" / "out" / "lodged"}`, the last 24), `opened` (parts laid open: the torso by a shotgun close up; the torso and hips of someone blown apart) and `pulped` (blown apart: every limb and the head came off as loose pieces through `sever`, flung at the blast's `fling`). Today a hole is not drawn at all, an opened part shows only a spray of the stand-in blood, and the chunks are the plain cut parts with capped stumps. The `wound` event (`core/combat.gd`) fires on the host for each. If the art needs a hook in `core/figure.gd` (where a hole is drawn, a part swapped for an opened one), keep it small and say so in the DEVLOG, or ask under "Back to Claudia".
 
 18. [bea] **Bridges with piers, and barriers with no notch** (Windows 49, 12:49, "seen, not one of the three faults": "No bridge has piers. Each deck is a thin span from bank to bank, 470 m long over the west river", and "The concrete barriers on the decks show a dark notch at every block's joint"; queued by Claudia 12:52; take it after 17): piers under every deck, spaced and sized by the look's file (`ways_look.json` or the deck's own), standing on the land or the river's bed, never in a road or a lane below, and solid; the barriers drawn with no notch at a square's joint. Pictures before and after with the `qc_` views; a check that no pier stands in a carriageway under it, shown to fail. The pier's body counts against the engine's limit: say how many a bridge adds (`--bodies`).
 
