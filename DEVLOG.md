@@ -9425,8 +9425,23 @@ the game: the layout is still a plan. What a metro is to be in play is not settl
   into it", and his sketch over the layout: "here are the map changes i was thinking
   of" (Windows 11). On the radio voice, after the helper's report: "lets get a safe
   public domain voice."
+- 2026-12-05, late night (22:38 by the clock), **one dispatcher**: "I keep trying to get you
+  two to pick separate tasks so you don't step on each others toes. It seems like we
+  needs to change the way the dissemination happens. Maybe I dictate to one model who
+  delegates from there?"; and, asked whether that should be the PC or the Mac: "I think
+  I'd rather dictate to you because you're set up on my mobile". (So from 2026-12-05 22:38 he
+  talks to Claudia, on the Mac. She keeps two queues in `NOW.md`, one for each machine,
+  in order and in his words; each machine takes the top of its own and asks nobody what
+  is next; the PC's questions come back through the file. `CLAUDE.md`, "One
+  dispatcher", has the rules. What had been asked of each machine was put into the
+  queues as it stood; nothing was dropped.)
 
 ## Questions for walaby
+- **The order of the Mac's queue** (`NOW.md`, 2026-12-05 late night). Claudia ordered
+  it: the form of a free road first, because the PC's map is waiting on it; then the
+  two playtest checks that fail on the PC; then the volume mixer, passengers, the
+  handbrake, dying and coming back, one melee choice, the spawn menu from the number
+  pad, and finer damage by weapon. Say a different order and it is changed.
 - **Is the voice of Claude Radio fit for an open-source game?** (2026-12-05, his
   question.) Claude speaks with a voice that comes with Windows. A helper read what it
   could find: Microsoft's terms neither plainly allow nor forbid giving such
