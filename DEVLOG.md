@@ -9611,6 +9611,8 @@ and the DEVLOG entries as Claude; the map waits on the Mac's roads.
   walk-through belongs to a block's own walls it goes to the PC.
   And at 23:56: "The right trigger on the tank shoots instead of drives" (a seventh, queued
   with them).
+  And at 23:59: "Cops are able to arrest a player driving a tank by touching the tank"
+  (an eighth, queued with them).
 
 ## Questions for walaby
 - **The order of the Mac's queue** (`NOW.md`, 2026-12-05 late night). Claudia ordered
