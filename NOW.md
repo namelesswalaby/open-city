@@ -28,9 +28,9 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
-3. [vera] **Check Iteration 142 (2026-12-06 10: 52): ways drawn in their look's colours** (pushed 10:53, 5d20462; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+3. [vera] (alongside) **Check Iteration 142 (2026-12-06 10: 52): ways drawn in their look's colours** (pushed 10:53, 5d20462; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
-4. [vera] **Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options** (queued by Claudia; the manager's line was lost when the shared origin/main ref moved mid-run, mended in `tools/manage.py`): the load check alone first, then the mixer's own check with its failing case, `--ui`, and `--autotest`.
+4. [vera] (alongside) **Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options** (queued by Claudia; the manager's line was lost when the shared origin/main ref moved mid-run, mended in `tools/manage.py`): the load check alone first, then the mixer's own check with its failing case, `--ui`, and `--autotest`.
 
 8. [bea] (slot 5) **The reach, the lead, the budget, and no waking from the air** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): Part 1, 2 to 5; A2 to A5, A7, A8. `core/city.gd`. After `--ahead` (its verdicts are this item's checks). Read `docs/lessons/streaming.md` first (what that era did, where it fell short, what we do instead), and say in the DEVLOG which of its rows this item takes.
 12. [bea] (slot 3) **The junction cut** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): J1 to J6 and J8, the list the finder reads, in `core/ways.gd`, with the kerbs just landed; traffic's `mouth + 4.5`. Checks: Part 2's. **Its measure is the finder** (Iteration 137, `-- --host --tighten --map=base:region`): pavement in another way's lanes 20 and in a town street's lanes 101 today; both to 0, or each one left named with why.
@@ -42,7 +42,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;
    and he suggests that a dead player falls as a ragdoll and comes back on a click.)
-17. [bea] **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
+17. [bea] (alongside) **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
    (so it becomes screens of nine, by kind). The PC made the present list scroll
    (`core/main.gd`, Windows 10) because six more vehicles had pushed its last buttons
    off the screen.
