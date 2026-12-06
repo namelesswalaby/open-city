@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · new `art/mill.py`, `art/mill_dam.py`, `art/covered_bridge.py`, their models in `mods/base/models/`, new `mods/base/blocks/mill.tscn` and scenes, a `tools/` mill check · since 2026-12-06 15:07
 - PC · item 31: the main menu dressed like a late-nineties desktop (a Theme from a data file) · new `mods/base/ui/`, new `core/menu_theme.gd`, the menu code in `core/main.gd` and `core/options.gd` (small), a `tools/` check; `core/updater.gd`'s colours only once PC 2's item 30 is in · since 2026-12-06 15:17
 - PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the host's port) · `core/updater.gd`, `tools/watch.ps1`, `tools/updater_test.ps1` · since 2026-12-06 15:11
+- Mac 4 · item 46: the city's story, step 4: the Mac's answers to Windows 57 Part 7 (a sunk way's trench, a block under a deck, police, caps) · `core/ways.gd` if the trench needs it, `DEVLOG.md`, `NOW.md` · since 2026-12-06 15:23
 
 ## Queue for the Mac (Claudia), in order
 
@@ -115,7 +116,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-46. [bea] (slot 4) **The city's story, step 4: the Mac's answers** (the PC's Ada, Windows 57, Part 7 and Part 9 step 4; queued by Claudia 14:46). After item 45. Answer Part 7's four questions asked of the Mac (under "Back to Claudia", 14:29: a way sunk in a trench narrower than the land around it, and the rest) by reading and measuring, not guessing; if the trench needs code (a way below the land, its walls), build it with a check that can fail. Post the answers under "Back to Claude". Files: `core/ways.gd` if the trench needs it, `DEVLOG.md`.
 
 47. [bea] (slot 4) **The kept city, step 2: the stamp and the index** (Iteration 175, section 4 and section 10 step 2; queued by Claudia 14:46). After item 46. `_bake_inputs`, K3, F7 on, kept as built (K5); from here `--bake` is on by default.
 
