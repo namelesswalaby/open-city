@@ -268,6 +268,12 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
     it got stricter or looser;
   - test what a guest sees, not only the host;
   - do not let "not verified" lists grow quietly: rerun what a change could have touched.
+  - **the sweep reruns the rest** (`tools/sweep.sh`, Iteration 176; walaby, 2026-12-06 15:10: "get the hardware doing
+    the majority of the work"): every headless check runs by script on each build pushed, and a check
+    that goes red is queued. So a session runs the load check and the checks for what it changed, shows
+    its new check can fail, and leaves the whole list to the sweep; it does not spend its time rerunning
+    every tool. A build of tools and documents only gets no `[vera]` check (`tools/manage.py`); a build
+    of the game does.
 - Report faithfully. A DEVLOG entry lists what changed, what was verified (with numbers),
   what was **not** verified, and the updated backlog.
 

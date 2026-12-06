@@ -236,8 +236,18 @@ def landed(git, since_hash):
         role = claim_role(mine[0]) if mine else CFG["default"]
         if not any(testable(f) for f in files):
             role += ", nothing to test"
+        elif sweep_covers(files):
+            role += ", the sweep covers it"
         out.append((t, h, subj, machine, role, mine[0]["job"] if mine else ""))
     return out
+
+
+def sweep_covers(files):
+    """A build that changes only tools, documents and the version: its own selftests and the sweep (Iteration 176)
+    rerun what it touched, so no [vera] session is spent on it (walaby, 2026-12-06 15:08: "make token usage most
+    efficient and get the hardware doing the majority of the work"). A build that touches the game (core/, mods/,
+    art/, launcher/) still gets her check."""
+    return all(f.startswith(("tools/", "docs/")) or f.endswith(".md") or f in ("project.godot", ".gitignore") for f in files)
 
 
 def testable(f):
@@ -1240,6 +1250,8 @@ def selftest():
     of2 = open_failures(rep2, dv51)
     check("a verifier's failure settled by a later entry is dropped, an unanswered one stays", len(of2) == 1 and "Windows 49" in of2[0])
     check("an entry naming Windows 470 does not settle Windows 47", len(open_failures(rep2, dv51.replace("Windows 47,", "Windows 470,"))) == 2)
+    check("a build of tools and documents only is left to the sweep, a game build is not",
+          sweep_covers(["tools/sweep.py", "DEVLOG.md", "project.godot"]) and not sweep_covers(["tools/x.py", "core/city.gd"]))
     # item 37: can walaby play on the PC now?
     pn = dt.datetime(2026, 12, 6, 13, 20)
     win = "running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 20 of 90 min"

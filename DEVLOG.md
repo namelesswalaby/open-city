@@ -21131,6 +21131,13 @@ start 239, 187, 191, "P", so a reader matching `^PC sweep` (as `tools/manage.py`
   it on the Mac". A one-off exception to the lanes at his word: the Mac makes the models of the mill,
   the dam and the covered bridge (its item 52); the PC keeps the water, the creek, the map and the look.
 
+- 2026-12-06 (15:10 by the clock, when Claudia wrote it down), **tokens spent well, and the next time he
+  plays**: "lets make sure we're utilizing our resources properly to make token usage most efficient and get the hardware doing the majority of the work. can we plan for the next milestone for me to play again?". So: Claudia is woken only for builds, designs, failures and alarms, not for every
+  passing check (her own wakes were the waste: 35 of Vera's passes today each woke her). A build of
+  tools and documents gets no `[vera]` session; the sweep reruns every headless check by script on each
+  build, so a session runs only what its change touched. The next play is planned in `NOW.md`, "For
+  walaby to try".
+
 ## Questions for walaby
 - **The city is kept on each player's machine** (Iteration 175, 2026-12-06 14:44; the design is that entry).
   To stop working the city out again on every flight, each machine keeps the squares it has
