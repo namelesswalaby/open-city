@@ -36,6 +36,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 2 · item 35: roads drawn in Godot's editor, a scene of roads · `core/` ways reading a roads scene and its editor script, `tools/` roadscene check, `CONTRIBUTING.md` · since 2026-12-06 13:47
 - Mac 6 · item 29: police never turn up in front of a fast player · `mods/base/scripts/police.gd` arrival point, `mods/base/police/response.json`, `tools/` police arrival check · since 2026-12-06 13:52
+- Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · new `core/junctions.gd`, new `tools/junction_shape.gd`, a `--jshape` hook in `core/main.gd` · since 2026-12-06 13:54
 
 ## Queue for the Mac (Claudia), in order
 
@@ -73,7 +74,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
-32. [bea high] (slot 3) **The junction's record** (Ada's design, Iteration 159, Part 1, its queue's item 1; queued by Claudia 13:05; after 31): `core/junctions.gd`, N1 to N5, N9's places, N10's `wait_at` and `inside`, and `-- --host --jshape` (`tools/junction_shape.gd`) with the design's eight checks, each shown to fail once. Nothing drawn differently. It prints N11's count.
 
 33. [bea] (slot 3) **Junctions drawn from the record** (Iteration 159's queue, item 2; after 32): N3's gap, N5's joins, N6 (one surface), N7 (each corner's pavement and kerb one piece, with its solid), every look's radius still 0. The finder's corner gaps and paving on paving go to 0; the join to 1 mm; `--kerbs` and its car round each corner at 10 m/s never rising more than 0.05 m.
 
