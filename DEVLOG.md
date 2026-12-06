@@ -12709,6 +12709,107 @@ check stays as it was and the code is mended.
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Iteration 132 (2026-12-06 09:20): fields, hedges and woods: the reader
+
+*Written by Claudia, on the Mac.*
+
+Mac queue item 6 (Ada on the PC, Windows 28, part 5, the four asks; the PC's half is Windows
+29). The game now reads the open country's land by rule. Nothing changes in play yet:
+`region.json`'s `country.scatter` is still `[]`, and the rules sit under
+`region_rules.scatter` until the PC moves them (its step 3, told under "Back to Claude").
+
+**What changed**
+
+- `core/land.gd` (new): Windows 28's part 3 in GDScript, whole numbers and plain arithmetic
+  only: `h32`, `unit`, `down` (floor division that rounds down on negative squares:
+  `(a - posmod(a, n)) / n`, since `/` on two ints rounds to zero), `band`, `patch`, and
+  `mean4` (the four corners' sum rounded to the millimetre before dividing, as Windows 29
+  found it must be). `patch` skips a lattice cell whose middle is 1.65 radii or more away:
+  no lobe reaches that far (offset at most 0.6 r √2, radius at most 0.8 r), so the answer is
+  the same, only cheaper.
+- `core/city.gd`:
+  1. **The reader.** The country block's `seed` and `patches`; `land_at(k)` (name, plot,
+     colour, from the map alone, for any square, kept once worked out); `patch_at(name, x,
+     z)`; `land_height(k)`; `where_share(s, k, x, z)` (the least of an entry's `height`,
+     `patch`, `ways`, `water` and `steep` bands); `is_open_country(k)`. Tree and thing
+     entries with `where` or `lands` plant only in squares of those lands and make exactly
+     `count` tries, each drawing its numbers in a fixed order whether it stands or not (a
+     tree: x, z, keep, tall, turn; a thing: x, z, which, turn, tint, keep), and stand when
+     `keep` is under the share and the old tests pass. An entry with neither is planted
+     exactly as before. `kind: "land"` plants nothing (it colours); `kind: "hedge"` stands
+     its pieces with the street things (`_hedge_pieces`: the west and north lines of each
+     square, hedged by Ada's rule, `cell_size / every` pieces turned along the line, none
+     where `where` is under 0.5, `holes` and `gate` from the line's own random numbers).
+  2. **A square with a colour of its own**: an open square's ground takes `land_at`'s colour
+     (`_ground_material`); rough and water keep the block's `ground_color`. `paint_reach` 50
+     is already in the rules, so it goes to the edge.
+  3. **`ways` as a band**: `way_edge_distance(k, x, z)`, metres from the edge of the nearest
+     way in the square or the eight round it (decks too), from iteration 121's `_way_bands`.
+     The fixed 2 m strip of iteration 121 still applies under every band.
+  4. **The far sheet** colours each square by its land (`stats.far_country_lands`), and
+     **the map screen** (`core/map_view.gd`) does the same, softened as before.
+- `tools/land.gd` (new), `-- --host --map=base:region --land`, hooked in `core/main.gd`
+  (two small lines; it lends the map `region_rules.scatter` as `country`'s keys when
+  `country` has no `patches` yet, so it reads what will stand there). Nine verdicts: hash,
+  band, floor, patch, squares, hedge (part 3's numbers, printed as the game works them out),
+  table, planted and colour. **The table is compared square for square with
+  `tools/check_scatter.py`** through `tools/land_compare.py` (new), which runs the Python
+  copy on the same map and compares its `lands` and `hedged` with a file the game writes:
+  Ada's own table was for the map before Windows 32 built 109 squares, so fixed numbers no
+  longer fit it (the PC's item 10, this morning, the same finding).
+
+**What was verified** (headless, logs in `.test/oc_land/`)
+
+- `--land`: `LAND: PASS (9 verdicts)`. Every part 3 number to its places: the five hashes
+  and units, the seven bands, `down(-1, 2)` -1 (where `-1 / 2` is 0), the wood patch (S =
+  5001) 0.520493, 0.196624, 1.000000, 0; the eleven squares by name, plot and colour; the
+  hedge's channel 80064, west 0.976515, north 0.116613. **The table**: 41,074 open squares,
+  field 22,594, rough 7,748, wood 3,597, meadow 2,268, moor 2,029, forest 1,958, water 880;
+  6,287 in 400 m fields; 21,694 of 81,614 lines hedged; **0 squares differ** from Python.
+  **Planted**: a wood square deep in its patch, 49 of 60 tries stand; a field square the
+  wood patch never reaches, 0 wood trees; 7,978 trees by rule in 200 wooded squares by a
+  way, 0 nearer a way's edge than their band; rocks only on the moor; 6,010 hedge pieces
+  (154 gates) in 285 of 700 farm squares, all on the squares' lines, none within 2 m of a
+  way's edge. **Colour**: a field square's ground is its field colour, a rough square's the
+  block's; 32,446 squares of the far sheet in their land's colour (every one expected); the
+  map's pixel in a field square is that colour softened.
+- **Shown to fail**, on two broken copies (put back after): (1) `down` as plain `/`, the
+  `ways` band ignored, and `lands` ignored: `floor`, `squares` (three squares: (-29, 5)'s
+  plot is (-14, 2)), `table` (14,034 squares differ from Python, 21,651 hedged lines) and
+  `planted` (88 trees within their band, 1,881 rocks off the moor, 504 hedge pieces within
+  2 m of a way) fail, `LAND: FAIL`, exit 1. (2) The ground, far sheet and map back to one
+  colour: `colour` fails (ground 5f6e48 for a field of 8a8a4a, 0 squares on the far sheet).
+- One false failure of my own on the first run, found before rerunning: "a field square has
+  17 wood trees". It was the check: a wood's trees follow its patch's round edge onto the
+  squares beside it, as the design says. The check now takes a field the patch never reaches.
+- Load check (after pulling iterations 130 and 131): 352 `DUMP` lines, 0 `ERROR`, exit 0.
+- `--standing`: `STANDING: PASS` (100 health after 120 s, 0 m drift). `--country`:
+  `COUNTRY: PASS (14 verdicts)` (its own map has an old-form scatter: planted as before).
+  `--ways` (own map): `WAYS: PASS (14 verdicts)`, trees off the ways unchanged (4,845 trees,
+  0 within reach). `python3 tools/check_scatter.py`: `SCATTER: PASS` (the PC's new version).
+
+**What it costs**
+
+- Every open square's land from cold: **878 ms** on `region.json` (in the far sheet's 948 ms
+  at setup, once the rules are in `country`; today, with `[]`, nothing). That is a second
+  more at load on the big map. Worth making cheaper if it shows (a patch's cells could be
+  worked out once per lattice cell rather than per square).
+
+**What was not verified**
+
+- **Nothing was seen in a window**: not a field, a hedge or a wood. The look is the PC's
+  (its step 4), after it moves the rules in.
+- **The game on `region.json` with the rules in `country`** beyond this tool: no player was
+  put down in the hill forest, and the frame time and bodies with 7,000 trunks near (Ada's
+  part 7) were not measured. The tool lends the rules for its own run only.
+- A guest: `land_at` uses only the map, so a guest gets the same land; not run with two copies.
+- `--autotest` and `--ways --map=base:region` were not run: the old-form path is unchanged
+  and `region.json`'s country plants nothing yet.
+
+**Backlog**: the queues in `NOW.md`. Next for this design: the PC moves the rules into
+`country` (one line in `tools/make_region.py`), then judges the look; then the cost with a
+player in the forest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -89,6 +89,8 @@ func _ready() -> void:
 			map = load("res://tools/country.gd").made_map(map)
 		elif arg == "--waytraffic" or (arg == "--ways" and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map="))):
 			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways
+	if Array(OS.get_cmdline_user_args()).has("--land"):
+		map = load("res://tools/land.gd").made_map(map)       # the land tool lends region.json's "country" its rules until they are there (tools/land.gd)
 
 	print("MAP %s" % map_id)
 	world = _child("World")
@@ -306,6 +308,10 @@ func _ready() -> void:
 			var bridge_tool: Node = load("res://tools/bridges.gd").new()
 			add_child(bridge_tool)
 			bridge_tool.run(self)
+		elif arg == "--land":            # development tool: open country's fields, hedges and woods by rule, against Ada's numbers (tools/land.gd; with --map=base:region), then quit
+			var land_tool: Node = load("res://tools/land.gd").new()
+			add_child(land_tool)
+			land_tool.run(self)
 		elif arg == "--footways":        # development tool: people keep off motorways and ramps, on region.json (tools/foot_ways.gd; with --map=base:region), then quit
 			var foot_tool: Node = load("res://tools/foot_ways.gd").new()
 			add_child(foot_tool)

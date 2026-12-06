@@ -158,7 +158,8 @@ func _paint() -> void:
 	# own colour, from the map's heights alone (ten metres to a dot is all a map of that
 	# size has room for, so the rolling of the ground is left out).
 	if city.has_country:
-		var open := Color(str(city.country.get("map_color", city.country.get("ground_color", city.map.get("lot_color", "#77736b"))))).lerp(paper, soften)
+		var unsoftened := Color(str(city.country.get("map_color", city.country.get("ground_color", city.map.get("lot_color", "#77736b")))))
+		var open := unsoftened.lerp(paper, soften)
 		var fine := maxf(SHORE_STEP, 1.0 / per_metre)
 		for j in range(lo.y, hi.y + 1):
 			for i in range(lo.x, hi.x + 1):
@@ -174,8 +175,9 @@ func _paint() -> void:
 					continue                       # open water
 				var x0 := (i - 0.5) * cs
 				var z0 := (j - 0.5) * cs
+				var own: Color = open if not city.has_lands() else city.land_color(k, unsoftened).lerp(paper, soften)      # (its field, wood or moor, when the country has land by rule)
 				if minf(minf(a, b), minf(c, d)) > water:
-					_fill(x0, z0, x0 + cs, z0 + cs, open)
+					_fill(x0, z0, x0 + cs, z0 + cs, own)
 					stats["land"] += 1
 					continue
 				stats["shore"] += 1
@@ -185,7 +187,7 @@ func _paint() -> void:
 						var fu := (u + 0.5) / n
 						var fv := (v + 0.5) / n
 						if lerpf(lerpf(a, b, fu), lerpf(c, d, fu), fv) > water:
-							_fill(x0 + u * cs / n, z0 + v * cs / n, x0 + (u + 1) * cs / n, z0 + (v + 1) * cs / n, open)
+							_fill(x0 + u * cs / n, z0 + v * cs / n, x0 + (u + 1) * cs / n, z0 + (v + 1) * cs / n, own)
 	# The ground: a block's own colour, and what is painted on it.
 	for k: Vector2i in city.cells:
 		var block: Dictionary = city.cells[k]["block"]

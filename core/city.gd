@@ -86,6 +86,7 @@ const BuildingDetail := preload("res://core/building_detail.gd")
 const BlockScene := preload("res://core/block_scene.gd")
 const Ways := preload("res://core/ways.gd")
 const StreetPiece := preload("res://core/street_piece.gd")
+const Land := preload("res://core/land.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
 const LIVE_WITHIN := 110.0       # a block this close to a player is brought to life
@@ -159,6 +160,7 @@ var water_level := 0.0
 var seabed := -6.0
 var waters: Array = []           # the map's "waters": water standing above the sea, each {name, level, cells}
 var _water_of: Dictionary = {}   # Vector2i cell -> the level of the water lying in it (only cells of "waters")
+var _lands: Dictionary = {}      # Vector2i square -> land_at(), worked out once each
 var cells: Dictionary = {}       # Vector2i -> {block_id, block, root, live, stash, visited, pad, level; building, waking while under way}
 ## Open country: every square inside the map's "extent" that the map lists no block for.
 ## It has no entry in `cells`. Its entry is made the first time something asks about the
@@ -380,6 +382,148 @@ func water_of(k: Vector2i) -> float:
 func corner_height(n: Vector2i) -> float:
 	return corner_h.get(n, seabed)
 
+
+# --- the land of open country by rule (DEVLOG.md, "Windows 28"; the arithmetic is core/land.gd) ---
+#   "country": { ..., "seed": 5,
+#     "patches": { "wood": { "seed": 1, "every": 600, "chance": 0.5, "across": [220, 420], "lobes": 3, "edge": 30 } },
+#     "scatter": [ { "kind": "land", "name": "field", "seed": 3, "plot": 2, "join": 0.3, "share": 0.8,
+#                    "where": { "height": [5, 7, 40, 45] }, "colors": ["#6b7a45", ...] },
+#                  { "kind": "hedge", "seed": 4, "thing": "base:hedge", "every": 5.0, "share": 0.7, "lands": ["field"],
+#                    "gate": { "thing": "base:field_gate", "chance": 0.5 }, "holes": 0.06, "where": { "ways": [2, 2] } },
+#                  { "kind": "tree", ..., "lands": ["field"], "where": { "patch": "wood", "ways": [6, 15] } } ] }
+# A band is [a, b] or [a, b, c, d] (Land.band); "where" names bands of "height", "patch",
+# "ways" (metres from a way's edge), "water" (metres above the water lying in the square) and
+# "steep" (how far the ground falls in a metre); its share at a place is the least of them.
+
+## Has the map's open country land by rule (a "seed" and "patches")?
+func has_lands() -> bool:
+	return country.has("patches")
+
+
+## The value of one of the country's "patches" at a place in the world, 0 outside to 1 well inside.
+func patch_at(patch_name: String, x: float, z: float) -> float:
+	var p = (country.get("patches", {}) as Dictionary).get(patch_name)
+	if not p is Dictionary:
+		return 0.0
+	return Land.patch(p, int(country.get("seed", 0)) * 1000 + int(p.get("seed", 0)), x, z)
+
+
+## A square's height for its land: the mean of its four corners in the map's heights (no
+## rolling), the sum rounded to the millimetre.
+func land_height(k: Vector2i) -> float:
+	return Land.mean4(corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)))
+
+
+## What square k's land is, from the map alone (built or not, anywhere):
+## {"name": the land entry's name, or "rough" (no entry took it) or "water", "plot": ["plot"
+## or "joined", u, v] (empty for rough and water), "color": its colour ("" for rough and
+## water: the block's own ground_color)}. Every square of a plot has the same answer.
+func land_at(k: Vector2i) -> Dictionary:
+	var got = _lands.get(k)
+	if got != null:
+		return got
+	var out := {"name": "rough", "plot": [], "color": ""}
+	if has_lands():
+		var h := land_height(k)
+		if h < water_of(k) + 0.3:
+			out = {"name": "water", "plot": [], "color": ""}
+		else:
+			var seed_all := int(country.get("seed", 0))
+			for e in country.get("scatter", []):
+				if str(e.get("kind", "")) != "land" or _land_share(e, k, h) < 0.5:
+					continue
+				var n := int(e.get("plot", 1))
+				var c := (seed_all * 1000 + int(e.get("seed", 0))) * 16
+				var gu := Land.down(k.x, 2 * n)
+				var gv := Land.down(k.y, 2 * n)
+				var plot: Array
+				var keep: float
+				var col: float
+				if Land.unit(gu, gv, c + 1) < float(e.get("join", 0.0)):
+					plot = ["joined", gu, gv]
+					keep = Land.unit(gu, gv, c + 2)
+					col = Land.unit(gu, gv, c + 3)
+				else:
+					var pu := Land.down(k.x, n)
+					var pv := Land.down(k.y, n)
+					plot = ["plot", pu, pv]
+					keep = Land.unit(pu, pv, c + 4)
+					col = Land.unit(pu, pv, c + 5)
+				if keep < float(e.get("share", 1.0)):
+					var colours: Array = e.get("colors", ["#5f6e48"])
+					out = {"name": str(e.get("name", "")), "plot": plot, "color": str(colours[mini(floori(col * colours.size()), colours.size() - 1)])}
+					break
+	_lands[k] = out
+	return out
+
+
+## A land entry's share at the middle of square k: the least of its "height" (the square's
+## land_height, h) and "patch" bands. Height first: it is cheap, and a patch is not.
+func _land_share(e: Dictionary, k: Vector2i, h: float) -> float:
+	var where: Dictionary = e.get("where", {})
+	var share := 1.0
+	if where.has("height"):
+		share = Land.band(h, where["height"])
+	if share >= 0.5 and where.has("patch"):
+		share = minf(share, patch_at(str(where["patch"]), k.x * cell_size, k.y * cell_size))
+	return share
+
+
+## The colour square k's ground takes from its land, or `otherwise` when it has none of its own.
+func land_color(k: Vector2i, otherwise: Color) -> Color:
+	var c := str(land_at(k)["color"])
+	return otherwise if c == "" else _rgb(c)
+
+
+## A scatter entry's share at a place (x, z from square k's middle): the least of its "where"
+## bands there (1 when it has none).
+func where_share(s: Dictionary, k: Vector2i, x: float, z: float) -> float:
+	var where: Dictionary = s.get("where", {})
+	if where.is_empty():
+		return 1.0
+	var o := origin(k)
+	var share := 1.0
+	var y := height(o.x + x, o.z + z)
+	for band_name in where:
+		var b = where[band_name]
+		match band_name:
+			"height":
+				share = minf(share, Land.band(y, b))
+			"patch":
+				share = minf(share, patch_at(str(b), o.x + x, o.z + z))
+			"ways":
+				share = minf(share, Land.band(way_edge_distance(k, x, z), b))
+			"water":
+				share = minf(share, Land.band(y - water_of(k), b))
+			"steep":
+				var fall := Vector2(height(o.x + x + 1.0, o.z + z) - height(o.x + x - 1.0, o.z + z), height(o.x + x, o.z + z + 1.0) - height(o.x + x, o.z + z - 1.0)).length() * 0.5
+				share = minf(share, Land.band(fall, b))
+			_:
+				push_warning("City: a scatter's where has '%s', which is not known." % band_name)
+		if share <= 0.0:
+			break
+	return share
+
+
+## Metres from a place (from square k's middle) to the edge of the nearest way in this
+## square or the eight round it (its middle line, less half its width; decks too). 1e9 when
+## there is none that near.
+func way_edge_distance(k: Vector2i, x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var best := 1.0e9
+	for band: Array in _way_bands(k):
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, band[0], band[1])) - (float(band[2]) - WAY_ROOM))
+	return best
+
+
+## Does a scatter entry plant in square k at all? Not when it names "lands" and k's land is none of them.
+func _in_lands(s: Dictionary, k: Vector2i) -> bool:
+	return not s.has("lands") or (s["lands"] as Array).has(land_at(k)["name"])
+
+
+## Is square k open country (no block listed there, inside the extent)?
+func is_open_country(k: Vector2i) -> bool:
+	return has_country and not cells.has(k) and k.x >= _ext_lo.x and k.x <= _ext_hi.x and k.y >= _ext_lo.y and k.y <= _ext_hi.y
 
 ## How high the ground is at a point. Works anywhere, loaded or not.
 func height(x: float, z: float) -> float:
@@ -2063,8 +2207,10 @@ func _on_land(k: Vector2i) -> Dictionary:
 func _scatter(k: Vector2i, root: Node3D) -> void:
 	for s in cell_at(k)["block"].get("scatter", []):
 		var kind := str(s.get("kind", "tree"))
-		if kind == "thing":
+		if kind == "thing" or kind == "hedge":
 			continue                             # street things: stood with the rest of them (see _scattered_things)
+		if kind == "land":
+			continue                             # what a square of open country is (land_at): its ground's colour
 		if kind != "tree":
 			push_warning("City: scatter kind '%s' is not known." % s.get("kind"))
 			continue
@@ -2081,6 +2227,9 @@ func _scatter(k: Vector2i, root: Node3D) -> void:
 func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 	if str(s.get("kind", "tree")) != "tree":
 		return []
+	var by_rule: bool = s.has("where") or s.has("lands")      # (Windows 28: "count" tries, five draws each)
+	if by_rule and not _in_lands(s, k):
+		return []
 	var o := origin(k)
 	var taken: Array = [] if s.get("anywhere", false) else _taken(k)
 	var rng := RandomNumberGenerator.new()
@@ -2089,11 +2238,18 @@ func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 	var gap := float(s.get("gap", 4.0))
 	var tall: Array = s.get("height", [5, 9])
 	var spots: Array = []
-	for attempt in int(s.get("count", 10)) * 6:
+	for attempt in int(s.get("count", 10)) * (1 if by_rule else 6):
 		if spots.size() >= int(s.get("count", 10)):
 			break
 		var x := rng.randf_range(area[0], area[2])
 		var z := rng.randf_range(area[1], area[3])
+		var keep := 0.0
+		var high := 0.0
+		var turn := 0.0
+		if by_rule:                              # all five drawn, whether the tree stands or not
+			keep = rng.randf()
+			high = rng.randf_range(tall[0], tall[1])
+			turn = rng.randf() * TAU
 		var ok := true
 		for c in s.get("clear", []):
 			if c.size() >= 4:
@@ -2111,7 +2267,10 @@ func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 		if ok and not s.get("anywhere", false) and on_way_strip(k, x, z):
 			ok = false
 		var y := height(o.x + x, o.z + z)
-		if ok and y > water_of(k) + 0.3:
+		if by_rule:
+			if ok and y > water_of(k) + 0.3 and keep < where_share(s, k, x, z):
+				spots.append([Vector3(x, y - o.y, z), high, turn])
+		elif ok and y > water_of(k) + 0.3:
 			spots.append([Vector3(x, y - o.y, z), rng.randf_range(tall[0], tall[1]), rng.randf() * TAU])
 	return spots
 
@@ -2501,6 +2660,7 @@ func _build_far_country() -> void:
 	holder.name = "FarCountry"
 	add_child(holder)
 	var squares := 0
+	var lands_shown := 0
 	for tj in range(_ext_lo.y, _ext_hi.y + 1, FAR_COUNTRY_TILE):
 		for ti in range(_ext_lo.x, _ext_hi.x + 1, FAR_COUNTRY_TILE):
 			var verts := PackedVector3Array()
@@ -2527,9 +2687,12 @@ func _build_far_country() -> void:
 					verts.append(Vector3(x0, d, z0 + cell_size))
 					var up := Vector3(0.0, d - a, cell_size).cross(Vector3(cell_size, b - a, 0.0)).normalized()
 					var wet := water_of(k)
+					var own := land_color(k, land)      # (its field, wood or moor, when the country has land by rule)
+					if own != land:
+						lands_shown += 1
 					for y: float in [a, b, c, d]:
 						normals.append(up)
-						colours.append(sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else land)
+						colours.append(sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else own)
 					indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
 					squares += 1
 			if verts.is_empty():
@@ -2550,6 +2713,7 @@ func _build_far_country() -> void:
 			holder.add_child(piece)
 	stats["far_country_ms"] = Time.get_ticks_msec() - began
 	stats["far_country_squares"] = squares
+	stats["far_country_lands"] = lands_shown      # squares drawn in their land's own colour
 
 
 ## Heights over one cell (plus `extra` squares past each edge), relative to the cell's pad.
@@ -2698,7 +2862,7 @@ func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = _ground_shader
 	var lot: String = block.get("ground_color", map.get("lot_color", "#77736b"))
-	m.set_shader_parameter("lot", _rgb(lot))
+	m.set_shader_parameter("lot", land_color(k, _rgb(lot)) if is_open_country(k) else _rgb(lot))      # (open country: its land's own colour, if it has one)
 	m.set_shader_parameter("verge", _rgb(block.get("verge_color", map.get("verge_color", "#5f6e48"))))
 	m.set_shader_parameter("asphalt", _rgb(map.get("road_color", "#3a3a3d")))
 	m.set_shader_parameter("pavement", _rgb(map.get("pavement_color", "#8d8d88")))
@@ -3166,7 +3330,13 @@ func _scattered_things(k: Vector2i) -> Array:
 	var used: Array = []                 # [where, how much room it wants], of everything stood so far
 	var span: Array = []                 # the lowest and highest ground in the cell, roughly; found when first wanted
 	for s in cell["block"].get("scatter", []):
+		if str(s.get("kind", "tree")) == "hedge":
+			out.append_array(_hedge_pieces(k, s, kinds))
+			continue
 		if str(s.get("kind", "tree")) != "thing":
+			continue
+		var by_rule: bool = s.has("where") or s.has("lands")      # (Windows 28: "count" tries, six draws each)
+		if by_rule and not _in_lands(s, k):
 			continue
 		var ids: Array = (s.get("things", []) as Array).filter(func(id): return kinds.has(str(id)))
 		var rng := RandomNumberGenerator.new()
@@ -3187,7 +3357,7 @@ func _scattered_things(k: Vector2i) -> Array:
 		var gap := float(s.get("gap", 4.0))
 		var count := int(s.get("count", 10))
 		var made := 0
-		for attempt in int(s.get("tries", count * 6)):
+		for attempt in (count if by_rule else int(s.get("tries", count * 6))):
 			if made >= count:
 				break
 			var x := rng.randf_range(area[0], area[2])
@@ -3195,6 +3365,9 @@ func _scattered_things(k: Vector2i) -> Array:
 			var id := str(ids[rng.randi() % ids.size()])
 			var turn := rng.randf() * TAU
 			var tint := rng.randi()
+			var keep := rng.randf() if by_rule else 0.0
+			if by_rule and keep >= where_share(s, k, x, z):
+				continue
 			var y := height(o.x + x, o.z + z)
 			if y < water + float(band[0]) or y > water + float(band[1]):
 				continue
@@ -3244,6 +3417,58 @@ func _scattered_things(k: Vector2i) -> Array:
 				for step in range(1, 5):
 					used.append([Vector2(x, z) + down * float(s["over"][0]) * step / 4.0, float(s.get("room", gap))])
 			made += 1
+	return out
+
+
+## A "hedge" scatter entry's pieces in square k: runs of a street thing on the square's west
+## and north lines (each square answers for those two, so no line is stood twice). A line is
+## hedged when the squares either side are both open country, are not one plot of one land,
+## one of them is a land in "lands", neither is water, and the line's hash is under "share"
+## (Windows 28, part 2). It is cell_size / "every" pieces end to end along the line, less
+## those where "where" is under 0.5 and one in "holes"; with "gate"'s chance one piece is
+## that thing instead. Returns the same as street_things.
+func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
+	var out: Array = []
+	var id := str(s.get("thing", "base:hedge"))
+	if not kinds.has(id) or not is_open_country(k):
+		return out
+	var here := land_at(k)
+	var lands: Array = s.get("lands", [])
+	var channel := (int(country.get("seed", 0)) * 1000 + int(s.get("seed", 0))) * 16
+	var every := float(s.get("every", 5.0))
+	var pieces := maxi(1, roundi(cell_size / every))
+	var half := cell_size * 0.5
+	var o := origin(k)
+	var gate: Dictionary = s.get("gate", {})
+	var gate_id := str(gate.get("thing", ""))
+	for side in 2:
+		var other := k + (Vector2i(-1, 0) if side == 0 else Vector2i(0, -1))
+		if not is_open_country(other):
+			continue
+		var there := land_at(other)
+		if here["name"] == there["name"] and not (here["plot"] as Array).is_empty() and here["plot"] == there["plot"]:
+			continue                             # one field: no hedge across it
+		if here["name"] == "water" or there["name"] == "water" or not (lands.has(here["name"]) or lands.has(there["name"])):
+			continue
+		if Land.unit(k.x, k.y, channel + side) >= float(s.get("share", 1.0)):
+			continue
+		var rng := RandomNumberGenerator.new()
+		rng.seed = Land.h32(k.x, k.y, channel + 8 + side)
+		var gate_at := -1
+		if kinds.has(gate_id) and rng.randf() < float(gate.get("chance", 0.0)):
+			gate_at = rng.randi() % pieces
+		var turn := PI * 0.5 if side == 0 else 0.0          # along the line: the west line runs north-south
+		for n in pieces:
+			var worn := rng.randf() < float(s.get("holes", 0.0))
+			var tint := rng.randi()
+			var t := -half + every * (n + 0.5)
+			var at := Vector2(-half, t) if side == 0 else Vector2(t, -half)
+			if worn and n != gate_at:
+				continue
+			if where_share(s, k, at.x, at.y) < 0.5:
+				continue                             # a way across the line, or the water's edge
+			var piece := gate_id if n == gate_at else id
+			out.append({"id": piece, "xform": _stood(kinds[piece], o, at, turn), "tint": tint, "placed": "hedge"})
 	return out
 
 
