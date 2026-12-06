@@ -1,4 +1,4 @@
-Written 2026-12-06 18:39 by `tools/manage.py` from `origin/main` (412800d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 18:41 by `tools/manage.py` from `origin/main` (2672c01), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -52,10 +52,10 @@ Written 2026-12-06 18:39 by `tools/manage.py` from `origin/main` (412800d), the 
 - **Mac** · Vera · Check Iteration 208 (2026-12-06 18: 35): the corner map zooms out with speed (pushed 18:3 · since 18:38
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · players cannot enter the airliner · since 18:30
-- **Mac 4** · Bea · aim down sights (hold to aim: zoom, slower walk, tighter spread; host and guest) · since 18:30
+- **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · cars popping in and out of view on the highway · since 18:30
 - **Mac 6** · Bea · bug reports from the escape menu, trollproof (a report is untrusted data) · since 18:31
-- **PC** · Vera · Check Windows 76 (2026-12-06 18: 17): the mill village, step · since 18:38
+- **PC** · Vera · Check Windows 78 (2026-12-06 18: 36): the edge of the built s · since 18:40
 - **PC 2** · idle: nothing queued since 18:37
 
 **Next for the Mac:** [vera] Check Iteration 208 (2026-12-06 18: 35): the corner map zooms out with sp · [vera] Check Iteration 207 (2026-12-06 18: 29): a square's buildings made over s · [bea] (slot 3) Players cannot enter the airliner (walaby, 2026-12-06 18:35, from · [vera] Check Iteration 206 (2026-12-06 18: 26): controls explained: a how-to-pla
@@ -80,12 +80,12 @@ Written 2026-12-06 18:39 by `tools/manage.py` from `origin/main` (412800d), the 
 ## In hand
 
 - Mac 3 · item 65: players cannot enter the airliner · since 18:30
-- Mac 4 · item 66: aim down sights (hold to aim: zoom, slower walk, tighter spre · since 18:30
 - Mac 5 · item 64: cars popping in and out of view on the highway · since 18:30
 - Mac 6 · item 67: bug reports from the escape menu, trollproof (a report is unt · since 18:31
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 18:40 · Iteration 209 (2026-12-06 18:39): aim down the sights · the Mac (builder)
 - 18:37 · Windows 78 (2026-12-06 18:36): the edge of the built squares, unseen from the jet: no blue · the PC (builder)
 - 18:36 · Iteration 208 (2026-12-06 18:35): the corner map zooms out with speed · the Mac (builder)
 - 18:30 · Iteration 207 (2026-12-06 18:29): a square's buildings made over several frames, and the g · the Mac (builder)
@@ -272,7 +272,6 @@ Written 2026-12-06 18:39 by `tools/manage.py` from `origin/main` (412800d), the 
 - 19:26 · Windows 5: the updater against GitHub itself, and past an antivirus that reads secure traf · the PC (builder)
 - 19:18 · Windows 4: the game updates itself: a zip once, then no launcher · the PC (builder)
 - 19:11 · Iteration 109: the launcher fetches only the files that changed · the Mac (builder)
-- 18:40 · Iteration 108: Claudia Reads the Log: a second station, a second host, and a voice anyone  · the Mac (builder)
 
 ## Failed or stalled
 
@@ -283,31 +282,31 @@ Written 2026-12-06 18:39 by `tools/manage.py` from `origin/main` (412800d), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $316.35
+- Bea (opus, mac): $320.35
 - Bea (opus, pc): $178.01
 - Dot (sonnet, mac): $2.25
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $52.66
-- In all: $594.91, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $598.92, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 46.0% used (last reading 2026-12-06 18:38); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 34.6% ($594.91); rate 0.057% a dollar, measured from 149 readings.
+- Weekly, all models: about 46.0% used (last reading 2026-12-06 18:40); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 34.6% ($598.92); rate 0.057% a dollar, measured from 150 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 18:38", "rate": 0.0572, "share": 11.3, "source": "measured from 149 readings", "spent": 34.64, "usd_today": 594.91, "week": 46.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 18:40", "rate": 0.0572, "share": 11.3, "source": "measured from 150 readings", "spent": 34.63, "usd_today": 598.92, "week": 46.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:38)
+## Process (today since 00:00, measured to the newest commit, 18:40)
 
-- **Mac**: 53 min idle with an item it may take in the queue, of 533 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 484 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 499 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 38 min idle with an item it may take in the queue, of 511 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 511 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 287 min watched (longest 1 min, from 13:52)
+- **Mac**: 53 min idle with an item it may take in the queue, of 535 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 486 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 501 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 38 min idle with an item it may take in the queue, of 513 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 513 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 289 min watched (longest 1 min, from 13:52)
 
-Items unclaimed over 10 minutes after they were queued: 167 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 169 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -315,19 +314,19 @@ Items unclaimed over 10 minutes after they were queued: 167 today. Of them, the 
 - PC 30. walaby cannot play: "1 of 97 files could not be written", and the game (slot 2): queued 14:34, taken 15:30, 55 min unclaimed, **29 min of them next for a free slot**
 - PC 13. A second slot on the PC (slot 2): queued 09:48, taken 10:13, 25 min unclaimed, **25 min of them next for a free slot**
 - PC 1. `watch.ps1` takes the roles and the usage log (slot 1): queued 00:51, taken 01:14, 23 min unclaimed, **22 min of them next for a free slot**
-- Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, still waiting, 92 min unclaimed, **20 min of them next for a free slot**
+- Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, still waiting, 94 min unclaimed, **20 min of them next for a free slot**
 - PC 35. (Step 1 done in Windows 70: the falls over the dam, its check, the new (slot 2): queued 17:10, taken 18:37, 87 min unclaimed, **20 min of them next for a free slot**
 - PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
 - PC 1. The city inside the ring: the design (slot 1): queued 01:51, taken 02:07, 16 min unclaimed, **16 min of them next for a free slot**
 
-Sessions that ended without a landed entry (2 of 68 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (2 of 69 builder and architect sessions on the Mac):
 
 - Mac 4, 17:15-17:42, builder: The kept city, step 4: the rest of a square's parts
 - Mac 4, 18:11-18:12, builder: The kept city, step 4: the rest of a square's parts
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $392.05 over 99 landed Iteration entries: $3.96 each, of which builders and architects $3.41 each
+- The Mac: $396.05 over 100 landed Iteration entries: $3.96 each, of which builders and architects $3.41 each
 - The PC: $202.87 over 73 landed Windows entries: $2.78 each, of which builders and architects $2.78 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
