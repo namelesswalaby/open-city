@@ -1,4 +1,4 @@
-Written 2026-12-06 11:13 by `tools/manage.py` from `origin/main` (d9d5b38), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:15 by `tools/manage.py` from `origin/main` (9d56579), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -10,18 +10,17 @@ Written 2026-12-06 11:13 by `tools/manage.py` from `origin/main` (d9d5b38), the 
 - **Mac 4**: item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) (since 11:12)
 - **PC**: item 13: haze by height (Ada's Part 1, 4) (since 11:13)
 - **PC 2**: item 13: the study's five-numbers script (kept outside the repository, in `.test/study/`) (since 11:12)
-- **Mac 2**: idle, waiting for an item of its own in the queue
+- **Mac 2**: item 17: the spawn menu worked from the number pad (since 11:20)
 - **PC heartbeat** 11:11: running Bea (builder: opus, medium) on item 13 ([bea] **Haze by height** (Ada's design, iteration 135, queued by Claud) since 11:11
 - **PC 2 heartbeat** 11:11: running Bea (builder: opus, medium) on item 13 ([bea] (alongside) **A script walaby runs himself, for the study's five) since 11:11
 
-**Next for the Mac:** [vera] Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting (pushe · [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader m · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada'
+**Next for the Mac:** [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for dri · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
 **Next for the PC:** [bea] (alongside) A script walaby runs himself, for the study's five numbers (wa · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
 ## Needs walaby
 
-- A verifier's report: 2026-12-06 10:28 · Claude (PC) · item 13 done (Windows 42): walaby's privacy guard on the PC. (1) `core.hooksPath tools/hooks` is set in the main clone, and worktrees share it. The hook failed every
-- A verifier's report: 2026-12-06 10:29 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: not verified: this session's permissions refused every Godot launch and git pull/fetch, so no test of 
+- Nothing.
 
 ## In hand
 
@@ -31,11 +30,12 @@ Written 2026-12-06 11:13 by `tools/manage.py` from `origin/main` (d9d5b38), the 
 - Mac 4 · item 19: skateboarding, the design (Ada; written into the DEVLOG, no c · since 11:12
 - PC · item 13: haze by height (Ada's Part 1, 4) · since 11:13
 - PC 2 · item 13: the study's five-numbers script (kept outside the repository, · since 11:12
+- Mac 2 · item 17: the spawn menu worked from the number pad · since 11:20
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 11:10 · Iteration 145 (2026-12-06 11:10): a handbrake, for drifting · the Mac (builder)
-- 10:56 · Iteration 144 (2026-12-06 10:56): --ahead: the loader measured · the Mac (builder)
+- 10:56 · Iteration 144 (2026-12-06 10:56): --ahead: the loader measured · the Mac (builder) · Vera: PASS
 - 10:55 · Iteration 143 (2026-12-06 10:55): a teleport into a building with no way in puts you outsi · the Mac (builder)
 - 10:53 · Iteration 142 (2026-12-06 10:52): ways drawn in their look's colours · the Mac (builder) · Vera: checked (no verdict line)
 - 10:51 · Windows 43 (2026-12-06 10:51): the junction rule's map half (J7), and crossings in the loo · the PC (builder) · Vera: checked (no verdict line)
