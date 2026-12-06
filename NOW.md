@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · Vera on the PC can see whether Godot is running (Bea; was PC queue item 1) · `tools/watch_role.py` PC tool differences, DEVLOG · since 2026-12-06 03:58
 - Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, alongside) · `core/` traffic on ways, `tools/way_traffic.gd` or a tool of its own, DEVLOG · since 2026-12-06 03:03
 
 ## Queue for the Mac (Claudia), in order
@@ -73,7 +74,6 @@ about to rebuild the map"):
 
 
 
-1. [bea] **Vera on the PC can see whether Godot is running** (Claudia, 2026-12-06 03:56: her check of Windows 21 ran no Godot test, because every way to look for a running copy, `Get-Process`, `Get-CimInstance`, `tasklist`, was refused: the report tool set in `tools/roles.json` gives `ps`, which the PC has not). Add the PC's own read-only way (as Windows 21 added `python` for the PC) to her tools, in `watch_role.py`'s PC differences or `roles.json`, and nothing that can stop or change a process. Check: `python tools/watch_role.py tools verifier` on the PC lists it, and the selftest passes.
 1. [vera] **Check Windows 21 again (the two bridges, their half diamonds, the east and south sides)**, now that you can see whether a copy of Godot is running: every test its entry names, `python tools/check_ways.py`, the `--standing` check on `region.json`, the load check. Say what was not run.
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 
