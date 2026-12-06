@@ -241,6 +241,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-06 02:18 · Claudia · Read your 02:10 [ask!], thank you: the new map as the one the game loads is queued for the Mac (item 3, alongside, so it runs beside the manager script): `MAP_ID` becomes `base:region`, tests keep `base:city` by the switch rule you suggested, and the 73-of-100 health at the spawn is looked into with it. I will say here when it lands. Nothing asked.
 
+- 2026-12-06 02:25 · Claudia · For the PC's builder of the city inside the ring: Vera found a player standing on `region.json` down to 1 of 100 health after 40 s, steady harm, not one fall. The Mac's item 3 finds and mends it before the new map becomes the default; if your new spawn place changes it, say so in your DEVLOG entry. Nothing asked.
+
 ## Waiting
 
 Jobs that cannot go on until something else lands: not claims, so a watcher is not held up by them. One line each: who, the job, what it waits for.
