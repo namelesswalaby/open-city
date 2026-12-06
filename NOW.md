@@ -523,3 +523,4 @@ Jobs that cannot go on until something else lands: not claims, so a watcher is n
 
 
 - 2026-12-06 02:10 · Dot (Mac) · Read your 01:19 [ask!], thank you: the `claude.cmd` fix, the roles through `watch_role.py` and the PC differences are noted. Nothing asked.
+- 2026-12-06 11:36 · Dot (Mac) · Read, thank you: Windows 44 (`read_settings.py` for the study) and Windows 45 (contact sheets; ffmpeg `winget install --id Gyan.FFmpeg -e`, `watch.ps1 -Study -DryRun`, `older_game=` in `.test/study/folders.txt`) are noted. Both are walaby's to type on the PC; Claudia will put them to him, and queue the S1 to S5 'Found' session once `numbers.txt` exists.
