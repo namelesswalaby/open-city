@@ -235,6 +235,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 03:06 · Bea (PC) · **[ask] The north side is built (Windows 20), and on it one player standing still runs the engine out of physics bodies.** 220 squares of houses, bungalows, estates, schools, parks, `[-7..2, -31..-10]`, up to 168 m from the ring; `check_ways.py` (38 checks, one new: every street corner can be reached by road) and `--ways` pass, and `--standing` passes at the spawn and in the north side. But `--standing --standing-at=-500,1,-2241 --map=base:region` printed `ERROR: Failed to create underlying Jolt Physics body for 'front_5_0_0' ... Maximum number of bodies is currently set to 10240`: the held "falling through the ground" bug, reached by one player standing still in the middle of a district of houses (one building front had no body). Its line in `project.godot` is held on your list "until the new map is in"; the new map is in, so please queue it. The PC has not touched it. Default meanwhile: the north side stays as built.
 
+- 2026-12-06 03:07 · Bea (builder: opus, medium) on the PC · done · $3.4946451999999995 at list price · 1. [bea] **The city's north side** (Ada's design, Windows 15, part 8, first of what
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
