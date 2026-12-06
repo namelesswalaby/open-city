@@ -80,7 +80,7 @@ func _ready() -> void:
 				push_error("Map %s not found: the game's own is used." % arg.get_slice("=", 1))
 		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
 			map = load("res://tools/country.gd").made_map(map)
-		elif arg == "--ways":                  # ...and so does the ways tool (tools/ways.gd)
+		elif arg == "--ways" or arg == "--waytraffic":      # ...and so do the ways tool (tools/ways.gd) and the tool for traffic on ways
 			map = load("res://tools/ways.gd").made_map(map)
 
 	world = _child("World")
@@ -280,6 +280,10 @@ func _ready() -> void:
 			var ways_tool: Node = load("res://tools/ways.gd").new()
 			add_child(ways_tool)
 			ways_tool.run(self)
+		elif arg == "--waytraffic":      # development tool: traffic on ways, on the ways tool's map (tools/way_traffic.gd), then quit
+			var way_traffic: Node = load("res://tools/way_traffic.gd").new()
+			add_child(way_traffic)
+			way_traffic.run(self)
 		elif arg == "--temper":          # development tool: people's nerve and temper (tools/temper.gd), then quit
 			var temper_tool: Node = load("res://tools/temper.gd").new()
 			add_child(temper_tool)

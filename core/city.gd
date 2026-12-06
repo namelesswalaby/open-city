@@ -752,6 +752,15 @@ func way_of(a: Vector2i, b: Vector2i):
 	return ways.way_of(a, b) if ways != null else null
 
 
+## How high the road between two junctions is at a place on it: a bridge's deck where the
+## stretch is one (height() knows the land only, and the land is far below a deck), the
+## ground everywhere else.
+func road_height(a: Vector2i, b: Vector2i, x: float, z: float) -> float:
+	if is_way(a, b):
+		return ways.height_on(a, b, x, z)
+	return height(x, z)
+
+
 ## The pieces of ways that lie in a square, for whatever draws roads: see strips() in core/ways.gd.
 func way_strips(k: Vector2i) -> Array:
 	return ways.strips(k) if ways != null else []
@@ -1858,7 +1867,7 @@ func _build_roads() -> void:
 					if road_rank(n, j) > 0:
 						main_arms += 1
 					if is_way(n, j):
-						main_arms = -99          # (lights stand square to the grid: none where a way comes in, until traffic on ways is built)
+						main_arms = -99          # (lights stand square to the grid and show by north-south or east-west: none where a way comes in. There traffic gives way by rank: line_at says "give_way" to the lesser road)
 				if main_arms >= 3:
 					signals[j] = posmod(j.x + j.y, 2) == 1
 		for at in lights.get("also", []):

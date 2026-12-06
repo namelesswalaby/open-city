@@ -210,6 +210,55 @@ func length(a: Vector2i, b: Vector2i) -> float:
 	return flat(a).distance_to(flat(b))
 
 
+# --- what traffic needs ---
+
+## How many lanes a way has in each direction it may be driven (all of them if one way).
+static func lanes_each_way(w: Dictionary) -> int:
+	return int(w["lanes"]) if w["one_way"] else maxi(1, int(w["lanes"]) / 2)
+
+
+## How far right of a way's middle line the middle of a lane is, for traffic going along
+## it (in the order of its run, or against it on a two-way road: it is always the right of
+## the driver's own direction). Lane 0 is the kerb lane, the right-hand one; a lane past
+## the last is the last. On a two-way road the median and the oncoming lanes are to the left.
+static func lane_offset(w: Dictionary, lane: int) -> float:
+	var each := lanes_each_way(w)
+	var n := clampi(lane, 0, each - 1)
+	if w["one_way"]:
+		return each * LANE * 0.5 - LANE * (n + 0.5)
+	return float(w["median"]) * 0.5 + LANE * (each - n - 0.5)
+
+
+## How high the road is at a place along the stretch between two junctions: a deck's own
+## height (it stands clear of the land, so the land says nothing about it), and the land's
+## anywhere else (which the way has already shaped to the road).
+func height_on(a: Vector2i, b: Vector2i, x: float, z: float) -> float:
+	var id: int = edges.get(city._road_key(a, b), -1)
+	if id < 0 or seg[id][7] < 0.5:
+		return city.height(x, z)
+	var s := _ready_seg(id)
+	var d := Vector2(s[2] - s[0], s[3] - s[1])
+	var t := clampf((Vector2(x - s[0], z - s[1])).dot(d) / maxf(d.length_squared(), 0.001), 0.0, 1.0)
+	return lerpf(s[4], s[5], t)
+
+
+## Is the stretch between two junctions a deck?
+func is_deck(a: Vector2i, b: Vector2i) -> bool:
+	var id: int = edges.get(city._road_key(a, b), -1)
+	return id >= 0 and seg[id][7] > 0.5
+
+
+## How wide the widest road into a junction is, half of it: traffic waits this far out
+## (plus a little) and counts as in the junction this near its middle. 0 for no way.
+func half_width_at(j: Vector2i) -> float:
+	var most := 0.0
+	for n: Vector2i in city.arms(j):
+		var id: int = edges.get(city._road_key(j, n), -1)
+		if id >= 0:
+			most = maxf(most, float(list[seg_way[id]]["width"]) * 0.5)
+	return most
+
+
 # A stretch with its two heights worked out.
 func _ready_seg(id: int) -> PackedFloat32Array:
 	var s: PackedFloat32Array = seg[id]

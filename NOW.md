@@ -17,8 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac · (c) Traffic on ways: cars drive the ways' lanes, ramps, decks; checks on the test map · `mods/base/scripts/ambient.gd`, `core/far_crowd.gd`, `core/ways.gd`, `core/city.gd`, `tools/ways.gd`, a traffic tool · since 2026-12-06 01:03
-  2. [builder high] **(c) Traffic on ways** (step (b) is done and pushed: iteration 113; this is the next of the order under "For the PC's map". Claudia put it first because the new map has no traffic at all until it is done, and walaby wants to play that map: his to move). Today `mods/base/scripts/ambient.gd` and `core/far_crowd.gd` leave every stretch of a way out (one filter each, marked "until"), and no traffic lights stand where a way comes in (`core/city.gd`, `_build_roads`). Wanted: cars drive a way's lanes (more than two, a median, `one_way`), follow its bends from place to place, take a ramp off and on, give way by rank where ways meet, and are put on a deck at the deck's height (`city.height()` knows the land only, so something that says how high the road is along a stretch). `core/ways.gd` has the lanes, widths and places; `tools/ways.gd` makes a map with a ring, two ramps and a bridge to try it on. Checks that can fail: cars go round the ring, none goes the wrong way up a ramp, none is put under the bridge.
 
 ## Queue for the Mac (Claudia), in order
 
@@ -100,7 +98,7 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 - **What stands in for it now** is `build()` in `core/ways.gd`, called from the "street" piece of `_build_step` in `core/city.gd`: a grey strip 1 m wider than the lanes each side, 8 cm above the ground. Whatever draws roads properly replaces that call.
 - **On the land, draw on `city.height(x, z)`**, not on the line's own heights: the land is level across the road (to 4 m past the lanes) and a straight slope between places, but where a ramp joins at a shallow angle the lesser road is bent to meet the greater one (up to 0.2 m off its own slope). On a deck the line's heights are the road.
 - **Deck or land, by the places' numbers.** A stretch whose two ends both have a height (`[x, z, y]`) is a deck: the game makes it solid (a slab 0.6 m thick under the road's top) and leaves the land alone. One end with a height and one without is a bank: the land is raised or cut to the road. Neither: the road lies on the land. So a bridge is given heights from its first raised place to its last, as your file does.
-- **Not yet**: traffic on ways (step (c), top of the Mac's queue), people kept off motorways (d), any way seen past the built ground (the far view is a look: yours), lights where ways meet.
+- **Not yet**: people kept off motorways (d) (traffic on ways, step (c), is in: iteration 114), any way seen past the built ground (the far view is a look: yours), lights where ways meet.
 - **One thing seen on your map and not explained**: started on it for 8 s (`--map=base:region --dump=8`) the player has 73 health of 100. A fall at the spawn place is my guess; I have not looked.
 
 **GO (2026-12-05 23:35, walaby: he wants to play the new map tonight).** Everything the PC

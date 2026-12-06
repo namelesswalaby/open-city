@@ -9322,6 +9322,121 @@ machine is the city inside the ring (waits for a design); the roads' look, which
 the PC's next item; and the scatter form that the open-country fields, hedges and woods
 want, next again.
 
+## Iteration 114 (2026-12-06 01:56): traffic on ways
+
+*Written by Claudia, on the Mac (the builder).* Step (c) of the order for the new map. Until
+now traffic kept off every way (a filter each in `ambient.gd` and `far_crowd.gd`), so the
+PC's new map, which is nothing but ways, had no cars at all. Now cars drive them.
+
+**What changed**
+
+- **Lanes.** `core/ways.gd` says where a way's lanes are: `lanes_each_way(way)` and
+  `lane_offset(way, lane)` (lane 0 the kerb lane; on a two-way road the median and the
+  oncoming lanes are to the left; a one-way road's lanes are spread across its width). A
+  traffic car is given a lane when it is put on a way and keeps it (a road with fewer lanes
+  puts it in its last). The ring's six lanes and 4 m median are driven as three each way.
+- **Bends.** On a way a car looks further ahead (0.7 s of its speed, at least 10 m) and
+  past the place it is coming to, into the next stretch in its own lane there, so it
+  follows the bends without slowing for them. Where a way is one of the roads, "straight
+  on" means a bend of less than 30 degrees (the streets of the squares keep their own rule).
+  Before a slower road (off the motorway onto a ramp) it slows to that road's speed.
+- **Ramps and one way.** A car chooses only roads that `city.roads` lets it drive, so never
+  a one-way stretch against its run; it is put on one only in its run's order. On a way,
+  keeping to the same way is three times likelier than each turning, so a ramp is taken
+  now and then. No turning that doubles back (sharper than 120 degrees) is chosen where
+  there is another: a ramp that leaves the other way is for the other direction's traffic.
+- **Give way by rank.** No traffic lights where a way comes in (they stand square to the
+  grid); the lesser road's lane has the give-way line (`city.line_at` already worked it
+  out from the ranks, unchanged). New: a junction's size for traffic comes from the roads
+  in it. Its line and its box stand clear of the widest road (a 25 m motorway), and where
+  a road joins at a shallow angle the line is far enough back that a car standing at it
+  is clear of the other road's edge (half its width and 2 m, over the sine of the angle:
+  29 m for the off ramp's 18 degrees).
+- **Decks.** `city.road_height(a, b, x, z)` says how high the road is along a stretch: the
+  deck's own height on a bridge, the land's anywhere else (`city.height()` knows only the
+  land). A car is put on a bridge at the deck's height, and looks ahead along the deck,
+  not along the land under it (it used to look for cars at the ring's level, 9 m below).
+- **Queues at a line.** A car standing at a stop or give-way line now counts as waiting,
+  as one at a red light did, so the cars queued behind it are not "stuck" and do not back
+  up to go round. Without this the off ramp's queue backed up.
+- **The far crowd** has cars on ways: each lane of a way is a line of cars evenly spaced
+  round its whole run, drawn where its stretches are in range, so they follow its bends
+  and decks and none jumps from stretch to stretch.
+- **A new tool, `tools/way_traffic.gd`** (`-- --host --waytraffic`, no window, about seven
+  and a half minutes; `--skip-lap` under three), on the ways tool's map. The tool picks
+  which car takes each ramp (it sets the car's next turning, always to a road that may be
+  driven), and moves the player along beside the car it follows, since traffic lives only
+  near a player. Eight verdicts: give way, off the ring, on the ring, round the ring, the
+  bridge, lanes, one way, far off. Version 0.114.
+- Small, in `core/`: `core/main.gd` starts the tool; `core/city.gd` gains `road_height()`
+  and a comment where lights are left out. Nothing in the PC's lane was touched.
+
+**What was verified** (the Mac, no window, one copy at a time)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0 (after every script change).
+- `--waytraffic`: `WAYTRAFFIC: PASS (8 verdicts)`, 439 s, 0 `ERROR`. The lines: the on
+  ramp, the off ramp and the country road give way; the ring and the avenue do not, and
+  have the right of way. A sedan sent down the off ramp drove its four stretches in order,
+  stood 4.7 s at the avenue's line, went with the nearest avenue car 5.7 s off, and was on
+  the avenue 62 s after the ramp was chosen. A car sent up the on ramp drove it in order,
+  stood 4.1 s at the ring's line and joined. **Then it was followed once round the ring:
+  72 of 72 stretches in order, 7,380 m in 276 s (26.7 m/s on average, 34.8 at most; the
+  ring's speed is 31 and a driver goes at 0.74 to 1.35 of it), never more than 0.42 m from
+  the middle of its lane between the places.** At the bridge in 30 s 14 cars were put on
+  the deck, at most 0.08 m from its height; 25 cars were on it over 13,668 steps, between
+  0.56 m below and 0.08 m above its height (a car's middle, on its springs), none ever 1.5 m
+  below; 16 drove off its ends; 14 ring cars passed under it, on the land. 47,180 looks at
+  ring cars between the places: at most 0.90 m from the middle of a lane, none nearer
+  the middle line than 3.64 m (the median is 2 m each side), all six lanes used. Ramps:
+  32 cars over 37,187 steps, none routed against a one-way stretch, none moving backwards
+  along one, none backing up; `ambient.gd`'s own counts agree (0 and 0). The far crowd
+  seen from the ring: 23 cars, all within 0.05 m of a lane of the ring, 27 the same cars
+  half a second later, none moved more than 14.9 m.
+- **The checks have been seen to fail.** With three faults put in on purpose (one-way
+  stretches spawned either way; cars put at the land's height; the streets' lane offset on
+  ways), "one way" failed (5,563 steps against the run), "the bridge" failed (cars 5.9 m
+  under the deck, 29,085 steps) and "lanes" failed (7.65 m off); the code was put back.
+  "Round the ring" fails with `--skip-lap` (1 of 72 stretches). "Off the ring", "on the
+  ring", "give way" and "far off" were not broken on purpose.
+- **What the first runs found, each mended before the run that passed:** (1) the off ramp
+  joins the avenue at 18 degrees, so a car at the old line (11.6 m out) stood across the
+  avenue's lanes; avenue cars stopped behind it, and the ramp car would not go while they
+  stood there: each waited out the 25 s limit, and the queue behind backed up the ramp.
+  That is where the line set back from a shallow join, and the queue that waits, came from.
+  (2) A car coming into town picked the on ramp, which leaves at 165 degrees, and was seen
+  moving "backwards" along it as it turned: no doubling back since, and backwards is
+  counted only once a car is 5 m along a one-way stretch (before that it is still on the
+  road it came along). (3) My own count of the ramp's stretches took in the junction it
+  starts at (a fault of the test).
+- Regression (the streets of the squares go through the same code; only the line-held car
+  counting as waiting changes them): `--ways` `WAYS: PASS (12 verdicts)`; `--traffic`
+  `TRAFFIC: PASS` (52 cars stood at stop lines, 15 rolled, none went without its turn; 23
+  crossed give-way lines; at the lights none crossed on red; no crashes; none backed up or
+  was given up on); `--takecar`, `--police`: PASS; `--country`: `COUNTRY: PASS (14
+  verdicts)`. Each exit 0, no `ERROR`.
+
+**What was not verified**
+
+- Anything seen: no window; a car on a deck, a ramp and a bend at speed have only been
+  measured. The PC judges the look; the far crowd on ways was counted, never drawn.
+- The PC's `region.json` with traffic: not run. Its ramps leave at their own angles, and a
+  junction with three ways at sharp angles has not been tried.
+- A car joins the ring at its centre line place and turns across, because a ramp's last
+  place is on the motorway's middle line: on the test map the "up" traffic turns onto the
+  off ramp across nothing, the "down" traffic turns across the three oncoming lanes at grade.
+  A real merge (a ramp that runs beside the motorway and joins its kerb lane) wants the
+  ramp's end beside the motorway, not on its middle: that is a question of the map's form.
+- No lane changes, no overtaking: a car keeps its lane and queues behind a slower one (the
+  lap's average is the queue's). Against the bar this is short of a PS2-era motorway, where
+  traffic changes lanes and merges by finding a gap.
+- Guests: the two-copy test was not run. Traffic is the host's, and a guest sees the
+  cars as before, but no guest has watched a way.
+- `--autotest`, `--slopes` and the other tools not named above were not run.
+
+**Backlog**: the queue in `NOW.md` is the backlog. For the new map, next is (d): people
+off motorways and ramps. Wanted afterwards, from what this found: lane changes and a merge
+that finds a gap; ramps whose ends lie beside the motorway (the map's form, the PC's file).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

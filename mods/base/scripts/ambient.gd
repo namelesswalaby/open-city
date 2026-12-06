@@ -16,6 +16,15 @@ extends Node
 ## Stealing a traffic car works: once a player is driving it, it stops being traffic.
 ## A car that cannot get past something backs up and goes round it; one that is stuck
 ## for good is quietly removed when no player is near.
+##
+## Ways (the roads of a map that lie anywhere: core/ways.gd) are driven too. A car keeps
+## to one of its lanes (lane 0 is the kerb lane; a way's lanes, median and one-way are in
+## its data), follows its bends from place to place without slowing for them, goes only
+## in the order of a one-way run's places, and takes a ramp off and on as it takes any
+## other turning. Where ways meet, the lesser road gives way (city.line_at says
+## "give_way") and its line stands clear of the wider road. On a bridge it is put on the
+## deck and looks along the deck: city.road_height() says how high the road is, where
+## city.height() knows only the land.
 
 const CORNER := 4.5             # metres per second through a junction
 const LINE_AT := 11.6           # a stop line is this far from the middle of its junction (painted by core/city.gd)
@@ -50,13 +59,15 @@ var stats := {"honks": 0, "walker_moved": 0.0, "car_moved": 0.0, "walkers_seen":
 	"stops": 0, "rolled": 0, "went_anyway": 0, "ran_line": 0, "past_line": 0.0, "drivers": {},
 	"gave_way": 0, "gave_way_stood": 0, "through": 0, "through_slowest": INF, "through_share": 0.0,
 	"lights_green": 0, "lights_amber": 0, "lights_red": 0, "red_stops": 0, "red_wait": 0.0, "red_longest": 0.0, "red_past": 0.0,
-	"across": 0, "across_waited": 0, "across_went_anyway": 0}
+	"across": 0, "across_waited": 0, "across_went_anyway": 0,
+	"way_cars_sent": 0, "deck_spawns": 0, "deck_spawn_off": 0.0, "wrong_way": 0, "against": 0, "under_deck": 0, "deck_low": INF}
 var _at_lights: Dictionary = {}  # cars (nodes) standing at a red light, or in the queue behind one: they are not stuck
 var _queues: Dictionary = {}    # junction -> the cars standing at its stop lines, first come first
 var _crossing: Dictionary = {}  # junction -> the car that has been let across and is still in it
 var _timer := 0.0
 var _warmup := 1.0
 var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
+var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines are, how near its middle a car counts as in it)
 
 
 func _ready() -> void:
@@ -181,20 +192,28 @@ func _keep_population(main: Node) -> void:
 	var want_cars := int(Rules.get_value("base:traffic", 0))
 	while cars.size() > want_cars:
 		cars.pop_back()["node"].queue_free()
-	var segments: Array = city.road_segments_near(anchors, CAR_FAR + city.cell_size * 0.5).filter(func(s): return not city.is_way(s[0], s[1]))      # (traffic keeps to the streets of the squares until it has learnt a way's lanes, one-ways and bends)
+	var segments: Array = city.road_segments_near(anchors, CAR_FAR + city.cell_size * 0.5)
 	var car_kinds := _ids("vehicle")
-	want_cars = mini(want_cars, int(segments.size() * city.cell_size / CAR_SPACING))
+	var room := 0.0                # metres of road nearby (a street of the squares is a square long; a stretch of a way is as long as it is)
+	for s: Array in segments:
+		room += city.corner_flat(s[0]).distance_to(city.corner_flat(s[1]))
+	want_cars = mini(want_cars, int(room / CAR_SPACING))
 	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
 	if cars.size() < want_cars and not segments.is_empty() and not car_kinds.is_empty():
 		for attempt in 30:
 			var seg: Array = segments.pick_random()
 			var a: Vector2i = seg[0]
 			var b: Vector2i = seg[1]
-			if randf() < 0.5:
+			if randf() < 0.5 and city.roads.get(b, []).has(a):      # (a one-way stretch is driven in the order of its run only)
 				a = seg[1]
 				b = seg[0]
+			var way = city.way_of(a, b)
+			var lane := 0
+			if way != null:
+				lane = randi() % city.ways.lanes_each_way(way)
 			var flat: Vector3 = (city.corner_pos(b) - city.corner_pos(a)) * Vector3(1, 0, 1)
-			var at: Vector3 = city.ground(Vector3(1, 0, 1) * city.corner_pos(a) + flat * randf_range(0.2, 0.8) + _right(flat.normalized()) * city.LANE) + Vector3.UP * 0.5
+			var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(a) + flat * randf_range(0.2, 0.8) + _right(flat.normalized()) * _lane_off(city, a, b, lane)
+			var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.5, spot.z)      # (on a bridge, on its deck: the land is far below)
 			var d := _nearest(at, anchors)
 			if d < CAR_NEAR or d > CAR_FAR or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
 				continue
@@ -219,7 +238,12 @@ func _keep_population(main: Node) -> void:
 				node.autopilot = true
 				node.linear_velocity = flat.normalized() * CAR_STARTS_AT
 				stats["cars_sent"] = int(stats.get("cars_sent", 0)) + 1
-				var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0}
+				var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": lane}
+				if way != null:
+					stats["way_cars_sent"] += 1
+					if city.ways.is_deck(a, b):
+						stats["deck_spawns"] += 1
+						stats["deck_spawn_off"] = maxf(stats["deck_spawn_off"], absf(at.y - city.road_height(a, b, at.x, at.z)))
 				car.merge(_new_driver(node))
 				cars.append(car)
 			break
@@ -308,12 +332,28 @@ func _drive(main: Node, delta: float) -> void:
 		var dir: Vector3 = span.normalized()
 		var done: float = ((v.global_position - from) * Vector3(1, 0, 1)).dot(dir)      # metres along this road
 		var dist: float = span.length() - done                                          # metres to the junction ahead
+		var way = city.way_of(c["a"], c["b"])       # null on a street of the squares
+		var on_way: bool = way != null
+		var sizes: Vector2 = _sizes(city, c["b"], c["a"])   # how far out the junction ahead has the line across this lane, and how near its middle is in it
+		var bx: float = sizes.y
 		c["dodge"] = maxf(0.0, c["dodge"] - delta)
-		var lane: float = city.LANE + (c["side"] * 3.4 if c["dodge"] > 0.0 else 0.0)
+		var aside: float = c["side"] * 3.4 if c["dodge"] > 0.0 else 0.0
+		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"]) + aside
 		var target: Vector3 = from + dir * clampf(done + 10.0, 7.0, span.length()) + _right(dir) * lane
+		if on_way:
+			# A way bends at its places and is driven fast: look further ahead, and past the
+			# place into the next stretch (in its own lane there), so the bend is followed.
+			var look := maxf(10.0, v.linear_velocity.length() * 0.7)
+			if done + look > span.length() and c["next"] != c["a"]:
+				var there: Vector3 = city.corner_pos(c["b"])
+				var onward_dir: Vector3 = ((city.corner_pos(c["next"]) - there) * Vector3(1, 0, 1)).normalized()
+				target = there + onward_dir * (done + look - span.length()) + _right(onward_dir) * (_lane_off(city, c["b"], c["next"], c["lane"]) + aside)
+			else:
+				target = from + dir * clampf(done + look, 7.0, span.length()) + _right(dir) * lane
+			_watch_way(city, c, v, way)
 		var local: Vector3 = v.global_transform.affine_inverse() * Vector3(target.x, v.global_position.y, target.z)
 		# Out of the junction it was let across: the next car may go.
-		if c["in"] != null and c["a"] == c["in"] and done > BOX + c["half"]:
+		if c["in"] != null and c["a"] == c["in"] and done > _sizes(city, c["in"]).y + c["half"]:
 			if _crossing.has(c["in"]) and is_same(_crossing[c["in"]], c):
 				_crossing.erase(c["in"])
 			c["in"] = null
@@ -341,14 +381,14 @@ func _drive(main: Node, delta: float) -> void:
 		# Not moving for a while: back up, then go round, one side and then the other.
 		# Behind another traffic car going the same way, it simply queues: only the car at
 		# the front of a queue tries to get round whatever is stopping it.
-		var thing: Object = _ahead(v, speed * c["gap"], city)
+		var thing: Object = _ahead(v, speed * c["gap"], city, c if on_way or city.is_way(c["b"], c["next"]) else {})
 		var queued: bool = thing != null and thing.get("autopilot") == true and not thing.wrecked and thing.global_basis.z.dot(v.global_basis.z) > 0.5
 		# How fast for this road, this driver and this car; slowing in good time for the junction.
 		var cruise: float = city.road_speed(c["a"], c["b"]) * c["speed"]
 		var corner: float = CORNER * c["corner"]
 		# Going straight on where it has the right of way (or the road simply carries on),
 		# a car keeps its speed. Otherwise it is down to cornering speed by the junction.
-		var straight: bool = c["next"] - c["b"] == c["b"] - c["a"]
+		var straight: bool = _straight_on(city, c["a"], c["b"], c["next"])
 		var kind: String = city.line_at(c["a"], c["b"])
 		if kind != "light" and (c["back"] > 0.0 or c["dodge"] > 0.0):
 			kind = ""                 # going round something, a car forgets its place at a line (but never a red light)
@@ -361,7 +401,7 @@ func _drive(main: Node, delta: float) -> void:
 		var shows := ""
 		if kind == "light":
 			shows = city.light_for(c["a"], c["b"])
-			var nose: float = dist - LINE_AT - c["half"]
+			var nose: float = dist - sizes.x - c["half"]
 			if c["line"] == "held":
 				c["held"] += delta
 				c["past"] = maxf(c["past"], -nose)
@@ -425,7 +465,12 @@ func _drive(main: Node, delta: float) -> void:
 		var lit_go: bool = kind == "light" and stop_for == INF and not hold
 		var through: bool = straight and (lit_go if kind == "light" else city.right_of_way(c["a"], c["b"]))
 		c["through"] = through
-		var want: float = cruise if through else minf(cruise, sqrt(corner * corner + 2.0 * SLOWING * maxf(0.0, dist - SLOW_FROM)))
+		var want: float = cruise if through else minf(cruise, sqrt(corner * corner + 2.0 * SLOWING * maxf(0.0, dist - SLOW_FROM - (bx - BOX))))
+		if on_way or city.is_way(c["b"], c["next"]):
+			# Off a motorway onto a ramp, or off a ramp onto a slower road: down to the next
+			# road's speed by the junction, as a driver slows for a sign.
+			var next_speed: float = city.road_speed(c["b"], c["next"]) * c["speed"]
+			want = minf(want, sqrt(next_speed * next_speed + 2.0 * SLOWING * maxf(0.0, dist - 6.0)))
 		if absf(angle) >= 0.3:
 			want = minf(want, corner)
 		if stop_for < INF and not c.get("stopping", false):
@@ -446,7 +491,7 @@ func _drive(main: Node, delta: float) -> void:
 		var rolls: bool = c["roll"] or kind == "give_way"
 		if lined and c["line"] != "go":
 			var j: Vector2i = c["b"]
-			var to_line: float = dist - LINE_AT - c["half"]        # from the car's nose to the line
+			var to_line: float = dist - sizes.x - c["half"]        # from the car's nose to the line
 			if c["line"] == "":
 				var creep: float = 2.5 if rolls else 0.0           # a driver who rolls arrives still moving
 				want = minf(want, sqrt(creep * creep + 2.0 * SLOWING * maxf(0.0, to_line - 0.5 - 0.08 * speed)))      # (a fast car plans a little short: brakes take a moment to bite)
@@ -465,7 +510,7 @@ func _drive(main: Node, delta: float) -> void:
 				if speed < 0.3:
 					c["stood"] = true
 				var queue: Array = _queues.get(j, [])
-				var turn: bool = (queue.is_empty() or is_same(queue[0], c)) and _junction_free(j, v, all_cars, city)
+				var turn: bool = (queue.is_empty() or is_same(queue[0], c)) and _junction_free(j, v, all_cars, city, sizes)
 				if (turn and c["held"] >= c["pause"]) or c["held"] > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT):
 					if not turn:
 						stats["went_anyway"] += 1
@@ -488,6 +533,8 @@ func _drive(main: Node, delta: float) -> void:
 					c["wait"] = 0.0
 				else:
 					hold = true
+					waiting = true
+					_at_lights[v] = true       # (standing at a line, as at a red light: the cars queued behind it are waiting, not stuck)
 		c["still"] = c["still"] + delta * (0.2 if queued else 1.0) if speed < 0.5 and c["back"] <= 0.0 and not hold and not waiting else 0.0
 		c["idle"] = c["idle"] + delta if speed < 0.5 and not hold and not waiting else 0.0
 		if c["idle"] > GIVE_UP_AFTER:
@@ -506,6 +553,9 @@ func _drive(main: Node, delta: float) -> void:
 			c["dodge"] = 6.0
 			c["side"] = -c["side"]
 			stats["went_round"] += 1
+			if on_way and way["one_way"]:
+				stats["ramp_backed"] = int(stats.get("ramp_backed", 0)) + 1      # (backing up a few metres on a one-way road is going round something, not going the wrong way)
+		c["since_back"] = 0.0 if c["back"] > 0.0 else float(c.get("since_back", 99.0)) + delta
 		if c["back"] > 0.0:
 			c["back"] -= delta
 			v.in_steer = 0.8 * c["side"]
@@ -525,27 +575,34 @@ func _drive(main: Node, delta: float) -> void:
 		var junction: Vector3 = city.corner_pos(c["b"])
 		var crossing := false
 		var patience := 4.0
-		if dist > 12.0 and dist < maxf(22.0, 13.0 + speed * 1.6) and not lined:
-			var my_way: Vector2i = c["b"] - c["a"]
-			var next_way: Vector2i = c["next"] - c["b"]
+		# (Where a way only bends or carries on there is nothing to cross.)
+		if dist > bx + 2.5 and dist < maxf(bx + 12.5, bx + 3.5 + speed * 1.6) and not lined and not (on_way and city.arms(c["b"]).size() <= 2):
+			var my_way := _heading(city, c["a"], c["b"])
+			var next_way := _heading(city, c["b"], c["next"])
 			var across: bool = not straight and my_way.x * next_way.y - my_way.y * next_way.x <= 0
 			var passing: Dictionary = {}          # traffic that is only going along this road
 			for o in cars:
 				if is_same(o, c):
 					continue
-				var way: Vector2i = o["b"] - o["a"]
+				var way_o := _heading(city, o["a"], o["b"])
 				var onward = o.get("next")
-				if (way == my_way or (way == -my_way and not across)) and (o["a"] == c["b"] or (o["b"] == c["b"] and onward != null and onward - o["b"] == way)):
+				var same: bool = way_o.dot(my_way) > 0.85
+				var oncoming: bool = way_o.dot(my_way) < -0.85
+				if (same or (oncoming and not across)) and (o["a"] == c["b"] or (o["b"] == c["b"] and onward != null and _straight_on(city, o["a"], o["b"], onward))):
 					passing[o["node"]] = true
-				elif across and way == -my_way and o["b"] == c["b"] and o["line"] != "held" and is_instance_valid(o["node"]):
+				elif on_way and o["a"] == c["b"] and o.get("came") == c["a"]:
+					passing[o["node"]] = true         # (it came along this road ahead of me and has gone on, whichever way: it is not across my way)
+				elif across and oncoming and o["b"] == c["b"] and o["line"] != "held" and is_instance_valid(o["node"]):
 					# Oncoming, not yet in the junction. One turning across my road the other way is no trouble.
-					var its_turn: Vector2i = (onward - o["b"]) if onward != null else way
-					var turns_across: bool = its_turn != way and way.x * its_turn.y - way.y * its_turn.x <= 0
+					var turns_across := false
+					if onward != null and not _straight_on(city, o["a"], o["b"], onward):
+						var its_turn := _heading(city, o["b"], onward)
+						turns_across = way_o.x * its_turn.y - way_o.y * its_turn.x <= 0
 					var pace: float = o["node"].linear_velocity.length()
-					if not turns_across and pace > 1.0 and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < BOX + pace * GAP:
+					if not turns_across and pace > 1.0 and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < bx + pace * GAP:
 						crossing = true
 			for other in all_cars:
-				if other != v and is_instance_valid(other) and not passing.has(other) and Vector2(other.global_position.x - junction.x, other.global_position.z - junction.z).length() < 9.5 and other.linear_velocity.length() > 0.5:
+				if other != v and is_instance_valid(other) and not passing.has(other) and Vector2(other.global_position.x - junction.x, other.global_position.z - junction.z).length() < bx and other.linear_velocity.length() > 0.5:
 					crossing = true
 			if across:
 				patience = ACROSS_LIMIT
@@ -564,8 +621,8 @@ func _drive(main: Node, delta: float) -> void:
 				stats["honks"] += 1
 			v.in_throttle = 0.0
 			v.in_brake = 1.0
-			if thing == null and dist > 13.5:       # nothing in the way yet: ease down to stop short of the junction, so nobody behind is caught out
-				v.in_brake = clampf((speed - sqrt(2.0 * 3.0 * (dist - 13.0)) + 0.3) * 0.8, 0.0, 1.0)
+			if thing == null and dist > bx + 4.0:   # nothing in the way yet: ease down to stop short of the junction, so nobody behind is caught out
+				v.in_brake = clampf((speed - sqrt(2.0 * 3.0 * (dist - bx - 3.5)) + 0.3) * 0.8, 0.0, 1.0)
 				# A red light as well: its line comes first. (Easing down to 13 m from the middle
 				# puts a long vehicle's nose a metre over the line, which is 11.6 m from it.)
 				if c["stopping"]:
@@ -617,16 +674,27 @@ func _new_driver(v: Node) -> Dictionary:
 
 ## Which road a car takes after the one it is on (from a into b): any way out of b but
 ## back the way it came, unless that is the only way. On a main road, carrying straight on
-## along it is likelier than turning off.
+## along it is likelier than turning off; on a way, keeping to the same way is (so a ramp
+## is taken now and then, not by every other car). `city.roads` lists only the roads that
+## may be driven out of b, so a one-way stretch is never chosen against its run.
 func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
-	var options: Array = city.roads.get(b, []).filter(func(n): return n != a and not city.is_way(b, n))
+	var options: Array = city.roads.get(b, []).filter(func(n): return n != a)
 	if options.is_empty():
 		return a
+	# Where a way is one of the roads, not a turning that doubles back (sharper than 120
+	# degrees: a ramp that leaves the other way is for the traffic going the other way).
+	var gentle: Array = options.filter(func(n): return not (city.is_way(a, b) or city.is_way(b, n)) or _heading(city, a, b).dot(_heading(city, b, n)) > -0.5)
+	if not gentle.is_empty():
+		options = gentle
 	var rank: int = city.road_rank(a, b)
+	var here = city.way_of(a, b)
 	var total := 0.0
 	var weights: Array = []
 	for n in options:
 		var w := STAY_ON if rank > 0 and n - b == b - a and city.road_rank(b, n) >= rank else 1.0
+		if here != null or city.is_way(b, n):
+			var there = city.way_of(b, n)
+			w = STAY_ON if here != null and there != null and int(there["index"]) == int(here["index"]) else 1.0
 		weights.append(w)
 		total += w
 	var roll := randf() * total
@@ -642,18 +710,19 @@ func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
 ## will not stop is a few seconds away: traffic on a road with no line of its own (or one
 ## standing at the junction's mouth, waiting to turn across the road), or a player's car
 ## heading in at speed.
-func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node) -> bool:
+func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes: Vector2) -> bool:
 	var mid: Vector3 = city.corner_pos(j)
+	var bx: float = sizes.y
 	if _crossing.has(j):
 		var other: Dictionary = _crossing[j]
 		var node = other["node"]
 		if is_instance_valid(node) and node != me and other["in"] == j and not node.wrecked and node.driver_id == 0 \
-				and Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z).length() < LINE_AT + 6.0:
+				and Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z).length() < sizes.x + 6.0:
 			return false
 		_crossing.erase(j)
 	for other in all_cars:
 		if other != me and is_instance_valid(other) and other.linear_velocity.length() > 0.5 \
-				and Vector2(other.global_position.x - mid.x, other.global_position.z - mid.z).length() < BOX:
+				and Vector2(other.global_position.x - mid.x, other.global_position.z - mid.z).length() < bx:
 			return false
 	for o in cars:                        # traffic coming in along a road with no line: it will not stop
 		var node = o["node"]
@@ -661,14 +730,14 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node) -> boo
 			continue
 		var pace: float = node.linear_velocity.length()
 		var off: float = Vector2(node.global_position.x - mid.x, node.global_position.z - mid.z).length()
-		if off < BOX + maxf(pace, 3.6) * GAP:      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
+		if off < bx + maxf(pace, 3.6) * GAP:      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
 			return false
 	for other in all_cars:                # a car somebody is driving, heading this way
 		if other == me or not is_instance_valid(other) or other.get("autopilot") == true:
 			continue
 		var going: Vector3 = other.linear_velocity * Vector3(1, 0, 1)
 		var to: Vector3 = (mid - other.global_position) * Vector3(1, 0, 1)
-		if going.length() > 3.0 and to.length() < BOX + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
+		if going.length() > 3.0 and to.length() < bx + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
 			return false
 	return true
 
@@ -676,6 +745,87 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node) -> boo
 ## The right-hand side of a direction of travel.
 func _right(dir: Vector3) -> Vector3:
 	return dir.cross(Vector3.UP)
+
+
+## Which way the road from junction a to junction b runs, on the flat (x east, y south), length 1.
+func _heading(city: Node, a: Vector2i, b: Vector2i) -> Vector2:
+	return (city.corner_flat(b) - city.corner_flat(a)).normalized()
+
+
+## Does a car going from a through b to n carry straight on? On the streets of the squares
+## only dead straight counts (they meet square); where a way is one of the two roads, a
+## bend of less than 30 degrees does (a way's places bend it by up to 20).
+func _straight_on(city: Node, a: Vector2i, b: Vector2i, n: Vector2i) -> bool:
+	if not city.is_way(a, b) and not city.is_way(b, n):
+		return n - b == b - a
+	return n != a and _heading(city, a, b).dot(_heading(city, b, n)) > 0.866
+
+
+## How far right of the middle of the road from a to b a car in lane `lane` drives: the
+## streets' one lane each way, or the lane of a way (core/ways.gd, lane_offset).
+func _lane_off(city: Node, a: Vector2i, b: Vector2i, lane: int) -> float:
+	var w = city.way_of(a, b)
+	return city.LANE if w == null else city.ways.lane_offset(w, lane)
+
+
+## A junction's size for traffic coming in from `from`: (how far from its middle the line
+## across that lane is, how near its middle a car counts as in it). The streets' own where
+## only streets meet. Where a way comes in, clear of the widest road (a motorway is 25 m
+## across); and where a road joins another at a shallow angle (a ramp, at 18 degrees), far
+## enough back that a car standing at the line is clear of the other road's edge, not
+## parked across its lanes.
+func _sizes(city: Node, j: Vector2i, from = null) -> Vector2:
+	var key := Vector4i(j.x, j.y, from.x, from.y) if from != null else Vector4i(j.x, j.y, 0, -1)
+	var got = _sizes_of.get(key)
+	if got == null:
+		var half: float = city.ways.half_width_at(j) if city.ways != null else 0.0
+		got = Vector2(LINE_AT, BOX) if half <= 0.0 else Vector2(maxf(LINE_AT, half + 2.5), maxf(BOX, half + 1.5))
+		if half > 0.0 and from != null and city.is_way(from, j):
+			var back := _heading(city, j, from)
+			for n: Vector2i in city.arms(j):
+				if n == from:
+					continue
+				var w = city.way_of(j, n)
+				var other_half: float = float(w["width"]) * 0.5 if w != null else city.ROAD_HALF
+				var sine := absf(back.x * _heading(city, j, n).y - back.y * _heading(city, j, n).x)
+				if back.dot(_heading(city, j, n)) > 0.0 and sine > 0.05:      # (a road on the same side as mine, at less than a right angle)
+					got.x = maxf(got.x, minf(60.0, (other_half + 2.0) / sine))
+		_sizes_of[key] = got
+	return got
+
+
+## How high the road is under a place a car is looking at: on the stretch it is on, or the
+## one it goes on to once past the junction. The land's height for a car on the streets.
+func _road_y(city: Node, c: Dictionary, p: Vector3) -> float:
+	if c.is_empty():
+		return city.height(p.x, p.z)
+	var a: Vector2i = c["a"]
+	var b: Vector2i = c["b"]
+	var fa: Vector2 = city.corner_flat(a)
+	var fb: Vector2 = city.corner_flat(b)
+	if (Vector2(p.x, p.z) - fa).dot(fb - fa) > (fb - fa).length_squared():
+		return city.road_height(b, c["next"], p.x, p.z)
+	return city.road_height(a, b, p.x, p.z)
+
+
+## What the tests ask of every car on a way, every step: that it is going the way its
+## stretch may be driven, not backwards along a one-way run, and on a deck, not under it.
+func _watch_way(city: Node, c: Dictionary, v: Node3D, way: Dictionary) -> void:
+	var a: Vector2i = c["a"]
+	var b: Vector2i = c["b"]
+	if not city.roads.get(a, []).has(b):
+		stats["wrong_way"] += 1
+		stats["wrong_way_what"] = "%s, from %s to %s" % [way["name"], a, b]
+	elif way["one_way"] and c["back"] <= 0.0 and float(c.get("since_back", 99.0)) > 1.5 and Vector2(v.linear_velocity.x, v.linear_velocity.z).dot(_heading(city, a, b)) < -2.0 \
+			and (Vector2(v.global_position.x, v.global_position.z) - city.corner_flat(a)).dot(_heading(city, a, b)) > 5.0:      # (past the junction it starts at: before it, a car turning on is still on the road it came along)
+		stats["against"] += 1
+		stats["against_what"] = "%s, from %s to %s at %.1f m/s" % [way["name"], a, b, v.linear_velocity.length()]
+	if city.ways.is_deck(a, b):
+		var low: float = v.global_position.y - city.road_height(a, b, v.global_position.x, v.global_position.z)
+		stats["deck_low"] = minf(stats["deck_low"], low)
+		if low < -1.5:
+			stats["under_deck"] += 1
+			stats["under_deck_what"] = "%s at %s, %.1f m below its deck" % [way["name"], v.global_position.round(), -low]
 
 
 func _nearest(at: Vector3, anchors: Array) -> float:
@@ -686,8 +836,9 @@ func _nearest(at: Vector3, anchors: Array) -> float:
 
 
 ## What is in the road just ahead of this car (null if nothing). The road itself
-## rising ahead at the foot of a hill does not count.
-func _ahead(v: Node3D, speed: float, city: Node) -> Object:
+## rising ahead at the foot of a hill does not count. `c`, the car's entry, is given on a
+## way: then the looks hug the road (a bridge's deck), not the land under it.
+func _ahead(v: Node3D, speed: float, city: Node, c: Dictionary = {}) -> Object:
 	# Look along the road, not along the car: at the top of a hill a car points at the sky,
 	# and at the start of a drop it looks clean over whatever is below. Two straight looks,
 	# each hugging the ground, follow a crest or a dip well enough.
@@ -695,10 +846,10 @@ func _ahead(v: Node3D, speed: float, city: Node) -> Object:
 	var reach := maxf(4.0, speed * 1.1)
 	var space := v.get_world_3d().direct_space_state
 	var from: Vector3 = v.global_position + forward * 2.4
-	from.y = city.height(from.x, from.z) + 0.7
+	from.y = _road_y(city, c, from) + 0.7
 	for part in 2:
 		var to: Vector3 = v.global_position + forward * (2.4 + reach * (part + 1) * 0.5)
-		to.y = city.height(to.x, to.z) + 0.7
+		to.y = _road_y(city, c, to) + 0.7
 		var q := PhysicsRayQueryParameters3D.create(from, to)
 		q.exclude = [v.get_rid()]
 		var hit: Dictionary = space.intersect_ray(q)

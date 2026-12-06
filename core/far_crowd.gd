@@ -67,6 +67,7 @@ var _people: MultiMesh
 var _cars: MultiMesh
 var _walkers: Array = []         # everybody on a ring of pavement in range: [key, slot, points, where they start, metres a second (signed), how far in from the line, how tall, shirt]
 var _lanes: Array = []           # each side of each stretch of road in range: [line and way, low end along the line, points, the lane's offset, way, speed, where car 0 starts]
+var _way_lanes: Array = []       # each lane of each way, for each run of its stretches in range: [line, from (metres along the run), how far, which way, the lane's offset, 1 or -1, speed, where car 0 starts]
 var _rings := 0
 var _roads := 0
 var _mats: Array = []            # the people's material and the cars'
@@ -157,6 +158,7 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 	_car_fill = clampf(want_cars / NEAR_SEGMENTS * 0.5 * CAR_SLOT / city.cell_size, 0.0, 1.0) * share
 	_walkers.clear()
 	_lanes.clear()
+	_way_lanes.clear()
 	_rings = 0
 	_roads = 0
 	if not _on:
@@ -184,9 +186,15 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 							(_h(key, slot, 5) - 0.5) * 1.6, 0.92 + 0.16 * _h(key, slot, 6), _shirt(_h(key, slot, 7), _h(key, slot, 8), _h(key, slot, 9))])
 	if _car_fill > 0.0:
 		var far := minf(CAR_TO, float(city.shell_within))
+		var way_near: Dictionary = {}    # way -> its stretches in range, by their place in its run
 		for seg in city.road_segments_near([eye], far + size * 0.5):
 			if city.is_way(seg[0], seg[1]):
-				continue             # (no traffic on a way yet: see ambient.gd)
+				var id: int = city.ways.edges[city._road_key(seg[0], seg[1])]
+				var w: int = city.ways.seg_way[id]
+				if not way_near.has(w):
+					way_near[w] = []
+				way_near[w].append(city.ways.seg_at[id])
+				continue             # (a way's cars run its whole length, not one stretch: below)
 			var a: Vector2i = seg[0]
 			var b: Vector2i = seg[1]
 			if b < a:
@@ -201,8 +209,46 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 			var lane: float = city.LANE
 			for way: int in [1, -1]:
 				_lanes.append([line * 2 + (1 if way > 0 else 0), low, shape, along.cross(Vector3.UP) * (lane * way), way, 8.0 + 4.0 * _h(line, way, 11), _h(line, way, 12) * CAR_SLOT])
+		# A way: each of its lanes is a line of cars along the whole run, round and round,
+		# drawn where its stretches are in range. (They follow its bends and its decks.)
+		for w: int in way_near:
+			var def: Dictionary = city.ways.list[w]
+			var shape: Array = _way_shape(w)
+			var whole: float = shape[1][shape[1].size() - 1]
+			var spans: Array = []            # the stretches in range, as [from, to] metres along the run, next ones joined
+			way_near[w].sort()
+			for n: int in way_near[w]:
+				var s0: float = shape[1][n]
+				var s1: float = shape[1][n + 1]
+				if not spans.is_empty() and absf(spans[-1][1] - s0) < 0.01:
+					spans[-1][1] = s1
+				else:
+					spans.append([s0, s1])
+			_roads += way_near[w].size()
+			var each: int = city.ways.lanes_each_way(def)
+			for way: int in ([1] if def["one_way"] else [1, -1]):
+				for n in each:
+					var mine := -1 - (w * 64 + n * 2 + (1 if way > 0 else 0))      # (below zero: never the same as a street's line)
+					var offset: float = city.ways.lane_offset(def, n)
+					for span: Array in spans:
+						_way_lanes.append([mine, span[0], span[1] - span[0], w, offset * way, way, float(def["speed"]) * (0.8 + 0.25 * _h(mine, w, 11)), _h(mine, w, 12) * whole])
 	stats["rings"] = _rings
 	stats["roads"] = _roads
+
+
+## A way's run as [its places with the road's height, metres along the run to each].
+func _way_shape(w: int) -> Array:
+	var key := Vector3i(w, -1048576, 3)
+	if _shapes.has(key):
+		return _shapes[key]
+	var pts := PackedVector3Array()
+	var along := PackedFloat32Array()
+	for k: Vector2i in city.ways.list[w]["keys"]:
+		var p: Vector3 = city.corner_pos(k)
+		along.append(0.0 if pts.is_empty() else along[along.size() - 1] + Vector2(p.x - pts[pts.size() - 1].x, p.z - pts[pts.size() - 1].z).length())
+		pts.append(p)
+	_shapes[key] = [pts, along]
+	return _shapes[key]
 
 
 ## A block's ring of pavement as points on the ground, WALK_STEP apart, closed.
@@ -312,6 +358,47 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				_cars.set_instance_custom_data(cars, paint)
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, number - 1, p.x, p.z])
+			cars += 1
+	# On ways: a lane of a way has round(length / CAR_SLOT) places for a car, evenly spaced,
+	# going round its run; car n is always car n, so nobody jumps as the clock goes on.
+	for l: Array in _way_lanes:
+		var mine: int = l[0]
+		var low: float = l[1]
+		var span: float = l[2]
+		var shape: Array = _way_shape(l[3])
+		var pts: PackedVector3Array = shape[0]
+		var along: PackedFloat32Array = shape[1]
+		var whole: float = along[along.size() - 1]
+		var places := maxi(1, roundi(whole / CAR_SLOT))
+		var spacing := whole / places
+		var way: int = l[5]
+		var speed: float = l[6]
+		var base := fposmod(l[7] + way * speed * t, whole)
+		var number := ceili((low - base) / spacing)
+		while base + number * spacing < low + span:
+			var at := base + number * spacing
+			var who := posmod(number, places)
+			number += 1
+			if _h(mine, who, 13) >= _car_fill:
+				continue
+			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
+			var u := clampf((at - along[i]) / maxf(along[i + 1] - along[i], 0.001), 0.0, 1.0)
+			var run_dir := ((pts[i + 1] - pts[i]) * Vector3(1, 0, 1)).normalized()
+			var p := pts[i].lerp(pts[i + 1], u) + run_dir.cross(Vector3.UP) * float(l[4])
+			if _flat2(p, eye) > to2 or _too_near(p, anchors, from2):
+				continue
+			if cars >= most:
+				break
+			if draw:
+				var dir := run_dir * float(way)
+				var long := 0.9 + 0.3 * _h(mine, who, 14)
+				var high := 0.95 + 0.4 * _h(mine, who, 15) * _h(mine, who, 15)
+				var paint := _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18))
+				paint.a = speed / long
+				_cars.set_instance_transform(cars, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, high, long)), p))
+				_cars.set_instance_custom_data(cars, paint)
+			elif into.size() < 4000:
+				into.append("c %d %d %.1f %.1f" % [mine, who, p.x, p.z])
 			cars += 1
 	return cars
 
