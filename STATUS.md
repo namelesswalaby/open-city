@@ -1,4 +1,4 @@
-Written 2026-12-06 12:29 by `tools/manage.py` from `origin/main` (2d255b6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:30 by `tools/manage.py` from `origin/main` (9ae5b84), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,12 +7,12 @@ Written 2026-12-06 12:29 by `tools/manage.py` from `origin/main` (2d255b6), the 
 - **Mac 5**: item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) (since 11:57)
 - **Mac 4**: item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board,  (since 12:01)
 - **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
+- **Mac 2**: item 24: one radio station, stories between the songs, the daily look (since 12:29)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 153 (2026-12-06 12: 22): the junction cut: no kerb, pavement or line in an (since 12:27)
-- **Mac 2**: Bea (builder: opus, medium) on 24. [bea] (alongside) One radio station: stories between the songs (walaby, 2026-12-06: "maybe a col (since 12:29)
 - **PC heartbeat** 12:15: running Bea (builder: opus, medium) on item 14 ([bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09) since 11:54, 20 of 90 min
 - **PC 2 heartbeat** 12:19: idle: nothing queued since 11:28
 
-**Next for the Mac:** [vera] Check Iteration 153 (2026-12-06 12: 22): the junction cut: no kerb, pavem · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12- · [bea high] Traffic through a six-arm corner (Iteration 148's backlog, and Vera's
+**Next for the Mac:** [vera] Check Iteration 154 (2026-12-06 12: 23): damage by weapon: a pistol goes  · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12- · [bea high] Traffic through a six-arm corner (Iteration 148's backlog, and Vera's
 
 **Next for the PC:** [bea] The city QC in pictures, judged on the PC (walaby, 2026-12-06 09:22: "Many · [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid
 
@@ -25,6 +25,7 @@ Written 2026-12-06 12:29 by `tools/manage.py` from `origin/main` (2d255b6), the 
 - Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a  · since 11:57
 - Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help  · since 12:01
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
+- Mac 2 · item 24: one radio station, stories between the songs, the daily look · since 12:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -171,8 +172,10 @@ Written 2026-12-06 12:29 by `tools/manage.py` from `origin/main` (2d255b6), the 
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
 - Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
+- Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
+- Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
 - Windows 30 (2026-12-06 07: Windows 14 left it: "a bridge over the river to join the mill town more properly is for a later round".
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
