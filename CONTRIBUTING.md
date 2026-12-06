@@ -147,8 +147,13 @@ Something that must stand at a height of its own, not on the land (a dam meeting
 water over a bed of any depth), goes under a Node3D with `core/blocks/stand_at.gd` (its
 `height` above the sea); `mods/base/blocks/mill_falls.tscn` stands the falls set on the Wend
 that way, on the square `tools/make_region.py` lists under `HAND_CELLS`.
+Banks finer than the map's 100 m corners (a creek's steep sides, a bridge's approach, a
+wheel pit left open) go under a Node3D with `core/blocks/banks.gd`: toe lines, a top,
+ramps and cuts as numbers in the inspector, drawn and made solid when the scene loads; the
+mill falls block has one beside its set.
 `-- --host --millplace --map=base:region` checks it where the city put it (`MILLPLACE: PASS`,
-10 verdicts, under a minute; `--millplace-off` must FAIL).
+19 verdicts, under a minute; `--millplace-off` and `--millplace-nobanks` must FAIL; with a
+window, `--millplace-shots` adds nine pictures in `.test/millplace_shots/`).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.

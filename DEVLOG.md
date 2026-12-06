@@ -23667,6 +23667,94 @@ from such runs.
 New: the trunks' solids as one shape a square (0.73 ms from the file); the slots' shared kept-city
 folder (a check of the kept city run beside another slot should have its own `--bake-dir`).
 
+## Windows 74 (2026-12-06 17:53): the mill village, step 4: banks that meet the falls set
+
+*Written by Claude, on the PC (PC 2, Bea).* The PC's queue, item 35, continued (walaby, 2026-12-06
+14:56: "something like bridgeton or mansfield in Indiana with an operating grist mill and waterfall
+and whatnot"). Windows 73 found that the Wend at the mill is a trough 150 m wide in the ground, so
+the dam stood across open water, the mill in 2 m of it and the bridge's approaches over it, and
+asked the Mac for banks finer than the map's corners. No answer has come, so this is the default
+that ask named: stand-in banks in the block scene. They also tell the story the place needs: a
+dam is built where a river narrows, and here the wide river narrows to the 60 m creek at the mill.
+
+### What changed
+
+- **`core/blocks/banks.gd`** (new; `core/` is the Mac's lane, but this is a block piece beside
+  Windows 73's `stand_at.gd`, used only by the mill falls block): banks either side of a creek,
+  drawn as one solid ground mesh from numbers in the inspector (`@tool`, so the editor draws them
+  too): each side's toe line, a level top, a stone face 3 m across at the water, a shoulder 40 m
+  wide, then a fall to sink under the land at the edges; past the run's ends they taper 40 m down
+  under the river bed, so they meet the wide river as points running into the water. Ramps
+  (`rises`: a rectangle whose top runs from one height to another along x, with short sides) and
+  cuts (`cuts`: ground held at or below a floor) on top. Grass on the top, mud low by the water,
+  stone where it is steep; the land's ground colour. A grid of 2.5 m.
+- **`mods/base/blocks/mill_falls.tscn`**: a `Banks` node beside the set, in the set's frame. The
+  toes hold the pool (x -33 and 48.5 above the dam) and the creek below it (-33 to 44); the top is
+  the mill's street (4.3 over the set's zero, 4.0 above the sea) from x 125 m out each side, and
+  from z -125 (the pool's head) to 45 m below the dam. The bridge's approaches come down as ramps
+  from the deck (6.5) at the abutments' ends to the street 26 m on. Cuts leave the wheel pit and
+  tailrace below the water (-1.0) and the race its channel (2.0).
+- **`tools/mill_place.gd`**: nine more verdicts, on rays cast straight down onto whatever the city
+  made solid there (below), `--millplace-nobanks` to take the banks away, and `--millplace-shots`
+  (with a window) for nine pictures in `.test/millplace_shots/`.
+- `CONTRIBUTING.md`: the banks node and the new switches.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (run twice, the second after
+  the last script change).
+- **`--millplace --map=base:region`: `MILLPLACE: PASS`, 19 verdicts** (Windows 73's ten and nine
+  new), and 28 with the nine pictures in a window. The new ones: the banks are drawn and solid;
+  "the dam's ends are tied into banks: west of the crest the ground stands 5.37 and 3.88, east of
+  the pool 5.40 (the crest 2.70)"; the mill's street is ground at 4.52 (4.30); "the bridge's
+  approaches run on as ground: 6.42 west, 6.42 east at their ends (the deck 6.50), down to 4.34 and
+  4.34 26 m on"; "the street along the mill's front is level: 4.30, 4.30, 4.30"; the pool is held
+  (the banks beside it 4.30 at four points, the pool 2.62); "the water stays open: the creek 25 m
+  below the dam -3.70, the pool's middle -3.63, the tailrace -1.59, the wheel pit -1.00"; the race's
+  channel 2.00 (its bottom 2.20); past their ends the banks stand 0.8 to 5.8 m under the land.
+- **It fails when it should**: `--millplace-nobanks` fails six (`MILLPLACE: FAIL (6)`: the dam's
+  ends at -3.16, -2.99, -0.28; the street at -0.17; the approaches at -3.21 and -0.76; the front
+  not level, 0.07 to -0.52; the pool beside open water at -3.65 to -0.88; the banks missing). The
+  first run failed three of my own numbers, each found from the rays' colliders
+  (`--millplace-why` prints them): the approaches' side slopes ran over the mill's street (5.46),
+  the race's channel was narrower than the grid (2.49), and a sign on the next square stood under
+  the "sunk past the ends" ray (that verdict now reads the banks' own shape). The pictures then
+  found a fourth, the ground rising under the mill's porch, from the same spill; the verdict "the
+  street along the mill's front is level" was added for it, and by the old numbers it reads 5.5 at
+  one end and 4.3 at the other (worked out, not run).
+- **Judged in a window**, the game's own light (slot 1 had no window open): four pictures in
+  `docs/pictures/windows74/`. From above, the wide river narrows to the creek between two green
+  banks at the dam, the bridge's ends on them and the mill on the east bank; downstream, the banks
+  run into the water as two points; the bridge from the west bank, its approach on the bank; the
+  mill's porch on level ground. The banks' green first came out far paler than the land's (the
+  colours were read as linear); fixed (`vertex_color_is_srgb`) before these pictures.
+
+### What was not verified, and what is not done
+
+- **The game's own idea of the ground there is still the trough.** `city.height()` (what people,
+  traffic, dropped things and the map read) does not know the banks: something placed on the bank
+  by height would be put 4 to 8 m under it. Nothing is placed there today (the square has no
+  streets, people or scatter), but the village will be. The way to make the land itself take them
+  is still the Mac's ask under "Back to Claudia" (Windows 73); until then the village's pieces stand
+  under `stand_at.gd` at the street's height, as the set does.
+- The banks' top is flat: plain, not yet a creek's bank (no ledges, boulders or trees).
+- The pool's head (z -125) still steps 2.3 m down to the river with no weir: it was a stand-in
+  before and still is.
+- The cuts' checks (tailrace, wheel pit, race) were not shown to fail by removing a cut.
+- A guest: not run (the two-copy test). The banks are made from the scene when the square is
+  built, the same on every machine, and nothing about them is sent.
+- Streaming: the banks reach 125 m out and 85 m below the dam, past their square, and are put
+  away with it; not measured.
+- Not run: `--mill` (the set is unchanged) and the sweep's list.
+
+### Backlog
+
+The rest of item 35: the village round the mill (frame houses, a store, a church, a green, on the
+east bank's street, standing at the street's height), with the town's centre moved to the mill's
+bank (it is at (-6250, -6850), about 240 m north-east of the set); trees and reeds on the banks;
+ledges and boulders below the falls; the rest of the item's pictures (the wheel close, the stones
+inside).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

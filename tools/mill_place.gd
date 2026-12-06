@@ -14,7 +14,12 @@ extends Node
 ##     river's edges;
 ##   - the river is still there under it: the ground at the dam's foot and 25 m downstream
 ##     lies under the water, and the water there is the river's own level (one can swim);
-##   - the wheel turns where it stands.
+##   - the wheel turns where it stands;
+##   - the banks (Windows 74, core/blocks/banks.gd) are solid where the set needs ground (the
+##     dam's ends, the mill's street, level along its front, the bridge's approaches coming
+##     down to the street, beside the pool) and leave the water open (the creek, the pool,
+##     the tailrace, the wheel pit, the race's channel), and sink under the land past their
+##     ends. --millplace-nobanks takes them away, to see those checks fail.
 ## Then prints, as numbers for the DEVLOG, how the banks meet the set: the land at the crest's
 ## two ends, at the mill's street and at the bridge's two approaches.
 ## Ends with MILLPLACE: PASS or FAIL. --millplace-off stands the set 3 m too high and turned a
@@ -33,6 +38,7 @@ var failed := 0
 func run(m: Node) -> void:
 	main = m
 	var off := "--millplace-off" in OS.get_cmdline_user_args()
+	var nobanks := "--millplace-nobanks" in OS.get_cmdline_user_args()
 	while not main.in_game:
 		await get_tree().physics_frame
 	var city = main.city
@@ -118,6 +124,8 @@ func run(m: Node) -> void:
 	else:
 		_say(false, "the wheel is in the placed set")
 
+	await _banks(set_node, nobanks)
+
 	# The banks, as numbers.
 	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
 	var bridge: Node3D = set_node.find_child("Bridge", true, false) as Node3D
@@ -141,7 +149,105 @@ func run(m: Node) -> void:
 			line.append("%.1f" % city.height(p.x, p.z))
 		print("MILLPLACE across the river %s, every 10 m from -120 to +120 along the set's x: %s" % ["at the set" if back == 0.0 else "300 m upstream", " ".join(line)])
 	print("MILLPLACE set at (%.1f, %.2f, %.1f), heading %.1f degrees" % [zero.x, zero.y, zero.z, rad_to_deg(atan2(along.x, along.z))])
+	if "--millplace-shots" in OS.get_cmdline_user_args():
+		await _shots(set_node)
 	_end()
+
+
+## With a window (add --millplace-shots, no --headless): pictures of the placed set on its
+## banks, in the game's own light, saved in .test/millplace_shots/. Viewpoints in the set's
+## frame, most as tools/mill.gd's on its plain stand-in banks, so the two can be compared.
+func _shots(set_node: Node3D) -> void:
+	for c in main.find_children("*", "CanvasLayer", true, false):
+		(c as CanvasLayer).visible = false
+	var cam := Camera3D.new()
+	cam.fov = 60.0
+	cam.far = 4000.0
+	set_node.add_child(cam)
+	cam.current = true
+	var mill_place := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(56, 4.3, 4.5))
+	var views := [
+		["mill_dam_and_bridge", Vector3(26, 1.7, 42.5), Vector3(52, 5.5, 4.5)],
+		["bridge_and_falls_from_downstream", Vector3(-8, 1.6, 52.5), Vector3(4, 4.5, -9.5)],
+		["bridge_from_the_west_bank", Vector3(-51, 6.2, 20.5), Vector3(4, 6.5, -9.5)],
+		["pool_and_crest_from_upstream", Vector3(-28, 5.0, -45), Vector3(10, 2.6, -2)],
+		["mill_front_and_street", mill_place * Vector3(-1, 1.6, 14), mill_place * Vector3(0, 4.5, 5.5)],
+		["race_to_the_wheel", Vector3(42, 6.5, 22), Vector3(51, 2.6, 11)],
+		["banks_from_above", Vector3(-110, 45, 95), Vector3(10, 2, -20)],
+		["banks_end_downstream", Vector3(10, 14, 150), Vector3(5, 2, 0)],
+		["banks_end_upstream", Vector3(-20, 16, -230), Vector3(5, 2, -60)],
+	]
+	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
+	DirAccess.make_dir_recursive_absolute(dir)
+	for v in views:
+		cam.look_at_from_position(set_node.to_global(v[1]), set_node.to_global(v[2]), Vector3.UP)
+		for i in 30:
+			await get_tree().process_frame
+		var image := get_viewport().get_texture().get_image()
+		var ok := image != null and image.save_png(dir + "/" + v[0] + ".png") == OK
+		_say(ok, "picture %s saved in .test/millplace_shots/" % v[0])
+
+
+## The banks (Windows 74, core/blocks/banks.gd under the set's node): solid ground, found by
+## a ray straight down, where the set needs it, and none where the water must stay open.
+## Points are in the set's own frame (x across, z downstream, y up from the creek bed at the
+## crest's foot); heights compared there too.
+func _banks(set_node: Node3D, nobanks: bool) -> void:
+	var banks = set_node.get_node_or_null("Banks")
+	_say(banks != null and banks.get_node_or_null("BanksBody") != null, "the banks are drawn and solid under the set's node")
+	if nobanks and banks != null:
+		banks.get_node("BanksBody").free()
+		banks.get_node("BanksMesh").free()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var space := set_node.get_world_3d().direct_space_state
+	var ground := func(x: float, z: float) -> float:
+		var top := set_node.to_global(Vector3(x, 40.0, z))
+		var q := PhysicsRayQueryParameters3D.create(top, set_node.to_global(Vector3(x, -20.0, z)))
+		var hit := space.intersect_ray(q)
+		var land: float = main.city.height(top.x, top.z) - set_node.global_position.y
+		if hit.is_empty():
+			return land
+		var y: float = set_node.to_local(hit["position"]).y
+		if "--millplace-why" in OS.get_cmdline_user_args():
+			print("MILLPLACE ray (%.1f, %.1f): hit %.2f on %s, land %.2f" % [x, z, y, hit["collider"].get_path() if hit["collider"] else "?", land])
+		return maxf(land, y)
+	var pool := 2.62
+	var water := TAIL
+	var w := [ground.call(-36.5, 0.0), ground.call(-36.5, 8.0)]
+	var e: float = ground.call(53.0, -20.0)
+	_say(minf(w[0], w[1]) >= CREST - 0.05 and e >= CREST - 0.05,
+		"the dam's ends are tied into banks: west of the crest the ground stands %.2f and %.2f, east of the pool %.2f (the crest %.2f)" % [w[0], w[1], e, CREST])
+	var street: float = ground.call(67.0, 4.5)
+	_say(absf(street - 4.3) < 0.4, "the mill's street (12 m out from its front) is ground at %.2f (the street 4.30)" % street)
+	# The bridge's approaches end at x -40 and 48 (art/covered_bridge.py, REACH, about the
+	# bridge's middle at x 4): the ground goes on from there at the deck's height and comes
+	# down to the street's 26 m on, not as a step.
+	var ap := [ground.call(-41.0, -9.5), ground.call(49.0, -9.5)]
+	var down := [ground.call(-66.0, -9.5), ground.call(74.0, -9.5)]
+	_say(absf(ap[0] - 6.5) < 0.3 and absf(ap[1] - 6.5) < 0.3 and absf(down[0] - 4.3) < 0.3 and absf(down[1] - 4.3) < 0.3,
+		"the bridge's approaches run on as ground: %.2f west, %.2f east at their ends (the deck 6.50), down to %.2f and %.2f 26 m on (the street 4.30)" % [ap[0], ap[1], down[0], down[1]])
+	var porch := [ground.call(66.0, -1.5), ground.call(66.0, 4.5), ground.call(66.0, 10.5)]
+	_say(porch.max() - porch.min() < 0.3, "the street along the mill's front is level: %s" % ", ".join(porch.map(func(v): return "%.2f" % v)))
+	var held := [ground.call(-40.0, -60.0), ground.call(55.0, -60.0), ground.call(-40.0, -115.0), ground.call(55.0, -115.0)]
+	_say(held.min() > pool + 0.3, "the pool is held: the banks beside it stand %s (the pool %.2f)" % [", ".join(held.map(func(v): return "%.2f" % v)), pool])
+	var open := [ground.call(0.0, 25.0), ground.call(0.0, -60.0), ground.call(46.0, 14.5), ground.call(53.5, 15.5)]
+	_say(open[0] < water and open[1] < pool and open[2] < water and open[3] < water,
+		"the water stays open: the creek 25 m below the dam %.2f, the pool's middle %.2f, the tailrace %.2f, the wheel pit %.2f (water %.2f below the dam, %.2f above)" % [open[0], open[1], open[2], open[3], water, pool])
+	var race: float = ground.call(46.8, 6.0)
+	_say(race <= 2.25, "the race runs in its channel: the ground under it %.2f (its bottom 2.20)" % race)
+	# Past the run's ends the banks must sink under the land (measured on the banks' own
+	# shape: other squares' things stand there too).
+	var low := []
+	var sunk := banks != null and not nobanks
+	for z in [-170.0, 90.0]:
+		for x in [-60.0, 70.0]:
+			if sunk:
+				var at := set_node.to_global(Vector3(x, 0.0, z))
+				var over: float = banks.height_at(x, z) - (main.city.height(at.x, at.z) - set_node.global_position.y)
+				low.append(over)
+				sunk = sunk and over <= 0.0
+	_say(sunk, "past their ends the banks are sunk under the land: they stand %s m over it" % ", ".join(low.map(func(v): return "%.2f" % v)))
 
 
 func _off_line(run: Array, p: Vector3) -> float:
