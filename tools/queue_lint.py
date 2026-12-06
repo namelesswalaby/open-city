@@ -18,6 +18,17 @@ def sections(text):
             out[cur].append(line)
     return out
 
+def takers(line):
+    """The Mac slots whose watcher would take this queue line, read as tools/watch.sh's TOP line reads it
+    (anywhere in the line): slot 1 a line with neither (alongside) nor any (slot N); slot 2 (alongside); N (slot N)."""
+    out = set()
+    if "(alongside)" in line:
+        out.add(2)
+    out |= {int(k) for k in re.findall(r"\(slot (\d+)\)", line) if int(k) >= 3}
+    if "(alongside)" not in line and not re.search(r"\(slot \d+\)", line):
+        out.add(1)
+    return out
+
 def lint(text, slots=6, expect=()):
     bad, warn = [], []
     secs = sections(text)

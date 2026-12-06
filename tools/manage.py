@@ -21,12 +21,16 @@ Report-only: it never reorders, edits, deletes or retries a queue item, never to
 CLAUDE.md, roles.json or another machine's claim. Its moves are the [vera] line above, the day's radio look,
 and one [bea] line for a check the sweep (tools/sweep.py) saw go red twice, once a check.
 The plan's figures (reset, reserve, the guessed rate) are in tools/roles.json, "budget".
+It also measures its own process (item 57): tools/queue_lint.py's faults under "Needs Claudia", and a "Process"
+section (each Mac slot's idle minutes with an item it may take, items left next for a free slot, sessions with no
+landed entry, cost per landed item), measured to the newest commit so it does not change with the clock.
 The Mac is the only writer of STATUS.md (tools/watch.sh, slot 1); the PC only reads it."""
 import csv, datetime as dt, hashlib, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import watch_role  # noqa: E402  (roles, names, the ! tag)
+import queue_lint  # noqa: E402  (the queue's rules, and which slot takes a line)
 
 CFG = watch_role.CFG
 BUDGET = CFG.get("budget", {})
@@ -153,6 +157,26 @@ class Git:
         if (h, path) not in self._text:
             self._text[(h, path)] = sh("git", "show", h + ":" + path)
         return self._text[(h, path)]
+
+    def prefetch(self, hashes, path="NOW.md"):
+        """Read many versions of a file in one git process (the Process section reads every NOW.md of the day)."""
+        want = [h for h in dict.fromkeys(hashes) if (h, path) not in self._text]
+        if not want:
+            return
+        r = subprocess.run(["git", "cat-file", "--batch"], input="".join("%s:%s\n" % (h, path) for h in want).encode(), capture_output=True)
+        data, pos = r.stdout, 0
+        for h in want:
+            nl = data.find(b"\n", pos)
+            if nl < 0:
+                break
+            head = data[pos:nl].split()
+            if len(head) < 3 or head[1] == b"missing":
+                self._text[(h, path)] = ""
+                pos = nl + 1
+                continue
+            size = int(head[2])
+            self._text[(h, path)] = data[nl + 1: nl + 1 + size].decode("utf-8", "replace")
+            pos = nl + 1 + size + 1
 
     def now_at(self, t):
         best = None
@@ -1107,6 +1131,8 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     sw, sw_run = sweep_latest()
     L += [sweep_line(sw, sw_run), ""]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
+    running_slots = [int(n[3:] or 1) for n, s in watchers() if n.startswith("mac") and s.startswith("running")]
+    L += ["## Needs Claudia", ""] + (lint_lines(now_text, max(running_slots or [6])) or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
     L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
     L += ["- **FLAG** " + x[2] for x in flags] + [""]
@@ -1134,6 +1160,11 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
             label, x["week"], x["last_reading"] or "none", x["share"], x["days"], b["reserve"], x["spent"], x["usd_today"], x["rate"], x["source"]))
     L.append("- Resets %s. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go." % b["reset"])
     L += ["", "<!-- budget %s -->" % json.dumps({k: b[k] for k in ("day", "reset", "reserve", "all", "fable")}, sort_keys=True), ""]
+    if on("process"):
+        upto = min(now, commits[-1][0]) if commits else now
+        day0 = upto.replace(hour=0, minute=0, second=0, microsecond=0)
+        L += ["## Process (today since 00:00, measured to the newest commit, %s)" % upto.strftime("%H:%M"), ""]
+        L += process_lines(upto, day0, *process_data(git, upto, day0), usage_rows()) + [""]
     L += ["## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)", ""]
     L += ["- %s: %s" % (h, s) for h, t, s in loose] or ["- None."]
     L += ["", "Claudia queues each one or says why not."]
@@ -1234,6 +1265,215 @@ def history(hours=24):
     for (rule, _), (a, b, msg) in sorted(seen.items(), key=lambda kv: kv[1][0]):
         print("HISTORY %s %s..%s [%s] %s" % (a.strftime("%d %H:%M"), b.strftime("%H:%M"), "" if a == b else "", rule, msg[:230]))
     print("HISTORY: %d flags over %d looks" % (len(seen), len(times)))
+
+
+# ---------------------------------------------------------------- the manager's own process (item 57)
+# walaby, 2026-12-06: "part of your duty as a manager is to continually refine and improve your management
+# process". Facts only, measured to the newest commit (not to the clock), so STATUS.md does not change
+# every minute a slot sits idle.
+
+def lint_lines(now_text, slots):
+    """'Needs Claudia' lines: tools/queue_lint.py's faults and warnings on this NOW.md."""
+    if not on("lint"):
+        return []
+    bad, warn = queue_lint.lint(now_text, slots)
+    return ["- Queue fault: %s" % b for b in bad] + ["- Queue warning: %s" % w for w in warn]
+
+
+def slot_who(name):
+    """'mac' -> 'Mac', 'mac4' -> 'Mac 4' (a watch log's name to a claim's)."""
+    m = re.match(r"mac(\d*)$", name)
+    return None if not m else "Mac" + (" " + m.group(1) if m.group(1) else "")
+
+
+def slot_logs(text, upto):
+    """From one watch log: (first time logged, [(start, end, role, item)]). A session with no end line ends at the
+    next start, or at `upto` if it is still running. Mail sessions count as busy (role dispatcher, item 'mail')."""
+    first, out, cur = None, [], None
+    for line in text.splitlines():
+        lm = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) WATCH: (.*)", line)
+        if not lm:
+            continue
+        t = dt.datetime.strptime(lm.group(1), "%Y-%m-%d %H:%M:%S")
+        msg = lm.group(2)
+        first = first or t
+        sm = re.match(r"starting \w+ \((\w+): [^)]*\) on [^:]+: (.*)", msg)
+        if sm or msg.startswith("answering "):
+            if cur:
+                out.append((cur[0], t, cur[1], cur[2]))
+            cur = (t, sm.group(1), sm.group(2)) if sm else (t, "dispatcher", "mail")
+        elif msg.startswith("session ended") and cur:
+            out.append((cur[0], t, cur[1], cur[2]))
+            cur = None
+    if cur:
+        out.append((cur[0], None, cur[1], cur[2]))
+    return first, out
+
+
+def process_lines(now, day0, versions, slots, lands, rows):
+    """The 'Process' section, for day0 .. now.
+    versions: [(time, NOW.md text)] oldest first (the one before day0 included, as the start).
+    slots: {who: (first logged, [(start, end or None, role, item)])} for the Mac's watchers.
+    lands: [(time, subject, {who whose claim the commit took out})] for Iteration and Windows headings.
+    rows: usage rows (time, machine, role, model, dollars)."""
+    L = []
+    import bisect
+    vtimes = [x[0] for x in versions]
+    at = lambda t: versions[bisect.bisect_right(vtimes, t) - 1][1] if bisect.bisect_right(vtimes, t) else ""
+    # (a) each slot's idle minutes while an item it may take was in its queue
+    takes = {}
+
+    def can_take(text, n):
+        key = (id(text), n)
+        if key not in takes:
+            body = section(text, "Queue for the Mac")
+            takes[key] = [l for l in body.splitlines() if re.match(r"^\d+\. ", l) and n in queue_lint.takers(l)]
+        return takes[key]
+    order = sorted(slots, key=lambda w: int(w[4:] or 1))
+    for who in order:
+        first, sess = slots[who]
+        n = int(who[4:] or 1)
+        start = max(day0, first.replace(second=0, microsecond=0)) if first else None
+        if not start or start >= now:
+            continue
+        idle = watched = 0
+        longest, run, run_from, longest_at = 0, 0, None, None
+        t = start
+        while t < now:
+            busy = any(s <= t < (e or now) for s, e, r, i in sess)
+            watched += 1
+            if not busy and can_take(at(t), n) and on("idle"):
+                idle += 1
+                run += 1
+                run_from = run_from or t
+                if run > longest:
+                    longest, longest_at = run, run_from
+            else:
+                run, run_from = 0, None
+            t += dt.timedelta(minutes=1)
+        L.append("- **%s**: %d min idle with an item it may take in the queue, of %d min watched%s" % (
+            who, idle, watched, (" (longest %d min, from %s)" % (longest, longest_at.strftime("%H:%M"))) if longest else ""))
+    if not L:
+        L.append("- No Mac watcher logged anything today.")
+    # (b) items unclaimed for over 10 minutes after they were queued. An item waiting behind others is the
+    # queue's order working; what is worth a look is the time it was the next item for a slot that may take
+    # it (each machine's queue, its slots read as tools/watch.sh reads them) and still nobody took it.
+    seen, gone, mach_of, top, parsed = {}, {}, {}, {}, {}
+
+    def key_of(mach, line):
+        m = re.search(r"\*\*(.+?)\*\*", line)
+        return (mach, (m.group(1) if m else line)[:90])
+
+    def heads(text):
+        """{(machine, slot): key of the first line that slot may take}, and the slots with a claim in hand."""
+        if id(text) not in parsed:
+            hd = {}
+            for mach in ("Mac", "PC"):
+                for num, line in queue_items(text, mach).items():
+                    for n in queue_lint.takers("%d. %s" % (num, line)):
+                        hd.setdefault((mach, n), key_of(mach, line))
+            held = set()
+            for c in claims(text):
+                m = re.match(r"(Mac|PC)(?: (\d+))?$", c["who"])
+                if m:
+                    held.add((m.group(1), int(m.group(2) or 1)))
+            parsed[id(text)] = (hd, held)
+        return parsed[id(text)]
+    for t, text in versions:
+        here = set()
+        for mach in ("Mac", "PC"):
+            for num, line in queue_items(text, mach).items():
+                key = key_of(mach, line)
+                here.add(key)
+                if key not in seen or key in gone:
+                    if key in gone:     # back in the queue after it was taken out: a new wait
+                        del gone[key]
+                        top[key] = 0
+                    seen[key] = t
+                mach_of[key] = (num, line)
+        for key in seen:
+            if key not in here and key not in gone:
+                gone[key] = t
+    t = day0
+    while t < now:
+        hd, held = heads(at(t))
+        for (mach, n), key in hd.items():
+            if (mach, n) in held:
+                continue
+            if mach == "Mac":
+                who = "Mac" + ("" if n == 1 else " %d" % n)
+                if who not in slots or not slots[who][0] or t < slots[who][0].replace(second=0) \
+                        or any(s <= t < (e or now) for s, e, r, i in slots[who][1]):
+                    continue        # no such watcher yet, or it is in a session (Vera's included)
+            top[key] = top.get(key, 0) + 1
+        t += dt.timedelta(minutes=1)
+    waits, slow = [], 0
+    for key, t in seen.items():
+        end = gone.get(key)
+        if (end or now) < day0:
+            continue
+        w = ((end or now) - t).total_seconds() / 60
+        if w > 10:
+            slow += 1
+            nx = top.get(key, 0)
+            if nx <= 10:
+                continue
+            num, line = mach_of[key]
+            tk = sorted(queue_lint.takers("%d. %s" % (num, line)))
+            waits.append((nx, "- %s %d. %s (slot %s): queued %s, %s, %d min unclaimed, **%d min of them next for a free slot**" % (
+                key[0], num, key[1][:70], "/".join(map(str, tk)), t.strftime("%H:%M"),
+                ("taken %s" % end.strftime("%H:%M")) if end else "still waiting", w, nx)))
+    waits.sort(key=lambda x: -x[0])
+    L += ["", "Items unclaimed over 10 minutes after they were queued: %d today. Of them, the next item for a slot "
+          "for over 10 minutes while that slot was free, no session running and no claim in hand (%d; the longest first, ten shown; "
+          "the PC's sessions cannot be seen from here, only its claims):" % (slow, len(waits)), ""]
+    L += [x[1] for x in waits[:10]] or ["- None."]
+    # (c) sessions that ended without a landed Iteration or Windows entry
+    miss, total = [], 0
+    for who in order:
+        for s, e, role, item in slots[who][1]:
+            if role in ("verifier", "dispatcher") or e is None or e < day0 or not re.match(r"\d+\. ", item):
+                continue
+            total += 1
+            if not any(s <= t <= e + dt.timedelta(minutes=5) and who in ws for t, subj, ws in lands):
+                miss.append("- %s, %s-%s, %s: %s" % (who, s.strftime("%H:%M"), e.strftime("%H:%M"), role, plain(item, 80)))
+    L += ["", "Sessions that ended without a landed entry (%d of %d builder and architect sessions on the Mac):" % (len(miss), total), ""]
+    L += miss or ["- None."]
+    # (d) cost per landed item
+    L += ["", "Cost per landed item (list price, sessions only; chats are not counted):", ""]
+    for mach, word in (("mac", "Iteration"), ("pc", "Windows")):
+        n = len([1 for t, subj, ws in lands if day0 <= t <= now and subj.startswith(word)])
+        mine = [r for r in rows if day0 <= r[0] <= now and r[1] == mach]
+        usd = sum(r[4] for r in mine)
+        build = sum(r[4] for r in mine if r[2] in ("builder", "architect", "scribe"))
+        L.append("- The %s: $%.2f over %d landed %s entries%s" % (
+            "Mac" if mach == "mac" else "PC", usd, n, word,
+            (": $%.2f each, of which builders and architects $%.2f each" % (usd / n, build / n)) if n else ""))
+    return L
+
+
+def process_data(git, now, day0):
+    """What process_lines reads, from this checkout's git, the watch logs and the cost logs."""
+    vs = [(t, h) for t, h in git.now_versions if t <= now]
+    before = [x for x in vs if x[0] < day0][-1:]
+    vs = before + [x for x in vs if x[0] >= day0]
+    if hasattr(git, "prefetch"):
+        git.prefetch([h for t, h in vs])
+    versions = [(t, git.text(h)) for t, h in vs]
+    slots = {}
+    for name in sorted(os.listdir(TEST)) if os.path.isdir(TEST) else []:
+        m = re.match(r"watch_(\w+)\.log$", name)
+        who = slot_who(m.group(1)) if m else None
+        if who:
+            slots[who] = slot_logs(open(os.path.join(TEST, name), encoding="utf-8", errors="replace").read(), now)
+    lands = []
+    for i, (t, h, subj, files) in enumerate(git.commits):
+        if t < day0 - dt.timedelta(hours=2) or t > now or not HEADING.match(subj):
+            continue
+        before_t = git.text(git.commits[i - 1][1]) if i else ""
+        after_t = git.text(h) if "NOW.md" in files else before_t
+        lands.append((t, subj, {c["who"] for c in claims(before_t) if c["line"] not in after_t}))
+    return versions, slots, lands
 
 
 # ---------------------------------------------------------------- selftest
@@ -1491,6 +1731,42 @@ def selftest():
     json.dump(dict(sw, commit="e" * 40, finished="2026-12-06 15:40:00", broken=["kerbs"]), open(os.path.join(d_, "e" * 40 + ".json"), "w"))
     got, _ = sweep_latest(d_)
     check("a sweep run with --break is not taken as the build's sweep", got and got["commit"] == "c" * 40)
+    # item 57: the manager's own process. A (slot 2) tag no watcher reads is a fault under "Needs Claudia";
+    # a slot with an item it may take and no session is idle; a session with no entry, a wait, the cost
+    pq = ("## In hand\n\n## Queue for the Mac (Claudia), in order\n\n"
+          "1. [bea] (slot 2) **A tag nobody reads**\n\n2. [bea] (slot 3) **Waiting for slot 3**\n\n"
+          "## Queue for the PC (Claude), in order\n\n## Back to Claudia\n")
+    ll = lint_lines(pq, 3)
+    check("the queue lint's fault on a (slot 2) tag is shown under Needs Claudia",
+          any(l.startswith("- Queue fault:") and "(slot 2)" in l for l in ll))
+    check("and its warning: nothing slot 1 or 2 may take", any(l.startswith("- Queue warning:") and "1, 2" in l for l in ll))
+    p0 = dt.datetime(2026, 12, 6, 9, 0)
+    taken = pq.replace("2. [bea] (slot 3) **Waiting for slot 3**\n\n", "").replace("## In hand\n\n", "## In hand\n\n- Mac 3 · item 2 · `core/x.gd` · since 2026-12-06 09:30\n\n")
+    pv = [(p0 - dt.timedelta(hours=10), pq), (p0 + dt.timedelta(minutes=30), taken)]
+    log3 = ("2026-12-06 07:00:00 WATCH: started\n"
+            "2026-12-06 09:30:00 WATCH: starting Bea (builder: opus, medium) on Mac 3: 2. [bea] (slot 3) **Waiting for slot 3**\n"
+            "2026-12-06 09:50:00 WATCH: session ended with code 0 (builder, opus, medium)\n"
+            "2026-12-06 09:51:00 WATCH: starting Bea (builder: opus, medium) on Mac 3: 4. [bea] (slot 3) **Lands nothing**\n"
+            "2026-12-06 10:10:00 WATCH: session ended with code 0 (builder, opus, medium)\n")
+    ps = {"Mac 3": slot_logs(log3, p0 + dt.timedelta(hours=2))}
+    plands = [(p0 + dt.timedelta(minutes=49), "Iteration 300 (2026-12-06 09:49): waiting no more", {"Mac 3"})]
+    prow = [(p0 + dt.timedelta(minutes=50), "mac", "builder", "opus", 4.0), (p0 + dt.timedelta(minutes=70), "mac", "builder", "opus", 2.0),
+            (p0 + dt.timedelta(minutes=71), "mac", "verifier", "opus", 1.0)]
+    pl = process_lines(p0 + dt.timedelta(hours=2), p0.replace(hour=0), pv, ps, plands, prow)
+    idle3 = [l for l in pl if l.startswith("- **Mac 3**")]
+    check("an idle slot with an item it may take is reported, with its minutes (07:00 to 09:30: 150, of 07:00 to 11:00 watched)",
+          idle3 and idle3[0].startswith("- **Mac 3**: 150 min idle") and "of 240 min watched" in idle3[0])
+    check("the item it left waiting is named, with the minutes it was next for a free slot",
+          any("Waiting for slot 3 (slot 3)" in l and "150 min of them next for a free slot" in l for l in pl))
+    check("a session with no landed entry is reported, the one that landed is not",
+          any(l.startswith("- Mac 3, 09:51-10:10, builder:") and "Lands nothing" in l for l in pl) and not any("09:30-09:50" in l for l in pl)
+          and any("(1 of 2 builder and architect sessions" in l for l in pl))
+    check("the cost per landed item is the day's spend over the entries landed",
+          any(l.startswith("- The Mac: $7.00 over 1 landed Iteration entries: $7.00 each, of which builders and architects $6.00 each") for l in pl))
+    pq2 = pq.replace("(slot 2) **A tag", "(alongside) **A tag")
+    check("a queue with nothing wrong gives no fault", not any(l.startswith("- Queue fault:") for l in lint_lines(pq2, 3)))
+    check("takers reads a line as the watcher does", queue_lint.takers("3. [bea] **x**") == {1} and queue_lint.takers("3. [bea] (alongside) **x**") == {2}
+          and queue_lint.takers("3. [bea] (slot 4) **x**") == {4} and queue_lint.takers("3. [bea] (slot 2) **x**") == set())
     print("MANAGE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
     return 0 if not bad else 1
 

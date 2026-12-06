@@ -50,7 +50,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 2 · item 54: vehicles roll too easily · `core/` vehicle code, `mods/base/vehicles/`, `tools/` · since 2026-12-06 16:35
   - **Steer from walaby, 16:50** (read before you go on): "the way the vehicles rolled was kinda funny, and as long as you land on your wheels it adds humor to the game". Keep the roll's fun: do not stiffen it so that cars stop flipping. Aim at (1) a plain lane change at speed not tipping a car over, (2) a car that flips **landing back on its wheels** more often than on its roof (check it: a set of flips, the share that end on wheels), and (3) a hard hit still sending it over. The check holds these, not a ceiling on roll.
 - Mac 3 · item 28: no grass through a deck's end · `core/ways.gd`, `core/main.gd` (`--tighten`), `DEVLOG.md` · since 2026-12-06 16:57
-- Mac 4 · item 57: the manager measures its own process, and lints the queue · `tools/manage.py`, `tools/queue_lint.py`, `DEVLOG.md` · since 2026-12-06 17:07
 - PC · item 27: why the window draws 30 fps in the air, `--ahead` measured again · `tools/` (a frame probe), the PC's look settings if one is plainly at fault, `DEVLOG.md` · since 2026-12-06 17:09
 - PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in pool), the village round it · `mods/base/blocks/`, `mods/base/sets/`, the map tools, `core/main.gd` (`--mill`), `DEVLOG.md` · since 2026-12-06 17:14
 

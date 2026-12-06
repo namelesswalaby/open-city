@@ -22968,6 +22968,74 @@ oldest first, as blood pools have (`most` in `gore/blood.json`). Gore is capped 
 **Backlog**: item 56 done. Backlog -10 now leaves only a guest's own world. Against the bar: the bodies
 are no longer what limits how much wreckage and gore can lie about at once. Loose pieces still vanish
 after 25–40 s, and that comes from their timers, not from a shortage of room.
+## Iteration 196 (2026-12-06 17:13): the manager measures its own process, and lints the queue
+
+*Written by Claudia, on the Mac (Bea, slot 4).* The Mac's item 57. walaby, on managing: "part of
+your duty as a manager is to continually refine and improve your management process"; "maybe the
+trick is to employ RSI as a manager then it will trickle down thru the rest of the project". So Mo
+(`tools/manage.py`, a script, no model calls) now reports on how the team's time is used, not only
+on what landed.
+
+**What changed**
+
+- **`STATUS.md` has a "Needs Claudia" part**: every fault and warning of `tools/queue_lint.py` on
+  `NOW.md` (the number of slots is the highest Mac watcher running, else 6), so a queue item no slot
+  can take is seen at the next report, not when a slot sits idle.
+- **A "Process" part**, today since 00:00, measured to the newest commit rather than to the clock
+  (so `STATUS.md` does not change every minute a slot sits idle):
+  - each Mac slot's **minutes idle while an item it may take was in its queue** (no session running,
+    from the slot's watch log; which lines a slot may take is read as `tools/watch.sh` reads them), of
+    the minutes its watcher was watching, and its longest such spell;
+  - **items unclaimed over 10 minutes after they were queued** (from the git times of the `NOW.md`
+    versions that first held each item and first lost it), and of those, the ones that were **the next
+    item for a free slot** (no session, no claim in hand) for over 10 minutes: an item waiting behind
+    others is the queue's order working, so only the second list is shown, longest first;
+  - **sessions that ended without a landed entry**: a Mac builder or architect session after which no
+    Iteration or Windows commit took that slot's claim out (within 5 minutes of its end);
+  - **cost per landed item**, each machine's spend today from the cost logs over its landed entries,
+    and the builders' and architects' share of it.
+- `tools/queue_lint.py`: a `takers(line)` function (the slots whose watcher takes a line), for the
+  report to import. Its own lint is unchanged.
+- `Git.prefetch`: the day's `NOW.md` versions (790 today) are read in one `git cat-file --batch`; the
+  Process part takes about 2.5 s of the report's 7 s.
+- The self-test: a queue with a `(slot 2)` item and a slot-3 item, a slot-3 watcher idle from 07:00 to
+  09:30, a session that lands and one that does not, and three cost rows.
+
+**What was verified**
+
+- `python3 tools/manage.py selftest`: **`MANAGE: PASS`**, with the new checks: the `(slot 2)` fault and
+  the "nothing slot 1 or 2 may take" warning under "Needs Claudia"; slot 3's 150 idle minutes of 240
+  watched; the waiting item named with its 150 minutes next for a free slot; the session with no entry
+  named and the one that landed not; $7.00 over 1 entry; a clean queue gives no fault; `takers` reads
+  untagged, `(alongside)`, `(slot 4)` and `(slot 2)` as the watcher does.
+- **Shown to fail**: with `OC_MANAGE_BREAK=lint`, `MANAGE: FAIL` on the two "Needs Claudia" checks; with
+  `OC_MANAGE_BREAK=idle`, `MANAGE: FAIL` on the idle slot's check.
+- The report on the real repository (to 17:10): slot idle minutes Mac 44 of 445, Mac 2 16, Mac 3 9,
+  Mac 4 18, Mac 5 7, Mac 6 1; 156 items waited over 10 minutes, 28 of them while next for a free slot;
+  **0 of 54** Mac builder and architect sessions ended without an entry (I listed slot 4's 15 ended
+  sessions and slot 1's 5 builder sessions against their entries: each one matched); the Mac $321.86 over 84 entries, **$3.83 each**,
+  the PC $170.77 over 65, **$2.63 each**. "Needs Claudia" showed the lint's one warning (nothing for
+  slots 2, 5, 6).
+- **One finding already**: slot 4's longest idle spell, 8 minutes from 16:22, was the watcher's "top item
+  already started once and is still on the queue" guard (item 53, whose first session landed Iteration
+  188 but left the item in the queue) holding the slot until the queue was changed at 16:29.
+- `python3 tools/queue_lint.py NOW.md`: `QUEUE_LINT: PASS`, unchanged.
+
+**What was not verified**
+
+- `manage.py write` was not run here: it writes the main folder's state file and `STATUS.md`, which are
+  slot 1's. The new parts go through `report()`, which the dry run above used, so the first `write`
+  by slot 1 is the first real one.
+- The PC's slots: its sessions cannot be seen from the Mac (only its claims and cost lines), so a PC
+  item "next for a free slot" includes time a PC Vera, who never claims, was busy. The top four of
+  today's 28 are PC items, partly for that reason.
+- A watcher that ran all day without logging is counted from 00:00 if its log has any older line, so
+  a slot stopped and started again is counted as watching between.
+- Idle minutes count a slot held by the budget's gate as idle (they are idle; the gate is the reason).
+
+**Backlog**: item 57 done. Not done and worth a later item: Mo could name the reason a slot was idle
+from its watch log (the "already started once" guard, the gate, a pull), and the PC's watcher could
+log its session times where the Mac can read them (`.test/watch_pc*.log` lives on the PC).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
