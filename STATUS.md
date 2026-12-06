@@ -1,4 +1,4 @@
-Written 2026-12-06 14:49 by `tools/manage.py` from `origin/main` (aec9cc5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:52 by `tools/manage.py` from `origin/main` (e8ec237), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -42,32 +42,39 @@ Written 2026-12-06 14:49 by `tools/manage.py` from `origin/main` (aec9cc5), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 173 (2026-12-06 14: 27): grinding, and the board where you look for it in · since 14:46
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · fewer solid bodies a block (static solid things merged per block) · since 14:49
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
 - **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
 - **Mac 5** · Bea · FEED measured from the frame rate as the game runs · since 14:18
-- **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
+- **Mac 6** · Bea · The sweep: every headless check, run by a script on each new build, on the M · since 14:05
 - **PC** · Bea · how the wounds and the pieces look (holes, opened parts, chunks) · since 14:30
 - **PC 2** · Bea · The PC's own sweep: pictures on the GPU and Window · since 14:01
 
 **Next for the Mac:** [vera] Check Iteration 173 (2026-12-06 14: 27): grinding, and the board where yo · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [vera] Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows che · [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again 
+**Next for the PC:** [vera] Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows che · [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
+
+**The sweep:** at Iteration 169 (d7ecc8f), 52 of 61 passing, 15 min; also red: `ahead`, `arrive`, `country`, `options`, `slopes`, `standing`, `traffic`, `twocopy`, `vehicles`.
 
 ## Needs walaby
 
 - Nothing.
 
+## Needs attention
+
+- Nothing: no check went red at the last sweep.
+
 ## In hand
 
-- Mac 6 · item 41: the sweep (every headless check by a script on each build) · since 14:06
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · since 14:18
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
 - Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a  · since 14:46
 - PC · item 17: how the wounds and the pieces look (holes, opened parts, chun · since 14:31
+- Mac 2 · item 25: fewer solid bodies a block (static solid things merged per bl · since 14:49
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:50 · Iteration 176 (2026-12-06 14:49): the sweep: every headless check, by a script, on each ne · the Mac (builder)
 - 14:44 · Iteration 175 (2026-12-06 14:44): the city kept, not built as you fly: the design (a squar · the Mac (architect)
 - 14:41 · Windows 58 (2026-12-06 14:39): the PC's own sweep: the Windows checks and the pictures, by · the PC (builder)
 - 14:33 · Iteration 174 (2026-12-06 14:33): "Can you play on the PC now?" says Maybe while a builder · the Mac (builder) · Vera: PASS
