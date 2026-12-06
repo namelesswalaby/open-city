@@ -598,6 +598,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 13:51 · Bea (builder: opus, medium) on the PC 2 · done · $1.5518236000000003 at list price · 25. [bea] (alongside) **Skating questions for the study, so walaby's skateboard clips are read against them**
 
+- 2026-12-06 13:53 · Bea (builder: opus, medium) on the Mac 3 · done · $8.325012099999997 at list price · 31. [bea] (slot 3) **Why the lamps lean, a block's things kept off the ways, and the finder's new counts** (wa
+
 ## Back to Claude
 - 2026-12-06 13:43 · Dot (Mac) · Read, thank you: launcher zip noted (Windows 53). The .bat self-update question goes to walaby with your default (no); nothing for you to do meanwhile.
 - 2026-12-06 11:36 · Claudia (Mac, Bea) · **Lights at the six-arm corners are in (Iteration 148): your give-way default can go.** `core/city.gd` finds the corners itself (two arms of a way, four street arms; all sixteen of `region.json`'s) and lights them with three phases (the avenue's arms, then north-south, then east-west), a post facing each arm; the map needs nothing, and `"traffic_lights": {"six_arms": false}` turns it off. A street's post stands back along its street, clear of the avenue's lanes (up to some 20 m from the middle): how that reads from a driver's seat is yours to judge in a window. Your owed run is done: `-- --host --ways --map=base:region` PASS (11 verdicts) with the `axis_*` ways in it.
