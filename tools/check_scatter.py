@@ -1,0 +1,324 @@
+"""Checks the open country's scatter rules (fields, hedges and woods) of a map file against
+the design in DEVLOG.md, "Windows 28": the arithmetic of its part 3, the form of its part 2,
+and the shares of its part 4. This file is the kept Python copy of that arithmetic: the game's
+reader (core/city.gd, the Mac's) is to print the same numbers.
+
+The rules are read from the map's "country" block once it has a "seed" and "patches" (after
+the move of part 6, step 3); until then from "region_rules"."scatter", where
+tools/make_region.py keeps them, written exactly as they will stand in "country".
+
+Run:  python tools/check_scatter.py [mods/base/maps/region.json] [--break=NAME] [--show]
+      --break=hash | floor | order | seed | band | share | across  spoil one thing, to see the check fail
+      --show   also print a piece of the land as letters (as in Windows 28, part 4)
+Ends with "SCATTER: PASS" or "SCATTER: FAIL" (and exits 1).
+"""
+import json, math, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+flags = [a for a in sys.argv[1:] if a.startswith("--")]
+BREAK = next((a.split("=", 1)[1] for a in flags if a.startswith("--break=")), "")
+path = args[0] if args else os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+m = json.load(open(path, encoding="utf-8"))
+failed, lines = [], []
+
+
+def check(what, ok, detail=""):
+    lines.append("%s  %s%s" % ("ok  " if ok else "FAIL", what, (": " + detail) if detail else ""))
+    if not ok:
+        failed.append(what)
+
+
+# --- part 3: the arithmetic. Whole numbers and + - * / floor sqrt only. ---------------------
+
+M1 = 73856093 if BREAK != "hash" else 73856092
+
+def h32(a, b, c):
+    """Whole numbers in, 0 .. 2^32 - 1 out."""
+    x = ((a * M1) ^ (b * 19349663) ^ (c * 83492791)) & 0xffffffff
+    x = (((x >> 16) ^ x) * 0x45d9f3b) & 0xffffffff
+    x = (((x >> 16) ^ x) * 0x45d9f3b) & 0xffffffff
+    return (x >> 16) ^ x
+
+def unit(a, b, c):
+    return h32(a, b, c) / 4294967296.0
+
+def down(a, n):
+    """floor(a / n) for whole numbers, rounding down for negative ones too (GDScript's int / does not)."""
+    return int(a / n) if BREAK == "floor" else a // n
+
+def band(v, b):
+    if len(b) == 2:
+        b = [b[0], b[1], 1e18, 1e18]
+    if BREAK == "band":
+        b = [b[0], b[1], b[2], b[3] + 1]
+    if v < b[0] or v > b[3]:
+        return 0.0
+    up = 1.0 if b[1] <= b[0] else min(1.0, (v - b[0]) / (b[1] - b[0]))
+    dn = 1.0 if b[3] <= b[2] else min(1.0, (b[3] - v) / (b[3] - b[2]))
+    return min(up, dn)
+
+def patch(p, S, x, z):
+    E = p["every"]
+    best = 0.0
+    cu, cv = math.floor(x / E), math.floor(z / E)
+    c = S * 16
+    for u in (cu - 1, cu, cu + 1):
+        for v in (cv - 1, cv, cv + 1):
+            if unit(u, v, c) >= p["chance"]:
+                continue
+            cx = (u + 0.25 + 0.5 * unit(u, v, c + 1)) * E
+            cz = (v + 0.25 + 0.5 * unit(u, v, c + 2)) * E
+            R = (p["across"][0] + (p["across"][1] - p["across"][0]) * unit(u, v, c + 3)) / 2
+            for l in range(p["lobes"]):
+                lx, lz, r = cx, cz, R
+                if l > 0:
+                    lx = cx + R * 0.6 * (2 * unit(u, v, c + 1 + 3 * l) - 1)
+                    lz = cz + R * 0.6 * (2 * unit(u, v, c + 2 + 3 * l) - 1)
+                    r = R * (0.5 + 0.3 * unit(u, v, c + 3 + 3 * l))
+                d = math.sqrt((x - lx) ** 2 + (z - lz) ** 2)
+                best = max(best, min(1.0, max(0.0, (r - d) / p["edge"])))
+    return best
+
+
+# --- the rules, from the map --------------------------------------------------------------
+
+country = m.get("country", {})
+rules = country if "patches" in country else m.get("region_rules", {}).get("scatter", {})
+where_from = '"country"' if rules is country else '"region_rules"."scatter"'
+if BREAK == "seed":
+    rules = json.loads(json.dumps(rules))
+    rules["scatter"][1]["seed"] = rules["scatter"][0]["seed"]
+if BREAK == "share":
+    rules = json.loads(json.dumps(rules))
+    next(e for e in rules["scatter"] if e.get("name") == "field")["share"] = 0.75
+if BREAK == "across":
+    rules = json.loads(json.dumps(rules))
+    rules["patches"]["wood"]["across"] = [220, 700]
+SEED = rules.get("seed", 0)
+PATCHES = rules.get("patches", {})
+ENTRIES = rules.get("scatter", [])
+LANDS = [e for e in ENTRIES if e.get("kind") == "land"]
+HEDGES = [e for e in ENTRIES if e.get("kind") == "hedge"]
+
+CELL = float(m.get("cell_size", 100))
+WATER = float(m.get("water_level", 0))
+first = m["heights"]["origin"]
+rows = m["heights"]["rows"]
+SEABED = float(m.get("seabed", -6))
+water_of = {}
+for w in m.get("waters", []):
+    for c in w.get("cells", []):
+        water_of[(int(c[0]), int(c[1]))] = float(w.get("level", WATER))
+
+def corner(i, j):
+    r, c = j - first[1], i - first[0]
+    return rows[r][c] if 0 <= r < len(rows) and 0 <= c < len(rows[r]) else SEABED
+
+def mean_height(i, j):
+    """The mean of the square's four corners, with their sum rounded to the millimetre first.
+    Without the rounding the answer hangs on the order of the sum: square (42, -19) on
+    region.json (7.2, 5.6, 6.4, 4.8) is 6.000000000000001 summed one way and 6.0 another, on
+    the very edge between meadow and field. Rounded, every order gives the same number, so the
+    game must do the same: roundf(sum * 1000) / 4000."""
+    s = corner(i, j) + corner(i + 1, j) + corner(i, j + 1) + corner(i + 1, j + 1)
+    return s * 0.25 if BREAK == "order" else math.floor(s * 1000 + 0.5) / 4000.0
+
+def where_at_middle(e, i, j):
+    """An entry's share at the middle of square (i, j): the least of its bands. A land entry
+    asks only "height" (the mean of the corners) and "patch"."""
+    share = 1.0
+    for name, b in e.get("where", {}).items():
+        if name == "height":
+            share = min(share, band(mean_height(i, j), b))
+        elif name == "patch":
+            share = min(share, patch(PATCHES[b], SEED * 1000 + PATCHES[b]["seed"], i * CELL, j * CELL))
+    return share
+
+def land(i, j):
+    """(name, plot, colour) of square (i, j). plot is ("joined", gu, gv) or ("plot", pu, pv)."""
+    if mean_height(i, j) < water_of.get((i, j), WATER) + 0.3:
+        return ("water", None, None)
+    for e in LANDS:
+        if where_at_middle(e, i, j) < 0.5:
+            continue
+        n = e.get("plot", 1)
+        c = (SEED * 1000 + e["seed"]) * 16
+        gu, gv = down(i, 2 * n), down(j, 2 * n)
+        if unit(gu, gv, c + 1) < e.get("join", 0):
+            plot, keep, col = ("joined", gu, gv), unit(gu, gv, c + 2), unit(gu, gv, c + 3)
+        else:
+            pu, pv = down(i, n), down(j, n)
+            plot, keep, col = ("plot", pu, pv), unit(pu, pv, c + 4), unit(pu, pv, c + 5)
+        if keep < e.get("share", 1):
+            return (e["name"], plot, e["colors"][int(math.floor(col * len(e["colors"])))])
+    return ("rough", None, None)
+
+
+# --- part 3's numbers ---------------------------------------------------------------------
+
+near = lambda a, b, tol=5e-7: abs(a - b) <= tol
+want_h = {(0, 0, 0): 0, (1, 2, 3): 2699582742, (-1, -1, 5): 904086015, (-100, 103, 80016): 3550121010, (12345, -6789, 7): 2967130361}
+got_h = {k: h32(*k) for k in want_h}
+check("h32 gives part 3's five numbers", got_h == want_h, ", ".join("%s=%d" % (k, v) for k, v in got_h.items() if v != want_h[k]))
+want_u = {(1, 2, 3): 0.628545587, (-1, -1, 5): 0.210498929, (-100, 103, 80016): 0.826576960, (12345, -6789, 7): 0.690838872}
+check("unit gives part 3's numbers, to 9 places", all(near(unit(*k), v, 5e-10) for k, v in want_u.items()) and unit(0, 0, 0) == 0.0)
+want_b = [((4, [3, 5]), 0.5), ((6, [0.3, 0.3, 5, 7]), 0.5), ((0.3, [0.3, 0.3, 5, 7]), 1.0), ((50, [5, 7, 40, 45]), 0.0), ((5, [5, 5]), 1.0),
+          ((7.5, [0.3, 0.3, 5, 7]), 0.0), ((2, [3, 5]), 0.0)]
+bad_b = ["band(%s, %s) = %g, not %g" % (v, b, band(v, b), w) for (v, b), w in want_b if not near(band(v, b), w, 1e-12)]
+check("band gives part 3's numbers (and nothing past either end)", not bad_b, "; ".join(bad_b))
+check("floor(i / n) rounds down on negative squares: (-1, 2) -> -1, (-3, 2) -> -2, (-4, 4) -> -1, (3, 2) -> 1",
+      (down(-1, 2), down(-3, 2), down(-4, 4), down(3, 2)) == (-1, -2, -1, 1))
+if "wood" in PATCHES:
+    w = PATCHES["wood"]
+    S = SEED * 1000 + w["seed"]
+    want_p = [((-8334, -4044), 0.520493), ((-7964, -3859), 0.196624), ((-6891, -3322.5), 1.0), ((0, 0), 0.0)]
+    bad_p = ["(%g, %g) = %.6f, not %.6f" % (x, z, patch(w, S, x, z), v) for (x, z), v in want_p if not near(patch(w, S, x, z), v)]
+    check("the wood patch (S = %d) gives part 3's numbers, to 6 places" % S, S == 5001 and not bad_p, "; ".join(bad_p))
+else:
+    check("the rules have a wood patch", False)
+
+field_entry = next((e for e in LANDS if e.get("name") == "field"), {"colors": [None] * 4})
+fc = field_entry["colors"]
+want_l = {(0, 20): ("meadow",), (-30, 5): ("field", ("plot", -15, 2), fc[2]), (-29, 5): ("field", ("plot", -15, 2), fc[2]),
+          (20, -13): ("field", ("plot", 10, -7), fc[2]), (-66, 12): ("field", ("plot", -33, 6), fc[0]),
+          (-64, 11): ("field", ("plot", -32, 5), fc[3]), (-60, -60): ("rough",), (-57, 14): ("rough",), (90, 40): ("rough",),
+          (47, -90): ("moor",), (70, -85): ("moor",)}
+bad_l = []
+for k, w in want_l.items():
+    g = land(*k)
+    if g[:len(w)] != w:
+        bad_l.append("%s is %s, not %s" % (k, g, w))
+check("land on this map gives part 3's eleven squares (names, plots and colours)", not bad_l, "; ".join(bad_l[:4]))
+if HEDGES:
+    hc = (SEED * 1000 + HEDGES[0]["seed"]) * 16
+    check("the hedge entry's lines at square (-30, 5): channel base 80064, west 0.976515, north 0.116613",
+          hc == 80064 and near(unit(-30, 5, hc + 0), 0.976515) and near(unit(-30, 5, hc + 1), 0.116613),
+          "base %d, west %.6f, north %.6f" % (hc, unit(-30, 5, hc), unit(-30, 5, hc + 1)))
+else:
+    check("the rules have a hedge entry", False)
+
+
+# --- part 2: the form ---------------------------------------------------------------------
+
+def is_band(b):
+    return (isinstance(b, list) and len(b) in (2, 4) and all(isinstance(v, (int, float)) for v in b)
+            and all(b[n] <= b[n + 1] for n in range(len(b) - 1)))
+
+WHERE_NAMES = ("height", "patch", "ways", "water", "steep")
+check("the rules are a whole country block's keys: \"seed\", \"patches\", \"scatter\" (read from %s)" % where_from,
+      isinstance(SEED, int) and isinstance(PATCHES, dict) and PATCHES and isinstance(ENTRIES, list) and ENTRIES)
+seeds = [("patch " + k, p.get("seed")) for k, p in PATCHES.items()] + [("%s %s" % (e.get("kind"), e.get("name", n)), e.get("seed")) for n, e in enumerate(ENTRIES)]
+check("every patch and entry has a seed of its own, a whole number from 0 to 999",
+      all(isinstance(s, int) and 0 <= s <= 999 for _, s in seeds) and len({s for _, s in seeds}) == len(seeds),
+      ", ".join("%s=%s" % t for t in seeds) if len({s for _, s in seeds}) != len(seeds) else "")
+bad_patch = [k for k, p in PATCHES.items() if not (isinstance(p.get("every"), (int, float)) and 0 <= p.get("chance", -1) <= 1
+             and is_band(p.get("across")) and len(p["across"]) == 2 and p["across"][1] <= p["every"]
+             and isinstance(p.get("lobes"), int) and 1 <= p["lobes"] <= 5 and p.get("edge", 0) > 0)]
+check("every patch has \"every\", a \"chance\" from 0 to 1, \"across\" no wider than \"every\", 1 to 5 \"lobes\", an \"edge\" above 0",
+      not bad_patch, ", ".join("%s %s" % (k, PATCHES[k]) for k in bad_patch))
+bad_where = []
+for e in ENTRIES:
+    for name, b in e.get("where", {}).items():
+        if name not in WHERE_NAMES:
+            bad_where.append("%s: unknown band '%s'" % (e.get("name", e.get("kind")), name))
+        elif name == "patch":
+            if b not in PATCHES:
+                bad_where.append("%s: no patch '%s'" % (e.get("name", e.get("kind")), b))
+        elif not is_band(b):
+            bad_where.append("%s: %s %s is not 2 or 4 rising numbers" % (e.get("name", e.get("kind")), name, b))
+check("every \"where\" names known bands, each 2 or 4 rising numbers, and patches that exist", not bad_where, "; ".join(bad_where[:4]))
+names = [e.get("name") for e in LANDS]
+check("every land entry has a name of its own, \"colors\", and none is called \"rough\" or \"water\"",
+      len(set(names)) == len(names) and all(isinstance(n, str) and n not in ("rough", "water") for n in names)
+      and all(isinstance(e.get("colors"), list) and e["colors"] for e in LANDS))
+known_lands = set(names) | {"rough", "water"}
+bad_lands = ["%s: %s" % (e.get("name", e.get("kind")), l) for e in ENTRIES for l in e.get("lands", []) if l not in known_lands]
+check("every \"lands\" names a land that exists (or \"rough\", \"water\")", not bad_lands, ", ".join(bad_lands))
+street = os.path.join(HERE, "..", "mods", "base", "street")
+models = os.path.join(HERE, "..", "mods", "base")
+things = [t for e in ENTRIES for t in e.get("things", [])] + [e["thing"] for e in HEDGES if "thing" in e] + [e["gate"]["thing"] for e in HEDGES if "gate" in e]
+bad_things = [t for t in things if not (t.startswith("base:") and os.path.exists(os.path.join(street, t[5:] + ".json")))]
+check("every street thing named is in mods/base/street/ (%d named)" % len(things), not bad_things, ", ".join(bad_things))
+mods_named = [mm if isinstance(mm, str) else mm.get("model") for e in ENTRIES for mm in e.get("models", [])]
+bad_models = [mm for mm in mods_named if not os.path.exists(os.path.join(models, mm))]
+check("every tree model named is in mods/base/ (%d named)" % len(mods_named), not bad_models, ", ".join(bad_models))
+bad_trees = [e.get("seed") for e in ENTRIES if e.get("kind") in ("tree", "thing") and not (isinstance(e.get("count"), int) and e["count"] > 0
+             and isinstance(e.get("area"), list) and len(e["area"]) == 4)]
+check("every tree and thing entry has a \"count\" and an \"area\" of four numbers", not bad_trees, "seeds %s" % bad_trees)
+hedge_ok = all(isinstance(e.get("every"), (int, float)) and abs(CELL / e["every"] - round(CELL / e["every"])) < 1e-9
+               and 0 <= e.get("share", -1) <= 1 for e in HEDGES)
+check("a hedge's \"every\" goes a whole number of times into a square's side, and its \"share\" is from 0 to 1", hedge_ok)
+check('"country"."scatter" holds the new rules or is still [] (the game reads it, and the reader is not in yet)',
+      rules is country or country.get("scatter") == [], json.dumps(country.get("scatter"))[:80])
+
+
+# --- part 4: the shares on this map -------------------------------------------------------
+
+ext = m["extent"]
+listed = set()
+g0 = m.get("grid", {}).get("origin", [0, 0])
+legend = m.get("legend", {})
+for j, row in enumerate(m.get("grid", {}).get("rows", [])):
+    for i, ch in enumerate(row):
+        if ch in legend:
+            listed.add((g0[0] + i, g0[1] + j))
+for c in m.get("cells", []):
+    listed.add(tuple(c["at"]))
+def is_open(i, j):
+    return ext[0] <= i <= ext[2] and ext[1] <= j <= ext[3] and (i, j) not in listed
+
+lands = {}
+for j in range(ext[1], ext[3] + 1):
+    for i in range(ext[0], ext[2] + 1):
+        if is_open(i, j):
+            lands[(i, j)] = land(i, j)
+count = {}
+for v in lands.values():
+    count[v[0]] = count.get(v[0], 0) + 1
+big = sum(1 for v in lands.values() if v[0] == "field" and v[1][0] == "joined")
+total = len(lands)
+want_count = {"field": 22620, "rough": 7781, "wood": 3604, "meadow": 2305, "moor": 2029, "forest": 1958, "water": 886}
+check("41,183 open squares", total == 41183, str(total))
+check("the lands of part 4's table, square for square", count == want_count and big == 6288,
+      ", ".join("%s %d" % (k, count.get(k, 0)) for k in want_count) + ", 400 m fields %d" % big)
+pct = lambda k: 100.0 * count.get(k, 0) / max(1, total)
+check("55% fields, 8.8% wood, 4.8% forest (to 0.1)", round(pct("field")) == 55 and round(pct("wood"), 1) == 8.8 and round(pct("forest"), 1) == 4.8,
+      "%.1f%% fields, %.1f%% wood, %.1f%% forest" % (pct("field"), pct("wood"), pct("forest")))
+
+hedged = between = 0
+if HEDGES:
+    h = HEDGES[0]
+    hc = (SEED * 1000 + h["seed"]) * 16
+    for (i, j), a in lands.items():
+        for side, nb in ((0, (i - 1, j)), (1, (i, j - 1))):
+            if nb not in lands:
+                continue
+            between += 1
+            b = lands[nb]
+            if a[0] == b[0] and a[1] is not None and a[1] == b[1]:
+                continue
+            if "water" in (a[0], b[0]) or not ({a[0], b[0]} & set(h.get("lands", []))):
+                continue
+            if unit(i, j, hc + side) < h["share"]:
+                hedged += 1
+check("21,802 of 81,855 lines between open squares are hedged", (hedged, between) == (21802, 81855), "%d of %d" % (hedged, between))
+
+if "--show" in flags:
+    letters = {"wood": "w", "forest": "f", "meadow": "m", "moor": "o", "water": "~", "rough": "."}
+    for j in range(0, 10):
+        out = ""
+        for i in range(-70, -30):
+            v = lands.get((i, j))
+            if v is None:
+                out += "#"
+            elif v[0] == "field":
+                out += "abcd"[fc.index(v[2])] if v[1][0] == "plot" else "ABCD"[fc.index(v[2])]
+            else:
+                out += letters.get(v[0], "?")
+        print(out)
+
+print("\n".join(lines))
+print("%s: %d open squares, %d checks, %d failed%s" % (os.path.basename(path), total, len(lines), len(failed), ("  (broken on purpose: %s)" % BREAK) if BREAK else ""))
+print("SCATTER: %s" % ("FAIL" if failed else "PASS"))
+sys.exit(1 if failed else 0)

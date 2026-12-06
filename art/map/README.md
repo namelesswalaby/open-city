@@ -44,19 +44,17 @@ rows), `roads` and `main_roads` (empty), `heights`, `waters`.
   that list is written under `region_rules.scatter` and `country.scatter` stays `[]`: the
   game as it stands would plant a wood's 60 trees in every open square.
 - **`region_rules`**: nothing reads it. What the PC wants on open ground, by rule and not by
-  block. As the file stands it still holds the three rules from before the design:
-
-      { "grid": 1600, "base_height": 8.0,
-        "scatter": { "seed": 5,
-          "fields": { "share": 0.62, "size": 200, "below": 45, "clear_of_ways": 12, "colors": [...] },
-          "hedges": { "share": 0.5, "height": 1.6, "below": 45, "clear_of_ways": 8 },
-          "woods":  { "share": 0.16, "above": 3, "tree_every": 9, "patch": 300, "clear_of_ways": 15 } } }
-
-  `grid` is how far apart the country roads are (they are in `ways`); `base_height` is the
-  plain's height. `share` is how much of the open ground (0 to 1), `above` and `below` the
-  heights of land a rule keeps to, `clear_of_ways` the metres it keeps from a way; fields are
-  `size` metres square, hedges run along their edges, a wood is about `patch` metres across
-  with a tree every `tree_every`.
+  block: `{ "grid": 1600, "base_height": 8.0, "scatter": {...} }`. `grid` is how far apart the
+  country roads are (they are in `ways`); `base_height` is the plain's height. `scatter` holds
+  the designed rules (DEVLOG, "Windows 28", part 2) exactly as they will stand in `country`:
+  `paint_reach`, `seed`, `patches` and the `scatter` list (`COUNTRY_RULES` in
+  `tools/make_region.py`). When the Mac's reader is in, one line moves them:
+  `country.update(COUNTRY_RULES)`, and `region_rules.scatter` goes. `python tools/check_scatter.py`
+  holds the design's arithmetic, checks the form and the shares on this map, and ends
+  `SCATTER: PASS`. One thing the design did not say and the check fixes: a square's height
+  for its land is the mean of its four corners **with their sum rounded to the millimetre**
+  (`floor(sum * 1000 + 0.5) / 4000`), because unrounded the order of the sum decides a square
+  on a band's edge (square (42, -19): 6.000000000000001 one way, 6.0 another).
 - **`rivers`**: `{ "name", "width", "run" }`: each river's middle line and its true width,
   for banks and bridges. In the ground a river is wider than that, because the corners are
   100 m apart.

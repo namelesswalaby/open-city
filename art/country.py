@@ -1,6 +1,6 @@
 """Things that stand along country roads and on the shore: a telegraph pole, a length of
-post-and-rail fence, a field gate standing open, three rocks, a clump of reeds, a rowing
-boat pulled up, and a jetty.
+post-and-rail fence, a field gate standing open, three rocks, a clump of reeds, a hedge, a
+rowing boat pulled up, and a jetty.
 
 Run with:  python art/build.py country
 Writes mods/base/models/<name>.glb and art/data/<name>.json for each.
@@ -15,7 +15,7 @@ deck; it runs out along the front. The boat's bow is at the front.
 
 Roles: "pole" (the telegraph pole), "metal", "cup" (insulators), "rail" (the fence),
 "gate" (the gate's bars), "rock" (the game tints it), "reed" (tinted), "head" (the reeds'
-seed heads), "hull" (the boat's outside, tinted), "wood" (its inside, the jetty's deck),
+seed heads), "leaf" (the hedge's bushes, tinted), "leaf_dark" (its core), "hull" (the boat's outside, tinted), "wood" (its inside, the jetty's deck),
 "pile" (the jetty's legs).
 """
 import os
@@ -115,6 +115,21 @@ for n, (x0, y0, x1, y1, tall) in enumerate(blades):
         p.beam((x0 + (x1 - x0) * 0.80, y0 + (y1 - y0) * 0.80, -0.5 + (tall + 0.5) * 0.80),
                (x0 + (x1 - x0) * 0.93, y0 + (y1 - y0) * 0.93, -0.5 + (tall + 0.5) * 0.93), 0.07, 0.07, m["head"])
 done("reeds", p, "A clump of reeds, 1.9 m above its zero and half a metre below it (it stands in shallow water).")
+
+# --- Hedge: 5 m of bushes along X, 1.5 m high and about 1 m through, for the open country's
+#     field edges (DEVLOG "Windows 28": "base:hedge"). Laid end to end, 20 to a 100 m line, so
+#     the lumps reach the very ends and the next piece carries on. A dark core shows through
+#     the gaps between the lumps; the game tints "leaf" per piece. ---
+m = start()
+m["leaf"] = oc.mat("leaf", "#4f6f38")
+m["leaf_dark"] = oc.mat("leaf_dark", "#33482a")
+p = oc.Part("hedge")
+p.box((0, 0, 0.45), (5.0, 0.56, 0.90), m["leaf_dark"])                                        # the core, end to end
+for n, (x, y, tall, wide, turn) in enumerate([(-1.88, 0.04, 1.44, 0.80, 8), (-0.62, -0.05, 1.52, 0.84, 31),
+                                               (0.64, 0.05, 1.47, 0.82, 17), (1.88, -0.03, 1.50, 0.80, 44)]):
+    p.lathe((x, y), [(-0.10, wide * 0.78), (tall * 0.40, wide), (tall * 0.78, wide * 0.80), (tall, wide * 0.30)], 6, m["leaf"],
+            turn=turn, lean=(0.02 * (-1) ** n, 0.0), squash=(1.0, 0.66))
+done("hedge", p, "Hedge, 5 m long along X, 1.5 m high, about 1 m through. Pieces go end to end along a field's edge; 'leaf' is tinted per piece by the game.")
 
 # --- Rowing boat: 3.6 m, pulled up on the shore. Flat bottom, two strakes a side meeting at the bow, a transom, two thwarts. ---
 m = start()

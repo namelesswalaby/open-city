@@ -56,16 +56,33 @@ ext = box
 covered = all(land(x, z) is not None for x in ext["x"] for z in ext["z"]) if shaped else False
 check("the heights cover the whole extent", covered, "%d rows of %d from corner %s" % (len(rows), len(rows[0]), first))
 country = m.get("country", {})
-check('"country" is a block written out, as tools/country.gd makes it: a name, "rough", "ground_color", "verge_color" and a "scatter" list (may hold entries that the city plants in every open-country square)',
+def scatter_entry_ok(s):
+    """The form of DEVLOG "Windows 28", part 2: "land" and "hedge" entries are what a square is
+    and the lines between squares; "tree" and "thing" entries plant "count" in an "area"."""
+    if not (isinstance(s, dict) and isinstance(s.get("kind"), str) and isinstance(s.get("seed"), int)):
+        return False
+    if s["kind"] == "land":
+        return isinstance(s.get("name"), str) and isinstance(s.get("colors"), list) and len(s["colors"]) > 0
+    if s["kind"] == "hedge":
+        return isinstance(s.get("thing"), str) and isinstance(s.get("every"), (int, float))
+    return s["kind"] in ("tree", "thing") and isinstance(s.get("count"), int) and isinstance(s.get("area"), list) and len(s["area"]) == 4
+
+check('"country" is a block written out, as tools/country.gd makes it: a name, "rough", "ground_color", "verge_color" and a "scatter" list: [] until the reader of the fields, hedges and woods is in, then the rules of DEVLOG "Windows 28" with their "seed" and "patches"',
       isinstance(country, dict) and isinstance(country.get("name"), str) and isinstance(country.get("rough"), (int, float))
       and all(isinstance(country.get(k), str) and country[k].startswith("#") for k in ("ground_color", "verge_color"))
       and isinstance(country.get("scatter"), list)
-      and all(isinstance(s, dict) and isinstance(s.get("kind"), str) and isinstance(s.get("count"), int) and isinstance(s.get("area"), list) and len(s["area"]) == 4 for s in country.get("scatter", [])),
+      and (country["scatter"] == [] or (isinstance(country.get("seed"), int) and isinstance(country.get("patches"), dict)
+                                        and all(scatter_entry_ok(s) for s in country["scatter"]))),
       ", ".join(sorted(country)) if isinstance(country, dict) else "")
 rules = m.get("region_rules", {})
-check('"region_rules" holds the rules of the PC (nothing reads them): "grid", "base_height", and a "scatter" of fields, hedges and woods',
+kept = rules.get("scatter") if isinstance(rules, dict) else None
+check('"region_rules" holds the rules of the PC (nothing reads them): "grid", "base_height", and, until they move into "country", the open country\'s "scatter" in the form of DEVLOG "Windows 28" ("seed", "patches", and land, hedge, tree and thing entries; python tools/check_scatter.py checks them further)',
       isinstance(rules, dict) and isinstance(rules.get("base_height"), (int, float)) and isinstance(rules.get("grid"), int)
-      and all(isinstance(rules.get("scatter", {}).get(k), dict) for k in ("fields", "hedges", "woods")), ", ".join(sorted(rules)) if isinstance(rules, dict) else "")
+      and ((kept is None and country.get("scatter")) or
+           (isinstance(kept, dict) and isinstance(kept.get("seed"), int) and isinstance(kept.get("patches"), dict)
+            and isinstance(kept.get("scatter"), list) and {"land", "hedge", "tree"} <= {s.get("kind") for s in kept["scatter"] if isinstance(s, dict)}
+            and all(scatter_entry_ok(s) for s in kept["scatter"]))),
+      ", ".join(sorted(rules)) if isinstance(rules, dict) else "")
 low = min(min(r) for r in rows)
 check("no corner is as low as the seabed (there is no sea)", low > float(m.get("seabed", WATER - 6)), "lowest %g" % low)
 wet_corners = sum(h < WATER for r in rows for h in r)

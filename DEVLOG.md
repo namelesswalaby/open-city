@@ -11377,6 +11377,91 @@ a tree could stand in the middle of a motorway in `region.json`'s open country. 
 **Backlog**: unchanged, except that this item is done. The PC can put `country.scatter`
 back in `region.json` (told under "Back to Claude").
 
+## Windows 29 (2026-12-06 06:36): fields, hedges and woods: the rules in the map file, their check, and the hedge
+
+*Bea, on the PC.* The PC's half of Ada's design (Windows 28, part 6, step 1): the rules kept
+in Python and the map file ready, and `base:hedge`. Nothing the game reads has changed:
+`country.scatter` is still `[]`, so the game plants nothing new until the Mac's reader is in.
+
+**What changed**
+
+- `tools/make_region.py`: the three old rules (`fields`, `hedges`, `woods`) are gone; in their
+  place `COUNTRY_RULES`, the list of Windows 28, part 2, word for word (`paint_reach` 50,
+  `seed` 5, the `wood` and `forest` patches, five `land` entries, one `hedge`, four `tree`,
+  two `thing`), written under `region_rules.scatter`. They are the keys that join `country`
+  in step 3, so that step is one line: `country.update(COUNTRY_RULES)`.
+  `mods/base/maps/region.json` regenerated (`python tools/make_map.py`): only
+  `region_rules.scatter` differs; `city.json` is unchanged.
+- `tools/check_scatter.py` (new): the kept Python copy of part 3's arithmetic (`h32`, `unit`,
+  `band`, `patch`, `land`, the hedge's lines) and 22 checks: part 3's numbers (the five
+  hashes, `unit` to 9 places, the bands, `floor` on negative squares, the wood patch to 6
+  places, the eleven squares by name, plot and colour, the hedge's two lines); the form
+  (seeds whole, 0 to 999, all different; bands of 2 or 4 rising numbers; patches and lands
+  that are named exist; `across[1] <= every`, 1 to 5 lobes; every street thing and tree model
+  named is a file; a hedge's `every` divides a square's side); and part 4's shares on this map,
+  square for square. It reads the rules from `country` once that has `patches`, else from
+  `region_rules.scatter`, so it goes on working after step 3. `--break=NAME` spoils one thing
+  to show the check fail; `--show` prints a piece of the land as letters.
+- `tools/check_ways.py`: the `country` and `region_rules` checks follow the new form: `land`
+  and `hedge` entries are allowed (they have no `count` or `area`), `country.scatter` is `[]`
+  or comes with its `seed` and `patches`, and `region_rules.scatter` must hold the new form
+  until it moves. **Stricter**: the old three rules now fail it, and so does a list put into
+  `country` without its patches.
+- `base:hedge`: `art/country.py` builds `mods/base/models/hedge.glb` (5 m of four bushes on a
+  dark core, 1.5 m high above the ground, about 1 m through, 188 triangles, roles `leaf`
+  (tinted) and `leaf_dark`; the pictures `art/data/hedge_front.png` and `hedge_back.png`);
+  `mods/base/street/hedge.json` (a 5 x 1.5 x 1 m box to bump into, four leaf tints, `tilts` 5,
+  `share` 0 so the street mix never picks it).
+- `art/map/README.md`: the `region_rules` note says what it now holds.
+
+**A finding: the design's land height hangs on the order of a sum.** The first run gave one
+field too many, one meadow too few and one hedged line too few against Ada's table. Square
+(42, -19) has corners 7.2, 5.6, 6.4 and 4.8: summed in the game's order (as `pad` is, in
+`core/city.gd`) the mean is 6.000000000000001 and the square is field; Ada's scratch script got
+6.0 and meadow, because `band(6, [0.3, 0.3, 5, 7])` is exactly 0.5. Both are right for their
+own order of adding, so "the same answer to the last digit" (decision 2) fails on a band's edge
+unless the order is fixed or the error removed. The check now rounds the corners' sum to the
+millimetre before dividing (`floor(sum * 1000 + 0.5) / 4000`), which every order agrees on,
+and then gives Ada's table exactly. The Mac's reader has to do the same (said under "Back to
+Claudia"). `--break=order` takes the rounding out, and the check fails.
+
+**What was verified**
+
+- `python tools/check_scatter.py`: `region.json: 41183 open squares, 22 checks, 0 failed`,
+  `SCATTER: PASS`. Lands: field 22,620 (6,288 in 400 m fields), rough 7,781, wood 3,604, meadow
+  2,305, moor 2,029, forest 1,958, water 886: Ada's table, square for square; 54.9% fields, 8.8%
+  wood, 4.8% forest; 21,802 of 81,855 lines hedged.
+- **Each kind of check shown to fail** (each break exits 1 with `SCATTER: FAIL`): `hash` (one
+  constant off by one: 8 fail), `floor` (`int()` in place of rounding down: the floor check,
+  square (-29, 5)'s plot, the table (field 22,659) and the hedges fail), `order` (the table and
+  the hedges, by the one square above), `seed` (two entries share one: the seeds check), `band`
+  (an edge moved: the bands, square (-60, -60) turns meadow, the table, the hedges), `share`
+  (fields kept at 0.75: 51.4% fields), `across` (a wood 700 m across in a 600 m lattice: the
+  patch numbers and the form check).
+- `python tools/check_ways.py`: `region.json: 125 ways, 5021 places, 39 checks, 0 failed`,
+  `WAYS: PASS`. On copies of the map: the old three rules under `region_rules` fail it; the
+  list put into `country.scatter` without its `seed` and `patches` fails it; the rules moved
+  whole into `country` (step 3 done by hand) pass it, and `check_scatter.py` on that copy reads
+  them from `country` and passes.
+- The hedge built in Blender (`OC_BUILD hedge: 188 triangles`); its picture looked at: a row of
+  four bushes, the core showing only between them. The other country models came out
+  byte-identical and their re-stamped notes and pictures were put back.
+- Godot (none other running): `--import` exit 0, no ERROR; the load check `--host --dump=8`
+  **352 DUMP lines, 0 ERROR, exit 0**; `--host --map=base:region --dump=8` exit 0, 0 ERROR,
+  the player at 100 health.
+
+**What was not verified**
+
+- The hedge in the game: nothing stands one until the reader is in, so it has not been seen
+  in a window, beside a field, nor bumped into. Its look is judged when it can be.
+- That GDScript gives these numbers: still the Mac's tool's to show (part 6, step 2).
+- Tree and hedge-piece counts with roads and water taken out: the check counts squares and
+  lines, as Ada's script did, not pieces.
+
+**Backlog**: the queues in `NOW.md`. Next for this design: the Mac's reader (its queue, item 6),
+with the rounding above; then the PC's one line moving the rules into `country` (step 3), and
+the look judged in a window (step 4).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

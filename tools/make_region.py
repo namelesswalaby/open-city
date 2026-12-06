@@ -37,11 +37,11 @@ THE FILE (what is the same as city.json means the same):
       the rules below have a form.
   "region_rules": { "grid": 1600, "base_height": 8.0, "scatter": {...} }   nothing reads it: what the
       PC wants on open ground, by rule and not by block. "grid": a country road every this
-      many metres (they are in "ways"); "base_height": the plain's height. The scatter rules:
-      "share" (how much of the open ground, 0 to 1), "above" / "below" (only where the land is
-      between these heights), "clear_of_ways" (metres kept from a way); "fields": "size" metres
-      square, "colors"; "hedges": along the fields' edges, "height"; "woods": "tree_every" metres,
-      "patch" (how big a wood is, in metres); "seed" makes it the same everywhere.
+      many metres (they are in "ways"); "base_height": the plain's height. "scatter": the open
+      country's fields, hedges and woods, in the form of Ada's design (DEVLOG "Windows 28",
+      part 2): "paint_reach", "seed", "patches" and a "scatter" list of land, hedge, tree and
+      thing entries, written exactly as they will stand in "country" once the Mac's reader is
+      in. tools/check_scatter.py holds the design's arithmetic and checks them ("SCATTER: PASS").
 
   "rivers": [ { "name", "width", "run": [[x, z], ...] } ]   the rivers' middles and true widths,
       for whoever draws banks and bridges. The water itself is in "heights": the corners
@@ -242,11 +242,45 @@ NORTH = {                   # the north side: the plat grown north to the ring (
         {"run": [[-7, -20], [3, -20]], "speed": 11},                           # the cross road
     ],
 }
-SCATTER = {
+# The open country's fields, hedges and woods, by rule (Ada's design, DEVLOG "Windows 28", part 2).
+# These are the keys that join "country" when the Mac's reader is in (part 6, step 3: one line,
+# country.update(COUNTRY_RULES)); until then they are kept under "region_rules"."scatter", which
+# nothing reads. tools/check_scatter.py holds the arithmetic and checks them.
+TREES = ["models/tree_oak.glb", "models/tree_poplar.glb", {"model": "models/tree_pine.glb", "leaves": ["#27503a", "#2f5a40"]}]
+COUNTRY_RULES = {
+    "paint_reach": 50,
     "seed": 5,
-    "fields": {"share": 0.62, "size": 200, "below": 45, "clear_of_ways": 12, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"]},
-    "hedges": {"share": 0.5, "height": 1.6, "below": 45, "clear_of_ways": 8},
-    "woods": {"share": 0.16, "above": 3, "tree_every": 9, "patch": 300, "clear_of_ways": 15},
+    "patches": {
+        "wood":   {"seed": 1, "every": 600, "chance": 0.5,  "across": [220, 420], "lobes": 3, "edge": 30},
+        "forest": {"seed": 2, "every": 500, "chance": 0.75, "across": [300, 500], "lobes": 3, "edge": 40},
+    },
+    "scatter": [
+        {"kind": "land", "name": "forest", "seed": 5, "where": {"patch": "forest", "height": [40, 50]}, "colors": ["#3f5136"]},
+        {"kind": "land", "name": "wood",   "seed": 6, "where": {"patch": "wood", "height": [3, 5, 45, 55]}, "colors": ["#4d6b3c"]},
+        {"kind": "land", "name": "meadow", "seed": 7, "where": {"height": [0.3, 0.3, 5, 7]}, "colors": ["#5d7a3e", "#667f42"]},
+        {"kind": "land", "name": "field",  "seed": 3, "plot": 2, "join": 0.3, "share": 0.8,
+         "where": {"height": [5, 7, 40, 45]}, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"]},
+        {"kind": "land", "name": "moor",   "seed": 8, "where": {"height": [55, 65]}, "colors": ["#6f6e4a"]},
+
+        {"kind": "hedge", "seed": 4, "thing": "base:hedge", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
+         "gate": {"thing": "base:field_gate", "chance": 0.5}, "holes": 0.06,
+         "where": {"ways": [2, 2], "water": [0.5, 0.5]}},
+
+        {"kind": "tree", "seed": 11, "count": 60, "area": [-50, -50, 50, 50], "gap": 4.5, "height": [7, 13], "models": TREES,
+         "where": {"patch": "wood", "height": [3, 5, 45, 55], "ways": [6, 15], "water": [0.5, 1.5]}},
+        {"kind": "tree", "seed": 12, "count": 70, "area": [-50, -50, 50, 50], "gap": 4.2, "height": [10, 15],
+         "models": [{"model": "models/tree_pine.glb", "leaves": ["#22452f", "#274c33", "#1f3f2c"]}],
+         "where": {"patch": "forest", "height": [40, 50], "ways": [8, 20]}},
+        {"kind": "tree", "seed": 13, "count": 2, "area": [-50, -50, 50, 50], "gap": 20, "height": [7, 12],
+         "lands": ["field", "rough", "meadow"], "where": {"ways": [6, 12], "water": [0.5, 1.5]}},
+        {"kind": "tree", "seed": 14, "count": 3, "area": [-50, -50, 50, 50], "gap": 14, "height": [3, 5.5],
+         "lands": ["moor"], "models": [{"model": "models/tree_pine.glb", "leaves": ["#3a5238", "#44583a"], "width": 1.3}],
+         "where": {"ways": [6, 12]}},
+        {"kind": "thing", "seed": 15, "things": ["base:rock_a", "base:rock_b", "base:rock_c"], "count": 3,
+         "area": [-50, -50, 50, 50], "gap": 6, "lands": ["moor"], "where": {"ways": [5, 10]}},
+        {"kind": "thing", "seed": 16, "things": ["base:reeds"], "count": 12, "tries": 120,
+         "area": [-50, -50, 50, 50], "gap": 2, "water": [-0.3, 0.6]},
+    ],
 }
 
 
@@ -1074,7 +1108,7 @@ def build():
         "extent": [e_w, e_n, e_e, e_s],
         "country": {"name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48",
                     "scatter": []},         # the trees come back when the city keeps them off ways (asked of the Mac)
-        "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": SCATTER},
+        "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
         "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
