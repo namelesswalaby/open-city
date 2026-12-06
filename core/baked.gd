@@ -12,11 +12,38 @@ extends Resource
 ## F2 made geometry is held (the ways' mesh, the decks' and kerbs' shapes); placed things are
 ##    rows (a batch's places, a breakable thing's key and place).
 ## F6 the street is one piece, put in the tree in one slice, under the loader's own ceiling.
-## F8 read on the main thread for now (--bake); threads are for a later step.
-## Not yet: the stamp (F7): with --bake a file is read whatever changed since it was written.
+## F7 a file is read only if its stamp is the one this machine works out now (step 2, below).
+## F8 read on the main thread for now; threads are for a later step.
 ## Nodes of a kind this file does not know are never dropped: the piece is refused.
+##
+## The stamp (section 4; the kept city, step 2). A square's stamp is a hash of two parts:
+##   the world's part (world_part): this file's form, Godot's version, the text of the scripts
+##     that shape a square (SHAPERS), the map's settings that are not places (MAP_PLACES are
+##     left out: the squares' own parts read them), the ways' looks, the street things and the
+##     mods that are on, and every switch on the command line that is not known to leave a
+##     square as it is (ARGS_KEPT_OUT): a check's made fault builds squares of its own stamp;
+##   the square's own part (inputs_of, the design's _bake_inputs): the land of the 5 x 5
+##     squares round it (corners, levels, pads, roughness, water: a way's edge reads the land of
+##     the square next door, whose heights read the square next to that), the blocks and turns
+##     of the nine, every stretch of way that crosses or shapes those 25 (its numbers, its ends'
+##     places, its way's lanes and widths, the junction records at both its ends and the ways
+##     their arms belong to), the junction records drawn in the nine, the ways' switches that a
+##     check may turn off while the game runs, and the hash of every model file the ways' looks
+##     there name.
+## The index (index.res in the same folder): the world's part, a fingerprint of every file the
+## map is built from (fed_part: each file of the mods that are on and each shaping script, by
+## size and time), and each kept square's stamp. On a start where both are what the index says,
+## a square's stamp is taken from the index and not worked out. K3 (tools/bake.gd) holds that a
+## change moves the stamp of every square whose street it changes.
 
-const FORM := 2                    # (1: the ways' mesh as arrays, which drift; never read)
+const FORM := 3                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp)
+const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
+	"res://core/block_scene.gd", "res://core/land.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/city.gd",
+	"res://core/baked.gd", "res://core/batch.gd"]
+const MAP_PLACES := ["grid", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent"]
+## Switches known to leave every square as it is (anything else on the command line is part of the stamp).
+const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dump=", "--bake", "--ahead", "--only=", "--secs=",
+	"--fps=", "--solo", "--lag=", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map="]
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")
 const Batch := preload("res://core/batch.gd")
@@ -27,9 +54,337 @@ const Batch := preload("res://core/batch.gd")
 @export var street: Array = []
 ## The square root's own metadata that the piece set ("street_pieces", as rows: key -> [batch's index, copy, piece's index]).
 @export var street_rows: Dictionary = {}
+## A square's file: the stamp it was built under. The index: the world's part.
+@export var stamp := ""
+## The index only: the fingerprint of the files the map is built from, and each kept square's stamp.
+@export var fed := ""
+@export var stamps: Dictionary = {}
 
 
 static var tag := ""                  # --bake-dir=<name>: a cache of its own (a cold run without emptying the usual one)
+static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out the neighbours (K3 must FAIL)
+static var _world := ""               # this run's world part (worked out once)
+static var _world_of := ""            # (the map it was worked out for)
+static var _md5: Dictionary = {}      # a model file -> its hash, once a run
+static var _index = null              # the index read at the start (null: none, or not trusted)
+static var _trusted := false          # the index's world and fed parts are this run's: its stamps hold
+static var _seen: Dictionary = {}     # square -> stamp: what this run worked out or wrote
+static var _stamp_ms := [0, 0.0, 0.0] # stamps worked out: [n, ms, most]
+static var _cache_cell: Dictionary = {}   # square -> the hash of its land (inputs_of)
+static var _cache_block: Dictionary = {}  # square -> the hash of its block and turn
+static var _cache_rec: Dictionary = {}    # a junction's place -> [the hash of its record, its arms' ways]
+static var _cache_way: Dictionary = {}    # a way -> [the hash of its row and look, the model files its look names]
+
+
+static func _sha(data: Variant) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(var_to_bytes(data))
+	return h.finish().hex_encode()
+
+
+## The world's part of every stamp (see the top of this file).
+static func world_part(city: Node) -> String:
+	var map_name := str(city.map.get("name", ""))
+	if _world != "" and _world_of == map_name:
+		return _world
+	var parts: Array = [FORM, Engine.get_version_info().get("string", "")]
+	for p: String in SHAPERS:
+		parts.append([p, FileAccess.get_md5(p)])
+	var settings := {}
+	for key in city.map:
+		if not MAP_PLACES.has(key):
+			settings[key] = city.map[key]
+	parts.append(settings)
+	parts.append(Mods.data("ways"))
+	parts.append(Mods.data("street"))
+	var mods: Array = []
+	for m: Dictionary in Mods.mods:
+		mods.append([str(m.get("id", "")), str(m.get("version", ""))])
+	parts.append(mods)
+	parts.append(args_part())
+	_world = _sha(parts)
+	_world_of = map_name
+	return _world
+
+
+## The switches on the command line that are part of the stamp.
+static func args_part() -> Array:
+	var out: Array = []
+	for a: String in OS.get_cmdline_user_args():
+		var kept_out := false
+		for p: String in ARGS_KEPT_OUT:
+			if a == p or (p.ends_with("=") or p.ends_with("-")) and a.begins_with(p) or a.begins_with(p + "="):
+				kept_out = true
+				break
+		if not kept_out:
+			out.append(a)
+	out.sort()
+	return out
+
+
+## The ways' switches a check may turn off while the game runs (core/ways.gd), and the city's.
+static func switches(city: Node) -> Array:
+	var w = city.ways
+	if w == null:
+		return [city.fault_heights, city.keep_off_ways]
+	return [w.kerb_gap, w.kerb_solid, w.kerb_grind_marks, w.kerb_clear, w.cut_junctions, w.things_clear, w.fit_rails,
+		w.carry_rails, w.draw_junctions, w.corner_pieces, w.join_short, w.ring_corners, w.cut_into_land, w.cut_walls,
+		city.fault_heights, city.keep_off_ways]
+
+
+## The fingerprint of the files the map is built from: each file of the mods that are on and
+## each shaping script, by path, size and time (cheap enough for every start: no file is read).
+static func fed_part() -> String:
+	var rows: Array = []
+	var dirs: Array = []
+	for m: Dictionary in Mods.mods:
+		dirs.append(str(m.get("dir", "")))
+	dirs.append("res://core")
+	while not dirs.is_empty():
+		var d: String = dirs.pop_back()
+		var da := DirAccess.open(d)
+		if da == null:
+			continue
+		for sub in da.get_directories():
+			if not sub.begins_with("."):
+				dirs.append(d.path_join(sub))
+		for f in da.get_files():
+			if f.ends_with(".import") or f.ends_with(".uid"):
+				continue
+			var p := d.path_join(f)
+			rows.append([p, FileAccess.get_size(p), FileAccess.get_modified_time(p)])
+	rows.sort()
+	return _sha([FORM, rows])
+
+
+static func _model_md5(path: String) -> String:
+	if not _md5.has(path):
+		_md5[path] = FileAccess.get_md5(path) if FileAccess.file_exists(path) else "-"
+	return _md5[path]
+
+
+## The square's own part of its stamp (the design's _bake_inputs(k)): everything square k's
+## street is built from that is not in the world's part. See the top of this file.
+static func inputs_of(city: Node, k: Vector2i) -> Array:
+	var reach := 0 if fault_k3 else 2         # (the made fault: the neighbours left out)
+	var near := 0 if fault_k3 else 1
+	var land: Array = []
+	for j in range(-reach, reach + 2):          # the corners of the 5 x 5
+		for i in range(-reach, reach + 2):
+			land.append(city.corner_height(k + Vector2i(i, j)))
+	var cells: Array = []
+	var segs := {}
+	var w = city.ways
+	for j in range(-reach, reach + 1):
+		for i in range(-reach, reach + 1):
+			var q := k + Vector2i(i, j)
+			var cell = city.cells.get(q)
+			if cell == null and city.has_country:
+				cell = city.cell_at(q)
+			if not _cache_cell.has(q):
+				var e: Array = [q, city.water_of(q)]
+				if cell != null:
+					if float(cell["rough"]) > 0.0 and not cell.has("rough_at"):
+						city._make_rough(q)
+					if not cell["level"] and not cell.has("pads"):
+						city._make_pads(q)
+					e.append_array([cell["level"], float(cell["pad"]), float(cell["rough"]), cell.get("rough_at"), cell.get("pads"), cell.get("pad_grid")])
+				_cache_cell[q] = _sha(e)
+			cells.append(_cache_cell[q])
+			if cell != null and absi(i) <= near and absi(j) <= near:
+				if not _cache_block.has(q):
+					_cache_block[q] = _sha([str(cell["block_id"]), int(cell.get("turn", 0)), _block_part(cell["block"])])
+				cells.append(_cache_block[q])
+			if w != null:
+				for id in w.in_cell.get(q, PackedInt32Array()):
+					segs[id] = true
+				if w.near.has(q):
+					var g = w._grid.get(q)
+					if g == null:
+						g = w._make_grid(q)
+					for here: PackedInt32Array in g:
+						for id in here:
+							segs[id] = true
+	var ways: Array = []
+	var models: Dictionary = {}
+	if w != null:
+		var recs = w.junction_records()
+		var ids: Array = segs.keys()
+		ids.sort()
+		var way_rows := {}
+		for id: int in ids:
+			var s: PackedFloat32Array = w._ready_seg(id)
+			var ends: Array = w.seg_keys[id]
+			var key = city._road_key(ends[0], ends[1])
+			var row: Array = [id, s, ends, int(w.seg_way[id]), w.cut_seg.has(id), w._clip_from.get(key), w.edges.get(key)]
+			way_rows[int(w.seg_way[id])] = true
+			for end: Vector2i in ends:
+				row.append([w.flat(end), w.given.get(end), city.roads.get(end)])
+				var rec = recs.records.get(end) if recs != null else null
+				if rec != null:
+					row.append(_rec_part(rec, way_rows))
+			ways.append(row)
+		for j in range(-near, near + 1):
+			for i in range(-near, near + 1):
+				for rec: Dictionary in w._junctions_in.get(k + Vector2i(i, j), []):
+					ways.append(_rec_part(rec, way_rows))
+		var wkeys: Array = way_rows.keys()
+		wkeys.sort()
+		for wi: int in wkeys:
+			if not _cache_way.has(wi):
+				var way: Dictionary = w.list[wi]
+				var look: Dictionary = w.look_of(str(way.get("kind", "")))
+				var found := {}
+				_models_in(city, look, str(city.map.get("mod_dir", Mods.dir_of("base"))), found)
+				_cache_way[wi] = [_sha([wi, way.get("name"), way.get("kind"), way.get("lanes"), way.get("median"), way.get("speed"), way.get("rank"),
+					way.get("one_way"), way.get("closed"), way.get("width"), _plain(look)]), found]
+			ways.append(_cache_way[wi][0])
+			models.merge(_cache_way[wi][1])
+	var mk: Array = models.keys()
+	mk.sort()
+	var model_rows: Array = []
+	for p: String in mk:
+		model_rows.append([p, _model_md5(p)])
+	return [k, land, cells, ways, model_rows]
+
+
+## A junction record's hash (once a run), and the ways of its arms noted.
+static func _rec_part(rec: Dictionary, way_rows: Dictionary) -> String:
+	var at = rec.get("at")
+	if not _cache_rec.has(at):
+		var arms: Array = []
+		for arm: Dictionary in rec.get("arms", []):
+			if int(arm.get("way", -1)) >= 0:
+				arms.append(int(arm["way"]))
+		_cache_rec[at] = [_sha(_plain(rec)), arms]
+	for wi: int in _cache_rec[at][1]:
+		way_rows[wi] = true
+	return _cache_rec[at][0]
+
+
+## What inputs_of keeps for this run (a square's land, a block, a junction record, a way's
+## row), let go: a check that changes the map in the middle of a run calls it.
+static func drop_cache() -> void:
+	_cache_cell.clear()
+	_cache_block.clear()
+	_cache_rec.clear()
+	_cache_way.clear()
+
+
+## A block as the builder is handed it, with a scene block's file's hash.
+static func _block_part(block: Dictionary) -> Array:
+	var out: Array = [_plain(block)]
+	if block.has("scene"):
+		out.append(_model_md5(str(block["scene"])))
+	return out
+
+
+## A copy with every object in it named by its class (an object is not part of what a square is built from).
+static func _plain(v: Variant) -> Variant:
+	if v is Object:
+		return "<%s>" % (v.get_class() if v != null else "null")
+	if v is Dictionary:
+		var out := {}
+		for key in v:
+			out[key] = _plain(v[key])
+		return out
+	if v is Array:
+		var out: Array = []
+		for e in v:
+			out.append(_plain(e))
+		return out
+	return v
+
+
+## Every model file a look names (a string ending .glb or .gltf, or a street thing's id).
+static func _models_in(city: Node, v: Variant, dir: String, out: Dictionary) -> void:
+	if v is Dictionary:
+		for key in v:
+			_models_in(city, v[key], dir, out)
+	elif v is Array:
+		for e in v:
+			_models_in(city, e, dir, out)
+	elif v is String:
+		var s: String = v
+		var ext := s.get_extension().to_lower()
+		if ext == "glb" or ext == "gltf":
+			out[city.model_path(s, dir)] = true
+		elif s.contains(":") and Mods.data("street").has(s):
+			var def: Dictionary = Mods.data("street")[s]
+			if str(def.get("model", "")) != "":
+				out[city.model_path(str(def["model"]), Mods.dir_of(s.get_slice(":", 0)))] = true
+
+
+## Square k's stamp, worked out (about the cost of a heights snap).
+static func stamp_of(city: Node, k: Vector2i) -> String:
+	var a := Time.get_ticks_usec()
+	var s := _sha([world_part(city), switches(city), inputs_of(city, k)])
+	var ms := (Time.get_ticks_usec() - a) / 1000.0
+	_stamp_ms[0] += 1
+	_stamp_ms[1] += ms
+	_stamp_ms[2] = maxf(float(_stamp_ms[2]), ms)
+	return s
+
+
+## The stamp square k must have now: from a trusted index, or worked out (and remembered for this run).
+static func expected(city: Node, k: Vector2i) -> String:
+	if _seen.has(k):
+		return _seen[k]
+	if _index == null:
+		_open_index(city)
+	if _trusted and _index.stamps.has(k):
+		_seen[k] = _index.stamps[k]
+		return _seen[k]
+	_seen[k] = stamp_of(city, k)
+	return _seen[k]
+
+
+## Forget what this run has worked out (a check that changes the map in the middle of a run).
+static func forget() -> void:
+	drop_cache()
+	_seen.clear()
+	_md5.clear()
+	_world = ""
+	_index = null
+	_trusted = false
+
+
+static func index_path(city: Node) -> String:
+	return dir_of(city).path_join("index.res")
+
+
+static func _open_index(city: Node) -> void:
+	_index = load_file(index_path(city))
+	_trusted = _index != null and _index.stamp == world_part(city) and _index.fed == fed_part() and _index.street_rows.get("switches") == switches(city)
+	if _index == null:
+		_index = load("res://core/baked.gd").new()
+
+
+## Is the index this run read trusted (its stamps taken without working them out)?
+static func index_trusted() -> bool:
+	return _trusted
+
+
+## The index written (when the city goes): this run's stamps, and the index's own when it was
+## trusted (a square this run did not see is still good); otherwise only this run's.
+static func write_index(city: Node) -> int:
+	if _seen.is_empty():
+		return OK
+	var out = load("res://core/baked.gd").new()
+	out.form = FORM
+	out.stamp = world_part(city)
+	out.fed = fed_part()
+	out.street_rows = {"switches": switches(city)}
+	if _trusted and _index != null:
+		out.stamps = _index.stamps.duplicate()
+	for k: Vector2i in _seen:
+		out.stamps[k] = _seen[k]
+	return save(out, index_path(city))
+
+
+static func stamp_stats() -> Array:
+	return _stamp_ms
 
 
 static func dir_of(city: Node) -> String:

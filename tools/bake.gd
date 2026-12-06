@@ -55,6 +55,8 @@ func run(m: Node) -> void:
 			only = a.get_slice("=", 1)
 		elif a == "--bake-fault":
 			fault = true
+		elif a == "--bake-fault=k3":
+			Baked.fault_k3 = true
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
@@ -67,10 +69,14 @@ func run(m: Node) -> void:
 	OS.add_logger(_logger)
 	city.bake = false                     # (every square this tool builds is built live: K1 compares a file with the live build, never a file with a file; the batches still keep their places)
 	city.set_physics_process(false)       # the loader held: nothing builds or takes down a square but this tool
-	if only != "k1":
+	if only == "" or only == "k0":
 		await _k0()
-	if only != "k0":
+	if only == "" or only == "k1":
 		await _k1()
+	if only == "" or only == "k3":
+		_k3()
+	if only == "" or only == "k5":
+		_k5()
 	city.set_physics_process(true)
 	OS.remove_logger(_logger)
 	if only == "k0":
@@ -407,6 +413,319 @@ func _k1() -> void:
 		why.append("%s: %d" % [r, refused[r]])
 	_verdict("K2 how much is kept", refused.is_empty() and kept >= 100,
 		"street pieces kept %d, refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
+
+
+## Square k's street built straight from the ways (no square built), and its K1 measure.
+func _street_sig(k: Vector2i) -> Array:
+	var holder := Node3D.new()
+	holder.position = city.origin(k)
+	holder.visible = false
+	main.world.add_child(holder)
+	city.ways.build(k, holder)
+	var sig := Baked.signature(holder.get_children())
+	holder.free()
+	return sig
+
+
+## Every square of `squares`: [stamp, street measure].
+func _stamps_and_streets(squares: Array) -> Dictionary:
+	var out := {}
+	for k: Vector2i in squares:
+		out[k] = [Baked.stamp_of(city, k), _street_sig(k)]
+	return out
+
+
+## One change judged: every square whose street changed has a new stamp (no stale square);
+## `want` (if given) is the set the stamps must move in, exactly. Returns [stale, moved, changed].
+func _judge(before: Dictionary, after: Dictionary) -> Array:
+	var stale: Array = []
+	var moved: Array = []
+	var changed: Array = []
+	for k: Vector2i in before:
+		var s_moved: bool = before[k][0] != after[k][0]
+		var s_changed: bool = Baked.differ(before[k][1], after[k][1]) != ""
+		if s_moved:
+			moved.append(k)
+		if s_changed:
+			changed.append(k)
+			if not s_moved:
+				stale.append(k)
+	return [stale, moved, changed]
+
+
+## K3, never stale (section 4 and 9): a way's line, a block (and so its neighbours), a model and
+## a way's look changed in turn, in memory; every square of a patch round the change and some
+## far ones: each whose street the change altered must have a new stamp (stale: 0), and the
+## squares whose stamp moved are said. With --bake-fault=k3 the stamp leaves the neighbours out
+## and K3 must FAIL.
+func _k3() -> void:
+	var w = city.ways
+	if w == null:
+		_verdict("K3 never stale", false, "the map has no ways")
+		return
+	Baked.forget()
+	w.junction_records()
+	# A place inside a way (two stretches of one way meet there, no junction), on the land, with a listed square near.
+	var uses := {}
+	for id in w.seg_keys.size():
+		for key: Vector2i in w.seg_keys[id]:
+			if not uses.has(key):
+				uses[key] = []
+			uses[key].append(id)
+	var pick = null
+	var keys: Array = uses.keys()
+	keys.sort()
+	for key: Vector2i in keys:
+		var ids: Array = uses[key]
+		if ids.size() != 2 or w.junctions.records.has(key) or w.seg_way[ids[0]] != w.seg_way[ids[1]]:
+			continue
+		if w.seg[ids[0]][7] > 0.5 or w.seg[ids[1]][7] > 0.5:
+			continue
+		var at: Vector2 = w.flat(key)
+		var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.y / city.cell_size))
+		if city.cells.has(k) and w.in_cell.has(k):
+			pick = key
+			break
+	if pick == null:
+		_verdict("K3 never stale", false, "no place inside a way in a listed square")
+		return
+	var at0: Vector2 = w.flat(pick)
+	var centre := Vector2i(roundi(at0.x / city.cell_size), roundi(at0.y / city.cell_size))
+	var squares: Array = []
+	for j in range(-3, 4):
+		for i in range(-3, 4):
+			if city.cell_at(centre + Vector2i(i, j)) != null:
+				squares.append(centre + Vector2i(i, j))
+	var far: Array = w.in_cell.keys()
+	far.sort()
+	for i in range(0, far.size(), maxi(1, far.size() / 12)):
+		if (far[i] - centre).length() > 8 and not squares.has(far[i]):
+			squares.append(far[i])
+	print("BAKE K3: %d squares, round %s (a place inside %s) and %d far ones" % [squares.size(), centre, str(w.list[w.seg_way[uses[pick][0]]]["name"]), squares.size() - 49])
+	var lines: Array = []
+	var stale_all := 0
+	# 1. A way's line: the place moved 4 m across.
+	var before := _stamps_and_streets(squares)
+	var ids: Array = uses[pick]
+	var old_place = w.place[pick]
+	var old_segs: Array = []
+	for id: int in ids:
+		old_segs.append(w.seg[id])
+		var s: PackedFloat32Array = w.seg[id]
+		var end := 0 if w.seg_keys[id][0] == pick else 2
+		s[end] += 4.0
+		s[end + 1] += 3.0
+		w.seg[id] = s
+	w.place[pick] = old_place + Vector3(4.0, 0.0, 3.0)
+	w._grid.clear()
+	w._approaches.clear()
+	w._spans.clear()
+	Baked.drop_cache()
+	var after := _stamps_and_streets(squares)
+	var r := _judge(before, after)
+	lines.append("a way's line: %d streets changed, %d stamps moved, %d stale%s" % [r[2].size(), r[1].size(), r[0].size(), (" " + str(r[0].slice(0, 4))) if not r[0].is_empty() else ""])
+	stale_all += r[0].size()
+	var line_ok: bool = r[0].is_empty() and r[2].size() > 0
+	for n in ids.size():
+		w.seg[ids[n]] = old_segs[n]
+	w.place[pick] = old_place
+	w._grid.clear()
+	w._approaches.clear()
+	w._spans.clear()
+	Baked.drop_cache()
+	# 2. A block: one listed square's block given a new value; its stamp and its eight neighbours' move, no other.
+	before = _stamps_and_streets(squares)
+	var bk := centre
+	var cell: Dictionary = city.cell_at(bk)
+	var old_block: Dictionary = cell["block"]
+	var nb: Dictionary = old_block.duplicate()
+	nb["k3_mark"] = 1
+	cell["block"] = nb
+	Baked.drop_cache()
+	after = _stamps_and_streets(squares)
+	cell["block"] = old_block
+	Baked.drop_cache()
+	r = _judge(before, after)
+	var want_block: Array = []
+	for k: Vector2i in squares:
+		if absi(k.x - bk.x) <= 1 and absi(k.y - bk.y) <= 1:
+			want_block.append(k)
+	var block_exact: bool = r[1].size() == want_block.size()
+	for k in r[1]:
+		if not want_block.has(k):
+			block_exact = false
+	lines.append("a block and its neighbours: %d stamps moved of the %d it stands by (%s), %d streets changed, %d stale" % [r[1].size(), want_block.size(), "exactly those" if block_exact else "NOT those", r[2].size(), r[0].size()])
+	stale_all += r[0].size()
+	# 2b. A neighbour's land: for each square of the patch with a street, the square next to it that
+	# one of its ways runs on into is raised 2 m, and only the first square is judged (its street
+	# meets the neighbour's land where the way crosses between them, so its stamp must move).
+	var land_tried := 0
+	var land_changed := 0
+	var land_stale: Array = []
+	for k: Vector2i in squares.slice(0, 49):
+		if land_tried >= 16 or w.strips(k).is_empty():
+			continue
+		var n = null
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			for id in w.in_cell.get(k, PackedInt32Array()):
+				if (w.in_cell.get(k + d, PackedInt32Array()) as PackedInt32Array).has(id) and city.cell_at(k + d) != null:
+					n = k + d
+			if n != null:
+				break
+		if n == null:
+			continue
+		land_tried += 1
+		var one := _stamps_and_streets([k])
+		var c: Dictionary = city.cell_at(n)
+		var pad := float(c["pad"])
+		var lvl: bool = c["level"]
+		c["pad"] = pad + 2.0
+		c["level"] = true
+		Baked.drop_cache()
+		var two := _stamps_and_streets([k])
+		c["pad"] = pad
+		c["level"] = lvl
+		Baked.drop_cache()
+		var rr := _judge(one, two)
+		land_changed += rr[2].size()
+		land_stale.append_array(rr[0])
+	lines.append("a neighbour's land: %d squares tried, %d streets changed, %d stale%s" % [land_tried, land_changed, land_stale.size(), (" " + str(land_stale.slice(0, 4))) if not land_stale.is_empty() else ""])
+	stale_all += land_stale.size()
+	var land_ok: bool = land_changed > 0
+	# 3. A model: a lamp's file the way's look names, changed; the squares whose ways name it move.
+	var kind := str(w.list[w.seg_way[ids[0]]]["kind"])
+	var models := {}
+	Baked._models_in(city, w.look_of(kind), str(city.map.get("mod_dir", Mods.dir_of("base"))), models)
+	var model_ok := true
+	if models.is_empty():
+		lines.append("a model: the look of %s names none (not judged)" % kind)
+	else:
+		var mpath: String = models.keys()[0]
+		before = _stamps_and_streets(squares)
+		Baked._md5[mpath] = "changed"
+		after = _stamps_and_streets(squares)
+		Baked._md5.erase(mpath)
+		r = _judge(before, after)
+		var naming := 0
+		for k: Vector2i in squares:
+			var has := false
+			for row in Baked.inputs_of(city, k)[4]:
+				if row[0] == mpath:
+					has = true
+			if has:
+				naming += 1
+				if not r[1].has(k):
+					model_ok = false
+		model_ok = model_ok and r[1].size() == naming and naming > 0
+		lines.append("a model (%s): %d stamps moved, %d squares name it%s" % [mpath.get_file(), r[1].size(), naming, "" if model_ok else " (NOT the same)"])
+	# 4. A way's look: its paving's colour.
+	var look: Dictionary = w.look_of(kind)
+	var surf: Dictionary = look.get("surface", {}) if look.get("surface") is Dictionary else {}
+	var had_surface: bool = look.has("surface")
+	var old_col = surf.get("color")
+	before = _stamps_and_streets(squares)
+	surf["color"] = "#ff00ff"
+	look["surface"] = surf
+	Baked.drop_cache()
+	after = _stamps_and_streets(squares)
+	if old_col == null:
+		surf.erase("color")
+	else:
+		surf["color"] = old_col
+	if not had_surface:
+		look.erase("surface")
+	Baked.drop_cache()
+	r = _judge(before, after)
+	lines.append("%s's look: %d streets changed, %d stamps moved, %d stale" % [kind, r[2].size(), r[1].size(), r[0].size()])
+	stale_all += r[0].size()
+	var look_ok: bool = r[2].size() > 0
+	Baked.forget()
+	var st: Array = Baked.stamp_stats()
+	print("BAKE K3 stamps: %d worked out, %.2f ms each, most %.2f" % [st[0], float(st[1]) / maxi(1, st[0]), st[2]])
+	_verdict("K3 never stale", stale_all == 0 and line_ok and land_ok and block_exact and model_ok and look_ok, "; ".join(lines))
+
+
+## K5, kept as built, and the index: a line of squares built with no cache (each street kept as
+## built), taken down and built again: every street of the way back is read, none built, and
+## the index read again is trusted, so no stamp is worked out. Then a file cut in half (a write
+## stopped part way, had it not been written under another name) and a half-written .part file
+## beside another: the cut one is built live and kept again, the other is read.
+func _k5() -> void:
+	var w = city.ways
+	if w == null:
+		_verdict("K5 kept as built", false, "the map has no ways")
+		return
+	var old_tag := Baked.tag
+	Baked.tag = "k5_%d" % Time.get_ticks_usec()
+	Baked.forget()
+	city.bake = true
+	var line: Array = []
+	var pool: Array = w.in_cell.keys()
+	pool.sort()
+	for k: Vector2i in pool:
+		if line.size() >= 16:
+			break
+		if _free_square(k) and not w.strips(k).is_empty():
+			line.append(k)
+	var s0: Dictionary = city.bake_stats.duplicate(true)
+	for k: Vector2i in line:
+		_build(k)
+	var s1: Dictionary = city.bake_stats.duplicate(true)
+	var kept_out := int(s1["kept"]) - int(s0["kept"])
+	for k: Vector2i in line:
+		city._unload(k)
+	Baked.write_index(city)
+	Baked.forget()
+	var st0: int = Baked.stamp_stats()[0]
+	for k: Vector2i in line:
+		_build(k)
+	var s2: Dictionary = city.bake_stats.duplicate(true)
+	var read_back := int(s2["read"]) - int(s1["read"])
+	var kept_back := int(s2["kept"]) - int(s1["kept"])
+	var worked := int(Baked.stamp_stats()[0]) - st0
+	var trusted := Baked.index_trusted()
+	for k: Vector2i in line:
+		city._unload(k)
+	_verdict("K5 kept as built", kept_out >= 10 and read_back == kept_out and kept_back == 0 and int(s2["stale"]) == int(s0["stale"]),
+		"%d squares with streets flown cold: %d kept as built; the way back: %d read from their files, %d built" % [line.size(), kept_out, read_back, kept_back])
+	_verdict("K5 the index", trusted and worked == 0, "read again %s, %d stamps worked out on the way back" % ["trusted" if trusted else "NOT trusted", worked])
+	# The index is not trusted when a switch that shapes a square differs (a check's made fault).
+	Baked.forget()
+	w.kerb_gap = not w.kerb_gap
+	Baked.expected(city, line[0])
+	var untrusted := not Baked.index_trusted()
+	w.kerb_gap = not w.kerb_gap
+	Baked.forget()
+	_verdict("K5 the index refused", untrusted, "with one of the ways' switches turned, the index is %s" % ["not trusted" if untrusted else "STILL trusted"])
+	# A cut file and a .part beside another.
+	var cut_k: Vector2i = line[0]
+	var part_k: Vector2i = line[1]
+	var path := Baked.path_of(city, cut_k)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_buffer(bytes.slice(0, bytes.size() / 2))
+	f.close()
+	var part := Baked.path_of(city, part_k).get_basename() + ".part.res"
+	f = FileAccess.open(part, FileAccess.WRITE)
+	f.store_buffer(bytes.slice(0, bytes.size() / 3))
+	f.close()
+	var e0: int = _logger.n
+	var s3: Dictionary = city.bake_stats.duplicate(true)
+	_build(cut_k)
+	_build(part_k)
+	var s4: Dictionary = city.bake_stats.duplicate(true)
+	city._unload(cut_k)
+	city._unload(part_k)
+	var cut_ok: bool = int(s4["kept"]) - int(s3["kept"]) == 1 and int(s4["read"]) - int(s3["read"]) == 1 and Baked.load_file(path) != null
+	_verdict("K5 a file cut short", cut_ok, "the cut file built live and kept again, the one beside a half .part read from its file (%d kept, %d read; %d errors the engine logged reading the cut one)" % [int(s4["kept"]) - int(s3["kept"]), int(s4["read"]) - int(s3["read"]), _logger.n - e0])
+	# Tidy: this check's own cache taken away.
+	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
+	for fname in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(fname))
+	DirAccess.remove_absolute(dir)
+	Baked.tag = old_tag
+	Baked.forget()
+	city.bake = false
 
 
 func _sum(d: Dictionary) -> int:

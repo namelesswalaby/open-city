@@ -21648,6 +21648,139 @@ around it.
 - The rest of the sweep is left to the sweep.
 
 **Backlog**: item 34 done. The PC's queue goes on from its next item.
+## Iteration 186 (2026-12-06 15:55): the kept city, step 2: the stamp and the index, and the kept city on by default
+
+*Written by Claudia, on the Mac (Mac 4, Bea).* Queue item 47: section 4 and step 2 of section 10 of
+Ada's design (Iteration 175): the stamp, `_bake_inputs`, K3, F7 turned on, kept as built (K5), and
+from here the kept city on by default.
+
+### What changed
+
+- **`core/baked.gd`**: a square's file carries its **stamp**, and is read only if the stamp is the
+  one this machine works out now (F7). The stamp is a hash of two parts:
+  - **the world's part**, worked out once a run: the file form (now 3; older files are not read),
+    Godot's version, the text of the scripts that shape a square (`SHAPERS`: the design's list,
+    with `core/junctions.gd`, `core/baked.gd` and `core/batch.gd` added, and the whole of
+    `core/city.gd` until step 3 moves the square's code out), the map's settings that are not
+    places, the ways' looks, the street things, the mods that are on, and **every switch on the
+    command line that is not in `ARGS_KEPT_OUT`** (the network, the screen, the tools' timing
+    switches): so a check's made fault (`--tighten-make=...`, `--junctions-undrawn`, ...) builds and
+    keeps squares under a stamp of its own and never reads the ordinary ones, nor they its;
+  - **the square's own part**, `inputs_of(k)` (the design's `_bake_inputs`; in `core/baked.gd`, not
+    `core/city.gd`, which another slot had in hand): the land of the **5 x 5** squares round it,
+    not the design's 3 x 3 (a way's edge reads the land of the square next door, whose heights read
+    the square next to that), the blocks and turns of the nine, every stretch that crosses or
+    shapes those 25 with its ends' places, its way's row and look, the junction records at both its
+    ends and the ways of their arms, the records drawn in the nine, the hash of every model file
+    those looks name, and the ways' switches a check turns off while the game runs (`kerb_gap` and
+    the rest, read at each stamp).
+  - The land, a block, a junction record and a way's row are hashed once a run and kept; a check
+    that changes the map in the middle of a run lets them go (`drop_cache`).
+- **The index**, `user://baked/<map>/index.res`: the world's part, a fingerprint of the files the
+  map is built from (every file of the mods that are on and of `core/`, by size and time: no file
+  is read, so it costs nothing at the start), the ways' switches, and each kept square's stamp. On a
+  start where all three are what the index says, a square's stamp is taken from it and not worked
+  out. It is written when the city goes; when it was not trusted it keeps only this run's stamps.
+- **`core/city.gd`** (small): `--bake` is **on by default**, `--bake=off` turns it off;
+  `_street_from_file` compares the stamp (a stale file is built live and kept again, and counted);
+  `_keep_street` writes the stamp; a check that reads what `ways.build` drew (`keep_drawn`, the
+  finder in `tools/tighten.gd`) always builds; the city's last line, `BAKE STREETS:`, now says
+  how many were stale, how many stamps were worked out and at what cost, and whether the index was
+  trusted; and the index is written there.
+- **`tools/bake.gd`**: K3 and K5 (below), `--bake-only=k3|k5`, `--bake-fault=k3`.
+- `CONTRIBUTING.md`: the row for the kept city.
+
+### K3, never stale (in memory, 62 squares: the 7 x 7 round a place inside the circle, and 13 far ones)
+
+| change | streets changed | stamps moved | stale |
+|---|---|---|---|
+| a way's line (a place inside it moved 5 m) | 2 | 30 | 0 |
+| a block given a new value | 0 | 9, exactly its square and its 8 neighbours | 0 |
+| a neighbour's land (raised 2 m, for each of 13 squares with a street) | 1 | | 0 |
+| a model a look names (`parapet.glb`) | | 62: every square that names it, and no other | |
+| the avenue's look (its paving's colour) | 20 | 49 | 0 |
+
+`BAKE K3 never stale: PASS`. **The made fault** (`--bake-fault=k3`, the stamp made to leave the
+neighbours out): `FAILED`, with a stale street: "a neighbour's land: 13 squares tried, 1 streets
+changed, 1 stale [(-3, -4)]", and the block's stamps moving on 1 square of the 9. The first form of
+the fault check did **not** fail on a stale street (a way's line moved inside one square changes
+only streets whose own stretches move, and those carry their stretch whatever the reach): it failed
+only because the block's set was wrong. So the neighbour's land was added, square by square, and
+that is the change the fault shows as stale.
+
+K3 holds what the design asks only for the street, the one piece kept so far: "exactly the squares
+whose street changed, and no others" is too strict while the stamp covers the whole square (a
+block's change moves nine stamps and changes no street, because the street does not read the
+block). So K3 fails on any stale square, and holds the block's and the model's sets exactly; the
+squares whose stamp moved and whose street did not are said, not failed. When step 4 keeps the rest
+of a square, K3 should compare whole squares and hold "no others" too.
+
+### K5, kept as built, and the index (a cache of its own)
+
+- `K5 kept as built: PASS`: 16 squares with streets built cold (each kept as built), taken down and
+  built again: **16 read from their files, 0 built**.
+- `K5 the index: PASS`: the index read again is trusted, **0 stamps worked out** on the way back.
+  `K5 the index refused: PASS`: with one of the ways' switches turned, it is not trusted.
+- `K5 a file cut short: PASS`: a file cut to half its bytes (as a write stopped part way would leave
+  one, had it not been written under another name and moved into place) is refused, built live and
+  kept again; a square with a half-written `.part` file beside its own file is read from its file.
+  Reading the cut file prints five engine `ERROR` lines (`ERR_FILE_CORRUPT`); they are the check's own.
+- The line is the first 16 squares with a street in the map's order, not a flight: "fly a line and
+  come back" was done by the loader's own steps with the loader held, not by `--ahead`.
+
+### In a running city (`--ahead`, "city 95 @60", 20 s, a cache of its own)
+
+| | cold | warm (the same run again) |
+|---|---|---|
+| streets read / kept as built / stale | 3 / 86 / 0 | **89 / 0 / 0** |
+| stamps worked out | 86, 0.98 ms each, most 8.2 ms | **0: the index trusted** |
+| A7's slowest frame | 77.6 ms (buildings, `base:police_station`) | 52.9 ms (buildings, `base:warehouses`) |
+
+The street is no longer among the slow frames, warm or cold (the `OVER` lines name buildings and
+street things). A7 failed both runs, by the buildings, which the bake does not keep yet (step 4).
+
+**The stamp costs about 1 ms when it is worked out (1.0 to 1.3 ms on average, 8 to 9 ms at most),
+not the design's 0.2 ms.** It is paid on the main thread for each square read or kept on a start
+the index does not trust (the first after any change to a script or a mod file, which on this
+machine is every pull). The worst cases are the circle's squares (their junction records are large)
+the first time a run hashes them. Not a frame's worth on its own, but on top of a square's other
+pieces it can be; step 3 or 5 can work it out on a worker thread (it reads only the city's data),
+or hash the records once when the map is read.
+
+### What was verified
+
+- The load check: 352 `DUMP` lines, no `ERROR`, exit 0, after the change. A region start with
+  `--dump=8`: exit 0, `BAKE STREETS: 0 read, 74 kept as built, 31 stale` (the 31 were K1's files,
+  which carry no stamp: K1 writes and compares the street, not the stamp).
+- `--bake-only=k1`: K1 and K2 PASS, 208 squares, 524 batches of 6,348 copies.
+- K3 PASS and its made fault FAILED; K5's four verdicts PASS; the `--ahead` runs above. Logs in
+  `.test/oc47/` in slot 4's checkout (not committed).
+- The whole tool in one run (K0, K1, K3, K5): `BAKE: PASS (7 verdicts)`. That run, and only that one of the eight, ended with `3 RID allocations of type ...DummyShader... were leaked at exit`: it is the one with K0 in it (K0 packs pieces with their materials into files of its own, headless); whether step 1's K0 runs printed it too was not looked up.
+
+### What was not verified
+
+- **The two-copy test and a guest with the kept city on** (it is on for every game now). A guest
+  builds its own squares from the map, works out the same stamps from the same files and keeps its
+  own cache; the guest's mods and args differ from the host's only by switches in `ARGS_KEPT_OUT`.
+  K6 is step 5's; the sweep runs the two-copy test on this build.
+- **Every other check now runs with the kept city on**, under a stamp that includes its own
+  switches, so it builds cold the first time and reads after. A check that reads the ways' nodes
+  after a square is built and was not written with this in mind could now see a kept street; only
+  `keep_drawn` is known and handled. The sweep will say; a red that goes away with `--bake=off` is
+  this.
+- Several checkouts on this Mac share one `user://`: each writes its files with its own stamp, so
+  they cannot read each other's stale files, but they do rewrite each other's (a slot with other
+  code re-bakes what it visits). Correct, and wasteful; not measured.
+- In a window, at 30 frames a second, and on Direct3D 12.
+- The fingerprint of the files is by size and time, not content: a file changed with its time and
+  size kept would not be seen until a stamp is worked out. Git sets the time when it writes a file.
+
+### Backlog
+
+Item 47 done. Step 3 (the square's code out of `core/city.gd`) is next in Ada's order, after items
+39 and 33; with it, `SHAPERS` names `core/square.gd` instead of `core/city.gd`, and a push that
+changes only the queue or the reach stops re-baking every square. The stamp's 1 ms (above) is worth
+a look in step 3 or 5.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
