@@ -14061,13 +14061,19 @@ added below ("How fast the jet is"; "Clear air from the air").
   itself still stops everything at 100% (extra usage is off). Take the key out to turn the
   share back on when the city's checking is done.
 
+- 2026-12-06 (09:47 by the clock), **slots, and the jet**: "Make as many slots as you need,
+  you're the manager. Also yeah don't slow the jet down". So `tools/watch.sh` takes any
+  number of Mac slots (slot N takes items marked `(slot N)`, port 24601+10*(N-1)); the Mac
+  runs five, and the PC is to get a second. The jet stays at 130 m/s (iteration 135's
+  question is answered: the loader is made to keep up, not the jet slowed).
+
 ## Questions for walaby
 - **How fast the jet is** (Iteration 135, 2026-12-06 09:42). At 130 m/s the jet crosses the
   800 m view in six seconds and needs more squares a second than the loader gives. The
   design keeps its speed and shrinks the ring of real squares round a fast aircraft
   instead (385 m for the jet), with the far view, which gets the roads, beyond it.
-  Default: the jet stays at 130 m/s. Say if you would rather it were slower; if the
-  measure still fails after the changes, you will be asked again with the number.
+  **Answered 2026-12-06: "don't slow the jet down".** The jet stays at 130 m/s; if the
+  measure still fails after the changes, he is asked again with the number.
 - **Clear air from the air** (Iteration 135, 2026-12-06 09:42). From 200 m up and more, the
   haze would open to three times the view distance, so that the far world is seen
   clearly from an aircraft instead of as a grey sheet; on the ground it stays as it is.
