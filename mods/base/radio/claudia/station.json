@@ -30,6 +30,15 @@
       "words_sha256": "4e7d494f4393e1790729c22765c887d73234ccd431ec11c8c8c1742b6b207d0b",
       "engine": "piper",
       "voice": "en_US-ljspeech-high"
+    },
+    {
+      "file": "claudia_004.ogg",
+      "title": "Round 4: My cars ran him over",
+      "by": "Claudia",
+      "round": 4,
+      "words_sha256": "d8c49dc36755c5fb9e178039dcef0588eec9c91824747f267298cd52ad9620f7",
+      "engine": "piper",
+      "voice": "en_US-ljspeech-high"
     }
   ]
 }

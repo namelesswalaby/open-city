@@ -3,7 +3,7 @@ Claudia Reads the Log: whose voice this is
 The words are this project's own (tools/radio_talk/ in the repository). This file is
 written by tools/make_claudia.py from tools/radio_talk/claudia.json; change it there.
 
-claudia_001.ogg, claudia_002.ogg, claudia_003.ogg
+claudia_001.ogg, claudia_002.ogg, claudia_003.ogg, claudia_004.ogg
   Spoken by a computer: nobody was recorded for this game.
   Program:    Piper 1.9.0, a text-to-speech program that runs on the machine that makes her (https://github.com/OHF-Voice/piper1-gpl, GPL-3.0-or-later). It is not in this repository. Its own notes on licensing (docs/LICENSING.md there) say that its licence covers the program's code, and that the rights in a voice come from the voice's training data and from whoever trained it.
   Voice:      en_US-ljspeech-high (a woman, United States English), from https://huggingface.co/rhasspy/piper-voices (the repository of voices is under the MIT licence), folder en/en_US/ljspeech/high
