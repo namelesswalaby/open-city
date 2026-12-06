@@ -436,6 +436,96 @@ def build():
                     country.append(w)
                     chain = []
 
+    # Each town gets a short cross of streets on the corner lines at its centre, and a link
+    # to the nearest hard place of a country road so it joins the net.
+    def snap_corner(v):
+        return (round(v / CELL + 0.5) - 0.5) * CELL
+    def would_be_land(p):
+        """Land height at p from natural() plus the river-bed overlay on nearby corners."""
+        fx, fz = p[0] / CELL + 0.5, p[1] / CELL + 0.5
+        i, j = int(math.floor(fx)), int(math.floor(fz))
+        tx_, tz_ = fx - i, fz - j
+        def at_corner(ci, cj):
+            p_c = ((ci - 0.5) * CELL, (cj - 0.5) * CELL)
+            if river_near.nearest(p_c)[0] <= RIVER_REACH:
+                return RIVER_BED
+            return natural(p_c)
+        a_, b_, c_, d_ = at_corner(i, j), at_corner(i + 1, j), at_corner(i, j + 1), at_corner(i + 1, j + 1)
+        return (a_ * (1 - tx_) + b_ * tx_) * (1 - tz_) + (c_ * (1 - tx_) + d_ * tx_) * tz_
+
+    def dry_line(a_end, b_end, clear=120.0):
+        fine = straight(a_end, b_end, 10.0)
+        for p in fine:
+            if would_be_land(p) < WATER + 1.5:
+                return False
+            if motor_near.nearest(p)[0] < clear:
+                return False
+            if in_ring(p, 300.0) or in_lake(p, 250.0):
+                return False
+        return True
+    def on_grid_line(v):
+        return abs((v + CELL / 2) - round((v + CELL / 2) / grid) * grid) < 1.0
+    for t in lay["towns"]:
+        name = t["name"]
+        tx0, tz0 = snap_corner(t["at"][0]), snap_corner(t["at"][1])
+        # A mill town sits on the river's bank, so nudge the centre to the nearest corner on
+        # ground that is clear of the river bed and not on a country-road line.
+        tx, tz = tx0, tz0
+        best_d = 1e9 if (on_grid_line(tx0) or on_grid_line(tz0) or would_be_land((tx0, tz0)) < WATER + 3.0) else 0.0
+        if best_d > 0:
+            for di in range(-8, 9):
+                for dj in range(-8, 9):
+                    cx, cz = tx0 + di * CELL, tz0 + dj * CELL
+                    if on_grid_line(cx) or on_grid_line(cz):
+                        continue
+                    if would_be_land((cx, cz)) < WATER + 3.0:
+                        continue
+                    d = math.hypot(di, dj)
+                    if d < best_d:
+                        best_d, tx, tz = d, cx, cz
+            if best_d >= 1e9:
+                continue                                    # no clear spot: skip this town
+        built_any = False
+        for axis in ("ew", "ns"):
+            for half in (CELL * 2.0, CELL * 1.0):
+                if axis == "ew":
+                    a_end, b_end = (tx - half, tz), (tx + half, tz)
+                else:
+                    a_end, b_end = (tx, tz - half), (tx, tz + half)
+                if not (box[0] < a_end[0] and b_end[0] < box[2] and box[1] < a_end[1] and b_end[1] < box[3]):
+                    continue
+                if not dry_line(a_end, b_end):
+                    continue
+                pts = straight(a_end, b_end, CELL)
+                c = Curve(pts)
+                w = way("%s_street_%s" % (name, axis), c,
+                        {"kind": "country", "lanes": 2, "speed": 11, "rank": 1}, 4,
+                        soft=[c.s[n] for n in range(1, len(pts) - 1)])
+                station(w, 0.0, pts[0])
+                station(w, c.s[len(pts) // 2], (tx, tz))
+                station(w, c.length, pts[-1])
+                built_any = True
+                break
+        if not built_any:
+            continue
+        # A link from the town's centre to the nearest hard place of a country road.
+        best_d, best_p = 1e9, None
+        for cr in country:
+            for s_, p in cr["hard"].items():
+                d = dist((tx, tz), p)
+                if d < best_d:
+                    best_d, best_p = d, p
+        if best_p is None or best_d < CELL * 2.0 + 50.0 or best_d > 3500.0:
+            continue
+        if not dry_line((tx, tz), best_p, clear=120.0):
+            continue
+        pts = straight((tx, tz), best_p, CELL)
+        c = Curve(pts)
+        w = way("%s_link" % name, c, {"kind": "country", "lanes": 2, "speed": 14, "rank": 1}, 4,
+                soft=[c.s[n] for n in range(1, len(pts) - 1)])
+        station(w, 0.0, pts[0])
+        station(w, c.length, pts[-1])
+
     # Where they cross.
     curves = {w["name"]: w["curve"] for w in ways if w["level"] < 9}
     ramps = []
@@ -695,7 +785,8 @@ def build():
         "cell_size": int(CELL), "water_level": int(WATER), "seabed": int(SEABED),
         "verge_color": "#5f6e48",
         "extent": [e_w, e_n, e_e, e_s],
-        "country": {"name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48", "scatter": []},
+        "country": {"name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48",
+                    "scatter": [{"kind": "tree", "count": 2, "area": [-42, -42, 42, 42], "gap": 20, "height": [6, 11], "seed": 7}]},
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": SCATTER},
         "legend": {},
         "grid": {"origin": [0, 0], "rows": [], "turns": []},

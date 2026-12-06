@@ -56,10 +56,12 @@ ext = box
 covered = all(land(x, z) is not None for x in ext["x"] for z in ext["z"]) if shaped else False
 check("the heights cover the whole extent", covered, "%d rows of %d from corner %s" % (len(rows), len(rows[0]), first))
 country = m.get("country", {})
-check('"country" is a block written out, as tools/country.gd makes it: a name, "rough", "ground_color", "verge_color" and "scatter": []',
+check('"country" is a block written out, as tools/country.gd makes it: a name, "rough", "ground_color", "verge_color" and a "scatter" list (may hold entries that the city plants in every open-country square)',
       isinstance(country, dict) and isinstance(country.get("name"), str) and isinstance(country.get("rough"), (int, float))
       and all(isinstance(country.get(k), str) and country[k].startswith("#") for k in ("ground_color", "verge_color"))
-      and country.get("scatter") == [], ", ".join(sorted(country)) if isinstance(country, dict) else "")
+      and isinstance(country.get("scatter"), list)
+      and all(isinstance(s, dict) and isinstance(s.get("kind"), str) and isinstance(s.get("count"), int) and isinstance(s.get("area"), list) and len(s["area"]) == 4 for s in country.get("scatter", [])),
+      ", ".join(sorted(country)) if isinstance(country, dict) else "")
 rules = m.get("region_rules", {})
 check('"region_rules" holds the rules of the PC (nothing reads them): "grid", "base_height", and a "scatter" of fields, hedges and woods',
       isinstance(rules, dict) and isinstance(rules.get("base_height"), (int, float)) and isinstance(rules.get("grid"), int)

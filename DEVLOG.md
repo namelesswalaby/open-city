@@ -9247,6 +9247,81 @@ give a road as a run of places in metres, and the game makes junctions of them.
 **Backlog**: the queue in `NOW.md` is the backlog. For the new map: (c) traffic on ways
 (more than two lanes, one way, ramps, decks), then (d) people off motorways and ramps.
 
+## Windows 14 (2026-12-06 01:38): the new map's four towns have streets and a link to the country grid, and open country gets a sparse scatter of trees
+
+The Mac's step (b) landed and was checked (iteration 113, Vera 01:02): `region.json` loads,
+`WAYS: PASS`, no faults. So the map comes out of "Waiting" and the PC takes it up for the
+last of its first pass: the city inside the ring, the towns, the country's look. This
+entry is the towns and the country's look; the city inside the ring is left for a
+follow-up (its streets have to cross the two motorways, which wants a design round first).
+
+**What changed**
+
+- `tools/make_region.py` writes streets for each of the four towns. For every town
+  (`mill_town`, `lake_town`, `quarry_town`, `farm_town`) it snaps the centre to the
+  nearest 100 m corner that is on dry ground (above `WATER + 3`, and with no river-bed
+  corner within a cell of the sample), and off the 1,600 m country-road grid so a town
+  street never overlays a country road. mill_town sits in a bend of the main river, so
+  its centre was nudged two squares away from the raw placement. From that centre the
+  file writes an east-west and a north-south street, 400 m long (or 200 m where 400 m
+  does not fit), kind `country`, 2 lanes, 11 m/s. Then a straight link from the centre
+  to the nearest hard place of an existing country road, kind `country`, 2 lanes, 14 m/s,
+  so the town joins the net (the "left out" list is empty).
+- `tools/make_region.py`'s open-country scatter is no longer `[]`. `country.scatter`
+  now carries one entry — `{"kind": "tree", "count": 2, "area": [-42, -42, 42, 42],
+  "gap": 20, "height": [6, 11], "seed": 7}` — so two trees stand in every open-country
+  square (166,400 across the extent, loaded only when a player is near). `region_rules`
+  still holds the richer rules (fields, hedges, woods, density by height and distance
+  from roads) for a later round; the city reads only what `country.scatter` says today.
+- `tools/check_ways.py`'s country check was `scatter == []`; it now allows any list of
+  dict entries each with `kind`, `count` and a four-number `area`, and still passes
+  when the list is empty. The old check had to change for the new content, and it got a
+  little looser: it does not fail a non-empty scatter.
+
+**What was verified**
+
+- `python tools/make_region.py` writes `region.json`: **117 ways** (5 avenue, 61 country,
+  3 motorway, 48 ramp), 4,931 places, 42,420 heights, 297,316 bytes; the old 105 plus
+  12 new (3 per town: an east-west street, a north-south street, a link to a country road).
+- `python tools/check_ways.py`: **WAYS: PASS** (30 checks, 0 failed). All the old
+  invariants still hold: places 20 to 150 m apart (worst 20.4 and 124.5), no bend over
+  20°, no run near another, shared places at the same height, ramps one-way with shared
+  ends, bridges 5 m or more above what they cross, the whole net reachable from the
+  circle (117 ways in one group — no "left out").
+- The `--host --ways` tool in `tools/ways.gd` run against `region.json`: **WAYS: PASS
+  (12 verdicts)**, 117 ways read, 4,816 stretches, 1,260 junctions made, 177 where
+  roads meet, 293 decks, **0 faults** (the lake_town overlap seen in the first pass is
+  gone — the town centre is now off the country-road grid). Each installed map read
+  twice gives the same junctions.
+- The load check on the default map (city.json): headless `--host --dump=8` prints
+  **352 `DUMP` lines, 0 `ERROR`, 0 `Parse Error`, exit 0**.
+- The country tool on the country tool's own map: **COUNTRY: PASS (14 verdicts)**
+  (the two trees scattered in each open-country square count as 6 solid bodies with
+  the four of the tool's own test, below the engine's reach).
+- Headless on `region.json` (`--host --map=base:region --dump=8`): loads, no `ERROR`,
+  exit 0, "SYNC map: 1970x2048, 40373 blocks of land, 1037 of shore, 0 streets";
+  `DUMP players=1 entities=0`. (The ways load into the game; no vehicles are spawned on
+  them yet.)
+
+**What was not verified**
+
+- The towns were never driven along: they have ways but no blocks, no buildings, no
+  pavement. A car put on a town street would drive it, but nothing has been.
+- The scatter of trees in open country has not been seen: no window was opened, and a
+  look is judged on the PC. The number was chosen for cost, not for how it looks.
+- The city inside the ring is not built. Streets inside the ring would cross both
+  motorways and the four radial avenues; without an interchange design, they would
+  either break the ways or need many short segments. That waits for a design round.
+- mill_town's centre was pulled off the river to find clear ground. Its link to the
+  country grid is a straight road on the dry side, so the town is reachable; a bridge
+  over the river to join the mill town more properly is for a later round.
+- No two-copy or `--playtest` run; a guest on a town street has not been tried.
+
+**Backlog**: the queues in `NOW.md` are the backlog. The remaining map work on this
+machine is the city inside the ring (waits for a design); the roads' look, which is
+the PC's next item; and the scatter form that the open-country fields, hedges and woods
+want, next again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
