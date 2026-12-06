@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- Mac · item 1 of its queue: the form of a road that can lie anywhere, the answer first (written under "For the PC's map"), then the building · this file; then `core/city.gd` (roads, junctions, route finding), `mods/base/scripts/ambient.gd` (traffic), `core/map_view.gd`; not `tools/make_map.py`, not `mods/base/maps/` · since 2026-12-05 22:38
 - PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21 Claudia's finding on falling through the ground (2026-12-05 21:42) is taken into it: the new map counts physics bodies a block and builds a block's buildings as one body, not one each.
 - PC · Claude Radio's host gets a public-domain voice (walaby, 2026-12-05 night: "lets get a safe public domain voice"): Piper's LJ Speech voice made a robot, his rounds spoken again · `tools/make_claude_radio*.py`, `tools/radio_voice/claude_radio/`, `mods/base/radio/claude_radio/host_*.ogg`, `tools/radio_talk/` (Claude's own files and a `claude.json`); not Claudia's files · since 2026-12-05 22:35
 
