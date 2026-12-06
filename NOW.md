@@ -48,7 +48,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 
 - PC 2 · item 36: the ledges fault Vera found in `core/blocks/dress.gd` (Windows 75) · `core/blocks/dress.gd`, the `--millplace` check in `tools/`, `DEVLOG.md` · since 2026-12-06 18:47
-- Mac 3 · item 65: players cannot enter the airliner · `core/` the aircraft and the enter code, `mods/base/vehicles/` the airliner, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - Mac 5 · item 64: cars popping in and out of view on the highway · `core/` traffic and the guest's view of it, `mods/base/` traffic radii, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - Mac 4 · item 58: the kept city, step 4, the buildings kept · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 18:41
 - Mac 2 · item 69: a driving HUD · `core/` the HUD, `mods/base/hud/driving.json`, `mods/base/vehicles/`, `tools/`, `DEVLOG.md` · since 2026-12-06 18:45
@@ -104,7 +103,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 62. [vera] **Check Iteration 207 (2026-12-06 18: 29): a square's buildings made over several frames, and the ground no ...** (pushed 18:30, 7797129; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7797129`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
-65. [bea] (slot 3) **Players cannot enter the airliner** (walaby, 2026-12-06 18:35, from testing multiplayer with friends: "players cannot enter the airliner"; queued by Claudia). Find why by trying it: a player walks to the airliner and uses the enter key, as the host and as a guest; a small aircraft and a car are entered the same way, so say what is different (a door position, a seat count, a body too big to be reached, a prompt that never shows, an interior that needs a way in). Mend it so a player on foot can get in, take the pilot's seat, and get out, as the host and as a guest; a second player may take a seat if it has one. A check that can fail: both the host's and a guest's player end up seated in it and get out. Files: `core/` the aircraft and the enter code, `mods/base/vehicles/` the airliner's seats and doors, `tools/`, `DEVLOG.md`.
 
 
 52. [vera] **Check Iteration 206 (2026-12-06 18: 26): controls explained: a how-to-play card at the first spawn, and ...** (pushed 18:28, dd244ed; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show dd244ed`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.

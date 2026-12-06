@@ -113,7 +113,7 @@ func situations() -> Dictionary:
 				out["near_loose"] = true
 				break
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if v.driver_id == 0 and not v.wrecked and v.global_position.distance_to(me.global_position) < 4.0:
+		if v.driver_id == 0 and not v.wrecked and v.reach_from(me.global_position) < 4.0:
 			out["near_car"] = true
 			break
 	return out

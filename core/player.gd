@@ -1412,7 +1412,7 @@ func _use() -> void:
 	var best: Vehicle = null
 	var best_d := 4.0
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		var d: float = global_position.distance_to(v.global_position)
+		var d: float = v.reach_from(global_position)
 		if d < best_d and (v.driver_id == 0 or (v.driver_id != peer_id and v.riders.has(0) and not v.wrecked)):
 			best = v
 			best_d = d
@@ -1840,7 +1840,7 @@ func _ride() -> void:
 	var best: Vehicle = null
 	var best_d := 4.0
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		var d: float = global_position.distance_to(v.global_position)
+		var d: float = v.reach_from(global_position)
 		if d < best_d and v.riders.has(0) and v.driver_id != peer_id and not v.wrecked:
 			best = v
 			best_d = d
@@ -1898,6 +1898,13 @@ func exit_spot(v: Node3D, first_side: float = 1.0) -> Vector3:
 	var side := Vector3(b.x.x, 0, b.x.z) * signf(first_side)
 	var ahead := Vector3(b.z.x, 0, b.z.z)
 	var offs: Array = []
+	var entrances: Array = v.get("entrances") if v.get("entrances") is Array else []
+	if side.length() > 0.3 and not entrances.is_empty():     # a vehicle with entrances: out of one, our own side's first
+		var ours: Array = []
+		var theirs: Array = []
+		for at: Vector3 in entrances:
+			(ours if signf(at.x) == signf(first_side) else theirs).append(v.to_global(at) - v.global_position)
+		offs.append_array(ours + theirs)
 	if side.length() > 0.3:
 		offs.append(side.normalized() * 1.9)
 		offs.append(-side.normalized() * 1.9)

@@ -35,6 +35,12 @@ extends VehicleBody3D
 ## A rider goes where the vehicle goes, burns with it, and is reached, as the driver is,
 ## by a shot through its bodywork. Events: vehicle_boarded / vehicle_left {vehicle, rider, seat}.
 ##
+## Entrances (optional), for a vehicle too big to reach from its middle (an airliner):
+##     "entrances": [[1.9, 0, 8.0], [-1.9, 0, 8.0]]
+## each a point on the ground outside a door, in the vehicle's own space (+X its left). E
+## and B reach a vehicle within 4 m of its middle or of any entrance (reach_from), and a player
+## getting out is put at the door on their own side first (core/player.gd exit_spot).
+##
 ## Fire. A vehicle that runs out of health catches fire, and a few seconds later it bursts
 ## (core/combat.gd explode) and is a burnt-out wreck. "burn" in the vehicle's file changes
 ## how; every part of it is optional, and "burn": false means it never burns:
@@ -95,6 +101,7 @@ const Controls := preload("res://core/controls.gd")
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
 var riders := PackedInt32Array()   # one per passenger seat: the player sitting in it, 0 = empty. Shared with everyone.
+var entrances: Array = []          # where a player gets in and out, in the vehicle's own space (see "Entrances" above)
 var seats: Array = []              # where each passenger seat is, in the vehicle's own space (see "Passengers" above)
 var _rider_def: Dictionary = {}
 var _rider_shown: Array = []       # the figures seen in the seats, one per seat (null: nobody)
@@ -337,6 +344,11 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			seats.append(Vector3(-by_driver.x, by_driver.y, by_driver.z))
 		else:
 			seats.append(by_driver + Vector3(0, 0.06, -0.6))
+	entrances = []
+	var entry_list: Array = def["entrances"] if def.get("entrances") is Array else []
+	for at in entry_list:
+		if at is Array and at.size() >= 3:
+			entrances.append(_v3(at, Vector3.ZERO))
 	riders.resize(seats.size())
 	riders.fill(0)
 	_rider_for.resize(seats.size())
@@ -1776,6 +1788,14 @@ func _show_air(delta: float) -> void:
 			"rudder":
 				turn = Basis(Vector3.UP, -seen.z * 0.4)                # turning left: its trailing edge swings left
 		part.transform = Transform3D(rest.basis * turn, rest.origin)
+
+
+## How far `p` is from getting in: from the vehicle's middle, or from its nearest entrance.
+func reach_from(p: Vector3) -> float:
+	var d := p.distance_to(global_position)
+	for at in entrances:
+		d = minf(d, p.distance_to(to_global(at)))
+	return d
 
 
 @rpc("any_peer", "call_local", "reliable")

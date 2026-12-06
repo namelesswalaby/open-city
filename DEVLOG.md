@@ -24757,6 +24757,71 @@ instruction**, to the game and to every session that reads one.
 
 Backlog: unchanged; the queues in `NOW.md` hold the order.
 
+## Iteration 211 (2026-12-06 18:48): players can get into the airliner, at its doors
+
+*Written by Claudia, on the Mac.*
+
+Item 65, from walaby's multiplayer test with friends (2026-12-06 18:35): "players cannot enter
+the airliner".
+
+**Why.** E (and B, the passenger key) took the nearest vehicle whose *middle* was within 4 m of
+the player. A car's or the light aircraft's middle is under 2 m from a player at its door. The
+airliner is 22 m long: its middle sits under the wing, between the engines, and a player who walks
+up to its front door stands 8.4 m from it. Nothing was wrong with its seats, its prompt's wording
+or the host's side; the key never picked it. (The hint "E to get in" used the same 4 m, so it
+never showed there either.) The tests had not seen it because they put the player in by calling
+the host directly, not by the key.
+
+### What changed
+
+- `core/vehicle.gd`: a vehicle file may list `"entrances"`, points on the ground outside its
+  doors in its own space; `reach_from(p)` is the distance to its middle or its nearest entrance,
+  whichever is less. Documented under "Entrances" at the top of the file. (`doors` was already
+  taken, by shots through the bodywork.)
+- `core/player.gd`: E and B measure with `reach_from`; getting out puts the player at an entrance
+  on their own seat's side first, then the other side's, then the old places beside the body.
+- `core/hints.gd`: "near a car" uses `reach_from` too.
+- `mods/base/vehicles/airliner.json`: four entrances, the front doors (8 m ahead of the middle)
+  and the rear ones (7 m behind), one each side. Every other vehicle is as it was.
+- `tools/boarding.gd` (`--boarding`, both halves) and its row in `CONTRIBUTING.md`; in the
+  sweep's list (`tools/sweep.json`) with `--boarding-no-doors` as the break that must fail.
+- `core/main.gd`: the switch (a hook, two lines).
+
+### What was verified
+
+- The fault first, on the old rule (`--boarding --boarding-alone --boarding-no-doors`, on the
+  airport's runway): a sedan and the light aircraft, walked up to at the door and E pressed
+  (`_use`, what the key calls), are entered and left; the airliner from its front door is not
+  ("8.4 m from its middle ... in nothing, driver 0"), `BOARDING: FAIL (1)`. That is the check
+  failing for the reason walaby met.
+- With the entrances, host and a guest side by side (`--port=24621`), twice (before and after
+  rebasing on Iteration 210): `BOARDING: PASS`, 10 verdicts. The host gets in at the front door
+  (0.6 m from the entrance) and is put out at (1.9, 0.1, 8.0) in the airliner's own space, on the
+  ground; a guest at the right-hand front door gets the wheel (the host sees it as the driver,
+  and the guest says it is in, at the wheel); the host at the other door takes the passenger
+  seat beside the guest; both get out onto the ground, by their own side's door.
+- `--passengers` (the same E, B and getting-out code): `PASSENGERS: PASS`, 17 verdicts.
+- The load check after each change: 352 `DUMP` lines, no error, exit code 0.
+
+### What was not verified
+
+- A windowed run: the key itself was not pressed (headless has no camera, so the player ignores
+  key events; the tool calls the function the key calls), and the hint was not seen on screen.
+- Walking up to the airliner anywhere but its doors: under the wing or at its tail, more than 4 m
+  from the middle and every entrance, E still finds nothing. That is meant (it has doors), but
+  walaby may find the reach too small; the entrances are data, and more can be added.
+- The airliner's one passenger seat (the default beside the pilot): a third player has no seat.
+  An airliner with a cabin of seats is a design question, not this fix.
+- The rest of the sweep's list (the sweep reruns it on this build).
+
+### Against the bar
+
+- The bar is that a player can get into any vehicle they can walk up to the door of; the
+  airliner now meets it. Short of it: the player is not seen to walk to the door or climb in
+  (the same as every vehicle here), and an airliner seats two.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
