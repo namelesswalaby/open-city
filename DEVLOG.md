@@ -20209,11 +20209,12 @@ slots' headless runs; the Mac's load average was 6 to 10 throughout, from them)
   only A7, the frame cost (12 of 80), and its worst frames are `base:circle_monument`'s 300 ms street:
   that is item 39, queued already; A2, A3 and A4 held at every speed.
 - **A second whole sweep at the item's own pace** (the cores less the others' load less 2, which on
-  a Mac this busy is one or two checks at once), started 14:35: at 14:48, 8 checks done; `twocopy`
-  (the respawn click and the launcher's fuse as well as the fire) and `standing` (3.95 m) **red
-  again**, so they fail when the Mac is busy, not only when the sweep crowds it. It was still running
-  when this was written: the whole sweep at this pace is not measured (8 in 13 minutes, the long
-  ones first, suggests 40 to 60).
+  a Mac this busy is one to three checks at once), 14:35 to 15:06: **30 minutes, 54 of 61 passing.**
+  `twocopy` (the respawn click and the launcher's fuse as well as the fire) and `standing` (3.95 m)
+  **red again**, so they fail when the Mac is busy, not only when the sweep crowds it; `hurtcost` red
+  this time only (a 40 ms frame after the first hurt: timing again); `options`, `slopes`, `country`
+  red as before; `ahead` A7 only (10 of 80). `arrive`, `traffic` and `vehicles` passed.
+  (Written in after the commit that first carried this entry, which said it was still running.)
 - **The made fault, end to end**: with the first sweep saved as the last, `run e5bce73
   --only=roadscene,kerbs --break=roadscene` (the build after it): `roadscene` FAIL (`straight;
   junction; drawn`), "1 passed last time and failed now; running them once more", FAIL again,
