@@ -1,4 +1,4 @@
-Written 2026-12-06 14:32 by `tools/manage.py` from `origin/main` (ffd7074), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:34 by `tools/manage.py` from `origin/main` (c4faf66), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 14:32 by `tools/manage.py` from `origin/main` (ffd7074), the 
 
 ### Can you play on the PC now?
 
-- **Yes**: PC runs Bea headless; PC 2 runs Bea headless (nothing in a window; a session that wants the game waits for yours)
+- **Maybe**: PC runs Bea on item 17, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 26, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -52,7 +52,7 @@ Written 2026-12-06 14:32 by `tools/manage.py` from `origin/main` (ffd7074), the 
 
 **Next for the Mac:** [vera] Check Iteration 173 (2026-12-06 14: 27): grinding, and the board where yo · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge  · [bea] (alongside) The heartbeat says whether a game window is open, so the track
 
 ## Needs walaby
 
@@ -69,6 +69,7 @@ Written 2026-12-06 14:32 by `tools/manage.py` from `origin/main` (ffd7074), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:33 · Iteration 174 (2026-12-06 14:33): "Can you play on the PC now?" says Maybe while a builder · the Mac (builder)
 - 14:29 · Windows 57 (2026-12-06 14:29): the city grew first and the ring came after: the story, the · the PC (architect)
 - 14:29 · Iteration 173 (2026-12-06 14:27): grinding, and the board where you look for it in the spa · the Mac (builder)
 - 14:23 · Iteration 172 (2026-12-06 14:23): the junction's record: one owner for every place three r · the Mac (architect)

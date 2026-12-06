@@ -56,6 +56,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
+0. [vera] **Check Iteration 174 (2026-12-06 14: 33): "Can you play on the PC now?" says Maybe while a builder works ...** (pushed 14:33, c4faf66; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 173 (2026-12-06 14: 27): grinding, and the board where you look for it in the spawn menu** (pushed 14:29, a0146e2; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 0. [vera] **Check Iteration 170 (2026-12-06 14: 14): a square's models read on another thread the first time** (pushed 14:15, 079cb25; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
