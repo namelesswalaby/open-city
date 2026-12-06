@@ -1,4 +1,4 @@
-Written 2026-12-06 12:34 by `tools/manage.py` from `origin/main` (436725a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:35 by `tools/manage.py` from `origin/main` (78e61e9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -13,7 +13,7 @@ Written 2026-12-06 12:34 by `tools/manage.py` from `origin/main` (436725a), the 
 - **PC heartbeat** 12:31: running Bea (builder: opus, medium) on item 15 ([bea] **The city QC in pictures, judged on the PC** (walaby, 2026-12-0) since 12:31
 - **PC 2 heartbeat** 12:30: idle: nothing queued since 11:28
 
-**Next for the Mac:** [vera] Check Iteration 154 (2026-12-06 12: 23): damage by weapon: a pistol goes  · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12- · [bea high] Traffic through a six-arm corner (Iteration 148's backlog, and Vera's
+**Next for the Mac:** [vera] Check Iteration 154 (2026-12-06 12: 23): damage by weapon: a pistol goes  · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12- · [bea] (slot 3) Fewer solid bodies a block, before they run out again (walaby, 20
 
 **Next for the PC:** [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid · [bea] Study: read what the recordings give (the PC's watcher, 2026-12-06 12:21, 
 
