@@ -19742,6 +19742,405 @@ run one at a time.
   pictures when no copy of the game with a window is open, so it is best left for the night or
   for when he is away.
 
+## Iteration 175 (2026-12-06 14:44): the city kept, not built as you fly: the design (a square's file, its stamp, the far levels, what stays live)
+
+*Written by Claudia, on the Mac (Mac 4, Ada, the architect).* A design; nothing built, no code
+or data changed but the version. Queue item 43.
+
+walaby, 2026-12-06 14:09, on Windows 56's jet: "yeah man I mean if gta5 can do it we should be
+able to do it dont ya think".
+
+From `docs/lessons/streaming.md` this takes **rows 1, 7 and 10** (the city made once into files
+that are read as the player comes near; each thing going from asked to reading to in; a far
+level that stands where its children stand and looks like them) and **row 5** (from the air the
+low level is enough). Techniques only; nothing of any game's content.
+
+### 1. Where today's loader falls short of the bar, and by how much
+
+- **Every square is worked out again each time it is wanted**, by the machine that is trying to
+  draw the game. The bar's games work a place out once, before the game is ever started, and
+  only read it afterwards.
+- **What that costs today** (the Mac, headless, Iterations 162 and 170): 5.3 to 5.9 ms of the
+  main thread for a square of open country, 8 to 14 ms for one in the city, and 17 to 20 ms more
+  on another thread for its heights. On the PC in a window, before Iteration 162, 16 to 22 ms a
+  square (Windows 56).
+- **What it gives**: the most ever measured is about 12 squares a second (`FEED` 8.2 at 60
+  frames a second and 7.8 at 30, which is two thirds of the most; Iteration 170). On the PC at
+  the 30 frames a second it really draws in the air, 7.6 to 9.0 a second (Windows 56, before
+  the heights moved).
+- **What the jet needs** at 130 m/s with the whole 800 m view: 20.8 a second (Iteration 135's
+  table). So the supply is **a little over half** of the need, and the reach rule hides that by
+  cutting the jet's disc to 350 to 412 m: 2.7 to 3.2 seconds of flight, where the bar's games
+  show the whole city to the horizon. The airliner (15.2) is short by a fifth. Cars, the
+  helicopter and the plane are fed.
+- **Single frames**: one roundabout's ways take 106 to 395 ms in one piece, an avenue square's
+  26 to 49 ms, a motorway square's 10 to 28 ms (Iterations 158, 162, 170; Windows 56: 248 to
+  260 ms on the PC). The ceiling is 12 ms. No budget can help a piece that is longer than the
+  budget. In the bar's games that work was done on the maker's machine.
+- **The far level does not look like the near one**: boxes for buildings, plain bands for
+  roads. So the edge of the real squares is seen from 300 m up at 130 m/s, 550 to 625 m ahead,
+  even when no square is caught arriving (Windows 56). The bar's far levels are the same city
+  with less in it.
+- **Nothing is kept**: a square flown over twice is worked out twice, and the same square is
+  worked out again on every start, on every machine.
+
+What the bake does **not** mend: the frame rate itself (the PC draws 28 to 30 in the air; the
+PC's item 27 asks why), and anything that is alive (section 6).
+
+### 2. What I could not measure, and so what is built first
+
+The architect has no Godot (the team's setting), so no number below that is marked *reckoned*
+has been seen. A probe that would have measured it is written and **was never run**:
+`.test/oc43/probe.gd` in slot 4's checkout on the Mac (not in the repository). It saves each
+piece of built squares with `ResourceSaver`, reads it back with
+`ResourceLoader.load_threaded_request`, and prints the size on disk, the time on the thread,
+and the main thread's time to make it and to put it in the tree. **Four things are not known
+until something like it runs, and the first build item (K0 below) is that measure:**
+
+1. the main thread's time to put a kept square in the tree, by piece (the target is 3 ms a
+   square in all, no slice over 2 ms; today 5.3 to 14);
+2. a kept square's size on disk, by piece;
+3. whether a solid shape read on the loading thread costs the main thread nothing when it
+   enters the tree, or whether Jolt does its work then;
+4. whether several files can be read at once in a window on Direct3D 12 and on Metal with no
+   renderer errors (Iteration 170: 71 models at once broke the headless renderer's list of
+   materials; one at a time was clean).
+
+Each choice below that leans on one of these says what is done instead if the number is bad.
+
+### 3. The form: a square's file (a)
+
+**The rule that shapes everything: the bake replaces a square's pieces, not the loader.** The
+loader keeps its queue, reach, lead, ceiling and its eight pieces (`BUILD_PIECES`), and every
+check A2 to A8 goes on meaning what it means. Each piece gets a second way to be done: **from
+the file**. A piece the file does not hold is built live, as today. So the game is never worse
+than today, the bake can be built one piece at a time, and a mod's square, a stale file and a
+missing file all take the path that already works.
+
+**One file for a square**: a Godot binary resource, `user://baked/<map>/<x>_<z>.res`, a plain
+`Resource` with a script (`core/baked.gd`, new; no `class_name`). It has one part for each
+piece, and these rules:
+
+- **F1. Named, not held.** No material, shader, texture, script, model or scene is inside a
+  square's file. They are named (a path, or the name of one of the game's shared materials)
+  and the game hands over the one it already has. Three reasons: a hundred squares share one
+  material and must go on sharing it (draw calls); the file stays small; and making a material
+  on another thread is what broke in Iteration 170.
+  - A piece that holds a material nobody can name (`Look.mat` and `MapBuilder._mat` make a new
+    one on each call) **is refused by the bake**, built live, and counted (K2). The mend is to
+    keep those materials by what they were made from, which also saves draw calls.
+- **F2. Made geometry is held; placed things are rows.** What the game works out for this
+  square alone is held as meshes and shapes: the ways (paving, kerbs, paint, decks, rails), the
+  buildings' one merged mesh. Everything that is a model or a scene piece stood somewhere is a
+  **row**: what it is, where (the final place, after it is stood on the land), its id. Lamps,
+  street furniture, trees, a block scene's pieces, room lights. The game makes rows into the
+  same `MultiMesh`es and bodies as today, from models it already reads on a thread
+  (Iteration 170).
+- **F3. Anything that can change after it is built is a row with an id**, never part of a
+  merged mesh or shape: the breakable fences (`core/street_piece.gd`), and whatever breaks
+  next. The id is the one the shared lists use (`broken_things`).
+- **F4. A kept square answers every question a built one does.** What the game reads back
+  later is in the file: the 58 x 58 heights exactly as `cell["heights"]` holds them, the pads
+  and the on-land answers, the `walls` the windows read from the buildings' mesh, the grind
+  marks, the groups and layers. K1 holds this rule.
+- **F5. The ground is kept as heights and a look, not as triangles.** Its mesh and its solid
+  shape are 3,364 points that the heights already say. Kept: the heights, and the values the
+  ground's material is given from the neighbours and the roads (sides, marked lines, stops,
+  junctions). Made when read: the mesh and the solid's triangles, as arithmetic on a worker
+  thread (a static function, as Iteration 162 did the heights), with only the hand-over on the
+  main thread. *Reckoned*: the triangles alone would be about 230 KB a square on disk against
+  13 KB of heights. If K0 shows the hand-over is still most of today's 4 ms, the solid piece
+  stays as it is today and is the next thing to look at, not a reason to hold triangles.
+- **F6. Put in the tree in slices.** Each part of the file is a piece under the same ceiling as
+  today, judged by squares like this one (`_est`). A square stays hidden until its last piece,
+  and the far level stays drawn until then (the `built` mask), as now.
+- **F7. A file is read only if its stamp is the one this machine works out** (section 4).
+  Otherwise the square is built live, and kept afterwards.
+- **F8. Read on Godot's loading threads in a window; on the main thread headless**, as
+  Iteration 170 does for models (`--bake=thread` and `--bake=main` force either,
+  `--bake=off` reads and writes nothing). At most `STREAM.bake_jobs` files out at once (2 to
+  begin with; K0's fourth number sets it).
+
+**How a square gets into a file: read off what was built.** The bake builds a square with the
+same functions as the game, and after each piece **reads that piece's nodes** into the file's
+part (the meshes' arrays, the shapes, each `MultiMesh`'s rows, names, groups, layers, the
+metadata). Nothing in `core/ways.gd`, `core/map_builder.gd` or the block builders changes for
+this. A node of a kind the reader does not know is not dropped: the piece is refused, built
+live and counted. Putting a part back in the tree is new code, one function a piece, and K1
+says whether it gives the same square.
+
+**Open country with nothing on it is not kept.** The region is 200 x 208 squares, 41,600; 755
+are listed blocks, and 4,555 have a way's centre line across them (counted from the map's 133
+ways, 466 km, a point every 5 m; some of those are listed squares too, and a wide way's edge
+reaches a few more). So about 5,300 squares are kept. The other 36,000 are rules and heights, already 5.3 to 5.9 ms each with the heights on a
+thread, and they would be most of the bytes. What they gain from this design is F5's ground
+(the mesh and the solid's triangles on a thread), which needs no file.
+
+**Scene blocks** (`core/block_scene.gd`). A scene is already a file that Godot reads on a
+thread; that half is done. Its square's file holds the rest: the heights, the ground's look,
+the street, and **a row for each of the scene's pieces** (its path in the scene and its final
+place), so standing the pieces on the land is not worked out again. The scene's models are
+never copied into a square's file (F1). As blocks become scenes, a square's file shrinks
+towards heights, a street and a table of rows, which is the form this design is aiming at.
+
+### 4. The stamp: how a change re-bakes only what it touched (a)
+
+A square's **stamp** is a hash of everything it is built from. Two parts:
+
+- **The world's part**, one for the whole map: the file form's number, Godot's version, the
+  text of the scripts that shape a square (a list in `core/baked.gd`: `core/ways.gd`,
+  `core/map_builder.gd`, `core/building_detail.gd`, `core/block_scene.gd`, `core/land.gd`,
+  `core/look.gd`, `core/street_piece.gd`, and the square-building half of `core/city.gd`), the
+  map's own settings that are not places (seed, colours, `street_mix`, water level), the looks'
+  files (`ways_look.json`), and the list of mods that are on.
+- **The square's own part**: a hash of one dictionary, made by **one function**,
+  `_bake_inputs(k)`: what `_heights_snap` already gathers for the square and its eight
+  neighbours (corners, level patches, the stretches of way that touch them); the square's
+  block as the builder is handed it (merged, turned; for a scene, the scene file's hash); the
+  blocks and turns of the eight neighbours (the ground's sides and the joined fences read
+  them); the roads, junction records and lights listed for those nine squares; the waters that
+  touch it; and the hash of every model file it names (what `_models_want` lists).
+
+So: a block file changed re-bakes the squares that stand that block and their neighbours; a way
+moved re-bakes the squares its old and new lines touch; a model changed re-bakes the squares
+that stand it; a change to how ways are drawn re-bakes every square with a way. Nothing else.
+
+**The square-building code has to leave `core/city.gd`** for this to be worth having: that file
+changes many times a day for reasons that move no triangle (the queue, the reach), and if all
+of it were in the world's part every push would re-bake every player's city. The functions that
+make a square's pieces go to a file of their own (`core/square.gd`), and only that file is in
+the list. Until then the whole of `core/city.gd` is in it: safe, and wasteful.
+
+**No list of "what affects what" is trusted without a check.** If `_bake_inputs` forgets
+something, a stale square is shown as if it were right, and nobody is told. That is the mistake
+that multiplies, so K3 guards it: squares are built live and compared with their files on every
+sweep, and a made fault (an input changed that the function is made to leave out) has to fail.
+
+**The index**, `user://baked/<map>/index.res`: the world's part, the hash of each file that fed
+it, and each kept square's stamp and what its pieces took to build. On a start where every fed
+file's hash is what the index says, **every kept square is good and no stamp is worked out**
+(the usual case: 60-odd small files hashed). Otherwise stamps are worked out again as squares
+are wanted (about 0.2 ms each, the cost of `_heights_snap` today), and only the squares whose
+stamp moved are built again.
+
+### 5. Where the files live, and when they are made (a)
+
+**Made on the machine that plays. Never committed, never in the updater, not in the zip.**
+
+- **Size** (*reckoned*, K0 measures): about 5,300 squares at some tens to a few hundred KB
+  is hundreds of MB. The whole of `mods/base/` is 86 MB today.
+- **A public repository never forgets a binary file**, and the map and the ways are changing
+  every day: each change would add its squares again, for good.
+- **The updater** fetches changed files one by one, or the whole game when more than a page
+  changed. Thousands of changed squares would make every update the whole game.
+- **A committed bake can be wrong for the code beside it.** A kept file on the player's machine
+  is checked against that machine's own inputs (F7) and puts itself right.
+- So the PC's lane (the zip, the updater, `launcher.json`) changes by nothing. `user://` is the
+  player's own folder, which an update never touches. A cap in data (`STREAM.bake_cache_mb`)
+  takes out the maps and mod sets used longest ago.
+
+**When: three ways, none of them a wait.**
+
+1. **Kept as built.** Whenever the loader builds a square live, its pieces are read off and
+   written out on a worker thread. So any square is worked out once on a machine, not once a
+   visit. This alone needs no bake step at all.
+2. **Dear squares before play.** A square with a piece over the ceiling (the index remembers
+   what each took; with no index yet, every square that holds a junction) is baked on the title
+   screen, where a long frame is not seen, with a count on the screen. *Reckoned*: tens to a
+   few hundred squares, seconds to a minute; K0 says. If the player starts before it is done,
+   the start's own loading finishes them. **This is what makes the roundabout's 300 ms never
+   land in a frame of play.**
+3. **The rest when the loader has nothing to do.** With nothing waiting and every player slow
+   or still, the loader bakes outward from the players inside its ordinary 2.5 ms budget. A
+   city nobody has flown over bakes itself in the first minutes of play.
+- **On the two machines that make the game**, a script (`tools/bake.py`, no model) starts
+  headless copies on spare cores, each with a share of the squares
+  (`-- --host --bake --bake-part=2/8`). *Reckoned*: 5,300 squares at 25 to 40 ms is 2.2 to 3.5
+  minutes on one core, under a minute on eight. The sweep (item 41) runs it and K1 to K3 on
+  every build.
+
+**A mod's square is nothing special.** A mod that changes a block, a way or a map changes the
+stamps of the squares it touches; those are built live the first time, exactly as today, and
+kept. The modder runs nothing and waits for nothing, and sees an edit at the next start. The
+cache is kept by map and by the set of mods that are on.
+
+### 6. What stays live (c)
+
+- **Everything that wakes**: people, cars, doors, glass, props, furniture, the routes. They are
+  entities the host makes when a block wakes, under `Entities`, not under the square. The bake
+  does not touch waking. (The routes' mesh is a resource and could be kept later; it is not in
+  this design.)
+- **How a kept square still breaks.** A file is the square **as built**; every change after
+  that is in a shared list keyed by id and put on again whenever the square comes back. That is
+  already how the game works (`broken_things`, the windows' list re-applied every half second,
+  the blood's discs), and the bake keeps it:
+  - a breakable fence is a row (F3), made into its own node with its script as today, and
+    left out if its id is in `broken_things`, as `_stand_street_things` does now;
+  - the windows go on reading `walls` from the buildings' mesh (F4);
+  - **the rule for whatever breaks next**: if it can change, it is a row with an id and its
+    change is in a shared list. Nothing is ever cut out of a kept mesh.
+- **Host and guest.** Each machine keeps and reads its own files; nothing new goes over the
+  wire. Both work a square's stamp out from their own inputs, and a file is read only when it
+  matches (F7), so a guest with the host's version and mods has the host's squares, as it does
+  today by building them. The host still decides everything that lives. A headless host reads
+  the same files on its main thread (F8).
+
+### 7. The far levels (b)
+
+Three levels, each standing where the next stands (row 10):
+
+- **Near**: the square itself, inside the reach.
+- **Middle** (new): **one mesh for each tile of 4 x 4 squares** that has anything built in it
+  (1,022 tiles have a way in them, counted), made by the same bake **from the squares' own files**, so it cannot drift from them: the
+  ways' real paving **with its lane markings**, at their real heights, less the kerbs, rails
+  and lamps; each building as its box in its own wall and roof colours, under the buildings'
+  own material; trees as their far boxes; and the ground of all sixteen squares at every
+  fourth point of the heights (7 m), in the ground's own colours through the same sRGB line as
+  Windows 46. No solid, no nodes but the one mesh. Drawn from the reach out to
+  `STREAM.middle_far` (2,000 m to begin with), read on a thread as a tile comes inside that:
+  the jet uncovers at most 3.25 tiles a second (2 x 2,000 m x 130 m/s over 400 m tiles, if
+  every tile were built), each one mesh.
+- **Far**: today's far view and far sheet, from there to the far clip, always in memory
+  (row 3: something is always drawn).
+
+Rules:
+
+- **A level is drawn until the level under it is whole.** The middle tile leaves a square out
+  only when that square's last piece is in (today's `built` mask, by square); the far sheet
+  leaves a tile out only when the middle tile is in.
+- **Edges have skirts.** A middle tile's ground and a near square's ground do not meet point
+  for point (7 m against 1.75 m), so each middle tile's edge turns down by a few metres.
+  Windows 56's blue line is this kind of gap; the PC's item 28 finds which.
+- **The lane markings carry on** into the middle level, because it is made from the real
+  paving. Beyond 2,000 m the far band stays plain: in the haze, at that distance, the PC judges
+  whether it shows.
+- **From the air the middle level is the city.** With it, an aircraft more than 80 m up needs
+  near squares only where it could touch them: the reach in the air can stay at its least
+  (350 m, 9.1 squares a second at 130 m/s), and what is seen to the horizon is the middle
+  level, which costs one mesh a tile. This is row 5, and it is why (d)'s "no square seen
+  arriving" does not rest on the supply alone.
+- **Whether the swap is crossfaded** (row 11) is a look and the PC's: the Mac gives the mask;
+  if the PC wants it as a ramp over a part of a second instead of a switch, it asks.
+- The middle tiles are in the same cache, stamped by the stamps of their sixteen squares.
+
+### 8. The numbers it must reach (d)
+
+In a window on the PC, at 30 and at 60 frames a second, on `base:region`:
+
+| | today | must reach |
+|---|---|---|
+| the main thread's time for a kept square | 5.3 to 14 ms (the Mac); 16 to 22 (the PC, before 162) | 3 ms in all, no slice over 2 ms |
+| the slowest frame of block work, city, any speed | 106 to 395 ms (a roundabout) | 12 ms (A7 passes in the city) |
+| squares a second, the PC at 30 frames | 7.6 to 9.0 | 21 (the jet's whole 800 m), so the reach rule never cuts on a warm cache |
+| the jet, 130 m/s at 300 m | reach 350 to 412 m; the edge seen 550 to 625 m ahead | A2 to A8 hold; in eleven pictures a second apart the edge of the near squares is not found (the PC judges) |
+| a car at the fastest car's top speed, street level, through the city | A2 holds to 50 m/s; A7 fails on roundabouts | A2 to A8 hold with the whole 800 m; the speed is read from the car by driving it (it is not a number in its file) |
+| a cold cache (nothing kept) | (is today) | no check worse than today's |
+| the bake, whole region, on the PC | - | under 5 minutes on one core; dear squares on the title screen under a minute |
+| the cache on disk | - | under 500 MB; if over, the buildings' mesh is the first part to go back to being built live |
+
+The 3 ms is arithmetic: 21 squares a second at 3 ms is 63 ms a second, 2.1 ms a frame at 30
+frames a second, inside the ordinary 2.5 ms budget with no hurry.
+
+### 9. Checks (each with a made fault that must fail)
+
+Names K, for kept. A new tool, `-- --host --bake --map=base:region`, the Mac's.
+
+- **K0, the measure, before anything else is built.** For 60 built squares of every kind (a
+  roundabout, an avenue square, a motorway square, a scene block, bare country): each piece
+  saved and read back; size on disk; ms on the loading thread; ms on the main thread to make
+  and to add; and the same with 1, 2 and 4 files out at once, in a window on both machines,
+  counting renderer errors. Its numbers go in the entry and set F5, F8 and section 8's size.
+- **K1, the same square.** A square put in the tree from its file against the same square
+  built live: every node's name, kind, place, groups and layers; every mesh's points, indices
+  and colours; every shape; every row; the heights, exactly; the metadata. Over every listed
+  square and 300 squares with ways. Fault: one point moved in a file.
+- **K2, how much is kept.** For each piece, how many squares hold it and how many refused it,
+  and why, by kind. It fails if a piece that was whole on the last build is refused on this
+  one.
+- **K3, never stale.** Change, in turn, a block's file, a way's line, a model, a neighbour's
+  block, and a ways' look: exactly the squares that K1 then finds different have a new stamp,
+  and no others. Fault: `_bake_inputs` made to leave the neighbours out.
+- **K4, cold and warm.** `--ahead`, all 80 verdicts, with no cache (not worse than the same
+  code with `--bake=off`), and again with a whole one (section 8's numbers).
+- **K5, kept as built.** Fly a line with no cache, come back along it: every square of the way
+  back is read, none built; the files are whole though the game was stopped in the middle of
+  writing one (a file is written under another name and moved into place).
+- **K6, a guest.** The two-copy test with the host's cache whole and the guest's empty, and
+  the other way round: the same result as today, and each square's hash of what is in the tree
+  the same on both.
+- **K7, breaking.** Break a fence, fly away until its square is gone, come back: it is still
+  broken, on host and guest, from a kept square as from a built one. Fault: the row merged.
+- **K8, the middle level.** For 300 places on ways between the reach and 2,000 m, the middle
+  mesh has paving within 0.2 m of the way's height, and a marking where the near square has
+  one; with the near square in, its part is left out; with the middle tile out, the far sheet
+  is still there. In a window on the PC: section 8's pictures.
+- **K9, a modder's edit.** A mod that changes one block: at the next start only its squares
+  and their neighbours are built live, they show the change, and the second start reads them.
+
+### 10. Who builds what, in order
+
+Each is one item for Bea unless it says otherwise. Claudia queues them.
+
+1. **K0** (the measure) and `core/baked.gd` with the street's part only, read and written, no
+   stamp yet (`--bake` builds, `--bake=off` is the default). The street first because it is
+   the whole of the city's A7.
+2. **The stamp and the index** (section 4), `_bake_inputs`, K3, and F7 turned on. Kept as
+   built (K5). From here `--bake` is on by default.
+3. **The square-building functions out of `core/city.gd`** into `core/square.gd`, moved and
+   not changed (the load check, K1 and the two-copy test before and after). After item 39's
+   and 33's work on the ways has landed, or it will clash with them.
+4. **The rest of a square's parts**: heights and the ground (F5), then the rows (lamps, street
+   things, trees, scene pieces), then the buildings; K1 and K2 over each; the materials nobody
+   can name, named.
+5. **When it bakes**: dear squares on the title screen, the rest when idle, `tools/bake.py`
+   for the two machines and the sweep; K4, K6, K7, K9.
+6. **The middle level** (section 7): the Mac makes the tiles, the mask and K8; the PC judges
+   the pictures and owns how it looks (colours, the skirt, a crossfade if it wants one).
+7. **Vera**, after 5 and after 6: section 8's table, in a window on the PC at 30 and at 60.
+
+**Which of items 38, 39 and 42 the bake makes unnecessary** (not taken out here; Claudia's to
+do):
+
+- **38** (a model read on a thread the first time; built, Iteration 170): **still needed.**
+  The bake names models and never holds them (F1), so they are read as they are now.
+- **39** (the roundabout's square built in pieces): **not needed once step 5 is in.** Its
+  300 ms is paid on the title screen, once a machine, and never in a frame of play. Until
+  then the roundabout is as slow as today. If 39 is cheap it is a fair stopgap; if it means
+  reshaping `ways.build`, the bake is the better mend and 39 can wait for step 5 and be
+  dropped.
+- **42** (`FEED` from the frame rate as the game runs): **still needed.** The bake makes the
+  supply higher; it does not make it known. A cold cache, a mod's squares and a slow machine
+  are all still fed by building live, and the reach has to follow what that machine really
+  gives.
+
+### What was verified
+
+- Read, not run: `core/city.gd`'s loader and its eight pieces, `core/block_scene.gd`,
+  `core/updater.gd`'s heading, `launcher.json`, `docs/lessons/streaming.md`, Iterations 135,
+  158, 162 and 170, Windows 46 and 56. Every number in section 1 is quoted from those entries.
+- Counted by a script from `mods/base/maps/region.json` (not kept in the repository): 200 x 208
+  squares; 133 ways, 465.7 km; 4,555 squares with a way's centre line in them; 1,022 tiles of
+  4 x 4 squares with one. `mods/base/` is 86 MB by `du`.
+
+### What was not verified
+
+- **Everything marked *reckoned*, and section 2's four numbers.** No copy of the game was run.
+  The probe was written and not run.
+- **That Godot's loading threads can make meshes and shapes while the main thread draws**, at
+  more than one file at a time. Iteration 170 saw it clean in one window run for models; it
+  was not read in Godot's source, there or here. K0 counts the errors.
+- **How many squares are kept in all.** The centre lines' 4,555 and the 1,022 tiles are
+  counted; "about 5,300" adds the listed 755 less those in both, plus the squares that only a
+  wide way's edge reaches, and that part is my reading, not a count.
+- **What the middle level costs to draw.** It is one mesh a tile and up to a hundred tiles in
+  view; the PC's frame rate in the air is already 28 to 30 for a reason nobody has found
+  (the PC's item 27).
+- **The fastest car's top speed**: not a number in its file; taken as 45 m/s in Iteration 135
+  and never measured.
+
+**Backlog.** Section 10, in its order. Questions for walaby: one, below ("The city is kept on
+each player's machine").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -20415,6 +20814,12 @@ run one at a time.
   replace; the file that could not be written and the port a test held are the PC's item 30, first.
 
 ## Questions for walaby
+- **The city is kept on each player's machine** (Iteration 175, 2026-12-06 14:44; the design is that entry).
+  To stop working the city out again on every flight, each machine keeps the squares it has
+  built, in the player's own folder (not the game's: an update never touches it). Reckoned at
+  some hundreds of MB, capped at 500; and after an update that changes the city, a count on the
+  title screen for under a minute while the slowest squares are made again. Nothing more is
+  downloaded and the zip does not grow. Default: yes, with the cap as a number in data.
 - **The ring's size, and how much of it is raised** (Windows 57, 2026-12-06 14:29; the design is that entry).
   (1) The ring is pulled in to hug the city: 15.8 km round instead of 21.7, and about 720 new
   squares fill the land inside it to 80% built (today 20.9%). Keeping today's ring would take
