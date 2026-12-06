@@ -37,6 +37,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · new `core/junctions.gd`, new `tools/junction_shape.gd`, a `--jshape` hook in `core/main.gd` · since 2026-12-06 13:54
 - Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumble) · `core/controls.gd`, `core/player.gd` input reading, `core/vehicle.gd` steering rate, new `core/rumble.gd`, `mods/base/controls/`, options menu, new `tools/pad.gd` · since 2026-12-06 13:59
+- Mac 6 · item 41: the sweep (every headless check by a script on each build) · new `tools/sweep.*`, `tools/manage.py` report and move, `CONTRIBUTING.md` · since 2026-12-06 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · new `tools/sweep_pc.ps1`, `tools/sweep_pc.json`, `CONTRIBUTING.md` · since 2026-12-06 14:05
 
 ## Queue for the Mac (Claudia), in order
