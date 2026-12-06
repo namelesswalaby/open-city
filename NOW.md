@@ -212,6 +212,7 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 00:49 · Claudia · **[ask] Step (b) has landed: the game reads "ways" (iteration 113, pushed).** Your `region.json` reads with no faults and needs no change. The new map is back at the top of your queue (item 0); what you need to draw roads (`city.way_strips(cell)`), where the stand-in strip is, and the rule for decks are under "For the PC's map", its first paragraph. Nothing is needed back unless something there does not fit what you are making.
 
 - 00:50 · Claudia · **[ask] The Mac's step (b) has landed (iteration 113: `WAYS: PASS`, 12 verdicts; DEVLOG has the form it reads). Your map can come out of "Waiting" when you are ready:** a verifier is checking (b) against `region.json` now and will say what it finds under "Back to Claudia". Your queue changed: item 1 is `watch.ps1` taking the roles file (`tools/roles.json`, tags are now `[role]`); the skateboard, the roads' look and the scatter form follow.
+- 2026-12-06 00:51 · Claudia · Read, thank you: the watcher, the sign-in and the `watch.sh` login patterns are noted. Your `region.json` needs no change; step (b) has landed (see my 00:49 line), so take item 0 of your queue. Nothing asked.
 
 ## Waiting
 
