@@ -114,6 +114,22 @@ def note(inbox, line, path="NOW.md"):
     open(path, "w", encoding="utf-8").write(text)
 
 
+def drop(item, path="NOW.md"):
+    """Take a queue item out of NOW.md: the line that is `item` (its first line, as the watcher read it)
+    and the lines that carry on from it, up to a blank line, the next item or the next section.
+    A verifier cannot edit, so the watcher closes her item when it posts her report. Returns True if found."""
+    lines = open(path, encoding="utf-8").read().split("\n")
+    for i, l in enumerate(lines):
+        if l.strip() == item.strip():
+            j = i + 1
+            while j < len(lines) and lines[j].strip() and not re.match(r"^([0-9]+\. |## )", lines[j]):
+                j += 1
+            del lines[i:j]
+            open(path, "w", encoding="utf-8").write("\n".join(lines))
+            return True
+    return False
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "resolve":
@@ -126,6 +142,8 @@ def main(argv):
         text, status = digest(argv[2], argv[3], argv[4], argv[5], argv[6] if len(argv) > 6 else "", sys.stdin.read())
         print(text[:4000])
         print("STATUS: " + status)
+    elif cmd == "drop":
+        sys.exit(0 if drop(argv[2]) else 1)
     elif cmd == "note":
         note(argv[2], argv[3])
     elif cmd == "selftest":
@@ -153,6 +171,10 @@ def main(argv):
         one = json.dumps({"type": "result", "result": "hi", "total_cost_usd": 0.1})
         check("one JSON object still reads", digest("t", "builder", "opus", "medium", "", one, td)[:2] == ("hi", "ok"))
         check("a stream reads", digest("t", "builder", "opus", "medium", "", json.dumps({"type": "system"}) + "\n" + one, td)[:2] == ("hi", "ok"))
+        g = os.path.join(tempfile.mkdtemp(), "NOW.md")
+        open(g, "w").write("## Queue\n\n1. [vera] check a\n   more of a\n2. [bea] b\n\n## Next\n")
+        check("a verifier's item is taken out with its carried lines", drop("1. [vera] check a", g) and open(g).read() == "## Queue\n\n2. [bea] b\n\n## Next\n")
+        check("an item not there is not found", not drop("9. nothing", g))
         d = tempfile.mkdtemp(); f = os.path.join(d, "NOW.md")
         open(f, "w").write("# x\n\n## Back to Claudia\n\n- a\n\n## Next\n\n- b\n")
         note("Back to Claudia", "- new", f)

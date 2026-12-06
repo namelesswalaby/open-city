@@ -165,7 +165,8 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
     you"). A second watcher (`OC_SLOT=2 tools/watch.sh`) takes only items Claudia marks
     `(alongside)`, which the first leaves: she marks one when its files do not meet what
     is in hand. It works in its own checkout, claims as "Mac 2", and runs its headless
-    tests there beside the first's. **A copy of Godot started `--headless` on another
+    tests there beside the first's, every run that hosts with `--port=24611` (two hosts on
+    one port hang). **A copy of Godot started `--headless` on another
     folder is a teammate's test, not walaby's game**; a copy with a window is his, and
     then nobody starts one.
   - **Claudia**, Chief of staff: the chat walaby talks to on the Mac (Opus, high). Turns

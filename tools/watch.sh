@@ -94,9 +94,9 @@ mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
 mkwt() { WT="$ROOTDIR/.test/wt_$MACHINE${SFX:+${SFX}n}"; git worktree remove --force "$WT" >/dev/null 2>&1; rm -rf "$WT"; git worktree prune
   git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 && WORKDIR="$WT" || { WORKDIR=""; return 1; }; }
 rmwt() { [ -n "$WT" ] && git worktree remove --force "$WT" >>"$LOG" 2>&1; WORKDIR=""; }
-post_note() {   # inbox, line: the watcher itself writes a report into NOW.md and pushes it (own checkout)
+post_note() {   # inbox, line[, a queue item to close]: the watcher writes a report into NOW.md and pushes it (own checkout)
   mkwt || { log "WATCH: could not make a checkout to post a note"; return 1; }
-  ( cd "$WORKDIR" && python3 "$ROOTDIR/tools/watch_role.py" note "$1" "$2" && git add NOW.md && git commit -q -m "NOW: a session's report" \
+  ( cd "$WORKDIR" && python3 "$ROOTDIR/tools/watch_role.py" note "$1" "$2" && { [ -z "$3" ] || python3 "$ROOTDIR/tools/watch_role.py" drop "$3" || true; } && git add NOW.md && git commit -q -m "NOW: a session's report" \
     && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1
   rmwt
 }
@@ -202,7 +202,7 @@ step() {
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
   BESIDE=""
-  [ "$SLOT" != 1 ] && BESIDE=" You are the second slot: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $CLAIM · '. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
+  [ "$SLOT" != 1 ] && BESIDE=" You are the second slot: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $CLAIM · '. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=24611 (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
   IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
   echo "$ID" > "$STATE"
   NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
@@ -213,7 +213,7 @@ step() {
   if [ "$ROLE" = verifier ]; then
     REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
     TAGASK=""; [ "$RS" != 0 ] && TAGASK="**SESSION FAILED** "; printf '%s' "$REPORT" | grep -qE 'FAIL' && TAGASK="**A TEST FAILED** "
-    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME, verifier ($MODEL, $EFFORT), on the $LABEL · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME, verifier ($MODEL, $EFFORT), on the $LABEL · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT" "$TEXT"   # she cannot edit: the watcher closes her item
   fi
   if [ "$ROLE" != verifier ]; then
     COST=$(tail -1 .test/usage.csv 2>/dev/null | cut -d, -f6); [ -n "$COST" ] && COST="\$$COST at list price" || COST="cost unknown"
