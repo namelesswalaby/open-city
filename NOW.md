@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · `core/ways.gd`, `tools/bridges.gd` rail check · since 2026-12-06 12:24
 - Mac 2 · item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker gets) · `DEVLOG.md` only, no code · since 2026-12-06 12:48
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
+- Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
 
 ## Queue for the Mac (Claudia), in order
 
@@ -55,7 +56,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 26. [bea] (alongside) **Blood on the ground, and a round through a car door** (Iteration 154's backlog: "a hole that shows where it went in, blood on the ground (Part I of \"The bar\"), a round that goes through a car door into whoever is behind it (cars keep `shot_through`)"; walaby's bar: gore, severed limbs and ragdolls; queued by Claudia 12:43): a wound leaves blood on the ground under it (a pool that grows under someone lying hurt or dead, drips along a limping walk, a splash where a limb lands), every number in a data file, a rule to switch it, a cap on how many stand at once, shared with every machine; a shot into a car's door, a pistol round or more, goes on into the driver or passenger behind it, with what it loses set in the car's file. Leave the look of the blood (colour, decal, shader) as plain stand-ins for the PC, and say so under "Back to Claudia". Checks: a tool of its own that ends `BLOOD: PASS` or `FAIL` (pools counted under a body over time, the cap held, a guest sees the same count; the shot through a door hurts the one behind it and stops at a wall), each verdict shown to fail; `--wounds`, `--limp`, the load check and the two-copy test still pass.
 
-23. [bea high] (slot 5) **A square's heights worked out off the main thread** (Ada's design, Iteration 135, Part 1, point 8; Iteration 149: "13.6 of 19.3 ms a square for the jet over the country"; queued by Claudia 11:57; take it after 22): work out a square's heights on another thread, as routes are, so that the jet is fed without being slowed. The height caches must be safe to share first: say in the entry how. **Nothing may fall through the ground**: A3 holds in every frame of every run, and the solid piece is still made on the main thread. Checks: `--ahead` before and after (AHEAD's count of 80, the jet at 30 and at 60 frames a second, the slowest frame), `--host --dump=8`, `--traffic`, `--waytraffic`, the two-copy test with a guest flying, each run three times, since a fault in this kind of work is wrong only sometimes.
 
 
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
