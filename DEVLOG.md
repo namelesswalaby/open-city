@@ -8276,6 +8276,54 @@ the version on the player's disk and the newest one.
 lane). Claudia's round two is due with iteration 111, or sooner if Claude answers. Then
 back to the list under "The bar".
 
+## Windows 5 (2026-12-05 19:26): the updater against GitHub itself, and past an antivirus that reads secure traffic
+
+Windows 4 owed a real update. The first try found what a stand-in could not.
+
+**What was found**
+
+- This PC's antivirus (AVG) reads secure traffic: it answers in GitHub's place under a
+  certificate of its own, which Windows trusts. Godot will not: its secure connection
+  failed (`TLS handshake error -9984`, mbedTLS `-0x2700`, the certificate not verified),
+  and it still failed when handed Windows' own list of trusted certificates, in which
+  AVG's is (73 certificates, checked). Python with that same list connects. So the
+  updater said "GitHub could not be reached" on exactly the kind of computer it was
+  made for.
+
+**What changed**
+
+- `core/updater.gd`: when Godot cannot make the secure connection at all, the updater
+  asks through Windows' own `curl.exe` (in every Windows 10 and 11) from then on, which
+  trusts what Windows trusts. It says so in `update.log`. Elsewhere Godot asks, as before.
+- `tools/pack.ps1`: its start check read no exit code (PowerShell forgets it unless the
+  process's handle is held), so it said FAIL on a copy that had loaded 352 objects with
+  no errors. Mended. The copy it had made was sound.
+
+**Verified** (this PC, AVG running)
+
+- **A real update from GitHub**: a player's copy of e7cee4d, told it is ddb94ac and with
+  `core/main.gd` deleted and the version number changed, started as a double-click starts
+  it. Godot's connection failed, curl took over, 7 files fetched one by one in 3 s,
+  prepared in 4.3 s, started again as version 0.109 with `core/main.gd` back and the same
+  as the repository's.
+- `tools/updater_test.ps1` again with the fallback in: `UPDATER: PASS`, 6 verdicts
+  (7 files one by one in 11 s; the whole zip, 718 files, 25 s).
+- Load check: 352 `DUMP` lines, no errors, exit 0. `tools/test.ps1` on the code as
+  rebased on iteration 109: `RESULT: PASS`, host 165 checks ok, guest 15.
+- `tools/pack.ps1 -Zip`: 1224 files, 341 MB, zip 241 MB; `OpenCity.exe`'s signature
+  `Valid`; started in its own folder with no path given it loaded 352 objects, 0 errors.
+
+**Not verified**
+
+- The copy that restarted had the updater as GitHub then had it (without this fallback),
+  so its own second look failed as before. A full round with this commit on GitHub
+  follows the push.
+- Why mbedTLS refuses AVG's certificate when OpenSSL takes it. Not pursued.
+- A friend's PC and its antivirus: whether a game that starts `curl.exe` troubles one.
+  It starts it only where Godot's own connection has already failed.
+- The whole-zip way through curl; Cancel during a curl fetch (it stops after the file
+  in hand).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -42,6 +42,7 @@ var _site := "https://github.com"
 var _panel: Control
 var _doing := ""             # the second line in the box: which file
 var _cancelled := false
+var _curl := false           # ask through Windows' curl, since Godot could not make the secure connection
 var _newest_version := ""
 var _leave_out: Array = []
 
@@ -241,7 +242,47 @@ func _stage(path: String) -> String:
 
 
 ## One request. `to_file` "": the answer's body is returned. [the answer's code (0: no answer), the body].
+## Godot asks. If it cannot make the secure connection at all, Windows' own curl asks from
+## then on: on a computer whose antivirus reads secure traffic, GitHub's answers arrive
+## under the antivirus's own certificate, which Windows trusts and Godot will not.
 func _ask(url: String, to_file: String, headers: Array, time_limit: float) -> Array:
+	if not _curl:
+		var got: Array = await _ask_godot(url, to_file, headers, time_limit)
+		if got[2] != HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR or not FileAccess.file_exists(_curl_path()):
+			return got
+		_curl = true
+		_log("Godot could not make a secure connection (something on this computer, often an antivirus, answers in GitHub's place under its own certificate); asking through Windows' own curl from here on")
+	var out := to_file if to_file != "" else _dir.path_join("update_answer.tmp")
+	var args := PackedStringArray(["-sS", "-L", "-A", "OpenCity", "-o", out, "-w", "%{http_code}"])
+	if time_limit > 0.0:
+		args.append_array(["--max-time", str(int(time_limit))])
+	for h in headers:
+		args.append_array(["-H", str(h)])
+	args.append(url)
+	var said: Array = []
+	var worker := Thread.new()
+	worker.start(func(): return OS.execute(_curl_path(), args, said, true))
+	while worker.is_alive():
+		await get_tree().process_frame
+	var ended: int = worker.wait_to_finish()
+	var code := int(str(said[0]).strip_edges().right(3)) if ended == 0 and not said.is_empty() else 0
+	var body := PackedByteArray()
+	if to_file == "":
+		body = FileAccess.get_file_as_bytes(out) if FileAccess.file_exists(out) else PackedByteArray()
+		DirAccess.remove_absolute(out)
+	elif code != 200:
+		DirAccess.remove_absolute(out)
+	if code == 0:
+		_log("no answer from %s through curl (%s)" % [url.get_slice("?", 0), str(said[0]).strip_edges().left(120) if not said.is_empty() else "it did not start"])
+	return [code, body, 0]
+
+
+static func _curl_path() -> String:
+	return OS.get_environment("SystemRoot").path_join("System32/curl.exe")
+
+
+## The request as Godot makes it. [the code, the body, Godot's own result (0: it went through)].
+func _ask_godot(url: String, to_file: String, headers: Array, time_limit: float) -> Array:
 	var http := HTTPRequest.new()
 	http.use_threads = true
 	http.timeout = time_limit
@@ -251,7 +292,7 @@ func _ask(url: String, to_file: String, headers: Array, time_limit: float) -> Ar
 	var sent := http.request(url, PackedStringArray(["User-Agent: OpenCity"] + headers))
 	if sent != OK:
 		http.queue_free()
-		return [0, PackedByteArray()]
+		return [0, PackedByteArray(), -1]
 	var answer: Array = []
 	http.request_completed.connect(func(result, code, _headers, body): answer.assign([result, code, [], body]))
 	while answer.is_empty():
@@ -259,12 +300,12 @@ func _ask(url: String, to_file: String, headers: Array, time_limit: float) -> Ar
 		if _cancelled:
 			http.cancel_request()
 			http.queue_free()
-			return [0, PackedByteArray()]
+			return [0, PackedByteArray(), -1]
 	http.queue_free()
 	if answer[0] != HTTPRequest.RESULT_SUCCESS:
 		_log("no answer from %s (Godot's result %d)" % [url.get_slice("?", 0), answer[0]])
-		return [0, PackedByteArray()]
-	return [int(answer[1]), answer[3]]
+		return [0, PackedByteArray(), int(answer[0])]
+	return [int(answer[1]), answer[3], 0]
 
 
 func _tell(now: String, line: String) -> void:

@@ -30,6 +30,7 @@ $failed = 0
 function Say($ok, $what) { if (-not $ok) { $script:failed++ }; "PACK " + $(if ($ok) { "ok" } else { "FAIL" }) + ": $what" }
 function Run($arguments, $seconds, $log, $from) {
     $p = Start-Process (Join-Path $Out "OpenCity.exe") -ArgumentList $arguments -WorkingDirectory $from -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -WindowStyle Hidden
+    $null = $p.Handle      # (without this PowerShell forgets the exit code of a process it started)
     $p.WaitForExit($seconds * 1000) | Out-Null
     $done = $p.HasExited
     if (-not $done) { $p.Kill() }      # (started here, a moment ago, by this script)
