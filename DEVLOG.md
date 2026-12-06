@@ -13094,6 +13094,414 @@ its side, the old highway, a country road's deck, the ring, the avenue and the m
 **Backlog**: the queues in `NOW.md`. Nothing is left of item 12 here: the lights at the six-arm
 corners and the colour of the ways are asked of the Mac; the junctions are in her queue.
 
+## Iteration 135 (2026-12-06 09:42): tightening the scale: the design (loading ahead of speed, the junction rule, the bridge rule)
+
+*Written by Claudia, on the Mac (Mac 2, Ada, the architect).* A design; nothing built, no
+code or data changed but the version. Queue item 7.
+
+walaby, 2026-12-06 09:23: "Many intersections need to be tailored so that sidewalks aren't in
+the middle of the road, and many bridges dip into the water or are missing guard rails. When
+airborne it's possible to fly so fast that you watch the map load in front of you. I think
+there are design lessons we can learn from the ps2 era gta games on how to overcome some of
+this stuff."
+
+What follows takes techniques that were common to open-world games of that era (loading
+ahead of the way you move, a low-detail model of the far world, haze tied to what is loaded,
+detail chosen by height, speed held to what loading can feed) and nothing of any game's
+content. Each part ends with its checks. Who builds what is at the end.
+
+### Part 1. Loading ahead of speed
+
+**What the city does today** (read from `core/city.gd`; the numbers marked *logged* are from
+earlier entries, the rest is arithmetic).
+
+- A square's shell (ground, streets, buildings, trees) is wanted when it is within the view
+  distance `R` of a player, **measured on the map only** (x and z), and taken down beyond
+  `R + 50`. `R` is the rule "View distance": 800 m by default (160 to 1200). So one player
+  keeps a disc of about 230 squares. Neither the way the player is moving nor their height
+  is looked at.
+- The work is done in `_work()`: **once a drawn frame**, pieces one after another until
+  2.5 ms have gone (6 ms only "in a hurry": a square missing within 110 m). A square is
+  seven pieces; a piece bigger than what is left of the budget is the only one that frame.
+  The order is: squares missing beside a player, then **waking** built blocks within 110 m
+  (the host: routes, cars, furniture), then building, nearest first.
+- *Logged* piece costs (Iteration 28, a window, the old town): land 3.0 + 3.1 ms, ground 0.8,
+  solid 3.6, street 0.6, buildings 2.4 (10.4 at worst), trees 0.2: **13.7 ms a block**, which
+  the 2.5 ms rule spreads over about four frames. *Logged* for open country (Iteration 112,
+  the Mac, no window): 234 squares in 12.4 s, **18.9 squares a second**. So the loader gives
+  **at most 15 to 19 squares a second at 60 frames a second**, less whatever waking takes,
+  and **half of that at 30 frames a second**, because the work is counted a frame, not a second.
+- The haze begins at `R / 4` (200 m), is at its thickest (0.8) at `R - 5` (795 m), and is
+  measured from the eye, so it does look at height: from 400 m up the ground straight below
+  is already in a fifth of the haze, and from 800 m up all of it is in the thickest.
+- Beyond the built squares stands the far view (`core/far_view.gd`, and the far sheet of open
+  country): the land, a box for each building, a box for each tree, the streets on the sides
+  of listed squares. **It has no ways**: none of the 62 km of motorway, 25 km of ramps, 5 km
+  of avenue and 371 km of country road in `region.json`, and none of their bridges.
+
+**What a mover needs.** A disc of radius `R` moving at `v` uncovers `2 R v` square metres a
+second, so with 100 m squares it needs `2 R v / 10,000` new squares a second, whatever the
+height:
+
+| | top speed | needs at R = 500 | at R = 800 (the default) | at R = 1200 | time to cross 800 m |
+|---|---|---|---|---|---|
+| a car on a motorway at its limit | 31 m/s | 3.1 a second | 5.0 | 7.4 | 26 s |
+| a fast car (taken as 45 m/s; not measured here) | 45 | 4.5 | 7.2 | 10.8 | 18 s |
+| the helicopter | 50 | 5.0 | 8.0 | 12.0 | 16 s |
+| the plane | 60 | 6.0 | 9.6 | 14.4 | 13 s |
+| the airliner | 95 | 9.5 | 15.2 | 22.8 | 8.4 s |
+| the jet | 130 | 13.0 | **20.8** | 31.2 | 6.2 s |
+
+**So, at the default view:** a car, the helicopter and the plane are fed with something to
+spare on a machine drawing 60 frames a second, and are near the edge at 30. The airliner
+needs all the loader has. **The jet needs more than the loader can give at any frame rate**,
+before waking is counted. And waking is counted first: the host wakes every block within
+110 m on the map of a player, also one who is 400 m above it, 2.9 blocks a second at the jet's
+speed, each several frames of work (a frame that places a block's routes builds nothing).
+
+When the need is above the supply `S`, nearest-first building does not fail at the far edge
+only: the whole built disc shrinks until its radius is `r = S x 10,000 / (2 v)`. For the jet
+that is 460 m at 12 squares a second and 310 m at 8: 2.4 to 3.5 seconds of flight, where the
+haze hides almost nothing (6 % at 310 m). The squares appear in clear air, roads first,
+because the stand-in had no roads. **That is what he saw.** The existing check does not see
+it: `--country`'s "keeping up" asks only whether the square underneath is built (it was, at
+60 m/s), not how far ahead.
+
+**I did not run the game for this.** The architect's tools do not include Godot (by the
+team's own setting in `tools/roles.json`), so "what `core/city.gd` builds per frame today"
+is the code and the two logged measures above, not a fresh one. The first thing to build is
+therefore the measure (check A1 below). A probe that does it is written and **was never
+run**: `.test/ada/ahead_probe.gd` in the Mac's main folder (not in the repository), with the
+one line it needs in `core/main.gd` in its heading. What is not known until it runs: the
+cost of a square of the new city with its ways' looks; the cost in a window on the PC; how
+much waking takes from building.
+
+**What the era did about it, and what we take.**
+
+1. **A low-detail model of the far world, always drawn. Taken, and it is the main answer.**
+   We have one; it lacks the roads, which from the air are most of what is seen. So:
+   **the far view gets the ways**: one mesh for the whole map, made once at start from the
+   map's `ways`: for each stretch a flat ribbon as wide as its lanes and median, in the
+   kind's `surface` colour (`ways_look.json`; the map's `way_color` otherwise), 0.5 m above
+   the far land (the far land is coarse, 20 m to a square, and does not know cuttings), a
+   deck at its own heights. No paint, kerbs, barriers or lamps. 5,088 places make about ten
+   thousand triangles: one draw. It is left out square by square where the real square is
+   built, as the far sheet of open country is (the same `built` mask).
+2. **Loading ahead along the way you move. Taken.** For building and taking down (not for
+   waking), an anchor's place is moved ahead along its speed on the map by
+   `lead = min(2 s x v, reach / 2)`, with `v` smoothed over half a second. A car at 31 m/s
+   has 62 m more ahead and 62 m less behind; the jet (below) 192 m. This does not lower the
+   need (the disc is as wide as before); it turns the squares behind, which nobody looks at,
+   into time ahead.
+3. **Draw distance held to what loading can feed. Taken, as a rule on the radius.** A fast
+   anchor wants a smaller disc: `reach = clamp(FEED x 10,000 / (2 v), 350 m, R)`, with
+   `FEED = 10` squares a second (two thirds of the best logged rate; to be set again from
+   A1, as two thirds of the PC's rate in a window). That is `R` up to 62 m/s, so **a car,
+   the helicopter and the plane keep all 800 m**; the airliner has 526 m and the jet 385 m
+   (577 m ahead with the lead: 4.4 s). This is what starving does today, made a clean circle
+   that the game knows: nothing is half built at 800 m and dropped, and the square
+   underneath is never waiting behind squares far ahead.
+   **And it corrects itself**, because `FEED` is a guess on any machine but the one it was
+   measured on: while a square inside half the reach has been waiting two seconds, the reach
+   is cut by a tenth a second (never under 350 m); while nothing is late it grows back by a
+   twentieth a second.
+4. **Detail chosen by height. Taken, in two parts.**
+   - *Life.* An anchor in an aircraft more than 80 m above the ground wakes nothing. Nobody
+     can reach those streets before the aircraft is down again, and waking takes the
+     loader's time first. (At 80 m and under, a hovering helicopter still has its street
+     below alive. The distant crowd, `core/far_crowd.gd`, goes on as it does.)
+   - *Haze.* From the air the far world should be seen clearly, not as a grey sheet: the
+     haze's end goes from `R - 5` on the ground to `3 R` when the eye is 200 m or more above
+     the ground, eased between 40 m and 200 m, and its thickest from 0.8 to 0.55. This is a
+     look, so it is the PC's to make and judge, **after** the far view has the ways:
+     clear air shows the edge of the real squares, and only a stand-in with roads on it
+     makes that edge quiet.
+5. **The loader's time counted by the second. Taken.** `_work()` may spend up to 6 ms a
+   frame (today's "hurry" budget, which arrivals already use) whenever a square inside
+   three quarters of an anchor's reach is still waiting; 2.5 ms otherwise, as now. A frame
+   in the air is cheap (nothing alive below), so this is where the time is free.
+6. **Top speed held to what loading can feed. Not taken, for now.** With 1 to 5 the jet
+   needs 9.1 squares a second at its least reach, which the logged rates give. Holding an
+   aircraft's speed to the host's frame rate would be felt as lag by a guest, and how fast
+   the jet is, is walaby's to say (a question below). If A2 still fails at 130 m/s after 1
+   to 5, the remedy is one number in `jet.json`, on his word.
+7. **A map that hides what is not loaded** (hills, bends, a bridge's hump, a street's end
+   closed by a building). Noted for the PC's map, no rule: a view closed at 300 m needs no
+   haze. The bridge rule's camber (Part 3) is one such.
+8. **Not taken now, kept for the measure:** working out a square's heights (6.1 of the 13.7
+   ms) on another thread, as routes are (the height caches are filled as they are asked
+   and are not safe to share yet); and ground that is drawn but not solid beyond 400 m of
+   everybody (the solid piece is 3.6 ms, and every square carries bodies against the
+   engine's limit, backlog -10). Each is a bigger change with a way to fall through the
+   ground in it; A1's numbers say whether either is needed.
+
+The numbers (`FEED`, the least reach, the lead's two seconds, the 80 m, the late rule) are
+constants at the top of `core/city.gd`, each of which a map may give its own under
+`"stream"`, as `no_foot_kinds` is done.
+
+**Checks for Part 1** (a new tool, `-- --host --ahead --map=base:region`, the Mac's; `ahead`
+is the distance from the mover along its heading to the first square with no shell, looked
+for every 25 m):
+
+- **A1, the measure, before anything is changed.** An extra anchor moved in a straight line
+  for 40 s at 31, 50, 60, 95 and 130 m/s, once through the middle of the city (from
+  (-3300, -550) east) and once over open country (from (4500, 6050) east), at 60 frames a
+  second and again at 30: squares built a second, ms of block work a square by piece and a
+  frame, `ahead` on average over the second half and at its least, the most waiting. The
+  same in a window on the PC. These numbers go in the entry, and `FEED` is set from them.
+- **A2, ahead.** At every speed, on both lines: `ahead` is never under three seconds of
+  travel, and over the second half is on average at least 0.9 of `reach + lead`.
+  **It has to fail today** for the jet over the city (shown by running it before the
+  change; the tool keeps a switch, `--ahead=old`, that turns rules 2, 3 and 5 off).
+- **A3, underneath.** The square under the mover is built and solid in every frame, at
+  every speed (a ray down, as `--country` does).
+- **A4, a clean edge.** On a straight line no half-built square is dropped (`_drop_build`
+  not called), and no square inside three quarters of the reach waits while one beyond the
+  reach is built.
+- **A5, nothing woken from the air.** The mover at 200 m above the ground as a player in
+  the jet: no block woken in the whole run. At 20 m above the ground in the helicopter at
+  20 m/s: blocks are woken. (So it can fail both ways.)
+- **A6, the far roads.** For 300 places along ways further than `R` from everybody, the far
+  ways mesh has a triangle over the place (on the map) within 1.5 m of the way's height
+  there; with a real square built, the mask leaves its part out. Shown to fail with the
+  mesh not made.
+- **A7, the cost.** The slowest frame of block work in any run is 12 ms or under; the same
+  two-copy test and `--travel` as before pass with no more long frames than before.
+- **A8, the reach corrects itself.** With the budget forced to 0.5 ms a frame the reach
+  falls to 350 m, A3 still holds, and with the budget back it returns to its first value
+  within 30 s.
+- **In a window on the PC** (a look, so judged there): from the jet at 300 m over the ring
+  at 130 m/s, pictures each second for ten seconds; the edge of the real squares is not
+  seen to move. Before and after the haze by height.
+
+### Part 2. The junction rule
+
+**What is drawn today.** A road is, from its middle outwards: the **carriageway** (lanes,
+median and shoulder, out to `paved`), then for a kerbed kind the **kerb** and the
+**pavement** (out to `outer`), then its **edge things** (barriers, posts, lamps).
+`core/ways.gd` draws every stretch of a way whole from one place to the next, so at a place
+where ways meet, each one's kerbs, pavement, median and lines run on to the middle of the
+junction, across the other's lanes (Iteration 127 said so: "no junction surface"). Only the
+edge things are left out there (`_on_another`), and only on another way: on a street of the
+squares they stand (Windows 38, in a window: "at a six-arm corner the avenue's pavement and
+lamps run on across the streets, and at the circle its pavement crosses each road's mouth"). A street of the squares is paint on the
+blocks' ground: carriageway 7 m each side of the squares' line, pavement from 7 to 11 m,
+flat; a way that comes to a corner of the squares lies 0.08 m above that paint, with its own
+kerb 0.15 m higher still, across the street.
+
+**J1. The law: a carriageway cuts everything that is not a carriageway.** At one height
+(within 3 m, as `_on_another` has it), no kerb, pavement, median, island, barrier, post,
+lamp, tree or block's thing lies inside the carriageway of any road: not its own road's
+beyond a cut, not another way's, not a street's. The cut is true to 0.25 m, not to a 4 m
+piece. This is what the finder measures; J2 to J6 are how to get there.
+
+**J2. Carriageway on carriageway: one is drawn.** Where two carriageways overlap, the road
+of higher rank keeps its surface and its lines; the other's surface and lines end at the
+higher one's carriageway edge. Equal rank: the way earlier in the file keeps. A way against
+a street of the squares: the street keeps (it is the ground), and the way's paving ends at
+the edge of the street's carriageway or of the corner's 14 m square. So paving never lies on
+paving (no flicker), and no lane line crosses a junction. The through road's own edge line
+is left out across the mouth of the road that joins.
+
+**J3. The corner point: where each side's kerb begins.** At a place, take the arms in order
+round it. For two neighbouring arms `i` and `j` with the angle `a` between them (under 150
+degrees), the edges of their carriageways meet at the **corner point**, which is
+`d_i = (paved_j + paved_i cos a) / sin a` along arm `i` from the place, and
+`d_j = (paved_i + paved_j cos a) / sin a` along arm `j`. (Two avenues of 2 lanes, `paved` 4.0,
+at 90 degrees: 4.0 m. At 60 degrees: 6.9 m. An avenue into a street's corner square on, 7.0
+and 4.0: 7.0 m along the avenue.) On that side of arm `i`, **nothing but carriageway is
+drawn nearer the place than `d_i`**: its kerb begins at the corner point, where arm `j`'s
+kerb begins too, so the two kerbs make the corner. The pavements behind them begin where
+their outer edges meet (the same sum with `outer` in place of `paved`), and the four-sided
+piece between the two corner points is filled with pavement at kerb height.
+- An angle of 150 degrees or more is a bend, not a corner: the edge carries on, mitred, as now.
+- A small angle makes a long `d` (10 degrees, 4.0 and 4.0: 46 m): that is right, it is the
+  nose where a slip road parts from the road it joins. Between the place and the nose the
+  two carriageways are one surface with nothing between them. `d` is never taken as more
+  than 150 m.
+- An arm's **mouth** is the greater of its two sides' `d`. `ways.mouth(place, arm)` gives it.
+
+**J4. Ends are dropped.** Wherever a kerb or pavement ends at a cut and no other kerb takes
+it up (the other arm has none: a country road, a street's painted pavement), it comes down
+from its height to the road over 1.5 m. No end wall, nothing 0.15 m high across anybody's
+way. A way's raised pavement may lie on a block's painted pavement: that is pavement on
+pavement, and allowed.
+
+**J5. Medians, lines and crossings.**
+- A median, with its barrier and lamps, ends at its own road's mouth, not at the place.
+- Lane and centre lines of an arm end at its mouth.
+- The line a lane waits at is 4.5 m outside the mouth, a stop line or a broken give-way
+  line by rank, as `city.line_at()` decides for the streets; a kind whose look has
+  `crossings` gets its striped crossing from 0.7 to 3.3 m outside the mouth, with the kerb
+  dropped (J4) for its width. These are the streets' own numbers (4.3 to 4.75 m, and 0.7
+  to 3.3 m, from the junction's edge), so both kinds of junction read alike.
+- **Traffic waits at `mouth + 4.5`** in place of `ways.half_width_at()` "plus a little",
+  and counts as in the junction inside the mouth.
+
+**J6. A block gives way to a way.** A block's street things, lamps, traffic lights, hedges,
+fences and scattered trees are not stood within a way's `outer + 0.5 m` (scattered trees
+already are not: `on_way_strip`, `WAY_ROOM`). A block's painted ground under a way's
+carriageway is covered by it, which is right. A way's carriageway across a listed block's
+pavement or lot **further from a junction than its mouth** is the map's fault, not the
+drawing's: the finder lists it for the PC.
+
+**J7. Whose.** The cut is made when the way is drawn (`core/ways.gd`: the Mac). What a
+kind wears at a corner is its look's (`ways_look.json`: the PC): `crossings`, and later a
+`corner_radius` (0 now: a sharp corner is a true one). **The map never mends a junction
+by hand.** What the rule cannot make right is a fault of the map, and `tools/check_ways.py`
+(the PC) refuses it: two arms at one place less than 30 degrees apart unless one is a
+one-way `ramp` (a slip), and a place nearer than 20 m to another place of a different way
+that it does not share.
+
+**J8. Kerbs with a body use the same cut.** "Kerbs a car feels" (a solid edge in the
+square's `WayThings` body) is in hand as this is written (Mac 3, since 09:39). Built before this rule, every junction's mouth would have
+a 0.15 m wall across it. So: the kerb's shapes are made from the same list of kerb pieces
+the drawing makes, after the cut and the drop; if that item is built first, it leaves kerbs
+out within `half_width_at() + 8 m` of any place where ways meet until this rule is in.
+
+**So that it can be measured**, `core/ways.gd` keeps, for a square, the list of what it drew
+that is not carriageway: each piece's four corners, its height and what it is (kerb,
+pavement, median, line, thing). The paving has no body, so a ray cannot find a pavement in a
+road; the list can. The finder reads that list and the carriageway bands
+(`city._way_bands()`, and the streets' 7 m).
+
+**Checks for Part 2.**
+
+- **`--tighten`, its first count, is J1**: every corner and middle of every listed piece
+  against every carriageway at its height, on `region.json` and on `city.json`: none inside.
+  And J6: no block's thing or lamp within a way's `outer + 0.5`. The list it prints today is
+  the measure of the fault; the same list empty is the proof.
+- **On the ways tool's own map** (`--ways`), four made junctions: two avenues at 90 degrees,
+  an avenue meeting another at 60 degrees, an avenue ending on a corner of the squares, a
+  ramp joining at 10 degrees. For each: no listed piece inside a carriageway; each corner
+  point within 0.25 m of J3's sum; a kerb's end is on the road's surface (J4); lines end at
+  the mouth. **Shown to fail** with the cut switched off (`ways.cut_junctions = false`, as
+  `city.foot_guard` is for its tool).
+- **A car through each**, along every pair of arms at 10 m/s: it never rises more than
+  0.05 m (nothing in its path). This one matters the day kerbs are solid, and is run with
+  the kerb item's own checks.
+- **Traffic**: `--junctions` and `--waytraffic` pass as before; a waiting car's front is
+  3.5 to 5.5 m outside the mouth, and none stands inside it.
+- **A look, on the PC**: the four kinds of junction and the circle, from above and from a
+  driver's seat.
+
+### Part 3. The bridge rule
+
+**What is there today.** `tools/make_region.py` begins a deck 40 m before the land falls
+under a metre above the water, runs it straight between its two ends' land heights, and
+never lets it under `WATER + BANK`, which is 2.0 m: of 338 deck stretches in `region.json`,
+**145 are within 6 m of the sea's level, most of them at 2.0 to 2.3 m**, with a slab 0.6 m
+thick under that. `tools/check_ways.py` asks 1.5 m of a deck over water and only **0.5 m of
+a way on the land**, both worked out from the file's corner heights; the game's ground
+rolls up to 2.5 m either way from those in open country, so a road the file has half a
+metre above the river can be under it in the game. Rails: every kind's look has a piece for
+decks, but `core/ways.gd` stands pieces at whole steps of 4 m from the start of a stretch and
+only where a piece's middle is short of the end, so **the last 0 to 2 m of every deck
+stretch has none**, at every joint of a bridge; a kind with no look (the plain strip) has
+none at all; the country road's deck piece is the crash barrier, 0.75 m high; and no rail
+carries on past the deck's end, where the bank falls away beside the approach.
+
+Heights are above the water under the place (`city.water_at()`: the sea and rivers, or a
+`waters` level).
+
+**B1. A road on the land** is 1.5 m or more above the water, anywhere within 30 m of water,
+**as the game builds it** (the road's middle and both carriageway edges on `city.height()`).
+To have that, the file's own check asks 2.0 m (it cannot see the roll).
+**B2. A street of the squares never crosses water on the ground.** A side of a listed
+square with a street on it is 1.5 m or more above the water all along. What crosses water
+is a way on a deck.
+**B3. A deck's two ends (its abutments)** are places with a height of 3.0 m or more above
+the water, on land that is itself a metre or more above it, 10 m or more back from the
+water's edge.
+**B4. The deck** is never lower than its ends, and over the middle half of the water it is
+4.5 m or more above it (3.9 m clear under the slab): a camber, so that it reads as a
+bridge, a boat can pass one day, and its crown closes the view along the road. A span of
+water under 30 m needs only B3's 3.0 m, level.
+**B5. The approach**, from the abutment to the first place lying on the land, is no
+steeper than 1 in 12, and is a stretch with one end given a height and one on the land,
+which `core/ways.gd` already makes into a bank (the land shaped to the road). No stretch
+anywhere steeper than 1 in 10, as now.
+**B6. Rails on every deck.** Every deck stretch of every kind has, along both outer edges,
+a rail with a body, 0.9 m high or more, with no gap over 0.3 m: along a stretch, between
+two stretches at a bend, and from one square to the next. So the pieces are **fitted to the
+stretch**: `n = ceil(length / every)` of them, each stretched or shrunk along the road to
+`length / n` (never more than an eighth off its own length), end to end. The only gap
+allowed is where another road joins the deck at its height (`_on_another`, as now).
+**B7. The rail carries on off the deck**, along the approach, for as long as the ground 3 m
+outside the road's outer edge is more than a metre below the road or water is within 5 m of
+it, and 8 m at the least.
+**B8. No deck is bare, whatever the look says.** If a kind's look gives no piece for a
+deck's edge, or there is no look, `core/ways.gd` stands the map's `"rail"` (the engine's
+default: `base:parapet`). A mod's new kind of road gets a railed bridge without knowing
+the rule.
+**B9. Whose.** Heights (B1 to B5) are the map's: `tools/make_region.py`, with
+`tools/check_ways.py` asking them of the file (the PC). Rails fitted, carried on and never
+missing (B6 to B8) are the drawing's: `core/ways.gd` (the Mac). The country road's deck
+piece of 0.9 m or more, and how a rail and a pier look, are the look's (the PC).
+
+**Checks for Part 3.**
+
+- **`--tighten`, its second count, is B1 to B4 in the game**: every 5 m along every way and
+  every street near water, the road's top less the water: under 1.5 m anywhere (the count
+  the item names); and as a second kind, a deck's end under 3.0 m and a deck's middle half
+  under 4.5 m. **Its third count is B6 to B8**: along both edges of every deck stretch and
+  of every approach B7 names, every 0.25 m, a ray across the edge 0.5 m above the road, from
+  inside to 0.6 m outside it, hits a body of the square's `WayThings`; and that body is
+  0.9 m high there. Each count shown to fail on a made fault (a deck lowered in a made map;
+  a look with its deck piece taken out; the fitting switched off).
+- **`tools/check_ways.py`** (the file): B1 at 2.0 m, B2, B3, B4, B5, each shown to fail on
+  the file as it is now where it does (B3 and B4 will: that is the list of decks to raise).
+- **`--bridges`**, with all five bridges: after the drive over each, a car is driven at
+  20 m/s into the rail at 30 degrees, in the middle of the deck and 2 m from each end, both
+  sides: it stays on the deck (never 1.5 m under its top). Shown to fail with the pieces
+  taken away.
+- **A look, on the PC**: each bridge from the bank, from under it and from a car on it.
+
+### What to queue, in the order it pays (Claudia's to queue; each is one item)
+
+1. **[bea, the Mac] `--ahead`: the measure** (A1), with A2, A3 and A4 as verdicts that fail
+   today. Start from `.test/ada/ahead_probe.gd`. Then **[vera, the PC]** the same in a window.
+2. **[bea, the Mac] The far view's ways** (Part 1, 1; A6). `core/far_view.gd`.
+3. **[bea, the Mac] The reach, the lead, the budget and no waking from the air** (Part 1,
+   2 to 5; A2 to A5, A7, A8). `core/city.gd`.
+4. **[the PC] Haze by height** (Part 1, 4), after 2, judged in a window.
+5. **[bea, the Mac] The junction cut** (J1 to J6, J8, the list for the finder), in
+   `core/ways.gd`, **before or with** "kerbs a car feels"; traffic's `mouth + 4.5`.
+6. **[the PC] `check_ways.py`'s J7 checks; `crossings` in the looks.**
+7. **[bea, the Mac] Rails fitted, carried on, never missing** (B6 to B8), in `core/ways.gd`,
+   and `--bridges`' rail check.
+8. **[the PC] The bridges' heights** (B1 to B5) in `tools/make_region.py`, their checks in
+   `tools/check_ways.py`, and a deck piece of 0.9 m for the country road.
+The finder (queue item 6) comes before 5, 7 and 8: its three counts are their measure.
+
+**What was verified**
+
+- Nothing was run in the game: this is a design. From the files: the 145 of 338 deck
+  stretches and their heights, the lengths of ways by kind, the looks' pieces and the
+  pieces' heights (`python3` over `region.json`, `ways_look.json` and `mods/base/street/`);
+  the loader's rules, read in `core/city.gd` (`refresh`, `_work`, `_work_one`,
+  `_distance_to_cell`); what is drawn at a junction and where rail pieces stand, read in
+  `core/ways.gd` (`build`, `_along`); that the far view has no ways, read in
+  `core/far_view.gd`. Version 0.135.
+
+**What was not verified**
+
+- **The loader's rate today.** Not measured (see above): 15 to 19 squares a second is from
+  two older entries, one of them on the old town. `FEED = 10` and everything worked out
+  from it (526 m, 385 m) stand until A1 is run, and are then set again.
+- **A fast car's top speed** was taken as 45 m/s; the cars' files give force, not speed.
+- **Why exactly walaby saw bridges in the water and bare decks.** The three causes above
+  (road on the land half a metre over the river in the file; decks at 2.0 m; the last piece
+  of every stretch missing) are read from the code and the file, not seen in the game. The
+  finder's list will say which bridges and which cause.
+- That the rail gap is at most 2 m at each joint is arithmetic on `_along`, not a measure.
+- No look was judged; none can be, on the Mac.
+- The load check and `-- --host --ui` (which reads the version) were **not run**: no
+  script or data was changed, only `config/version`. Owed to the next session that runs Godot.
+
+**Backlog.** The eight items above, for Claudia to queue. Two questions for walaby are
+added below ("How fast the jet is"; "Clear air from the air").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -13654,6 +14062,16 @@ corners and the colour of the ways are asked of the Mac; the junctions are in he
   share back on when the city's checking is done.
 
 ## Questions for walaby
+- **How fast the jet is** (Iteration 135, 2026-12-06 09:42). At 130 m/s the jet crosses the
+  800 m view in six seconds and needs more squares a second than the loader gives. The
+  design keeps its speed and shrinks the ring of real squares round a fast aircraft
+  instead (385 m for the jet), with the far view, which gets the roads, beyond it.
+  Default: the jet stays at 130 m/s. Say if you would rather it were slower; if the
+  measure still fails after the changes, you will be asked again with the number.
+- **Clear air from the air** (Iteration 135, 2026-12-06 09:42). From 200 m up and more, the
+  haze would open to three times the view distance, so that the far world is seen
+  clearly from an aircraft instead of as a grey sheet; on the ground it stays as it is.
+  Default: yes, made on the PC after the far view has the roads, and judged by you there.
 - **How high the launcher lobs** (Iteration 133, 2026-12-06 09:27). The shell is lifted
   above the crosshair's line by what it needs to land on the point, up to 15 degrees
   (`"loft"` in `mods/base/weapons/grenade_launcher.json`); a target further than about
