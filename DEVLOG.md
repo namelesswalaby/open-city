@@ -11549,6 +11549,80 @@ headless tests)
 
 **Backlog**: unchanged; the Mac's queue goes on with its next item.
 
+## Windows 30 (2026-12-06 07:02): a bridge over the river to the mill town
+
+*Written by Claude, on the PC (Bea, the builder).* The PC's queue, item 7. Windows 14 left it:
+"a bridge over the river to join the mill town more properly is for a later round". The mill
+town stands on the south bank of the main river, and its only road out went south, away from
+the city. The city's side of the river is the north bank.
+
+**What changed**
+
+- `tools/make_region.py`: a town of a kind listed in `TOWN_BRIDGE` (only `mill` for now), at
+  the top of the file with its numbers, gets one more road, `<town>_bridge`. It runs from the
+  end of one of the town's own streets, straight to the nearest hard place of a country road
+  on the far side of the river. A line is taken only if it crosses water exactly once, has 80 m
+  of dry land at each end before the water, keeps 120 m from the motorways and clear of the
+  ring and the lake, crosses no road already made, and is 300 to 3,000 m long. No new
+  height rule was needed: the map's own rule for decks over water ("Bridges: over water")
+  makes the wet stretch a deck.
+- What it made: `mill_town_bridge`, 1,924 m, 2 lanes, 14 m/s, from the east end of the mill
+  town's east-west street (-6150, -6750) to the country corner at (-6450, -4850). Roads
+  `row_-3_1` and `col_-4_2` meet at that corner, and `col_-4_2` leads north towards the city.
+  The deck is 310 m long, with 9 places of its own, 2.4 to 2.8 m up: the same 2 m-plus-the-bank
+  height as the other river decks (water at 0).
+  The rest of `region.json` is the same, way for way and key for key (checked against the
+  file before: 125 ways the same, 1 added).
+- `tools/check_ways.py` has a new check, which reads only the map file: a town (the ways named
+  `<town>_street_...`; its centre is the place they share) whose centre is within 300 m of a
+  river's middle must have a road of its own over that river, on a deck, crossing the
+  river's middle.
+
+**What was verified**
+
+- `python tools/make_region.py`: 126 ways (7 avenue, 62 country, 3 motorway, 54 ramp), 5,047
+  places, 42,420 heights.
+- `python tools/check_ways.py`: **WAYS: PASS**, 40 checks, 0 failed; the new one says "mill_town
+  over main by mill_town_bridge". **It can fail**: run on the map from before this change
+  (`git show HEAD:mods/base/maps/region.json`) it says `FAIL ... mill_town over main`, and
+  WAYS: FAIL (1 of 40).
+- The load check (city.json): headless `--host --dump=8`, **352 `DUMP` lines, 0 `ERROR` or
+  `Parse Error`, exit 0**.
+- Headless on the region map (`--host --map=base:region --dump=8`): exit 0, no `ERROR`, 153 `DUMP`
+  lines, "SYNC map: 1970x2048 ... 708 streets".
+- The ways tool on the region map (`--host --ways --map=base:region`): read ok, **126 ways, 314
+  decks, 0 faults**; places, one way, the land, pieces, the map and trees off the ways all ok.
+  Two verdicts fail, and **both failed on the map from before this change too** (run with that
+  file put back, then this one restored):
+  - *crossings*: `east_west` over `col_-3_1` at (-4850, 407) is 4.9 m apart in height, under
+    5. Not this bridge; it is far from it. A map fault on the PC's side, left for its own item.
+  - *built*: "decks missed somewhere" (15 before, 64 to 68 now, different decks each run,
+    the first six listed all on the ring). I found out why. I edited `tools/ways.gd` for one
+    run, then reverted it, so that it anchored only one way's decks. **mill_town_bridge alone:
+    9 decks, 270 rays, 0 missed, at most 0.000 m off. The ring alone: 55 decks, 2,151 rays,
+    0 missed.** So the decks are solid. The verdict fails because the tool anchors all 314
+    decks at once across a 20 km map, and not every square gets built before it casts its
+    rays. It is a fault in the test, not in the map: the tool is the Mac's (written under
+    "Back to Claudia").
+
+**What was not verified**
+
+- No window: the bridge has not been seen, nor driven over, nor walked. A car is not
+  known to take it (the way traffic was not run on the region map).
+- The deck has no railings, piers or a look of its own. It is the plain deck slab every way
+  deck gets, until the roads' look (Windows 27) is drawn by the Mac.
+- The bridge is low: about 2.5 m over the water. That is the rule for every river deck on
+  this map (a bridge over water is 1.5 m or more above it), and nothing on the river passes
+  under it. If boats come, every river deck wants raising, not this one alone.
+- The other towns: none is within 300 m of a river, so the rule makes no bridge for them, and
+  the check says nothing about them.
+
+**Backlog**: the queues in `NOW.md`. Still open: the 4.9 m crossing of `east_west` over
+`col_-3_1`. It is the PC's map; Dot asked for it to be queued under "Back to Claudia" at 06:11,
+and it is not queued yet. New from this item: the ways tool's "built" verdict anchors every
+deck at once. On the Mac (Vera, 06:35) it passed with none missed; here it missed 15 to 68. It
+is the Mac's tool, and is written under "Back to Claudia".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

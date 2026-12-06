@@ -94,6 +94,11 @@ HILLS = [                   # (x, z, height, width): the high ground the towns s
     (1500.0, 8800.0, 26.0, 2200.0),
     (2500.0, -8800.0, 34.0, 2000.0),
 ]
+# A town of these kinds, which stands on a river's bank, gets a road over the river to the
+# nearest corner of the country roads on the far side (DEVLOG, Windows 14 and Windows 30).
+# "bank": dry land kept at each end of it before the water (the deck runs 40 m past the water
+# and may not reach a junction), "least"/"most": how long it may be, "speed": m/s.
+TOWN_BRIDGE = {"kinds": ["mill"], "bank": 80.0, "least": 300.0, "most": 3000.0, "speed": 14}
 STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
 CLEAR = 6.5                 # a bridge's deck is this far above the road under it (5 is the least allowed)
@@ -642,6 +647,24 @@ def build():
             if in_ring(p, 300.0) or in_lake(p, 250.0):
                 return False
         return True
+    def water_once(a_end, b_end):
+        """True when the line from a_end to b_end crosses water exactly once, with dry land at
+        least TOWN_BRIDGE["bank"] metres long at each end, and keeps clear of the motorways,
+        the ring and the lake."""
+        fine = straight(a_end, b_end, 10.0)
+        wet = [would_be_land(p) < WATER + 1.0 for p in fine]
+        for p in fine:
+            if motor_near.nearest(p)[0] < 120.0 or in_ring(p, 300.0) or in_lake(p, 250.0):
+                return False
+        for o in ways:                           # and crosses no road already made (a crossing would want a junction)
+            q = o["curve"].p
+            for n in range(len(q) - 1):
+                hit = meet(a_end, b_end, q[n], q[n + 1])
+                if hit and 1.0 < hit[0] * dist(a_end, b_end) < dist(a_end, b_end) - 1.0:
+                    return False
+        spans = sum(1 for k in range(1, len(wet)) if wet[k] and not wet[k - 1])
+        edge = int(TOWN_BRIDGE["bank"] / 10.0)
+        return spans == 1 and not any(wet[:edge]) and not any(wet[-edge:])
     def on_grid_line(v):
         return abs((v + CELL / 2) - round((v + CELL / 2) / grid) * grid) < 1.0
     for t in lay["towns"]:
@@ -665,6 +688,7 @@ def build():
             if best_d >= 1e9:
                 continue                                    # no clear spot: skip this town
         built_any = False
+        street_ends = []
         for axis in ("ew", "ns"):
             for half in (CELL * 2.0, CELL * 1.0):
                 if axis == "ew":
@@ -683,6 +707,7 @@ def build():
                 station(w, 0.0, pts[0])
                 station(w, c.s[len(pts) // 2], (tx, tz))
                 station(w, c.length, pts[-1])
+                street_ends += [pts[0], pts[-1]]
                 built_any = True
                 break
         if not built_any:
@@ -701,6 +726,29 @@ def build():
         pts = straight((tx, tz), best_p, CELL)
         c = Curve(pts)
         w = way("%s_link" % name, c, {"kind": "country", "lanes": 2, "speed": 14, "rank": 1}, 4,
+                soft=[c.s[n] for n in range(1, len(pts) - 1)])
+        station(w, 0.0, pts[0])
+        station(w, c.length, pts[-1])
+        # A town on a river's bank is joined across it as well (TOWN_BRIDGE; DEVLOG, Windows 14
+        # left it for later): from the end of its own street nearest the far bank, straight to
+        # the nearest hard place of a country road there. The deck rule below makes the water
+        # span a bridge, so the line only has to cross water once, well clear of both its ends.
+        if t["kind"] not in TOWN_BRIDGE["kinds"]:
+            continue
+        best = None
+        for start in street_ends:
+            for cr in country:
+                for s_, p in cr["hard"].items():
+                    d = dist(start, p)
+                    if not (TOWN_BRIDGE["least"] <= d <= TOWN_BRIDGE["most"]) or (best and d >= best[0]):
+                        continue
+                    if water_once(start, p):
+                        best = (d, start, p)
+        if best is None:
+            continue
+        pts = straight(best[1], best[2], CELL)
+        c = Curve(pts)
+        w = way("%s_bridge" % name, c, {"kind": "country", "lanes": 2, "speed": TOWN_BRIDGE["speed"], "rank": 1}, 4,
                 soft=[c.s[n] for n in range(1, len(pts) - 1)])
         station(w, 0.0, pts[0])
         station(w, c.length, pts[-1])

@@ -354,6 +354,42 @@ for wn in range(len(ways)):
 biggest = max(groups.values(), key=len) if groups else []
 apart_ways = [n for g in groups.values() if g is not biggest for n in g]
 check("every way can be reached from every other", len(groups) == 1, few(apart_ways) if apart_ways else "%d ways in one net" % len(biggest))
+
+# A town on a river's bank is joined over it (DEVLOG, Windows 30): a town is the ways named
+# "<town>_street_..."; its centre is the place they share. If a river's middle passes within
+# TOWN_RIVER m of that centre, one of the town's own ways ("<town>_...") must cross that river's
+# middle on a deck (both places of the stretch over it have a height), and end on its far side.
+TOWN_RIVER = 300.0
+def crosses(a0, a1, b0, b1):
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return side(a0, a1, b0) * side(a0, a1, b1) < 0 and side(b0, b1, a0) * side(b0, b1, a1) < 0
+towns = {}
+for w in ways:
+    if "_street_" in w["name"]:
+        towns.setdefault(w["name"].split("_street_")[0], []).append(w)
+unbridged, bridged = [], []
+for town, streets_of in sorted(towns.items()):
+    held = [set(tuple(p[:2]) for p in s["run"]) for s in streets_of]
+    common = set.intersection(*held) if held else set()
+    if not common:
+        continue
+    centre = next(iter(common))
+    own = [w for w in ways if w["name"].startswith(town + "_")]
+    for r in m.get("rivers", []):
+        rr = r["run"]
+        if min(math.hypot(centre[0] - p[0], centre[1] - p[1]) for p in rr) > TOWN_RIVER + 100.0 / 2:     # the river's places are about 100 m apart
+            continue
+        over = []
+        for w in own:
+            run = w["run"]
+            for k in range(len(run) - 1):
+                if len(run[k]) == 3 and len(run[k + 1]) == 3 and any(crosses(run[k], run[k + 1], rr[n], rr[n + 1]) for n in range(len(rr) - 1)):
+                    over.append(w["name"])
+                    break
+        (bridged if over else unbridged).append("%s over %s%s" % (town, r["name"], (" by " + over[0]) if over else ""))
+check("a town on a river's bank (its centre within %.0f m of the river's middle) has a road of its own over that river on a deck" % TOWN_RIVER,
+      not unbridged, few(unbridged) if unbridged else (few(bridged) if bridged else "no town is on a river"))
 sp = m.get("spawn", [0, 0, 0])
 near = min(math.hypot(p[0] - sp[0], p[1] - sp[2]) for w in ways for p in w["run"]) if ways else 1e9
 check("the spawn is by a way, 0.5 to 3 m above the ground (its y is metres above the ground: the game adds the land's height)",
