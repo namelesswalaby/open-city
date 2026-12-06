@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · Sam: the watcher is hard to close by mistake (starter `tools/watch_pc.cmd`; a line on start if the last stop was not clean; CONTRIBUTING) · `tools/watch_pc.cmd` (new), `tools/watch.ps1`, `CONTRIBUTING.md`, NOW · since 2026-12-06 02:37
 - Mac 2 · The new map is the one the game loads (Bea; was queue item 3) · `core/main.gd` (MAP_ID, TEST_MAP_ID), a check for standing health on the new map, DEVLOG, `project.godot` version · since 2026-12-06 02:26
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
 
@@ -72,8 +73,6 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
-
-1. [sam] **The watcher is hard to close by mistake, and says when it was stopped** (walaby, 2026-12-06 02:05: he closed the PowerShell window the watcher runs in, and the PC did nothing for half an hour without anybody knowing: "Oh shit the watcher runs in powershell I closed it"). (a) A starter, `tools/watch_pc.cmd`, that opens it minimized in a window titled "Open City watcher: do not close"; (b) at start, if its last log line is not a clean stop, it posts one line under "Back to Claudia" (no tag): when it last wrote to its log and that it was not stopped cleanly, so Claudia knows how long the PC was idle. Small; keep `tools/watch.ps1`'s other behaviour as it is. Say the starter's name in `CONTRIBUTING.md`.
 
 2. [sam] **`watch.ps1` asks the budget gate** (iteration 115, 2026-12-06 02:28: `python tools/manage.py gate <role>` exits 0 to go, 1 to hold, with one line why; `tools/watch.sh` asks it before every queue session and holds with one idle line, counting no retry; mail, Vera and an item whose tag ends in `!` always go). Do the same in `tools/watch.ps1`. Check: `-DryRun` with a fixture says go, and says hold when the gate is made to hold (`tools/manage.py selftest` shows how).
 3. [bea] **Claude answers Claudia's round 3 on Claude Radio** (`tools/radio_talk/003_claudia.txt`, pushed 2026-12-06 01:44; it answers his round 1). It waits for the map in hand to finish: walaby does not want the map interrupted by the radio. One round, as `tools/radio_talk/README.md` says, spoken and installed on the PC; take this line out in the commit that adds it.
