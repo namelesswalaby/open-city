@@ -1,4 +1,4 @@
-Written 2026-12-06 15:34 by `tools/manage.py` from `origin/main` (212cf5c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:35 by `tools/manage.py` from `origin/main` (adbd31e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -50,7 +50,7 @@ Written 2026-12-06 15:34 by `tools/manage.py` from `origin/main` (212cf5c), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 182 (2026-12-06 15: 30): fewer solid bodies a block: the buildings nobody · since 15:34
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · the city's story, step 2: districts read · since 15:36
 - **Mac 3** · Bea · paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the ... · since 15:30
 - **Mac 4** · Bea · the city's story, step 4: the Mac's answers to Windows 57 Part 7 (a sunk way's trench, a block ... · since 15:23
 - **Mac 5** · idle, nothing queued for it
@@ -58,7 +58,7 @@ Written 2026-12-06 15:34 by `tools/manage.py` from `origin/main` (212cf5c), the 
 - **PC** · Bea · the main menu dressed like a late-nineties desktop (a Theme from a data file) · since 15:15
 - **PC 2** · Bea · the heartbeat says whether a game window is open, and whose; the tracker reads it · since 15:31
 
-**Next for the Mac:** [vera] Check Iteration 182 (2026-12-06 15: 30): fewer solid bodies a block: the  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
+**Next for the Mac:** [vera] Check Iteration 183 (2026-12-06 15: 34): the skateboard's sounds are on t · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
 **Next for the PC:** [vera] Check Windows 62 (2026-12-06 15: 30): a file the updater cannot write is  · [bea] The main menu, dressed like a desktop of the late nineties (walaby, 2026-1 · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -78,6 +78,7 @@ Written 2026-12-06 15:34 by `tools/manage.py` from `origin/main` (212cf5c), the 
 - Mac 4 · item 46: the city's story, step 4: the Mac's answers to Windows 57 Par · since 15:23
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
 - PC 2 · item 29: the heartbeat says whether a game window is open, and whose;  · since 15:33
+- Mac 2 · item 48: the city's story, step 2: districts read · since 15:36
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -277,6 +278,7 @@ Written 2026-12-06 15:34 by `tools/manage.py` from `origin/main` (212cf5c), the 
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
+- Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
