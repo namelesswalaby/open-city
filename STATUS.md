@@ -1,4 +1,4 @@
-Written 2026-12-06 11:11 by `tools/manage.py` from `origin/main` (14da987), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:12 by `tools/manage.py` from `origin/main` (a49c07f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,8 +8,10 @@ Written 2026-12-06 11:11 by `tools/manage.py` from `origin/main` (14da987), the 
 - **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
 - **Mac 5**: item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) (since 10:58)
 - **Mac 4**: item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) (since 11:12)
+- **PC**: item 13: haze by height (Ada's Part 1, 4) (since 11:13)
+- **PC 2**: item 13: the study's five-numbers script (kept outside the repository, in `.test/study/`) (since 11:12)
 - **Mac 2**: Vera (verifier: opus, medium) on 4. [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader measured (queued b (since 11:10)
-- **PC heartbeat** 11:03: running Vera (verifier: opus, medium) on item 12 ([vera] **Check Windows 43 (2026-12-06 10: 51): the junction rule's map) since 10:53, 10 of 60 min
+- **PC heartbeat** 11:11: running Bea (builder: opus, medium) on item 13 ([bea] **Haze by height** (Ada's design, iteration 135, queued by Claud) since 11:11
 
 **Next for the Mac:** [vera] Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting (pushe · [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader m · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada'
 
@@ -26,6 +28,8 @@ Written 2026-12-06 11:11 by `tools/manage.py` from `origin/main` (14da987), the 
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's · since 10:58
 - Mac 4 · item 19: skateboarding, the design (Ada; written into the DEVLOG, no c · since 11:12
+- PC · item 13: haze by height (Ada's Part 1, 4) · since 11:13
+- PC 2 · item 13: the study's five-numbers script (kept outside the repository, · since 11:12
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
