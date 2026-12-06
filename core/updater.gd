@@ -122,6 +122,13 @@ func _run() -> void:
 		changed = changed.filter(_ours)
 		gone = gone.filter(_ours)
 		to_fetch = changed.size()
+		if changed.is_empty() and gone.is_empty():      # (the newer commit changed nothing a player's copy carries: the log, say)
+			_mark_as(newest)
+			_log("nothing to fetch: the newer commit %s changes no file of this copy" % newest.left(7))
+			have = newest
+			_hide_panel()
+			_end("newest", "this is the newest version")
+			return
 		for path: String in changed:
 			_tell("fetching", "Saving file %d of %d from github.com" % [fetched + 1, to_fetch])
 			_doing = path
@@ -159,11 +166,7 @@ func _run() -> void:
 		_hide_panel()
 		_end("failed", "%d of the %d new files could not be written; start the game again to try once more" % [changed.size() - placed, changed.size()])
 		return
-	if _mark_file.ends_with(".json"):
-		_mark["commit"] = newest
-		_write(_mark_file, JSON.stringify(_mark, "  ") + "\n")
-	else:
-		_write(_mark_file, newest + "\n")
+	_mark_as(newest)
 	_log("put in place: %d files, %d taken away, %s, now commit %s" % [placed, gone.size(), "from the whole zip" if whole else "one by one", newest.left(7)])
 	# Godot looks at what changed (models, sounds, pictures), in a process of its own.
 	_tell("preparing", "Getting the newer version ready ...")
@@ -180,6 +183,14 @@ func _run() -> void:
 	OS.set_restart_on_exit(true, PackedStringArray(["--path", _dir]))
 	settled.emit("restarting")
 	get_tree().quit()
+
+
+func _mark_as(commit: String) -> void:
+	if _mark_file.ends_with(".json"):
+		_mark["commit"] = commit
+		_write(_mark_file, JSON.stringify(_mark, "  ") + "\n")
+	else:
+		_write(_mark_file, commit + "\n")
 
 
 ## The whole game as GitHub's zip of the newest commit, unpacked into the staging folder.

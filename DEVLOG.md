@@ -8326,6 +8326,21 @@ Windows 4 owed a real update. The first try found what a stand-in could not.
 - The whole-zip way through curl; Cancel during a curl fetch (it stops after the file
   in hand).
 
+## Windows 6 (2026-12-05 19:31): a commit that changes nothing a player carries no longer restarts the game
+
+Seen at once after Windows 5: the commit that only added to this log made a player's
+copy fetch 0 files, prepare for 3.3 s and start again, for nothing.
+
+- `core/updater.gd`: when the comparison names no file the copy carries (the log, `art/`,
+  the launchers), the copy marks itself as that commit and says it is the newest. No box
+  beyond a blink, no restart.
+- **Verified** against the stand-in, with a copy of f1a13da and the newest set to the
+  log-only commit 531d800: before, "put in place: 0 files ... restarting"; after,
+  "nothing to fetch: the newer commit 531d800 changes no file of this copy", newest, 3 s,
+  one start. Load check 352 `DUMP` lines, no errors.
+- **Not verified:** `tools/updater_test.ps1` has no case for this yet; it was tried by
+  hand as above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
