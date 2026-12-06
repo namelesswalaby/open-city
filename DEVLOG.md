@@ -10214,6 +10214,11 @@ and the old highway meets the city at the north-west avenue's end and not at the
 - 2026-12-06 (00:00 by the clock), **skateboarding**: "Ya know something else we should do is skateboarding". Queued last, for after the map plays: the riding is the Mac's, the board's model and sound the PC's. Default scope in `NOW.md` (a board you ride, push, lean, jump and bail from; grinding rails and tricks later); he may widen or narrow it.
 
 ## Questions for walaby
+- **The city inside the ring changes two things in your layout** (Ada's design, Windows 15,
+  2026-12-06 02:21). The circle moves 32 m, to a corner of the squares, so the avenues are
+  exact diagonals and meet the streets at corners; and the old highway no longer crosses
+  the plat into the circle: it comes into town as the north-west avenue, so the circle
+  has four roads, not five. Default: as designed. Say otherwise and the map follows.
 - **The order of the Mac's queue** (`NOW.md`, 2026-12-05 late night). Claudia ordered
   it: the form of a free road first, because the PC's map is waiting on it; then the
   two playtest checks that fail on the PC; then the volume mixer, passengers, the
