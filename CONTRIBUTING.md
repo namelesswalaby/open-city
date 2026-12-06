@@ -146,7 +146,7 @@ or edit the file and leave the script alone from then on.
 | everything at the airport (`air_*`, `hangars`, `apron`, `taxiway*`, `runway*`, `airfield`) | `python tools/make_airport.py` |
 | the uplands: `moor`, `crags`, `forestry`, `summit`, `viewpoint`, `reservoir*`, `dam_*` | `python tools/make_uplands.py` |
 
-The vehicles that are not cars (jet, airliner, motorcycle, dirt bike) have a tool of
+The vehicles that are not cars (jet, airliner, motorcycle, dirt bike, helicopter, tank) have a tool of
 their own: `godot --headless --path . -- --host --vehicles` (or `--vehicles=jet,dirtbike`;
 in a window it saves pictures to `.test/vehicles/`), ending `VEHICLES: PASS` or `FAIL`.
 

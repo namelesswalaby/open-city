@@ -10,11 +10,13 @@ extends Node
 ##   motorcycle, dirtbike   stand up with nobody on, carry a whole rider whose hands
 ##                   reach the bars, get up to speed, lean into a turn, stop upright, stay
 ##                   down when knocked over and come up again when someone gets on
+##   helicopter      sits on its skids, climbs, hovers hands off, flies forwards and
+##                   holds its height, turns, stops by itself, and lands without harm
 
 const RUNWAY_Z := -400.0          # the runway's centre line (it runs east-west)
 const RUNWAY_WEST := 1262.0
 const RUNWAY_EAST := 2238.0
-const ALL := ["jet", "airliner", "motorcycle", "dirtbike"]
+const ALL := ["jet", "airliner", "motorcycle", "dirtbike", "helicopter", "tank"]
 
 var main: Node
 var me: Node3D
@@ -45,6 +47,10 @@ func run(m: Node, which: String) -> void:
 				await _aircraft()
 			"motorcycle", "dirtbike":
 				await _bike()
+			"helicopter":
+				await _helicopter()
+			"tank":
+				await _tank()
 		await _put_away()
 	print("VEHICLES: %s (%d failed)" % ["PASS" if failed == 0 else "FAIL", failed])
 	main.quit_quietly()
@@ -65,16 +71,21 @@ func _board(yaw: float = -PI * 0.5) -> bool:
 	_check("stands on its wheels: nose %.1f degrees up, %.1f degrees of bank, zero %.2f m above the runway, moving %.2f m/s" % [
 			rad_to_deg(_nose()), rad_to_deg(_bank()), _height(), craft.linear_velocity.length()],
 		absf(_nose()) < deg_to_rad(4.0) and absf(_bank()) < deg_to_rad(1.5) and _height() < 0.6 and craft.linear_velocity.length() < 0.2)
+	_check("its sound set is one the game has ('%s')" % craft.sound_set, craft.sound_set == "" or main.car_sound.sets.has(craft.sound_set))
 	me.pending_vehicle = craft
 	craft.rpc_id(1, "request_enter")
 	await _wait(1.0)
-	_check("the player is at the controls, and is seen there", craft.driver_id != 0 and me.vehicle == craft and craft.driver_seen()["who"] == craft.driver_id)
+	if craft._driver_def.is_empty():        # (a tank: nobody to see, they are inside)
+		_check("the player is at the controls", craft.driver_id != 0 and me.vehicle == craft)
+	else:
+		_check("the player is at the controls, and is seen there", craft.driver_id != 0 and me.vehicle == craft and craft.driver_seen()["who"] == craft.driver_id)
 	await _shot("on_the_runway")
 	return true
 
 
 func _put_away() -> void:
 	me.auto_drive = null
+	me.auto_aim = null
 	if is_instance_valid(craft):
 		if craft.driver_id != 0:
 			craft.rpc_id(1, "request_exit")
@@ -261,6 +272,165 @@ func _bike() -> void:
 	craft.rpc_id(1, "request_enter")
 	await _wait(3.0)
 	_check("someone gets on and it comes up: %.1f degrees from upright" % rad_to_deg(absf(_bank())), me.vehicle == craft and absf(_bank()) < deg_to_rad(5.0))
+
+
+func _helicopter() -> void:
+	if not await _board():
+		return
+	# Nothing touched for 3 s: the rotor turns and it sits.
+	await _for(3.0, 0.0, 0.0, 0.0)
+	_check("sits on its skids with the rotor turning (%.2f of flying speed) and the throttle centred: zero %.2f m up, moving %.2f m/s" % [craft.rotor_spin, _height(), craft.linear_velocity.length()],
+		craft.rotor_spin > 0.99 and _height() < _rest + 0.1 and craft.linear_velocity.length() < 0.2)
+	# Throttle forward for 6 s: it climbs.
+	var from: float = craft.global_position.y
+	await _for(6.0, 1.0, 0.0, 0.0)
+	var climbed: float = craft.global_position.y - from
+	_check("climbs: %.0f m in 6 s, %.1f m/s upward at the end, %.1f degrees from level" % [climbed, craft.linear_velocity.y, rad_to_deg(maxf(absf(_nose()), absf(_bank())))],
+		climbed > 12.0 and climbed < 60.0 and absf(_nose()) < deg_to_rad(5.0) and absf(_bank()) < deg_to_rad(5.0))
+	await _shot("climbing")
+	# Hands off for 6 s: it stops climbing and hovers.
+	await _for(3.0, 0.0, 0.0, 0.0)
+	from = craft.global_position.y
+	var at: Vector3 = craft.global_position
+	await _for(3.0, 0.0, 0.0, 0.0)
+	_check("hovers hands off: in 3 s it moves %.2f m up or down and %.2f m sideways" % [absf(craft.global_position.y - from), Vector2(craft.global_position.x - at.x, craft.global_position.z - at.z).length()],
+		absf(craft.global_position.y - from) < 1.0 and Vector2(craft.global_position.x - at.x, craft.global_position.z - at.z).length() < 2.0)
+	await _shot("hovering")
+	# Nose down for 8 s: forwards, holding its height.
+	from = craft.global_position.y
+	await _for(8.0, 0.0, 0.0, -1.0)
+	var top: float = craft.fly.get("top_speed", 50.0)
+	_check("flies forwards: %.0f m/s after 8 s nose down (%.0f degrees), height changed by %.1f m; its top speed is %.0f" % [craft.flight["airspeed"], rad_to_deg(-_nose()), craft.global_position.y - from, top],
+		craft.flight["airspeed"] > 20.0 and craft.flight["airspeed"] < top * 1.1 and _nose() < deg_to_rad(-10.0) and absf(craft.global_position.y - from) < 8.0)
+	await _shot("forwards")
+	# A turn to the left for 3 s while going forwards: it banks into it and comes round.
+	var heading_from := _heading()
+	var lean := 0.0
+	var took := 0.0
+	while took < 3.0:
+		_fly(0.0, 1.0, 0.0, -1.0)
+		await get_tree().physics_frame
+		took += _dt
+		lean = minf(lean, _bank())
+	_check("turns left: %.0f degrees round in 3 s, banked %.0f degrees to the left" % [rad_to_deg(wrapf(_heading() - heading_from, -PI, PI)), rad_to_deg(-lean)],
+		wrapf(_heading() - heading_from, -PI, PI) > deg_to_rad(40.0) and lean < deg_to_rad(-8.0) and lean > deg_to_rad(-45.0))
+	await _shot("turning")
+	# Hands off for 9 s: it levels and slows to a hover.
+	await _for(9.0, 0.0, 0.0, 0.0)
+	_check("left alone it stops: %.1f m/s after 9 s, %.1f degrees from level" % [craft.linear_velocity.length(), rad_to_deg(maxf(absf(_nose()), absf(_bank())))],
+		craft.linear_velocity.length() < 6.0 and absf(_nose()) < deg_to_rad(4.0) and absf(_bank()) < deg_to_rad(4.0))
+	# Throttle back until it is on the ground, then centred.
+	var health: float = craft.health
+	var worst := 0.0
+	took = 0.0
+	while took < 40.0 and _height() > _rest + 0.05:
+		_fly(-1.0, 0.0, 0.0, 0.0)
+		await get_tree().physics_frame
+		took += _dt
+		worst = maxf(worst, -craft.linear_velocity.y)
+	await _for(2.0, 0.0, 0.0, 0.0)
+	_check("lands: down in %.0f s, never sinking faster than %.1f m/s, no harm done (health %.0f of %.0f, lost '%s'), and sits %.1f degrees from level" % [took, worst, craft.health, health, craft.lost, rad_to_deg(maxf(absf(_nose()), absf(_bank())))],
+		took < 39.0 and worst < 4.0 and is_equal_approx(craft.health, health) and craft.lost == "" and absf(_nose()) < deg_to_rad(5.0) and absf(_bank()) < deg_to_rad(5.0))
+	await _shot("landed")
+
+
+func _tank() -> void:
+	if not await _board():
+		return
+	me.auto_drive = Vector3.ZERO
+	me.auto_aim = Vector2.ZERO
+	var combat = main.combat
+	# The turret: asked for a quarter turn to the left and the gun up, it gets there at its own speed.
+	var low: float = craft.muzzle().origin.y
+	me.auto_aim = Vector2(PI * 0.5, 0.2)
+	await _wait(1.0)
+	var part_way: float = craft.turret_at.x
+	await _wait(2.0)
+	var m: Transform3D = craft.muzzle()
+	var points := atan2(m.basis.z.dot(craft.global_basis.x), m.basis.z.dot(craft.global_basis.z))
+	_check("the turret turns at its own speed: %.0f degrees after 1 s, %.0f after 3 s (asked for 90); the gun points %.0f degrees left of the hull and its mouth is %.2f m higher" % [
+			rad_to_deg(part_way), rad_to_deg(craft.turret_at.x), rad_to_deg(points), m.origin.y - low],
+		part_way > 0.6 and part_way < 1.1 and absf(craft.turret_at.x - PI * 0.5) < 0.02 and absf(points - PI * 0.5) < 0.05 and m.origin.y - low > 0.6 and absf(craft.turret_at.y - 0.2) < 0.01)
+	await _shot("turret_left")
+	me.auto_aim = Vector2(0.0, 2.0)
+	await _wait(3.0)
+	_check("the gun stops at the top of its travel: %.2f radians up, asked for 2" % craft.turret_at.y, absf(craft.turret_at.y - float(craft.tank["lift"][1])) < 0.01)
+	# A car 40 m in front of the gun, and one shell.
+	var where: Vector3 = main.ground(craft.global_position + craft.global_basis.z * 40.0 + Vector3.UP)
+	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(Vector3.UP, 0.0), where))
+	await _wait(3.0)
+	var target = main.find_entity("base:sedan", where, 6.0)
+	var l: Vector3 = craft.gun_pivot().affine_inverse() * ((target.global_position if target else where) + Vector3.UP * 0.7)
+	me.auto_aim = Vector2(atan2(l.x, l.z), atan2(l.y, Vector2(l.x, l.z).length()))
+	await _wait(3.0)
+	var bursts: int = combat.blasts["count"]
+	var health: float = craft.health
+	var at: Vector3 = craft.global_position
+	craft.rpc_id(1, "request_fire")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var again: bool = craft.fire_gun(craft.driver_id)
+	await _shot("fired")
+	await _wait(1.0)
+	_check("fires: %d shot, it met something %.0f m away, %d burst; the car there is %s; the tank is unhurt (%.0f of %.0f) and was pushed back %.2f m; a second shell at once: %s" % [
+			craft.shots, craft.last_shot.get("from", at).distance_to(craft.last_shot.get("at", at)), combat.blasts["count"] - bursts,
+			"wrecked" if target != null and is_instance_valid(target) and target.wrecked else "not wrecked", craft.health, health, craft.global_position.distance_to(at), "fired" if again else "not loaded"],
+		craft.shots == 1 and bool(craft.last_shot.get("hit", false)) and combat.blasts["count"] == bursts + 1 and target != null and is_instance_valid(target) and target.wrecked
+		and is_equal_approx(craft.health, health) and craft.global_position.distance_to(at) < 1.0 and not again)
+	await _wait(float(craft.tank.get("reload", 2.5)))
+	me.auto_aim = Vector2(0.0, 0.3)
+	await _wait(1.5)
+	_check("fires again once loaded, and a shell into the sky bursts nowhere", craft.fire_gun(craft.driver_id) and craft.shots == 2 and not bool(craft.last_shot["hit"]) and combat.blasts["count"] == bursts + 1)
+	if target != null and is_instance_valid(target):
+		main.rpc_id(1, "request_remove", str(target.name))
+	# Armour: bullets do nothing, a burst half.
+	health = craft.health
+	combat.damage(craft, 100.0, 0, {"at": craft.global_position + Vector3.UP})
+	var after_shot: float = craft.health
+	combat.damage(craft, 100.0, 0, {"at": craft.global_position + Vector3.UP, "blast": true})
+	_check("armour: 100 of bullets takes %.0f off it, 100 of blast takes %.0f" % [health - after_shot, after_shot - craft.health], is_equal_approx(after_shot, health) and is_equal_approx(after_shot - craft.health, 100.0 * float(craft.armour["blast"])))
+	me.auto_aim = Vector2.ZERO
+	# Forwards for 10 s, straight.
+	var from := _heading()
+	me.auto_drive = Vector3(1.0, 0.0, 0.0)
+	await _wait(10.0)
+	var speed: float = craft.linear_velocity.length()
+	_check("drives: %.1f m/s after 10 s, having swung %.1f degrees off its line" % [speed, rad_to_deg(wrapf(_heading() - from, -PI, PI))], speed > 7.0 and speed < 16.0 and absf(wrapf(_heading() - from, -PI, PI)) < deg_to_rad(3.0))
+	await _shot("driving")
+	# A turn on the move.
+	from = _heading()
+	me.auto_drive = Vector3(1.0, -1.0, 0.0)
+	await _wait(2.0)
+	_check("turns on the move: %.0f degrees to the right in 2 s at %.1f m/s, sliding sideways at %.2f m/s" % [rad_to_deg(-wrapf(_heading() - from, -PI, PI)), craft.linear_velocity.length(), absf(craft.linear_velocity.dot(craft.global_basis.x))],
+		wrapf(_heading() - from, -PI, PI) < deg_to_rad(-45.0) and craft.linear_velocity.length() > 4.0 and absf(craft.linear_velocity.dot(craft.global_basis.x)) < 1.5)
+	me.auto_drive = Vector3(0.0, 0.0, 1.0)
+	await _wait(4.0)
+	_check("brakes to a stop in 4 s: %.2f m/s" % craft.linear_velocity.length(), craft.linear_velocity.length() < 0.3)
+	# Turn on the spot: full left for 4 s, standing.
+	at = craft.global_position
+	var turned := 0.0
+	var took := 0.0
+	while took < 4.0:
+		me.auto_drive = Vector3(0.0, 1.0, 0.0)
+		var h := _heading()
+		await get_tree().physics_frame
+		took += _dt
+		turned += wrapf(_heading() - h, -PI, PI)
+	me.auto_drive = Vector3.ZERO
+	await _wait(1.5)
+	_check("turns on the spot: %.0f degrees to the left in 4 s, moving %.2f m; let go, it stops turning (%.2f rad/s)" % [rad_to_deg(turned), craft.global_position.distance_to(at), craft.angular_velocity.length()],
+		turned > deg_to_rad(110.0) and turned < deg_to_rad(200.0) and craft.global_position.distance_to(at) < 1.5 and craft.angular_velocity.length() < 0.05)
+	await _shot("turned")
+	me.auto_aim = null
+
+
+## Hold the controls for some seconds: throttle, roll (+1 left), brake, pitch (+1 nose up).
+func _for(seconds: float, throttle: float, roll: float, pitch: float) -> void:
+	var took := 0.0
+	while took < seconds:
+		_fly(throttle, roll, 0.0, pitch)
+		await get_tree().physics_frame
+		took += _dt
 
 
 func _fly(throttle: float, roll: float, brake: float, pitch: float) -> void:

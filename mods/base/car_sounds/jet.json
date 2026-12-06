@@ -1,6 +1,6 @@
 {
   "name": "Jet",
-  "engine": "sounds/aero_engine.wav",
+  "engine": "sounds/jet_engine.wav",
   "engine_rpm": 2000,
   "idle_rpm": 750,
   "redline_rpm": 2700,
@@ -8,8 +8,8 @@
   "gears": [
     60
   ],
-  "engine_gain_db": -1,
-  "engine_reach": 40.0,
+  "engine_gain_db": 2,
+  "engine_reach": 55.0,
   "skid": "",
   "horn": "",
   "crash": [

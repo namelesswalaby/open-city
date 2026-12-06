@@ -1,0 +1,76 @@
+{
+  "name": "Tank",
+  "color": "#59633f",
+  "no_ambient": true,
+  "mass": 30000,
+  "engine_force": 23000,
+  "brake": 900,
+  "max_steer": 0.01,
+  "grip": 3.5,
+  "health": 1500,
+  "armour": {
+    "shot": 0.0,
+    "blast": 0.5,
+    "crash": 0.05
+  },
+  "shot_through": 0.0,
+  "burn": {
+    "time": 6,
+    "blast": {
+      "radius": 10,
+      "damage": 800
+    },
+    "hop": 0.3
+  },
+  "body": [
+    3.5,
+    0.95,
+    7.2
+  ],
+  "body_at": 0.5,
+  "cabin": [
+    2.3,
+    0.8,
+    3.1
+  ],
+  "cabin_at": 0.05,
+  "wheel_radius": 0.48,
+  "track": 2.9,
+  "front_z": 2.3,
+  "rear_z": -2.3,
+  "wheel_y": 0.62,
+  "suspension_stiffness": 60,
+  "suspension_max_force": 400000,
+  "headlight_range": 50,
+  "radio": false,
+  "sound_pitch": 0.55,
+  "chase_distance": 12.0,
+  "figure": "base:tank",
+  "crash_from": 6.0,
+  "crash_damage": 10,
+  "wade": 1.6,
+  "tank": {
+    "turn": 0.7,
+    "turn_gain": 2.5,
+    "traverse": 0.9,
+    "lift_speed": 0.5,
+    "lift": [
+      -0.12,
+      0.35
+    ],
+    "muzzle": 4.9,
+    "reload": 2.5,
+    "range": 600,
+    "recoil": 15000,
+    "blast": {
+      "radius": 8,
+      "damage": 1500,
+      "push": 16000,
+      "throw": 16,
+      "lift": 0.5,
+      "sound": "sounds/explosion.wav"
+    },
+    "sound": "sounds/explosion.wav",
+    "sound_pitch": 1.6
+  }
+}

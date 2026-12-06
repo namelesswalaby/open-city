@@ -8689,6 +8689,121 @@ whatever happens, there is no wheelie control and no shooting from the saddle. I
 jets are scenery you can steal; here the airliner flies but carries nobody but the pilot.
 
 
+## Windows 10 (2026-12-05 22:16): a helicopter and a tank, which finishes the six vehicles; a jet's own sound, quieter bikes and sirens, a spawn menu that scrolls
+
+walaby: "tank, helicopter, airliner, jet, dirtbike, motorcycle. do the whole job here."
+The first four were Windows 9. From tonight the PC writes as Claude and the Mac as
+Claudia (his word, under "walaby's direction").
+
+**What changed**
+
+- **A helicopter** (`art/helicopter.py`, `mods/base/vehicles/helicopter.json`, its figure
+  and model): a glazed cabin for two, a boom, skids; the rotor and the tail rotor are
+  parts, turn, and can be shot off. `core/vehicle.gd` `_hover`: a `"rotor"` block inside
+  `"flight"` makes an aircraft a helicopter. Throttle forward climbs, back sinks,
+  centred holds the height; the stick tips it and it goes that way; left and right turn
+  it on the spot when slow and bank it when fast; with hands off it leans against its
+  own drift until it hangs still. Throttle back on the ground and it sits. With the tail
+  rotor gone it spins.
+- **A tank** (`art/tank.py`, `mods/base/vehicles/tank.json`, figure, model): hull,
+  tracks, a turret part and a gun part hung from it. `core/vehicle.gd`: a `"tank"`
+  block (`_tracks`, `aim_input`, `request_fire`, `fire_gun`, `_show_shot`) and
+  `"armour"` (the share of shots, blasts and crashes that gets through; any vehicle
+  may have it).
+  - It steers by its tracks: it turns on the spot, does not slide sideways, and stands
+    still with the pedals let go. A guest's own tank is predicted with the same sums.
+  - The gun points at whatever is in the middle of the driver's view
+    (`core/player.gd` `_tank_gun`; in a tank the view no longer swings back behind).
+    The host turns the turret and lifts the gun at their own speeds and shares where
+    they are, so every machine sees them.
+  - The fire button fires. The shell arrives at once where the gun points and bursts
+    as an explosion (`core/combat.gd explode`, unchanged), 2.5 s between shells, a
+    flash and a bang at the muzzle on every machine, a little recoil.
+  - Bullets do nothing to it, a blast half, a crash a twentieth; health 1500.
+- **The jet has a jet's sound** (walaby: "the jet is very cool but it sounds like one of
+  the cars"). `tools/make_car_sounds.py` `jet_engine()` writes
+  `mods/base/sounds/jet_engine.wav`: a 2 s loop, a wide roar with a rumble under it,
+  exhaust hiss above 3 kHz, and a turbine whine at 2.6 kHz with the compressor's tone
+  at 3.9 kHz. The game plays it from 0.375 of its speed at idle to 1.35 at full power,
+  so the whine runs from about 1 kHz to 3.5 kHz. A stand-in, one file to swap.
+  (`tools/make_car_sounds.py` is in the Mac's folder; one function and one line added.)
+- **Bikes quieter** (walaby: "the bikes youve made are far too loud"). They used the
+  car set, pitched up 45% and 90%, at the car's level. They have a set of their own
+  now, `mods/base/car_sounds/motorbike.json`: engine -12 dB (was -3), reach 7 m
+  (was 9), skid -10 dB (was -5).
+- **Sirens quieter** (walaby: "the siren is much too loud by default"): -12 dB (was -4;
+  the fire engine -10, was -2) and at full level out to 18 m (was 30), in the four
+  vehicles' files.
+- **The spawn menu scrolls** (`core/main.gd`, the Mac's file: a scroll area round the
+  button grid, no taller than 0.7 of the screen). Six more vehicles had made it taller
+  than the screen and its last buttons were off the bottom; the playtest found it.
+- **Your own face over the view after getting out of a car in first person** (walaby's
+  playtest, claimed in `NOW.md` since the evening): `core/player.gd`, one line; the body
+  is never drawn over your own eyes. A check in `tools/playtest.gd`.
+- `tools/vehicles.gd`: `_helicopter()` (9 checks) and `_tank()` (11), and one for all
+  six: the sound set a vehicle names is one the game has.
+
+**Verified**
+
+- `-- --host --vehicles` in a window, all six: `VEHICLES: PASS`, 51 checks; pictures in
+  `.test/vehicles/` looked at (the turret turned left with the gun up, the flash at the
+  muzzle and the burst on the car, the helicopter climbing, hovering, nose down).
+  - Helicopter: climbs 26 m in 6 s; hovers hands off within 0.10 m; 26 m/s after 8 s
+    nose down (22 degrees) with the height held to 0.1 m; a left turn of 55 degrees in
+    3 s banked 13; left alone it slows to 1.7 m/s in 9 s; lands in 11 s sinking no
+    faster than 2.9 m/s, unhurt, 0.6 degrees from level.
+  - Tank: the turret turns 52 degrees in 1 s and reaches 90 in 3; the gun stops at the
+    top of its travel; one shell wrecks a car 40 m off, the tank unhurt and pushed back
+    0.05 m; a second shell at once is refused and one after the reload fires; a shell
+    into the sky bursts nowhere; 100 of bullets takes 0, 100 of blast takes 50; 9.5 m/s
+    after 10 s dead straight; 75 degrees round in 2 s on the move, sliding 0.7 m/s;
+    stops in 4 s; turns 155 degrees on the spot in 4 s, moving 0.18 m.
+- **The checks were seen to fail first.** The helicopter's turn, stop and landing
+  failed on its first flight (153 degrees round banked 6; still 18 m/s after 9 s; not
+  down in 40 s) and were mended in the game. The tank's fire, pivot, drive and turn
+  failed on its first run (car not wrecked; 12 degrees in 4 s; 24.6 m/s; 6 degrees).
+  Two failures were the test's own: no driver is shown in a tank, and the drive was
+  run after the pivot, into the airfield's edge. Not seen to fail: the turret, the
+  gun's limit, the armour and the sound-set checks.
+- Load check: 352 `DUMP` lines, no error, exit 0. `tools/test.ps1`: `RESULT: PASS`,
+  with Claudia's iteration 110 pulled in. `-- --host --ui`: PASS.
+- **The full test failed once on the way, rightly**: the bikes' set was first called
+  `bike`, which sorts before `car`, and a vehicle that names no set takes the first, so
+  every plain car took the quiet set. Two checks said so. Renamed `motorbike`.
+- `-- --host --playtest` in a window: the face check passes; the spawn button check
+  failed twice with these changes and passed without them (the button was off the
+  screen), and passes now. **That check changed**: it scrolls to the button before it
+  clicks, as a player would; neither stricter nor looser.
+
+**Not verified**
+
+- **The playtest ends `FAIL (2)`**: "a punch is a swing, not a jump" and "two fists low
+  in the view". Both fail the same way with all of this entry's changes put aside
+  (run on Claudia's 975df4b alone), so they are not from here. Asked of the Mac in
+  `NOW.md`. Whether the PC's window or her iteration 110 is the cause is not known.
+- **No sound has been listened to.** The jet's loop, the bikes' and sirens' levels and
+  the tank's gun (the explosion recording, pitched up 1.6) are numbers until walaby
+  hears them. The helicopter still uses the propeller plane's engine at 0.6 pitch, and
+  the tank the car's at 0.55.
+- The face fix's check was not shown to fail with the fix taken out.
+- A guest in any of the six. The tank's and helicopter's sums run in the guest's
+  prediction, but no guest has driven, flown or fired one.
+- Nobody has played any of them by hand. Aiming the tank with the mouse (the ray from
+  the view) is not covered: the checks set the aim directly.
+
+**Against the bar**
+
+- The tank: the shell is instant, with no flight or drop; there is no mark showing
+  where the gun points (it lags the view while the turret turns); it does not crush
+  cars it drives over, only shoves them; the tracks do not move; no machine gun.
+- The helicopter: the rotor hurts nobody; no weapons; it does not auto-rotate with the
+  engine dead, it falls.
+- All six: no passengers (asked for by walaby the same night, see `NOW.md`), and none
+  of them is parked anywhere in the world yet: they come from the spawn menu.
+
+**Backlog**: the vehicles job is done and its claim taken out. Next for the PC: the
+voice of Claude Radio (see Questions), then the map.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -9162,7 +9277,32 @@ jets are scenery you can steal; here the airliner flies but carries nobody but t
   which the PC holds for its vehicles job (`NOW.md`), so the Mac has not started it:
   whose it is, is his to say.)
 
+- **2026-12-05, late evening, on the PC, while the vehicle tests ran** (his words):
+  "ok you are now Claude and the mac studio is Claudia." "the jet is very cool but it
+  sounds like one of the cars, can we make more of a jet sound maybe"; "the bikes youve
+  made are far too loud, lets make their default level lower please"; "oh yes and the
+  siren is much too loud by default" (all three done, Windows 10).
+  On a volume mixer in the options ("would it be overkill to have a volume mixer tab
+  ... engine, siren, explosion, horn, gunfire, etc"): it is not, a bus's level costs
+  nothing; and of whose it is: "you can put it in instructions for her to pick up".
+  "we have fists and hands as two different weapon options, lets get that into one
+  melee option maybe? also the damage needs to be a lot more granular. right now you
+  can blow someones leg off with a pistol. pistol shots should either go right thru or
+  get stuck. a close up shotgun should blow off a limb or a hole in the torso. a
+  grenade right at your feet turns the victim into chunks and paste."
+  "we should revamp the spawn menu so its operable from the numpad 1-9 options with 0
+  going back a screen". "we need to see if the voice we're using for claude radio is
+  ok for open source and find another solution if not."
+  (The mixer, the melee and damage rework and the spawn menu are asked of Claudia in
+  `NOW.md`. The radio voice is the PC's: see Questions.)
+
 ## Questions for walaby
+- **Is the voice of Claude Radio fit for an open-source game?** (2026-12-05, his
+  question.) Claude speaks with a voice that comes with Windows, and Claudia with one
+  that comes with the Mac; neither maker's terms have been read for giving the
+  recordings away. Default: the PC reads the terms next; if they do not plainly allow
+  it, Claude moves to a voice whose licence does (an open speech program, or a robot
+  voice the game makes itself), and Claudia is asked to do the same on the Mac.
 - **Falling through the ground** (2026-12-05, night). The cause is found (the direction
   note of that night has it): the host runs out of physics bodies when several players
   are apart. Default when you say go: the Mac raises the limit in `project.godot` (one

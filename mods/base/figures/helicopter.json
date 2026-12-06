@@ -1,0 +1,29 @@
+{
+  "name": "Helicopter",
+  "model": "models/helicopter.glb",
+  "blood": "",
+  "debris_time": 40,
+  "debris_mass": 20,
+  "crash": {
+    "front": [],
+    "back": [
+      "tail_rotor"
+    ],
+    "left": [],
+    "right": []
+  },
+  "wheels": {},
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "rotor": {
+      "scale": 0.8,
+      "health": 140
+    },
+    "tail_rotor": {
+      "scale": 0.4,
+      "health": 60
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "model": "tank",
+  "file": "mods/base/models/tank.glb",
+  "bytes": 57656,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.31,
+  "triangles": 1144,
+  "size_m": [
+    3.74,
+    10.075,
+    2.41
+  ],
+  "roles": [
+    "dark",
+    "glass",
+    "headlight",
+    "metal",
+    "paint",
+    "taillight"
+  ],
+  "notes": "Battle tank. The turret turns about the upright at its ring; the gun hangs from it and lifts about its trunnions. The muzzle is 4.9 m ahead of the trunnions.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1048,
+      "roles": [
+        "paint",
+        "dark",
+        "metal",
+        "headlight",
+        "taillight"
+      ]
+    },
+    {
+      "name": "turret",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.3,
+        1.45
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "gun",
+      "hangs_from": "turret",
+      "joint_m": [
+        0,
+        -1.55,
+        1.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "dark"
+      ]
+    }
+  ]
+}

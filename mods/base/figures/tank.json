@@ -1,0 +1,25 @@
+{
+  "name": "Tank",
+  "model": "models/tank.glb",
+  "blood": "",
+  "debris_time": 40,
+  "debris_mass": 200,
+  "crash": {
+    "front": [],
+    "back": [],
+    "left": [],
+    "right": []
+  },
+  "wheels": {},
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "turret": {
+      "scale": 1.0
+    },
+    "gun": {
+      "scale": 1.0
+    }
+  }
+}

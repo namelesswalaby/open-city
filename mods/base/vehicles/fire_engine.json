@@ -1,5 +1,5 @@
 {
-  "siren": "sounds/siren_hi_lo.wav", "siren_gain_db": -2, "siren_reach": 30,
+  "siren": "sounds/siren_hi_lo.wav", "siren_gain_db": -10, "siren_reach": 18,
   "name": "Fire Engine",
   "color": "#b3261e",
   "mass": 2600,

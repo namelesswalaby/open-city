@@ -124,11 +124,25 @@ var _fork: Node3D                 # a bike's forks and handlebars (the model's "
 var _fork_rest := Basis()
 var _down := false                # a bike with nobody on it has been knocked over: it lies there until someone gets on
 var _base := 2.6                  # metres between the axles
+var tank: Dictionary = {}         # "tank" from the vehicle's file (see _tracks and fire_gun); empty for anything else
+var armour: Dictionary = {}       # "armour": {"shot": 0, "blast": 0.4, "crash": 0.1}: the share of each kind of harm that gets through
+var aim := Vector2.ZERO           # host: where the driver wants the gun: turret to the left, gun up, in radians from the hull
+var turret_at := Vector2.ZERO     # where the turret and gun are. Set by the host, shared with everyone.
+var shots := 0                    # how many times the gun has fired. Set by the host, shared with everyone (each machine shows the flash).
+var last_shot: Dictionary = {}    # host, for tests: {"from", "at", "hit"}
+var _shots_shown := 0
+var _turn := 0.0                  # a tracked vehicle: how fast its tracks are turning it, radians a second
+var _reload := 0.0                # host: seconds until the gun can fire again
+var _turret: Node3D
+var _turret_rest := Basis()
+var _gun: Node3D
+var _gun_rest := Basis()
 var fly: Dictionary = {}          # "flight" from the vehicle's file; empty for something that does not fly
 var air_seen := Vector3.ZERO      # aircraft: the throttle, pitch and roll in use, in quarters. Set by the host, shared with everyone (so all see the propeller and the flaps move)
 var flight := {"airspeed": 0.0, "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}      # aircraft: the last step's sums, for the HUD and the tests
 var _want_pitch := 0.0            # guest: the pitch asked for
 var _air_parts: Dictionary = {}   # aircraft: part name -> [the part, how it sits at rest]
+var rotor_spin := 0.0             # a helicopter's rotor: 0 stopped, 1 at flying speed (this machine's own sum)
 var _prop_speed := 0.0
 var _prop_angle := 0.0
 var _blades: Array = []           # aircraft: [mesh, surface] of each propeller blade
@@ -234,6 +248,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		angular_damp = 0.0
 
+	tank = def.get("tank", {})
+	armour = def.get("armour", {})
 	bike = def.get("bike", {})
 	if not bike.is_empty():
 		center_of_mass = Vector3(0, 0.45, 0)
@@ -359,17 +375,25 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				w.add_child(tyre)
 			add_child(w)
 
+	if figure and not tank.is_empty():
+		_turret = figure.parts.get("turret")
+		_gun = figure.parts.get("gun")
+		if _turret:
+			_turret_rest = _turret.basis
+		if _gun:
+			_gun_rest = _gun.basis
 	if figure and figure.parts.has("fork"):
 		_fork = figure.parts["fork"]
 		_fork_rest = _fork.basis
 	if figure and not fly.is_empty():
-		for part_name in ["propeller", "elevator", "rudder", "aileron_l", "aileron_r"]:
+		for part_name in ["propeller", "elevator", "rudder", "aileron_l", "aileron_r", "rotor", "tail_rotor"]:
 			if figure.parts.has(part_name):
 				_air_parts[part_name] = [figure.parts[part_name], figure.parts[part_name].transform]
 		# A propeller turning fast is a blur, not two blades: the blades (the model's "prop"
 		# role) are swapped for a faint disc while it is. The disc goes where the propeller goes.
-		if _air_parts.has("propeller") and figure.roles.has("prop"):
-			var hub: Node3D = _air_parts["propeller"][0]
+		var spinner := "propeller" if _air_parts.has("propeller") else "rotor"
+		if _air_parts.has(spinner) and figure.roles.has("prop"):
+			var hub: Node3D = _air_parts[spinner][0]
 			var reach := 0.3
 			for mi: MeshInstance3D in hub.find_children("*", "MeshInstance3D", true, false) + ([hub] if hub is MeshInstance3D else []):
 				for i in mi.mesh.get_surface_count() if mi.mesh else 0:
@@ -377,6 +401,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 						_blades.append([mi, i])
 						var box: AABB = mi.mesh.get_aabb()
 						reach = maxf(reach, maxf(maxf(absf(box.position.x), absf(box.end.x)), maxf(absf(box.position.y), absf(box.end.y))))
+						if spinner == "rotor":
+							reach = maxf(reach, maxf(absf(box.position.z), absf(box.end.z)))
 			if not _blades.is_empty():
 				_blur = MeshInstance3D.new()
 				_blur.name = "PropellerBlur"
@@ -387,7 +413,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				disc.radial_segments = 20
 				disc.rings = 0
 				_blur.mesh = disc
-				_blur.rotation.x = PI * 0.5            # the disc faces along the aircraft
+				if spinner == "propeller":
+					_blur.rotation.x = PI * 0.5        # the disc faces along the aircraft (a rotor's lies flat, as the mesh is made)
 				_blur.material_override = Look.mat(Color(0.12, 0.12, 0.13, 0.2), {"snap": false})
 				_blur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_blur.visible = false
@@ -399,6 +426,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var shared: Array = [".:driver_id", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty():
 		shared.append(".:air_seen")
+	if not tank.is_empty():
+		shared.append(".:turret_at")
+		shared.append(".:shots")
 	nb.attach(self, shared)
 	nb.prime()
 
@@ -486,6 +516,12 @@ func _process(_delta: float) -> void:
 		_show_air(_delta)
 	if is_instance_valid(_fork):
 		_fork.basis = _fork_rest * Basis(Vector3.UP, steering)
+	if not tank.is_empty():
+		_pose_gun()
+		if shots != _shots_shown:
+			if shots > _shots_shown and _age > 2:
+				_show_shot()
+			_shots_shown = shots
 	if not _lamps.is_empty() and (siren or not _lamps[0].visible or not _lamps[-1].visible):
 		var beat := int(Time.get_ticks_msec() / 220)
 		for i in _lamps.size():
@@ -725,6 +761,10 @@ func driver_seen() -> Dictionary:
 ## panels and glass soak up some of it, and a part that takes enough comes off.
 ## Out of health, it is a wreck: the engine is dead for good. Wrecks still lose parts.
 func hurt(amount: float, by: int, info: Dictionary) -> void:
+	if not armour.is_empty():
+		amount *= float(armour.get("blast" if info.get("blast", false) else ("crash" if info.get("crash", false) else "shot"), 1.0))
+		if amount <= 0.0:
+			return
 	if figure and (info.has("at") or info.has("part")):
 		var can_sever: bool = bool(Rules.get_value("base:vehicle_damage", true)) and bool(info.get("sever", true))
 		var r: Dictionary = figure.hit_part(str(info["part"]), amount, _wear, can_sever) if info.has("part") else figure.hit(info["at"], amount, _wear, can_sever)
@@ -1085,6 +1125,13 @@ func _physics_process(delta: float) -> void:
 	brake = in_brake * brake_power
 	steering = move_toward(steering, in_steer * _steer_limit(), delta * 2.5)
 	steer_seen = roundi(steering / maxf(max_steer, 0.01) * 8.0)
+	if not tank.is_empty():
+		_tracks(delta)
+		_reload = maxf(0.0, _reload - delta)
+		var lim: Array = tank.get("lift", [-0.12, 0.35])
+		var by := float(tank.get("traverse", 0.9)) * delta
+		turret_at.x = wrapf(turret_at.x + clampf(wrapf(aim.x - turret_at.x, -PI, PI), -by, by), -PI, PI)
+		turret_at.y = move_toward(turret_at.y, clampf(aim.y, float(lim[0]), float(lim[1])), float(tank.get("lift_speed", 0.5)) * delta)
 	if not fly.is_empty():
 		# An aircraft's wheels are not driven: the propeller pulls it. Throttle back is the wheel brakes.
 		engine_force = 0.0
@@ -1119,6 +1166,9 @@ func _physics_process(delta: float) -> void:
 ## so banking turns it. A wing that has come off lifts nothing and it rolls that way; with
 ## no propeller there is no pull.
 func _fly(throttle: float, pitch: float, roll: float) -> void:
+	if fly.has("rotor"):
+		_hover(pitch, roll)
+		return
 	var b := global_transform.basis.orthonormalized()
 	var left := b.x
 	var up := b.y
@@ -1239,11 +1289,214 @@ func _balance() -> void:
 
 ## The most the front wheel may be turned just now. A car: its lock. A bike: no more than
 ## makes the turn its furthest lean can balance, so the faster it goes the less the bars move.
+## A tracked vehicle, every physics step (on the host, and on a guest for the one it is
+## driving). It does not steer its wheels: it turns by running one track faster than the
+## other, so it turns on the spot as well as on the move, and its tracks do not slide
+## sideways. A vehicle file's "tank" gives the numbers (all optional):
+##   "tank": { "turn": 0.7, "turn_gain": 2.5,   radians a second at full lock, and how fast it gets there
+##             "traverse": 0.9, "lift_speed": 0.5, "lift": [-0.12, 0.35],
+##                                      the turret's turning speed, the gun's, and how far
+##                                      down and up the gun goes (radians)
+##             "muzzle": 4.9,           metres from the gun's pivot to its mouth
+##             "reload": 2.5, "range": 600, "recoil": 60000,
+##             "blast": { "radius": 8, "damage": 500, ... },   as a weapon's (core/combat.gd explode)
+##             "sound": "sounds/explosion.wav", "sound_pitch": 1.6 }
+## The driver's view aims the gun (core/player.gd sends aim_input); the fire button asks
+## for a shot (request_fire). The model's "turret" part turns and its "gun" part lifts.
+func _tracks(delta: float) -> void:
+	steering = 0.0
+	if multiplayer.is_server():
+		steer_seen = roundi(in_steer * 8.0)
+	var on_ground := false
+	for w in get_children():
+		if w is VehicleWheel3D and w.is_in_contact():
+			on_ground = true
+			break
+	if not on_ground:
+		return
+	var live := PhysicsServer3D.body_get_direct_state(get_rid())
+	if live == null:
+		return
+	var b := global_basis.orthonormalized()
+	var want := in_steer * float(tank.get("turn", 0.7))
+	if absf(want) > 0.01 or absf(in_throttle) > 0.01:      # (it stands so still that the engine's push would not wake it)
+		sleeping = false
+	# The tracks decide how fast it turns, not the grip of four wheels that do not steer:
+	# the turning speed is kept here and put on the body each step.
+	_turn = move_toward(_turn, want, delta * float(tank.get("turn_gain", 2.5)))
+	live.angular_velocity += b.y * (_turn - live.angular_velocity.dot(b.y))
+	if absf(in_throttle) < 0.05:          # tracks do not coast: with the pedals let go it stands
+		brake = maxf(brake, brake_power * 0.3)
+	live.linear_velocity -= b.x * live.linear_velocity.dot(b.x) * minf(1.0, delta * 8.0)
+
+
+## Put the turret and the gun where turret_at says (the host's own, exactly; a guest's a
+## little smoothed, since it hears of them some times a second).
+func _pose_gun(exact: bool = false) -> void:
+	if is_instance_valid(_turret):
+		var to := _turret_rest * Basis(Vector3.UP, turret_at.x)
+		_turret.basis = to if exact or multiplayer.is_server() else _turret.basis.slerp(to, 0.35).orthonormalized()
+	if is_instance_valid(_gun):
+		_gun.basis = _gun_rest * Basis(Vector3.RIGHT, -turret_at.y)
+
+
+## Where the gun pivots, facing the way the hull faces: what the driver's view measures its aim from.
+func gun_pivot() -> Transform3D:
+	if is_instance_valid(_gun) and is_instance_valid(_turret):
+		return Transform3D(global_basis.orthonormalized(), _turret.global_transform * _gun.position)
+	return Transform3D(global_basis.orthonormalized(), to_global(Vector3(0, 1.9, 1.5)))
+
+
+## The gun's mouth, and the way it points (its z).
+func muzzle() -> Transform3D:
+	_pose_gun(true)
+	var t: Transform3D = _gun.global_transform.orthonormalized() if is_instance_valid(_gun) else gun_pivot() * Transform3D(Basis(Vector3.UP, turret_at.x) * Basis(Vector3.RIGHT, -turret_at.y), Vector3.ZERO)
+	return Transform3D(t.basis, t * Vector3(0, 0, float(tank.get("muzzle", 4.9))))
+
+
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func aim_input(turn: float, lift: float) -> void:
+	if multiplayer.is_server() and Net.sender() == driver_id and not tank.is_empty():
+		aim = Vector2(wrapf(turn, -PI, PI), clampf(lift, -1.5, 1.5))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_fire() -> void:
+	if multiplayer.is_server() and Net.sender() == driver_id and driver_id != 0:
+		fire_gun(driver_id)
+
+
+## Host: fire the gun, if it is loaded. The shell goes where the gun points, at once, and
+## bursts on what it meets. True if it fired.
+func fire_gun(by: int) -> bool:
+	if not multiplayer.is_server() or tank.is_empty() or wrecked or flooded or _reload > 0.0:
+		return false
+	_reload = float(tank.get("reload", 2.5))
+	var m := muzzle()
+	var dir := m.basis.z.normalized()
+	var q := PhysicsRayQueryParameters3D.create(m.origin, m.origin + dir * float(tank.get("range", 600.0)))
+	q.exclude = [get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	shots += 1
+	last_shot = {"from": m.origin, "at": hit.get("position", q.to), "hit": not hit.is_empty()}
+	apply_impulse(-dir * float(tank.get("recoil", 60000.0)), m.origin - global_position)
+	Hooks.emit("tank_fired", {"vehicle": self, "by": by, "at": last_shot["at"]})
+	var combat = get_tree().current_scene.get("combat")
+	if not hit.is_empty() and combat != null:
+		combat.explode(hit["position"] - dir * 0.2, tank.get("blast", {}), by)
+	return true
+
+
+## The gun has fired: a flash and a bang at its mouth, on every machine.
+func _show_shot() -> void:
+	var at: Vector3 = muzzle().origin
+	var main := get_tree().current_scene
+	var flash := OmniLight3D.new()
+	flash.light_color = Color(1.0, 0.8, 0.5)
+	flash.light_energy = 8.0
+	flash.omni_range = 18.0
+	var ball := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.7
+	sphere.height = 1.4
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	ball.mesh = sphere
+	ball.material_override = Look.mat(Color(1.0, 0.85, 0.5), {"glow": "#ffd080"})
+	flash.add_child(ball)
+	main.add_child(flash)
+	flash.global_position = at
+	get_tree().create_timer(0.09).timeout.connect(flash.queue_free)
+	var file := str(tank.get("sound", "sounds/explosion.wav"))
+	var stream: AudioStream = Mods.sound(_mod_dir.path_join(file))
+	if stream == null:
+		stream = Mods.sound(Mods.dir_of("base").path_join(file))
+	if stream:
+		var voice := AudioStreamPlayer3D.new()
+		voice.stream = stream
+		voice.unit_size = 40.0
+		voice.max_distance = 600.0
+		voice.pitch_scale = float(tank.get("sound_pitch", 1.6))
+		voice.bus = "Effects"
+		main.add_child(voice)
+		voice.global_position = at
+		voice.finished.connect(voice.queue_free)
+		voice.play()
+
+
 func _steer_limit() -> float:
 	if bike.is_empty():
 		return max_steer
 	var v := linear_velocity.dot(global_basis.z)
 	return minf(max_steer, atan(_base * 9.8 * tan(float(bike.get("lean", 0.6))) / maxf(v * v, 1.0)))
+
+
+## A helicopter, every physics step (where _fly would run for an aeroplane). "rotor" inside
+## a vehicle file's "flight" makes it one:
+##   "flight": { "top_speed": 50, "center_of_mass": [0, 1.2, 0], "inertia": [1.2, 1.6, 0.9],
+##               "rotor": { "climb": 0.6,      full throttle: this much more lift than its weight
+##                          "sink": 0.35,      throttle right back: this much less
+##                          "damp": 1.2,       how hard climbing and sinking are damped (so it
+##                                             climbs at about 9.8 x climb / damp m/s)
+##                          "tilt": 0.38,      radians it leans to go forwards or back
+##                          "bank": 0.35,      radians it banks in a turn at speed
+##                          "hold": [7, 4.5],  how hard it is held at that lean, and the damping
+##                          "yaw": [2.4, 2.6], how hard the pedals turn it, and the damping
+##                          "brake": 0.03,     radians it leans against each m/s of drift, hands off
+##                          "spin_up": 2.5 } } seconds for the rotor to reach flying speed
+## Controls: throttle up climbs and back sinks; with it centred it holds its height. Pitch
+## leans it (nose down goes forwards); roll turns it, and banks it when it is moving. Hands
+## off it levels itself and slows to a hover. On its skids with the throttle not forward it
+## sits. With the rotor gone it falls; with the tail rotor gone it spins.
+func _hover(pitch: float, roll: float) -> void:
+	var r: Dictionary = fly["rotor"]
+	var b := global_transform.basis.orthonormalized()
+	var v := linear_velocity
+	var manned := (driver_id != 0 or autopilot) and not wrecked and not flooded
+	rotor_spin = move_toward(rotor_spin, 1.0 if manned and not has_lost("rotor") else 0.0, get_physics_process_delta_time() / maxf(float(r.get("spin_up", 2.5)), 0.1))
+	brake = brake_power                      # skids do not roll
+	var grounded := false
+	for wheel in get_children():
+		if wheel is VehicleWheel3D and wheel.is_in_contact():
+			grounded = true
+			break
+	var flat := Vector3(v.x, 0.0, v.z)
+	var top := float(fly.get("top_speed", 50.0))
+	var most := float(r.get("tilt", 0.38))
+	apply_central_force(-flat * flat.length() * mass * 9.8 * tan(most) / (top * top))
+	var ahead := Vector3(b.z.x, 0.0, b.z.z).normalized()
+	flight = {"airspeed": v.dot(ahead), "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}
+	if rotor_spin <= 0.0 or (grounded and in_throttle <= 0.0):
+		return
+	var share := 1.0 + in_throttle * float(r.get("climb", 0.6) if in_throttle > 0.0 else r.get("sink", 0.35))
+	var lift := mass * 9.8 * share / clampf(b.y.y, 0.5, 1.0) * rotor_spin
+	apply_central_force(b.y * lift)
+	apply_central_force(Vector3.DOWN * v.y * mass * float(r.get("damp", 1.2)) * rotor_spin)
+	flight["lift"] = lift
+	# Leaning and turning. About its own axes a turn is: x nose down, y nose left, z left side up.
+	var w := b.inverse() * angular_velocity
+	var nose := asin(clampf(b.z.y, -1.0, 1.0))
+	var side := atan2(b.x.y, b.y.y)
+	var hold: Array = r.get("hold", [7.0, 4.5])
+	var yaw: Array = r.get("yaw", [2.4, 2.6])
+	var acc := Vector3.ZERO
+	var vf := v.dot(ahead)
+	var vl := v.dot(Vector3(b.x.x, 0.0, b.x.z).normalized())
+	var bank := float(r.get("bank", 0.35))
+	var stop := float(r.get("brake", 0.03))          # radians it leans against each m/s of drift, hands off
+	var want_nose := pitch * most
+	var want_side := -roll * bank * clampf(absf(vf) / 12.0, 0.0, 1.0)
+	if absf(pitch) < 0.05:
+		want_nose = clampf(vf * stop, -most, most)     # going forwards: nose up, to stop
+	if absf(roll) < 0.05:
+		want_side = clampf(vl * stop, -bank, bank)     # drifting left: left side up
+	acc.x = -(want_nose - nose) * float(hold[0]) - w.x * float(hold[1])
+	acc.z = (want_side - side) * float(hold[0]) - w.z * float(hold[1])
+	# The pedals turn it on the spot; the faster it flies, the more it turns by banking instead.
+	acc.y = roll * float(yaw[0]) / (1.0 + absf(vf) / 15.0) - w.y * float(yaw[1])
+	if has_lost("tail_rotor"):
+		acc.y += 4.0
+	apply_torque(b * (acc * inertia * rotor_spin))
 
 
 ## Has this part come off? (See `lost`.)
@@ -1258,7 +1511,8 @@ func _show_air(delta: float) -> void:
 	var seen := Vector3(in_throttle, in_pitch, in_steer) if (multiplayer.is_server() or predicting) else air_seen / 4.0
 	if not manned:
 		seen = Vector3.ZERO
-	_prop_speed = move_toward(_prop_speed, (9.0 + 45.0 * maxf(seen.x, 0.0)) if manned else 0.0, delta * 20.0)
+	var full := 30.0 if fly.has("rotor") else 9.0 + 45.0 * maxf(seen.x, 0.0)       # (a rotor turns at one speed; the lever changes its bite)
+	_prop_speed = move_toward(_prop_speed, full if manned else 0.0, delta * (12.0 if fly.has("rotor") else 20.0))
 	_prop_angle = wrapf(_prop_angle + _prop_speed * delta, 0.0, TAU)
 	if (_prop_speed > 22.0) != _blurred and is_instance_valid(_blur):
 		_blurred = _prop_speed > 22.0
@@ -1275,6 +1529,10 @@ func _show_air(delta: float) -> void:
 		match part_name:
 			"propeller":
 				turn = Basis(Vector3.BACK, _prop_angle)
+			"rotor":
+				turn = Basis(Vector3.UP, _prop_angle)
+			"tail_rotor":
+				turn = Basis(Vector3.RIGHT, _prop_angle * 3.0)
 			"elevator":
 				turn = Basis(Vector3.RIGHT, seen.y * 0.4)              # nose up: its trailing edge rises
 			"aileron_l":
@@ -1406,6 +1664,8 @@ func _guest_step(delta: float) -> void:
 	steering = move_toward(steering, in_steer * _steer_limit(), delta * 2.5)
 	if not bike.is_empty():
 		_balance()
+	if not tank.is_empty():
+		_tracks(delta)
 	if not fly.is_empty():
 		in_pitch = _want_pitch
 		engine_force = 0.0

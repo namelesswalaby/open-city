@@ -1,0 +1,81 @@
+{
+  "model": "helicopter",
+  "file": "mods/base/models/helicopter.glb",
+  "bytes": 37884,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.33,
+  "triangles": 528,
+  "size_m": [
+    9.0,
+    9.5,
+    2.675
+  ],
+  "roles": [
+    "dial",
+    "glass",
+    "headlight",
+    "interior",
+    "metal",
+    "paint",
+    "prop",
+    "seat",
+    "stripe",
+    "taillight"
+  ],
+  "notes": "Light helicopter. The rotor (spins about the upright) and the tail rotor (spins about the axis across the body) are separate parts.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 456,
+      "roles": [
+        "paint",
+        "glass",
+        "interior",
+        "stripe",
+        "metal",
+        "headlight",
+        "taillight",
+        "seat",
+        "dial"
+      ]
+    },
+    {
+      "name": "rotor",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        0.1,
+        2.5
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "metal",
+        "prop"
+      ]
+    },
+    {
+      "name": "tail_rotor",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.14,
+        6.25,
+        1.9
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "metal",
+        "prop"
+      ]
+    }
+  ]
+}

@@ -125,6 +125,29 @@ def aero_engine():
     return out
 
 
+def jet_engine():
+    """Two seconds of a jet held at 80% power, heard from behind. No cylinders, so nothing
+    fires: it is air. A roar (wide noise, heaviest between 150 and 900 Hz, with a slow
+    rumble under it), the hiss of the exhaust tearing above 3 kHz, and over them the
+    turbine's whine: a thin tone at 2.6 kHz with the compressor's at 1.5 times that, each
+    a whole number of cycles so the loop is exact. The game plays it slower at idle (the
+    whine falls to 1 kHz, the roar to a rumble) and faster at full power."""
+    rng = random.Random(41)
+    seconds = 2.0
+    n = int(RATE * seconds)
+    roar = looped(lambda m: low(band([rng.uniform(-1, 1) for _ in range(m)], 420.0, 0.35), 1400.0), seconds, 0.2)
+    rumble = looped(lambda m: band([rng.uniform(-1, 1) for _ in range(m)], 95.0, 1.2), seconds, 0.2)
+    tear = looped(lambda m: band([rng.uniform(-1, 1) for _ in range(m)], 4200.0, 0.7), seconds, 0.2)
+    top = lambda x: max(abs(v) for v in x) or 1.0
+    r, u, t = top(roar), top(rumble), top(tear)
+    out = [0.0] * n
+    for i in range(n):
+        slow = 1.0 + 0.12 * math.sin(TAU * 1.5 * i / RATE) + 0.08 * math.sin(TAU * 4.0 * i / RATE + 1.0)     # the roar is never steady
+        out[i] = 1.0 * roar[i] / r * slow + 0.7 * rumble[i] / u + 0.28 * tear[i] / t
+        out[i] += 0.11 * math.sin(TAU * 2600.0 * i / RATE) + 0.05 * math.sin(TAU * 3900.0 * i / RATE + 0.7) + 0.03 * math.sin(TAU * 5200.0 * i / RATE + 2.0)
+    return out
+
+
 def skid():
     rng = random.Random(7)
     def make(m):
@@ -178,6 +201,7 @@ def crash(seconds, seed, thump, metal, glass):
 if __name__ == "__main__":
     save("engine.wav", engine(), 0.5)
     save("aero_engine.wav", aero_engine(), 0.5)
+    save("jet_engine.wav", jet_engine(), 0.5)
     save("skid.wav", skid(), 0.5)
     save("horn.wav", horn(), 0.5)
     save("crash_1.wav", crash(0.35, 11, 0.9, 3, 0), 0.89)

@@ -43,8 +43,8 @@
   "roof_color": "#e8e8e8",
   "no_ambient": true,
   "siren": "sounds/siren_wail.wav",
-  "siren_gain_db": -4,
-  "siren_reach": 30,
+  "siren_gain_db": -12,
+  "siren_reach": 18,
   "lights": [
     {
       "pos": [

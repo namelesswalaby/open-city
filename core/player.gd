@@ -94,6 +94,7 @@ var pending_vehicle: Vehicle
 var held: Prop
 var _car_state_applied := false
 var weld_first := ""
+var auto_aim = null            # ...and aim a tank's gun: Vector2(turret to the left, gun up), radians from the hull
 var auto_drive = null          # a script can drive for this player: Vector3(throttle, steer, brake); null = the keyboard
 var car_look := 0.0            # how far the view is turned away from straight behind the car
 var _look_idle := 0.0
@@ -267,7 +268,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if in_car != _car_state_applied:
 		_car_state_applied = in_car
-		body_mesh.visible = not in_car
+		body_mesh.visible = not in_car and not (is_local and first_person)      # (your own body is never drawn over your own eyes: it used to come back when you got out)
 		# In a car the body touches nothing. It is switched off by layer, not by disabling the
 		# shape, and switched back on a few frames after getting out: a body that jumps a long
 		# way in one step while solid flings whatever it touches (it used to kick the car).
@@ -436,7 +437,7 @@ func _physics_process(delta: float) -> void:
 				_set_lock(null)
 			# Chase camera: sit behind the car and turn with it. Looking around wears off after a moment.
 			_look_idle += delta
-			if _look_idle > 1.2:
+			if _look_idle > 1.2 and vehicle.tank.is_empty():        # (a tank's gun points where you look: the view stays put)
 				car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
 			rotation.y = lerp_angle(rotation.y, _behind(vehicle) + car_look, minf(1.0, delta * 5.0))
 			_seat_view()
@@ -461,6 +462,8 @@ func _physics_process(delta: float) -> void:
 				braking = auto_drive.z
 				pitch = auto_drive.w
 			vehicle.drive(throttle, steer, braking, pitch)
+			if not vehicle.tank.is_empty():
+				_tank_gun()
 			return
 
 	var moves: Dictionary = Movement.conf()
@@ -974,6 +977,25 @@ func _splash() -> void:
 func _behind(v: Node3D) -> float:
 	var f: Vector3 = v.global_basis.z
 	return atan2(-f.x, -f.z)
+
+
+## In a tank: the gun is pointed at whatever is in the middle of the view, and the fire
+## button fires it. The host turns the turret (core/vehicle.gd aim_input, request_fire).
+func _tank_gun() -> void:
+	var aimed := Vector2.ZERO
+	if auto_aim is Vector2:
+		aimed = auto_aim
+	elif cam != null:
+		var from: Vector3 = cam.global_position
+		var dir: Vector3 = -cam.global_basis.z
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * 600.0)
+		q.exclude = [get_rid(), vehicle.get_rid()]
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+		var l: Vector3 = vehicle.gun_pivot().affine_inverse() * (hit.get("position", q.to) as Vector3)
+		aimed = Vector2(atan2(l.x, l.z), atan2(l.y, Vector2(l.x, l.z).length()))
+	vehicle.rpc_id(1, "aim_input", aimed.x, aimed.y)
+	if not Net.ui_open and InputMap.has_action("fire") and Input.is_action_just_pressed("fire"):
+		vehicle.rpc_id(1, "request_fire")
 
 
 ## The view from the driver's seat (V while driving): the camera is where the driver

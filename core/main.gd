@@ -882,9 +882,15 @@ func _build_ui() -> void:
 	var heading := Label.new()
 	heading.text = "SPAWN"
 	list.add_child(heading)
+	# The list scrolls: with enough things in it, it is taller than the screen (the six
+	# vehicles of Windows 10 put its last buttons off the bottom).
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	list.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 2
-	list.add_child(grid)
+	scroll.add_child(grid)
 	for def in Mods.menu_entries():
 		var b := Button.new()
 		b.text = str(def.get("name", def["id"]))
@@ -894,6 +900,8 @@ func _build_ui() -> void:
 		var id: String = def["id"]
 		b.pressed.connect(func(): _spawn_from_menu(id))
 		grid.add_child(b)
+	var wants: Vector2 = grid.get_combined_minimum_size()
+	scroll.custom_minimum_size = Vector2(wants.x + 14.0, minf(wants.y, get_viewport().get_visible_rect().size.y * 0.7))
 	spawn_menu.reset_size()
 	spawn_menu.position.y -= spawn_menu.size.y * 0.5
 

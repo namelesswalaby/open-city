@@ -209,6 +209,9 @@ func run(m: Node) -> void:
 		await _wait(0.6)
 		_check("getting out from the seat view leaves the view at your own eyes, on foot", was_in and not me.in_car and me.first_person and me.cam.global_position.distance_to(me.global_position + Vector3.UP * 1.6) < 0.05,
 			[was_in, me.in_car, me.cam.global_position.distance_to(me.global_position + Vector3.UP * 1.6)])
+		# (walaby's playtest, 2026-12-05: "when you exit the car, the players face remains superimposed over the view")
+		_check("out of the car and still in first person, your own body is not drawn over the view", me.first_person and not me.body_mesh.visible, [me.first_person, me.body_mesh.visible])
+		await _shot("play_out_of_car_first_person")
 		_key_tap(KEY_V)
 		await _wait(0.3)
 
@@ -245,6 +248,13 @@ func run(m: Node) -> void:
 	var buttons: Array = main.spawn_menu.find_children("*", "Button", true, false)
 	if not buttons.is_empty():
 		var button: Button = buttons[buttons.size() - 2]
+		# (The list is longer than the screen since the six vehicles of Windows 10: scroll to the button first, as a player would.)
+		var holder: Node = button.get_parent()
+		while holder != null and not holder is ScrollContainer:
+			holder = holder.get_parent()
+		if holder != null:
+			holder.ensure_control_visible(button)
+			await _wait(0.2)
 		var at: Vector2 = button.get_global_rect().get_center()
 		_mouse_move(Vector2.ZERO, at)
 		_mouse_button(MOUSE_BUTTON_LEFT, true, at)

@@ -11,14 +11,35 @@ A line: `- <Mac | PC> · <the job> · <the files or area it will change> · sinc
 ## In hand
 
 - Mac · Claudia's second round, in the voice walaby asked for (2026-12-05 night: the game as her creation, him as producer; "part devlog part behind the scenes doc part gods diary"; "You can work on this while we wait for Claude") · `tools/radio_talk/002_claudia.txt`, `tools/radio_talk/claudia.json`, `mods/base/radio/claudia/`; no game code · since 2026-12-05 22:17
-- PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21
-- PC · six new vehicles, the whole job (walaby's word, 2026-12-05: "tank, helicopter, airliner, jet, dirtbike, motorcycle. do the whole job here"): models, data, and what each needs to work (two wheels, a rotor, tracks, a turret and a cannon) · `art/`, `mods/base/vehicles/`, `mods/base/figures/`, `mods/base/models/`, `mods/base/sounds/`, `core/vehicle.gd`; small parts of `core/combat.gd` (a shell), `core/player.gd` (sitting on a bike, aiming a turret) and `core/main.gd` (checks, a tool switch); a tool of its own in `tools/`. Not the Mac's files above; if a control is needed in `core/controls.gd` it is asked for first · since 2026-12-05 20:41
-- PC · in first person, the player's own face stays over the view after getting out of a car (walaby's playtest, 2026-12-05; his word to do it here) · `core/player.gd`, only the part that shows and hides the player's own body · since 2026-12-05 19:56
+- PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21 Claudia's finding on falling through the ground (2026-12-05 21:42) is taken into it: the new map counts physics bodies a block and builds a block's buildings as one body, not one each.
 
 ## Asked of the other machine
 
 Something a job needs from the other machine's lane. The machine that owns the lane
 takes it from here (with a claim of its own) or says why not.
+
+- For Claudia, from walaby on the PC, 2026-12-05 late evening (his words are in the
+  DEVLOG's direction note of that time; "you can put it in instructions for her to
+  pick up"):
+  - **A volume mixer tab in the options**: a slider each for engines, sirens, horns,
+    tyres and crashes, gunfire, explosions, voices, footsteps and city air, radio
+    music, and the radio hosts, under a master; each kind on an audio bus of its own
+    (today there are "Cars" and "Effects"), saved with the other settings, and a check
+    that no sound plays outside them.
+  - **Fists and hands become one melee choice.**
+  - **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
+    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade
+    at the feet leaves chunks and paste. (How the wounds and the pieces look is the
+    PC's: ask for models or effects here.)
+  - **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
+    (so it becomes screens of nine, by kind). Tonight the PC only made the present
+    list scroll (`core/main.gd`, Windows 10), because six more vehicles had pushed its
+    last buttons off the screen.
+  - **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
+    in a window on 975df4b): "a punch is a swing, not a jump" and "two fists low in the
+    view".
+  - `core/vehicle.gd` and `core/player.gd` are free again (the vehicles job is done):
+    passengers can go ahead on the Mac if walaby gives it there.
 
 - For the Mac, from walaby's playtest on the PC, 2026-12-05 evening (his words):
   - **A handbrake**: "we need a handbrake for drifting."

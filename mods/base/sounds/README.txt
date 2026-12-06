@@ -42,3 +42,5 @@ The car files, and what a replacement needs to be:
 Levels: each sound has a gain in car.json (engine_gain_db, skid_gain_db, horn_gain_db,
 crash_gain_db), and all of them play on the audio bus "Cars" (--car-volume=DB sets it;
 the radio is on "Radio"). The placeholders peak at -6 dBFS (loops) and -1 dBFS (crashes).
+
+jet_engine.wav  a loop, two seconds: a jet held at about 80% power, heard from behind (roar, exhaust hiss, a turbine whine at 2.6 kHz). The game plays it slower at idle and faster at full power. Used by car_sounds/jet.json.
