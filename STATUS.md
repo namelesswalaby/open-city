@@ -1,4 +1,4 @@
-Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:16 by `tools/manage.py` from `origin/main` (0f464f9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,10 +8,11 @@ Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the 
 
 ### Can you play on the PC now?
 
-- **No**: PC is running Vera on item 29, Check Windows 61 (2026-12-06 15: 09): how the wounds and the (Vera starts the game to check) (since 15:11)
+- **Maybe**: PC runs Bea on item 31, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 30, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- Iteration 178: Single player, the first button on the title screen: a game with no network and no port, so nothing on the computer can stop it starting.
 - **You can always start**: Single player, with no network port (the Mac's item 44, in hand); a test never takes the game's port again, and the updater names and mends the file it could not write (the PC's item 30, in hand).
 - **Junctions drawn as one piece**, one owner for each piece of ground, no two sidewalks fighting (the Mac's 33, in hand, then 34).
 - **No falling through the ground**: fewer solid bodies a block (the Mac's 25, in hand).
@@ -36,6 +37,7 @@ Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the 
 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
+- **Does single player stop the world while the menu is open?**. Default: no pause for now, the same as multiplayer, until you say.
 - **The city is kept on each player's machine**. Default: yes, with the cap as a number in data.
 - **The ring's size, and how much of it is raised**. Default: the hugging line, and the levels as designed, judged in pictures when the ring is remade.
 - **The city's names**. Default: the names stay until you change them; each is one line of data.
@@ -43,8 +45,7 @@ Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the 
 - **Skateboarding: three things that are yours to say**. Default: all three as designed, until you have ridden it.
 - **What you don't like about the remaster**. Default: the study finds what it can in your recordings, and the list stays open.
 - **Clear air from the air**. Default: yes, made on the PC after the far view has the roads, and judged by you there.
-- **How high the launcher lobs**. Default: 15.
-- And 46 older ones in the DEVLOG.
+- And 47 older ones in the DEVLOG.
 
 ## Who is doing what
 
@@ -52,9 +53,9 @@ Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the 
 - **Mac 2** · Bea · fewer solid bodies a block (static solid things merged per block) · since 14:49
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
 - **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
-- **Mac 5** · Bea · single player (the offline peer, `--solo`, a title button) · since 15:05
+- **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · since 15:07
-- **PC** · Vera · Check Windows 61 (2026-12-06 15: 09): how the wounds and the · since 15:11
+- **PC** · Bea · the main menu dressed like a late-nineties desktop (a Theme from a data file) · since 15:15
 - **PC 2** · Bea · walaby cannot play ("1 of 97 files could not be written", the host's port) · since 15:09
 
 **Next for the Mac:** [vera] Check Iteration 177 (2026-12-06 15: 03): the loader measures its own supp · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
@@ -76,12 +77,13 @@ Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the 
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
 - Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a  · since 14:46
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per bl · since 14:49
-- Mac 5 · item 44: single player (the offline peer, `--solo`, a title button) · since 15:05
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from wa · since 15:07
+- PC · item 31: the main menu dressed like a late-nineties desktop (a Theme f · since 15:17
 - PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the · since 15:11
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:14 · Iteration 178 (2026-12-06 15:13): single player: play alone, with no network and no port · the Mac (builder)
 - 15:10 · Windows 61 (2026-12-06 15:09): how the wounds and the pieces look: holes, a torso laid ope · the PC (builder) · Vera: PASS
 - 15:08 · Windows 60 (2026-12-06 15:08): the sweep's line on sweep/pc with no mark in front · the PC (builder, the sweep covers it)
 - 15:07 · Windows 59 (2026-12-06 15:07): the sweep's pictures at one size · the PC (builder, the sweep covers it)
@@ -237,20 +239,20 @@ Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $187.00
+- Bea (opus, mac): $189.23
 - Bea (opus, pc): $110.27
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $27.98
-- In all: $372.27, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $374.50, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 31.9% used (last reading 2026-12-06 15:06); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 20.8% ($372.27); rate 0.062% a dollar, measured from 85 readings.
+- Weekly, all models: about 35.0% used (last reading 2026-12-06 15:15); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 23.9% ($374.50); rate 0.062% a dollar, measured from 86 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:06", "rate": 0.0619, "share": 11.34, "source": "measured from 85 readings", "spent": 20.79, "usd_today": 372.27, "week": 31.86}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:15", "rate": 0.0619, "share": 11.34, "source": "measured from 86 readings", "spent": 23.93, "usd_today": 374.5, "week": 35.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
