@@ -16,7 +16,7 @@ const NORTH := -104
 const EAST := 99
 const SOUTH := 103
 const TOWN := ["HHSSHH", "HPSSOH", "SSCKSS", "SSEASS", "HOSSPH", "HHSSHH"]      # in the base map's own legend
-const VERDICTS := 14
+const VERDICTS := 15
 const ROUGH := 2.5     # how far open country rolls from the map's own heights (its "rough")
 const BUILT_REACH := 700.0   # ground is built and solid to 800 m; the rays stay well inside that
 
@@ -214,6 +214,38 @@ func run(m: Node) -> void:
 	looked = int(city.stats.get("looked_at", 0))
 	_verdict("the round", looked < 1200 and each < 4000.0,
 		"refresh() looks at %d of the map's %d squares and takes %.0f millionths of a second (two places a player's reach apart)" % [looked, squares, each])
+	# 7b. ...and the squares it leaves out (since item 50 it looks at each disc row by row, not
+	# at the whole box round it) are ones it has nothing to do on: none built, none within
+	# SHELL_KEEP of a disc, none near enough an anchor to be built at once.
+	city.keep_look = true
+	city.refresh(false, false)
+	city.keep_look = false
+	var list: Array = city._anchor_list()
+	var discs: Array = city._shells(list)
+	var anchors: Array = list.map(func(a): return a[0])
+	var boxed := 0
+	var missed: Array = []
+	var box_seen := {}
+	for s: Array in discs:
+		var mid: Vector2i = city.cell_of(s[0])
+		var r := int(ceil((float(s[1]) + city.SHELL_KEEP) / city.cell_size)) + 2
+		for j in range(mid.y - r, mid.y + r + 1):
+			for i in range(mid.x - r, mid.x + r + 1):
+				var k := Vector2i(i, j)
+				if box_seen.has(k) or not city.in_map(k):
+					continue
+				box_seen[k] = true
+				boxed += 1
+				if city.last_look.has(k):
+					continue
+				var needed: bool = city._up.has(k) or city._distance_to_cell(k, anchors) <= maxf(city.LIVE_WITHIN, city.RIDING_NEEDS)
+				for d: Array in discs:
+					needed = needed or city._cell_gap(k, d[0]) - float(d[1]) <= city.SHELL_KEEP
+				if needed:
+					missed.append(k)
+	_verdict("the round's squares", missed.is_empty() and city.last_look.size() > 0 and city.last_look.size() < boxed,
+		"of the %d squares in the boxes round the discs it looked at %d; %d it needed were left out%s" % [
+			boxed, city.last_look.size(), missed.size(), (" (the first %s)" % missed[0]) if not missed.is_empty() else ""])
 
 	# 8. Three more players far apart: the ground of all of them, well inside what the engine holds.
 	city.extra_anchors.append(Vector3(-6000.0, 0.0, -5000.0))

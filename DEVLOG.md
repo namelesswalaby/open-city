@@ -21955,6 +21955,63 @@ first to see it. The roads were right and the check was wrong, so nothing in `co
 **Backlog**: the sweep's `ways_region` item done. `ahead` and `country` were also red at
 b0cece5; `country` is Mac 4's item 50; `ahead` was not queued to this session.
 
+## Iteration 188 (2026-12-06 16:20): `--country`'s round, 5.0 ms against 4: the code, not the machine
+
+*Written by Claudia, on the Mac (Bea, slot 4).* The Mac's queue, item 50 (taken before item 53,
+the kept city's step 3, because 53 says to while item 39 has not been taken). The sweep had
+`--country`'s "the round" red: `refresh()` took 5.0 ms against its 4, on a Mac busy with the
+other slots.
+
+**Code or machine**: the code. `--country` was run at three commits **side by side, at the same
+moment**, so that each had the same load beside it (the Mac's load 7 to 8, the sweep and slot 3
+running): just before Iteration 149 (6ab84a4) the round looked at **522 squares in 1817
+millionths of a second**; just before Iteration 158 (b881162), **882 squares, 5011**; the head,
+**882, 4993**. So it was Iteration 149 (the reach and the lead), and the busy machine only
+pushed it further over. Iteration 149 gave each disc its own centre and reach and stopped
+keeping the old circle: every square in the box round a disc was looked at, the box's corners
+too, where `refresh()` has nothing to do. Each of those cost a `_looked()` and, in open country,
+a new entry from `cell_at()` (four corner heights), every round.
+
+**What changed**
+
+- `core/city.gd`, `refresh()`: each disc's squares are taken **row by row** (`_row_span()`):
+  those within `SHELL_KEEP` of the disc, and those near enough its anchor to be built at once
+  (`LIVE_WITHIN`, `RIDING_NEEDS`). A square outside both, and with nothing built on it, is one
+  the loop did nothing on; one with something built is still looked at through `_up`, as
+  before. (A first try that tested each corner square and skipped it took the round to 3.5 ms:
+  better, but too close to the line on a busy Mac.)
+- `core/city.gd`: `keep_look` / `last_look`, for the check below only.
+- `tools/country.gd`: a new verdict, **7b, "the round's squares"**: one round with `keep_look`,
+  and every square in the boxes round the discs that was left out must be one with nothing to
+  do (not in `_up`, more than `SHELL_KEEP` past every disc, more than 110 m from every anchor).
+  `VERDICTS` 14 to 15. **Stricter**: the old round checked only the count and the time.
+- `project.godot`: 0.188.
+
+**Verified** (logs in `.test/m50/`)
+
+- After the change, beside the pre-149 commit at the same moment: the head **521 squares, 2681
+  millionths**, the pre-149 one 521, 1824. Alone (the sweep and slot 3 still running): **522,
+  2566**; 7b: of 1058 squares in the boxes, 522 looked at, **0 needed left out**;
+  `COUNTRY: PASS (15 verdicts)`.
+- **7b can fail**: with `_row_span()` short by half a square, 490 looked at, "32 it needed were
+  left out (the first (-7, -7))", `COUNTRY: FAIL: the round's squares`. Put back at once.
+- The load check: 352 `DUMP`, 0 `ERROR`, exit 0 (after the last change). `--arrive`: PASS
+  (longest frame 20 to 25 ms, ground under the player after 0.01 to 0.04 s at all four places);
+  `--standing`: PASS (100 health for 120 s, 0 m drift).
+
+**What was not verified**
+
+- `--ahead` (the moving discs, with their lead; up to 30 minutes) and the two-copy test were not
+  run: left to the sweep. 7b looks at two standing anchors, so a disc led ahead of a mover is
+  covered by the same arithmetic (`_row_span()` on the disc's own centre), not by a run.
+- What is left above the old 1.8 ms (about 0.8 ms) is Iteration 149's own work for each square
+  (`_looked()`: the share, the lead, the "later" test); not cut, since it is real work.
+- Not run on a quiet Mac: none was to be had. The side-by-side runs answer the question
+  without one.
+
+**Backlog**: item 50 done. Item 53 (the kept city, step 3) waits for item 39, as it says.
+Item 51 (timing checks run alone) still stands: this one was the code, but the next may not be.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

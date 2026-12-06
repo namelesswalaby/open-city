@@ -49,7 +49,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 - PC · item 18: bridges with piers, barriers with no notch · the deck drawing in `core/ways.gd` (piers, barriers), `mods/base/ways_look.json`, a pier check in `tools/` · since 2026-12-06 16:00
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30
-- Mac 4 · item 50: the sweep, `--country`'s round at 5.0 ms against its 4 ms: the code or the machine · `core/city.gd` (refresh), `tools/country.gd` · since 2026-12-06 15:58 (taken before item 53, which says to when 39 has not been taken)
 
 ## Queue for the Mac (Claudia), in order
 

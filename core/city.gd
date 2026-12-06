@@ -227,6 +227,8 @@ var _missing := 0                # how many cells at the head of _to_build are c
 ## as if a player stood there. Empty it again when you are done; each place costs what a
 ## player standing there costs.
 var extra_anchors: Array = []
+var keep_look := false           # tools/country.gd: refresh() keeps the squares it looked at in last_look, to check none it needed was missed
+var last_look: Dictionary = {}   # Vector2i -> true (only with keep_look)
 var _worked_frame := -1
 var _rest_until := 0             # no block work before this frame
 var stream := STREAM.duplicate() # STREAM with the map's "stream" over it (setup)
@@ -1719,11 +1721,25 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 	# forty thousand squares, nearly all of them open country with no entry at all.
 	var look: Array = []             # [cell, distance to the nearest anchor, share of its reach (0 at the centre, 1 at the edge), metres past the reach of every disc]
 	var seen: Dictionary = {}
-	for s: Array in shells:
-		var mid := cell_of(s[0])
-		var reach := int(ceil((float(s[1]) + SHELL_KEEP) / cell_size)) + 1
+	# Each disc's squares row by row: those within SHELL_KEEP of the disc, and those near
+	# enough its anchor to be built at once (LIVE_WITHIN, RIDING_NEEDS). The corners of the
+	# box round a disc are neither, and refresh() does nothing there; looking at them made an
+	# open-country entry for each, every round, and cost the round 5.0 ms against 1.8
+	# (Iteration 149 dropped the old circle; item 50). What is built out there is in _up.
+	var at_once_within := maxf(LIVE_WITHIN, RIDING_NEEDS)
+	for n in shells.size():
+		var s: Array = shells[n]
+		var c: Vector3 = s[0]
+		var a: Vector3 = list[n][0]          # (one disc for each anchor, in the same order)
+		var far := float(s[1]) + SHELL_KEEP
+		var mid := cell_of(c)
+		var reach := int(ceil(far / cell_size)) + 1
 		for j in range(maxi(mid.y - reach, lo.y), mini(mid.y + reach, hi.y) + 1):
-			for i in range(maxi(mid.x - reach, lo.x), mini(mid.x + reach, hi.x) + 1):
+			var span := _row_span(j, c, far)
+			var by_anchor := _row_span(j, a, at_once_within)
+			if by_anchor.x <= by_anchor.y:
+				span = by_anchor if span.x > span.y else Vector2i(mini(span.x, by_anchor.x), maxi(span.y, by_anchor.y))
+			for i in range(maxi(span.x, lo.x), mini(span.y, hi.x) + 1):
 				var k := Vector2i(i, j)
 				if seen.has(k):
 					continue
@@ -1733,6 +1749,10 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 	for k: Vector2i in _up:
 		if not seen.has(k):
 			look.append(_looked(k, anchors, shells))
+	if keep_look:
+		last_look = {}
+		for at: Array in look:
+			last_look[at[0]] = true
 	for at in look:
 		var k: Vector2i = at[0]
 		var d: float = at[1]
@@ -1813,6 +1833,17 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 		for k: Vector2i in gone:
 			_open.erase(k)
 		stats["country_dropped"] = int(stats.get("country_dropped", 0)) + gone.size()
+
+
+## [first, last] of the squares in row j that come within `r` of `at` (as _cell_gap measures,
+## with a centimetre to spare); first > last when none does.
+func _row_span(j: int, at: Vector3, r: float) -> Vector2i:
+	var half := cell_size * 0.5
+	var dz := maxf(absf(at.z - j * cell_size) - half, 0.0)
+	if dz > r + 0.01:
+		return Vector2i(1, 0)
+	var w := sqrt(maxf(r * r - dz * dz, 0.0)) + 0.01 + half
+	return Vector2i(ceili((at.x - w) / cell_size), floori((at.x + w) / cell_size))
 
 
 ## [cell, distance to the nearest anchor, share of the reach of the disc it is deepest in
