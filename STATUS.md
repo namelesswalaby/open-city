@@ -1,4 +1,4 @@
-Written 2026-12-06 17:03 by `tools/manage.py` from `origin/main` (7b96371), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:04 by `tools/manage.py` from `origin/main` (ce4a3a7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 17:03 by `tools/manage.py` from `origin/main` (7b96371), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 34, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 17, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -54,13 +54,13 @@ Written 2026-12-06 17:03 by `tools/manage.py` from `origin/main` (7b96371), the 
 - **Mac 3** · Bea · no grass through a deck's end · since 16:57
 - **Mac 4** · Bea · the kept city, step 3: the square-building functions out of `core/city.gd` into `core/square.gd` · since 16:53
 - **Mac 5** · Bea · traffic goes round a wreck · since 16:29
-- **Mac 6** · Bea · Count what gore, wrecks and a full street of traffic add to the solid bodies (the · since 17:03
-- **PC** · Vera · Check Windows 70 (2026-12-06 16: 53): the mill village, step · since 16:58
+- **Mac 6** · Bea · count what gore, wrecks and a full street of traffic add to the solid bodies · since 17:03
+- **PC** · Vera · Check Windows 66 (2026-12-06 15: 58): the city's story, step · since 17:04
 - **PC 2** · Bea · item 35, the mill village step 2: the village, mill, dam, falls and bridge set on the Wend ... · since 16:54
 
-**Next for the Mac:** [bea] (slot 6) Count what gore, wrecks and a full street of traffic add to the s · [vera] Check Iteration 192 (2026-12-06 16: 54): a deck on a corner keeps its hei · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
+**Next for the Mac:** [bea] (alongside) The manager measures its own process, and lints the queue (wal · [vera] Check Iteration 192 (2026-12-06 16: 54): a deck on a corner keeps its hei · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
 
-**Next for the PC:** [vera] Check Windows 70 (2026-12-06 16: 53): the mill village, step 1: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again 
+**Next for the PC:** [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 **The sweep:** at Iteration 189 (a61179f), 68 of 70 passing, 26 min; also red: `ahead`, `twocopy`; flaky (failed once, passed again): `arrive`, `blood`; now sweeping 35a30f5.
 
@@ -79,11 +79,12 @@ Written 2026-12-06 17:03 by `tools/manage.py` from `origin/main` (7b96371), the 
 - Mac 5 · item 55: traffic goes round a wreck · since 16:29
 - Mac 3 · item 28: no grass through a deck's end · since 16:57
 - PC 2 · item 35, the mill village step 2: the village, mill, dam, falls and br · since 16:57
+- Mac 6 · item 56: count what gore, wrecks and a full street of traffic add to t · since 17:03
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 16:56 · Iteration 192 (2026-12-06 16:54): a deck on a corner keeps its height · the Mac (builder)
-- 16:53 · Windows 70 (2026-12-06 16:53): the mill village, step 1: the falls over the dam, the water · the PC (builder)
+- 16:53 · Windows 70 (2026-12-06 16:53): the mill village, step 1: the falls over the dam, the water · the PC (builder) · Vera: PASS
 - 16:52 · Iteration 191 (2026-12-06 16:51): the roundabout's square built in pieces · the Mac (builder) · Vera: PASS
 - 16:41 · Windows 69 (2026-12-06 16:41): the city's story, step 3: the looks (setts, slabs, verges,  · the PC (builder) · Vera: PASS
 - 16:34 · Iteration 190 (2026-12-06 16:32): the sweep runs its timing checks alone · the Mac (builder, the sweep covers it)
