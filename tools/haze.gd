@@ -1,0 +1,182 @@
+extends Node
+## Check: haze by height (Ada's design, iteration 135, Part 1, 4; core/haze.gd).
+##     -- --host --haze --map=base:region            (no window; under a minute)
+##     ... --haze-break=flat    the haze kept as on the ground at every height: must FAIL
+##     ... --haze-break=sea     the eye's height read from sea level, not the ground: must FAIL
+## A camera of the check's own is made the current one and set at heights above the ground
+## at a place on the map; after two drawn frames the Environment's haze is read, as the game
+## left it (the live path: core/haze.gd's _process reads the viewport's camera).
+##   1. ground: 2 m and 30 m up, the haze ends at R - 5 and hides THICK at its thickest;
+##   2. air: 300 m up it ends at FAR x R (or short of the camera's clip) and hides THIN_AIR;
+##   3. between: 120 m up both are strictly between, and from 0 to 300 m in 20 m steps the
+##      end never comes in and the thickest never thickens;
+##   4. from the ground, not the sea: over the highest ground found, 20 m above it, the
+##      haze is the ground's (needs ground over 60 m, so that read from the sea the eye
+##      would be past LOW; said if there is none);
+##   5. the rule: at a view distance of 400 m the haze begins at 100 m, ends at 395 m on the
+##      ground and 1200 m in the air;
+##   6. the player's own camera reaches past the haze's end in the air at the default view
+##      (in a window only: without one a player has no camera).
+##     ... --haze-shots   (in a window) then, as the design asks to judge it: the eye at 300 m
+##      over the ring at 130 m/s, the city's anchor under it, a picture each second for
+##      SHOT_SECS s, into .test/haze_shots/ ("after_NN.png"; "before_NN.png" with
+##      --haze-break=flat, the haze as it was). Never committed: they are for looking at.
+## Ends with HAZE: PASS or HAZE: FAIL.
+
+const Haze := preload("res://core/haze.gd")
+
+const SHOT_FROM := Vector3(3560.0, 300.0, -700.0)   # over the ring's east side, flying north along it
+const SHOT_SPEED := 130.0      # m/s: the jet's
+const SHOT_SECS := 10
+const NEAR := 0.5              # metres: how close an end must be to the one expected
+const NEAR_THICK := 0.005
+
+var main: Node
+var haze: Node
+var cam: Camera3D
+var failed: Array = []
+var said := 0
+
+
+func run(m: Node) -> void:
+	main = m
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	haze = main.haze
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:view_distance", 800.0)
+	var broken := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--haze-break="):
+			broken = arg.get_slice("=", 1)
+	if broken == "flat":
+		haze.far = 1.0
+		haze.thin_air = Haze.THICK
+	elif broken == "sea":
+		haze.city = null
+	var player_cam: Camera3D = main.local_player().cam
+	cam = Camera3D.new()
+	cam.far = player_cam.far if player_cam else 2500.0
+	main.add_child(cam)
+	cam.make_current()
+	var city: Node = main.city
+	var spot := Vector2(main.local_player().global_position.x, main.local_player().global_position.z)
+	var r := 800.0
+	var air_end := minf(r * Haze.FAR, cam.far - Haze.CLIP_ROOM)
+	print("HAZE: map %s, view %.0f m, camera clip %.0f m, low %.0f high %.0f far %.1f thin air %.2f, at (%.0f, %.0f), ground %.1f m" % [main.map_id, r, cam.far, haze.low, haze.high, haze.far, haze.thin_air, spot.x, spot.y, city.height(spot.x, spot.y)])
+
+	# 1. On the ground.
+	for up in [2.0, 30.0]:
+		var got: Array = await _at(spot, up)
+		_verdict("ground %.0f m" % up, absf(got[0] - (r - 5.0)) < NEAR and absf(got[1] - Haze.THICK) < NEAR_THICK,
+				"ends at %.1f m (want %.1f), thickest %.3f (want %.2f)" % [got[0], r - 5.0, got[1], Haze.THICK])
+	# 2. In the air.
+	var high: Array = await _at(spot, 300.0)
+	_verdict("air 300 m", absf(high[0] - air_end) < NEAR and absf(high[1] - Haze.THIN_AIR) < NEAR_THICK,
+			"ends at %.1f m (want %.1f), thickest %.3f (want %.2f)" % [high[0], air_end, high[1], Haze.THIN_AIR])
+	# 3. Between, and never the wrong way.
+	var mid: Array = await _at(spot, 120.0)
+	_verdict("between 120 m", mid[0] > r - 5.0 + 1.0 and mid[0] < air_end - 1.0 and mid[1] < Haze.THICK - 0.01 and mid[1] > Haze.THIN_AIR + 0.01,
+			"ends at %.1f m, thickest %.3f" % [mid[0], mid[1]])
+	var last_end := -INF
+	var last_thick := INF
+	var wrong := []
+	var line := []
+	for i in 16:
+		var got: Array = await _at(spot, i * 20.0)
+		line.append("%d:%.0f/%.2f" % [i * 20, got[0], got[1]])
+		if got[0] < last_end - 0.01 or got[1] > last_thick + 0.0001:
+			wrong.append(i * 20)
+		last_end = got[0]
+		last_thick = got[1]
+	_verdict("steady with height", wrong.is_empty(), "end/thickest by metres up: %s%s" % [" ".join(line), "" if wrong.is_empty() else "; wrong way at %s" % str(wrong)])
+	# 4. From the ground, not the sea.
+	var top := spot
+	var top_h: float = city.height(spot.x, spot.y)
+	for gx in range(-40, 41):
+		for gz in range(-40, 41):
+			var p := Vector2(gx * 150.0, gz * 150.0)
+			var h: float = city.height(p.x, p.y)
+			if h > top_h:
+				top_h = h
+				top = p
+	if top_h < 60.0:
+		_verdict("from the ground", true, "no ground over 60 m found (highest %.1f m at (%.0f, %.0f)): not looked at" % [top_h, top.x, top.y])
+	else:
+		var hill: Array = await _at(top, 20.0)
+		_verdict("from the ground", absf(hill[0] - (r - 5.0)) < NEAR and absf(hill[1] - Haze.THICK) < NEAR_THICK,
+				"20 m above ground %.1f m high at (%.0f, %.0f): ends at %.1f m (want %.1f), thickest %.3f" % [top_h, top.x, top.y, hill[0], r - 5.0, hill[1]])
+	# 5. The view distance rule.
+	Rules.set_value("base:view_distance", 400.0)
+	var low4: Array = await _at(spot, 2.0)
+	var high4: Array = await _at(spot, 300.0)
+	var begin: float = main.env.fog_depth_begin
+	_verdict("view 400 m", absf(begin - 100.0) < NEAR and absf(low4[0] - 395.0) < NEAR and absf(high4[0] - 1200.0) < NEAR,
+			"begins at %.1f m (want 100), ends at %.1f m on the ground (want 395) and %.1f m in the air (want 1200)" % [begin, low4[0], high4[0]])
+	Rules.set_value("base:view_distance", 800.0)
+	# 6. The player's camera reaches past the haze.
+	if player_cam == null:
+		print("HAZE: camera reaches: not looked at (a player has a camera only in a window)")
+	else:
+		_verdict("camera reaches", player_cam.far >= air_end + Haze.CLIP_ROOM - 0.01,
+				"the player's camera clips at %.0f m, the haze ends at %.1f m in the air" % [player_cam.far, air_end])
+
+	if "--haze-shots" in OS.get_cmdline_user_args():
+		await _shots(broken)
+	cam.queue_free()
+	print("HAZE: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
+	get_tree().quit(0 if failed.is_empty() else 1)
+
+
+## The haze's end and thickest with the eye `up` metres above the ground at a place.
+func _at(p: Vector2, up: float) -> Array:
+	cam.global_position = Vector3(p.x, main.city.height(p.x, p.y) + up, p.y)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return [main.env.fog_depth_end, main.env.fog_density]
+
+
+func _verdict(name: String, ok: bool, detail: String) -> void:
+	said += 1
+	print("HAZE %s: %s: %s" % ["ok" if ok else "FAIL", name, detail])
+	if not ok:
+		failed.append(name)
+
+
+## Pictures from the jet's height and speed over the ring, one a second.
+func _shots(broken: String) -> void:
+	var city: Node = main.city
+	var dir := Vector3(0.0, 0.0, 1.0)
+	var at := SHOT_FROM
+	var y: float = city.height(at.x, at.z) + SHOT_FROM.y
+	city.extra_anchors.clear()
+	city.extra_anchors.append(Vector3(at.x, 0.0, at.z))
+	cam.global_position = Vector3(at.x, y, at.z)
+	cam.look_at(cam.global_position + dir * 100.0 + Vector3(0.0, -45.0, 0.0))
+	var began := Time.get_ticks_msec()
+	while (Time.get_ticks_msec() - began) < 40000 and not city._to_build.is_empty():
+		await get_tree().process_frame
+	for i in 30:
+		await get_tree().process_frame
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/haze_shots"))
+	var kind := "before" if broken == "flat" else "after"
+	var t := 0.0
+	var next := 0.0
+	var n := 0
+	while n <= SHOT_SECS:
+		var dt := get_process_delta_time()
+		t += dt
+		at += dir * SHOT_SPEED * dt
+		city.extra_anchors[0] = Vector3(at.x, 0.0, at.z)
+		cam.global_position = Vector3(at.x, y, at.z)
+		if t >= next:
+			await RenderingServer.frame_post_draw
+			var path := "res://.test/haze_shots/%s_%02d.png" % [kind, n]
+			get_viewport().get_texture().get_image().save_png(path)
+			print("HAZE shot: %s at (%.0f, %.0f), %.0f m up, haze ends %.0f m, thickest %.2f, %d squares waiting" % [path, at.x, at.z, haze.lift, main.env.fog_depth_end, main.env.fog_density, city._to_build.size()])
+			n += 1
+			next += 1.0
+		await get_tree().process_frame
+	city.extra_anchors.clear()

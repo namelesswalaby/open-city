@@ -27,6 +27,7 @@ const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
 const HelpView := preload("res://core/help_view.gd")
+const Haze := preload("res://core/haze.gd")
 
 # The map a player starts on (walaby, 2026-12-06: "make the new map the one that loads up").
 # A run with any switch but who to play with (--host, --join=, --name=) is a test or a tool,
@@ -38,6 +39,7 @@ const MAX_ENTITIES := 400
 var map: Dictionary = {}
 var map_id := ""                 # which installed map this run is on (MAP_ID, TEST_MAP_ID or --map=)
 var city: City                   # the grid of blocks; see core/city.gd
+var haze: Haze                   # the haze thins and opens out with the eye's height (core/haze.gd)
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var windows: Windows             # building windows that break; see core/windows.gd
@@ -107,6 +109,8 @@ func _ready() -> void:
 	city.name = "City"
 	add_child(city)
 	city.setup(self, map)
+	haze.city = city
+	haze.use_map(map)
 	_build_ui()
 	combat = Combat.new()
 	combat.name = "Combat"
@@ -330,6 +334,10 @@ func _ready() -> void:
 			var kerb_tool: Node = load("res://tools/kerbs.gd").new()
 			add_child(kerb_tool)
 			kerb_tool.run(self)
+		elif arg == "--haze":            # check: the haze opens out and thins from the air (tools/haze.gd; Ada's Part 1, 4), then quit
+			var haze_tool: Node = load("res://tools/haze.gd").new()
+			add_child(haze_tool)
+			haze_tool.run(self)
 		elif arg == "--farways":         # check: the far view has the ways (tools/far_ways.gd; with --map=base:region; Ada's A6), then quit
 			var far_ways_tool: Node = load("res://tools/far_ways.gd").new()
 			add_child(far_ways_tool)
@@ -798,6 +806,10 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	world.add_child(we)
+	haze = Haze.new()
+	haze.name = "Haze"
+	haze.env = env
+	add_child(haze)
 
 
 ## Every key and pad button, from the mods' controls/ folder (core/controls.gd).
@@ -3670,7 +3682,7 @@ func toast(text: String) -> void:
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
 const HAZE := Color(0.78, 0.76, 0.70)
-const FAR_HAZE := 0.8            # how much the haze hides at its thickest; the rest is the far view showing through
+const FAR_HAZE := 0.8            # how much the haze hides at its thickest on the ground (core/haze.gd thins it in the air); the rest is the far view showing through
 const NIGHT_HAZE := Color(0.035, 0.04, 0.06)
 const DAY_AMBIENT := Color(0.52, 0.56, 0.64)
 const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
@@ -3714,9 +3726,8 @@ func _apply_rule(id: String, value) -> void:
 			var far := maxf(float(value), 160.0)
 			if city:
 				city.set_view_distance(far)
-			if env:
-				env.fog_depth_begin = far * 0.25
-				env.fog_depth_end = far - 5.0
+			if haze:
+				haze.set_view(far)      # its end and thickness then follow the eye's height (core/haze.gd)
 		"base:retro_look", "base:retro_lines", "base:retro_wobble", "base:retro_colors", "base:retro_dither":
 			Look.apply(self, bool(Rules.get_value("base:retro_look", false)), float(Rules.get_value("base:retro_lines", 240)),
 					float(Rules.get_value("base:retro_wobble", 1.0)), float(Rules.get_value("base:retro_colors", 32)),

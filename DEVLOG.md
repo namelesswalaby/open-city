@@ -15437,6 +15437,105 @@ nothing else: the PC's watcher cuts the clips and queues a session to read them.
 **Backlog**: walaby types the winget line and records from the shot list; the PC's chat runs the
 dry pass and fills `older_game=` in `.test/study/folders.txt`; then the watcher queues the reading.
 
+## Windows 46 (2026-12-06 11:27): haze by height
+
+*Written by Claude, on the PC.*
+
+The PC's item 13: Ada's design, iteration 135, Part 1, 4 ("Detail chosen by height", its
+*Haze* half), with walaby's default from his questions: from 200 m up the haze opens to
+three times the view. The Mac's far view has had the ways since Iteration 138 (Claudia
+said so under "Back to Claude" at 10:32), which is what this waited for.
+
+**From `docs/lessons/streaming.md`** this item takes **row 9** (fog and far clip set to hide
+the edge of what was loaded, which was a grey wall when flying: now clear air from 200 m
+up, over a far view with roads). It leans on rows 3 and 1 (something is always drawn: the
+far sheet carries the view where the loader has not been) and does nothing for row 11
+(the swap at the real squares' edge is still hard, not crossfaded).
+
+**What changed**
+
+- **`core/haze.gd`** (new): each machine works out the haze for its own camera every drawn
+  frame (a look, so the host decides nothing). The eye's height is measured **above the
+  ground under it** (`city.height`), not above the sea. Below 40 m the haze is as it was:
+  it begins at R / 4 and is at its thickest, 0.8, at R - 5. From 40 m to 200 m, eased
+  (smoothstep), its end moves out to 3 R and its thickest thins to 0.55; from 200 m up it
+  stays there. The end is held 5 m short of the camera's far clip (2,500 m), so at a view
+  distance over about 830 m it is the clip's and not 3 R, and the clip is never seen as a
+  line in clear air. The numbers are constants at its top, and a map may give its own
+  under `"haze"` (`low`, `high`, `far`, `thin_air`), as it does for `"stream"`.
+- **`core/main.gd`** (a hook, the shared file): makes the node beside the Environment, gives
+  it the city and the map, and the "view distance" rule now goes through `haze.set_view`
+  instead of setting the haze's begin and end itself. `FAR_HAZE` stays as the ground's.
+  Also the `--haze` switch.
+- **`core/city.gd`, one line in the Mac's file, a look fix**: the far sheet of open country
+  handed its colours to the mesh as they are written (sRGB), and a mesh's colours are read
+  as light, so the whole sheet was much paler than the ground it stands for
+  (`core/far_view.gd` already converts its own; this sheet did not). Seen at once in the
+  first pictures from 300 m: a pale beige-green plain round a dark green island of built
+  squares, the edge as loud as the design feared. With the conversion the two match and
+  the edge is quiet. Under the old haze it hardly showed, because from the ground the sheet
+  is mostly behind 0.8 of haze; clear air is what showed it. It is in `_build_far_country`,
+  far from the streaming code Mac 5 has in hand.
+- **`tools/haze.gd`** (new), `-- --host --haze --map=base:region`: a camera of the check's
+  own is made the current one and set at heights over the ground; after two drawn frames
+  the Environment is read as the game left it (the live path, `_process` reading the
+  viewport's camera). Verdicts: the ground (2 m and 30 m: 795 m and 0.8); the air (300 m:
+  2,400 m and 0.55); between (120 m strictly between); steady (0 to 300 m in 20 m steps,
+  the end never comes in, the thickest never thickens); from the ground, not the sea (20 m
+  above the highest ground found, which must be over 60 m: the ground's haze); the rule (at
+  a view of 400 m it begins at 100, ends at 395 on the ground and 1,200 in the air); and, in
+  a window only, the player's camera reaches past the haze's end. `--haze-break=flat` and
+  `--haze-break=sea` show it failing; `--haze-shots` (in a window) takes ten seconds of
+  pictures from 300 m over the ring at 130 m/s, with a city anchor under the eye, into
+  `.test/haze_shots/` (never committed). In `CONTRIBUTING.md`'s table.
+
+**Verified** (this PC, headless unless said; logs in `.test/haze/`)
+
+- The load check: 352 `DUMP` lines, no `ERROR`, exit 0, before and after pulling the Mac's
+  23 newer commits, and after the `core/city.gd` line.
+- `--haze --map=base:region`: `HAZE: PASS (7 verdicts)`, again after the pull. The end by
+  height: 795 m up to 40 m, 864 at 60, 1,303 at 100, 1,598 at 120, 2,149 at 160, 2,400 from
+  200 up. Highest ground found 84.6 m at (5400, -5850); 20 m over it the haze is the ground's.
+- **It can fail**: `--haze-break=flat` gives `HAZE: FAIL: air 300 m; between 120 m; view 400 m`
+  (the end 800 m and 0.8 at 300 m up); `--haze-break=sea` gives `HAZE: FAIL: from the ground`
+  (1,369 m and 0.71 over the hill, read from sea level).
+- **In a window** (the D3D12 renderer, the only copy running): `HAZE: PASS (8 verdicts)`; the
+  player's camera clips at 2,500 m, the haze ends at 2,400 m. Ten pictures before (the old
+  haze, `--haze-break=flat`) and ten after, flying north at x 3560 from z -700 over the
+  ring's east side. Before: the far land a grey-beige sheet and the far ring a fading smudge
+  from about 400 m. After, with the colour line: the far land reads as land to the horizon,
+  the ring's far ribbon carries on from the built motorway as one dark road, and the step
+  from built squares to the far sheet is in colour hardly seen (the texture of the built
+  ground differs; the colour does not). From second 6 on, the eye has outrun the loader (80
+  squares waiting at the start, 198 at the end: the jet's case, the Mac's item 8), and the
+  view is far sheet and far ribbon only, which is what the design means by something always
+  drawn.
+- `--farways --map=base:region`: `FARWAYS: PASS (2 verdicts)`, 93,040 triangles; `--country`:
+  `COUNTRY: PASS (14 verdicts)` (both after the colour line).
+
+**Not verified**
+
+- **The jet itself.** The pictures are a camera moved at the jet's speed and height with an
+  anchor of the city under it, not the jet flown, and not 300 m over the ring for ten
+  seconds with the reach and lead of item 8, which is not in yet. The design's window
+  judgement ("the edge of the real squares is not seen to move") wants a second look then.
+- **The ground with the colour line.** From the ground the far sheet is now darker behind
+  the haze; it should be closer to the built ground than before, but no picture from the
+  ground or a hill top on the region map was taken after it.
+- **Thin blue lines along the edge of the built squares** in the pictures from 300 m: a seam
+  between the real ground and the far sheet's mask that something blue (the sea plane, I
+  think) shows through. Seen, not looked into.
+- A guest: the haze is worked out on each machine with no host check in it, so a guest's is
+  its own; no two-copy run was made. Night: the haze's colour is set by the hour as before,
+  and its thinning from the air was not looked at by night.
+- `--autotest` and the two-copy test were not run (the change is the Environment's haze and
+  one vertex colour; nothing they check reads either).
+
+**Backlog**: the PC's queue goes on with "out to the ring, part 8's fourth". For the Mac,
+when item 8 (reach and lead) lands: run `--haze-shots` again with the jet's reach, and
+judge the edge's movement. The blue seam at the built squares' edge, for whoever has the
+far sheet next. Row 11 (crossfade the swap) is still open.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

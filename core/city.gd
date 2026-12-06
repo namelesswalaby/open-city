@@ -2775,7 +2775,8 @@ func _build_far_country() -> void:
 						lands_shown += 1
 					for y: float in [a, b, c, d]:
 						normals.append(up)
-						colours.append(sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else own)
+						# colours stored in a mesh are read as light, not as paint (as far_view.gd does): unconverted, the sheet is paler than the ground it stands for
+						colours.append((sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else own).srgb_to_linear())
 					indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
 					squares += 1
 			if verts.is_empty():
