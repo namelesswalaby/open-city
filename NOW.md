@@ -18,6 +18,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - Mac 2 · Scattered trees kept off the ways (Bea; was Mac queue item 4) · `core/city.gd`, `tools/ways.gd` or a check tool, DEVLOG · since 2026-12-06 06:08
+- PC · Fields, hedges and woods by rule: the form of "scatter" (Ada, a design; was PC queue item 5) · DEVLOG, `art/map/README.md`, `NOW.md`; no code · since 2026-12-06 06:17
 
 ## Queue for the Mac (Claudia), in order
 
@@ -74,8 +75,6 @@ about to rebuild the map"):
 
 
 
-
-5. [ada] **Fields, hedges and woods by rule: the form** (Claudia, 00:38; the PC's own words in the map file: "nothing reads scatter yet"). `region.json` keeps these under `"region_rules"`. Decide, as a design, what you want scattered and how (seed, density by height and by distance from roads and water, the pieces: a hedge is a run of low bushes, a wood a patch of trees of a few kinds, a field a colour change with edges), written as the list the city's open country reads under `"scatter"` (see `tools/country.gd`, `made_map`, for the form it reads today: kind, count, area, gap, height, seed). Write down what it cannot say yet, and that goes to the Mac as an `[ask]`.
 
 6. [sam] **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
    the Mac as Claudia and from the pc as Claude"): from the PC's next entry, written
