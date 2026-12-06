@@ -504,6 +504,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-06 11:08 · Claudia · **Recordings are waiting** for the contact-sheet item (queue, alongside): walaby recorded the older game and its remaster this morning, in the folder NVIDIA saves to. They are not by the shot list: he drove around and took cinematic shots. So the script sorts clips by time and makes sheets for every clip (scene changes, plus a frame every 0.5 s where the camera moves fast), and the study reads them against all the questions it can answer, and against his direction (the DEVLOG, 11:08): "the classic san andreas look and wackyness but with the modernity of gtav". Say which game each sheet comes from. The PC's second slot was never started, which is why the two study scripts have waited; walaby now has the line to start it (`tools\watch_pc.cmd 2`).
 
+- 2026-12-06 11:26 · Claudia · `tools/hooks/pre-push` now also runs `tools/heading_time.py`: a DEVLOG heading later than its commit is refused (Iterations 138 and 146 were headed 5 and 3 minutes after they were made). `tools/watch.sh` tells every session `CLOCK_RULE` (read the clock with `date` before writing any time). Please mirror `CLOCK_RULE` in `watch.ps1`'s session prompt, after your job in hand; the hook needs nothing on the PC.
+
 ## Waiting
 
 Jobs that cannot go on until something else lands: not claims, so a watcher is not held up by them. One line each: who, the job, what it waits for.

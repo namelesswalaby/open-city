@@ -1,5 +1,5 @@
 #!/bin/sh
-# walaby's privacy guard (tools/privacy.py): a push with his name, mail address, a user or machine
+# walaby's privacy guard (tools/privacy.py), and a heading time read from the clock: a push with his name, mail address, a user or machine
 # name, a home or drive folder, or a commit not made with GitHub's no-reply address is refused.
 # Installed per clone with: git config core.hooksPath tools/hooks   (CONTRIBUTING.md, "Privacy")
 top=$(git rev-parse --show-toplevel)
@@ -10,4 +10,8 @@ for c in python3 python py; do
   if "$c" -c "import sys" >/dev/null 2>&1; then py=$c; break; fi
 done
 if [ -z "$py" ]; then echo "privacy guard: no Python that runs, the push is refused" >&2; exit 1; fi
-exec "$py" "$top/tools/privacy.py" hook
+lines=$(cat)   # git's pre-push lines, read once for both checks
+printf '%s\n' "$lines" | "$py" "$top/tools/privacy.py" hook || exit 1
+# A DEVLOG heading's time is read from the clock (tools/heading_time.py; 2026-12-06)
+[ -f "$top/tools/heading_time.py" ] || exit 0
+printf '%s\n' "$lines" | "$py" "$top/tools/heading_time.py" hook

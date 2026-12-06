@@ -275,6 +275,7 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 - New entries go just above the line `## walaby's direction (2026-12-02, before bed, and while watching)`.
 - The heading carries the date **and the time, read from the clock** when the entry is
   written (`## Iteration N (YYYY-MM-DD HH:MM): title`). Never a made-up time.
+  The push guard refuses a heading later than its commit (`tools/heading_time.py`).
 - The game's version (`config/version` in `project.godot`, shown on the screen) is `0.N`
   for iteration N: set it with the entry. `-- --host --ui` fails if it falls behind.
 - When the owner says something that steers the project, quote it under "walaby's
