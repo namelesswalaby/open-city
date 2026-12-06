@@ -1,4 +1,4 @@
-Written 2026-12-06 14:04 by `tools/manage.py` from `origin/main` (a52f251), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:05 by `tools/manage.py` from `origin/main` (acba5c8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -43,7 +43,7 @@ Written 2026-12-06 14:04 by `tools/manage.py` from `origin/main` (a52f251), the 
 - **Mac 3** · Bea · the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
-- **Mac 6** · Bea · police never turn up in front of a fast player · since 13:52
+- **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 56 (2026-12-06 14: 00): the jet over the ring, · since 14:03
 - **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
 
@@ -59,13 +59,13 @@ Written 2026-12-06 14:04 by `tools/manage.py` from `origin/main` (a52f251), the 
 
 - Mac 5 · item 38: a thing's model read on another thread the first time · since 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · since 13:45
-- Mac 6 · item 29: police never turn up in front of a fast player · since 13:52
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumbl · since 13:59
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:05 · Iteration 169 (2026-12-06 14:04): the police never turn up in front of a fast player · the Mac (builder)
 - 14:01 · Windows 56 (2026-12-06 14:00): the jet over the ring, in a window: the PC's FEED, and wher · the PC (builder)
 - 13:57 · Iteration 168 (2026-12-06 13:56): roads drawn in Godot's editor, a scene of roads · the Mac (builder)
 - 13:53 · Iteration 167 (2026-12-06 13:52): why the lamps lean, a block's things kept off the ways ( · the Mac (builder)
@@ -207,20 +207,20 @@ Written 2026-12-06 14:04 by `tools/manage.py` from `origin/main` (a52f251), the 
 
 - Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $147.71
+- Bea (opus, mac): $149.98
 - Bea (opus, pc): $96.39
 - Dot (sonnet, mac): $1.10
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $18.64
-- In all: $294.66, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $296.93, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 31.0% used (last reading 2026-12-06 14:02); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 19.8% ($294.66); rate 0.060% a dollar, measured from 64 readings.
+- Weekly, all models: about 30.0% used (last reading 2026-12-06 14:05); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 18.8% ($296.93); rate 0.060% a dollar, measured from 65 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:02", "rate": 0.06, "share": 11.33, "source": "measured from 64 readings", "spent": 19.81, "usd_today": 294.66, "week": 31.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:05", "rate": 0.0601, "share": 11.33, "source": "measured from 65 readings", "spent": 18.81, "usd_today": 296.93, "week": 30.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 

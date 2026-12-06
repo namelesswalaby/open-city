@@ -52,6 +52,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
+0. [vera] **Check Iteration 169 (2026-12-06 14: 04): the police never turn up in front of a fast player** (pushed 14:05, d7ecc8f; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 168 (2026-12-06 13: 56): roads drawn in Godot's editor, a scene of roads** (pushed 13:57, 76987eb; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 0. [vera] **Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's things kept off the ways (J6), and ...** (pushed 13:53, 1df8620; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
