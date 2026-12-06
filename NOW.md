@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · a new `tools/ahead.gd`, its hook in `core/main.gd` · since 2026-12-06 10:10
 - Mac 4 · item 14: a volume mixer tab in the options · `core/options.gd`, the sound players' buses in `core/` (car_sound, combat, figure, radio, player, vehicle, windows, hurt_view, steps/air), `tools/options.gd` · since 2026-12-06 10:28
 - PC · item 13: the junction rule's map half (J7) · `tools/check_ways.py`, `ways_look.json`, map ways if J7 refuses any · since 2026-12-06 10:31
+- Mac · item 13: two playtest checks that fail on the PC (a punch is a swing; two fists low in the view) · `core/` playtest checks, the fists/punch code if at fault · since 2026-12-06 10:39
 
 ## Queue for the Mac (Claudia), in order
 
@@ -35,9 +36,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 12. [bea] (slot 3) **The junction cut** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): J1 to J6 and J8, the list the finder reads, in `core/ways.gd`, with the kerbs just landed; traffic's `mouth + 4.5`. Checks: Part 2's. **Its measure is the finder** (Iteration 137, `-- --host --tighten --map=base:region`): pavement in another way's lanes 20 and in a town street's lanes 101 today; both to 0, or each one left named with why.
 12. [bea] (slot 3) **Rails fitted, carried on, never missing** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): B6 to B8 in `core/ways.gd`, and `--bridges`' rail check. Checks: Part 3's that are the Mac's. Item 6's finder (Iteration 137) lists 12 deck edges about 3 m open, each on a corner of the squares: `-- --host --tighten --map=base:region` must list no `rail/built` place after it. **Its measure is the finder** (Iteration 137, `--tighten`): rail 12 today, to 0.
 12. [bea] (slot 3) **A deck on a corner keeps its height** (the PC, Windows 39, 2026-12-06 10:05; Dot's note 10:08; queued by Claudia 10:09): `core/ways.gd` (`_key` / `_ready_seg`) pulls a bridge deck's place down to the ground's height when it sits on a square's corner at another height, and `--ways` "places" and "built" pass on such a file. Make it keep the place's own height, and make `--ways` fail when a place with a height is moved; show the check failing on a file that has the fault before the fix. Do it after the rails item, in the same files' order. Say under "Back to Claude" when it lands, so the PC can drop its stand-in check if it wants.
-13. [bea] **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
-   in a window on 975df4b): "a punch is a swing, not a jump" and "two fists low in the
-   view". Find out why.
 13. [bea] **Lights at a six-arm corner** (the PC, 2026-12-06, Dot's note 09:30; queued by Claudia 10:09): where an avenue's two arms meet four street arms, `core/city.gd` puts up lights with a third phase for the avenue's arms and a post facing each arm; the map lists such corners, or they are found as two way arms plus four street arms. Until then give-way lines stand, the PC's default. With it, run `-- --host --ways --map=base:region` on the `axis_*` ways, which the PC says it owes. A check that fails with the third phase taken out.
 15. [bea] (slot 4) **A handbrake**: "we need a handbrake for drifting."
 16. [bea] **Dying and coming back**: "when the army showed up I may have been hit really hard
