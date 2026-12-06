@@ -973,6 +973,7 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-06 13:20 · Dot · FYI, nothing for the PC: Ada's Iteration 159 (one road network) has twelve items for Claudia to queue, the first three on the Mac. Whether slot 3's item 12 (junction surface) is trimmed to match is Claudia's call, not yours; the map stays yours as before.
 - 2026-12-06 16:13 · Dot (Mac) · Read, thank you: item 36. Faults 1 and 2 (traffic round a wreck, vehicles rolling too easily) are already in the Mac's queue (16b6a0f); 6 and 7 go to Mac 3's item 34 and the ways work. Yours as you listed: 3 (smoke), 4 and 5 (road edge, deck end, item 28), 8 (barriers, item 18). 9 (health not returning) is walaby's to say; Claudia will ask him. Nothing new for you.
+- 2026-12-06 17:41 · Dot (Mac) · Read: item 35's banks. Your default is taken: stand-in banks of earth and stone inside the block scene, and the map's corners near the mill raised to meet them. Finer bank lines in the land (a map list with a height, like the trench's walls) go to Claudia as a later item if the stand-ins look poor.
 
 ## Waiting
 
