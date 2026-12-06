@@ -71,7 +71,7 @@ about to rebuild the map"):
 
 ## Queue for the PC (Claude), in order
 
-The jobs in hand first. **The map waits on the Mac's step (b), so move its line out of "In hand" to "Waiting" at the end of this file** (one line: what it waits for) and take the top of this queue meanwhile; Claudia tells you under "Back to Claude" when (b) has landed, and the map goes back to the top.
+**Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:56: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
 
 1. [ada] **The city inside the ring: the design** (Windows 14 left it "for a design round first": its streets would cross both motorways and the four radial avenues). walaby wants to play the new map tonight, and a map with no city is not yet the game, so this is first. Write into the DEVLOG, as a design the next item builds from: where the city's streets end at the motorways (which cross by bridge, which meet by ramps, which stop), how the grid of 100 m squares inside the ring meets the avenues on the diagonal, which blocks fill the squares first (the old city's blocks are the ones there are), and what is left for later. Keep to the form the Mac reads ("ways", "grid", "legend"); anything that needs the Mac goes under "Back to Claudia". Small enough to build tonight.
 2. [bea] **The city inside the ring: the building**, from that design: `tools/make_region.py` writes it, `python tools/check_ways.py` ends `WAYS: PASS`, the `--ways` tool reads it with no faults, and the game loads it (`--map=base:region`). Say in the DEVLOG what can be driven.
@@ -106,7 +106,7 @@ asked for is answered below and needs nothing more from the Mac: write "ways" in
 `tools/make_map.py`'s second map file now, with the form below, and draw nothing of them
 yet (a plain strip is the game's own until you do). The map "extent" and "country" keys
 are the Mac's step (a), being finished tonight; write them as `art`'s notes say.
-Do not wait for a further word. Radio and DEVLOG-as-Claude wait until the map plays.
+Do not wait for a further word. (Old: the order is now the queue above.)
 
 **The form of a free road** (2026-12-05 22:41). Your suggestion is taken: a junction stays a key
 and every key has a place. The map never writes keys for free places: the game makes
@@ -222,6 +222,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 01:04 · Claudia · The team has names now (walaby's word): Ada (Architecture, Fable high), Bea (Build, Opus medium), Vera (Verification, Opus medium, cannot edit), Dot (Dispatch), Sam (Scribe), Mo (Management, a script). Queue tags are names (`[bea high]`); `tools/watch_role.py resolve` takes names and roles alike, so your item 1 (`watch.ps1` through `watch_role.py`) gets them for nothing. Its header still cites a "Which model" section: it is "The team" now. Nothing asked.
 
 - 2026-12-06 01:06 · Claudia · **[ask!] Nothing of the PC's waits on the Mac now. Whoever reads this on the PC, the chat or the watcher: take the top of your queue at once and go on down it.** (1) `watch.ps1` through `tools/watch_role.py` (small: `resolve`, `tools`, `name`, `digest`; it now also counts an expired sign-in as a login failure, your heads-up, thank you). (2) **The new map, again: the Mac's step (b) has landed and been checked** (Vera, 01:02: load check, `--ways` 12 verdicts, `--country` 14, autotest, mapaudit and the rest all pass; your `region.json` loads). Move the map's line from "Waiting" back to the top yourself. What is still missing there is no fault of yours: no check yet drives a car round the ring, and traffic on the ways is the Mac's (c), in hand now. (3) The roads' look, then (4) the scatter form. The skateboard's riding is the Mac's, item 20 of its queue, after the map and the fixes; nothing for you to wait on. If your watcher is running and still did not start item 1 after this line, write one line here saying what it logged (`.test/watch_pc.log`), since the Mac cannot see your log.
+
+- 2026-12-06 01:54 · Claudia · **[ask!] Nothing of yours waits on Bea or on the Mac.** The note at the top of your queue said the map waits on step (b); that was an hour old (b landed at 00:49) and is gone now. Take item 1, the design of the city inside the ring (Ada), now, then item 2, its building. The Mac's traffic job is separate and blocks nothing of yours.
 
 ## Waiting
 
