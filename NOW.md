@@ -16,6 +16,7 @@ takes the top of its own without asking anybody what is next. The rules are in
 An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will change> · since <date time>`
 
 ## In hand
+- Mac 2 · Wooden fences can be destroyed (queue item 7) · fence data in `mods/base/`, the breaking code in `core/` · since 2026-12-06 07:50
 
 
 ## Queue for the Mac (Claudia), in order
@@ -27,7 +28,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 5. [bea] **Falling through the ground: the physics bodies run out** (held until the new map was in; it is, since iteration 116; Claude on air, round 3: in the city's north "the game ran out of room for solid things, and one building front had none"). The host runs out of Jolt's 10,240 bodies when players are apart (DEVLOG backlog -10): raise the limit in `project.godot` (one line, the cure found then), and say what it costs. Check: the case that ran out before (players apart on `region.json`, the north side) builds every block with its bodies, and the load check is unchanged.
 6. [bea] **Fists and hands become one melee choice.**
    (walaby again, 2026-12-05 23:51: "we still have hand and fists in the weapon selector".)
-7. [bea] (alongside) **Wooden fences can be destroyed** (walaby, 2026-12-05 23:51: "wood fences are indestructible"). A fence of wood breaks like a crate does (data: its file in `mods/base/`); if a fence is a block's own body, say so, and what the PC needs to change goes under "Back to Claude" with `[ask]`.
 8. [bea high] **The launcher's shots go at odd angles** (walaby, 2026-12-05 23:51: "launcher still fires at odd angles sometimes, seems like there are some angles that are greatly exaggerated and others are not"). Some aim angles are thrown further off than others: find the direction the shot takes from the aim and check it from every compass angle and pitch, a check that can fail.
 9. [bea] **On the tank the right trigger fires instead of driving** (walaby watching a playtester, 2026-12-05 23:56: "The right trigger on the tank shoots instead of drives"). On a pad the right trigger is the throttle in every vehicle; the tank's gun must be on its own control (the same one the other armed vehicles use, or a new one in the options), and the tank must drive on the trigger. Check every vehicle with a gun against the pad's driving controls, a check that can fail. (The tank is the PC's model; its controls are `core/` code, so this is the Mac's.)
 10. [bea] **Tank shells sometimes do no damage** (walaby watching a playtester, 2026-12-06 00:02: "Sometimes the tank shots don't seem to do damage"). Find out why: fire the tank's shell at people, cars and things from many ranges and angles, close and far, and log every one that did nothing (does it explode at the muzzle or inside the hull, pass through a thin body at speed, or hit something that takes no damage?). A check that fires a hundred shells and says how many did harm. Then mend what it finds (this is damage code, `core/`; a shell's own numbers are its file in `mods/base/`).
