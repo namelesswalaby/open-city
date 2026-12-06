@@ -1,4 +1,4 @@
-Written 2026-12-06 15:09 by `tools/manage.py` from `origin/main` (669e102), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:10 by `tools/manage.py` from `origin/main` (ad9c44b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 15:09 by `tools/manage.py` from `origin/main` (669e102), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 17, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 26, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 17, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 30, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -48,11 +48,11 @@ Written 2026-12-06 15:09 by `tools/manage.py` from `origin/main` (669e102), the 
 - **Mac 5** · Bea · single player (the offline peer, `--solo`, a title button) · since 15:05
 - **Mac 6** · Bea · the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · since 15:07
 - **PC** · Bea · how the wounds and the pieces look (holes, opened parts, chunks) · since 14:30
-- **PC 2** · Bea · The PC's own sweep: pictures on the GPU and Window · since 14:01
+- **PC 2** · Bea · walaby cannot play ("1 of 97 files could not be written", the host's port) · since 15:09
 
 **Next for the Mac:** [vera] Check Iteration 177 (2026-12-06 15: 03): the loader measures its own supp · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [vera] Check Windows 59 (2026-12-06 15: 07): the sweep's pictures at one size (p · [vera] Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows che · [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s
+**Next for the PC:** [vera] Check Windows 60 (2026-12-06 15: 08): the sweep's line on sweep/pc with n · [vera] Check Windows 59 (2026-12-06 15: 07): the sweep's pictures at one size (p · [vera] Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows che · [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written",
 
 **The sweep:** at Iteration 169 (d7ecc8f), 52 of 61 passing, 15 min; also red: `ahead`, `arrive`, `country`, `options`, `slopes`, `standing`, `traffic`, `twocopy`, `vehicles`; now sweeping eb32d00.
 
@@ -72,6 +72,7 @@ Written 2026-12-06 15:09 by `tools/manage.py` from `origin/main` (669e102), the 
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per bl · since 14:49
 - Mac 5 · item 44: single player (the offline peer, `--solo`, a title button) · since 15:05
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from wa · since 15:07
+- PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the · since 15:11
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
