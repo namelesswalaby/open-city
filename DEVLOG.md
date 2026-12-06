@@ -21068,6 +21068,11 @@ with no shell, in metres; "wanted" is 0.9 x (reach + lead).
   a grist mill that turns, a dam with its waterfall, a covered bridge (the PC's item 35). The kind of
   place, never a copy of a real one.
 
+- 2026-12-06 (15:07 by the clock, when Claudia wrote it down), **the mill modelled on the Mac**: asked
+  whether his reference photographs should be carried to the PC or the mill modelled on the Mac: "Model
+  it on the Mac". A one-off exception to the lanes at his word: the Mac makes the models of the mill,
+  the dam and the covered bridge (its item 52); the PC keeps the water, the creek, the map and the look.
+
 ## Questions for walaby
 - **The city is kept on each player's machine** (Iteration 175, 2026-12-06 14:44; the design is that entry).
   To stop working the city out again on every flight, each machine keeps the squares it has
