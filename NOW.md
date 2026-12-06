@@ -23,6 +23,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 4 · item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) · `DEVLOG.md` only · since 2026-12-06 11:12
 - PC · item 13: haze by height (Ada's Part 1, 4) · the fog/haze in `core/far_view.gd` or `core/main.gd`'s environment, a check in `tools/` · since 2026-12-06 11:13
 - PC 2 · item 13: the study's five-numbers script (kept outside the repository, in `.test/study/`) · `NOW.md`, `DEVLOG.md`, `docs/lessons/study.md` (a line on running it) · since 2026-12-06 11:12
+- Mac 2 · item 17: the spawn menu worked from the number pad · the spawn menu in `core/main.gd`, a check in `core/main.gd` or `tools/` · since 2026-12-06 11:20
 
 ## Queue for the Mac (Claudia), in order
 
