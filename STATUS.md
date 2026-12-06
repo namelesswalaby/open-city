@@ -1,4 +1,4 @@
-Written 2026-12-06 13:38 by `tools/manage.py` from `origin/main` (b84911b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:40 by `tools/manage.py` from `origin/main` (3753a3f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -62,6 +62,7 @@ Written 2026-12-06 13:38 by `tools/manage.py` from `origin/main` (b84911b), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:39 · Iteration 164 (2026-12-06 13:38): Mo's restart ran its old copy, so the page was not commi · the Mac (builder)
 - 13:37 · Iteration 163 (2026-12-06 13:36): the tracker walaby reads: "For you" first, and a page fo · the Mac (builder)
 - 13:33 · Windows 53 (2026-12-06 13:33): the launcher as a zip in the repository, one link to send · the PC (builder)
 - 13:31 · Iteration 162 (2026-12-06 13:29): a square's heights worked out on another thread · the Mac (builder)

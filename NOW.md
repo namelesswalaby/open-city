@@ -48,6 +48,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
+0. [vera] **Check Iteration 164 (2026-12-06 13: 38): Mo's restart ran its old copy, so the page was not committed** (pushed 13:39, 3753a3f; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 163 (2026-12-06 13: 36): the tracker walaby reads: "For you" first, and a page for his ...** (pushed 13:37, 9aaefdf; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 0. [vera] **Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never missing (the bridge rule, B6 to ...** (pushed 13:09, 82cef3b; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
