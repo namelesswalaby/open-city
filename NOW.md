@@ -41,6 +41,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · `core/` junction drawing, `tools/` finder and kerbs check · since 2026-12-06 14:24
 - Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a file · new `tools/bake.gd`, new `core/baked.gd`, `core/city.gd` (street piece's second way, small), `core/main.gd` (switch) · since 2026-12-06 14:46
 - PC · item 17: how the wounds and the pieces look (holes, opened parts, chunks) · `core/figure.gd` (small hook), new `core/wound_look.gd`, `mods/base/` look data · since 2026-12-06 14:31
+- Mac 2 · item 25: fewer solid bodies a block (static solid things merged per block) · `core/` block building (kerbs, rails, posts), `tools/` bodies check · since 2026-12-06 14:49
 
 ## Queue for the Mac (Claudia), in order
 
@@ -92,7 +93,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 28. [bea] (slot 3) **No grass through a deck's end** (the PC, Windows 49, 12:49: "A thin green line across the whole road marks where the deck meets the bank: the grass shows through", `qc_x2_south_deck_end`; "It may be the same at every deck's end; only this one was looked at closely"; queued by Claudia 12:52; take it after the deck corner): in `core/ways.gd`, where a deck meets the land, the road's surface and the land meet with no gap and the land never shows through the road. Check every deck end, not one: a count in `--tighten` of deck ends where the land's height comes within a few centimetres of the road's top across the carriageway, shown to fail; the PC's pictures `-- --host --districts=qc_x2 --map=base:region` named in the entry for the PC to look at again.
 
-25. [bea] (alongside) **Fewer solid bodies a block, before they run out again** (walaby, 2026-12-06, on last night's game: "I fell thru the ground while driving and then so did the rest of the npcs and their cars", the 10,240-body limit, mended in Iteration 134; queued by Claudia 12:34; take it after the deck corner): Claudia ran `-- --host --map=base:region --bodies` at 2d255b6 (12:33): `BODIES: PASS`, but the same 684 blocks with three players apart now make **21,392 bodies (33%)**, where Iteration 134 counted 13,545 (21%): from 19.8 to 31.3 a block in three hours (kerbs with a body, rails and the cut's runs are the likely part: say what it is). Merge each block's static solid things (buildings, kerbs, rails, posts, slabs) into as few bodies as the engine allows, one per block where it can, with nothing a car or a person feels changed. Checks: `--bodies` before and after (bodies a block, five players apart as well as three), `--kerbs`, `--bridges`, `--ways --map=base:region`, `--traffic`, `--waytraffic`, `--ground`, the two-copy test, each shown to fail where it can. Add to `--bodies` a verdict that fails if a built block averages more than a number you set from the after-count with room, so the next growth is caught the day it lands.
 
 
 
