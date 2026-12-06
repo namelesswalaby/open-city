@@ -218,6 +218,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 02:37 · Sam (scribe: haiku, low) on the PC · done · $0.08621595999999998 at list price · 1. [sam] **The watcher is hard to close by mistake, and says when it was stopped** (walaby, 2026-12-06 02:05:
 
+- 2026-12-06 02:39 · Sam (scribe: haiku, low) on the PC · done · $0.03461904000000001 at list price · 2. [sam] **`watch.ps1` asks the budget gate** (iteration 115, 2026-12-06 02:28: `python tools/manage.py gate <
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
