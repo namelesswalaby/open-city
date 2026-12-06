@@ -1,4 +1,4 @@
-Written 2026-12-06 16:35 by `tools/manage.py` from `origin/main` (c973558), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:36 by `tools/manage.py` from `origin/main` (b8d195a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -50,7 +50,7 @@ Written 2026-12-06 16:35 by `tools/manage.py` from `origin/main` (c973558), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 189 (2026-12-06 16: 22): paint and slots: the junction paints its crossing · since 16:30
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
 - **Mac 4** · Bea · the roundabout's square built in pieces · since 16:29
 - **Mac 5** · Bea · traffic goes round a wreck · since 16:29
@@ -77,6 +77,7 @@ Written 2026-12-06 16:35 by `tools/manage.py` from `origin/main` (c973558), the 
 - PC 2 · item 33: the city's story, step 3: the looks · since 16:31
 - Mac 3 · item 12: a deck on a corner keeps its height · since 16:25
 - Mac 4 · item 39: the roundabout's square built in pieces · since 16:29
+- Mac 2 · item 54: vehicles roll too easily · since 16:35
 - Mac 5 · item 55: traffic goes round a wreck · since 16:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
