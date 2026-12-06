@@ -1,34 +1,36 @@
-Written 2026-12-06 10:09 by `tools/manage.py` from `origin/main` (35e9159), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:23 by `tools/manage.py` from `origin/main` (898378b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
-- **Mac 3**: item 12: kerbs a car feels, and a car over the west bridges (since 09:39)
+- **Mac 4**: item 7: the far view gets the ways (Part 1, 1; A6) (since 10:10)
 - **Mac 2**: item 10: tank shells that sometimes do no damage (since 09:44)
-- **PC**: item 13: a second slot on the PC (since 10:08)
+- **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
 - **Mac**: idle, waiting for an item of its own in the queue
-- **Mac 4**: Bea (builder: opus, medium) on 7. [bea] (slot 4) The far view gets the ways (Ada's design, iteration 135, queued by Claudia 2026-12 (since 10:08)
-- **Mac 5**: Bea (builder: opus, medium) on 7. [bea] (slot 5) `--ahead`: the loader measured (Ada's design, iteration 135, queued by Claudia 202 (since 10:08)
-- **PC heartbeat** 10:08: running Bea (builder: opus, medium) on item 13 ([bea] **A second slot on the PC** (walaby, 2026-12-06 09:47: "Make as ) since 10:08
+- **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
+- **PC heartbeat** 10:22: running Bea (builder: opus, medium) on item 13 ([bea] **walaby's privacy guard on the PC** (walaby, 2026-12-06, betwee) since 10:22
 
-**Next for the Mac:** [bea] Tightening the map: a finder for the three faults walaby saw (walaby, 2026 · [bea] (slot 5) `--ahead`: the loader measured (Ada's design, iteration 135, queu · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th
+**Next for the Mac:** [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Two playtest checks fail on the PC without any PC change (`-- --host --pla · [bea] A volume mixer tab in the options (walaby on the PC, 2026-12-05 late eveni
 
-**Next for the PC:** [bea] A second slot on the PC (walaby, 2026-12-06 09:47: "Make as many slots as  · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
+**Next for the PC:** [bea] walaby's privacy guard on the PC (walaby, 2026-12-06, between 10:12 and 10 · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
 ## Needs walaby
 
-- Something private in a push: commit fb4ee15 (STATUS.md as walaby's tracker: right now (each slo), tools/watch_role.py: a drive's folder
-- Something private in a push: commit fb4ee15 (STATUS.md as walaby's tracker: right now (each slo), tools/watch_role.py: a home folder
+- Something private in a push: commit d9b0a7d (walaby's privacy: rules in CLAUDE.md, a push guard), tools/privacy.py: a drive's folder
+- Something private in a push: commit d9b0a7d (walaby's privacy: rules in CLAUDE.md, a push guard), tools/privacy.py: a home folder
 
 ## In hand
 
-- Mac 3 · item 12: kerbs a car feels, and a car over the west bridges · since 09:39
+- Mac 4 · item 7: the far view gets the ways (Part 1, 1; A6) · since 10:10
 - Mac 2 · item 10: tank shells that sometimes do no damage · since 09:44
-- PC · item 13: a second slot on the PC · since 10:08
+- Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:21 · Windows 41 (2026-12-06 10:21): the study of two games: not made from here; the sheet it is · the PC (builder, nothing to test)
+- 10:19 · Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the west bridges · the Mac (builder)
+- 10:13 · Windows 40 (2026-12-06 10:13): a second slot on the PC · the PC (builder)
 - 10:06 · Windows 39 (2026-12-06 10:05): the bridges' heights by the bridge rule, and decks no longe · the PC (architect)
 - 09:43 · Iteration 135 (2026-12-06 09:42): tightening the scale: the design (loading ahead of speed · the Mac (architect)
 - 09:38 · Windows 38 (2026-12-06 09:36): the roads judged in a window; the avenue squares and the ci · the PC (builder)
@@ -119,20 +121,21 @@ Written 2026-12-06 10:09 by `tools/manage.py` from `origin/main` (35e9159), the 
 
 ## Cost today (list price)
 
-- Ada (fable, pc): $14.19
-- Bea (opus, pc): $53.12
+- Ada (fable, pc): $17.73
+- Bea (opus, mac): $10.14
+- Bea (opus, pc): $54.93
 - Dot (sonnet, mac): $0.26
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $1.60
-- In all: $69.31, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $84.81, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 17.0% used (last reading 2026-12-06 10:09); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 17.0% ($69.31); rate 0.298% a dollar, measured from 4 readings.
-- Weekly, Fable: about 3.5% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 3.5% ($14.19); rate 0.250% a dollar, a guess (roles.json).
+- Weekly, all models: about 17.0% used (last reading 2026-12-06 10:23); today's share 11.1% (7.0 days to the reset, 10% kept back), spent 4.2% ($84.81); rate 0.034% a dollar, measured from 6 readings.
+- Weekly, Fable: about 4.4% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 4.4% ($17.73); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:09", "rate": 0.2985, "share": 12.94, "source": "measured from 4 readings", "spent": 17.0, "usd_today": 69.31, "week": 17.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 3.55, "usd_today": 14.19, "week": 3.55}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:23", "rate": 0.0342, "share": 11.09, "source": "measured from 6 readings", "spent": 4.17, "usd_today": 84.81, "week": 17.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -149,6 +152,7 @@ Written 2026-12-06 10:09 by `tools/manage.py` from `origin/main` (35e9159), the 
 - Windows 30 (2026-12-06 07: Windows 14 left it: "a bridge over the river to join the mill town more properly is for a later round".
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
+- Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 
 Claudia queues each one or says why not.
