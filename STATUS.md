@@ -1,4 +1,4 @@
-Written 2026-12-06 15:41 by `tools/manage.py` from `origin/main` (5115941), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:42 by `tools/manage.py` from `origin/main` (1e05dfc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -56,7 +56,7 @@ Written 2026-12-06 15:41 by `tools/manage.py` from `origin/main` (5115941), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 63 (2026-12-06 15: 36): the menus dressed like · since 15:37
-- **PC 2** · Bea · The heartbeat says whether a game window is open, · since 15:31
+- **PC 2** · Bea · The city's story, step 1: the layout · since 15:42
 
 **Next for the Mac:** [vera] Check Iteration 184 (2026-12-06 15: 38): the city's story, step 4: the Ma · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
@@ -246,19 +246,19 @@ Written 2026-12-06 15:41 by `tools/manage.py` from `origin/main` (5115941), the 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
 - Bea (opus, mac): $222.45
-- Bea (opus, pc): $120.68
+- Bea (opus, pc): $123.28
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $30.67
-- In all: $420.81, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $423.41, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 37.0% used (last reading 2026-12-06 15:39); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 25.9% ($420.81); rate 0.061% a dollar, measured from 95 readings.
+- Weekly, all models: about 37.2% used (last reading 2026-12-06 15:39); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 26.0% ($423.41); rate 0.061% a dollar, measured from 95 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:39", "rate": 0.0607, "share": 11.33, "source": "measured from 95 readings", "spent": 25.85, "usd_today": 420.81, "week": 37.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:39", "rate": 0.0607, "share": 11.33, "source": "measured from 95 readings", "spent": 26.01, "usd_today": 423.41, "week": 37.16}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
