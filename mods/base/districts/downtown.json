@@ -1,0 +1,47 @@
+{
+  "_about": "A district: The Plat, the capital drawn on a drained square by the state's surveyors (1831 to 1855); glass towers round the circle came later. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "plat",
+  "year": 1843,
+  "wear": 0.2,
+  "ways": {
+    "street": "street_plat",
+    "main_street": "main_street_plat"
+  },
+  "lamp": {
+    "model": "base:lamp_globe",
+    "every": 25,
+    "sides": 2
+  },
+  "street_things": {
+    "base:bench": 2,
+    "base:post_box": 1
+  },
+  "facades": [
+    "base:stone",
+    "base:render",
+    "base:curtain"
+  ],
+  "colors": {
+    "walls": [
+      "#d8cfb8",
+      "#c2b394",
+      "#a9a69e"
+    ],
+    "roofs": [
+      "#4a4b4f"
+    ]
+  },
+  "floors": [
+    3,
+    20
+  ],
+  "trees": {
+    "street": 0.0,
+    "plots": 0.0,
+    "kind": "plane"
+  },
+  "use": {
+    "homes": 0.2,
+    "jobs": 0.8
+  }
+}

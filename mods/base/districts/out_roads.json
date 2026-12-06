@@ -1,0 +1,44 @@
+{
+  "_about": "A district: The strips past the ring: houses one lot deep along the old roads (1930 to 1986), motels and car dealers on the old highway. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "motorway",
+  "year": 1958,
+  "wear": 0.4,
+  "ways": {},
+  "lamp": {
+    "model": "base:lamp_bracket",
+    "every": 60,
+    "sides": 1
+  },
+  "street_things": {
+    "base:telegraph_pole": 3,
+    "base:sign": 1
+  },
+  "facades": [
+    "base:boards",
+    "base:render",
+    "base:sheet"
+  ],
+  "colors": {
+    "walls": [
+      "#d8cfb8",
+      "#bcc6c0",
+      "#c79a7a"
+    ],
+    "roofs": [
+      "#4b4a48"
+    ]
+  },
+  "floors": [
+    1,
+    2
+  ],
+  "trees": {
+    "street": 0.0,
+    "plots": 0.5,
+    "kind": "hedge"
+  },
+  "use": {
+    "homes": 0.7,
+    "jobs": 0.3
+  }
+}

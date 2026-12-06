@@ -1,5 +1,5 @@
 {
-  "_about": "What a way of each kind wears. corner_radius: how a kerb rounds a junction's corner, 0 (a true corner) until the junction cut draws others (J7). Read by whatever draws ways (city.way_strips); the form is in DEVLOG, Windows 27. Keys starting with _ are notes. A kind not listed here is drawn as the plain strip. piers: what stands under a deck of the kind (core/ways.gd _piers): a bent every 'every' metres along the stretch, a column of 'size' [across, along] at each 'across' (a share of the deck's half width, -1 to 1), under a cap beam 'cap' m deep, on the land or the river's bed and sunk 'sink' into it; none where the deck is less than 'min_height' m up, and a bent moved up to 'shift' of 'every' along to keep its columns 'clear' m out of any road below (none where it cannot be; its cap only where nothing runs under it). Another mod's ways/*.json adds kinds or replaces one whole.",
+  "_about": "What a way of each kind wears. corner_radius: how a kerb rounds a junction's corner, 0 (a true corner) until the junction cut draws others (J7). Read by whatever draws ways (city.way_strips); the form is in DEVLOG, Windows 27. Keys starting with _ are notes. A kind not listed here is drawn as the plain strip. piers: what stands under a deck of the kind (core/ways.gd _piers): a bent every 'every' metres along the stretch, a column of 'size' [across, along] at each 'across' (a share of the deck's half width, -1 to 1), under a cap beam 'cap' m deep, on the land or the river's bed and sunk 'sink' into it; none where the deck is less than 'min_height' m up, and a bent moved up to 'shift' of 'every' along to keep its columns 'clear' m out of any road below (none where it cannot be; its cap only where nothing runs under it). Another mod's ways/*.json adds kinds or replaces one whole. The four fields of Windows 69 (DEVLOG, Windows 57, Part 4 (d); drawn by core/ways.gd with core/ways_pattern.gdshader): surface.pattern and kerb.pavement_pattern, {kind: plain, setts, slabs or blocks; size: metres (a sett's length across the road, a slab's side); strength: 0 to 1}, laid along the way; kerb.profile, square (an upright face), rolled (rising from the road over the kerb's width) or rough (laid in blocks); verge, {width, color}, grass between the kerb and the pavement, taking the pavement's first metres (so a look stays as wide as its kind); rails, {at: [metres across, + right], gauge, width, color}, two steel lines a track let into the road. The street_*, main_street_* and market_street looks are the districts' (mods/base/districts/), each as wide as the street kind.",
 
   "motorway": {
     "surface": { "color": "#38393b", "rough": 0.95, "texture": null },
@@ -126,5 +126,308 @@
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both", "_note": "1.2 m: a deck's rail is 0.9 m or more (the bridge rule, B9); the crash barrier is 0.75 m" }
     ],
     "lamps": []
+  },
+
+  "street_plat": {
+    "_about": "The Plat (downtown, capitol): asphalt, a granite kerb 0.18 high, a flagstone pavement in big slabs. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#3a3a3d", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.18, "width": 0.3, "color": "#8f8e8a", "pavement": 3.7, "pavement_color": "#9a978f", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 1.2, "strength": 0.5}},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037"} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_street_plat": {
+    "_about": "A main road of the squares in this district's look: The Plat (downtown, capitol): asphalt, a granite kerb 0.18 high, a flagstone pavement in big slabs. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#3a3a3d", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.18, "width": 0.3, "color": "#8f8e8a", "pavement": 3.7, "pavement_color": "#9a978f", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 1.2, "strength": 0.5}},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "street_setts": {
+    "_about": "The Yards (industry): setts, a kerb worn to 0.08, a patched pavement of small slabs. (The design's 16 m and no parking strip waits for a look to change a way's width: Iteration 185.) As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#4b4743", "rough": 0.95, "texture": null, "pattern": {"kind": "setts", "size": 0.22, "strength": 0.65}},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.08, "width": 0.3, "color": "#7d786f", "pavement": 3.7, "pavement_color": "#7f7b74", "profile": "rough", "pavement_pattern": {"kind": "slabs", "size": 0.6, "strength": 0.45}},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037", "wear": 0.35} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_street_setts": {
+    "_about": "A main road of the squares in this district's look: The Yards (industry): setts, a kerb worn to 0.08, a patched pavement of small slabs. (The design's 16 m and no parking strip waits for a look to change a way's width: Iteration 185.) As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#4b4743", "rough": 0.95, "texture": null, "pattern": {"kind": "setts", "size": 0.22, "strength": 0.65}},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.08, "width": 0.3, "color": "#7d786f", "pavement": 3.7, "pavement_color": "#7f7b74", "profile": "rough", "pavement_pattern": {"kind": "slabs", "size": 0.6, "strength": 0.45}},
+    "rails": {"at": [-1.75, 1.75], "gauge": 1.435, "width": 0.08, "color": "#6f6e6a", "_note": "a freight line in each lane of the Yards' main street, let into the setts"},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2, "wear": 0.35} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "street_narrow": {
+    "_about": "Eastfield (east_side): asphalt, a stone kerb 0.15, a pavement of slabs. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#3c3b3c", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.15, "width": 0.3, "color": "#8d8a84", "pavement": 3.7, "pavement_color": "#86847f", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 0.9, "strength": 0.25}},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037", "wear": 0.15} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_street_narrow": {
+    "_about": "A main road of the squares in this district's look: Eastfield (east_side): asphalt, a stone kerb 0.15, a pavement of slabs. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#3c3b3c", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.15, "width": 0.3, "color": "#8d8a84", "pavement": 3.7, "pavement_color": "#86847f", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 0.9, "strength": 0.25}},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2, "wear": 0.15} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "street_verge": {
+    "_about": "Northcar and College Hill (north_side, college): concrete road slabs with tar joints every 6 m, a kerb 0.12, a 1.5 m grass verge, then the pavement. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#8f8d86", "rough": 0.95, "texture": null, "pattern": {"kind": "slabs", "size": 6.0, "strength": 0.55}},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.12, "width": 0.3, "color": "#a3a19a", "pavement": 3.7, "pavement_color": "#a09d95", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 0.9, "strength": 0.2}},
+    "verge": {"width": 1.5, "color": "#5f7a3f"},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037"} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_street_verge": {
+    "_about": "A main road of the squares in this district's look: Northcar and College Hill (north_side, college): concrete road slabs with tar joints every 6 m, a kerb 0.12, a 1.5 m grass verge, then the pavement. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#8f8d86", "rough": 0.95, "texture": null, "pattern": {"kind": "slabs", "size": 6.0, "strength": 0.55}},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.12, "width": 0.3, "color": "#a3a19a", "pavement": 3.7, "pavement_color": "#a09d95", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 0.9, "strength": 0.2}},
+    "verge": {"width": 1.5, "color": "#5f7a3f"},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "street_plain": {
+    "_about": "Lowside (south_side): asphalt, no verge, a crumbling kerb 0.10, a plain pavement. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#403f3e", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.1, "width": 0.3, "color": "#8a867d", "pavement": 3.7, "pavement_color": "#7c7a74", "profile": "rough"},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037", "wear": 0.4} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_street_plain": {
+    "_about": "A main road of the squares in this district's look: Lowside (south_side): asphalt, no verge, a crumbling kerb 0.10, a plain pavement. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#403f3e", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.1, "width": 0.3, "color": "#8a867d", "pavement": 3.7, "pavement_color": "#7c7a74", "profile": "rough"},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2, "wear": 0.4} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "street_estate": {
+    "_about": "Wendbank (north_west): wide asphalt, a rolled concrete kerb, pavements of small slabs. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#333436", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.12, "width": 0.3, "color": "#a7a59f", "pavement": 3.7, "pavement_color": "#9b9a95", "profile": "rolled", "pavement_pattern": {"kind": "slabs", "size": 0.6, "strength": 0.3}},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037"} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_street_estate": {
+    "_about": "A main road of the squares in this district's look: Wendbank (north_west): wide asphalt, a rolled concrete kerb, pavements of small slabs. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#333436", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.12, "width": 0.3, "color": "#a7a59f", "pavement": 3.7, "pavement_color": "#9b9a95", "profile": "rolled", "pavement_pattern": {"kind": "slabs", "size": 0.6, "strength": 0.3}},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "street_wide": {
+    "_about": "Lakegate (north_east): dark asphalt, a rolled kerb 0.10, a lawn verge and a plain pavement. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#2f3032", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.1, "width": 0.3, "color": "#aeaca6", "pavement": 3.7, "pavement_color": "#a3a19b", "profile": "rolled"},
+    "verge": {"width": 2.0, "color": "#6b8044"},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037"} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_street_wide": {
+    "_about": "A main road of the squares in this district's look: Lakegate (north_east): dark asphalt, a rolled kerb 0.10, a lawn verge and a plain pavement. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#2f3032", "rough": 0.95, "texture": null},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.1, "width": 0.3, "color": "#aeaca6", "pavement": 3.7, "pavement_color": "#a3a19b", "profile": "rolled"},
+    "verge": {"width": 2.0, "color": "#6b8044"},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "market_street": {
+    "_about": "Oxgate (farm_town): a cobbled street with high kerbs. (The design's 30 m market street waits for a look to change a way's width.) As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#5b554d", "rough": 0.95, "texture": null, "pattern": {"kind": "setts", "size": 0.28, "strength": 0.7}},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.22, "width": 0.3, "color": "#8e8a82", "pavement": 3.7, "pavement_color": "#8a857c", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 0.75, "strength": 0.4}},
+    "paint": [ {"at": "centre", "width": 0.24, "color": "#c9b037", "wear": 0.5} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "main_market_street": {
+    "_about": "A main road of the squares in this district's look: Oxgate (farm_town): a cobbled street with high kerbs. (The design's 30 m market street waits for a look to change a way's width.) As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
+    "lanes": 2,
+    "surface": {"color": "#5b554d", "rough": 0.95, "texture": null, "pattern": {"kind": "setts", "size": 0.28, "strength": 0.7}},
+    "shoulder": 3.5,
+    "kerb": {"height": 0.22, "width": 0.3, "color": "#8e8a82", "pavement": 3.7, "pavement_color": "#8a857c", "profile": "square", "pavement_pattern": {"kind": "slabs", "size": 0.75, "strength": 0.4}},
+    "paint": [ {"at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2, "wear": 0.5} ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [],
+    "lamps": []
+  },
+
+  "boulevard": {
+    "_about": "Ditch Walk, the north ditch filled in the 1920s (Windows 57, Part 5): four lanes, a 6 m median of grass with two rows of trees (the trees wait for the street things to have one), 6 m flagstone pavements, the Plat's posts doubled. No map has the kind yet (the layout's boulevard is step 1; the way comes with the ring remade).",
+    "surface": { "color": "#3a3a3d", "rough": 0.95, "texture": null },
+    "shoulder": 0.5,
+    "median_color": "#5d7a3c",
+    "kerb": { "height": 0.18, "width": 0.3, "color": "#8f8e8a", "pavement": 6.0, "pavement_color": "#9a978f", "profile": "square",
+              "pavement_pattern": { "kind": "slabs", "size": 1.2, "strength": 0.5 } },
+    "paint": [
+      { "at": "inner", "inset": 0.2, "width": 0.12, "color": "#e8e6df" },
+      { "at": "lanes", "width": 0.12, "color": "#e8e6df", "dash": [3.0, 6.0] }
+    ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e7e7e7",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 0,
+    "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+    ],
+    "lamps": [
+      { "model": "base:models/lamp_post.glb", "every": 25.0, "where": "pavement", "on": "both", "back": 0.4, "sides": "both",
+        "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
+    ]
   }
 }

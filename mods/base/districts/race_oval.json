@@ -1,0 +1,40 @@
+{
+  "_about": "A district: The Oval: a racing club's grounds of the 1930s, gravel lanes and no kerbs; a fairground on its car park now. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "streetcar",
+  "year": 1935,
+  "wear": 0.4,
+  "ways": {},
+  "lamp": {
+    "model": "base:lamp_bracket",
+    "every": 60,
+    "sides": 1
+  },
+  "street_things": {
+    "base:fence": 2
+  },
+  "facades": [
+    "base:boards"
+  ],
+  "colors": {
+    "walls": [
+      "#e6e1d3",
+      "#5d6b4f"
+    ],
+    "roofs": [
+      "#6e6f70"
+    ]
+  },
+  "floors": [
+    1,
+    2
+  ],
+  "trees": {
+    "street": 0.0,
+    "plots": 0.3,
+    "kind": "hedge"
+  },
+  "use": {
+    "homes": 0.0,
+    "jobs": 0.3
+  }
+}

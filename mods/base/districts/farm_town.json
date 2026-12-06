@@ -1,0 +1,46 @@
+{
+  "_about": "A town (a town is a district: Part 4, rule 7): Oxgate: farmers and dealers; a market street with a cobbled middle and high kerbs, a sale yard, a chestnut on the green. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "towns",
+  "year": 1812,
+  "wear": 0.3,
+  "ways": {
+    "street": "street_narrow",
+    "main_street": "main_market_street"
+  },
+  "lamp": {
+    "model": "base:lamp_globe",
+    "every": 30,
+    "sides": 1
+  },
+  "street_things": {
+    "base:field_gate": 1,
+    "base:bench": 1
+  },
+  "facades": [
+    "base:brick",
+    "base:boards"
+  ],
+  "colors": {
+    "walls": [
+      "#8a4b36",
+      "#c9b99a"
+    ],
+    "roofs": [
+      "#4a4b4f",
+      "#7a4a3a"
+    ]
+  },
+  "floors": [
+    1,
+    2
+  ],
+  "trees": {
+    "street": 0.1,
+    "plots": 0.5,
+    "kind": "chestnut"
+  },
+  "use": {
+    "homes": 0.6,
+    "jobs": 0.4
+  }
+}

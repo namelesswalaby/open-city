@@ -29,4 +29,16 @@ The rest of the form (`era`, `wear`, `lamp`, `street_things`, `facades`, `colors
 - A file that sets `"id": "base:industry"` replaces that district whole.
 - Every machine in a game works the looks out from the same files and map; nothing is sent.
 
+## The files here (Windows 69)
+
+Ten districts (`downtown`, `capitol`, `industry`, `east_side`, `north_side`, `college`, `south_side`,
+`race_oval`, `north_west`, `north_east`, and `out_roads` for the strips past the ring) and four towns
+(`mill_town`, `lake_town`, `quarry_town`, `farm_town`), from DEVLOG Windows 57, Part 5. Their street
+looks are in `mods/base/ways/ways_look.json` (`street_plat`, `street_setts`, ... and a `main_street_*`
+for each), every one as wide as the `street` kind. The lamp models they name are not built yet;
+nothing reads `lamp` until Part 9's later steps. `python3 tools/check_ways_look.py` checks every file
+here against the looks (a look named is installed and as wide as its kind; facades, street things,
+colours, floors and era are real); `-- --host --map=base:region --streetlooks` (windowed) lays each
+look on one avenue and takes its picture.
+
 The check: `python3 tools/districts.py` (host and guest name the same look for every piece of way).

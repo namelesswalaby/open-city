@@ -1,0 +1,45 @@
+{
+  "_about": "A town (a town is a district: Part 4, rule 7): Damhead: the dam's builders, then hoteliers (1910 to 1940); white boards with blue or green trim, verandas, a boardwalk by the water. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "works",
+  "year": 1915,
+  "wear": 0.2,
+  "ways": {
+    "street": "street_narrow",
+    "main_street": "main_street_narrow"
+  },
+  "lamp": {
+    "model": "base:lamp_string",
+    "every": 20,
+    "sides": 1
+  },
+  "street_things": {
+    "base:bench": 2,
+    "base:jetty": 1
+  },
+  "facades": [
+    "base:boards"
+  ],
+  "colors": {
+    "walls": [
+      "#f0efe8",
+      "#e6eef0"
+    ],
+    "roofs": [
+      "#3d5f6e",
+      "#3f6b4f"
+    ]
+  },
+  "floors": [
+    1,
+    4
+  ],
+  "trees": {
+    "street": 0.3,
+    "plots": 0.8,
+    "kind": "pine"
+  },
+  "use": {
+    "homes": 0.7,
+    "jobs": 0.3
+  }
+}

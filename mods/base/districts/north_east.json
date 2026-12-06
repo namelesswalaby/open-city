@@ -1,0 +1,45 @@
+{
+  "_about": "A district: Lakegate: developers (1951 to 1985), retail sheds and car parks, glass offices at the Lake Road junction; one lot in ten still bare earth. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "motorway",
+  "year": 1972,
+  "wear": 0.1,
+  "ways": {
+    "street": "street_wide",
+    "main_street": "main_street_wide"
+  },
+  "lamp": {
+    "model": "base:lamp_steel_12",
+    "every": 60,
+    "sides": 1
+  },
+  "street_things": {
+    "base:sign": 1,
+    "base:trolley_bay": 1
+  },
+  "facades": [
+    "base:sheet",
+    "base:curtain"
+  ],
+  "colors": {
+    "walls": [
+      "#c9c6bd",
+      "#7f8a91"
+    ],
+    "roofs": [
+      "#9a9c9d"
+    ]
+  },
+  "floors": [
+    1,
+    12
+  ],
+  "trees": {
+    "street": 0.1,
+    "plots": 0.3,
+    "kind": "shrub"
+  },
+  "use": {
+    "homes": 0.2,
+    "jobs": 0.8
+  }
+}

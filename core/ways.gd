@@ -86,6 +86,8 @@ var near: Dictionary = {}            # square -> true: a way may shape the land 
 var faults: Array = []               # what is wrong with the map's ways, in words
 var _grid: Dictionary = {}           # square -> its stretches by 10 m bucket (made when first asked for)
 var _material: StandardMaterial3D
+var _pattern_material: ShaderMaterial    # the looks' patterns (setts, slabs, a rough kerb's blocks): core/ways_pattern.gdshader
+const PATTERNS := {"setts": 1, "slabs": 2, "blocks": 3}
 var _looks = null                    # kind -> what it wears (look_of)
 var kerb_gap := true                 # no kerb shapes near where ways or streets meet (Ada's J8; tools/kerbs.gd turns it off to show its check fails)
 var kerb_solid := true               # kerbs and pavements are solid (tools/kerbs.gd turns it off to show its checks fail)
@@ -621,6 +623,9 @@ func build(k: Vector2i, root: Node3D) -> void:
 		_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var off: Vector3 = root.position
 	var mesh := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()}
+	# What a look lays a pattern on goes into a mesh of its own, drawn with the pattern shader.
+	var pmesh := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array(),
+		"u": PackedVector2Array(), "u2": PackedVector2Array(), "pat": Vector2.ZERO, "dir": Vector2.RIGHT}
 	var decks: StaticBody3D = null
 	var walls: StaticBody3D = null
 	var things: Array = []
@@ -684,8 +689,9 @@ func build(k: Vector2i, root: Node3D) -> void:
 		if d1 - d0 < 0.01:
 			continue
 		var rag := float(look.get("ragged", 0.0))
+		pmesh["dir"] = Vector2(across[0].x, across[0].z)
 		# The paving, the ground between the carriageways, the kerbs and the pavements.
-		_ribbon(mesh, st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
+		_ribbon(_patterned(mesh, pmesh, surface.get("pattern")), st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
 		if keep_drawn:                   # (the paving as drawn, for the finder's "paving on paving")
 			var own_p: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
 			var ds: Array = [d0]
@@ -721,11 +727,22 @@ func build(k: Vector2i, root: Node3D) -> void:
 				var runs: Array = []
 				for run_d: Vector2 in _less_gaps(d0, d1, gaps, s):
 					runs.append_array(_kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, run_d.x, run_d.y))
+				var profile := str(kerb.get("profile", "square"))
+				var kerb_pat = {"kind": "blocks", "size": 0.9, "strength": 0.7} if profile == "rough" else null
+				var verge: Dictionary = look["verge"] if look.get("verge") is Dictionary else {}
+				var verge_w := clampf(float(verge.get("width", 0.0)), 0.0, maxf(0.0, outer - paved - kerb_w - 0.5))
+				var verge_col := Color.from_string(str(verge.get("color", "#5f7a3f")), Color.DARK_OLIVE_GREEN)
 				for sub: Array in runs:
-					_band(mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
-					_band_wall(mesh, sub, s * paved, true, 0.0, kerb_col, -s)
-					if outer > paved + kerb_w:
-						_band(mesh, sub, s * (paved + kerb_w), s * outer, walk_col)
+					var kerb_mesh := _patterned(mesh, pmesh, kerb_pat)    # (set again each run: the pavement's sets its own)
+					if profile == "rolled":     # Part 4 (d): a rolled kerb rises from the road over its width, no upright face
+						_band_slope(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
+					else:
+						_band(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
+						_band_wall(kerb_mesh, sub, s * paved, true, 0.0, kerb_col, -s)
+					if verge_w > 0.0:           # Part 4 (d): the verge, the first metres of the pavement past the kerb
+						_band(mesh, sub, s * (paved + kerb_w), s * (paved + kerb_w + verge_w), verge_col)
+					if outer > paved + kerb_w + verge_w:
+						_band(_patterned(mesh, pmesh, kerb.get("pavement_pattern")), sub, s * (paved + kerb_w + verge_w), s * outer, walk_col)
 					_band_wall(mesh, sub, s * outer, false, DECK_THICK if deck else 0.6, walk_col, s)
 					if keep_drawn:
 						_keep(sub, s, paved, outer, own, str(p["name"]), off)
@@ -764,6 +781,17 @@ func build(k: Vector2i, root: Node3D) -> void:
 							if keep_drawn:
 								_keep_line(st, c, from, to, p, off)
 					s += period
+		# Part 4 (d): rails let into the road, two steel lines a track, each track centred "at"
+		# metres across (+ right of the way's middle), the whole length of the piece.
+		if look.get("rails") is Dictionary:
+			var rails: Dictionary = look["rails"]
+			var rail_col := Color.from_string(str(rails.get("color", "#6f6e6a")), Color.GRAY)
+			var rail_w := float(rails.get("width", 0.08))
+			var gauge := float(rails.get("gauge", 1.435))
+			for a in rails.get("at", [0.0]):
+				for g: float in [-0.5, 0.5]:
+					var c := float(a) + g * gauge
+					_ribbon(mesh, st, c - rail_w * 0.5, c + rail_w * 0.5, 0.015, rail_col, d0, d1)
 		# The deck: a slab under the paving, solid, its top the road.
 		if deck:
 			var corners := PackedVector3Array()
@@ -834,6 +862,24 @@ func build(k: Vector2i, root: Node3D) -> void:
 		mi.mesh = am
 		mi.material_override = _material
 		root.add_child(mi)
+	if not pmesh["v"].is_empty():
+		if _pattern_material == null:
+			_pattern_material = ShaderMaterial.new()
+			_pattern_material.shader = load("res://core/ways_pattern.gdshader")
+		var parrays: Array = []
+		parrays.resize(Mesh.ARRAY_MAX)
+		parrays[Mesh.ARRAY_VERTEX] = pmesh["v"]
+		parrays[Mesh.ARRAY_NORMAL] = pmesh["n"]
+		parrays[Mesh.ARRAY_COLOR] = pmesh["c"]
+		parrays[Mesh.ARRAY_TEX_UV] = pmesh["u"]
+		parrays[Mesh.ARRAY_TEX_UV2] = pmesh["u2"]
+		var pam := ArrayMesh.new()
+		pam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parrays)
+		var pmi := MeshInstance3D.new()
+		pmi.name = "WaysPatterned"
+		pmi.mesh = pam
+		pmi.material_override = _pattern_material
+		root.add_child(pmi)
 	if not things.is_empty():
 		city._stand_street_things(k, root, things, "WayThings")
 	var lamp_body: StaticBody3D = null
@@ -1560,6 +1606,35 @@ func _tri(mesh: Dictionary, a: Vector3, b: Vector3, c: Vector3, col: Color) -> v
 	for n in 3:
 		mesh["c"].append(col)
 		mesh["n"].append(normal)
+	_pattern_uv(mesh, 3)
+
+
+## The mesh a band with this pattern goes into: the patterned one, its numbers set for the
+## band's quads (the kind plus 0.9 x the strength; the size), or the plain one for no pattern
+## ("plain", none, or a kind the form does not have).
+static func _patterned(mesh: Dictionary, pmesh: Dictionary, pattern) -> Dictionary:
+	if not pattern is Dictionary or not PATTERNS.has(str(pattern.get("kind", "plain"))):
+		return mesh
+	var strength := clampf(float(pattern.get("strength", 0.5)), 0.0, 1.0)
+	pmesh["pat"] = Vector2(PATTERNS[str(pattern["kind"])] + strength * 0.9, maxf(0.05, float(pattern.get("size", 0.2))))
+	return pmesh
+
+
+## A patterned mesh's per-vertex numbers for the last n vertices (none for a plain mesh).
+static func _pattern_uv(mesh: Dictionary, n: int) -> void:
+	if not mesh.has("u"):
+		return
+	for i in n:
+		mesh["u"].append(mesh["pat"])
+		mesh["u2"].append(mesh["dir"])
+
+
+# A band along a run from o0 (at the road) to o1 (at the station's height): a rolled kerb's top.
+func _band_slope(mesh: Dictionary, sub: Array, o0: float, o1: float, col: Color) -> void:
+	for n in range(1, sub.size()):
+		var a: Array = sub[n - 1]
+		var b: Array = sub[n]
+		_quad(mesh, a[0] + a[1] * o0, a[0] + a[1] * o1 + Vector3.UP * a[3], b[0] + b[1] * o0, b[0] + b[1] * o1 + Vector3.UP * b[3], col, Vector3.UP)
 
 
 ## Where across the road (metres right of its middle line, to the right of the run) each
@@ -2367,6 +2442,7 @@ func _quad(mesh: Dictionary, l0: Vector3, r0: Vector3, l1: Vector3, r1: Vector3,
 	for n in 6:
 		mesh["c"].append(col)
 		mesh["n"].append(normal)
+	_pattern_uv(mesh, 6)
 
 
 ## A deterministic number from 0 to 1 for three whole numbers: the same on every machine.

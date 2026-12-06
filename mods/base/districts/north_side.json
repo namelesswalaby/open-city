@@ -1,0 +1,49 @@
+{
+  "_about": "A district: Northcar, sold by the car company's land office (1926 to 1950) along its lines; bungalows filled the gaps later. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "streetcar",
+  "year": 1938,
+  "wear": 0.3,
+  "ways": {
+    "street": "street_verge",
+    "main_street": "main_street_verge"
+  },
+  "lamp": {
+    "model": "base:lamp_column",
+    "every": 35,
+    "sides": 1
+  },
+  "street_things": {
+    "base:bus_shelter": 1,
+    "base:bin": 1
+  },
+  "facades": [
+    "base:render",
+    "base:boards",
+    "base:brick"
+  ],
+  "colors": {
+    "walls": [
+      "#e3d6b5",
+      "#cfe0d2",
+      "#e8c9b9",
+      "#d9d4c0"
+    ],
+    "roofs": [
+      "#7a4a3a",
+      "#4b4a48"
+    ]
+  },
+  "floors": [
+    1,
+    2
+  ],
+  "trees": {
+    "street": 0.5,
+    "plots": 1.0,
+    "kind": "maple"
+  },
+  "use": {
+    "homes": 0.9,
+    "jobs": 0.1
+  }
+}

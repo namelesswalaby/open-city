@@ -1,0 +1,44 @@
+{
+  "_about": "A district: Wendbank: the city's housing office (1951 to 1985), slab blocks, walk-ups and estate houses; a village green kept in the middle. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "motorway",
+  "year": 1962,
+  "wear": 0.5,
+  "ways": {
+    "street": "street_estate",
+    "main_street": "main_street_estate"
+  },
+  "lamp": {
+    "model": "base:lamp_steel_10",
+    "every": 50,
+    "sides": 1
+  },
+  "street_things": {
+    "base:bus_shelter": 1,
+    "base:bin": 2
+  },
+  "facades": [
+    "base:panels"
+  ],
+  "colors": {
+    "walls": [
+      "#a5a39c",
+      "#8f8d87"
+    ],
+    "roofs": [
+      "#55575a"
+    ]
+  },
+  "floors": [
+    2,
+    14
+  ],
+  "trees": {
+    "street": 0.3,
+    "plots": 0.5,
+    "kind": "birch"
+  },
+  "use": {
+    "homes": 0.9,
+    "jobs": 0.1
+  }
+}

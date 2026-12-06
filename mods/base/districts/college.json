@@ -1,0 +1,44 @@
+{
+  "_about": "A district: College Hill: the college and the villa builders (1926 to 1950); the ring's cut took two of its streets. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "streetcar",
+  "year": 1930,
+  "wear": 0.2,
+  "ways": {
+    "street": "street_verge",
+    "main_street": "main_street_verge"
+  },
+  "lamp": {
+    "model": "base:lamp_globe",
+    "every": 30,
+    "sides": 1
+  },
+  "street_things": {
+    "base:bench": 1
+  },
+  "facades": [
+    "base:brick",
+    "base:stone"
+  ],
+  "colors": {
+    "walls": [
+      "#8a4b36",
+      "#b9ad94"
+    ],
+    "roofs": [
+      "#3f4246"
+    ]
+  },
+  "floors": [
+    2,
+    4
+  ],
+  "trees": {
+    "street": 0.6,
+    "plots": 1.0,
+    "kind": "lime"
+  },
+  "use": {
+    "homes": 0.5,
+    "jobs": 0.5
+  }
+}

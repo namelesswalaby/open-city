@@ -36,6 +36,9 @@ WHERE = {"edge", "median", "pavement"}
 ON = {"land", "deck", "both"}
 SIDES = {"both", "left", "right"}
 RAIL_HIGH = 0.9             # a deck's rail stands this high or more above the road
+PATTERN_KINDS = {"plain", "setts", "slabs", "blocks"}     # core/ways.gd PATTERNS, and "plain"
+PROFILES = {"square", "rolled", "rough"}
+NEVER_DRESSED = {"motorway", "ramp", "country"}           # core/districts.gd: these keep their own look
 
 faults = []
 
@@ -129,6 +132,7 @@ def check_kind(name, look, used):
             fault("%s: wear must be from 0 to under 1" % where)
         if p.get("at") == "inner" and used and used.get("median") is None:
             fault("%s: an inner line, but no map gives this kind a median" % where)
+    check_new_fields(name, look, surf if isinstance(surf, dict) else {}, kerb)
     cross = look.get("crossings")
     if cross is not None:
         for key in ("depth", "stripe", "gap"):
@@ -217,6 +221,138 @@ def check_kind(name, look, used):
             fault("%s: on a pavement, but this kind has no kerb" % where)
     if used and used.get("deck") and not deck_edge:
         fault("%s: raised on a deck in %s, but no rail %.1f m high or more, joined on both sides, stands along its edges there" % (name, sorted(used["maps"]), RAIL_HIGH))
+
+
+def check_pattern(where, pat):
+    """A pattern (Windows 57, Part 4 (d); drawn by core/ways_pattern.gdshader): kind, size, strength."""
+    if pat is None:
+        return
+    if not isinstance(pat, dict):
+        fault("%s: a pattern is an object {kind, size, strength}" % where)
+        return
+    if pat.get("kind") not in PATTERN_KINDS:
+        fault("%s: kind %r is not one of %s" % (where, pat.get("kind"), sorted(PATTERN_KINDS)))
+    if pat.get("kind") != "plain":
+        if not isinstance(pat.get("size"), (int, float)) or not 0.05 <= pat["size"] <= 12:
+            fault("%s: size must be metres from 0.05 to 12" % where)
+        if not isinstance(pat.get("strength"), (int, float)) or not 0 <= pat["strength"] <= 1:
+            fault("%s: strength must be from 0 to 1" % where)
+
+
+def check_new_fields(name, look, surf, kerb):
+    """The look form's four fields of Windows 69 (Windows 57, Part 4 (d)): a pattern for the road
+    and the pavement, a verge, a kerb's profile, and rails."""
+    check_pattern(name + ".surface.pattern", surf.get("pattern"))
+    if kerb is not None:
+        check_pattern(name + ".kerb.pavement_pattern", kerb.get("pavement_pattern"))
+        if kerb.get("profile", "square") not in PROFILES:
+            fault("%s.kerb: profile %r is not one of %s" % (name, kerb.get("profile"), sorted(PROFILES)))
+    verge = look.get("verge")
+    if verge is not None:
+        if kerb is None:
+            fault("%s: a verge, but no kerb and pavement to lie between" % name)
+        elif not isinstance(verge, dict) or not isinstance(verge.get("width"), (int, float)) or verge["width"] <= 0:
+            fault("%s.verge: width must be metres over 0" % name)
+        elif verge["width"] > float(kerb.get("pavement", 0) or 0) - 0.5:
+            fault("%s.verge: %.2f m wide leaves under 0.5 m of the %.2f m pavement to walk on (the verge is the pavement's first metres)" % (name, verge["width"], float(kerb.get("pavement", 0) or 0)))
+        if isinstance(verge, dict):
+            colour(name + ".verge", verge.get("color"))
+    rails = look.get("rails")
+    if rails is not None:
+        if not isinstance(rails, dict):
+            fault("%s.rails: an object {at, gauge, width, color}" % name)
+            return
+        colour(name + ".rails", rails.get("color"))
+        gauge = rails.get("gauge", 1.435)
+        width = rails.get("width", 0.08)
+        if not isinstance(gauge, (int, float)) or not 0.5 <= gauge <= 2.0:
+            fault("%s.rails: gauge must be from 0.5 to 2 m" % name)
+            gauge = 1.435
+        if not isinstance(width, (int, float)) or not 0 < width <= 0.2:
+            fault("%s.rails: width must be over 0 and at most 0.2 m" % name)
+        lanes = look.get("lanes")
+        paved = (lanes * 3.5 * 0.5 if isinstance(lanes, int) else 3.5) + float(look.get("shoulder", 0) or 0)
+        ats = rails.get("at", [0.0])
+        if not isinstance(ats, list) or not ats:
+            fault("%s.rails: at must be a list of metres across" % name)
+            ats = []
+        for a in ats:
+            if not isinstance(a, (int, float)) or abs(a) + gauge * 0.5 + 0.1 > paved:
+                fault("%s.rails: a track at %r m runs off the paved road (%.2f m each side)" % (name, a, paved))
+
+
+def look_widths(look):
+    """(paved, outer) of a street-like look: lanes, shoulder, kerb and pavement."""
+    kerb = look.get("kerb") if isinstance(look.get("kerb"), dict) else {}
+    lanes = look.get("lanes") if isinstance(look.get("lanes"), int) else 2
+    paved = lanes * 3.5 * 0.5 + float(look.get("shoulder", 0) or 0)
+    return paved, paved + float(kerb.get("width", 0) or 0) + float(kerb.get("pavement", 0) or 0)
+
+
+def check_districts(kinds):
+    """The districts and towns (mods/*/districts/*.json, Windows 57, Part 4 (b) and Part 5): every
+    look a district names is installed, is not for a kind that never takes one, and is as wide as
+    its kind (Iteration 185: a district's look changes how a way is drawn, not how wide it is);
+    the rest of the form is in range. Lamp models not built yet are listed, not failed: nothing
+    reads "lamp" until Part 9's later steps."""
+    layout = {}
+    try:
+        layout = json.load(open(os.path.join(ROOT, "art", "map", "layout.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    eras = {e.get("name") for e in layout.get("eras", []) if isinstance(e, dict)}
+    paths = sorted(glob.glob(os.path.join(ROOT, "mods", "*", "districts", "*.json")))
+    looked = set()
+    lamps_owed = set()
+    for path in paths:
+        did = os.path.basename(path)[:-5]
+        try:
+            d = json.load(open(path, encoding="utf-8"))
+        except ValueError as e:
+            fault("district %s: does not parse (%s)" % (did, e))
+            continue
+        if not isinstance(d.get("year"), int):
+            fault("district %s: year must be a whole number" % did)
+        if eras and d.get("era") not in eras:
+            fault("district %s: era %r is not one of the layout's %s" % (did, d.get("era"), sorted(eras)))
+        if not 0 <= float(d.get("wear", 0) or 0) <= 1:
+            fault("district %s: wear must be from 0 to 1" % did)
+        for kind, name in (d.get("ways") or {}).items():
+            looked.add(name)
+            if kind in NEVER_DRESSED:
+                fault("district %s: ways.%s, but a %s never takes a district's look" % (did, kind, kind))
+            if name not in kinds:
+                fault("district %s: ways.%s names look %r, which is not installed" % (did, kind, name))
+                continue
+            if kind in kinds:
+                want, have = look_widths(kinds[kind]), look_widths(kinds[name])
+                if abs(want[0] - have[0]) > 0.005 or abs(want[1] - have[1]) > 0.005:
+                    fault("district %s: look %r is paved to %.2f and %.2f wide in all, its kind %r to %.2f and %.2f (Iteration 185: keep the kind's widths)" % (did, name, have[0], have[1], kind, want[0], want[1]))
+        for f in d.get("facades", []):
+            mod, rest = str(f).split(":", 1) if ":" in str(f) else ("", "")
+            if not os.path.exists(os.path.join(ROOT, "mods", mod, "facades", rest + ".json")):
+                fault("district %s: facade %r has no file" % (did, f))
+        for key, vals in (d.get("colors") or {}).items():
+            for v in vals:
+                colour("district %s.colors.%s" % (did, key), v)
+        fl = d.get("floors")
+        if not (isinstance(fl, list) and len(fl) == 2 and all(isinstance(x, int) for x in fl) and 1 <= fl[0] <= fl[1]):
+            fault("district %s: floors must be [least, most], whole numbers from 1" % did)
+        for thing in (d.get("street_things") or {}):
+            mod, rest = thing.split(":", 1) if ":" in thing else ("", "")
+            if not os.path.exists(os.path.join(ROOT, "mods", mod, "street", rest + ".json")):
+                fault("district %s: street thing %r has no file" % (did, thing))
+        lamp = d.get("lamp") or {}
+        if lamp.get("model"):
+            mod, rest = str(lamp["model"]).split(":", 1) if ":" in str(lamp["model"]) else ("", "")
+            if not os.path.exists(os.path.join(ROOT, "mods", mod, "models", rest + ".glb")):
+                lamps_owed.add(str(lamp["model"]))
+    district_looks = sorted(n for n in kinds if n.startswith(("street_", "main_street_", "main_market")) or n in ("market_street", "boulevard"))
+    unused = [n for n in district_looks if n not in looked and n != "boulevard"]
+    print("  districts: %d files; %d looks named by them; looks no district names: %s" % (len(paths), len(looked), unused or "none"))
+    if lamps_owed:
+        print("  districts: lamp models named but not built yet (nothing reads them): %s" % ", ".join(sorted(lamps_owed)))
+    return len(paths)
 
 
 def _lin(c):
@@ -355,6 +491,7 @@ def main():
         print("  %-9s pieces %d, lamps %d, paint %d%s" % (kind, len(entry.get("pieces", [])), len(entry.get("lamps", [])),
               len(entry.get("paint", [])), "" if u else "  (no map uses it yet)"))
     check_streets(kinds)
+    check_districts(kinds)
     print("WAYS_LOOK: %s (%d kinds, %d faults)" % ("PASS" if not faults else "FAIL", len(kinds), len(faults)))
     return 1 if faults else 0
 

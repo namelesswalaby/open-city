@@ -1,0 +1,46 @@
+{
+  "_about": "A district: Lowside: cheap speculative builders (1926 to 1950) on the flood land; bungalows raised on blocks after the floods. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "streetcar",
+  "year": 1934,
+  "wear": 0.6,
+  "ways": {
+    "street": "street_plain",
+    "main_street": "main_street_plain"
+  },
+  "lamp": {
+    "model": "base:lamp_bracket",
+    "every": 45,
+    "sides": 1
+  },
+  "street_things": {
+    "base:telegraph_pole": 3
+  },
+  "facades": [
+    "base:boards",
+    "base:sheet"
+  ],
+  "colors": {
+    "walls": [
+      "#cfc8b5",
+      "#b8c2bd",
+      "#d6c7a8"
+    ],
+    "roofs": [
+      "#8b8e8f",
+      "#7a6d5e"
+    ]
+  },
+  "floors": [
+    1,
+    1
+  ],
+  "trees": {
+    "street": 0.0,
+    "plots": 0.2,
+    "kind": "willow"
+  },
+  "use": {
+    "homes": 0.9,
+    "jobs": 0.1
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "_about": "A town (a town is a district: Part 4, rule 7): Stanehollow: quarrymen, building from their own stone; dusty chips, rough kerbs, dry-stone walls for hedges. The form and the rules are in README.md beside this file (DEVLOG, Windows 57, Parts 4 and 5; the looks, Windows 69).",
+  "era": "towns",
+  "year": 1805,
+  "wear": 0.5,
+  "ways": {
+    "street": "street_plain",
+    "main_street": "main_street_plain"
+  },
+  "lamp": {
+    "model": "base:lamp_bracket",
+    "every": 80,
+    "sides": 1
+  },
+  "street_things": {
+    "base:rock_a": 1
+  },
+  "facades": [
+    "base:stone",
+    "base:sheet"
+  ],
+  "colors": {
+    "walls": [
+      "#8e8c86",
+      "#a3a098"
+    ],
+    "roofs": [
+      "#5f605d"
+    ]
+  },
+  "floors": [
+    1,
+    2
+  ],
+  "trees": {
+    "street": 0.0,
+    "plots": 0.05,
+    "kind": "none"
+  },
+  "use": {
+    "homes": 0.6,
+    "jobs": 0.4
+  }
+}

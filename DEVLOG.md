@@ -22322,6 +22322,104 @@ somewhat shorter. That has not been measured yet.
 
 **Backlog**: item 51 leaves the Mac's queue. To judge from the next sweeps: whether the 600 s
 wait is enough, and whether `blockscene` should be marked too.
+
+## Windows 69 (2026-12-06 16:41): the city's story, step 3: the looks (setts, slabs, verges, kerbs, rails) and the district files
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's item 33 (Windows 57, Part 9 step 3), after the Mac's districts read (Iteration 185). The
+look form gets Part 4 (d)'s four fields, each drawn; the districts' street looks are written; the
+ten district files and four town files are in; `check_ways_look.py` checks them all; and a picture
+of each look on one street. **No map has `"districts"` yet**, so nothing on today's map is drawn
+differently: the looks are seen through a tool that lays each on one avenue (below).
+
+**What changed**
+
+- **The four fields** (`mods/base/ways/ways_look.json`'s `_about` gives the form):
+  - `surface.pattern` and `kerb.pavement_pattern`: `{kind, size, strength}`, kind `setts`, `slabs` or
+    `blocks` (or `plain`). Drawn by a new shader, `core/ways_pattern.gdshader`: joints and a stone to
+    stone tint from the world's x and z, **laid along the way** (its "across" direction rides in
+    UV2), fading to the average colour where a pixel covers many stones, so it does not shimmer.
+    What a look patterns goes into a second mesh of the square, `WaysPatterned`; the plain mesh and
+    its material are as before (`tools/ways.gd --no-srgb` still breaks the one it should).
+  - `kerb.profile`: `square` (today's upright face), `rolled` (the kerb's top rises from the road
+    over its width, no face), `rough` (laid in blocks, the pattern shader's third kind).
+  - `verge`: `{width, color}`, grass between the kerb and the pavement. It takes the pavement's first
+    metres, so a look stays as wide as its kind (Iteration 185: a district's look must, for now).
+  - `rails`: `{at, gauge, width, color}`, two steel lines a track, let into the road.
+- **`core/ways.gd`** (the Mac's file, in `build()`, `_quad`, `_tri` and three small helpers; not the
+  functions Mac 3's claim names): the fields above drawn. **`core/baked.gd`**, four lines: the kept
+  city names the pattern material (`ways_pattern`) when it keeps a square's street in a file and
+  gives it back when it reads one; without them a kept patterned street would come back with no
+  material. **`core/main.gd`**, one switch: `--streetlooks`.
+- **The looks** (17, in `ways_look.json`): `street_plat`, `street_setts`, `street_narrow`,
+  `street_verge`, `street_plain`, `street_estate`, `street_wide`, `market_street` and a `main_street_*`
+  of each (the double centre line), and `boulevard` (four lanes, a grass median, 6 m slab pavements,
+  the Plat's posts doubled; no map has the kind yet). Every street look is the `street` kind's
+  widths to the centimetre (paved 7.0, outer 11.0). The Yards' main street carries the rails, one
+  track in each lane. `main_street_setts` has rails; `street_setts` has a rough kerb 0.08 high;
+  `street_verge` is 6 m concrete road slabs with tar joints and a 1.5 m verge; `street_wide` a rolled
+  kerb and a 2 m lawn.
+- **The districts** (`mods/base/districts/`): `downtown`, `capitol`, `east_side`, `north_side`,
+  `college`, `south_side`, `race_oval`, `north_west`, `north_east`, `out_roads` (with `industry`,
+  already there, eleven), and the towns `mill_town`, `lake_town`, `quarry_town`, `farm_town`: Part 5's
+  rows as the form (era, year, wear, ways, lamp, street things, facades, colours, floors, trees,
+  use). Facades are the ones installed (`curtain` for glass, `panels` for concrete). `mill_town`'s
+  says it is the working mill village walaby asked for; its row in Windows 57 is the mill item's to
+  rewrite. The README says what is here.
+- **`tools/check_ways_look.py`**, extended: the four fields in range (a pattern's kind, size and
+  strength; a profile; a verge on a kerbed look, leaving 0.5 m of pavement or more; rails on the
+  paved road); and every district file: a look it names is installed, is not for `motorway`, `ramp`
+  or `country`, and is as wide as its kind; its era is the layout's, its facades and street things
+  have files, its colours and floors are in form. Lamp models it names that are not built are listed,
+  not failed (nothing reads `lamp` yet).
+- **`tools/street_looks.gd`** (`-- --host --map=base:region --streetlooks [--streetlooks-only=a,b]`,
+  windowed): the avenue's look swapped for each street look in turn, its square drawn again, a
+  picture of each with the HUD hidden (`.test/street_looks/`), and `STREETLOOKS: PASS` or `FAIL`:
+  a look with a pattern must draw patterned triangles and one without none; a verge or rails must
+  draw triangles of their colour. The pictures are in `docs/pictures/windows69/`.
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error` (after importing the Mac's mill models,
+  which this checkout had not imported yet: before that the only errors were those three models).
+- `python tools/check_ways_look.py`: `WAYS_LOOK: PASS (23 kinds, 0 faults)`; 15 district files, 15
+  looks named by them, `market_street` named by none (only its main street is used, by Oxgate).
+  **Shown to fail**, on a broken copy of the look file: a pattern kind `tiles`, a profile `bevel`, a
+  verge of 3.5 m, a pavement made 0.8 m wider (three districts' looks then 11.8 m wide against the
+  kind's 11.0) and a look taken out (`north_east` names it) gave 7 faults; a track 6.5 m off the middle
+  gave 1. (A track at 6.0 m is not a fault: the road is paved to 7.0.)
+- `--streetlooks`, windowed, 1280 x 720: `STREETLOOKS: PASS`, 11 looks on the avenue in square
+  (1, -1). For each: plain and patterned triangles, e.g. `street_setts` 182 and 336; `street_verge`
+  520 and 144 with 96 of the verge's colour; `main_street_setts` 454 and 336 with 192 of the rails'.
+  **Shown to fail**: with the rails' drawing turned off in `core/ways.gd`, `main_street_setts` drew 0
+  of the rails' colour and the tool said `FAIL`; turned on again, it passes.
+- **The pictures, looked at**: setts run in courses across the road and the sett lines go with the
+  way; the Plat's big slabs, Eastfield's smaller ones; the concrete road's 6 m slabs with dark tar
+  joints and the green verge beyond the kerb; the rolled kerb (no upright face) and its lawn; the
+  rough kerb in blocks; the two tracks in the Yards' main street; the market street's bigger
+  cobbles and high kerb. No shimmer was seen at the far end of the street.
+
+**What was not verified**
+
+- **No street in the game is drawn in a district look yet**: no map has `"districts"`. Writing them
+  into `region.json` is the map's (the layout's districts, then the fill, Part 9 step 7).
+- **The lamp models were not made** (iron globe, pole bracket, wall bracket, concrete column, steel
+  10 m and 12 m, lamp string). The district files name them; nothing reads `lamp` yet, and the
+  check lists the seven as owed. The next item for them.
+- The rolled kerb's solid shape is still the square kerb's box (a car meets an upright step that is
+  not drawn); the rough kerb is a pattern, not a ragged edge. Neither was driven over.
+- The design's widths (the Yards' 16 m with no parking, the market street's 30 m) wait for a look
+  that can change a way's width (Iteration 185). Junctions keep the kind's kerb and pavement, with no
+  pattern: a patterned street meets a plain junction.
+- A kept (baked) patterned street was not read back from a file: no map makes one yet.
+- A guest's picture was not taken: the looks come from the same files on every machine (rule 6), and
+  nothing new is sent.
+- The sweep runs the rest.
+
+**Backlog**: item 33 done, but for the lamp models (above). Part 9 step 4 is the Mac's; the
+districts go into the map with the PC's ring and fill (steps 5 and 7).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

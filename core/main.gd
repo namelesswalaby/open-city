@@ -578,6 +578,10 @@ func _ready() -> void:
 			var district_look: Node = load("res://tools/district_look.gd").new()
 			add_child(district_look)
 			district_look.run(self)
+		elif arg == "--streetlooks":     # development tool, windowed: each district's street look laid on one avenue, a picture of each (tools/street_looks.gd)
+			var street_looks: Node = load("res://tools/street_looks.gd").new()
+			add_child(street_looks)
+			street_looks.run(self)
 		elif arg == "--takecar":         # development tool: take moving traffic cars and cars with blocked doors from their drivers, then quit
 			var thief: Node = load("res://tools/takecar.gd").new()
 			add_child(thief)
