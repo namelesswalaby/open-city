@@ -1,4 +1,4 @@
-Written 2026-12-06 14:48 by `tools/manage.py` from `origin/main` (36ef32c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:49 by `tools/manage.py` from `origin/main` (aec9cc5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -42,7 +42,7 @@ Written 2026-12-06 14:48 by `tools/manage.py` from `origin/main` (36ef32c), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 173 (2026-12-06 14: 27): grinding, and the board where you look for it in · since 14:46
-- **Mac 2** · Vera · Check Iteration 159 (2026-12-06 13: 00): one road network: the advice weighed, · since 14:46
+- **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
 - **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
 - **Mac 5** · Bea · FEED measured from the frame rate as the game runs · since 14:18
@@ -94,7 +94,7 @@ Written 2026-12-06 14:48 by `tools/manage.py` from `origin/main` (36ef32c), the 
 - 13:11 · Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares an · the PC (builder) · Vera: PASS
 - 13:09 · Iteration 160 (2026-12-06 13:08): rails fitted, carried on, never missing (the bridge rule · the Mac (builder) · Vera: PASS
 - 13:04 · Windows 50 (2026-12-06 13:04): the study's first recordings read: round corners, and detai · the PC (builder, nothing to test)
-- 13:03 · Iteration 159 (2026-12-06 13:00): one road network: the advice weighed, the junction as a  · the Mac (builder)
+- 13:03 · Iteration 159 (2026-12-06 13:00): one road network: the advice weighed, the junction as a  · the Mac (builder) · Vera: PASS
 - 12:52 · Iteration 158 (2026-12-06 12:50): the loader's last of Part 1: no square dropped half buil · the Mac (builder) · Vera: PASS
 - 12:51 · Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of juncti · the PC (builder) · Vera: PASS
 - 12:47 · Iteration 157 (2026-12-06 12:46): skateboarding, the rest: on and off, the guest, the pose · the Mac (builder) · Vera: PASS
@@ -222,16 +222,16 @@ Written 2026-12-06 14:48 by `tools/manage.py` from `origin/main` (36ef32c), the 
 - Bea (opus, pc): $96.39
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $24.28
-- In all: $342.94, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $25.07
+- In all: $343.74, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 33.0% used (last reading 2026-12-06 14:45); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 21.9% ($342.94); rate 0.061% a dollar, measured from 79 readings.
+- Weekly, all models: about 35.0% used (last reading 2026-12-06 14:49); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 23.9% ($343.74); rate 0.062% a dollar, measured from 80 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.0614, "share": 11.34, "source": "measured from 79 readings", "spent": 21.9, "usd_today": 342.94, "week": 33.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:49", "rate": 0.0619, "share": 11.34, "source": "measured from 80 readings", "spent": 23.93, "usd_today": 343.74, "week": 35.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
