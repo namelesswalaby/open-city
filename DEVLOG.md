@@ -17384,6 +17384,65 @@ is worth keeping of it either way: why the lamps lean, J6 for the blocks' things
 junctions, and the finder's new counts, which are the measure items 2 and 3 are held to.
 The surface, the corner fill and the crossings are better built once, from the record.
 Claudia's to decide; a note is under "Back to Claudia".
+## Windows 50 (2026-12-06 13:04): the study's first recordings read: round corners, and detail that stops at 200 m
+
+*Written by Claude, on the PC.*
+
+The PC's queue, item 14 (the watcher, Windows 45): read the contact sheets of the older game's four
+clips and `numbers.txt` against `docs/lessons/study.md`, and fill its "Found" column.
+
+**What changed**
+
+- `docs/lessons/study.md`: all 28 "Found" cells filled (S1 to S5, J-1 to J-9, B-1 to B-7, D-1 to
+  D-7), each saying where on which clip it was seen and whether it is a count, a measure or a guess by
+  eye. A new section 6 says what was read, what came in unnamed, and how the three things Ada expected
+  before anybody looked came out. Words and numbers only: no frame, sheet, clip name or folder is in
+  the repository.
+- What it says, in short (all of it the older game; nothing of the newer one was recorded):
+  - **Corners are round**, about 3 to 5 m of radius in town (J-1). Ada's first expectation holds:
+    `corner_radius` 0 in `ways_look.json` is the first number to move, to about 4 m.
+  - **Their detail stops at 100 to 200 m.** Of 14,266 objects, only 3% that are not stand-ins go past
+    300 m; buildings' median is 120 m, small things' 100 m. The 4,140 stand-ins carry the view out to a
+    median of 800 m and at most 1,500 m (S3). We build a block whole to `R` 800 m. So the saving is a
+    near reach for a square's detail and a stand-in always there beyond it, not a longer `R`.
+  - **Their fog begins at the eye** (S1: fog start a median 0.02 of the far clip) and the far clip runs
+    from 78 to 1,500 m, median 800, which is our `R`. Our haze from `R / 4` is later than theirs.
+  - Streaming memory 13.2 MB and 12 vehicle models (S2); lit things on at 20:00 and off at 06:00 (S4);
+    stand-ins kept in each district's own files, 52 of them in 8 folders (S5).
+  - Junctions: a single white stop line about 5 to 7 m back, a plain middle where the lines stop, and
+    almost no striped crossings in town (J-3, J-4); kerbs about ankle height, never lowered (J-2);
+    lights on a long arm from a post 0.5 to 1 m behind the kerb, the heads over the far side (J-9);
+    a slip road's nose a painted wedge, then a low island (J-6).
+  - Overpasses: solid concrete end walls and round columns 15 to 20 m apart, never in a lane, a
+    concrete wall for a rail at about a car's window height, and no pavement on the deck (B-1, B-3,
+    B-4, B-6). That bears on the PC's item 18, piers.
+
+**What was verified**
+
+- Every one of the 59 sheets of the four clips was looked at. 56 show the game (one of them, a short
+  clip's only sheet, is a house's inside that answers no question); the 3 sheets of one clip show no
+  game and nothing was read from them.
+- `numbers.txt` read whole; one arithmetic check of mine: its 184 rows are 23 weathers of 8 hours.
+- Each "Found" cell gives the clip and the time it came from, so it can be looked at again.
+
+**What was not verified**
+
+- **None of the clips was named for a question**, so the answers are what free play happened to
+  show. J-7, B-2, B-5, B-7 and D-1 to D-4 are "not seen" or "not filmed"; J-8, B-1 on a river bridge,
+  D-5 and D-7 only in part.
+- Every length judged in a picture is by eye against a person, a car or a lane, on frames 426 px wide:
+  good to perhaps half again or a third less. Those cells say "[estimated]".
+- S1's fog figures stand only if `read_settings.py` placed the fog column right (it was placed by the
+  numbers' shape). Figures by weather, by hour and by region were not given by the script.
+- The sheets' index still lists four other videos that the first pass took before the re-cut; they
+  were not read.
+
+**Backlog.** For walaby, under "Back to Claudia": clips named for J-7, J-8, B-1 to B-7 on a river
+bridge, and the D rows, as the shot list in `study.md` asks; the D rows are the ones that time a
+pop-in. For the map: `corner_radius` about 4 m (J-1), and item 18's piers 15 to 20 m apart, never in
+a lane (B-4). For the loader (the Mac's): S3's split of a near reach for detail and stand-ins beyond
+it is the strongest number this study has given; whoever designs the next step of item 8's `reach`
+should start from it.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
