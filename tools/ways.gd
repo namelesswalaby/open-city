@@ -630,6 +630,8 @@ func _any_map(ways: RefCounted) -> void:
 	var piece_length: Dictionary = {}
 	var pieces := 0
 	var gap := 0.0
+	var gap_where := ""
+	var meets: Dictionary = {}           # a place where two ways meet end to end -> [[name, across]] of the two ends there
 	var astray := 0
 	for k: Vector2i in ways.in_cell:
 		for p: Dictionary in city.way_strips(k):
@@ -638,7 +640,48 @@ func _any_map(ways: RefCounted) -> void:
 			if city.cell_of((p["line"][0] + p["line"][1]) * 0.5) != k:
 				astray += 1
 			for n in 2:
-				gap = maxf(gap, absf(p["across"][n].length() - 1.0))
+				# Two ways meeting end to end with nothing else at the place (Iteration 181) are
+				# mitred like one way's bend, however sharp the meeting: there the across-vector
+				# may be up to 2 long (Ways.mitre's cap), and what must hold is that the two
+				# strips end on one line (below). Everywhere else it is 1, a little more at a bend.
+				var t_end: float = p["t"][n]
+				if ways.draw_junctions and (t_end < 0.000001 or t_end > 0.999999):
+					var j: Vector2i = p["ends"][0] if t_end < 0.5 else p["ends"][1]
+					var nbs: Array = []
+					for nb: Vector2i in city.arms(j):
+						if not nbs.has(nb):
+							nbs.append(nb)
+					if nbs.size() == 2:
+						var far: Vector2i = p["ends"][1] if t_end < 0.5 else p["ends"][0]
+						var on: Vector2i = nbs[0] if nbs[1] == far else nbs[1]
+						var o: int = ways.edges.get(city._road_key(j, on), -1)
+						var me: int = ways.edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+						if o >= 0 and me >= 0 and ways.seg_way[o] != ways.seg_way[me]:
+							if not meets.has(j):
+								meets[j] = []
+							meets[j].append([p["name"], p["across"][n]])
+							continue
+				var off_1: float = absf(p["across"][n].length() - 1.0)
+				if off_1 > gap:
+					gap = off_1
+					gap_where = " (the worst %s at (%.0f, %.0f))" % [p["name"], p["line"][n].x, p["line"][n].z]
+	# Each end-to-end meeting: both ends' across-vectors on one line (the same vector, or turned
+	# round where the two ways both start or both end there), and no longer than the cap.
+	var meet_off := 0.0
+	var meet_where := ""
+	var meet_count := 0
+	for j: Vector2i in meets:
+		var ends: Array = meets[j]
+		meet_count += 1
+		var off := 99.0
+		if ends.size() == 2:
+			var a: Vector3 = ends[0][1]
+			var b: Vector3 = ends[1][1]
+			off = minf(a.distance_to(b), a.distance_to(-b))
+			off = maxf(off, maxf(a.length(), b.length()) - 2.0)
+		if off > meet_off:
+			meet_off = off
+			meet_where = " (the worst %s at %s)" % [" and ".join(ends.map(func(e): return str(e[0]))), j]
 	var short_of: Array = []
 	for w: Dictionary in ways.list:
 		var real := 0.0
@@ -646,9 +689,9 @@ func _any_map(ways: RefCounted) -> void:
 			real += ways.length(ways.seg_keys[id][0], ways.seg_keys[id][1])
 		if absf(real - float(piece_length.get(w["name"], 0.0))) > 0.05:
 			short_of.append("%s %.1f m, pieces %.1f m" % [w["name"], real, float(piece_length.get(w["name"], 0.0))])
-	_verdict("the pieces", pieces > 0 and short_of.is_empty() and astray == 0 and gap < 0.02,
-		"%d pieces in %d squares; %d ways whose pieces do not add up to their length%s; %d pieces outside their square; across-vectors at most %.4f off a length of 1" % [
-			pieces, ways.in_cell.size(), short_of.size(), (" (" + "; ".join(short_of.slice(0, 6)) + ")") if not short_of.is_empty() else "", astray, gap])
+	_verdict("the pieces", pieces > 0 and short_of.is_empty() and astray == 0 and gap < 0.02 and meet_off < 0.001,
+		"%d pieces in %d squares; %d ways whose pieces do not add up to their length%s; %d pieces outside their square; across-vectors at most %.4f off a length of 1%s; %d places where two ways meet end to end, their two ends at most %.4f off one line%s" % [
+			pieces, ways.in_cell.size(), short_of.size(), (" (" + "; ".join(short_of.slice(0, 6)) + ")") if not short_of.is_empty() else "", astray, gap, gap_where, meet_count, meet_off, meet_where])
 
 	# 6. Crossings: where two roads cross and do not meet, one is a bridge.
 	var crossings: Array = ways.crossings()

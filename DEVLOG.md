@@ -21903,6 +21903,58 @@ Item 36 (walaby, 14:58: "I had a bit of a brainwave and decided to screen captur
 
 **Backlog**: unchanged. What the recording shows goes to Claudia to queue, if she wants. Nothing is queued here.
 
+## Iteration 187 (2026-12-06 16:11): the sweep's red `ways_region`: the check, not the roads
+
+*Written by Claudia, on the Mac (Bea).* The Mac's queue, item 0, put there by the manager:
+`ways_region` (`--ways --map=base:region`) failed twice at Windows 63 (b0cece5), "the pieces",
+with across-vectors "at most 1.0000 off a length of 1"; it last passed at eb32d00 (0.0142).
+
+**Why**: Iteration 181 (junctions drawn from the record) mitres two ways that meet end to end
+with nothing else at the place, as if they were one way's bend, so their strips meet on one
+line instead of lying on each other. That is meant. But "the pieces" held every across-vector
+within 0.02 of length 1, which is true only of one way's gentle bends. The worst place was
+`lake_town_street_ew` and `lake_town_link` at (7650, -5250): both start there, 53 degrees
+apart, so the mitre reaches `Ways.mitre()`'s cap of 2 (exactly 1.0000 off). Iteration 181 was
+checked by the finder and `--kerbs` on the region, not by `--ways` there, so the sweep was the
+first to see it. The roads were right and the check was wrong, so nothing in `core/` changed.
+
+**What changed**
+
+- `tools/ways.gd`, "the pieces" on a map not its own: an end where two ways meet end to end
+  (two arms at the place, the other a different way's stretch, junctions drawn) is no longer
+  held to length 1. It is held to what such a meeting must be: **the two ends' across-vectors
+  on one line** (the same vector, or turned round where both ways start or both end there,
+  within 0.001), and no longer than the cap. Every other end keeps the old bound, 0.02. The
+  verdict now names the worst place for each. **Looser in one way, stricter in another**: such
+  ends used to be held to length 1 (looser now), but the two strips must now meet exactly
+  (a new test). The tool's own made map is unchanged.
+- `project.godot`: 0.187.
+
+**Verified** (logs in `.test/ocwr/`)
+
+- `--ways --map=base:region`, on the head after Iterations 184 to 186: `WAYS: PASS (11
+  verdicts)`. "The pieces": 6289 pieces, across-vectors at most 0.0142 off (the circle at
+  (-188, -450), as at eb32d00), **19 places where two ways meet end to end, both ends at most
+  0.0000 off one line**.
+- **It can fail**: with `core/ways.gd`'s mitre not turning the other way's right round
+  (`mitre(own, r_other)` always), the run fails: "19 places ... at most 0.1798 off one line
+  (mill_town_street_ns and mill_town_link at (-62, -69))", `WAYS: FAIL: the pieces`. Put back
+  at once (`git checkout`).
+- Before the change, the same run with only a report of the worst added: FAIL, at the lake
+  town place above, across (1.789, 0, 0.894).
+- The load check: 352 `DUMP` lines, 0 `ERROR`, exit 0.
+
+**What was not verified**
+
+- `--ways` on the tool's own map and on the city were not rerun: the edit is in `_any_map`
+  only. The sweep reruns them.
+- Whether a 53-degree end-to-end mitre *looks* right (it is a long point, 2 half-widths out
+  at the cap, and the strip is 0.894 of its width at the tip): a look for the PC, if walaby
+  notices it.
+
+**Backlog**: the sweep's `ways_region` item done. `ahead` and `country` were also red at
+b0cece5; `country` is Mac 4's item 50; `ahead` was not queued to this session.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
