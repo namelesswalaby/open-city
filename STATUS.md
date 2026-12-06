@@ -1,4 +1,4 @@
-Written 2026-12-06 11:01 by `tools/manage.py` from `origin/main` (4f5ba19), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:03 by `tools/manage.py` from `origin/main` (164395b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,10 +8,10 @@ Written 2026-12-06 11:01 by `tools/manage.py` from `origin/main` (4f5ba19), the 
 - **Mac 4**: item 15: a handbrake for drifting (since 10:52)
 - **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
 - **Mac 5**: item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) (since 10:58)
-- **Mac 2**: idle, waiting for an item of its own in the queue
+- **Mac 2**: Vera (verifier: opus, medium) on 4. [vera] (alongside) Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options (que (since 11:01)
 - **PC heartbeat** 10:53: running Vera (verifier: opus, medium) on item 12 ([vera] **Check Windows 43 (2026-12-06 10: 51): the junction rule's map) since 10:53
 
-**Next for the Mac:** [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [vera] (alongside) Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
+**Next for the Mac:** [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader m · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
 **Next for the PC:** [vera] Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7),  · [bea] (alongside) A script walaby runs himself, for the study's five numbers (wa · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
