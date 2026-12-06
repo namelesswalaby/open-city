@@ -1,4 +1,4 @@
-Written 2026-12-06 10:48 by `tools/manage.py` from `origin/main` (cdb8dd0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:49 by `tools/manage.py` from `origin/main` (6798c13), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,9 +7,9 @@ Written 2026-12-06 10:48 by `tools/manage.py` from `origin/main` (cdb8dd0), the 
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
 - **Mac 4**: item 14: a volume mixer tab in the options (since 10:28)
 - **PC**: item 13: the junction rule's map half (J7) (since 10:31)
+- **Mac 3**: item 12: ways drawn in their look's colours (since 10:48)
 - **Mac 2**: item 12: teleport into a building with no interior, and its outside wall (since 10:46)
 - **Mac**: Vera (verifier: opus, medium) on 3. [vera] Check Iteration 140 (2026-12-06 10: 40): the two fists checks that failed on the PC counte (since 10:42)
-- **Mac 3**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 10:40: running Bea (builder: opus, medium) on item 13 ([bea] **The junction rule's map half** (Ada's design, iteration 135, q) since 10:30, 10 of 90 min
 
 **Next for the Mac:** [vera] Check Iteration 140 (2026-12-06 10: 40): the two fists checks that failed · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Lights at a six-arm corner (the PC, 2026-12-06, Dot's note 09:30; queued b
@@ -26,6 +26,7 @@ Written 2026-12-06 10:48 by `tools/manage.py` from `origin/main` (cdb8dd0), the 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
 - Mac 4 · item 14: a volume mixer tab in the options · since 10:28
 - PC · item 13: the junction rule's map half (J7) · since 10:31
+- Mac 3 · item 12: ways drawn in their look's colours · since 10:48
 - Mac 2 · item 12: teleport into a building with no interior, and its outside wa · since 10:46
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
