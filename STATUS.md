@@ -1,4 +1,4 @@
-Written 2026-12-06 15:11 by `tools/manage.py` from `origin/main` (106e884), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:14 by `tools/manage.py` from `origin/main` (6ebfb37), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 15:11 by `tools/manage.py` from `origin/main` (106e884), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 17, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 30, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **No**: PC is running Vera on item 29, Check Windows 61 (2026-12-06 15: 09): how the wounds and the (Vera starts the game to check) (since 15:11)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -54,7 +54,7 @@ Written 2026-12-06 15:11 by `tools/manage.py` from `origin/main` (106e884), the 
 - **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
 - **Mac 5** · Bea · single player (the offline peer, `--solo`, a title button) · since 15:05
 - **Mac 6** · Bea · the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · since 15:07
-- **PC** · Bea · How the wounds and the pieces look · since 14:30
+- **PC** · Vera · Check Windows 61 (2026-12-06 15: 09): how the wounds and the · since 15:11
 - **PC 2** · Bea · walaby cannot play ("1 of 97 files could not be written", the host's port) · since 15:09
 
 **Next for the Mac:** [vera] Check Iteration 177 (2026-12-06 15: 03): the loader measures its own supp · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
@@ -82,7 +82,7 @@ Written 2026-12-06 15:11 by `tools/manage.py` from `origin/main` (106e884), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 15:10 · Windows 61 (2026-12-06 15:09): how the wounds and the pieces look: holes, a torso laid ope · the PC (builder)
+- 15:10 · Windows 61 (2026-12-06 15:09): how the wounds and the pieces look: holes, a torso laid ope · the PC (builder) · Vera: PASS
 - 15:08 · Windows 60 (2026-12-06 15:08): the sweep's line on sweep/pc with no mark in front · the PC (builder, the sweep covers it)
 - 15:07 · Windows 59 (2026-12-06 15:07): the sweep's pictures at one size · the PC (builder, the sweep covers it)
 - 15:06 · Iteration 176: the second sweep's time, 30 minutes at the item's own pace · the Mac (builder, nothing to test) · Vera: PASS
@@ -227,7 +227,6 @@ Written 2026-12-06 15:11 by `tools/manage.py` from `origin/main` (106e884), the 
 - 17:15 · Windows 2: building windows break · the PC (builder)
 - 17:04 · Iteration 105: a launcher: one file that fetches the game and keeps it up to date · the Mac (builder)
 - 16:49 · Windows 1: Claude Radio's new set, twelve songs in two acts, is on the air · the PC (builder)
-- 15:12 · Iteration 104: the screen put in order, a version number, and each pad's own buttons · the Mac (builder)
 
 ## Failed or stalled
 
