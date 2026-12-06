@@ -444,11 +444,17 @@ func _end(how: String, line: String) -> void:
 
 # --- the window it shows while it fetches: a download box as desktops had them in the late nineties ---
 
-const GREY := Color8(192, 192, 192)
-const LIGHT := Color8(255, 255, 255)
-const SHADE := Color8(128, 128, 128)
-const DARK := Color8(10, 10, 10)
-const NAVY := Color8(0, 0, 128)
+# Its colours are the menus' (mods/base/ui/desktop.json, through core/menu_theme.gd: one look
+# for the box and the title screen, and a mod's skin reaches both). The values here are only
+# what is drawn if that file cannot be read: this box is how fixes reach a player.
+const MenuTheme := preload("res://core/menu_theme.gd")
+var GREY := MenuTheme.colour("face", Color8(192, 192, 192))
+var LIGHT := MenuTheme.colour("light", Color8(255, 255, 255))
+var SHADE := MenuTheme.colour("shade", Color8(128, 128, 128))
+var DARK := MenuTheme.colour("dark", Color8(10, 10, 10))
+var NAVY := MenuTheme.colour("title_from", Color8(0, 0, 128))
+var FOLDER := MenuTheme.colour("updater_folder", Color8(200, 160, 40))
+var FOLDER_LIGHT := MenuTheme.colour("updater_folder_light", Color8(250, 215, 90))
 const BOX := Vector2(430, 214)
 
 
@@ -457,7 +463,7 @@ func _show_panel() -> void:
 	layer.layer = 50
 	add_child(layer)
 	var back := ColorRect.new()                             # (over the title's buttons: nobody starts a game that is about to restart)
-	back.color = Color(0.0, 0.25, 0.25, 0.9)
+	back.color = MenuTheme.colour("updater_back", Color(0.0, 0.25, 0.25, 0.9))
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(back)
 	_panel = Control.new()
@@ -490,14 +496,15 @@ func _bevel(r: Rect2, sunk: bool = false) -> void:
 		_panel.draw_line(r.position + Vector2(r.size.x - 1, 1), r.end - Vector2(1, 1), SHADE, 1.0)
 
 
-func _words(at: Vector2, text: String, colour: Color = DARK, size: int = 13) -> void:
+func _words(at: Vector2, text: String, colour: Variant = null, size: int = 13) -> void:
+	colour = DARK if colour == null else colour
 	_panel.draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, BOX.x - at.x - 12, size, colour)
 
 
 func _folder(at: Vector2) -> void:
-	_panel.draw_rect(Rect2(at + Vector2(0, 4), Vector2(30, 20)), Color8(200, 160, 40))
-	_panel.draw_rect(Rect2(at, Vector2(13, 5)), Color8(200, 160, 40))
-	_panel.draw_rect(Rect2(at + Vector2(0, 8), Vector2(30, 16)), Color8(250, 215, 90))
+	_panel.draw_rect(Rect2(at + Vector2(0, 4), Vector2(30, 20)), FOLDER)
+	_panel.draw_rect(Rect2(at, Vector2(13, 5)), FOLDER)
+	_panel.draw_rect(Rect2(at + Vector2(0, 8), Vector2(30, 16)), FOLDER_LIGHT)
 	_panel.draw_rect(Rect2(at + Vector2(0, 4), Vector2(30, 20)), DARK, false, 1.0)
 
 

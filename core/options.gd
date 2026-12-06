@@ -46,11 +46,13 @@ extends PanelContainer
 
 const Controls := preload("res://core/controls.gd")
 const Rumble := preload("res://core/rumble.gd")
+const MenuTheme := preload("res://core/menu_theme.gd")
+const WRAP_WIDE := 520                   # the longest a line of the Game tab runs before it wraps
 const LEAST := -41.0
 const MOST := 6.0
 const PATH := "user://options.cfg"
-const LABEL_WIDE := 100
-const MIX_LABEL_WIDE := 160
+const LABEL_WIDE := 180                  # (the menus' pixel font runs wide: Windows 63)
+const MIX_LABEL_WIDE := 232
 ## [level, its name in the menu, the buses it moves]. start() makes these buses in this
 ## order (a bus sends only to one made before it), all but the radio's: core/radio.gd
 ## makes Radio and RadioOutside (with the muffle), then the music and hosts buses under them.
@@ -288,16 +290,21 @@ static func text_of(db: float) -> String:
 
 func _ready() -> void:
 	hide()
+	# A window, as the title screen is (core/menu_theme.gd): the title bar, its last button
+	# Resume, over the settings.
+	var frame := VBoxContainer.new()
+	frame.add_theme_constant_override("separation", 0)
+	add_child(frame)
+	frame.add_child(MenuTheme.title_bar("Options", func():
+		if closed.is_valid():
+			closed.call()))
 	var pad := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		pad.add_theme_constant_override("margin_" + side, 14)
-	add_child(pad)
+		pad.add_theme_constant_override("margin_" + side, 12)
+	frame.add_child(pad)
 	var all := VBoxContainer.new()
 	all.add_theme_constant_override("separation", 8)
 	pad.add_child(all)
-	var heading := Label.new()
-	heading.text = "OPTIONS"
-	all.add_child(heading)
 	var note := Label.new()
 	note.text = "This machine's own settings. They are remembered."
 	note.add_theme_font_size_override("font_size", 12)
@@ -374,11 +381,15 @@ func _ready() -> void:
 	_run_box = CheckBox.new()
 	_run_box.text = "Run: one press switches it on, another off (instead of holding)"
 	_run_box.focus_mode = Control.FOCUS_ALL
+	_run_box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # (the menus' pixel font runs wide: core/menu_theme.gd)
+	_run_box.custom_minimum_size.x = WRAP_WIDE
 	_run_box.toggled.connect(func(on: bool): set_run_toggle(on))
 	list.add_child(_run_box)
 	var auto := Label.new()
 	auto.text = "N walks on by itself; forward or back stops it. With the run switch on, it runs."
 	auto.add_theme_font_size_override("font_size", 12)
+	auto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	auto.custom_minimum_size.x = WRAP_WIDE
 	list.add_child(auto)
 	_section(list, "PAD")
 	for pad_def in [["look", "Look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0], ["curve", "Steering curve", 0.5, 2.0], ["rate", "Steering speed", 0.5, 2.0], ["rumble", "Rumble (0 off)", 0.0, 1.5]]:

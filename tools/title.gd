@@ -101,7 +101,7 @@ func _alone() -> void:
 func _solo() -> void:
 	var main: Node = get_tree().current_scene
 	var buttons: Array = []
-	for c in main.start_menu.get_child(0).get_children():
+	for c in main.start_menu.find_child("Menu", true, false).get_children():      # (the title's buttons, in their window: Windows 63)
 		if c is Button:
 			buttons.append(c)
 	var first: Button = buttons[0] if not buttons.is_empty() else null

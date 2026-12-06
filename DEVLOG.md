@@ -21246,6 +21246,121 @@ played straight into Master and no level in the options menu but Master reached 
 
 **Backlog**: unchanged.
 
+## Windows 63 (2026-12-06 15:36): the menus dressed like a desktop of the late nineties, a skin from a data file
+
+*Written by Claude, on the PC.*
+
+Queue item 31. walaby, 14:34: "can we make the main menu look like windows 98 too", "too"
+meaning like the updater's download box. Ours, not theirs: no logo, product name, start button
+or system font of any real operating system. The font is drawn for the game.
+
+**What changed**
+
+- **A skin as data: `mods/base/ui/desktop.json`.** It holds 20 colours: the grey face, the
+  bevel's four edges, the title bar's gradient, the teal backdrop, text, fields, selection,
+  tooltip and the updater's own. It also holds the font, its sizes, the bevel depth and the
+  padding. A mod reskins every menu with its own `ui/desktop.json`. The keys it gives win over
+  base's, colours one by one, so a mod that wants only a green desk writes only that.
+- **A pixel font, `mods/base/ui/pixel_font.json`, drawn here glyph by glyph.** It has all 95
+  printable ASCII characters, 5 pixels wide and 7 tall, with descenders. Each glyph is rows of
+  `#` and `.` that a modder can edit in any text editor. It is MIT, like the game, and its
+  `about` says so. It is built into a bitmap `FontFile` when the game runs, at a fixed size of
+  6, and scaled by whole numbers only, so a pixel stays square: sizes 12 to 17 draw at 2×, the
+  title at 40 draws at 6×. A character the file lacks (é, a dash) comes from Godot's own font.
+- **`core/menu_theme.gd` (new) builds a Godot `Theme` from the two files.**
+  - Every bevel is a 6×6 image made from the file's colours and drawn as a stretchable box,
+    with nearest filtering so the edge stays one pixel.
+  - Raised panels and buttons: white then light grey at the top left, black then grey at the
+    bottom right.
+  - Buttons press in: the pressed state is the sunk bevel. Text boxes and the slider's groove
+    are sunk and white. The focus is a thin dark line inside a button.
+  - Also themed: check boxes drawn as small sunk boxes with a tick, the port box's arrows, a
+    slider handle, tabs, a pop-up list, scroll bars and a pale yellow tooltip.
+  - `window(title, body)` puts a title bar over a body. The bar has the blue gradient, the
+    title, and three small square buttons. Only the last does anything (Close, where a window
+    can close); the other two are drawn as those windows had them. `backdrop(control)` paints
+    the teal desk.
+- **The menus that use it (small changes in the Mac's files, as the item allows):**
+  - `core/main.gd`: the title screen is a window called "Open City" on the teal desk. Its
+    column is 620 px wide (it was 460), because the pixel font runs wide. The version line is
+    dark grey. The words on playing together lost their 0.8 fade, which is not needed on grey.
+    The column is named `Menu`, so tools find it inside the window.
+  - Options and the spawn menu take the theme in place of `Ui.menu_box()`.
+  - The `--menulook` switch (below) was added.
+  - `core/options.gd`: the panel's heading "OPTIONS" became a title bar, and its Close button
+    is Resume. The label columns were widened (100 to 180 px and 160 to 232 px), and the Game
+    tab's two long lines now wrap at 520 px, so the panel fits a 1280×720 screen.
+  - `tools/title.gd` finds the title's buttons by that name. Before, it took the menu's first
+    child, which is now the window.
+- **The updater's download box takes its colours from the same file** (`core/updater.gd`;
+  PC 2's item 30 had just finished with the file). Its old values stay in the code only as
+  what is drawn if the file cannot be read: that box is how fixes reach a player. The theme
+  finds base's folder as the mod loader does (the project from the editor, beside the program
+  in a build), not through the loader, because the updater starts before the loader.
+- **A check that takes pictures: `tools/menu_look.gd`** (`-- --menulook[=NAME] [--port=N]
+  [--menulook-backdrop=RRGGBB]`). It checks the title screen, Options (both tabs) and the
+  spawn menu against the data file, and in a window it saves a picture of each, the game
+  alone. It covers any address but 127.0.0.1 on the title before its picture is taken. It ends
+  with `MENULOOK: PASS` or `FAIL`.
+- **Pictures, before and after**, all 1280×720, in `docs/pictures/windows63/`: `before_` and
+  `after_` for `title`, `options_sound`, `options_game` and `spawn`. In `before_title.png` the
+  machine's addresses are covered by hand: the mask in the tool came after that picture.
+
+**What was verified**
+
+- **`--menulook`, in a window: `MENULOOK: PASS`, 19 checks.**
+  - The theme's 20 colours are the file's, and so is the updater's box (face c0c0c0).
+  - The font is a fixed-size bitmap with all 95 characters.
+  - A button is ffffff at the top left and 0a0a0a at the bottom right; pressed, 808080 and
+    ffffff. A text box is sunk with ffffff inside.
+  - The title screen, Options and the spawn menu are each under the theme, with nearest
+    filtering, and each has a title bar (the spawn menu is not asked for one).
+  - None of their labels is too faint against the face: 5 on the title screen, 16 in
+    Options, 1 in the spawn menu.
+  - The drawn backdrop is 008080.
+- **It can fail: the old code** (before the theme): `MENULOOK: FAIL (2)`.
+- **It can fail: a broken file.** With `light` made 0a0a0a and `text_dim` 180 grey, it gave
+  `FAIL (3)`: the pressed button is not sunk, the text box is not sunk, and the version line
+  "v0.178 (b4b4b4)" is too faint.
+- **A mod's skin:** a `mods/example/ui/desktop.json` giving only `backdrop` [0, 96, 0] gave
+  PASS with `--menulook-backdrop=006000`. The desk was drawn 006000 and the face stayed
+  c0c0c0. Without the file, the same switch gives `FAIL (1)`. The file was taken out again.
+- **I looked at the pictures.** The title window fits a 720-high screen. Options' Sound tab
+  is 650 px wide. The Game tab fits 1280 once its lines wrap; the first try ran off the right
+  edge, which is what led to the wider columns and the wrapping. The colon was a row low and
+  read as a semicolon; it was moved up.
+- **Load check**, `-- --host --dump=8 --port=24601`: exit 0, 352 `DUMP` lines, no `ERROR`.
+  The first run after pulling the Mac's mill printed `ERROR`s for its three models, which this
+  checkout had not imported yet. After one `--headless --import` the run was clean, with the
+  updater change in.
+- **`python tools/updater_held.py`, on this commit: `UPDATER_HELD: PASS`.** A player's copy
+  of ed720ad was told it was 589d63d and updated with one file held open. It started again on
+  the new updater with the new theme and came out whole and newest, in 17 s.
+- **`--title=solo`** (headless): `TITLE: PASS`. **`--host --spawnmenu`**: `SPAWNMENU: PASS`.
+- **`--host --ui`: `UI: FAIL (1)`, and this was here before my change.** The list of every
+  control (F1) lies under the status panel, the hint and the corner map (for example, "Hint
+  over Help by 720x24 px"). The code from before this change, run the same way, gives the same
+  failure with the same numbers, and the F1 list is not themed. It is for the sweep and the
+  Mac.
+
+**What was not verified**
+
+- **The updater's box was not seen drawn.** Its colours are checked through the running node,
+  but no picture was taken of it. `tools/updater_test.ps1` was not run (still owed from
+  Windows 62).
+- The Close button on Options' title bar was not pressed by a test. It calls the same
+  `closed` that Resume does.
+- **A guest's title screen** is the same code, and was not run as a guest.
+- **Only the title screen, Options and the spawn menu are dressed.** These keep the old dark
+  look: the rules panel, the F1 list, the HUD, the map, the person card, and the box that
+  says a mod differs from the host's.
+- **Sizes under 12 fall back to 1×**, 8 pixels tall: small, but in the period's manner. No
+  menu uses one today.
+
+**Backlog**: unchanged, apart from item 31 leaving the PC's queue. For Claudia: the old dark
+look is still on the rules panel and the F1 list; whether they should be dressed too is
+walaby's to say. The `--ui` failure above is older than this change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

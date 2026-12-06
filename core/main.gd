@@ -27,6 +27,7 @@ const Options := preload("res://core/options.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
+const MenuTheme := preload("res://core/menu_theme.gd")
 const HelpView := preload("res://core/help_view.gd")
 const Haze := preload("res://core/haze.gd")
 
@@ -161,7 +162,7 @@ func _ready() -> void:
 	flight_view.setup(self)
 	_build_rules_panel()
 	options_panel = Options.new()
-	options_panel.add_theme_stylebox_override("panel", Ui.menu_box())
+	MenuTheme.apply(options_panel)          # (dressed like a late-nineties desktop: core/menu_theme.gd, mods/base/ui/)
 	options_panel.closed = func():
 		options_panel.hide()
 		_set_ui_open(false)
@@ -287,6 +288,10 @@ func _ready() -> void:
 			var ui_tool: Node = load("res://tools/ui.gd").new()
 			add_child(ui_tool)
 			ui_tool.run(self)
+		elif arg == "--menulook" or arg.begins_with("--menulook="):     # development tool: the menus dressed as a late-nineties desktop, checked and pictured (tools/menu_look.gd), then quit
+			var look_tool: Node = load("res://tools/menu_look.gd").new()
+			add_child(look_tool)
+			look_tool.run(self)
 		elif arg == "--spawnmenu":       # development tool: the spawn menu worked from the number pad (tools/spawnmenu.gd), then quit
 			var menu_tool: Node = load("res://tools/spawnmenu.gd").new()
 			add_child(menu_tool)
@@ -943,16 +948,19 @@ func _build_ui() -> void:
 	start_menu = CenterContainer.new()
 	start_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(start_menu)
+	MenuTheme.backdrop(start_menu)          # the title screen as a window on a desk (core/menu_theme.gd, its look in mods/base/ui/)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 460
-	box.add_theme_constant_override("separation", 10)
-	start_menu.add_child(box)
+	box.name = "Menu"                        # (in the window: tools find it by name)
+	box.custom_minimum_size.x = 620                 # (the pixel font runs wide: Windows 63)
+	box.add_theme_constant_override("separation", 6)
+	start_menu.add_child(MenuTheme.window("Open City", box))
+	MenuTheme.apply(start_menu)
 	var title := Label.new()
 	title.text = "OPEN CITY"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 40)
 	box.add_child(title)
-	var edition := Ui.label(version_text(), Ui.SMALL, Ui.DIM)
+	var edition := Ui.label(version_text(), Ui.SMALL, MenuTheme.colour("text_dim"))
 	edition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(edition)
 	edition_label = edition
@@ -996,7 +1004,6 @@ func _build_ui() -> void:
 	var how := Label.new()
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how.add_theme_font_size_override("font_size", 13)
-	how.modulate = Color(1, 1, 1, 0.8)
 	how.text = _how_to_play_together()
 	box.add_child(how)
 	solo_btn.call_deferred("grab_focus")       # (so a pad or the keyboard can start at once: A or Enter starts single player)
@@ -1080,7 +1087,7 @@ func _build_ui() -> void:
 
 	# Spawn menu
 	spawn_menu = PanelContainer.new()
-	spawn_menu.add_theme_stylebox_override("panel", Ui.menu_box())
+	MenuTheme.apply(spawn_menu)
 	spawn_menu.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	spawn_menu.position.x = 20
 	spawn_menu.hide()

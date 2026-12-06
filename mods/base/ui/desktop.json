@@ -1,0 +1,32 @@
+{
+	"about": "How the menus look (the title screen, Options, the spawn menu, and the updater's download box): grey bevelled panels as desktops had them in the late nineties. core/menu_theme.gd builds a Godot Theme from this file. A mod reskins every menu by giving its own ui/desktop.json: the keys it gives win over base's (colours one by one), so a mod that only wants a green backdrop writes only that. Colours are [red, green, blue] from 0 to 255, or [r, g, b, alpha].",
+	"colours": {
+		"face": [192, 192, 192],
+		"light": [255, 255, 255],
+		"hilite": [223, 223, 223],
+		"shade": [128, 128, 128],
+		"dark": [10, 10, 10],
+		"title_from": [0, 0, 128],
+		"title_to": [16, 132, 208],
+		"title_text": [255, 255, 255],
+		"backdrop": [0, 128, 128],
+		"text": [0, 0, 0],
+		"text_dim": [64, 64, 64],
+		"disabled_text": [128, 128, 128],
+		"field": [255, 255, 255],
+		"field_text": [0, 0, 0],
+		"select": [0, 0, 128],
+		"select_text": [255, 255, 255],
+		"tooltip": [255, 255, 225],
+		"updater_back": [0, 64, 64, 230],
+		"updater_folder": [200, 160, 40],
+		"updater_folder_light": [250, 215, 90]
+	},
+	"font": "pixel_font.json",
+	"font_size": 12,
+	"title_size": 12,
+	"bevel": 2,
+	"padding": 8,
+	"button_padding": [10, 4],
+	"title_bar_padding": [4, 2]
+}
