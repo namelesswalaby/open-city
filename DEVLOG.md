@@ -18909,11 +18909,6 @@ way's lanes at a cut block corner.
   become ways they get the same kerb, on all 1,662 stretches. You will feel it driving and on
   the board. Default: yes, measured behind a switch first, and turned on when the PC has
   judged it in a window.
-- **Roads drawn in Godot's editor** (the same entry, Part 3). The map we have is written by a
-  script and stays so. For somebody making a map by hand, a road could be a path drawn in a
-  Godot scene, with its lanes and kind in the inspector, read by the game as a run. One
-  builder's item. Default: queued last, after the junctions and the streets; say if you
-  want it sooner or not at all.
 - **Skateboarding: three things that are yours to say** (Iteration 147, 2026-12-06 11:24; the design is
   that entry). (1) Steering: the board leans with A and D (the left stick) and the mouse looks
   around, as in a car; the other way is a board that goes where the view points. (2) A bail
