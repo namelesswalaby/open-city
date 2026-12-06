@@ -15,8 +15,10 @@
 #   tools/watch.sh --once          one look, then exit
 #   tools/watch.sh --dry-run       say what it would do; start nothing, merge nothing
 #   OC_MACHINE=pc                  which queue (default mac)
-#   OC_WATCH_MODEL=sonnet          model of the session it starts
-#   OC_WATCH_BUDGET=5              dollar ceiling for one session
+#   [fable] [opus] [sonnet] [haiku]  a tag in the queue item picks the model (creative work
+#                                  fable, testing opus); untagged: OC_WATCH_MODEL, else fable
+#   OC_WATCH_MINUTES=90            a session is stopped after this long (wall clock)
+#   OC_WATCH_BUDGET=<dollars>      optional dollar ceiling (only if billed per use; unset by default)
 #   OC_CLAUDE=/path/to/claude      the claude program (else PATH, else the desktop app's copy)
 #
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
@@ -69,11 +71,13 @@ step() {
   if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
+  MODEL=$(printf %s "$TEXT" | grep -oiE '\[(fable|opus|sonnet|haiku)\]' | head -1 | tr -d '[]' | tr 'A-Z' 'a-z')
+  MODEL=${MODEL:-${OC_WATCH_MODEL:-fable}}
   C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
   echo "$ID" > "$STATE"
-  log "WATCH: starting $WHO on: ${TEXT:0:110}"
+  log "WATCH: starting $WHO ($MODEL) on: ${TEXT:0:110}"
   PROMPT="You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
-  "$C" -p "$PROMPT" --model "${OC_WATCH_MODEL:-sonnet}" --max-budget-usd "${OC_WATCH_BUDGET:-5}" \
+  perl -e 'alarm shift; exec @ARGV' $(( ${OC_WATCH_MINUTES:-90} * 60 )) "$C" -p "$PROMPT" --model "$MODEL" ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
     --permission-mode acceptEdits \
     --allowedTools ${OC_WATCH_TOOLS:-Read Edit Write "Bash(git:*)" "Bash(python3:*)" "Bash(perl:*)" "Bash(ps:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(/Applications/Godot.app/Contents/MacOS/Godot:*)"} \
     >>"$LOG" 2>&1

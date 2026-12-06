@@ -22,7 +22,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## Queue for the Mac (Claudia), in order
 
-1. **The form of a road that can lie anywhere** (the PC is waiting on it for the new
+1. [fable] **The form of a road that can lie anywhere** (the PC is waiting on it for the new
    map; asked by the PC on 2026-12-05 at walaby's word to go ahead). The new map has a
    ring motorway, curved motorways and diagonal avenues (`art/map/layout.json`: runs of
    places in metres). Today a road is a run of junctions of the 100 m squares
@@ -34,28 +34,28 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    (which form; and whether the PC draws free roads while the Mac makes traffic follow
    them: `core/city.gd` also draws the road surface and the ground, which is a look);
    then the building of it.
-2. **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
+2. [opus] **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
    in a window on 975df4b): "a punch is a swing, not a jump" and "two fists low in the
    view". Find out why.
-3. **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
+3. [fable] **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
    his words are in the DEVLOG's direction note of that time): a slider each for
    engines, sirens, horns, tyres and crashes, gunfire, explosions, voices, footsteps and
    city air, radio music, and the radio hosts, under a master; each kind on an audio bus
    of its own (today there are "Cars" and "Effects"), saved with the other settings, and
    a check that no sound plays outside them.
-4. **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
+4. [fable] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
    2026-12-05 night). `core/vehicle.gd` and `core/player.gd` are free again.
-5. **A handbrake**: "we need a handbrake for drifting."
-6. **Dying and coming back**: "when the army showed up I may have been hit really hard
+5. [fable] **A handbrake**: "we need a handbrake for drifting."
+6. [fable] **Dying and coming back**: "when the army showed up I may have been hit really hard
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;
    and he suggests that a dead player falls as a ragdoll and comes back on a click.)
-7. **Fists and hands become one melee choice.**
-8. **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
+7. [fable] **Fists and hands become one melee choice.**
+8. [fable] **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
    (so it becomes screens of nine, by kind). The PC made the present list scroll
    (`core/main.gd`, Windows 10) because six more vehicles had pushed its last buttons
    off the screen.
-9. **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
+9. [fable] **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
    it goes into the PC's queue when this is reached.)
@@ -72,7 +72,7 @@ about to rebuild the map"):
 
 The map job in hand first. Then:
 
-1. **The watcher, on the PC** (walaby, 2026-12-05 night: "we need to make something for
+1. [fable] **The watcher, on the PC** (walaby, 2026-12-05 night: "we need to make something for
    Claude and Claudia that are monitoring the git for changes and getting to work with
    new pull instructions"). `tools/watch.sh` is the Mac's, tested; write its twin
    `tools/watch.ps1` with the same rules and the same `WATCH:` lines (every 5 minutes

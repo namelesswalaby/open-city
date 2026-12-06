@@ -140,6 +140,10 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   ("fix it here"), it mends, and writes one line under "Back to Claudia" so that the
   queues stay true. Anything else (a new job, a new idea, something for the Mac) it
   writes under "Back to Claudia" in his words and does not start: Claudia queues it.
+- **Each queue item carries its model** (walaby's word, 2026-12-05, night: creative work
+  in Fable, testing in Opus): `[fable]` for making and designing, `[opus]` for finding out
+  why something fails and for verifying; `tools/watch.sh` starts the session on that model
+  (no tag: Fable). Claudia tags the items when she queues them.
 - **Claudia works her own queue the same way**: its top, without asking him. She asks
   him only what is his to decide (DEVLOG, "Questions for walaby", with the default).
 - Where the claims below say "tell walaby", the PC tells Claudia, through the file,
