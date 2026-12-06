@@ -1,4 +1,4 @@
-Written 2026-12-06 18:06 by `tools/manage.py` from `origin/main` (b9a6944), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 18:08 by `tools/manage.py` from `origin/main` (2adae06), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -56,7 +56,7 @@ Written 2026-12-06 18:06 by `tools/manage.py` from `origin/main` (b9a6944), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · --ahead's A7, the buildings piece of a square paced over frames · since 17:35
 - **PC** · Bea · the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · since 17:49
-- **PC 2** · Bea · (Step 1 done in Windows 70: the falls over the dam · since 16:54
+- **PC 2** · Bea · item 35, the mill village, step 6: the village round the mill (houses, store, church, green on the ... · since 16:54
 
 **Next for the Mac:** [vera] Check Iteration 203 (2026-12-06 17: 57): the kept city, step 4, fourth pa · [vera] Check Iteration 202 (2026-12-06 17: 57): a person beside a car's corner n · [vera] Check Iteration 201 (2026-12-06 17: 51): the kept city, step 4, third par · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design
 
@@ -82,6 +82,7 @@ Written 2026-12-06 18:06 by `tools/manage.py` from `origin/main` (b9a6944), the 
 - Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · since 17:47
 - PC · item 28: the edge of the built squares unseen from the jet (the blue s · since 17:51
 - Mac 4 · item 58, a block scene's pieces named for the kept city (the police st · since 18:00
+- PC 2 · item 35, the mill village, step 6: the village round the mill (houses, · since 18:09
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -291,14 +292,14 @@ Written 2026-12-06 18:06 by `tools/manage.py` from `origin/main` (b9a6944), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 18:04", "rate": 0.058, "share": 11.31, "source": "measured from 137 readings", "spent": 33.87, "usd_today": 556.68, "week": 45.19}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:05)
+## Process (today since 00:00, measured to the newest commit, 18:07)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 500 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 451 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 466 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 478 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 478 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 254 min watched (longest 1 min, from 13:52)
+- **Mac**: 49 min idle with an item it may take in the queue, of 502 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 453 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 468 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 480 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 480 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 163 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
