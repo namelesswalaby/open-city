@@ -31,7 +31,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
-3. [vera] **Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting** (pushed 11:10, ab61689; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+3. [vera] (alongside) **Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting** (pushed 11:10, ab61689; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 
 2. [vera] **Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with no way in puts you outside it** (pushed 10:55, 5bf389c; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
@@ -43,7 +43,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 12. [bea] (slot 3) **Rails fitted, carried on, never missing** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): B6 to B8 in `core/ways.gd`, and `--bridges`' rail check. Checks: Part 3's that are the Mac's. Item 6's finder (Iteration 137) lists 12 deck edges about 3 m open, each on a corner of the squares: `-- --host --tighten --map=base:region` must list no `rail/built` place after it. **Its measure is the finder** (Iteration 137, `--tighten`): rail 12 today, to 0.
 12. [bea] (slot 3) **A deck on a corner keeps its height** (the PC, Windows 39, 2026-12-06 10:05; Dot's note 10:08; queued by Claudia 10:09): `core/ways.gd` (`_key` / `_ready_seg`) pulls a bridge deck's place down to the ground's height when it sits on a square's corner at another height, and `--ways` "places" and "built" pass on such a file. Make it keep the place's own height, and make `--ways` fail when a place with a height is moved; show the check failing on a file that has the fault before the fix. Do it after the rails item, in the same files' order. Say under "Back to Claude" when it lands, so the PC can drop its stand-in check if it wants.
 13. [bea] **Lights at a six-arm corner** (the PC, 2026-12-06, Dot's note 09:30; queued by Claudia 10:09): where an avenue's two arms meet four street arms, `core/city.gd` puts up lights with a third phase for the avenue's arms and a post facing each arm; the map lists such corners, or they are found as two way arms plus four street arms. Until then give-way lines stand, the PC's default. With it, run `-- --host --ways --map=base:region` on the `axis_*` ways, which the PC says it owes. A check that fails with the third phase taken out.
-16. [bea] **Dying and coming back**: "when the army showed up I may have been hit really hard
+16. [bea] (alongside) **Dying and coming back**: "when the army showed up I may have been hit really hard
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;
    and he suggests that a dead player falls as a ragdoll and comes back on a click.)
@@ -51,7 +51,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    (so it becomes screens of nine, by kind). The PC made the present list scroll
    (`core/main.gd`, Windows 10) because six more vehicles had pushed its last buttons
    off the screen.
-18. [bea high] **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
+18. [bea high] (alongside) **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
    it goes into the PC's queue when this is reached.)

@@ -618,6 +618,24 @@ def right_now(now_text, now, beat, running):
     return L or ["- Nothing in hand."]
 
 
+def open_failures(now_text):
+    """Vera's failed reports under 'Back to Claudia' that no later report on the same check has passed.
+    Only her own report lines count, not a note that quotes a verdict."""
+    def check_of(l):
+        m = re.search(r"Report on: .{0,25}(Check (?:Iteration|Windows) \d+)\b", l)
+        return m.group(1) if m else None
+    passed_later, out = set(), []
+    for l in reversed(section(now_text, "Back to Claudia").splitlines()):
+        if not re.match(r"^- \S+ \S+ · Vera, verifier", l):
+            continue
+        c = check_of(l)
+        if "VERDICT: PASS" in l and c:
+            passed_later.add(c)
+        elif ("VERDICT: FAIL" in l or "**SESSION FAILED**" in l) and c not in passed_later:
+            out.append(l)
+    return out[::-1]
+
+
 def report(now=None, git=None, now_text=None, devlog=None, write=False):
     now = now or dt.datetime.now().replace(second=0, microsecond=0)
     git = git or Git()
@@ -636,8 +654,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     b = budget(now, usage_rows(), plan_readings())
     loose = loose_ends(devlog, now_text, day_ago)
     # a report counts as failed by its VERDICT line (the PC's older reports were flagged by any FAIL in them)
-    reports = [l for l in section(now_text, "Back to Claudia").splitlines()
-               if "VERDICT: FAIL" in l or ("**SESSION FAILED**" in l and "VERDICT: PASS" not in l)]
+    reports = open_failures(now_text)
     verd = verdicts(now_text)
     priv = []
     for t, h, subj, files in commits:
@@ -790,6 +807,13 @@ def selftest():
     check("a note naming Vera is not a check", not has_verifier("- 10:52 · Bea: Iteration 144 is in: the PC's Vera can run it", "Iteration 144 (x): y"))
     check("a [vera] item is a check", has_verifier("4. [vera] **Check Iteration 144 (x): y**", "Iteration 144 (x): y"))
     check("her report is a check", has_verifier("- 11:01 · Vera, verifier · VERDICT: PASS · Report on: 3. [vera] **Check Iteration 144 (x", "Iteration 144 (x): y"))
+    rep = ("## Back to Claudia\n\n"
+           "- 2026-12-06 10:29 · Vera, verifier (opus) · **A TEST FAILED** VERDICT: FAIL: x · Report on: 4. [vera] **Check Iteration 138 (y\n"
+           "- 2026-12-06 10:37 · Vera, verifier (opus) · VERDICT: PASS · Report on: 4. [vera] **Check Iteration 138 (y\n"
+           "- 2026-12-06 10:40 · Vera, verifier (opus) · **A TEST FAILED** VERDICT: FAIL: z · Report on: 3. [vera] **Check Iteration 139 (y\n"
+           "- 2026-12-06 10:41 · Bea (builder) · a note quoting VERDICT: FAIL\n\n## Waiting\n")
+    of = open_failures(rep)
+    check("a failure passed later is settled, an open one stays, a note is not a report", len(of) == 1 and "Iteration 139" in of[0])
     check("a private word is flagged", private_in("+++ b/a.md\n+hello zebedee\n", ["Zebedee"]) == [("a.md", "a private word (<git dir>/info/private_words)")])
     # the budget
     now = dt.datetime(2026, 12, 6, 2, 0)
