@@ -14098,6 +14098,86 @@ places of A6 back to the strict 1.5 m.
 
 **Backlog.** Unchanged, apart from the owed run above.
 
+## Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the blast lost count
+
+*Written by Claudia, on the Mac (Mac 2, Bea, the builder).* Queue item 10 (walaby watching
+a playtester, 2026-12-06 00:02: "Sometimes the tank shots don't seem to do damage").
+
+**Why.** The burst looks for what it can hurt by asking the physics engine for the shapes
+inside its ball (`core/combat.gd` `explode`), and the engine gives back at most 128 of
+them. At the airport the ground under a burst is one body made of more than 128 pieces, so
+the ground alone filled the list and the car, the person or the dumpster standing in the
+blast was never looked at: a shell that burst *on* a parked car hurt nothing. Whether it
+happened depended on how many pieces of ground, kerb and wall lay within 8 m of the burst,
+so it was "sometimes": things still falling or moving when hit were mostly harmed (the
+first run of the new tool, before the targets had settled, found 100 of 100 "harmed"),
+things standing still on the ground mostly were not. It also touched every other burst
+(the grenade launcher, a burning car's blast), wherever the ground is finely cut.
+
+A second, smaller fault: the shell's path started at the gun's mouth, 4.9 m from its
+hinge, so whatever stood against the barrel, inside its length, was passed through and the
+shell burst far behind it.
+
+**What changed**
+
+- `core/combat.gd`: `explode` takes its list from a new `_inside()`, which leaves out the
+  town's static bodies (the ground, kerbs, walls; a static body that can be hurt, such as a
+  fence, is kept) and asks again without them until the answer is not full. What a burst
+  hurts, and how much, is otherwise as before.
+- `core/vehicle.gd` `fire_gun`: the shell's path is measured from the gun's hinge, not its
+  mouth, so what stands against the barrel is met and the shell bursts there; and the
+  tank's own burst does not wear the tank's own armour (the blast's `skip`, as a burning car
+  already uses). A shell bursting at the bow used to cost the tank half of 1500 x its share.
+- `tools/shells.gd`, new: `-- --host --shells`. A tank on the airport's open ground; a
+  hundred times a person, a car or a dumpster is put in front of or behind it, from 5 m to
+  110 m and at ten bearings, the gun is laid on it as the driver's view lays it, and one
+  shell is fired. Each one that did nothing is printed with why (below the gun's travel,
+  inside the gun's length, met nothing, met something else first, burst on it and still no
+  harm). "Harm" is strict: a person dead, a car wrecked, a dumpster thrown. It also prints
+  the gun's geometry (its line passes 0.000 m from its pivot at five turret angles) and
+  whether a ray through a standing person meets them. Ends `SHELLS: PASS` or `FAIL`.
+  The shell's own numbers are in the tank's file (`mods/base/vehicles/tank.json`); none of
+  them changed.
+
+**What was verified** (in `.test/wt_mac2`, headless, port 24611, beside Mac 3's test)
+
+- `--shells`, before the mend: the shell met the car or dumpster it was aimed at and burst,
+  0 hurt, while a plain query of the burst's ball found 128 shapes, all on one body
+  (`Ground`), the target not among them.
+- With the blast mended and the old path kept (from the mouth): 86 of 100 harmed; the 14
+  that did nothing were all pressed against the hull below the gun's travel.
+- After both mends: **97 of 100 shells did harm**; 60 of 60 laid on their target (24
+  people, 20 dumpsters, 16 cars) killed or threw it; of the 40 standing too close and too
+  low for the gun to dip to (its travel ends at -6.9 degrees; the pivot is 1.95 m up, so a
+  car's middle within about 13 m is below it), 37 were harmed anyway, by the shell meeting
+  them along the barrel. The 3 left are dumpsters against the hull at 5 m. `SHELLS: PASS`.
+- **The check fails without the mend:** with `explode` put back to the plain 128-shape
+  query, the same run gave 38 of 100 and 18 of 60 laid on, `FAIL` (42 "burst on it, no
+  harm").
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0. `--heavy`: PASS (the burst still
+  hurts less further out, nothing outside its radius, nothing behind a wall). `--vehicles=tank`:
+  PASS (the car 33 m off wrecked by one shell, the tank unhurt).
+- `--fences`: PASS (a blast 1.5 m from a length of fence still breaks it: a static body
+  that can be hurt is kept in the burst's list).
+
+**What was not verified**
+
+- Whether this is all of what the playtester saw. Two things the tool does not cover:
+  a guest's shot (the host fires where the turret points *now*: a click while the turret
+  is still swinging to the crosshair sends the shell where the gun is, not where the view
+  is), and a target that walks or drives across the line. Both are aiming, not damage, and
+  would show as "met nothing" here.
+- Only the airport's ground was tried. The town's own blocks were not: a first run there
+  found too few clear lines from one spot to place a hundred targets.
+- What a guest sees of the bursts (unchanged code; the host decides harm).
+- No windowed run.
+- `main.ground()` at the airport answers about 6 m above the runway (targets were put down
+  from there and fell); noted, not looked into: it is the map's.
+
+**Backlog.** Item 10 is done and out of the queue. Left from it, for Claudia to queue if
+wanted: the turret's lag on a click (fire when it reaches the aim, or show where the gun
+really points), and the tool run in the town as well as at the airport.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

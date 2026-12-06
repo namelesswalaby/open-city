@@ -1027,7 +1027,7 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 	q.transform = Transform3D(Basis.IDENTITY, at)
 	var seen: Dictionary = {}
 	var hurt := 0
-	for found in space.intersect_shape(q, 128):
+	for found in _inside(space, q):
 		var body = found.get("collider")
 		if body == null or not is_instance_valid(body) or seen.has(body):
 			continue
@@ -1077,6 +1077,35 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 		main.windows.blast(at, radius)
 	_exploded.rpc(at, radius, str(b["from_weapon"]))
 	return hurt
+
+
+## Every shape inside a burst's ball, but none of the town's own: the ground, the kerbs and
+## the walls (static bodies) are left out. The engine hands back at most 128 shapes a
+## query, and the ground under a burst can be made of more than that by itself, which
+## filled the list and left out the car or the person standing in the blast (Iteration 139:
+## "sometimes the tank shots don't seem to do damage"). So each static body met is
+## excluded and the ball is asked again, until the answer is not full.
+func _inside(space: PhysicsDirectSpaceState3D, q: PhysicsShapeQueryParameters3D) -> Array:
+	const MOST := 128
+	var out: Array = []
+	var town: Array[RID] = []
+	for attempt in 16:
+		q.exclude = town
+		var found: Array = space.intersect_shape(q, MOST)
+		var more := false
+		out.clear()             # (each asking finds again all that moves)
+		for f in found:
+			var body = f.get("collider")
+			if body is StaticBody3D and not body.has_method("hurt"):      # (a fence that breaks is kept)
+				if not town.has(f["rid"]):
+					town.append(f["rid"])
+					more = true
+			else:
+				out.append(f)
+		if found.size() < MOST or not more:
+			break
+	q.exclude = []
+	return out
 
 
 ## The host's word of a burst, on every machine: the flash, the ball of fire, the smoke,

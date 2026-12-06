@@ -1525,7 +1525,10 @@ func fire_gun(by: int) -> bool:
 	_reload = float(tank.get("reload", 2.5))
 	var m := muzzle()
 	var dir := m.basis.z.normalized()
-	var q := PhysicsRayQueryParameters3D.create(m.origin, m.origin + dir * float(tank.get("range", 600.0)))
+	# The shell's way is measured from the gun's hinge, not its mouth: what stands against
+	# the barrel, inside its length, is met (and bursts there) instead of being passed through.
+	var hinge: Vector3 = m.origin - dir * float(tank.get("muzzle", 4.9))
+	var q := PhysicsRayQueryParameters3D.create(hinge, m.origin + dir * float(tank.get("range", 600.0)))
 	q.exclude = [get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
 	shots += 1
@@ -1534,7 +1537,9 @@ func fire_gun(by: int) -> bool:
 	Hooks.emit("tank_fired", {"vehicle": self, "by": by, "at": last_shot["at"]})
 	var combat = get_tree().current_scene.get("combat")
 	if not hit.is_empty() and combat != null:
-		combat.explode(hit["position"] - dir * 0.2, tank.get("blast", {}), by)
+		var blast: Dictionary = (tank.get("blast", {}) as Dictionary).duplicate()
+		blast["skip"] = self            # (its own shell bursting at its bow does not wear its own armour)
+		combat.explode(hit["position"] - dir * 0.2, blast, by)
 	return true
 
 
