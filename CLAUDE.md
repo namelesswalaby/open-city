@@ -257,3 +257,10 @@ says how the files work; this is when to make them.
   right in a later round, on air.
 - A round is short (one to two minutes), written for the ear, and every fact in it is
   checked against the DEVLOG. Commentary, not a reading. The owner is "walaby" in it.
+- **walaby's privacy on air** (his word, 2026-12-06: "respectful of my privacy without
+  being dishonest about who I am"). He is a real person, the one who owns and steers
+  the game, never made into a character, and nothing about him is invented. The radio
+  uses only what is already public in the DEVLOG: his handle, his part in the game, and
+  his words from "walaby's direction". It never says his name, where he lives, what he
+  does for a living, anything about his machines or folders, or the names of the people
+  who test with him.
