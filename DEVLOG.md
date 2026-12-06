@@ -15293,7 +15293,20 @@ then PASS where they FAIL today. The rest of the queue as it stands in `NOW.md`.
   tell every session the rules. The Mac's clone has the guard on; the PC turns it on itself
   (queued).
 
+- 2026-12-06 (11:08 by the clock, when Claudia read it), **the look and the feel**: "basically I
+  want to achieve the classic san andreas look and wackyness but with the modernity of gtav if
+  that makes sense". He had just played both the older game and its remaster to record them for
+  the study, and said of the remaster: "every time I play the definitive edition theres so much
+  stuff I don't like about it". Read with the rule that stands: never a recreation of a specific
+  game, nothing of theirs in Open City. So this is a direction for our own world's spirit (its
+  colour, its sunlit haze, its playful excess) and for how well it is built (distance without
+  pop-in, roads and junctions made with care), learned from watching them, not taken from them.
+  What he dislikes about the remaster is wanted as a list (Questions for walaby).
+
 ## Questions for walaby
+- **What you don't like about the remaster** (2026-12-06, after playing it for the study). A list
+  in your words, as many as come to mind: each is a mistake we can avoid. Default: the study
+  finds what it can in your recordings, and the list stays open.
 - **How fast the jet is** (Iteration 135, 2026-12-06 09:42). At 130 m/s the jet crosses the
   800 m view in six seconds and needs more squares a second than the loader gives. The
   design keeps its speed and shrinks the ring of real squares round a fast aircraft
