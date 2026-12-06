@@ -102,6 +102,13 @@ TOWN_BRIDGE = {"kinds": ["mill"], "bank": 80.0, "least": 300.0, "most": 3000.0, 
 STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
 CLEAR = 6.5                 # a bridge's deck is this far above the road under it (5 is the least allowed)
+# The game rolls open country up and down by up to its "rough" (2.5 m, from Godot's own noise,
+# so not known here), and a way on the land rolls with it: CLEAR's 1.5 m to spare can fall
+# short. A crossing the game's ways tool measured short is listed here and gets the whole roll
+# more (Windows 31: col_-3_1 over east_west was 4.9 m apart, the motorway 1.6 m above the map's
+# own land there).
+ROLL = 2.5
+ROLLING = {("col_-3_1", "east_west")}   # (the way over, the way under)
 RISE_FLAT, RISE_RUN = 40.0, 140.0     # a bridge is level this far each side of the crossing, then comes down over this far
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
@@ -1009,7 +1016,8 @@ def build():
             rises = []
             for su, lower, sl in over:
                 base = la + (lb - la) * (su - a) / (b - a)
-                rises.append((su, max(0.0, height(lower, sl) + CLEAR - base)))
+                more = ROLL if (w["name"], lower["name"]) in ROLLING else 0.0
+                rises.append((su, max(0.0, height(lower, sl) + CLEAR + more - base)))
                 station(w, su)
             for have in w["hard"]:
                 assert not (a - 20.0 < have < b + 20.0) or any(abs(have - su) < 0.5 for su, _, _ in over), "%s: a junction at %.0f is on the bridge from %.0f to %.0f" % (w["name"], have, a, b)

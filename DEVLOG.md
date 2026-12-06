@@ -11623,6 +11623,64 @@ and it is not queued yet. New from this item: the ways tool's "built" verdict an
 deck at once. On the Mac (Vera, 06:35) it passed with none missed; here it missed 15 to 68. It
 is the Mac's tool, and is written under "Back to Claudia".
 
+## Windows 31 (2026-12-06 07:16): the low crossing, col_-3_1 over east_west
+
+*Written by Claude, on the PC (Bea, the builder).* The PC's queue, item 8. In every `--ways`
+run on `region.json` since iteration 120, the one map fault was the crossing of the country
+road `col_-3_1` over the motorway `east_west` at (-4850, 407): 4.9 m apart in height, and the
+rule is 5.
+
+**Why it was short.** `make_region.py` sets a deck 6.5 m (`CLEAR`) above the road under it,
+1.5 m to spare over the rule, and it reckons that road's height from the map's own land
+(12.2 m there). The game rolls open country up and down by up to the country's `"rough"`,
+2.5 m, from Godot's noise, so the generator cannot know it, and a way lying on the land rolls
+with it. Here the motorway lies about 1.6 m above the map's land (deck 18.7 m, gap 4.9 m).
+The two roads do not meet: there is no junction near, and `col_-3_1` is a country road
+along a line of squares.
+
+**What changed**
+
+- `tools/make_region.py`: `ROLL` (2.5 m) and `ROLLING`, a list of (way over, way under)
+  crossings that the game's tool measured short. Those get the whole roll on top of `CLEAR`.
+  The only entry is `("col_-3_1", "east_west")`.
+- `mods/base/maps/region.json`, written by the script: `col_-3_1`'s deck over the motorway is
+  2.5 m higher (21.2 m at the crossing, was 18.7), coming down over the same places as before
+  (from 267.9 to 550.0 along it). Every other way is the same, and so is every other key in
+  the file: 125 of 126 ways compared equal with the file from before, and `col_-3_1` has the
+  same 128 places with only nine heights changed. Its steepest stretch is now about 6.6 %,
+  was 4.6 %.
+
+**What was verified**
+
+- `python tools/make_region.py`: 126 ways, 5,047 places, 42,420 heights.
+- `python tools/check_ways.py`: **WAYS: PASS**, 40 checks, 0 failed.
+- The ways tool on the region map (`--host --ways --map=base:region`): **crossings: ok, 21
+  crossings without a meeting, 0 of them less than 5 m apart in height**. The same run on
+  the map from before this change said *crossings: FAILED ... 4.9 m*, so the verdict can fail
+  and it guards this crossing. Read, places, the land, pieces, the map and trees off the ways
+  all ok, 0 faults.
+- The load check (city.json): headless `--host --dump=8`, **352 `DUMP` lines, 0 `ERROR` or
+  `Parse Error`, exit 0**. On the region map (`--map=base:region --dump=8`): 153 `DUMP` lines,
+  no `ERROR`, exit 0.
+
+**What was not verified**
+
+- *built* still fails ("72 decks missed somewhere", all on the ring, 72 before this change
+  too). That is the ways tool anchoring all 314 decks at once, which Windows 30 found and
+  wrote under "Back to Claudia". It is the Mac's tool, and this change does not touch it.
+- The exact gap now is not printed (the tool prints only crossings under 5 m). Reckoned:
+  about 7.4 m.
+- No window: the higher deck has not been seen or driven over.
+- The cause is not mended in general. Any crossing over a way on rolling country can come
+  out up to 2.5 m short of the 6.5 m planned, so 1 m under the rule. Today 20 of 21
+  crossings pass. Giving every one the roll would change other ways, and this item said to
+  keep them the same. A new crossing that the tool finds short gets a line in `ROLLING`. The
+  better mend, if it is wanted, is for the game to keep the land from rolling under a way
+  that a deck crosses. That is the Mac's code (`core/city.gd`) and is not asked for here.
+
+**Backlog**: the queues in `NOW.md`. Still open from Windows 30: the ways tool's *built*
+verdict (the Mac's).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

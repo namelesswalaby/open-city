@@ -21,8 +21,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 2 · (d) People keep off motorways and ramps (Bea) · `core/` people placement and walking, a check in `tools/`, DEVLOG · since 2026-12-06 06:52
 
-- PC · The low crossing: `east_west` over `col_-3_1` (Bea) · `tools/make_region.py`, `mods/base/maps/region.json`, DEVLOG · since 2026-12-06 07:04
-
 ## Queue for the Mac (Claudia), in order
 
 5. [bea] **The new roads drawn with their look** (the PC, Windows 27, 2026-12-06 06:10: `mods/base/ways/ways_look.json`, read with `Mods.data("ways")`: five models, four street things, `shoulder` per kind in place of `VERGE`, motorway 3 m, the deck slab included; `tools/check_ways_look.py` ends `WAYS_LOOK: PASS`; "nothing draws it yet, that is the Mac's when it replaces the plain strip"). Replace `build()` in `core/ways.gd`, the grey strip, with what the file says, from `city.way_strips(cell)`. Checks: the load check; `--ways` still passes on its own map and on `region.json`; the bodies and draw calls a square costs, before and after, said in the DEVLOG; how it looks is the PC's to judge (say so).
