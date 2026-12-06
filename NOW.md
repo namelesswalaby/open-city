@@ -25,6 +25,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+3. [vera] **Check Iteration 140 (2026-12-06 10: 40): the two fists checks that failed on the PC counted frames, not ...** (pushed 10:41, 09a4590; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 4. [vera] (alongside) **Check Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the blast lost count** (queued by Claudia 10:50; the manager's line was lost in a push race, now mended in `tools/mo.sh`): the load check alone first, then the shells check the entry names with its failing case, and `--autotest`.
 
 

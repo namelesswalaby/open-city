@@ -1,4 +1,4 @@
-Written 2026-12-06 10:39 by `tools/manage.py` from `origin/main` (2a3fc1d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:41 by `tools/manage.py` from `origin/main` (2570a58), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,10 +7,10 @@ Written 2026-12-06 10:39 by `tools/manage.py` from `origin/main` (2a3fc1d), the 
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
 - **Mac 4**: item 14: a volume mixer tab in the options (since 10:28)
 - **PC**: item 13: the junction rule's map half (J7) (since 10:31)
-- **Mac**: item 13: two playtest checks that fail on the PC (a punch is a swing; two fists low in the view) (since 10:39)
+- **Mac**: idle, waiting for an item of its own in the queue
 - **Mac 2**: Vera (verifier: opus, medium) on 4. [vera] (alongside) Check Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the bl (since 10:36)
 - **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
-- **PC heartbeat** 10:30: running Bea (builder: opus, medium) on item 13 ([bea] **The junction rule's map half** (Ada's design, iteration 135, q) since 10:30
+- **PC heartbeat** 10:40: running Bea (builder: opus, medium) on item 13 ([bea] **The junction rule's map half** (Ada's design, iteration 135, q) since 10:30, 10 of 90 min
 
 **Next for the Mac:** [vera] (alongside) Check Iteration 139 (2026-12-06 10:34): tank shells that did  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Lights at a six-arm corner (the PC, 2026-12-06, Dot's note 09:30; queued b
 
@@ -26,10 +26,10 @@ Written 2026-12-06 10:39 by `tools/manage.py` from `origin/main` (2a3fc1d), the 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
 - Mac 4 · item 14: a volume mixer tab in the options · since 10:28
 - PC · item 13: the junction rule's map half (J7) · since 10:31
-- Mac · item 13: two playtest checks that fail on the PC (a punch is a swing;  · since 10:39
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:41 · Iteration 140 (2026-12-06 10:40): the two fists checks that failed on the PC counted frame · the Mac (builder)
 - 10:34 · Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the blast lost count · the Mac (builder)
 - 10:28 · Windows 42 (2026-12-06 10:27): walaby's privacy guard on the PC · the PC (builder)
 - 10:25 · Iteration 138 (2026-12-06 10:30): the far view gets the ways · the Mac (builder) · Vera: PASS
@@ -128,20 +128,20 @@ Written 2026-12-06 10:39 by `tools/manage.py` from `origin/main` (2a3fc1d), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $18.05
+- Bea (opus, mac): $19.31
 - Bea (opus, pc): $57.43
 - Dot (sonnet, mac): $0.56
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $3.96
-- In all: $97.86, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $99.12, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 18.0% used (last reading 2026-12-06 10:37); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 6.5% ($97.86); rate 0.055% a dollar, measured from 13 readings.
+- Weekly, all models: about 19.0% used (last reading 2026-12-06 10:41); today's share 11.4% (7.0 days to the reset, 10% kept back), spent 8.1% ($99.12); rate 0.065% a dollar, measured from 14 readings.
 - Weekly, Fable: about 4.4% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 4.4% ($17.73); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:37", "rate": 0.0554, "share": 11.29, "source": "measured from 13 readings", "spent": 6.52, "usd_today": 97.86, "week": 18.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:41", "rate": 0.0645, "share": 11.37, "source": "measured from 14 readings", "spent": 8.1, "usd_today": 99.12, "week": 19.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
