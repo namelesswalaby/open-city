@@ -212,7 +212,10 @@ step() {
   WORKDIR=""
   if [ "$ROLE" = verifier ]; then
     REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
-    TAGASK=""; [ "$RS" != 0 ] && TAGASK="**SESSION FAILED** "; printf '%s' "$REPORT" | grep -qE 'FAIL' && TAGASK="**A TEST FAILED** "
+    TAGASK=""; [ "$RS" != 0 ] && TAGASK="**SESSION FAILED** "
+    # her own last line says it (2026-12-06: any FAIL quoted in a report, even '0 FAIL', set the flag)
+    if printf '%s' "$DG" | grep -qE '^VERDICT: FAIL'; then TAGASK="**A TEST FAILED** "
+    elif ! printf '%s' "$DG" | grep -qE '^VERDICT: PASS'; then TAGASK="${TAGASK}(no verdict line) "; fi
     post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME, verifier ($MODEL, $EFFORT), on the $LABEL · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT" "$TEXT"   # she cannot edit: the watcher closes her item
   fi
   if [ "$ROLE" != verifier ]; then
