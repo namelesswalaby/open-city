@@ -1,4 +1,4 @@
-Written 2026-12-06 10:38 by `tools/manage.py` from `origin/main` (666f452), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:39 by `tools/manage.py` from `origin/main` (2a3fc1d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,12 +7,12 @@ Written 2026-12-06 10:38 by `tools/manage.py` from `origin/main` (666f452), the 
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
 - **Mac 4**: item 14: a volume mixer tab in the options (since 10:28)
 - **PC**: item 13: the junction rule's map half (J7) (since 10:31)
-- **Mac**: idle, waiting for an item of its own in the queue
+- **Mac**: item 13: two playtest checks that fail on the PC (a punch is a swing; two fists low in the view) (since 10:39)
 - **Mac 2**: Vera (verifier: opus, medium) on 4. [vera] (alongside) Check Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the bl (since 10:36)
 - **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
 - **PC heartbeat** 10:30: running Bea (builder: opus, medium) on item 13 ([bea] **The junction rule's map half** (Ada's design, iteration 135, q) since 10:30
 
-**Next for the Mac:** [vera] (alongside) Check Iteration 139 (2026-12-06 10:34): tank shells that did  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Two playtest checks fail on the PC without any PC change (`-- --host --pla
+**Next for the Mac:** [vera] (alongside) Check Iteration 139 (2026-12-06 10:34): tank shells that did  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Lights at a six-arm corner (the PC, 2026-12-06, Dot's note 09:30; queued b
 
 **Next for the PC:** [bea] (alongside) A script walaby runs himself, for the study's five numbers (wa · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
@@ -26,6 +26,7 @@ Written 2026-12-06 10:38 by `tools/manage.py` from `origin/main` (666f452), the 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
 - Mac 4 · item 14: a volume mixer tab in the options · since 10:28
 - PC · item 13: the junction rule's map half (J7) · since 10:31
+- Mac · item 13: two playtest checks that fail on the PC (a punch is a swing;  · since 10:39
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
