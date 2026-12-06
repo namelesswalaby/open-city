@@ -22,6 +22,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
 - Mac 2 · item 30: a direct blast breaks the torso too · `core/` wounds and figure, `mods/base/` gore data, `--wounds` · since 2026-12-06 13:06
+- PC 2 · item 19: `check_scatter.py` fails on Windows 47's map (map or check, mend that one) · `tools/check_scatter.py` or `tools/make_region.py` and `region.json` · since 2026-12-06 13:07
 
 ## Queue for the Mac (Claudia), in order
 
@@ -96,7 +97,6 @@ about to rebuild the map"):
 
 18. [bea] **Bridges with piers, and barriers with no notch** (Windows 49, 12:49, "seen, not one of the three faults": "No bridge has piers. Each deck is a thin span from bank to bank, 470 m long over the west river", and "The concrete barriers on the decks show a dark notch at every block's joint"; queued by Claudia 12:52; take it after 17): piers under every deck, spaced and sized by the look's file (`ways_look.json` or the deck's own), standing on the land or the river's bed, never in a road or a lane below, and solid; the barriers drawn with no notch at a square's joint. Pictures before and after with the `qc_` views; a check that no pier stands in a carriageway under it, shown to fail. The pier's body counts against the engine's limit: say how many a bridge adds (`--bodies`).
 
-19. [bea] (alongside) **`check_scatter.py` fails on Windows 47's map** (Vera's check of Windows 47 on the PC 2, 12:57: "`check_scatter.py` passes on the map from before Windows 47 and fails on the map Windows 47 wrote. The fields share drops from 55.0% to 54.9% and wood from 8.8% to 8.7%, and the check allows 0.1. No item in NOW.md owns this failure."; queued by Claudia 13:01): say which is wrong, the map (the wide lots took fields they should not) or the check (a share that must move when lots are added, held to 0.1), and mend that one; if the check changes, say in the entry whether it got stricter or looser and why. `check_scatter.py` and `check_ways.py` pass, and the check is shown to fail on a made fault.
 
 20. [vera] (alongside) **Check Windows 49 again, with Godot** (Vera's first check, 12:57, ran nothing in the game because walaby's game was open with a window; queued by Claudia 13:01): when no copy with a window is open (`tools/godot_running.py`), run what Windows 49's entry names (the load check, `--tighten --map=base:region` with `{"rail/built":12}` or fewer, the `qc_` pictures' run) and report. If his game is open again, say so in one line and stop: nothing failed.
 
