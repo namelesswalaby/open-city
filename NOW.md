@@ -47,6 +47,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
+- Mac 3 · item 65: players cannot enter the airliner · `core/` the aircraft and the enter code, `mods/base/vehicles/` the airliner, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - PC · item 28: the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · `core/` the far sheet / far ribbon and their shaders, `tools/haze.gd`, `DEVLOG.md` · since 2026-12-06 17:51
 - Mac 4 · item 66: aim down sights (hold to aim: zoom, slower walk, tighter spread; host and guest) · `core/player.gd`, the weapon and camera code, `mods/base/` weapons and controls, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 
