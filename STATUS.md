@@ -1,4 +1,4 @@
-Written 2026-12-06 14:10 by `tools/manage.py` from `origin/main` (b087e96), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 14:10 by `tools/manage.py` from `origin/main` (b087e96), the 
 
 ### Can you play on the PC now?
 
-- **No**: PC is running Vera on item 15, Check Windows 52 (2026-12-06 13: 26): the street and main_str (Vera starts the game to check) (since 14:08)
+- **No**: PC is running Vera on item 16, Check Windows 51 (2026-12-06 13: 11): the scatter check's hea (Vera starts the game to check) (since 14:11)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -44,12 +44,12 @@ Written 2026-12-06 14:10 by `tools/manage.py` from `origin/main` (b087e96), the 
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
 - **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
-- **PC** · Vera · Check Windows 52 (2026-12-06 13: 26): the street and main_str · since 14:08
+- **PC** · Vera · Check Windows 51 (2026-12-06 13: 11): the scatter check's hea · since 14:11
 - **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
 
 **Next for the Mac:** [vera] Check Iteration 169 (2026-12-06 14: 04): the police never turn up in fron · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s
+**Next for the PC:** [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
 ## Needs walaby
 
@@ -78,7 +78,7 @@ Written 2026-12-06 14:10 by `tools/manage.py` from `origin/main` (b087e96), the 
 - 13:37 · Iteration 163 (2026-12-06 13:36): the tracker walaby reads: "For you" first, and a page fo · the Mac (builder)
 - 13:33 · Windows 53 (2026-12-06 13:33): the launcher as a zip in the repository, one link to send · the PC (builder)
 - 13:31 · Iteration 162 (2026-12-06 13:29): a square's heights worked out on another thread · the Mac (builder)
-- 13:27 · Windows 52 (2026-12-06 13:26): the street and main_street looks, ready and switched off · the PC (builder)
+- 13:27 · Windows 52 (2026-12-06 13:26): the street and main_street looks, ready and switched off · the PC (builder) · Vera: PASS
 - 13:19 · Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too · the Mac (builder) · Vera: PASS
 - 13:19 · Iteration 160: the second waytraffic run, also cut by its limit, logged · the Mac (builder, nothing to test)
 - 13:11 · Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares an · the PC (builder)
