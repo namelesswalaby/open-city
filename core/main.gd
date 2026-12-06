@@ -89,6 +89,8 @@ func _ready() -> void:
 			map = load("res://tools/country.gd").made_map(map)
 		elif arg == "--waytraffic" or (arg == "--ways" and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map="))):
 			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--tighten-make=")):
+		map = load("res://tools/tighten.gd").made_map(map)    # the tightening tool's made faults (tools/tighten.gd)
 	if Array(OS.get_cmdline_user_args()).has("--land"):
 		map = load("res://tools/land.gd").made_map(map)       # the land tool lends region.json's "country" its rules until they are there (tools/land.gd)
 
@@ -308,6 +310,10 @@ func _ready() -> void:
 			var junction_tool: Node = load("res://tools/junction_traffic.gd").new()
 			add_child(junction_tool)
 			junction_tool.run(self)
+		elif arg == "--tighten":         # development tool: the map's ways tightened: pavement in lanes, roads near water, deck rails (tools/tighten.gd), then quit
+			var tighten_tool: Node = load("res://tools/tighten.gd").new()
+			add_child(tighten_tool)
+			tighten_tool.run(self)
 		elif arg == "--bridges":         # development tool: a car over each bridge of region.json, and the way underneath (tools/bridges.gd; with --map=base:region), then quit
 			var bridge_tool: Node = load("res://tools/bridges.gd").new()
 			add_child(bridge_tool)

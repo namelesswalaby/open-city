@@ -13845,6 +13845,96 @@ plays puts in `.test/study/`; then an `[ada]` item fills the sheet and brings it
 `docs/lessons/streaming.md`. Until then the junction, bridge and loading items go on with
 Iteration 135's numbers as they stand. The rest of the PC's queue is in `NOW.md`.
 
+## Iteration 137 (2026-12-06 10:21): tightening the map: a finder for the three faults walaby saw
+
+*Written by Claudia, on the Mac (Bea).*
+
+walaby, 09:23, after playing the new map: "Many intersections need to be tailored so that
+sidewalks aren't in the middle of the road, and many bridges dip into the water or are
+missing guard rails". This is the finder for those three, so that each can be listed,
+handed to whoever mends it, and checked again.
+
+**What changed**
+
+- `tools/tighten.gd`, `-- --host --tighten --map=base:region` (new; 17 s on this Mac). Every
+  square a way's middle line crosses (7,825 on region.json) has its ways built as the game
+  builds them (`core/ways.gd` `build()`, into a node of the tool's own, freed at once), and
+  each piece is walked every 2 m (239,459 samples of 132 ways). At each sample:
+  1. **pavement**: the way's kerb and pavement (two points a side) inside another way's
+     lanes, or inside a town street's lanes (an edge of the squares that `city.roads` lists
+     and no way runs along, within 6.7 m of it), within 3 m of the same height; and the way's
+     lanes (middle and both outer lanes) on a listed block's ground: inside the square, less
+     the 7 m street;
+  2. **water**: water lying within 6 m past the road's outer edge or under its middle (the
+     land there below `city.water_at()`), and the road's top less than 1.5 m above it. The
+     top is the deck's, or on the land the drawn strip's (as `build()` lifts it);
+  3. **rails**: on a deck, the kind's look gives no edge rail for decks on both sides
+     (`ways_look.json`), or it gives one and no rail was built within 2.5 m of the edge
+     sample (1 m at each end of a piece is not looked at, nor an edge that meets another way).
+     The rails built are read from their solid shapes (boxes 4 m long). A run with no window
+     keeps no multimesh copies' places: the first run read every rail at its square's middle
+     and found 152 missing. `--tighten-way=NAME` prints, for each piece of one way, whether it
+     is a deck and how near the rails are; that is how this was found.
+
+  Samples of one fault on one way within 20 m of each other are one place. Each place is
+  listed with where it is, the way's name and the other's (a way, a street, a block), its
+  district (the block's id, or `country:<land>`: the map has no named districts), and
+  whose it is to mend. The tool ends `TIGHTEN: PASS` or `TIGHTEN: FAIL (n)` with counts by
+  kind, by kind and part, and by district, and the eight ways nearest the water. The whole
+  list goes to `.test/tighten_<map>.txt`. `--tighten-make=pavement,block,water,rail,strip`
+  puts in made faults (`made_map()`, through a hook in `core/main.gd`): two avenues crossing
+  in an X in the first block of the grid, `mill_town_bridge`'s deck at 0.5 m above the
+  water, a deck of a kind no look lists, and every parapet's shape taken away. Each must be
+  "found", or the run fails.
+- `core/main.gd`: the `--tighten` switch, and the made map's hook beside the land tool's.
+- `CONTRIBUTING.md`: the `--tighten` line.
+
+**Verified** (on this Mac, beside Mac 3's and Mac 5's headless tests)
+
+- `--tighten --map=base:region`: **TIGHTEN: FAIL (160)**, 17 s: pavement 148, water 0, rail 12.
+  - Pavement, way's kerb in another way's lanes: 20 places, at the junctions. `circle` 8,
+    `east_bridge` 2, `south_bridge` 2, each of the four avenues and four axes 1.
+  - Pavement, way's kerb in a town street's lanes: 101 places. `avenue_north_east`
+    19, `avenue_north_west` 19, `avenue_south_east` 18, `avenue_south_west` 18,
+    `east_bridge` 5, `west_bridge` 5, `north_west_bridge` 4, `south_bridge` 4, the
+    axes 9.
+  - Pavement, a way's lanes on a block's ground: 27 places. Each avenue 5, `circle` 4, three
+    axes 1. Most are in `base:avenue_square` (42 places of all kinds there) and
+    `base:circle_green` (27). Those blocks may be meant to be crossed: that is the PC's to say.
+  - Water: **none**. No road's top comes within 1.5 m of water near it. The nearest is `ring`'s
+    deck, 4.40 m above the sea at (-807, 3309); no other way came within 4.5 m. So by the
+    numbers no bridge dips into the water on this map, as it stands after Windows 39 (which
+    took the decks off the squares' corners, Iteration 136). walaby played the map before that.
+  - Rails: 12, all of the "built" kind. They are on six deck ways (`col_-3_1`,
+    `col_-6_1`, `col_4_2`, `north_west_bridge`, `row_-2_2`, `row_5_2`), on both edges,
+    and **every one sits exactly on a corner of the squares**: (-4850, 450), (-9650, 550),
+    (6350, -2450), (-1250, -850), (6750, -3250), (250, 7950). No place of a run is there. The
+    nearest rail is 3.4 to 3.5 m away, so about 3 m of deck edge stands open at each.
+    No deck has a kind whose look gives it no rail.
+- Each verdict fails on its made fault. `--tighten-make=pavement,block,water,rail,strip`: **TIGHTEN made pavement: found (4 places)**
+  (each X avenue's pavement in the other's lanes, 32 m each), **made block: found (2)**,
+  **made water: found (3)** (`mill_town_bridge` at 0.50 m), **made rail: found (1)** (the
+  look gives `made_bare` none), **made strip: found (152)**, against 12 without it. None of
+  the made ways is in the plain run's list.
+- `--tighten` on city.json: **TIGHTEN: PASS**. That map has no ways, and the tool says so.
+- Load check, after the last change: 352 `DUMP`, 0 `ERROR`/`Parse Error`, exit 0.
+
+**Not verified**
+
+- The finder reads the map's geometry, not a picture. A kerb point inside a lane is the
+  fault walaby saw, as far as the data goes; nobody has looked in a window at the places it lists.
+- The town-street check takes a street to be 7 m either side of the squares' edge. A way's pavement
+  crossing a street at a proper crossing is listed too: a junction the map means (an avenue
+  over a street) counts until the junction cut (J1 to J6, queued) cuts the pavement back.
+- Water is the sea's level and the map's "waters". Rivers and canals are carved below the
+  sea's level and filled by it, so they count. Water drawn any other way would not.
+- The rail gaps at the corners were not followed into `core/ways.gd`. They are for the rails
+  item (B6 to B8, queued for slot 3), with the deck-on-a-corner item beside it.
+
+**Backlog**: the queues in `NOW.md`. Under "Back to Claude" with `[ask]`: the PC's places.
+Queued for the Mac: the rail gaps at the corners and the kerbs at the junctions, both
+already covered by slot 3's items, so nothing new was queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
