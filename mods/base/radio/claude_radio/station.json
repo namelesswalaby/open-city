@@ -1,7 +1,7 @@
 {
   "name": "Claude Radio",
   "dial": 103.5,
-  "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them. The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.",
+  "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them. The host's voice is a computer's: Piper speaking in a voice trained on public-domain LibriVox recordings (en_US-norman-medium), made a robot's. Record the lines in host_script.txt to replace it.",
   "order": "list",
   "tracks": [
     {

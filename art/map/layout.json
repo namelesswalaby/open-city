@@ -868,6 +868,25 @@
      1040.0
     ]
    ]
+  },
+  {
+   "name": "outflow",
+   "width": 15.0,
+   "into": "east",
+   "run": [
+    [
+     6400.0,
+     -5480.0
+    ],
+    [
+     6650.0,
+     -4000.0
+    ],
+    [
+     6841.5,
+     -2654.8
+    ]
+   ]
   }
  ],
  "lakes": [
@@ -878,7 +897,8 @@
     -6000.0
    ],
    "rx": 1040.0,
-   "rz": 520.0
+   "rz": 520.0,
+   "era": "works"
   }
  ],
  "circle": {
@@ -895,35 +915,72 @@
    "at": [
     -240.0,
     -480.0
-   ]
+   ],
+   "era": "plat",
+   "grid_turn": 0.0
   },
   {
    "name": "capitol",
    "at": [
     -640.0,
     -320.0
-   ]
+   ],
+   "era": "plat",
+   "grid_turn": 0.0
+  },
+  {
+   "name": "industry",
+   "at": [
+    -1300.0,
+    900.0
+   ],
+   "era": "rail",
+   "grid_turn": 24.0
+  },
+  {
+   "name": "east_side",
+   "at": [
+    900.0,
+    -200.0
+   ],
+   "era": "rail",
+   "grid_turn": 7.0
   },
   {
    "name": "college",
    "at": [
     2200.0,
     -600.0
-   ]
-  },
-  {
-   "name": "industry",
-   "at": [
-    -1680.0,
-    1600.0
-   ]
+   ],
+   "era": "streetcar",
+   "grid_turn": -11.0
   },
   {
    "name": "race_oval",
    "at": [
     -2480.0,
     -1120.0
-   ]
+   ],
+   "era": "streetcar",
+   "grid_turn": 8.0
+  },
+  {
+   "name": "north_side",
+   "at": [
+    -300.0,
+    -2300.0
+   ],
+   "era": "streetcar",
+   "grid_turn": 0.0
+  },
+  {
+   "name": "south_side",
+   "at": [
+    500.0,
+    1500.0
+   ],
+   "era": "streetcar",
+   "grid_turn": -6.0
   }
  ],
  "towns": [
@@ -970,7 +1027,8 @@
    2720.0
   ],
   "runway": 1200.0,
-  "runways": 2
+  "runways": 2,
+  "era": "motorway"
  },
  "country_grid": 1600.0,
  "metro": [
@@ -989,6 +1047,21 @@
    "stops": [
     "downtown",
     "lake_town"
+   ],
+   "era": "streetcar",
+   "level": [
+    [
+     0.0,
+     "under"
+    ],
+    [
+     600.0,
+     "raised"
+    ],
+    [
+     1500.0,
+     "ground"
+    ]
    ]
   },
   {
@@ -1006,6 +1079,21 @@
    "stops": [
     "downtown",
     "quarry_town"
+   ],
+   "era": "streetcar",
+   "level": [
+    [
+     0.0,
+     "under"
+    ],
+    [
+     600.0,
+     "raised"
+    ],
+    [
+     1500.0,
+     "ground"
+    ]
    ]
   },
   {
@@ -1028,6 +1116,21 @@
     "downtown",
     "airport",
     "farm_town"
+   ],
+   "era": "streetcar",
+   "level": [
+    [
+     0.0,
+     "under"
+    ],
+    [
+     600.0,
+     "raised"
+    ],
+    [
+     1500.0,
+     "ground"
+    ]
    ]
   }
  ],
@@ -1035,6 +1138,7 @@
   "name": "old_highway",
   "lanes": 2,
   "speed": 22,
+  "era": "towns",
   "run": [
    [
     -240.0,
@@ -1053,5 +1157,196 @@
     -9920.0
    ]
   ]
+ },
+ "eras": [
+  {
+   "name": "towns",
+   "years": [
+    1795,
+    1830
+   ],
+   "reach": 0.0,
+   "what": "Four towns on the high ground, and the highway that joins them. The middle, where the rivers meet, is marsh: nobody builds there."
+  },
+  {
+   "name": "plat",
+   "years": [
+    1831,
+    1855
+   ],
+   "reach": 600.0,
+   "what": "Ditches and a canal dry a square of the flat, set back from the river, and a capital is drawn on it: a circle, four avenues, a compass grid."
+  },
+  {
+   "name": "rail",
+   "years": [
+    1856,
+    1905
+   ],
+   "reach": 1500.0,
+   "what": "The railway comes in along the river's low bank: a depot, docks, mills and yards, workers' rows. New streets are laid by whoever owns the field, so their grids do not line up with the plat's."
+  },
+  {
+   "name": "works",
+   "years": [
+    1906,
+    1925
+   ],
+   "reach": 1500.0,
+   "what": "The flood. Afterwards: levees and flood walls down both rivers, a pumping station where they meet, a dam in the hills and its reservoir. The city grows no wider in these years."
+  },
+  {
+   "name": "streetcar",
+   "years": [
+    1926,
+    1950
+   ],
+   "reach": 2600.0,
+   "what": "Electric lines run out along the old roads to the towns (the metro is what is left of them), and districts of small houses follow the lines. The college, the stadium and the race oval take fields at the edge."
+  },
+  {
+   "name": "motorway",
+   "years": [
+    1951,
+    1985
+   ],
+   "reach": 3400.0,
+   "what": "Two motorways are cut through what was there (the east-west one in the old railway's cutting), then the ring, and the airport and an army base beyond it. Wide lots and curved streets fill the ground out to the ring. The old highway is left to its motels."
+  }
+ ],
+ "core": {
+  "at": [
+   -240.0,
+   -480.0
+  ],
+  "across": 1000.0,
+  "era": "plat"
+ },
+ "places": [
+  {
+   "name": "police_headquarters",
+   "at": [
+    -560.0,
+    -700.0
+   ],
+   "era": "plat"
+  },
+  {
+   "name": "canal",
+   "era": "plat",
+   "run": [
+    [
+     -1493.4,
+     -1360.0
+    ],
+    [
+     -790.0,
+     -1000.0
+    ],
+    [
+     -790.0,
+     0.0
+    ],
+    [
+     -857.6,
+     433.8
+    ]
+   ],
+   "now": "a walk beside still water, down the west side of the plat"
+  },
+  {
+   "name": "depot",
+   "at": [
+    -880.0,
+    -300.0
+   ],
+   "era": "rail",
+   "by": "main"
+  },
+  {
+   "name": "docks",
+   "at": [
+    -817.7,
+    1022.3
+   ],
+   "era": "rail",
+   "by": "main"
+  },
+  {
+   "name": "prison",
+   "at": [
+    500.0,
+    -1700.0
+   ],
+   "era": "rail"
+  },
+  {
+   "name": "old_hospital",
+   "at": [
+    200.0,
+    620.0
+   ],
+   "era": "rail"
+  },
+  {
+   "name": "pumping_station",
+   "at": [
+    -800.0,
+    1040.0
+   ],
+   "era": "works",
+   "by": "east"
+  },
+  {
+   "name": "dam",
+   "at": [
+    6400.0,
+    -5480.0
+   ],
+   "era": "works"
+  },
+  {
+   "name": "stadium",
+   "at": [
+    600.0,
+    -2900.0
+   ],
+   "era": "streetcar"
+  },
+  {
+   "name": "general_hospital",
+   "at": [
+    2600.0,
+    900.0
+   ],
+   "era": "motorway"
+  },
+  {
+   "name": "army_base",
+   "at": [
+    1500.0,
+    -5200.0
+   ],
+   "era": "motorway",
+   "outside": true
+  },
+  {
+   "name": "dirt_track",
+   "at": [
+    6000.0,
+    4600.0
+   ],
+   "era": "motorway",
+   "outside": true
+  }
+ ],
+ "levees": {
+  "era": "works",
+  "rivers": [
+   "main",
+   "east"
+  ],
+  "where": "inside the ring",
+  "walls": "through the plat and the rail districts"
  }
 }

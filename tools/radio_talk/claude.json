@@ -1,0 +1,35 @@
+{
+  "host": "claude",
+  "by": "Claude",
+  "about": "The voice of Claude Radio's host when nobody has recorded his lines (tools/make_claude_radio.py, say). Read by the tool; change the numbers here, not there.",
+  "credit": "The host's voice is a computer's: Piper speaking in a voice trained on public-domain LibriVox recordings (en_US-norman-medium), made a robot's. Record the lines in host_script.txt to replace it.",
+  "piper": {
+    "version": "1.9.0",
+    "about": "a text-to-speech program that runs on the machine that makes him (https://github.com/OHF-Voice/piper1-gpl, GPL-3.0-or-later). It is not in this repository, and nothing of it is shipped: only the sound it made.",
+    "voices_from": "https://huggingface.co/rhasspy/piper-voices",
+    "voice": "en_US-norman-medium",
+    "folder": "en/en_US/norman/medium",
+    "bytes": 63531379,
+    "sha256": "b9739443232a80a59c7d18810dd856899bf16a7964725f5ab81ea49b1351cb71",
+    "trained": "from scratch (no other voice is under it), by Bryce Beattie (https://brycebeattie.com/files/tts/)",
+    "recordings": "about 15.5 hours of one man's readings for LibriVox, put together by the voice's trainer",
+    "licence": "public domain (the voice's MODEL_CARD: \"License: public domain\"; \"US English male voice\"; \"Trained from scratch\"; \"All recordings came from LibriVox.org\")",
+    "licence_read_at": "https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/norman/medium/MODEL_CARD, read 2026-12-05 on the PC",
+    "length_scale": 1.0,
+    "sentence_silence_s": 0.3
+  },
+  "robot": {
+    "about": "How he is made a robot: pitch below 1 lowers him (1.0 leaves him as he is); some of the voice is ring-modulated at ring_hz; comb_ms and comb_gain give the metallic ring.",
+    "pitch": 1.0,
+    "ring_hz": 62.0,
+    "ring_mix": 0.3,
+    "comb_ms": 5.5,
+    "comb_gain": 0.42
+  },
+  "fetch": [
+    "python -m venv .test/piper/venv",
+    ".test/piper/venv/Scripts/python -m pip install piper-tts==1.9.0",
+    "curl -L -o .test/piper/voices/en_US-norman-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/norman/medium/en_US-norman-medium.onnx",
+    "curl -L -o .test/piper/voices/en_US-norman-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/norman/medium/en_US-norman-medium.onnx.json"
+  ]
+}

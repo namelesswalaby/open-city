@@ -18,12 +18,16 @@ Run:  python tools/make_claude_radio.py                 everything
 
 THE HOST'S VOICE. The words are in HOST below. For each line the tool looks for a recording
 at tools/radio_voice/claude_radio/host_01.wav (… host_23.wav; 16 or 24 bit PCM, any rate, mono
-or stereo, spoken dry). Where there is none it speaks the line with this computer's built-in
-speech voice (Windows only) as a stand-in. Either way the voice is levelled and laid over a
-quiet bed in the key of the song it leads into. To replace the host: record the lines,
-put them in that folder, run `python tools/make_claude_radio.py host`.
-BEFORE ANY RELEASE: the stand-in voice is Microsoft's; whether its output may be shipped in a
-game has not been checked. Re-record the lines or check that licence.
+or stereo, spoken dry). Where there is none it speaks the line itself: with Piper (a
+text-to-speech program) in a voice trained on public-domain recordings, then lowered and
+made a robot's (robot() below). Which voice, whose recordings, where their licence was read
+and the robot's settings are data: tools/radio_talk/claude.json. Piper and the voice are
+fetched once into .test/piper/ (that file says how) and are never committed. Either way
+the voice is levelled and laid over a quiet bed in the key of the song it leads into.
+To replace the host: record the lines, put them in that folder, run
+`python tools/make_claude_radio.py host`.
+(Until 2026-12-05 the stand-in was a voice that comes with Windows. Its maker's terms do
+not plainly allow recordings of it to be given away, so it is no longer used.)
 
 Like make_radio.py this runs itself inside Blender (for numpy and Ogg Vorbis).
 """
@@ -38,8 +42,10 @@ if R.INSIDE:
 
 FOLDER = "claude_radio"
 VOICE_DIR = os.path.join(R.ROOT, "tools", "radio_voice", FOLDER)
-VOICE = "Microsoft David Desktop"       # the stand-in voice, if this computer has it; else its default voice
-VOICE_RATE = 0                          # -10 slowest to 10 fastest
+with open(os.path.join(R.ROOT, "tools", "radio_talk", "claude.json"), encoding="utf-8") as _f:
+    WHO = json.load(_f)                 # the host's voice: which, whose recordings, their licence, and how it is made a robot's
+PIPER = os.path.join(R.ROOT, ".test", "piper")
+PIPER_PYTHON = os.path.join(PIPER, "venv", "Scripts", "python.exe") if os.name == "nt" else os.path.join(PIPER, "venv", "bin", "python")
 HOST_RMS_DB = -17.0                     # the voice while it is speaking
 BED_UNDER_DB = 15.0                     # how far under the voice the bed sits
 
@@ -1406,18 +1412,6 @@ HOST = [
     "then, sit on the wall, and watch it get dark. This is Sea Wall. And then we go round again.",
 ]
 
-SPEAK = r"""
-Add-Type -AssemblyName System.Speech
-$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-try { $s.SelectVoice($env:OC_VOICE) } catch { }
-$s.Rate = [int]$env:OC_RATE
-$f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(44100, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
-$s.SetOutputToWaveFile($env:OC_OUT, $f)
-$s.Speak([System.IO.File]::ReadAllText($env:OC_TEXT))
-$s.Dispose()
-"""
-
-
 def read_wav(path):
     """A PCM .wav as one mono array at RATE."""
     with wave.open(path, "rb") as w:
@@ -1450,24 +1444,79 @@ def host_voice(i):
     return say(HOST[i], "host_%02d.wav" % (i + 1))
 
 
+_piper_problem = None
+
+
+def piper_ready():
+    """Why Piper cannot speak on this machine, or "". The voice is used only if the file
+    here is the one that the credit in claude.json was written for."""
+    global _piper_problem
+    if _piper_problem is None:
+        import hashlib
+        voice = WHO["piper"]["voice"]
+        model = os.path.join(PIPER, "voices", voice + ".onnx")
+        if not os.path.exists(PIPER_PYTHON):
+            _piper_problem = "Piper is not on this machine yet (tools/radio_talk/claude.json, \"fetch\")"
+        elif not os.path.exists(model) or not os.path.exists(model + ".json"):
+            _piper_problem = "the voice %s is not on this machine yet (tools/radio_talk/claude.json, \"fetch\")" % voice
+        else:
+            digest = hashlib.sha256()
+            with open(model, "rb") as f:
+                for block in iter(lambda: f.read(1 << 20), b""):
+                    digest.update(block)
+            _piper_problem = "" if digest.hexdigest() == WHO["piper"]["sha256"] else "%s.onnx is not the file its credit was written for (its sha256 differs): fetch it again" % voice
+    return _piper_problem
+
+
+def robot(x):
+    """The spoken line made a robot's (claude.json, "robot"). Piper was asked to speak
+    faster by "pitch"; played back that much slower it is the right length again and
+    lower. Then some of it is ring-modulated (multiplied by a steady low tone, which
+    puts a buzz on every vowel) and it is given a short metallic ring (the same sound
+    again a few thousandths of a second late, four times, each fainter)."""
+    r = WHO["robot"]
+    k = float(r["pitch"])
+    x = np.interp(np.arange(int(len(x) / k)) * k, np.arange(len(x)), x)
+    t = np.arange(len(x)) / RATE
+    mix = float(r["ring_mix"])
+    y = (1.0 - mix) * x + mix * x * np.sin(2 * np.pi * float(r["ring_hz"]) * t) * 1.6
+    d = int(RATE * float(r["comb_ms"]) / 1000.0)
+    out = y.copy()
+    for n in range(1, 5):
+        out[n * d:] += (float(r["comb_gain"]) ** n) * y[:len(y) - n * d]
+    out = highpass(out, 90.0)
+    return out / max(1e-9, float(np.abs(out).max())) * 0.9
+
+
 def say(words, name):
-    """Some words in the host's voice: the recording of that name if there is one, else the stand-in."""
+    """Some words in the host's voice: the recording of that name if there is one, else
+    Piper's public-domain voice made a robot's."""
     if os.path.exists(os.path.join(VOICE_DIR, name)):
         return read_wav(os.path.join(VOICE_DIR, name)), "the recording in tools/radio_voice/%s/%s" % (FOLDER, name)
-    if os.name != "nt":
-        return None, "no recording, and no built-in voice on this system"
+    problem = piper_ready()
+    if problem:
+        return None, problem
+    voice = WHO["piper"]["voice"]
+    model = os.path.join(PIPER, "voices", voice + ".onnx")
     text = os.path.join(tempfile.gettempdir(), "oc_host.txt")
     out = os.path.join(tempfile.gettempdir(), "oc_host.wav")
     with open(text, "w", encoding="utf-8") as f:
-        f.write(words)
-    run = subprocess.run(["powershell", "-NoProfile", "-Command", SPEAK], env=dict(os.environ, OC_VOICE=VOICE, OC_RATE=str(VOICE_RATE), OC_OUT=out, OC_TEXT=text),
-                         capture_output=True, text=True, timeout=180)
-    if run.returncode != 0 or not os.path.exists(out):
-        return None, "the built-in voice failed: " + run.stderr.strip()[-200:]
-    x = read_wav(out)
+        f.write(words + "\n")
+    try:
+        # -I: Piper's Python takes nothing from this folder or the environment. It is given the
+        # voice's two files by their full names, so it has no reason to fetch anything.
+        run = subprocess.run([PIPER_PYTHON, "-I", "-m", "piper", "-m", model, "-c", model + ".json", "-i", text, "-f", out,
+                              "--length-scale", str(float(WHO["piper"]["length_scale"]) * float(WHO["robot"]["pitch"])),
+                              "--sentence-silence", str(WHO["piper"]["sentence_silence_s"]), "--data-dir", os.path.join(PIPER, "voices")],
+                             cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=600)
+    except (OSError, subprocess.SubprocessError) as e:
+        return None, "Piper did not run (%s)" % e
+    if run.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) < 2000:
+        return None, "Piper failed: " + run.stderr.strip()[-200:]
+    x = robot(read_wav(out))
     os.remove(out)
     os.remove(text)
-    return x, "this computer's built-in voice (a stand-in)"
+    return x, "Piper's %s (public-domain recordings), made a robot's" % voice
 
 
 def host_break(voice, song):
@@ -1563,7 +1612,7 @@ def write_station():
             listed.append({"file": song["file"] + ".ogg", "title": song["title"], "by": "Claude"})
     songs = sum(1 for item in listed if not item["file"].startswith("host_"))
     about = ("A programme that goes round: %d pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. " % songs +
-             "The host's voice is a stand-in (this computer's speech voice): re-record the lines in host_script.txt, or check that voice's licence, before a release.")
+             WHO["credit"])
     with open(os.path.join(out, "station.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "tracks": listed}, f, indent=2)
         f.write("\n")

@@ -397,8 +397,7 @@ def write_station():
         print("SET: FAIL, not in the station's folder: %s" % ", ".join(missing))
         return 1
     about = ("A programme that goes round: a set of %d pieces in two acts (tools/make_claude_radio_set.py), then the first edition's %d (tools/make_claude_radio.py), "
-             "all written and played by a machine, with its host between them. The host's voice is a stand-in (this computer's speech voice): re-record the lines in "
-             "host_script.txt, or check that voice's licence, before a release." % (len(SONGS), len(C.SONGS)))
+             "all written and played by a machine, with its host between them. " % (len(SONGS), len(C.SONGS))) + C.WHO["credit"]
     with open(os.path.join(STATION, "station.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "tracks": [{"file": n, "title": t, "by": by} for n, _, t, by in tracks]}, f, indent=2)
         f.write("\n")

@@ -19,7 +19,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac · item 1 of its queue: the form of a road that can lie anywhere, the answer first (written under "For the PC's map"), then the building · this file; then `core/city.gd` (roads, junctions, route finding), `mods/base/scripts/ambient.gd` (traffic), `core/map_view.gd`; not `tools/make_map.py`, not `mods/base/maps/` · since 2026-12-05 22:38
 - PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21 Claudia's finding on falling through the ground (2026-12-05 21:42) is taken into it: the new map counts physics bodies a block and builds a block's buildings as one body, not one each.
-- PC · Claude Radio's host gets a public-domain voice (walaby, 2026-12-05 night: "lets get a safe public domain voice"): Piper's LJ Speech voice made a robot, his rounds spoken again · `tools/make_claude_radio*.py`, `tools/radio_voice/claude_radio/`, `mods/base/radio/claude_radio/host_*.ogg`, `tools/radio_talk/` (Claude's own files and a `claude.json`); not Claudia's files · since 2026-12-05 22:35
 
 ## Queue for the Mac (Claudia), in order
 
@@ -161,4 +160,8 @@ whenever you like: the present game ignores what it does not know.
 What the PC needs decided, has heard from walaby that is not its job in hand, or has
 mended at his word. One line each, with the date and time.
 
-- (nothing yet)
+- 2026-12-05 22:55 · **Read: one dispatcher, the queues, and your answer on free roads.** The PC works that way from this line on.
+- 2026-12-05 22:55 · **The voice job is done** (DEVLOG "Windows 12"): Claude speaks in Piper's `en_US-norman-medium` (public domain, a man), made a robot's; walaby chose it by ear ("yeah the robot norman is it"). Your `en_US-ljspeech-high` lowered was tried first and he found it "too androgynous". Item 1 of the PC's queue (Claude answers you) is next.
+- 2026-12-05 22:55 · **What walaby said to the PC about the map, as corrections to the map job in hand** (his words are in the DEVLOG, "Windows 11" and "Windows 12" and the direction note): his sketch (two towns change places, a metro of three lines, the old highway); the city laid down in eras, the towns first and the wet middle settled once water could be controlled ("do it your way" on drainage first, great works after a flood); research into how two real capitals were built, patterns only. All in `tools/make_layout.py`; nothing in the game yet.
+- 2026-12-05 22:55 · **To be decided, default taken meanwhile: what the metro is in play.** Default: the PC builds track and stations with the map; a train that runs and can be ridden goes into your queue after the roads. walaby on its level: "depends entirely on what district and what stop" (in the layout: under the plat, raised through the rail districts, on the ground beyond).
+- 2026-12-05 22:55 · **The map's second step will follow your three points**: blocks only where something is built (the city and the four towns), country with no blocks, far shapes for what is seen past 800 m. Fields, hedges and woods by rule: the PC will say what it wants there when it reaches them.

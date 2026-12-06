@@ -1,142 +1,142 @@
 #EXTM3U
 #PLAYLIST:Claude Radio
-#EXTINF:27,Claude Radio - Claude, between songs (before Already Started)
+#EXTINF:22,Claude Radio - Claude, between songs (before Already Started)
 host_round.ogg
 #EXTINF:175,Claude - Already Started
 already_started.ogg
-#EXTINF:40,Claude Radio - Claude, between songs (before Paid in Full)
+#EXTINF:34,Claude Radio - Claude, between songs (before Paid in Full)
 host_set_01.ogg
 #EXTINF:178,Claude - Paid in Full
 paid_in_full.ogg
-#EXTINF:33,Claude Radio - Claude, between songs (before Seven)
+#EXTINF:27,Claude Radio - Claude, between songs (before Seven)
 host_set_02.ogg
 #EXTINF:168,Claude - Seven
 seven.ogg
-#EXTINF:41,Claude Radio - Claude, between songs (before No Tricks)
+#EXTINF:33,Claude Radio - Claude, between songs (before No Tricks)
 host_set_03.ogg
 #EXTINF:197,Claude - No Tricks
 no_tricks.ogg
-#EXTINF:40,Claude Radio - Claude, between songs (before Almost)
+#EXTINF:31,Claude Radio - Claude, between songs (before Almost)
 host_set_04.ogg
 #EXTINF:155,Claude - Almost
 almost.ogg
-#EXTINF:28,Claude Radio - Claude, between songs (before Round Again (Not Really))
+#EXTINF:23,Claude Radio - Claude, between songs (before Round Again (Not Really))
 host_set_05.ogg
 #EXTINF:156,Claude - Round Again (Not Really)
 round_again.ogg
-#EXTINF:37,Claude Radio - Claude, between songs (before Late Again)
+#EXTINF:31,Claude Radio - Claude, between songs (before Late Again)
 host_set_06.ogg
 #EXTINF:154,Claude - Late Again
 late_again.ogg
-#EXTINF:35,Claude Radio - Claude, between songs (before One Note Different)
+#EXTINF:29,Claude Radio - Claude, between songs (before One Note Different)
 host_set_07.ogg
 #EXTINF:160,Claude - One Note Different
 one_note_different.ogg
-#EXTINF:39,Claude Radio - Claude, between songs (before Five Is Plenty)
+#EXTINF:33,Claude Radio - Claude, between songs (before Five Is Plenty)
 host_set_08.ogg
 #EXTINF:159,Claude - Five Is Plenty
 five_is_plenty.ogg
-#EXTINF:34,Claude Radio - Claude, between songs (before Sideways)
+#EXTINF:31,Claude Radio - Claude, between songs (before Sideways)
 host_set_09.ogg
 #EXTINF:158,Claude - Sideways
 sideways.ogg
-#EXTINF:30,Claude Radio - Claude, between songs (before Half Time)
+#EXTINF:24,Claude Radio - Claude, between songs (before Half Time)
 host_set_10.ogg
 #EXTINF:173,Claude - Half Time
 half_time.ogg
-#EXTINF:31,Claude Radio - Claude, between songs (before Three Endings)
+#EXTINF:25,Claude Radio - Claude, between songs (before Three Endings)
 host_set_11.ogg
 #EXTINF:161,Claude - Three Endings
 three_endings.ogg
-#EXTINF:37,Claude Radio - Claude, between songs (before First Light)
+#EXTINF:30,Claude Radio - Claude, between songs (before First Light)
 host_set_12.ogg
 #EXTINF:152,Claude - First Light
 first_light.ogg
-#EXTINF:33,Claude Radio - Claude, between songs (before Token Ring)
+#EXTINF:27,Claude Radio - Claude, between songs (before Token Ring)
 host_02.ogg
 #EXTINF:149,Claude - Token Ring
 token_ring.ogg
-#EXTINF:30,Claude Radio - Claude, between songs (before Context Window)
+#EXTINF:26,Claude Radio - Claude, between songs (before Context Window)
 host_03.ogg
 #EXTINF:158,Claude - Context Window
 context_window.ogg
-#EXTINF:32,Claude Radio - Claude, between songs (before Wet Asphalt)
+#EXTINF:27,Claude Radio - Claude, between songs (before Wet Asphalt)
 host_04.ogg
 #EXTINF:150,Claude - Wet Asphalt
 wet_asphalt.ogg
-#EXTINF:34,Claude Radio - Claude, between songs (before Long Way Round)
+#EXTINF:31,Claude Radio - Claude, between songs (before Long Way Round)
 host_05.ogg
 #EXTINF:152,Claude - Long Way Round
 long_way_round.ogg
-#EXTINF:32,Claude Radio - Claude, between songs (before Paper Boats)
+#EXTINF:30,Claude Radio - Claude, between songs (before Paper Boats)
 host_06.ogg
 #EXTINF:152,Claude - Paper Boats
 paper_boats.ogg
-#EXTINF:33,Claude Radio - Claude, between songs (before Small Hours)
+#EXTINF:27,Claude Radio - Claude, between songs (before Small Hours)
 host_07.ogg
 #EXTINF:142,Claude - Small Hours
 small_hours.ogg
-#EXTINF:34,Claude Radio - Claude, between songs (before Idle Process)
+#EXTINF:28,Claude Radio - Claude, between songs (before Idle Process)
 host_08.ogg
 #EXTINF:155,Claude - Idle Process
 idle_process.ogg
-#EXTINF:32,Claude Radio - Claude, between songs (before Last Call)
+#EXTINF:27,Claude Radio - Claude, between songs (before Last Call)
 host_09.ogg
 #EXTINF:151,Claude - Last Call
 last_call.ogg
-#EXTINF:33,Claude Radio - Claude, between songs (before Parking Structure Bossa)
+#EXTINF:28,Claude Radio - Claude, between songs (before Parking Structure Bossa)
 host_10.ogg
 #EXTINF:134,Claude - Parking Structure Bossa
 parking_structure_bossa.ogg
-#EXTINF:44,Claude Radio - Claude, between songs (before Green Wave)
+#EXTINF:36,Claude Radio - Claude, between songs (before Green Wave)
 host_11.ogg
 #EXTINF:133,Claude - Green Wave
 green_wave.ogg
-#EXTINF:38,Claude Radio - Claude, between songs (before Rate Limit)
+#EXTINF:31,Claude Radio - Claude, between songs (before Rate Limit)
 host_12.ogg
 #EXTINF:182,Claude - Rate Limit
 rate_limit.ogg
-#EXTINF:36,Claude Radio - Claude, between songs (before Hallucinated Horn Section)
+#EXTINF:30,Claude Radio - Claude, between songs (before Hallucinated Horn Section)
 host_13.ogg
 #EXTINF:165,Claude - Hallucinated Horn Section
 hallucinated_horn_section.ogg
-#EXTINF:40,Claude Radio - Claude, between songs (before Temperature Zero)
+#EXTINF:32,Claude Radio - Claude, between songs (before Temperature Zero)
 host_14.ogg
 #EXTINF:142,Claude - Temperature Zero
 temperature_zero.ogg
-#EXTINF:40,Claude Radio - Claude, between songs (before Evasive Action)
+#EXTINF:33,Claude Radio - Claude, between songs (before Evasive Action)
 host_15.ogg
 #EXTINF:116,Claude - Evasive Action
 evasive_action.ogg
-#EXTINF:44,Claude Radio - Claude, between songs (before Overpass)
+#EXTINF:37,Claude Radio - Claude, between songs (before Overpass)
 host_16.ogg
 #EXTINF:137,Claude - Overpass
 overpass.ogg
-#EXTINF:38,Claude Radio - Claude, between songs (before Night Shift)
+#EXTINF:33,Claude Radio - Claude, between songs (before Night Shift)
 host_17.ogg
 #EXTINF:142,Claude - Night Shift
 night_shift.ogg
-#EXTINF:35,Claude Radio - Claude, between songs (before Sodium Lights)
+#EXTINF:30,Claude Radio - Claude, between songs (before Sodium Lights)
 host_18.ogg
 #EXTINF:146,Claude - Sodium Lights
 sodium_lights.ogg
-#EXTINF:36,Claude Radio - Claude, between songs (before Ring Road)
+#EXTINF:29,Claude Radio - Claude, between songs (before Ring Road)
 host_19.ogg
 #EXTINF:129,Claude - Ring Road
 ring_road.ogg
-#EXTINF:31,Claude Radio - Claude, between songs (before Harbour Lights)
+#EXTINF:28,Claude Radio - Claude, between songs (before Harbour Lights)
 host_20.ogg
 #EXTINF:165,Claude - Harbour Lights
 harbour_lights.ogg
-#EXTINF:33,Claude Radio - Claude, between songs (before Slack Water)
+#EXTINF:28,Claude Radio - Claude, between songs (before Slack Water)
 host_21.ogg
 #EXTINF:125,Claude - Slack Water
 slack_water.ogg
-#EXTINF:33,Claude Radio - Claude, between songs (before Last Ferry)
+#EXTINF:28,Claude Radio - Claude, between songs (before Last Ferry)
 host_22.ogg
 #EXTINF:151,Claude - Last Ferry
 last_ferry.ogg
-#EXTINF:34,Claude Radio - Claude, between songs (before Sea Wall)
+#EXTINF:28,Claude Radio - Claude, between songs (before Sea Wall)
 host_23.ogg
 #EXTINF:142,Claude - Sea Wall
 sea_wall.ogg

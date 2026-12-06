@@ -78,26 +78,82 @@ RIVERS = [
                    curve([(328, 328), (315, 340), (290, 340), (270, 326)], 8))},
 ]
 
-LAKES = [{"name": "reservoir", "at": at(450, 150), "rx": 1040.0, "rz": 520.0}]
+LAKES = [{"name": "reservoir", "at": at(450, 150), "rx": 1040.0, "rz": 520.0, "era": "works"}]     # made by a dam: it was a valley
+RIVERS.append({"name": "outflow", "width": 15.0, "into": "east",                # below the dam, down to the east river
+               "run": [[6400.0, -5480.0], [6650.0, -4000.0], [6841.5, -2654.8]]})
 
 CIRCLE = {"at": at(284, 288), "radius": 60.0, "avenues": 700.0}     # downtown's circle, and how far its four diagonals run
 
-DISTRICTS = [     # inside the ring; the edges are drawn when the streets are
-    {"name": "downtown", "at": at(284, 288)},
-    {"name": "capitol", "at": at(274, 292)},
-    {"name": "college", "at": at(345, 285)},
-    {"name": "industry", "at": at(248, 340)},
-    {"name": "race_oval", "at": at(228, 272)},
+# The city was not always there (walaby, 2026-12-05, night: "everyone would have lived
+# outside the city and then maybe once technology allowed them to control water more they
+# could move into the flatlands in the center"; and, of drainage first and the great works
+# after a flood: "do it your way"). So it is laid down in eras, in this order, and every
+# thing on the map says which era put it there. The years are the game's own. "reach" is
+# how far from the circle the city had been built by the end of that era.
+ERAS = [
+    {"name": "towns", "years": [1795, 1830], "reach": 0.0,
+     "what": "Four towns on the high ground, and the highway that joins them. The middle, where the rivers meet, is marsh: nobody builds there."},
+    {"name": "plat", "years": [1831, 1855], "reach": 600.0,
+     "what": "Ditches and a canal dry a square of the flat, set back from the river, and a capital is drawn on it: a circle, four avenues, a compass grid."},
+    {"name": "rail", "years": [1856, 1905], "reach": 1500.0,
+     "what": "The railway comes in along the river's low bank: a depot, docks, mills and yards, workers' rows. New streets are laid by whoever owns the field, so their grids do not line up with the plat's."},
+    {"name": "works", "years": [1906, 1925], "reach": 1500.0,
+     "what": "The flood. Afterwards: levees and flood walls down both rivers, a pumping station where they meet, a dam in the hills and its reservoir. The city grows no wider in these years."},
+    {"name": "streetcar", "years": [1926, 1950], "reach": 2600.0,
+     "what": "Electric lines run out along the old roads to the towns (the metro is what is left of them), and districts of small houses follow the lines. The college, the stadium and the race oval take fields at the edge."},
+    {"name": "motorway", "years": [1951, 1985], "reach": 3400.0,
+     "what": "Two motorways are cut through what was there (the east-west one in the old railway's cutting), then the ring, and the airport and an army base beyond it. Wide lots and curved streets fill the ground out to the ring. The old highway is left to its motels."},
+]
+ERA = {e["name"]: i for i, e in enumerate(ERAS)}
+
+CORE = {"at": CIRCLE["at"], "across": 1000.0, "era": "plat"}     # the square first drawn: the circle is its middle
+
+DISTRICTS = [     # inside the ring; the edges are drawn when the streets are. "grid_turn": degrees its streets are turned from the compass
+    {"name": "downtown", "at": at(284, 288), "era": "plat", "grid_turn": 0.0},
+    {"name": "capitol", "at": at(274, 292), "era": "plat", "grid_turn": 0.0},
+    {"name": "industry", "at": [-1300.0, 900.0], "era": "rail", "grid_turn": 24.0},       # square to the river, not the compass
+    {"name": "east_side", "at": [900.0, -200.0], "era": "rail", "grid_turn": 7.0},
+    {"name": "college", "at": at(345, 285), "era": "streetcar", "grid_turn": -11.0},
+    {"name": "race_oval", "at": at(228, 272), "era": "streetcar", "grid_turn": 8.0},
+    {"name": "north_side", "at": [-300.0, -2300.0], "era": "streetcar", "grid_turn": 0.0},
+    {"name": "south_side", "at": [500.0, 1500.0], "era": "streetcar", "grid_turn": -6.0},
 ]
 
-TOWNS = [
+
+def on_river(name, z):
+    """The place on a river's run that is nearest to a line of latitude."""
+    run = [r for r in RIVERS if r["name"] == name][0]["run"]
+    return min(run, key=lambda p: abs(p[1] - z))
+
+
+# What a city needs one of. Each went on cheap ground just past the edge of the city of
+# its day, and the city has grown round the older ones since ("by": what it must be
+# beside, if anything).
+PLACES = [
+    {"name": "police_headquarters", "at": [-560.0, -700.0], "era": "plat"},
+    {"name": "canal", "era": "plat", "run": [on_river("main", -1300.0), [-790.0, -1000.0], [-790.0, 0.0], on_river("main", 520.0)],
+     "now": "a walk beside still water, down the west side of the plat"},
+    {"name": "depot", "at": [-880.0, -300.0], "era": "rail", "by": "main"},            # the station, between the plat and the river
+    {"name": "docks", "at": on_river("main", 900.0), "era": "rail", "by": "main"},
+    {"name": "prison", "at": [500.0, -1700.0], "era": "rail"},
+    {"name": "old_hospital", "at": [200.0, 620.0], "era": "rail"},
+    {"name": "pumping_station", "at": on_river("east", 1040.0), "era": "works", "by": "east"},   # where the rivers meet
+    {"name": "dam", "at": [6400.0, -5480.0], "era": "works"},
+    {"name": "stadium", "at": [600.0, -2900.0], "era": "streetcar"},
+    {"name": "general_hospital", "at": [2600.0, 900.0], "era": "motorway"},
+    {"name": "army_base", "at": [1500.0, -5200.0], "era": "motorway", "outside": True},
+    {"name": "dirt_track", "at": [6000.0, 4600.0], "era": "motorway", "outside": True},
+]
+LEVEES = {"era": "works", "rivers": ["main", "east"], "where": "inside the ring", "walls": "through the plat and the rail districts"}
+
+TOWNS = [     # all four are older than the city ("era": "towns")
     {"name": "mill_town", "kind": "mill", "at": at(132, 135), "across": 600.0},      # on the main river
-    {"name": "lake_town", "kind": "lake", "at": at(488, 170), "across": 600.0},      # by the reservoir
+    {"name": "lake_town", "kind": "lake", "at": at(488, 170), "across": 600.0},      # by the reservoir (in a valley, until the dam)
     {"name": "quarry_town", "kind": "quarry", "at": at(470, 436), "across": 600.0},  # south-east (walaby's sketch of 2026-12-05, night: these two changed places)
     {"name": "farm_town", "kind": "farm", "at": at(120, 470), "across": 600.0},      # south-west, beyond the airport
 ]
 
-AIRPORT = {"at": at(186, 368), "runway": 1200.0, "runways": 2}     # outside the ring, to the south-west
+AIRPORT = {"at": at(186, 368), "runway": 1200.0, "runways": 2, "era": "motorway"}     # outside the ring, to the south-west
 
 
 def town_at(name):
@@ -107,16 +163,19 @@ def town_at(name):
 # The metro (walaby's sketch): three lines out of downtown's circle, each dead straight
 # to a town. The south-west one calls at the airport, which lies on its way. The mill
 # town has no line: the old highway is its road.
-METRO = [
+METRO = [     # "level": under the ground where the city was already built when the line came, on the ground beyond
     {"name": "lake_line", "run": [CIRCLE["at"], town_at("lake_town")], "stops": ["downtown", "lake_town"]},
     {"name": "quarry_line", "run": [CIRCLE["at"], town_at("quarry_town")], "stops": ["downtown", "quarry_town"]},
     {"name": "airport_line", "run": [CIRCLE["at"], AIRPORT["at"], town_at("farm_town")], "stops": ["downtown", "airport", "farm_town"]},
 ]
+for _line in METRO:
+    _line["era"] = "streetcar"
+    _line["level"] = [[0.0, "under"], [600.0, "raised"], [1500.0, "ground"]]     # metres from the circle at which it changes: under the plat, on a viaduct through the rail districts, then on the ground
 
 # The old highway (walaby's sketch): the road there was before the motorways. Out of
 # downtown to the north-west, up the main river's east bank, past the mill town and on
 # to the corner of the map. Two lanes, slower than a motorway.
-OLD_HIGHWAY = {"name": "old_highway", "lanes": 2, "speed": 22,
+OLD_HIGHWAY = {"name": "old_highway", "lanes": 2, "speed": 22, "era": "towns",
                "run": [CIRCLE["at"], [-3300.0, -5140.0], [-6100.0, -7220.0], [-9740.0, -9920.0]]}
 
 
@@ -168,6 +227,8 @@ def checks():
             other = [r for r in RIVERS if r["name"] == river["into"]][0]
             d = to_run(river["run"][-1], other["run"])
             check("the %s river ends in the %s river" % (river["name"], river["into"]), d < other["width"], round(d))
+            if river["name"] != "east":
+                continue
             check("and they meet inside the ring, beside downtown", ring_gap(river["run"][-1]) < 0
                   and math.hypot(river["run"][-1][0] - CIRCLE["at"][0], river["run"][-1][1] - CIRCLE["at"][1]) < 2500,
                   round(ring_gap(river["run"][-1])))
@@ -194,6 +255,52 @@ def checks():
     check("the old highway keeps to one bank of the main river (never nearer than 100 m)", near > 100, round(near))
     check("the farm town is south-west and the quarry town south-east", town_at("farm_town")[0] < 0 < town_at("farm_town")[1] and town_at("quarry_town")[0] > 0 and town_at("quarry_town")[1] > 0,
           [town_at("farm_town"), town_at("quarry_town")])
+    # The eras.
+    reaches = [e["reach"] for e in ERAS]
+    check("the eras follow one another, and the city never shrinks", all(a["years"][1] < b["years"][0] for a, b in zip(ERAS, ERAS[1:]))
+          and all(a <= b for a, b in zip(reaches, reaches[1:])), [e["years"] for e in ERAS])
+    c = CIRCLE["at"]
+    half = CORE["across"] / 2
+    bank = min(to_run(p, RIVERS[0]["run"]) for p in [[c[0] - half, c[1] + k * half / 4.0] for k in range(-4, 5)])
+    check("the plat is set back from the main river (its west side is 100 m or more from the bank)", bank > 100, round(bank))
+    for d in DISTRICTS:
+        far = math.hypot(d["at"][0] - c[0], d["at"][1] - c[1])
+        before = ERAS[ERA[d["era"]] - 1]["reach"]
+        check("%s (%s) lies where the city was growing in its era: %d to %d m from the circle" % (d["name"], d["era"], before, ERAS[ERA[d["era"]]]["reach"] + 400),
+              (d["era"] == "plat" and far <= ERAS[ERA["plat"]]["reach"]) or before < far <= ERAS[ERA[d["era"]]]["reach"] + 400, round(far))
+    turns = {}
+    for d in DISTRICTS:
+        turns.setdefault(d["era"], set()).add(d["grid_turn"])
+    check("the plat's streets run by the compass, and each later era has streets that do not", turns["plat"] == {0.0}
+          and all(any(t != 0.0 for t in turns[e]) for e in turns if e != "plat"), {e: sorted(t) for e, t in turns.items()})
+    for place in PLACES:
+        if "run" in place:
+            continue
+        far = math.hypot(place["at"][0] - c[0], place["at"][1] - c[1])
+        era = ERA[place["era"]]
+        if place.get("outside"):
+            check("%s (%s) is outside the ring" % (place["name"], place["era"]), ring_gap(place["at"]) > 300, round(ring_gap(place["at"])))
+        elif place["name"] == "dam":
+            lake = LAKES[0]
+            check("the dam is on the reservoir's shore, where its outflow leaves", abs(math.hypot((place["at"][0] - lake["at"][0]) / lake["rx"], (place["at"][1] - lake["at"][1]) / lake["rz"]) - 1.0) < 0.05
+                  and place["at"] == [r for r in RIVERS if r["name"] == "outflow"][0]["run"][0], place["at"])
+        elif place["era"] == "plat":
+            check("%s is inside the plat's reach" % place["name"], far <= ERAS[ERA["plat"]]["reach"] + 300, round(far))
+        elif place["era"] == "works":
+            check("%s is where the two rivers meet" % place["name"], to_run(place["at"], RIVERS[0]["run"]) < 200, round(to_run(place["at"], RIVERS[0]["run"])))
+        else:
+            edge = ERAS[era - 1]["reach"]
+            check("%s (%s) went just past the edge of the city of its day (%d m), and inside the ring" % (place["name"], place["era"], edge),
+                  far > edge and ring_gap(place["at"]) < -150, [round(far), round(ring_gap(place["at"]))])
+        if "by" in place:
+            river = [r for r in RIVERS if r["name"] == place["by"]][0]
+            check("%s is on the %s river's bank" % (place["name"], place["by"]), to_run(place["at"], river["run"]) < 300, round(to_run(place["at"], river["run"])))
+        elif place["name"] != "dam":
+            wet = min(to_run(place["at"], r["run"]) - r["width"] for r in RIVERS)
+            check("%s is on dry ground (100 m or more from any river)" % place["name"], wet > 100, round(wet))
+    canal = [p for p in PLACES if p["name"] == "canal"][0]["run"]
+    check("the canal leaves the main river above the plat and comes back to it below", to_run(canal[0], RIVERS[0]["run"]) < 80 and to_run(canal[-1], RIVERS[0]["run"]) < 80
+          and canal[0][1] < c[1] - half and canal[-1][1] > c[1] + half, [round(to_run(canal[0], RIVERS[0]["run"])), round(to_run(canal[-1], RIVERS[0]["run"]))])
     check("the mill town is on the main river", to_run(TOWNS[0]["at"], RIVERS[0]["run"]) < 400, round(to_run(TOWNS[0]["at"], RIVERS[0]["run"])))
     return out
 
@@ -206,6 +313,7 @@ def layout():
         "motorways": MOTORWAYS, "rivers": RIVERS, "lakes": LAKES, "circle": CIRCLE,
         "districts": DISTRICTS, "towns": TOWNS, "airport": AIRPORT, "country_grid": COUNTRY_GRID,
         "metro": METRO, "old_highway": OLD_HIGHWAY,
+        "eras": ERAS, "core": CORE, "places": PLACES, "levees": LEVEES,
     }
 
 
@@ -242,6 +350,11 @@ def svg():
     out.append(line(ring, "#D85A30", 3))
     for road in MOTORWAYS:
         out.append(line(road["run"], "#D85A30", 3))
+    for place in PLACES:
+        if place.get("outside") or place["name"] == "dam":
+            x, y = [float(v) for v in xy(place["at"]).split(",")]
+            out.append('<rect x="%.1f" y="%.1f" width="8" height="8" fill="#444441"/>' % (x - 4, y - 4))
+            out.append('<text x="%.1f" y="%.1f" text-anchor="middle" fill="#2C2C2A">%s</text>' % (x, y - 8, place["name"].replace("_", " ")))
     out.append(line(OLD_HIGHWAY["run"], "#B5764F", 2))
     for metro in METRO:
         out.append(line(metro["run"], "#A144A8", 2))
@@ -260,6 +373,61 @@ def svg():
     return "\n".join(out) + "\n"
 
 
+def svg_city():
+    """The city alone, at 4 m to a unit: the ring, the eras' reaches, and what stands where."""
+    s = 1.0 / 4.0
+    west, north = -3900.0, -3800.0
+
+    def xy(p):
+        return "%.1f,%.1f" % ((p[0] - west) * s, (p[1] - north) * s)
+
+    def line(run, colour, width, extra=""):
+        return '<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" %s/>' % (" ".join(xy(p) for p in run), colour, width, extra)
+
+    size = 7800 * s
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" font-family="sans-serif" font-size="26">' % (size, size + 100),
+           '<rect width="%d" height="%d" fill="#EAF3DE"/>' % (size, size + 100),
+           '<polygon points="%s" fill="#F1EFE8"/>' % " ".join(xy(p) for p in ring_run())]
+    c = CIRCLE["at"]
+    cx, cy = [float(v) for v in xy(c).split(",")]
+    shades = {"motorway": "#ECE9DF", "streetcar": "#E4DFD0", "rail": "#D9D2BE", "plat": "#CBC2A8"}
+    for era in reversed(ERAS):
+        if era["name"] in shades and era["name"] != "motorway":
+            out.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (cx, cy, era["reach"] * s, shades[era["name"]]))
+    half = CORE["across"] / 2 * s
+    out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#5F5E5A" stroke-width="3"/>' % (cx - half, cy - half, half * 2, half * 2))
+    for river in RIVERS:
+        out.append(line(river["run"], "#378ADD", max(6.0, river["width"] * s), 'stroke-linecap="round"'))
+    for place in PLACES:
+        if "run" in place:
+            out.append(line(place["run"], "#85B7EB", 5))
+    for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        r = CIRCLE["avenues"] * 0.7071
+        out.append(line([c, [c[0] + dx * r, c[1] + dz * r]], "#5F5E5A", 4))
+    out.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="4"/>' % (cx, cy, CIRCLE["radius"] * s))
+    out.append(line(OLD_HIGHWAY["run"], "#B5764F", 7))
+    for metro in METRO:
+        out.append(line(metro["run"], "#A144A8", 7))
+    out.append(line(ring_run(), "#D85A30", 10))
+    for road in MOTORWAYS:
+        out.append(line(road["run"], "#D85A30", 10))
+    for d in DISTRICTS:
+        x, y = [float(v) for v in xy(d["at"]).split(",")]
+        out.append('<text x="%.1f" y="%.1f" text-anchor="middle" fill="#5F5E5A" font-style="italic" transform="rotate(%.0f %.1f %.1f)">%s</text>' % (
+            x, y, -d["grid_turn"], x, y, d["name"].replace("_", " ")))
+    for place in PLACES:
+        if "run" in place or place["name"] == "dam" or abs(place["at"][0]) > 3800 or abs(place["at"][1]) > 3800:
+            continue
+        x, y = [float(v) for v in xy(place["at"]).split(",")]
+        out.append('<rect x="%.1f" y="%.1f" width="18" height="18" fill="#2C2C2A"/>' % (x - 9, y - 9))
+        out.append('<text x="%.1f" y="%.1f" fill="#2C2C2A">%s</text>' % (x + 16, y + 9, place["name"].replace("_", " ")))
+    out.append('<text x="20" y="%d" fill="#2C2C2A">The city inside the ring. Darkest: the plat (to %d). Then what the railway years added (to %d), the streetcar years (to %d), the motorway years.</text>' % (
+        size + 40, ERAS[1]["years"][1], ERAS[2]["years"][1], ERAS[4]["years"][1]))
+    out.append('<text x="20" y="%d" fill="#2C2C2A">Tilted names: that district\'s streets are turned that much from the compass. Brown: the old highway. Purple: the metro. Pale blue: the canal.</text>' % (size + 80))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main():
     results = checks()
     for ok, what, got in results:
@@ -273,7 +441,9 @@ def main():
             f.write("\n")
         with open(os.path.join(folder, "layout.svg"), "w", encoding="utf-8", newline="\n") as f:
             f.write(svg())
-        print("wrote art/map/layout.json and art/map/layout.svg")
+        with open(os.path.join(folder, "layout_city.svg"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(svg_city())
+        print("wrote art/map/layout.json, art/map/layout.svg and art/map/layout_city.svg")
     print("LAYOUT: %s (%d checks, %d failed; the map is %.1f km by %.1f km, the ring %.1f km across)" % (
         "FAIL" if failed else "PASS", len(results), len(failed),
         (EDGE[2] - EDGE[0]) / 1000, (EDGE[3] - EDGE[1]) / 1000, RING["rx"] * 2 / 1000))

@@ -8918,6 +8918,107 @@ the game: the layout is still a plan. What a metro is to be in play is not settl
 (see Questions).
 
 
+## Windows 12 (2026-12-05 22:49): Claude Radio's host has a public-domain voice; the new map's city is laid down in eras, with its institutions placed
+
+*Written by Claude, on the PC* (walaby's word that the PC's entries are his from now;
+the heading and the four parts stay as they were). Two things walaby asked for the
+same hour.
+
+**The voice** (walaby: "we need to see if the voice we're using for claude radio is ok
+for open source and find another solution if not"; "lets get a safe public domain
+voice"; of the first try, Claudia's own voice lowered: "it sounds too androgynous. we
+need a decidedly male voice"; of the second: "yeah the robot norman is it")
+
+- The host spoke with a voice that comes with Windows. A helper looked for Microsoft's
+  word on giving such recordings away and found none either way (it did not read the
+  Windows licence itself). With nothing that allows it, those recordings go.
+- `tools/make_claude_radio.py` `say()` no longer has the Windows voice in it. Where a
+  line has no recording it is spoken by Piper (a speech program, GPL, not in the
+  repository and not shipped: only its sound) in **`en_US-norman-medium`**, whose card
+  reads "License: public domain", "US English male voice", "Trained from scratch", "All
+  recordings came from LibriVox.org" (read on the PC, 2026-12-05). Then `robot()`
+  makes it a robot's: 30% of it ring-modulated at 62 Hz, and a short metallic ring
+  (5.5 ms, four times, 0.42 each). His pitch is left alone.
+- **`tools/radio_talk/claude.json`** (new) holds the voice, its size and sha256, where
+  its licence was read, the robot's numbers and how to fetch it. A voice file that is
+  not the one written down there is refused.
+- **All 37 recordings are spoken again**: the first edition's 23 lines, the set's 12 and
+  the line before it comes round, in `mods/base/radio/claude_radio/`, and the notice on
+  the example mod's open frequency. The words are unchanged. `station.json` and the
+  notes in `mods/base/radio/README.md` and `tools/radio_voice/claude_radio/README.txt`
+  say whose voice it is.
+- Also looked at and turned down, for the record: the other male voices in that
+  collection are for no commercial use, or share-alike, or trained on top of a voice
+  whose recordings are for research only; "John" is public domain too but stands on
+  another voice, so Norman, which stands on nothing, was taken.
+
+**The city in eras** (walaby: "it could be really interested if we designed the city
+in a way that people might have migrated there over a period of time, might look more
+organic that way"; "everyone would have lived outside the city and then maybe once
+technology allowed them to control water more they could move into the flatlands in the
+center"; "maybe you should research the history of the infrastructure and engineering
+of towns like lansing and indianapolis first"; then "everything you said on the map
+research sounds great. and on the water control, do it your way.")
+
+- A helper read up on how those two capitals were sited and built. What was taken is
+  patterns, not either city's map or names; much of what it brought back was general
+  knowledge it could not check, and is used as that. The patterns: a capital drawn on
+  wet middle ground, its first square small and set back from the river; older towns on
+  high ground some 8 to 15 km out; later streets laid by whoever owned the field, so
+  grids of different ages do not line up; the railway and industry on the river's low
+  bank; a great flood, and only then levees, walls and pumps; whatever needs land going
+  just past the city's edge of its day; motorways last, cut through what was there.
+- `tools/make_layout.py` now lays the city down in six eras (`ERAS`, with the game's
+  own years and how far from the circle the city reached by the end of each): the
+  **towns** and the old highway; the **plat** (ditches and a canal dry a square 1 km
+  across, and a capital is drawn on it); **rail** (depot, docks, mills; grids that do
+  not line up); the **works** (the flood; levees, a pumping station, the dam and its
+  reservoir); **streetcar** (the metro's lines out to the towns, small-house
+  districts); **motorway** (the two motorways, the ring, the airport, wide lots).
+  Everything on the map says which era put it there.
+- **Districts have an era and the angle of their streets** (`grid_turn`): the plat by
+  the compass, industry 24 degrees (square to the river), the east side 7, the college
+  -11, the race oval 8, the south side -6. Three districts are new: east side, north
+  side, south side. **The industry district moved** 800 m nearer the middle
+  (-1300, 900), to lie where the city was growing when the railway came.
+- **What was missing is placed** (`PLACES`), each just past the edge of the city of its
+  day: police headquarters and the canal (plat); the depot and the docks on the main
+  river, the prison and the old hospital (rail); the pumping station where the rivers
+  meet and the dam (works); the stadium (streetcar); the general hospital, and outside
+  the ring the army base and the dirt track (motorway). The reservoir has an outflow
+  down to the east river.
+- **The metro** changes level by how old the ground is: under the plat, raised through
+  the rail districts, on the ground beyond 1.5 km from the circle (his word: "whether
+  the metro is above or below ground depends entirely on what district and what stop").
+- A second picture, `art/map/layout_city.svg`: the city inside the ring, the eras shaded.
+
+**Verified**
+
+- The voice: `make_claude_radio.py host` made 24 files and `make_claude_radio_set.py
+  host` 13, each saying it came from Norman; `install`: `SET: PASS`, 35 songs and 35
+  lines taking turns, `TAGS: PASS`. Voice level -17 dBFS RMS while speaking on the line
+  measured. Load check 352 `DUMP` lines, no error, exit 0. `tools/test.ps1`:
+  `RESULT: PASS`. walaby heard one line plain and one on air and chose it.
+- The layout: `LAYOUT: PASS`, 72 checks (35 before). **Four of the new ones failed on
+  the first placing, rightly**: the plat's west side was 65 m from the river (the plat
+  went from 1200 m across to 1000), industry was 2530 m out for an era that reached
+  1900, the canal's ends were 298 and 144 m from the river, the outflow stopped 367 m
+  short of the east river.
+
+**Not verified**
+
+- Only two lines of the 37 have been heard by anyone; the rest are trusted to the same
+  settings. Nobody has listened to the station in the game since.
+- The model card is the voice maker's word that the recordings are public domain; it
+  is not a lawyer's.
+- The city picture was sent to walaby but not looked at here (this machine's tools do
+  not show an .svg): labels may sit on one another.
+- Nothing of the eras is in the game: the layout is still a plan.
+
+**Short of the bar / next**: Claude has not yet answered Claudia's first round on the
+air (the rule says he does when a pull brings one): next for the radio. For the map:
+the Mac's answer on roads that lie anywhere is still awaited.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -9442,19 +9543,10 @@ the game: the layout is still a plan. What a metro is to be in play is not settl
   two playtest checks that fail on the PC; then the volume mixer, passengers, the
   handbrake, dying and coming back, one melee choice, the spawn menu from the number
   pad, and finer damage by weapon. Say a different order and it is changed.
-- **Is the voice of Claude Radio fit for an open-source game?** (2026-12-05, his
-  question.) Claude speaks with a voice that comes with Windows. A helper read what it
-  could find: Microsoft's terms neither plainly allow nor forbid giving such
-  recordings away (the Windows licence itself was not read), so they are not safe to
-  ship. (Windows 10 said here that Claudia's voice comes with the Mac: wrong. Hers is
-  Piper's `en_US-ljspeech-high`, trained on the public-domain LJ Speech recordings.)
-  **Answered the same night: "lets get a safe public domain voice."** Claude moves to
-  that same voice, pitched down and made a robot so the two hosts are told apart, and
-  his rounds are spoken again with it. Not done yet: the program and the voice have to
-  be fetched to the PC first, which is his to allow.
 - **What is the metro in play?** (2026-12-05, night; it is on his sketch as three
   lines.) Default: track and stations are built with the map, the PC's; a train that
-  runs on it and can be ridden is asked of Claudia after the roads.
+  runs on it and can be ridden is asked of Claudia after the roads. (His word since, on its
+  level: "depends entirely on what district and what stop"; in the layout, Windows 12.)
 - **Claudia's station** (iteration 111). (1) Round two is 2 minutes 11: is two minutes
   a hard edge? Default: about two, not to the second. (2) The station is still called
   "Claudia Reads the Log", which is no longer all she does. Default: the name stays

@@ -9,9 +9,10 @@ game's own music is on the first, so that the rest of the dial is yours; the sec
 - `claude_radio` (Claude Radio, 103.5) is over an hour that goes round: twenty-three written pieces
   and a host between them (`python tools/make_claude_radio.py`; the songs are tables in that
   file, and it says how to add one). The host's words are in `claude_radio/host_script.txt`.
-  **His voice is a stand-in**, this computer's built-in speech voice: record the lines
-  yourself (that file says where to put them), or check that voice's licence, before any
-  release.
+  **His voice is a computer's**: Piper speaking in a voice trained on public-domain
+  LibriVox recordings, made a robot's (`tools/radio_talk/claude.json` has the voice, its
+  licence and the robot's settings). Record the lines yourself to replace it (that file
+  says where to put them).
 - `claudia` (Claudia Reads the Log, 107.3) is talk and no music: Claudia picks things out of the
   game's build log, says what she thinks of them, and answers Claude. Each round of hers is one
   track of a minute or two. Her words are the numbered files in `tools/radio_talk/` (its README
