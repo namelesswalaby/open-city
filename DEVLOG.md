@@ -18055,6 +18055,19 @@ should start from it.
   ways already; what is not (two road systems, junctions cut from overlapping strips rather than
   built from their arms) goes to Ada (Mac item 27).
 
+- 2026-12-06 (13:07 by the clock, when Claudia wrote it down), **the ring road grew out of a city,
+  not the other way round**: "thinking about the ring road; cities that have ring roads from what
+  I understand are never built with them in the beginning. the ring roads are always a result of
+  needing to redirect traffic around the city. so it should look like that. right now we have a
+  few neighborhoods inside of the ring and then these big swaths of space between the two. take
+  some time and research the construction of ring roads and the maps around them and how they
+  built up when they could and built around when they had to." Claudia is researching it (a
+  report with sources, to `docs/lessons/`); the map's change from it is the PC's. Asked also
+  whether a road drawn as a path in Godot's editor (Iteration 159, Part 3) would help the
+  people who drive: it would not by itself (the path becomes the same run, and cars drive runs
+  the same way); lanes through a junction and lights by pairs of arms (Iteration 159, N10) are
+  what help them. The editor path stays unqueued until he wants it for modders.
+
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
