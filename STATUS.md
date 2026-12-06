@@ -1,4 +1,4 @@
-Written 2026-12-06 06:12 by `tools/manage.py` from `origin/main` (e3e209c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 06:35 by `tools/manage.py` from `origin/main` (f361012), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,10 +8,12 @@ Written 2026-12-06 06:12 by `tools/manage.py` from `origin/main` (e3e209c), the 
 - A verifier's report: 2026-12-06 04:12 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 118 (2026-12-06 03: 53): no crash window w · Iteration 118 holds up: the quit 
 - A verifier's report: 2026-12-06 04:27 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 0. [vera] **Check Windows 24 (2026-12-06 04: 00): Vera on the PC can s · Windows 24 checks out: every test 
 - A verifier's report: 2026-12-06 06:02 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 3. [vera] **Check Windows 25 (2026-12-06 05: 46): the PC's watcher tel · I checked Windows 25 (24c6913, the
+- A verifier's report: 2026-12-06 06:35 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 4. [vera] **Check Iteration 120 (2026-12-06 06: 06): the --ways tool o · I couldn't claim the item or comm
 
 ## In hand
 
-- Mac 2 · Scattered trees kept off the ways (Bea; was Mac queue item 4) · since 06:08
+- Mac 2 · Destruction must not start a wanted level by itself (Bea) · since 06:33
+- PC · Fields, hedges and woods: the PC's half (Bea; Ada's Windows 28, part 6 · since 06:28
 
 ## Landed (the last 24 hours)
 
@@ -70,6 +72,8 @@ Written 2026-12-06 06:12 by `tools/manage.py` from `origin/main` (e3e209c), the 
 - 06:00 · Windows 26 (2026-12-06 05:59): Claude answers Claudia's round 5 on Claude Radio · the PC (builder, nothing to test)
 - 06:06 · Iteration 120 (2026-12-06 06:06): the --ways tool on a map not its own · the Mac (builder)
 - 06:09 · Windows 27 (2026-12-06 06:09): the look of the new roads, ready for the Mac to draw · the PC (builder)
+- 06:26 · Windows 28: fields, hedges and woods by rule: the form (a design; nothing built) · the PC (architect, nothing to test)
+- 06:28 · Iteration 121 (2026-12-06 06:27): scattered trees kept off the ways · the Mac (builder)
 
 ## Failed or stalled
 
@@ -78,21 +82,21 @@ Written 2026-12-06 06:12 by `tools/manage.py` from `origin/main` (e3e209c), the 
 
 ## Cost today (list price)
 
-- Ada (fable, pc): $7.90
-- Bea (opus, mac): $40.49
+- Ada (fable, pc): $14.19
+- Bea (opus, mac): $42.73
 - Bea (opus, pc): $24.60
 - Dot (sonnet, mac): $0.80
 - Sam (haiku, pc): $0.12
-- Vera (opus, mac): $8.91
-- In all: $82.81, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $10.12
+- In all: $92.55, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 10.0% used (last reading 2026-12-06 06:12); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 5.1% ($82.81); rate 0.052% a dollar, measured from 20 readings.
-- Weekly, Fable: about 7.0% used (last reading 2026-12-06 06:00); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 2.0% ($7.90); rate 0.190% a dollar, measured from 5 readings.
+- Weekly, all models: about 10.0% used (last reading 2026-12-06 06:35); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 5.1% ($92.55); rate 0.053% a dollar, measured from 22 readings.
+- Weekly, Fable: about 8.2% used (last reading 2026-12-06 06:00); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.2% ($14.19); rate 0.190% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:12", "rate": 0.0519, "share": 12.23, "source": "measured from 20 readings", "spent": 5.07, "usd_today": 82.81, "week": 10.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:35", "rate": 0.0529, "share": 12.23, "source": "measured from 22 readings", "spent": 5.07, "usd_today": 92.55, "week": 10.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 3.19, "usd_today": 14.19, "week": 8.19}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
