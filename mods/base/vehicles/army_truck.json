@@ -81,6 +81,7 @@
   "figure": "base:pickup",
   "crash_from": 3.5,
   "crash_damage": 14,
+  "crash_roll": {"from": 6.5, "spin": 1.8, "hop": 0.9, "most": 8},
   "driver": {
     "model": "models/driver.glb",
     "seat": [

@@ -48,7 +48,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 
 - Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over frames · `core/city.gd` / `core/square.gd` (the buildings piece's pacing only), `DEVLOG.md` · since 2026-12-06 17:35
-- Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · `mods/base/vehicles/`, `core/vehicle.gd` (contact height only), `tools/roll.gd`, `DEVLOG.md` · since 2026-12-06 17:47
 - PC · item 28: the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · `core/` the far sheet / far ribbon and their shaders, `tools/haze.gd`, `DEVLOG.md` · since 2026-12-06 17:51
 - Mac 4 · item 58, a block scene's pieces named for the kept city (the police station's models and parts) · `core/baked.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 18:00
 - PC 2 · item 35, the mill village, step 6: the village round the mill (houses, store, church, green on the mill's bank) · `mods/base/blocks/mill_falls.tscn` or a new village block, `core/blocks/`, `tools/mill_place.gd`, `DEVLOG.md` · since 2026-12-06 18:09

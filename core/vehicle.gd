@@ -189,6 +189,16 @@ var figure: Node3D                # the modelled body in parts, if the data file
 var lost := ""                    # parts that have come off, comma separated. Set by the host, shared with everyone.
 var crash_from := 3.5             # a knock that changes the speed by more than this (m/s) does damage
 var crash_damage := 12.0          # damage per m/s over that
+## "crash_roll": a hard knock from the side trips the car over its far wheels, as a real car's
+## tyres dig in and roll it (the knock itself lands on the body's boxes, about as high as the
+## centre of mass, and leans it only 20 to 40 degrees: Iteration 200). {"from": m/s of sideways
+## change of speed below which nothing happens, "spin": rad/s of roll for each m/s over it,
+## "hop": m/s upwards for each m/s over it, "most": the most roll it is given, rad/s}. Without
+## it (the tank, aircraft, bikes) a knock only shoves. walaby, 16:50: "the way the vehicles rolled
+## was kinda funny, and as long as you land on your wheels it adds humor to the game".
+var crash_roll: Dictionary = {}
+var last_trip := 0.0              # the sideways change of speed of the last knock that tripped it (m/s), for the tests
+var last_knock := 0.0             # the sideways change of speed of the last knock (m/s), for the tests
 
 var _lost_shown := ""
 var _wear: Dictionary = {}        # damage taken per part (host only)
@@ -310,6 +320,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		inertia = _v3(bike.get("inertia"), Vector3(0.35, 0.35, 0.12)) * mass      # given, because _balance's sums count on it
 	crash_from = float(def.get("crash_from", 3.5))
 	crash_damage = float(def.get("crash_damage", 12.0))
+	crash_roll = def["crash_roll"] if def.get("crash_roll") is Dictionary else {}
 	sound_set = str(def.get("sounds", ""))
 	sound_pitch = float(def.get("sound_pitch", 1.0))
 	chase = float(def.get("chase_distance", 7.0))
@@ -1160,6 +1171,27 @@ func _part_gone(part_name: String) -> void:
 		w.wheel_radius = maxf(0.14, w.wheel_radius * 0.5)
 
 
+## Host only: a hard knock from the side, on the ground, rolls it over its far wheels ("crash_roll").
+func _trip(dv: Vector3) -> void:
+	var across: float = (global_basis.inverse() * dv).x
+	last_knock = absf(across)
+	if crash_roll.is_empty() or absf(across) <= float(crash_roll.get("from", 6.5)) or global_basis.y.y < 0.7:
+		return
+	var touching := false
+	for w in _rear + _steered:
+		touching = touching or w.is_in_contact()
+	if not touching:
+		return
+	var over := absf(across) - float(crash_roll.get("from", 6.5))
+	last_trip = absf(across)
+	# The top goes the way it was shoved: a turn about the forward axis (+Z), of sign opposite to
+	# the shove along the car's own x.
+	var per := maxf(0.01, float(crash_roll.get("spin", 1.8)))
+	over = minf(over, float(crash_roll.get("most", 8.0)) / per)      # the hop is capped with the spin
+	angular_velocity += global_basis.z * (-signf(across)) * over * per
+	linear_velocity += Vector3.UP * over * float(crash_roll.get("hop", 0.9))
+
+
 ## Host only: a knock hard enough to change the speed sharply damages whatever part took it.
 func _crash(dv: Vector3) -> void:
 	var damage := (dv.length() - crash_from) * crash_damage
@@ -1261,6 +1293,7 @@ func _physics_process(delta: float) -> void:
 		if _age > 30 and maxf(dv.length(), _last_dv) > crash_from:
 			_bumped = 0
 			_crash(dv)
+			_trip(dv)
 	_last_dv = dv.length()
 	if not bike.is_empty():
 		_balance()

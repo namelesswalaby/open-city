@@ -23976,6 +23976,90 @@ east bank's street, standing at the street's height under `stand_at.gd`), with t
 moved to the mill's bank; the pictures this entry owes and those of the wheel close and the
 stones inside; dry reeds and the photographs' trees if the pictures ask for them.
 
+## Iteration 204 (2026-12-06 18:08): a hard hit flips a car, and most flips land on the wheels
+*Written by Claudia, on the Mac.*
+
+Item 61, the rest of item 54. Iteration 200 made corners flat, and then a pickup at 22 m/s
+into a parked van's side only leant it about 40 degrees. walaby, 16:50: "the way the vehicles
+rolled was kinda funny, and as long as you land on your wheels it adds humor to the game".
+
+**Why the centre of mass could not do it, measured** (`--roll --rollonly=hits --rollcom=Y`,
+the van and the pickup both at Y): the hard hit leant the van 41.4 degrees at 0.15
+(Iteration 200), 40.5 at 0.2, 23.3 at 0.25 and 25.4 at 0.3. It never went over, and higher was
+not worse: from 0.25 up the van slid further (2.8 m) instead of leaning. The pickup's body box
+meets the van's body box between 0.25 and 0.77 m above the van's zero, about as high as its
+centre of mass, so the push has almost no lever to roll it with. A real car is tripped by its
+tyres digging in. Godot's tyres do not do that in a side knock, and a lever long enough to
+trip one would tip it in corners too (Iteration 200).
+
+**What changed**:
+- `"crash_roll"` in each road vehicle's file (`mods/base/vehicles/`, the eight that
+  `--roll` drives): `{"from": 6.5, "spin": 1.8, "hop": 0.9, "most": 8}`. A knock that changes
+  the car's sideways speed by more than `from` m/s, while it is upright with a wheel on the
+  ground, gives it `spin` rad/s of roll for each m/s over (the top goes the way it was shoved)
+  and `hop` m/s upwards, with the roll capped at `most` rad/s and the hop capped with it.
+  The host does it, in `core/vehicle.gd` `_trip`, beside the crash damage. A file without the
+  key gets no trip (the tank, aircraft, bikes: unchanged). The centre of mass stays at 0.15.
+- Measured knocks: the 9 m/s t-bone changes the van's sideways speed by 3.8 to 3.9 m/s,
+  the 22 m/s hit by 10.2 (sedan 12.5, police car 12.3, pickup 10.9, the 2.6 t trucks 7.9 and
+  8.0). So 6.5 leaves room on both sides. Of three trials at 6.5 (spin, hop): 1.2/0.6 flipped
+  the van onto its roof, 1.8/0.9 onto its wheels, 2.4/1.2 left it still tumbling after 3.5 s.
+- `tools/roll.gd`: the parts run on their own (`--rollonly=lanes`, `=hits`, `=flips`);
+  `--rollkick=from,spin,hop` tries every car with that `crash_roll`; the t-bones print the
+  knock and whether it tripped. **The new part, flips**: each of the eight kinds is hit in
+  the side by the pickup at 22 m/s, then thrown three times (up 4.5 to 6 m/s, across 4 to
+  5, roll 6, 8 and 11 rad/s), and where each comes to rest is counted. A car that never went
+  past 120 degrees only "rocked", and is not counted as a flip. Verdicts: every car came to
+  rest; at least half went over; most flips land on their wheels. `--roll` now takes about
+  ten minutes, 42 verdicts; the sweep allows it 900 s (`tools/sweep.json`, was 540: a small
+  edit outside the item's files).
+
+**Verified** (headless, own checkout, ports 24611 to 24617):
+- `--roll`: **PASS, 42 verdicts, 0 failed.** The hard hit: the van goes over (up -0.99 at
+  worst), is thrown 10 m and **lands on its wheels** (up 1.00). The 9 m/s t-bone: leant 14.4
+  degrees, no trip, upright. Lane changes as Iteration 200 left them: the keyboard's leans 2.0
+  to 3.3 degrees, the gentle one stays at up 1.00. The van side touch: 7.6 degrees, 7.9 with
+  the barrier.
+- **The flips, counted: 21 on the wheels, 7 on the roof, 0 on a side, of 28**, plus 4 that
+  only rocked. The 22 m/s hit on each kind: the sedan, van, pickup, police car, police van and
+  ambulance all go over and **all six land on their wheels**; the fire engine and the army
+  truck (2.6 t) tip to their sides (up -0.06 and -0.12) and fall back onto their wheels. An
+  earlier run of the throws alone gave the same result for every throw (15 on wheels, 7 on
+  the roof, of 22).
+- **No kind lands on its roof most of the time**: each lands on its roof at most once in
+  four. Every roof landing is a throw that had turned about half a turn (199 to 204 degrees,
+  the vans' light throw) or about a turn and a half (563 to 599 degrees, the cars' and the
+  army truck's hardest) when it came down. A box that lands on its flat roof stays there: the
+  van's roof is as wide as its body and the cars' nearly so, so nothing rolls it off. The
+  hardest throw, 11 rad/s, is more than any hit gives (8 at most), so most roofs come from
+  throws harder than play.
+- The checks can fail: `--rollkick=99,0,0` (no trip) fails the hard hit (leant 31.7 degrees,
+  1 of 7 failed), as did 0.15, 0.2, 0.25 and 0.3 above. The sweep's break (`--rollcom=1.0`,
+  the t-bone turns the van over) is unchanged. The light throw that only tips a car past its
+  side (up -0.04) was first counted as a flip that landed on its wheels. The check now asks for
+  120 degrees, and so it judges 4 of 32 as rocked: stricter.
+- The load check: 352 `DUMP` lines, no `ERROR`. `--handbrake`: PASS, 18 verdicts.
+  `--vehicles`: PASS, 0 failed. `--cardamage`: PASS (it crashes cars too).
+
+**Not verified, and what is not done**:
+- **The "most on the wheels" check has not been shown to fail.** No break makes most land on
+  the roof; a throw set chosen to land on roofs would be one.
+- **Traffic and walls**: any knock of more than 6.5 m/s across the car trips it, so a car
+  sliding sideways into a wall or a kerb at that speed, or two traffic cars meeting side on,
+  can now go over. No test looks at that in the city. The sweep's traffic checks will run it.
+- What a guest sees: the trip is the host's; a guest's own car that is knocked is put right by
+  the host as any crash is. Not watched in a two-copy run.
+- How it feels by hand. The numbers are in each file, so they can be changed per kind.
+- The slip road's nose (Iteration 200's third point): still no test rides a car up one.
+
+**Against the bar**: a PS2-era sandbox rolls a car on a hard hit and rides it flat
+otherwise; now this does both. walaby asked for more than the bar: flips that mostly land on the
+wheels. A hard side hit does that for the six lighter kinds, and three throws in four do.
+
+**Backlog**: item 61 leaves the Mac's queue. Next: (1) a check that a car sliding sideways
+into a kerb at town speeds is not tripped by it; (2) the slip road's nose in `--roll`;
+(3) a break for the "most on the wheels" verdict.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -15,10 +15,16 @@ extends Node
 ##             m/s and leans on it 0.4 s, with and without a barrier: the van stays on its wheels
 ##   tbone     a parked van hit square in the side by a pickup at TBONE m/s: it stays on its
 ##             wheels (it may slide and rock)
-##   hard      the same at HARD m/s: it goes over
-## Ends ROLL: PASS or FAIL. About six minutes. "--rollcom=Y" tries every car with its centre of
-## mass Y up; "--rollcom=1.0" must FAIL (the 9 m/s t-bone turns the van over).
-## Not yet: whether a car that flips lands on its wheels more often than on its roof.
+##   hard      the same at HARD m/s: it goes over (the knock trips it: "crash_roll" in the
+##             vehicle's file, core/vehicle.gd _trip; the centre of mass alone could not, item 61)
+##   flips     each car hit in the side by the pickup at HARD m/s, then thrown into a flip
+##             three times (three spins); where each comes to rest is counted (wheels, roof,
+##             side; one that never went past 120 degrees only "rocked" and is not a flip):
+##             most flips must land on their wheels
+## Ends ROLL: PASS or FAIL. About ten minutes. "--rollonly=lanes", "=hits" or "=flips" runs one
+## part. "--rollcom=Y" tries every car with its centre of mass Y up; "--rollcom=1.0" must FAIL
+## (the 9 m/s t-bone turns the van over). "--rollkick=from,spin,hop" tries every car with that
+## "crash_roll"; "--rollkick=99,0,0" (no trip) must FAIL the hard hit.
 
 const ROAD_Z := -400.0      # the airport's runway (see tools/handbrake.gd)
 const RUNWAY_WEST := 1262.0
@@ -32,6 +38,7 @@ const HARD := 22.0          # m/s, a pickup at 80 km/h into a parked van's side:
 const TBONE := 9.0          # m/s, a pickup square into a parked van's side (about 32 km/h)
 
 var main: Node
+var only := ""
 var fails := 0
 var verdicts := 0
 
@@ -48,6 +55,27 @@ func run(m: Node) -> void:
 			for id: String in CARS + ["base:pickup"]:
 				if Mods.defs.has(id):
 					Mods.defs[id]["center_of_mass"] = [0.0, float(arg.get_slice("=", 1)), 0.0]
+		# "--rollonly=lanes", "=hits" or "=flips": one part of the test, for tuning (the verdict
+		# line then judges only that part)
+		# "--rollkick=from,spin,hop": every car's "crash_roll" for this run (a tuning aid)
+		if arg.begins_with("--rollkick="):
+			var k: PackedStringArray = arg.get_slice("=", 1).split(",")
+			for id: String in CARS:
+				if Mods.defs.has(id) and k.size() >= 3:
+					Mods.defs[id]["crash_roll"] = {"from": float(k[0]), "spin": float(k[1]), "hop": float(k[2]), "most": 9.0}
+		if arg.begins_with("--rollonly="):
+			only = arg.get_slice("=", 1)
+	if only in ["", "lanes"]:
+		await _lanes()
+	if only in ["", "hits"]:
+		await _hits()
+	if only in ["", "flips"]:
+		await _flips()
+	print("ROLL: %s (%d verdicts, %d failed)" % ["PASS" if fails == 0 else "FAIL", verdicts, fails])
+	main.quit_quietly()
+
+
+func _lanes() -> void:
 	for id: String in CARS:
 		if not Mods.defs.has(id):
 			_verdict(false, "%s is in the mods" % id)
@@ -70,6 +98,9 @@ func run(m: Node) -> void:
 		var lock: Dictionary = await _lock(id, _slot())
 		print("ROLL %s lock: %s" % [id, lock])
 		# full lock at 13 m/s is measured, not judged: walaby, 16:50, likes a flip that lands on its wheels
+
+
+func _hits() -> void:
 	if Mods.defs.has("base:van") and Mods.defs.has("base:pickup"):
 		for wall in [false, true]:
 			var swipe: Dictionary = await _swipe(_slot(), wall)
@@ -84,9 +115,83 @@ func run(m: Node) -> void:
 		var hard: Dictionary = await _tbone(_slot(), HARD)
 		print("ROLL hard: %s" % hard)
 		_verdict(hard.get("up", 1.0) < 0.5, "a hard hit still sends it over: a pickup into a parked van's side at %.0f m/s (up %.2f at worst, %.2f after; leant at most %.1f degrees)" % [HARD, hard.get("up", 1.0), hard.get("end_up", -1.0), hard.get("lean", -1.0)])
-	print("ROLL: %s (%d verdicts, %d failed)" % ["PASS" if fails == 0 else "FAIL", verdicts, fails])
-	main.quit_quietly()
 
+
+
+## The funny part (walaby, 16:50: "as long as you land on your wheels it adds humor"): every car
+## thrown into a flip the way a hard side hit throws one, up and across with a roll about its
+## long axis, three times (three spins), and where it comes to rest counted: on its
+## wheels (up over 0.7), on its roof (under -0.7) or on its side. Most must land on their wheels.
+const THROWS := [[4.5, 4.0, 6.0], [5.5, 5.0, 8.0], [6.0, 5.0, 11.0]]     # [up m/s, across m/s, roll rad/s]: three spins, so no one landing's luck decides it
+
+
+func _flips() -> void:
+	var count := {"wheels": 0, "roof": 0, "side": 0, "air": 0, "rocked": 0}
+	var by_kind := {}
+	for id: String in CARS:
+		if not Mods.defs.has(id):
+			continue
+		by_kind[id] = []
+		# a hard side hit first: the pickup at HARD m/s into this one, parked
+		if Mods.defs.has("base:pickup"):
+			var h: Dictionary = await _tbone(_slot(), HARD, id, 9.0)
+			var up_end: float = h.get("end_up", 1.0)
+			var hit_end := "rocked" if h.get("up", 1.0) > -0.5 else ("wheels" if up_end > 0.7 else ("roof" if up_end < -0.7 else "side"))
+			print("ROLL hit %s at %.0f m/s: %s %s" % [id, HARD, hit_end, h])
+			count[hit_end] += 1
+			by_kind[id].append(hit_end)
+		for th: Array in THROWS:
+			var end: String = await _throw(id, _slot(), th)
+			count[end] += 1
+			by_kind[id].append(end)
+	var total: int = count["wheels"] + count["roof"] + count["side"] + count["air"]      # the flips: a throw that only rocked it is not one
+	print("ROLL flips: %s of %d; by kind %s" % [count, total, by_kind])
+	_verdict(count["air"] == 0, "every car thrown came to rest (%d still moving after 8 s)" % count["air"])
+	_verdict(total * 2 >= CARS.size() * (THROWS.size() + 1), "the throws and hits flip the cars, at least half went far past their side (%d of %d; %d only rocked)" % [total, CARS.size() * (THROWS.size() + 1), count["rocked"]])
+	_verdict(count["wheels"] * 2 > total, "most flips land on the wheels: %d on wheels, %d on the roof, %d on a side, of %d" % [count["wheels"], count["roof"], count["side"], total])
+	for id: String in by_kind:
+		var roofs: int = by_kind[id].count("roof")
+		if roofs * 2 > by_kind[id].size():
+			print("ROLL %s lands on its roof most of the time: %s" % [id, by_kind[id]])
+
+
+## One car, driverless, thrown from standing; waits until it has stopped (or eight seconds).
+func _throw(id: String, from_x: float, th: Array) -> String:
+	var me: Node3D = main.local_player()
+	me.position = main.ground(Vector3(from_x - 4.0, 1.0, ROAD_Z - 20.0))
+	await _wait(2.5)
+	var where: Vector3 = main.ground(Vector3(from_x, 0.6, ROAD_Z)) + Vector3(0, 0.1, 0)
+	var car: RigidBody3D = await _spawn_free(id, Transform3D(Basis(Vector3.UP, PI * 0.5), where))
+	if car == null:
+		print("ROLL %s: could not be spawned to throw" % id)
+		return "air"
+	await _wait(0.6)
+	var fwd: Vector3 = car.global_basis.z
+	car.linear_velocity = Vector3(0, float(th[0]), -float(th[1]))
+	car.angular_velocity = fwd * float(th[2]) * signf(fwd.x)     # rolls over towards -Z, the way it is going
+	var t := 0.0
+	var still := 0.0
+	var top := 0.0
+	var turned := 0.0
+	var last_up: Vector3 = car.global_basis.y
+	var low := 1.0
+	while t < 8.0 and still < 0.6:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		t += dt
+		top = maxf(top, car.global_position.y - where.y)
+		turned += last_up.angle_to(car.global_basis.y)
+		last_up = car.global_basis.y
+		low = minf(low, car.global_basis.y.y)
+		still = still + dt if t > 1.0 and car.linear_velocity.length() < 0.3 and car.angular_velocity.length() < 0.3 else 0.0
+	var up: float = car.global_basis.y.y
+	var end := "air" if still < 0.6 else ("wheels" if up > 0.7 else ("roof" if up < -0.7 else "side"))
+	if end == "wheels" and low > -0.5:
+		end = "rocked"      # it never went far past its side (120 degrees): not a flip
+	print("ROLL throw %s %s: %s (up %.2f, %.2f at worst, turned %.0f degrees, %.1f m high at most, %.1f s)" % [id, th, end, up, low, rad_to_deg(turned), top, t])
+	main.rpc_id(1, "request_remove", str(car.name))
+	await _wait(0.4)
+	return end
 
 var _slots := 0
 
@@ -234,12 +339,12 @@ func _swipe(from_x: float, wall: bool) -> Dictionary:
 
 
 ## A parked van, and a pickup driven square into its side.
-func _tbone(from_x: float, speed: float) -> Dictionary:
+func _tbone(from_x: float, speed: float, victim: String = "base:van", secs: float = 3.5) -> Dictionary:
 	var me: Node3D = main.local_player()
 	me.position = main.ground(Vector3(from_x - 4.0, 1.0, ROAD_Z - 20.0))
 	await _wait(2.5)
 	var where: Vector3 = main.ground(Vector3(from_x, 0.6, ROAD_Z))
-	var van: RigidBody3D = await _spawn_free("base:van", Transform3D(Basis(Vector3.UP, PI * 0.5), where))
+	var van: RigidBody3D = await _spawn_free(victim, Transform3D(Basis(Vector3.UP, PI * 0.5), where))
 	var from: Vector3 = main.ground(Vector3(from_x, 0.6, ROAD_Z + 7.0)) + Vector3(0, 0.1, 0)
 	var pickup: RigidBody3D = await _spawn_free("base:pickup", Transform3D(Basis(Vector3.UP, PI), from))
 	var out := {"touched": false, "pushed": 0.0, "lean": 0.0, "up": 1.0}
@@ -249,7 +354,8 @@ func _tbone(from_x: float, speed: float) -> Dictionary:
 	var at0: Vector3 = van.global_position
 	var t := 0.0
 	var hit := false
-	while t < 3.5:
+	var still := 0.0
+	while t < secs and not (t > 3.0 and still > 0.6):
 		if not hit:
 			pickup.linear_velocity = Vector3(0, pickup.linear_velocity.y, -speed)
 			hit = pickup.global_position.z - van.global_position.z < 0.95 + 2.6 + 0.2
@@ -257,7 +363,11 @@ func _tbone(from_x: float, speed: float) -> Dictionary:
 		t += get_physics_process_delta_time()
 		out["lean"] = maxf(out["lean"], lean_of(van))
 		out["up"] = minf(out["up"], van.global_basis.y.y)
+		out["knock"] = maxf(out.get("knock", 0.0), van.last_knock)
+		still = still + get_physics_process_delta_time() if van.linear_velocity.length() < 0.3 and van.angular_velocity.length() < 0.3 else 0.0
 	out["end_up"] = van.global_basis.y.y
+	out["tripped"] = snappedf(van.last_trip, 0.1)
+	out["knock"] = snappedf(out["knock"], 0.1)
 	out["pushed"] = snappedf((van.global_position - at0).length(), 0.01)
 	out["touched"] = out["pushed"] > 0.2
 	out["lean"] = snappedf(out["lean"], 0.1)
