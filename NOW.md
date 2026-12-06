@@ -22,6 +22,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## Queue for the Mac (Claudia), in order
 
+4. [vera] **Check Iteration 138 (2026-12-06 10: 30): the far view gets the ways** (pushed 10:25, 069b9b3; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 5. [vera] **Check Iteration 137 (2026-12-06 10:21): tightening the map: a finder for the three faults walaby saw** (queued by Claudia 10:27; the manager's own line was lost in a push race): rerun what its entry names (the load check alone first, then `--tighten` with its failing cases), and say what the finder found on the map, by kind and count.
 
 8. [bea] (slot 5) **The reach, the lead, the budget, and no waking from the air** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): Part 1, 2 to 5; A2 to A5, A7, A8. `core/city.gd`. After `--ahead` (its verdicts are this item's checks). Read `docs/lessons/streaming.md` first (what that era did, where it fell short, what we do instead), and say in the DEVLOG which of its rows this item takes.

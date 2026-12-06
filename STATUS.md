@@ -1,14 +1,14 @@
-Written 2026-12-06 10:24 by `tools/manage.py` from `origin/main` (0ff51b2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:25 by `tools/manage.py` from `origin/main` (7121d95), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
-- **Mac 4**: item 7: the far view gets the ways (Part 1, 1; A6) (since 10:10)
 - **Mac 2**: item 10: tank shells that sometimes do no damage (since 09:44)
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
-- **Mac**: idle, waiting for an item of its own in the queue
+- **Mac**: Vera (verifier: opus, medium) on 5. [vera] Check Iteration 137 (2026-12-06 10:21): tightening the map: a finder for the three faults  (since 10:25)
 - **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
+- **Mac 4**: Bea (builder: opus, medium) on 7. [bea] (slot 4) The far view gets the ways (Ada's design, iteration 135, queued by Claudia 2026-12 (since 10:08)
 - **PC heartbeat** 10:22: running Bea (builder: opus, medium) on item 13 ([bea] **walaby's privacy guard on the PC** (walaby, 2026-12-06, betwee) since 10:22
 
 **Next for the Mac:** [vera] Check Iteration 137 (2026-12-06 10:21): tightening the map: a finder for  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Two playtest checks fail on the PC without any PC change (`-- --host --pla
@@ -21,12 +21,12 @@ Written 2026-12-06 10:24 by `tools/manage.py` from `origin/main` (0ff51b2), the 
 
 ## In hand
 
-- Mac 4 · item 7: the far view gets the ways (Part 1, 1; A6) · since 10:10
 - Mac 2 · item 10: tank shells that sometimes do no damage · since 09:44
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:25 · Iteration 138 (2026-12-06 10:30): the far view gets the ways · the Mac (builder)
 - 10:23 · Iteration 137 (2026-12-06 10:21): tightening the map: a finder for the three faults walaby · the Mac (builder)
 - 10:21 · Windows 41 (2026-12-06 10:21): the study of two games: not made from here; the sheet it is · the PC (builder, nothing to test)
 - 10:19 · Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the west bridges · the Mac (builder)
