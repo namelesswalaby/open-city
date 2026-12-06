@@ -1,4 +1,4 @@
-Written 2026-12-06 16:24 by `tools/manage.py` from `origin/main` (a61179f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:25 by `tools/manage.py` from `origin/main` (824fa53), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -51,18 +51,18 @@ Written 2026-12-06 16:24 by `tools/manage.py` from `origin/main` (a61179f), the 
 
 - **Mac** · Vera · Check Iteration 181 (2026-12-06 15: 27): junctions drawn from the record: one owner for ea · since 16:15
 - **Mac 2** · idle, nothing queued for it
-- **Mac 3** · idle, nothing queued for it
+- **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · bridges with piers, barriers with no notch · since 15:59
 - **PC 2** · idle: nothing queued since 16:11
 
-**Next for the Mac:** [vera] Check Iteration 188 (2026-12-06 16: 20): `--country`'s round, 5.0 ms agai · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
+**Next for the Mac:** [vera] Check Iteration 189 (2026-12-06 16: 22): paint and slots: the junction pa · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
 **Next for the PC:** [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge  · [bea] The city's story, step 3: the looks (Windows 57, Part 9 step 3; queued by 
 
-**The sweep:** at Windows 66 (ed23d12), 66 of 70 passing, 20 min; also red: `ahead`, `country`, `twocopy`, `ways_region`.
+**The sweep:** at Windows 66 (ed23d12), 66 of 70 passing, 20 min; also red: `ahead`, `country`, `twocopy`, `ways_region`; now sweeping a61179f.
 
 ## Needs walaby
 
@@ -75,6 +75,7 @@ Written 2026-12-06 16:24 by `tools/manage.py` from `origin/main` (a61179f), the 
 ## In hand
 
 - PC · item 18: bridges with piers, barriers with no notch · since 16:00
+- Mac 3 · item 12: a deck on a corner keeps its height · since 16:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
