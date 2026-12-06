@@ -19,6 +19,8 @@ Usage:
                                             nothing to fetch (tools/build_launcher.ps1 does)
 Any machine with Python can run it: the Mac can mend a stale zip too.
 """
+from __future__ import annotations  # "str | None" on the Mac's Python 3.9 (the push guard runs this)
+
 import io
 import subprocess
 import sys
