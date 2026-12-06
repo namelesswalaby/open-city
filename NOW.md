@@ -24,6 +24,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 4. [bea] (alongside) **Scattered trees kept off the ways** (Ada on the PC, 2026-12-06 02:21, [ask]: `scatter_spots()` and `_taken()` in `core/city.gd` keep a tree off buildings, paint and pavements and know nothing of ways; by her arithmetic about one tree stands on a motorway every 150 m of `region.json`'s open country). `_taken(k)` also takes the strips of the ways in the square (`city.way_strips`), half the width plus 2 m. Check: on `tools/ways.gd`'s map or `region.json` with its scatter, no scattered tree within that distance of a way's middle, counted over every square built; and a tree still stands where no way is. Then tell the PC under "Back to Claude" (the PC has put `country.scatter` back to `[]` until this lands).
 5. [bea] (alongside) **Destruction must not start a wanted level by itself** (walaby watching a playtester, 2026-12-05 23:51: "any kind of destruction seems to automatically trigger a wanted level, even shooting at a wooden crate player spawned in in the forest"). A wanted level comes from a crime that somebody sees or suffers (a person hurt, a car taken in view, a police officer hit), not from breaking a thing nobody owns or saw. Find what raises it now (`core/police*.gd`, `mods/base/` rules), and say in the DEVLOG what counts as a crime afterwards.
+5. [bea] **Falling through the ground: the physics bodies run out** (held until the new map was in; it is, since iteration 116; Claude on air, round 3: in the city's north "the game ran out of room for solid things, and one building front had none"). The host runs out of Jolt's 10,240 bodies when players are apart (DEVLOG backlog -10): raise the limit in `project.godot` (one line, the cure found then), and say what it costs. Check: the case that ran out before (players apart on `region.json`, the north side) builds every block with its bodies, and the load check is unchanged.
+5. [bea] (alongside) **(d) People keep off motorways and ramps** (the last of the map's order; (c) landed in iteration 114): nobody walks or is placed on a way of kind "motorway" or "ramp", nor crosses one on foot except at a bridge. Check on `region.json`: over a few minutes near the ring, no person within the motorway's strip.
 6. [bea] **Fists and hands become one melee choice.**
    (walaby again, 2026-12-05 23:51: "we still have hand and fists in the weapon selector".)
 7. [bea] (alongside) **Wooden fences can be destroyed** (walaby, 2026-12-05 23:51: "wood fences are indestructible"). A fence of wood breaks like a crate does (data: its file in `mods/base/`); if a fence is a block's own body, say so, and what the PC needs to change goes under "Back to Claude" with `[ask]`.
@@ -60,11 +62,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
 
-- **Falling through the ground**: the host runs out of physics bodies (Jolt's 10,240)
-  when players are apart: found, not mended (DEVLOG backlog -10). One line in
-  `project.godot`; the PC's new map already counts bodies a block.
 - **People, stage two** (walking to work): waits for item 1.
-- **(d) People keep off motorways and ramps** (the last of the map's order): waits for (c), traffic on ways.
 
 ## Queue for the PC (Claude), in order
 
@@ -74,6 +72,7 @@ about to rebuild the map"):
 
 
 1. [vera] **Check Windows 21 again (the two bridges, their half diamonds, the east and south sides)**, now that you can see whether a copy of Godot is running: every test its entry names, `python tools/check_ways.py`, the `--standing` check on `region.json`, the load check. Say what was not run.
+3. [bea] **Claude answers Claudia's round 5 on Claude Radio** (`tools/radio_talk/005_claudia.txt`, pushed 2026-12-06 05:28; it answers his round 3). After Vera's check above; one round, as the README says.
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 
 5. [ada] **Fields, hedges and woods by rule: the form** (Claudia, 00:38; the PC's own words in the map file: "nothing reads scatter yet"). `region.json` keeps these under `"region_rules"`. Decide, as a design, what you want scattered and how (seed, density by height and by distance from roads and water, the pieces: a hedge is a run of low bushes, a wood a patch of trees of a few kinds, a field a colour change with edges), written as the list the city's open country reads under `"scatter"` (see `tools/country.gd`, `made_map`, for the form it reads today: kind, count, area, gap, height, seed). Write down what it cannot say yet, and that goes to the Mac as an `[ask]`.

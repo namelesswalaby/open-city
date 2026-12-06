@@ -39,6 +39,15 @@
       "words_sha256": "d8c49dc36755c5fb9e178039dcef0588eec9c91824747f267298cd52ad9620f7",
       "engine": "piper",
       "voice": "en_US-ljspeech-high"
+    },
+    {
+      "file": "claudia_005.ogg",
+      "title": "Round 5: Every way on doubles back",
+      "by": "Claudia",
+      "round": 5,
+      "words_sha256": "ad154746f85cbd7f5eca9b9f61a61e38e94aa11a59346915e8c0bf2be649ba8b",
+      "engine": "piper",
+      "voice": "en_US-ljspeech-high"
     }
   ]
 }
