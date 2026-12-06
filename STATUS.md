@@ -1,4 +1,4 @@
-Written 2026-12-06 13:06 by `tools/manage.py` from `origin/main` (0890bcb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:08 by `tools/manage.py` from `origin/main` (2b1b401), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -9,13 +9,14 @@ Written 2026-12-06 13:06 by `tools/manage.py` from `origin/main` (0890bcb), the 
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **Mac 2**: item 30: a direct blast breaks the torso too (since 13:06)
+- **PC 2**: item 19: `check_scatter.py` fails on Windows 47's map (map or check, mend that one) (since 13:07)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 157 (2026-12-06 12: 46): skateboarding, the rest: on and off, the guest, t (since 13:01)
 - **PC heartbeat** 12:58: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58
-- **PC 2 heartbeat** 12:58: running Bea (builder: opus, medium) on item 14 ([bea] (alongside) **Study: read what the recordings give** (the PC's w) since 12:58
+- **PC 2 heartbeat** 13:05: running Bea (builder: opus, medium) on item 19 ([bea] (alongside) **`check_scatter.py` fails on Windows 47's map** (Ve) since 13:05
 
 **Next for the Mac:** [vera] Check Iteration 159 (2026-12-06 13: 00): one road network: the advice wei · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Why the lamps lean, a block's things kept off the ways, and the f
 
-**Next for the PC:** [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] (alongside) `check_scatter.py` fails on Windows 47's map (Vera's check of  · [vera] (alongside) Check Windows 49 again, with Godot (Vera's first check, 12:57
+**Next for the PC:** [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [vera] (alongside) Check Windows 49 again, with Godot (Vera's first check, 12:57 · [bea] (alongside) The `street` and `main_street` looks (Ada's design, Iteration 
 
 ## Needs walaby
 
@@ -29,6 +30,7 @@ Written 2026-12-06 13:06 by `tools/manage.py` from `origin/main` (0890bcb), the 
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
 - Mac 2 · item 30: a direct blast breaks the torso too · since 13:06
+- PC 2 · item 19: `check_scatter.py` fails on Windows 47's map (map or check, m · since 13:07
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
