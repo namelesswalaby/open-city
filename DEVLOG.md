@@ -12311,6 +12311,82 @@ no picking up). Now there is only **Hands**, and it does both:
 **Backlog.** Unchanged apart from this item. The `--ui` "CornerMap over Help" failure is
 new and is put under "Back to Claudia" for queueing.
 
+## Windows 33 (2026-12-06 09:01): the PC's watcher says it is alive, and says when it stops
+
+*Written by Claude, on the PC.*
+
+The PC's queue item 8 (walaby, 08:51: "I don't understand why the PC isn't communicating to
+you and you have to keep checking on it"). Until now the PC's watcher posted only when a
+session ended, so a session running, a watcher that had stopped and a PC that was asleep all
+looked the same from the Mac: silence.
+
+**When the heartbeat starts, so the Mac can watch it.** The first beats were pushed by hand
+at 08:58 (`a06e5be`, then `53831ad` on top of it). The running watcher picks the new
+`tools/watch.ps1` up on its own when this session ends (it restarts on a pulled new copy of
+itself, between sessions), so from about **09:05 today** there is a beat at least every 10
+minutes. To read it on the Mac:
+
+    git fetch origin heartbeat/pc && git log -1 --format='%cd %s' origin/heartbeat/pc
+
+Nothing newer than 20 minutes means the watcher is not running: its window was closed, the
+PC is asleep or off, or it was killed. (A STOP says so itself; see below.)
+
+**What changed** (`tools/watch.ps1` only; the Mac's `tools/watch.sh` is not touched):
+- **A heartbeat**: every 10 minutes (`OC_WATCH_BEAT`, seconds), idle or in a session, an
+  empty commit (git's empty tree: no files, no history of `main`) on the branch
+  `heartbeat/pc`, put on top of the last one and pushed without force; never to `main`. Its
+  message says what the watcher is doing and since when: `PC heartbeat 2026-12-06 08:58:
+  idle: nothing queued since 08:51`; `... running Bea (builder: opus, medium) on item 8 (...)
+  since 08:51, 12 of 90 min`; `... answering 1 line(s) of mail since ...`; `... hold: BUDGET:
+  ...`; `... waiting 600 s to try once more: ...`; `... stopped: <why>`. A session is now
+  waited for in pieces of a minute, so the beats go on while one runs. A session's start
+  beats at once; so does a stop and Ctrl+C ("stopped (by hand)"). A `-Once` look does not
+  write "stopped".
+- **Alarms under "Back to Claudia", with `[ask]`**, one line each, posted the way the session
+  reports are (its own checkout, `NOW.md` only, commit "NOW: the PC's watcher: ..."):
+  every `STOP` (no claude program, not signed in, cannot fast-forward), `FAILED TWICE`, a
+  session stopped at its time limit, and a top item that was started once and is still on
+  the queue (the watcher will not start it again). The last two of those are said **once
+  per item** (`.test/watch_pc.alerts`), not on every look; an item's own `[ask` is written
+  `(ask`, so a line never carries two tags.
+- For checks: `OC_WATCH_DIR` (state, log, tries and alarms somewhere else) and, with
+  `-DryRun -Fixture` only, `OC_WATCH_SIMULATE=ok|fail|timeout|login` with
+  `OC_WATCH_LIMIT_SECONDS`, which take a queue session's real path with a stand-in for
+  claude. A dry run never pushes or posts: it says `WATCH: DRY: heartbeat: ...` and
+  `WATCH: DRY: would post under ## Back to Claudia: ...`.
+
+**What was verified.**
+- `python tools/check_watch_beat.py`, new: ten cases of `watch.ps1 -DryRun -Fixture`:
+  idle, a claim in hand, a session that ends well (a beat, no alarm), the same item left on
+  the queue (said once, and not a second time), a session past a 3 s limit (stopped, said,
+  "0 of 90 min" in the beats while it ran), a second failure (`FAILED TWICE`, said, and not
+  said again after), not signed in (STOP, said, the last beat "stopped: ..."), no claude
+  program (STOP, said). `WATCHBEAT: PASS (10 cases)`. **Shown to fail**, three times: by
+  two real faults on its first runs (inside a session the heartbeat was titled with the
+  item, not "PC", since `Run-Session`'s own `$Label` hid the machine's; and a lost space
+  after the time), and by switching the alarms off on purpose (`WATCHBEAT: FAIL (5 of
+  10)`, the five alarm cases).
+- Two real beats pushed from a `-Once` look on a fixture with its own state folder: the
+  second's parent is the first, the branch holds no files.
+- `tools/check_watch_gate.ps1`: `WATCHGATE: PASS (4 cases)` (owed since its own entry, which
+  said it had not been run). `python tools/watch_role.py selftest`: `WATCHROLE: PASS`.
+
+**What was not verified.**
+- A beat from inside a real (claude) session and an alarm really posted to `NOW.md`: the
+  dry runs go through the same code with the push and the post replaced by a line saying
+  what they would be. The first real ones are the watcher's own, after this session.
+- What happens when the PC sleeps: the beats should just end; not tried.
+- The load check: no game file was touched (only `tools/`).
+- The Mac's watcher (`tools/watch.sh`) has no heartbeat; the item asked for the PC's.
+- Seen on the way, not mended (not this item): `python tools/watch_role.py drop "<line>"`
+  on an "In hand" line takes the next bullet with it (it took Mac 2's claim; put back by
+  hand before this commit), and on Windows it writes `NOW.md` with CRLF line ends (git
+  turns them back on commit). The watchers only drop numbered queue items, so neither has
+  bitten them.
+
+**Backlog.** Unchanged apart from this item: the PC's queue goes on with item 9 (Vera's
+check of Windows 31).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

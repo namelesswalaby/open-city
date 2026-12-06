@@ -42,6 +42,21 @@
 #                                       claude.ps1: cmd.exe hands those to Notepad.
 #   $env:OC_GODOT                       the PC's Godot, for the roles' tool sets (set here if unset)
 #
+# Heartbeat: every OC_WATCH_BEAT seconds (600), idle or in a session, it pushes an empty commit (the
+# empty tree, no files) to the branch heartbeat/<machine> (never main, never forced) whose message
+# says what it is doing and since when: "idle: nothing queued since 08:51", "running Bea (builder:
+# opus, medium) on item 9 (...) since 07:48, 12 of 90 min", "stopped: ...". To watch it from the
+# other machine: git fetch origin heartbeat/pc && git log -1 --format='%cd %s' origin/heartbeat/pc
+# Nothing newer than 20 minutes means the watcher is not running (window closed, machine asleep).
+# When it has to stop, or gives an item up, it says so under the other machine's inbox with [ask],
+# once: every STOP, FAILED TWICE, a session past its time limit, a top item it will not start again.
+#
+#   $env:OC_WATCH_BEAT=600              seconds between heartbeats
+#   $env:OC_WATCH_DIR                   where its state, log, tries and alerts go (default .test; for checks)
+#   $env:OC_WATCH_SIMULATE=ok|fail|timeout|login   with -DryRun -Fixture only (tools/check_watch_beat.ps1):
+#                                       go through a queue session's path with a stand-in for claude
+#   $env:OC_WATCH_LIMIT_SECONDS         with OC_WATCH_SIMULATE: the session's time limit in seconds
+#
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 # It never stops Godot by its program name: a session that times out is stopped by the
 # process id of the copy this script started (and what that started).
@@ -68,9 +83,18 @@ $Interval = if ($env:OC_WATCH_INTERVAL) { [int]$env:OC_WATCH_INTERVAL } else { 3
 $RetryWait = if ($env:OC_WATCH_RETRY_WAIT) { [int]$env:OC_WATCH_RETRY_WAIT } else { 600 }
 if (-not $env:OC_GODOT) { $env:OC_GODOT = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe" }
 
-New-Item -ItemType Directory -Force ".test" | Out-Null
-$State = ".test/watch_$Machine.state"; $Log = ".test/watch_$Machine.log"; $Lock = ".test/watch_$Machine.lock"
-$MailSeen = ".test/watch_$Machine.mail"; $Tries = ".test/watch_$Machine.tries"; $Usage = ".test/usage.csv"
+$Dir = if ($env:OC_WATCH_DIR) { $env:OC_WATCH_DIR } else { Join-Path $RootDir ".test" }
+New-Item -ItemType Directory -Force $Dir | Out-Null
+$Dir = (Resolve-Path $Dir).Path
+$State = Join-Path $Dir "watch_$Machine.state"; $Log = Join-Path $Dir "watch_$Machine.log"; $Lock = Join-Path $Dir "watch_$Machine.lock"
+$MailSeen = Join-Path $Dir "watch_$Machine.mail"; $Tries = Join-Path $Dir "watch_$Machine.tries"; $Usage = ".test/usage.csv"
+$Alerts = Join-Path $Dir "watch_$Machine.alerts"
+$BeatEvery = if ($env:OC_WATCH_BEAT) { [int]$env:OC_WATCH_BEAT } else { 600 }
+$Sim = if ($DryRun -and $Fixture -and $env:OC_WATCH_SIMULATE) { $env:OC_WATCH_SIMULATE.ToLower() } else { "" }
+$EmptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"   # git's empty tree: a heartbeat carries no files
+$script:Doing = "starting"
+$script:DoingSince = Get-Date
+$script:LastBeat = [datetime]::MinValue
 $script:Last = ""
 $script:Digest = ""
 $script:WorkDir = ""
@@ -78,10 +102,14 @@ $script:WorkDir = ""
 function Say([string]$text) {
     $line = "{0} {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $text
     Write-Host $line
-    Add-Content -Path (Join-Path $RootDir $Log) -Value $line -Encoding UTF8
+    Add-Content -Path $Log -Value $line -Encoding UTF8
+}
+function Set-Doing([string]$what) {             # what the heartbeat says, and since when
+    if ($what -ne $script:Doing) { $script:Doing = $what; $script:DoingSince = Get-Date }
 }
 function Idle([string]$text) {                  # the same idle line is said once, not every tick
     if ($text -ne $script:Last) { $script:Last = $text; Say $text }
+    Set-Doing (Short ($text -replace '^WATCH: ', '') 140)
 }
 function Short([string]$text, [int]$n) { if ($text.Length -gt $n) { $text.Substring(0, $n) } else { $text } }
 function Hash12([string]$text) {
@@ -150,30 +178,67 @@ function Make-Worktree {
     git worktree remove --force $wt 2>&1 | Out-Null
     if (Test-Path $wt) { Remove-Item $wt -Recurse -Force -ErrorAction SilentlyContinue }
     git worktree prune 2>&1 | Out-Null
-    git worktree add -q --detach $wt origin/main 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8
+    git worktree add -q --detach $wt origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
     if ($LASTEXITCODE -eq 0) { $script:WorkDir = $wt; return $true }
     $script:WorkDir = ""; return $false
 }
 function Remove-Worktree {
-    if ($script:WorkDir) { git worktree remove --force $script:WorkDir 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8 }
+    if ($script:WorkDir) { git worktree remove --force $script:WorkDir 2>&1 | Add-Content -Path $Log -Encoding UTF8 }
     $script:WorkDir = ""
 }
-function Post-Note([string]$Section, [string]$Line, [string]$Drop = "") {   # the watcher itself writes a report into NOW.md and pushes it (own checkout);
+function Post-Note([string]$Section, [string]$Line, [string]$Drop = "", [string]$Msg = "NOW: a session's report") {   # the watcher itself writes a report into NOW.md and pushes it (own checkout);
+    if ($DryRun) { Say "WATCH: DRY: would post under $Section`: $Line"; return }
     if (-not (Make-Worktree)) { Say "WATCH: could not make a checkout to post a note"; return }   # $Drop: a queue item to close in the same commit
     Push-Location $script:WorkDir
     try {
         # the lines go on stdin (`-`): PowerShell 5.1 strips the double quotes inside a native program's argument
-        $Line | Role-Py note ($Section -replace '^## ', '') - 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8
+        $Line | Role-Py note ($Section -replace '^## ', '') - 2>&1 | Add-Content -Path $Log -Encoding UTF8
         if ($Drop) {
-            $Drop | Role-Py drop - 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8
+            $Drop | Role-Py drop - 2>&1 | Add-Content -Path $Log -Encoding UTF8
             if ($LASTEXITCODE -ne 0) { Say "WATCH: the item to close was not found in NOW.md (someone took it out already?): $(Short $Drop 90)" }
         }
         git add NOW.md 2>&1 | Out-Null
-        git commit -q -m "NOW: a session's report" 2>&1 | Out-Null
+        $Msg | git commit -q -F - 2>&1 | Out-Null
         git push -q origin HEAD:main 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) { git pull --rebase -q origin main 2>&1 | Out-Null; git push -q origin HEAD:main 2>&1 | Out-Null }
     } finally { Pop-Location }
     Remove-Worktree
+}
+
+# One line under the other machine's inbox, with [ask] so that it wakes that machine; $Key: said once only
+function Alert([string]$Text, [string]$Key = "") {
+    if ($Key -and (Test-Path $Alerts) -and (@(Get-Content $Alerts) -contains $Key)) { return }
+    if ($Key -and (-not $DryRun -or $env:OC_WATCH_DIR)) { Add-Content -Path $Alerts -Value $Key }   # a dry run on the real state never uses up an alarm
+    $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
+    $safe = $Text -replace '\[ask', '(ask'        # the item's own tags never make a second one
+    Post-Note $Other "- $stamp · $Who watcher · [ask] $safe" "" "NOW: the $($script:Label)'s watcher: $(Short $safe 60)"   # $script:: Run-Session's own $Label is the item
+}
+function Stop-Say([string]$why) {               # every STOP: in the log, in the inbox, and in the last heartbeat
+    Say "WATCH: STOP: $why"
+    Set-Doing "stopped: $(Short $why 120)"
+    Alert "STOP: the watcher has stopped and will do nothing until it is started again: $why"
+}
+
+function Push-Beat([string]$msg) {              # an empty commit on heartbeat/<machine>, on top of the last one: never main, never forced
+    $branch = "heartbeat/$Machine"
+    for ($i = 0; $i -lt 2; $i++) {
+        git fetch -q origin "+refs/heads/${branch}:refs/remotes/origin/$branch" 2>&1 | Out-Null   # fails harmlessly before the first beat
+        $parent = (git rev-parse -q --verify "refs/remotes/origin/$branch" 2>$null)
+        $ca = @("commit-tree", $EmptyTree); if ($parent) { $ca += @("-p", $parent) }
+        $sha = ($msg | git @ca -F - 2>$null)
+        if (-not $sha) { break }
+        git push -q origin "${sha}:refs/heads/$branch" 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) { return }
+    }
+    Say "WATCH: the heartbeat could not be pushed (will try at the next): $msg"
+}
+# Says what the watcher is doing, at most every $BeatEvery seconds (-Now: at once)
+function Beat([switch]$Now, [string]$Extra = "") {
+    if (-not $Now -and ((Get-Date) - $script:LastBeat).TotalSeconds -lt $BeatEvery) { return }
+    $script:LastBeat = Get-Date
+    $msg = "$($script:Label) heartbeat $(Get-Date -Format 'yyyy-MM-dd HH:mm'): $($script:Doing) since $($script:DoingSince.ToString('HH:mm'))$Extra"
+    if ($DryRun) { Say "WATCH: DRY: heartbeat: $msg"; return }
+    Push-Beat $msg
 }
 
 # role model effort minutes label prompt claude -> 0 ran, 1 failed, 2 not signed in; $script:Digest holds the session's text
@@ -193,17 +258,35 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     # the prompt goes in on standard input, so no quoting of it can go wrong
     $cmd = '""{0}" -p --model {1} --effort {2} --output-format json{3} --permission-mode acceptEdits --allowedTools {4} < "{5}" > "{6}" 2>&1"' -f $Claude, $Model, $Effort, $budget, $allowed, $inFile, $outFile
     $dir = if ($script:WorkDir) { $script:WorkDir } else { $RootDir }
-    $p = Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $cmd) -WorkingDirectory $dir -PassThru -WindowStyle Hidden
-    if (-not $p.WaitForExit($Minutes * 60 * 1000)) {
-        Say "WATCH: the session ran over $Minutes minutes; stopping it by its process id ($($p.Id))"
-        taskkill /PID $p.Id /T /F | Out-Null
-        $rc = 124
-    } else { $rc = $p.ExitCode }
+    if ($Sim) {                                 # a check: a stand-in that sleeps past the limit or ends at once; no claude, no usage row
+        $nap = if ($Sim -eq "timeout") { 60 } else { 0 }
+        $p = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", "Start-Sleep -Seconds $nap") -PassThru -WindowStyle Hidden
+    } else {
+        $p = Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $cmd) -WorkingDirectory $dir -PassThru -WindowStyle Hidden
+    }
+    $limitSec = if ($Sim -and $env:OC_WATCH_LIMIT_SECONDS) { [int]$env:OC_WATCH_LIMIT_SECONDS } else { $Minutes * 60 }
+    $start = Get-Date; $rc = $null
+    while ($null -eq $rc) {                     # wait in short pieces, so the heartbeat goes on while a session runs
+        $left = $limitSec - ((Get-Date) - $start).TotalSeconds
+        if ($left -le 0) {
+            Say "WATCH: the session ran over $Minutes minutes; stopping it by its process id ($($p.Id))"
+            taskkill /PID $p.Id /T /F 2>&1 | Out-Null
+            $rc = 124
+            Alert "a session ran past its time limit ($Minutes min) and was stopped by the watcher: $Label"
+            break
+        }
+        $piece = [int][Math]::Ceiling([Math]::Min([Math]::Min(60, $BeatEvery), $left) * 1000)
+        if ($p.WaitForExit($piece)) { $rc = $p.ExitCode; break }
+        Beat -Extra (", {0} of {1} min" -f [int][Math]::Floor(((Get-Date) - $start).TotalMinutes), $Minutes)
+    }
     $raw = if (Test-Path $outFile) { Get-Content -Raw -Encoding UTF8 $outFile } else { "" }
     if (-not $raw) { $raw = " " }
-    $dg = @($raw | Role-Py digest $Machine $Role $Model $Effort $Label)
+    if ($Sim) {
+        $st = switch ($Sim) { "ok" { "STATUS: ok" } "login" { "STATUS: login" } default { "STATUS: error" } }
+        $dg = @("(a stand-in session: $Sim)", $st)
+    } else { $dg = @($raw | Role-Py digest $Machine $Role $Model $Effort $Label) }
     $script:Digest = ($dg -join "`n")
-    Add-Content -Path (Join-Path $RootDir $Log) -Value $script:Digest -Encoding UTF8
+    Add-Content -Path $Log -Value $script:Digest -Encoding UTF8
     Say "WATCH: session ended with code $rc ($Role, $Model, $Effort)"
     Remove-Item $inFile, $outFile -ErrorAction SilentlyContinue
     $status = ($dg | Select-Object -Last 1)
@@ -222,7 +305,7 @@ function Get-Tries([string]$id) {
 # one look; returns $true to go on, $false to stop and ask a human, "restart" to start again on a new script
 function Step {
     $claude = Find-Claude
-    if (-not $claude -or -not (Test-Path $claude)) { Say "WATCH: STOP: no claude program found (set OC_CLAUDE to claude.cmd or claude.exe)"; return $false }
+    if (-not $claude -or -not (Test-Path $claude)) { Stop-Say "no claude program found (set OC_CLAUDE to claude.cmd or claude.exe)"; return $false }
     if (-not $Fixture) {
         git fetch -q origin main 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) { Say "WATCH: fetch failed, will try again"; return $true }
@@ -250,6 +333,7 @@ function Step {
             $lines = ($mail | ForEach-Object { $_.Line }) -join "`n"
             $limit = " You work in a checkout of your own, so nothing here disturbs a job in hand: touch only NOW.md, commit only it, git pull --rebase before git push, and start no other work."
             Say "WATCH: answering $($mail.Count) line(s) of mail ($(Short $first 90))"
+            Set-Doing "answering $($mail.Count) line(s) of mail"
             $d = (Role-Py resolve "[dispatcher]") -split "`t"
             $prompt = "$($d[4]) You are $Who, started by tools/watch.ps1 because mail came into your inbox ('$Inbox' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$Other'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$limit The mail: $lines"
             $rs = Run-Session "dispatcher" $d[1] $d[2] ([int]$d[3]) "mail" $prompt $claude
@@ -257,7 +341,7 @@ function Step {
             if ($rs -ne 0) {
                 $drop = @($mail | ForEach-Object { $_.Hash })
                 if (Test-Path $MailSeen) { Set-Content -Path $MailSeen -Value @(Get-Content $MailSeen | Where-Object { $drop -notcontains $_ }) }
-                if ($rs -eq 2) { Say "WATCH: STOP: the claude program is not signed in (or its sign-in has expired): run it once by hand and type /login; mail will be delivered when the watcher is started again"; return $false }
+                if ($rs -eq 2) { Stop-Say "the claude program is not signed in (or its sign-in has expired): run it once by hand and type /login; mail will be delivered when the watcher is started again"; return $false }
                 Say "WATCH: the mail session failed; it will be tried again in $RetryWait seconds"; Start-Sleep -Seconds $RetryWait
             }
         }
@@ -270,7 +354,9 @@ function Step {
     }
     $id = Hash12 $text
     if ((Test-Path $State) -and ((Get-Content $State -Raw).Trim() -eq $id)) {
-        Idle "WATCH: idle: top item already started once and is still on the queue (look at $Log): $(Short $text 90)"; return $true
+        Idle "WATCH: idle: top item already started once and is still on the queue (look at watch_$Machine.log):$(Short $text 90)"
+        Alert "the top of the $Label's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: $(Short $text 110)" $id
+        return $true
     }
     $res = (Role-Py resolve $text) -split "`t"
     $role = $res[0]; $model = $res[1]; $effort = $res[2]; $minutes = [int]$res[3]; $brief = $res[4]
@@ -280,7 +366,8 @@ function Step {
     $gateCode = $LASTEXITCODE
     $gateWhy = (($gate | Where-Object { $_ }) | Select-Object -Last 1)
     if ($gateCode -eq 1) { Idle "WATCH: hold: $gateWhy (no try counted): $(Short $text 70)"; return $true }
-    if ($DryRun) {
+    if ($DryRun -and -not $Sim) {
+        Set-Doing "dry run: would start $name on $(Short $text 70)"
         Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Label`: $(Short $text 110) ($gateWhy)"
         if ($role -eq "verifier") {                 # try the close on a copy of what was read: the item must be found
             $copy = Join-Path ([System.IO.Path]::GetTempPath()) "oc_watch_dry_$PID"
@@ -298,10 +385,13 @@ function Step {
 
     if (-not $Fixture -and (git rev-parse HEAD) -ne (git rev-parse origin/main)) {
         git merge --ff-only origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
-        if ($LASTEXITCODE -ne 0) { Say "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return $false }
+        if ($LASTEXITCODE -ne 0) { Stop-Say "cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return $false }
     }
     Set-Content -Path $State -Value $id
     Say "WATCH: starting $name ($role`: $model, $effort) on $Label`: $(Short $text 110)"
+    $num = if ($text -match '^([0-9]+)\. ') { "item $($Matches[1])" } else { "the top item" }
+    Set-Doing "running $name ($role`: $model, $effort) on $num ($(Short ($text -replace '^[0-9]+\. ', '') 70))"
+    Beat -Now
     $prompt = "You are $Who, started by tools/watch.ps1 because the top of your queue in NOW.md has an item and you have nothing in hand. $brief Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $minutes minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry. The item: $text"
     $rs = Run-Session $role $model $effort $minutes (Short $text 60) $prompt $claude
     if (-not $Fixture) {
@@ -322,12 +412,15 @@ function Step {
     if ($rs -ne 0) {
         $n = (Get-Tries $id) + 1
         Add-Content -Path $Tries -Value "$id $n"
-        if ($rs -eq 2) { Remove-Item $State -ErrorAction SilentlyContinue; Say "WATCH: STOP: the claude program is not signed in (or its sign-in has expired): run it once by hand and type /login, then start the watcher again"; return $false }
+        if ($rs -eq 2) { Remove-Item $State -ErrorAction SilentlyContinue; Stop-Say "the claude program is not signed in (or its sign-in has expired): run it once by hand and type /login, then start the watcher again"; return $false }
         if ($n -ge 2) {
             Say "WATCH: FAILED TWICE, not trying this item again; a human looks (the log above): $(Short $text 90)"
+            Alert "FAILED TWICE: the watcher will not try this item again; a human looks at its log: $(Short $text 110)" $id
         } else {
             Remove-Item $State -ErrorAction SilentlyContinue
-            Say "WATCH: the session failed; it will be tried once more in $RetryWait seconds"; Start-Sleep -Seconds $RetryWait
+            Say "WATCH: the session failed; it will be tried once more in $RetryWait seconds"
+            Set-Doing "waiting $RetryWait s to try once more: $(Short $text 60)"; Beat -Now
+            Start-Sleep -Seconds $RetryWait
         }
     }
     return $true
@@ -365,12 +458,18 @@ try {
     while ($true) {
         $go = Step
         if ($go -is [string] -and $go -eq "restart") { $restart = $true; break }
-        if (-not $go) { exit 1 }
+        if (-not $go) { Beat -Now; exit 1 }     # the last heartbeat says why it stopped
+        Beat
         if ($Once) { break }
         Start-Sleep -Seconds $Interval
     }
 } finally {
     if (-not $DryRun) { Remove-Item $Lock -Recurse -Force -ErrorAction SilentlyContinue }
+    if (-not $DryRun -and -not $Once -and -not $restart -and $script:Doing -notmatch '^stopped') {
+        # Ctrl+C: the last heartbeat says so (a -Once look is not the watcher stopping). A closed window or
+        # a sleeping machine gets no say: its beats just end, and the other machine reads that after 20 minutes.
+        Set-Doing "stopped (by hand)"; Beat -Now
+    }
 }
 if (-not $DryRun -and -not $restart) { Say "WATCH: stopped cleanly (pid $PID)" }   # written only on a normal end: a closed window never gets here
 if ($restart) {
