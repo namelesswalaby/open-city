@@ -22,6 +22,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
 - PC 2 · item 21: the `street` and `main_street` looks in `ways_look.json` (nothing turned on) · `mods/base/ways_look.json` or its generator, `tools/check_ways.py`, `DEVLOG.md` · since 2026-12-06 13:20
 - Mac 2 · item 26: blood on the ground, and a round through a car door · `core/` wounds and shots, `mods/base/` data, `tools/blood.gd` · since 2026-12-06 13:20
+- Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · `core/` ways and blocks' street things, `tools/` tighten · since 2026-12-06 13:20
 
 ## Queue for the Mac (Claudia), in order
 
@@ -48,8 +49,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 2. [vera] **Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with no way in puts you outside it** (pushed 10:55, 5bf389c; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 
-
-31. [bea] (slot 3) **Why the lamps lean, a block's things kept off the ways, and the finder's new counts** (walaby, 2026-12-06, playing v0.154: "The roads are looking better but still need some attention", with his photo in the main folder's `.test/walaby/1244_junction.jpg` (never committed); cut down by Claudia 13:05 from the junction-surface item, on Ada's word in Iteration 159: "The surface, the corner fill and the crossings are better built once, from the record"; take it after the rails): (1) find out why the lamps in his photo lean (Iteration 159's N9 names one likely cause: say which, with a number) and mend it; (2) J6 for a block's lamps, hedges, lights and posts between junctions: kept out of a way's `outer + 0.5`; (3) `--tighten` gains the counts items 32 to 34 are held to: lamps and posts in a carriageway, crossings off square, paving on paving, and corner gaps, each shown to fail, with today's numbers in the entry. Build no junction surface, corner fill or crossing here: items 32 to 34 do. Checks: the counts, `--kerbs`, `--ways`, `--traffic`, the load check.
 
 32. [bea high] (slot 3) **The junction's record** (Ada's design, Iteration 159, Part 1, its queue's item 1; queued by Claudia 13:05; after 31): `core/junctions.gd`, N1 to N5, N9's places, N10's `wait_at` and `inside`, and `-- --host --jshape` (`tools/junction_shape.gd`) with the design's eight checks, each shown to fail once. Nothing drawn differently. It prints N11's count.
 
