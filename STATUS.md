@@ -1,4 +1,4 @@
-Written 2026-12-06 08:54 by `tools/manage.py` from `origin/main` (29117f1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 09:06 by `tools/manage.py` from `origin/main` (9dddc8f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -15,8 +15,7 @@ Written 2026-12-06 08:54 by `tools/manage.py` from `origin/main` (29117f1), the 
 
 ## In hand
 
-- PC · The PC's watcher says it is alive, and says when it stops (queue item  · since 08:52
-- Mac 2 · On the tank the right trigger fires instead of driving (queue item 9) · since 08:49
+- Mac 2 · item 11: police cannot arrest a player in a tank by touching it (an ar · since 09:05
 
 ## Landed (the last 24 hours)
 
@@ -88,6 +87,9 @@ Written 2026-12-06 08:54 by `tools/manage.py` from `origin/main` (29117f1), the 
 - 08:14 · Iteration 126 (2026-12-06 08:12): wooden fences break · the Mac (builder)
 - 08:27 · Iteration 127 (2026-12-06 08:26): the new roads drawn with their look · the Mac (builder)
 - 08:43 · Iteration 128 (2026-12-06 08:43): fists and hands are one melee choice · the Mac (builder)
+- 09:00 · Windows 33 (2026-12-06 09:01): the PC's watcher says it is alive, and says when it stops · the PC (builder)
+- 09:01 · Iteration 129 (2026-12-06 09:00): the tank drives on the trigger, its gun has a button of  · the Mac (builder)
+- 09:06 · Windows 34 (2026-12-06 09:06): the PC's watcher never loses a report · the PC (builder)
 
 ## Failed or stalled
 
@@ -97,20 +99,20 @@ Written 2026-12-06 08:54 by `tools/manage.py` from `origin/main` (29117f1), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $14.19
-- Bea (opus, mac): $67.08
-- Bea (opus, pc): $36.54
+- Bea (opus, mac): $69.49
+- Bea (opus, pc): $39.55
 - Dot (sonnet, mac): $0.93
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $17.34
-- In all: $136.22, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $18.28
+- In all: $142.57, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 13.0% used (last reading 2026-12-06 08:54); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 8.1% ($136.22); rate 0.061% a dollar, measured from 41 readings.
+- Weekly, all models: about 13.0% used (last reading 2026-12-06 09:06); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 8.1% ($142.57); rate 0.060% a dollar, measured from 43 readings.
 - Weekly, Fable: about 8.0% used (last reading 2026-12-06 08:28); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.0% ($14.19); rate 0.176% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 08:54", "rate": 0.0606, "share": 12.23, "source": "measured from 41 readings", "spent": 8.08, "usd_today": 136.22, "week": 13.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 08:28", "rate": 0.1757, "share": 12.22, "source": "measured from 8 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 09:06", "rate": 0.06, "share": 12.23, "source": "measured from 43 readings", "spent": 8.08, "usd_today": 142.57, "week": 13.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 08:28", "rate": 0.1757, "share": 12.22, "source": "measured from 8 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
