@@ -269,7 +269,12 @@ function Step {
     $res = (Role-Py resolve $text) -split "`t"
     $role = $res[0]; $model = $res[1]; $effort = $res[2]; $minutes = [int]$res[3]; $brief = $res[4]
     $name = (Role-Py name $role)
-    if ($DryRun) { Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Label`: $(Short $text 110)"; return $true }
+    # the plan's budget (tools/manage.py gate): hold while today's share is spent; walaby's ! items and the verifier go
+    $gate = @(python (Join-Path $RootDir "tools/manage.py") gate $text)
+    $gateCode = $LASTEXITCODE
+    $gateWhy = (($gate | Where-Object { $_ }) | Select-Object -Last 1)
+    if ($gateCode -eq 1) { Idle "WATCH: hold: $gateWhy (no try counted): $(Short $text 70)"; return $true }
+    if ($DryRun) { Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Label`: $(Short $text 110) ($gateWhy)"; return $true }
 
     if (-not $Fixture -and (git rev-parse HEAD) -ne (git rev-parse origin/main)) {
         git merge --ff-only origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8

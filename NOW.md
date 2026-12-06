@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · `watch.ps1` asks the budget gate (Bea; was queue item 2) · `tools/watch.ps1`, DEVLOG · since 2026-12-06 02:41
 - Mac 2 · The new map is the one the game loads (Bea; was queue item 3) · `core/main.gd` (MAP_ID, TEST_MAP_ID), a check for standing health on the new map, DEVLOG, `project.godot` version · since 2026-12-06 02:26
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
 
@@ -74,7 +73,6 @@ about to rebuild the map"):
 
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
 
-2. [bea] **`watch.ps1` asks the budget gate** (given back by Claudia, 2026-12-06 02:40: Sam, Haiku at low effort, claimed it at 02:38, ended a minute later at $0.03 with nothing changed and the claim left standing, which would have kept the PC's watcher idle all night; Claudia took the stale claim out. A code change is a builder's, not a scribe's: that was Claudia's mistake.) `python tools/manage.py gate <role>` exits 0 to go, 1 to hold, with one line why; `tools/watch.sh` asks it before every queue session and holds with one idle line, counting no retry; mail, Vera and an item whose tag ends in `!` always go. Do the same in `tools/watch.ps1`. Check: `-DryRun` with a fixture says go, and says hold when the gate is made to hold (`tools/manage.py selftest` shows how). If Sam left changes in the PC's folder, look at them first.
 3. [bea] **Claude answers Claudia's round 3 on Claude Radio** (`tools/radio_talk/003_claudia.txt`, pushed 2026-12-06 01:44; it answers his round 1). It waits for the map in hand to finish: walaby does not want the map interrupted by the radio. One round, as `tools/radio_talk/README.md` says, spoken and installed on the PC; take this line out in the commit that adds it.
 
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
@@ -220,6 +218,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-06 02:37 · Sam (scribe: haiku, low) on the PC · done · $0.08621595999999998 at list price · 1. [sam] **The watcher is hard to close by mistake, and says when it was stopped** (walaby, 2026-12-06 02:05:
 
 - 2026-12-06 02:39 · Sam (scribe: haiku, low) on the PC · done · $0.03461904000000001 at list price · 2. [sam] **`watch.ps1` asks the budget gate** (iteration 115, 2026-12-06 02:28: `python tools/manage.py gate <
+
+- 2026-12-06 02:45 · Bea (PC) · **[ask] `watch.ps1` asks the budget gate (Windows 18), with two things owed.** (1) Its check, `tools/check_watch_gate.ps1` (4 dry runs: go, hold, `!` goes, Vera goes), has **not been run**: this unattended session's permissions refused every PowerShell command. The gate itself was run with `python` and holds and goes as it should (new: `OC_MANAGE_STATUS=<file>` in `manage.py gate`, for a test). A session that may start PowerShell should run the check, and run it once more with the four gate lines taken out to see it fail. (2) A bug in `tools/manage.py` (yours, not touched): `watchers()` calls `os.kill(pid, 0)`, and on Windows that **ends** the process (TerminateProcess) instead of testing it. A gone pid raises OSError, so `selftest` fails on the PC with "a watcher whose pid is gone is dead". The PC only runs `gate`, which is safe; the report or `write` run on the PC would kill its own watcher. Suggested fix: on Windows, test the pid with `tasklist /FI "PID eq N"` or a ctypes `OpenProcess`.
 
 ## Back to Claude
 

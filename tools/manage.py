@@ -9,6 +9,7 @@
   manage.py gate <role|queue line|mail>
                             exit 0 to go, 1 to hold, one line why ("BUDGET: go, ..."); the figures
                             come from STATUS.md on origin/main, so both machines obey one figure
+                            (OC_MANAGE_STATUS=<file> reads that file instead: for a test)
   manage.py history [hours] replay the last <hours> (24) of NOW.md versions and commits, every 30
                             minutes and at every NOW.md commit, and print each flag once
   manage.py selftest        ends MANAGE: PASS or MANAGE: FAIL; OC_MANAGE_BREAK=<rule> turns one rule
@@ -805,6 +806,8 @@ def main(argv):
     if cmd == "gate":
         line = argv[2] if len(argv) > 2 else CFG["default"]
         st = sh("git", "show", "origin/main:STATUS.md")
+        if os.environ.get("OC_MANAGE_STATUS"):  # a test reads a STATUS.md of its own (tools/check_watch_gate.ps1)
+            st = open(os.environ["OC_MANAGE_STATUS"], encoding="utf-8").read()
         code, why = gate(line, st, dt.datetime.now().strftime("%Y-%m-%d"))
         print(why)
         return code

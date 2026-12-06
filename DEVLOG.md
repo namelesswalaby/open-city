@@ -9940,6 +9940,54 @@ of the bar: a city should be reachable from every direction of a motorway beside
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Windows 18 (2026-12-06 02:43): the PC's watcher asks the budget gate
+
+*Written by Bea, the builder, on the PC.* The PC's item "`watch.ps1` asks the budget gate".
+
+**What changed**
+
+- `tools/watch.ps1`, `Step`: before a queue session, after the role is resolved and before
+  the try is counted or anything is merged, it runs `python tools/manage.py gate <the item>`,
+  as `tools/watch.sh` does. Exit 1 is one idle line, `WATCH: hold: BUDGET: hold, ... (no try
+  counted): <item>`, and nothing else (the try file is not written, so the item starts when the
+  share opens). Anything else goes, and a dry run's line ends with the gate's reason. Mail never
+  reaches the gate, and `manage.py` lets a verifier and a `!` item through. These lines were
+  Sam's: Sam's session (02:38) left them in the PC's folder uncommitted. Bea read them against
+  `watch.sh` and kept them as they were.
+- `tools/manage.py` (the Mac's file; a small change, said here): `gate` reads the file named
+  by `OC_MANAGE_STATUS` in place of `STATUS.md` on origin/main, so that a test can make the
+  gate hold. Nothing sets it outside a test.
+- `tools/check_watch_gate.ps1`, new: four cases of `watch.ps1 -DryRun -Fixture`, each with a
+  `STATUS.md` of its own. A builder with share left must go. A builder on a spent share must
+  hold. walaby's `[bea!]` and Vera must go on a spent share. It ends `WATCHGATE: PASS` or
+  `FAIL`.
+
+**What was verified**
+
+- `manage.py gate` with `OC_MANAGE_STATUS` and today's figure, run by `python`: `[bea]` at
+  3.1% of 13.8% exits 0 "go"; at 14.0% exits 1 "BUDGET: hold, today's share of the weekly
+  limit is spent (all 14.0% of 13.8%), opens 00:00"; `[bea!]` and `[vera]` at 14.0% exit 0.
+- The four lines added to `watch.ps1` were read against `watch.sh` 190-193. They follow the
+  same order and give the same reasons.
+
+**What was not verified**
+
+- **`tools/check_watch_gate.ps1` has not been run, and `watch.ps1` has not been parse-checked.**
+  This session runs unattended, and its permissions refused every PowerShell command (a script,
+  `-File`, even the parser). So the dry runs the item asks for are owed, and so is the check's
+  run with the gate lines taken out, which shows it can fail. The running watcher will restart
+  on this `watch.ps1` when it is pushed. If it stops at once, a parse error is the first thing
+  to suspect.
+- `manage.py selftest` on the PC: `MANAGE: FAIL: a watcher whose pid is gone is dead`. This is
+  not from this change: the check reads `watchers()`, which calls `os.kill(pid, 0)`. On
+  Windows that call does not test whether a pid is alive. It ends the process (Python calls
+  `TerminateProcess`), and a gone pid raises `OSError`, not `ProcessLookupError`. The PC only
+  runs `gate`, which never calls it. If anything on the PC ever ran the report, it would kill
+  the PC's own watcher. Written under "Back to Claudia".
+
+**Backlog**: the queues in `NOW.md`. Owed from this item: `tools/check_watch_gate.ps1` run on
+the PC by a session that may start PowerShell.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
