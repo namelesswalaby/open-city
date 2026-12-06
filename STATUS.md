@@ -1,4 +1,4 @@
-Written 2026-12-06 16:26 by `tools/manage.py` from `origin/main` (6f20fb2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:29 by `tools/manage.py` from `origin/main` (2df2130), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 16:26 by `tools/manage.py` from `origin/main` (6f20fb2), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 18, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 18, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 33, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -52,15 +52,15 @@ Written 2026-12-06 16:26 by `tools/manage.py` from `origin/main` (6f20fb2), the 
 - **Mac** · Vera · Check Iteration 181 (2026-12-06 15: 27): junctions drawn from the record: one owner for ea · since 16:15
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
-- **Mac 4** · idle, nothing queued for it
-- **Mac 5** · idle, nothing queued for it
-- **Mac 6** · idle, nothing queued for it
+- **Mac 4** · Bea · The roundabout's square built in pieces (Iterations 158 and 162: "`ways.build` on · since 16:29
+- **Mac 5** · Bea · Traffic goes round a wreck (same recording, fault 1: a van lay overturned on the · since 16:29
+- **Mac 6** · Bea · The sweep: timing checks run alone (Iteration 176: at 14 cores' worth at once, 5 · since 16:28
 - **PC** · Bea · Bridges with piers, and barriers with no notch · since 15:59
-- **PC 2** · idle: nothing queued since 16:25
+- **PC 2** · Bea · The city's story, step 3: the looks · since 16:28
 
 **Next for the Mac:** [vera] Check Iteration 189 (2026-12-06 16: 22): paint and slots: the junction pa · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge  · [bea] The city's story, step 3: the looks (Windows 57, Part 9 step 3; queued by 
+**Next for the PC:** [vera] Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers wi · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 **The sweep:** at Windows 66 (ed23d12), 66 of 70 passing, 20 min; also red: `ahead`, `country`, `twocopy`, `ways_region`; now sweeping a61179f.
 
