@@ -314,9 +314,28 @@ func shaped(k: Vector2i, x: float, z: float, land: float) -> float:
 	var g = _grid.get(k)
 	if g == null:
 		g = _make_grid(k)
+	return shape_from(g, seg, city.cell_size, k, x, z, land)
+
+
+## Square k's stretches by bucket and the stretches they name, copied for a heights job on
+## another thread (core/city.gd, _heights_snap): [grid, {stretch id: stretch}]. Made here, on
+## the main thread, so the job finds every stretch ready and makes nothing.
+func shape_copy(k: Vector2i) -> Array:
+	var g = _grid.get(k)
+	if g == null:
+		g = _make_grid(k)
+	var segs := {}
+	for here: PackedInt32Array in g:
+		for id in here:
+			segs[id] = seg[id]       # (a packed array: the job's copy is its own once either side writes)
+	return [(g as Array).duplicate(), segs]
+
+
+## shaped(), from what it is handed alone (`segs` an Array or a Dictionary by stretch id), so a
+## heights job may run it on another thread over its own copies.
+static func shape_from(g: Array, segs, cs: float, k: Vector2i, x: float, z: float, land: float) -> float:
 	if g.is_empty():
 		return land
-	var cs: float = city.cell_size
 	var n := int(cs / BUCKET)
 	var here: PackedInt32Array = g[clampi(int((z - (k.y - 0.5) * cs) / BUCKET), 0, n - 1) * n + clampi(int((x - (k.x - 0.5) * cs) / BUCKET), 0, n - 1)]
 	if here.is_empty():
@@ -327,7 +346,7 @@ func shaped(k: Vector2i, x: float, z: float, land: float) -> float:
 	var level := 0.0
 	var most := 0.0
 	for id in here:
-		var s: PackedFloat32Array = seg[id]
+		var s: PackedFloat32Array = segs[id]
 		var dx := s[2] - s[0]
 		var dz := s[3] - s[1]
 		var far2 := dx * dx + dz * dz

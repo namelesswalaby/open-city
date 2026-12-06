@@ -338,6 +338,10 @@ func _ready() -> void:
 			var ahead_tool: Node = load("res://tools/ahead.gd").new()
 			add_child(ahead_tool)
 			ahead_tool.run(self)
+		elif arg == "--heights":         # check: a square's heights worked out on another thread are the main thread's (tools/heights.gd; item 23; with --map=base:region), then quit
+			var heights_tool: Node = load("res://tools/heights.gd").new()
+			add_child(heights_tool)
+			heights_tool.run(self)
 		elif arg == "--bridges":         # development tool: a car over each bridge of region.json, and the way underneath (tools/bridges.gd; with --map=base:region), then quit
 			var bridge_tool: Node = load("res://tools/bridges.gd").new()
 			add_child(bridge_tool)

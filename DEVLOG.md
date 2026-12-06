@@ -17738,6 +17738,135 @@ the Mac's switch is turned on.
 **Backlog**: unchanged, except that item 21 is done. When the Mac's "streets as ways" step 1 is
 in, the PC owes the picture above (a street way against the shader's paint, the same corner).
 
+## Iteration 162 (2026-12-06 13:29): a square's heights worked out on another thread
+
+*Written by Claudia, on the Mac (Mac 5, Bea, the builder).* Queue item 23: Ada's design,
+Iteration 135, Part 1, point 8 ("kept for the measure"), and Iteration 149's measure: "13.6 of
+19.3 ms a square for the jet over the country". walaby, 09:22: "don't slow the jet down".
+
+**What changed**
+
+- **`core/city.gd`: the shape of the land as arithmetic alone.** `_land`, `_block_height` and
+  `_ramp` keep their names and their callers, but their arithmetic moved into three static
+  functions, `_land_of`, `_block_of` and `_ramp_of`, that cannot read a member of the city or
+  make anything on the way (a static function in GDScript cannot reach `self`, so the parser holds
+  that rule, not a comment). The old functions make any missing cache first (the open country's
+  entry, `rough_at`, `pads`), then hand the static ones the city's own values.
+- **`core/ways.gd`** (Mac 3's file this morning; a small change, at the land under a way only):
+  `shaped()` hands its arithmetic to a static `shape_from()` in the same way, and a new
+  `shape_copy(k)` gives a square's grid of stretches and the stretches it names, made ready on the
+  main thread.
+- **The two heights pieces.** "heights" now makes copies of everything the square's 58 x 58 points
+  are read from (`_heights_snap`) and hands them to `WorkerThreadPool` (`_heights_job`, static);
+  "heights 2" takes the answer. The ground's mesh and its solid piece are made from the answer on
+  the main thread, as before. `_work_one` passes over a square whose job is still out (as it does a
+  square whose routes are out) and comes back next frame. `_load` (a whole square at once, for an
+  arrival) waits for its job. Every finished job is taken in at the top of `_work`, every frame. No
+  job is left running when the city goes (`_exit_tree` waits for them, for the reason the routes'
+  note in `_wake_step` gives: a script function still running on another thread as the program
+  quit once aborted it on the way out).
+- **At most `STREAM.heights_jobs` (4) jobs out at once.** Without this, beginning a square cost
+  0.2 ms and the loader began thirty a frame; the pool's queue backed up and squares begun on the
+  trailing side were dropped half built waiting for theirs (A4 failed at 130 m/s, 7 dropped at
+  30 frames a second and some at 60, in the first version's runs). A map may set its own.
+- **`--heights=main`** (with any tool) puts back the two pieces on the main thread, to compare.
+- **`tools/heights.gd`, a new check**: `-- --host --heights --map=base:region`, H1 to H3 below;
+  `--heights-fault` hands the jobs no ways and must fail. `CONTRIBUTING.md` has its row.
+
+**How the height caches are made safe to share: they are not shared.** Every cache the heights
+of a square and its eight neighbours are read from is made first, on the main thread: the open
+country's entries (`cell_at`), each entry's `rough_at` and `pads`, the ways' grids, and their
+stretches' two heights (`_ready_seg`). Then what is read is copied into the job's own dictionary:
+a new dictionary for each entry (only `level`, `pad`, `rough`, `rough_at`, `pads`, `pad_grid`),
+the pads and grids duplicated, the stretches it names, the corners in 64-bit (in 32 the numbers
+were not the same), and its own copy of the noise. The packed arrays inside are shared until one
+side writes (Godot copies on write, and its reference counts are atomic); the job holds its
+reference from before it starts, so a write on the main thread makes the main thread a copy and
+never changes what the job reads. The job writes only into its own dictionary, and the main thread
+reads that only after `WorkerThreadPool` says the task is done. So nothing the main thread goes
+on writing (`cells`, `_open`, the ways' `_grid`, the entries) is ever read by the other thread.
+
+**What was verified** (the Mac, headless; three to six of my own copies and four to six of the
+other slots' ran at once all the way through, so every timing is from a busy machine)
+
+- **`--heights`: `HEIGHTS: PASS (3 verdicts)`, five times** (three on the first version, two on
+  the final code, the second after rebasing onto Iteration 161; the made fault failed on both versions). **H1**: 132 squares of every kind (64 a way shapes, 46 with level patches,
+  103 rolling, 6 level), 428,868 points: **0 differ**, compared exactly, not within a tolerance.
+  **H2**: 6 rounds of 8 jobs at once while the main thread wrote into 4,348 to 4,844 squares'
+  entries, made level patches and ways' grids far off: 0 answers differ. **H3**: an extra anchor
+  over the country at 60 m/s and through the city at 31 m/s; 597 to 659 squares the loader built,
+  every one's kept heights equal to a fresh working on the main thread; 541 to 595 jobs, **0 fell
+  back to the main thread**. A job took 17 to 20 ms on its thread on this busy machine (the same
+  work took 13 ms on the main thread, in two pieces). **Shown to fail**: with `--heights-fault`,
+  `HEIGHTS: FAIL (3 of 3)`: 61 of 132 squares differ (up to 0.156 m), 17 answers in H2, 125 of
+  593 built squares in H3.
+- **`--ahead`, before and after**, the old code in a checkout of its own, run beside the new:
+
+  | | block work a square (main thread) | heights pieces | jet over the country @30: squares a second / ahead (least) | `AHEAD` |
+  |---|---|---|---|---|
+  | before, full measure | 15 to 20 ms | 6.5 + 6.8 ms | 7.6 / 527 m (375) | **FAIL (21 of 80)** |
+  | before, country (2 runs) | 18.2 to 20.3 ms | 6.5 + 6.8 ms | 7.9 and 7.8 / 545 and 565 m | FAIL (10 of 40), FAIL (9 of 40) |
+  | first version, country (2 runs) | 5.4 to 6.0 ms | 0.2 + 0.0 ms | 11.6 / 704 m (550) | FAIL (3 of 40); the second, A4 again |
+  | first version, full measure | city 8 to 14, country 5.4 to 5.9 ms | 0.2 + 0.0 ms | 11.7 / 703 m (550) | FAIL (16 of 80): 6 of them A4 |
+  | **final (the cap), full measure** | city 8 to 14, country 5.3 to 5.8 ms | 0.2 + 0.0 ms | 11.7 / 696 m (550) | **FAIL (12 of 80)**, no A4 |
+  | final, country, both rates | 5.3 to 5.9 ms | 0.2 + 0.0 ms | 11.6 / 697 m (550) | FAIL (1 of 40) |
+  | final, country @30 (2 more) | 5.4 to 6.0 ms | 0.2 + 0.0 ms | 11.6 / 697 and 696 m | FAIL (2 of 20), **PASS (20)** |
+
+  **The jet at 30 frames a second is fed now**: 11.6 to 11.7 squares a second against 7.6 to 7.9,
+  ahead 696 to 704 m against 527 to 565, and A2 passes over the country at 60, 95 and 130 m/s on
+  every final run, where it failed on every run before. In the city at 30 frames a second A2 now
+  passes at 95 m/s (714 m against 678; before 663) and still fails at 130 m/s by 3 m (553 against
+  556; before 470 against 538). At 60 frames a second the supply was already enough (11.6 a
+  second before and after); what changed there is the cost: block work a frame over the country
+  fell from 1.8 to 3.9 ms to 0.5 to 1.2. A7 over the country: before, 1 to 26 frames over 12 ms in
+  most runs; final, 0 in 25 of 30 runs, and 1 to 4 in the other five. Nine of those ten frames are
+  a single solid or ground piece at 12 to 42 ms on a machine with a load average of 11 (they take
+  4 and 0.7 ms on average, and are on the main thread before and after). **The tenth is the first
+  heights piece itself, 15 ms once**: making the copies also makes any cache the nine squares
+  lack (the ways' grids, level patches), which the old code made inside its two pieces; on
+  average it is 0.2 ms. **All twelve of the final full measure's
+  fails are A7 or that A2**, and the city's A7 is the roundabout: `ways.build` on
+  `base:circle_monument` took 300 to 395 ms in one piece (the old code's runs: 261 to 274 ms;
+  Iteration 158 measured 106 to 131), which this item does not touch.
+- **A3 held in every frame of every run**, before and after: "the square underneath not built in
+  0 of N steps, built but no ground under a ray in 0", in all 120 runs of `--ahead` here (60 on
+  the old code, 60 on the new, 30 of those on the final).
+- `--traffic`: **TRAFFIC: PASS**, three times on the first version, once on the final code.
+  `--waytraffic --skip-lap`: **WAYTRAFFIC: PASS (7 verdicts)**, three times on the first version,
+  once on the final code.
+- **A guest flying**: a host and a guest (`--join --flight`, the plane flown by the guest's own
+  machine, the guest building its own squares under it), on ports of my own: **FLIGHT: PASS**
+  twice on the first version and once on the final code; the guest's aircraft agreed with the
+  host's with 0 jumps, the worst disagreement 0.95, 0.96 and 1.19 m. No `ERROR` on either copy.
+- The load check, on the final code on top of Iteration 160 and again after rebasing onto
+  Iteration 161 (whose `core/main.gd` merged with mine): **352 `DUMP`, no `ERROR`, exit 0**, both times.
+
+**What was not verified**
+
+- **`tools/test.ps1`, the two-copy test as such**, was not run; the guest flying above is the
+  two-copy run this item asked for.
+- **On the PC, and in a window.** All headless on the Mac. A frame's cost on the PC's processor
+  and thread count was not measured.
+- **The city at 30 frames a second is still short**: there A7 fails on the ways piece of the
+  roundabout's and avenue squares (106 to 274 ms in one piece, Iteration 158's finding; `core/ways.gd`,
+  not touched), which no thread here helps.
+- **`_load` waits for its job** (7 waits a run in H3, 44 to 46 ms in all, about one square's
+  working each): an arrival costs what it did, not less.
+- **Three times on the final code was not reached for every check.** The first version (no cap)
+  had each check three times or more; the final code had `--heights` twice and the heights fault once,
+  `--traffic`, `--waytraffic` and the guest flying once, the full `--ahead` once and the country
+  runs at 30 frames a second three times. The cap changes only when a square's heights are begun;
+  H3's 659 squares on the final code and the 0 drops in its 30 runs are what says it holds.
+- The first version's runs were made in this slot's checkout while the final code was made in a
+  second checkout off `origin/main` (with Iteration 160), so that no test in flight had its files
+  changed under it.
+
+**Backlog.** The heights are off the main thread; the solid piece (4 ms a square) is now the
+largest piece of a country square, and "ground that is drawn but not solid beyond 400 m" (point 8's
+other half) is the next step if the feed is short again. Still open from 158: cut `ways.build` on a
+roundabout's square into pieces; read a thing's model on another thread the first time. Questions
+for walaby: none.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

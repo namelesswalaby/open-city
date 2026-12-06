@@ -118,6 +118,7 @@ const STREAM := {
 	"ceiling_ms": 12.0,    # a frame's block work begins no piece that would, by what it has lately taken on squares like this, take it past this (A7)...
 	"ceiling_margin": 1.0, # ...with this much to spare (1.15 cut the jet's supply at 30 frames a second by a sixth, Iteration 158)...
 	"ceiling_peak": 0.0,   # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
+	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
 const ROUTES_PENDING := 1        # a waking block's stage while its routes are worked out on another thread
@@ -219,6 +220,9 @@ var _rest_until := 0             # no block work before this frame
 var stream := STREAM.duplicate() # STREAM with the map's "stream" over it (setup)
 var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
+var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
+var heights_on_main := false     # --heights=main (with any tool): a square's heights worked out on the main thread in two pieces, as before item 23, to compare
+var fault_heights := false       # --heights-fault: a made fault, a heights job is handed its squares without the ways (tools/heights.gd must FAIL)
 var _est: Dictionary = {}        # what a piece of block work takes: "piece|block|ways" (and "piece" alone) -> [mean, recent slowest] in ms (_fits, A7)
 var fault_starve := false       # tools/ahead.gd --ahead-fault=starve: a made fault, a square begun is not finished first (A4's drops must come back)
 var fault_ceiling := false       # tools/ahead.gd --ahead-fault=ceiling: a made fault, a piece is judged by its average alone, and a waking piece not at all (A7 must fail)
@@ -273,6 +277,8 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	water_level = float(map.get("water_level", 0.0))
 	seabed = float(map.get("seabed", water_level - 6.0))
 	ahead_old = "--stream=old" in OS.get_cmdline_user_args()     # (with any tool: the loader as before item 8, to compare)
+	heights_on_main = "--heights=main" in OS.get_cmdline_user_args()
+	fault_heights = "--heights-fault" in OS.get_cmdline_user_args()
 	var own_stream: Dictionary = map.get("stream", {})
 	for key in own_stream:
 		if stream.has(key):
@@ -640,6 +646,20 @@ func _block_height(k: Vector2i, u: float, v: float) -> float:
 	var cell = cells.get(k)
 	if cell == null and has_country:
 		cell = cell_at(k)
+	if cell != null and not cell["level"] and not cell.has("pads") and maxf(absf(u), absf(v)) < PAD_EDGE_END:
+		_make_pads(k)
+	return _block_of(cell_size, u, v, cell, land)
+
+
+# --- the shape of the land as arithmetic alone (item 23) ---
+# _ramp_of, _land_of and _block_of (and Ways.shape_from) are static: they cannot read a member
+# of the city or make anything on the way, only what they are handed. The main thread hands
+# them the city's own caches, made first if missing (_land, _block_height); a heights job on
+# another thread hands them its own copies (_heights_snap, _heights_job).
+
+## A block's levelling of `land` at (u, v) from its middle. `cell` may be null (past the map),
+## and must have its "pads" made if it is not "level" and (u, v) is inside PAD_EDGE_END.
+static func _block_of(cs: float, u: float, v: float, cell, land: float) -> float:
 	if cell == null:
 		return land
 	var d := maxf(absf(u), absf(v))
@@ -647,13 +667,11 @@ func _block_height(k: Vector2i, u: float, v: float) -> float:
 		return lerpf(cell["pad"], land, smoothstep(PAD, BANK, d))
 	if d >= PAD_EDGE_END:
 		return land
-	if not cell.has("pads"):
-		_make_pads(k)
 	var pads: Array = cell["pads"]
 	if pads.is_empty():
 		return land
-	var half := cell_size * 0.5
-	var across := int(cell_size / PAD_BUCKET)
+	var half := cs * 0.5
+	var across := int(cs / PAD_BUCKET)
 	var list: PackedInt32Array = cell["pad_grid"][clampi(int((v + half) / PAD_BUCKET), 0, across - 1) * across + clampi(int((u + half) / PAD_BUCKET), 0, across - 1)]
 	if list.is_empty():
 		return land
@@ -682,38 +700,49 @@ func _block_height(k: Vector2i, u: float, v: float) -> float:
 ## The land before any building has levelled it: junctions, the streets between them, and
 ## a block's own rolling ground.
 func _land(k: Vector2i, u: float, v: float) -> float:
-	var ru := _ramp(u)
-	var rv := _ramp(v)
-	var north := lerpf(corner_height(k), corner_height(k + Vector2i(1, 0)), ru)
-	var south := lerpf(corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), ru)
-	var land := lerpf(north, south, rv)
 	var cell = cells.get(k)
 	if cell == null and has_country:
 		cell = cell_at(k)
+	if cell != null and cell["rough"] > 0.0 and not cell.has("rough_at"):
+		_make_rough(k)
+	return _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), cell, water_of(k), _noise)
+
+
+## _land from what it is handed: the square's four corner heights (north-west, north-east,
+## south-west, south-east), its entry (null, or with "rough_at" made where "rough" > 0), the
+## water lying in it and the noise the ground rolls by.
+static func _land_of(cs: float, k: Vector2i, u: float, v: float, nw: float, ne: float, sw: float, se: float, cell, water: float, noise: FastNoiseLite) -> float:
+	var ru := _ramp_of(cs, u)
+	var rv := _ramp_of(cs, v)
+	var north := lerpf(nw, ne, ru)
+	var south := lerpf(sw, se, ru)
+	var land := lerpf(north, south, rv)
 	if cell == null or cell["rough"] <= 0.0:
 		return land
 	# How strongly the ground rolls here: full in the middle of the block, and at each edge
 	# and corner whatever both sides agree on (nothing, where there is a street).
-	var half := cell_size * 0.5
+	var half := cs * 0.5
 	var a := clampf((half - absf(u) - ROUGH_FLAT) / (half - ROUGH_FLAT), 0.0, 1.0)
 	var b := clampf((half - absf(v) - ROUGH_FLAT) / (half - ROUGH_FLAT), 0.0, 1.0)
 	a = a * a * (3.0 - 2.0 * a)
 	b = b * b * (3.0 - 2.0 * b)
-	if not cell.has("rough_at"):
-		_make_rough(k)
 	var r: PackedFloat32Array = cell["rough_at"]
 	var su := 0 if u < 0.0 else 2
 	var sv := 0 if v < 0.0 else 6
 	var amp := lerpf(lerpf(r[sv + su], r[sv + 1], a), lerpf(r[3 + su], r[4], a), b)
-	amp = minf(amp, maxf(land - water_of(k) - 1.0, 0.0) * 0.8)      # never dig a pond
-	return land + amp * _noise.get_noise_2d(k.x * cell_size + u, k.y * cell_size + v)
+	amp = minf(amp, maxf(land - water - 1.0, 0.0) * 0.8)      # never dig a pond
+	return land + amp * noise.get_noise_2d(k.x * cs + u, k.y * cs + v)
 
 
 ## 0 across the junction at one end of a cell, 1 across the junction at the other. A street
 ## eases into its slope, holds it steady, and eases out, so a steep street is no steeper
 ## than it has to be.
 func _ramp(s: float) -> float:
-	var t := clampf((s + cell_size * 0.5 - ROAD_HALF) / (cell_size - ROAD_HALF * 2.0), 0.0, 1.0)
+	return _ramp_of(cell_size, s)
+
+
+static func _ramp_of(cs: float, s: float) -> float:
+	var t := clampf((s + cs * 0.5 - ROAD_HALF) / (cs - ROAD_HALF * 2.0), 0.0, 1.0)
 	var q := RAMP_EASE
 	if t < q:
 		return t * t / (2.0 * q * (1.0 - q))
@@ -1765,6 +1794,8 @@ func _work() -> void:
 	_worked_frame = frame
 	if _to_free.size() > FREE_PILE:
 		_free_one()                  # (driving on, blocks always waking: the pile is kept short)
+	if not _heights_jobs.is_empty():
+		_heights_reap_all()          # squares' heights back from the other thread (item 23)
 	if _collect_routes():
 		return                       # placing a block's routes is the frame's one big piece
 	var began := Time.get_ticks_usec()
@@ -1808,6 +1839,8 @@ func _work_one(left: int = 0) -> bool:
 	for i in mini(_missing, _to_build.size()):
 		var k: Vector2i = _to_build[i]
 		if cell_at(k)["root"] == null:
+			if _heights_waiting(k):
+				continue                     # its heights are being worked out on another thread: back next frame
 			if not _fits(k, left):
 				return false
 			_build_step(k)
@@ -1823,7 +1856,7 @@ func _work_one(left: int = 0) -> bool:
 		_wake_step(k)
 		return true
 	for k: Vector2i in _to_build:
-		if cell_at(k)["root"] != null:
+		if cell_at(k)["root"] != null or _heights_waiting(k):
 			continue
 		if not _fits(k, left):
 			return false
@@ -1965,9 +1998,9 @@ func _build_step(k: Vector2i) -> bool:
 	var piece: String = BUILD_PIECES[int(b["stage"])]
 	match piece:
 		"heights":
-			_heights_half(k, false)  # the shape of the land here, worked out and kept for everything after
+			_heights_start(k)        # the shape of the land here, worked out on another thread (item 23) and kept for everything after
 		"heights 2":
-			_heights_half(k, true)
+			_heights_finish(k)
 		"ground":
 			_build_terrain(k, root)
 		"solid":
@@ -3216,6 +3249,165 @@ func _heights_half(k: Vector2i, second: bool) -> void:
 	elif cell.has("heights_half"):
 		cell["heights"] = _height_rows(k, cell["heights_half"], wide, wide >> 1, wide)
 		cell.erase("heights_half")
+
+
+# --- a square's heights on another thread (item 23; Ada's design, Iteration 135, Part 1, 8) ---
+# How the height caches are made safe to share: they are not shared. The job is handed copies.
+# On the main thread, _heights_snap first makes every cache the heights of the square and its
+# eight neighbours are read from (the open country's entries, "rough_at", "pads", the ways'
+# grids and their stretches' heights), then copies what is read into a dictionary of its own:
+# new dictionaries for the entries, duplicated arrays for the pads and grids, its own noise.
+# Packed arrays inside are shared until written, and the job holds a reference to each from
+# before it starts, so a write on the main thread copies (Godot's copy on write, its reference
+# counts atomic) and never changes what the job reads. The job (_heights_job, static) reads
+# only the copies and writes only into its own dictionary; the main thread reads that only
+# after WorkerThreadPool says the task is done. The ground's mesh and its solid piece are made
+# from the result on the main thread as before, and a square under somebody waits for its
+# heights rather than being built without them (_heights_waiting).
+
+## The first heights piece: the copies made and the job begun (or nothing, if the heights are
+## known or a job for this square is already out: a square taken down and begun again picks
+## up the job of the first time, whose answer is the same).
+func _heights_start(k: Vector2i) -> void:
+	var cell: Dictionary = cell_at(k)
+	if cell.has("heights") or _heights_jobs.has(k):
+		return
+	if heights_on_main:
+		_heights_half(k, false)
+		return
+	var job := _heights_snap(k)
+	_heights_jobs[k] = {"task": WorkerThreadPool.add_task(_heights_job.bind(job), false, "heights %s" % k), "job": job}
+	stats["heights_jobs"] = int(stats.get("heights_jobs", 0)) + 1
+
+
+## The second: the job's answer taken (waiting for it only when nothing else may go first:
+## _load, a whole square at once; _work_one leaves a square whose job is out for the next frame).
+func _heights_finish(k: Vector2i) -> void:
+	var cell: Dictionary = cell_at(k)
+	if heights_on_main:
+		_heights_half(k, true)
+		return
+	_heights_reap(k, true)
+	if not cell.has("heights"):
+		_height_grid(k, 3)               # (no job: the square was begun before a job could be had; not expected)
+		stats["heights_on_main"] = int(stats.get("heights_on_main", 0)) + 1
+
+
+## Is square k waiting for its heights: its job out and not done, or its heights not begun
+## while STREAM.heights_jobs are out already? (_work_one goes on to another piece of work.)
+func _heights_waiting(k: Vector2i) -> bool:
+	var t = _heights_jobs.get(k)
+	if t != null:
+		return not WorkerThreadPool.is_task_completed(int(t["task"]))
+	if heights_on_main or _heights_jobs.size() < int(stream["heights_jobs"]):
+		return false
+	var cell: Dictionary = cell_at(k)
+	return not cell.has("heights") and (not cell.has("building") or int(cell["building"]["stage"]) == 0)
+
+
+## A finished job's answer kept for its square (if the square is still being built and has
+## no heights yet), and the job let go. With `wait`, an unfinished job is waited for.
+func _heights_reap(k: Vector2i, wait: bool) -> void:
+	var t = _heights_jobs.get(k)
+	if t == null:
+		return
+	var id := int(t["task"])
+	if not wait and not WorkerThreadPool.is_task_completed(id):
+		return
+	var began := Time.get_ticks_usec()
+	WorkerThreadPool.wait_for_task_completion(id)
+	var waited := (Time.get_ticks_usec() - began) / 1000.0
+	if waited > 0.5:
+		stats["heights_waited_ms"] = float(stats.get("heights_waited_ms", 0.0)) + waited
+		stats["heights_waits"] = int(stats.get("heights_waits", 0)) + 1
+	_heights_jobs.erase(k)
+	var cell = _have(k)
+	var job: Dictionary = t["job"]
+	if cell != null and cell.has("building") and not cell.has("heights") and job.has("out"):
+		cell["heights"] = job["out"]
+		cell.erase("heights_half")
+	stats["heights_job_ms"] = float(stats.get("heights_job_ms", 0.0)) + float(job.get("ms", 0.0))
+
+
+## No job is left running when the city goes (a script function still running on another
+## thread as the program quits aborted it on the way out once: see _wake_step).
+func _exit_tree() -> void:
+	for k: Vector2i in _heights_jobs:
+		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
+	_heights_jobs.clear()
+
+
+## Every finished job taken in (once a frame, from _work).
+func _heights_reap_all() -> void:
+	for k: Vector2i in _heights_jobs.keys():
+		_heights_reap(k, false)
+
+
+## Copies of everything square k's heights are read from (see the note above), the caches made first.
+func _heights_snap(k: Vector2i) -> Dictionary:
+	var wide := int(cell_size / STEP) + 1 + 6
+	var near := {}
+	var segs := {}
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var q := k + Vector2i(i, j)
+			var cell = cells.get(q)
+			if cell == null and has_country:
+				cell = cell_at(q)
+			var e := {"c": PackedFloat64Array([corner_height(q), corner_height(q + Vector2i(1, 0)), corner_height(q + Vector2i(0, 1)), corner_height(q + Vector2i(1, 1))]),
+				"water": water_of(q), "cell": null, "grid": null}
+			if cell != null:
+				if cell["rough"] > 0.0 and not cell.has("rough_at"):
+					_make_rough(q)
+				if not cell["level"] and not cell.has("pads"):
+					_make_pads(q)
+				var own := {"level": cell["level"], "pad": float(cell["pad"]), "rough": float(cell["rough"])}
+				if cell.has("rough_at"):
+					own["rough_at"] = cell["rough_at"]
+				if cell.has("pads"):
+					own["pads"] = (cell["pads"] as Array).duplicate()
+					own["pad_grid"] = (cell["pad_grid"] as Array).duplicate()
+				e["cell"] = own
+			if ways != null and ways.near.has(q) and not fault_heights:
+				var got: Array = ways.shape_copy(q)
+				if not (got[0] as Array).is_empty():
+					e["grid"] = got[0]
+					segs.merge(got[1])
+			near[q] = e
+	return {"k": k, "cs": cell_size, "wide": wide, "base": float(cell_at(k)["pad"]), "near": near, "segs": segs, "noise": _noise.duplicate()}
+
+
+## A square's heights from a job's copies alone: what _height_rows works out on the main
+## thread, number for number (tools/heights.gd holds the two the same). Runs on another thread.
+static func _heights_job(job: Dictionary) -> void:
+	var began := Time.get_ticks_usec()
+	var cs: float = job["cs"]
+	var k: Vector2i = job["k"]
+	var wide: int = job["wide"]
+	var base: float = job["base"]
+	var near: Dictionary = job["near"]
+	var segs: Dictionary = job["segs"]
+	var noise: FastNoiseLite = job["noise"]
+	var widest := (wide - int(cs / STEP) - 1) >> 1
+	var x0 := k.x * cs - cs * 0.5 - widest * STEP
+	var z0 := k.y * cs - cs * 0.5 - widest * STEP
+	var out := PackedFloat32Array()
+	out.resize(wide * wide)
+	for j in wide:
+		for i in wide:
+			var x := x0 + i * STEP
+			var z := z0 + j * STEP
+			var q := Vector2i(roundi(x / cs), roundi(z / cs))
+			var u := x - q.x * cs
+			var v := z - q.y * cs
+			var e: Dictionary = near[q]
+			var c: PackedFloat64Array = e["c"]     # (64-bit, as the city keeps its corners: 32 would not give the same numbers)
+			var h := _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise))
+			if e["grid"] != null:
+				h = Ways.shape_from(e["grid"], segs, cs, q, q.x * cs + u, q.y * cs + v, h)
+			out[j * wide + i] = h - base
+	job["out"] = out
+	job["ms"] = (Time.get_ticks_usec() - began) / 1000.0
 
 
 ## The ground as loose triangles, in the cell's own coordinates.
