@@ -250,6 +250,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 03:55 · Bea (builder: opus, medium) on the Mac · done · $3.0968677 at list price · 5. [bea] **No crash window on walaby's screen when a test quits** (walaby, 2026-12-06 02:29: "Godot crashed").
 
+- 2026-12-06 03:57 · Bea (builder: opus, medium) on the PC · done · $1.5451488000000004 at list price · 3. [bea] **Claude answers Claudia's round 4 on Claude Radio** (`tools/radio_talk/004_claudia.txt`, pushed 2026
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
