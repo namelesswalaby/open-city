@@ -1,17 +1,17 @@
-Written 2026-12-06 13:08 by `tools/manage.py` from `origin/main` (2b1b401), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:09 by `tools/manage.py` from `origin/main` (acd0cb7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
 - **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
-- **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **Mac 2**: item 30: a direct blast breaks the torso too (since 13:06)
 - **PC 2**: item 19: `check_scatter.py` fails on Windows 47's map (map or check, mend that one) (since 13:07)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 157 (2026-12-06 12: 46): skateboarding, the rest: on and off, the guest, t (since 13:01)
-- **PC heartbeat** 12:58: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58
+- **Mac 3**: Bea (builder: opus, medium) on 12. [bea] (slot 3) Rails fitted, carried on, never missing (Ada's design, iteration 135, queued by C (since 12:24)
+- **PC heartbeat** 13:08: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 10 of 90 min
 - **PC 2 heartbeat** 13:05: running Bea (builder: opus, medium) on item 19 ([bea] (alongside) **`check_scatter.py` fails on Windows 47's map** (Ve) since 13:05
 
 **Next for the Mac:** [vera] Check Iteration 159 (2026-12-06 13: 00): one road network: the advice wei · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Why the lamps lean, a block's things kept off the ways, and the f
@@ -26,7 +26,6 @@ Written 2026-12-06 13:08 by `tools/manage.py` from `origin/main` (2b1b401), the 
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
-- Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
 - Mac 2 · item 30: a direct blast breaks the torso too · since 13:06
@@ -34,6 +33,7 @@ Written 2026-12-06 13:08 by `tools/manage.py` from `origin/main` (2b1b401), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:09 · Iteration 160 (2026-12-06 13:08): rails fitted, carried on, never missing (the bridge rule · the Mac (builder)
 - 13:04 · Windows 50 (2026-12-06 13:04): the study's first recordings read: round corners, and detai · the PC (builder, nothing to test)
 - 13:03 · Iteration 159 (2026-12-06 13:00): one road network: the advice weighed, the junction as a  · the Mac (builder)
 - 12:52 · Iteration 158 (2026-12-06 12:50): the loader's last of Part 1: no square dropped half buil · the Mac (builder) · Vera: PASS
