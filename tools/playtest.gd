@@ -420,8 +420,10 @@ func run(m: Node) -> void:
 		var first_seen := -1.0
 		var furthest := 0.0
 		var other := false
-		for f in 30:
+		var seen_for := 0.0            # watched by the game's own time, not by frames: 30 frames was 0.5 s at 60 a second but 0.2 s at 144, less than the fists' 0.4 s between blows, so on a fast screen the next click was refused (item 13)
+		while seen_for < 0.5:
 			await get_tree().process_frame
+			seen_for += get_process_delta_time()
 			if me.figure.pose == "punch":
 				var reach: float = me.figure.pose_reached("upper_arm_l" if me.figure.flip else "upper_arm_r")
 				if first_seen < 0.0:
@@ -449,13 +451,17 @@ func run(m: Node) -> void:
 		_mouse_button(MOUSE_BUTTON_LEFT, false)
 		var most_ahead := [0.0, 0.0]
 		var nearest := [9999.0, 9999.0]
-		for f in 36:
+		var seen_for := 0.0            # by time, not frames (36 frames was 0.6 s at 60 a second, 0.25 s at 144: see the swings above)
+		var shot_taken := false
+		while seen_for < 0.6:
 			await get_tree().process_frame
+			seen_for += get_process_delta_time()
 			var now: Array = me.hands_seen()
 			for i in 2:
 				most_ahead[i] = maxf(most_ahead[i], now[i]["ahead"])
 				nearest[i] = minf(nearest[i], now[i]["at"].distance_to(screen * 0.5))
-			if blow == 0 and f == 5:
+			if blow == 0 and not shot_taken and seen_for >= 0.08:
+				shot_taken = true
 				await _shot("play_fists_jab")
 		var which := 0 if most_ahead[0] - rest_at[0] > most_ahead[1] - rest_at[1] else 1
 		jabs.append([which, snappedf(most_ahead[which], 0.01), snappedf(nearest[which], 1.0), snappedf(most_ahead[1 - which] - rest_at[1 - which], 0.01)])
@@ -470,8 +476,10 @@ func run(m: Node) -> void:
 	await get_tree().physics_frame
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
 	var came_up := 0.0
-	for f in 20:
+	var up_for := 0.0                          # by time, not frames (20 frames was a third of a second at 60 a second)
+	while up_for < 0.33:
 		await get_tree().process_frame
+		up_for += get_process_delta_time()
 		for h in me.hands_seen():
 			if h["shown"] and Rect2(Vector2.ZERO, screen).has_point(h["at"]):
 				came_up = maxf(came_up, h["ahead"])

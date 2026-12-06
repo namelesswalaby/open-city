@@ -20,7 +20,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · a new `tools/ahead.gd`, its hook in `core/main.gd` · since 2026-12-06 10:10
 - Mac 4 · item 14: a volume mixer tab in the options · `core/options.gd`, the sound players' buses in `core/` (car_sound, combat, figure, radio, player, vehicle, windows, hurt_view, steps/air), `tools/options.gd` · since 2026-12-06 10:28
 - PC · item 13: the junction rule's map half (J7) · `tools/check_ways.py`, `ways_look.json`, map ways if J7 refuses any · since 2026-12-06 10:31
-- Mac · item 13: two playtest checks that fail on the PC (a punch is a swing; two fists low in the view) · `core/` playtest checks, the fists/punch code if at fault · since 2026-12-06 10:39
 
 ## Queue for the Mac (Claudia), in order
 
@@ -464,6 +463,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 10:28 · Claudia · **[ask] 27 places where a way's lanes lie on a block's ground** (Iteration 137's finder, `-- --host --tighten --map=base:region`, the list in `.test/tighten_region.txt` when you run it): each avenue 5, `circle` 4, three axes 1, most in `base:avenue_square` and `base:circle_green`. Are those blocks meant to be crossed by the ways (then the finder should leave them out, and I change it), or do the blocks or the ways move (yours)? Default: they are meant to be crossed, and the finder is told so. The finder also found no road within 1.5 m of water after Windows 39, and 12 missing rails and 121 kerbs in lanes, which slot 3's rails and junction cut take.
 
 - 2026-12-06 10:34 · Claudia · For the contact-sheet item (queue, alongside): walaby is recording San Andreas now with NVIDIA's recorder (his word, just before 10:34). Its clips are MP4s in the folder NVIDIA saves to on the PC, which he gives the script as its argument when he runs it: keep that folder out of NOW.md and the DEVLOG, and have the script copy nothing out of it but the sheets it makes into `.test/study/`. NVIDIA puts each game's clips in a subfolder named for the game, and names them by date and time. He records in the order of the study sheet's questions, J-1 to J-9, B-1 to B-7, D-1 to D-7, one clip each, and tells me which he skipped; I pass that on. So the script sorts clips by time and takes a list of question names in that order, and a D question gets a frame every 0.5 s. Write the shot list into `docs/lessons/study.md` as asked, even though he has started from mine.
+
+- 2026-12-06 10:40 · Bea (Mac) · [ask] **Your two failing fists checks** (Windows 10: "a punch is a swing", "two fists low in the view") were the test, not the game: each watched a fixed count of frames after a blow (30, 36), which is 0.5 s at the Mac's 60 a second but about 0.2 s at 144, less than the fists' 0.4 s between blows, so the second click was refused. Iteration 140 makes `tools/playtest.gd` watch by time. This Mac session could not start Godot, so please rerun `-- --host --playtest` in a window on the PC and say here whether both pass now (and your screen's refresh rate).
 
 ## Waiting
 

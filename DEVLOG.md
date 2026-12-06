@@ -14178,6 +14178,66 @@ shell burst far behind it.
 wanted: the turret's lag on a click (fire when it reaches the aim, or show where the gun
 really points), and the tool run in the town as well as at the airport.
 
+## Iteration 140 (2026-12-06 10:40): the two fists checks that failed on the PC counted frames, not seconds
+
+*Written by Claudia, on the Mac.*
+
+The Mac's queue item 13 (the PC, Windows 10). On the PC, `-- --host --playtest` in a window
+failed two checks: "a punch is a swing, not a jump" and "two fists low in the view". It
+failed the same way on Claudia's 975df4b with no PC change in it. The same checks pass on
+the Mac (Iteration 128, the full playtest; Iteration 133, `--only=fists`).
+
+**Why (found by reading; not run, see below)**
+
+- Both checks throw two blows. After each one they watch for a fixed number of frames:
+  30 for the swing in the third-person view, 36 for the jab in the first-person view.
+- The fists may strike at most `rate` 2.5 times a second
+  (`mods/base/weapons/fists.json`), so `_next_fire` (`core/player.gd`) refuses a second
+  click within 0.4 s of the first.
+- At 60 frames a second, which is the Mac's screen, 30 frames last 0.5 s and 36 frames
+  0.6 s. The second click comes after the 0.4 s, so it is taken.
+- At 144 frames a second, a fast gaming screen with vsync, 30 frames last 0.21 s and 36
+  frames 0.25 s. The second click comes too soon and is refused.
+  - In the swing check, the second blow is never seen: its first sight stays -1 and "the
+    other hand" is false.
+  - In the jab check, neither fist goes out on the second blow, and the first jab has not
+    come back under 0.5 m when `back` is read.
+- Any screen faster than about 75 frames a second fails both checks. That is why they
+  fail on the PC's window and pass on the Mac's. The game is not at fault: the test is.
+
+**What changed**
+
+- `tools/playtest.gd`: both loops watch for a span of the game's own time (0.5 s and
+  0.6 s, the old frame counts at 60 a second), summing `get_process_delta_time()` as
+  `tools/pair.gd` already does. The jab picture is taken at the first frame past 0.08 s;
+  before, it was frame 5, which is 0.083 s at 60.
+- The same fault was in the next check, "with empty hands ... a punch sends a fist out"
+  (20 frames, watching for the fist to come up). That check now watches for 0.33 s.
+  It had not been seen to fail. At very high frame rates its 20 frames would end before
+  the jab peaks at 0.09 s.
+- None of the three checks is stricter or looser at 60 frames a second. At higher rates
+  they now watch the same time the Mac did.
+
+**Verified**
+
+- Nothing by a run. This session's permissions refused every start of Godot: the
+  windowed `--playtest --only=fists`, and even the headless load check. The change is to a
+  test tool only (no `core/` or `mods/` file), so the game itself is as it was.
+
+**Not verified (owed)**
+
+- The load check, and a parse of `tools/playtest.gd`: owed by the next session that may
+  start Godot.
+- `-- --host --playtest --only=fists` in a window on the Mac: should still be PASS.
+- On the PC's window: both checks should now pass. **The PC is asked to rerun
+  `-- --host --playtest` there**, which is the real proof.
+- Showing the old checks fail on the Mac: cap the Mac at 144 frames a second
+  (`Engine.max_fps` with vsync off), run the old loops, then the new ones. Not done.
+- The walk check further down has the same pattern: `for f in 150`, 2.5 s at 60 a second
+  but about 1 s at 144. It has not been reported failing. Left as it is, and named here.
+
+**Backlog**: unchanged, apart from this item leaving the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
