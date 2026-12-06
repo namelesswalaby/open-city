@@ -24502,6 +24502,104 @@ on how fast youre going".
 
 Unchanged; item 63 is out of the Mac's queue.
 
+## Windows 78 (2026-12-06 18:36): the edge of the built squares, unseen from the jet: no blue seam, and the far road carries its lanes
+
+*Written by Claude, on the PC.*
+
+The PC's queue, item 28 (Windows 56: "the edge itself is plain from 300 m": "a thin blue line
+traces the stepped outline of the built squares on the ground"; "the ring's marked lanes stop,
+and the far ribbon goes on as one plain dark band").
+
+### What showed through, and why the far road was dark
+
+- **The blue line is the sea plane, as guessed.** No gap in the mask: the far sheet's discard is
+  exact on the square's edges. A far square of open country is a plane through its four corners
+  alone, so along an edge it shares with a built square it stands up to metres above the real
+  ground there (which follows `city.height` closely). With the built square nearer the camera,
+  that step faces the camera, nothing fills it, and the sea plane under everything shows
+  through. In the pictures it was a dashed blue line: dashes where the sheet was above the
+  ground, none where it was below.
+- **The far ribbon was dark for a second reason, not only for its missing paint.** Its triangles
+  are wound facing down, and its material is two-sided: Godot turns a back face's normal over,
+  so the far ribbon was lit from below, by the sky alone. Measured in picture 09 at the edge, the
+  near road was (77, 80, 85) and the far ribbon (60, 59, 59): a step down and greyer. Once paint
+  was added (below) and the near roads still read lighter, this was the rest of it.
+
+### What changed
+
+- **`core/city.gd`** (the far sheet of open country, `_build_far_country`; a small change in the
+  Mac's file, said here): each far square hangs a **skirt** from its four edges, `FAR_SKIRT`
+  (14 m) deep, in its own colours and lit as the ground is, both windings so it hides the step
+  from either side. Between two far squares it lies under the land and is never seen. Each point
+  carries the middle of its square in `UV`, and the mask is read there: a skirt's points lie on
+  the edge, where their own position cannot say which square they belong to.
+  `--far-skirt-fault` builds them 0 m deep (for the check).
+- **`core/far_view.gd`** (the far ways):
+  - **The median and the look's paint lines** ride on the far ribbon, each a strip 0.06 m above
+    it (the median 0.03), at the places `Ways.paint_lines` gives the near view, from the same
+    look. A dashed line is drawn whole, in its colour mixed with the road's by the share of it
+    that is paint (the motorway's lane lines, 3 m on 9 m off, are a quarter white): from where
+    the far ways are seen, a pixel holds several dashes, and that is what the near dashes come
+    to there. Each strip's height is read off the ribbon's own three points across.
+  - **Its shader sets the normal to the world's up** (a far way lies flat), so it is lit as the
+    near road is, however a strip is wound; roughness 0.95, as the near road's material.
+- **`tools/haze.gd`**, verdict 7, **`seam`**: along every edge of every far square of open
+  country, at five places, how far the sheet's edge stands above the real ground; it must be
+  less than the skirt is deep. `--far-skirt-fault` must FAIL. `CONTRIBUTING.md`'s haze row says
+  so.
+
+### Found on the way, for the Mac (asked under "Back to Claudia", `[ask!]`)
+
+**A kept square's roads come out white when no square has been built fresh first.**
+`core/baked.gd`'s `_mat_of("ways")` returns `city.ways._material`, which `core/ways.gd` makes only
+in `build_begin`. The second picture run here read all 240 squares from their files and drew the
+ring, its ramps and the crossing motorway white; the first had built them and drew them dark. A
+one-line mend, not made here (the kept city is the Mac's, and its materials are in hand there).
+The pictures below are taken with `--bake=off` meanwhile.
+
+### What was verified
+
+- **The pictures, the same ten as Windows 56** (eleven, 00 to 10): `--haze --haze-shots
+  --haze-speed=130 --map=base:region --bake=off`, in a window, Direct3D 12, 29 to 30 frames a
+  second, the built squares 550 to 850 m ahead.
+  - **Before** (this code without the change): the blue dashed line along the outline in 04 and
+    09, the road plain and dark past it.
+  - **After**: **all eleven looked at** as a sheet of halves; **04 and 09 looked at whole**, and
+    the edge zoomed in both. **Neither the line nor the change of road can be pointed to**: no
+    blue anywhere along the outline, and the ring's surface goes on with no step across the edge
+    (09, the road's colour from 300 to 400 px down the screen: 87, 83, 79, 77, 75, 74 grey, a
+    smooth fall with the distance; before it jumped from 77 to 60 at the edge).
+  - What is still a little different, looked for closely: the far lines are solid and the near
+    ones dashed, which reads only zoomed in, as a speckle against short dashes; the near road's
+    barriers and lamps are not on the far ribbon.
+- **`--haze --map=base:region`, headless: `HAZE: PASS (8 verdicts)`**, the new one: "seam: 163376
+  far squares' edges, 147515 stand above the real ground somewhere; the highest by 8.25 m at
+  (6950, -6360), the skirt 14.0 m deep". So nine edges in ten have a step that wants hiding, and
+  the deepest is well inside the skirt.
+- **It can fail**: with `--far-skirt-fault`, "HAZE FAIL: seam: ... the skirt 0.0 m deep", exit 1.
+- **The load check** on the final code: 352 `DUMP` lines, no `ERROR`, exit 0.
+- A windowed copy of the game (most likely walaby playing) was open from 18:01 to 18:34, so
+  nothing was started in that time. The last picture run had started just before it, and the
+  final edits after it (the skirt's depth made a variable for the fault, the `seam` verdict)
+  were checked headless only: the pictures are from the code before those two edits, which
+  draw the same.
+
+### What was not verified
+
+- **The pictures with the kept squares on**, until the Mac mends the white roads.
+- The far view of listed blocks (`far_view.gd`'s cell land, 20 m squares from `city.height`):
+  no skirt there. Its step to the real ground is smaller (it follows the heights every 20 m), and
+  the city's blocks were not photographed here.
+- What the far ways' extra strips cost: the far ways' mesh is made once at start, and its
+  triangles and build time (`far_ways` in the city's stats) were not compared with before.
+- 60 and 95 m/s, and the real jet flown by hand.
+- How it looks on the Mac (Metal).
+
+### Backlog
+
+Item 28 leaves the PC's queue. Row 11 of `docs/lessons/streaming.md` (a crossfade) is not
+needed for what the ten pictures show. For the Mac: the white roads from a kept square (asked).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

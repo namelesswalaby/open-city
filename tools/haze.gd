@@ -17,6 +17,9 @@ extends Node
 ##      ground and 1200 m in the air;
 ##   6. the player's own camera reaches past the haze's end in the air at the default view
 ##      (in a window only: without one a player has no camera).
+##   7. the seam (item 28): every edge of the far sheet of open country stands less above the
+##      real ground than its skirt is deep, so no sea shows through where a square is built
+##      next to it (--far-skirt-fault, no skirt: must FAIL).
 ##     ... --haze-shots   (in a window) then, as the design asks to judge it: the eye at 300 m
 ##      over the ring at 130 m/s, the city's anchor under it, a picture each second for
 ##      SHOT_SECS s, into .test/haze_shots/ ("after_NN.png"; "before_NN.png" with
@@ -34,6 +37,7 @@ const SHOT_SPEED := 130.0      # m/s: the jet's
 const SHOT_SECS := 10
 const NEAR := 0.5              # metres: how close an end must be to the one expected
 const NEAR_THICK := 0.005
+const SEAM_SAMPLES := 5        # places along each far square's edge where its step to the real ground is measured
 
 var main: Node
 var haze: Node
@@ -127,6 +131,9 @@ func run(m: Node) -> void:
 		_verdict("camera reaches", player_cam.far >= air_end + Haze.CLIP_ROOM - 0.01,
 				"the player's camera clips at %.0f m, the haze ends at %.1f m in the air" % [player_cam.far, air_end])
 
+	# 7. Item 28: the far sheet's skirts hide the step to the real ground.
+	_seam(city)
+
 	if "--haze-shots" in OS.get_cmdline_user_args():
 		await _shots(broken)
 	cam.queue_free()
@@ -140,6 +147,52 @@ func _at(p: Vector2, up: float) -> Array:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	return [main.env.fog_depth_end, main.env.fog_density]
+
+
+## Item 28 (Windows 56: "a thin blue line traces the stepped outline of the built squares"):
+## along every edge of every square of the far sheet of open country, at SEAM_SAMPLES places,
+## how far the sheet's edge (a straight line between its corners, as drawn) stands above the
+## real ground there (city.height, which the built square's ground follows). Built next to it,
+## that step faces a camera inside the built squares, and the sea plane showed through it. The
+## far square's skirt (city.far_skirt deep) must reach below the real ground at every place.
+## (A step the other way faces away from such a camera.) --far-skirt-fault builds no skirt:
+## must FAIL.
+func _seam(city: Node) -> void:
+	if not city.has_country or not city.map.get("far_view", true):
+		print("HAZE: seam: not looked at (no far sheet of open country on this map)")
+		return
+	var size: float = city.cell_size
+	var sb: float = city.seabed
+	var worst := 0.0
+	var where := Vector2.ZERO
+	var edges := 0
+	var stepped := 0
+	for j in range(city._ext_lo.y, city._ext_hi.y + 1):
+		for i in range(city._ext_lo.x, city._ext_hi.x + 1):
+			var k := Vector2i(i, j)
+			if city.cells.has(k):
+				continue
+			var h: Array = [city.corner_h.get(k, sb), city.corner_h.get(k + Vector2i(1, 0), sb), city.corner_h.get(k + Vector2i(1, 1), sb), city.corner_h.get(k + Vector2i(0, 1), sb)]
+			if maxf(maxf(h[0], h[1]), maxf(h[2], h[3])) <= sb + 0.01:
+				continue
+			var x0 := (i - 0.5) * size
+			var z0 := (j - 0.5) * size
+			var c: Array = [Vector2(x0, z0), Vector2(x0 + size, z0), Vector2(x0 + size, z0 + size), Vector2(x0, z0 + size)]
+			for n in 4:
+				edges += 1
+				var any := false
+				for m in SEAM_SAMPLES:
+					var t := (m + 0.5) / SEAM_SAMPLES
+					var p: Vector2 = (c[n] as Vector2).lerp(c[(n + 1) % 4], t)
+					var step: float = lerpf(h[n], h[(n + 1) % 4], t) - city.height(p.x, p.y)
+					if step > 0.05:
+						any = true
+					if step > worst:
+						worst = step
+						where = p
+				if any:
+					stepped += 1
+	_verdict("seam", worst < city.far_skirt, "%d far squares' edges, %d stand above the real ground somewhere; the highest by %.2f m at (%.0f, %.0f), the skirt %.1f m deep" % [edges, stepped, worst, where.x, where.y, city.far_skirt])
 
 
 func _verdict(name: String, ok: bool, detail: String) -> void:

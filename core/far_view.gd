@@ -14,6 +14,7 @@ extends RefCounted
 ## two thousand. Nothing here is ever lit by lamps or given shadows.
 
 const BuildingDetail := preload("res://core/building_detail.gd")
+const Ways := preload("res://core/ways.gd")
 
 const SQUARE := 20.0             # size of one square of the coarse land
 const SMALLEST := 2.5            # a building lower than this is not worth a box
@@ -216,6 +217,7 @@ static func _box_batch(list: Array, box: Mesh, mat: Material) -> MultiMeshInstan
 const WAYS_STEP := 20.0          # a ribbon on the land follows it in pieces this long (the far land's own square)
 const WAYS_LIFT := 0.5           # metres above the far land (or the road, if higher)
 const DECK_LIFT := 0.05          # metres above a deck's top
+const PAINT_LIFT := 0.06         # a far line above its ribbon (the median half this): far off, less fights the ribbon
 
 const WAYS_SHADER := """
 shader_type spatial;
@@ -230,8 +232,12 @@ void fragment() {
 	if (texture(built, place).r > 0.5) {
 		discard;
 	}
+	// Item 28: the ribbon's triangles are wound facing down, and a two-sided material turns a
+	// back face's normal over: the sun never lit it, and it read darker and greyer than the
+	// near road it stands for. A far way lies flat, so its normal is the world's up.
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	ALBEDO = COLOR.rgb;
-	ROUGHNESS = 1.0;
+	ROUGHNESS = 0.95;
 }
 """
 
@@ -321,6 +327,7 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 		var b := Vector2(s[2], s[3])
 		var steps := 1 if deck else maxi(1, ceili(a.distance_to(b) / WAYS_STEP))
 		var first := verts.size()
+		var rows: Array = []              # per station: [left, middle, right] points of the ribbon
 		for n in steps + 1:
 			var t := float(n) / steps
 			var p := a.lerp(b, t)
@@ -328,6 +335,7 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 			# Three points across (left, middle, right), each above the road and the far land
 			# at its own spot, so a far land that rises at one edge does not lift the middle.
 			var road: float = city.height(p.x, p.y)
+			var row: Array = []
 			for o: float in [-half, 0.0, half]:
 				var at := Vector3(p.x, 0.0, p.y) + side * o
 				if deck:
@@ -336,11 +344,21 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 					at.y = maxf(road, far_land(city, at.x, at.z, cache)) + WAYS_LIFT
 				verts.append(at)
 				colours.append(col)
+				row.append(at)
+			rows.append(row)
 		for n in steps:
 			var l0 := first + n * 3
 			for c in 2:
 				var q := l0 + c
 				indices.append_array([q, q + 1, q + 4, q, q + 4, q + 3])
+		# Item 28 (Windows 56: "the ring's marked lanes stop, and the far ribbon goes on as one
+		# plain dark band"): the median and the look's lines, as the near view lays them
+		# (Ways.paint_lines), each a strip just above the ribbon. A dashed line is drawn whole,
+		# in its colour mixed with the road's by the share of it that is paint: from as far as
+		# the far ways are seen, a pixel holds several dashes, and that is what the near view's
+		# dashes come to there.
+		for strip: Array in _ways_strips(w, look, col):
+			_ways_strip(rows, half, strip, verts, colours, indices)
 	var normals := PackedVector3Array()
 	normals.resize(verts.size())
 	normals.fill(Vector3.UP)
@@ -359,6 +377,43 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	return {"node": mi, "mask": mask, "tex": tex, "lo": lo, "stale": false, "triangles": indices.size() / 3, "ms": Time.get_ticks_msec() - began}
+
+
+## The strips a way's far ribbon carries over its plain surface: [from, to (metres right of
+## its middle), colour, lift]. The median in its colour, then every paint line of the look.
+static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color) -> Array:
+	var out: Array = []
+	var m := float(w["median"])
+	if m > 0.0 and look.has("median_color"):
+		out.append([-m * 0.5, m * 0.5, Color.from_string(str(look["median_color"]), Color.GRAY).srgb_to_linear(), PAINT_LIFT * 0.5])
+	for paint in look.get("paint", []):
+		if not paint is Dictionary:
+			continue
+		var wide := float(paint.get("width", 0.15))
+		var dash: Array = paint.get("dash", []) if paint.get("dash") is Array else []
+		var share := 1.0
+		if dash.size() >= 2 and float(dash[0]) + float(dash[1]) > 0.0:
+			share = float(dash[0]) / (float(dash[0]) + float(dash[1]))
+		share *= 1.0 - clampf(float(paint.get("wear", 0.0)), 0.0, 1.0)
+		var c := surface.lerp(Color.from_string(str(paint.get("color", "#e8e6df")), Color.WHITE).srgb_to_linear(), share)
+		for at: float in Ways.paint_lines(w, paint):
+			out.append([at - wide * 0.5, at + wide * 0.5, c, PAINT_LIFT])
+	return out
+
+
+## One strip along a ribbon's stations, its height read off the ribbon's own three points
+## across (so it lies on the ribbon, however the far land tilts it), lifted by strip[3].
+static func _ways_strip(rows: Array, half: float, strip: Array, verts: PackedVector3Array, colours: PackedColorArray, indices: PackedInt32Array) -> void:
+	var first := verts.size()
+	for row: Array in rows:
+		for o: float in [strip[0], strip[1]]:
+			var f := clampf(o / half, -1.0, 1.0)
+			var at: Vector3 = row[1].lerp(row[2], f) if f >= 0.0 else row[1].lerp(row[0], -f)
+			verts.append(at + Vector3.UP * float(strip[3]))
+			colours.append(strip[2])
+	for n in rows.size() - 1:
+		var q := first + n * 2
+		indices.append_array([q, q + 1, q + 3, q, q + 3, q + 2])
 
 
 ## Leave a square's part of the far ways out while its real square is built, or show it again.

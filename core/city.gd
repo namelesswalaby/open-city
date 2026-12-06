@@ -144,7 +144,9 @@ uniform sampler2D built : filter_nearest, repeat_disable;
 uniform vec4 box;
 varying vec2 place;
 void vertex() {
-	place = ((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz - box.xy) * box.zw;
+	// UV is the middle of the square a point belongs to (item 28): a skirt's points lie on the
+	// square's edge, where its own position cannot say which square it is.
+	place = (UV - box.xy) * box.zw;
 }
 void fragment() {
 	if (texture(built, place).r > 0.5) {
@@ -154,8 +156,15 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+# Item 28 (Windows 56: "a thin blue line traces the stepped outline of the built squares"): a
+# far square's plane, from its corners alone, stands up to metres above or below the real
+# ground along their shared edge, and through the step the sea plane showed. Each far square
+# hangs a skirt this deep from its four edges, in its own colour, lit as the ground is; between
+# two far squares it lies under the land and is never seen.
+const FAR_SKIRT := 14.0
 
 var main: Node
+var far_skirt := FAR_SKIRT    # how deep the far squares' skirts are, as built (FAR_SKIRT; 0 with --far-skirt-fault)
 var shell_within := 240.0        # a block this close to a player has its ground and buildings built (the rule "View distance" sets it)
 var shell_beyond := 290.0        # ...and they are taken down beyond this
 var waters: Array = []           # the map's "waters": water standing above the sea, each {name, level, cells}
@@ -234,6 +243,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	ahead_old = "--stream=old" in OS.get_cmdline_user_args()     # (with any tool: the loader as before item 8, to compare)
 	heights_on_main = "--heights=main" in OS.get_cmdline_user_args()
 	bake = not "--bake=off" in OS.get_cmdline_user_args()
+	far_skirt = 0.0 if "--far-skirt-fault" in OS.get_cmdline_user_args() else FAR_SKIRT     # (tools/haze.gd: with no skirt its seam check must FAIL)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bake-dir="):
 			Baked.tag = a.get_slice("=", 1)
@@ -2550,6 +2560,7 @@ func _build_far_country() -> void:
 			var verts := PackedVector3Array()
 			var normals := PackedVector3Array()
 			var colours := PackedColorArray()
+			var uvs := PackedVector2Array()
 			var indices := PackedInt32Array()
 			for j in range(tj, mini(tj + FAR_COUNTRY_TILE, _ext_hi.y + 1)):
 				for i in range(ti, mini(ti + FAR_COUNTRY_TILE, _ext_hi.x + 1)):
@@ -2565,20 +2576,36 @@ func _build_far_country() -> void:
 					var x0 := (i - 0.5) * cell_size
 					var z0 := (j - 0.5) * cell_size
 					var first := verts.size()
-					verts.append(Vector3(x0, a, z0))
-					verts.append(Vector3(x0 + cell_size, b, z0))
-					verts.append(Vector3(x0 + cell_size, c, z0 + cell_size))
-					verts.append(Vector3(x0, d, z0 + cell_size))
+					var top: Array = [Vector3(x0, a, z0), Vector3(x0 + cell_size, b, z0), Vector3(x0 + cell_size, c, z0 + cell_size), Vector3(x0, d, z0 + cell_size)]
 					var up := Vector3(0.0, d - a, cell_size).cross(Vector3(cell_size, b - a, 0.0)).normalized()
 					var wet := water_of(k)
 					var own := land_color(k, land)      # (its field, wood or moor, when the country has land by rule)
 					if own != land:
 						lands_shown += 1
-					for y: float in [a, b, c, d]:
-						normals.append(up)
+					var middle := Vector2(i * cell_size, j * cell_size)
+					var tints: Array = []
+					for corner: Vector3 in top:
+						var y := corner.y
 						# colours stored in a mesh are read as light, not as paint (as far_view.gd does): unconverted, the sheet is paler than the ground it stands for
-						colours.append((sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else own).srgb_to_linear())
+						tints.append((sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else own).srgb_to_linear())
+					for n in 4:
+						verts.append(top[n])
+						normals.append(up)
+						colours.append(tints[n])
+						uvs.append(middle)
 					indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+					# The skirt (FAR_SKIRT): each edge down, its face outwards; drawn both ways by the
+					# winding of both triangles, so it hides the step from either side.
+					for n in 4:
+						var e0: Vector3 = top[n]
+						var e1: Vector3 = top[(n + 1) % 4]
+						var s0 := verts.size()
+						verts.append_array([e0, e1, e1 - Vector3(0.0, far_skirt, 0.0), e0 - Vector3(0.0, far_skirt, 0.0)])
+						for m in 4:
+							normals.append(up)
+							colours.append(tints[n] if m == 0 or m == 3 else tints[(n + 1) % 4])
+							uvs.append(middle)
+						indices.append_array([s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3, s0, s0 + 2, s0 + 1, s0, s0 + 3, s0 + 2])
 					squares += 1
 			if verts.is_empty():
 				continue
@@ -2587,6 +2614,7 @@ func _build_far_country() -> void:
 			arrays[Mesh.ARRAY_VERTEX] = verts
 			arrays[Mesh.ARRAY_NORMAL] = normals
 			arrays[Mesh.ARRAY_COLOR] = colours
+			arrays[Mesh.ARRAY_TEX_UV] = uvs
 			arrays[Mesh.ARRAY_INDEX] = indices
 			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
