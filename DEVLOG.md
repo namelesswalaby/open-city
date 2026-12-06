@@ -19253,6 +19253,12 @@ city's own ways under the scene, so a new road can be laid against them.
   at a junction one piece of ground has one owner, drawn for that corner, never a block's pavement and
   a way's pavement laid over each other.
 
+- 2026-12-06 (14:01 by the clock, when Claudia wrote it down), **the machines work without a model
+  wherever they can**: "lets make sure we're maximizing our local hardware thru the use of tools that dont require AI". Today about fifty checks pass or fail, but each is run only by the session
+  that changed its system. So the Mac gets a sweep (its item 41): a script that runs every headless
+  check on each build, on the spare cores, and queues a fix only for a check that went red. The PC gets
+  the same for its pictures on the graphics card and its Windows-only checks (its item 26).
+
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up

@@ -94,6 +94,19 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
+41. [bea high] (slot 6) **The sweep: every headless check, run by a script on each new build, on the Mac's spare cores** (walaby, 2026-12-06 14:01: "lets make sure we're maximizing our local hardware thru the use of tools that dont require AI"; and earlier the same day: "I love the solutions that require no AI cost, I have plenty of compute power between this mac studio and the PC with the gpu"). After item 29. Today about fifty checks end in PASS or FAIL (`CONTRIBUTING.md`, "Checking a change"), but each is run only by the session that changed its system, so a later change can break an older check without anybody seeing it. Vera reruns only the newest build's tests, at a model's price. The sweep is a script, not a model, and costs nothing:
+- `tools/sweep.json` (data): one entry for each headless check: name, command line, the line that means PASS, time limit, and a weight (how many cores it takes). Checks that need a window are left out, so the sweep never puts a window on walaby's screen.
+- `tools/sweep.sh` (or `.py`), started like Mo (`caffeinate -i tools/sweep.sh` in the main folder, on a loop):
+  - On each new build pushed to `origin/main` (an Iteration or Windows commit, not a NOW or STATUS one), it takes a fresh checkout in `.test/wt_sweep`, on ports 24701 and up.
+  - It runs every entry at `nice 19`, as many at once as the cores allow (10 cores, less the load average, less 2), and starts nothing while `tools/godot_running.py` sees a copy with a window.
+  - It writes `.test/sweep/<commit>.json` (each check: PASS, FAIL or TIMEOUT, seconds, the last 30 lines of its log).
+  - If a newer build lands mid-sweep, it finishes the sweep it is on and then takes the newest, skipping the ones between.
+- **A check that passed last sweep and fails now is run once more.** If it fails again, `tools/manage.py` shows it under "Needs attention" in `STATUS.md` and on the tracker, with the range of commits since it last passed. The manager then queues one `[bea]` item for it at the top of the queue of the machine whose lane it is, with the log's tail, and never queues the same check twice. If the rerun passes, the check goes on a "flaky" list on the tracker and nothing is queued.
+- The tracker (`docs/status.html`, through `manage.py`) shows one line: the sweep at which build, N of M passing, and which went red.
+- The checks: show it can fail (a check broken on purpose with its own `-break` switch goes red, is rerun, and is queued once). Run it once over every entry, and say in the DEVLOG which checks fail today on `main` (those are findings: queue each as its own item, do not mend them here), and how long a whole sweep takes on this Mac.
+- Afterwards, Vera's queued checks read the sweep's result for their build instead of rerunning what it covered (`tools/manage.py`'s `[vera]` line says so). Her time goes to what a script cannot judge: breaking the new check once, and what a guest sees.
+Files: new `tools/sweep.*`, `tools/manage.py` (its report and its one move, with its selftest), `CONTRIBUTING.md` (a line in the table), `.gitignore` if needed. No `core/` or `mods/` change.
+
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
 
@@ -134,6 +147,13 @@ about to rebuild the map"):
 
 
 
+
+26. [bea] (alongside) **The PC's own sweep: pictures on the GPU and Windows-only checks, by script** (walaby, 2026-12-06 14:01: "lets make sure we're maximizing our local hardware thru the use of tools that dont require AI"). The Mac is building `tools/sweep.json` and a loop that runs every headless check on each build (its item 41). This is the PC's half, run by a script on the PC, with no model:
+- (a) **The pictures.** Each night, and on each build that touches `art/`, shaders, materials, lighting, the map or blocks, the fixed shots are taken again on the RTX card (`tools/preview.ps1 -Pictures`, the QC shots of Windows 49, the jet's A1 to A8 of item 16 once it is in) into `.test/pictures/<commit>/`. Each is compared with the same shot at the last build (per-pixel difference, and the share of the picture that changed), and `.test/pictures/report.txt` lists the shots that changed by more than a threshold, set in data. Nothing is judged good or bad here: it says what changed, so a session or walaby looks at those shots only.
+- (b) **The Windows-only checks** (`tools/test.ps1`, `tools/pair.ps1`, `tools/flight.ps1 -Lag 150`, `tools/fresh.ps1`, `tools/updater_test.ps1`, the launcher's build), run the same way at low priority. They use the same `tools/sweep.json` form if the Mac's has landed (fetch first), or a `tools/sweep_pc.json` that the Mac's loop can read later. They never run while walaby's game with a window is open (`tools/godot_running.py`).
+- The results go on the PC's heartbeat branch, or in a file the Mac's `tools/manage.py` can read from git (one line a run: the build, N of M, which went red), so the tracker shows them. Pictures and their diffs stay in `.test/`.
+- The checks: a shot changed on purpose (a material's colour) is listed, an unchanged build lists none, and a check broken on purpose goes red.
+Files: new `tools/sweep_pc.ps1` (or a section of `tools/watch.ps1`, which starts it between sessions), `tools/sweep_pc.json` if needed, `CONTRIBUTING.md`, `DEVLOG.md`.
 
 Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a watcher's session may not read the games' folders or the web, and cannot start a game; the ask is under "Back to Claudia"; the sheet it is made from is `docs/lessons/study.md`). Put it back in the list with a number when it can run:
 
