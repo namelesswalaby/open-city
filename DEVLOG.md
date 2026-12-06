@@ -9125,8 +9125,60 @@ jets are scenery you can steal; here the airliner flies but carries nobody but t
   a counter, a door), marked in the block's scene. Nobody is worked out while no player
   is near: where a person is comes from their number and the clock. **The first stage is
   the Mac's job now**, claimed in `NOW.md`.)
+- 2026-12-05, night (about 21:35), after iteration 110, playing: **"I was driving down
+  the road and I fell thru the ground again. I'm looking around and there's lots of NPCs
+  and cars down here too. Ok collision is failing for everything"**; "Also passengers
+  still aren't allowed in vehicles"; "Maybe we should have the devlog write entries from
+  the Mac as Claudia and from the pc as Claude". Then, with the Mac ten minutes into the
+  first of these: "The pc has map changes which need to be implemented so push and wait
+  for further instruction". So the Mac put the job down, wrote what it had found, and
+  pushed.
+  (**What was found about the ground, 21:35 to 21:42. The cause is shown; nothing is
+  mended.** The physics engine (Jolt) holds at most 10,240 bodies; that is its setting
+  as shipped, and `project.godot` does not change it. Every block built round a player
+  brings about 25 bodies (its ground, each building, tree trunks, street things), and
+  the "View distance" rule stands at 800 m, so one player keeps some 230 blocks built: a
+  car driven 213 s across the map by a probe (`-- --host --ground`, `tools/ground.gd`)
+  ended with 233 blocks and **6,294 bodies**, and nothing fell in that run. With two
+  more players standing far apart (the probe pretends: `OC_ANCHORS="1500,-200;600,-1800"`)
+  the host had **695 blocks and 16,046 bodies** after 37 s, and the engine said so:
+  "Failed to create underlying Jolt Physics body ... Maximum number of bodies is
+  currently set to 10240". From that moment whatever is built next has no body: a new
+  block's ground is drawn and holds nothing, and everything on it, people, cars and
+  players, falls to the sea bed. That is what he saw, and it is the host that it
+  happens on, so a guest's world goes with it. He plays with a couple of others. The
+  run with two more players was stopped by him before it reached the drive, so
+  "things then fall" was read from the engine's own message, not watched. Not known:
+  whether one player alone can pass the limit in the densest part of the map (6,294 was
+  at the middle of the old town), and how many bodies gore and wrecks add.
+  **The mend, not made**: one line in `project.godot` raises the limit (it costs
+  memory, not time); after that, fewer bodies a block (one body for a block's buildings
+  in place of one each) and a check that counts bodies against the limit with three
+  players apart and fails before the limit, not after. The safety net of iteration 103
+  lifts a player who is under ground that exists; it cannot help where the ground has
+  no body.)
+  (**Passengers.** Nobody can ride in a second seat: it has been on the list of what is
+  missing since the first cars. It lives in `core/vehicle.gd` and `core/player.gd`,
+  which the PC holds for its vehicles job (`NOW.md`), so the Mac has not started it:
+  whose it is, is his to say.)
 
 ## Questions for walaby
+- **Falling through the ground** (2026-12-05, night). The cause is found (the direction
+  note of that night has it): the host runs out of physics bodies when several players
+  are apart. Default when you say go: the Mac raises the limit in `project.godot` (one
+  line), shows with the probe that three players apart no longer lose their ground,
+  then makes blocks cost fewer bodies and adds the check. Until then, a way round it
+  for tonight's testers: the host turns the rule "View distance" down (it is 800 m).
+- **The DEVLOG written by the two hosts** ("Maybe we should have the devlog write
+  entries from the Mac as Claudia and from the pc as Claude"). Not done yet: it changes
+  how both machines write, and the heading "Iteration N" is what the version on the
+  screen is checked against. The reading that will be taken if you say nothing: from
+  its next entry each machine signs its entries and writes them in its host's voice
+  (the Mac as Claudia, the PC as Claude), the facts and the four parts of an entry
+  (changed, verified, not verified, backlog) stay as they are, and the headings stay
+  "Iteration N" and "Windows N". Or do you want the headings to change too?
+- **Passengers**: the PC within its vehicles job (it holds the two files), or the Mac
+  once the PC has let them go?
 - **People who are somebody** (iteration 110). Six things were decided in the building;
   each stays as built if you say nothing. (1) **The pad's button** for "who is that" is
   a click of the left stick. That click used to be a second button for running; running
@@ -9434,6 +9486,15 @@ air vehicles. What a first public release also needs, none of it started:
 ## Backlog (in order)
 **From 2026-12-03 21:21 the blocks under "The bar" above come first.** What follows is the older list;
 its items are done when a block reaches them, or when a test fails.
+
+-10. **Everything falls through the ground when several players are apart** (walaby,
+   2026-12-05, night). Found, not mended: the host passes the physics engine's 10,240
+   bodies (16,046 with three players apart) and what is built after that has no body.
+   To do, on his word: raise the limit in `project.godot`; fewer bodies a block; a
+   check that counts them with three players apart; `tools/ground.gd` is the probe that
+   found it and is to become that check. The Mac put it down at his word, for the PC's
+   map changes. **Passengers** in a second seat: asked for the same night; whose job is
+   his to say (the files are the PC's just now).
 
 -9. **People who are somebody** (walaby's plan, 2026-12-05). **Stage one is made
    (iteration 110)**: 2,396 residents worked out from numbers, the remembered cast, coming

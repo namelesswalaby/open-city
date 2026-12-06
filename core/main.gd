@@ -258,6 +258,10 @@ func _ready() -> void:
 			var folk: Node = load("res://tools/folk.gd").new()
 			add_child(folk)
 			folk.run(self)
+		elif arg == "--ground":            # development tool: people who are somebody (tools/ground.gd): who they are, who is remembered, who comes back; then quit
+			var folk: Node = load("res://tools/ground.gd").new()
+			add_child(folk)
+			folk.run(self)
 		elif arg == "--temper":          # development tool: people's nerve and temper (tools/temper.gd), then quit
 			var temper_tool: Node = load("res://tools/temper.gd").new()
 			add_child(temper_tool)
