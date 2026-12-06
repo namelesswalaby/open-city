@@ -54,6 +54,10 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
+0. [vera] **Check Iteration 170 (2026-12-06 14: 14): a square's models read on another thread the first time** (pushed 14:15, 079cb25; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
+0. [vera] **Check Iteration 171 (2026-12-06 14: 16): a pad that feels like a pad: sticks and triggers by how far, the ...** (pushed 14:16, b218249; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 169 (2026-12-06 14: 04): the police never turn up in front of a fast player** (pushed 14:05, d7ecc8f; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 

@@ -1,4 +1,4 @@
-Written 2026-12-06 14:16 by `tools/manage.py` from `origin/main` (9e1e640), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:20 by `tools/manage.py` from `origin/main` (0efc190), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -12,6 +12,8 @@ Written 2026-12-06 14:16 by `tools/manage.py` from `origin/main` (9e1e640), the 
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
+- Iteration 171: the pad: steering by how far the stick goes and the wheels as fast as the stick moves, triggers by pressure, rumble (crashes, kerbs, shots, the engine's hum), and on a PS5 pad the light bar flashing red and blue with the wanted level. Tune it in Options, PAD (Steering curve, Steering speed, Rumble). The trigger motors are not in (Godot has no way to drive them yet).
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
@@ -38,10 +40,10 @@ Written 2026-12-06 14:16 by `tools/manage.py` from `origin/main` (9e1e640), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 169 (2026-12-06 14: 04): the police never turn up in front of a fast playe · since 14:10
-- **Mac 2** · Bea · a pad that feels like a pad (analog steering, triggers, rumble) · since 13:59
+- **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
-- **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
+- **Mac 5** · Bea · `FEED` from the frame rate, as the game runs (Windows 56, 14:00: in a window in t · since 14:18
 - **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
 - **PC** · Ada · the city grew first, the ring came after: the design, the districts' looks, the lore · since 14:14
 - **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
@@ -56,16 +58,16 @@ Written 2026-12-06 14:16 by `tools/manage.py` from `origin/main` (9e1e640), the 
 
 ## In hand
 
-- Mac 5 · item 38: a thing's model read on another thread the first time · since 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · since 13:45
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
-- Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumbl · since 13:59
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · since 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 - PC · item 22 (Ada): the city grew first, the ring came after: the design, t · since 14:16
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:16 · Iteration 171 (2026-12-06 14:16): a pad that feels like a pad: sticks and triggers by how  · the Mac (builder)
+- 14:15 · Iteration 170 (2026-12-06 14:14): a square's models read on another thread the first time · the Mac (builder)
 - 14:05 · Iteration 169 (2026-12-06 14:04): the police never turn up in front of a fast player · the Mac (builder)
 - 14:01 · Windows 56 (2026-12-06 14:00): the jet over the ring, in a window: the PC's FEED, and wher · the PC (builder) · Vera: PASS
 - 13:57 · Iteration 168 (2026-12-06 13:56): roads drawn in Godot's editor, a scene of roads · the Mac (builder) · Vera: PASS
@@ -208,20 +210,20 @@ Written 2026-12-06 14:16 by `tools/manage.py` from `origin/main` (9e1e640), the 
 
 - Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $149.98
+- Bea (opus, mac): $162.82
 - Bea (opus, pc): $96.39
 - Dot (sonnet, mac): $1.24
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $19.65
-- In all: $298.07, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $310.91, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 31.0% used (last reading 2026-12-06 14:17); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 19.9% ($298.07); rate 0.061% a dollar, measured from 68 readings.
+- Weekly, all models: about 31.0% used (last reading 2026-12-06 14:17); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 19.8% ($310.91); rate 0.060% a dollar, measured from 69 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:17", "rate": 0.0613, "share": 11.34, "source": "measured from 68 readings", "spent": 19.89, "usd_today": 298.07, "week": 31.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:17", "rate": 0.0603, "share": 11.33, "source": "measured from 69 readings", "spent": 19.83, "usd_today": 310.91, "week": 31.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -236,5 +238,6 @@ Written 2026-12-06 14:16 by `tools/manage.py` from `origin/main` (9e1e640), the 
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
+- Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
 
 Claudia queues each one or says why not.
