@@ -17,6 +17,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · The city inside the ring: the design (Ada) · `DEVLOG.md`, `NOW.md` only: no code, no map file · since 2026-12-06 02:07
+  1. [ada] **The city inside the ring: the design** (Windows 14 left it "for a design round first": its streets would cross both motorways and the four radial avenues). walaby wants to play the new map tonight, and a map with no city is not yet the game, so this is first. Write into the DEVLOG, as a design the next item builds from: where the city's streets end at the motorways (which cross by bridge, which meet by ramps, which stop), how the grid of 100 m squares inside the ring meets the avenues on the diagonal, which blocks fill the squares first (the old city's blocks are the ones there are), and what is left for later. Keep to the form the Mac reads ("ways", "grid", "legend"); anything that needs the Mac goes under "Back to Claudia". Small enough to build tonight.
 
 ## Queue for the Mac (Claudia), in order
 
@@ -71,7 +73,6 @@ about to rebuild the map"):
 
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
 
-1. [ada] **The city inside the ring: the design** (Windows 14 left it "for a design round first": its streets would cross both motorways and the four radial avenues). walaby wants to play the new map tonight, and a map with no city is not yet the game, so this is first. Write into the DEVLOG, as a design the next item builds from: where the city's streets end at the motorways (which cross by bridge, which meet by ramps, which stop), how the grid of 100 m squares inside the ring meets the avenues on the diagonal, which blocks fill the squares first (the old city's blocks are the ones there are), and what is left for later. Keep to the form the Mac reads ("ways", "grid", "legend"); anything that needs the Mac goes under "Back to Claudia". Small enough to build tonight.
 2. [bea] **The city inside the ring: the building**, from that design: `tools/make_region.py` writes it, `python tools/check_ways.py` ends `WAYS: PASS`, the `--ways` tool reads it with no faults, and the game loads it (`--map=base:region`). Say in the DEVLOG what can be driven.
 
 3. [sam] **The watcher is hard to close by mistake, and says when it was stopped** (walaby, 2026-12-06 02:05: he closed the PowerShell window the watcher runs in, and the PC did nothing for half an hour without anybody knowing: "Oh shit the watcher runs in powershell I closed it"). (a) A starter, `tools/watch_pc.cmd`, that opens it minimized in a window titled "Open City watcher: do not close"; (b) at start, if its last log line is not a clean stop, it posts one line under "Back to Claudia" (no tag): when it last wrote to its log and that it was not stopped cleanly, so Claudia knows how long the PC was idle. Small; keep `tools/watch.ps1`'s other behaviour as it is. Say the starter's name in `CONTRIBUTING.md`.
