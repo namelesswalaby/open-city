@@ -7,9 +7,17 @@
 #
 #   OC_MANAGE_MINUTES=10 caffeinate -i tools/mo.sh      (in the main folder; Ctrl-C stops it)
 #   tools/mo.sh --once                                  one report, then stop
-cd "$(dirname "$0")/.." || exit 1
-ROOTDIR=$(pwd)   # the tools come from this checkout; the state lives in the main folder's .test
+cd "$(dirname "$0")" || exit 1
 MAIN=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
+cd "$MAIN" || exit 1
+# It runs from a copy of origin/main's version, never from a file someone may be editing (bash reads a
+# script as it runs, so an edit under a running loop can break it), and restarts itself on a new one.
+RUN="$MAIN/.test/mo_run.sh"
+if [ "$MO_RUN" != 1 ]; then
+  git fetch -q origin; mkdir -p "$MAIN/.test"
+  git show origin/main:tools/mo.sh > "$RUN" 2>/dev/null && [ -s "$RUN" ] || cp "$0" "$RUN"
+  MO_RUN=1 exec bash "$RUN" "$@"
+fi
 LOG="$MAIN/.test/mo.log"; LOCK="$MAIN/.test/mo.lock"; WT="$MAIN/.test/wt_mo"
 mkdir -p "$MAIN/.test"
 log() { echo "$(date '+%F %H:%M:%S') $*" >> "$LOG"; echo "$(date '+%H:%M:%S') $*"; }
@@ -26,7 +34,7 @@ once() {
   # the manager remembers what it has seen as it writes; a retry after a lost race must see the same
   # builds again, or their [vera] lines are lost (2026-12-06: Iterations 137 and 139)
   cp "$st" "$st.before" 2>/dev/null
-  mo=$(cd "$WT" && python3 "$ROOTDIR/tools/manage.py" write 2>&1)
+  mo=$(cd "$WT" && python3 tools/manage.py write 2>&1)
   if printf '%s\n' "$mo" | grep -q '^MANAGE: changed'; then
     msg="STATUS: the manager's report"; printf '%s\n' "$mo" | grep -q 'queued a' && msg="NOW: the manager queues a check of what landed; STATUS"
     for try in 1 2 3; do
@@ -37,7 +45,7 @@ once() {
       # a lost race: start again from origin, write the report afresh
       ( cd "$WT" && git fetch -q origin && git reset -q --hard origin/main ) >>"$LOG" 2>&1
       cp "$st.before" "$st" 2>/dev/null
-      mo=$(cd "$WT" && python3 "$ROOTDIR/tools/manage.py" write 2>&1)
+      mo=$(cd "$WT" && python3 tools/manage.py write 2>&1)
       printf '%s\n' "$mo" | grep -q '^MANAGE: changed' || break
       [ "$try" = 3 ] && log "MO: the report did not push after 3 tries"
     done
@@ -60,6 +68,10 @@ seen=$(git rev-parse origin/main); last=$(date +%s)
 while sleep 60; do
   git fetch -q origin 2>>"$LOG"
   head=$(git rev-parse origin/main)
+  if ! git show origin/main:tools/mo.sh 2>/dev/null | cmp -s - "$RUN"; then
+    log "MO: a new tools/mo.sh is on origin: restarting with it"
+    trap - INT TERM EXIT; rm -rf "$LOCK"; exec bash "$0"   # $0 is the copy; MO_RUN unset there takes the new one
+  fi
   new=$(git log --format=%s "$seen..$head" 2>/dev/null | grep -vc "^STATUS: the manager's report$")
   if [ "${new:-0}" -gt 0 ] || [ $(( $(date +%s) - last )) -ge $(( ${OC_MANAGE_MINUTES:-10} * 60 )) ]; then
     once; last=$(date +%s)
