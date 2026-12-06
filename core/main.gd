@@ -312,6 +312,10 @@ func _ready() -> void:
 			var bridge_tool: Node = load("res://tools/bridges.gd").new()
 			add_child(bridge_tool)
 			bridge_tool.run(self)
+		elif arg == "--kerbs":           # development tool: a car at a kerb, fast and slow, and what kerbs cost a square (tools/kerbs.gd; with --map=base:region), then quit
+			var kerb_tool: Node = load("res://tools/kerbs.gd").new()
+			add_child(kerb_tool)
+			kerb_tool.run(self)
 		elif arg == "--land":            # development tool: open country's fields, hedges and woods by rule, against Ada's numbers (tools/land.gd; with --map=base:region), then quit
 			var land_tool: Node = load("res://tools/land.gd").new()
 			add_child(land_tool)

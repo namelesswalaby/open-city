@@ -180,6 +180,8 @@ var _lost_shown := ""
 var _wear: Dictionary = {}        # damage taken per part (host only)
 var _wheels: Dictionary = {}      # part name -> its VehicleWheel3D
 var _steered: Array = []          # the wheels that steer
+var _kerb_turn := 0.0             # radians a kerb has turned the steered wheels by (_kerb_kick)
+var _kerb_given := 0.0            # ...of which this much is in `steering` now
 var _last_vel := Vector3.ZERO
 var stats_rammed := 0             # wooden fences this car has driven through (host; the tests read it)
 var _last_dv := 0.0
@@ -212,6 +214,9 @@ var _mod_dir := ""
 var _pick := 0                    # a number that is the same for this vehicle on every machine
 
 # --- a guest driving (see "Who moves it" above) ---
+const KERB_LEAN := 0.2            # a wheel's ground leaning more than this (the sideways part of its normal) is a kerb's face
+const KERB_KICK := 4.0            # radians a second a kerb's face turns a steered wheel by, for each unit of its lean
+const KERB_FADE := 1.5            # radians a second the turn fades by once no wheel is on a kerb
 const PULL := 0.2                 # share of a disagreement with the host put right on each of its replies
 const SNAP := 3.0                 # metres apart at which the guest's car simply jumps to where the host has it
 const LIGHT := 250.0              # props lighter than this (kg) a guest's own car drives through; the host's car shoves them
@@ -782,6 +787,31 @@ func _heading_of(w: Node3D) -> float:
 	return atan2(-w.basis.x.z, w.basis.x.x)
 
 
+## A steered wheel rolling on a kerb's leaning face (core/ways.gd, a body that says "kerbs")
+## is turned by it, towards the way the face leans, back to the road: what a kerb does to a
+## tyre's wall. The turn builds while a wheel stays on the face and fades once none is, so a
+## car that crosses a kerb fast is hardly turned, and one rolling slowly into it is turned
+## away. On top of whatever the driver steers; the host and the driving guest both do it.
+func _kerb_kick(delta: float) -> void:
+	var push := 0.0
+	for w: VehicleWheel3D in _steered:
+		if not w.is_in_contact():
+			continue
+		var on: Node = w.get_contact_body()
+		if on == null or not on.has_meta("kerbs"):
+			continue
+		var n := w.get_contact_normal()
+		var lean := n - Vector3.UP * n.dot(Vector3.UP)
+		if lean.length() > KERB_LEAN:
+			push += lean.dot(global_basis.x)           # (+x is the car's left; a steering above 0 turns left)
+	if push != 0.0:
+		_kerb_turn = clampf(_kerb_turn + push / _steered.size() * KERB_KICK * delta, -max_steer, max_steer)
+	else:
+		_kerb_turn = move_toward(_kerb_turn, 0.0, KERB_FADE * delta)
+	steering += _kerb_turn
+	_kerb_given = _kerb_turn
+
+
 ## For tests: the heading of the first steered wheel.
 func front_wheel_heading() -> float:
 	return _heading_of(_steered[0]) if not _steered.is_empty() else 0.0
@@ -1234,6 +1264,8 @@ func _physics_process(delta: float) -> void:
 		engine_force = 0.0
 		brake = brake_power * 0.25
 		steering = move_toward(steering, 0.0, delta * 2.5)
+		_kerb_turn = 0.0                  # (nobody driving: no kerb's turn is kept for the next driver)
+		_kerb_given = 0.0
 		steer_seen = roundi(steering / maxf(max_steer, 0.01) * 8.0)
 		if not fly.is_empty():            # nobody flying it: the air still holds it up, or does not
 			air_seen = Vector3.ZERO
@@ -1241,7 +1273,8 @@ func _physics_process(delta: float) -> void:
 		return
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
-	steering = move_toward(steering, in_steer * _steer_limit(), delta * 2.5)
+	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), delta * 2.5)
+	_kerb_kick(delta)
 	steer_seen = roundi(steering / maxf(max_steer, 0.01) * 8.0)
 	if not tank.is_empty():
 		_tracks(delta)
@@ -1813,7 +1846,8 @@ func _guest_step(delta: float) -> void:
 	in_brake = _want.z
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
-	steering = move_toward(steering, in_steer * _steer_limit(), delta * 2.5)
+	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), delta * 2.5)
+	_kerb_kick(delta)
 	if not bike.is_empty():
 		_balance()
 	if not tank.is_empty():

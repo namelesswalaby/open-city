@@ -3,6 +3,7 @@ extends Node
 ## 30), driven by mods/base/scripts/ambient.gd.
 ##     -- --host --bridges --map=base:region          (no window; about three minutes)
 ##     ... --bridges-only=east_bridge                  one bridge
+##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
 ##     ... --bridges-no-deck                           every deck's solid body taken away as
 ##                                                     its square is built: it must FAIL
 ## For each bridge a traffic car is put on the road before its deck, given the bridge's
@@ -19,7 +20,7 @@ extends Node
 ## deck at speed, on their own road's height, and none stands still near it.
 ## One verdict for each bridge. Ends with BRIDGES: PASS or BRIDGES: FAIL.
 
-const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge"]     # Windows 21 over the two motorways; Windows 30 over the main river
+const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge", "west_bridge", "north_west_bridge"]     # Windows 21 over the two motorways; Windows 30 and Windows 32 (the two to the west) over the main river
 const FOLLOW_LIMIT := 150.0      # seconds the car may take from being put down to leaving the deck
 const LOW := 1.5                 # metres below a deck's top that count as falling through
 const HIGH := 2.0                # metres above it that count as thrown
@@ -56,6 +57,8 @@ func run(m: Node) -> void:
 		get_tree().quit(1)
 		return
 	no_deck = OS.get_cmdline_user_args().has("--bridges-no-deck")
+	if OS.get_cmdline_user_args().has("--bridges-no-kerbs"):
+		city.ways.kerb_solid = false      # (kerbs built with no shapes from here on: to tell whether a kerb stops the car)
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:pedestrians", 0)
 	Rules.set_value("base:traffic", 0)
@@ -198,6 +201,9 @@ func _bridge(way: Dictionary) -> void:
 			got["below"] += 1
 			if got["below_what"] == "":
 				got["below_what"] = "%.1f m under the land at %s, %.0f s after (off the deck's route)" % [city.height(v.global_position.x, v.global_position.z) - v.global_position.y, v.global_position.round(), clock - t0]
+	if not got["off_end"] and got["lost"] == "" and is_instance_valid(car["node"]):
+		var at_end: Node3D = car["node"]
+		got["lost"] = "not lost; at the end it was at %s, going %.1f m/s, on its way from %s to %s" % [at_end.global_position.round(), at_end.linear_velocity.length(), car.get("a"), car.get("b")]
 	var want: Array = decks.map(func(i): return "%s>%s" % [keys[i], keys[i + 1]])
 	var in_order: bool = got["deck_seen"] == want
 	if crossing != null:
@@ -214,7 +220,7 @@ func _bridge(way: Dictionary) -> void:
 			_watch_under(under)
 		under["watched"] = clock - t1
 	var under_ok: bool = crossing == null or (under["passed"].size() >= 2 and under["stuck"] == 0 and under["high"] < 1.5)
-	var ok: bool = got["lost"] == "" and got["off_end"] and in_order and got["below"] == 0 and got["lane_looks"] > 0 and got["lane_worst"] < LANE_OFF and under_ok
+	var ok: bool = (got["lost"] == "" or got["lost"].begins_with("not lost")) and got["off_end"] and in_order and got["below"] == 0 and got["lane_looks"] > 0 and got["lane_worst"] < LANE_OFF and under_ok
 	_verdict(way["name"], ok, "a car put on the road from %s to %s drove %s of the deck's %d stretches (%.0f m) in order (%s)%s, %s; on the deck it was %.2f to %.2f m above its top, %d steps more than %.1f m below or %.1f m above%s; %d lane looks, at most %.3f m from its lane's middle%s; at most %.1f m/s%s. %s" % [
 		city.corner_flat(from).round(), city.corner_flat(into).round(), got["deck_seen"].size(), decks.size(), deck_len, in_order,
 		(" and off the far end %.0f s after it was put down" % got["secs"]) if got["off_end"] else " and did NOT leave the far end",

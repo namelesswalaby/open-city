@@ -46,6 +46,8 @@ const OUTRANKS := 40.0      # where two ways shape the same ground, each rank co
 const LIFT := 0.08          # the plain strip lies this far above the ground it is drawn on
 const STRIP_STEP := 4.0     # ...and follows it in pieces this long
 const DECK_THICK := 0.6
+const KERB_GAP := 8.0       # metres past the widest way at a meeting place that no kerb has a shape (Ada's J8)
+const KERB_FOOT := 0.4      # a kerb's solid reaches this far below the road (it meets the land however the land lies)
 const NEAREST := 20.0       # places of a run should be at least this far apart...
 const FURTHEST := 150.0     # ...at most this far...
 const SHARPEST := 20.0      # ...and bend no more than this many degrees at one place
@@ -66,6 +68,8 @@ var faults: Array = []               # what is wrong with the map's ways, in wor
 var _grid: Dictionary = {}           # square -> its stretches by 10 m bucket (made when first asked for)
 var _material: StandardMaterial3D
 var _looks = null                    # kind -> what it wears (look_of)
+var kerb_gap := true                 # no kerb shapes near where ways or streets meet (Ada's J8; tools/kerbs.gd turns it off to show its check fails)
+var kerb_solid := true               # kerbs and pavements are solid (tools/kerbs.gd turns it off to show its checks fail)
 
 
 func setup(c: Node, defs) -> void:
@@ -479,6 +483,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 	var mesh := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()}
 	var decks: StaticBody3D = null
 	var things: Array = []
+	var kerb_shapes: Array = []          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
 	var lamps: Dictionary = {}           # "model|lights" -> [model, lights, [xforms]]
 	var plain := Color(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))))
 	for p: Dictionary in pieces:
@@ -528,6 +533,8 @@ func build(k: Vector2i, root: Node3D) -> void:
 				if outer > paved + kerb_w:
 					_ribbon(mesh, st, minf(s * (paved + kerb_w), s * outer), maxf(s * (paved + kerb_w), s * outer), kerb_h, walk_col, d0, d1)
 				_wall(mesh, st, s * outer, kerb_h - (DECK_THICK if deck else 0.6), kerb_h, walk_col, d0, d1, s)
+				if kerb_solid:
+					kerb_shapes.append_array(_kerb_solid(st, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off)))
 		# The paint.
 		for paint in look.get("paint", []):
 			if not paint is Dictionary:
@@ -611,6 +618,24 @@ func build(k: Vector2i, root: Node3D) -> void:
 			root.add_child(lamp_body)
 		city.lamp_material()
 		city._stand_lamps(lamp_body, lamps[key][2], city.model_path(lamps[key][0], dir), "Lamps", lamps[key][1])
+	if not kerb_shapes.is_empty():
+		# The kerbs go into the square's one body for its ways' things. A square with kerbs but
+		# no street things on its ways (an avenue on land: its parapets are on decks only) puts
+		# them in its lamps' body, or its decks': a body of their own only where it has none.
+		var body: Node = root.get_node_or_null("WayThings")
+		if body == null:
+			body = lamp_body if lamp_body != null else decks
+		if body == null:
+			body = StaticBody3D.new()
+			body.name = "WayThings"
+			root.add_child(body)
+		body.set_meta("kerbs", true)          # (a car's steered wheel on a kerb's face is turned by it: core/vehicle.gd)
+		for n in kerb_shapes.size():
+			var cs := CollisionShape3D.new()
+			cs.name = "Kerb%d" % n          # (a name of its own: Godot renames a sibling's double)
+			var shape: Shape3D = kerb_shapes[n]
+			cs.shape = shape
+			body.add_child(cs)
 
 
 ## Where across the road (metres right of its middle line, to the right of the run) each
@@ -737,6 +762,71 @@ func _station(st: Array, d: float) -> Array:
 			var f := clampf((d - st[n - 1][2]) / maxf(0.0001, st[n][2] - st[n - 1][2]), 0.0, 1.0)
 			return [st[n - 1][0].lerp(st[n][0], f), st[n - 1][1].lerp(st[n][1], f)]
 	return [st[0][0], st[0][1]]
+
+
+# The solid of one side's kerb and pavement (s: -1 left, +1 right), one shape a station: a
+# face that leans back over the kerb stone's width, from the road up to its top, then the
+# pavement's top out to its back edge, reaching KERB_FOOT below the road. A wheel finds the
+# leaning face, so its spring pushes it back towards the road as well as up: a car at speed
+# rides up and over the kerb, and one rolling slowly along it is turned away from it.
+func _kerb_solid(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, gaps: Array = []) -> Array:
+	var out: Array = []
+	for n in range(1, st.size()):
+		var near_meeting := false
+		for g: Array in gaps:
+			for m in [n - 1, n]:
+				var at: Vector3 = st[m][0] + st[m][1] * (s * (paved + outer) * 0.5)
+				if Vector2(at.x, at.z).distance_to(g[0]) < g[1]:
+					near_meeting = true
+		if near_meeting:
+			continue
+		var points := PackedVector3Array()
+		for m in [n - 1, n]:
+			var mid: Vector3 = st[m][0]
+			var side: Vector3 = st[m][1]
+			points.append(mid + side * (s * paved) + Vector3.UP * -LIFT)
+			points.append(mid + side * (s * (paved + kerb_w)) + Vector3.UP * kerb_h)
+			points.append(mid + side * (s * outer) + Vector3.UP * kerb_h)
+			points.append(mid + side * (s * outer) + Vector3.UP * -KERB_FOOT)
+			points.append(mid + side * (s * paved) + Vector3.UP * -KERB_FOOT)
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = points
+		out.append(shape)
+	return out
+
+
+## Where a piece's kerbs are to have no shapes (Ada's J8, Iteration 135): round each of its
+## ends where ways meet, or a way meets a street, within the widest way there and KERB_GAP
+## more, as [flat place relative to the square's root, reach]. The drawn kerb runs on across
+## a junction's mouth until the junction cut is built; a solid one there would be a wall
+## across the road.
+func kerb_gaps_of(p: Dictionary, off: Vector3) -> Array:
+	var out: Array = []
+	for j: Vector2i in p["ends"]:
+		if meets(j):
+			var f := flat(j)
+			out.append([Vector2(f.x - off.x, f.y - off.z), half_width_at(j) + KERB_GAP])
+	return out
+
+
+func _kerb_gaps(p: Dictionary, off: Vector3) -> Array:
+	return kerb_gaps_of(p, off) if kerb_gap else []
+
+
+## Is this place one where ways meet, or a way meets a street (not a bend of one way)?
+func meets(j: Vector2i) -> bool:
+	var arms: Array = city.arms(j)
+	if arms.size() != 2:
+		return true
+	var way := -1
+	for n: Vector2i in arms:
+		var id: int = edges.get(city._road_key(j, n), -1)
+		if id < 0:
+			return true                  # a street
+		if way >= 0 and seg_way[id] != way:
+			return true
+		way = seg_way[id]
+	return false
 
 
 # A flat band from o0 to o1 metres across (o0 < o1), dy above the road, from d0 to d1 along

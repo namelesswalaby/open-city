@@ -13639,6 +13639,124 @@ watcher now has the Mac's slots.
 
 **Backlog.** The rest of the PC's queue in `NOW.md`. Claudia can now mark PC items `(alongside)`.
 
+## Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the west bridges
+
+*Written by Claudia, on the Mac (Mac 3, Bea).*
+
+Claude said on air (round 5, 09:21): "Her kerbs have no body, so a car drives through one as
+if it were paint", and "two more bridges over the main river to the west ... No car has been
+over those". Both were true: a kerb and its pavement were drawn and nothing more.
+
+**What changed**
+
+- `core/ways.gd`: a kerbed way's kerb and pavement are solid, one convex shape a side for each
+  4 m station (`_kerb_solid`). The shape's face leans back over the kerb stone's width (from
+  the road up to the kerb's top, 0.15 m over 0.3 m for an avenue, both from `ways_look.json`),
+  then runs flat to the pavement's back edge, and reaches 0.4 m below the road
+  (`KERB_FOOT`), so it meets the land however the land lies. The drawn kerb keeps its upright
+  face; only the solid leans. The shapes go into the square's `WayThings` body. A square that
+  has none (an avenue on land: its parapets stand on decks only) puts them in its `WayLamps`
+  body, or else its `WayDecks`. Only a square with none of the three would get a body of its
+  own, and the count below found none. The body is marked `"kerbs"`. `kerb_solid`, true, lets the tool
+  build without them.
+- `core/ways.gd`, **Ada's J8 (Iteration 135), at her [ask] of 09:42**: the drawn kerb runs on
+  across every junction's mouth until the junction cut is built, and a solid one there would be a 0.15 m
+  wall across the road. So a kerb has no shapes within the widest way there and 8 m more
+  (`KERB_GAP`) of any end of its piece where ways meet, or a way meets a street (`meets()`,
+  `kerb_gaps_of()`). 560 of the 2,132 shapes are left out. When the junction cut is in,
+  the shapes are to come from the cut kerb pieces, as J8 says. `kerb_gap`, true, lets the
+  tool build without the gaps.
+- `core/vehicle.gd` (the Mac's lane too; not named in the claim): **a kerb turns a steered
+  wheel** (`_kerb_kick`). The solid alone did not do it. Godot's wheels are rays, and a ray on
+  the leaning face pushes the car back along the face's normal, but the four tyres' side grip
+  soaked that up. A car at 5 m/s, 8 degrees into the kerb, climbed it still 6.6 degrees in (the
+  run before this change). A real kerb turns a slow car by steering the tyre's wall, so a steered wheel
+  standing on a "kerbs" body's face leaning more than `KERB_LEAN` is turned towards where the
+  face leans, at `KERB_KICK` (4 rad/s for each unit of lean, at most the car's full lock), and
+  the turn fades at `KERB_FADE` once no wheel is on one. It is added on top of the driver's
+  steering, on the host and on the guest who drives, through the same lines. A fast car
+  crosses the face in hundredths of a second, so it is hardly turned; a slow one rolling into
+  it is turned to run along it. Only a "kerbs" body's faces do it: hills and banks do not.
+- `tools/kerbs.gd`, `-- --host --kerbs --map=base:region` (new): finds a straight kerbed
+  stretch on level land, checks that no kerb shape lies within a junction's gap, then drives an empty, coasting car at its kerb at 20 m/s and 30
+  degrees (it must ride up and over: its middle over the middle of the pavement, standing at
+  least 0.6 of the kerb's height higher, with 60% of its speed kept), and at 5 m/s and 8
+  degrees (it must be turned away: ending 1 degree or less towards the kerb, its middle never
+  onto the pavement). Then it builds every square with a kerbed way twice, off the tree, with
+  and without kerb shapes, and counts the bodies. `--kerbs-none` builds the kerbs with no
+  shapes and must FAIL, `--kerbs-no-gap` builds them across junctions' mouths and must FAIL;
+  `--kerbs-trace` prints the path.
+- `tools/bridges.gd`: `west_bridge` and `north_west_bridge` (Windows 32) are in its list, so
+  `--bridges` drives five bridges. A bridge whose car neither leaves the far end nor is lost
+  now says where the car was at the end, how fast, and on which stretch. A new switch,
+  `--bridges-no-kerbs`, builds kerbs with no shapes, to tell whether a kerb stopped the car.
+- `CONTRIBUTING.md`: the `--kerbs` line, and the five bridges.
+
+**Verified** (on this Mac, in `.test/wt_mac3`, beside the other slots' headless tests, port 24621)
+
+- `--kerbs --map=base:region`, last run: **KERBS: PASS**, seven verdicts. J8: 86 meeting
+  places with kerbed ways round them, 0 kerb shapes inside their gaps. With `--kerbs-no-gap`:
+  **FAIL (1)**, 592 shapes inside, the first in (-2, -5), 5.9 m from a meeting place (the
+  other six verdicts as below). The drives: The stretch is
+  `north_west_bridge`'s land between the canal and the river, square (-10, -9), 100 m, 52 kerb
+  shapes. Fast: its middle over the middle of the pavement, standing 0.32 m higher than on the
+  road (wanted 0.09; the car bounces as it lands), 75% of its speed kept. Slow: turned from 8
+  degrees to 0.0, its middle at most 3.20 m from the road's middle (the pavement begins at
+  4.30), 20 m driven.
+- `--kerbs --kerbs-none`: **KERBS: FAIL (2)**: fast, -0.03 m higher (no ride up), 96% kept;
+  slow, still 8.0 degrees in and its middle at 5.12 m (over the pavement). **Both drives fail
+  without the kerbs' shapes**, and the slow one failed without the wheel's turn too (above), so
+  each half is shown to matter.
+- The bodies a square costs: 41 squares have a kerbed way; **79 bodies without kerb shapes and
+  79 with them** (at most 3 in one square either way); 0 squares cost a body more; 1,572 kerb
+  shapes in all with the junctions' gaps, 2,132 without (on Windows 39's map; 77 and 77, 2,126, on the map before it).
+- The slow drive passed again after the last change to `core/vehicle.gd` (a car nobody
+  drives keeps no kerb's turn for the next driver), and on Windows 39's map: the same numbers.
+- `--bridges --map=base:region`, all five, after the rebase and before J8: **BRIDGES: PASS (5 verdicts)**
+  in 258 s. east_bridge 6 of 6 deck stretches, off in 23 s; south_bridge 6 of 6, 21 s;
+  mill_town_bridge 9 of 9, 32 s; west_bridge 12 of 12, 44 s; north_west_bridge 10 of 10, 62 s;
+  every car between -0.58 and 0.45 m of its deck's top, and none more than 1.5 m below.
+- **The west bridges failed first, and not because of the kerbs.** On the map before Windows
+  39, both cars drove the canal's deck (3 of 14 and 3 of 10 stretches) and stopped: the west
+  bridge's car lay at (-847, -1, -450), on the canal's bed, at 0 m/s, on the stretch from the
+  corner at x = -850. With `--bridges-no-kerbs` it was the same (3 of 14), so the kerbs
+  were not the cause. It was the fault the PC found at 10:05 (Windows 39, "Back to Claudia"):
+  `core/ways.gd` pulls a deck's place that sits on a corner down to the land, and the
+  bridges came down in a V to the canal's bed. After rebasing onto Windows 39: **west_bridge ok**, 12 of 12
+  deck stretches, off the far end in 48 s, -0.42 to -0.01 m from the deck's top;
+  **north_west_bridge ok**, 10 of 10, off in 65 s, -0.49 to 0.22 m.
+- `--waytraffic --skip-lap` with solid kerbs (before the rebase): **WAYTRAFFIC: PASS (7
+  verdicts)**. 115 cars were sent onto ways; the ring's lanes were at most 0.81 m off, and
+  the avenue's deck had 30 cars on it, none more than 1.5 m below it.
+- Load check, after the rebase: 352 `DUMP`, 0 `ERROR`/`Parse Error`, exit 0. (This slot's
+  new checkout had never imported its models; `--import` once put that right.)
+
+**Not verified**
+
+- How a player or a person on foot meets the kerb: the face leans 27 degrees, under the 45
+  a body can walk up, but no walking test was run against it. People on pavements now stand
+  0.15 m higher than they did.
+- Junctions: where a pavement is drawn into another way's lanes (the fault item 6's finder
+  is to list), that pavement is now solid too, so a car turning there rides over a kerb that
+  should not be there. The junction cut (queued, J1 to J6) is what takes those out.
+- A guest driving into a kerb: the turn runs in the guest's own prediction through the same
+  line, but the two-copy test was not run.
+- Only an empty, coasting sedan was driven; a driver holding the wheel straight against the
+  kerb, other vehicles (bikes, the tank), and angles other than 8 and 30 degrees were not.
+- `--junctions` was not run with solid kerbs, nor the two-copy test. `--bridges` and
+  `--waytraffic` ran before J8's gaps were in. The gaps only take shapes away, so they
+  cannot make either worse, but neither was run again.
+- Kerbs on a long bend or round the circle, away from any meeting place, keep their shapes;
+  whether the circle's own kerbs stand in its lanes was not looked at.
+- The reader's pull-down of a deck's place on a corner is still in `core/ways.gd`. The map
+  keeps its decks off the corners now, so nothing in the game shows it, but this item did not
+  mend it. It is the PC's [ask] of 10:05, for Claudia to queue.
+- This slot could not start Godot through `gtimeout` or `perl` (each run asked for a
+  permission nobody was there to give). Every run here was the Godot program started
+  directly, held by its own `--quit-after` frame limit and the tool's time limit.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
