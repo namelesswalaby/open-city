@@ -576,7 +576,7 @@ def heartbeat(ref="origin/heartbeat/pc"):
     if "|" not in raw:
         return None
     t, subj = raw.split("|", 1)
-    return dt.datetime.fromtimestamp(int(t)).replace(second=0, microsecond=0), re.sub(r"^PC heartbeat \S+ \S+: ", "", subj)
+    return dt.datetime.fromtimestamp(int(t)).replace(second=0, microsecond=0), re.sub(r"^PC( \d+)? heartbeat \S+ \S+: ", "", subj)
 
 
 def slot_session(name):
@@ -606,13 +606,15 @@ def right_now(now_text, now, beat, running):
         who = "Mac" if name == "mac" else "Mac " + name[3:] if name.startswith("mac") else name
         if who not in seen and state.startswith("running"):
             L.append("- **%s**: %s" % (who, slot_session(name) or "idle, waiting for an item of its own in the queue"))
-    if beat:
-        t, what = beat
-        age = int((now - t).total_seconds() // 60)
-        word = "" if age <= 20 else " **(no heartbeat for %d minutes: the PC's watcher may be down)**" % age
-        L.append("- **PC heartbeat** %s: %s%s" % (t.strftime("%H:%M"), what[:150], word))
-    else:
-        L.append("- **PC heartbeat**: none seen")
+    beats = beat if isinstance(beat, list) else [("PC", beat)]
+    for who, b in beats:
+        if b:
+            t, what = b
+            age = int((now - t).total_seconds() // 60)
+            word = "" if age <= 20 else " **(no heartbeat for %d minutes: this watcher may be down)**" % age
+            L.append("- **%s heartbeat** %s: %s%s" % (who, t.strftime("%H:%M"), what[:150], word))
+        elif who == "PC":
+            L.append("- **PC heartbeat**: none seen")
     return L or ["- Nothing in hand."]
 
 
@@ -653,7 +655,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     for lim, label in (("all", "all models"), ("fable", "Fable")):
         if b[lim]["week"] >= 100 - b["reserve"]:
             walaby.append("- The plan's weekly limit (%s) is spent down to its reserve: %.1f%% used, %.0f%% kept back; it resets %s" % (label, b[lim]["week"], b["reserve"], b["reset"]))
-    L += ["## Right now", ""] + right_now(now_text, now, heartbeat(), watchers()) + [""]
+    L += ["## Right now", ""] + right_now(now_text, now, [("PC", heartbeat()), ("PC 2", heartbeat("origin/heartbeat/pc2"))], watchers()) + [""]
     for mach in ("Mac", "PC"):
         nxt = list(queue_items(now_text, mach).values())[:4]
         L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
