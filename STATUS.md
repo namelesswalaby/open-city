@@ -1,4 +1,4 @@
-Written 2026-12-06 13:40 by `tools/manage.py` from `origin/main` (3753a3f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:42 by `tools/manage.py` from `origin/main` (bf002b3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -24,26 +24,26 @@ Written 2026-12-06 13:40 by `tools/manage.py` from `origin/main` (3753a3f), the 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
 - **Real kerbs on every street in town**. Default: yes, measured behind a switch first, and turned on when the PC has judged it in a window.
-- **Roads drawn in Godot's editor**. Default: queued last, after the junctions and the streets; say if you want it sooner or not at all.
 - **Skateboarding: three things that are yours to say**. Default: all three as designed, until you have ridden it.
 - **What you don't like about the remaster**. Default: the study finds what it can in your recordings, and the list stays open.
 - **Clear air from the air**. Default: yes, made on the PC after the far view has the roads, and judged by you there.
 - **How high the launcher lobs**. Default: 15.
 - **Hands after a fight**. Default: as it is, the 3 s in `stays_up` in `mods/base/weapons/fists.json`.
 - **The city inside the ring changes two things in your layout**. Default: as designed.
-- And 45 older ones in the DEVLOG.
+- **The order of the Mac's queue**. Default: none written
+- And 44 older ones in the DEVLOG.
 
 ## Who is doing what
 
 - **Mac** · Bea · The tracker walaby reads: "for you" first, and an HTML page (walaby, 2026-12-06: "can we b · since 13:25
 - **Mac 2** · Bea · blood on the ground, and a round through a car door · since 13:20
 - **Mac 3** · Bea · why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · since 13:20
-- **Mac 4** · Bea · traffic through a six-arm corner (cars through, no stands) · since 12:48
+- **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
 - **PC** · Bea · the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · since 12:58
-- **PC 2** · Bea · the README brought up to date · since 13:37
+- **PC 2** · Bea · The README brought up to date · since 13:37
 
-**Next for the Mac:** [vera] Check Iteration 163 (2026-12-06 13: 36): the tracker walaby reads: "For y · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
+**Next for the Mac:** [vera] Check Iteration 164 (2026-12-06 13: 38): Mo's restart ran its old copy, s · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
 
 **Next for the PC:** [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s
 
@@ -54,14 +54,14 @@ Written 2026-12-06 13:40 by `tools/manage.py` from `origin/main` (3753a3f), the 
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
-- Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6),  · since 13:20
 - Mac 5 · item 38: a thing's model read on another thread the first time · since 13:35
-- PC 2 · item 24: the README brought up to date · since 13:37
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:40 · Iteration 165 (2026-12-06 13:40): traffic through a six-arm corner: lamps out of the lanes · the Mac (builder)
+- 13:39 · Windows 54 (2026-12-06 13:39): the README brought up to date · the PC (builder, nothing to test)
 - 13:39 · Iteration 164 (2026-12-06 13:38): Mo's restart ran its old copy, so the page was not commi · the Mac (builder)
 - 13:37 · Iteration 163 (2026-12-06 13:36): the tracker walaby reads: "For you" first, and a page fo · the Mac (builder)
 - 13:33 · Windows 53 (2026-12-06 13:33): the launcher as a zip in the repository, one link to send · the PC (builder)
@@ -198,20 +198,20 @@ Written 2026-12-06 13:40 by `tools/manage.py` from `origin/main` (3753a3f), the 
 
 - Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $114.30
-- Bea (opus, pc): $90.77
+- Bea (opus, mac): $125.05
+- Bea (opus, pc): $92.03
 - Dot (sonnet, mac): $0.83
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $17.90
-- In all: $254.62, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $266.63, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 26.1% used (last reading 2026-12-06 13:32); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 15.0% ($254.62); rate 0.060% a dollar, measured from 56 readings.
+- Weekly, all models: about 25.0% used (last reading 2026-12-06 13:41); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 13.7% ($266.63); rate 0.059% a dollar, measured from 57 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:32", "rate": 0.0604, "share": 11.33, "source": "measured from 56 readings", "spent": 14.97, "usd_today": 254.62, "week": 26.14}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:41", "rate": 0.0585, "share": 11.31, "source": "measured from 57 readings", "spent": 13.72, "usd_today": 266.63, "week": 25.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -225,5 +225,6 @@ Written 2026-12-06 13:40 by `tools/manage.py` from `origin/main` (3753a3f), the 
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
+- Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 
 Claudia queues each one or says why not.
