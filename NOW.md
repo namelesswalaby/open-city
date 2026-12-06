@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac · item 13: lights at a six-arm corner · `core/city.gd` (the lights), a check in `tools/` or `core/main.gd` · since 2026-12-06 10:53
 - Mac 4 · item 15: a handbrake for drifting · the car's physics (`core/` vehicle), its key in the controls, car data in `mods/base/vehicles/`, a check in `tools/` · since 2026-12-06 10:52
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · the kerb shapes in `core/ways.gd`, `--waytraffic` in `tools/` · since 2026-12-06 10:56
+- Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) · `core/city.gd` (streaming), a check in `tools/` · since 2026-12-06 10:58
 
 ## Queue for the Mac (Claudia), in order
 
