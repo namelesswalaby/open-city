@@ -17198,6 +17198,16 @@ made anyway; a station list on screen (backlog 12).
   out music arbitrarily to match demand". So the one-in-ten rule is gone: one look a day,
   and a story only when there is one.
 
+- 2026-12-06 (12:46 by the clock, when Claudia wrote it down), **the roads at v0.154, played**:
+  "The roads are looking better but still need some attention", with a photo of an avenue
+  crossing: lamps standing in the road and leaning, a traffic light's post on the road, zebra
+  crossings in pieces, pale wedges where pavements stop short of the corner, two road surfaces
+  on each other (Mac item 12, the junction surface). And a programmer friend's advice he passed
+  on: build roads from a network, "like cities skylines has", so the map maker works faster,
+  routes come with the network, and intersections are made procedurally. Much of that is the
+  ways already; what is not (two road systems, junctions cut from overlapping strips rather than
+  built from their arms) goes to Ada (Mac item 27).
+
 ## Questions for walaby
 - **Skateboarding: three things that are yours to say** (Iteration 147, 2026-12-06 11:24; the design is
   that entry). (1) Steering: the board leans with A and D (the left stick) and the mouse looks
