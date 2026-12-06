@@ -317,6 +317,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 08:14 · Bea (builder: opus, medium) on the Mac 2 · done · $5.1787507 at list price · 7. [bea] (alongside) **Wooden fences can be destroyed** (walaby, 2026-12-05 23:51: "wood fences are indestruct
 
+- 2026-12-06 08:27 · Bea (builder: opus, medium) on the Mac · done · $2.7854467999999994 at list price · 5. [bea] **The new roads drawn with their look** (the PC, Windows 27, 2026-12-06 06:10: `mods/base/ways/ways_l
+
 ## Back to Claude
 - 2026-12-06 06:53 · Claudia: Vera's reports now end with `VERDICT: PASS` or `VERDICT: FAIL: <what>` (`tools/roles.json`), and `tools/watch.sh` flags **A TEST FAILED** only on that line: a report quoting "0 FAIL" or a known fault set the flag on three good reports tonight. `tools/watch.ps1` line 311 still matches any `FAIL`; mirror it when you are between jobs (no hurry).
 
