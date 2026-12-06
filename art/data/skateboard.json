@@ -1,0 +1,154 @@
+{
+  "model": "skateboard",
+  "file": "mods/base/models/skateboard.glb",
+  "bytes": 30112,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.14,
+  "triangles": 416,
+  "size_m": [
+    0.218,
+    0.8,
+    0.137
+  ],
+  "roles": [
+    "bearing",
+    "bushing",
+    "graphic",
+    "grip",
+    "metal",
+    "paint",
+    "wheel"
+  ],
+  "notes": "Skateboard: deck 0.80 x 0.20 m, top 92 mm off the ground, wheelbase 0.36 m, 54 mm wheels. Deck, trucks (origin at the pivot) and wheels (origin on the axle) are side by side, none hanging from another (a prop is measured one level deep). Markers foot_front and foot_back are on top of the deck.",
+  "markers": [
+    {
+      "name": "foot_front",
+      "hangs_from": "deck",
+      "at_m": [
+        0,
+        -0.17,
+        0.092
+      ],
+      "turn_deg": 90
+    },
+    {
+      "name": "foot_back",
+      "hangs_from": "deck",
+      "at_m": [
+        0,
+        0.29,
+        0.097
+      ],
+      "turn_deg": 90
+    }
+  ],
+  "parts": [
+    {
+      "name": "deck",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.086
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "paint",
+        "grip",
+        "graphic"
+      ]
+    },
+    {
+      "name": "truck_f",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        -0.18,
+        0.058
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "metal",
+        "bushing"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": null,
+      "joint_m": [
+        0.088,
+        -0.18,
+        0.027
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "wheel",
+        "bearing"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": null,
+      "joint_m": [
+        -0.088,
+        -0.18,
+        0.027
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "wheel",
+        "bearing"
+      ]
+    },
+    {
+      "name": "truck_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0.18,
+        0.058
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "metal",
+        "bushing"
+      ]
+    },
+    {
+      "name": "wheel_bl",
+      "hangs_from": null,
+      "joint_m": [
+        0.088,
+        0.18,
+        0.027
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "wheel",
+        "bearing"
+      ]
+    },
+    {
+      "name": "wheel_br",
+      "hangs_from": null,
+      "joint_m": [
+        -0.088,
+        0.18,
+        0.027
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "wheel",
+        "bearing"
+      ]
+    }
+  ]
+}

@@ -30,14 +30,36 @@ import bpy
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _started = time.time()
 _materials = {}
+_markers = []
 
 
 def reset():
     """Empty scene, nothing left over from another model."""
-    global _started, _materials
+    global _started, _materials, _markers
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _started = time.time()
     _materials = {}
+    _markers = []
+
+
+def marker(name, at, parent=None, turn=0.0):
+    """A named point with no geometry (an empty): where something attaches, such as a
+    rider's foot on a skateboard. `at` is in world metres like a part's geometry; it hangs
+    from `parent` (a Part) and arrives in the game as a Node3D of that name. turn: degrees
+    about Z, for a point that has a direction (a foot standing across a board)."""
+    import math
+    obj = bpy.data.objects.new(name, None)
+    obj.empty_display_type = "ARROWS"
+    obj.empty_display_size = 0.05
+    bpy.context.scene.collection.objects.link(obj)
+    base = parent.origin if parent else (0, 0, 0)
+    obj.location = tuple(at[i] - base[i] for i in range(3))
+    obj.rotation_euler = (0.0, 0.0, math.radians(turn))
+    if parent:
+        obj.parent = parent.obj
+    _markers.append({"name": name, "hangs_from": parent.name if parent else None,
+                     "at_m": [round(c, 3) for c in at], "turn_deg": turn})
+    return obj
 
 
 def _linear(c):
@@ -347,6 +369,7 @@ def export(name, parts, mod="base", notes=""):
         "size_m": [round(hi[i] - lo[i], 3) for i in range(3)],
         "roles": sorted(_materials.keys()),
         "notes": notes,
+        "markers": list(_markers),
         "parts": [{
             "name": p.name,
             "hangs_from": p.parent.name if p.parent else None,

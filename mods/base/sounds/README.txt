@@ -44,3 +44,15 @@ crash_gain_db), and all of them play on the audio bus "Cars" (--car-volume=DB se
 the radio is on "Radio"). The placeholders peak at -6 dBFS (loops) and -1 dBFS (crashes).
 
 jet_engine.wav  a loop, two seconds: a jet held at about 80% power, heard from behind (roar, exhaust hiss, a turbine whine at 2.6 kHz). The game plays it slower at idle and faster at full power. Used by car_sounds/jet.json.
+
+The skateboard's files (made by tools/make_skateboard_sounds.py, named in ../props/skateboard.json):
+
+  skateboard_roll.ogg  A seamless loop, 2.000 s, mono: urethane wheels rolling on asphalt at
+                a steady 4.0 m/s ("roll_speed" in the data file says what yours is). A
+                rumble centred near 210 Hz, stones in the road ringing at 1-3 kHz, a faint
+                bearing whir, and a beat at the wheels' turning rate (23.5 Hz). The game
+                raises its level and pitch with speed. Every partial is a whole number of
+                cycles in the loop, so the whole file loops with no crossfade and no click.
+                Peak -6 dBFS, RMS about -17 dBFS.
+  skateboard_land.ogg  A one-shot, 0.6 s: the board landing flat after a jump (the deck's
+                slap, the wheels' thump, the trucks' tick 18 ms later). Peak -1 dBFS.

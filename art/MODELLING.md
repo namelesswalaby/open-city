@@ -67,6 +67,9 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
   a tree's crown, a post. A radius of 0 is a point. `material` can be a list, one per band,
   bottom up. `turn=` twists each ring from the last, `lean=` drifts the centre as it rises,
   `squash=` flattens it one way; together they stop a shape looking machined.
+- `oc.marker(name, (x, y, z), parent, turn=degrees)` is a named point with no geometry (an
+  empty): where something attaches, such as a rider's foot. The game gets a Node3D of that
+  name; the record lists it under "markers".
 - `oc.export(name, parts)` writes the `.glb` and the numbers. One script may build several
   models: call `oc.reset()` before each.
 - `oc.preview(name, size)` renders the two pictures. `middle=(x, y, z)` says where to
@@ -727,3 +730,36 @@ What worked:
 What to watch:
 - A prop's data file must give the model's real size (the game's test measures it): the
   trolley is 0.56 x 1.01 x 0.96, not the round numbers first written down.
+
+### skateboard (2026-12-06): a deck, two trucks, four wheels, and the rider's feet
+
+![front](data/skateboard_front.png) ![side](data/skateboard_side.png) ![top](data/skateboard_top.png)
+
+`art/skateboard.py`, 416 triangles in 7 parts: deck (origin in the middle of the deck),
+truck_f and truck_b (origin at the pivot, where the hanger meets the baseplate), and four
+wheels (origin on the axle), all side by side, none hanging from another. Deck 0.80 x 0.20 m, 12 mm thick, its top 92 mm off the ground;
+54 mm wheels, 0.36 m between the trucks; nose and tail kick up 45 mm. Its data file is
+a prop's (`mods/base/props/skateboard.json`), with the looks, feet and sounds added.
+
+What worked:
+- **The rider's feet are markers**: `oc.marker(name, at, parent, turn)` (new) makes an
+  empty that arrives in the game as a Node3D of that name, and the record lists it under
+  "markers". `foot_front` is over the front truck's bolts, `foot_back` on the start of the
+  tail, both turned 90 degrees (a rider stands across the board).
+- **The deck is eleven lofts along it**, the kick a smooth curve (rise ~ t^1.4) and the
+  ends narrowing in three steps: from the side and from above it reads as a board, not a
+  plank. The top is "grip", the rest "paint"; a "graphic" band down the underside is the
+  same wood colour in the plain look, so as a plain prop (which tints only "paint") it
+  shows nothing.
+- **Three looks are colour sets for the roles** (plain wood, painted red with a yellow
+  band and wheels, night blue with cyan). `python tools/check_skateboard.py pictures`
+  renders each to `.test/skateboard/`.
+
+What to watch:
+- **A prop's parts must not hang from parts that are moved.** The game measures a prop's
+  model one level deep (each mesh by its place in its parent, `core/prop.gd` `_bounds`):
+  with the wheels hung from the trucks and the trucks from the deck, the game's own check
+  ("rooms are furnished") found it standing 0.07 m off its zero and 0.21 m tall, not
+  0.137. `tools/check_skateboard.py` now measures it the game's way too.
+- Eight-sided wheels (12 made it 512 triangles for a thing 0.8 m long). Up close they are
+  plainly octagons.

@@ -1,0 +1,32 @@
+{
+  "name": "Skateboard",
+  "shape": "box",
+  "size": [0.218, 0.137, 0.8],
+  "model": "models/skateboard.glb",
+  "color": "#b8894f",
+  "mass": 3.5,
+  "author": "namelesswalaby",
+  "about": "A prop until the game rides it. Sizes in metres, in the game's axes (x across, y up, z along; the nose is +z). The model is built by art/skateboard.py; the sounds by tools/make_skateboard_sounds.py.",
+  "deck": { "length": 0.8, "width": 0.2, "top": 0.092 },
+  "wheel_radius": 0.027,
+  "wheelbase": 0.36,
+  "trucks": ["truck_f", "truck_b"],
+  "wheels": ["wheel_fl", "wheel_fr", "wheel_bl", "wheel_br"],
+  "feet": {
+    "front": { "marker": "foot_front", "pos": [0, 0.092, 0.17] },
+    "back": { "marker": "foot_back", "pos": [0, 0.097, -0.29] },
+    "stance": "across"
+  },
+  "looks": {
+    "plain": { "paint": "#b8894f", "graphic": "#b8894f", "grip": "#1d1d1f", "wheel": "#ece5d2", "bushing": "#d8b93a" },
+    "painted": { "paint": "#b3261e", "graphic": "#f2c230", "grip": "#1d1d1f", "wheel": "#f2c230", "bushing": "#1d1d1f" },
+    "night": { "paint": "#1f2a44", "graphic": "#5fd3e6", "grip": "#121214", "wheel": "#5fd3e6", "bushing": "#e8e8e8" }
+  },
+  "sounds": {
+    "roll": "sounds/skateboard_roll.ogg",
+    "roll_speed": 4.0,
+    "roll_gain_db": -8,
+    "land": "sounds/skateboard_land.ogg",
+    "land_gain_db": -2
+  }
+}
