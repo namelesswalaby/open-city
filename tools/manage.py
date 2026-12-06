@@ -710,6 +710,11 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
 
     if write:
         new_now, moves = verifier_moves(now_text, fresh)
+        last_look = st.get("story_look")
+        looked = story_look(new_now, devlog, now, dt.datetime.strptime(last_look, NOW_FMT) if last_look else None)
+        if looked is not None:
+            new_now = looked
+            moves.append(LOOKED)       # main() keeps the time of the look only once NOW.md is written
         st["last_commit"] = head or st.get("last_commit")
         st["private_checked"] = now.strftime(NOW_FMT)
         state_save(st)
@@ -725,6 +730,44 @@ def verifier_moves(now_text, fresh):
             now_text = add_verifier(now_text, m, s, h, t)
             moves.append("queued a [vera] check of %s at the top of the %s's queue" % (s.split(":")[0], m))
     return now_text, moves
+
+
+STORY_TITLE = "Radio: a story from the day, if there is one"
+LOOKED = "queued the day's look at the DEVLOG for a radio story at the bottom of the Mac's queue"
+
+
+def story_look(now_text, devlog, now, last):
+    """The daily look at the DEVLOG for a radio story (walaby, 2026-12-06 12:24: "every 24 hours the devlog is
+    evaluated for new stories. only generate new radio if theres something interesting or funny to be said"):
+    NOW.md with one [bea] item at the bottom of the Mac's queue naming the entries since the last look, or None
+    when it is not yet 24 hours since `last` (kept in the state), or one is already queued or in hand."""
+    if not on("story"):
+        return None
+    if last and now - last < dt.timedelta(hours=24):
+        return None
+    if STORY_TITLE in section(now_text, "Queue for the Mac") or STORY_TITLE in section(now_text, "In hand"):
+        return None
+    head = re.search(r"^## Queue for the Mac.*\n", now_text, re.M)
+    if not head:
+        return None
+    since = last or now - dt.timedelta(hours=24)
+    names = [re.match(r"^[^(]*\([^)]*\)", h).group(0) for h, t, b in devlog_entries(devlog, since) if t <= now]
+    body_start = head.end()
+    nxt = re.search(r"^## ", now_text[body_start:], re.M)
+    body_end = body_start + nxt.start() if nxt else len(now_text)
+    items = list(re.finditer(r"^(\d+)\. .*\n?", now_text[body_start:body_end], re.M))
+    num = max([int(m.group(1)) for m in items] + [0]) + 1
+    line = ("%d. [bea] (alongside) **%s** (put here by the manager, `tools/manage.py`, once every 24 hours: walaby, 2026-12-06 12:24, "
+            "\"every 24 hours the devlog is evaluated for new stories. only generate new radio if theres something interesting or funny to be said\"; "
+            "CLAUDE.md, \"One radio station\"): read the DEVLOG entries since the last look (%s): %s. Only if something in them is interesting or funny, "
+            "write one story, `tools/radio_talk/stories/NNN.txt` (`tools/radio_talk/README.md` says how: one to two minutes, Claudia and Claude together, "
+            "every fact checked against the DEVLOG, walaby is \"walaby\" and nothing about him beyond the DEVLOG), make and install it with "
+            "`python3 tools/make_story.py` and `install`, and commit it with its `RADIO_STORY: PASS`. Otherwise make nothing, and end your report with "
+            "`no story today: <why>`. No quota: a day with no story is a good day.\n" % (
+                num, STORY_TITLE, since.strftime(NOW_FMT), ", ".join(names) if names else "none were written"))
+    pos = body_start + items[-1].end() if items else body_start
+    lead = "" if not items or items[-1].group(0).endswith("\n") else "\n"
+    return now_text[:pos] + lead + "\n" + line + now_text[pos:]
 
 
 def history(hours=24):
@@ -865,6 +908,22 @@ def selftest():
     check("nothing before the last run is taken for landed", landed(fg, "p2") == [])
     fg3 = FakeGit([fg.commits[0], (fg.commits[1][0], "p2", fg.commits[1][2], ["NOW.md", "DEVLOG.md", "tools/radio_talk/004_claudia.txt"])], {"p1": mac_claim, "p2": freed})
     check("a build that changed nothing testable (words, radio) gets no [vera] line", verifier_moves(freed, landed(fg3, "p1"))[1] == [])
+    # the daily look for a radio story: once every 24 hours, at the bottom of the Mac's queue, never two at once
+    sd = ("## Iteration 9 (2026-12-06 11:00): skateboards\n\nx\n\n## Windows 4 (2026-12-05 20:00): rivers\n\ny\n\n"
+          "## Iteration 8 (2026-12-05 09:00): old\n\nz\n\n## walaby's direction\n")
+    sq = q1.replace("2. [bea] **Passengers**", "2. [bea] **Passengers**\n\n3. [bea] **Fists**")
+    snow = dt.datetime(2026, 12, 6, 12, 0)
+    s1 = story_look(sq, sd, snow, None)
+    mac = queue_items(s1 or "", "Mac")
+    check("the first look goes at the bottom of the Mac's queue, numbered after the last, naming the last day's entries",
+          s1 is not None and list(mac)[-1] == 4 and STORY_TITLE in mac[4] and "Iteration 9 (2026-12-06 11:00), Windows 4 (2026-12-05 20:00)" in mac[4]
+          and "Iteration 8" not in mac[4] and "no story today: <why>" in mac[4] and queue_items(s1, "PC") == queue_items(sq, "PC")
+          and all(l in s1.splitlines() for l in sq.splitlines()))
+    check("never two in the queue at once", s1 is not None and story_look(s1, sd, snow + dt.timedelta(hours=30), snow) is None)
+    check("not again within 24 hours of the last look", story_look(sq, sd, snow + dt.timedelta(hours=23), snow) is None)
+    s2 = story_look(sq, sd, snow + dt.timedelta(hours=25), snow - dt.timedelta(hours=3))
+    check("a day later it is queued again, naming only the entries since the last look",
+          s2 is not None and "Iteration 9" in queue_items(s2, "Mac")[4] and "Windows 4" not in queue_items(s2, "Mac")[4])
     # the watch logs and the locks
     global TEST
     keep, TEST = TEST, tempfile.mkdtemp()
@@ -924,6 +983,10 @@ def main(argv):
             if old_now == Git("HEAD", hours=1).text("HEAD"):
                 open("NOW.md", "w", encoding="utf-8").write(new_now)
                 changed = True
+                if LOOKED in moves:
+                    st = state_load()
+                    st["story_look"] = dt.datetime.now().strftime(NOW_FMT)
+                    state_save(st)
                 for m in moves:
                     print("MANAGE: " + m)
         print("MANAGE: changed" if changed else "MANAGE: same")

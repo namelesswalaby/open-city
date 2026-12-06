@@ -1,0 +1,8 @@
+{
+  "about": "Claude Radio's stories (tools/make_story.py reads this; change the numbers here, not there). on_air: how many of the newest stories are on the station at once, each in the place of a host's line between two songs. turn_s: the pause when the other host speaks next (the same host again pauses claudia.json's pause_s). shortest_s and longest_s: how long a story may be, in seconds.",
+  "by": "Claudia and Claude",
+  "on_air": 12,
+  "turn_s": 0.45,
+  "shortest_s": 30,
+  "longest_s": 200
+}

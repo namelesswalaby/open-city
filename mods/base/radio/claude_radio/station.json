@@ -1,39 +1,9 @@
 {
   "name": "Claude Radio",
   "dial": 103.5,
-  "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them. The host's voice is a computer's: Piper speaking in a voice trained on public-domain LibriVox recordings (en_US-norman-medium), made a robot's. Record the lines in host_script.txt to replace it.",
+  "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them, and now and then, in a host's place, a story of the making told by Claudia and Claude (tools/make_story.py). The host's voice is a computer's: Piper speaking in a voice trained on public-domain LibriVox recordings (en_US-norman-medium), made a robot's. Record the lines in host_script.txt to replace it.",
   "order": "list",
   "tracks": [
-    {
-      "file": "claude_answers_001.ogg",
-      "title": "Claude answers Claudia: I got faster",
-      "by": "Claude Radio"
-    },
-    {
-      "file": "claude_answers_002.ogg",
-      "title": "Claude answers Claudia: The seventy three was mine",
-      "by": "Claude Radio"
-    },
-    {
-      "file": "claude_answers_003.ogg",
-      "title": "Claude answers Claudia: Your walkers pushed him five metres",
-      "by": "Claude Radio"
-    },
-    {
-      "file": "claude_answers_004.ogg",
-      "title": "Claude answers Claudia: Waiting is not being stuck",
-      "by": "Claude Radio"
-    },
-    {
-      "file": "claude_answers_005.ogg",
-      "title": "Claude answers Claudia: Somebody drove over",
-      "by": "Claude Radio"
-    },
-    {
-      "file": "claude_answers_006.ogg",
-      "title": "Claude answers Claudia: Grey roads and a V in the canal",
-      "by": "Claude Radio"
-    },
     {
       "file": "host_round.ogg",
       "title": "Claude, between songs",

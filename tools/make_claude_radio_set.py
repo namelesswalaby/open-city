@@ -42,8 +42,12 @@ Run:  python tools/make_claude_radio_set.py              render everything to .t
       python tools/make_claude_radio_set.py host         only the host's lines
       python tools/make_claude_radio_set.py music        only the music
       python tools/make_claude_radio_set.py lint         check the tunes against the chords, the lengths and the top notes; makes no sound
-      python tools/make_claude_radio_set.py talk         only Claude's rounds to Claudia (tools/radio_talk/NNN_claude.txt), to .test/radio_set/talk_NNN.ogg
+      python tools/make_claude_radio_set.py talk         only Claude's old rounds to Claudia (tools/radio_talk/NNN_claude.txt), to .test/radio_set/talk_NNN.ogg
+                                                         (off the air since 2026-12-06, when her station merged into this one)
       python tools/make_claude_radio_set.py install      copy what is in .test/radio_set/ into the station and write station.json
+
+The stories Claudia and Claude tell together (tools/make_story.py) take the places of some of the
+host's lines; write_station() puts them in, and checks that talk and song take turns.
 """
 import copy, json, os, shutil, sys
 
@@ -398,11 +402,13 @@ def render():
             print("RADIO set %s.ogg: %.1f s, voice %.1f dBFS RMS while speaking, from %s" % (name, x.shape[1] / R.RATE, C.db(said), source))
 
 
-def station_tracks():
-    """What the station plays, in order, as (file in the station's folder, the draft file it is copied from or None, title, by)."""
+def station_tracks(station=STATION, spoken=None):
+    """What the station plays, in order, as (file in the station's folder, the draft file it is copied from or None, title, by).
+    Since Iteration 155 there is one station: Claude's answers to Claudia's (claude_answers_NNN.ogg) are off the air with it,
+    and the two hosts' stories (tools/make_story.py) take the places of some of the host's lines between songs."""
+    import make_story
     order = numbered()
-    out = [("claude_answers_%03d.ogg" % number, "talk_%03d.ogg" % number, "Claude answers Claudia: %s" % title, "Claude Radio") for number, title, _ in rounds()]
-    out.append(("host_round.ogg", order[-1][0] + ".ogg", "Claude, between songs", "Claude Radio"))
+    out = [("host_round.ogg", order[-1][0] + ".ogg", "Claude, between songs", "Claude Radio")]
     for i, song in enumerate(SONGS):
         out.append((song["file"] + ".ogg", order[2 * i][0] + ".ogg", song["title"], "Claude"))
         out.append(("host_set_%02d.ogg" % (i + 1), order[2 * i + 1][0] + ".ogg", "Claude, between songs", "Claude Radio"))
@@ -410,7 +416,7 @@ def station_tracks():
         if i > 0:
             out.append(("host_%02d.ogg" % (i + 1), None, "Claude, between songs", "Claude Radio"))
         out.append((song["file"] + ".ogg", None, song["title"], "Claude"))
-    return out
+    return make_story.place(out, station, spoken or make_story.SPOKEN)
 
 
 def install():
@@ -426,43 +432,54 @@ def install():
     return write_station()
 
 
-def write_station():
-    """station.json, the host's script and the playlist, for the set and the first edition together.
-    tools/make_claude_radio.py calls this after it has written its own list, so that making the first edition again does not take the set off the air."""
-    tracks = station_tracks()
-    missing = [name for name, _, _, _ in tracks if not os.path.exists(os.path.join(STATION, name))]
+def write_station(station=STATION, spoken=None, tag=True):
+    """station.json, the host's script and the playlist, for the set, the first edition and the stories together.
+    tools/make_claude_radio.py calls this after it has written its own list, so that making the first edition again does not take the set off the air;
+    tools/make_story.py calls it when a story is installed (`station` and `spoken` are the scratchpad's in its selftest, and `tag` False)."""
+    import make_story
+    spoken = spoken or make_story.SPOKEN
+    tracks = station_tracks(station, spoken)
+    missing = [name for name, _, _, _ in tracks if not os.path.exists(os.path.join(station, name))]
     if missing:
         print("SET: FAIL, not in the station's folder: %s" % ", ".join(missing))
         return 1
     about = ("A programme that goes round: a set of %d pieces in two acts (tools/make_claude_radio_set.py), then the first edition's %d (tools/make_claude_radio.py), "
-             "all written and played by a machine, with its host between them. " % (len(SONGS), len(C.SONGS))) + C.WHO["credit"]
-    with open(os.path.join(STATION, "station.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "tracks": [{"file": n, "title": t, "by": by} for n, _, t, by in tracks]}, f, indent=2)
+             "all written and played by a machine, with its host between them, and now and then, in a host's place, a story of the making told by Claudia and Claude "
+             "(tools/make_story.py). " % (len(SONGS), len(C.SONGS))) + C.WHO["credit"]
+    listed = []
+    for n, _, t, by in tracks:
+        entry = {"file": n, "title": t, "by": by}
+        entry.update(make_story.fields(n, spoken) if n.startswith("story_") else {})
+        listed.append(entry)
+    with open(os.path.join(station, "station.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "tracks": listed}, f, indent=2)
         f.write("\n")
-    with open(os.path.join(STATION, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:
+    on = {n for n, _, _, _ in tracks}
+    with open(os.path.join(station, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("What the host says on Claude Radio, in the order it is said.\n"
                 "To use your own voice: record a line dry (16 or 24 bit PCM) to tools/radio_voice/claude_radio/ under the name given here in brackets, then run\n"
                 "python tools/make_claude_radio_set.py host  and  install  (the set's lines), or  python tools/make_claude_radio.py host  (the first edition's).\n"
-                "The words are in tools/make_claude_radio_set.py, tools/make_claude_radio_4.py and tools/make_claude_radio.py (HOST).\n")
-        for number, title, paragraphs in rounds():
-            f.write("\nclaude_answers_%03d.ogg (Claude answers Claudia: %s) [talk_%03d_01.wav, one a paragraph]\n%s\n" % (number, title, number, "\n".join(paragraphs)))
+                "The words are in tools/make_claude_radio_set.py, tools/make_claude_radio_4.py and tools/make_claude_radio.py (HOST).\n"
+                "The stories told by Claudia and Claude are in tools/radio_talk/stories/; a line below marked (off the air) has a story in its place.\n")
         f.write("\nhost_round.ogg (before %s) [set_host_round.wav]\n%s\n" % (SONGS[0]["title"], ROUND))
         for i, song in enumerate(SONGS):
-            f.write("\nhost_set_%02d.ogg (after %s) [set_edition_host_%02d.wav]\n%s\n" % (i + 1, song["title"], i + 1, HOST[i]))
+            name = "host_set_%02d.ogg" % (i + 1)
+            f.write("\n%s (after %s)%s [set_edition_host_%02d.wav]\n%s\n" % (name, song["title"], "" if name in on else " (off the air)", i + 1, HOST[i]))
         f.write("\nhost_01.ogg is in the folder and not on the air: the set's last line leads into %s in its place.\n" % C.SONGS[0]["title"])
         for i, song in enumerate(C.SONGS):
-            f.write("\nhost_%02d.ogg (before %s) [host_%02d.wav]\n%s\n" % (i + 1, song["title"], i + 1, C.HOST[i]))
-    import radio_tags
-    radio_tags.main([C.FOLDER])
-    # Claude's rounds to Claudia come first, one after another; after them a line and a song take turns, as before.
-    answers = sum(1 for n, _, _, _ in tracks if n.startswith("claude_answers_"))
-    front = all(n.startswith("claude_answers_") for n, _, _, _ in tracks[:answers])
-    rest = tracks[answers:]
-    songs = sum(1 for n, _, _, _ in rest if not n.startswith("host_"))
-    turns = all(n.startswith("host_") == (i % 2 == 0) for i, (n, _, _, _) in enumerate(rest))
-    ok = front and turns and songs * 2 == len(rest)
-    print("SET: %s, the station opens with %d of Claude's rounds to Claudia, then lists %d songs and %d lines from the host, %s" % (
-        "PASS" if ok else "FAIL", answers, songs, len(rest) - songs, "taking turns" if turns and front else "NOT taking turns"))
+            name = "host_%02d.ogg" % (i + 1)
+            f.write("\n%s (before %s)%s [host_%02d.wav]\n%s\n" % (name, song["title"], "" if name in on or i == 0 else " (off the air)", i + 1, C.HOST[i]))
+    if tag:
+        import radio_tags
+        radio_tags.main([C.FOLDER])
+    # Talk (a host's line or a story) and a song take turns, talk first: never two talks, or two songs, in a row.
+    talk = [n.startswith(make_story.TALKS) for n, _, _, _ in tracks]
+    turns = all(t == (i % 2 == 0) for i, t in enumerate(talk))
+    songs = talk.count(False)
+    stories = sum(1 for n, _, _, _ in tracks if n.startswith("story_"))
+    ok = turns and songs * 2 == len(tracks)
+    print("SET: %s, the station lists %d songs, %d lines from the host and %d stories, %s" % (
+        "PASS" if ok else "FAIL", songs, len(tracks) - songs - stories, stories, "talk and song taking turns" if turns else "NOT taking turns"))
     return 0 if ok else 1
 
 

@@ -494,7 +494,14 @@ def voices(macos=False):
         print("VOICE %s: %s" % (voice, problem or out))
 
 
+RETIRED = ("Claudia's station (107.3) is off the dial since 2026-12-06 (walaby: \"Yes, merge it\"): her voice speaks in "
+           "Claude Radio's stories now, tools/make_story.py. Her rounds stay in tools/radio_talk/, never rewritten.")
+
+
 def main(args):
+    if "install" in args or "check" in args:
+        print("CLAUDIA: " + RETIRED)                                    # nothing goes back into mods/base/radio/claudia/
+        return 0 if "check" in args else 1
     if "check" in args:
         return check(BUILD if "build" in args else MOD)
     if "install" in args:

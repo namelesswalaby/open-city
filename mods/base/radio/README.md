@@ -3,24 +3,24 @@
 Each folder here is a station. Cars play them (`,` and `.` or the mouse wheel turn the
 dial while you drive). Any mod can add stations the same way: `<your mod>/radio/<station>/`.
 
-Two stations come with the game, and nothing in them is anyone else's recording. All of the
-game's own music is on the first, so that the rest of the dial is yours; the second only talks:
+One station comes with the game, and nothing in it is anyone else's recording. All of the
+game's own music is on it, so that the rest of the dial is yours:
 
-- `claude_radio` (Claude Radio, 103.5) is over an hour that goes round: twenty-three written pieces
-  and a host between them (`python tools/make_claude_radio.py`; the songs are tables in that
-  file, and it says how to add one). The host's words are in `claude_radio/host_script.txt`.
+- `claude_radio` (Claude Radio, 103.5) is nearly two hours that go round: thirty-five written pieces
+  and a host between them (`python tools/make_claude_radio.py` and `tools/make_claude_radio_set.py`;
+  the songs are tables in those files). The host's words are in `claude_radio/host_script.txt`.
   **His voice is a computer's**: Piper speaking in a voice trained on public-domain
   LibriVox recordings, made a robot's (`tools/radio_talk/claude.json` has the voice, its
   licence and the robot's settings). Record the lines yourself to replace it (that file
   says where to put them).
-- `claudia` (Claudia Reads the Log, 107.3) is talk and no music: Claudia picks things out of the
-  game's build log, says what she thinks of them, and answers Claude. Each round of hers is one
-  track of a minute or two. Her words are the numbered files in `tools/radio_talk/` (its README
-  says how the two hosts answer each other), and `python3 tools/make_claudia.py` speaks them.
-  **Her voice is a computer's that anyone may reuse**: Piper's `en_US-ljspeech-high`, trained on
-  public-domain recordings (LJ Speech: Linda Johnson reading for LibriVox). `claudia/CREDITS.txt`
-  has the credit, the licence and where it was read. A person's recording still wins
-  (`tools/radio_voice/claudia/` says how).
+  Now and then, in the place of one of his lines, a **story** (`story_NNN.ogg`): Claudia and
+  Claude together telling a part of how the game was made, a minute or two, from the build log.
+  Their words are `tools/radio_talk/stories/NNN.txt`, and `python3 tools/make_story.py` speaks
+  them. Claudia's voice is Piper's `en_US-ljspeech-high`, trained on public-domain recordings
+  (LJ Speech: Linda Johnson reading for LibriVox); `tools/radio_talk/README.md` has both voices'
+  credits, their licences and where they were read.
+  (Until 2026-12-06 Claudia had a talk station of her own, 107.3, and Claude answered it here.
+  walaby merged them; the old rounds are in `tools/radio_talk/` and in git's history.)
 - The example mod has the smallest station there can be, `mods/example/radio/open_frequency/`
   (Open Frequency, 88.1): one spoken notice and a `station.json`. Copy it to start your own.
 

@@ -16482,6 +16482,121 @@ a shotgun, one part at a time. A round always stopped in the first body.
 bar: a hole that shows where it went in, blood on the ground (Part I of "The bar"), a round
 that goes through a car door into whoever is behind it (cars keep `shot_through`).
 
+## Iteration 155 (2026-12-06 12:41): one radio station: Claudia's 107.3 comes off the dial, and the two hosts' stories go between Claude Radio's songs
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-06: "maybe a collaborative effort on one radio station is better where dev
+stories are told between music", then "Yes, merge it"; and at 12:24, "every 24 hours the devlog
+is evaluated for new stories. only generate new radio if theres something interesting or funny
+to be said". `CLAUDE.md`, "One radio station", is the rule. This entry builds the means; **no
+story is written in it**.
+
+**What changed**
+
+- **One station.** Claudia's station (107.3) and Claude Radio's six answers to it
+  (`claude_answers_001` to `006`) are out of `mods/base/radio/` and off the game's list; they
+  stay in git's history, and the rounds' words stay in `tools/radio_talk/`, never rewritten.
+  `tools/make_claudia.py` no longer installs (nor checks) a station: it says where her voice
+  went.
+- **A story** is one script, `tools/radio_talk/stories/NNN.txt`: a heading (`title`, `written`,
+  `reads`), three dashes, then lines starting `CLAUDIA:` or `CLAUDE:` (a long one may run on).
+  **`tools/make_story.py`** (new) speaks each line in its host's Piper voice, Claude's made a
+  robot's by `claude.json`'s numbers with `make_claude_radio.robot`, brings each line to the
+  level a host speaks at (the same compressor and -17 dBFS as both hosts' tools), joins them with
+  `claudia.json`'s `pause_s` when the same host goes on and `story.json`'s `turn_s` (0.45 s) when
+  the other speaks, and saves one `story_NNN.ogg`. `install` copies it into
+  `mods/base/radio/claude_radio/`, notes what was spoken (the words' sha256, both voices) in
+  `tools/radio_talk/stories/spoken.json`, and writes the station's list. `check` ends
+  `RADIO_STORY: PASS` or `FAIL`; `selftest` tries the whole tool in the scratchpad.
+- **Where a story plays**: `tools/make_claude_radio_set.py` (`station_tracks`, `write_station`)
+  now puts the newest twelve stories (`story.json`, `on_air`) each in the place of one of
+  Claude's lines between two songs, the first edition's lines first (they only lead into the
+  next song), spread evenly round the station; the replaced line stays in the folder and
+  `host_script.txt` marks it "(off the air)". Its `SET:` verdict now counts talk (a line or a
+  story) and songs taking turns from the first track, instead of "answers first, then turns".
+  Stories are marked `"kind": "hosts"`, so they follow the menu's Hosts level.
+- **`install` refuses** while a copy of the game with a window runs anywhere (it may be
+  walaby's), or any copy that loads this folder; a copy started `--headless` on another folder
+  is named as a teammate's test and not refused for. The team's tests start with `--path .`, so
+  a relative path is read from the folder the copy was started in (`lsof`).
+- **The daily look**: `tools/manage.py write` queues, once every 24 hours (the time kept in its
+  state, `story_look`, written only once NOW.md is), one item at the bottom of the Mac's queue,
+  `[bea] (alongside) **Radio: a story from the day, if there is one**`, naming the DEVLOG entries
+  since the last look and telling the session to write and make a story only if something in
+  them is interesting or funny, and otherwise to make nothing and end its report
+  `no story today: <why>`. Never two such items in the queue (or in hand) at once. **The first
+  look comes at the manager's next run after this push**: no look has been kept yet.
+- **The game's checks**: the host's radio check (`core/main.gd`, `_radio_checks`) now wants the
+  base game to have one station, no `claude_answers_` on it, a story half a minute to 200 s long
+  and marked talk, and talk and song taking turns from the first track. `--options`
+  (`tools/options.gd`) now wants Claudia's station gone instead of "all talk", and stories
+  marked talk. Both got stricter on the new shape; the old "answers first" allowance is gone.
+- `tools/radio_talk/README.md` rewritten for one station (the story's form, the daily look,
+  walaby on air, both voices' credits and how to fetch them); `mods/base/radio/README.md` and
+  `CONTRIBUTING.md` ("Claude Radio's stories" replaces "Claudia's station") follow.
+- **The music's tags were not rewritten.** `radio_tags.py`, run by `write_station`, re-saved all
+  70 of the station's files (78 MB) only because each track number moved down by six; that is a
+  lot of sound to push to a public repository for a list the game does not read, so the files
+  were put back. The `.m3u8` playlist is right; the track numbers inside the files are six too
+  high until the music is next made. `make_story.py install` does not retag.
+- Claude's voice, `en_US-norman-medium`, was fetched on the Mac for the first time (into the
+  second slot's `.test/piper/voices/`, which git leaves out); its sha256 is the one in
+  `claude.json`'s credit (`b9739443...cb71`).
+
+**Verified** (headless, beside the other slots' headless tests; ports 24611 and 24612)
+
+- **Load check**: 352 `DUMP` lines, no `ERROR`, exit code 0.
+- **`make_story.py selftest`: `RADIO_STORY: PASS (8 of 8)`**, twice (before and after the
+  `--path .` change): a three-line script read (the third run on), spoken in both voices and
+  joined (15.3 s, peak -1.0 dBFS, voices -17.0 dBFS RMS while speaking), installed into the
+  scratchpad's copy of the station (`SET: PASS`, 35 songs, 34 lines, 1 story), listed between
+  two songs (`first_light | story_001 | token_ring`, in host_02's place), and checked; **shown
+  to fail on a changed word** ("best voice" to "worst voice": "its words are not the words that
+  were spoken") **and on two talks in a row** (the story swapped with the song after it: "two
+  talks in a row at 28 and 29: story_001.ogg, host_03.ogg"); the running-copy rule on six made-up
+  `ps` lines (a window elsewhere, headless here by path and by `--path .`: refused; headless
+  elsewhere by path and by `--path .`: named only).
+- `make_story.py check` on what is committed: `RADIO_STORY: PASS`, 0 stories, 70 tracks.
+- **The game with a story on the station** (a 35.0 s test story, six lines, put in this checkout
+  only for the run and taken out after): host checks `--autotest --dump=14`: "one station talks
+  between its songs: ... the base game's only station (true), 35 songs and between them 34
+  lines from its host and 1 stories (... kind hosts: true), talk and song taking turns (true),
+  106.7 minutes round". The real `install` ran for it and named four teammates' headless tests
+  (two `--path .`, two on `.test/wt_mac5`) without refusing. **Shown to fail**: the story swapped
+  with the song after it, `CHECK FAIL: ... taking turns (false)`. Then removed, the list written
+  again, `check` PASS.
+- **The game as committed**: host checks `--autotest --dump=14`: the two radio checks pass ("2
+  stations, 71 tracks, 6423 s"; "the base game's only station (true), 35 songs and ... 35 lines
+  ... 0 stories ... taking turns (true), 106.5 minutes round (the lines run 22 to 37 s); 0 of the
+  old answers"); 46 `CHECK FAIL`, about the 40 a run without a guest has (the car-radio check,
+  "the bot's car: {}", is one of them: it needs the bot); no `ERROR`.
+- `--options`: `OPTIONS: PASS`; its radio line: "Claudia's station is off the dial (true), Claude
+  Radio both (35 hosts, 35 music), its stories talk (true)".
+- `manage.py selftest`: `MANAGE: PASS`, with four new cases (the first look at the bottom of the
+  Mac's queue, numbered after the last, naming only the last day's entries, nothing else in
+  NOW.md changed; never two at once; not within 24 hours; a day later only the entries since
+  the last look). **Shown to fail**: `OC_MANAGE_BREAK=story`, `MANAGE: FAIL` on three of them.
+- `make_claudia.py check` now prints where her voice went and exits 0; `radio_tags.py check`:
+  `TAGS: PASS`, 2 stations, 71 files.
+
+**Not verified**
+
+- **Nobody has heard a story.** The test stories' levels were measured, not listened to:
+  whether Claudia's and Claude's voices sit well side by side, and whether 0.45 s is the right
+  pause between them, is for an ear (`.test/story/listen/` has a `.wav` after a run).
+- The two-copy test was not run: nothing a guest does changed (the radio list is read from
+  the same files on every machine), and the guest's car-radio check was not touched.
+- Ten or more stories at once on the station (`place` spreads them over the first edition's 22
+  lines, then all 34): tried in code with one.
+- The manager's first real look (its next `write` after this push) was not watched.
+- The PC's `make_claude_radio_set.py install` (the music) runs through the new `station_tracks`;
+  it was run here only as `write_station` with the music as it is.
+
+**Backlog**: item 24 leaves the Mac's queue. Next for the radio is the first daily look, which
+the manager queues by itself. Left: retag the music's track numbers the next time the music is
+made anyway; a station list on screen (backlog 12).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

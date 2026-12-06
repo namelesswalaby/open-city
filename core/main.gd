@@ -2387,29 +2387,37 @@ func _radio_checks() -> Dictionary:
 	out["ms"] = radio.stats["load_ms"]
 	# A station that talks: its host's lines are tracks like any other, one before each song.
 	# (Since the set of 2026-12-05 the station is the set and the first edition, about two hours round: the top of the range went from 90 to 150 minutes.)
-	var on_air := {"found": radio.stations.has("base:claude_radio"), "lines": 0, "songs": 0, "turns": true, "minutes": 0.0, "shortest_line": INF, "longest_line": 0.0, "answers": 0, "answers_ok": true}
+	# (Iteration 155, walaby's "Yes, merge it": one station. Claudia's 107.3 and Claude's answers to it,
+	# "claude_answers_NNN", are off the air; a story, "story_NNN", two hosts telling one part of the
+	# making, one to three minutes, takes the place of a host's line between two songs. Talk of either
+	# kind and a song take turns, so two talks never follow each other.)
+	var on_air := {"found": radio.stations.has("base:claude_radio"), "lines": 0, "songs": 0, "stories": 0, "turns": true, "minutes": 0.0,
+		"shortest_line": INF, "longest_line": 0.0, "stories_ok": true, "one_station": not radio.stations.has("base:claudia"), "answers": 0}
+	for id: String in radio.stations:
+		if id.begins_with("base:") and id != "base:claude_radio":
+			on_air["one_station"] = false
 	if on_air["found"]:
 		var listed_items: Array = radio.stations["base:claude_radio"]["tracks"]
 		var item_lengths: Array = radio._lengths["base:claude_radio"]
-		# (Since Windows 13 the station opens with Claude's rounds to Claudia, "claude_answers_NNN": a minute
-		# or two of talk each, neither a line nor a song. They come first, together; the turns are counted after them.)
-		var opening := 0
 		for i in listed_items.size():
-			if str(listed_items[i]["file"]).begins_with("claude_answers_"):
-				on_air["answers"] += 1
-				on_air["minutes"] += float(item_lengths[i]) / 60.0
-				if i != opening or float(item_lengths[i]) < 60.0 or float(item_lengths[i]) > 150.0:
-					on_air["answers_ok"] = false
-				opening += 1
-				continue
-			var spoken := str(listed_items[i]["file"]).begins_with("host_")
-			on_air["lines" if spoken else "songs"] += 1
+			var file := str(listed_items[i]["file"])
 			on_air["minutes"] += float(item_lengths[i]) / 60.0
-			if spoken != ((i - opening) % 2 == 0):
+			if file.begins_with("claude_answers_"):
+				on_air["answers"] += 1
+			var story := file.begins_with("story_")
+			var spoken := file.begins_with("host_") or story
+			if spoken != (i % 2 == 0):
 				on_air["turns"] = false
-			if spoken:
+			if story:
+				on_air["stories"] += 1
+				if float(item_lengths[i]) < 30.0 or float(item_lengths[i]) > 200.0 or str(listed_items[i].get("kind", "")) != "hosts":
+					on_air["stories_ok"] = false
+			elif spoken:
+				on_air["lines"] += 1
 				on_air["shortest_line"] = minf(on_air["shortest_line"], float(item_lengths[i]))
 				on_air["longest_line"] = maxf(on_air["longest_line"], float(item_lengths[i]))
+			else:
+				on_air["songs"] += 1
 	out["on_air"] = on_air
 	# Shuffle, tried on a made-up station of five tracks.
 	radio.stations["test:shuffle"] = {"order": "shuffle", "tracks": [{}, {}, {}, {}, {}]}
@@ -2836,10 +2844,10 @@ func _checks() -> void:
 			" ".join(["in_order", "wraps", "shuffles", "no_repeat"].map(func(k): return "%s %s" % [k, "yes" if air[k] else "NO"]))],
 		air["stations"] >= 2 and air["tracks"] >= 4 and air["unread"] == 0 and air["shortest"] > 10.0 and air["in_order"] and air["wraps"] and air["shuffles"] and air["no_repeat"])
 	var on_air: Dictionary = air["on_air"]
-	_check("a station can talk between its songs: Claude Radio opens with %d of Claude's rounds to Claudia (each one to two and a half minutes), then is %d songs and %d lines from its host, taking turns, %.1f minutes round (the lines run %.0f to %.0f s)" % [
-			on_air["answers"], on_air["songs"], on_air["lines"], on_air["minutes"], on_air["shortest_line"], on_air["longest_line"]],
-		on_air["found"] and on_air["answers_ok"] and on_air["songs"] >= 8 and on_air["lines"] == on_air["songs"] and on_air["turns"] and on_air["minutes"] > 25.0 and on_air["minutes"] < 150.0
-			and on_air["shortest_line"] > 15.0 and on_air["longest_line"] < 50.0)
+	_check("one station talks between its songs: Claude Radio is the base game's only station (%s), %d songs and between them %d lines from its host and %d stories (each half a minute to three and a third, kind hosts: %s), talk and song taking turns (%s), %.1f minutes round (the lines run %.0f to %.0f s); %d of the old answers to Claudia" % [
+			on_air["one_station"], on_air["songs"], on_air["lines"], on_air["stories"], on_air["stories_ok"], on_air["turns"], on_air["minutes"], on_air["shortest_line"], on_air["longest_line"], on_air["answers"]],
+		on_air["found"] and on_air["one_station"] and on_air["answers"] == 0 and on_air["stories_ok"] and on_air["songs"] >= 8 and on_air["lines"] + on_air["stories"] == on_air["songs"] and on_air["turns"]
+			and on_air["minutes"] > 25.0 and on_air["minutes"] < 150.0 and on_air["shortest_line"] > 15.0 and on_air["longest_line"] < 50.0)
 	var bot_radio: Dictionary = combat_test.get("bot_radio", {})
 	_check("a car's radio comes on when a player first gets in, the driver can retune it, and nobody else can (the bot's car: %s; refused %d)" % [bot_radio, radio.stats["refused"]],
 		radio.stations.has(str(bot_radio.get("left_on", ""))) and bot_radio.get("left_on", "") != bot_radio.get("own", "") and radio.stats["tunes"] >= 2 and radio.stats["refused"] >= 1)
