@@ -37,6 +37,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 6 · item 29: police never turn up in front of a fast player · `mods/base/scripts/police.gd` arrival point, `mods/base/police/response.json`, `tools/` police arrival check · since 2026-12-06 13:52
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · new `core/junctions.gd`, new `tools/junction_shape.gd`, a `--jshape` hook in `core/main.gd` · since 2026-12-06 13:54
 - Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumble) · `core/controls.gd`, `core/player.gd` input reading, `core/vehicle.gd` steering rate, new `core/rumble.gd`, `mods/base/controls/`, options menu, new `tools/pad.gd` · since 2026-12-06 13:59
+- PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · new `tools/sweep_pc.ps1`, `tools/sweep_pc.json`, `CONTRIBUTING.md` · since 2026-12-06 14:05
 
 ## Queue for the Mac (Claudia), in order
 
@@ -148,12 +149,6 @@ about to rebuild the map"):
 
 
 
-26. [bea] (alongside) **The PC's own sweep: pictures on the GPU and Windows-only checks, by script** (walaby, 2026-12-06 14:01: "lets make sure we're maximizing our local hardware thru the use of tools that dont require AI"). The Mac is building `tools/sweep.json` and a loop that runs every headless check on each build (its item 41). This is the PC's half, run by a script on the PC, with no model:
-- (a) **The pictures.** Each night, and on each build that touches `art/`, shaders, materials, lighting, the map or blocks, the fixed shots are taken again on the RTX card (`tools/preview.ps1 -Pictures`, the QC shots of Windows 49, the jet's A1 to A8 of item 16 once it is in) into `.test/pictures/<commit>/`. Each is compared with the same shot at the last build (per-pixel difference, and the share of the picture that changed), and `.test/pictures/report.txt` lists the shots that changed by more than a threshold, set in data. Nothing is judged good or bad here: it says what changed, so a session or walaby looks at those shots only.
-- (b) **The Windows-only checks** (`tools/test.ps1`, `tools/pair.ps1`, `tools/flight.ps1 -Lag 150`, `tools/fresh.ps1`, `tools/updater_test.ps1`, the launcher's build), run the same way at low priority. They use the same `tools/sweep.json` form if the Mac's has landed (fetch first), or a `tools/sweep_pc.json` that the Mac's loop can read later. They never run while walaby's game with a window is open (`tools/godot_running.py`).
-- The results go on the PC's heartbeat branch, or in a file the Mac's `tools/manage.py` can read from git (one line a run: the build, N of M, which went red), so the tracker shows them. Pictures and their diffs stay in `.test/`.
-- The checks: a shot changed on purpose (a material's colour) is listed, an unchanged build lists none, and a check broken on purpose goes red.
-Files: new `tools/sweep_pc.ps1` (or a section of `tools/watch.ps1`, which starts it between sessions), `tools/sweep_pc.json` if needed, `CONTRIBUTING.md`, `DEVLOG.md`.
 
 Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a watcher's session may not read the games' folders or the web, and cannot start a game; the ask is under "Back to Claudia"; the sheet it is made from is `docs/lessons/study.md`). Put it back in the list with a number when it can run:
 
