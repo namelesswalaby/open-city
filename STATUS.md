@@ -1,11 +1,10 @@
-Written 2026-12-06 10:50 by `tools/manage.py` from `origin/main` (1a5466b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:51 by `tools/manage.py` from `origin/main` (c0dc35f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
-- **PC**: item 13: the junction rule's map half (J7) (since 10:31)
 - **Mac 3**: item 12: ways drawn in their look's colours (since 10:48)
 - **Mac 2**: item 12: teleport into a building with no interior, and its outside wall (since 10:46)
 - **Mac 4**: item 15: a handbrake for drifting (since 10:52)
@@ -24,13 +23,13 @@ Written 2026-12-06 10:50 by `tools/manage.py` from `origin/main` (1a5466b), the 
 ## In hand
 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
-- PC · item 13: the junction rule's map half (J7) · since 10:31
 - Mac 3 · item 12: ways drawn in their look's colours · since 10:48
 - Mac 2 · item 12: teleport into a building with no interior, and its outside wa · since 10:46
 - Mac 4 · item 15: a handbrake for drifting · since 10:52
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:51 · Windows 43 (2026-12-06 10:51): the junction rule's map half (J7), and crossings in the loo · the PC (builder)
 - 10:49 · Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options · the Mac (builder)
 - 10:41 · Iteration 140 (2026-12-06 10:40): the two fists checks that failed on the PC counted frame · the Mac (builder)
 - 10:34 · Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the blast lost count · the Mac (builder) · Vera: PASS
