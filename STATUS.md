@@ -1,4 +1,4 @@
-Written 2026-12-06 15:42 by `tools/manage.py` from `origin/main` (1e05dfc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:43 by `tools/manage.py` from `origin/main` (7908c51), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 15:42 by `tools/manage.py` from `origin/main` (1e05dfc), the 
 
 ### Can you play on the PC now?
 
-- **No**: PC is running Vera on item 29, Check Windows 63 (2026-12-06 15: 36): the menus dressed like (Vera starts the game to check) (since 15:37)
+- **Maybe**: PC runs Vera on item 30, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 32, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -55,12 +55,12 @@ Written 2026-12-06 15:42 by `tools/manage.py` from `origin/main` (1e05dfc), the 
 - **Mac 4** · Bea · the kept city, step 2: the stamp and the index (`_bake_inputs`, K3, F7 on, K5; `--bake` on by ... · since 15:41
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 63 (2026-12-06 15: 36): the menus dressed like · since 15:37
-- **PC 2** · Bea · The city's story, step 1: the layout · since 15:42
+- **PC** · Vera · Check Windows 62 (2026-12-06 15: 30): a file the updater cann · since 15:43
+- **PC 2** · Bea · the city's story, step 1: the layout (`tools/make_layout.py`, `--growth` G1 G2 G3 G5 G6) · since 15:42
 
 **Next for the Mac:** [vera] Check Iteration 184 (2026-12-06 15: 38): the city's story, step 4: the Ma · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [vera] Check Windows 63 (2026-12-06 15: 36): the menus dressed like a desktop of · [vera] Check Windows 62 (2026-12-06 15: 30): a file the updater cannot write is  · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
+**Next for the PC:** [vera] Check Windows 62 (2026-12-06 15: 30): a file the updater cannot write is  · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again 
 
 **The sweep:** at Windows 59 (eb32d00), 60 of 65 passing, 30 min; also red: `ahead`, `country`, `options`, `slopes`, `twocopy`; now sweeping b0cece5.
 
@@ -77,12 +77,13 @@ Written 2026-12-06 15:42 by `tools/manage.py` from `origin/main` (1e05dfc), the 
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
 - Mac 2 · item 48: the city's story, step 2: districts read · since 15:36
 - Mac 4 · item 47: the kept city, step 2: the stamp and the index (`_bake_inputs · since 15:41
+- PC 2 · item 32: the city's story, step 1: the layout (`tools/make_layout.py`, · since 15:43
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 15:41 · Windows 64 (2026-12-06 15:40): the heartbeat says which game windows are open, and whose;  · the PC (builder, the sweep covers it)
 - 15:39 · Iteration 184 (2026-12-06 15:38): the city's story, step 4: the Mac's answers, and a way s · the Mac (builder)
-- 15:36 · Windows 63 (2026-12-06 15:36): the menus dressed like a desktop of the late nineties, a sk · the PC (builder)
+- 15:36 · Windows 63 (2026-12-06 15:36): the menus dressed like a desktop of the late nineties, a sk · the PC (builder) · Vera: PASS
 - 15:34 · Iteration 183 (2026-12-06 15:34): the skateboard's sounds are on the Foley bus · the Mac (builder)
 - 15:32 · Iteration 182 (2026-12-06 15:30): fewer solid bodies a block: the buildings nobody walks i · the Mac (builder)
 - 15:30 · Windows 62 (2026-12-06 15:30): a file the updater cannot write is named, kept, and put in  · the PC (builder)
