@@ -1,0 +1,164 @@
+extends Node
+## Development tool: the mill falls placed on the map (Windows 73).
+##     -- --host --millplace --map=base:region
+## The set at the falls (mods/base/sets/mill_falls.tscn: the dam, its falls, the pool, the
+## covered bridge, the mill and its race) stands on the Wend as the block
+## mods/base/blocks/mill_falls.tscn, which the map lists under "cells" (tools/make_region.py,
+## HAND_CELLS). This keeps that square built (an extra anchor, as a guest far away would) and
+## checks, on the pieces the city really stood there, that:
+##   - the map lists the block on its square and the city has it;
+##   - the set stands at its own height (core/blocks/stand_at.gd): its zero, the creek bed at
+##     the crest's foot, 0.3 m under the river's water, so the creek below the dam is the river;
+##   - it is turned to the flow: the set's +z lies along the river's run there;
+##   - its zero is on the river's middle line, and the dam's crest reaches past both of the
+##     river's edges;
+##   - the river is still there under it: the ground at the dam's foot and 25 m downstream
+##     lies under the water, and the water there is the river's own level (one can swim);
+##   - the wheel turns where it stands.
+## Then prints, as numbers for the DEVLOG, how the banks meet the set: the land at the crest's
+## two ends, at the mill's street and at the bridge's two approaches.
+## Ends with MILLPLACE: PASS or FAIL. --millplace-off stands the set 3 m too high and turned a
+## quarter turn off the flow, to see the checks fail.
+
+const CELL := Vector2i(-64, -67)
+const BLOCK := "base:mill_falls"
+const TAIL := 0.3                    # the creek below the dam stands this far over the set's zero
+const CREST := 2.7                   # the crest over the set's zero
+const CREST_HALF := 32.0             # the crest runs 32 m each way from the set's middle (art/mill_dam.py)
+
+var main: Node
+var failed := 0
+
+
+func run(m: Node) -> void:
+	main = m
+	var off := "--millplace-off" in OS.get_cmdline_user_args()
+	while not main.in_game:
+		await get_tree().physics_frame
+	var city = main.city
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))
+	var listed := false
+	for c in map.get("cells", []):
+		if Vector2i(int(c["at"][0]), int(c["at"][1])) == CELL and str(c["block"]) == BLOCK:
+			listed = true
+	_say(listed, "the map lists %s on square %s" % [BLOCK, CELL])
+	_say(city.cells.has(CELL) and str(city.cells[CELL]["block_id"]) == BLOCK, "the city has the block on that square")
+
+	# Keep the square built, as a far guest would.
+	city.extra_anchors = [city.origin(CELL)]
+	city.refresh(false, false)
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 60000 and not (city.is_loaded(CELL) and city.is_live(CELL)):
+		await get_tree().process_frame
+	_say(city.is_loaded(CELL) and city.is_live(CELL), "the square is built and alive (%.1f s)" % ((Time.get_ticks_msec() - began) / 1000.0))
+	var root: Node3D = city.cells[CELL].get("root") if city.cells.has(CELL) else null
+	var set_node: Node3D = root.find_child("MillFalls", true, false) as Node3D if root != null else null
+	_say(set_node != null and set_node.is_in_group("scene_pieces"), "the set is one of the square's scene pieces")
+	if set_node == null:
+		_end()
+		return
+	for i in 5:
+		await get_tree().physics_frame
+	if off:
+		set_node.global_position.y += 3.0
+		set_node.rotate_y(PI / 2.0)
+
+	var zero := set_node.global_position
+	var along := set_node.global_basis.z.normalized()
+	var across := set_node.global_basis.x.normalized()
+	_say(absf(zero.y - (-TAIL)) < 0.01, "the set's zero stands %.2f m above the sea (%.2f wanted), so the creek below the dam is at %.2f, the river's water at %.2f" % [zero.y, -TAIL, zero.y + TAIL, city.water_at(zero.x, zero.z)])
+
+	# The river's run near the set.
+	var run: Array = []
+	for r in map.get("rivers", []):
+		if str(r["name"]) == "main":
+			run = r["run"]
+	var best := INF
+	var flow := Vector2.ZERO
+	var half_width := 30.0
+	for r in map.get("rivers", []):
+		if str(r["name"]) == "main":
+			half_width = float(r["width"]) * 0.5
+	for n in run.size() - 1:
+		var a := Vector2(run[n][0], run[n][1])
+		var b := Vector2(run[n + 1][0], run[n + 1][1])
+		var p := Geometry2D.get_closest_point_to_segment(Vector2(zero.x, zero.z), a, b)
+		var d := p.distance_to(Vector2(zero.x, zero.z))
+		if d < best:
+			best = d
+			flow = (b - a).normalized()
+	var turn := rad_to_deg(acos(clampf(Vector2(along.x, along.z).normalized().dot(flow), -1.0, 1.0)))
+	_say(turn < 5.0, "the set is turned to the flow: its +z is %.1f degrees off the river's run (5 allowed)" % turn)
+	_say(best < 5.0, "its zero lies %.1f m off the river's middle line (5 allowed)" % best)
+	var ends: Array = []
+	for s in [-1.0, 1.0]:
+		var e: Vector3 = zero + across * CREST_HALF * s
+		ends.append(e)
+	var reach := minf(_off_line(run, ends[0]), _off_line(run, ends[1]))
+	_say(reach > half_width, "the crest's ends stand %.1f and %.1f m from the river's middle, past its edge at %.1f" % [_off_line(run, ends[0]), _off_line(run, ends[1]), half_width])
+
+	var foot := zero + along * 2.0
+	var below := zero + along * 25.0
+	var g_foot: float = city.height(foot.x, foot.z)
+	var g_below: float = city.height(below.x, below.z)
+	var w_below: float = city.water_at(below.x, below.z)
+	_say(g_foot < zero.y + TAIL and g_below < zero.y + TAIL and absf(w_below - (zero.y + TAIL)) < 0.05,
+		"the river runs on under it: the ground at the dam's foot %.2f, 25 m downstream %.2f, under the water at %.2f" % [g_foot, g_below, w_below])
+
+	var wheel: Node3D = null
+	for n in set_node.find_children("*", "Node3D", true, false):
+		if n.has_method("angle") and str(n.name) == "Wheel":
+			wheel = n
+	if wheel != null:
+		var a0: float = wheel.angle()
+		var b0: Basis = wheel.get_child(0).basis if wheel.get_child_count() > 0 else Basis()
+		await get_tree().create_timer(0.5).timeout
+		var b1: Basis = wheel.get_child(0).basis if wheel.get_child_count() > 0 else Basis()
+		_say(not b0.is_equal_approx(b1), "the wheel turns where it stands (from %.2f rad)" % a0)
+	else:
+		_say(false, "the wheel is in the placed set")
+
+	# The banks, as numbers.
+	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
+	var bridge: Node3D = set_node.find_child("Bridge", true, false) as Node3D
+	var words: Array = []
+	for i in 2:
+		var e: Vector3 = ends[i]
+		words.append("crest end %s: land %.2f (crest %.2f)" % ["west" if i == 0 else "east", city.height(e.x, e.z), zero.y + CREST])
+	if mill != null:
+		var street := mill.global_position + mill.global_basis.z * 12.0
+		words.append("the mill's street: %.2f, land 12 m out from its front %.2f" % [mill.global_position.y, city.height(street.x, street.z)])
+	if bridge != null:
+		for s in [-1.0, 1.0]:
+			var p: Vector3 = bridge.global_position + bridge.global_basis.x * 44.0 * s
+			words.append("bridge approach %s: deck %.2f, land %.2f" % ["-x" if s < 0 else "+x", bridge.global_position.y, city.height(p.x, p.z)])
+	print("MILLPLACE banks: ", "; ".join(words))
+	# The land across the river, through the set and through open country 300 m upstream.
+	for back in [0.0, -300.0]:
+		var line: Array = []
+		for i in range(-12, 13):
+			var p: Vector3 = zero + along * back + across * 10.0 * i
+			line.append("%.1f" % city.height(p.x, p.z))
+		print("MILLPLACE across the river %s, every 10 m from -120 to +120 along the set's x: %s" % ["at the set" if back == 0.0 else "300 m upstream", " ".join(line)])
+	print("MILLPLACE set at (%.1f, %.2f, %.1f), heading %.1f degrees" % [zero.x, zero.y, zero.z, rad_to_deg(atan2(along.x, along.z))])
+	_end()
+
+
+func _off_line(run: Array, p: Vector3) -> float:
+	var best := INF
+	for n in run.size() - 1:
+		var q := Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), Vector2(run[n][0], run[n][1]), Vector2(run[n + 1][0], run[n + 1][1]))
+		best = minf(best, q.distance_to(Vector2(p.x, p.z)))
+	return best
+
+
+func _end() -> void:
+	main.city.extra_anchors = []
+	print("MILLPLACE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit(0 if failed == 0 else 1)
+
+
+func _say(ok: bool, what: String) -> void:
+	if not ok:
+		failed += 1
+	print("MILLPLACE %s: %s" % ["ok" if ok else "FAIL", what])

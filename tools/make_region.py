@@ -105,6 +105,11 @@ HILLS = [                   # (x, z, height, width): the high ground the towns s
 LINK_CENTRE = 1.25          # ...and starts from a street's end, not the centre, only where that is this many times shorter
 LINK_ARMS = 35.0            # a town's link leaves and meets at this many degrees or more from every other arm (J7 refuses under 30)
 TOWN_BRIDGE = {"kinds": ["mill"], "bank": 80.0, "least": 300.0, "most": 3000.0, "speed": 14}
+# Blocks set by hand on squares of open country (city.gd: "cells"). The mill falls: the dam,
+# its falls, the covered bridge and the grist mill on the Wend's nearest reach to the mill town,
+# one Godot scene (mods/base/blocks/mill_falls.tscn) that stands the set at the river's own
+# height and turns it to the flow (DEVLOG, Windows 73).
+HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"}]
 STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
 CLEAR = 6.5                 # a bridge's deck is this far above the road under it (5 is the least allowed)
@@ -1520,6 +1525,7 @@ def build():
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
+        "cells": HAND_CELLS,
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
     }, {"lost": lost, "joined": said, "levees": len(levees)}
 

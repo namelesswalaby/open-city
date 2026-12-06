@@ -143,6 +143,12 @@ covered bridge, and the set that puts them together at the falls (`mods/base/set
 (`MILL: PASS`, 31 verdicts, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`, `--mill-hug`
 and `--mill-set-off` must FAIL; with a window, `--mill-shots` saves pictures of the set in
 `.test/mill_shots/`).
+Something that must stand at a height of its own, not on the land (a dam meeting a river's
+water over a bed of any depth), goes under a Node3D with `core/blocks/stand_at.gd` (its
+`height` above the sea); `mods/base/blocks/mill_falls.tscn` stands the falls set on the Wend
+that way, on the square `tools/make_region.py` lists under `HAND_CELLS`.
+`-- --host --millplace --map=base:region` checks it where the city put it (`MILLPLACE: PASS`,
+10 verdicts, under a minute; `--millplace-off` must FAIL).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.

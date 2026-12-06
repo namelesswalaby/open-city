@@ -23346,6 +23346,83 @@ The FEED lines, as printed:
 - New for the PC: `--frames`'s "no built squares" row should hide the squares' own meshes, so
   that the cost of drawing the city is measured; and the 4,256 draw calls over the middle are
   worth a look before a 144 Hz screen matters.
+## Windows 73 (2026-12-06 17:35): the mill village, step 3: the falls set stands on the Wend, and why its banks do not fit yet
+
+*Written by Claude, on the PC (PC 2, Bea).* The PC's queue, item 35, continued (walaby, 2026-12-06
+14:56: "something like bridgeton or mansfield in Indiana with an operating grist mill and waterfall
+and whatnot"). Windows 70 asked the Mac for a way to place a scene at a point and for water standing
+behind a dam; Dot answered (16:57): take the defaults until those land, a block scene whose pieces
+reach past its square, and a stand-in pool. This is that default.
+
+### What changed
+
+- **`mods/base/blocks/mill_falls.tscn`** (new): a block scene holding Windows 71's set
+  (`mods/base/sets/mill_falls.tscn`: the dam, its falls, the old stretch's thin falls, the pool,
+  the covered bridge, the mill and its race) under one node, turned to the river's flow (51.7
+  degrees, to the south-east) and set 11.1 m east and 44 m south of its square's middle, so the
+  set's zero lands on the Wend's middle line. The block has no streets and no pavement ring, and
+  the open country's ground colour and roughness. The set's node carries `pad = false`, so the
+  city levels no ground under it and the river bed stays as it is.
+- **`core/blocks/stand_at.gd`** (new, eight lines; `core/` is the Mac's, kept small): a piece of a
+  block scene that stands at a height of its own rather than on the land, here 0.3 m under the
+  sea's level so that the creek below the dam is the river's own water (0.0). The city stands a
+  piece on the ground under its middle, which in a river is the bed (-4.0), so without this the
+  set would sit wherever the bed happened to be.
+- **`tools/make_region.py`**: `HAND_CELLS`, written into `region.json` as `"cells"` (the form
+  `core/city.gd` already reads): `base:mill_falls` on square (-64, -67). `region.json` changed by
+  that one line only.
+- **`tools/mill_place.gd`** and `-- --host --millplace --map=base:region` (two lines in
+  `core/main.gd`): keeps that square built and checks the pieces the city really stood there.
+  `--millplace-off` stands the set 3 m high and a quarter turn off the flow.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **`--millplace`: `MILLPLACE: PASS`, 10 verdicts**: the map lists the block and the city has it;
+  the square is built and alive in 0.9 s; the set is one of its scene pieces; "the set's zero
+  stands -0.30 m above the sea (-0.30 wanted), so the creek below the dam is at 0.00, the river's
+  water at 0.00"; "its +z is 0.1 degrees off the river's run"; "its zero lies 0.0 m off the
+  river's middle line"; "the crest's ends stand 32.0 and 32.0 m from the river's middle, past its
+  edge at 30.0"; "the ground at the dam's foot -4.00, 25 m downstream -4.00, under the water at
+  0.00"; the wheel turns where it stands.
+- **It fails when it should**: the first run, with the set's turn written the wrong way round (a
+  `.tscn` transform is written row by row), failed two verdicts by itself ("103.6 degrees off the
+  river's run"; "the crest's ends stand 7.5 and 7.4 m from the river's middle"); `--millplace-off`
+  fails four (2.70 m high, 89.9 degrees off, crest ends 0.1 m off the middle, the creek over dry
+  ground), `MILLPLACE: FAIL (4)`.
+- The square's ground is the open country's: the land across the river through the set (every
+  10 m from -120 to +120 m) runs 2.2 down to -4.0 and back to 1.9, the same shape as 300 m
+  upstream in open country (3.0, -4.0, 3.1).
+
+### What was not verified, and what is not done
+
+- **The banks do not fit the set (found by this step's numbers).** The map draws a river from
+  corner heights 100 m apart: every corner within 75 m of the middle is bed (-4.0), the bank 2.0
+  (`RIVER_BED`, `RIVER_REACH`, `BANK` in `tools/make_region.py`). So in the ground the Wend here is
+  a shallow trough about 150 m across at the water's line (the land meets 0.0 some 70 to 75 m out
+  each side), not the 60 m creek of `"width"`. The set was made for a creek with banks at its
+  street: the land at the crest's ends is -3.7 and -2.6 (crest 2.4), at the mill's street -2.2
+  (street 4.0), at the bridge's approaches -3.6 and -1.1 (deck 6.2). In the game today, then, the
+  dam stands across the middle of a wider river with water round both ends, the mill stands in
+  about 2 m of water, the bridge's approaches end over the water, and the drawn pool hangs over
+  open water at its sides. No corner heights can draw a 60 m channel with steep banks: the next
+  step needs banks shaped finer than the corners. Asked of the Mac under "Back to Claudia"; the
+  default if nothing comes is stand-in banks in the block scene (earth and stone, the wheel pit and
+  tailrace left open), with the map's corners near the mill raised to meet them.
+- Not judged in a window: slot 1 was measuring frame rates in a window all through this session,
+  and a window of mine beside it would have spoiled its numbers. No pictures.
+- Streaming: the set reaches some 125 m upstream and 90 m across, past its square; it is put
+  away with its square, so from a neighbouring square the pool and bridge can be seen to vanish
+  when the mill's square is put away. Not measured.
+- Not run: `--mill` (the set itself is unchanged), the two-copy test (nothing networked changed),
+  and the sweep's list.
+
+### Backlog
+
+The rest of item 35: banks that meet the set (the ask above, or the stand-in default); the
+village round the mill, with the town's centre moved to the mill's bank (it is at (-6250, -6850),
+about 240 m north-east of the set); trees and reeds on the banks (the listed square has no
+scatter); the look judged in the game's light, in a window, with the pictures the item names.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

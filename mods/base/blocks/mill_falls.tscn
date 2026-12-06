@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/mill_falls.tscn" id="set"]
+
+[node name="mill_falls" type="Node3D"]
+script = ExtResource("block")
+title = "Mill Falls"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+rough = 2.5
+more = {"roads": false, "pavement_ring": false}
+
+[node name="MillFalls" type="Node3D" parent="."]
+transform = Transform3D(0.6193, 0, 0.7852, 0, 1, 0, -0.7852, 0, 0.6193, 11.1, 0, 44)
+script = ExtResource("stand_at")
+height = -0.3
+metadata/pad = false
+
+[node name="Set" parent="MillFalls" instance=ExtResource("set")]
