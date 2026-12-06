@@ -34,6 +34,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+0. [vera] **Check Iteration 159 (2026-12-06 13: 00): one road network: the advice weighed, the junction as a node, ...** (pushed 13:03, 36fc759; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 157 (2026-12-06 12: 46): skateboarding, the rest: on and off, the guest, the poses, the ...** (pushed 12:47, ee4e343; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 1. [vera] **Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107.3 comes off the dial, and the ...** (pushed 12:42, 0a9b448; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.

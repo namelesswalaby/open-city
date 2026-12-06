@@ -1,4 +1,4 @@
-Written 2026-12-06 13:02 by `tools/manage.py` from `origin/main` (cfb5165), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:04 by `tools/manage.py` from `origin/main` (36fc759), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -6,11 +6,11 @@ Written 2026-12-06 13:02 by `tools/manage.py` from `origin/main` (cfb5165), the 
 
 - **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
 - **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
-- **Mac 2**: item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker ge (since 12:48)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **PC 2**: item 14: study, read what the recordings give (the Found column) (since 12:59)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 157 (2026-12-06 12: 46): skateboarding, the rest: on and off, the guest, t (since 13:01)
+- **Mac 2**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 12:58: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58
 - **PC 2 heartbeat** 12:58: running Bea (builder: opus, medium) on item 14 ([bea] (alongside) **Study: read what the recordings give** (the PC's w) since 12:58
 
@@ -27,13 +27,13 @@ Written 2026-12-06 13:02 by `tools/manage.py` from `origin/main` (cfb5165), the 
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
-- Mac 2 · item 27: one road network, a design (the junction as a node, the squar · since 12:48
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
 - PC 2 · item 14: study, read what the recordings give (the Found column) · since 12:59
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:03 · Iteration 159 (2026-12-06 13:00): one road network: the advice weighed, the junction as a  · the Mac (builder)
 - 12:52 · Iteration 158 (2026-12-06 12:50): the loader's last of Part 1: no square dropped half buil · the Mac (builder) · Vera: PASS
 - 12:51 · Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of juncti · the PC (builder) · **Vera: FAIL**
 - 12:47 · Iteration 157 (2026-12-06 12:46): skateboarding, the rest: on and off, the guest, the pose · the Mac (builder)
@@ -157,22 +157,22 @@ Written 2026-12-06 13:02 by `tools/manage.py` from `origin/main` (cfb5165), the 
 
 ## Cost today (list price)
 
-- Ada (fable, mac): $6.50
+- Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
 - Bea (opus, mac): $97.36
 - Bea (opus, pc): $80.93
 - Dot (sonnet, mac): $0.69
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $16.64
-- In all: $219.98, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $226.43, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 26.0% used (last reading 2026-12-06 13:01); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 14.8% ($219.98); rate 0.060% a dollar, measured from 49 readings.
-- Weekly, Fable: about 9.0% used (last reading 2026-12-06 11:24); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 6.1% ($24.22); rate 0.250% a dollar, a guess (roles.json).
+- Weekly, all models: about 25.0% used (last reading 2026-12-06 13:04); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 13.8% ($226.43); rate 0.060% a dollar, measured from 50 readings.
+- Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:01", "rate": 0.0602, "share": 11.33, "source": "measured from 49 readings", "spent": 14.82, "usd_today": 219.98, "week": 26.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.0597, "share": 11.32, "source": "measured from 50 readings", "spent": 13.79, "usd_today": 226.43, "week": 25.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
