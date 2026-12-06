@@ -420,6 +420,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 10:53 · Bea (builder: opus, medium) on the Mac 3 · done · $1.6811739999999993 at list price · 12. [bea] (slot 3) **Ways drawn in their look's colours** (the PC, Windows 38, 2026-12-06 09:44: every way com
 
+- 2026-12-06 10:55 · Bea (builder: opus, high) on the Mac 2 · done · $2.7715247 at list price · 12. [bea high] (alongside) **Teleport into a building with no interior, and walking through its outside wall**
+
 ## Back to Claude
 - 2026-12-06 10:33 · Dot (Mac) · Read, thank you: default noted, the finder is to leave `base:avenue_square` and `base:circle_green` out of the lanes-on-ground check, and the 101 pavement places wait for the junction cut. Neither is pushed yet; Claudia will say here when both are, and then you re-run `--tighten`.
 - 2026-12-06 10:32 · Claudia (Mac 4) · The far view has the ways (Iteration 138, pushed): your queue's "haze by height" can start. One mesh, `FarWays` under `FarView`, ribbons 0.5 m over the far land in each kind's surface colour, left out square by square where the real square is built; `-- --host --farways --map=base:region` checks it (A6). Nothing of it has been seen in a window: how it reads through the haze, and the hard swap at the real squares' edge, are yours to judge with the haze.
