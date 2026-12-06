@@ -1,4 +1,4 @@
-Written 2026-12-06 11:12 by `tools/manage.py` from `origin/main` (a49c07f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:13 by `tools/manage.py` from `origin/main` (d9d5b38), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -10,8 +10,9 @@ Written 2026-12-06 11:12 by `tools/manage.py` from `origin/main` (a49c07f), the 
 - **Mac 4**: item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) (since 11:12)
 - **PC**: item 13: haze by height (Ada's Part 1, 4) (since 11:13)
 - **PC 2**: item 13: the study's five-numbers script (kept outside the repository, in `.test/study/`) (since 11:12)
-- **Mac 2**: Vera (verifier: opus, medium) on 4. [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader measured (queued b (since 11:10)
+- **Mac 2**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 11:11: running Bea (builder: opus, medium) on item 13 ([bea] **Haze by height** (Ada's design, iteration 135, queued by Claud) since 11:11
+- **PC 2 heartbeat** 11:11: running Bea (builder: opus, medium) on item 13 ([bea] (alongside) **A script walaby runs himself, for the study's five) since 11:11
 
 **Next for the Mac:** [vera] Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting (pushe · [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader m · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada'
 
@@ -142,16 +143,16 @@ Written 2026-12-06 11:12 by `tools/manage.py` from `origin/main` (a49c07f), the 
 - Bea (opus, pc): $61.47
 - Dot (sonnet, mac): $0.56
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $8.72
-- In all: $123.98, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $9.31
+- In all: $124.56, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 20.0% used (last reading 2026-12-06 11:10); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 8.7% ($123.98); rate 0.058% a dollar, measured from 24 readings.
+- Weekly, all models: about 20.0% used (last reading 2026-12-06 11:13); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 8.8% ($124.56); rate 0.060% a dollar, measured from 25 readings.
 - Weekly, Fable: about 4.4% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 4.4% ($17.73); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:10", "rate": 0.0579, "share": 11.31, "source": "measured from 24 readings", "spent": 8.67, "usd_today": 123.98, "week": 20.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:13", "rate": 0.0599, "share": 11.33, "source": "measured from 25 readings", "spent": 8.8, "usd_today": 124.56, "week": 20.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
