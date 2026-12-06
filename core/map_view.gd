@@ -45,11 +45,23 @@ extends Node
 ##     to_picture(x, z)    where a place in the world is on the picture, in pixels
 ## A mark that follows a node goes when the node does.
 ## Events (this machine only): waypoint_set {pos}, waypoint_cleared {reached}.
+##
+## The corner map widens with speed (walaby, 2026-12-06: "minimap should zoom out depending on
+## how fast youre going"). The settings are a data file, hud/minimap.json in a mod; a later
+## mod's file of the same name replaces an earlier one's:
+##     { "shows": 280, "zoom_from": 6.0, "zoom_full": 55.0, "widest": 900, "ease": 0.7 }
+##   shows       metres of town across the corner map at rest (the base view)
+##   zoom_from   the speed (m/s, on foot, in a car or in the air) at which it starts to widen
+##   zoom_full   the speed at which it is at its widest; between the two it grows smoothly
+##   widest      metres across it at that speed and above ("widest" = "shows": it never zooms)
+##   ease        seconds the view takes to follow (the time constant of its easing, both ways;
+##               0 = it follows at once)
+## Script mods read mini_shows (metres across it now) and may set mini_base (the base view).
 
 const Look := preload("res://core/look.gd")
 
 const MINI := 150.0            # the corner map's size on screen
-const MINI_SHOWS := 280.0      # metres of town across it
+const MINI_DEFAULTS := {"shows": 280.0, "zoom_from": 6.0, "zoom_full": 55.0, "widest": 900.0, "ease": 0.7}    # (see hud/minimap.json)
 const MINI_MARGIN := 12.0
 const PICTURE_MOST := 2048     # the picture's longest side, in pixels, at most
 const SHORE_STEP := 4.0        # where land meets water the picture is worked out in squares this big (metres)
@@ -90,12 +102,23 @@ var _middle := Vector2.ZERO    # the world x and z at the middle of the whole ma
 var _press_at = null           # where the left button went down on the whole map (Vector2), or null
 var _dragged := false
 var _font: Font
+var mini_conf: Dictionary = MINI_DEFAULTS.duplicate()
+var mini_base := 280.0         # metres of town across the corner map at rest
+var mini_shows := 280.0        # ...and just now, widened with speed
+var frozen_view := false       # (tests: the view is stepped by hand, not by _process)
 
 
 func setup(m: Node) -> void:
 	main = m
 	city = m.city
 	name = "MapView"
+	var found: Dictionary = Mods.data("hud")
+	for id in found:
+		if str(id).get_slice(":", 1) == "minimap":
+			mini_conf = MINI_DEFAULTS.duplicate()
+			mini_conf.merge(found[id], true)
+	mini_base = maxf(1.0, float(mini_conf["shows"]))
+	mini_shows = mini_base
 	style = STYLE.duplicate()
 	style.merge(city.map.get("map_view", {}), true)
 	_paint()
@@ -403,6 +426,46 @@ func _me() -> Dictionary:
 	return {"at": me.global_position, "way": Vector2(-me.global_basis.z.x, -me.global_basis.z.z).normalized(), "id": me.peer_id}
 
 
+## How fast the local player goes over the ground (their car or aircraft, if they are in one), in m/s.
+## Over the ground only: a fall or a climb does not widen the map.
+func my_speed() -> float:
+	var me: Node3D = main.local_player()
+	if me == null:
+		return 0.0
+	var v := Vector3.ZERO
+	var car = me.get("vehicle")
+	if car != null and is_instance_valid(car) and car.is_inside_tree():
+		var lv = car.get("linear_velocity")
+		if lv == null:
+			lv = car.get("velocity")
+		if lv is Vector3:
+			v = lv
+	else:
+		v = me.velocity
+	return Vector2(v.x, v.z).length()
+
+
+## Metres across the corner map that this speed asks for: the base until "zoom_from", the
+## widest from "zoom_full", and between them a smooth S (no corner where it starts or stops).
+func mini_wanted(speed: float) -> float:
+	var lo := float(mini_conf["zoom_from"])
+	var hi := maxf(lo + 0.01, float(mini_conf["zoom_full"]))
+	var widest := maxf(mini_base, float(mini_conf["widest"]))
+	return lerpf(mini_base, widest, smoothstep(lo, hi, speed))
+
+
+## The corner map's view, one frame on: it eases towards what the speed asks for, the same
+## way out as back, so it never jumps.
+func mini_step(speed: float, delta: float) -> float:
+	var target := mini_wanted(speed)
+	var ease_s := float(mini_conf["ease"])
+	if ease_s <= 0.0:
+		mini_shows = target
+	else:
+		mini_shows += (target - mini_shows) * (1.0 - exp(-delta / ease_s))
+	return mini_shows
+
+
 func _mark_at(pos: Vector3, mark: Dictionary) -> Dictionary:
 	return {"pos": pos, "color": Color(str(mark["color"])) if mark.get("color") is String else mark.get("color", Color.WHITE),
 		"shape": str(mark.get("shape", "dot")), "size": float(mark.get("size", 4.0)), "edge": bool(mark.get("edge", false))}
@@ -478,6 +541,8 @@ func _process(delta: float) -> void:
 	if main == null or not main.get("in_game"):
 		return
 	var on := allowed()
+	if not frozen_view:
+		mini_step(my_speed(), delta)
 	if waypoint != null or not route.is_empty():
 		_route_wait -= delta
 		if _route_wait <= 0.0:
@@ -529,7 +594,7 @@ func _draw_mini() -> void:
 	var cam := mini.get_viewport().get_camera_3d()
 	if cam:
 		turn = atan2(cam.global_basis.z.x, cam.global_basis.z.z)
-	var s := size.x / MINI_SHOWS
+	var s := size.x / mini_shows
 	var c := size * 0.5
 	mini.draw_set_transform(c, turn, Vector2(s, s))
 	mini.draw_texture_rect(texture, Rect2(from - at, extent), false)

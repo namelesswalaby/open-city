@@ -24450,6 +24450,58 @@ Item 60, the stopgap until the kept city keeps the buildings (item 58): the swee
   the process) did not come back in three runs: it reads as a first-use cost of the process, not a
   kind of square.
 
+## Iteration 208 (2026-12-06 18:35): the corner map zooms out with speed
+
+*Written by Claudia, on the Mac.*
+
+Item 63, from walaby's multiplayer evening (2026-12-06 18:35): "minimap should zoom out depending
+on how fast youre going".
+
+### What changed
+
+- **The corner map widens with speed** (`core/map_view.gd`): the metres of town across it, a fixed
+  280 until now (`MINI_SHOWS`), are `mini_shows`, eased every frame towards what the player's speed
+  over the ground asks for: the base until `zoom_from`, the widest from `zoom_full`, a smooth S
+  between (no corner where it starts or stops). The easing is exponential with one time constant,
+  so it goes out and comes back the same way and never jumps. The speed is the car's or aircraft's
+  when the player is in one, their own on foot; over the ground only, so a fall or a climb does not
+  widen it. Works the same on a guest (it reads this machine's own player and vehicle).
+- **In data**: `mods/base/hud/minimap.json` (new): `shows` 280 m (the base view), `zoom_from`
+  6 m/s, `zoom_full` 55 m/s, `widest` 900 m, `ease` 0.7 s. A later mod's file replaces it, as for the
+  other `hud/` files. There was no player zoom setting for the corner map to keep as the base; the
+  base is `shows`, and a script mod may set `map_view.mini_base`.
+- `tools/minimap.gd` (new), `-- --host --minimap`, `MINIMAP: PASS` or `FAIL`; in `tools/sweep.json`
+  and CONTRIBUTING's list. `core/main.gd`: the switch (two lines).
+
+### What was verified (headless, the Mac, port 24611, beside one teammate's headless test)
+
+- The load check: 352 `DUMP`, no `ERROR` or `Parse Error`.
+- `--minimap`: **PASS, 13 verdicts**. By hand at 60 frames a second: at rest 280.0 m; at 5.4 m/s
+  (below `zoom_from`) still 280.0; what a speed asks for only grows with it, its biggest step 1.25 m
+  between speeds 0.066 m/s apart; held at 65 m/s it reaches 898.4 m of 900; out and back it moves
+  one way only, at most 14.59 m a frame out and 14.55 back (allowed: what the easing gives across
+  the whole range in a frame, and never over 3% of the range); back at rest 281.6 m; speeding up
+  steadily over 4 s, 4.12 m a frame at most. For real: a sedan driven to 18.0 m/s, the speed read is
+  the car's to 0.00 m/s, the view 361 m (that speed asks for 374, still easing); out of the car and
+  standing, back to 280.0 m.
+- **The check can fail**: `--minimap-break=jump` (ease 0) FAILs both "no jumps" verdicts (620 m in
+  one frame); `--minimap-break=stuck` (the speed never told to the view) FAILs "the speed read is
+  the car's" (off by 18.03 m/s) and "the view has widened" (280 m).
+- A windowed run of `--minimap` (the corner map drawn at the new scale while driving): PASS, no
+  `ERROR`.
+
+### Not verified
+
+- How it looks and feels: a judgement for walaby's eye in play (the numbers are a first guess; all
+  five are in `hud/minimap.json`). Not flown: the aircraft read their speed the same way as cars
+  (`linear_velocity`), but no run put the player in one. Not run as a guest: nothing here is
+  networked, the guest reads its own player as the host does.
+- The rest of the checks: left to the sweep, which now includes `--minimap`.
+
+### Backlog
+
+Unchanged; item 63 is out of the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

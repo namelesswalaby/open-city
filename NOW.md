@@ -51,7 +51,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC · item 28: the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · `core/` the far sheet / far ribbon and their shaders, `tools/haze.gd`, `DEVLOG.md` · since 2026-12-06 17:51
 - Mac 4 · item 66: aim down sights (hold to aim: zoom, slower walk, tighter spread; host and guest) · `core/player.gd`, the weapon and camera code, `mods/base/` weapons and controls, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - Mac 5 · item 64: cars popping in and out of view on the highway · `core/` traffic and the guest's view of it, `mods/base/` traffic radii, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
-- Mac 2 · item 63: the minimap zooms out with speed · `core/map_view.gd`, `mods/base/hud/`, `tools/`, `DEVLOG.md` · since 2026-12-06 18:31
 - Mac 6 · item 67: bug reports from the escape menu, trollproof (a report is untrusted data) · `core/bug_report.gd`, the escape menu and net hooks in `core/`, `mods/base/ui/`, `tools/bug_reports.py`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:31
 
 ## Queue for the Mac (Claudia), in order

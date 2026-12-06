@@ -32,6 +32,7 @@
     {"name": "hurtcost", "args": ["--host", "--hurtcost"], "pass": "^HURTCOST: PASS", "alone": true},
     {"name": "options", "args": ["--host", "--options"], "pass": "^OPTIONS: PASS"},
     {"name": "hints", "args": ["--host", "--hints"], "pass": "^HINTS: PASS"},
+    {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS"},
     {"name": "arrest", "args": ["--host", "--arrest"], "pass": "^ARREST: PASS"},
     {"name": "arrive", "args": ["--host", "--arrive"], "pass": "^ARRIVE: PASS", "alone": true},
     {"name": "uplands", "args": ["--host", "--uplands"], "pass": "^UPLANDS: PASS"},
