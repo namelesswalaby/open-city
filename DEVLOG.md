@@ -10967,6 +10967,353 @@ pavement as well (0.5 + 0.3 + 3 = 3.8 m past the lanes on an avenue).
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item; the drawing is the Mac's.
 
+## Windows 28 (2026-12-06 06:26): fields, hedges and woods by rule: the form (a design; nothing built)
+
+*Written by Ada, the architect, on the PC.* The PC's item "Fields, hedges and woods by rule:
+the form". A design and no code: the map file, the generator and the game are as they were.
+What follows is the form the open country's `"scatter"` list is to take, the arithmetic
+behind it, what it makes on `region.json` (tried in a scratch script, numbers below), what
+it cannot say yet, and who builds which part.
+
+**What the city reads today** (`core/city.gd`, read for this): open country is one block
+(`"country"`), the same in every one of 41,183 open squares. Its `"scatter"` list has two
+kinds: `tree` (`count`, `area`, `gap`, `height`, `seed`, `models`, `leaves`, `clear`) and
+`thing` (street things: rocks, reeds; also `water`, `steep`, `chance`). Each square gets its
+own arrangement of the same list. So today it can say "four trees in every square" and
+nothing else: not where a wood is, not a field's colour, not a hedge, and nothing by height
+or by how near a road is.
+
+### 1. Four decisions the rest hangs on
+
+1. **What the land is comes from one function of the place, the seed and the map file, and
+   from nothing else**: not from what is built, who is near or the order squares were asked
+   in. So host and guest agree without a message, and the far sheet, the map screen and the
+   Python tools can ask about a square that is not built.
+2. **That function uses whole-number hashing and plain arithmetic only** (`+ - * /`, `floor`,
+   `sqrt`): no `sin`, no `RandomNumberGenerator`, no `Vector2` (its numbers are 32-bit). Then
+   the Mac, the PC and Python give the same answer to the last digit, and a check can
+   compare them. (Where a tree stands inside a square still comes from the square's own
+   random numbers, as today: that part only has to agree between copies of the game.)
+3. **The grain of the land is the square.** A field, a wood's floor, a meadow or a moor is
+   whole 100 m squares, and a hedge stands on the line between two squares. That is what
+   makes it cheap: the square's ground takes one colour, the far sheet already has one
+   colour a square, the map screen too, and nothing is painted. The country roads lie on
+   the squares' lines 1600 m apart, so fields square to them are what this surveyed plain
+   would have. **Trees are finer than the square**: a wood's trees follow the round shape of
+   its patch, so a wood has a round edge on a square floor.
+4. **The rule changes the ground's colour and what stands on it, never its shape.**
+   `height()` is as it was, so roads, levelling and everything the Mac has tested on this
+   map are untouched.
+
+### 2. The form
+
+Everything is in the map's `"country"` block: three new keys beside the old ones.
+
+    "country": {
+      "name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48",
+      "paint_reach": 50,
+      "seed": 5,
+      "patches": {
+        "wood":   { "seed": 1, "every": 600, "chance": 0.5,  "across": [220, 420], "lobes": 3, "edge": 30 },
+        "forest": { "seed": 2, "every": 500, "chance": 0.75, "across": [300, 500], "lobes": 3, "edge": 40 }
+      },
+      "scatter": [
+        { "kind": "land", "name": "forest", "seed": 5, "where": { "patch": "forest", "height": [40, 50] }, "colors": ["#3f5136"] },
+        { "kind": "land", "name": "wood",   "seed": 6, "where": { "patch": "wood", "height": [3, 5, 45, 55] }, "colors": ["#4d6b3c"] },
+        { "kind": "land", "name": "meadow", "seed": 7, "where": { "height": [0.3, 0.3, 5, 7] }, "colors": ["#5d7a3e", "#667f42"] },
+        { "kind": "land", "name": "field",  "seed": 3, "plot": 2, "join": 0.3, "share": 0.8,
+          "where": { "height": [5, 7, 40, 45] }, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"] },
+        { "kind": "land", "name": "moor",   "seed": 8, "where": { "height": [55, 65] }, "colors": ["#6f6e4a"] },
+
+        { "kind": "hedge", "seed": 4, "thing": "base:hedge", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
+          "gate": { "thing": "base:field_gate", "chance": 0.5 }, "holes": 0.06,
+          "where": { "ways": [2, 2], "water": [0.5, 0.5] } },
+
+        { "kind": "tree", "seed": 11, "count": 60, "area": [-50, -50, 50, 50], "gap": 4.5, "height": [7, 13],
+          "models": ["models/tree_oak.glb", "models/tree_poplar.glb", {"model": "models/tree_pine.glb", "leaves": ["#27503a", "#2f5a40"]}],
+          "where": { "patch": "wood", "height": [3, 5, 45, 55], "ways": [6, 15], "water": [0.5, 1.5] } },
+        { "kind": "tree", "seed": 12, "count": 70, "area": [-50, -50, 50, 50], "gap": 4.2, "height": [10, 15],
+          "models": [{"model": "models/tree_pine.glb", "leaves": ["#22452f", "#274c33", "#1f3f2c"]}],
+          "where": { "patch": "forest", "height": [40, 50], "ways": [8, 20] } },
+        { "kind": "tree", "seed": 13, "count": 2, "area": [-50, -50, 50, 50], "gap": 20, "height": [7, 12],
+          "lands": ["field", "rough", "meadow"], "where": { "ways": [6, 12], "water": [0.5, 1.5] } },
+        { "kind": "tree", "seed": 14, "count": 3, "area": [-50, -50, 50, 50], "gap": 14, "height": [3, 5.5],
+          "lands": ["moor"], "models": [{"model": "models/tree_pine.glb", "leaves": ["#3a5238", "#44583a"], "width": 1.3}],
+          "where": { "ways": [6, 12] } },
+        { "kind": "thing", "seed": 15, "things": ["base:rock_a", "base:rock_b", "base:rock_c"], "count": 3,
+          "area": [-50, -50, 50, 50], "gap": 6, "lands": ["moor"], "where": { "ways": [5, 10] } },
+        { "kind": "thing", "seed": 16, "things": ["base:reeds"], "count": 12, "tries": 120,
+          "area": [-50, -50, 50, 50], "gap": 2, "water": [-0.3, 0.6] }
+      ]
+    }
+
+- **`seed`** (the country's): one number that moves everything. Every entry and every patch
+  has a `seed` of its own, a whole number from 0 to 999, no two the same.
+- **A band** is how every "from here to there" is written, two numbers or four.
+  `[a, b]`: nothing below `a`, all of it from `b` up, rising evenly between. `[a, b, c, d]`:
+  the same, then all of it until `c` and nothing from `d`. `a` equal to `b` is a sharp edge.
+- **`where`** is a list of bands by name; an entry's share at a place is the least of them
+  (0 to 1). The names:
+  - `height`: the land's height there, in metres. For a `land` entry it is the mean of the
+    square's four corners in the map's `heights` (the file's numbers, no rolling); for a
+    tree, a thing or a hedge piece it is `city.height(x, z)`.
+  - `patch`: the name of one of `patches`: its value there, 0 outside and 1 well inside.
+  - `ways`: metres from the edge of the nearest way (its middle line, less half its width).
+    Decks count like roads on land.
+  - `water`: metres the ground stands above the water lying in the square (`water_of`).
+    This is up and down, not along the ground: the same meaning as the `water` key that
+    `thing` entries have today, which stays.
+  - `steep`: how far the ground falls in a metre.
+- **`lands`** on a tree, thing or hedge entry: only in squares whose land has one of these
+  names. `"rough"` is the name of a square no `land` entry took (it keeps the block's
+  `ground_color`); `"water"` of a square whose middle is under water.
+- **`paint_reach: 50`** is an old key (the moor has it): the ground colour goes to the
+  square's edge, where today the last 11 m are `verge_color`.
+
+**`kind: "land"`: what a square is.** For each open square, the `land` entries are asked
+in the order written, and the first that takes the square names it and colours it.
+
+- A square whose mean height is under `water_of(k) + 0.3` is `"water"`: no entry is asked.
+- An entry takes a square when its `where`, asked at the square's middle, is 0.5 or more,
+  and its plot is kept.
+- **`plot`** (squares a side; 1 if left out): squares are grouped into plots on a lattice
+  from square (0, 0), and every square of a plot gets the same answer and the same colour.
+  **`join`**: the chance that a group of two plots by two is one plot (a 400 m field among
+  200 m ones). **`share`**: the chance a plot is kept (1 if left out); a plot not kept falls
+  through to the next entry, so a fifth of the fields lie rough. **`colors`**: a kept plot
+  takes one of these.
+- A plot can be cut by `where`: a field's squares above 42.5 m are not field, though the
+  rest of its plot is.
+
+**`kind: "hedge"`: runs of a street thing on the lines between squares.** Each square
+answers for its west line and its north line (so no line is stood twice).
+
+- A line is hedged when the two squares beside it are not in the same plot of the same
+  land, at least one of them has a land in `lands`, neither is `"water"`, both are open
+  country (a listed block has its own street), and the line's hash is under `share`.
+- A hedged line is `cell_size / every` pieces of `thing` (20 of 5 m), end to end along the
+  line, turned along it. A piece is left out where its `where` is under 0.5 (within 2 m of
+  a way: a road across the line makes its own gap, and a country road lying on the line has
+  no hedge on it; at the water's edge), and one piece in `holes` is left out for wear.
+- **`gate`**: with this chance a hedged line has one piece replaced by this thing.
+- `base:hedge` is a new street thing and model, the PC's: bushes 5 m long, 1.5 m high, about
+  1 m through, leaves tinted, a box to bump into.
+
+**`kind: "tree"` and `"thing"` with `where` or `lands`.** The old keys mean what they
+mean. An entry with neither is planted exactly as today, so no old block changes.
+
+- With `lands`, a square of another land plants nothing of the entry (and costs nothing).
+- With `where`, **`count` is the most a square can hold, and the city makes exactly `count`
+  tries** (not six times as many): each try draws five numbers in a fixed order (x, z,
+  keep, tall, turn) whether it stands or not, and stands when `keep` is under its `where`
+  there and the old tests pass (`gap`, `clear`, what the block has stood, water). So the
+  number standing is in proportion to the share, and one try that two machines judge
+  differently (a height on the very edge of a band) moves one tree and not the rest of the
+  square.
+- A wood is then a tree entry whose `where` names a patch: about 60 a square deep inside,
+  thinning over the patch's last 30 m, none within 6 m of a way and thin to 15 m.
+
+### 3. The arithmetic (this is the definition; the game and the tools copy it)
+
+    def h32(a, b, c):                      # whole numbers in, 0 .. 2^32 - 1 out
+        x = ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) & 0xffffffff
+        x = (((x >> 16) ^ x) * 0x45d9f3b) & 0xffffffff
+        x = (((x >> 16) ^ x) * 0x45d9f3b) & 0xffffffff
+        return (x >> 16) ^ x
+    def unit(a, b, c): return h32(a, b, c) / 4294967296.0          # 0 <= unit < 1
+
+    def band(v, b):
+        if len(b) == 2: b = [b[0], b[1], 1e18, 1e18]
+        if v < b[0] or v > b[3]: return 0.0
+        up = 1.0 if b[1] <= b[0] else min(1.0, (v - b[0]) / (b[1] - b[0]))
+        down = 1.0 if b[3] <= b[2] else min(1.0, (b[3] - v) / (b[3] - b[2]))
+        return min(up, down)
+
+    # S = country seed * 1000 + the entry's or the patch's own seed; channel = S * 16 + n
+    def patch(p, S, x, z):                 # x, z in metres
+        E = p.every; best = 0.0
+        for (u, v) in the 3 x 3 lattice cells round (floor(x / E), floor(z / E)):
+            c = S * 16
+            if unit(u, v, c) >= p.chance: continue              # no patch in this cell
+            cx = (u + 0.25 + 0.5 * unit(u, v, c + 1)) * E      # its middle, in the cell's middle half
+            cz = (v + 0.25 + 0.5 * unit(u, v, c + 2)) * E
+            R = (p.across[0] + (p.across[1] - p.across[0]) * unit(u, v, c + 3)) / 2
+            for l in 0 .. p.lobes - 1:                          # lobe 0 is the patch's own circle
+                lx, lz, r = cx, cz, R
+                if l > 0:
+                    lx = cx + R * 0.6 * (2 * unit(u, v, c + 1 + 3 * l) - 1)
+                    lz = cz + R * 0.6 * (2 * unit(u, v, c + 2 + 3 * l) - 1)
+                    r = R * (0.5 + 0.3 * unit(u, v, c + 3 + 3 * l))
+                d = sqrt((x - lx)^2 + (z - lz)^2)
+                best = max(best, clamp((r - d) / p.edge, 0, 1))
+        return best
+
+    def land(i, j):                        # square (i, j); its middle is (i * 100, j * 100)
+        if mean of its four corners < water_of(i, j) + 0.3: return "water"
+        for e in the "land" entries, in order:
+            if where(e, at the middle) < 0.5: continue
+            n = e.plot or 1;  c = (seed * 1000 + e.seed) * 16
+            gu, gv = floor(i / (2 * n)), floor(j / (2 * n))
+            if unit(gu, gv, c + 1) < (e.join or 0):  plot = joined (gu, gv); keep = unit(gu, gv, c + 2); col = unit(gu, gv, c + 3)
+            else:  pu, pv = floor(i / n), floor(j / n);  plot = (pu, pv); keep = unit(pu, pv, c + 4); col = unit(pu, pv, c + 5)
+            if keep < (e.share or 1): return e.name, plot, e.colors[floor(col * len(e.colors))]
+        return "rough"
+
+    # a hedge entry's line: square (i, j), side 0 (west) or 1 (north): hedged if unit(i, j, S * 16 + side) < share
+
+`across[1]` must not be more than `every`, and `lobes` not more than 5 (a patch then never
+reaches past the nine cells looked at, and the channels stay under 16). No product here
+passes 2^59, so a 64-bit whole number never overflows. `floor(i / n)` rounds down for
+negative squares too (Python's `//`; in GDScript not `/` on two ints, which rounds to zero).
+
+**Numbers to check a copy against** (from the scratch script, country seed 5):
+
+- `h32` of (0, 0, 0), (1, 2, 3), (-1, -1, 5), (-100, 103, 80016), (12345, -6789, 7):
+  0, 2699582742, 904086015, 3550121010, 2967130361. `unit` of the same: 0.000000000,
+  0.628545587, 0.210498929, 0.826576960, 0.690838872.
+- `band(4, [3, 5])` 0.5; `band(6, [0.3, 0.3, 5, 7])` 0.5; `band(0.3, [0.3, 0.3, 5, 7])` 1;
+  `band(50, [5, 7, 40, 45])` 0; `band(5, [5, 5])` 1.
+- The `wood` patch (S = 5001) at (-8334, -4044): 0.520493; at (-7964, -3859): 0.196624; at
+  (-6891, -3322.5): 1.000000; at (0, 0): 0.
+- `land` on `region.json`: (0, 20) meadow; (-30, 5) and (-29, 5) field, plot (-15, 2), the
+  third colour; (20, -13) field, plot (10, -7), the third colour; (-66, 12) field, plot
+  (-33, 6), the first colour; (-64, 11) field, plot (-32, 5), the fourth; (-60, -60),
+  (-57, 14) and (90, 40) rough; (47, -90) and (70, -85) moor.
+- The hedge entry (channel base 80064) at square (-30, 5): west line 0.976515 (no hedge at
+  share 0.7), north line 0.116613 (hedged, if the lands differ there).
+
+### 4. What it makes on `region.json` (worked out, not seen)
+
+The rule above, run over the map's heights in a scratch Python script (not in the
+repository; the PC's builder writes the kept copy, part 6):
+
+| land | squares | of the 41,183 open ones |
+|---|---|---|
+| field | 22,620 | 54.9% (6,288 of them in 400 m fields) |
+| rough (fallow plots, the slopes from 42 to 60 m) | 7,781 | 18.9% |
+| wood | 3,604 | 8.8% |
+| meadow (the river plains, under 6 m) | 2,305 | 5.6% |
+| moor (above 60 m) | 2,029 | 4.9% |
+| forest (pine, on the hills from 45 m) | 1,958 | 4.8% |
+| water (rivers, the reservoir) | 886 | 2.2% |
+
+21,802 of 81,855 lines between open squares are hedged: 2,180 km of hedge before roads
+and the water's edge take their pieces out. A piece of farmland, 4 km by 1, one letter a square
+(`a`-`d` a 200 m field by colour, `A`-`D` a 400 m one, `w` wood, `.` rough):
+
+    ..aabbddbbBBBBbbccBwBBwwwwwdbbwwwwaaaacc
+    ..aabbddbbBBBBbbccBBBBwwwwddbbwwwwaaaacc
+    bbddaaccdd....DDDDddccBwBBAAAAAwAAaaddww
+    bbddaaccdd....DDDDddccBBBBAAAAAAAAaawwww
+    ccccddaabb....DDDDbbddBBBwwAAwwAAA..wwww
+    ccccddaabb....DDDDbwwwBBBwwwAwwAAA..awww
+    DDCCCCaabbBBBB....dwwwddcwwdcc..bbcc..wb
+    DDCCCCaabbBBBB....dwwwddccddcc..bbcc..bb
+    DwCCCCaabbBBBB......ccddaabb....bbaaaa..
+    wwwCCCaawwBBBB......ccddaabb....bbaaaa..
+
+The old rules in `region_rules` asked for 62% fields and 16% woods; this gives 55% and
+13.6% (wood and forest), by the numbers above. Every number is the map file's to change.
+
+**What it costs, by the code.** No tree and no hedge piece is a physics body of its own:
+the trees of one entry in one square share one body (as a woods block's 64 do today), and
+hedge pieces join the square's one "Street" body. So a wooded square has one or two more
+bodies than a bare one, and a hedged one none or one. Draws: one for each kind of tree an
+entry plants in a square, one for a square's hedges. Trees of the wood and forest entries, counted as tries within 800 m
+of a place (the most that can stand; gaps, roads and thin edges take some): the middle
+place of 1,791 sampled has 1,260, nine in ten have under 3,780, and the worst on the map
+(the hill forest round square (45, -91), 101 wooded squares) 7,070. At the default sight
+of 240 m those are about a tenth. What 7,000 solid trunks cost the host is not known: the
+builder measures it (part 7).
+
+### 5. What this form cannot say yet
+
+Asked of the Mac now (one `[ask]` in `NOW.md`), because none of the above exists in the
+game:
+
+1. **The reader** (`core/city.gd`): the country's `seed` and `patches`; the kinds `land`
+   and `hedge`; `where` and `lands` on tree and thing entries, with the five-draw tries;
+   and two things other code can ask: `city.land_at(k)` (name, plot, colour, from the map
+   alone, for a square that is not built) and `city.patch_at(name, x, z)`.
+2. **A square of open country with a colour of its own.** Today all open squares share one
+   block; the ground of square k is to take `land_at(k)`'s colour to its edge.
+3. **`ways` as a band**: metres from a way's edge, for any entry. (Mac 2 has "scattered
+   trees kept off the ways" in hand as this is written, asked for as the strip and a fixed
+   2 m in `_taken`; the band is the same test with the entry's own numbers.)
+4. **The far sheet and the map screen take the land's colour** (`_build_far_country` gives
+   every open square one colour already; `map_view.gd` likewise): then fields and the dark
+   of the woods are seen from the hills and on the map before anything is built.
+
+Not asked yet; each is a later round, written here so that nobody thinks the form has them:
+
+- **Metres from water along the ground** (`"shore"`): `water` is height above it, which
+  near these rivers is nearly the same thing (the land climbs 12 m in a kilometre) and by
+  the reservoir's steep rim is not. The map's `"rivers"` (middle lines and widths) are
+  still read by nothing.
+- **Metres from a listed block**: a wood can stand against a town's last street. The city's
+  own streets keep trees off the pavement, as today, and no more.
+- **A tree in a hedge's line**, and a hedge that follows a road that is not on the squares'
+  lines. A hedge along a country road is said in `ways_look.json` (`pieces`, `where:
+  "edge"`), which cannot say "only beside a field": a `lands` key there, answered by
+  `land_at`, when the Mac draws the roads' look.
+- **A hedge a car can burst through**: a street thing is fixed.
+- **Rows in a field** (paint by rule), **a rougher moor** (`rough` by land; left out so that
+  the ground's shape stays as tested), **a wood's canopy seen from far off** (the far sheet
+  will show its dark floor, not its height).
+- **A patch drawn by hand**: a wood exactly here. Today that is a listed block (`woods`,
+  `forestry`), which still works.
+
+### 6. Who builds what, in this order
+
+1. **The PC (a builder's item, for Claudia to queue): the rule kept in Python and the map
+   file ready.** `tools/make_region.py` writes the list of part 2 **under
+   `region_rules.scatter`** (which nothing reads), exactly as it will stand in `country`,
+   in place of the three old rules; `country.scatter` stays `[]`. A new
+   `tools/check_scatter.py` holds the arithmetic of part 3, checks the numbers above, the
+   form (bands of 2 or 4 rising numbers, seeds all different, every patch and land named
+   exists, `across[1] <= every`), and the shares of part 4, and ends `SCATTER: PASS`. Also
+   `base:hedge`: its model (`art/`), its street file, its picture.
+2. **The Mac: the reader**, the four asks of part 5, with a tool that prints the same
+   numbers as part 3 from the game (so the two copies are compared, not trusted).
+3. **The PC: one line in `make_region.py`** moves the list into `country` when the Mac says
+   the reader is in. **Not before**: the game as it stands would warn about the kinds it
+   does not know in every square and, ignoring `where`, plant 60 trees in every open
+   square.
+4. **The PC judges the look** in a window, and changes numbers in the file.
+
+**What changed**: `DEVLOG.md` (this entry), `art/map/README.md` (the `country` and
+`region_rules` notes point here), `NOW.md`. No code, no data, no model.
+
+**What was verified**
+
+- The form was run, in a scratch script, over the real `region.json` (41,183 open squares,
+  417 listed): the table, the hedge count, the tree counts and the picture in part 4 are
+  its output, and the check numbers in part 3 are printed by the same script.
+- The game's side was read, not run: one body for a scatter entry's trees
+  (`_plant_trees`), one for a square's street things (`_stand_street_things`), one colour a
+  square in the far sheet (`_build_far_country`), `paint_reach` in the ground's shader
+  parameters.
+
+**What was not verified**
+
+- Nothing is in the game, so nothing was seen: how fields 100 m square look from the
+  ground, whether a hard colour edge with no hedge on it reads as a field's edge or as a
+  fault, whether round woods on square floors look right at the edge. All of that is the
+  PC's to judge when it can be seen.
+- That GDScript gives the same numbers as Python: the design's whole reason for whole-number
+  hashing, and untested. A scratch GDScript copy of `h32`, `unit` and `patch` was written to
+  print the list in part 3, and not run: this session may not start Godot (the call was
+  refused; none was running). It is the first thing the Mac's tool shows.
+- The cost of the trees: 7,070 tries in the worst 800 m is worked out, not measured, and
+  no frame time was taken. `--arrive` puts a player down at woods already; it should also
+  be put down in the hill forest.
+- The scratch script counted only the middles of squares, so the hedge and tree numbers do
+  not have the pieces that roads and water take out.
+- The forest patch has no check number: the places tried were all outside one.
+
+**Backlog**: the queues in `NOW.md`. This item leaves two jobs, both said under "Back to
+Claudia": the Mac's reader (an `[ask]`), and the PC builder's item (part 6, step 1).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

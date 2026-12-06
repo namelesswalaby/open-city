@@ -35,8 +35,16 @@ rows), `roads` and `main_roads` (empty), `heights`, `waters`.
   `tools/country.gd` makes it: `{ "name": "Open country", "rough": 2.5, "ground_color":
   "#5f6e48", "verge_color": "#5f6e48", "scatter": [] }`. `rough` is how many metres the ground
   rolls from the `heights`. `scatter` stays `[]`: the city reads that key as a list of trees.
+  **The form the rules are to take is designed** (DEVLOG, "Windows 28"): `country` gains
+  `seed`, `patches` and a `scatter` list with the kinds `land` (what a square is: field,
+  wood, meadow, moor, by height and by patch, with its colour), `hedge` (runs of a street
+  thing on the lines between squares) and `tree` and `thing` entries that say `where`
+  (bands of height, patch, metres from a way, height above water) and on which `lands`. The
+  entry has the arithmetic and numbers to check a copy against. Until the game reads it,
+  that list is written under `region_rules.scatter` and `country.scatter` stays `[]`: the
+  game as it stands would plant a wood's 60 trees in every open square.
 - **`region_rules`**: nothing reads it. What the PC wants on open ground, by rule and not by
-  block, until the rules have a form:
+  block. As the file stands it still holds the three rules from before the design:
 
       { "grid": 1600, "base_height": 8.0,
         "scatter": { "seed": 5,
