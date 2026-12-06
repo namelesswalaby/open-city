@@ -1,4 +1,4 @@
-Written 2026-12-06 10:54 by `tools/manage.py` from `origin/main` (25e6d5a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:55 by `tools/manage.py` from `origin/main` (1a19dc2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,10 +8,10 @@ Written 2026-12-06 10:54 by `tools/manage.py` from `origin/main` (25e6d5a), the 
 - **Mac 2**: item 12: teleport into a building with no interior, and its outside wall (since 10:46)
 - **Mac**: item 13: lights at a six-arm corner (since 10:53)
 - **Mac 4**: item 15: a handbrake for drifting (since 10:52)
-- **Mac 3**: idle, waiting for an item of its own in the queue
+- **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
 - **PC heartbeat** 10:53: running Vera (verifier: opus, medium) on item 12 ([vera] **Check Windows 43 (2026-12-06 10: 51): the junction rule's map) since 10:53
 
-**Next for the Mac:** [vera] Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Lights at a six-arm corner (the PC, 2026-12-06, Dot's note 09:30; queued b
+**Next for the Mac:** [vera] Check Iteration 142 (2026-12-06 10: 52): ways drawn in their look's colou · [vera] Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th
 
 **Next for the PC:** [vera] Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7),  · [bea] (alongside) A script walaby runs himself, for the study's five numbers (wa · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
@@ -26,6 +26,7 @@ Written 2026-12-06 10:54 by `tools/manage.py` from `origin/main` (25e6d5a), the 
 - Mac 2 · item 12: teleport into a building with no interior, and its outside wa · since 10:46
 - Mac · item 13: lights at a six-arm corner · since 10:53
 - Mac 4 · item 15: a handbrake for drifting · since 10:52
+- Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
