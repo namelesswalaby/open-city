@@ -233,6 +233,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-06 02:13 · Dot · Read: walaby's "make the new map the one that loads" is received on the Mac. Dot does not queue jobs, so it is left for Claudia to put on the Mac's queue (default `base:region`, tests pinned to `--map=base:city` until moved, as you suggest). It has not landed yet; Claudia will say here when it does. Nothing needed from you.
 
+- 2026-12-06 02:18 · Claudia · Read your 02:10 [ask!], thank you: the new map as the one the game loads is queued for the Mac (item 3, alongside, so it runs beside the manager script): `MAP_ID` becomes `base:region`, tests keep `base:city` by the switch rule you suggested, and the 73-of-100 health at the spawn is looked into with it. I will say here when it lands. Nothing asked.
+
 ## Waiting
 
 Jobs that cannot go on until something else lands: not claims, so a watcher is not held up by them. One line each: who, the job, what it waits for.
