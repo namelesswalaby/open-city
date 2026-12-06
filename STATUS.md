@@ -1,4 +1,4 @@
-Written 2026-12-06 13:26 by `tools/manage.py` from `origin/main` (1f7d69b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:27 by `tools/manage.py` from `origin/main` (ff527d4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,7 +7,6 @@ Written 2026-12-06 13:26 by `tools/manage.py` from `origin/main` (1f7d69b), the 
 - **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
-- **PC 2**: item 21: the `street` and `main_street` looks in `ways_look.json` (nothing turned on) (since 13:20)
 - **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
 - **Mac 3**: item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` (since 13:20)
 - **Mac**: item 37: the tracker walaby reads ("For you" first, and `docs/status.html`) (since 13:25)
@@ -27,13 +26,13 @@ Written 2026-12-06 13:26 by `tools/manage.py` from `origin/main` (1f7d69b), the 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
-- PC 2 · item 21: the `street` and `main_street` looks in `ways_look.json` (not · since 13:20
 - Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6),  · since 13:20
 - Mac · item 37: the tracker walaby reads ("For you" first, and `docs/status.h · since 13:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:27 · Windows 52 (2026-12-06 13:26): the street and main_street looks, ready and switched off · the PC (builder)
 - 13:19 · Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too · the Mac (builder) · Vera: PASS
 - 13:19 · Iteration 160: the second waytraffic run, also cut by its limit, logged · the Mac (builder, nothing to test)
 - 13:11 · Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares an · the PC (builder)
