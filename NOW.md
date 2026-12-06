@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 Kept by Claudia: what has landed and wants his eye or his hands, newest first. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
+- Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
@@ -34,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · new `core/junctions.gd`, new `tools/junction_shape.gd`, a `--jshape` hook in `core/main.gd` · since 2026-12-06 13:54
-- Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumble) · `core/controls.gd`, `core/player.gd` input reading, `core/vehicle.gd` steering rate, new `core/rumble.gd`, `mods/base/controls/`, options menu, new `tools/pad.gd` · since 2026-12-06 13:59
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · new `tools/sweep.*`, `tools/manage.py` report and move, `CONTRIBUTING.md` · since 2026-12-06 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · new `tools/sweep_pc.ps1`, `tools/sweep_pc.json`, `CONTRIBUTING.md` · since 2026-12-06 14:05
 - PC · item 22 (Ada): the city grew first, the ring came after: the design, the districts' looks, the lore · `DEVLOG.md`, new `mods/base/lore/`, a page in `docs/`; no `core/`, no map file, no generator · since 2026-12-06 14:16

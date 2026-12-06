@@ -16,6 +16,19 @@ extends RefCounted
 ##   look       the right stick: turn speed in radians a second at full push, the curve
 ##              (1 straight, 2 gentle near the middle), its dead zone, and up and down
 ##   trigger    the dead zone for every action on lt or rt that names none of its own
+##     "sticks":   { "steer": { "dead_zone": 0.08, "curve": 1.5 }, "move": {...}, "pitch": {...}, "trigger": {...} }
+##   sticks     how far a stick or trigger is pushed becomes how much: nothing inside the
+##              dead zone, then from 0 to 1 along the curve (1 straight, above 1 finer near
+##              the middle). move: walking; steer: a car, a bike, a tank, a board, an
+##              aircraft's roll; pitch: an aircraft's nose; trigger: throttle and brake.
+##              Read from the pad's raw travel, so an action's own dead_zone above only
+##              says when it counts as pressed. A key is all or nothing and gives 1.
+##     "steering": { "rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4 }
+##   steering   how fast a vehicle's wheels turn toward the stick, in radians a second:
+##              rate when the stick is still or a key is pressed, up to rate_max when the
+##              stick moves fast (follow: how much of the stick's own speed the wheels
+##              keep up with); a change of more than key_jump in one step is a key's
+##     "rumble":   see core/rumble.gd (mods/base/controls/rumble.json)
 ## Files are read in mod order; a later mod's action replaces the earlier one whole, so a
 ## mod can move one control without touching the rest. (Bindings are only ever added: an
 ## action made by an earlier run of setup keeps what it was given then.) The mouse's buttons, wheel and
@@ -59,14 +72,30 @@ const AXES := {
 }
 const STICK_DEAD := 0.2
 const LOOK := {"speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false}
+## How a stick or a trigger's travel becomes a control (see "sticks" in the file below).
+const STICKS := {
+	"move": {"dead_zone": 0.08, "curve": 1.0},
+	"steer": {"dead_zone": 0.08, "curve": 1.5},
+	"pitch": {"dead_zone": 0.1, "curve": 1.4},
+	"trigger": {"dead_zone": 0.04, "curve": 1.0},
+}
+## How fast the wheels follow the stick (see "steering").
+const STEERING := {"rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4}
 
 static var pad := false                 # the last thing this machine's player touched was a pad
 static var look: Dictionary = LOOK.duplicate()
+static var sticks: Dictionary = STICKS.duplicate(true)
+static var steering: Dictionary = STEERING.duplicate()
+static var rumble: Dictionary = {}      # what core/rumble.gd plays, as the files say
+static var dead_scale := 1.0            # from the options: every stick's dead zone times this
+static var curve_scale := 1.0           # from the options: the steering curve times this
+static var rate_scale := 1.0            # from the options: the steering rates times this
 static var bound: Dictionary = {}       # action -> its definition as read (for tests and the help list)
 static var problems: Array = []         # names in the files that mean nothing (for the load check)
 static var pads: Dictionary = {}        # kind of pad -> what the files say of it
 static var help: Dictionary = {}        # section -> its title and rows, for the list of every control
 static var kind := ""                   # the kind of the pad last touched ("" until one is)
+static var last_device := -1            # the pad touched last (its rumble and light: core/rumble.gd)
 static var kind_forced := ""            # from the options: draw this kind's buttons whatever is plugged in
 static var _kinds: Dictionary = {}      # device number -> [its name, its kind] (worked out once for each name)
 
@@ -91,6 +120,9 @@ static func setup(files: Dictionary) -> void:
 	var actions := {}
 	var trigger_dead := 0.35
 	look = LOOK.duplicate()
+	sticks = STICKS.duplicate(true)
+	steering = STEERING.duplicate()
+	rumble = {}
 	problems = []
 	pads = {}
 	help = {}
@@ -107,6 +139,17 @@ static func setup(files: Dictionary) -> void:
 				actions[a] = acts[a]
 		if f.get("look") is Dictionary:
 			look.merge(f["look"], true)
+		if f.get("sticks") is Dictionary:
+			for part in f["sticks"]:
+				if f["sticks"][part] is Dictionary:
+					var was: Dictionary = sticks.get(part, {}).duplicate()
+					was.merge(f["sticks"][part], true)
+					sticks[part] = was
+		if f.get("steering") is Dictionary:
+			steering.merge(f["steering"], true)
+		if f.get("rumble") is Dictionary:
+			for key in f["rumble"]:
+				rumble[key] = f["rumble"][key]
 		if f.has("trigger"):
 			trigger_dead = clampf(float(f["trigger"]), 0.05, 0.95)
 	bound = actions
@@ -188,10 +231,70 @@ static func look_step(delta: float, speed_scale: float = 1.0, dead_scale: float 
 	return out
 
 
+## A stick or trigger's travel (0 to 1) as a control: nothing inside the dead zone, then
+## 0 to 1 along the curve of `part` in "sticks" (with the options' dead zone and curve).
+static func shape(raw: float, part: String) -> float:
+	var def: Dictionary = sticks.get(part, {})
+	var dead := clampf(float(def.get("dead_zone", 0.1)) * dead_scale, 0.0, 0.9)
+	var a := absf(raw)
+	if a <= dead:
+		return 0.0
+	var curve := maxf(0.2, float(def.get("curve", 1.0)) * (curve_scale if part == "steer" or part == "pitch" else 1.0))
+	return signf(raw) * pow(clampf((a - dead) / (1.0 - dead), 0.0, 1.0), curve)
+
+
+## One action's strength, shaped: a key gives 1, a stick or trigger how far it is pushed.
+static func strength(action: String, part: String) -> float:
+	if not InputMap.has_action(action):
+		return 0.0
+	return shape(Input.get_action_raw_strength(action), part)
+
+
+## Two actions as one axis from -1 to 1 (positive is `pos`), each side shaped by `part`.
+static func axis(neg: String, pos: String, part: String) -> float:
+	return clampf(strength(pos, part) - strength(neg, part), -1.0, 1.0)
+
+
+## The left stick (or the keys) for walking: a round dead zone and the "move" curve.
+## x is right, y is back, as Input.get_vector gives them; at most 1 long.
+static func move_vector() -> Vector2:
+	if not InputMap.has_action("move_fwd"):
+		return Vector2.ZERO
+	var v := Vector2(
+		Input.get_action_raw_strength("move_right") - Input.get_action_raw_strength("move_left"),
+		Input.get_action_raw_strength("move_back") - Input.get_action_raw_strength("move_fwd"))
+	var push := v.length()
+	if push < 0.0001:
+		return Vector2.ZERO
+	return v / push * shape(minf(push, 1.0), "move")
+
+
+## The driving controls this step: throttle (-1 brake or reverse to 1), steer (1 left), pitch (1 nose up).
+static func driving() -> Dictionary:
+	return {
+		"throttle": axis("drive_back", "drive_fwd", "trigger"),
+		"push": strength("drive_fwd", "trigger"),
+		"brake": strength("drive_back", "trigger"),
+		"steer": axis("steer_right", "steer_left", "steer"),
+		"pitch": axis("pitch_down", "pitch_up", "pitch"),
+	}
+
+
+## How far the wheels may turn this step, in radians, toward `want` from `now`: the rate
+## follows how fast the stick itself moved (`stick_speed`, travel a second); a key's jump is
+## not a stick's speed and keeps the slow rate. `max_steer` turns the stick's speed into radians.
+static func steer_step(stick_speed: float, max_steer: float, delta: float) -> float:
+	var rate := float(steering.get("rate", 2.5)) * rate_scale
+	var top := maxf(rate, float(steering.get("rate_max", 9.0)) * rate_scale)
+	var follow := stick_speed * max_steer * float(steering.get("follow", 1.2))
+	return clampf(follow, rate, top) * delta
+
+
 
 # --- kinds of pad, and lines with buttons drawn in them ---
 
 static func _touched(device: int) -> void:
+	last_device = device
 	var joy_name := Input.get_joy_name(device)       # (a pad unplugged and another put in its place may be another kind)
 	if not _kinds.has(device) or _kinds[device][0] != joy_name:
 		_kinds[device] = [joy_name, kind_for(joy_name, Input.get_joy_info(device))]

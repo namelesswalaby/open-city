@@ -90,6 +90,7 @@ const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
 const CarSound := preload("res://core/car_sound.gd")
+const Controls := preload("res://core/controls.gd")
 
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
@@ -135,6 +136,8 @@ var max_steer := 0.5
 
 var in_throttle := 0.0
 var in_steer := 0.0
+var stick_speed := 0.0            # how fast in_steer has been moving (travel a second; a key's jump does not count): the wheels follow it (core/controls.gd, "steering")
+var _last_steer := 0.0
 var in_brake := 0.0
 var in_hand := 0.0                # the handbrake: 0 off, 1 pulled (locks the back wheels and lets them slide)
 ## The handbrake, from the vehicle file's "handbrake" (false = it has none; aircraft and tanks have none):
@@ -1296,7 +1299,7 @@ func _physics_process(delta: float) -> void:
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
 	_hand(delta)
-	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), delta * 2.5)
+	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), _steer_rate(delta))
 	_kerb_kick(delta)
 	steer_seen = roundi(steering / maxf(max_steer, 0.01) * 8.0)
 	if not tank.is_empty():
@@ -1603,6 +1606,17 @@ func _show_shot() -> void:
 		voice.play()
 
 
+## How far the wheels may turn this step: slowly for a key, and as fast as the stick moves
+## (up to a limit) when it is a stick that moves (core/controls.gd, "steering").
+func _steer_rate(delta: float) -> float:
+	var moved := absf(in_steer - _last_steer)
+	_last_steer = in_steer
+	var jump := float(Controls.steering.get("key_jump", 0.4))
+	var now := 0.0 if moved > jump or delta <= 0.0 else moved / delta
+	stick_speed = maxf(now, stick_speed * exp(-delta / 0.1))      # (a stick's events come between steps: hold its speed a moment)
+	return Controls.steer_step(stick_speed, max_steer, delta)
+
+
 func _steer_limit() -> float:
 	if bike.is_empty():
 		return max_steer
@@ -1878,7 +1892,7 @@ func _guest_step(delta: float) -> void:
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
 	_hand(delta)
-	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), delta * 2.5)
+	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), _steer_rate(delta))
 	_kerb_kick(delta)
 	if not bike.is_empty():
 		_balance()

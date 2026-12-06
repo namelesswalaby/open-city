@@ -18923,6 +18923,145 @@ fly so fast that you watch the map load in front of you", and "don't slow the je
 city's A7, before and after. Next for the models, if the jet still sees the map load in a window:
 measure a cold first read in a window (`--models=main` against the default, with the disk cache
 emptied) to show what this item saves there. Questions for walaby: none.
+## Iteration 171 (2026-12-06 14:16): a pad that feels like a pad: sticks and triggers by how far, the wheels follow the stick, rumble, a light bar
+*Written by Claudia, on the Mac.*
+
+Item 36 (walaby, 2026-12-06, playing v0.154: "steering could be a lot better on controller. its
+jerky like its just taking keyboard inputs from the joystick instead of behaving like a joystick.
+same goes for my triggers and my buttons, and pressure sensitivity or haptic feedback should be
+accounted for and delivered for the player").
+
+**Where the in-between values went** (measured by the new tool, made pad events at 0.1, 0.3, 0.6,
+1.0 read the old way, `Input.get_axis` with the actions' own dead zones):
+
+- Steering: **0, 0.125, 0.5, 1.0**. The steer actions had Godot's dead zone of 0.2 (`STICK_DEAD`
+  in `core/controls.gd`), and `get_axis` rescales what is past it, so the first fifth of the stick
+  did nothing at all and the rest came in at 1.25 times the slope: the wheel sat still and then
+  moved fast, around the very middle where small corrections are made. Walking the same (0, 0.125,
+  0.5, 1.0, `get_vector`).
+- The wheels then followed at a fixed **2.5 radians a second** (`core/vehicle.gd`, `move_toward`),
+  the same for a key and a stick: a stick swung from the middle to the stop in 0.12 s left the
+  wheels at **83%** of full lock 0.05 s after it got there. A stick moved fast was slowed to a
+  key's pace, and a stick moved slowly was followed exactly; nothing in between.
+- The triggers were already in proportion: **0.053, 0.263, 0.579, 1.0** (a dead zone of 0.05). If
+  they felt like buttons, it was not the reading; a real trigger in walaby's hands has to say what
+  it was (see "Not verified").
+- The 0.5 in `Controls.note` is not a cut: it only decides which device the hints draw.
+- Face buttons, bumpers, the d-pad and the Elite's paddles are on or off on every pad of today, so
+  there is nothing to read in between; nothing is promised for pressure.
+
+**What changed**
+
+- `core/controls.gd`: new `"sticks"` in the controls files: for `move`, `steer`, `pitch` and
+  `trigger`, a dead zone and a curve, applied to the pad's raw travel (the actions' own dead zones
+  now only say when an action counts as pressed). `shape()`, `strength()`, `axis()`,
+  `move_vector()` (a round dead zone) and `driving()` read them; a key still gives 1. New
+  `"steering"`: `rate` (2.5, the old one, for keys and a still stick), `rate_max` (9), `follow`
+  (1.2) and `key_jump` (0.4: a change of more than that in one step is a key's, and keeps the slow
+  rate). `steer_step()` makes the wheels as fast as the stick moved, between the two. The file
+  format is in the script's header. `last_device`: the pad touched last.
+- `mods/base/controls/default.json`: `"sticks"` (move 0.08 / 1.0, steer 0.08 / 1.5, pitch 0.1 /
+  1.4, trigger 0.04 / 1.0) and `"steering"`. Steering now reads **0.003, 0.117, 0.425, 1.0**,
+  walking 0.022, 0.239, 0.565, 1.0, the triggers 0.063, 0.271, 0.583, 1.0.
+- `core/vehicle.gd`: `_steer_rate()` keeps how fast `in_steer` has been moving (`stick_speed`,
+  held for about 0.1 s since a pad's events come between physics steps) and asks
+  `Controls.steer_step()`; both the host's step and a predicting guest's use it.
+- `core/player.gd`: driving, flying and the board read `Controls.driving()`, walking
+  `Controls.move_vector()`, in place of `get_axis` and `get_vector`. So a car, a bike, a tank, an
+  aircraft (throttle, roll, pitch) and a board get the same shaped sticks and triggers.
+- **Rumble**, `core/rumble.gd` (new) and `mods/base/controls/rumble.json` (new): every strength
+  and length is data. Jolts: `crash` (by the speed the car lost in a step: felt from 40 m/s a
+  second, full at 600, so hard braking at about 12 is not one), `kerb` (a wheel meeting a
+  kerb, by speed), `shot` and `punch` (a weapon file may name its own with `"rumble"`), `big_gun`
+  (the tank), `hit` (being hurt, by how much). A hum while a vehicle's engine is on: idle, more
+  with speed, `rough` on a kerb, `slip` while a tyre slides. One owner sends it all to the pad,
+  ten times a second while it hums, and only to the pad touched last: a pad lying on the desk
+  while someone plays with keys stays still, and a machine with no pad is sent nothing.
+  `core/player.gd` `_rumble_step()` (this machine's own player, so a guest feels their own car:
+  it reads the car's motion, which a guest has too) and two lines in `_fire` and `_tank_gun`.
+- **Light bar**: `"light"` in the same file: dark when nobody wants you, then red and blue in
+  turn, 1.2 changes a second at one star up to 5 at five. Sent with `Input.set_joy_light` to a pad
+  that says it has one (`has_joy_light`).
+- `core/options.gd`, the PAD section: the dead zone slider now reaches every stick and trigger
+  (it was the right stick's); new sliders **Steering curve** and **Steering speed** (0.5 to 2,
+  multipliers on the file's), **Rumble** (0 off, to 1.5), and a box **Light bar shows the wanted
+  level**. Kept in the player's options file.
+- `tools/pad_feel.gd` (new), `-- --host --padfeel` (no window). `core/main.gd`: the switch (5
+  lines and the list). `CONTRIBUTING.md`: in the table. `project.godot`: 0.171.
+
+**What Godot 4.7 reaches, and what each pad gets** (from the engine's own method list, printed
+by a script: `start_joy_vibration`, `has_joy_vibration`, `set_joy_light`, `has_joy_light`, the
+motion sensors; nothing for triggers):
+
+- **Xbox Elite Series 2**: the two grip motors, weak and strong. **Its trigger motors are not
+  reached**: Godot has no call for them, though SDL, which it reads pads through, has one
+  (`SDL_RumbleGamepadTriggers`). What it would take: a few lines added to Godot's joypad code and
+  `Input` (an engine change, a custom build or a proposal upstream), or a GDExtension that opens
+  the pad through SDL itself beside Godot. Until then the wheels slipping, hard braking and a gun's
+  kick are on the grip motors (`slip`, `crash`, `shot`).
+- **DualSense**: the grip rumble (SDL plays it on the DualSense's two actuators) and the light bar.
+  **Adaptive triggers and fine haptics are not reached** from GDScript: SDL sends them only as raw
+  effect packets (`SDL_SendGamepadEffect`), which Godot does not expose; the same two ways would
+  get them. By USB and by Bluetooth: SDL handles both for both pads, and Godot asks it the same way
+  for each, so the code makes no difference between them; not tried on either (no pad here).
+
+**Verified** (headless, the second slot's own checkout, ports 24611 to 24616, beside teammates'
+headless runs)
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, before and after the rebase onto
+  Iteration 169.
+- `--padfeel`: **`PADFEEL: PASS (29 verdicts, 0 failed)`**. Each verdict also prints what the old
+  reading gives: the steering, both ways, and walking at 0.1 to 1.0 **old: FAIL** (0 at 0.1);
+  the car's wheels held at each step settle at 0.003, 0.117, 0.425, 1.0 of full lock, exactly the
+  shaped stick (old: FAIL); the swing to the stop in 0.12 s: **100%** 0.05 s later (old fixed rate:
+  **83%**, FAIL); the biggest step between frames 0.150 rad against 0.158 allowed, 0.098 in the
+  swing; a key still turns the wheels 0.042 rad in its first step, the old rate (old: ok); the
+  triggers as the car's throttle and brake 0.063 to 1.0 (old: ok, they were proportional); the
+  motorcycle, the tank and the plane get 0.27 and 0.42 from the trigger at 0.3 and the stick at
+  0.6. Rumble (old: none, so FAIL): the engine's hum 0.03 on the weak motor; slowing by 12 m/s a
+  second no jolt; a made crash, 20 m/s gone in a step, one jolt at the data's 0.55, 1.0, 0.35 s; a
+  knock of 4 m/s in a step at 0.36 of that, as its force gives; a pistol shot at 0.3, 0.55, 0.08 s
+  (`_fire`, the real path, with a camera made for the headless player); the tank's gun at 0.6,
+  1.0, 0.3 s; being hurt by 20 felt; the light dark at no stars, 3 changes in 3 s at one star and
+  14 at five, off with the box; the slider at 0 feels nothing; the dead zone slider at x3 makes
+  0.2 of the stick nothing; with no pad, 0 messages sent.
+- First run: 4 of 29 failed. Walking's dead zone of 0.15 ate a 0.1 push (made 0.08). The other
+  three were the tool's: the speed it set before a made crash was itself felt as a jolt, and the
+  0.3 s that makes one crash one jolt then hid the crash. The tool now holds the speed for half a
+  second first.
+- `--handbrake`: `HANDBRAKE: PASS (18 verdicts, 0 failed)` (its steering of 0.5 at once is a
+  "key" by `key_jump`, so its cars turn in as before). `--onfoot`: `ONFOOT: PASS`.
+- The two-copy test's main scenario (host `--autotest`, a guest `--bot`): 451 objects on each,
+  every settled one in the same place, 188 checks, 0 failed, no errors, the shared state the same,
+  the mods matched. Run by a small script in the scratchpad that does what `tools/test.ps1`'s
+  first part does, because this session could not run `pwsh`; its two short scenarios (a missing
+  mod, the board) were **not** run.
+- `--options`: `OPTIONS: FAIL (1)`, and not from this change: `core/prop.gd:483` makes a sound
+  player and never sets its bus (Iteration 157's board sound). Every other line passes, the PAD
+  section's included.
+
+**Not verified**
+
+- **A real pad in walaby's hands is the judge**: whether the steering now feels like a stick, the
+  curve and the rates (they are in the file and the menu to be tuned), and whether the rumble is
+  too much or too little. Nobody here has a pad.
+- Rumble and the light bar on a real pad: never sent (no pad on this machine). Whether Godot's
+  `has_joy_light` says yes for a DualSense by Bluetooth, and whether the Elite's grip motors run by
+  Bluetooth, are for a tester with each.
+- The windowed tools `--pad` and `--ui` (they need a window): not run. `--pad`'s walk check reads
+  the left stick through the new curve; it should still pass.
+- If the triggers still feel like buttons with this, the reading is not the cause (it was in
+  proportion before): the next suspects are the car's own engine and brake numbers.
+- Surfaces: the ground carries no surface kind yet (road, grass, gravel), so the hum knows only
+  speed, kerbs and sliding.
+- The tank's gun is felt when the button is pressed, even if the host is still reloading it.
+- A passenger on a guest's machine may feel no crash (their copy of a car they do not drive is
+  moved by the host's numbers, not by physics).
+
+**Backlog**: item 36 done, but for the trigger motors and the DualSense's triggers (an engine
+change: walaby's to decide if it is worth one). Next for the pad, if he finds it wanting:
+speed-sensitive steering (less lock at speed, as the bar's games do), and a surface kind on the
+ground for the hum.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and

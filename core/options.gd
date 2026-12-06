@@ -30,7 +30,10 @@ extends PanelContainer
 ##
 ## A pad's right stick, kept with them: "pad_look" (look speed, a multiplier on the
 ## controls file's, 0.25 to 2.5), "pad_dead" (the stick's dead zone, also a multiplier,
-## 0.5 to 3) and "pad_invert" (up and down swapped). See core/controls.gd.
+## 0.5 to 3, every stick and trigger) and "pad_invert" (up and down swapped). See core/controls.gd.
+## "pad_curve" and "pad_rate" (0.5 to 2): the steering curve and how fast the wheels follow
+## the stick, multipliers on the file's; "pad_rumble" (0 off to 1.5) and "pad_light" (the
+## light bar shows the wanted level): core/rumble.gd.
 ##
 ## "pad_kind" is which pad's buttons the hints and the list of controls draw: "" for
 ## whatever pad is in the hand, or a kind from the controls files ("xbox", "playstation").
@@ -42,6 +45,7 @@ extends PanelContainer
 ## name that says what it is). `-- --host --options` fails if any sound plays elsewhere.
 
 const Controls := preload("res://core/controls.gd")
+const Rumble := preload("res://core/rumble.gd")
 const LEAST := -41.0
 const MOST := 6.0
 const PATH := "user://options.cfg"
@@ -77,6 +81,10 @@ static var hints_seen: Dictionary = {}   # hint id -> times shown on this machin
 static var pad_look := 1.0               # right stick turn speed, times the controls file's
 static var pad_dead := 1.0               # right stick dead zone, times the controls file's
 static var pad_invert := false           # push up to look down
+static var pad_curve := 1.0              # the steering curve, times the controls file's (core/controls.gd, "sticks")
+static var pad_rate := 1.0               # how fast the wheels follow the stick, times the file's ("steering")
+static var pad_rumble := 1.0             # the rumble's strength, 0 off to 1.5 (core/rumble.gd)
+static var pad_light := true             # a light bar shows the wanted level
 static var pad_kind := ""                # draw this kind of pad's buttons ("" = the pad in use)
 static var run_toggle := false           # the run key switches running on and off instead of being held
 static var writes := 0                   # times the file was written (for tests)
@@ -103,6 +111,10 @@ static func start(use_file: bool) -> void:
 	pad_look = 1.0
 	pad_dead = 1.0
 	pad_invert = false
+	pad_curve = 1.0
+	pad_rate = 1.0
+	pad_rumble = 1.0
+	pad_light = true
 	pad_kind = ""
 	run_toggle = false
 	keep = use_file
@@ -122,9 +134,14 @@ static func start(use_file: bool) -> void:
 			pad_look = clampf(float(file.get_value("pad", "look", 1.0)), 0.25, 2.5)
 			pad_dead = clampf(float(file.get_value("pad", "dead", 1.0)), 0.5, 3.0)
 			pad_invert = bool(file.get_value("pad", "invert", false))
+			pad_curve = clampf(float(file.get_value("pad", "curve", 1.0)), 0.5, 2.0)
+			pad_rate = clampf(float(file.get_value("pad", "rate", 1.0)), 0.5, 2.0)
+			pad_rumble = clampf(float(file.get_value("pad", "rumble", 1.0)), 0.0, 1.5)
+			pad_light = bool(file.get_value("pad", "light", true))
 			pad_kind = str(file.get_value("pad", "kind", ""))
 			run_toggle = bool(file.get_value("controls", "run_toggle", false))
 	Controls.kind_forced = pad_kind
+	_pad_apply()
 	bus("Cars", "", float(_buses.get("Cars", ["", -3.0])[1]))
 	bus("Effects", "", 0.0)
 	for row in MIX:
@@ -183,6 +200,10 @@ static func save() -> void:
 	file.set_value("pad", "look", pad_look)
 	file.set_value("pad", "dead", pad_dead)
 	file.set_value("pad", "invert", pad_invert)
+	file.set_value("pad", "curve", pad_curve)
+	file.set_value("pad", "rate", pad_rate)
+	file.set_value("pad", "rumble", pad_rumble)
+	file.set_value("pad", "light", pad_light)
 	file.set_value("pad", "kind", pad_kind)
 	file.set_value("controls", "run_toggle", run_toggle)
 	file.save(path)
@@ -214,15 +235,35 @@ static func _apply() -> void:
 		AudioServer.set_bus_mute(i, group != "" and level <= LEAST)
 
 
-## Set one of the pad's numbers ("look", "dead", or "invert" as 0 or 1) and keep it.
+## Set one of the pad's numbers ("look", "dead", "curve", "rate", "rumble", or "invert" and
+## "light" as 0 or 1) and keep it.
 static func set_pad(key: String, v: float, write: bool = true) -> void:
 	match key:
 		"look": pad_look = clampf(v, 0.25, 2.5)
 		"dead": pad_dead = clampf(v, 0.5, 3.0)
 		"invert": pad_invert = v >= 0.5
+		"curve": pad_curve = clampf(v, 0.5, 2.0)
+		"rate": pad_rate = clampf(v, 0.5, 2.0)
+		"rumble": pad_rumble = clampf(v, 0.0, 1.5)
+		"light": pad_light = v >= 0.5
 		_: return
+	_pad_apply()
 	if write:
 		save()
+
+
+## Hand the pad's numbers to the code that reads the sticks and drives the motors.
+## One of the pad's numbers by its key.
+static func pad_value(key: String) -> float:
+	return {"look": pad_look, "dead": pad_dead, "curve": pad_curve, "rate": pad_rate, "rumble": pad_rumble}.get(key, 1.0)
+
+
+static func _pad_apply() -> void:
+	Controls.dead_scale = pad_dead
+	Controls.curve_scale = pad_curve
+	Controls.rate_scale = pad_rate
+	Rumble.strength = pad_rumble
+	Rumble.light_on = pad_light
 
 
 ## Which pad's buttons to draw: "" for the one in use, or a kind the controls files know.
@@ -340,7 +381,7 @@ func _ready() -> void:
 	auto.add_theme_font_size_override("font_size", 12)
 	list.add_child(auto)
 	_section(list, "PAD")
-	for pad_def in [["look", "Look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0]]:
+	for pad_def in [["look", "Look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0], ["curve", "Steering curve", 0.5, 2.0], ["rate", "Steering speed", 0.5, 2.0], ["rumble", "Rumble (0 off)", 0.0, 1.5]]:
 		var key: String = pad_def[0]
 		var row := HBoxContainer.new()
 		list.add_child(row)
@@ -364,6 +405,12 @@ func _ready() -> void:
 		slider.value_changed.connect(func(v: float):
 			set_pad(key, v)
 			readout.text = "x%.2f" % v)
+	var light_box := CheckBox.new()
+	light_box.text = "Light bar shows the wanted level (a pad that has one)"
+	light_box.focus_mode = Control.FOCUS_ALL
+	light_box.set_pressed_no_signal(pad_light)
+	light_box.toggled.connect(func(on: bool): set_pad("light", 1.0 if on else 0.0))
+	list.add_child(light_box)
 	_invert_box = CheckBox.new()
 	_invert_box.text = "Push up to look down"
 	_invert_box.focus_mode = Control.FOCUS_ALL
@@ -444,8 +491,8 @@ func refresh() -> void:
 	if _hints_box != null:
 		_hints_box.set_pressed_no_signal(hints_on)
 	for key in _pad_sliders:
-		_pad_sliders[key][0].set_value_no_signal(pad_look if key == "look" else pad_dead)
-		_pad_sliders[key][1].text = "x%.2f" % (pad_look if key == "look" else pad_dead)
+		_pad_sliders[key][0].set_value_no_signal(pad_value(key))
+		_pad_sliders[key][1].text = "x%.2f" % pad_value(key)
 	if _invert_box != null:
 		_invert_box.set_pressed_no_signal(pad_invert)
 	if _run_box != null:

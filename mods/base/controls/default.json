@@ -56,6 +56,13 @@
   },
   "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false },
   "trigger": 0.35,
+  "sticks": {
+    "move":    { "dead_zone": 0.08, "curve": 1.0 },
+    "steer":   { "dead_zone": 0.08, "curve": 1.5 },
+    "pitch":   { "dead_zone": 0.1,  "curve": 1.4 },
+    "trigger": { "dead_zone": 0.04, "curve": 1.0 }
+  },
+  "steering": { "rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4 },
   "pads": {
     "xbox": {
       "name": "Xbox", "order": 10, "default": true,

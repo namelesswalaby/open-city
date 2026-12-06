@@ -39,6 +39,7 @@ const Movement := preload("res://core/movement.gd")
 const Skate := preload("res://core/skate.gd")
 const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
+const Rumble := preload("res://core/rumble.gd")
 
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
 
@@ -103,6 +104,11 @@ var auto_hand := 0.0          # with auto_drive: the handbrake (0 to 1)
 var car_look := 0.0            # how far the view is turned away from straight behind the car
 var _look_idle := 0.0
 var _main: Node
+var _rumble_hp := -1.0             # (core/rumble.gd: what this machine's own player feels)
+var _rumble_car: Node = null
+var _rumble_v := Vector3.ZERO
+var _rumble_rough := false
+var _rumble_crash_at := 0
 var _gun: Node3D                # the weapon the body holds: its model in the figure's hand
 var _gun_view: Node3D           # the same weapon in front of the camera, for the first-person view (your own player only)
 var _muzzle := Vector3.ZERO     # where shots leave the weapon, in its model's own space
@@ -321,6 +327,8 @@ func _physics_process(delta: float) -> void:
 			collision_mask = 1
 	if is_local and not in_car:
 		_under_ground_check(delta)
+	if is_local and _main != null:
+		_rumble_step(delta)
 	var cut: Array = Net.shared.get("lost", {}).get(peer_id, [])
 	if cut != _lost_shown:
 		show_lost(cut)
@@ -530,8 +538,10 @@ func _physics_process(delta: float) -> void:
 			var hand := 0.0
 			if not Net.ui_open:
 				# Keys W and S, or the pad's triggers (core/controls.gd); the left stick steers.
-				throttle = Input.get_axis("drive_back", "drive_fwd")
-				steer = Input.get_axis("steer_right", "steer_left")
+				# Shaped by each stick and trigger's dead zone and curve (core/controls.gd, "sticks"): as far as it is pushed.
+				var pad_in: Dictionary = Controls.driving()
+				throttle = pad_in["throttle"]
+				steer = pad_in["steer"]
 				# Space, or the pad's A: the handbrake in a car or on a bike, the brakes in an aircraft or a tank.
 				var space := 1.0 if Input.is_action_pressed("handbrake") else 0.0
 				if not vehicle.has_handbrake():
@@ -539,7 +549,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					hand = space
 				if not vehicle.fly.is_empty():
-					pitch = Input.get_axis("pitch_down", "pitch_up")
+					pitch = pad_in["pitch"]
 			if auto_drive is Vector3:
 				throttle = auto_drive.x
 				steer = auto_drive.y
@@ -1111,6 +1121,7 @@ func _tank_gun() -> void:
 		shoot = true
 	if shoot and not Net.ui_open:
 		vehicle.rpc_id(1, "request_fire")
+		Rumble.play(str(vehicle.tank.get("rumble", "big_gun")))
 
 
 ## The view from the driver's seat (V while driving): the camera is where the driver
@@ -1133,7 +1144,7 @@ func _process(delta: float) -> void:
 ## Which way the keys or the left stick push, with walking on by itself added: auto_move
 ## holds forward until forward or back is pressed; sideways still steers.
 func _pushed(delta: float) -> Vector2:
-	var v := Input.get_vector("move_left", "move_right", "move_fwd", "move_back")
+	var v := Controls.move_vector()          # (round dead zone and curve: core/controls.gd, "sticks")
 	if auto_move:
 		if absf(v.y) > 0.5:
 			auto_move = false
@@ -1440,9 +1451,10 @@ func _skate_step(delta: float) -> void:
 	var fast := false
 	var pop := false
 	if not Net.ui_open:
-		push = Input.get_action_strength("drive_fwd")
-		brake = Input.get_action_strength("drive_back")
-		steer = Input.get_axis("steer_right", "steer_left")
+		var pad_in: Dictionary = Controls.driving()
+		push = pad_in["push"]
+		brake = pad_in["brake"]
+		steer = pad_in["steer"]
 		fast = _run_held()
 		pop = Time.get_ticks_msec() >= Net.look_from and Input.is_action_just_pressed("jump")
 		if auto_move:
@@ -1720,6 +1732,43 @@ func _select(slot: int) -> void:
 
 ## Fire at whatever the crosshair is on. The host decides what is hit; this machine
 ## shows the shot without waiting for it (see combat.pull_trigger).
+## What this machine's own player feels through the pad (core/rumble.gd): being hurt, a
+## vehicle's crash by the speed it lost, a kerb, its engine and tyres; and the wanted level
+## on a light bar. Shots are felt where they are fired (_fire, _tank_gun).
+func _rumble_step(delta: float) -> void:
+	var stars := int(Net.shared.get("heat", {}).get(peer_id, 0))
+	var hp: float = _main.combat.health_of(peer_id) if _main.get("combat") != null else 0.0
+	if _rumble_hp >= 0.0 and hp < _rumble_hp - 0.5 and not dead:
+		var full := float(Controls.rumble.get("hit", {}).get("full", 40.0))
+		Rumble.play("hit", clampf((_rumble_hp - hp) / maxf(full, 1.0), 0.25, 1.0))
+	_rumble_hp = hp
+	if in_car and vehicle != null and is_instance_valid(vehicle) and vehicle is RigidBody3D:
+		var v: Vector3 = vehicle.linear_velocity
+		if _rumble_car == vehicle and delta > 0.0:
+			var amount := Rumble.crash_amount((_rumble_v - v).length() / delta)
+			if amount > 0.0 and Time.get_ticks_msec() >= _rumble_crash_at:
+				Rumble.play("crash", amount)
+				_rumble_crash_at = Time.get_ticks_msec() + 300      # (one crash is one jolt, not one a step)
+		_rumble_car = vehicle
+		_rumble_v = v
+		var rough := false
+		var slip := false
+		for w in vehicle.get_children():
+			if w is VehicleWheel3D and w.is_in_contact():
+				var on: Node = w.get_contact_body()
+				rough = rough or (on != null and on.has_meta("kerbs"))
+				slip = slip or (w.get_skidinfo() < 0.5 and v.length() > 3.0)
+		if rough and not _rumble_rough:
+			Rumble.play("kerb", clampf(v.length() / 15.0, 0.3, 1.0))
+		_rumble_rough = rough
+		if vehicle.get("driver_id") != 0 and not vehicle.get("wrecked"):
+			Rumble.hum(v.length(), rough, slip)
+	else:
+		_rumble_car = null
+		_rumble_rough = false
+	Rumble.step(delta, stars)
+
+
 func _fire(with: String = "") -> void:
 	if with == "":
 		with = weapon
@@ -1742,6 +1791,7 @@ func _fire(with: String = "") -> void:
 		aim = hit["at"]
 		lying = hit.has("collider") and hit.collider.get("limp") == true
 	var move: String = _main.combat.pull_trigger(with, aim, lying)
+	Rumble.play(str(def.get("rumble", "punch" if str(def.get("kind", "hitscan")) == "melee" else "shot")))      # (a weapon file may name its own: core/rumble.gd)
 	var wait := float(_main.combat.move_of(def, move).get("wait", 0.0))
 	if wait > 0.0:                       # a heavy move: longer before the next
 		_next_fire = now + wait
