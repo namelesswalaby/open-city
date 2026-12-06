@@ -1,0 +1,43 @@
+{
+  "model": "parapet",
+  "file": "mods/base/models/parapet.glb",
+  "bytes": 7096,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.01,
+  "triangles": 84,
+  "size_m": [
+    4.0,
+    0.4,
+    1.22
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "lamp",
+    "metal",
+    "reflector",
+    "steel",
+    "white"
+  ],
+  "notes": "Bridge parapet, 4 m piece: concrete upstand 0.84 m with a steel rail at 1.14 m. Road side is the front (-Y). One part.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "parapet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "concrete",
+        "steel",
+        "dark"
+      ]
+    }
+  ]
+}

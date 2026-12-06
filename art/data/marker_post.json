@@ -1,0 +1,43 @@
+{
+  "model": "marker_post",
+  "file": "mods/base/models/marker_post.glb",
+  "bytes": 5012,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.01,
+  "triangles": 48,
+  "size_m": [
+    0.14,
+    0.1,
+    1.15
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "lamp",
+    "metal",
+    "reflector",
+    "steel",
+    "white"
+  ],
+  "notes": "Country road marker post, 1.0 m, white with a black band and an amber reflector seen from front and back. One part.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "marker_post",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "white",
+        "dark",
+        "reflector"
+      ]
+    }
+  ]
+}

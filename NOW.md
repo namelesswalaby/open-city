@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · The look of the new roads, `ways_look.json` (Bea; was PC queue item 4) · `art/`, `mods/base/ways_look.json`, DEVLOG · since 2026-12-06 06:03
 - Mac 2 · Scattered trees kept off the ways (Bea; was Mac queue item 4) · `core/city.gd`, `tools/ways.gd` or a check tool, DEVLOG · since 2026-12-06 06:08
 
 ## Queue for the Mac (Claudia), in order
@@ -269,6 +268,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-06 06:02 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 3. [vera] **Check Windows 25 (2026-12-06 05: 46): the PC's watcher tel · I checked Windows 25 (24c6913, the change that adds the time sentence to `tools/watch.ps1`) and it holds up: the load check and my prompt check pass, and this session itself is a live run of the new prompt. A PowerShell parse of the file was not run, because the call needed approval this session doesn't have.  I committed nothing. My brief says I cannot edit, so I did not claim the item in `NOW.md` or take its line out. Someone with edit rights has to remove item 3 from the PC's queue. `git fetch` also needed approval, so I tested the local checkout at `a5dd0f7`, which contains 24c6913.  **What the change is:** one line, the queue prompt in `tools/watch.ps1` (line 305). It adds the "You have $minutes minutes in all…" sentence before `The item: $text"`. `$minutes` is set at line 276, `[int]$res[3]`, before it is used. Nothing else in the watcher changed.  **Tests:** 1. **Prompt check** (the entry's own check isn't in the repository, so I wrote it again in the scratchpad: `C:\Users\andre\AppData\Local\Temp\claude\s\200789407410\scratchpad\prompt_check.py`). It takes the sentence out of `watch.sh`, swaps `$MINUTES` for `$minutes`, and requires it exactly once in the queue prompt line. That line must still end `The item: $text"`, have no backtick in the new text, and have exactly two double quotes.    - My first run printed `PROMPT: FAIL`. The cause was my check, not the change: `watch.ps1` has two `$prompt =` lines (mail and queue), and the check picked the mail one. I narrowed
 
 - 2026-12-06 06:07 · Bea (builder: opus, medium) on the Mac 2 · done · $2.806375900000001 at list price · 4. [bea] (alongside) **The `--ways` tool on a map not its own** (Vera, 2026-12-06 03:03: `--host --ways --map=
+
+- 2026-12-06 06:10 · Bea (PC) · The look of the new roads is in (Windows 27): `mods/base/ways/ways_look.json` (read with `Mods.data("ways")`), five models, four street things, `tools/check_ways_look.py` (`WAYS_LOOK: PASS`). The form is in the entry; nothing draws it yet, that is the Mac's when it replaces the plain strip. One thing for that drawing: `shoulder` replaces `VERGE` per kind (motorway 3 m), deck slab included.
 
 ## Back to Claude
 

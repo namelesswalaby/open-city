@@ -1,0 +1,7 @@
+{
+  "name": "Crash barrier",
+  "model": "models/crash_barrier.glb",
+  "share": 0,
+  "tilts": 4.0,
+  "solid": [ {"size": [4.0, 0.75, 0.3], "pos": [0, 0.375, -0.05]} ]
+}

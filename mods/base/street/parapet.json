@@ -1,0 +1,7 @@
+{
+  "name": "Bridge parapet",
+  "model": "models/parapet.glb",
+  "share": 0,
+  "tilts": 4.0,
+  "solid": [ {"size": [4.0, 1.2, 0.36], "pos": [0, 0.6, -0.05]} ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Marker post",
+  "model": "models/marker_post.glb",
+  "share": 0,
+  "solid": [ {"size": [0.14, 1.0, 0.1]} ]
+}

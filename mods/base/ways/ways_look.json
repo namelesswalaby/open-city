@@ -1,0 +1,80 @@
+{
+  "_about": "What a way of each kind wears. Read by whatever draws ways (city.way_strips); the form is in DEVLOG, Windows 27. Keys starting with _ are notes. A kind not listed here is drawn as the plain strip. Another mod's ways/*.json adds kinds or replaces one whole.",
+
+  "motorway": {
+    "surface": { "color": "#38393b", "rough": 0.95, "texture": null },
+    "shoulder": 3.0,
+    "median_color": "#55574f",
+    "kerb": null,
+    "paint": [
+      { "at": "outer", "inset": 0.2, "width": 0.2, "color": "#e8e6df" },
+      { "at": "inner", "inset": 0.2, "width": 0.15, "color": "#e8e6df" },
+      { "at": "lanes", "width": 0.15, "color": "#e8e6df", "dash": [3.0, 9.0] }
+    ],
+    "crossings": null,
+    "pieces": [
+      { "id": "base:median_barrier", "every": 4.0, "joined": true, "where": "median", "on": "both", "median_min": 0.5 },
+      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "edge", "on": "land", "back": 0.4, "sides": "both" },
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+    ],
+    "lamps": [
+      { "model": "base:models/lamp_twin.glb", "every": 45.0, "where": "median", "on": "both", "median_min": 2.0,
+        "turn": 90, "lights": [[-2.9, 11.15, 0.0], [2.9, 11.15, 0.0]] }
+    ]
+  },
+
+  "ramp": {
+    "surface": { "color": "#38393b", "rough": 0.95, "texture": null },
+    "shoulder": 1.5,
+    "kerb": null,
+    "paint": [
+      { "at": "outer", "inset": 0.2, "width": 0.2, "color": "#e8e6df" },
+      { "at": "lanes", "width": 0.15, "color": "#e8e6df", "dash": [3.0, 9.0] }
+    ],
+    "crossings": null,
+    "pieces": [
+      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "edge", "on": "land", "back": 0.4, "sides": "both" },
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+    ],
+    "lamps": [
+      { "model": "base:models/lamp_post.glb", "every": 35.0, "where": "edge", "on": "both", "back": 0.6, "sides": "right",
+        "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
+    ]
+  },
+
+  "avenue": {
+    "surface": { "color": "#3a3a3d", "rough": 0.95, "texture": null },
+    "shoulder": 0.5,
+    "kerb": { "height": 0.15, "width": 0.3, "color": "#a19e95", "pavement": 3.0, "pavement_color": "#8d8d88" },
+    "paint": [
+      { "at": "centre", "width": 0.12, "color": "#c9b037", "double": 0.12 },
+      { "at": "lanes", "width": 0.12, "color": "#e8e6df", "dash": [3.0, 6.0] },
+      { "at": "outer", "inset": 0.0, "width": 0.1, "color": "#e8e6df", "dash": [1.0, 1.0], "_note": "the gutter line, broken" }
+    ],
+    "crossings": { "where": "meetings", "style": "zebra", "depth": 3.0, "stripe": 0.5, "gap": 0.5, "back": 2.0,
+                   "color": "#e8e6df", "stop_line": { "width": 0.3, "back": 1.5, "color": "#e8e6df" } },
+    "pieces": [
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+    ],
+    "lamps": [
+      { "model": "base:models/lamp_post.glb", "every": 30.0, "where": "pavement", "on": "both", "back": 0.4, "sides": "both",
+        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
+    ]
+  },
+
+  "country": {
+    "surface": { "color": "#4a4943", "rough": 1.0, "texture": null },
+    "shoulder": 0.3,
+    "ragged": 0.25,
+    "kerb": null,
+    "paint": [
+      { "at": "centre", "width": 0.1, "color": "#d6d2c2", "dash": [3.0, 9.0], "wear": 0.45 }
+    ],
+    "crossings": null,
+    "pieces": [
+      { "id": "base:marker_post", "every": 50.0, "joined": false, "where": "edge", "on": "land", "back": 0.6, "sides": "both", "turn": 90 },
+      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.3, "sides": "both" }
+    ],
+    "lamps": []
+  }
+}

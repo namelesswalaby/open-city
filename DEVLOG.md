@@ -10870,6 +10870,103 @@ failing on a map with a gap in a deck.
 
 **Backlog**: the queues in `NOW.md`.
 
+## Windows 27 (2026-12-06 06:09): the look of the new roads, ready for the Mac to draw
+
+*Written by Bea, the builder, on the PC.* The PC's item "The look of the new roads, made
+ready for the Mac's step (b)". Nothing in the game draws it yet: a way is still the grey
+strip of `core/ways.gd`. This is what the Mac draws when it replaces that strip.
+
+**What changed**
+
+- **Five new models**, `art/road_things.py` (`python art/build.py road_things`), each one
+  part of 48 to 104 triangles, flat colours by role: `crash_barrier` (a steel rail at
+  0.42 to 0.68 m on posts every 2 m), `median_barrier` (the concrete safety profile, 0.82 m
+  high, 0.6 m at the foot), `parapet` (a concrete upstand with a steel rail at 1.14 m, for
+  decks), `marker_post` (a white 1 m post with an amber reflector seen both ways along the
+  road), `lamp_twin` (an 11.5 m median lamp with an arm over each carriageway). The three
+  that run in a line are exactly 4.0 m long along their X, so set every 4 m they meet end to
+  end. Their front (+Z in the game) faces the traffic. Pictures: `art/data/<name>_front.png`.
+- **Four street things** with bodies (`mods/base/street/`): `crash_barrier`,
+  `median_barrier`, `parapet`, `marker_post` (`share: 0`: the street mix never picks them).
+- **`mods/base/ways/ways_look.json`**: what each kind wears. Read with `Mods.data("ways")`,
+  so another mod's `ways/*.json` adds a kind or replaces one whole. Keys starting with `_`
+  are notes; a kind not listed is drawn as the plain strip. **The form, per kind:**
+  - `surface`: `{color, rough, texture}` (`texture` is null: the game has no textures yet).
+  - `shoulder`: metres of paving past the outer lane each side. **It replaces `VERGE`** (the
+    strip's 1 m) for that kind, the deck slab included: motorway 3.0 (the hard shoulder),
+    ramp 1.5, avenue 0.5 (the gutter), country 0.3. `median_color`: the ground between the
+    carriageways (motorway). `ragged` (country): metres the edge of the tarmac wanders.
+  - `kerb`: null, or `{height, width, color, pavement, pavement_color}`: a kerb at the
+    paving's edge and a pavement `pavement` metres wide behind it (avenue: 0.15 by 0.3 m,
+    3 m of pavement).
+  - `paint`: lines along the road, each `{at, inset, width, color, dash, double, wear}`.
+    `at` is `outer` (the outer edge of the lanes, each side), `inner` (the edge next to the
+    median, each side), `lanes` (between lanes going the same way) or `centre` (the middle
+    of a road with no median). `inset`: metres in from that edge, towards the lanes.
+    `dash`: `[on, off]` metres, absent for a solid line. `double`: the gap of a double
+    line. `wear`: the share of the line worn away (country: 0.45), in patches the same on
+    every machine.
+  - `crossings`: null, or where this kind meets another road (`"where": "meetings"`) a
+    zebra `{depth, stripe, gap, back, color}` and a `stop_line {width, back, color}`, `back`
+    in metres from the other road's edge (avenue only).
+  - `pieces`: street things set along the road, each `{id, every, joined, where, on, back,
+    sides, turn, median_min}`. `where`: `edge` (the outside of the paving, or of the
+    pavement where there is a kerb), `median` (its middle), `pavement`. `on`: `land`, `deck`
+    or `both`, by the stretch (a deck: both ends have a height). `back`: metres outward from
+    `where` (negative: on the paving). `joined`: set end to end, every one turned along the
+    road and bent with it at the stretch's own `across`, so a run has no gaps (barriers,
+    parapets); otherwise one standing upright every `every` m. `turn`: degrees, 0 has its
+    front to the road. `median_min`: only where the way's median is at least this wide.
+  - `lamps`: `{model, every, where, on, back, sides, stagger, turn, lights}`; `model` in the
+    map's `lamp_model` form; `lights`: where a light hangs, in the model's own metres
+    (`lamp_post` at `[0, 5.72, 1.6]`, `lamp_twin` at `[+-2.9, 11.15, 0]`); `stagger`: the two
+    sides' lamps half a spacing apart.
+  - **What each kind wears**: a motorway, white edge lines (0.2 m outer, 0.15 m inner),
+    dashed lane lines (3 m on, 9 off), a median barrier where the median is 0.5 m or more,
+    crash barriers along its edges on land and parapets on decks, twin lamps in the median
+    every 45 m. A ramp, an outer edge line, the same barriers and parapets, a lamp every
+    35 m on its right. An avenue, the town's double yellow centre line (`#c9b037`, as the
+    grid's), dashed white lane lines, a broken gutter line, kerbs and pavements, zebras and
+    stop lines where it meets a road, a lamp post every 30 m both sides staggered, and
+    parapets where it is raised. A country road, a lighter worn tarmac, a worn dashed centre
+    line, no kerb, marker posts every 50 m both sides, and a crash barrier on decks.
+- **`tools/check_ways_look.py`** ends `WAYS_LOOK: PASS` or `FAIL` (no Godot): every kind any
+  installed map's ways use has a look; colours, spacings, `at`, `where`, `on`, `sides` are
+  in the form; every piece's street file and model exist and every lamp's model does and
+  hangs a light; a joined piece is as long as its spacing in its body and in its model's
+  record (`art/data/`); a median piece fits the narrowest median that carries it; and a kind
+  that a map raises on a deck has something along its edges there. On its first run it
+  failed rightly: avenues are raised on decks in `region.json` and had nothing there, so
+  they got parapets.
+
+**For the Mac (no change asked of it now)**: when it draws ways, the deck slab and the
+levelled ground take `shoulder` (and a kerbed kind's kerb and pavement) instead of
+`VERGE`; `LEVEL` (3 m past the strip) already covers the 3 m hard shoulder, but not a
+pavement as well (0.5 + 0.3 + 3 = 3.8 m past the lanes on an avenue).
+
+**What was verified**
+
+- `python art/build.py road_things`: five `OC_BUILD` lines, 84, 48, 84, 48 and 104
+  triangles; the front pictures of the barrier, parapet, marker post and twin lamp looked at.
+- `python tools/check_ways_look.py`: `WAYS_LOOK: PASS (4 kinds, 0 faults)`. **Seen failing**
+  on broken copies: the ramp kind taken out ("used by region.json and has no look"), a
+  crash barrier every 3.9 m (its body and its model 4.0 m), a marker post renamed to a
+  street thing that does not exist, an avenue lamp with no light, a colour `grey`, and the
+  motorway's deck parapets taken out. Taking the ramp's parapets out still passes, rightly:
+  no ramp in `region.json` is raised.
+- `--import` and the load check (`python tools/godot_running.py`: none running first):
+  352 `DUMP`, no `ERROR`, exit 0, with the four new street things read at the city's start
+  and their models imported.
+
+**What was not verified**
+
+- Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at
+  a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
+- The bodies (`solid`) are boxes guessed from the models; no car has hit one.
+- Pictures are Blender's studio ones, not the game's Direct3D 12 light.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item; the drawing is the Mac's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

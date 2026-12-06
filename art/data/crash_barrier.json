@@ -1,0 +1,42 @@
+{
+  "model": "crash_barrier",
+  "file": "mods/base/models/crash_barrier.glb",
+  "bytes": 6352,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.24,
+  "triangles": 84,
+  "size_m": [
+    4.0,
+    0.27,
+    0.74
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "lamp",
+    "metal",
+    "reflector",
+    "steel",
+    "white"
+  ],
+  "notes": "Steel crash barrier, 4 m piece, rail 0.42-0.68 m high, posts every 2 m behind it (+Y). Ends meet the next piece with no gap. One part.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "crash_barrier",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "steel",
+        "dark"
+      ]
+    }
+  ]
+}

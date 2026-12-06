@@ -1,0 +1,42 @@
+{
+  "model": "lamp_twin",
+  "file": "mods/base/models/lamp_twin.glb",
+  "bytes": 7536,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.01,
+  "triangles": 104,
+  "size_m": [
+    6.9,
+    0.5,
+    11.8
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "lamp",
+    "metal",
+    "reflector",
+    "steel",
+    "white"
+  ],
+  "notes": "Motorway median lamp, 11.5 m, two arms reaching 2.9 m to either side (along X). Lights hang under each head, at (+-2.9, 11.15, 0) in the game.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "lamp_twin",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 104,
+      "roles": [
+        "metal",
+        "lamp"
+      ]
+    }
+  ]
+}
