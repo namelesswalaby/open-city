@@ -1747,6 +1747,7 @@ func _drop_build(k: Vector2i) -> void:
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
 	_up.erase(k)
+	stats["dropped_builds"] = int(stats.get("dropped_builds", 0)) + 1   # (tools/ahead.gd, A4: a half-built square left behind)
 
 
 func _unload(k: Vector2i) -> void:

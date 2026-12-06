@@ -14479,7 +14479,6 @@ linear, while the file's colours are sRGB, as a colour picker gives them.
 
 **Backlog**: unchanged, apart from item 12 (way colours) leaving the Mac's queue. New:
 `--ways` "built" since Iteration 136 (above).
-
 ## Iteration 143 (2026-12-06 10:55): a teleport into a building with no way in puts you outside it
 
 *Written by Claudia, on the Mac.*
@@ -14548,6 +14547,173 @@ is not the block's model or body, and nothing is asked of the PC.
   player who is standing there) is not put out of it. Only the teleport is mended.
 
 **Backlog**: unchanged, apart from this item (12, the teleport) leaving the Mac's queue.
+
+## Iteration 144 (2026-12-06 10:56): `--ahead`: the loader measured
+
+*Written by Claudia, on the Mac (Mac 5, Bea, the builder).* Queue item 7, iteration 135's
+Part 1, check A1, with A2, A3 and A4 as verdicts. walaby, 2026-12-06 09:23: "When airborne
+it's possible to fly so fast that you watch the map load in front of you." Nothing the loader
+does was changed: this is the measure that item 8 (the reach, the lead, the budget, no waking
+from the air) is built against and judged by.
+
+**Which rows of `docs/lessons/streaming.md` this takes.** None of the remedies: it is the
+measure. It gives row 7 ("spread work over frames and never stall") its numbers, and shows
+that our budget counted a frame is where that era's weakness comes back: the supply halves
+when the frame rate does. It is what rows 3 and 5 (something always drawn; load ahead
+along the speed, near squares first, nothing woken from the air) will be judged by in item 8, and
+what row 4 (slow the player, last resort) would be decided from. It does not touch row 9
+(haze), which is the PC's.
+
+**What changed**
+
+- **`tools/ahead.gd`, `-- --host --ahead --map=base:region`**, grown from Ada's probe
+  (`.test/ada/ahead_probe.gd`, never committed). An extra anchor of the city moves in a straight
+  line at 31, 50, 60, 95 and 130 m/s, through the city (from (-3300, -550) east) and over open
+  country (from (4500, 6050) east), at 60 and at 30 frames a second, 40 s each, traffic,
+  police and people off. For each run (A1): squares built a second against the `2 R v /
+  10,000` the design says it needs, ms of block work a square by piece and a frame, the
+  slowest frame of block work, `ahead` (to the first square with no shell, every 25 m) on
+  average over the second half and at its least, the most waiting. Then three verdicts a run:
+  **A2** `ahead` never under 3 s of travel and on average 0.9 of reach + lead or more;
+  **A3** the square underneath built and a ray down finding ground every step; **A4** no
+  half-built square dropped, and no square built beyond the reach while one inside three
+  quarters of it is missing. It ends `AHEAD: PASS (n verdicts)` or `AHEAD: FAIL (n of m)`, and
+  prints **`FEED`**: two thirds of the most squares a second seen at each frame rate, and the
+  reach that gives at each speed.
+  - **The reach and the lead are read from the city** when it has `ahead_reach(v)` and
+    `ahead_lead(v)` (item 8 adds them); until then they are today's (the view distance, 0).
+    `--ahead=old` makes the tool ignore them and sets `city.ahead_old` if the city has it,
+    for item 8's rules 2, 3 and 5 to be switched off: **today it is the same run**.
+  - **The player is taken out of the way.** The spawn, (-200, -559), lies on the city line,
+    so the first try counted the player's own disc as built ahead of the mover (`ahead` 1040 m
+    on an 800 m view, and fewer squares to build). The tool now holds the player still at the
+    corner of the map farthest from both lines ((9600, -10100), 15 km off) before it starts.
+  - `--only=`, `--fps=`, `--secs=`, and `--ahead-reach=N` (judge against a reach of N while
+    the city builds to its own: the proof that A2 and A4 can fail).
+- **`core/city.gd`**: one line, `stats["dropped_builds"]`, counted in `_drop_build()` (A4).
+- **`core/main.gd`**: the hook for `--ahead` and `--ahead=old`. **`CONTRIBUTING.md`**: its row.
+
+**What was verified** (the Mac, headless, Metal not drawing; the loader as it was before
+Iterations 136 to 139, which landed while this was measured: the kerbs' bodies and the far
+view's ways are not in these numbers)
+
+**The measure, twice** (A1; `ahead` is to the first square with no shell; the view is 800 m,
+taken down beyond 850; budget 2.5 ms a frame, 6 ms in a hurry). Measure 1, 10:20 to 10:35:
+
+| run (line, m/s, frames a second) | needs a second | built a second | ms a square | ms a frame | slowest frame of work, ms | ahead: mean over 2nd half / least, m | most waiting | half-built dropped |
+|---|---|---|---|---|---|---|---|---|
+| city 31 @60 | 5.0 | 5.5 | 19.34 | 1.79 | 13.0 | 854 / 800 | 8 | 0 |
+| city 50 @60 | 8.0 | 9.0 | 16.82 | 2.52 | 11.9 | 850 / 800 | 9 | 0 |
+| city 60 @60 | 9.6 | 10.8 | 16.63 | 3.01 | 151.7 | 850 / 800 | 10 | 0 |
+| city 95 @60 | 15.2 | 15.2 | 17.23 | 4.36 | 26.8 | 783 / 675 | 42 | 2 |
+| city 130 @60 | 20.8 | 16.3 | 15.89 | 4.31 | 16.2 | 588 / 450 | 102 | 1 |
+| country 31 @60 | 5.0 | 5.5 | 19.14 | 1.77 | 20.0 | 854 / 800 | 8 | 0 |
+| country 50 @60 | 8.0 | 9.0 | 18.51 | 2.77 | 10.8 | 849 / 800 | 8 | 0 |
+| country 60 @60 | 9.6 | 10.8 | 18.71 | 3.37 | 34.8 | 846 / 800 | 8 | 0 |
+| country 95 @60 | 15.2 | 15.9 | 19.48 | 5.16 | 28.6 | 832 / 775 | 14 | 27 |
+| country 130 @60 | 20.8 | 15.5 | 18.81 | 4.85 | 69.0 | 582 / 250 | 82 | 2 |
+| city 31 @30 | 5.0 | 5.5 | 15.17 | 2.81 | 10.7 | 854 / 800 | 8 | 0 |
+| city 50 @30 | 8.0 | 8.4 | 16.44 | 4.60 | 25.6 | 825 / 750 | 18 | 0 |
+| city 60 @30 | 9.6 | 8.8 | 15.46 | 4.54 | 11.7 | 749 / 650 | 46 | 1 |
+| city 95 @30 | 15.2 | 7.3 | 15.94 | 3.87 | 26.7 | 360 / 275 | 153 | 2 |
+| city 130 @30 | 20.8 | 5.4 | 17.99 | 3.27 | 18.0 | 190 / 100 | 196 | 18 |
+| country 31 @30 | 5.0 | 5.5 | 18.35 | 3.39 | 9.0 | 851 / 800 | 8 | 0 |
+| country 50 @30 | 8.0 | 7.9 | 19.37 | 5.10 | 9.4 | 839 / 800 | 13 | 9 |
+| country 60 @30 | 9.6 | 7.9 | 18.57 | 4.89 | 9.5 | 706 / 625 | 54 | 1 |
+| country 95 @30 | 15.2 | 6.6 | 19.78 | 4.33 | 40.5 | 328 / 250 | 165 | 2 |
+| country 130 @30 | 20.8 | 5.3 | 21.14 | 3.75 | 13.4 | 199 / 125 | 195 | 20 |
+
+Measure 2, 10:35 to 10:50:
+
+| run (line, m/s, frames a second) | needs a second | built a second | ms a square | ms a frame | slowest frame of work, ms | ahead: mean over 2nd half / least, m | most waiting | half-built dropped |
+|---|---|---|---|---|---|---|---|---|
+| city 31 @60 | 5.0 | 5.5 | 19.52 | 1.81 | 40.9 | 854 / 800 | 8 | 0 |
+| city 50 @60 | 8.0 | 9.0 | 17.00 | 2.55 | 12.5 | 850 / 800 | 9 | 0 |
+| city 60 @60 | 9.6 | 10.8 | 16.52 | 2.97 | 16.0 | 849 / 800 | 10 | 0 |
+| city 95 @60 | 15.2 | 15.1 | 17.97 | 4.53 | 28.4 | 781 / 675 | 43 | 2 |
+| city 130 @60 | 20.8 | 16.1 | 16.33 | 4.38 | 28.8 | 579 / 475 | 102 | 3 |
+| country 31 @60 | 5.0 | 5.5 | 18.70 | 1.73 | 8.9 | 854 / 800 | 8 | 0 |
+| country 50 @60 | 8.0 | 9.0 | 18.62 | 2.79 | 9.5 | 849 / 800 | 8 | 0 |
+| country 60 @60 | 9.6 | 10.8 | 19.09 | 3.43 | 9.8 | 846 / 800 | 8 | 0 |
+| country 95 @60 | 15.2 | 15.9 | 20.29 | 5.37 | 77.4 | 831 / 775 | 14 | 27 |
+| country 130 @60 | 20.8 | 15.4 | 19.54 | 5.03 | 9.9 | 585 / 250 | 82 | 3 |
+| city 31 @30 | 5.0 | 5.5 | 15.25 | 2.82 | 11.3 | 854 / 800 | 8 | 0 |
+| city 50 @30 | 8.0 | 8.4 | 15.76 | 4.42 | 12.7 | 827 / 750 | 17 | 0 |
+| city 60 @30 | 9.6 | 8.8 | 15.51 | 4.55 | 12.6 | 750 / 675 | 45 | 2 |
+| city 95 @30 | 15.2 | 7.2 | 15.61 | 3.76 | 16.0 | 345 / 250 | 156 | 1 |
+| city 130 @30 | 20.8 | 5.5 | 18.40 | 3.36 | 18.7 | 188 / 100 | 196 | 15 |
+| country 31 @30 | 5.0 | 5.5 | 20.01 | 3.70 | 10.1 | 851 / 800 | 8 | 0 |
+| country 50 @30 | 8.0 | 7.9 | 20.87 | 5.49 | 15.1 | 839 / 800 | 13 | 9 |
+| country 60 @30 | 9.6 | 7.9 | 19.31 | 5.08 | 10.7 | 706 / 625 | 54 | 1 |
+| country 95 @30 | 15.2 | 6.6 | 20.01 | 4.38 | 10.5 | 329 / 250 | 164 | 2 |
+| country 130 @30 | 20.8 | 5.3 | 21.56 | 3.82 | 13.7 | 199 / 125 | 195 | 20 |
+
+- **The two agree** to 0.2 squares a second on every run, and the same 18 of 60 verdicts fail
+  in both: A2 for the jet on both lines at 60 frames a second, and for 60, 95 and 130 m/s
+  (country) and 95 and 130 m/s (city) at 30; A4 (half-built squares dropped, 1 to 27 a run)
+  wherever the loader was behind, and over the country at 50 m/s and 30 frames a second
+  (9 in both measures, steady as it is, unexplained). **A3 held in every run**: the square
+  underneath was always built and solid, because the loader builds a missing near square first
+  and hurries. A4's second half (a square built beyond the reach while one inside three quarters
+  of it is missing) **never fired**: today nothing is built beyond 800 m.
+- **The loader gives about 16 squares a second at 60 frames a second, and 5.3 to 5.5 at 30**:
+  less than half, not half, because a big piece (the heights, 3.6 to 6.8 ms each) is the only
+  piece of its frame. So the design's "counted a frame, not a second" is worse than it said. At
+  30 frames a second **60 m/s already falls behind**: the helicopter at its top speed and the plane are
+  starved, not only the jet.
+- **A square costs 16 to 21 ms of block work**, not the 13.7 ms logged for the old town:
+  working out its heights (two pieces, 7 to 13 ms together) is half or more, **in open country
+  as much as in the city** (country squares have almost no street or buildings, 0.03 to 0.12 ms,
+  and still 18 to 21 ms). Iteration 135's point 8 (the heights on another thread) is where the
+  time is.
+- **What the jet saw**: at 60 frames a second 588 and 579 m ahead on average over the city, least
+  450 and 475 m; over the country least 250 m. At 30 frames a second 190 m over the city,
+  least 100 m: about one second of flight.
+- **`FEED`** (two thirds of the most): **10.8 and 10.7 squares a second at 60 frames a second**
+  (the design's guess was 10), so the reach is 800 m up to 60 m/s, **571 / 565 m at 95 and
+  417 / 413 m at 130**; at 30 frames a second 5.9, which gives 588 m at 50, 490 m at 60, and the
+  floor of 350 m at 95 and 130. Until the PC's run in a window sets it, item 8 takes **FEED = 10.7**.
+- The slowest frame of block work was 9 to 41 ms in most runs, with three outliers of 152, 69 and
+  77 ms that fell on different runs in the two measures (city 60 and country 130 at 60 frames a second
+  in the first, country 95 in the second): the machine, with other slots running, not one
+  square that is always slow. A7 (12 ms or under) would fail on every run today.
+
+**What else was running** (`ps`, the Mac): at the start of measure 1 (10:20), slot 4's `--country`
+and the main folder's `--tighten`, both headless; at 10:24, slot 3's `--bridges` and slot 4's
+guest of a two-copy test; at 10:30, slot 3's `--waytraffic` and `--junctions`; at the start of
+measure 2 (10:35), those two and the main folder's two-copy test (`--autotest` and its `--bot`);
+at 10:46, slot 3's `--waytraffic` and, until 10:53, a copy **with a window** in the main folder
+(`--host --playtest --port=24691`), during which nothing more of mine was started. One to four other copies of Godot throughout: the numbers
+are those of a busy machine, and the two measures still agree.
+
+- **That the verdicts can fail**: A2 and A4's first half failed on the real runs above (and
+  passed on the slow ones). With `--ahead-reach=N` (judge against a reach of N while the city
+  builds to its own 800 m), run once the window had closed (10:53 to 10:56): **A2 FAILs** at
+  1200 on the city at 50 m/s (851 m ahead against 1080), as it must. **A4's second half did not
+  fire** at 300 or at 150 on the jet at 30 frames a second: no square was finished beyond the reach while one
+  inside three quarters of it was missing. That is the loader as it is (a square missing within
+  110 m makes it hurry and builds it first, and the rest is built nearest first), so the half is
+  right today, but **its code has not been seen to fail**: owed, by a made fault in item 8 (a
+  reach that builds far squares first). **A3 was not shown to fail** either (it never failed:
+  the square underneath was always there). The load check after the rebase onto Iterations 136
+  to 141: 352 `DUMP` lines, no `ERROR`, exit 0.
+- Load check before the rebase: the same (after importing this checkout's models once: a fresh checkout without `.godot/imported` prints the police station's three models
+  as `ERROR`, which is not a fault of the code).
+
+**What was not verified**
+
+- **In a window on the PC.** The Mac's numbers are headless: no drawing takes frame time, so
+  the PC's frame rate in a window, and the `FEED` it gives, are owed (asked under "Back to
+  Claude"). The design sets `FEED` from the PC's run; until then the Mac's 60 fps figure stands.
+- **What waking took from building**: the mover wakes blocks as a player would, and the
+  pieces line shows them ("routes", "things"), but the tool did not run once with waking off
+  to put a number on it.
+- A5 to A8 are item 8's and were not written.
+- `--ahead=old` cannot be told from the plain run until item 8 builds rules 2, 3 and 5.
+
+**Backlog.** Item 8 next in this slot: the reach, the lead, the budget, no waking from the air,
+with `FEED` from the line above (or from the PC's run, if it is in by then); its checks are this tool's verdicts, which must
+then PASS where they FAIL today. The rest of the queue as it stands in `NOW.md`.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and

@@ -314,6 +314,10 @@ func _ready() -> void:
 			var tighten_tool: Node = load("res://tools/tighten.gd").new()
 			add_child(tighten_tool)
 			tighten_tool.run(self)
+		elif arg == "--ahead" or arg == "--ahead=old":   # development tool: how far ahead of a fast mover the city is built (tools/ahead.gd; with --map=base:region), then quit
+			var ahead_tool: Node = load("res://tools/ahead.gd").new()
+			add_child(ahead_tool)
+			ahead_tool.run(self)
 		elif arg == "--bridges":         # development tool: a car over each bridge of region.json, and the way underneath (tools/bridges.gd; with --map=base:region), then quit
 			var bridge_tool: Node = load("res://tools/bridges.gd").new()
 			add_child(bridge_tool)

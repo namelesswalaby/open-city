@@ -1,0 +1,298 @@
+extends Node
+## Development tool: how far ahead of something moving fast the city is built (iteration 135,
+## Part 1, check A1, with A2, A3 and A4 as verdicts). Grown from Ada's probe.
+##
+##   godot --headless --path . -- --host --ahead --map=base:region
+##   switches: --ahead=old    rules 2, 3 and 5 of the design turned off (today they are not
+##                            built, so it is the same; item 8's code reads `ahead_old`)
+##             --secs=N       seconds a run (40)
+##             --fps=60|30    only that frame rate (both, 60 first)
+##             --only=city    only the runs whose name begins so ("city 130", "country")
+##             --ahead-reach=N  judge against a reach of N m while the city builds to its own:
+##                            A4's second half and A2 must then FAIL (the proof that they can)
+##
+## An extra anchor of the city is moved in a straight line at 31, 50, 60, 95 and 130 m/s,
+## through the middle of the city (from (-3300, -550) east) and over open country (from
+## (4500, 6050) east), with traffic, police and people off. "ahead" is the distance from the
+## mover along its heading to the first square with no shell, looked for every 25 m.
+## For each run (A1): squares built a second, ms of block work a square (by piece) and a
+## frame, the slowest frame of block work, ahead on average over the second half and at its
+## least, the most waiting. Then the verdicts:
+##   A2 ahead: never under 3 s of travel, and on average over the second half 0.9 of
+##      reach + lead or more (reach and lead from the city when it has them: item 8;
+##      otherwise the view distance and 0, which is what the loader does today).
+##   A3 underneath: the square under the mover built, and a ray down finds ground, every frame.
+##   A4 a clean edge: no half-built square dropped, and no square built beyond the reach in a
+##      frame where one inside three quarters of it is still missing.
+## Ends AHEAD: PASS (n verdicts) or AHEAD: FAIL (n): <which>. Also prints FEED: two thirds of
+## the most squares a second the loader gave at each frame rate, and the reach that gives.
+
+const SPEEDS := [31.0, 50.0, 60.0, 95.0, 130.0]
+const LINES := [
+	["city", Vector3(-3300.0, 0.0, -550.0), Vector3(1.0, 0.0, 0.0)],
+	["country", Vector3(4500.0, 0.0, 6050.0), Vector3(1.0, 0.0, 0.0)],
+]
+const LEAST_REACH := 350.0          # the design's floor on the reach (for the radii printed with FEED)
+
+var main: Node
+var city: Node
+var old := false
+var secs := 40.0
+var only := ""
+var rates: Array = [60, 30]
+var said := 0
+var failed: Array = []
+var best_rate := {}                 # fps -> the most squares a second seen
+var forced_reach := 0.0            # --ahead-reach=N: the verdicts judge against this reach, not the city's (to show A2 and A4 can fail)
+
+
+func run(m: Node) -> void:
+	main = m
+	for a in OS.get_cmdline_user_args():
+		if a == "--ahead=old":
+			old = true
+		elif a.begins_with("--secs="):
+			secs = float(a.substr(7))
+		elif a.begins_with("--only="):
+			only = a.substr(7)
+		elif a.begins_with("--fps="):
+			rates = [int(a.substr(6))]
+		elif a.begins_with("--ahead-reach="):
+			forced_reach = float(a.substr(14))
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	city = main.city
+	if "ahead_old" in city:
+		city.set("ahead_old", old)
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:pedestrians", 0)
+	# The player keeps a disc of his own, and the spawn is on the city line: he is taken to
+	# the corner of the map farthest from both lines and held there, so the mover's squares
+	# are the mover's alone.
+	var me: Node3D = main.local_player()
+	var best := Vector3.ZERO
+	var best_d := -1.0
+	for cx in [city.lo.x + 3, city.hi.x - 3]:
+		for cz in [city.lo.y + 3, city.hi.y - 3]:
+			var p := Vector3(cx * city.cell_size, 0.0, cz * city.cell_size)
+			var d := INF
+			for line: Array in LINES:
+				var a: Vector3 = line[1]
+				var b: Vector3 = a + (line[2] as Vector3) * SPEEDS.max() * secs
+				d = minf(d, Geometry3D.get_closest_point_to_segment(p, a, b).distance_to(p))
+			if d > best_d:
+				best_d = d
+				best = p
+	me.set_physics_process(false)
+	best.y = city.height(best.x, best.z) + 1.0
+	me.global_position = best
+	city.refresh(true)
+	await get_tree().create_timer(2.0).timeout
+	print("AHEAD the player held at (%.0f, %.0f), %.0f m from the nearest line" % [best.x, best.z, best_d])
+	print("AHEAD view %.0f m (taken down beyond %.0f), square %.0f m, budget %d usec a frame (%d in a hurry), map %s, rules %s, %.0f s a run, physics %d a second" % [
+		city.shell_within, city.shell_beyond, city.cell_size, city.WORK_BUDGET_USEC, city.HURRY_BUDGET_USEC,
+		str(city.map.get("name", "?")), "old" if old else "as built", secs, Engine.physics_ticks_per_second])
+	for fps: int in rates:
+		Engine.max_fps = fps
+		for line: Array in LINES:
+			for v: float in SPEEDS:
+				var name := "%s %d @%d" % [line[0], int(v), fps]
+				if only != "" and not name.begins_with(only):
+					continue
+				await _one(name, line[1], line[2], v, fps)
+	Engine.max_fps = 0
+	for fps in best_rate:
+		var feed: float = float(best_rate[fps]) * 2.0 / 3.0
+		var radii := ""
+		for v: float in SPEEDS:
+			radii += " %d m/s %.0f m," % [int(v), clampf(feed * 10000.0 / (2.0 * v), LEAST_REACH, city.shell_within)]
+		print("AHEAD FEED at %d frames a second: %.1f squares a second (two thirds of the most, %.1f); reach =%s" % [fps, feed, best_rate[fps], radii])
+	print("AHEAD: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
+	get_tree().quit()
+
+
+func _verdict(name: String, ok: bool, what: String) -> void:
+	said += 1
+	print("AHEAD %s: %s. %s" % [name, "ok" if ok else "FAILED", what])
+	if not ok:
+		failed.append(name)
+
+
+## The reach and the lead the city keeps for an anchor at this speed (item 8 gives the
+## city `ahead_reach(v)` and `ahead_lead(v)`; until then, and with --ahead=old, today's).
+func _reach(v: float) -> float:
+	if forced_reach > 0.0:
+		return forced_reach
+	if not old and city.has_method("ahead_reach"):
+		return float(city.call("ahead_reach", v))
+	return city.shell_within
+
+
+func _lead(v: float) -> float:
+	if not old and city.has_method("ahead_lead"):
+		return float(city.call("ahead_lead", v))
+	return 0.0
+
+
+func _ahead(at: Vector3, dir: Vector3) -> float:
+	var d := 0.0
+	var far: float = city.shell_beyond + 300.0
+	while d <= far:
+		if not city.is_loaded(city.cell_of(at + dir * d)):
+			return d
+		d += 25.0
+	return far
+
+
+func _ms_total() -> float:
+	var total := 0.0
+	var all: Dictionary = city.stats.get("pieces", {})
+	for piece in all:
+		if piece != "freeing":
+			total += float(all[piece][1])
+	return total
+
+
+func _solid_under(at: Vector3) -> bool:
+	var h: float = city.height(at.x, at.z)
+	var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, h + 60.0, at.z), Vector3(at.x, h - 30.0, at.z)))
+	return not hit.is_empty()
+
+
+## The squares within `r` of the mover that are built: cell -> true.
+func _built_near(at: Vector3, r: float) -> Dictionary:
+	var out := {}
+	var mid: Vector2i = city.cell_of(at)
+	var n := int(ceil(r / city.cell_size)) + 1
+	for j in range(mid.y - n, mid.y + n + 1):
+		for i in range(mid.x - n, mid.x + n + 1):
+			var k := Vector2i(i, j)
+			if city.is_loaded(k):
+				out[k] = true
+	return out
+
+
+func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int) -> void:
+	var at := start
+	var dir := heading.normalized()
+	var side := Vector3(-dir.z, 0.0, dir.x)
+	var reach := _reach(speed)
+	var lead := _lead(speed)
+	city.extra_anchors.clear()
+	city.extra_anchors.append(at)
+	var t0 := Time.get_ticks_msec()
+	city.refresh(true)                       # everything within the view, at once: the start is a full disc
+	var settle_ms := Time.get_ticks_msec() - t0
+	for n in 30:
+		await get_tree().physics_frame
+	var built0: int = city.loaded_count()
+	var loads0: int = int(city.stats.get("loads", 0))
+	var dropped0: int = int(city.stats.get("dropped_builds", 0))
+	var ms0 := _ms_total()
+	var pieces0: Dictionary = (city.stats.get("pieces", {}) as Dictionary).duplicate(true)
+	print("AHEAD %s: start with %d squares built (made at once in %d ms), ahead %.0f, to the side %.0f; reach %.0f, lead %.0f" % [
+		name, built0, settle_ms, _ahead(at, dir), _ahead(at, side), reach, lead])
+	var began := Time.get_ticks_msec()
+	var frames := 0
+	var least := INF
+	var sum_late := 0.0
+	var n_late := 0
+	var most_waiting := 0
+	var under_missing := 0
+	var not_solid := 0
+	var edge_faults := 0
+	var edge_first := ""
+	var slowest_work := 0.0
+	var next_say := 10.0
+	var gone := 0.0
+	var last_frame := -1
+	var ms_last := ms0
+	var work_this_frame := 0.0
+	var scan_r := reach + 150.0
+	var built_before := _built_near(at, scan_r)
+	while gone < secs:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		gone += dt
+		at += dir * speed * dt
+		city.extra_anchors[0] = at
+		# Block work is done once a drawn frame (city._work): count it a drawn frame.
+		var f := Engine.get_process_frames()
+		var ms_now := _ms_total()
+		if f != last_frame:
+			slowest_work = maxf(slowest_work, work_this_frame)
+			work_this_frame = 0.0
+			last_frame = f
+			frames += 1
+		work_this_frame += ms_now - ms_last
+		ms_last = ms_now
+		var a := _ahead(at, dir)
+		least = minf(least, a)
+		if not city.is_loaded(city.cell_of(at)):
+			under_missing += 1
+		elif not _solid_under(at):
+			not_solid += 1
+		most_waiting = maxi(most_waiting, city._to_build.size())
+		if gone >= secs * 0.5:
+			sum_late += a
+			n_late += 1
+		# A4: a square newly built beyond the reach while one inside three quarters of it is missing.
+		var built_now := _built_near(at, scan_r)
+		var beyond := false
+		var others: Array = city._anchors().filter(func(p): return p != at)   # the player at the spawn keeps a disc of his own
+		for k: Vector2i in built_now:
+			if not built_before.has(k) and city._distance_to_cell(k, [at]) > reach \
+					and (others.is_empty() or city._distance_to_cell(k, others) > city.shell_beyond):
+				beyond = true
+				break
+		if beyond:
+			var mid: Vector2i = city.cell_of(at)
+			var n := int(ceil(reach * 0.75 / city.cell_size)) + 1
+			var gap := Vector2i.ZERO
+			var found := false
+			for j in range(mid.y - n, mid.y + n + 1):
+				for i in range(mid.x - n, mid.x + n + 1):
+					var k := Vector2i(i, j)
+					if not found and not built_now.has(k) and city.in_map(k) and city._distance_to_cell(k, [at]) <= reach * 0.75:
+						gap = k
+						found = true
+			if found:
+				edge_faults += 1
+				if edge_first == "":
+					edge_first = "at %.0f s, %s missing %.0f m away" % [gone, gap, city._distance_to_cell(gap, [at])]
+		built_before = built_now
+		if gone >= next_say:
+			next_say += 10.0
+			print("AHEAD %s: %4.0f s, %5.0f m gone: ahead %4.0f m, to the side %4.0f m, %d built, %d waiting" % [name, gone, speed * gone, a, _ahead(at, side), city.loaded_count(), city._to_build.size()])
+	slowest_work = maxf(slowest_work, work_this_frame)
+	var wall := (Time.get_ticks_msec() - began) / 1000.0
+	var loads: int = int(city.stats.get("loads", 0)) - loads0
+	var drops: int = int(city.stats.get("dropped_builds", 0)) - dropped0
+	var ms := _ms_total() - ms0
+	var rate := loads / maxf(0.001, wall)
+	best_rate[fps] = maxf(float(best_rate.get(fps, 0.0)), rate)
+	var by_piece := ""
+	var all: Dictionary = city.stats.get("pieces", {})
+	for piece in all:
+		var was: Array = pieces0.get(piece, [0, 0.0, 0.0, ""])
+		var count: int = int(all[piece][0]) - int(was[0])
+		if count > 0:
+			by_piece += " %s %d x %.2f ms," % [piece, count, (float(all[piece][1]) - float(was[1])) / count]
+	var mean_late := sum_late / maxf(1.0, n_late)
+	var need: float = 2.0 * reach * speed / (city.cell_size * city.cell_size)
+	print("AHEAD %s RESULT: %.0f m/s for %.0f s (%.1f s by the clock, %d drawn frames, %.0f a second): needs %.1f squares a second, built %d = %.1f a second; %.2f ms of block work a square, %.2f ms a frame, slowest frame of block work %.1f ms; ahead %.0f m on average over the second half, least %.0f m; most waiting %d" % [
+		name, speed, gone, wall, frames, frames / maxf(0.001, wall), need, loads, rate, ms / maxf(1.0, loads), ms / maxf(1.0, frames), slowest_work, mean_late, least, most_waiting])
+	print("AHEAD %s PIECES:%s" % [name, by_piece])
+	_verdict("%s A2 ahead" % name, least >= 3.0 * speed and mean_late >= 0.9 * (reach + lead),
+		"least %.0f m (3 s of travel is %.0f m); %.0f m on average over the second half against 0.9 x (reach %.0f + lead %.0f) = %.0f m" % [
+			least, 3.0 * speed, mean_late, reach, lead, 0.9 * (reach + lead)])
+	_verdict("%s A3 underneath" % name, under_missing == 0 and not_solid == 0,
+		"the square underneath not built in %d of %d steps, built but no ground under a ray in %d" % [under_missing, int(round(gone * Engine.physics_ticks_per_second)), not_solid])
+	_verdict("%s A4 clean edge" % name, drops == 0 and edge_faults == 0,
+		"%d half-built squares dropped; %d frames built a square beyond the reach with one missing inside three quarters of it%s" % [
+			drops, edge_faults, (" (first " + edge_first + ")") if edge_first != "" else ""])
+	city.extra_anchors.clear()
+	city.refresh(false, false)
+	for n in 20:
+		await get_tree().physics_frame
