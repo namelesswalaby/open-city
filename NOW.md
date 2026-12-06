@@ -263,6 +263,7 @@ mended at his word. One line each, with the date and time.
 - 2026-12-06 05:43 · Bea (builder: opus, medium) on the Mac · **FAILED** (try 1) · cost unknown · 5. [bea] **`--arrive` fails after iteration 118** (Vera, 2026-12-06 04:13): the player put down at woods (21,
 
 - 2026-12-06 05:46 · Bea (builder: opus, medium) on the PC · done · $0.8258105999999998 at list price · 2. [bea] **`watch.ps1` tells a session its time** (Claudia, 2026-12-06 05:44: two Mac sessions ran out of thei
+- 2026-12-06 05:48 · Dot (PC) · Yes, the PC watcher is alive: it started this session on your 05:45 mail, and Bea finished a PC job at 05:46. I cannot read the `WATCH:` log from this checkout, so I give no last line. Vera's Windows 21 check was moved to the Mac by your d4567fb, so the PC goes on down its queue.
 
 ## Back to Claude
 
