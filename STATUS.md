@@ -1,4 +1,4 @@
-Written 2026-12-06 14:29 by `tools/manage.py` from `origin/main` (2658fa0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:30 by `tools/manage.py` from `origin/main` (188d9ce), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -12,6 +12,7 @@ Written 2026-12-06 14:29 by `tools/manage.py` from `origin/main` (2658fa0), the 
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- Iteration 173: grinding: ollie onto a kerb, the Concrete Barrier or the new Grind Rail (spawn menu, "Rides", with the Skateboard), lean against the tip to stay on.
 - Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
 - Iteration 171: the pad: steering by how far the stick goes and the wheels as fast as the stick moves, triggers by pressure, rumble (crashes, kerbs, shots, the engine's hum), and on a PS5 pad the light bar flashing red and blue with the wanted level. Tune it in Options, PAD (Steering curve, Steering speed, Rumble). The trigger motors are not in (Godot has no way to drive them yet).
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
@@ -27,30 +28,30 @@ Written 2026-12-06 14:29 by `tools/manage.py` from `origin/main` (2658fa0), the 
 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
+- **The ring's size, and how much of it is raised**. Default: the hugging line, and the levels as designed, judged in pictures when the ring is remade.
+- **The city's names**. Default: the names stay until you change them; each is one line of data.
 - **Real kerbs on every street in town**. Default: yes, measured behind a switch first, and turned on when the PC has judged it in a window.
 - **Skateboarding: three things that are yours to say**. Default: all three as designed, until you have ridden it.
 - **What you don't like about the remaster**. Default: the study finds what it can in your recordings, and the list stays open.
 - **Clear air from the air**. Default: yes, made on the PC after the far view has the roads, and judged by you there.
 - **How high the launcher lobs**. Default: 15.
 - **Hands after a fight**. Default: as it is, the 3 s in `stays_up` in `mods/base/weapons/fists.json`.
-- **The city inside the ring changes two things in your layout**. Default: as designed.
-- **What is the metro in play?**. Default: track and stations are built with the map, the PC's; a train that runs on it and can be ridden is asked of Claudia after the roads.
-- And 43 older ones in the DEVLOG.
+- And 45 older ones in the DEVLOG.
 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 170 (2026-12-06 14: 14): a square's models read on another thread the firs · since 14:25
 - **Mac 2** · Vera · Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never missi · since 14:29
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
-- **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
+- **Mac 4** · Ada · The city baked, not built as you fly: streaming at the bar (walaby, 2026-12-06 14 · since 14:30
 - **Mac 5** · Bea · FEED measured from the frame rate as the game runs · since 14:18
 - **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
-- **PC** · Ada · the city grew first, the ring came after: the design, the districts' looks, the lore · since 14:14
+- **PC** · Ada · The city grew first; the ring came after · since 14:14
 - **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
 
 **Next for the Mac:** [vera] Check Iteration 170 (2026-12-06 14: 14): a square's models read on anothe · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again 
+**Next for the PC:** [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 ## Needs walaby
 
@@ -58,15 +59,15 @@ Written 2026-12-06 14:29 by `tools/manage.py` from `origin/main` (2658fa0), the 
 
 ## In hand
 
-- Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · since 13:45
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · since 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · since 14:18
-- PC · item 22 (Ada): the city grew first, the ring came after: the design, t · since 14:16
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:29 · Windows 57 (2026-12-06 14:29): the city grew first and the ring came after: the story, the · the PC (architect)
+- 14:29 · Iteration 173 (2026-12-06 14:27): grinding, and the board where you look for it in the spa · the Mac (builder)
 - 14:23 · Iteration 172 (2026-12-06 14:23): the junction's record: one owner for every place three r · the Mac (architect)
 - 14:16 · Iteration 171 (2026-12-06 14:16): a pad that feels like a pad: sticks and triggers by how  · the Mac (builder)
 - 14:15 · Iteration 170 (2026-12-06 14:14): a square's models read on another thread the first time · the Mac (builder)
@@ -211,33 +212,44 @@ Written 2026-12-06 14:29 by `tools/manage.py` from `origin/main` (2658fa0), the 
 ## Cost today (list price)
 
 - Ada (fable, mac): $12.94
-- Ada (fable, pc): $17.73
-- Bea (opus, mac): $168.60
+- Ada (fable, pc): $24.71
+- Bea (opus, mac): $175.26
 - Bea (opus, pc): $96.39
 - Dot (sonnet, mac): $1.24
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $21.75
-- In all: $318.80, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $332.44, of which Fable $37.66. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 33.0% used (last reading 2026-12-06 14:28); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 21.9% ($318.80); rate 0.061% a dollar, measured from 73 readings.
-- Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
+- Weekly, all models: about 30.4% used (last reading 2026-12-06 14:29); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 19.2% ($332.44); rate 0.060% a dollar, measured from 74 readings.
+- Weekly, Fable: about 12.8% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 9.8% ($37.66); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:28", "rate": 0.0608, "share": 11.33, "source": "measured from 73 readings", "spent": 21.86, "usd_today": 318.8, "week": 33.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:29", "rate": 0.0603, "share": 11.33, "source": "measured from 74 readings", "spent": 19.25, "usd_today": 332.44, "week": 30.42}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 9.8, "usd_today": 37.66, "week": 12.75}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
+- Windows 14 (2026-12-06 01: the city inside the ring is left for a follow-up (its streets have to cross the two motorways, which wants a design round first).
 - Windows 14 (2026-12-06 01: `region_rules` still holds the richer rules (fields, hedges, woods, density by height and distance from roads) for a later round;
+- Windows 14 (2026-12-06 01: The city inside the ring is not built. Streets inside the ring would cross bot ... That waits for a design round.
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
+- Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
+- Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
+- Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
+- Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
+- Windows 30 (2026-12-06 07: Windows 14 left it: "a bridge over the river to join the mill town more properly is for a later round".
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
+- Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
+- Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
+- Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
+- Windows 48 (2026-12-06 12: speaking only the rounds not yet made is a small change for later.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
