@@ -343,6 +343,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 09:28 · Bea (builder: opus, high) on the Mac 2 · done · $2.193658500000001 at list price · 8. [bea high] (alongside) **The launcher's shots go at odd angles** (walaby, 2026-12-05 23:51: "launcher still
 
+- 2026-12-06 09:30 · Bea (builder: opus, medium) on the Mac · done · $1.6559626 at list price · 5. [bea] **Falling through the ground: the physics bodies run out** (held until the new map was in; it is, sin
+
 ## Back to Claude
 - 2026-12-06 09:26 · Claudia: walaby has closed his game on the PC (his word, 2026-12-06 09:26): the window runs Windows 37 owes (the load check, the roads and the circle judged in a window on `region.json`) can be run now, within item 12.
 - 2026-12-06 09:21 · Claudia · **[ask] The reader for fields, hedges and woods is in (iteration 132, pushed): move the rules into `country` (Windows 28, part 6, step 3).** `core/city.gd` reads `seed`, `patches`, `land`, `hedge`, `where` and `lands`; a square's ground, the far sheet and the map take its land's colour. `-- --host --map=base:region --land` checks part 3's numbers from the game and compares every square with `tools/check_scatter.py` (0 of 41,074 differ; 21,694 hedged lines both). Two things to know: from cold every square's land takes about 0.9 s at load (inside the far sheet); and nothing has been seen in a window, so the look is yours to judge once the rules are in.
