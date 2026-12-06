@@ -1,4 +1,4 @@
-Written 2026-12-06 14:56 by `tools/manage.py` from `origin/main` (95c385c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:59 by `tools/manage.py` from `origin/main` (39a0c67), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -41,7 +41,7 @@ Written 2026-12-06 14:56 by `tools/manage.py` from `origin/main` (95c385c), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 176 (2026-12-06 14: 49): the sweep: every headless check, by a script, on · since 14:55
+- **Mac** · Vera · Check Iteration 171 (2026-12-06 14: 16): a pad that feels like a pad: sticks and triggers · since 14:58
 - **Mac 2** · Bea · fewer solid bodies a block (static solid things merged per block) · since 14:49
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
 - **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
@@ -50,7 +50,7 @@ Written 2026-12-06 14:56 by `tools/manage.py` from `origin/main` (95c385c), the 
 - **PC** · Bea · how the wounds and the pieces look (holes, opened parts, chunks) · since 14:30
 - **PC 2** · Bea · The PC's own sweep: pictures on the GPU and Window · since 14:01
 
-**Next for the Mac:** [vera] Check Iteration 176 (2026-12-06 14: 49): the sweep: every headless check, · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
+**Next for the Mac:** [vera] Check Iteration 171 (2026-12-06 14: 16): a pad that feels like a pad: sti · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
 **Next for the PC:** [vera] Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows che · [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -74,7 +74,7 @@ Written 2026-12-06 14:56 by `tools/manage.py` from `origin/main` (95c385c), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 14:50 · Iteration 176 (2026-12-06 14:49): the sweep: every headless check, by a script, on each ne · the Mac (builder)
+- 14:50 · Iteration 176 (2026-12-06 14:49): the sweep: every headless check, by a script, on each ne · the Mac (builder) · Vera: PASS
 - 14:44 · Iteration 175 (2026-12-06 14:44): the city kept, not built as you fly: the design (a squar · the Mac (architect)
 - 14:41 · Windows 58 (2026-12-06 14:39): the PC's own sweep: the Windows checks and the pictures, by · the PC (builder)
 - 14:33 · Iteration 174 (2026-12-06 14:33): "Can you play on the PC now?" says Maybe while a builder · the Mac (builder) · Vera: PASS
@@ -229,16 +229,16 @@ Written 2026-12-06 14:56 by `tools/manage.py` from `origin/main` (95c385c), the 
 - Bea (opus, pc): $96.39
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $26.18
-- In all: $344.84, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $26.95
+- In all: $345.61, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 34.0% used (last reading 2026-12-06 14:54); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 22.9% ($344.84); rate 0.062% a dollar, measured from 81 readings.
+- Weekly, all models: about 35.0% used (last reading 2026-12-06 14:58); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 24.0% ($345.61); rate 0.063% a dollar, measured from 82 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:54", "rate": 0.0622, "share": 11.35, "source": "measured from 81 readings", "spent": 22.95, "usd_today": 344.84, "week": 34.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:58", "rate": 0.0626, "share": 11.35, "source": "measured from 82 readings", "spent": 23.97, "usd_today": 345.61, "week": 35.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
