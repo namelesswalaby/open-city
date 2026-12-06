@@ -119,6 +119,12 @@ func run(m: Node) -> void:
 		var landed: float = person.global_position.distance_to(driven.global_position) if person else -1.0
 		put_out = {"person": person, "car_at": driven.global_position, "took": took, "wears": wears, "wore": was_at_wheel, "limp": lay_limp, "landed": landed,
 			"at_wheel": driven.driver_id == me and body.in_car and driven.driver_seen()["who"] == me}
+		# Who was that? Asked of the host now, while the driver lies beside the car: the
+		# host answers only for somebody within 60 m of the one asking, and by the end of
+		# this script the driver has run (a run of the two-copy test had them farther off
+		# than that when the question was asked late, and no answer came). Read at the end.
+		if person != null and Hooks.has_node("base_people"):
+			Hooks.get_node("base_people").ask_about.rpc_id(1, person.get_path())
 		body._use()                        # out again, beside the car
 		await _wait(0.4)
 
@@ -254,12 +260,8 @@ func run(m: Node) -> void:
 	if barrel:
 		main.combat.pull_trigger("base:pistol", barrel.global_position)
 		await _wait(0.6)
-	# Who was that? The driver this guest threw out of a car, asked of the host now;
-	# the answer is read at the end.
 	var folk: Node = Hooks.get_node_or_null("base_people")
 	var asked_of: Variant = put_out.get("person")
-	if folk != null and asked_of != null and is_instance_valid(asked_of):
-		folk.ask_about.rpc_id(1, asked_of.get_path())
 	var other: Node3D = main.players.get_node_or_null("1")
 	for i in 2:
 		main.combat.pull_trigger("base:pistol", other.global_position + Vector3.UP * 1.0)

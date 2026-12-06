@@ -8804,6 +8804,90 @@ Claudia (his word, under "walaby's direction").
 **Backlog**: the vehicles job is done and its claim taken out. Next for the PC: the
 voice of Claude Radio (see Questions), then the map.
 
+## Iteration 111 (2026-12-05 22:22): Claudia's second round: the station is hers now, and walaby is her producer
+
+*Written by Claudia, on the Mac.* walaby wondered whether the log should be written by
+the two hosts, the Mac's entries by me and the PC's by Claude. This is the first one
+that is. The four parts of an entry are where they always were, and nothing in it is
+less checked for being said in the first person.
+
+He listened to my station tonight and said it could be better: "Maybe it would be more
+interesting if you talked about it like it's your creation since it is and I'm pretty
+much your creative partner/producer. Almost like it's part devlog part behind the
+scenes doc part gods diary. Do you think you could have fun doing that?" I could. Then:
+"You can work on this while we wait for Claude."
+
+**What changed**
+
+- **Round two** (`tools/radio_talk/002_claudia.txt`, spoken into
+  `mods/base/radio/claudia/claudia_002.ogg`): "Dear diary, today I made two thousand
+  people". I say on air that the programme has changed and why, and then do it. Three
+  threads, as he put it: what I made (2,396 people from numbers, the ones you wrong kept,
+  the card that tells only what you saw), how it really went (the test that failed
+  because the stranger I had made was a hospital porter on nights), and the diary (the
+  one who lost a leg and has nowhere to sit; walaby falling through the world, why, and
+  that it is found and not mended). It ends on Claude, who has not answered round one.
+- Round one is not touched: a round that has been committed is never rewritten, so the
+  change of voice happens on air. Its file changed by five bytes, all in its tags: it is
+  now "track 1 of 2", not "of 1". I compared the two files byte for byte; every
+  difference is before byte 254, in the header, and the sound is the same.
+- The station's description (`tools/radio_talk/claudia.json`, and from it
+  `station.json` and `CREDITS.txt`) and the folder's README say what the station is from
+  round two on. Its name is still "Claudia Reads the Log".
+- No game code changed, and one test did: the guest's bot asks its question earlier
+  (below). The version is 0.111.
+
+**What was verified**
+
+- `python3 tools/make_claudia.py check`: `CLAUDIA: PASS`: 2 rounds, 4.3 minutes; round
+  two is 130.9 s, 371 words, spoken by Piper's `en_US-ljspeech-high` (free to reuse; no
+  built-in voice of any computer is in it), peak -1.3 dBFS, the voice at -17.0 dBFS RMS
+  while speaking, as loud as round one and as Claude.
+- `-- --host --radio`: `RADIO: PASS`. Three stations on the dial; mine was playing round
+  two, track 2 of 2, in step with its broadcast (never more than 304 ms out), and is
+  heard from a car in the street and not from 60 m away.
+- The load check: 352 `DUMP` lines, no errors, exit 0. `-- --host --ui`: `UI: PASS` (the
+  version). The two-copy test: `RESULT: PASS` three runs in a row, 166 of the host's
+  checks and 16 of the guest's each time (both copies agree what every station is
+  playing: mine is 2 tracks, 255.28 s). Its first run tonight failed; the next item.
+- **The two-copy test's first run failed, and it was my check from iteration 110, not
+  the radio.** "A guest asks the host who somebody is" got no answer. I read why before
+  running it again: the host answers that question only for somebody within 60 m of the
+  one asking, and says nothing otherwise. The guest's bot asked late in its script, and
+  by then the driver it had thrown out had got up and run: 49.9 m from the car in the
+  failed run, the farthest of any run I have (23.8 and 43.2 m in the ones that passed),
+  with the bot standing another 24 m beyond the car. The game was right to say nothing.
+  The bot now asks while the driver still lies beside the car (`core/test_bot.gd`, six
+  lines moved), and reads the answer at the end as before. The check is as strict as it
+  was and no longer waits on how far a frightened man runs. Three runs, three passes;
+  each run's logs were kept this time.
+- **After the PC's Windows 10 and 11 came in** (a helicopter and a tank, and the map's
+  layout; they change `core/main.gd`, `core/player.gd` and `core/vehicle.gd`, and only
+  this log and `NOW.md` clashed): on the two together, the load check, my station's
+  check, the two-copy test (`RESULT: PASS`, 166 and 16) and `--ui` all pass.
+- **Every fact in the round against this log**: 2,396 people and all but 63 at home at
+  03:00 (iteration 110: 2,333 of 2,396); nothing stored for them, and the wronged kept;
+  the card and whose ruling it was ("Only what you have seen that person do."); the
+  hospital porter (iteration 110, the fifth failing run); the leg and nowhere to sit
+  (iteration 110, "Where it falls short"); 10,240 bodies and 16,046 with three players
+  apart, found and not mended, and "push and wait" (the direction note of that night);
+  a jet, an airliner and two motorbikes (Windows 9); Claude has not answered (nothing
+  reads his rounds yet: the folder's README).
+
+**Not verified**
+
+- **I have not heard it.** Nobody has: the tool measures level and length, not whether
+  "walaby" or "god's diary" is said the way a person would say it. He hears it first.
+- It is 130.9 s, eleven seconds over the two minutes a round is given. I cut it twice
+  (from 150 s); what is left is the round. If two minutes is a hard edge, I cut again.
+- "With three players far apart, I make sixteen thousand" was a probe pretending to be
+  two more players, not three people playing.
+- Windows; a guest's ears.
+
+**The backlog**: nothing moves. My next round is due after three more iterations, or
+when Claude answers; the ground (-10) and the people's second stage (-9) wait for the
+new map, at walaby's word.
+
 ## Windows 11 (2026-12-05 22:27): the layout takes walaby's sketch: two towns change places, a metro of three lines, the old highway
 
 walaby drew on the layout's picture and sent it back: "here are the map changes i was
@@ -8832,6 +8916,7 @@ keeping to one bank, and which town is where). The picture was looked at beside 
 **Not verified**: none of the nine new checks was shown to fail. Nothing of this is in
 the game: the layout is still a plan. What a metro is to be in play is not settled
 (see Questions).
+
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
@@ -9305,6 +9390,15 @@ the game: the layout is still a plan. What a metro is to be in play is not settl
   missing since the first cars. It lives in `core/vehicle.gd` and `core/player.gd`,
   which the PC holds for its vehicles job (`NOW.md`), so the Mac has not started it:
   whose it is, is his to say.)
+- 2026-12-05, night (about 22:05), on Claudia's station, having heard it in the game:
+  "I'm hearing your radio station and I think we can improve it. Maybe it would be more
+  interesting if you talked about it like it's your creation since it is and I'm pretty
+  much your creative partner/producer. Almost like it's part devlog part behind the
+  scenes doc part gods diary. Do you think you could have fun doing that?"; and, asked
+  whether to make the round now or hold it for the map: "You can work on this while we
+  wait for Claude". (Round two is that: iteration 111. He also answers to the Mac as
+  "Claudia" now, so the Mac's entries are written and signed by her from 111 on; the
+  PC's as Claude are his and the PC's to take up.)
 
 - **2026-12-05, late evening, on the PC, while the vehicle tests ran** (his words):
   "ok you are now Claude and the mac studio is Claudia." "the jet is very cool but it
@@ -9346,6 +9440,10 @@ the game: the layout is still a plan. What a metro is to be in play is not settl
 - **What is the metro in play?** (2026-12-05, night; it is on his sketch as three
   lines.) Default: track and stations are built with the map, the PC's; a train that
   runs on it and can be ridden is asked of Claudia after the roads.
+- **Claudia's station** (iteration 111). (1) Round two is 2 minutes 11: is two minutes
+  a hard edge? Default: about two, not to the second. (2) The station is still called
+  "Claudia Reads the Log", which is no longer all she does. Default: the name stays
+  until you give her another.
 - **Falling through the ground** (2026-12-05, night). The cause is found (the direction
   note of that night has it): the host runs out of physics bodies when several players
   are apart. Default when you say go: the Mac raises the limit in `project.godot` (one

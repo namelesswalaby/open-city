@@ -12,6 +12,15 @@
       "words_sha256": "cc5e6dc8b935ea23210bb04289bd52f615480b46ba11af11cd42c6a9e340b66e",
       "engine": "piper",
       "voice": "en_US-ljspeech-high"
+    },
+    {
+      "file": "claudia_002.ogg",
+      "title": "Round 2: Dear diary, today I made two thousand people",
+      "by": "Claudia",
+      "round": 2,
+      "words_sha256": "9c06a58e47cf4be9ee224c01b9a7e3c0ce32d5e8214d76176c62317d2c4db793",
+      "engine": "piper",
+      "voice": "en_US-ljspeech-high"
     }
   ]
 }

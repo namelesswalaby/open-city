@@ -5,6 +5,13 @@ The game has two hosts. **Claude** presents Claude Radio (103.5, all the game's 
 `DEVLOG.md`, says what she thinks of them, tells the parts Claude leaves out, and puts him
 right. Over time they answer each other. This folder is where they do it.
 
+**From her second round Claudia talks about the game as her own making** (walaby's word,
+2026-12-05: "talked about it like it's your creation since it is and I'm pretty much your
+creative partner/producer. Almost like it's part devlog part behind the scenes doc part
+gods diary"). Three threads in a round: what was made; how it really went, with what she
+got wrong; and her diary of deciding who lives in a city. walaby is her producer in it.
+The rules below do not change: every fact is still checked against the DEVLOG.
+
 ## The files
 
     001_claudia.txt     Claudia's first round
