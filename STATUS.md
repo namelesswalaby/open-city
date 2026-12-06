@@ -1,4 +1,4 @@
-Written 2026-12-06 15:35 by `tools/manage.py` from `origin/main` (adbd31e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:37 by `tools/manage.py` from `origin/main` (b1b35aa), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -55,12 +55,12 @@ Written 2026-12-06 15:35 by `tools/manage.py` from `origin/main` (adbd31e), the 
 - **Mac 4** · Bea · the city's story, step 4: the Mac's answers to Windows 57 Part 7 (a sunk way's trench, a block ... · since 15:23
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · the main menu dressed like a late-nineties desktop (a Theme from a data file) · since 15:15
+- **PC** · Bea · The main menu, dressed like a desktop of the late nineties · since 15:15
 - **PC 2** · Bea · the heartbeat says whether a game window is open, and whose; the tracker reads it · since 15:31
 
 **Next for the Mac:** [vera] Check Iteration 183 (2026-12-06 15: 34): the skateboard's sounds are on t · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [vera] Check Windows 62 (2026-12-06 15: 30): a file the updater cannot write is  · [bea] The main menu, dressed like a desktop of the late nineties (walaby, 2026-1 · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
+**Next for the PC:** [vera] Check Windows 62 (2026-12-06 15: 30): a file the updater cannot write is  · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again 
 
 **The sweep:** at Iteration 169 (d7ecc8f), 52 of 61 passing, 15 min; also red: `ahead`, `arrive`, `country`, `options`, `slopes`, `standing`, `traffic`, `twocopy`, `vehicles`; now sweeping eb32d00.
 
@@ -74,7 +74,6 @@ Written 2026-12-06 15:35 by `tools/manage.py` from `origin/main` (adbd31e), the 
 
 ## In hand
 
-- PC · item 31: the main menu dressed like a late-nineties desktop (a Theme f · since 15:17
 - Mac 4 · item 46: the city's story, step 4: the Mac's answers to Windows 57 Par · since 15:23
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
 - PC 2 · item 29: the heartbeat says whether a game window is open, and whose;  · since 15:33
@@ -82,6 +81,7 @@ Written 2026-12-06 15:35 by `tools/manage.py` from `origin/main` (adbd31e), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:36 · Windows 63 (2026-12-06 15:36): the menus dressed like a desktop of the late nineties, a sk · the PC (builder)
 - 15:34 · Iteration 183 (2026-12-06 15:34): the skateboard's sounds are on the Foley bus · the Mac (builder)
 - 15:32 · Iteration 182 (2026-12-06 15:30): fewer solid bodies a block: the buildings nobody walks i · the Mac (builder)
 - 15:30 · Windows 62 (2026-12-06 15:30): a file the updater cannot write is named, kept, and put in  · the PC (builder)
@@ -245,19 +245,19 @@ Written 2026-12-06 15:35 by `tools/manage.py` from `origin/main` (adbd31e), the 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
 - Bea (opus, mac): $217.91
-- Bea (opus, pc): $115.22
+- Bea (opus, pc): $120.68
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $30.67
-- In all: $410.81, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $416.26, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 37.0% used (last reading 2026-12-06 15:34); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 25.9% ($410.81); rate 0.061% a dollar, measured from 94 readings.
+- Weekly, all models: about 37.3% used (last reading 2026-12-06 15:34); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 26.2% ($416.26); rate 0.061% a dollar, measured from 94 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:34", "rate": 0.0607, "share": 11.33, "source": "measured from 94 readings", "spent": 25.86, "usd_today": 410.81, "week": 37.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:34", "rate": 0.0607, "share": 11.33, "source": "measured from 94 readings", "spent": 26.19, "usd_today": 416.26, "week": 37.33}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 

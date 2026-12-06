@@ -163,6 +163,8 @@ about to rebuild the map"):
 
 
 
+29. [vera] **Check Windows 63 (2026-12-06 15: 36): the menus dressed like a desktop of the late nineties, a skin ...** (pushed 15:36, b0cece5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show b0cece5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 30. [vera] **Check Windows 62 (2026-12-06 15: 30): a file the updater cannot write is named, kept, and put in place ...** (pushed 15:30, 539e842; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 539e842`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 34. [bea] **The sweep: two planks stood on banks** (the Mac's sweep, Iteration 176: `--slopes` fails on `main` at d7ecc8f, twice: "of 11356 things on sloping blocks, 295 were drawn on one and are stood on gentler ground nearby (the furthest moved 8.0 m); 2 could not be: base:plank in base:field (1, -23) (falls 0.44 in 1 m); base:plank in base:woods (5, -23) (falls 0.52 in 1 m)"). The blocks' things are the PC's (the map's lane): move the two planks off the banks in their block files or their generator, and `-- --host --slopes` (headless, about three minutes) passes.
