@@ -3,6 +3,10 @@ extends Node
 ## core/ways.gd).
 ##     -- --host --waytraffic        (needs no window; a few minutes: one car is followed
 ##                                    once round a 7.5 km ring at motorway speed)
+##     ... --kerbs-in-lanes          kerbs solid on another way's paving too (core/ways.gd
+##                                    kerb_clear off)
+##     ... --median-turns            cars may turn left across the ring's median barrier
+##                                    (ambient.gd median_barriers off): the on ramp backs up
 ## It runs on the ways tool's own map (tools/ways.gd): a ring motorway of six lanes with a
 ## 4 m median, an avenue of four lanes that leaves the town and bridges the ring, a one-way
 ## ramp off the ring onto the avenue and one from the avenue onto the ring, and a country
@@ -31,6 +35,7 @@ const SIDE := 26.0               # the player is kept this far to the right of t
 const LAP_LIMIT := 600.0         # seconds the lap may take at most
 
 var main: Node
+var ambient_off_median := false
 var me: Node3D
 var city: Node
 var ambient: Node
@@ -52,17 +57,26 @@ var w := {
 	"ramp_steps": 0, "ramp_cars": {}, "wrong": 0, "wrong_what": "", "against": 0, "against_what": "",
 	"deck_steps": 0, "deck_low": INF, "deck_high": -INF, "under": 0, "under_what": "", "deck_cars": {}, "deck_left": 0,
 	"under_passes": 0, "under_pass_high": -INF,
+	"ramp_joins": 0, "across_median": 0, "across_what": "",
 }
 var _was: Dictionary = {}        # car (instance id) -> the stretch it was on last step
 
 
 func run(m: Node) -> void:
 	main = m
+	if OS.get_cmdline_user_args().has("--median-turns"):      # (the fault found in Iteration 150 put back: cars may turn left across the ring's median barrier; "on the ring" should fail)
+		ambient_off_median = true
+	if OS.get_cmdline_user_args().has("--kerbs-in-lanes"):      # (the fault of Iteration 136 put back: kerb shapes on another way's paving, as at the on ramp's merge; "on the ring" must fail)
+		while main.city == null or main.city.ways == null:
+			await get_tree().process_frame
+		main.city.ways.kerb_clear = false
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
 	city = main.city
 	ambient = Hooks.get_node("base_ambient")
+	if ambient_off_median:
+		ambient.median_barriers = false
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:pedestrians", 0)
 	Rules.set_value("base:traffic", 0)
@@ -112,7 +126,7 @@ func run(m: Node) -> void:
 	while first_off.is_empty() and clock - waited < 90.0:
 		await get_tree().physics_frame
 		for c: Dictionary in ambient.cars:
-			if is_instance_valid(c["node"]) and at_ring.has(c["a"]) and at_ring.has(c["b"]) and _heading_for(c, 8):
+			if is_instance_valid(c["node"]) and at_ring.has(c["a"]) and at_ring.has(c["b"]) and _heading_for(c, 8) and _ring_up(c):      # (up the places: on the ramp's side of the median barrier)
 				first_off = c
 				break
 	var off_seen := {"ramp": [], "held": false, "held_secs": 0.0, "went_gap": INF, "on_avenue": false, "secs": 0.0, "lost": ""}
@@ -167,7 +181,8 @@ func run(m: Node) -> void:
 			if is_instance_valid(c["node"]) and ((c["a"] == avenue[2] and c["b"] == avenue[3]) or (c["a"] == avenue[3] and c["b"] == avenue[4]) or (c["a"] == on[0] and c["b"] == on[1])):
 				rider = c
 				break
-	var on_seen := {"ramp": [], "held": false, "held_secs": 0.0, "went_gap": INF, "joined": false, "lost": ""}
+	var on_seen := {"ramp": [], "held": false, "held_secs": 0.0, "went_gap": INF, "joined": false, "lost": "",
+		"t": {}, "kerb_secs": 0.0, "backed": 0, "ahead": 0, "blocks": []}      # (where its time went: when it reached each part, s from being chosen)
 	var lap := {"stretches": 0, "places": [], "secs": 0.0, "top": 0.0, "metres": 0.0, "lane_err": 0.0, "slowest_mid": INF}
 	if not rider.is_empty():
 		Rules.set_value("base:traffic", 6)      # (fewer for the lap: the car is followed, not the crowd)
@@ -186,6 +201,29 @@ func run(m: Node) -> void:
 				break
 			var node: Node3D = rider["node"]
 			_follow(node)
+			var ts: Dictionary = on_seen["t"]
+			if absf(float(node.get("_kerb_given"))) > 0.001:
+				on_seen["kerb_secs"] += get_physics_process_delta_time()
+			if rider["back"] > 0.0 and not on_seen.get("backing", false):
+				on_seen["backed"] += 1
+				ts["backed up %d" % on_seen["backed"]] = clock - t0
+			on_seen["backing"] = rider["back"] > 0.0
+			if rider["b"] == on[1] and not ts.has("ramp"):
+				ts["ramp"] = clock - t0
+			if rider["b"] == ring[10] and not ts.has("last stretch"):
+				ts["last stretch"] = clock - t0
+				for o: Dictionary in ambient.cars:
+					if not is_same(o, rider) and o["b"] == ring[10] and o["a"] == rider["a"] and is_instance_valid(o["node"]):
+						on_seen["ahead"] += 1
+			if rider["b"] == ring[10] and rider["line"] == "held" and not ts.has("line"):
+				ts["line"] = clock - t0
+			if rider["b"] == ring[10] and rider["line"] == "go" and not ts.has("went"):
+				ts["went"] = clock - t0
+			if rider["b"] == ring[10] and not on_seen["joined"] and on_seen["blocks"].size() < 8 and clock - float(on_seen.get("block_at", -99.0)) > 4.0:
+				var head: Array = ambient._queues.get(ring[10], [])
+				if not head.is_empty() and float(head[0]["held"]) > 3.0:
+					on_seen["block_at"] = clock
+					on_seen["blocks"].append(_what_blocks(ring[10], head[0]))
 			# Where it is to go next: up the ramp from the avenue, then round the ring, up the places.
 			if rider["b"] == avenue[4] and rider["a"] == avenue[3]:
 				rider["next"] = on[1]
@@ -202,6 +240,7 @@ func run(m: Node) -> void:
 			if rider["a"] == ring[10] and rider["b"] == ring[11] and not on_seen["joined"]:
 				on_seen["joined"] = true
 				lap_from = clock
+				ts["joined"] = clock - t0
 			if on_seen["joined"]:
 				lap["metres"] += Vector2(node.global_position.x - last_pos.x, node.global_position.z - last_pos.z).length()
 				lap["top"] = maxf(lap["top"], node.linear_velocity.length())
@@ -215,10 +254,22 @@ func run(m: Node) -> void:
 			last_b = rider["b"]
 			last_pos = node.global_position
 	var on_order: bool = on_seen["ramp"] == on.slice(1)
-	_verdict("on the ring", not rider.is_empty() and on_order and on_seen["held"] and on_seen["joined"] and on_seen["went_gap"] > 2.0,
+	# (Stood at the line, or went from it: at a give-way line a driver who finds the ring clear
+	# rolls on in the same step it reaches the line, never seen "held"; went_gap still says it
+	# did not pull out in front of a ring car.)
+	_verdict("on the ring", not rider.is_empty() and on_order and (on_seen["held"] or on_seen["t"].has("went")) and on_seen["joined"] and on_seen["went_gap"] > 2.0 and w["across_median"] == 0,
 		("no car came along the avenue towards the on ramp in 90 s" if rider.is_empty() else
-		"a car on the avenue was sent up the on ramp: it drove the ramp's %d stretches in order (%s), stood at the ring's give-way line (%s, for %.1f s), went when the nearest ring car was %s away, and joined the ring (%s)%s" % [
-			on_seen["ramp"].size(), on_order, on_seen["held"], on_seen["held_secs"], ("%.1f s" % on_seen["went_gap"]) if on_seen["went_gap"] < INF else "more than the road could show", on_seen["joined"], "; " + on_seen["lost"] if on_seen["lost"] != "" else ""]))
+		"a car on the avenue was sent up the on ramp: it drove the ramp's %d stretches in order (%s), stood at the ring's give-way line (%s, for %.1f s; or rolled over it, finding the ring clear: %s), went when the nearest ring car was %s away, and joined the ring (%s)%s" % [
+			on_seen["ramp"].size(), on_order, on_seen["held"], on_seen["held_secs"], not on_seen["held"] and on_seen["t"].has("went"), ("%.1f s" % on_seen["went_gap"]) if on_seen["went_gap"] < INF else "more than the road could show", on_seen["joined"], "; " + on_seen["lost"] if on_seen["lost"] != "" else ""])
+		+ "; %d cars went onto the ring from the on ramp or off it down the off ramp, %d of them across the median barrier%s" % [w["ramp_joins"], w["across_median"], w["across_what"]])
+	if not rider.is_empty():
+		var parts: Array = []
+		for key in on_seen["t"]:
+			parts.append("%s %.0f" % [key, on_seen["t"][key]])
+		print("WAYTRAFFIC on the ring, where its time went (s from being chosen, of %.0f): %s; %d cars ahead of it on the last stretch; a kerb turned its wheels for %.1f s" % [
+			120.0 if OS.get_cmdline_user_args().has("--skip-lap") else LAP_LIMIT, ", ".join(parts), on_seen["ahead"], on_seen["kerb_secs"]])
+		for b in on_seen["blocks"]:
+			print("WAYTRAFFIC on the ring, the first car at its line: " + b)
 	var places_in_order := true
 	for n in lap["places"].size():
 		if int(lap["places"][n]) != (10 + n) % ring.size():
@@ -353,6 +404,15 @@ func _look_at_all() -> void:
 		if was != null and was[1] != c["b"]:
 			if city.ways.is_deck(was[0], was[1]) and not deck:
 				w["deck_left"] += 1
+			# Onto the ring from the on ramp, or off it onto the off ramp: which side of the median
+			# barrier (up the places is the ramps' side: a turn the other way crosses it).
+			var joined_ring: bool = was[0] == on[3] and was[1] == ring[10]
+			var left_ring: bool = was[1] == ring[8] and at_ring.has(was[0]) and c["b"] == off[1]
+			if joined_ring or left_ring:
+				w["ramp_joins"] += 1
+				if (joined_ring and c["b"] == ring[9]) or (left_ring and was[0] == ring[9]):
+					w["across_median"] += 1
+					w["across_what"] = " (the last: %s to %s to %s)" % [was[0], was[1], c["b"]]
 			if c["a"] == ring[9] and at_ring.has(was[0]):
 				w["under_passes"] += 1
 				w["under_pass_high"] = maxf(w["under_pass_high"], v.global_position.y - city.height(v.global_position.x, v.global_position.z))
@@ -405,6 +465,50 @@ func _why_held(j: Vector2i, c: Dictionary) -> void:
 	print("WAYTRAFFIC why held at %s after %.0f s: free %s; queue %d, first is it: %s; let across: %s; sizes %s; near: %s" % [j, c["held"], ambient._junction_free(j, c["node"], get_tree().get_nodes_in_group("vehicles"), city, sizes),
 		ambient._queues.get(j, []).size(), not ambient._queues.get(j, []).is_empty() and is_same(ambient._queues[j][0], c),
 		("%s>%s at %s" % [crossing["a"], crossing["b"], crossing["node"].global_position.round()]) if crossing != null and is_instance_valid(crossing["node"]) else "nobody", sizes, said_cars])
+
+
+## What keeps the junction from being free for the car standing first at its line, by the
+## tests of ambient.gd's _junction_free: the car let across, cars moving in the box (coming
+## or going), and cars coming in along a road with no line, by the stretch they come along.
+func _what_blocks(j: Vector2i, c: Dictionary) -> String:
+	var mid: Vector3 = city.corner_pos(j)
+	var sizes: Vector2 = ambient._sizes(city, j, c["a"])
+	var box_coming := 0
+	var box_going := 0
+	for o: Dictionary in ambient.cars:
+		var n = o["node"]
+		if is_same(o, c) or not is_instance_valid(n) or n.linear_velocity.length() <= 0.5:
+			continue
+		var to: Vector3 = (mid - n.global_position) * Vector3(1, 0, 1)
+		if to.length() < sizes.y:
+			if n.linear_velocity.dot(to) > 0.0:
+				box_coming += 1
+			else:
+				box_going += 1
+	var coming: Dictionary = {}
+	for o: Dictionary in ambient.cars:
+		var n = o["node"]
+		if is_same(o, c) or not is_instance_valid(n) or o["b"] != j or city.line_at(o["a"], j) != "":
+			continue
+		var off: float = Vector2(n.global_position.x - mid.x, n.global_position.z - mid.z).length()
+		if off < sizes.y + maxf(n.linear_velocity.length(), 3.6) * ambient.GAP:
+			var key := "from %s%s" % [o["a"], " (where it is to go)" if o["a"] == c.get("next") else ""]
+			coming[key] = int(coming.get(key, 0)) + 1
+	return "held %.1f s, free %s; let across: %s; moving in the box (%.1f m): %d coming, %d going; coming in with no line: %s" % [
+		c["held"], ambient._junction_free(j, c["node"], get_tree().get_nodes_in_group("vehicles"), city, sizes),
+		_crosser(j, mid), sizes.y, box_coming, box_going, coming]
+
+
+func _crosser(j: Vector2i, mid: Vector3) -> String:
+	if not ambient._crossing.has(j):
+		return "nobody"
+	var o: Dictionary = ambient._crossing[j]
+	if not is_instance_valid(o["node"]):
+		return "a car no longer there"
+	var n: Node3D = o["node"]
+	return "%s>%s>%s, %.1f m from the middle at %.1f m/s, line '%s', in %s, backing %.1f, still %.1f, wait %.1f, driver %s" % [
+		o["a"], o["b"], o.get("next"), Vector2(n.global_position.x - mid.x, n.global_position.z - mid.z).length(), n.linear_velocity.length(),
+		o["line"], o.get("in"), o["back"], o.get("still", 0.0), o.get("wait", 0.0), n.get("driver_id")]
 
 
 ## When a car goes from a give-way line: how many seconds off the junction the nearest car

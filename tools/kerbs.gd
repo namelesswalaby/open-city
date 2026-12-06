@@ -3,6 +3,8 @@ extends Node
 ##     -- --host --kerbs --map=base:region          (no window; about a minute)
 ##     ... --kerbs-none                              the kerbs' shapes taken away: it must FAIL
 ##     ... --kerbs-no-gap                            kerbs solid across junctions' mouths too: it must FAIL
+##     ... --kerbs-no-gap --kerbs-in-lanes           and on another way's paving too (core/ways.gd kerb_clear off): FAIL, with
+##                                                   shapes counted on a way's paving (region.json has none outside the gaps)
 ##     ... --kerbs-trace                             the cars' path, every few steps
 ## Finds a straight kerbed stretch of a way (an avenue) on land with clear pavement, and
 ## drives an empty car at its kerb twice:
@@ -51,6 +53,8 @@ func run(m: Node) -> void:
 		city.ways.kerb_solid = false
 	if OS.get_cmdline_user_args().has("--kerbs-no-gap"):
 		city.ways.kerb_gap = false
+	if OS.get_cmdline_user_args().has("--kerbs-in-lanes"):
+		city.ways.kerb_clear = false
 	_bodies()
 	# A straight kerbed stretch on land: the longest piece alone in its square.
 	var best := {}
@@ -222,6 +226,8 @@ func _bodies() -> void:
 	var gaps := 0               # meeting places round which kerbs are to have no shapes
 	var in_gap := 0             # kerb shapes found inside one
 	var in_gap_what := ""
+	var on_paving := 0          # kerb shapes standing on another way's paving (core/ways.gd kerb_clear)
+	var on_paving_what := ""
 	var was: bool = city.ways.kerb_solid
 	var began := Time.get_ticks_msec()
 	for k: Vector2i in city.ways.in_cell:
@@ -256,6 +262,11 @@ func _bodies() -> void:
 							in_gap += 1
 							if in_gap_what == "":
 								in_gap_what = " (first: in %s, %.1f m from a meeting place, inside %.1f)" % [k, Vector2(c.x, c.z).distance_to(g[0]), g[1]]
+					# (any way's stretch counts, its own too: a kerb's middle lies past its own paving)
+					if city.ways.on_paving_of_another(-1, c + scratch.position):
+						on_paving += 1
+						if on_paving_what == "":
+							on_paving_what = " (first: in %s at (%.0f, %.0f))" % [k, c.x + scratch.position.x, c.z + scratch.position.z]
 			scratch.free()
 		before += counts[0][0]
 		after += counts[1][0]
@@ -265,8 +276,8 @@ func _bodies() -> void:
 		if counts[1][0] > counts[0][0]:
 			more += 1
 	city.ways.kerb_solid = was
-	_say(gaps > 0 and in_gap == 0,
-		"no kerb has a shape across a junction's mouth (Ada's J8): %d meeting places with kerbed ways round them, %d kerb shapes within the widest way there and %.0f m more%s" % [gaps, in_gap, city.ways.KERB_GAP - 2.0, in_gap_what])
+	_say(gaps > 0 and in_gap == 0 and on_paving == 0,
+		"no kerb has a shape across a junction's mouth (Ada's J8): %d meeting places with kerbed ways round them, %d kerb shapes within the widest way there and %.0f m more%s; nor in another way's road (Iteration 150): %d kerb shapes on a way's paving%s" % [gaps, in_gap, city.ways.KERB_GAP - 2.0, in_gap_what, on_paving, on_paving_what])
 	_say(squares > 0 and more == 0 and kerbs > 0,
 		"the bodies a square with a kerbed way costs: %d squares, %d bodies in all without kerb shapes and %d with them (at most %d and %d in one square), %d squares cost a body more; %d kerb shapes in all (counted in %.1f s)" % [
 			squares, before, after, most_before, most_after, more, kerbs, (Time.get_ticks_msec() - began) / 1000.0])

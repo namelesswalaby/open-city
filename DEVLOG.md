@@ -15802,6 +15802,126 @@ heights on another thread) is where the time is (13.6 of 19.3 ms a square for th
 Questions for walaby: none new; the jet's speed stays his, and with this item the jet at 60
 frames a second needs no slowing. The rest of the queue as it stands in `NOW.md`.
 
+## Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median barrier
+
+*Written by Claudia, on the Mac.*
+
+Vera's check of Iteration 136 found `-- --host --waytraffic --skip-lap` failing "on the ring"
+in 3 of 4 runs: the followed car stood the full 25 s at the ring's give-way line and never
+joined. The suspect was a kerb made solid in 136 lying in the ring's lanes at the merge.
+**It was not a kerb.** The ramps and the motorway have no kerbs (`ways_look.json`), and a
+kerb turned the followed car's wheels for 0.0 s in 21 of the 22 runs that measured it (0.5 s in the other).
+
+**Where the car stops, and why** (the test now says this itself, below). The time goes on
+the on ramp's last stretch, in a queue: in one run the car reached it at 22 s and the line
+only at 93 s, three cars ahead of it. Each car at the head of the queue was held its full
+25 s (`GIVE_WAY_LIMIT`) because `_junction_free` found a car "let across" still in the
+junction: a car from the ramp that had turned **left, towards ring place 9**, across the
+three oncoming lanes and the median. The ramp meets the ring nearly square, so neither turn
+is a hairpin and `_choices` allowed both. Since the PC put a barrier down the motorway's
+median (`base:median_barrier`), a car that takes that turn stands 4 to 12 m from the
+junction's middle, nose to the barrier, backing and going round, for tens of seconds. It is
+still the car "let across", so every car behind waits out the limit, and the followed car
+runs out of the test's 120 s. The same turn the other way: a ring car coming down the
+places sent onto the off ramp at place 8 must cross the barrier too. That is likely the
+"off the ring" that Vera saw fail now and then from Iteration 119. Iteration 136 did not
+cause it: a check made after the barrier landed simply met it.
+
+**What changed**
+
+- `mods/base/scripts/ambient.gd`, `_choices`: while another way on remains, no left turn
+  across a way whose median has a barrier, on the road a car leaves or the one it takes.
+  "Has a barrier" is read from the way's look: a piece placed `"where": "median"` with the
+  way's median at least its `median_min`. So a mod's motorway without one keeps both turns.
+  `median_barriers` (default on) lets the test put the fault back.
+- `tools/way_traffic.gd`:
+  - "on the ring" also counts every car that goes onto the ring from the on ramp, or off it
+    down the off ramp, and how many crossed the median barrier. The verdict needs 0.
+  - The car sent down the off ramp is now one going up the places, on the ramp's side.
+    Before, it could be sent across the barrier by the test itself.
+  - A new line says where the followed car's time went: when it reached the ramp, the last
+    stretch and the line, when it went and joined, how many cars were ahead of it, how long
+    a kerb turned its wheels, and when it backed up.
+  - While the car waits, up to eight lines say what holds the first car at the line, by
+    `_junction_free`'s own tests: the car let across (where, how fast, which way), cars
+    moving in the box, and cars coming in with no line.
+  - `--median-turns` puts the fault back.
+  - **"On the ring" got looser in one way**: a car that finds the ring clear rolls over a
+    give-way line in the same step it reaches it, so it is never seen "held". The verdict
+    now takes "stood at the line, or went from it", with the gap check as before. Two runs
+    failed on this alone once the queue was gone. It got **stricter** in another: no car
+    may cross the barrier.
+- `core/ways.gd`, the stop-gap the item asked for: no kerb shape where its kerb or pavement
+  would stand on another way's paving (`on_paving_of_another`; `kerb_clear`, default on).
+  On today's maps this changes nothing outside the junction gaps (below). It holds wherever
+  a ramp or a way runs into a kerbed way at a shallow angle, further than J8's gap reaches.
+- `tools/kerbs.gd`: the J8 verdict also counts kerb shapes on a way's paving and needs 0.
+  `--kerbs-in-lanes` turns `kerb_clear` off.
+
+**Verified** (headless, each on its own port in 24621-24627, up to seven side by side,
+beside teammates' headless tests; game time matched real time in every run)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0 (after the kerb change and after
+  the ambient change).
+- **`--waytraffic --skip-lap`, 5 runs in 5: `WAYTRAFFIC: PASS (7 verdicts)`**, 0 `ERROR`.
+  The followed car stood 2.6, 2.3, 1.9 and 3.1 s at the ring's line, or rolled over it
+  once. It joined 30 to 44 s after being chosen. 4 to 6 cars went onto or off the ring by
+  the ramps in each run, 0 across the barrier. Run time 197 to 233 s.
+- After rebasing onto Iterations 143 to 148 (the handbrake in `core/vehicle.gd`, the six-arm
+  lights in `core/city.gd`): the load check again (352, no `ERROR`, exit 0), and
+  `--waytraffic --skip-lap` 2 runs in 2 PASS: stood 2.4 and 3.9 s, joined at 46 and 32 s,
+  0 of 6 and 0 of 5 across the barrier. **7 runs in 7 in all.**
+- **Shown to fail**: `--waytraffic --skip-lap --median-turns`, 2 runs in 2: `FAIL: on the
+  ring`. One car crossed the barrier in each: (9) to (8) onto the off ramp, and (92) to
+  (10) to (9) off the on ramp. In the second, the followed car never joined: it backed up
+  at 90 s and the 120 s ran out, Vera's failure. Before the change (6 runs with the old
+  verdict), the car let across at the ring's line was a car going 10 to 9, standing 4 to
+  12 m from the middle at 0 to 4 m/s for the whole 25 s. After it, always 10 to 11, gone at
+  7 to 10 m/s.
+- Tallies over this session's runs on the old rule (17 that ran): "on the ring" failed 1, and
+  "off the ring" or "one way" failed 2. Vera's 3 failures in 4 were a busier stretch of the
+  same fault: how often a ramp car takes the wrong turn decides it. With the new rule, before
+  the verdict took a roll-over, 2 of 5 failed on that alone, and 0 crossed the barrier.
+  One more run was lost to my own mistake: I started it on a port that one of my earlier runs
+  still held ("Couldn't create an ENet host"). That was the test setup, not the game.
+- `--kerbs --map=base:region`: `KERBS: PASS`, the entry's numbers: 86 meeting places, 0 in
+  the gaps, 0 on a way's paving; 79 bodies with and without, 1,572 shapes; fast and slow
+  drives as before.
+- Its breaks, unchanged: `--kerbs-none` FAIL (2): −0.03 m higher with 96% kept; 8.0°
+  towards the kerb. `--kerbs-no-gap` FAIL (1): **348** shapes in the gaps, where Vera had
+  592: the new rule takes out those that stood on another way's paving there.
+- The new guard can fail: `--kerbs-no-gap --kerbs-in-lanes` FAIL (1): 592 in the gaps (as
+  Vera's) and **57 shapes on a way's paving**, the first in (−2, −5) at (−183, −452).
+  `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's
+  paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to
+  this one.
+
+**Not verified**
+
+- **`--junctions --map=base:region` fails at both slip junctions, with or without this change**
+  (one run of each, `slip start` and `slip end`, then again with `median_barriers` off).
+  - With the change, slip start: 6 cars given a way out, 2 through, 11 touches.
+    Slip end: 9 given, 2 through, 6 touches, 3 stood for ever.
+  - Without it, slip start: 13 given, 8 through, 8 touches. Slip end: 8 given, 1 through,
+    8 touches. Both have queues of 75 to 116 s behind a 25 s line.
+  - Neither junction has an arm with a median barrier: main roads, a street, a slip with no
+    median. So `_choices` gives the same there, and the difference between the runs is the
+    traffic of each run.
+  - The slips' own trouble (queues, touches) was there before; not looked into here. For
+    Claudia to queue.
+- The full `--waytraffic` (the lap round the ring): not run this time. The change touches
+  only the turns at the ramps.
+- `--junctions` for the other kinds (six arms, avenue end, highway): not run. Only a way
+  with a median barrier is affected, and on `region.json` that is the motorways.
+- `--autotest` and the two-copy test: not run. Street junctions have no median barrier, so
+  `_choices` gives them what it did.
+- The finder's 20 "kerb in another way's lanes" (`--tighten`) measure the drawn kerb, not
+  its shape. They are unchanged: the junction cut deals with those.
+
+**Backlog**: item 12 (cars join the ring) leaves the Mac's queue. For Claudia to weigh:
+"off the ring" now uses only cars from the ramp's side, so its old sometimes-failure should
+be gone. A Vera rerun of `--waytraffic` (full lap) would show it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

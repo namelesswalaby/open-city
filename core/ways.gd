@@ -70,6 +70,7 @@ var _material: StandardMaterial3D
 var _looks = null                    # kind -> what it wears (look_of)
 var kerb_gap := true                 # no kerb shapes near where ways or streets meet (Ada's J8; tools/kerbs.gd turns it off to show its check fails)
 var kerb_solid := true               # kerbs and pavements are solid (tools/kerbs.gd turns it off to show its checks fail)
+var kerb_clear := true               # no kerb shape where it would stand on another way's paving (tools/way_traffic.gd turns it off to show its check fails)
 
 
 func setup(c: Node, defs) -> void:
@@ -535,7 +536,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 					_ribbon(mesh, st, minf(s * (paved + kerb_w), s * outer), maxf(s * (paved + kerb_w), s * outer), kerb_h, walk_col, d0, d1)
 				_wall(mesh, st, s * outer, kerb_h - (DECK_THICK if deck else 0.6), kerb_h, walk_col, d0, d1, s)
 				if kerb_solid:
-					kerb_shapes.append_array(_kerb_solid(st, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off)))
+					kerb_shapes.append_array(_kerb_solid(st, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1) if kerb_clear else -2, off))
 		# The paint.
 		for paint in look.get("paint", []):
 			if not paint is Dictionary:
@@ -756,6 +757,33 @@ func _on_another(own: int, at: Vector3) -> bool:
 	return false
 
 
+## Whether a place lies on another way's paving (its lanes and shoulders, not its kerb or
+## pavement), within 3 m of that way's height there: any stretch near it but `own` and the
+## stretches of the same way that touch `own`. A kerb's solid there would stand in its lanes.
+func on_paving_of_another(own: int, at: Vector3) -> bool:
+	var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
+	var keys: Array = seg_keys[own] if own >= 0 else []
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for id in in_cell.get(k + Vector2i(dx, dz), PackedInt32Array()):
+				if id == own:
+					continue
+				if own >= 0 and seg_way[id] == seg_way[own] and (keys.has(seg_keys[id][0]) or keys.has(seg_keys[id][1])):
+					continue
+				var s := _ready_seg(id)
+				var a := Vector2(s[0], s[1])
+				var b := Vector2(s[2], s[3])
+				var ab := b - a
+				var t := clampf((Vector2(at.x, at.z) - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
+				var w: Dictionary = list[seg_way[id]]
+				var look := look_of(str(w["kind"]))
+				var paved: float = float(w["width"]) * 0.5 + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
+				var y: float = lerpf(s[4], s[5], t) if s[7] > 0.5 else city.height(a.lerp(b, t).x, a.lerp(b, t).y)
+				if Vector2(at.x, at.z).distance_to(a + ab * t) < paved and absf(y - at.y) < 3.0:
+					return true
+	return false
+
+
 # The middle line's place and the across vector at a distance along the stretch, between stations.
 func _station(st: Array, d: float) -> Array:
 	for n in range(1, st.size()):
@@ -770,7 +798,12 @@ func _station(st: Array, d: float) -> Array:
 # pavement's top out to its back edge, reaching KERB_FOOT below the road. A wheel finds the
 # leaning face, so its spring pushes it back towards the road as well as up: a car at speed
 # rides up and over the kerb, and one rolling slowly along it is turned away from it.
-func _kerb_solid(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, gaps: Array = []) -> Array:
+## With own (the piece's stretch; -2 for none), a station whose kerb or pavement would stand
+## on another way's paving has no shape: where a ramp runs into a motorway at a shallow
+## angle, each one's drawn kerb lies across the other's lanes for tens of metres, further
+## than any gap round the meeting place (Iteration 150: a kerb at the ring's on ramp held
+## every car that joined).
+func _kerb_solid(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, gaps: Array = [], own := -2, off := Vector3.ZERO) -> Array:
 	var out: Array = []
 	for n in range(1, st.size()):
 		var near_meeting := false
@@ -779,6 +812,11 @@ func _kerb_solid(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float
 				var at: Vector3 = st[m][0] + st[m][1] * (s * (paved + outer) * 0.5)
 				if Vector2(at.x, at.z).distance_to(g[0]) < g[1]:
 					near_meeting = true
+		if not near_meeting and own != -2:
+			for m in [n - 1, n]:
+				for o: float in [paved + kerb_w * 0.5, (paved + kerb_w + outer) * 0.5, outer]:
+					if not near_meeting and on_paving_of_another(own, st[m][0] + st[m][1] * (s * o) + off):
+						near_meeting = true
 		if near_meeting:
 			continue
 		var points := PackedVector3Array()

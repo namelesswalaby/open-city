@@ -67,6 +67,7 @@ var stats := {"honks": 0, "walker_moved": 0.0, "car_moved": 0.0, "walkers_seen":
 var _at_lights: Dictionary = {}  # cars (nodes) standing at a red light, or in the queue behind one: they are not stuck
 var _queues: Dictionary = {}    # junction -> the cars standing at its stop lines, first come first
 var _crossing: Dictionary = {}  # junction -> the car that has been let across and is still in it
+var median_barriers := true     # no left turn across a median with a barrier (_choices; tools/way_traffic.gd turns it off to show its check fails)
 var _timer := 0.0
 var _warmup := 1.0
 var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
@@ -747,13 +748,43 @@ func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
 ## way on doubles back (an avenue ending in a corner of the town, between the two edge
 ## roads), the right-hand one only: it is driven on an arc inside the corner (_hairpin_target),
 ## where the left-hand one would cross the oncoming lanes and swing out past the far kerb.
+##
+## Nor, while there is another, a left turn across a way whose median has a barrier (its
+## look's "pieces" put one "where": "median"): onto a motorway from a ramp that meets it
+## square, or off it onto a ramp on the far side. A car that took one stood in the junction
+## against the barrier, still counted as crossing, and every car behind it at the line
+## waited out GIVE_WAY_LIMIT (Iteration 150).
 func _choices(city: Node, a: Vector2i, b: Vector2i) -> Array:
 	var options: Array = city.roads.get(b, []).filter(func(n): return n != a)
 	var gentle: Array = options.filter(func(n): return not (city.is_way(a, b) or city.is_way(b, n)) or not _hairpin(city, a, b, n))
-	if not gentle.is_empty():
-		return gentle
-	var inside: Array = options.filter(func(n): return _turns_right(city, a, b, n))
-	return inside if not inside.is_empty() else options
+	var out: Array = gentle
+	if gentle.is_empty():
+		var inside: Array = options.filter(func(n): return _turns_right(city, a, b, n))
+		out = inside if not inside.is_empty() else options
+	if not median_barriers:
+		return out
+	var kept: Array = out.filter(func(n): return not _across_median(city, a, b, n))
+	return kept if not kept.is_empty() else out
+
+
+## Does going from a through b to n turn left across a median with a barrier, on the road
+## it leaves or the one it takes?
+func _across_median(city: Node, a: Vector2i, b: Vector2i, n: Vector2i) -> bool:
+	if _turns_right(city, a, b, n) or _heading(city, a, b).dot(_heading(city, b, n)) > 0.866:
+		return false
+	return _median_closed(city, a, b) or _median_closed(city, b, n)
+
+
+## Has the way from a to b a barrier down its median (by its look)?
+func _median_closed(city: Node, a: Vector2i, b: Vector2i) -> bool:
+	var way = city.way_of(a, b)
+	if way == null or float(way["median"]) <= 0.0:
+		return false
+	var look: Dictionary = city.ways.look_of(str(way["kind"]))
+	for piece in look.get("pieces", []):
+		if piece is Dictionary and str(piece.get("where", "")) == "median" and float(way["median"]) >= float(piece.get("median_min", 0.0)):
+			return true
+	return false
 
 
 ## Does going from a through b to n double back, sharper than 120 degrees?
