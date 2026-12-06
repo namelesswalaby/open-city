@@ -2761,6 +2761,7 @@ func _build_roads() -> void:
 				back += 1.0                      # (where a way crosses, a post by the stop line would stand in its lanes: back along the arm until it is clear)
 				spot = mid - going * back + going.cross(Vector3.UP) * aside
 			signal_posts.append([j, n, spot, going])
+	ways.junction_records()                  # the junctions' records, which the ways are drawn from (core/junctions.gd; needs the lights above)
 	_segments.clear()
 	_lines.clear()
 

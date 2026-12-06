@@ -56,6 +56,9 @@ var lowest: Dictionary = {}      # way -> [its road top's least height above wat
 var _paving_of: Dictionary = {}  # square -> its pieces' paving as drawn: [{own, name, poly, box, y}]
 var _walks_of: Dictionary = {}   # square -> its kerb and pavement pieces as drawn, the same
 var _way_lamps: Array = []       # the feet of the ways' own lamps, as built
+var _ends_of: Dictionary = {}    # stretch -> the across-edges of its drawn paving pieces [[left, right], ...] (the join)
+var join_worst := 0.0            # metres: the furthest a drawn junction's join lies from its stretch's drawn end
+var joins_seen := 0
 var counts: Dictionary = {}      # name -> places
 var count_places: Dictionary = {}    # name -> [where, what] for the first few, to list
 
@@ -117,7 +120,7 @@ func run(m: Node) -> void:
 ## One square: its ways built, read, and taken away again.
 func _square(k: Vector2i) -> void:
 	var list: Array = W.strips(k)
-	if list.is_empty():
+	if list.is_empty() and not W._junctions_in.has(k):
 		return
 	var root := Node3D.new()
 	root.position = city.origin(k)
@@ -132,11 +135,22 @@ func _square(k: Vector2i) -> void:
 	var walks: Array = []
 	for d: Dictionary in W.drawn:
 		if d["what"] == "paving" or d["what"] == "kerb":
-			var pts: PackedVector3Array = d["points"]
-			var poly := PackedVector2Array([Vector2(pts[0].x, pts[0].z), Vector2(pts[1].x, pts[1].z), Vector2(pts[3].x, pts[3].z), Vector2(pts[2].x, pts[2].z)])
-			var rec := {"own": int(d["own"]), "name": str(d["name"]), "poly": poly, "box": _box_of(poly), "y": (pts[0].y + pts[3].y) * 0.5}
+			var poly: PackedVector2Array
+			var rec: Dictionary
+			if d.has("poly"):            # (a junction's surface or corner pavement: a polygon of its own)
+				poly = d["poly"]
+				rec = {"own": int(d["own"]), "name": str(d["name"]), "poly": poly, "box": _box_of(poly), "y": float(d["y"])}
+			else:
+				var pts: PackedVector3Array = d["points"]
+				poly = PackedVector2Array([Vector2(pts[0].x, pts[0].z), Vector2(pts[1].x, pts[1].z), Vector2(pts[3].x, pts[3].z), Vector2(pts[2].x, pts[2].z)])
+				rec = {"own": int(d["own"]), "name": str(d["name"]), "poly": poly, "box": _box_of(poly), "y": (pts[0].y + pts[3].y) * 0.5}
+				if d["what"] == "paving" and int(d["own"]) >= 0:
+					if not _ends_of.has(int(d["own"])):
+						_ends_of[int(d["own"])] = []
+					_ends_of[int(d["own"])].append([Vector2(pts[0].x, pts[0].z), Vector2(pts[1].x, pts[1].z)])
+					_ends_of[int(d["own"])].append([Vector2(pts[2].x, pts[2].z), Vector2(pts[3].x, pts[3].z)])
 			(paving if d["what"] == "paving" else walks).append(rec)
-		if d["what"] == "paving":
+		if d["what"] == "paving" or d.has("poly"):
 			continue
 		for q: Vector3 in d["points"]:
 			if d["what"] == "line":
@@ -146,7 +160,10 @@ func _square(k: Vector2i) -> void:
 			# (A line is looked for in another stretch's lanes between its two ends only, not in
 			# a round end past its place: a road that ends where another carries on straight,
 			# or that joins one, does not reach across the other's middle line.)
-			var hit := _in_lanes_of(int(d["own"]), q, d["what"] == "line")
+			# (A junction's own kerb, as a line, is looked for between a stretch's ends only: an arm
+			# that ends at the junction has no lanes past its place, and the kerb opposite its mouth,
+			# on the side that carries on, is the junction's to draw: N7.)
+			var hit := _in_lanes_of(int(d["own"]), q, d["what"] == "line" or int(d["own"]) <= -1000)
 			if hit != "":
 				_add("pavement", str(d["what"]), str(d["name"]), hit, Vector2(q.x, q.z), 0.0)
 	W.drawn.clear()
@@ -285,7 +302,7 @@ const PAVE_MIN := 0.5
 const CORNER_STEP := 0.5
 const CORNER_MIN := 0.5          # m2 of a corner on no pavement before it counts (one or two points on a piece's very edge are not a wedge)
 func _junction_counts(keys: Array) -> void:
-	for c in ["lamps", "way_lamps", "things", "posts", "tipped", "crossings", "paving", "corners"]:
+	for c in ["lamps", "way_lamps", "things", "posts", "tipped", "crossings", "paving", "corners", "overlap", "join"]:
 		counts[c] = 0
 		count_places[c] = []
 	# Lamps, things and posts.
@@ -403,6 +420,65 @@ func _junction_counts(keys: Array) -> void:
 				continue
 			places_done[j] = true
 			_corners_at(j)
+	await get_tree().process_frame
+	await _junction_ground()
+
+
+const OVERLAP_STEP := 0.5
+const OVERLAP_MIN := 0.5         # m2 of a block's paved ground under a way's pavement at one junction before it counts
+const OVERLAP_REACH := 40.0      # a junction's ground is looked at this far from its place at most
+const JOIN_TRUE := 0.001         # a stretch's drawn end and its junction's join meet to this (N5)
+## At each junction (core/junctions.gd's record): (1) `overlap`, a block's paved ground (the
+## ground's pavement ring) and a way's drawn pavement over each other, looked at every 0.5 m
+## over the junction's ground and its arms' pavements; (2) `join`, for each arm a stretch is
+## drawn on, the stretch's drawn end against the junction's join, both edges, to 1 mm.
+func _junction_ground() -> void:
+	var J = W.junction_records()
+	var n := 0
+	for j: Vector2i in J.records:
+		var rec: Dictionary = J.records[j]
+		var at: Vector2 = rec["at"]
+		var y: float = W.pos(j).y if j.y == Ways.ROW else city.height(at.x, at.y)
+		var has_street := false
+		var has_way := false
+		var reach := 0.0
+		for a: Dictionary in rec["arms"]:
+			has_street = has_street or int(a["way"]) < 0
+			has_way = has_way or int(a["way"]) >= 0
+			reach = maxf(reach, minf(OVERLAP_REACH, float(a["join"]) + float(a["outer"])))
+		if has_street and has_way:
+			var area := 0.0
+			var steps := ceili(reach * 2.0 / OVERLAP_STEP)
+			for u in steps:
+				for v in steps:
+					var p := at + Vector2(-reach + (u + 0.5) * OVERLAP_STEP, -reach + (v + 0.5) * OVERLAP_STEP)
+					if _on_pavement_ring(p) and _on_walk(p, y):
+						area += OVERLAP_STEP * OVERLAP_STEP
+			if area > OVERLAP_MIN:
+				_count("overlap", Vector3(at.x, y, at.y), "the junction at %s: %.1f m2 of a block's paved ground under a way's pavement" % [j, area])
+		if rec.get("drawn", false):
+			for a: Dictionary in rec["arms"]:
+				if not a["cut"] or int(a["way"]) < 0:
+					continue
+				var id: int = W.edges.get(city._road_key(j, a["to"]), -1)
+				if id < 0 or float(a["join"]) >= float(a["reach"]) - 0.01:
+					continue
+				var u: Vector2 = a["dir"]
+				var mid: Vector2 = at + u * float(a["join"])
+				var e1: Vector2 = mid + Vector2(u.y, -u.x) * float(a["paved"])
+				var e2: Vector2 = mid + Vector2(-u.y, u.x) * float(a["paved"])
+				var best := INF
+				for e: Array in _ends_of.get(id, []):
+					best = minf(best, minf(maxf(e1.distance_to(e[0]), e2.distance_to(e[1])), maxf(e1.distance_to(e[1]), e2.distance_to(e[0]))))
+				joins_seen += 1
+				if best == INF:
+					continue                 # (its stretch lies in no square the finder built: a square with no ways' middle line)
+				join_worst = maxf(join_worst, best)
+				if best > JOIN_TRUE:
+					_count("join", Vector3(mid.x, y, mid.y), "the junction at %s, its arm to %s: the stretch's drawn end is %.3f m from the join" % [j, a["to"], best])
+		n += 1
+		if n % 100 == 0:
+			await get_tree().process_frame
 
 
 const BARE := 14.0
@@ -470,10 +546,17 @@ func _corners_at(j: Vector2i) -> void:
 		for u in na:
 			for v in nb2:
 				var q: Vector2 = K + ea * ((u + 0.5) / na) + eb * ((v + 0.5) / nb2)
-				if not _on_walk(q, y) and not _on_pavement_ring(q) and not W.in_any_carriageway(Vector3(q.x, y, q.y)):
+				if not _on_walk(q, y) and not _on_pavement_ring(q) and not W.in_any_carriageway(Vector3(q.x, y, q.y)) and not _on_junction(q):
 					missing += 1
 		if missing * (ea.length() / na) * (eb.length() / nb2) * sin(turn) > CORNER_MIN:
 			_count("corners", Vector3(K.x, y, K.y), "the corner at %s between %s and %s: %d of %d points (%.1f m2) on no pavement" % [j, _arm_name(A), _arm_name(B), missing, na * nb2, missing * (ea.length() / na) * (eb.length() / nb2) * sin(turn)])
+
+
+## Is a place on a drawn junction's surface (its own ground, N6)?
+func _on_junction(q: Vector2) -> bool:
+	var J = W.junction_records()
+	var j = J.ground_of(q)
+	return j != null and J.records[j].get("drawn", false)
 
 
 func _arm_name(arm: Array) -> String:
@@ -499,8 +582,8 @@ func _on_pavement_ring(q: Vector2) -> bool:
 	if not city.cells.has(k):
 		return false
 	var block: Dictionary = city.cells[k]["block"]
-	if block.get("ways_through", false) or not block.get("pavement_ring", true):
-		return false
+	if (block.get("ways_through", false) and not made.has("overlap")) or not block.get("pavement_ring", true):
+		return false                     # (--tighten-make=overlap: a block a way crosses counted as ringed, so the corners the junctions pave there lie on a ring, and must be found)
 	var inner: float = city.cell_size * 0.5 - city.ROAD_HALF
 	return absf(q.x - k.x * city.cell_size) < inner and absf(q.y - k.y * city.cell_size) < inner
 
@@ -523,7 +606,7 @@ func _on_median(at: Vector3) -> bool:
 
 func _count(what: String, at: Vector3, said: String) -> void:
 	counts[what] = int(counts[what]) + 1
-	if (count_places[what] as Array).size() < 12:
+	if (count_places[what] as Array).size() < 40:
 		count_places[what].append("(%.0f, %.0f) [%s]: %s" % [at.x, at.z, _district(Vector2(at.x, at.z)), said])
 
 
@@ -535,9 +618,11 @@ static func _box_of(poly: PackedVector2Array) -> Rect2:
 
 
 static func _area(poly: PackedVector2Array) -> float:
+	# (from its first point: far out on the map a Vector2's products lose the area to rounding,
+	# and a sliver with no area at x = -9650 came out as 1 m2)
 	var s := 0.0
-	for i in poly.size():
-		s += poly[i].cross(poly[(i + 1) % poly.size()])
+	for i in range(1, poly.size() - 1):
+		s += (poly[i] - poly[0]).cross(poly[i + 1] - poly[0])
 	return s * 0.5
 
 
@@ -699,8 +784,13 @@ func _report(began: int) -> void:
 			var line := "TIGHTEN junction %s at %s" % [c, said]
 			text.append(line)
 			print(line)
-	print("TIGHTEN junction counts: %s (lamps, things and tipped fail the run; way_lamps, posts, crossings, paving and corners %s)" % [JSON.stringify(counts), "too (--tighten-junctions)" if strict else "only with --tighten-junctions, until items 32 to 34"])
+	print("TIGHTEN junction counts: %s (lamps, things, tipped, overlap and join fail the run; way_lamps, posts, crossings, paving and corners %s)" % [JSON.stringify(counts), "too (--tighten-junctions)" if strict else "only with --tighten-junctions, until item 34 and the circle"])
+	print("TIGHTEN junction joins: %d arms looked at, the furthest a stretch's drawn end lies from its junction's join %.4f m (N5: 1 mm at most)" % [joins_seen, join_worst])
+	# Item 33 (junctions drawn from the record) took overlap and the join to 0: they fail the run
+	# now. Paving and corners came down to 1 and 4 (the circle's bends, a motorway's off slip):
+	# they fail it with --tighten-junctions, as way_lamps, posts and crossings do (item 34's).
 	var bad_j := int(counts.get("lamps", 0)) + int(counts.get("things", 0)) + int(counts.get("tipped", 0))
+	bad_j += int(counts.get("overlap", 0)) + int(counts.get("join", 0))
 	if strict:
 		bad_j += int(counts.get("way_lamps", 0)) + int(counts.get("posts", 0)) + int(counts.get("crossings", 0)) + int(counts.get("paving", 0)) + int(counts.get("corners", 0))
 	# Made faults: each must be among those found.
@@ -738,6 +828,12 @@ func _report(began: int) -> void:
 			n = int(counts.get("corners", 0))
 		if what == "tipped":
 			n = int(counts.get("tipped", 0))
+		if what == "nocorners":          # (item 33: the junctions' corner pieces left out)
+			n = int(counts.get("corners", 0))
+		if what == "short":              # (item 33: every stretch drawn 0.1 m short of its join)
+			n = int(counts.get("join", 0))
+		if what == "overlap":            # (item 33: the junctions pave street corners a block's ring paves already)
+			n = int(counts.get("overlap", 0))
 		if what == "lampway" and made.has("lamps"):
 			continue
 		if what == "pavement":

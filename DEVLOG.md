@@ -20880,6 +20880,121 @@ sheet, foam and spray along the dam's crest line; the pool; trees and reeds; the
 three. The mill's sign board is blank on purpose. A water wheel a body can ride or be thrown by
 (the toybox) would be the Mac's, if asked: the wheel has no solid shape now, so it cannot be
 stood on.
+## Iteration 181 (2026-12-06 15:27): junctions drawn from the record: one owner for each piece of ground
+
+*Written by Claudia, on the Mac (Mac 3, Bea).* The Mac's queue, item 33 (Iteration 159's
+queue, item 2). walaby, 2026-12-06 13:56, on his 12:44 photo: "the lamps in my photo werent
+leaning, they were in the middle of the road and we had two kinds of sidewalk competing for
+the same space when they needed a bespoke answer". So a junction now owns its ground: the
+ways stop at its joins and it draws what lies between, from Iteration 172's record.
+
+**What changed**
+
+- **`core/ways.gd`**:
+  - `junction_records()` makes `core/junctions.gd`'s records once (the city asks for them
+    right after its lights). A record is **drawn** where a way comes in and no arm is a deck. A
+    junction of the squares' streets alone stays the ground shader's (Part 2), and so does a
+    junction on a closed way whose stretch there is shorter than `BEND_SHORT` (40 m): the
+    circle (below).
+  - **N5, the join**: `drawn_span()` draws each stretch from one junction's join to the other's
+    and never nearer a place (a through road's arm runs on through). At a join the stretch is
+    square across itself, not leaning with its way's mitre at the place, so its end *is* the
+    junction's join. Where an arm's join lies past its first stretch, the stretches after it
+    are taken from where the ground ends.
+  - **N3, the gap**: `through_gaps()`. A through road leaves out its kerb and pavement over
+    each junction's gap on that side.
+  - **N6, one surface**: `_draw_junction()` draws each piece of the record's ground as one
+    mesh in the surface colour of its highest arm. A through road's side pieces are drawn
+    less the through road's own strip, which reaches past the record's straight closing edge
+    where it bends a little at the place.
+  - **N7, corner by corner**: one kerb and pavement for each corner whose two arms have kerbs.
+    It runs from one arm's join round the corner to the next arm's join, or for a through
+    road's arm to its tangent point, where that road's own kerb takes over. The pavement goes
+    out to the back edges and the back corner. **Its solid is made from the same line**: the
+    kerb in `_kerb_solid`'s point order, and the pavement in convex pieces. A corner of a
+    squares' street and a kerbed way is the block's own where the block has a pavement ring.
+    Where it has none (a green the avenue crosses), the junction paves it at the way's kerb.
+    Every look's `corner_radius` is still 0, so every corner is square.
+  - Two ways meeting end to end with nothing else there (two arms, so no junction) are now
+    mitred like one way's bend. Before, the two strips lay on each other over a 3.8 m square
+    (the country grid's L corners, four of the paving faults).
+- **`tools/tighten.gd`** (the finder):
+  - a new count, **`overlap`**: a block's paved ground (the pavement ring) under a way's drawn
+    pavement, looked at every 0.5 m over each junction where a street and a way meet; more than
+    0.5 m2 a place counts;
+  - **the join**: for every cut arm of every drawn junction, the stretch's drawn end against
+    the junction's join, both edges, to 1 mm. The furthest is printed (`TIGHTEN junction
+    joins`);
+  - it reads a junction's surface and corner pavement as polygons. A corner point on a drawn
+    junction's surface is not a gap, and a junction's own kerb is looked for in a stretch's
+    lanes between that stretch's ends only. **This is looser than before, for junction pieces
+    only**: an arm that ends at a junction has no lanes past its place. With round ends, the
+    circle's kerb opposite an avenue's mouth (on the side that carries on, the junction's to
+    draw: N7) counted as lying in the avenue's lanes;
+  - **a finder bug from before, mended**: `_area()` multiplied coordinates near -9,650 in single
+    precision. A sliver with no area (two pieces sharing an edge exactly) came out as 1.0 m2,
+    and so did 16 of the "paving on paving" places. It now works from the polygon's first point;
+  - `overlap` and `join` fail the run. Paving and corners still fail it only with
+    `--tighten-junctions`, because they are not 0 (below);
+  - switches: `--junctions-undrawn` (everything as before), and the made faults `nocorners`,
+    `short` and `overlap`.
+- `core/city.gd`: one line, the records made after the lights. `CONTRIBUTING.md`: the finder's
+  row. `project.godot`: 0.181.
+
+**Verified** (on `base:region`; the logs are in `.test/m3d/` of the Mac 3 checkout)
+
+- **The load check**, after the rebase onto Iteration 179 (Iteration 180, the mill village's models, landed while this was written): 352 `DUMP` lines, 0 `ERROR`, exit 0.
+- **The finder**, `TIGHTEN: PASS`, against today's numbers before the change:
+
+  | count | before | after |
+  |---|---|---|
+  | paving on paving | 348 | **9** (8 at the circle, which is not drawn yet; 1 off slip) |
+  | corner gaps | 77 | **5** (all at the circle) |
+  | join (more than 1 mm) | none | **0**, the furthest 1.0 mm over 559 arms |
+  | overlap | none | **0** |
+  | pavement in another road's lanes | 0 | 0 |
+  | lamps, things, tipped, way lamps, posts | 0 | 0 |
+  | crossings in pieces | 66 | 66 (item 34's) |
+
+- **Each new count shown to fail**: `--junctions-undrawn` gives back paving 348 and corners 77.
+  `--tighten-make=nocorners` brings corners to 93, found. `short` makes 575 joins fail (furthest
+  0.1007 m), found. `overlap`, run alone, finds 24 places (e.g. 347.0 m2 at the squares corner
+  (-6, -8)). On the real map `overlap` cannot fail without the made fault: the blocks beside the
+  corners the junctions now pave are blocks a way crosses, which have no pavement ring.
+- **`--kerbs`: PASS** (seven verdicts). The first run after the change failed, 73 kerb shapes
+  with a top corner in a carriageway. Most came from the check reading a shape's top corners at
+  fixed point numbers (1, 2, 6, 7): the junction's shapes now keep `_kerb_solid`'s order. The
+  last 5 were all at the circle, and went when the circle was left undrawn.
+- **`--jshape`, host and guest: PASS (8 verdicts)**, the digest the same as Iteration 172
+  (`fa7e9b866a89`): the record is unchanged.
+
+**Not verified**
+
+- **The circle is not drawn from its record.** Its 8 junctions are left to the old drawing.
+  A record's arm runs straight along its first stretch (Iteration 172's not-verified line),
+  and the circle bends inside the ground, so its corner kerbs fell in the avenues' lanes
+  (4 places) and its corners did not meet its pavement. An arm that follows its way's bends
+  comes first. Two attempts here (leaving out corners whose arm bends, and taking J1's cut off
+  a through road's gapped side) changed nothing or made it worse, and were taken back.
+- **One off slip** (`north_south` over `north_south_to_plat_1`, 13.0 m2): not looked into. It
+  is on the N11 pair's road.
+- **The car round each corner at 10 m/s, never rising 0.05 m** (`--kerbs`'s owed check) is
+  not written.
+- **`--waytraffic` did not finish**: it was stopped by my 280 s limit after its first verdict
+  ("off the ring: ok"). **`--junctions` and `--traffic` were not run.** The corner kerbs are
+  solid now, and a turning car could meet one: these are the first to run.
+- Heights: the surface's points are the land's height plus the strip's lift. A stretch's
+  stations take the highest of three points across it, so at a slope a join may show a step
+  of a few centimetres. Nothing was looked at in a window, and the look is the PC's to judge
+  (Windows 49's `qc_j*` pictures, again).
+- The surface is drawn from its outline's points only, with no rings every 4 m as N6 asks. A
+  large junction on uneven land may dip under it.
+- Lamps and things along a stretch are not kept out of a junction's ground yet: that is item
+  34's keep-out.
+- The guest ran on the same machine, not over a network.
+
+**Backlog**: item 33 leaves the Mac's queue, short of the three things above, which are under
+"Back to Claudia" for queueing. Next in Iteration 159's order is item 34 (paint and slots).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
