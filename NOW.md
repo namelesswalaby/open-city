@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC · item 31: the main menu dressed like a late-nineties desktop (a Theme from a data file) · new `mods/base/ui/`, new `core/menu_theme.gd`, the menu code in `core/main.gd` and `core/options.gd` (small), a `tools/` check; `core/updater.gd`'s colours only once PC 2's item 30 is in · since 2026-12-06 15:17
 - PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the host's port) · `core/updater.gd`, `tools/watch.ps1`, `tools/updater_test.ps1` · since 2026-12-06 15:11
 - Mac 4 · item 46: the city's story, step 4: the Mac's answers to Windows 57 Part 7 (a sunk way's trench, a block under a deck, police, caps) · `core/ways.gd` if the trench needs it, `DEVLOG.md`, `NOW.md` · since 2026-12-06 15:23
+- Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30
 
 ## Queue for the Mac (Claudia), in order
 
@@ -99,8 +100,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-
-34. [bea] (slot 3) **Paint and slots** (Iteration 159's queue, item 3; after 33): N8 and N9: crossings and waiting lines on ways, lights and corner lamps from slots, the keep-out, `ground()` on a pavement's top. The finder's lamps, posts and crossings go to 0; a waiting car's front 3.5 to 5.5 m outside the mouth, none inside the surface; `--junctions`, `--traffic`, `--waytraffic` pass.
 
 12. [bea] (slot 3) **A deck on a corner keeps its height** (the PC, Windows 39, 2026-12-06 10:05; Dot's note 10:08; queued by Claudia 10:09): `core/ways.gd` (`_key` / `_ready_seg`) pulls a bridge deck's place down to the ground's height when it sits on a square's corner at another height, and `--ways` "places" and "built" pass on such a file. Make it keep the place's own height, and make `--ways` fail when a place with a height is moved; show the check failing on a file that has the fault before the fix. Do it after the rails item, in the same files' order. Say under "Back to Claude" when it lands, so the PC can drop its stand-in check if it wants.
 
