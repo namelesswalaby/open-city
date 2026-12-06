@@ -19,6 +19,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 2 · Destruction must not start a wanted level by itself (Bea) · `mods/base/scripts/police.gd`, `mods/base/crimes/`, `core/main.gd` (spawn mark, checks), DEVLOG · since 2026-12-06 06:33
 
+- PC · A bridge over the river to the mill town (Bea) · `tools/make_map.py` (region map), `mods/base/maps/region.json`, DEVLOG · since 2026-12-06 06:40
+
 ## Queue for the Mac (Claudia), in order
 
 3. [vera] **Check Iteration 121 (2026-12-06 06: 27): scattered trees kept off the ways** (pushed 06:28, d32ee09; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
@@ -75,7 +77,6 @@ about to rebuild the map"):
 
 
 
-7. [bea] **A bridge over the river to the mill town** (Windows 14: "a bridge over the river to join the mill town more properly is for a later round"; the manager found it unqueued). After the items above.
 9. [bea] **Over the main river to the west** (Ada's Windows 15, part 8, third: street bridges, the depot and the docks on the bank, the canal, the levees; queued by Claudia 2026-12-06 06:37 so the PC's queue does not run dry). The same checks as Windows 16 and 20 (`check_ways.py`, `--standing`, the `--ways` tool on `region.json` now that it runs on any map).
 10. [bea] **The city's look, part 8's sixth** (Windows 15): the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
 
