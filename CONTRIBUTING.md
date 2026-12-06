@@ -94,6 +94,13 @@ A thing is named `mod:file`, so `mods/base/props/ball.json` is `base:ball`.
 3. **Content is data.** If a number or a colour describes one car, one block or one weapon,
    it belongs in that thing's file in `mods/base/`, not in a script.
 
+One more, learnt from two crash windows on the owner's screen (iterations 104 and 118):
+**never hand a script function to an engine server or singleton that can outlive the
+scene** (a lambda connected to `Input`, a callback given to a `NavigationServer3D` job
+that runs on another thread). Godot frees the script engine before those, and a run that
+quits while one is held aborts on the way out (exit code 134). Ask the server each step
+instead (`core/city.gd`, `_collect_routes`). `python3 tools/quit_clean.py` checks it.
+
 Models and sounds are loaded from their files when the game runs (`Mods.model`,
 `Mods.sound`), not imported by the editor, so a mod's `.glb` works from a folder the editor
 has never seen.
@@ -225,6 +232,7 @@ if yours is not where the scripts expect.
 | Does a guest see what the host does? | `powershell -File tools/pair.ps1` | `WATCH: PASS` (the guest's window is photographed and measured; pictures in `.test/watch/`) |
 | Keyboard and mouse | `godot --path . -- --host --playtest` | `PLAYTEST: PASS` |
 | One part of it alone (ten seconds) | `godot --path . -- --host --playtest --only=fists` (or `--only=police`, a minute) | `PLAYTEST (fists only): PASS` |
+| A run that quits in its first seconds quits cleanly (two minutes) | `python3 tools/quit_clean.py` (`$GODOT` or `godot`; starts the window-only `--ui` headless five times) | `QUITCLEAN: PASS`: each run exit 1, one `UI: FAIL (started headless ...)` line, no abort |
 | The host's checks alone, no guest (under a minute) | `godot --headless --path . -- --host --autotest --dump=14` | no `ERROR` line, and it ends by itself. About 40 `CHECK FAIL` lines are expected here: they are the checks that need a guest, and only the two-copy test above can pass them |
 | People and cars in the distance | `godot --path . -- --host --crowd --far-only` | `CROWD: PASS`, pictures in `.test/crowd/` |
 | The game's own map is safe to start on | `godot --headless --path . -- --host --standing --map=base:region` (two minutes; `--standing-at=x,y,z` tries another place first, y metres over the ground) | `STANDING: PASS`: the player left at the spawn is never hurt and does not move 3 m. **Which map a run is on:** a run whose only switches are `--host`, `--join=` and `--name=` (a player) is on the game's own map, `base:region`; any other switch makes it a test, on `base:city`, the old town every check was written for; `--map=` wins over both. Every run prints `MAP <id>` |

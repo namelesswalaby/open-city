@@ -10465,6 +10465,73 @@ item (`tools/watch.sh`, with `watch_role.py drop`); now the PC's does too.
 
 **Backlog**: the queues in `NOW.md`.
 
+## Iteration 118 (2026-12-06 03:53): no crash window when a test quits
+
+walaby, 02:29: "Godot crashed". Iteration 115 had started the window-only `-- --host --ui`
+with `--headless`; the tool said it needs a window and quit, and Godot aborted on the way
+out (`Godot-2026-12-06-022711.ips`: SIGABRT, `std::recursive_mutex::lock()` throwing
+`system_error`, under `main` in the shutdown). The crash window went up on his screen.
+
+**The cause.** The run repeated it at once (exit 134, `recursive_mutex lock failed: Invalid
+argument`), and so did every variant tried below that still aborts. Godot's own frames carry no names, so it was found by trying:
+
+- quitting two frames later: still aborts; hushing the car sound first: still aborts;
+- waiting half a second first: clean. So something started at boot was still running;
+- `core/city.gd` works out each waking block's routes on another thread
+  (`bake_from_source_geometry_data_async`) and gave that job a script function to call
+  when done. Three were in flight at the quit, and they never finish once the main loop
+  has stopped (a wait of 10 s in `_exit_tree` did not help);
+- that job given no function at all: clean. Given an **empty** script function
+  (`func(): pass`): aborts, 2 of 2. So the abort is the route-finder freeing a script
+  function after Godot has freed the script engine, a lock taken on a mutex that is gone.
+
+It is the same kind of crash as the one at 2026-12-05 14:35 (iteration 104: a script
+function hooked to `Input`), and the two reports share the frames where it dies.
+
+**The mend.** The route job is started with no callback; `_collect_routes()`, at the head
+of the city's work each physics step, asks the route-finder which of the blocks in flight
+are done (`is_baking_navigation_mesh`) and carries on with them on the main thread, as the
+deferred call did before. A block's routes now land at the next physics step instead of the
+end of the frame they finished in. `bakes_in_flight()` says how many are out.
+
+The window-only tools say why they stop in one line now, their verdict line:
+`UI: FAIL (started headless: this tool needs a window, nothing is laid out or drawn without
+one)`, the same for `PAD:`, and quit with code 1 (`--ui` quits at once, from its first
+frame, which is the case that crashed).
+
+**The check: `python3 tools/quit_clean.py`**: runs that command five times and wants exit 1,
+one `UI` line and no abort each time, ending `QUITCLEAN: PASS` or `FAIL`. In
+`CONTRIBUTING.md`'s table, with a fourth rule the code keeps: never hand a script function
+to an engine server or singleton that can outlive the scene.
+
+**Verified** (this Mac, beside slot 2's headless tests, `--port=24611`):
+
+- Before: the unchanged command and three variants of it (two frames' wait, the car hushed,
+  a 10 s wait for the routes in `_exit_tree`) each exit 134 with the abort line.
+- After: `QUITCLEAN: PASS (5 of 5 runs quit cleanly with exit 1 and one line why)`, twice
+  (before and after the deliberate break below), no new crash report from either.
+- The check shown to fail: with the empty script function put back, `QUITCLEAN: FAIL (0 of 2)`,
+  both `exit -6, ABORTED: libc++abi ...`. Taken out again.
+- **Six crash reports were made doing this** (03:46 to 03:51), one for each run above that
+  aborted: the four before the mend and the two of the deliberate break. Each may have put
+  the crash window on walaby's screen, as the one at 02:27 did; none came after 03:51.
+- Load check: exit 0, 352 `DUMP` lines, no `ERROR`.
+- Blocks still come to life with their routes: `--arrive` PASS, every block near alive in
+  0.47 to 0.84 s, the longest frame 47 ms.
+- `--host --autotest --dump=14`: no `ERROR`, 125 checks ok, 41 `CHECK FAIL`, every one a
+  check that needs the guest or the bot (CONTRIBUTING says about 40).
+
+**Not verified**: the two-copy test (a guest does not bake routes, but the host's routes
+arriving a step later is not seen from a guest here); people walking a block whose routes
+just came (only `--arrive`'s "alive"); any window run; Windows, where the same abort may show
+differently. `tools/frame_marks.gd` (for `--travel`) still connects script functions to
+`RenderingServer`'s signals: they belong to a node and are let go with it, so they should be
+safe, but a `--travel` that quits early was not tried. Why each crash report goes up on
+walaby's screen at all (macOS shows it for any program in his session) is not changed: the
+only defence is not crashing.
+
+**Backlog**: the queues in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -35,8 +35,7 @@ var dir := ""
 func run(m: Node) -> void:
 	main = m
 	if DisplayServer.get_name() == "headless":
-		print("UI FAIL: this tool needs a window (nothing is laid out or drawn without one)")
-		print("UI: FAIL (1)")
+		print("UI: FAIL (started headless: this tool needs a window, nothing is laid out or drawn without one)")
 		get_tree().quit(1)
 		return
 	dir = ProjectSettings.globalize_path("res://.test/ui")

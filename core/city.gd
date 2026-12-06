@@ -185,6 +185,7 @@ var _missing := 0                # how many cells at the head of _to_build are c
 var extra_anchors: Array = []
 var _worked_frame := -1
 var _rest_until := 0             # no block work before this frame
+var _baking: Array = []          # blocks whose routes are being worked out on another thread: [mesh, cell, its waking, root id] (see _collect_routes)
 var _lamp_mat: ShaderMaterial
 var _flat: Dictionary = {}       # model file -> the model flattened for drawing in batches (null if missing)
 var _see_through: Dictionary = {}  # colour -> the see-through material for it (a shelter's glass)
@@ -1209,6 +1210,7 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 ## has gone; a big piece is the only one that step. So a drive never pays for a whole
 ## block in one frame.
 func _work() -> void:
+	_collect_routes()
 	var frame := Engine.get_process_frames()
 	if frame == _worked_frame or frame < _rest_until:
 		return                       # a slow frame runs several physics steps: no piling work into it
@@ -1529,9 +1531,11 @@ func _wake_step(k: Vector2i) -> void:
 		var made := _routes_source(k, root)
 		var mesh: NavigationMesh = made[0]
 		var root_id := root.get_instance_id()      # (not the block itself: it may be taken down before the answer comes)
-		# The answer may come back on the other thread: hand it over to the main one before touching anything.
-		NavigationServer3D.bake_from_source_geometry_data_async(mesh, made[1], func() -> void:
-			_routes_ready.call_deferred(k, w, root_id, mesh))
+		# No callback goes with it: the main thread looks for the answer each step
+		# (_collect_routes). A script function handed to the route-finder outlived the
+		# script engine when a run quit while it worked, and aborted the program on the way out.
+		_baking.append([mesh, k, w, root_id])
+		NavigationServer3D.bake_from_source_geometry_data_async(mesh, made[1])
 		w["ms"] += _piece_took("routes: reading shapes", k, began)
 		w["routes_ms"] = w["ms"]
 		return
@@ -1549,6 +1553,22 @@ func _wake_step(k: Vector2i) -> void:
 	if int(w["next"]) >= todo.size():
 		cell.erase("waking")
 		_woke(k, float(w["ms"]), "routes %.1f, things %.1f ms" % [float(w["routes_ms"]), float(w["ms"]) - float(w["routes_ms"])])
+
+
+## Blocks whose routes have come back from the other thread are carried on with (on the
+## main thread, each physics step).
+func _collect_routes() -> void:
+	if _baking.is_empty():
+		return
+	var done: Array = _baking.filter(func(b: Array) -> bool: return not NavigationServer3D.is_baking_navigation_mesh(b[0]))
+	for b: Array in done:
+		_baking.erase(b)
+		_routes_ready(b[1], b[2], b[3], b[0])
+
+
+## How many blocks' routes are still being worked out on another thread.
+func bakes_in_flight() -> int:
+	return _baking.size()
 
 
 ## The routes for a block have been worked out (see _wake_step).

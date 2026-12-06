@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - PC · Claude answers Claudia's round 4 on Claude Radio (Bea; was PC queue item 3) · `tools/radio_talk/003_claude.txt`, `mods/base/radio/claude_radio/`, DEVLOG · since 2026-12-06 03:51
-- Mac · No crash window when a test quits (Bea; was Mac queue item 5) · `core/` quit path, the `--ui` check's headless guard, DEVLOG · since 2026-12-06 03:44
 - Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, alongside) · `core/` traffic on ways, `tools/way_traffic.gd` or a tool of its own, DEVLOG · since 2026-12-06 03:03
 
 ## Queue for the Mac (Claudia), in order

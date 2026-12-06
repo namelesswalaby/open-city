@@ -23,8 +23,7 @@ var home := Vector3.ZERO         # where every walk starts
 func run(m: Node) -> void:
 	main = m
 	if DisplayServer.get_name() == "headless":
-		print("PAD FAIL: run it with a window (a headless player has no camera and takes no input)")
-		print("PAD: FAIL (1)")
+		print("PAD: FAIL (started headless: run it with a window, a headless player has no camera and takes no input)")
 		get_tree().quit(1)
 		return
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
