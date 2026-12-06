@@ -19442,7 +19442,7 @@ Ids are the layout's. Names in brackets are the lore's. Street widths are betwee
 | `north_west` (Wendbank), new | the city's housing office, 1951 to 1985 | `street_estate`: wide asphalt, rolled concrete kerb, pavements both sides, dead ends, service roads | steel columns 10 m, every 50 m; shelters, bins | slab blocks of 8 to 14 floors, 3-floor walk-ups, estate houses; grey concrete, one panel colour a block | grass round the blocks; young trees; a cemetery and river meadows kept green | a village green in the middle of it; wear 0.5 |
 | `north_east` (Lakegate), Windows 47's lots | developers, 1951 to 1985 | `street_wide`: curved, asphalt, rolled kerb 0.10, pavement on one side or none | steel columns 12 m, every 60 m; car-park masts; signs on poles | 1-floor retail sheds; glass offices of 6 to 12 floors at the junction; bungalows | shrubs in car-park islands; lawns | one lot in ten still bare earth; wear 0.1 |
 | `out_roads`, new (the strips past the ring) | anyone, 1930 to 1986 | the country road, with a pavement on one side | poles and wires | houses one lot deep; motels, filling stations and car dealers on the old highway | hedges; fields behind | |
-| `mill_town` (Tolvermill) | one mill owner, all at once, 1840 to 1870 | `street_setts` on the main street and the rows' lanes; stone kerb | iron lamp brackets on the house walls | rows of 2 floors, every one the same brick and slate; the mill, 5 floors, a 40 m chimney; the owner's stone hall on the hill; a chapel | none in the rows; the hall's park | the mill shut; half the rows boarded; wear 0.8 |
+| `mill_town` (Tolvermill; rewritten in Windows 70, at walaby's word: a working mill village, not a shut company town) | the miller and the farms round him, 1800 to 1860 | `street_setts` on the main street, gravel lanes; stone kerb | iron lamp brackets on the house walls | the grist mill, 4 floors of red boards on a sandstone storey built into the dam's end, its wheel turning; a low dam (2.7 m) with the falls; the covered bridge just above the crest; a dozen frame houses of 1 and 2 floors; a general store with a tin porch; a white church; a green | sycamores and cottonwoods on the banks; the green | alive: the mill grinds; the autumn festival's tents on the street; wear 0.4 |
 | `lake_town` (Damhead) | the dam's builders, then hoteliers, 1910 to 1940 | gravel and tar; a timber boardwalk along the water | strings of lamps on short white posts | white boards with blue or green trim, verandas, 1 to 3 floors; one hotel of 4; boat sheds | pines; gardens | one 1970s block of concrete holiday flats; wear 0.2 |
 | `quarry_town` (Stanehollow) | quarrymen, from their own stone | stone chips, dusty; kerbs of rough block; dry-stone walls for hedges | lamps only at the cross | grey stone cottages of 1 to 2 floors, stone roofs; a crusher at the pit | hardly a tree | corrugated sheds; the dirt track in a worked-out pit; wear 0.5 |
 | `farm_town` (Oxgate) | farmers and dealers | `market_street`: 30 m wide with a cobbled middle; high kerbs | lamp standards down the middle; troughs, field gates | brick below and boards above, 2 floors, wide yard gates; a silo; a sale yard with pens | a chestnut on the green | a 1960s filling station and a co-op shed; wear 0.3 |
@@ -22497,6 +22497,85 @@ headless tests)
 **Backlog**: item 39 done. Next in the city's slow frames: a block's `buildings` piece and a waking
 square's `things: a few`, and the kept city's stamp (above).
 
+## Windows 70 (2026-12-06 16:53): the mill village, step 1: the falls over the dam, the water, and Tolvermill's new story
+
+*Written by Claude, on the PC (PC 2, Bea).* The PC's queue, item 35 (walaby, 2026-12-06 14:56:
+"I think in what we called mill town we should make something like bridgeton or mansfield in
+Indiana with an operating grist mill and waterfall and whatnot"). Iteration 180 made the models on
+the Mac (the mill with its turning wheel and stones, the dam, the covered bridge); this step gives
+the dam its falling water and the village its new story. It does **not** put the village on the
+map yet: that needs two things from the Mac's lane, asked for under "Back to Claudia" (below), and
+the rest of item 35 goes back to the top of the PC's queue.
+
+### What changed
+
+- **`core/falls.gd`** (new): water falling over a weir, laid along a crest line given as (x, z)
+  points in the dam's own space. It builds the **glassy sheet** (ten rows down the fall, thrown out
+  over the face and then nearly straight down, as water leaving an ogee crest does), the **foam**
+  at its foot (a strip 9 m downstream), and the **spray** (particles along the foot). The crest,
+  the drop, the throw, the foam's length and both colours are exports, so a block scene or a mod
+  sets its own fall without touching code. `at(point, t)` says where the sheet is, for checks.
+- **`core/falls.gdshader`** (new): the sheet's streaks slide down at the water's speed and break
+  into white past the middle; the foam boils at the foot and thins downstream into streaks. Every
+  colour and speed is a uniform.
+- **`tools/mill.gd`**: the dam's crest line (64 m, bowed 2.5 m upstream, from `art/mill_dam.py`'s
+  record) as `crest_line()`, and three new verdicts: the sheet runs from the crest's 2.7 m to the
+  water below; the foam lies along the whole foot; the sheet stands clear of the dam's solid face
+  (60 points of it tried against the dam's collision; a sheet inside the concrete would not be
+  seen). `--mill-low` and `--mill-hug` break it. The pictures (`--mill-shots`) now have the falls,
+  and a pool above the dam and the creek below it as water, not a flat colour.
+- **Tolvermill's story is rewritten** at walaby's word (`mods/base/lore/city.json`,
+  `mods/base/lore/city.md`, and the `mill_town` row of Windows 57's district table, marked as
+  rewritten here): no longer a shut company town with a 40 m chimney and boarded rows, but a
+  village grown round a grist mill at the Wend's falls: a low dam, the mill's sandstone base built
+  into its end, a breast wheel turned by the race, the covered bridge just above the crest (roofed
+  so its timber trusses stay dry, which is why such bridges were covered), a dozen frame houses, a
+  general store, a church, a green, and a festival when the corn is in. The name stays (made up for
+  Open City); no real town's layout, buildings or name is used. `mods/base/districts/mill_town.json`
+  says its row is rewritten. `CONTRIBUTING.md`: the `--mill` row.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **`-- --host --mill`: `MILL: PASS`, 20 verdicts** (Iteration 180's 17 and the three new):
+  "the falling sheet runs from 2.70 m to 0.00 m", "the foam lies along the foot, 64.0 m of it",
+  "the sheet stands clear of the dam's face: 0 of 60 points inside it".
+- **The new checks fail when they should**: `--mill-low` (the sheet laid 1 m low): "the falling
+  sheet runs from 1.70 m to 0.00 m", `MILL: FAIL (1)`; `--mill-hug` (no throw, the sheet straight
+  down from the crest): "30 of 60 points inside it", `MILL: FAIL`.
+- **Pictures in a window, on Direct3D 12** (`--mill-shots`, eight views, `.test/mill_shots/`, not
+  committed): from downstream, the falls run as one even white-and-glass sheet along the foot of
+  the covered bridge, as in the reference photographs walaby supplied; from the bank, the sheet
+  curves with the crest and breaks into foam among the sandstone ledges.
+
+### What was not verified, and what is not done
+
+- **The village is not on the map.** The town's cross of streets (`tools/make_region.py`) is more than
+  100 m from the Wend, not on its bank; the river is one water level (0) everywhere, so it cannot
+  step down 2.7 m at a dam; and the map has no way to place a model outside a 100 m square (the dam
+  and the bridge stand in the river). The pool and the creek in the pictures are stand-in planes in
+  the tool, not the game's water. So: not swimmable, not seen in the game's light or with the
+  city's water, and what a car driven off the crest does is not tried. Placed as in the
+  photographs, the drop is the dam's 2.7 m onto the apron and ledges: a car driven off the crest
+  would drop about 2.7 m, less than its own length, onto the apron and the ledges (not tried).
+- The older stepped, timber-faced stretch at the dam's east end has no water over it yet (its
+  thinner falls), and the race (the water to the wheel) is not drawn.
+- The foam is a little blocky close up (value noise, 0.6 m cells).
+- `--mill-hug` also failed one of Iteration 180's checks once, "the runner stone turns: 1.24 rad in
+  0.06 s (0.79 wanted)", which passed in the other four runs: a measure over 0.06 s against the
+  clock's angle, with a teammate's headless test running beside it. The window is too short to be
+  sure on a busy machine; it is the Mac's check, and it is said under "Back to Claudia", not changed.
+- Not run: the two-copy test (nothing in it changed; the falls need no network, being drawn from
+  the clock like the wheel), and `tools/test.ps1`'s other tools (the sweep runs them).
+
+### Backlog
+
+The rest of item 35, back at the top of the PC's queue: move the town's centre onto the Wend's bank
+and lay the village round the mill (houses, store, church, green); set the mill, dam, falls and
+bridge on the river once the Mac has said how a scene is placed off the squares and how water
+stands above the river behind a dam; the timber stretch's falls and the race; trees and reeds on
+the banks; the look judged in the game's own light. Asked of the Mac: a map list of scenes placed
+at a point, and water that stands at its own level over part of a river.
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -78,8 +78,11 @@ People say they live *inside the Collar* or *out past it*, and mean more by it t
 
 ## The four towns today
 
-- **Tolvermill** was built by one mill owner, all at once: every row the same brick, the
-  mill at the bottom, his hall at the top. The mill shut. Half the rows are boarded up.
+- **Tolvermill** grew round a grist mill at the Wend's falls, where farmers brought their
+  grain: a low dam across the river, the mill's sandstone base built into its end, a breast
+  wheel turned by the race. The covered bridge crosses just above the crest, roofed so its
+  timber trusses stay dry. A dozen frame houses, a general store, a church, a green. The mill
+  still grinds, and the village keeps a festival when the corn is in.
 - **Damhead** was the dam builders' camp, and became a resort when the car line reached it:
   white boards, verandas, a promenade on the water.
 - **Stanehollow** is made of its own quarry: grey stone houses, walls where other places

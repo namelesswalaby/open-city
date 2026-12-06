@@ -19,6 +19,11 @@ extends Node
 ##   - the dam's crest is solid at its height, 2.7 m.
 ## Ends with MILL: PASS or FAIL. To see it fail: --mill-fat walks a person too wide for the
 ## door, --mill-wide drives a car too wide for the bridge.
+## The falls (core/falls.gd, Windows 70): laid on the dam's crest line, the sheet runs from the
+## crest's 2.7 m to the water below, the foam lies at its foot, and the sheet stands clear of the
+## dam's solid face (a sheet inside the concrete would not be seen). --mill-low lays the sheet
+## 1 m too low, and --mill-hug drops it straight down from the crest (no throw), to see the
+## checks fail.
 
 const BlockScene := preload("res://core/block_scene.gd")
 const SCENE := "res://mods/base/blocks/mill.tscn"
@@ -33,6 +38,25 @@ const BED := 0.3
 const BRIDGE_AT := Vector3(0, 0, -120)        # the bridge and the dam, beside the test's mill
 const DAM_AT := Vector3(0, 0, -200)
 const DAM_CREST := 2.7
+const Falls := preload("res://core/falls.gd")
+
+
+## The dam's crest line (art/mill_dam.py; its record's notes), (x, z) in the dam's space:
+## 64 m across, bowed 2.5 m upstream.
+static func crest_line() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 17:
+		var x := -32.0 + 4.0 * i
+		out.append(Vector2(x, -2.5 * (1.0 - (x / 32.0) * (x / 32.0))))
+	return out
+
+
+static func make_falls(low := false) -> Node3D:
+	var f: Node3D = Falls.new()
+	f.name = "Falls"
+	f.crest = crest_line()
+	f.height = DAM_CREST - (1.0 if low else 0.0)
+	return f
 
 var main: Node
 var failed := 0
@@ -168,6 +192,28 @@ func run(m: Node) -> void:
 	var top: float = crest["position"].y - d0.y if not crest.is_empty() else -1.0
 	_say(absf(top - DAM_CREST) < 0.1, "the dam's crest is solid at %.2f m (2.7 wanted)" % top)
 
+	# --- The falls over it (core/falls.gd).
+	var falls: Node3D = make_falls("--mill-low" in args)
+	if "--mill-hug" in args:
+		falls.throw = 0.0
+	var dam_node := dam if dam != null else holder
+	dam_node.add_child(falls)
+	await get_tree().physics_frame
+	var span: Vector2 = falls.sheet_span()
+	_say(absf(span.x - DAM_CREST) < 0.05 and absf(span.y) < 0.05, "the falling sheet runs from %.2f m to %.2f m (the crest's 2.7 to the water below)" % [span.x, span.y])
+	_say(falls.foam != null and falls.foam.mesh.get_aabb().size.x > 60.0, "the foam lies along the foot, %.1f m of it" % (falls.foam.mesh.get_aabb().size.x if falls.foam != null else 0.0))
+	var inside := 0
+	var looked := 0
+	var dam_xf: Transform3D = falls.global_transform
+	for p in crest_line().slice(1, 16):
+		for t in [0.1, 0.3, 0.5, 0.7]:
+			var q := PhysicsPointQueryParameters3D.new()
+			q.position = dam_xf * falls.at(p, t)
+			looked += 1
+			if not space2.intersect_point(q, 1).is_empty():
+				inside += 1
+	_say(inside == 0, "the sheet stands clear of the dam's face: %d of %d points inside it" % [inside, looked])
+
 	if "--mill-shots" in args:
 		await _shots()
 	print("MILL: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -189,12 +235,17 @@ func _shots() -> void:
 	_patch(group, Vector3(0, bed - 0.5, 0), Vector3(90, 1, 200), Color("6b5f4a"))            # the creek bed
 	_patch(group, Vector3(-75, -0.5, 0), Vector3(70, 1, 200), Color("5f6f45"))               # the banks, at the deck's height
 	_patch(group, Vector3(85, -0.5, 0), Vector3(90, 1, 200), Color("5f6f45"))
-	_patch(group, Vector3(0, bed + 2.6, -60), Vector3(90, 0.2, 110), Color("54604f"))         # the pool above the dam, as a flat colour
+	_water(group, Vector3(0, bed + 2.62, -60), Vector2(90, 120), Color(0.30, 0.34, 0.26, 0.85))   # the pool above the dam
+	_water(group, Vector3(0, bed + 0.3, 75), Vector2(90, 130), Color(0.24, 0.30, 0.25, 0.85))    # the creek below it
 	var bridge := _model("res://mods/base/models/covered_bridge.glb", Vector3.ZERO)
 	bridge.reparent(group, false)
 	var dam := _model("res://mods/base/models/mill_dam.glb", Vector3.ZERO)
 	dam.reparent(group, false)
 	dam.position = Vector3(-4, bed, 9.5)
+	var shot_falls := make_falls()
+	dam.add_child(shot_falls)
+	shot_falls.position.y = 0.3                 # the creek below stands 0.3 m over the bed
+	shot_falls.height = DAM_CREST - 0.3
 	var block: Dictionary = BlockScene.read(SCENE)
 	var mill_place := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(52, 0, 14))
 	for pair in BlockScene.pieces(block):
@@ -228,6 +279,21 @@ func _shots() -> void:
 		var image := get_viewport().get_texture().get_image()
 		var ok := image != null and image.save_png(dir + "/" + v[0] + ".png") == OK
 		_say(ok, "picture %s saved in .test/mill_shots/" % v[0])
+
+
+func _water(parent: Node3D, centre: Vector3, size: Vector2, colour: Color) -> void:
+	var mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = colour
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.08
+	mat.metallic_specular = 0.7
+	plane.material = mat
+	mesh.mesh = plane
+	parent.add_child(mesh)
+	mesh.position = centre
 
 
 func _patch(parent: Node3D, centre: Vector3, size: Vector3, colour: Color) -> void:
