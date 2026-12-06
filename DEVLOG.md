@@ -18679,6 +18679,10 @@ and writes the same report as a web page.
   time. even the towns outside the city should have character." Added to Ada's design of the
   city's story on the PC (its item 22): a look for each era, district and town, in data.
 
+- 2026-12-06 (13:37 by the clock, when Claudia wrote it down), **the licence is MIT**: asked whether
+  the README should say Open City is under the MIT licence, as `LICENSE` (put there by him on
+  2026-12-04) does: "Yes, MIT". The README said "Not settled yet"; the PC's item 24 mends it.
+
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
