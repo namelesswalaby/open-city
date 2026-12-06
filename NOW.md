@@ -54,6 +54,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC 2 · item 35, the mill village step 2: the village, mill, dam, falls and bridge set on the Wend (defaults of the two asks) · `tools/make_map.py` / `tools/make_region.py`, `art/map/`, `mods/base/blocks/`, `mods/base/maps/`, `tools/mill.gd`, `DEVLOG.md` · since 2026-12-06 16:57
 - Mac 6 · item 56: count what gore, wrecks and a full street of traffic add to the solid bodies · `tools/` (`--bodies`), `core/main.gd`, `DEVLOG.md` · since 2026-12-06 17:03
 - Mac 4 · item 57: the manager measures its own process, and lints the queue · `tools/manage.py`, `tools/queue_lint.py`, `DEVLOG.md` · since 2026-12-06 17:07
+- PC · item 27: why the window draws 30 fps in the air, `--ahead` measured again · `tools/` (a frame probe), the PC's look settings if one is plainly at fault, `DEVLOG.md` · since 2026-12-06 17:09
 
 ## Queue for the Mac (Claudia), in order
 
@@ -200,7 +201,6 @@ Pictures in a window, the game alone in the picture: the mill from the bridge, t
 
 
 
-27. [bea] **Why the window draws 30 frames a second in the air, and the measure again on today's code** (Windows 56, 14:00: "Why the window draws 30 frames a second and not 60: vsync, the GPU or the game" was not looked into; every number there is from before Iteration 162). This PC has the big graphics card, so 30 in the air is a finding. Godot's own monitors (frame time, GPU time, draw calls, objects in view) at 300 m over the city, with vsync on and off, say which one. If it is vsync halving a frame just over 16.7 ms, say what makes the frame that long (the far sheet, the haze, the shadows, the number of squares in view). Then run `--ahead` in a window again on today's `main`, both halves (`--fps=30` and `--fps=60`), and post the FEED lines. Mend only a plain setting in the PC's lane (a shader, a material, shadows, the far sheet's draw); anything in the loader goes back to Claudia.
 
 28. [bea] **The edge of the built squares, unseen from the jet** (Windows 56: "the edge itself is plain from 300 m": "a thin blue line traces the stepped outline of the built squares on the ground"; "the ring's marked lanes stop, and the far ribbon goes on as one plain dark band"). Mend the blue seam (find what shows through first: the sea plane, as guessed, or a gap in the far sheet's mask), and either give the far ribbon lane markings or fade the near ways' markings out towards the reach. The check is the same ten pictures at 130 m/s, `--haze --haze-shots --haze-speed=130`: neither the line nor the change of road can be pointed to in them (say which pictures were looked at). Row 11 of `docs/lessons/streaming.md` (a crossfade) only if these two are not enough.
 
