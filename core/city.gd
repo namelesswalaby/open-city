@@ -101,6 +101,23 @@ const THINGS_BUDGET_USEC := 2000 # a block's things come out a few at a time, th
 const HURRY_BUDGET_USEC := 6000  # ...and this much block work each step while someone stands where nothing is built or alive yet (they arrived from nowhere: a respawn, a guest joining)
 const RIDING_NEEDS := 20.0       # a block this close to a player in a vehicle is built at once if it is still missing: a car cannot wait for its ground
 const BUILD_PIECES := ["heights", "heights 2", "ground", "solid", "street", "buildings", "trees"]
+# Loading ahead of speed (iteration 135, Part 1; docs/lessons/streaming.md rows 3, 5 and 7). A
+# map may give any of these its own under "stream": {"feed": 8, "least_reach": 400, ...}.
+const STREAM := {
+	"feed": 10.7,          # squares a second the loader is trusted to build (two thirds of the most measured, Iteration 144, the Mac, 60 frames a second)
+	"least_reach": 350.0,  # a fast mover's built disc is never cut below this radius
+	"lead_secs": 2.0,      # the disc is centred this many seconds ahead along the speed...
+	"smooth_secs": 0.5,    # ...the speed smoothed over this long
+	"air_height": 80.0,    # an anchor in an aircraft more than this far above the ground wakes nothing
+	"late_share": 0.85,    # a square inside this share of its mover's reach (the design said half: at 30 frames a second the front of the disc lagged unseen, Iteration 149)...
+	"late_secs": 2.0,      # ...waiting this long: the reach is cut...
+	"cut": 0.1,            # ...by this share a second (never under least_reach)...
+	"regrow": 0.05,        # ...and grows back by this share of the view a second while nothing is late
+	"behind": 0.75,        # a square inside this share of the reach still waiting: the loader has HURRY_BUDGET_USEC
+	"start_secs": 1.0,     # a square that will be outside its disc this many seconds from now is not begun (it would be dropped half built)
+	"ceiling_ms": 12.0,    # a frame's block work begins no piece that would, on that piece's average, take it past this (A7)
+}
+const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
 const ROUTES_PENDING := 1        # a waking block's stage while its routes are worked out on another thread
 const THINGS := 2                # ...and while its things come out
 const ROAD_HALF := 7.0           # half the width of the road between two blocks
@@ -197,6 +214,15 @@ var _missing := 0                # how many cells at the head of _to_build are c
 var extra_anchors: Array = []
 var _worked_frame := -1
 var _rest_until := 0             # no block work before this frame
+var stream := STREAM.duplicate() # STREAM with the map's "stream" over it (setup)
+var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
+var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
+var forced_budget_usec := 0      # tools/ahead.gd A8: when above 0, block work has this long a step, hurry or not
+var reach_cap := 0.0             # the self-correcting cap on every anchor's reach (0 = not set yet: the view)
+var _movers: Dictionary = {}     # an anchor's key -> {"at", "vel", "t"}: where it was, its smoothed speed (see _anchor_list)
+var _waiting_since: Dictionary = {}   # a square inside half its anchor's reach, still waiting -> when it began to wait
+var _behind := false             # a square inside STREAM.behind of a reach is waiting (refresh decides): HURRY_BUDGET_USEC
+var _stream_clock := -1.0
 const FREE_PILE := 8              # more blocks than this waiting to be freed: one goes each step, whatever else is waiting
 var _to_free: Array = []          # blocks taken down, hidden, waiting to be freed a few at a time: [root, cell] (see _put_by)
 var frame_log: Array = []         # the pieces of block work done in the newest frame that did any, "name ms" (tools/arrive.gd prints them for a slow frame)
@@ -241,6 +267,11 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	cell_size = float(map.get("cell_size", 100.0))
 	water_level = float(map.get("water_level", 0.0))
 	seabed = float(map.get("seabed", water_level - 6.0))
+	ahead_old = "--stream=old" in OS.get_cmdline_user_args()     # (with any tool: the loader as before item 8, to compare)
+	var own_stream: Dictionary = map.get("stream", {})
+	for key in own_stream:
+		if stream.has(key):
+			stream[key] = float(own_stream[key])
 	waters = map.get("waters", [])
 	for w in waters:
 		for c in w.get("cells", []):
@@ -370,6 +401,7 @@ func _physics_process(delta: float) -> void:
 	if _tick <= 0.0:
 		_tick = 0.25
 		refresh(false, false)
+	_track_movers(delta)
 	_work()
 	if _mask_stale:
 		_mask_stale = false
@@ -1440,6 +1472,108 @@ func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
 func set_view_distance(metres: float) -> void:
 	shell_within = maxf(metres, SLEEP_BEYOND)
 	shell_beyond = shell_within + SHELL_KEEP
+	reach_cap = shell_within
+
+
+# --- Loading ahead of speed (iteration 135, Part 1: rules 2 to 5) ---------------------------
+# Each anchor (a player, or one of extra_anchors) has a speed on the map, smoothed. Its built
+# disc is centred `lead` ahead of it along that speed, and is `reach` wide: the view distance
+# for anything up to about 60 m/s, less for something faster, so that the loader can feed it
+# (a clean circle the game knows, not a disc that starves from the inside). The reach of all
+# of them is held under reach_cap, which falls while squares near a mover are late and grows
+# back while none is: STREAM's numbers are a guess on any machine but the one measured.
+
+## The radius of the built disc kept for an anchor moving at `v` m/s on the map.
+func ahead_reach(v: float) -> float:
+	var cap := shell_within if reach_cap <= 0.0 else minf(reach_cap, shell_within)
+	var fed := INF if v < 0.5 else float(stream["feed"]) * cell_size * cell_size / (2.0 * v)
+	return minf(maxf(minf(fed, cap), float(stream["least_reach"])), shell_within)
+
+
+## How far ahead of an anchor moving at `v` m/s its disc is centred.
+func ahead_lead(v: float) -> float:
+	return minf(float(stream["lead_secs"]) * v, ahead_reach(v) * 0.5)
+
+
+## Puts the self-correcting cap back to the view (tools; and a new game).
+func reset_reach() -> void:
+	reach_cap = shell_within
+	_waiting_since.clear()
+	stats.erase("least_reach_cap")
+
+
+## Every physics step: each anchor's speed on the map, smoothed over STREAM.smooth_secs.
+func _track_movers(delta: float) -> void:
+	var seen := {}
+	var k := minf(1.0, delta / maxf(0.01, float(stream["smooth_secs"])))
+	for a: Array in _anchor_list():
+		var key: String = a[1]
+		var at: Vector3 = a[0]
+		seen[key] = true
+		var m: Dictionary = _movers.get(key, {})
+		if m.is_empty() or (at - (m["at"] as Vector3)).length() > TELEPORT:
+			_movers[key] = {"at": at, "vel": Vector3.ZERO}
+			continue
+		var step: Vector3 = (at - (m["at"] as Vector3)) / maxf(delta, 0.0001)
+		step.y = 0.0
+		m["vel"] = (m["vel"] as Vector3).lerp(step, k)
+		m["at"] = at
+	for key in _movers.keys():
+		if not seen.has(key):
+			_movers.erase(key)
+
+
+## [place, key, in the air]: every anchor, with a key that stays the same while it is there,
+## and whether it is high in an aircraft (or, for an extra anchor, high above the ground):
+## such an anchor builds its disc but wakes nothing (rule 4).
+func _anchor_list() -> Array:
+	var out: Array = []
+	var air_h: float = float(stream["air_height"])
+	if main.in_game:
+		var who: Array = []
+		if multiplayer.is_server():
+			who = main.players.get_children()
+		else:
+			var me: Node3D = main.local_player()
+			if me:
+				who = [me]
+		for p in who:
+			var at: Vector3 = p.global_position
+			var v = p.get("vehicle")
+			var flying: bool = p.get("in_car") == true and v != null and is_instance_valid(v) and not (v.get("fly") as Dictionary).is_empty()
+			out.append([at, "p%d" % p.get_instance_id(), flying and at.y - height(at.x, at.z) > air_h])
+	for i in extra_anchors.size():
+		var at: Vector3 = extra_anchors[i]
+		out.append([at, "x%d" % i, at.y - height(at.x, at.z) > air_h])
+	if out.is_empty():
+		var s: Array = map.get("spawn", [0, 1, 0])
+		out.append([Vector3(s[0], s[1], s[2]), "spawn", false])
+	return out
+
+
+## [centre, reach, speed] for each anchor's built disc.
+func _shells(list: Array) -> Array:
+	var out: Array = []
+	for a: Array in list:
+		var at: Vector3 = a[0]
+		if ahead_old:
+			out.append([at, shell_within, 0.0, Vector3.ZERO])
+			continue
+		var vel: Vector3 = (_movers.get(a[1], {}) as Dictionary).get("vel", Vector3.ZERO)
+		var v := vel.length()
+		var centre := at
+		if v > 0.5:
+			centre += vel / v * ahead_lead(v)
+		out.append([centre, shell_within if fault_far_first else ahead_reach(v), v, vel])
+	return out
+
+
+## How far a square is from one disc's centre, on the map.
+func _cell_gap(k: Vector2i, at: Vector3) -> float:
+	var half := cell_size * 0.5
+	var dx := maxf(absf(at.x - k.x * cell_size) - half, 0.0)
+	var dz := maxf(absf(at.z - k.y * cell_size) - half, 0.0)
+	return sqrt(dx * dx + dz * dz)
 
 
 ## Build what is near, take down what is far. Safe to call any time (for example right
@@ -1452,62 +1586,82 @@ func set_view_distance(metres: float) -> void:
 ## teleport. A player on foot waits those few frames for their ground (solid_at()).
 ## With everything = true the far ring is built at once too.
 func refresh(everything: bool = false, at_once: bool = true) -> void:
-	var anchors := _anchors()
+	var list := _anchor_list()
+	var anchors: Array = list.map(func(a): return a[0])
+	var grounded: Array = []         # anchors that may wake blocks: not high in an aircraft (rule 4)
+	for a: Array in list:
+		if not a[2]:
+			grounded.append(a[0])
+	var shells := _shells(list)
 	var riders := _riders()
 	var hurry := false
+	var behind := false
 	var missing := 0
 	var host: bool = main.in_game and multiplayer.is_server()
-	var wanted: Array = []           # far shells waiting to be built: [distance, cell]
+	var wanted: Array = []           # far shells waiting to be built: [order, cell]
 	var waking: Array = []           # built blocks waiting to be brought to life: [distance, cell]
-	# Which squares to look at: those within reach of a player, and those with something
+	var now := Time.get_ticks_msec() / 1000.0
+	var late_now := {}
+	# Which squares to look at: those within reach of a disc, and those with something
 	# standing on them (which may have been left behind). Never the whole map: it may be
 	# forty thousand squares, nearly all of them open country with no entry at all.
-	var look: Array = []             # [cell, distance]
+	var look: Array = []             # [cell, distance to the nearest anchor, share of its reach (0 at the centre, 1 at the edge), metres past the reach of every disc]
 	var seen: Dictionary = {}
-	var reach := int(ceil(shell_beyond / cell_size)) + 1
-	for a: Vector3 in anchors:
-		var mid := cell_of(a)
+	for s: Array in shells:
+		var mid := cell_of(s[0])
+		var reach := int(ceil((float(s[1]) + SHELL_KEEP) / cell_size)) + 1
 		for j in range(maxi(mid.y - reach, lo.y), mini(mid.y + reach, hi.y) + 1):
 			for i in range(maxi(mid.x - reach, lo.x), mini(mid.x + reach, hi.x) + 1):
 				var k := Vector2i(i, j)
 				if seen.has(k):
 					continue
 				seen[k] = true
-				var d := _distance_to_cell(k, anchors)
-				if d <= shell_beyond and in_map(k):
-					look.append([k, d])
+				if in_map(k):
+					look.append(_looked(k, anchors, shells))
 	for k: Vector2i in _up:
 		if not seen.has(k):
-			look.append([k, _distance_to_cell(k, anchors)])
+			look.append(_looked(k, anchors, shells))
 	for at in look:
 		var k: Vector2i = at[0]
 		var d: float = at[1]
+		var share: float = at[2]
+		var past: float = at[3]
 		var cell: Dictionary = cell_at(k)
 		var sudden := false          # someone has arrived from nowhere (a respawn, a teleport): no time to queue
+		if past > SHELL_KEEP and (cell["root"] != null or cell.has("building")) and d <= LIVE_WITHIN:
+			past = 0.0               # (never under anybody's feet: a lead longer than the reach is not allowed, but a map's "stream" may try)
 		if cell["root"] == null:
-			if (at_once and d <= LIVE_WITHIN) or (everything and d <= shell_within) or (d <= RIDING_NEEDS and not riders.is_empty() and _distance_to_cell(k, riders) <= RIDING_NEEDS):
+			if (at_once and d <= LIVE_WITHIN) or (everything and share <= 1.0) or (d <= RIDING_NEEDS and not riders.is_empty() and _distance_to_cell(k, riders) <= RIDING_NEEDS):
 				_load(k)
 				sudden = true
-			elif d <= shell_within or (cell.has("building") and d <= shell_beyond):
-				wanted.append([d, k])        # (a block half built is finished unless it is left far behind)
+			elif (share <= 1.0 and (at[5] <= 1.0 or cell.has("building"))) or d <= LIVE_WITHIN or (cell.has("building") and past <= SHELL_KEEP):
+				# (a block half built is finished unless it is left far behind)
 				if d <= LIVE_WITHIN:
 					hurry = true             # it should have been there long ago
 					missing += 1
+					wanted.append([-1000.0 + d, k])     # first of all, nearest first
+				else:
+					wanted.append([share, k])           # then by the share of its disc's reach: a clean edge (A4)
+				if share <= float(stream["behind"]):
+					behind = true
+				if share <= float(stream["late_share"]) and at[4] > 5.0:     # (a standing player waiting for his disc to fill is not the loader falling behind)
+					late_now[k] = _waiting_since.get(k, now)
 			elif cell.has("building"):
 				_drop_build(k)
-		elif d > shell_beyond:
+		elif past > SHELL_KEEP:
 			_unload(k)
+		var dl := d if grounded.size() == anchors.size() else _distance_to_cell(k, grounded)
 		if cell["root"] != null:
-			if host and not cell["live"] and (d <= LIVE_WITHIN or (cell.has("waking") and d <= SLEEP_BEYOND)):
+			if host and not cell["live"] and (dl <= LIVE_WITHIN or (cell.has("waking") and dl <= SLEEP_BEYOND)):
 				if (sudden and at_once) or everything:
 					_activate(k)
 				else:
-					waking.append([d, k])
-					if d <= 0.0:
+					waking.append([dl, k])
+					if dl <= 0.0:
 						hurry = true         # somebody is standing in a block that is asleep
 			elif cell["live"] and d > SLEEP_BEYOND:
 				_sleep(k)
-			elif cell.has("waking") and d > SLEEP_BEYOND:
+			elif cell.has("waking") and dl > SLEEP_BEYOND:
 				_cancel_wake(k)
 			var near := d <= LIT_WITHIN
 			if near != cell.get("lit", false):
@@ -1517,10 +1671,17 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 	# to life comes before building a far one.
 	waking.sort_custom(func(x, y): return x[0] < y[0])
 	wanted.sort_custom(func(x, y): return x[0] < y[0])
+	if fault_far_first:
+		var near_ones := wanted.slice(0, missing)
+		var rest := wanted.slice(missing)
+		rest.reverse()
+		wanted = near_ones + rest
 	_to_wake = waking.map(func(x): return x[1])
 	_to_build = wanted.map(func(x): return x[1])
 	_hurry = hurry
 	_missing = missing
+	_behind = behind and not ahead_old
+	_correct_reach(late_now, now)
 	if hurry:
 		stats["hurries"] = int(stats.get("hurries", 0)) + 1
 	stats["wakes_waiting"] = maxi(int(stats.get("wakes_waiting", 0)), waking.size())
@@ -1540,6 +1701,50 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 		stats["country_dropped"] = int(stats.get("country_dropped", 0)) + gone.size()
 
 
+## [cell, distance to the nearest anchor, share of the reach of the disc it is deepest in
+## (0 at a centre, 1 on an edge), metres past the reach of every disc (0 or less: inside
+## one), the speed of the disc it is deepest in].
+func _looked(k: Vector2i, anchors: Array, shells: Array) -> Array:
+	var share := INF
+	var past := INF
+	var v := 0.0
+	var later := INF
+	var ahead_s: float = float(stream["start_secs"])
+	for s: Array in shells:
+		var g := _cell_gap(k, s[0])
+		var r: float = s[1]
+		if g / r < share:
+			share = g / r
+			v = s[2]
+		past = minf(past, g - r)
+		later = minf(later, _cell_gap(k, (s[0] as Vector3) + (s[3] as Vector3) * ahead_s) / r)
+	return [k, _distance_to_cell(k, anchors), share, past, v, later]
+
+
+## Rule 3's correction: while a square inside STREAM.late_share of its mover's reach has waited
+## STREAM.late_secs, every reach is cut by STREAM.cut a second (never under least_reach); while
+## none has, the cap grows back by STREAM.regrow of the view a second.
+func _correct_reach(late_now: Dictionary, now: float) -> void:
+	var dt := 0.0 if _stream_clock < 0.0 else clampf(now - _stream_clock, 0.0, 1.0)
+	_stream_clock = now
+	_waiting_since = late_now
+	if reach_cap <= 0.0:
+		reach_cap = shell_within
+	if ahead_old:
+		return
+	var late := false
+	for k in late_now:
+		if now - float(late_now[k]) >= float(stream["late_secs"]):
+			late = true
+			break
+	if late:
+		reach_cap = maxf(float(stream["least_reach"]), reach_cap * (1.0 - float(stream["cut"]) * dt))
+		stats["reach_cuts"] = int(stats.get("reach_cuts", 0)) + 1
+	else:
+		reach_cap = minf(shell_within, reach_cap + float(stream["regrow"]) * shell_within * dt)
+	stats["least_reach_cap"] = minf(float(stats.get("least_reach_cap", INF)), reach_cap)
+
+
 ## A little of the waiting block work. Building a block and bringing it to life are each
 ## cut into pieces (the shape of its land, its ground to look at, its ground to stand on,
 ## its street things, its buildings, its trees; its routes, then its things a few at a time), and each physics step does the next piece for the
@@ -1556,10 +1761,14 @@ func _work() -> void:
 	if _collect_routes():
 		return                       # placing a block's routes is the frame's one big piece
 	var began := Time.get_ticks_usec()
-	var budget := HURRY_BUDGET_USEC if _hurry else WORK_BUDGET_USEC
+	var budget := HURRY_BUDGET_USEC if _hurry or _behind else WORK_BUDGET_USEC
+	if forced_budget_usec > 0:
+		budget = forced_budget_usec
+	var first := true
 	while Time.get_ticks_usec() - began < budget:
-		if not _work_one():
+		if not _work_one(0 if first else int(float(stream["ceiling_ms"]) * 1000.0) - (Time.get_ticks_usec() - began)):
 			break
+		first = false
 	while not _to_free.is_empty() and Time.get_ticks_usec() - began < budget and not _hurry and not _waking_near():
 		_free_one()                  # blocks left behind go once somebody's arrival has had what it needs
 
@@ -1583,12 +1792,17 @@ func _waking_near() -> bool:
 	return false
 
 
-func _work_one() -> bool:
+## One piece of block work. `left` (usec, 0 for the frame's first piece) is what is left
+## before STREAM.ceiling_ms: a build piece that takes longer than that on average is left
+## for the next frame (A7). Pieces are begun only while the budget lasts (_work).
+func _work_one(left: int = 0) -> bool:
 	# First, blocks that are missing right beside a player: somebody may be waiting for
 	# that ground. (Waking the built blocks round them comes after, not before.)
 	for i in mini(_missing, _to_build.size()):
 		var k: Vector2i = _to_build[i]
 		if cell_at(k)["root"] == null:
+			if not _fits(k, left):
+				return false
 			_build_step(k)
 			return true
 	for k: Vector2i in _to_wake:
@@ -1602,9 +1816,24 @@ func _work_one() -> bool:
 	for k: Vector2i in _to_build:
 		if cell_at(k)["root"] != null:
 			continue
+		if not _fits(k, left):
+			return false
 		_build_step(k)
 		return true
 	return false
+
+
+## Does the next build piece of square k fit in `left` usec, by what that piece has taken on
+## average? (Always, for a frame's first piece.)
+func _fits(k: Vector2i, left: int) -> bool:
+	if left <= 0 or ahead_old:
+		return true
+	var cell: Dictionary = cell_at(k)
+	var stage: int = int(cell["building"]["stage"]) if cell.has("building") else 0
+	var p: Array = (stats.get("pieces", {}) as Dictionary).get(BUILD_PIECES[stage], [])
+	if p.is_empty() or int(p[0]) == 0:
+		return true
+	return float(p[1]) / int(p[0]) * 1000.0 <= left
 
 
 ## How long each kind of piece takes: stats["pieces"][name] = [how many, ms in all, slowest ms, where that was].

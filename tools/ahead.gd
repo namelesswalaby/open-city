@@ -10,6 +10,12 @@ extends Node
 ##             --only=city    only the runs whose name begins so ("city 130", "country")
 ##             --ahead-reach=N  judge against a reach of N m while the city builds to its own:
 ##                            A4's second half and A2 must then FAIL (the proof that they can)
+##             --ahead-fault=far  the city ignores its reach (builds to the view) and builds its
+##                            far squares first (a made fault: A4's second half must FAIL)
+##             --ahead-fault=wake|nowake  the city's air height put at 100 km or at 5 m (made
+##                            faults: A5's first or second verdict must FAIL)
+##             --ahead-a8     only A8: the budget forced to 0.5 ms a frame, then given back
+##             --ahead-a5     only A5: high in the air wakes nothing, low down wakes
 ##
 ## An extra anchor of the city is moved in a straight line at 31, 50, 60, 95 and 130 m/s,
 ## through the middle of the city (from (-3300, -550) east) and over open country (from
@@ -22,8 +28,15 @@ extends Node
 ##      reach + lead or more (reach and lead from the city when it has them: item 8;
 ##      otherwise the view distance and 0, which is what the loader does today).
 ##   A3 underneath: the square under the mover built, and a ray down finds ground, every frame.
-##   A4 a clean edge: no half-built square dropped, and no square built beyond the reach in a
-##      frame where one inside three quarters of it is still missing.
+##   A4 a clean edge: no half-built square dropped, and no square built beyond the reach (and
+##      the 50 m a half-built square is finished in) in a frame where one inside three quarters
+##      of it is still missing; both measured from the disc's centre, `lead` ahead.
+##   A5 nothing woken from the air: the mover 200 m above the ground at 130 m/s wakes no block;
+##      20 m above it at 20 m/s it does (so it can fail both ways). (An extra anchor stands for
+##      the aircraft: the city takes one more than 80 m above the ground as in the air.)
+##   A7 the cost: the slowest frame of block work in a run is 12 ms or under.
+##   A8 the reach corrects itself: with the budget forced to 0.5 ms a frame the reach falls to
+##      the least (350 m) while A3 holds; with the budget back it returns within 30 s.
 ## Ends AHEAD: PASS (n verdicts) or AHEAD: FAIL (n): <which>. Also prints FEED: two thirds of
 ## the most squares a second the loader gave at each frame rate, and the reach that gives.
 
@@ -44,6 +57,10 @@ var said := 0
 var failed: Array = []
 var best_rate := {}                 # fps -> the most squares a second seen
 var forced_reach := 0.0            # --ahead-reach=N: the verdicts judge against this reach, not the city's (to show A2 and A4 can fail)
+var fault_far := false              # --ahead-fault=far
+var fault_air := 0.0                # --ahead-fault=wake|nowake: the city's air height put wrong
+var mode := ""                      # "a8", "a5" or "" (the measure and A2 to A4, A7)
+var altitude := 0.0                 # the mover's height above the ground in a run (A5)
 
 
 func run(m: Node) -> void:
@@ -59,11 +76,25 @@ func run(m: Node) -> void:
 			rates = [int(a.substr(6))]
 		elif a.begins_with("--ahead-reach="):
 			forced_reach = float(a.substr(14))
+		elif a == "--ahead-fault=far":
+			fault_far = true
+		elif a == "--ahead-fault=wake":
+			fault_air = 100000.0             # nothing counts as in the air: A5 high must FAIL
+		elif a == "--ahead-fault=nowake":
+			fault_air = 5.0                  # everything over 5 m counts as in the air: A5 low must FAIL
+		elif a == "--ahead-a8":
+			mode = "a8"
+		elif a == "--ahead-a5":
+			mode = "a5"
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
 	if "ahead_old" in city:
 		city.set("ahead_old", old)
+	if fault_far:
+		city.set("fault_far_first", true)
+	if fault_air > 0.0:
+		city.stream["air_height"] = fault_air
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:traffic", 0)
 	Rules.set_value("base:pedestrians", 0)
@@ -93,6 +124,12 @@ func run(m: Node) -> void:
 	print("AHEAD view %.0f m (taken down beyond %.0f), square %.0f m, budget %d usec a frame (%d in a hurry), map %s, rules %s, %.0f s a run, physics %d a second" % [
 		city.shell_within, city.shell_beyond, city.cell_size, city.WORK_BUDGET_USEC, city.HURRY_BUDGET_USEC,
 		str(city.map.get("name", "?")), "old" if old else "as built", secs, Engine.physics_ticks_per_second])
+	if mode == "a8":
+		await _a8()
+		rates = []
+	elif mode == "a5":
+		await _a5()
+		rates = []
 	for fps: int in rates:
 		Engine.max_fps = fps
 		for line: Array in LINES:
@@ -139,7 +176,10 @@ func _ahead(at: Vector3, dir: Vector3) -> float:
 	var d := 0.0
 	var far: float = city.shell_beyond + 300.0
 	while d <= far:
-		if not city.is_loaded(city.cell_of(at + dir * d)):
+		var k: Vector2i = city.cell_of(at + dir * d)
+		if not city.in_map(k):
+			return far                   # the map ends here: nothing more to build (the country line reaches the east edge at about 38 s at 130 m/s)
+		if not city.is_loaded(k):
 			return d
 		d += 25.0
 	return far
@@ -173,8 +213,15 @@ func _built_near(at: Vector3, r: float) -> Dictionary:
 	return out
 
 
-func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int) -> void:
-	var at := start
+func _place(at: Vector3) -> Vector3:
+	at.y = city.height(at.x, at.z) + altitude
+	return at
+
+
+func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int, verdicts := true) -> void:
+	if city.has_method("reset_reach"):
+		city.reset_reach()
+	var at := _place(start)
 	var dir := heading.normalized()
 	var side := Vector3(-dir.z, 0.0, dir.x)
 	var reach := _reach(speed)
@@ -204,24 +251,29 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	var edge_faults := 0
 	var edge_first := ""
 	var slowest_work := 0.0
+	var over12 := 0
+	var sum_want := 0.0
+	var wakes0: int = int(city.stats.get("wakes", 0))
 	var next_say := 10.0
 	var gone := 0.0
 	var last_frame := -1
 	var ms_last := ms0
 	var work_this_frame := 0.0
-	var scan_r := reach + 150.0
+	var scan_r := reach + lead + 150.0          # (the disc is centred `lead` ahead)
 	var built_before := _built_near(at, scan_r)
 	while gone < secs:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
 		gone += dt
-		at += dir * speed * dt
+		at = _place(at + dir * speed * dt)
 		city.extra_anchors[0] = at
 		# Block work is done once a drawn frame (city._work): count it a drawn frame.
 		var f := Engine.get_process_frames()
 		var ms_now := _ms_total()
 		if f != last_frame:
 			slowest_work = maxf(slowest_work, work_this_frame)
+			if work_this_frame > 12.0:
+				over12 += 1
 			work_this_frame = 0.0
 			last_frame = f
 			frames += 1
@@ -237,30 +289,34 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 		if gone >= secs * 0.5:
 			sum_late += a
 			n_late += 1
+			sum_want += _reach(speed) + _lead(speed)     # (the city's reach may be cut while it runs: rule 3)
 		# A4: a square newly built beyond the reach while one inside three quarters of it is missing.
+		# (Judged from the disc's centre, `lead` ahead of the mover along its heading: item 8's rule 2.)
+		var centre := at + dir * _lead(speed)
+		var r_now := _reach(speed)
 		var built_now := _built_near(at, scan_r)
 		var beyond := false
 		var others: Array = city._anchors().filter(func(p): return p != at)   # the player at the spawn keeps a disc of his own
 		for k: Vector2i in built_now:
-			if not built_before.has(k) and city._distance_to_cell(k, [at]) > reach \
+			if not built_before.has(k) and city._distance_to_cell(k, [centre]) > r_now + city.SHELL_KEEP \
 					and (others.is_empty() or city._distance_to_cell(k, others) > city.shell_beyond):
 				beyond = true
 				break
 		if beyond:
-			var mid: Vector2i = city.cell_of(at)
-			var n := int(ceil(reach * 0.75 / city.cell_size)) + 1
+			var mid: Vector2i = city.cell_of(centre)
+			var n := int(ceil(r_now * 0.75 / city.cell_size)) + 1
 			var gap := Vector2i.ZERO
 			var found := false
 			for j in range(mid.y - n, mid.y + n + 1):
 				for i in range(mid.x - n, mid.x + n + 1):
 					var k := Vector2i(i, j)
-					if not found and not built_now.has(k) and city.in_map(k) and city._distance_to_cell(k, [at]) <= reach * 0.75:
+					if not found and not built_now.has(k) and city.in_map(k) and city._distance_to_cell(k, [centre]) <= r_now * 0.75:
 						gap = k
 						found = true
 			if found:
 				edge_faults += 1
 				if edge_first == "":
-					edge_first = "at %.0f s, %s missing %.0f m away" % [gone, gap, city._distance_to_cell(gap, [at])]
+					edge_first = "at %.0f s, %s missing %.0f m from the disc's centre" % [gone, gap, city._distance_to_cell(gap, [centre])]
 		built_before = built_now
 		if gone >= next_say:
 			next_say += 10.0
@@ -284,15 +340,84 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	print("AHEAD %s RESULT: %.0f m/s for %.0f s (%.1f s by the clock, %d drawn frames, %.0f a second): needs %.1f squares a second, built %d = %.1f a second; %.2f ms of block work a square, %.2f ms a frame, slowest frame of block work %.1f ms; ahead %.0f m on average over the second half, least %.0f m; most waiting %d" % [
 		name, speed, gone, wall, frames, frames / maxf(0.001, wall), need, loads, rate, ms / maxf(1.0, loads), ms / maxf(1.0, frames), slowest_work, mean_late, least, most_waiting])
 	print("AHEAD %s PIECES:%s" % [name, by_piece])
-	_verdict("%s A2 ahead" % name, least >= 3.0 * speed and mean_late >= 0.9 * (reach + lead),
-		"least %.0f m (3 s of travel is %.0f m); %.0f m on average over the second half against 0.9 x (reach %.0f + lead %.0f) = %.0f m" % [
-			least, 3.0 * speed, mean_late, reach, lead, 0.9 * (reach + lead)])
+	last_wakes = int(city.stats.get("wakes", 0)) - wakes0
+	last_under = under_missing + not_solid
+	print("AHEAD %s WAKES: %d blocks woken; frames of block work over 12 ms: %d of %d; reach cap now %.0f m" % [name, last_wakes, over12, frames, float(city.get("reach_cap"))])
+	if not verdicts:
+		city.extra_anchors.clear()
+		return
+	var want := sum_want / maxf(1.0, n_late)
+	_verdict("%s A2 ahead" % name, least >= 3.0 * speed and mean_late >= 0.9 * want,
+		"least %.0f m (3 s of travel is %.0f m); %.0f m on average over the second half against 0.9 x (reach + lead, %.0f on average: at the start reach %.0f + lead %.0f) = %.0f m" % [
+			least, 3.0 * speed, mean_late, want, reach, lead, 0.9 * want])
 	_verdict("%s A3 underneath" % name, under_missing == 0 and not_solid == 0,
 		"the square underneath not built in %d of %d steps, built but no ground under a ray in %d" % [under_missing, int(round(gone * Engine.physics_ticks_per_second)), not_solid])
 	_verdict("%s A4 clean edge" % name, drops == 0 and edge_faults == 0,
 		"%d half-built squares dropped; %d frames built a square beyond the reach with one missing inside three quarters of it%s" % [
 			drops, edge_faults, (" (first " + edge_first + ")") if edge_first != "" else ""])
+	_verdict("%s A7 cost" % name, slowest_work <= 12.0,
+		"slowest frame of block work %.1f ms (12 or under); %d of %d frames over 12 ms" % [slowest_work, over12, frames])
 	city.extra_anchors.clear()
 	city.refresh(false, false)
 	for n in 20:
 		await get_tree().physics_frame
+
+
+var last_wakes := 0
+var last_under := 0
+
+
+## A5: high in the air wakes nothing; low down it wakes. (60 frames a second, the city line.)
+func _a5() -> void:
+	Engine.max_fps = 60
+	var line: Array = LINES[0]
+	altitude = 200.0
+	await _one("air 130 at 200 m", line[1], line[2], 130.0, 60, false)
+	var high := last_wakes
+	altitude = 20.0
+	await _one("low 20 at 20 m", line[1], line[2], 20.0, 60, false)
+	var low := last_wakes
+	altitude = 0.0
+	_verdict("A5 high: nothing woken", high == 0, "%d blocks woken by a mover 200 m above the ground at 130 m/s (0 wanted)" % high)
+	_verdict("A5 low: blocks woken", low > 0, "%d blocks woken by a mover 20 m above the ground at 20 m/s (some wanted)" % low)
+
+
+## A8: with the budget forced to 0.5 ms a frame (both budgets) at 30 frames a second the reach
+## falls to the least, and the square underneath is there all the while; with the budget back
+## (60 frames a second) the reach is back to its first value within 30 s.
+func _a8() -> void:
+	var line: Array = LINES[0]
+	var first: float = city.ahead_reach(60.0)
+	var least_r: float = float(city.stream["least_reach"])
+	Engine.max_fps = 30
+	city.forced_budget_usec = 500
+	var keep_secs := secs
+	secs = 40.0
+	await _one("a8 starved 60 @30", line[1], line[2], 60.0, 30, false)
+	var low: float = float(city.stats.get("least_reach_cap", INF))
+	var under := last_under
+	city.forced_budget_usec = 0
+	Engine.max_fps = 60
+	# The budget back: the same mover goes on (from where the cap was left), and the time until
+	# the reach is its first value again is counted.
+	var cap_then: float = city.reach_cap
+	var at: Vector3 = (line[1] as Vector3) + (line[2] as Vector3) * 60.0 * secs
+	city.extra_anchors.clear()
+	city.extra_anchors.append(at)
+	var back := -1.0
+	var gone := 0.0
+	city.reach_cap = cap_then
+	while gone < 30.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		gone += dt
+		at = _place(at + (line[2] as Vector3) * 60.0 * dt)
+		city.extra_anchors[0] = at
+		if back < 0.0 and city.ahead_reach(60.0) >= first - 0.5:
+			back = gone
+	city.extra_anchors.clear()
+	secs = keep_secs
+	print("AHEAD A8: first reach %.0f m; starved, the cap fell to %.0f m (least %.0f); %.0f m when the budget came back; back to %.0f m after %.1f s" % [first, low, least_r, cap_then, first, back])
+	_verdict("A8 falls", low <= least_r + 0.5, "the cap fell to %.0f m with the budget at 0.5 ms (the least is %.0f)" % [low, least_r])
+	_verdict("A8 underneath", under == 0, "the square underneath missing or not solid in %d steps while starved" % under)
+	_verdict("A8 returns", back >= 0.0 and back <= 30.0, "back to %.0f m after %.1f s (30 s or less; -1 = never)" % [first, back])

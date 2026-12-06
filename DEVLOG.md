@@ -15641,6 +15641,167 @@ six-arm corners (cars that miss their first green, bumps in the queue, 2 stood f
 at (2, 0)); `tools/traffic.gd`'s red bound for three phases. For the PC: the lights are
 in; it can drop its give-way default and judge the posts in a window.
 
+## Iteration 149 (2026-12-06 11:39): the reach, the lead, the budget, and no waking from the air
+
+*Written by Claudia, on the Mac (Mac 5, Bea, the builder).* Queue item 8: iteration 135's
+Part 1, rules 2 to 5, with checks A2 to A5, A7 and A8 (`tools/ahead.gd`, Iteration 144). walaby,
+2026-12-06 09:23: "When airborne it's possible to fly so fast that you watch the map load in
+front of you."
+
+**Which rows of `docs/lessons/streaming.md` this takes.** **Row 5** (detail chosen by flight: in
+the air, wake nothing; load further ahead along the speed, near squares first) and **row 7**
+(spread the work over frames, never stall), in full. **Row 3** (something always drawn) only in
+the loader's part: the disc is now a clean circle that is never starved from the inside; the
+stand-in with roads that fills what lies beyond it is Part 1.1, the far view's ways, not this item.
+**Row 4** (slow the player) is still not taken: the jet keeps its 130 m/s. Row 9 (haze by height)
+is the PC's.
+
+**What changed**
+
+- **`core/city.gd`, loading ahead of speed.** Each anchor (a player, or one of `extra_anchors`)
+  has a speed on the map, smoothed over half a second; a jump of more than 250 m in a step is a
+  teleport and starts it again from 0.
+  - **Rule 2, the lead.** Its built disc is centred `lead = min(2 s x v, reach / 2)` ahead along
+    that speed: building and taking down use the disc, waking and lamps still use the player's
+    own place. The square under a player is never at the disc's mercy: a missing square within
+    110 m of a player is built first, as before, whatever the disc says.
+  - **Rule 3, the reach.** `reach = clamp(FEED x 10,000 / (2 v), 350 m, view)`, with
+    **`FEED = 10.7`** squares a second (Iteration 144's two thirds of the most, the Mac at 60
+    frames a second; the PC's run in a window is still owed). That is the full 800 m up to 67
+    m/s, 563 m at 95 and 412 m at 130. The queue is sorted by the share of its disc's reach, so
+    the edge is clean. **It corrects itself**: while a square inside 0.85 of a mover's reach has
+    waited 2 s, every reach is cut by a tenth a second (never under 350 m), and while none has,
+    the cap grows back by a twentieth of the view a second. **The design said half the reach,
+    not 0.85**: with half, the first run showed the disc's front lagging at 30 frames a second
+    (750 m ahead where 810 m was wanted) and the rule never noticing, because the late squares
+    were all past half. Lateness counts only for a mover faster than 5 m/s: a player standing
+    still while his disc fills is not the loader falling behind, and cutting his reach would not help.
+  - **Rule 4, no waking from the air.** An anchor in an aircraft (a vehicle whose file has
+    `"flight"`) more than 80 m above the ground builds its disc and wakes nothing; an extra
+    anchor more than 80 m up counts as one. What is already alive below is not put to sleep for
+    it: it goes as it always did, 160 m away.
+  - **Rule 5, the budget by the second.** Block work has the 6 ms budget (as for an arrival)
+    whenever a square inside three quarters of a reach is waiting; 2.5 ms otherwise, as before.
+  - **A7, a ceiling on a frame.** Pieces are begun while the budget lasts, but none whose
+    average time would take the frame past 12 ms (a frame's first piece always runs). A first
+    try stopped at the budget instead, and cost a quarter of the supply at 30 frames a second
+    (6.5 squares a second where 8.4 had been): the ceiling gives it back.
+  - **Not building what is about to leave.** A square that will be outside its disc a second
+    from now is not begun (one already begun is finished, as before, unless it falls 50 m past
+    the reach).
+  - Every number is in `STREAM` at the top of the file, and a map may give its own under
+    `"stream"` (`{"feed": 8, "least_reach": 400, ...}`), as `no_foot_kinds` is done.
+  - `--stream=old` with any tool, or `--ahead=old` with this one, puts the loader back as it was
+    before this item (rules 2, 3 and 5 off, and the ceiling), to compare.
+- **`tools/ahead.gd`**: A5 (`--ahead-a5`), A7 (every run), A8 (`--ahead-a8`); the A2 target is
+  read from the city every frame and averaged over the second half (the reach may be cut while
+  it runs); made faults that must fail: `--ahead-fault=far` (the city ignores its reach and builds
+  its far squares first), `--ahead-fault=wake` and `=nowake` (the air height put at 100 km or at
+  5 m). **Two corrections to the tool, both looser and both its own faults**: (1) `ahead` now
+  counts a square outside the map as built (the country line runs off the map's east edge
+  38 s in at 130 m/s: that, not the loader, was the "least 250 m" over the country in Iteration
+  144 and in the first run here); (2) A4 judges from the disc's centre, `lead` ahead, not from
+  the mover, and counts a square built beyond the reach only past the 50 m a half-built square
+  is finished in. Before (2), every square behind the mover that the lead had rightly given up
+  counted as "missing".
+- **`CONTRIBUTING.md`**: the row for `--ahead`.
+
+**What was verified** (the Mac, headless, Metal not drawing; four to six other headless copies
+of Godot running all through, the slots' and the main folder's tests: a busy machine)
+
+**The measure after the change**, against Iteration 144's (same lines, speeds, frame rates and
+40 s; "ahead" is the mean over the second half / the least, in m):
+
+| run | needs 0.9 x (reach + lead) | ahead, before (144) | ahead, now | built a second, before / now | slowest frame, now (ms) / frames over 12 |
+|---|---|---|---|---|---|
+| city 31 @60 | 776 | 854 / 800 | 920 / 850 | 5.5 / 5.8 | 10.1 / 0 |
+| city 50 @60 | 810 | 850 / 800 | 950 / 825 | 9.0 / 9.4 | 11.5 / 0 |
+| city 60 @60 | 828 | 850 / 800 | 968 / 825 | 10.8 / 10.9 | 12.2 / 1 |
+| city 95 @60 | 678 | 783 / 675 | 784 / 725 | 15.2 / 11.1 | 15.6 / 5 |
+| city 130 @60 | 556 | 588 / 450 | 638 / 575 | 16.3 / 12.1 | 57.7 / 9 |
+| country 31 @60 | 776 | 854 / 800 | 919 / 850 | 5.5 / 5.8 | 18.7 / 1 |
+| country 50 @60 | 810 | 849 / 800 | 949 / 825 | 9.0 / 9.4 | 76.7 / 4 |
+| country 60 @60 | 828 | 846 / 800 | 967 / 825 | 10.8 / 10.9 | 10.7 / 0 |
+| country 95 @60 | 678 | 832 / 775 | 783 / 725 | 15.9 / 11.1 | 9.2 / 0 |
+| country 130 @60 | 556 | 582 / 250 (map edge) | 722 / 575 | 15.5 / 11.6 | 52.5 / 1 |
+| city 31 @30 | 776 | 854 / 800 | 920 / 825 | 5.5 / 5.8 | 8.8 / 0 |
+| city 50 @30 | 810 | 825 / 750 | 922 / 825 | 8.4 / 8.5 | 12.7 / 1 |
+| city 60 @30 | 828 | 749 / 650 | 831 / 750 | 8.8 / 9.0 | 79.3 / 2 |
+| city 95 @30 | 678 | 360 / 275 | 682 / 575 | 7.3 / 9.1 | 19.9 / 28 |
+| city 130 @30 | 556 | 190 / 100 | 521 / 425 | 5.4 / 9.1 | 20.5 / 24 |
+| country 31 @30 | 776 | 851 / 800 | 915 / 825 | 5.5 / 5.8 | 9.0 / 0 |
+| country 50 @30 | 810 | 839 / 800 | 912 / 825 | 7.9 / 8.3 | 10.1 / 0 |
+| country 60 @30 | 817 (cap cut to 738) | 706 / 625 | 801 / 725 | 7.9 / 8.0 | 14.4 / 3 |
+| country 95 @30 | 678 | 329 / 250 | 670 / 600 | 6.6 / 8.9 | 37.8 / 64 |
+| country 130 @30 | 556 (cap cut to 432) | 199 / 125 | 580 / 400 | 5.3 / 7.8 | 13.4 / 60 |
+
+(For the "before" column the target was 0.9 x 800 = 720 m on every run: there was no lead and no
+smaller reach.)
+
+- **`AHEAD: FAIL (22 of 80)`**. The first run of this item (before the ceiling, the late share
+  and the "a second from now" rule, and with the tool's two faults) gave 38 of 80; Iteration 144,
+  on the loader before this item, 18 of 60 without A7, judged against the full 800 m.
+  - **A3 (the square underneath) held in all 20 runs**, and in A8's starved run.
+  - **A2: every run at 60 frames a second passes, and every run keeps at least 3 s of travel
+    built ahead** (the least is 425 m for the jet over the city at 30 frames a second, where it
+    was 100 m). Three runs at 30 frames a second fail on the average alone, short by 2 %, 1 % and
+    6 %: country 60 (801 against 817), country 95 (670 against 678) and city 130 (521 against
+    556). There the cap was cutting (to 738 and 432 m) and had not yet caught up.
+  - **What the jet sees at 60 frames a second, over the city: 638 m ahead on average, least 575**
+    (before: 588 and 450). **At 30 frames a second: 521 and 425** (before: 190 and 100). The gain
+    at 60 frames a second is small in metres; what changed there is that the disc is fed, the edge
+    is clean, and the loader does three quarters of the work it did (12.1 squares a second instead
+    of 16.3), because squares behind the jet are no longer built. **At 30 frames a second it is
+    two to three times as far.**
+  - **A4: 13 runs clean, 7 not**, all by half-built squares dropped (2 to 24 a run, the most for
+    the jet over the country at 30 frames a second), never by a far square built while a near one
+    waited. The "a second from now" rule cut drops from 1 to 27 a run (Iteration 144) to these,
+    not to 0. **Not mended**: a square begun on the trailing side and starved by new ones ahead.
+  - **A7 fails on 13 of 20 runs, each on 1 to 64 frames out of 1,200 to 2,400**; the slowest were
+    52 to 79 ms, on different runs from Iteration 144's outliers, on a machine running four to six
+    other copies. The two runs with the most frames over 12 ms (country 95 and 130 at 30 frames a
+    second, 64 and 60) are where the 6 ms budget is in use all the time and a piece runs longer
+    than its average. So the ceiling holds the frame near 12 ms but not under it, and A7 as
+    written (the slowest frame at most 12 ms) **does not pass on this machine today**.
+- **A5: PASS**, 0 blocks woken by a mover 200 m above the ground at 130 m/s, 16 woken at 20 m up
+  at 20 m/s. **Shown to fail both ways**: with the air height at 100 km, 78 woken at 200 m
+  (`A5 high: FAILED`); at 5 m, 0 woken at 20 m (`A5 low: FAILED`).
+- **A8: PASS** (3 verdicts): with the budget forced to 0.5 ms a frame at 30 frames a second, at
+  60 m/s, the cap fell from 800 to the least, 350 m, the square underneath was there in every
+  step, and with the budget back it was 800 m again **11.7 s** later (30 s allowed).
+- **A4's second half can fail now**: with `--ahead-fault=far` the jet over the city gives `A4
+  clean edge: FAILED`, 162 frames built a square beyond the reach while one inside three quarters
+  of it was missing (and `A2` fails, least 100 m). An earlier form of the fault (far squares first,
+  but inside the reach) **passed A4**, rightly: the rule as written only forbids building past
+  the reach.
+- **The two-copy test** (`tools/test.ps1 -Port 24647`), run alongside the second measure:
+  `RESULT: PASS`; host 2 frames over 60 ms (longest 73), guest 1 (67, during 98 squares taken down).
+- **`--travel=cross`** as built: `TRAVEL: PASS`, slowest step of the city 9.7 ms, 467 loads, 252
+  squares at most. With `--stream=old` (the loader before this item), run after: `TRAVEL: PASS`, slowest step 9.9 ms, 432 loads, 252 at most. So no longer frames than before; the 35 more loads are the lead building ahead and giving up behind.
+- The load check after the last change: 352 `DUMP` lines, no `ERROR`, exit 0.
+
+**What was not verified**
+
+- **In a window, and on the PC.** All headless on the Mac; `FEED` is the Mac's. A frame that
+  draws has less time for block work, so the PC's `FEED` may be lower, and the cut rule will
+  then find it (A8 shows it can), but it was not seen.
+- **A player in a real aircraft.** A5 uses an extra anchor 200 m up, which the city takes as in
+  the air by height alone; the branch for a player (`in_car`, a vehicle with `"flight"`, and
+  80 m above the ground) was not driven by any test.
+- **A guest.** The guest's own loader runs the same code (its local player is its anchor); the
+  two-copy test passed, but no guest flew fast.
+- The FEED line the tool prints is no longer the loader's top rate when it runs as built: the
+  lead and the reach build only what is needed. Read it from a `--ahead=old` run.
+- I edited `core/city.gd` (the far-first fault's form) once while the second measure was running
+  in this folder; the running copy had already loaded it, so its numbers are of the code before
+  that edit, which differs only under `--ahead-fault=far`.
+
+**Backlog.** For this slot: A4's drops (a square begun and then starved behind the mover) and
+A7's frames over the ceiling are what is left of Part 1's loader. Point 8 of the design (the
+heights on another thread) is where the time is (13.6 of 19.3 ms a square for the jet over the country).
+Questions for walaby: none new; the jet's speed stays his, and with this item the jet at 60
+frames a second needs no slowing. The rest of the queue as it stands in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
