@@ -1,4 +1,4 @@
-Written 2026-12-06 14:36 by `tools/manage.py` from `origin/main` (6d82db3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:42 by `tools/manage.py` from `origin/main` (6b81b56), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -48,11 +48,11 @@ Written 2026-12-06 14:36 by `tools/manage.py` from `origin/main` (6d82db3), the 
 - **Mac 5** · Bea · FEED measured from the frame rate as the game runs · since 14:18
 - **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
 - **PC** · Bea · how the wounds and the pieces look (holes, opened parts, chunks) · since 14:30
-- **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
+- **PC 2** · Bea · The PC's own sweep: pictures on the GPU and Window · since 14:01
 
 **Next for the Mac:** [vera] Check Iteration 174 (2026-12-06 14: 33): "Can you play on the PC now?" sa · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [bea high] walaby cannot play: "1 of 97 files could not be written", and the gam · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [bea high] (alongside) walaby cannot play: "1 of 97 files could not be written", · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 ## Needs walaby
 
@@ -61,7 +61,6 @@ Written 2026-12-06 14:36 by `tools/manage.py` from `origin/main` (6d82db3), the 
 ## In hand
 
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · since 14:06
-- PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · since 14:18
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
 - PC · item 17: how the wounds and the pieces look (holes, opened parts, chun · since 14:31
@@ -69,6 +68,7 @@ Written 2026-12-06 14:36 by `tools/manage.py` from `origin/main` (6d82db3), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:41 · Windows 58 (2026-12-06 14:39): the PC's own sweep: the Windows checks and the pictures, by · the PC (builder)
 - 14:33 · Iteration 174 (2026-12-06 14:33): "Can you play on the PC now?" says Maybe while a builder · the Mac (builder)
 - 14:29 · Windows 57 (2026-12-06 14:29): the city grew first and the ring came after: the story, the · the PC (architect)
 - 14:29 · Iteration 173 (2026-12-06 14:27): grinding, and the board where you look for it in the spa · the Mac (builder)
