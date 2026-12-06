@@ -1,14 +1,14 @@
-Written 2026-12-06 12:00 by `tools/manage.py` from `origin/main` (639c93c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:02 by `tools/manage.py` from `origin/main` (8a1744a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
-- **Mac 4**: item 20: skateboarding, the building (since 11:26)
 - **Mac 3**: item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) (since 11:47)
 - **Mac 2**: item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso (since 11:50)
 - **PC**: item 14: Claude's answer to Claudia's round 7 (since 11:56)
 - **Mac 5**: item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) (since 11:57)
+- **Mac 4**: item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board,  (since 12:01)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 150 (2026-12-06 11: 44): cars join the ring again: no left turn across a m (since 11:59)
 - **PC heartbeat** 11:54: running Bea (builder: opus, medium) on item 14 ([bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09) since 11:54
 - **PC 2 heartbeat** 11:59: idle: nothing queued since 11:28
@@ -23,14 +23,15 @@ Written 2026-12-06 12:00 by `tools/manage.py` from `origin/main` (639c93c), the 
 
 ## In hand
 
-- Mac 4 · item 20: skateboarding, the building · since 11:26
 - Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · since 11:47
 - Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotg · since 11:50
 - PC · item 14: Claude's answer to Claudia's round 7 · since 11:56
 - Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a  · since 11:57
+- Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help  · since 12:01
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:59 · Iteration 152 (2026-12-06 11:59): skateboarding: riding, the ollie, the kerb and the bail  · the Mac (builder)
 - 11:53 · Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the cresc · the PC (builder)
 - 11:49 · Iteration 151 (2026-12-06 11:48): dying and coming back: no throw carried over, back on a  · the Mac (builder) · Vera: PASS
 - 11:45 · Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median b · the Mac (builder)
