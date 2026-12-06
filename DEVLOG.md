@@ -22421,6 +22421,10 @@ differently: the looks are seen through a tool that lays each on one avenue (bel
 districts go into the map with the PC's ring and fill (steps 5 and 7).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
+  and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
+  re-aimed at a car that lands back on its wheels, and at a plain lane change not tipping it; a hard
+  hit may still send it over.)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
   (Detail: iterations 22, 23, 25, 27, 29, 31, 33, 35. Driving and population tests: iterations

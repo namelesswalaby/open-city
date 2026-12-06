@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 12: a deck on a corner keeps its height · `_key_at` / `_ready_seg` in `core/ways.gd` (place heights only, not the deck drawing), `tools/ways.gd` · since 2026-12-06 16:25
 - Mac 4 · item 39: the roundabout's square built in pieces · `core/ways.gd` (the build split over frames), `tools/ahead.gd` · since 2026-12-06 16:29
 - Mac 2 · item 54: vehicles roll too easily · `core/` vehicle code, `mods/base/vehicles/`, `tools/` · since 2026-12-06 16:35
+  - **Steer from walaby, 16:50** (read before you go on): "the way the vehicles rolled was kinda funny, and as long as you land on your wheels it adds humor to the game". Keep the roll's fun: do not stiffen it so that cars stop flipping. Aim at (1) a plain lane change at speed not tipping a car over, (2) a car that flips **landing back on its wheels** more often than on its roof (check it: a set of flips, the share that end on wheels), and (3) a hard hit still sending it over. The check holds these, not a ceiling on roll.
 - Mac 5 · item 55: traffic goes round a wreck · `core/` traffic, `tools/` · since 2026-12-06 16:29
 
 ## Queue for the Mac (Claudia), in order
