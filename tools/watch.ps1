@@ -319,7 +319,21 @@ if (-not $DryRun) {
     New-Item -ItemType Directory -Force $Lock | Out-Null
     Set-Content -Path "$Lock/pid" -Value $PID
 }
+# Did the last run stop cleanly? A window closed by mistake, or a killed program, writes no stop line,
+# so the last line of the log is then an ordinary one. Read before this start writes its own line.
+$LastLine = ""
+if (-not $DryRun -and -not $Fixture -and (Test-Path $Log)) {
+    $tail = @(Get-Content -Path $Log -Tail 1 -Encoding UTF8)
+    if ($tail.Count -gt 0 -and $tail[0] -notmatch '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} WATCH: (stopped cleanly|STOP:|a pull brought a new)') { $LastLine = [string]$tail[0] }
+}
 Say "WATCH: started (pid $PID, $Machine, every $Interval s)"    # once a start: tells a restart from a repeated idle line
+if ($LastLine -match '^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}):\d{2} ' -and -not $DryRun -and -not $Fixture) {
+    # one line in the inbox, so that Claudia knows how long the PC was not running; no tag, so it wakes nobody
+    $lastAt = [datetime]::ParseExact($Matches[1], "yyyy-MM-dd HH:mm", $null)
+    $gap = [int]((Get-Date) - $lastAt).TotalMinutes
+    $stampNow = Get-Date -Format "yyyy-MM-dd HH:mm"
+    Post-Note $Other "- $stampNow · $Who watcher · started again; its last line in its log was at $($Matches[1]) ($gap minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between."
+}
 
 $restart = $false
 try {
@@ -333,6 +347,7 @@ try {
 } finally {
     if (-not $DryRun) { Remove-Item $Lock -Recurse -Force -ErrorAction SilentlyContinue }
 }
+if (-not $DryRun -and -not $restart) { Say "WATCH: stopped cleanly (pid $PID)" }   # written only on a normal end: a closed window never gets here
 if ($restart) {
     # start again on the new script, in this same window
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RootDir "tools/watch.ps1") @PassArgs
