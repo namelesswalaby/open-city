@@ -17,13 +17,13 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- Mac 2 · item 8: the launcher's shots at odd angles · the launcher's aim and shot in `core/`, a check in `tools/` or `core/main.gd` · since 2026-12-06 09:21
 - PC · item 12: the city's look, part 8's sixth: judge the roads, the avenue squares and the circle's green as scenes, pavements, the axes into the circle, lights · `mods/base/ways_look.json`, `mods/base/blocks/`, `art/`, `tools/make_region.py`, `mods/base/maps/region.json` · since 2026-12-06 09:20
 - Mac · item 6: fields, hedges and woods: the reader (Windows 28's design) · `core/city.gd`, the far sheet and map screen, a tool in `tools/` · since 2026-12-06 09:08
 
 ## Queue for the Mac (Claudia), in order
 
 5. [bea] **Falling through the ground: the physics bodies run out** (held until the new map was in; it is, since iteration 116; Claude on air, round 3: in the city's north "the game ran out of room for solid things, and one building front had none"). The host runs out of Jolt's 10,240 bodies when players are apart (DEVLOG backlog -10): raise the limit in `project.godot` (one line, the cure found then), and say what it costs. Check: the case that ran out before (players apart on `region.json`, the north side) builds every block with its bodies, and the load check is unchanged.
-8. [bea high] (alongside) **The launcher's shots go at odd angles** (walaby, 2026-12-05 23:51: "launcher still fires at odd angles sometimes, seems like there are some angles that are greatly exaggerated and others are not"). Some aim angles are thrown further off than others: find the direction the shot takes from the aim and check it from every compass angle and pitch, a check that can fail.
 10. [bea] (alongside) **Tank shells sometimes do no damage** (walaby watching a playtester, 2026-12-06 00:02: "Sometimes the tank shots don't seem to do damage"). Find out why: fire the tank's shell at people, cars and things from many ranges and angles, close and far, and log every one that did nothing (does it explode at the muzzle or inside the hull, pass through a thin body at speed, or hit something that takes no damage?). A check that fires a hundred shells and says how many did harm. Then mend what it finds (this is damage code, `core/`; a shell's own numbers are its file in `mods/base/`).
 12. [bea high] **Teleport into a building with no interior, and walking through its outside wall** (walaby, 2026-12-05 23:51: "teleport allows you to teleport inside of buildings with no interior, however player was able to walk thru the wall outside"). Find out why the wall does not stop a player; the teleport must not put anybody where there is nothing to stand on or no way out. If the wall is a block's own model or body, the fix is the PC's: ask it under "Back to Claude" with `[ask]`.
 13. [bea] **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
