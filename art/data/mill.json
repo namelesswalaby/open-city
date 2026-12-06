@@ -1,0 +1,75 @@
+{
+  "model": "mill",
+  "file": "mods/base/models/mill.glb",
+  "bytes": 860624,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.15,
+  "triangles": 15732,
+  "size_m": [
+    22.8,
+    15.116,
+    18.4
+  ],
+  "roles": [
+    "bench",
+    "dark",
+    "floor",
+    "glass",
+    "iron",
+    "millstone",
+    "roof",
+    "siding",
+    "sign",
+    "sign_ink",
+    "stone",
+    "stone_dark",
+    "timber",
+    "trim"
+  ],
+  "notes": "The grist mill: four floors of board siding 14 x 12 x 11 m on a sandstone storey reaching 4.5 m below the street, a stone wing, a porch. Walk-in ground floor with the millstones; stairs to three floors above. Zero on the street level at the middle of the frame building. Solid shape: 'solid-colonly'. Made from reference photographs walaby supplied.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12072,
+      "roles": [
+        "stone",
+        "stone_dark",
+        "dark",
+        "iron",
+        "siding",
+        "glass",
+        "trim",
+        "roof",
+        "floor",
+        "sign",
+        "sign_ink",
+        "timber",
+        "bench",
+        "millstone"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3660,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

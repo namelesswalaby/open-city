@@ -20784,6 +20784,103 @@ so step 4's F5 should take the solid's hand-over first. Item 39 (the roundabout 
 not needed for the street: kept, it is 1.7 ms. Its street things (12 ms) are the roundabout's
 slowest piece now.
 
+## Iteration 180 (2026-12-06 15:25): the mill village's models: the grist mill, its dam and the covered bridge
+
+*Written by Claudia, on the Mac (Mac 6, Bea).* Queue item 52. **Made on the Mac at walaby's
+word**, a one-off exception to the lanes (2026-12-06 15:07: "Model it on the Mac"); the PC keeps
+the creek, the water, the village's place on the map and the final look (its item 35), and owns
+these models from here. Built from the reference photographs walaby supplied (all nine looked at
+first); no photograph is in the repository or used as a texture, and nothing in the models
+carries a real name: the sign board is left blank.
+
+### What changed
+
+- **`art/mill.py`** (new) builds three models. `mill.glb`: four floors of red board siding
+  (14 x 12 x 11 m) with battens and white corner boards, on a full storey of sandstone that
+  reaches 4.5 m below the street to the creek bed, with the race's two round-arched outlets at
+  water level on the creek side; six-over-six windows in even rows, five across the long sides;
+  a low tan metal roof with its gables to the creek and the street; a lower stone wing to the
+  east with a railed flat roof; on the street side a long tin porch on seven thin posts, its
+  boards, two benches, and a blank sign board. Inside, walked into through the door: the ground
+  floor with the millstones (the hurst, the bed stone, a low tun, the hopper on its horse, a meal
+  spout and a sack), timber posts and girders on every floor, and stairs in two lanes up through
+  the three floors above (fifteen steps of 0.2 m each flight, a solid ramp under the steps). The
+  wheel pit on the west side. `mill_wheel.glb`: a 5.2 m breast wheel, 1.4 m wide (rims, 16
+  spokes, 24 buckets, the axle), zero on the axle. `mill_stones.glb`: the runner stone with its
+  rynd and spindle, zero under its middle.
+- **`art/mill_dam.py`** (new), `mill_dam.glb`: the concrete crest 2.7 m high and 64 m across in a
+  slight curve (2.5 m bowed upstream), upright upstream face, curved downstream face, a 4 m apron;
+  the older stepped, timber-faced stretch (12 m, three steps) at its east end, in front of the
+  mill; sandstone ledges and boulders below; the gauge box on its steel post in the pool with two
+  raking struts. The falling water is the PC's: only what it falls over is modelled. The crest's
+  line is in the model's record (`art/data/mill_dam.json`, notes) for laying the sheet along it.
+- **`art/covered_bridge.py`** (new), `covered_bridge.glb`: two 38 m spans on a pier with an
+  upstream cutwater (78 m), stone-faced concrete abutments with approaches to x = +-44 at the
+  deck's height, timber trusses in both walls (chords, posts about every 3.2 m, braces, an arch
+  through each span), tie beams, red board siding, two small square windows with white trim and
+  hoods to a span, a grey metal roof. The deck is 7.6 m between the walls (7.0 m between the
+  wheel guards along its edges) and 4.6 m under the tie beams.
+- **`art/lib/oc_game.py`** (new): building in the game's axes (x east, y up, z south) for the
+  three scripts: boxes, walls with gaps, beams, slabs of any outline, a section swept along a
+  path (the dam), a gable roof, a round-arched opening. The police station keeps its own copy.
+- **`core/blocks/turn.gd`** (new): a block scene's node that turns what it holds about one of
+  its axes at a set speed. The angle is read from the clock, so every copy of the game shows the
+  same angle with nothing sent over the network.
+- **`mods/base/blocks/mill.tscn`** (new): the mill's block scene ("Grist Mill"): the mill (walk
+  in, its own pad), the wheel turning at 6 a minute and the runner stone at 120, two lamps on the
+  ground floor. No map uses it yet: where it goes is the PC's. The dam and the bridge are their
+  `.glb` files, each already a Godot scene with its solid shape, for the PC to set on the creek.
+- **`tools/mill.gd`** (new), `-- --host --mill`; `core/main.gd`: the switch (two lines).
+- `art/MODELLING.md`: the entry for the three; `CONTRIBUTING.md`: the row for `--mill`.
+
+### What was verified
+
+- `python3 art/build.py mill mill_dam covered_bridge`: mill 15,732 triangles (seen and solid
+  together), wheel 1,464, stones 156, dam 2,804, bridge 8,004.
+- Load check after the rebase on Iteration 179: 352 `DUMP` lines, no `ERROR`, exit 0.
+- **`-- --host --mill`: `MILL: PASS`, 17 verdicts**, among them: the scene is read the city's way
+  (pieces Mill, Wheel, Stones and the two lamps; the mill listed walk-in); the wheel turns 0.59 rad
+  in 0.93 s (0.58 wanted) and the runner 1.29 rad in 0.10 s (1.29 wanted); the wheel's whole sweep
+  touches nothing solid; the runner's underside 0.32 m over the hurst (bed stone 0.30); a person
+  (capsule 0.35 x 1.8, `move_and_slide`) walks from the street through the door to 1.78 m from the
+  stones' middle, then up the first flight to the floor above (feet at 3.00 m); a car's box
+  (2.0 x 1.5 x 4.6) stood every half metre from x -41.5 to 41.5 in either lane touches nothing at
+  167 of 167 places; the deck under it at 43 of 43 places; 4.59 m of headroom; the dam's crest
+  solid at 2.67 m.
+- **The checks can fail**: `--mill-fat` (a person 1.8 m wide) fails at the door ("6.16 m from
+  their middle, route blocked"); `--mill-wide` (a car 8 m wide) fails both lanes (167 of 167).
+  The first version of the bridge check used `cast_motion`, and `--mill-wide` passed it: a box
+  that starts touching something is let through by it. It now stands the box at each place.
+  The headroom was 5.20 m before the tie beams were made solid (it was the ceiling being
+  measured); it is the tie beams' 4.59 m now.
+- **Pictures, in a window** (`-- --host --mill --mill-shots`, on Metal; in `.test/mill_shots/`,
+  not committed): the three set together roughly as in the photographs, on plain ground with no
+  water, from eight places: the mill from downstream with the dam and bridge, the bridge and dam
+  from downstream, along the crest from the bank, the bridge from the bank, the mill's porch, the
+  wheel close, the stones inside, through the bridge. They show that it draws, not how it looks:
+  the look is judged on the PC.
+
+### What was not verified
+
+- **The look**: on Direct3D 12, with the game's light and water. The pictures have no water, no
+  trees, and a flat stand-in for the pool.
+- The mill's upper flights (to the third and fourth floors) were not walked; only the first.
+- The real player's body walking in (the check walks a capsule of its own), and a real car
+  driven through the bridge (the check stands a box): the game's controllers may step or slide
+  differently. A guest was not run: the turning needs no network, by design.
+- The mill block on the map: no map uses it, so the city's levelling under it, its far box and
+  how its 4.5 m of stone sits in the land were not seen.
+- The two-copy test and `tools/test.ps1`'s other tools: nothing they cover was changed, apart
+  from a two-line switch in `core/main.gd`.
+
+### Backlog
+
+For the PC (its item 35): place the mill block, the dam and the bridge on its creek; the falling
+sheet, foam and spray along the dam's crest line; the pool; trees and reeds; the look of all
+three. The mill's sign board is blank on purpose. A water wheel a body can ride or be thrown by
+(the toybox) would be the Mac's, if asked: the wheel has no solid shape now, so it cannot be
+stood on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

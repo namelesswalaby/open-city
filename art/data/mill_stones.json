@@ -1,0 +1,51 @@
+{
+  "model": "mill_stones",
+  "file": "mods/base/models/mill_stones.glb",
+  "bytes": 11076,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.01,
+  "triangles": 156,
+  "size_m": [
+    1.2,
+    1.2,
+    1.1
+  ],
+  "roles": [
+    "bench",
+    "dark",
+    "floor",
+    "glass",
+    "iron",
+    "millstone",
+    "roof",
+    "siding",
+    "sign",
+    "sign_ink",
+    "stone",
+    "stone_dark",
+    "timber",
+    "trim"
+  ],
+  "notes": "The mill's runner stone, 1.2 m across, with its rynd and spindle. Zero at the middle of its underside; it turns about its own y.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_stones",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "millstone",
+        "dark",
+        "iron",
+        "stone_dark"
+      ]
+    }
+  ]
+}

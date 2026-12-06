@@ -1,0 +1,61 @@
+{
+  "model": "mill_dam",
+  "file": "mods/base/models/mill_dam.glb",
+  "bytes": 159836,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.08,
+  "triangles": 2804,
+  "size_m": [
+    78.646,
+    21.537,
+    5.3
+  ],
+  "roles": [
+    "concrete",
+    "concrete_wet",
+    "gauge",
+    "iron",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "The mill village's dam: concrete crest 2.7 m high, 64 m across in a slight curve bowed 2.5 m upstream, upright upstream face, curved downstream face, 4 m apron; a 12 m older stepped timber-faced stretch at its east end, sandstone ledges and boulders below, a gauge box upstream. Zero on the creek bed at the foot of the crest's middle; water flows to +z. Crest line (x, z) at y 2.7: [(-32.0, -0.0), (-28.0, -0.59), (-24.0, -1.09), (-20.0, -1.52), (-16.0, -1.88), (-12.0, -2.15), (-8.0, -2.34), (-4.0, -2.46), (0.0, -2.5), (4.0, -2.46), (8.0, -2.34), (12.0, -2.15), (16.0, -1.88), (20.0, -1.52), (24.0, -1.09), (28.0, -0.59), (32.0, -0.0)]. Solid shape: 'solid-colonly'. Made from reference photographs walaby supplied.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_dam",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2020,
+      "roles": [
+        "concrete",
+        "concrete_wet",
+        "stone_dark",
+        "timber",
+        "stone",
+        "iron",
+        "gauge"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 784,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

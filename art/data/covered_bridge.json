@@ -1,0 +1,64 @@
+{
+  "model": "covered_bridge",
+  "file": "mods/base/models/covered_bridge.glb",
+  "bytes": 439808,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.1,
+  "triangles": 8004,
+  "size_m": [
+    88.0,
+    13.4,
+    13.4
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "deck",
+    "roof",
+    "siding",
+    "stone",
+    "timber",
+    "trim"
+  ],
+  "notes": "The mill village's covered bridge: two 38 m spans and a pier, 78 m long, timber trusses with an arch each span, board siding, two small windows a span, metal roof. Deck 7.6 m clear, 4.6 m headroom; approaches to x = +-44 at the deck's height. Zero on the deck over the pier; the deck runs along x; the cutwater points upstream (-z). Solid shape: 'solid-colonly'. Made from reference photographs walaby supplied.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "covered_bridge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7128,
+      "roles": [
+        "deck",
+        "timber",
+        "concrete",
+        "stone",
+        "siding",
+        "trim",
+        "dark",
+        "roof"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 876,
+      "roles": [
+        "deck",
+        "stone"
+      ]
+    }
+  ]
+}

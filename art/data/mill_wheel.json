@@ -1,0 +1,49 @@
+{
+  "model": "mill_wheel",
+  "file": "mods/base/models/mill_wheel.glb",
+  "bytes": 80920,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.41,
+  "triangles": 1464,
+  "size_m": [
+    2.1,
+    5.197,
+    5.197
+  ],
+  "roles": [
+    "bench",
+    "dark",
+    "floor",
+    "glass",
+    "iron",
+    "millstone",
+    "roof",
+    "siding",
+    "sign",
+    "sign_ink",
+    "stone",
+    "stone_dark",
+    "timber",
+    "trim"
+  ],
+  "notes": "The mill's water wheel: 5.2 m across, 1.4 m wide, 20-sided rims, 16 spokes, 24 buckets. Zero at the axle; it turns about its own x. No solid shape: it turns.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_wheel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1464,
+      "roles": [
+        "timber",
+        "iron"
+      ]
+    }
+  ]
+}

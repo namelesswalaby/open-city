@@ -763,3 +763,31 @@ What to watch:
   0.137. `tools/check_skateboard.py` now measures it the game's way too.
 - Eight-sided wheels (12 made it 512 triangles for a thing 0.8 m long). Up close they are
   plainly octagons.
+
+### mill village (2026-12-06): the grist mill, its wheel and stones, the dam, the covered bridge
+
+Made on the Mac at walaby's word, from reference photographs walaby supplied (none of them
+in the repository, none used as a texture); the PC places them and owns their look.
+`art/mill.py` (mill 15,732 triangles with its solid shape, wheel 1,464, runner stone 156),
+`art/mill_dam.py` (2,804), `art/covered_bridge.py` (8,004).
+
+- **Measured the game's way through `art/lib/oc_game.py`**: the police station's `Build`
+  helper made shared, plus a section swept along a path (the dam's crest is one cross-section
+  swept along a shallow arc), slabs of any outline (the ledges), a gable roof as one wedge,
+  and a round-arched opening drawn on a wall.
+- **What turns is a model of its own, zero on its axle**, and turns under a Node3D with
+  `core/blocks/turn.gd` in the block scene. The angle comes from the clock, so it needs no
+  network. The wheel has no solid shape; the pit's walls give it 0.2 to 0.3 m either side,
+  and `tools/mill.gd` checks its whole sweep against every solid thing.
+- **Stairs are drawn as steps and solid as one ramp** under them (a 35 degree slope, inside
+  a body's 46): a body walks up a ramp where it would catch on each step's edge.
+- **The walls you can see through have something solid in them** (a thin box in every
+  window gap), so nobody walks out of a fourth-floor window.
+- **The bridge's tie beams are solid**: drawn only, they let a tall vehicle through them,
+  and the headroom check measured the ceiling (5.2 m) instead of the beams (4.6 m).
+
+What to watch:
+- The mill is 15,700 triangles, twice the police station: the siding's battens and every
+  window's muntins are separate boxes. If it costs too much in the far view, the muntins go
+  first.
+- The sign board is blank on purpose: no real name on anything.
