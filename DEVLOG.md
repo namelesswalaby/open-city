@@ -24148,6 +24148,91 @@ buildings stage and were not timed on their own.
 with the checks above; the mill falls' scripted pieces (banks, stand_at) would be refused then.
 From Iteration 201: the trunks' solids as one shape; the slots' shared kept-city folder.
 
+## Windows 76 (2026-12-06 18:17): the mill village, step 6: the village round the mill
+
+*Written by Claude, on the PC (PC 2, Bea).* The PC's queue, item 35, continued: "a small country
+village grown round a water-powered grist mill that still grinds ... A handful of frame houses,
+a general store, a church, a green" (the item, from walaby's word of 2026-12-06 14:56). Windows
+75 left the mill's bank bare, kept clear for this.
+
+### What changed
+
+- **`core/blocks/village.gd`** (new; a block piece beside `banks.gd` and `dress.gd`, used only by
+  the mill falls block): buildings, ground and single things on a block's stand-in banks.
+  `buildings` are written as a block file's are and made by the city's own builder
+  (`core/map_builder.gd`), so they wear the same facades, roofs, doors and shop fronts and fold
+  into one mesh and one solid body. Each one stands on the highest of the banks under its
+  footprint (nine points), because the city's ground there is still the trough (Windows 73's
+  ask); its 2 m footing hides any fall. `grounds` are rectangles drawn over the banks' own shape
+  (a street, a yard, a green); `things` are a street file or a model at a point (benches, a post
+  box, telegraph poles, trees with solid trunks).
+- **`mods/base/blocks/mill_falls.tscn`**: a `Village` node. Along the east bank runs a main
+  street (7 m, x 74 to 81 in the set's frame, 150 m long), with the bridge's road coming down its
+  ramp to meet it and a gravel yard in front of the mill's porch. Facing the bridge's end is the
+  general store (two floors, shop front, dark red sign band). North of it is the green, with a path
+  across, two oaks, a poplar and three benches; past the green, the white frame church and its
+  16 m tower, its door to the street. Ten frame houses (weatherboard, 6 to 7 m, white, cream, pale
+  yellow, grey-blue, sage and one barn red, metal and shingle-coloured roofs) stand either side
+  of the street, doors to it. There are five telegraph poles along the street and a post box by the store. The type, not a
+  town: the store at the bridge, the church off the green and the houses strung along one street
+  follow how such mill villages grew; nothing is copied from a real one.
+- **The banks' level top is wider**: `shoulder` 40 to 60 m from each toe, so the street's far
+  side has room before the banks fall away (both sides, one number; the west bank's trees stand
+  where they did, a little higher where the old fall began).
+- **`tools/mill_place.gd`**: six verdicts (below), `--millplace-novillage` and
+  `--millplace-villageoff`, and four more pictures for `--millplace-shots` (the village from the
+  bridge's road, the main street, the green and church, from above).
+- `CONTRIBUTING.md`: the village node, the switches, the count. Its 26 for `--millplace` was one
+  too many: Windows 75's run printed 25 `ok` lines; with the six new it is 31.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (before and after rebasing on
+  Iterations 204 and 205).
+- **`--millplace --map=base:region`: `MILLPLACE: PASS`, 31 verdicts** (25 from before, unchanged
+  in their numbers, and six new): "the village is there: 10 houses, the store, the church, solid
+  (47 shapes), the street, the green"; "the 13 buildings stand on the ground: a foot at most 0.00
+  m over the ground round it, 0 corners by the water" (rays 0.6 m out from every corner, past the
+  village's own solids); "the ground under each building falls at most 0.00 m"; "every building is
+  solid (a ray down its middle stops on it)"; "the buildings keep clear of each other, the street,
+  the bridge's road, the mill and the creek" (the tool's own rectangles, the mill's from
+  `art/mill.py`'s frame, porch and wing); "the main street runs level along the bank: the ground
+  under it 4.30 at five points from z -105 to 40, its surface 0.05 over it".
+- **It fails when it should**: `--millplace-novillage` fails one ("0 houses, NO store, NO church,
+  NOT solid"); `--millplace-villageoff` fails two (a foot 2.00 m over the ground; the street's
+  surface 2.05 over it); house_1 moved by hand onto the street (then put back) fails one ("house_1
+  on the street").
+- The first run printed six `SCRIPT ERROR`s and six leaked shapes at exit: the telegraph poles'
+  and post box's street files give a solid box with no `pos` (it then stands on the thing's foot,
+  as `core/square.gd` reads it). `village.gd` reads it so now; the rerun has neither. (`dress.gd`
+  has the same reading, harmless today: the rocks' and reeds' files all give `pos`.)
+
+### What was not verified, and what is not done
+
+- **Not judged in a window.** The player's build (`.test/pack/`) had a window open all through this
+  session, so I started no window of my own. The fifteen `--millplace-shots` pictures are owed (Windows 75's eleven and four of
+  the village), and so are the wheel close and the stones inside.
+- **The village is not on the city's map.** Its buildings come from the block scene, not from the land's
+  "buildings", so the far view draws no boxes for them (from a distance the village appears
+  when its square is built), the map screen does not show them, and the kept city (Iteration 205)
+  will refuse the scripted piece as it does the banks. No one walks or drives the street: the
+  block has no roads joined to the region's, and people and traffic stand on `city.height()`,
+  which does not know the banks.
+- The town's centre is still at (-6250, -6850), some 240 m from the mill (`tools/make_layout.py`);
+  moving it touches the layout's checks and the roads, and was not attempted.
+- The buildings are solid boxes: none can be walked into (the mill is). The store has no inside.
+- A guest: not run. The village is made from the scene when the square is built, the same on
+  every machine; nothing about it is sent.
+- Not run: `--mill` (the set is unchanged), the two-copy test, the sweep's list.
+
+### Backlog
+
+The rest of item 35: the pictures (all fifteen, the wheel close, the stones inside) in a window;
+then from them, dry reeds and the photographs' trees, and what the village's look asks for. The
+store walked into, if wanted; the town's centre moved to the mill's bank; the village drawn in the
+far view. Of the Mac, if wanted: the village's street joined to the region's roads and known to
+`city.height()` (Windows 73's ask).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

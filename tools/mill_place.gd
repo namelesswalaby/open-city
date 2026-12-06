@@ -27,6 +27,11 @@ extends Node
 ##     edge, ledges solid at their tops below the falls, some dry), and keeps off the bridge,
 ##     the mill's street, the falls' foot and the creek's open channel. --millplace-nodress takes
 ##     it away and --millplace-dressoff lifts it 2 m, to see those checks fail.
+##   - the village round the mill (Windows 76, core/blocks/village.gd) is there (houses, the
+##     store, the church, the street and the green), every building stands on the ground round
+##     it, out of the water, solid, clear of the others, of the street, the bridge's road and
+##     the mill; the main street runs level along the bank. --millplace-novillage takes it
+##     away and --millplace-villageoff lifts it 2 m, to see those checks fail.
 ## Ends with MILLPLACE: PASS or FAIL. --millplace-off stands the set 3 m too high and turned a
 ## quarter turn off the flow, to see the checks fail.
 
@@ -131,6 +136,7 @@ func run(m: Node) -> void:
 
 	await _banks(set_node, nobanks)
 	await _dress(set_node)
+	await _village(set_node)
 
 	# The banks, as numbers.
 	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
@@ -184,6 +190,10 @@ func _shots(set_node: Node3D) -> void:
 		["banks_end_upstream", Vector3(-20, 16, -230), Vector3(5, 2, -60)],
 		["ledges_below_the_falls", Vector3(-22, 2.2, 36), Vector3(6, 1.0, 4)],
 		["west_bank_trees_from_the_creek", Vector3(10, 1.2, 30), Vector3(-45, 7.0, -40)],
+		["village_from_the_bridge_road", Vector3(56, 7.6, -9.5), Vector3(90, 6.0, -12)],
+		["main_street_north", Vector3(77.5, 6.0, 38), Vector3(78, 6.5, -60)],
+		["green_and_church", Vector3(110, 7.0, -18), Vector3(92, 8.0, -58)],
+		["village_from_above", Vector3(150, 60, 60), Vector3(80, 4, -30)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -343,6 +353,101 @@ func _dress(set_node: Node3D) -> void:
 				if f[0].x >= r[0] and f[0].x <= r[1] and f[0].z >= r[2] and f[0].z <= r[3]:
 					inside.append("%s in %s" % [n, r[4]])
 	_say(inside.is_empty(), "nothing stands on the bridge, the mill's street, the falls' foot or the open channel%s" % ("" if inside.is_empty() else ": " + ", ".join(inside.slice(0, 6))))
+
+
+## The village round the mill (Windows 76): feet, rects and rays in the set's frame. Rays down
+## past the village's own solid parts find the ground round each building.
+func _village(set_node: Node3D) -> void:
+	var args := OS.get_cmdline_user_args()
+	var v: Node3D = set_node.get_node_or_null("Village") as Node3D
+	if v != null and "--millplace-novillage" in args:
+		v.free()
+		v = null
+	if v != null and "--millplace-villageoff" in args:
+		v.position.y += 2.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var feet: Array = v.get_meta("feet", []) if v != null else []
+	var ids: Array = feet.map(func(f): return str(f[0]))
+	var houses := ids.filter(func(i): return i.begins_with("house")).size()
+	var solid: StaticBody3D = v.find_child("BuildingSolid", true, false) as StaticBody3D if v != null else null
+	var street: Node = v.get_node_or_null("MainStreet") if v != null else null
+	var green: Node = v.get_node_or_null("Green") if v != null else null
+	_say(houses >= 8 and "store" in ids and "church_nave" in ids and "church_tower" in ids and solid != null and street != null and green != null,
+		"the village is there: %d houses, %s, %s, %s, the street %s, the green %s" % [houses,
+		"the store" if "store" in ids else "NO store", "the church" if "church_nave" in ids else "NO church",
+		"solid (%d shapes)" % solid.get_child_count() if solid != null else "NOT solid", street != null, green != null])
+	if v == null:
+		return
+	var space := set_node.get_world_3d().direct_space_state
+	var skip: Array = []
+	for b in v.find_children("*", "StaticBody3D", true, false):
+		skip.append((b as StaticBody3D).get_rid())
+	var ground := func(x: float, z: float) -> float:
+		var q := PhysicsRayQueryParameters3D.create(set_node.to_global(Vector3(x, 40.0, z)), set_node.to_global(Vector3(x, -20.0, z)))
+		q.exclude = skip
+		var hit := space.intersect_ray(q)
+		return -99.0 if hit.is_empty() else set_node.to_local(hit["position"]).y
+	var lift := v.position.y
+	# Every building's foot meets the ground round it (a ray 0.6 m out from each corner), none
+	# floats or is sunk more than its footing hides, none stands in the water.
+	var worst := 0.0
+	var worst_id := ""
+	var wet := 0
+	for f in feet:
+		var y: float = f[2] + lift
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var g: float = ground.call(f[1] + sx * (f[4] * 0.5 + 0.6), f[3] + sz * (f[5] * 0.5 + 0.6))
+				var off: float = y - g
+				if off > worst:
+					worst = off
+					worst_id = f[0]
+				if g < 2.62 + 0.5:
+					wet += 1
+	_say(feet.size() > 0 and worst < 0.3 and wet == 0,
+		"the %d buildings stand on the ground: a foot at most %.2f m over the ground round it (%s), %d corners by the water" % [feet.size(), worst, worst_id, wet])
+	var spread := 0.0
+	for f in feet:
+		spread = maxf(spread, f[7])
+	_say(spread < 1.5, "the ground under each building falls at most %.2f m (its footing hides 2.0)" % spread)
+	# Solid: a ray down through each building's middle stops on it, not on the ground.
+	var hollow: Array = []
+	for f in feet:
+		var q := PhysicsRayQueryParameters3D.create(set_node.to_global(Vector3(f[1], 40.0, f[3])), set_node.to_global(Vector3(f[1], -20.0, f[3])))
+		var hit := space.intersect_ray(q)
+		var top: float = -99.0 if hit.is_empty() else set_node.to_local(hit["position"]).y
+		if top < f[2] + lift + f[6] * 0.8:
+			hollow.append(f[0])
+	_say(hollow.is_empty(), "every building is solid (a ray down its middle stops on it)%s" % ("" if hollow.is_empty() else ": not " + ", ".join(hollow)))
+	# Clear of each other (the church's tower may touch its nave), of the street, the bridge's
+	# road, the mill (its frame, porch and wing) and the creek.
+	var keep := [[74.0, 81.0, -110.0, 42.0, "the street"], [40.0, 74.0, -14.0, -5.0, "the bridge's road"],
+		[49.5, 65.5, -9.0, 12.0, "the mill"], [-200.0, 49.0, -200.0, 200.0, "the creek"]]
+	var clash: Array = []
+	for i in feet.size():
+		var a: Array = feet[i]
+		var ra := Rect2(a[1] - a[4] * 0.5, a[3] - a[5] * 0.5, a[4], a[5])
+		for r in keep:
+			if ra.grow(-0.01).intersects(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2])):
+				clash.append("%s on %s" % [a[0], r[4]])
+		for j in range(i + 1, feet.size()):
+			var b: Array = feet[j]
+			if ra.grow(-0.01).intersects(Rect2(b[1] - b[4] * 0.5, b[3] - b[5] * 0.5, b[4], b[5])):
+				clash.append("%s on %s" % [a[0], b[0]])
+	_say(clash.is_empty(), "the buildings keep clear of each other, the street, the bridge's road, the mill and the creek%s" % ("" if clash.is_empty() else ": " + ", ".join(clash.slice(0, 6))))
+	# The main street runs level along the bank, its surface just over the ground.
+	var along: Array = []
+	var over := 0.0
+	for z in [-105.0, -60.0, -20.0, 10.0, 40.0]:
+		var g: float = ground.call(77.5, z)
+		along.append(g)
+	var r: Array = street.get_meta("rect", [])
+	var mesh: Mesh = (street as MeshInstance3D).mesh
+	var aabb := mesh.get_aabb()
+	over = aabb.position.y + lift - (along.min() as float)
+	_say(along.max() - along.min() < 0.3 and absf(over - 0.05) < 0.1 and r.size() == 4,
+		"the main street runs level along the bank: the ground under it %s, its surface %.2f over it" % [", ".join(along.map(func(x): return "%.2f" % x)), over])
 
 
 func _off_line(run: Array, p: Vector3) -> float:

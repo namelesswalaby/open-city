@@ -156,10 +156,15 @@ under a Node3D with `core/blocks/dress.gd` beside the banks: each kind a diction
 `kinds` list (where: on the bank, at the water's edge or in the creek bed; how many; the
 models or street files; sizes), places picked from `seed_no`, the same on every machine, and
 `clear` rectangles left empty. It stands things on the banks' own shape, not the city's ground.
+Buildings, streets and single things on such banks (the village round the mill) go under a
+Node3D with `core/blocks/village.gd`: `buildings` written as a block file's (made by the city's
+own builder, each stood on the highest of the banks under it), `grounds` (a street, a yard, a
+green: rectangles drawn over the banks' shape) and `things` (a street file or a model at a
+point).
 `-- --host --millplace --map=base:region` checks it where the city put it (`MILLPLACE: PASS`,
-26 verdicts, under a minute; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`
-and `--millplace-dressoff` must FAIL; with a window, `--millplace-shots` adds eleven pictures
-in `.test/millplace_shots/`).
+31 verdicts, under a minute; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
+`--millplace-dressoff`, `--millplace-novillage` and `--millplace-villageoff` must FAIL; with a
+window, `--millplace-shots` adds fifteen pictures in `.test/millplace_shots/`).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.
