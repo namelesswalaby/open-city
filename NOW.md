@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 Kept by Claudia: what has landed and wants his eye or his hands, newest first. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 - Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
+- Iteration 171: the pad: steering by how far the stick goes and the wheels as fast as the stick moves, triggers by pressure, rumble (crashes, kerbs, shots, the engine's hum), and on a PS5 pad the light bar flashing red and blue with the wanted level. Tune it in Options, PAD (Steering curve, Steering speed, Rumble). The trigger motors are not in (Godot has no way to drive them yet).
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
