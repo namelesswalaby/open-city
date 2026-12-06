@@ -20,6 +20,8 @@ extends RefCounted
 
 const Look := preload("res://core/look.gd")
 
+static var _packed: Dictionary = {}     # a block scene's path -> its PackedScene, once pieces() has needed it
+
 
 ## The table of blocks with every mod's block scenes added: "mod:name" -> description.
 static func merge(blocks: Dictionary) -> Dictionary:
@@ -155,7 +157,10 @@ static func pieces(block: Dictionary) -> Array:
 	var out: Array = []
 	if not block.has("scene") or block.get("pieces", []).is_empty():
 		return out
-	var packed := load(str(block["scene"])) as PackedScene
+	var path := str(block["scene"])
+	if not _packed.has(path):            # kept: read() lets go of it, and loading it again from the disk each time a block is built cost a frame of hundreds of ms (Iteration 158, A7)
+		_packed[path] = load(path) as PackedScene
+	var packed: PackedScene = _packed[path]
 	if packed == null:
 		return out
 	var top := packed.instantiate()

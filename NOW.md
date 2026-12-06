@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) · `core/city.gd` streaming, `tools/ahead.gd` · since 2026-12-06 11:57
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · `core/ways.gd`, `tools/bridges.gd` rail check · since 2026-12-06 12:24
 - Mac 2 · item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker gets) · `DEVLOG.md` only, no code · since 2026-12-06 12:48
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48

@@ -100,7 +100,7 @@ const WORK_BUDGET_USEC := 2500   # each step, pieces of block work are done unti
 const THINGS_BUDGET_USEC := 2000 # a block's things come out a few at a time, this long each step
 const HURRY_BUDGET_USEC := 6000  # ...and this much block work each step while someone stands where nothing is built or alive yet (they arrived from nowhere: a respawn, a guest joining)
 const RIDING_NEEDS := 20.0       # a block this close to a player in a vehicle is built at once if it is still missing: a car cannot wait for its ground
-const BUILD_PIECES := ["heights", "heights 2", "ground", "solid", "street", "buildings", "trees"]
+const BUILD_PIECES := ["heights", "heights 2", "ground", "solid", "street", "street things", "buildings", "trees"]
 # Loading ahead of speed (iteration 135, Part 1; docs/lessons/streaming.md rows 3, 5 and 7). A
 # map may give any of these its own under "stream": {"feed": 8, "least_reach": 400, ...}.
 const STREAM := {
@@ -115,7 +115,9 @@ const STREAM := {
 	"regrow": 0.05,        # ...and grows back by this share of the view a second while nothing is late
 	"behind": 0.75,        # a square inside this share of the reach still waiting: the loader has HURRY_BUDGET_USEC
 	"start_secs": 1.0,     # a square that will be outside its disc this many seconds from now is not begun (it would be dropped half built)
-	"ceiling_ms": 12.0,    # a frame's block work begins no piece that would, on that piece's average, take it past this (A7)
+	"ceiling_ms": 12.0,    # a frame's block work begins no piece that would, by what it has lately taken on squares like this, take it past this (A7)...
+	"ceiling_margin": 1.0, # ...with this much to spare (1.15 cut the jet's supply at 30 frames a second by a sixth, Iteration 158)...
+	"ceiling_peak": 0.0,   # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
 const ROUTES_PENDING := 1        # a waking block's stage while its routes are worked out on another thread
@@ -217,6 +219,9 @@ var _rest_until := 0             # no block work before this frame
 var stream := STREAM.duplicate() # STREAM with the map's "stream" over it (setup)
 var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
+var _est: Dictionary = {}        # what a piece of block work takes: "piece|block|ways" (and "piece" alone) -> [mean, recent slowest] in ms (_fits, A7)
+var fault_starve := false       # tools/ahead.gd --ahead-fault=starve: a made fault, a square begun is not finished first (A4's drops must come back)
+var fault_ceiling := false       # tools/ahead.gd --ahead-fault=ceiling: a made fault, a piece is judged by its average alone, and a waking piece not at all (A7 must fail)
 var forced_budget_usec := 0      # tools/ahead.gd A8: when above 0, block work has this long a step, hurry or not
 var reach_cap := 0.0             # the self-correcting cap on every anchor's reach (0 = not set yet: the view)
 var _movers: Dictionary = {}     # an anchor's key -> {"at", "vel", "t"}: where it was, its smoothed speed (see _anchor_list)
@@ -1640,6 +1645,8 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 					hurry = true             # it should have been there long ago
 					missing += 1
 					wanted.append([-1000.0 + d, k])     # first of all, nearest first
+				elif cell.has("building") and not fault_starve:
+					wanted.append([-10.0 + share, k])   # then a square already begun: finished before another is begun, so that none is starved behind the mover by new ones ahead and dropped half built (A4)
 				else:
 					wanted.append([share, k])           # then by the share of its disc's reach: a clean edge (A4)
 				if share <= float(stream["behind"]):
@@ -1811,6 +1818,8 @@ func _work_one(left: int = 0) -> bool:
 			continue                     # taken down, or brought to life, since the list was made
 		if cell.has("waking") and int(cell["waking"]["stage"]) == ROUTES_PENDING:
 			continue                     # its routes are being worked out on another thread
+		if not fault_ceiling and not _fits(k, left, _wake_piece(cell)):
+			return false
 		_wake_step(k)
 		return true
 	for k: Vector2i in _to_build:
@@ -1823,17 +1832,47 @@ func _work_one(left: int = 0) -> bool:
 	return false
 
 
-## Does the next build piece of square k fit in `left` usec, by what that piece has taken on
-## average? (Always, for a frame's first piece.)
-func _fits(k: Vector2i, left: int) -> bool:
+## The name the next piece of waking this square goes under (_wake_step, _piece_took).
+func _wake_piece(cell: Dictionary) -> String:
+	if not cell.has("waking") or int(cell["waking"]["stage"]) == 0:
+		return "routes: reading shapes"
+	return "things: listing" if cell["waking"]["todo"] == null else "things: a few"
+
+
+## Does the next build piece of square k fit in `left` usec? (Always, for a frame's first piece.)
+## Judged by what that piece has taken on squares like this one (the same block, the same number
+## of ways in it: a street piece is 1 ms on bare country and 10 to 20 on a motorway's square),
+## and by its recent slowest there, not by its average over every square: a piece begun on its
+## average ran past the ceiling on one frame in thirty at 30 frames a second (Iteration 149, A7).
+func _fits(k: Vector2i, left: int, piece: String = "") -> bool:
 	if left <= 0 or ahead_old:
 		return true
-	var cell: Dictionary = cell_at(k)
-	var stage: int = int(cell["building"]["stage"]) if cell.has("building") else 0
-	var p: Array = (stats.get("pieces", {}) as Dictionary).get(BUILD_PIECES[stage], [])
-	if p.is_empty() or int(p[0]) == 0:
+	if piece == "":
+		var cell: Dictionary = cell_at(k)
+		piece = BUILD_PIECES[int(cell["building"]["stage"]) if cell.has("building") else 0]
+	if fault_ceiling:
+		var p: Array = (stats.get("pieces", {}) as Dictionary).get(piece, [])
+		return p.is_empty() or int(p[0]) == 0 or float(p[1]) / int(p[0]) * 1000.0 <= left
+	var e: Array = _est.get(_est_key(piece, k), _est.get(piece, []))
+	if e.is_empty():
 		return true
-	return float(p[1]) / int(p[0]) * 1000.0 <= left
+	return maxf(float(e[0]), float(e[1]) * float(stream["ceiling_peak"])) * float(stream["ceiling_margin"]) * 1000.0 <= left
+
+
+## The key a piece's time is kept under in _est: the piece, the block, and how many ways cross the square.
+func _est_key(piece: String, k: Vector2i) -> String:
+	return "%s|%s|%d" % [piece, cell_at(k)["block_id"], way_strips(k).size()]
+
+
+## A piece's time, into _est for that kind of square and for the piece over all squares:
+## [mean, lately weighted; slowest, fading by a tenth each time].
+func _note_est(key: String, ms: float) -> void:
+	var e: Array = _est.get(key, [])
+	if e.is_empty():
+		_est[key] = [ms, ms]
+	else:
+		e[0] = float(e[0]) * 0.8 + ms * 0.2
+		e[1] = maxf(ms, float(e[1]) * 0.9)
 
 
 ## How long each kind of piece takes: stats["pieces"][name] = [how many, ms in all, slowest ms, where that was].
@@ -1848,11 +1887,13 @@ func _piece_took(piece: String, k: Vector2i, began: int) -> float:
 		p[3] = "%s %s" % [cell_at(k)["block_id"], k]
 	all[piece] = p
 	stats["pieces"] = all
+	_note_est(piece, ms)
+	_note_est(_est_key(piece, k), ms)
 	var frame := Engine.get_process_frames()
 	if frame != frame_logged:
 		frame_logged = frame
 		frame_log = []
-	frame_log.append("%s %.0f" % [piece, ms])
+	frame_log.append("%s %.0f" % [piece, ms] if ms < 5.0 else "%s %.0f (%s)" % [piece, ms, cell_at(k)["block_id"]])
 	return ms
 
 
@@ -1934,6 +1975,7 @@ func _build_step(k: Vector2i) -> bool:
 		"street":
 			if ways != null:
 				ways.build(k, root)      # the plain strip of a way that lies here, and its deck made solid
+		"street things":             # (a piece of its own since Iteration 158: with the ways, a motorway's square came to 10 to 20 ms in one frame)
 			_street_lamps(k, root)
 			_stand_street_things(k, root)
 		"buildings":
@@ -2153,7 +2195,15 @@ func _wake_step(k: Vector2i) -> void:
 		return
 	var todo: Array = w["todo"]
 	while int(w["next"]) < todo.size() and Time.get_ticks_usec() - began < THINGS_BUDGET_USEC:
+		var one := Time.get_ticks_usec()
 		main.spawn_entity(todo[int(w["next"])])
+		var took := (Time.get_ticks_usec() - one) / 1000.0
+		if took > 5.0:               # (tools/ahead.gd, A7: which things are slow to make)
+			var slow: Dictionary = stats.get("slow_spawns", {})
+			var kind := str((todo[int(w["next"])] as Dictionary).get("id", "?"))
+			var was: Array = slow.get(kind, [0, 0.0])
+			slow[kind] = [int(was[0]) + 1, maxf(float(was[1]), took)]
+			stats["slow_spawns"] = slow
 		w["next"] += 1
 		if w["restoring"]:
 			stats["restored"] += 1

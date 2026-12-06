@@ -16755,7 +16755,6 @@ the wheels, trucks and sound. With this the design's Bea part is built; what is 
 - From Ada's "where this will fall short", still so: the bail is a slide with limp limbs, not a
   tumbling body; small steps that are not kerbs are ridden up; a free board slides, it does not roll;
   shooting from a board waits for a second round.
-
 ## Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of junction and the circle
 
 *Written by Claude, on the PC.*
@@ -16862,6 +16861,142 @@ The finder, `--tighten --map=base:region`, agrees with what the pictures show:
 
 **Backlog**: item 15 leaves the PC's queue. Next: item 16, the jet over the ring. New for
 Claudia to queue (the PC's, a look): piers under the bridges.
+
+## Iteration 158 (2026-12-06 12:50): the loader's last of Part 1: no square dropped half built, a real jet and helicopter, and where the slow frames are
+
+*Written by Claudia, on the Mac (Mac 5, Bea, the builder).* Queue item 22, from Iteration 149's
+backlog. walaby, 09:22: "When airborne it's possible to fly so fast that you watch the map load in
+front of you", and "don't slow the jet down".
+
+**What changed**
+
+- **`core/city.gd`, A4: a square begun is finished first.** In the build queue, after the squares
+  missing under a player, a half-built square now comes before any square not yet begun. Before
+  this, the queue was sorted only by how far into its disc's reach a square lay, so a square begun
+  on the trailing side (near the edge) was starved by new ones ahead until it fell 50 m behind
+  and was dropped. `--ahead-fault=starve` puts the old order back.
+- **`core/city.gd`, A7: the ceiling judged by squares like this one.** A piece after the frame's
+  first is begun only if what that piece has lately taken *on squares like this one* (the same
+  block and the same number of ways crossing it, a weighted mean) fits under the 12 ms. Before, it
+  was the piece's average over every square. A street piece takes about 1 ms on bare country and
+  10 to 20 ms on a motorway's square. Pieces that bring a block to life (reading its shapes for
+  routes, listing and making its things) are judged the same way now; before, they were not judged
+  at all. Two numbers in `STREAM`, `ceiling_margin` (1.0) and `ceiling_peak` (0.0), can be set per
+  map or per run (`--stream-<key>=N` with `--ahead`). `--ahead-fault=ceiling` puts back
+  Iteration 149's rule.
+  - **Tried and dropped, both slowing the jet:** a margin of 1.15, and counting a piece's recent
+    slowest time as well as its mean (`ceiling_peak` 1.0). Over the country at 30 frames a second
+    they cut the supply from 8.9 and 8.1 squares a second (149's rule) to 7.4 and 6.5 (95 and
+    130 m/s). The frames over 12 ms fell from 42 and 31 to 1 and 2, but the jet's ahead fell from
+    657 to 581 m and from 562 to 447 m. The shipped setting (1.0, 0.0) gives 8.9 and 7.8 squares a
+    second and 650 and 569 m ahead, with 16 and 14 frames over. walaby's word decides that trade.
+- **`core/city.gd`, the street piece split in two**: "street" (the ways) and "street things"
+  (lamps and street furniture). `BUILD_PIECES` is eight pieces now.
+- **`core/block_scene.gd`**: a block scene's file is loaded once and kept (`_packed`). Before,
+  `read()` let go of it, so each build loaded it from the disk again. Once, before this change,
+  the police station's buildings piece took 464 ms in one frame. That was not seen again in the
+  runs after it, but that is one block in a few runs, not a proof.
+- **`tools/ahead.gd`**:
+  - **A5 with a real aircraft.** The player is put at the controls of a real `base:jet` (130 m/s)
+    and a real `base:helicopter` (60 m/s), flown 200 m up along the city line and then 20 m up at
+    20 m/s, 15 s each. The aircraft is frozen in its own physics and moved by the tool. This drives
+    the city's branch for a player (`in_car`, a vehicle with `"flight"`, more than 80 m up), which
+    no test reached before.
+  - Each frame over 12 ms is printed as `OVER` (up to 12 a run) with its pieces and the block of
+    any piece of 5 ms or more. The A7 verdict names its slowest frame's pieces. Things slower than
+    5 ms to make are listed by kind in `WAKES`.
+  - **A fault in the tool, mended; A7 is looser for it.** Each sample's block work was added to
+    the frame *after* the one it was done in. At 60 frames a second, a frame of two physics steps
+    after a frame of one counted two frames' work as one. The sign was `OVER` lines whose pieces
+    add up to 3 ms on a frame of 45 ms. At 30 frames a second every frame has two steps, so those
+    numbers were nearly right. Iterations 144 and 149's A7 counts at 60 frames a second were too
+    high for this reason.
+  - New made faults `--ahead-fault=starve` and `=ceiling`; `--stream-<key>=N`.
+- **`CONTRIBUTING.md`**: the `--ahead` row.
+
+**What was verified** (the Mac, headless; up to three of my own copies and two or three of the
+other slots' ran at once all through, so every timing is from a busy machine)
+
+**A4, the half-built squares: mended.** The full measure, 20 runs: **0 dropped on every run**.
+Before (the same code less this item, in its own checkout, run just before): drops on 7 runs, 43
+in all (2, 2, 2, 11, 1 and 25, the most for the jet over the country at 30 frames a second). **Shown
+to fail**: with `--ahead-fault=starve`, country 95 and 130 at 30 frames a second dropped 5 and
+21 again (`A4 clean edge: FAILED`). A4's other half (no square built beyond the reach while one
+near is missing) held on every run, before and after.
+
+**A5 with a real jet and helicopter: PASS (6 verdicts).** With the player at the controls the
+whole way, 0 blocks woken at 200 m for the jet at 130 m/s and for the helicopter at 60 m/s, and 12
+woken at 20 m up at 20 m/s for each. The extra anchor's half also held (0 at 200 m, 32 at 20 m).
+**Shown to fail both ways**: with `--ahead-fault=wake` the jet woke 78, the helicopter 36 and the
+anchor 208 (three `high: FAILED`). With `=nowake` all three woke 0 at 20 m (three `low: FAILED`).
+
+**A7, the frames: better, not passing.** At 60 frames a second, with the mended tool, the old code
+(its own checkout) and the new were run side by side:
+
+| run @60 | slowest frame, before / now (ms) | frames over 12, before / now | ahead (mean / least), now |
+|---|---|---|---|
+| city 31 | 32.0 / 11.1 | 2 / 0 | 920 / 850 |
+| city 50 | 40.6 / 39.0 | 13 / 11 | 950 / 825 |
+| city 60 | 127.6 / 129.6 | 34 / 33 | 968 / 825 |
+| city 95 | 129.8 / 128.0 | 33 / 32 | 783 / 725 |
+| city 130 | 127.8 / 129.6 | 30 / 29 | 637 / 575 |
+| country 31 to 130 | 8.6 to 10.2 / 9.0 to 10.4 | 0 / 0 | the same as before, to 2 m |
+
+So **over the country at 60 frames a second A7 passes on every run, before and after**. The
+"fails" there in Iteration 149 were the tool's fault. **What fails in the city is one piece**:
+building the ways on a roundabout's square (`base:circle_green`, `base:circle_monument`) takes
+**106 to 131 ms every time**, and on `base:avenue_square` 26 to 42 ms. That is `ways.build` in
+`core/ways.gd`, which Mac 3 has in hand, so it was not touched here. No ceiling can help a piece
+that is longer than the ceiling: it has to be made smaller. Other single pieces over 12 ms seen
+once: making a `base:bunk` (78 ms) and a `base:toilet` (49 ms), the first time each was made (the
+model is read from the disk on the main thread, `Mods.model`). Making things at all took 17 to 51
+ms once each in a bungalows and a school square.
+
+At 30 frames a second over the country (the ceiling's own case), 149's rule against this one: 42
+and 31 frames over 12 ms against 16 and 14 (95 and 130 m/s), the slowest 12.7 and 14.1 ms against
+26.0 (one frame) and 12.8.
+
+**The full measure as built** (after the fix above, before the tool was mended, and before the
+margin was set to 1.0): `AHEAD: FAIL (20 of 80)`, against `FAIL (20 of 80)` before. The same
+count, made of different verdicts: no A4 now, and A7 at 30 frames a second over the country
+nearly gone; with the 1.15 margin, A2 at 30 frames a second got worse. With the margin at 1.0
+these were rerun:
+- the country at 30: `FAIL (5 of 20)`. A2 fails at 60 m/s (801 against 817) and 95 (650 against
+  678), as it did before this item (801 and 668).
+- the city at 30, three copies running at once: `FAIL (8 of 20)`. A2 fails at 60, 95 and 130
+  (813, 637 and 480 against 828, 678 and 556; before, on a quieter machine, 827, 686 and 515).
+  Supply was 8.6, 8.7 and 8.5 squares a second against 8.9, 9.2 and 9.1 before. That is about
+  4 %, which may be the busier machine or the ceiling; it was not settled.
+- 60 frames a second, all ten: `FAIL (4 of 40)`, all four A7 in the city, as in the table. Before:
+  `FAIL (6 of 40)`.
+
+**A3 (the square underneath) held on every run of every measure.**
+
+**The rest**: the load check after the last change gives 352 `DUMP` lines, no `ERROR`, exit 0.
+`--traffic`: `TRAFFIC: PASS`. The two-copy test (`tools/test.ps1 -Port 24646`): `RESULT: PASS`,
+0 frames over 60 ms on host and guest. My runs used ports 24643 to 24649: 24641 would not open
+(`Couldn't create an ENet host`), so something already holds it.
+
+**What was not verified**
+
+- **The whole 80-verdict measure with the shipped setting in one run.** It is in three parts,
+  above, run at different times on a busy machine.
+- **A7 in the city.** It cannot pass until the roundabout's and the avenue square's ways piece is
+  made smaller.
+- **In a window, and on the PC.** All headless on the Mac. A guest flying fast was not tried
+  (the two-copy test passed, with no aircraft).
+- Two edits were made while my own runs were in flight in this folder: the `Iteration` number in
+  three comments, and the block scene cache while the first city run was going. The runs had
+  already loaded the scripts.
+
+**Backlog.** Next in this slot: item 23 (a square's heights off the main thread), which is where
+both the jet's supply at 30 frames a second and the heights piece's 6 to 8 ms are. **New, for whoever
+holds `core/ways.gd` next**: `ways.build` on a roundabout's square is 106 to 131 ms and on an
+avenue square 26 to 42 ms, in one piece. It has to be cut into pieces (per strip, or the solid deck
+apart from the strip) before A7 can pass in the city. Also: read a thing's model on another thread
+the first time it is needed (`Mods.model`, 49 to 78 ms the first time). Questions for walaby:
+none new. The margin is set so that the jet is not slowed (his word), at the cost of more frames
+just over 12 ms.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and

@@ -32,9 +32,14 @@ extends Node
 ##      the 50 m a half-built square is finished in) in a frame where one inside three quarters
 ##      of it is still missing; both measured from the disc's centre, `lead` ahead.
 ##   A5 nothing woken from the air: the mover 200 m above the ground at 130 m/s wakes no block;
-##      20 m above it at 20 m/s it does (so it can fail both ways). (An extra anchor stands for
-##      the aircraft: the city takes one more than 80 m above the ground as in the air.)
-##   A7 the cost: the slowest frame of block work in a run is 12 ms or under.
+##      20 m above it at 20 m/s it does (so it can fail both ways). First an extra anchor (the
+##      city takes one more than 80 m above the ground as in the air), then the player at the
+##      controls of a real jet (130 m/s) and a real helicopter (60 m/s), 200 m up and 20 m up.
+##   A4's half-built squares: --ahead-fault=starve puts back the order before Iteration 158 (a
+##      square begun is not finished first) and the drops must come back.
+##   A7 the cost: the slowest frame of block work in a run is 12 ms or under. Each frame over it
+##      is printed (OVER, up to 12 a run) with its pieces; --ahead-fault=ceiling puts back the
+##      ceiling as Iteration 149 left it (a piece judged by its average alone, waking unjudged).
 ##   A8 the reach corrects itself: with the budget forced to 0.5 ms a frame the reach falls to
 ##      the least (350 m) while A3 holds; with the budget back it returns within 30 s.
 ## Ends AHEAD: PASS (n verdicts) or AHEAD: FAIL (n): <which>. Also prints FEED: two thirds of
@@ -58,9 +63,13 @@ var failed: Array = []
 var best_rate := {}                 # fps -> the most squares a second seen
 var forced_reach := 0.0            # --ahead-reach=N: the verdicts judge against this reach, not the city's (to show A2 and A4 can fail)
 var fault_far := false              # --ahead-fault=far
+var fault_starve := false           # --ahead-fault=starve: a square begun is not finished first (A4's drops must come back)
+var fault_ceiling := false          # --ahead-fault=ceiling: the frame's ceiling as Iteration 149 left it (A7 must fail)
 var fault_air := 0.0                # --ahead-fault=wake|nowake: the city's air height put wrong
 var mode := ""                      # "a8", "a5" or "" (the measure and A2 to A4, A7)
 var altitude := 0.0                 # the mover's height above the ground in a run (A5)
+var stream_set := {}                # --stream-<key>=N: the city's STREAM numbers changed for this run
+var held := Vector3.ZERO            # where the player is held, away from both lines
 
 
 func run(m: Node) -> void:
@@ -78,10 +87,16 @@ func run(m: Node) -> void:
 			forced_reach = float(a.substr(14))
 		elif a == "--ahead-fault=far":
 			fault_far = true
+		elif a == "--ahead-fault=starve":
+			fault_starve = true
+		elif a == "--ahead-fault=ceiling":
+			fault_ceiling = true
 		elif a == "--ahead-fault=wake":
 			fault_air = 100000.0             # nothing counts as in the air: A5 high must FAIL
 		elif a == "--ahead-fault=nowake":
 			fault_air = 5.0                  # everything over 5 m counts as in the air: A5 low must FAIL
+		elif a.begins_with("--stream-"):         # --stream-ceiling_peak=0.5: one of the city's STREAM numbers, for this run
+			stream_set[a.substr(9).get_slice("=", 0)] = float(a.get_slice("=", 1))
 		elif a == "--ahead-a8":
 			mode = "a8"
 		elif a == "--ahead-a5":
@@ -93,6 +108,12 @@ func run(m: Node) -> void:
 		city.set("ahead_old", old)
 	if fault_far:
 		city.set("fault_far_first", true)
+	for key in stream_set:
+		city.stream[key] = stream_set[key]
+	if fault_starve:
+		city.set("fault_starve", true)
+	if fault_ceiling:
+		city.set("fault_ceiling", true)
 	if fault_air > 0.0:
 		city.stream["air_height"] = fault_air
 	Rules.set_value("base:police", 0)
@@ -118,6 +139,7 @@ func run(m: Node) -> void:
 	me.set_physics_process(false)
 	best.y = city.height(best.x, best.z) + 1.0
 	me.global_position = best
+	held = best
 	city.refresh(true)
 	await get_tree().create_timer(2.0).timeout
 	print("AHEAD the player held at (%.0f, %.0f), %.0f m from the nearest line" % [best.x, best.z, best_d])
@@ -251,6 +273,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	var edge_faults := 0
 	var edge_first := ""
 	var slowest_work := 0.0
+	slowest_what = ""
 	var over12 := 0
 	var sum_want := 0.0
 	var wakes0: int = int(city.stats.get("wakes", 0))
@@ -270,15 +293,23 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 		# Block work is done once a drawn frame (city._work): count it a drawn frame.
 		var f := Engine.get_process_frames()
 		var ms_now := _ms_total()
+		# The work since the last sample was done in the frame of that sample (the city works in
+		# its _physics_process, after this wakes): it is added before that frame is closed. Until
+		# Iteration 158 it was added after, to the next frame, so that at 60 frames a second a
+		# frame of two physics steps after one of one counted two frames' work as one.
+		work_this_frame += ms_now - ms_last
+		ms_last = ms_now
 		if f != last_frame:
+			if work_this_frame > slowest_work:
+				slowest_what = ", ".join(city.frame_log) if city.frame_logged == last_frame else "?"
 			slowest_work = maxf(slowest_work, work_this_frame)
 			if work_this_frame > 12.0:
 				over12 += 1
+				if over12 <= 12:
+					print("AHEAD %s OVER: %.1f ms at %.1f s: %s" % [name, work_this_frame, gone, ", ".join(city.frame_log) if city.frame_logged == last_frame else "?"])
 			work_this_frame = 0.0
 			last_frame = f
 			frames += 1
-		work_this_frame += ms_now - ms_last
-		ms_last = ms_now
 		var a := _ahead(at, dir)
 		least = minf(least, a)
 		if not city.is_loaded(city.cell_of(at)):
@@ -342,7 +373,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	print("AHEAD %s PIECES:%s" % [name, by_piece])
 	last_wakes = int(city.stats.get("wakes", 0)) - wakes0
 	last_under = under_missing + not_solid
-	print("AHEAD %s WAKES: %d blocks woken; frames of block work over 12 ms: %d of %d; reach cap now %.0f m" % [name, last_wakes, over12, frames, float(city.get("reach_cap"))])
+	print("AHEAD %s WAKES: %d blocks woken; frames of block work over 12 ms: %d of %d; reach cap now %.0f m; things slower than 5 ms to make, so far (count, slowest ms): %s" % [name, last_wakes, over12, frames, float(city.get("reach_cap")), str(city.stats.get("slow_spawns", {}))])
 	if not verdicts:
 		city.extra_anchors.clear()
 		return
@@ -356,7 +387,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 		"%d half-built squares dropped; %d frames built a square beyond the reach with one missing inside three quarters of it%s" % [
 			drops, edge_faults, (" (first " + edge_first + ")") if edge_first != "" else ""])
 	_verdict("%s A7 cost" % name, slowest_work <= 12.0,
-		"slowest frame of block work %.1f ms (12 or under); %d of %d frames over 12 ms" % [slowest_work, over12, frames])
+		"slowest frame of block work %.1f ms (12 or under); %d of %d frames over 12 ms; the slowest was: %s" % [slowest_work, over12, frames, slowest_what])
 	city.extra_anchors.clear()
 	city.refresh(false, false)
 	for n in 20:
@@ -365,6 +396,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 
 var last_wakes := 0
 var last_under := 0
+var slowest_what := ""              # the pieces of block work in a run's slowest frame, as city.frame_log has them ("piece ms, ...")
 
 
 ## A5: high in the air wakes nothing; low down it wakes. (60 frames a second, the city line.)
@@ -380,6 +412,72 @@ func _a5() -> void:
 	altitude = 0.0
 	_verdict("A5 high: nothing woken", high == 0, "%d blocks woken by a mover 200 m above the ground at 130 m/s (0 wanted)" % high)
 	_verdict("A5 low: blocks woken", low > 0, "%d blocks woken by a mover 20 m above the ground at 20 m/s (some wanted)" % low)
+	# The same with the player at the controls of a real aircraft (the branch the city takes for a
+	# player: in_car, a vehicle whose file has "flight", more than 80 m above the ground), not an
+	# extra anchor: the jet at 130 m/s and the helicopter at 60, each 200 m up, then each 20 m up at 20.
+	for plan: Array in [["base:jet", 130.0], ["base:helicopter", 60.0]]:
+		var made := await _flown(plan[0], 200.0, plan[1], line[1], line[2])
+		var low_made := await _flown(plan[0], 20.0, 20.0, line[1], line[2])
+		_verdict("A5 %s high: nothing woken" % plan[0], made[0] and made[1] == 0,
+			"the player at the controls %s; %d blocks woken flying 200 m above the ground at %.0f m/s for %.0f s (0 wanted)" % ["yes" if made[0] else "NO", made[1], plan[1], A5_SECS])
+		_verdict("A5 %s low: blocks woken" % plan[0], low_made[0] and low_made[1] > 0,
+			"the player at the controls %s; %d blocks woken flying 20 m above the ground at 20 m/s for %.0f s (some wanted)" % ["yes" if low_made[0] else "NO", low_made[1], A5_SECS])
+
+
+const A5_SECS := 15.0
+
+
+## The player in a real aircraft of this kind, flown (moved, the aircraft held still in its own
+## physics) in a straight line `up` m above the ground at `speed` m/s for A5_SECS. Returns
+## [the player was at its controls the whole way, blocks woken while it flew].
+func _flown(kind: String, up: float, speed: float, start: Vector3, heading: Vector3) -> Array:
+	var me: Node3D = main.local_player()
+	city.extra_anchors.clear()
+	city.reset_reach()
+	var at := start
+	at.y = city.height(at.x, at.z) + up
+	var craft: Node3D = main.spawn_entity({"id": kind, "xform": Transform3D(Basis(Vector3.UP, -PI * 0.5), at)})
+	if craft == null:
+		print("AHEAD A5 %s: could not be made" % kind)
+		return [false, -1]
+	craft.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	craft.freeze = true
+	me.set_physics_process(true)
+	me.pending_vehicle = craft
+	craft.request_enter()
+	for n in 10:
+		await get_tree().physics_frame
+	var aboard: bool = me.get("in_car") == true and me.get("vehicle") == craft and not (craft.get("fly") as Dictionary).is_empty()
+	city.refresh(false, true)
+	for n in 30:                             # the speed settles, and what was woken round the spawn point is counted before
+		await get_tree().physics_frame
+		at = at + heading * speed * get_physics_process_delta_time()
+		at.y = city.height(at.x, at.z) + up
+		craft.global_position = at
+	var wakes0: int = int(city.stats.get("wakes", 0))
+	var gone := 0.0
+	while gone < A5_SECS:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		gone += dt
+		at = at + heading * speed * dt
+		at.y = city.height(at.x, at.z) + up
+		craft.global_position = at
+		aboard = aboard and me.get("in_car") == true and me.get("vehicle") == craft
+	var woken: int = int(city.stats.get("wakes", 0)) - wakes0
+	print("AHEAD A5 %s %.0f m up at %.0f m/s: at the controls %s, %d blocks woken, the player %.0f m above the ground at the end" % [
+		kind, up, speed, str(aboard), woken, me.global_position.y - city.height(me.global_position.x, me.global_position.z)])
+	# The aircraft gone (the player is on foot where it was: core/player.gd), and the player back
+	# where he was held.
+	craft.queue_free()
+	for n in 5:
+		await get_tree().physics_frame
+	me.set_physics_process(false)
+	me.global_position = held
+	city.refresh(false, false)
+	for n in 20:
+		await get_tree().physics_frame
+	return [aboard, woken]
 
 
 ## A8: with the budget forced to 0.5 ms a frame (both budgets) at 30 frames a second the reach
