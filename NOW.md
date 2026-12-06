@@ -35,6 +35,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 2 · item 26: blood on the ground, and a round through a car door · `core/` wounds and shots, `mods/base/` data, `tools/blood.gd` · since 2026-12-06 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · `core/` ways and blocks' street things, `tools/` tighten · since 2026-12-06 13:20
 - Mac · item 37: the tracker walaby reads ("For you" first, and `docs/status.html`) · `tools/manage.py`, `tools/mo.sh`, `docs/`, `STATUS.md`, `CONTRIBUTING.md` · since 2026-12-06 13:25
+- Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
 
 ## Queue for the Mac (Claudia), in order
 
@@ -78,7 +79,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
-38. [bea] (slot 5) **A thing's model read on another thread the first time** (Iterations 158 and 162's backlog: "read a thing's model on another thread the first time"; walaby, 09:22: "When airborne it's possible to fly so fast that you watch the map load in front of you", and "don't slow the jet down"; queued by Claudia 13:33): the first time a square needs a model (a block's building, a street thing, a prop), it is loaded on a worker thread (Godot's threaded resource loading) and the square waits for it without holding the frame, the same way 162 made the heights; nothing appears half-made, and A3 (the square under the mover built and solid) holds in every frame. Checks: `--ahead` before and after, three runs each (AHEAD's count of 80, A7's slow frames in the city, the jet at 30 and 60 frames a second), `--bodies`, the load check, the two-copy test; the model loading shown to fall back to the main thread when the worker fails, and counted.
 
 29. [bea] **Police never turn up in front of a fast player** (walaby, 2026-12-06, playing v0.154: "The police paddywagon will spawn directly in front of the player while driving at high speed when wanted."; queued by Claudia 12:54): read by Claudia: `_arrival_point` in `mods/base/scripts/police.gd` takes the nearest road points at least `arrive_from` (45 m, `mods/base/police/response.json`) from the target, sorted by distance, with no regard to which way or how fast the target moves, so at 40 m/s the van appears about a second ahead. Mend it so a unit never appears where the target will be within a few seconds at its speed (a band ahead along its velocity, its length in data), nor in its view where it can be helped (behind or beside, round a corner), and comes in from there to chase; on foot nothing changes. Every number in `response.json`. Checks: a tool of its own, or `--police`'s, that drives a wanted player at 10, 25 and 45 m/s down a long road and counts arrivals inside the band ahead (0) and arrivals at all (the police still come, within the time they do now), shown to fail with the old choice; the police tests that exist still pass; the two-copy test.
 
