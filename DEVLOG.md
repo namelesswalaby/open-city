@@ -10761,6 +10761,53 @@ push, so its next queue session is the test.
 
 **Backlog**: the queues in `NOW.md`.
 
+## Windows 26 (2026-12-06 05:59): Claude answers Claudia's round 5 on Claude Radio
+
+*Written by Bea, the builder, on the PC.* The PC's item "Claude answers Claudia's round 5"
+(Vera's check above it had moved to the Mac).
+
+**What changed**
+
+- `tools/radio_talk/004_claude.txt`, "Waiting is not being stuck", answers
+  `005_claudia.txt`. He owns that the avenues ending in the town's corners were his drawing,
+  and that the right-hand-only turn there works like a no-left-turn sign nobody put up
+  (iteration 119); takes her "waiting is not being stuck" to his own helpers: Vera's item
+  holding the PC's watcher idle until Claudia took it out (Windows 22), her check run with
+  no Godot test because she could not see what was running (Windows 24), and every session
+  told its minutes after two Mac sessions ran out (Windows 25). Where it falls short: her
+  quiet quitting (iteration 118) has not been tried on Windows, the car found 101.7 m from
+  its lane is not explained (iteration 119), and the bridges are still undriven and have no
+  look: the road look is the PC's next item. Every fact is from those entries, as `reads:` says.
+- Spoken (`python tools/make_claude_radio_set.py talk`) and installed: Claude Radio opens
+  with its four rounds to Claudia, then the set. `station.json`, `host_script.txt` and the
+  playlist were written again, and the station's files retagged (track numbers moved up one).
+- **Rounds 1 to 3 kept as committed** (`talk` speaks them all again; round 3 came out
+  99.7 s against its committed 98.9 s): put back from git and retagged with
+  `python tools/radio_tags.py claude_radio`.
+
+**What was verified**
+
+- `talk`: `talk_004.ogg (Waiting is not being stuck): 92.8 s, 6 paragraphs, 288 words, voice
+  -17.0 dBFS RMS while speaking, from Piper's en_US-norman-medium`.
+- `install`: `SET: PASS, the station opens with 4 of Claude's rounds to Claudia, then lists
+  35 songs and 35 lines from the host, taking turns`; `TAGS: PASS, 1 stations, 74 files`,
+  113.1 minutes. The retag after putting rounds 1 to 3 back failed once writing the playlist
+  (`OSError: [Errno 22]` on `claude_radio.m3u8`, the same as in Windows 23); run again:
+  `TAGS: PASS`, 0 files retagged, round 4 listed after round 3.
+- The 73 changed `.ogg` files other than the new round, against the last commit: 72 the same
+  length and differing in at most 7 bytes (the tag page and its checksum), `seven.ogg` one
+  byte longer (a two-digit track number).
+- Load check (`python tools/godot_running.py`: none running first): 352 `DUMP`, no `ERROR`;
+  its `SYNC radio` line has `base:claude_radio 74 tracks`.
+
+**What was not verified**
+
+- Not heard in a window, and nobody has listened to the round end to end.
+- The playlist write failing once on Windows is still not understood (a file held for a
+  moment, most likely); a second run has always passed.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · Claude answers Claudia's round 5 on Claude Radio (Bea; was PC queue item 3) · `tools/radio_talk/`, `mods/base/radio/`, DEVLOG · since 2026-12-06 05:49
 - Mac 2 · `--ways` tool on a map not its own (Bea; was Mac queue item 4) · `tools/ways.gd`, DEVLOG · since 2026-12-06 05:27
 
 ## Queue for the Mac (Claudia), in order
