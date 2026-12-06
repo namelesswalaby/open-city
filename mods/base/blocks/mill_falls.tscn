@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
 [ext_resource type="PackedScene" path="res://mods/base/sets/mill_falls.tscn" id="set"]
 [ext_resource type="Script" path="res://core/blocks/banks.gd" id="banks"]
+[ext_resource type="Script" path="res://core/blocks/dress.gd" id="dress"]
 
 [node name="mill_falls" type="Node3D"]
 script = ExtResource("block")
@@ -35,3 +36,14 @@ fall_to = 1.0
 rises = PackedFloat32Array(-40, -66, -14, -5, 6.5, 4.3, 4, 48, 74, -14, -5.5, 6.5, 4.3, 3)
 cuts = PackedFloat32Array(43, 60, 9, 18, -1, 43.5, 49.5, -2, 13.6, 2)
 metadata/about = "Stand-in banks for the creek at the mill (DEVLOG, Windows 74), in the set's frame: x across, z along the flow, y up from the creek bed at the crest's foot. The toes hold the pool (to x -33 and 48.5 above the dam) and the creek below it (-33 to 44). The two rises are the bridge's approaches, from its deck's height (6.5) down to the street over 26 m; the cuts leave the wheel pit and tailrace open below the water (-1) and the race's channel at 2.0. The top (4.3) is the mill's street."
+
+[node name="Dress" type="Node3D" parent="MillFalls"]
+script = ExtResource("dress")
+banks_path = NodePath("../Banks")
+seed_no = 75
+pool = 2.62
+creek = 0.3
+dam_z = -1.0
+clear = PackedFloat32Array(-72, 80, -17, -2, 40, 130, -30, 32, -40, 50, -3, 6, 30, 46, -3, 10, -6, 6, -200, 200)
+kinds = [{"name": "Ledges", "on": "bed", "slab": true, "x": [-31.0, 42.0], "z": [6.0, 40.0], "count": 14, "gap": 6.0, "top": [0.05, 0.75], "size": [3.0, 8.0, 2.0, 5.0], "foot": -4.0, "colours": ["#b8a27c", "#a8916c", "#c2ae88", "#9c8664"]}, {"name": "Boulders", "on": "bed", "street": ["rock_a", "rock_b", "rock_c"], "x": [-31.0, 42.0], "z": [6.0, 44.0], "count": 18, "gap": 3.0, "top": [0.3, 0.8], "scale": [0.8, 1.8], "sink": 0.5, "tints": ["#a89878", "#9a8c70", "#8a8270", "#b4a282"]}, {"name": "EdgeRocks", "on": "edge", "street": ["rock_a", "rock_b", "rock_c"], "band": [-1.5, 1.5], "z": [-118.0, 42.0], "count": 16, "gap": 5.0, "scale": [0.7, 1.5], "sink": 0.4, "tints": ["#a89878", "#9a8c70", "#8a8270", "#b4a282"]}, {"name": "Reeds", "on": "edge", "street": ["reeds"], "band": [-1.8, 1.2], "z": [-120.0, 44.0], "count": 80, "gap": 1.8, "scale": [0.8, 1.4]}, {"name": "WaterTrees", "on": "bank", "models": ["res://mods/base/models/tree_oak.glb", "res://mods/base/models/tree_poplar.glb", "res://mods/base/models/tree_oak.glb"], "tinted": ["leaves", "leaves_dark"], "tints": ["#3f6b3a", "#4a7a40", "#5a7d3c", "#6b7f3a"], "band": [5.0, 10.0], "z": [-118.0, 40.0], "count": 22, "gap": 7.0, "height": [9.0, 16.0], "lean": 14.0, "lean_band": 7.0, "trunk": true}, {"name": "BankTrees", "on": "bank", "side": "west", "models": ["res://mods/base/models/tree_oak.glb", "res://mods/base/models/tree_poplar.glb"], "tinted": ["leaves", "leaves_dark"], "tints": ["#3f6b3a", "#4a7a40", "#5a7d3c", "#6b7f3a"], "band": [10.0, 45.0], "z": [-118.0, 40.0], "count": 12, "gap": 9.0, "height": [10.0, 18.0], "trunk": true}]
+metadata/about = "What grows and lies on the stand-in banks (DEVLOG, Windows 75), in the set's frame: sandstone ledges and boulders in the creek below the falls, rocks and reeds at the water's edge, trees along both banks leaning to the water and more on the west bank. Nothing stands where `clear` says: the bridge and its approaches, the mill, its race and street (the village to come), the falls' foam, the open channel down the creek's middle."

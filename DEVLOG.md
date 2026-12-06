@@ -23896,6 +23896,86 @@ with buildings):
 **Backlog**: item 58's last part: the buildings kept (after item 60), then a block scene's
 pieces. From Iteration 201: the trunks' solids as one shape; the slots' shared kept-city folder.
 
+## Windows 75 (2026-12-06 18:04): the mill village, step 5: trees, reeds, boulders and ledges at the falls
+
+*Written by Claude, on the PC (PC 2, Bea).* The PC's queue, item 35, continued (walaby, 2026-12-06
+14:56: "an operating grist mill and waterfall and whatnot"). Windows 74 left the stand-in banks
+bare: "plain, not yet a creek's bank (no ledges, boulders or trees)". His photographs, as Claudia
+described them, show flat sandstone ledges and boulders below the falls, leaning trees on the
+banks and dry reeds. This puts them there.
+
+### What changed
+
+- **`core/blocks/dress.gd`** (new; a block piece beside Windows 74's `banks.gd`, used only by the
+  mill falls block): puts what grows and lies on a block's stand-in banks, from a `kinds` list
+  in the inspector. Each kind says where (on the bank's top so far in from the toe, at the
+  water's edge, or in the creek bed with its top at a height), how many, how far apart, and
+  what: models batched one draw each as the city's trees are (`core/batch.gd`, leaves tinted),
+  street files (`mods/base/street/rock_a.json` and the others: model, tints, solid box), or flat
+  stone slabs. Places come from `seed_no`, the same on every machine; `clear` rectangles stay
+  empty. It stands everything on the banks' own shape (`height_at`), because the city's ground
+  there is still the trough. Trees get solid trunks as the city's do; rocks their street file's
+  solid box; slabs are solid down to the river bed.
+- **`mods/base/blocks/mill_falls.tscn`**: a `Dress` node beside the banks: 14 sandstone ledges
+  and 18 boulders in the creek below the falls (5 of the ledges stand dry), 16 rocks and 80
+  reeds at the water's edge up and down the creek and round the pool, 22 trees along both banks
+  5 to 10 m from the water, those nearest leaning up to 14 degrees over it, and 12 more back on
+  the west bank. Kept clear: the bridge and its approaches, the whole east bank by the mill (its
+  race, wheel pit and street, where the village goes), the falls' foam and the old stretch's
+  thin falls, and a 12 m channel down the creek's middle, open for swimming and boats.
+- **`tools/mill_place.gd`**: seven more verdicts (below), `--millplace-nodress` and
+  `--millplace-dressoff`, and two more pictures for `--millplace-shots` (the ledges below the
+  falls, the west bank's trees from the creek).
+- `CONTRIBUTING.md`: the dress node and the new switches.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. `tools/mill_place.gd`
+  parse-checked again after its last change (the two picture viewpoints).
+- **`--millplace --map=base:region`: `MILLPLACE: PASS`, 26 verdicts** (Windows 74's 19 and seven
+  new): the banks are dressed, 82 solid parts; everything is there (Ledges 14, Boulders 18,
+  EdgeRocks 16, Reeds 80, WaterTrees 22, BankTrees 12, against floors of 10, 12, 10, 50, 15, 8);
+  "the 34 trees stand on the banks: their feet at most 0.00 m off the ground, 0 by or in the
+  water" (a ray down past the dressing's own solids onto what the city made there); "the 96
+  reeds and rocks stand at the water's edge: at most 0.00 m off the water or the ground, 0 up on
+  the bank"; "the 14 ledges below the falls are solid at their tops (a ray finds them within
+  0.00 m), 5 of them dry above the water"; nothing stands on the bridge, the mill's street, the
+  falls' foot or the open channel (checked against the tool's own rectangles, not the scene's
+  `clear` list).
+- **It fails when it should**: `--millplace-nodress` fails two (no solid parts; every count 0);
+  `--millplace-dressoff` (the dressing 2 m up) fails two (trees and edge things 2.00 m off); the
+  scene's `clear` list emptied (by hand, then put back) fails three (ledges and boulders in the
+  open channel; trees 13.78 m off the ground, on the bridge's deck; five reeds up on the bank).
+  Trees were first put from 3.5 m in from the toe; worked out before any run, the banks' 2.5 m
+  grid leaves the ground there up to half a metre under the face's curve, so they start at 5 m.
+- One number moved that this change did not move: "the dam's ends are tied into banks" now reads
+  3.88 and 3.88 west and 4.27 east, where Windows 74 had 5.37, 3.88 and 5.40 (still over the
+  crest's 2.70, so the verdict holds). The dressing only adds solid things, so it cannot lower a
+  ray's hit; something else in what landed since (the Mac's models or squares) changed what the
+  ray met there. Not chased.
+
+### What was not verified, and what is not done
+
+- **Not judged in a window.** A copy of the game with a window (the player's build, from
+  `.test/pack/`) was open from 18:02 to the time of writing, so this session started no window: whether the leaning
+  trees, the reeds' height against the pool and the ledges' sandstone look right is unseen.
+  The eleven pictures are `--millplace-shots`, owed.
+- The trees are the city's oak and poplar, not sycamores or cottonwoods; the reeds are green, not
+  the photographs' dry winter reeds (their tints are in the scene, one line to change).
+- The reeds and edge rocks in deep water stand at the water's level over the river's 4 m bed (the
+  banks' face drops straight to it): from a boat they would look moored, not rooted.
+- The ledges are plain boxes, one each; no stepped, layered sandstone yet.
+- A guest: not run. The dressing is made from the scene and its seed when the square is built,
+  the same on every machine; nothing about it is sent.
+- Not run: `--mill` (the set is unchanged), the sweep's list.
+
+### Backlog
+
+The rest of item 35: the village round the mill (frame houses, a store, a church, a green, on the
+east bank's street, standing at the street's height under `stand_at.gd`), with the town's centre
+moved to the mill's bank; the pictures this entry owes and those of the wheel close and the
+stones inside; dry reeds and the photographs' trees if the pictures ask for them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

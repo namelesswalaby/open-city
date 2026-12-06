@@ -151,9 +151,15 @@ Banks finer than the map's 100 m corners (a creek's steep sides, a bridge's appr
 wheel pit left open) go under a Node3D with `core/blocks/banks.gd`: toe lines, a top,
 ramps and cuts as numbers in the inspector, drawn and made solid when the scene loads; the
 mill falls block has one beside its set.
+What grows and lies on such banks (trees, reeds, rocks, flat stone ledges in a creek) goes
+under a Node3D with `core/blocks/dress.gd` beside the banks: each kind a dictionary in its
+`kinds` list (where: on the bank, at the water's edge or in the creek bed; how many; the
+models or street files; sizes), places picked from `seed_no`, the same on every machine, and
+`clear` rectangles left empty. It stands things on the banks' own shape, not the city's ground.
 `-- --host --millplace --map=base:region` checks it where the city put it (`MILLPLACE: PASS`,
-19 verdicts, under a minute; `--millplace-off` and `--millplace-nobanks` must FAIL; with a
-window, `--millplace-shots` adds nine pictures in `.test/millplace_shots/`).
+26 verdicts, under a minute; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`
+and `--millplace-dressoff` must FAIL; with a window, `--millplace-shots` adds eleven pictures
+in `.test/millplace_shots/`).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.

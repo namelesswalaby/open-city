@@ -22,6 +22,11 @@ extends Node
 ##     ends. --millplace-nobanks takes them away, to see those checks fail.
 ## Then prints, as numbers for the DEVLOG, how the banks meet the set: the land at the crest's
 ## two ends, at the mill's street and at the bridge's two approaches.
+##   - what grows and lies on the banks (Windows 75, core/blocks/dress.gd) is all there, stands
+##     on the ground the city made (trees on the banks' top, reeds and rocks at the water's
+##     edge, ledges solid at their tops below the falls, some dry), and keeps off the bridge,
+##     the mill's street, the falls' foot and the creek's open channel. --millplace-nodress takes
+##     it away and --millplace-dressoff lifts it 2 m, to see those checks fail.
 ## Ends with MILLPLACE: PASS or FAIL. --millplace-off stands the set 3 m too high and turned a
 ## quarter turn off the flow, to see the checks fail.
 
@@ -125,6 +130,7 @@ func run(m: Node) -> void:
 		_say(false, "the wheel is in the placed set")
 
 	await _banks(set_node, nobanks)
+	await _dress(set_node)
 
 	# The banks, as numbers.
 	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
@@ -176,6 +182,8 @@ func _shots(set_node: Node3D) -> void:
 		["banks_from_above", Vector3(-110, 45, 95), Vector3(10, 2, -20)],
 		["banks_end_downstream", Vector3(10, 14, 150), Vector3(5, 2, 0)],
 		["banks_end_upstream", Vector3(-20, 16, -230), Vector3(5, 2, -60)],
+		["ledges_below_the_falls", Vector3(-22, 2.2, 36), Vector3(6, 1.0, 4)],
+		["west_bank_trees_from_the_creek", Vector3(10, 1.2, 30), Vector3(-45, 7.0, -40)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -248,6 +256,93 @@ func _banks(set_node: Node3D, nobanks: bool) -> void:
 				low.append(over)
 				sunk = sunk and over <= 0.0
 	_say(sunk, "past their ends the banks are sunk under the land: they stand %s m over it" % ", ".join(low.map(func(v): return "%.2f" % v)))
+
+
+## What grows and lies on the banks (Windows 75): rays straight down, past the dressing's own
+## solid parts, find the ground each thing should stand on. Feet are in the dressing's frame,
+## which is the set's unless --millplace-dressoff lifts it.
+func _dress(set_node: Node3D) -> void:
+	var args := OS.get_cmdline_user_args()
+	var dress: Node3D = set_node.get_node_or_null("Dress") as Node3D
+	if dress != null and "--millplace-nodress" in args:
+		dress.free()
+		dress = null
+	if dress != null and "--millplace-dressoff" in args:
+		dress.position.y += 2.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var body: StaticBody3D = dress.get_node_or_null("DressBody") as StaticBody3D if dress != null else null
+	_say(dress != null and body != null and body.get_child_count() > 0, "the banks are dressed, with solid parts (%d)" % (body.get_child_count() if body != null else 0))
+	var want := {"Ledges": 10, "Boulders": 12, "EdgeRocks": 10, "Reeds": 50, "WaterTrees": 15, "BankTrees": 8}
+	var got: Array = []
+	var all_there := true
+	for n in want:
+		var g: Node = dress.get_node_or_null(n) if dress != null else null
+		var c: int = int(g.get_meta("count", 0)) if g != null else 0
+		got.append("%s %d" % [n, c])
+		all_there = all_there and g != null and c >= want[n] and g.get_child_count() > 0
+	_say(all_there, "everything is there (at least %s): %s" % [want, ", ".join(got)])
+	if dress == null:
+		return
+	var space := set_node.get_world_3d().direct_space_state
+	var ground := func(x: float, z: float, past_dress: bool) -> float:
+		var q := PhysicsRayQueryParameters3D.create(set_node.to_global(Vector3(x, 40.0, z)), set_node.to_global(Vector3(x, -20.0, z)))
+		if past_dress and body != null:
+			q.exclude = [body.get_rid()]
+		var hit := space.intersect_ray(q)
+		return -99.0 if hit.is_empty() else set_node.to_local(hit["position"]).y
+	var feet := func(n: String) -> Array:
+		var g: Node = dress.get_node_or_null(n)
+		var out: Array = []
+		if g != null:
+			var f: PackedVector3Array = g.get_meta("feet", PackedVector3Array())
+			var t: PackedFloat32Array = g.get_meta("tops", PackedFloat32Array())
+			for i in f.size():
+				out.append([dress.transform * f[i], dress.transform.origin.y + t[i]])
+		return out
+	# Trees stand on the banks' top, out of the water.
+	var worst := 0.0
+	var wet := 0
+	var trees: Array = feet.call("WaterTrees") + feet.call("BankTrees")
+	for f in trees:
+		var g: float = ground.call(f[0].x, f[0].z, true)
+		worst = maxf(worst, absf(f[0].y - g))
+		if g < TAIL + 1.0:
+			wet += 1
+	_say(trees.size() > 0 and worst < 0.3 and wet == 0, "the %d trees stand on the banks: their feet at most %.2f m off the ground, %d by or in the water" % [trees.size(), worst, wet])
+	# Reeds and edge rocks stand at the water's edge: at the water's level, or on the ground
+	# where that is higher, never up on the bank's top.
+	var off := 0.0
+	var high := 0
+	var edge: Array = feet.call("Reeds") + feet.call("EdgeRocks")
+	for f in edge:
+		var water := 2.62 if f[0].z < -1.0 else TAIL
+		var g: float = ground.call(f[0].x, f[0].z, true)
+		off = maxf(off, absf(f[0].y + 0.05 - maxf(g, water)))
+		if maxf(g, water) > water + 1.3:
+			high += 1
+	_say(edge.size() > 0 and off < 0.3 and high == 0, "the %d reeds and rocks stand at the water's edge: their feet at most %.2f m off the water or the ground, %d up on the bank" % [edge.size(), off, high])
+	# The ledges below the falls are solid at their tops; some stand dry.
+	var miss := 0.0
+	var dry := 0
+	var ledges: Array = feet.call("Ledges")
+	for f in ledges:
+		miss = maxf(miss, absf(ground.call(f[0].x, f[0].z, false) - f[1]))
+		if f[1] > TAIL + 0.1:
+			dry += 1
+	_say(ledges.size() > 0 and miss < 0.1 and dry >= 3, "the %d ledges below the falls are solid at their tops (a ray finds them within %.2f m), %d of them dry above the water" % [ledges.size(), miss, dry])
+	# Nothing stands where the place must stay open (rectangles in the set's frame, the
+	# tool's own, not the scene's list: the bridge's deck and approaches, the mill and its
+	# street, the falls' foot, the creek's open channel).
+	var keep := [[-66.0, 74.0, -14.0, -5.0, "the bridge"], [44.0, 90.0, -25.0, 30.0, "the mill and its street"],
+		[-33.0, 44.0, -2.5, 4.0, "the falls' foot"], [-5.0, 5.0, -125.0, 45.0, "the open channel"]]
+	var inside: Array = []
+	for n in want:
+		for f in feet.call(n):
+			for r in keep:
+				if f[0].x >= r[0] and f[0].x <= r[1] and f[0].z >= r[2] and f[0].z <= r[3]:
+					inside.append("%s in %s" % [n, r[4]])
+	_say(inside.is_empty(), "nothing stands on the bridge, the mill's street, the falls' foot or the open channel%s" % ("" if inside.is_empty() else ": " + ", ".join(inside.slice(0, 6))))
 
 
 func _off_line(run: Array, p: Vector3) -> float:
