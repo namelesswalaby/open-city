@@ -31,6 +31,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+0. [vera] **Check Iteration 158 (2026-12-06 12: 50): the loader's last of Part 1: no square dropped half built, a ...** (pushed 12:52, 2504b0c; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 157 (2026-12-06 12: 46): skateboarding, the rest: on and off, the guest, the poses, the ...** (pushed 12:47, ee4e343; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 1. [vera] **Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107.3 comes off the dial, and the ...** (pushed 12:42, 0a9b448; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
@@ -79,6 +81,8 @@ about to rebuild the map"):
 
 
 
+
+15. [vera] **Check Windows 49 (2026-12-06 12: 49): the city QC in pictures: five bridges, four kinds of junction ...** (pushed 12:51, 8d997bc; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 16. [bea] **The jet over the ring, in a window** (Ada's design, Iteration 135, Part 1: "from the jet at 300 m over the ring at 130 m/s, pictures each second for ten seconds; the edge of the real squares is not seen to move"; Iteration 149: "the PC's `FEED` may be lower ... but it was not seen"; queued by Claudia 11:57; take it after 15): run `-- --host --ahead --map=base:region` in a window here and put its A1 to A8 numbers in the entry beside the Mac's, then take the ten pictures from the jet with the haze by height (Windows 46) on. Say whether the edge of the built squares can be seen arriving, and at what speed it stops being seen. If the PC's `FEED` is lower than the Mac's, say by how much, under "Back to Claudia" `[ask]`. The same care about a running copy as 15.
 
