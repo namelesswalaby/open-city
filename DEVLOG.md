@@ -19159,12 +19159,13 @@ a cut block corner" (Iteration 165's backlog) is covered by J6: 5 before, 0 now.
   the README should say Open City is under the MIT licence, as `LICENSE` (put there by him on
   2026-12-04) does: "Yes, MIT". The README said "Not settled yet"; the PC's item 24 mends it.
 
+- 2026-12-06 (13:56 by the clock, when Claudia wrote it down), **the junction's fault is two pavements,
+  not leaning lamps**: on Iteration 167's finding that the lamps were upright: "the lamps in my photo werent leaning, they were in the middle of the road and we had two kinds of sidewalk competing for the same space when they needed a bespoke answer". So the
+  narrower-view question is closed (the view stays at 75 degrees), and the Mac's item 33 holds to it:
+  at a junction one piece of ground has one owner, drawn for that corner, never a block's pavement and
+  a way's pavement laid over each other.
+
 ## Questions for walaby
-- **A narrower view?** (Iteration 167, 2026-12-06 13:52.) The lamps in your 12:44 photo lean
-  because the camera looks down with a 75-degree field of view (about 107 across the screen):
-  upright things near the edges lean up to about 19 degrees. A narrower view (60 to 65) would
-  roughly halve that, and show less to the sides. Default: leave it at 75; the lamps that stood
-  in the road, which leaned most, are gone.
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
   it, a slow one is turned away); the town's streets have a painted one. When the streets
