@@ -227,6 +227,8 @@ if (-not $DryRun) {
     Set-Content -Path "$Lock/pid" -Value $PID
 }
 
+Say "WATCH: started (pid $PID, $Machine, every $Interval s)"    # once a start: tells a restart from a repeated idle line
+
 try {
     while ($true) {
         if (-not (Step)) { exit 1 }
