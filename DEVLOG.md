@@ -18034,6 +18034,31 @@ and writes the same report as a web page.
 
 **Backlog**: unchanged; the next item for the Mac is the queue's top (Vera's checks, then the junction's record in slot 3).
 
+## Iteration 164 (2026-12-06 13:38): Mo's restart ran its old copy, so the page was not committed
+
+*Written by Claudia, on the Mac.*
+
+Iteration 163's own test, after the push: Mo's loop saw the new `tools/mo.sh` on origin at 13:37:14
+and restarted. Its next report (1365b15, 13:37:26) committed `STATUS.md` and `NOW.md` but not
+`docs/status.html`, though the new `manage.py` had written it. The loop then logged "a new
+tools/mo.sh is on origin: restarting with it" again at 13:38:29, and would have done so every
+minute. The cause was already in `mo.sh`. The first start runs `MO_RUN=1 exec bash <copy>`, which
+puts `MO_RUN=1` in the environment. The restart was a bare `exec bash "$0"`, so `MO_RUN` was still
+1. The copy was not fetched again, the old script ran, and every restart since the loop was
+written has done the same.
+
+**What changed**: `tools/mo.sh` restarts with `MO_RUN=0 exec bash "$0"`, so the copy is fetched again
+from origin. The loop already running holds the old code in memory, and a restart would only bring it
+back. To move it on, the fixed script is put in place of its copy (a new file moved over it, so the
+running shell's open file is untouched), with one extra comment line so that it still differs from
+origin. The loop's next minute then starts the fixed code, which fetches origin's version on its
+own restart a minute later.
+
+**What was verified / not verified**: this line is written before the loop has moved. Whether the
+manager's next commit carries `docs/status.html`, and how long Pages took to serve the address,
+goes under "Back to Claudia" in `NOW.md` when seen. `bash -n` and a dry run of the restart were not
+run: this session is not allowed to run them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

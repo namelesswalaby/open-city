@@ -70,7 +70,10 @@ while sleep 60; do
   head=$(git rev-parse origin/main)
   if ! git show origin/main:tools/mo.sh 2>/dev/null | cmp -s - "$RUN"; then
     log "MO: a new tools/mo.sh is on origin: restarting with it"
-    trap - INT TERM EXIT; rm -rf "$LOCK"; exec bash "$0"   # $0 is the copy; MO_RUN unset there takes the new one
+    # $0 is the copy; MO_RUN=0 there takes the new one from origin. (It was exported as 1 by the first exec,
+    # so a bare `exec bash "$0"` ran the old copy again: 2026-12-06, Iteration 163's docs/status.html was left
+    # out of the manager's commit by the old script after the restart.)
+    trap - INT TERM EXIT; rm -rf "$LOCK"; MO_RUN=0 exec bash "$0"
   fi
   new=$(git log --format=%s "$seen..$head" 2>/dev/null | grep -vc "^STATUS: the manager's report$")
   if [ "${new:-0}" -gt 0 ] || [ $(( $(date +%s) - last )) -ge $(( ${OC_MANAGE_MINUTES:-10} * 60 )) ]; then
