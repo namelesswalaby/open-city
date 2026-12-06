@@ -130,7 +130,7 @@ static func switches(city: Node) -> Array:
 		return [city.fault_heights, city.keep_off_ways]
 	return [w.kerb_gap, w.kerb_solid, w.kerb_grind_marks, w.kerb_clear, w.cut_junctions, w.things_clear, w.fit_rails,
 		w.carry_rails, w.draw_junctions, w.corner_pieces, w.join_short, w.ring_corners, w.cut_into_land, w.cut_walls,
-		city.fault_heights, city.keep_off_ways]
+		w.deck_lift, w.deck_ceiling, city.fault_heights, city.keep_off_ways]
 
 
 ## The fingerprint of the files the map is built from: each file of the mods that are on and

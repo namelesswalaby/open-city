@@ -49,7 +49,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 - Mac 2 · item 54: vehicles roll too easily · `core/` vehicle code, `mods/base/vehicles/`, `tools/` · since 2026-12-06 16:35
   - **Steer from walaby, 16:50** (read before you go on): "the way the vehicles rolled was kinda funny, and as long as you land on your wheels it adds humor to the game". Keep the roll's fun: do not stiffen it so that cars stop flipping. Aim at (1) a plain lane change at speed not tipping a car over, (2) a car that flips **landing back on its wheels** more often than on its roof (check it: a set of flips, the share that end on wheels), and (3) a hard hit still sending it over. The check holds these, not a ceiling on roll.
-- Mac 3 · item 28: no grass through a deck's end · `core/ways.gd`, `core/main.gd` (`--tighten`), `DEVLOG.md` · since 2026-12-06 16:57
 - PC · item 27: why the window draws 30 fps in the air, `--ahead` measured again · `tools/` (a frame probe), the PC's look settings if one is plainly at fault, `DEVLOG.md` · since 2026-12-06 17:09
 - PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in pool), the village round it · `mods/base/blocks/`, `mods/base/sets/`, the map tools, `core/main.gd` (`--mill`), `DEVLOG.md` · since 2026-12-06 17:14
 - Mac 4 · item 58: the kept city, step 4 (heights, the ground's look, rows, buildings kept) · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 17:15
@@ -112,7 +111,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-28. [bea] (slot 3) **No grass through a deck's end** (the PC, Windows 49, 12:49: "A thin green line across the whole road marks where the deck meets the bank: the grass shows through", `qc_x2_south_deck_end`; "It may be the same at every deck's end; only this one was looked at closely"; queued by Claudia 12:52; take it after the deck corner): in `core/ways.gd`, where a deck meets the land, the road's surface and the land meet with no gap and the land never shows through the road. Check every deck end, not one: a count in `--tighten` of deck ends where the land's height comes within a few centimetres of the road's top across the carriageway, shown to fail; the PC's pictures `-- --host --districts=qc_x2 --map=base:region` named in the entry for the PC to look at again.
 
 
 

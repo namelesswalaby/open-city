@@ -119,6 +119,14 @@ const HEIGHT_JOIN := 0.05            # ...this near it (the tolerance two runs' 
 var cut_into_land := not OS.get_cmdline_user_args().has("--trench-break=deck")     # a cut's stretches lie in the land (tools/trench.gd's made fault makes them decks again)
 var cut_walls := not OS.get_cmdline_user_args().has("--trench-break=walls")        # a cut has its walls (tools/trench.gd's made fault leaves them out)
 var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
+# Item 28 (Windows 49: "A thin green line across the whole road marks where the deck meets the
+# bank: the grass shows through"): a deck's paving is drawn LIFT above its road, as a way on the
+# land is drawn LIFT above the land, so the two meet at a deck's end with no step, and the land
+# (held at the road's height round the approach's end) lies under the deck's top, never level with
+# it. Its solid stays at the road's height, as the land's does. --tighten-make=decklow draws the
+# deck at its road's height again, for --tighten's "deck_ends" to fail.
+var deck_lift := 0.0 if _made("decklow") else LIFT
+static var deck_ceiling := not _made("deckland")   # the land held under a deck's road (_under_decks; --tighten-make=deckland: not)
 var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
 const APPROACH_MIN := 8.0           # a deck's rail carries on at least this far off the deck (the bridge rule, B7)
@@ -323,6 +331,15 @@ func height_on(a: Vector2i, b: Vector2i, x: float, z: float) -> float:
 	return lerpf(s[4], s[5], t)
 
 
+## The top of a deck's paving as drawn at a place along stretch `id`: its road's height there
+## and deck_lift (item 28).
+func deck_top(id: int, x: float, z: float) -> float:
+	var s := _ready_seg(id)
+	var d := Vector2(s[2] - s[0], s[3] - s[1])
+	var t := clampf((Vector2(x - s[0], z - s[1])).dot(d) / maxf(d.length_squared(), 0.001), 0.0, 1.0)
+	return lerpf(s[4], s[5], t) + deck_lift
+
+
 ## Is the stretch between two junctions a deck?
 func is_deck(a: Vector2i, b: Vector2i) -> bool:
 	var id: int = edges.get(city._road_key(a, b), -1)
@@ -408,8 +425,12 @@ static func shape_from(g: Array, segs, cs: float, k: Vector2i, x: float, z: floa
 	var pull := 0.0
 	var level := 0.0
 	var most := 0.0
+	var decks := false
 	for id in here:
 		var s: PackedFloat32Array = segs[id]
+		if s[7] > 0.5:
+			decks = true                 # (a deck shapes no land: it is only a ceiling, below)
+			continue
 		var dx := s[2] - s[0]
 		var dz := s[3] - s[1]
 		var far2 := dx * dx + dz * dz
@@ -429,9 +450,38 @@ static func shape_from(g: Array, segs, cs: float, k: Vector2i, x: float, z: floa
 		pull += w
 		level += w * lerpf(s[4], s[5], t)
 		most = maxf(most, f)
-	if pull == 0.0:
-		return land
-	return lerpf(land, level / pull, most)
+	var out := land if pull == 0.0 else lerpf(land, level / pull, most)
+	if decks:
+		out = _under_decks(here, segs, x, z, out)
+	return out
+
+
+## Item 28: the land never rises through a deck. Under a deck (beside its stretch, out to its
+## outer edge) the land is held at its road's height at most, so that it lies at least
+## deck_lift under the deck's drawn top; past the edge it comes back to its own height over
+## CUT_BANK. Where the land is lower already (a bridge over a valley, the round end of an
+## approach under a deck that climbs from it) nothing changes. --tighten-make=deckland leaves
+## the land as it is, for --tighten's "deck_ends" to fail.
+static func _under_decks(here: PackedInt32Array, segs, x: float, z: float, h: float) -> float:
+	if not deck_ceiling:
+		return h
+	for id in here:
+		var s: PackedFloat32Array = segs[id]
+		if s[7] < 0.5 or is_nan(s[4]):
+			continue
+		var dx := s[2] - s[0]
+		var dz := s[3] - s[1]
+		var along := ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz)
+		if along < 0.0 or along > 1.0:
+			continue                     # (past its ends the approach's stretch says how high the land is)
+		var top := lerpf(s[4], s[5], along)
+		if h <= top:
+			continue
+		var away := sqrt(pow(x - s[0] - dx * along, 2.0) + pow(z - s[1] - dz * along, 2.0)) - (s[6] - LEVEL)
+		if away >= CUT_BANK:
+			continue
+		h = lerpf(top, h, smoothstep(0.0, CUT_BANK, maxf(away, 0.0)))
+	return h
 
 
 func _make_grid(k: Vector2i) -> Array:
@@ -440,8 +490,7 @@ func _make_grid(k: Vector2i) -> Array:
 	for j in range(-1, 2):
 		for i in range(-1, 2):
 			for id in in_cell.get(k + Vector2i(i, j), PackedInt32Array()):
-				if seg[id][7] < 0.5:
-					ids[id] = true
+				ids[id] = true           # (a deck too: the land is held under it, _under_decks)
 	if ids.is_empty():
 		return _grid[k]
 	var cs: float = city.cell_size
@@ -809,6 +858,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			var l := mid - side * outer
 			var r := mid + side * outer
 			mid.y = maxf(city.height(mid.x, mid.z), maxf(city.height(l.x, l.z), city.height(r.x, r.z))) + LIFT
+		else:
+			mid.y += deck_lift
 		st.append([mid - off, side, lerpf(t0, t1, t) * stretch_len])
 	var d0: float = st[0][2]
 	var d1: float = st[st.size() - 1][2]
@@ -929,6 +980,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		var shape := ConvexPolygonShape3D.new()
 		var points := PackedVector3Array()
 		for c in corners:
+			c.y -= deck_lift             # (the solid's top is the road, as the land is under a way on it)
 			points.append(c)
 			points.append(c + under)
 		shape.points = points

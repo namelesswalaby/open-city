@@ -23036,6 +23036,66 @@ on what landed.
 **Backlog**: item 57 done. Not done and worth a later item: Mo could name the reason a slot was idle
 from its watch log (the "already started once" guard, the gate, a pull), and the PC's watcher could
 log its session times where the Mac can read them (`.test/watch_pc*.log` lives on the PC).
+## Iteration 197 (2026-12-06 17:15): no grass through a deck's end
+
+*Written by Claudia, on the Mac (Bea, slot 3).* The Mac's item 28, from Windows 49: "A thin green
+line across the whole road marks where the deck meets the bank: the grass shows through"
+(`qc_x2_south_deck_end`), "It may be the same at every deck's end". It was. A way on the land is
+drawn `LIFT` (0.08 m) above the land; a deck was drawn at its road's height exactly. At a deck's
+end the approach's stretch holds the land at the road's height (its round end reaches on under the
+deck), so the deck's paving lay level with the grass for its first metres, and 8 cm under the
+approach's paving at the joint: the grass fought the road through that strip. And on twelve short
+country decks the land itself rose through the deck within its first 10 m (by up to 0.43 m).
+
+**What changed**
+
+- **`core/ways.gd`, the deck drawn `LIFT` above its road** (`deck_lift`), as a way on the land is
+  drawn above the land, so the deck's paving meets the approach's at the joint with no step. Its
+  solid stays at the road's height, as the land's does under a way on it, so a car feels no step
+  either. Kerbs, rails, paint and piers on a deck follow its drawn paving, as on the land.
+- **`core/ways.gd`, the land held under a deck** (`_under_decks`, called from `shape_from`): beside
+  a deck, out to its outer edge, the land is at most the road's height, coming back to its own over
+  `CUT_BANK` (2 m) past the edge. Where the land is lower already (every bridge over a valley, and
+  under a deck climbing from its bank) nothing changes. Decks are now in each square's grid of
+  stretches for this; they still shape no land of their own.
+- **`core/baked.gd`, `switches()`**: the two new switches added, so a kept city made with one is not
+  used with the other (one line, in the list Iteration 193 also touched).
+- **`tools/tighten.gd`, "deck ends"** (fails the run): every end of every deck, its first 10 m
+  (or half the deck) across the carriageway, every half metre, the land against the deck's drawn
+  top (`deck_top`); an end where the land comes within 0.05 m of it is listed, with where the worst
+  point is, and counted. Two made faults: `--tighten-make=decklow` (the deck drawn at its road's
+  height again) and `--tighten-make=deckland` (the land not held under a deck).
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0, before and after the rebase onto Iterations
+  193 to 195 (196, which came after, is the manager's tools only).
+- `-- --host --tighten --map=base:region`, before and after the rebase: **`TIGHTEN: PASS`**, "634 looked at, 0 with the land
+  within 0.05 m of the deck's top; the least clearance 0.080 m".
+- **Shown to fail**: before the fix, **83 of 634** deck ends (least clearance 0.000 m); with the lift
+  alone, **12** (least -0.432 m, the ring at (473, 3369), `row_-6_1`, `row_-5_1`, `row_3_1`,
+  `row_4_2`, `row_5_2`, `col_-6_1`, `col_-5_1`, `col_6_2`; the worst points 6 to 10 m onto the
+  deck); `decklow` finds 83 and `deckland` 12, each `TIGHTEN: FAIL`.
+- **The PC's picture on the Mac** (`-- --host --districts=qc_x2 --map=base:region`, windowed, Metal):
+  with `--tighten-make=decklow,deckland` the thin green line across the whole road is plain in
+  `qc_x2_south_deck_end`; with the fix it is gone.
+- `--bridges --map=base:region` **`BRIDGES: PASS (10 verdicts)`** (a car over each bridge and six
+  crashes into each one's rails, with the deck's solid at the road and its paving 8 cm above);
+  `--piers --map=base:region` **PASS**; `--trench` **PASS (4)**; `--tighten` on `city.json` PASS
+  (no ways).
+- `--ways --map=base:region`: **`FAIL: built`**, "1 decks missed somewhere (col_-6_1 from place 110:
+  3)", the same failure Iteration 192 found on `main` before this change; it fails the same with
+  `--tighten-make=decklow,deckland` (the old drawing and land), so it is not this change's.
+
+**What was not verified**
+
+- **For the PC to look at again**: `-- --host --districts=qc_x2 --map=base:region`
+  (`qc_x2_south_deck_end`) on Direct3D 12, and any other deck's end; and whether the land pressed
+  down beside the twelve country decks (at most 0.43 m, over 2 m past the edge) looks right.
+- The sweep runs the rest (`--kerbs`, `--waytraffic`, the two-copy test).
+
+**Backlog**: item 28 done. Still open from Iteration 192: `--ways --map=base:region` "built"
+(`col_-6_1` place 110), the PC's.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -4,7 +4,7 @@ extends Node
 ## the middle of the road, and many bridges dip into the water or are missing guard rails").
 ##     -- --host --tighten --map=base:region          (no window; a few minutes)
 ##     -- --host --tighten                             the game's own map (city.json)
-##     ... --tighten-make=pavement,block,water,rail,strip,unfit,uncarried,lamps,lampway,bare   made faults, each must be found (below)
+##     ... --tighten-make=pavement,block,water,rail,strip,unfit,uncarried,lamps,lampway,bare,decklow,deckland   made faults, each must be found (below)
 ##     ... --tighten-junctions                          every junction count fails the run (_junction_counts), not only lamps, things and tipped
 ##     ... --tighten-way=NAME                           each piece of one way: is it a deck, the rails near it
 ## Every square a way's middle line crosses has its ways built as the game builds them
@@ -36,6 +36,8 @@ const RAIL_NEAR := 2.5           # a rail piece this near a deck edge's sample c
 const RAIL_HIGH := 0.9           # ...if its body's top is this far above the road or more (B6)
 const JOIN := 20.0               # samples of one fault this near each other are one place
 const END_SKIP := 1.0            # a deck edge's first and last metre are not looked at
+const DECK_CLEAR := 0.05         # item 28: at a deck's end the land lies at least this far under the deck's drawn top...
+const DECK_REACH := 10.0         # ...over this far onto the deck from each end, across the carriageway
 
 var main: Node
 var city: Node
@@ -61,6 +63,9 @@ var join_worst := 0.0            # metres: the furthest a drawn junction's join 
 var joins_seen := 0
 var _paint_drawn: Dictionary = {}    # junction key -> how many pieces of paint (crossing stripes, waiting lines) build() drew for it (item 34)
 var _built_junctions: Dictionary = {}    # junction key -> true: a drawn junction whose square was built here
+var deck_ends_seen := 0         # item 28: the ends of decks looked at (_deck_ends)...
+var deck_ends_bad: Array = []    # ...those where the land comes within DECK_CLEAR of the deck's drawn top: [where, way, clearance]
+var deck_clear_least := INF      # the least clearance found at any deck end
 var counts: Dictionary = {}      # name -> places
 var count_places: Dictionary = {}    # name -> [where, what] for the first few, to list
 
@@ -116,7 +121,50 @@ func run(m: Node) -> void:
 		if n % 200 == 0:
 			await get_tree().process_frame
 	await _junction_counts(keys)
+	_deck_ends()
 	_report(began)
+
+
+## 4. Item 28 (Windows 49: "A thin green line across the whole road marks where the deck meets
+## the bank: the grass shows through"): every end of every deck, the land under its first
+## DECK_REACH metres (or half the deck, if shorter) across its carriageway, every half metre each
+## way, against the deck's top as drawn (core/ways.gd deck_top). An end where the land comes
+## within DECK_CLEAR of the top anywhere is counted ("deck_ends"), and fails the run.
+func _deck_ends() -> void:
+	for id in W.seg.size():
+		if W.seg[id][7] < 0.5:
+			continue
+		var s: PackedFloat32Array = W._ready_seg(id)
+		var a := Vector2(s[0], s[1])
+		var b := Vector2(s[2], s[3])
+		var len := a.distance_to(b)
+		if len < 0.5:
+			continue
+		var half := float(W.list[W.seg_way[id]]["width"]) * 0.5
+		var name := str(W.list[W.seg_way[id]]["name"])
+		for e in 2:
+			var from := a if e == 0 else b
+			var u := (b - a) / len * (1.0 if e == 0 else -1.0)
+			var right := Vector2(-u.y, u.x)
+			deck_ends_seen += 1
+			var least := INF
+			var worst_at := Vector2.ZERO
+			var d := 0.05
+			while d <= minf(DECK_REACH, len * 0.5):
+				var o := -half
+				while o <= half + 0.001:
+					var q := from + u * d + right * o
+					var clear: float = W.deck_top(id, q.x, q.y) - city.height(q.x, q.y)
+					if clear < least:
+						least = clear
+						worst_at = Vector2(d, o)
+					o += 0.5
+				d += 0.5
+			deck_clear_least = minf(deck_clear_least, least)
+			if least < DECK_CLEAR:
+				var h_end: float = s[4] if e == 0 else s[5]
+				var h_far: float = s[5] if e == 0 else s[4]
+				deck_ends_bad.append([from, name, least, "worst %.2f m on, %.2f m across; the deck %.2f m at its end, %.2f m at its other end %.0f m off; the land at the end %.2f m" % [worst_at.x, worst_at.y, h_end, h_far, len, city.height(from.x, from.y)]])
 
 
 ## One square: its ways built, read, and taken away again.
@@ -910,8 +958,14 @@ func _report(began: int) -> void:
 	# Item 33 (junctions drawn from the record) took overlap and the join to 0: they fail the run
 	# now. Paving and corners came down to 1 and 4 (the circle's bends, a motorway's off slip):
 	# they fail it with --tighten-junctions, as way_lamps, posts and crossings do (item 34's).
+	for de: Array in deck_ends_bad:
+		var line := "TIGHTEN deck_end at (%.0f, %.0f) [%s]: way %s, the land %.3f m under the deck's top (%s)" % [de[0].x, de[0].y, _district(de[0]), de[1], de[2], de[3]]
+		text.append(line)
+		print(line)
+	print("TIGHTEN deck ends (item 28): %d looked at, %d with the land within %.2f m of the deck's top; the least clearance %.3f m" % [deck_ends_seen, deck_ends_bad.size(), DECK_CLEAR, deck_clear_least])
 	var bad_j := int(counts.get("lamps", 0)) + int(counts.get("things", 0)) + int(counts.get("tipped", 0))
 	bad_j += int(counts.get("overlap", 0)) + int(counts.get("join", 0))
+	bad_j += deck_ends_bad.size()
 	# Item 34 (paint and slots) took way_lamps, posts and crossings to 0, with its own four: they
 	# fail the run now. Paving and corners (the circle) still only with --tighten-junctions.
 	for c: String in ["way_lamps", "posts", "crossings", "paint", "waiting", "slot_lamps", "kept_out"]:
@@ -965,6 +1019,8 @@ func _report(began: int) -> void:
 			n = int(counts.get("kept_out", 0))
 		if what == "waitmouth":            # (item 34: ambient.gd's line at a drawn junction's mouth; run with --wait-at-mouth as well)
 			n = int(counts.get("waiting", 0))
+		if what == "decklow" or what == "deckland":   # (item 28: the deck drawn at its road's height, level with the land held there; or the land not held under a deck)
+			n = deck_ends_bad.size()
 		if what == "overlap":            # (item 33: the junctions pave street corners a block's ring paves already)
 			n = int(counts.get("overlap", 0))
 		if what == "lampway" and made.has("lamps"):
