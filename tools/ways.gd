@@ -863,6 +863,12 @@ func _look_drawn(ways: RefCounted) -> void:
 	var lamps := 0
 	var painted := 0
 	var white := Color("#e8e6df")
+	var colours: Dictionary = {}     # "kind part" -> what the file gives and what is drawn
+	var off_colour: Array = []
+	var read_as := "?"
+	var no_srgb := OS.get_cmdline_user_args().has("--ways-linear-colours")
+	if no_srgb and ways._material != null:
+		ways._material.vertex_color_is_srgb = false     # (shows the verdict can fail: the material as it was before this fix)
 	for k: Vector2i in ways.in_cell:
 		var cell = city._have(k)
 		if cell == null or cell["root"] == null:
@@ -886,8 +892,40 @@ func _look_drawn(ways: RefCounted) -> void:
 			var cols = drawn.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 			if cols is PackedColorArray and Array(cols).any(func(c): return c.is_equal_approx(white)):
 				painted += 1
-	_verdict("the look", not kinds_with_things.is_empty() and kinds_with_things.keys().all(func(n): return kinds_drawn.has(n)) and lamps > 0 and painted > 0,
-		"street things the looks give the ways on the land here: %s; drawn: %s; %d lamp lights; %d squares with white paint" % [kinds_with_things.keys(), kinds_drawn.keys(), lamps, painted])
+			# The colours as the file gives them: the file's are sRGB (as a colour picker
+			# shows them), so the material must read the vertex colours as sRGB; what it
+			# draws, taken back to sRGB, must be the file's colour.
+			var mat: Material = drawn.material_override
+			var as_srgb: bool = mat is BaseMaterial3D and mat.vertex_color_is_srgb
+			read_as = "sRGB" if as_srgb else "linear"
+			for st: Dictionary in ways.strips(k):
+				var look: Dictionary = ways.look_of(str(st["kind"]))
+				var named := {}
+				if look.get("surface") is Dictionary and look["surface"].has("color"):
+					named["paving"] = str(look["surface"]["color"])
+				if look.get("kerb") is Dictionary:
+					named["kerb"] = str(look["kerb"].get("color", "#a19e95"))
+					named["pavement"] = str(look["kerb"].get("pavement_color", "#8d8d88"))
+				for part: String in named:
+					var label := "%s %s" % [st["kind"], part]
+					if colours.has(label):
+						continue
+					var want := Color(named[part])
+					if not (cols is PackedColorArray and Array(cols).any(func(c): return c.is_equal_approx(want))):
+						continue
+					# The albedo the renderer works with is linear: sRGB-read colours are converted, others taken as they are.
+					var linear: Color = want.srgb_to_linear() if as_srgb else want
+					var shown := linear.linear_to_srgb()
+					colours[label] = "file %s, drawn %s" % [_rgb(want), _rgb(shown)]
+					if absf(shown.r - want.r) > 0.01 or absf(shown.g - want.g) > 0.01 or absf(shown.b - want.b) > 0.01:
+						off_colour.append(label)
+	print("WAYS colours (the ways' material reads its vertex colours as %s%s): %s" % [read_as, "; --ways-linear-colours: the material put back to linear" if no_srgb else "", "; ".join(colours.keys().map(func(n): return "%s: %s" % [n, colours[n]]))])
+	_verdict("the look", not kinds_with_things.is_empty() and kinds_with_things.keys().all(func(n): return kinds_drawn.has(n)) and lamps > 0 and painted > 0 and colours.size() >= 3 and off_colour.is_empty(),
+		"street things the looks give the ways on the land here: %s; drawn: %s; %d lamp lights; %d squares with white paint; %d of the look's colours found drawn, %d not as the file gives them%s" % [kinds_with_things.keys(), kinds_drawn.keys(), lamps, painted, colours.size(), off_colour.size(), (" (" + ", ".join(off_colour) + ")") if not off_colour.is_empty() else ""])
+
+
+static func _rgb(c: Color) -> String:
+	return "(%d, %d, %d)" % [roundi(c.r * 255.0), roundi(c.g * 255.0), roundi(c.b * 255.0)]
 
 
 ## What the ways cost the squares built now that have some: draws (a surface of a mesh, or of

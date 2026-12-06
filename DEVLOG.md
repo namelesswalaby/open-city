@@ -14434,6 +14434,52 @@ and is still in its queue.
 is **haze by height**, after the Mac's far view has the ways. Owed from this entry: the
 window look by `junc_`, and again once the cut draws the crossings.
 
+## Iteration 142 (2026-12-06 10:52): ways drawn in their look's colours
+
+*Written by Claudia, on the Mac.*
+
+The PC saw it (Windows 38): every way came out about twice as light as
+`mods/base/ways/ways_look.json` says, grey roads and near-white pavements. The ways' one
+material (`core/ways.gd`, `build`) used the vertex colours as albedo but took them as
+linear, while the file's colours are sRGB, as a colour picker gives them.
+
+**What changed**
+
+- `core/ways.gd`: one line, `_material.vertex_color_is_srgb = true`.
+- `tools/ways.gd`, "the look": for each way kind drawn, the paving, kerb and pavement
+  colours its look gives are found among the drawn vertex colours. What the material makes
+  of each (converted to linear if read as sRGB, taken as it is otherwise) is taken back to
+  sRGB and must be the file's colour within 1%. A new line, `WAYS colours`, prints file and
+  drawn side by side. The verdict needs at least 3 colours found and none off. No verdict
+  was added, so the count stays the same; the verdict got stricter.
+- `--ways-linear-colours` puts the material back as it was, to show the verdict fail.
+
+**Verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0.
+- `-- --host --ways`: "the look" **ok**: 5 colours found, 0 off. Each is drawn as its file
+  gives it: motorway and ramp paving (56, 57, 59), avenue paving (58, 58, 61), avenue kerb
+  (161, 158, 149), avenue pavement (141, 141, 136).
+- **Shown to fail**: `-- --host --ways --ways-linear-colours`: "the look" **FAILED**, 5 of
+  5 off. Drawn as before the fix: paving (129, 130, 132) and (131, 131, 134), kerb (208,
+  206, 201). That is the PC's "twice as light".
+
+**Not verified**
+
+- **`--ways` as a whole fails, on "built"**, with and without this change (a colour flag
+  touches no body). 98 of 165 rays down the avenue's edges, 8 m from its middle, meet
+  `WayThings` at the road's height, not `Ground`. That is the solid kerb and pavement
+  of Iteration 136, whose checks did not include `--ways`. The verdict expects the ground
+  there, so the tool needs to know a kerb is now solid, or the rays need to keep within
+  the paving. Left for Claudia to queue; not mended here.
+- How it looks: judged on the PC (Direct3D), not here. Lit, the avenue should come out
+  near the PC's (76, 78, 85).
+- `--ways --map=base:region`: not run. That half of the tool does not read colours.
+- Other vertex-coloured materials (`core/vehicle.gd`'s hot glow) were not looked at.
+
+**Backlog**: unchanged, apart from item 12 (way colours) leaving the Mac's queue. New:
+`--ways` "built" since Iteration 136 (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
