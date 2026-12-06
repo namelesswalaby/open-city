@@ -17527,7 +17527,7 @@ the PC's (Windows 39); this is the rails' half, Ada's B6 to B8 (Iteration 135, P
   with no rails "stayed on" (the bank at the deck's end is within 1.5 m of its height); it was made
   stricter for that.
 - `--ways`: **WAYS: PASS (15 verdicts)**; load check: **352 `DUMP`, no `ERROR`, exit 0**.
-- `--waytraffic`: **partial**. Its first four verdicts (give way, off the ring, on the ring, round the ring) were all ok, then my own 500 s limit stopped it before its last verdicts and its `WAYTRAFFIC:` line (exit 142, from the limit; no `STALL` or `LINK` lines). Owed in full.
+- `--waytraffic`: **partial**. Its first four verdicts (give way, off the ring, on the ring, round the ring) were all ok, then my own 500 s limit stopped it before its last verdicts and its `WAYTRAFFIC:` line (exit 142, from the limit; no `STALL` or `LINK` lines). Run again after the push with 590 s: stopped by the limit again, after two verdicts (give way, off the ring: both ok), with the other slots' tests running beside it. Owed in full, with a limit of fifteen minutes or more.
 
 **Not verified**
 
