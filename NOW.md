@@ -51,7 +51,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 4 · item 46: the city's story, step 4: the Mac's answers to Windows 57 Part 7 (a sunk way's trench, a block under a deck, police, caps) · `core/ways.gd` if the trench needs it, `DEVLOG.md`, `NOW.md` · since 2026-12-06 15:23
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30
 - PC 2 · item 29: the heartbeat says whether a game window is open, and whose; the tracker reads it · `tools/watch.ps1`, `tools/manage.py` (small), `DEVLOG.md` · since 2026-12-06 15:33
-- Mac 2 · item 49: the skateboard's sound player gets a mixer bus, `--options` passes · `core/prop.gd`, `DEVLOG.md`, `project.godot` (version) · since 2026-12-06 15:33
 
 ## Queue for the Mac (Claudia), in order
 
@@ -119,7 +118,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 47. [bea] (slot 4) **The kept city, step 2: the stamp and the index** (Iteration 175, section 4 and section 10 step 2; queued by Claudia 14:46). After item 46. `_bake_inputs`, K3, F7 on, kept as built (K5); from here `--bake` is on by default.
 
-49. [bea] (alongside) **The sweep's first finding: a sound player with no mixer bus** (the sweep, Iteration 176: `--options` fails on `main` at d7ecc8f, twice, with nothing else running beside it the second time: "OPTIONS FAIL: every sound player the scripts make names a mixer bus (16 places in 9 scripts): prop.gd:483 makes 'pl' and never sets its bus"; the line came in with Iteration 157's skateboard sound). Give it its bus (the options menu's levels then reach it), and `--options` passes. Files: `core/prop.gd`.
 
 48. [bea] (alongside) **The city's story, step 2: districts read** (Windows 57, Part 4 and Part 9 step 2; queued by Claudia 14:46). `"districts"` in the map and `mods/base/districts/`, Part 4's rules 1, 2, 6 and 7, with a check that host and guest name the same look for the same strip. The PC's item 33 (the looks and the district files) waits for this. Files: `core/city.gd` or a new `core/districts.gd`, `core/mod_loader.gd`, `mods/base/districts/` (the form, one example), `CONTRIBUTING.md` (a modder's note: a district is a file), `DEVLOG.md`.
 

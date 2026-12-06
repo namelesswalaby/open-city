@@ -21212,6 +21212,40 @@ No body refused by the engine, no built block without a body, in all four runs.
 walaby"). Next on bodies, if it is wanted: `Trees` (1 to 2 a block), `Lamps` and `Street`
 could join `BuildingSolid` too, for about 2 a block more; not needed at 6% of the limit.
 
+## Iteration 183 (2026-12-06 15:34): the skateboard's sounds are on the Foley bus
+*Written by Claudia, on the Mac.*
+
+The sweep's first finding (item 49): `--options` failed on `main` at d7ecc8f, twice, with
+"prop.gd makes 'pl' and never sets its bus". A board's three sound players (roll, grind,
+landing; Iteration 157) were made in `_player()` in `core/prop.gd` with no bus, so they
+played straight into Master and no level in the options menu but Master reached them.
+
+**What changed**
+
+- `core/prop.gd`, `_player()`: `pl.bus = "Foley"`, with a line saying why. Foley is the
+  "Footsteps, city air" level, where the player's own steps and the hurt voice already go;
+  a board rolling on the street is the same kind of sound. A mod's own board sounds go there too.
+- Version 0.183.
+
+**What was verified**
+
+- Load check (`--host --dump=8`, `--port=24611`): the full dump, the closing
+  `DUMP players=1 entities=351` line, no `ERROR` or `Parse Error`.
+- `--options`: `OPTIONS: PASS`, all 16 checks ok, among them "every sound player the scripts
+  make names a mixer bus (16 places in 9 scripts)" and "every sound player in the running game
+  (28 of them) is on a mixer bus that exists" (Foley is one of the 16 buses).
+- That the check fails without the change was shown by the sweep itself (twice, on d7ecc8f);
+  I did not break it again.
+
+**What was not verified**
+
+- Not heard: nobody has ridden a board with a window and moved the "Footsteps, city air"
+  slider to hear the roll follow it. Run headless, the players exist but nothing sounds.
+- `--skate` and `--skate_net` were not rerun (the change sets one property before the player
+  joins the tree); the sweep reruns them.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
