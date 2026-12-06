@@ -87,8 +87,8 @@ func _ready() -> void:
 				push_error("Map %s not found: the game's own is used." % arg.get_slice("=", 1))
 		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
 			map = load("res://tools/country.gd").made_map(map)
-		elif arg == "--ways" or arg == "--waytraffic":      # ...and so do the ways tool (tools/ways.gd) and the tool for traffic on ways
-			map = load("res://tools/ways.gd").made_map(map)
+		elif arg == "--waytraffic" or (arg == "--ways" and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map="))):
+			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways
 
 	print("MAP %s" % map_id)
 	world = _child("World")

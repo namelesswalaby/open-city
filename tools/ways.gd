@@ -12,6 +12,15 @@ extends Node
 ## to the whole road, that the one crossing without a meeting is found, and that the map
 ## draws them. Last it reads the ways of every installed map that has any, and says what
 ## it finds in them. It ends with WAYS: PASS or WAYS: FAIL.
+##
+## On another map:   -- --host --ways --map=base:region
+## Three verdicts are about the made map's own roads and are skipped, with a line saying
+## why (the route, on_road, on the deck). The other nine are asked of whatever ways the map
+## has: read without a fault, every place where the map gave it, one-way stretches kept
+## to, the land under every stretch level across, the pieces adding up, every crossing
+## without a meeting at least 5 m apart in height (a bridge), every deck solid along its
+## length and the ground under the strip near the start where the form says, the map
+## drawing every stretch, and every installed map read.
 
 const Ways := preload("res://core/ways.gd")
 
@@ -23,6 +32,9 @@ const DIAG := Vector2(0.70710678, 0.70710678)
 const CORNER := Vector2(250.0, 250.0)      # the town's south-east corner, a corner of the squares: [3, 3]
 const BRIDGE_UP := 9.0       # the avenue's deck is this far above the land where it crosses the ring
 const VERDICTS := 12
+const OWN_NAME := "Ways (the ways tool's own map)"
+const ANY_VERDICTS := 9      # on a map not its own (see _any_map)
+const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
 
 
 var main: Node
@@ -37,7 +49,7 @@ static func made_map(base: Dictionary) -> Dictionary:
 	var m: Dictionary = base.duplicate(true)
 	for key in ["roads", "main_roads", "waters", "cells", "traffic_lights"]:
 		m.erase(key)
-	m["name"] = "Ways (the ways tool's own map)"
+	m["name"] = OWN_NAME
 	m["extent"] = [-REACH, -REACH, REACH - 1, REACH - 1]
 	m["country"] = {"name": "Open country", "rough": 2.5, "ground_color": "#6f7d45", "verge_color": "#66783f", "scatter": []}
 	m["grid"] = {"origin": [-3, -3], "rows": TOWN}
@@ -139,6 +151,9 @@ func run(m: Node) -> void:
 	await get_tree().create_timer(2.0).timeout
 	await _settled(40.0)
 	var ways: RefCounted = city.ways
+	if str(main.map.get("name", "")) != OWN_NAME:
+		await _any_map(ways)
+		return
 	var by_name: Dictionary = {}
 	for w: Dictionary in ways.list:
 		by_name[w["name"]] = w
@@ -362,9 +377,15 @@ func run(m: Node) -> void:
 	_verdict("the map", is_road and is_not and lane_drawn and int(view.stats.get("ways", 0)) == ways.seg.size(),
 		"%d stretches of ways drawn (%d read); the avenue is the main roads' colour on its line and not 60 m to the side; the country road is the streets' colour" % [int(view.stats.get("ways", 0)) if view != null else -1, ways.seg.size()])
 
-	# 12. Every installed map that has ways: read, and what is found said. (Faults in a
-	#     map's own ways are that map's, and are reported here, not failed here: the
-	#     verdict is that reading them is quick and the same twice.)
+	# 12. Every installed map that has ways: read, and what is found said.
+	_installed_maps()
+	_finish(VERDICTS)
+
+
+## Faults in a map's own ways are that map's, and are reported here, not failed here: the
+## verdict is that reading them is quick and the same twice.
+func _installed_maps() -> void:
+	var began := 0
 	var read_all := true
 	var read_any := 0
 	for id: String in Mods.maps:
@@ -402,10 +423,242 @@ func run(m: Node) -> void:
 		again_stub.free()
 	_verdict("installed maps", read_all, "%d installed map(s) with ways read, each twice with the same junctions (their numbers are in the lines above)" % read_any)
 
-	if said != VERDICTS:
-		failed.append("%d verdicts given, %d expected" % [said, VERDICTS])
+
+func _finish(expected: int) -> void:
+	if said != expected:
+		failed.append("%d verdicts given, %d expected" % [said, expected])
 	print("WAYS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()
+
+
+func _skip(name: String, why: String) -> void:
+	print("WAYS %s: skipped. %s" % [name, why])
+
+
+## The verdicts that hold for any map's ways (the tool run with --map=).
+func _any_map(ways: RefCounted) -> void:
+	var defs: Array = main.map.get("ways", []) if main.map.get("ways") is Array else []
+	print("WAYS on %s (%s): not the tool's own map, so the verdicts about its made roads are skipped" % [main.map_id, main.map.get("name", "")])
+	var rep: Dictionary = ways.report()
+
+	# 1. Read: the map has ways, and reading them found no fault. (Stretches shorter,
+	#    longer or more sharply bent than the form asks are said, not failed.)
+	_verdict("read", ways.list.size() > 0 and ways.faults.is_empty(),
+		"%d ways (%d in the file), %d stretches, %d junctions made and %d on a corner of the squares; %d where three roads or more meet; %d stretches are decks; %d too short, %d too long, %d bends too sharp (said, not failed); %d faults%s" % [
+			ways.list.size(), defs.size(), int(rep["stretches"]), int(rep["made"]), int(rep["corners"]), int(rep["meetings"]), int(rep["decks"]), int(rep["short"]), int(rep["long"]), int(rep["sharp"]), ways.faults.size(),
+			(": " + "; ".join(ways.faults.slice(0, 8))) if not ways.faults.is_empty() else ""])
+
+	# 2. Places: every place of every run is a junction where the map put it, at the height
+	#    the map gave or at the land's.
+	var by_name: Dictionary = {}
+	for w: Dictionary in ways.list:
+		by_name[w["name"]] = w
+	var places := 0
+	var worst_place := 0.0
+	var worst_height := 0.0
+	var worst_where := ""
+	var unmatched := 0
+	for n in defs.size():
+		var d = defs[n]
+		if not d is Dictionary or not d.get("run") is Array:
+			continue
+		var w = by_name.get(str(d.get("name", "way %d" % n)))
+		if w == null or w["keys"].size() < d["run"].size():
+			unmatched += 1
+			continue
+		for i in d["run"].size():
+			var p = d["run"][i]
+			if not p is Array or p.size() < 2:
+				continue
+			var key: Vector2i = w["keys"][i]
+			var at: Vector3 = city.corner_pos(key)
+			var off := Vector2(at.x, at.z).distance_to(Vector2(float(p[0]), float(p[1])))
+			var high := 0.0
+			off = maxf(0.0, off - Ways.JOIN)     # (a place within Ways.JOIN of a corner of the squares or of another run's place is that junction)
+			if key.y == Ways.ROW:        # (a corner of the squares is at the squares' own height)
+				high = absf(at.y - (float(ways.given[key]) if ways.given.has(key) else city.base_height(at.x, at.z)))
+			places += 1
+			if off > worst_place or high > worst_height:
+				worst_where = "%s place %d" % [w["name"], i]
+			worst_place = maxf(worst_place, off)
+			worst_height = maxf(worst_height, high)
+	_verdict("places", places > 0 and unmatched == 0 and worst_place < 0.011 and worst_height < 0.001,
+		"%d places: at most %.3f m further than %.0f m (where places are one junction) from where the map put them, and %.3f m off the height given or the land's (worst: %s); %d runs not matched to a way" % [
+			places, worst_place, Ways.JOIN, worst_height, worst_where if worst_where != "" else "none", unmatched])
+
+	# 3. One way: every one-way stretch can be driven forwards and not back.
+	var one_way_stretches := 0
+	var wrong: Array = []
+	for w: Dictionary in ways.list:
+		if not w["one_way"]:
+			continue
+		for id in w["segs"]:
+			var a: Vector2i = ways.seg_keys[id][0]
+			var b: Vector2i = ways.seg_keys[id][1]
+			one_way_stretches += 1
+			if not city.roads[a].has(b) or city.roads[b].has(a) or not city.arms(b).has(a):
+				wrong.append("%s from place %d" % [w["name"], ways.seg_at[id]])
+	_verdict("one way", wrong.is_empty(),
+		"%d one-way stretches, %d of them wrong%s" % [one_way_stretches, wrong.size(), (": " + ", ".join(wrong.slice(0, 8))) if not wrong.is_empty() else ""])
+
+	# 4. The land under every stretch on the land: level across, a straight slope along
+	#    (where another way shapes the same ground, the lesser road is bent to the greater).
+	var samples := 0
+	var beside_another := 0
+	var worst_beside := 0.0
+	var worst_across := 0.0
+	var worst_along := 0.0
+	var land_where := ""
+	for id in ways.seg.size():
+		if ways.seg[id][7] > 0.5:
+			continue
+		var w: Dictionary = ways.list[ways.seg_way[id]]
+		var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
+		var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
+		var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized() * (float(w["width"]) * 0.5 + Ways.VERGE)
+		for n in range(2, 9):
+			var p := a.lerp(b, n / 10.0)
+			var mid: float = city.height(p.x, p.z)
+			var across := maxf(absf(city.height(p.x - side.x, p.z - side.z) - mid), absf(city.height(p.x + side.x, p.z + side.z) - mid))
+			if _beside_another(ways, id, Vector2(p.x, p.z)):
+				beside_another += 1
+				worst_beside = maxf(worst_beside, maxf(across, absf(mid - p.y)))
+				continue
+			samples += 1
+			if across > worst_across or absf(mid - p.y) > worst_along:
+				land_where = "%s at %s" % [w["name"], p.round()]
+			worst_across = maxf(worst_across, across)
+			worst_along = maxf(worst_along, absf(mid - p.y))
+	_verdict("the land under it", samples > 0 and worst_across < 0.03 and worst_along < 0.03,
+		"%d places along the stretches on the land: the road's edges at most %.3f m off its middle, and its middle at most %.3f m off the straight slope (worst: %s). %d more places are beside another way: at most %.2f m off there (said, not failed)" % [
+			samples, worst_across, worst_along, land_where, beside_another, worst_beside])
+
+	# 5. The pieces handed to whatever draws roads add up to the whole of every way.
+	var piece_length: Dictionary = {}
+	var pieces := 0
+	var gap := 0.0
+	var astray := 0
+	for k: Vector2i in ways.in_cell:
+		for p: Dictionary in city.way_strips(k):
+			pieces += 1
+			piece_length[p["name"]] = float(piece_length.get(p["name"], 0.0)) + Vector2(p["line"][0].x - p["line"][1].x, p["line"][0].z - p["line"][1].z).length()
+			if city.cell_of((p["line"][0] + p["line"][1]) * 0.5) != k:
+				astray += 1
+			for n in 2:
+				gap = maxf(gap, absf(p["across"][n].length() - 1.0))
+	var short_of: Array = []
+	for w: Dictionary in ways.list:
+		var real := 0.0
+		for id in w["segs"]:
+			real += ways.length(ways.seg_keys[id][0], ways.seg_keys[id][1])
+		if absf(real - float(piece_length.get(w["name"], 0.0))) > 0.05:
+			short_of.append("%s %.1f m, pieces %.1f m" % [w["name"], real, float(piece_length.get(w["name"], 0.0))])
+	_verdict("the pieces", pieces > 0 and short_of.is_empty() and astray == 0 and gap < 0.02,
+		"%d pieces in %d squares; %d ways whose pieces do not add up to their length%s; %d pieces outside their square; across-vectors at most %.4f off a length of 1" % [
+			pieces, ways.in_cell.size(), short_of.size(), (" (" + "; ".join(short_of.slice(0, 6)) + ")") if not short_of.is_empty() else "", astray, gap])
+
+	# 6. Crossings: where two roads cross and do not meet, one is a bridge.
+	var crossings: Array = ways.crossings()
+	var close: Array = crossings.filter(func(c): return float(c["gap"]) < CLEAR)
+	_verdict("crossings", close.is_empty(),
+		"%d crossings without a meeting, %d of them less than %.0f m apart in height%s" % [crossings.size(), close.size(), CLEAR,
+			(": " + ", ".join(close.slice(0, 8).map(func(c): return "%s at %s, %.1f m" % [c["ways"], c["at"].round(), float(c["gap"])]))) if not close.is_empty() else ""])
+
+	# 7. Built: every deck solid along its length and across its width (rays down onto it),
+	#    and the ground under the strip where the form says, near the start.
+	var deck_ids: Array = []
+	for id in ways.seg.size():
+		if ways.seg[id][7] > 0.5:
+			deck_ids.append(id)
+			var m: Vector3 = (city.corner_pos(ways.seg_keys[id][0]) + city.corner_pos(ways.seg_keys[id][1])) * 0.5
+			city.extra_anchors.append(Vector3(m.x, 0.0, m.z))
+	city.refresh(false, false)
+	await _settled(180.0)
+	var deck_rays := 0
+	var deck_missed: Array = []
+	var deck_off := 0.0
+	for id in deck_ids:
+		var w: Dictionary = ways.list[ways.seg_way[id]]
+		var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
+		var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
+		var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized()
+		var half: float = float(w["width"]) * 0.5
+		var steps := maxi(2, int(a.distance_to(b) / 3.0))
+		var missed := 0
+		for n in range(1, steps):
+			var c := a.lerp(b, float(n) / steps)
+			for off: float in [-half, 0.0, half]:
+				var p := c + side * off
+				var hit := _ray_named(p.x, p.z, c.y + 3.0, c.y - 3.0, "WayDecks")
+				deck_rays += 1
+				if hit.is_empty():
+					missed += 1
+				else:
+					deck_off = maxf(deck_off, absf(hit["position"].y - c.y))
+		if missed > 0:
+			deck_missed.append("%s from place %d: %d" % [w["name"], ways.seg_at[id], missed])
+	var ground_rays := 0
+	var ground_missed := 0
+	var ground_off := 0.0
+	var ground_where := ""
+	var stretches_looked := 0
+	var missed_by: Dictionary = {}
+	var edge_slips := 0
+	var missed_where := ""
+	for id in ways.seg.size():
+		if ways.seg[id][7] > 0.5:
+			continue
+		var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
+		var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
+		var cell = city._have(city.cell_of((a + b) * 0.5))
+		if cell == null or cell["root"] == null:
+			continue                 # (only what is built near the start and the decks)
+		stretches_looked += 1
+		var w: Dictionary = ways.list[ways.seg_way[id]]
+		var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized() * (float(w["width"]) * 0.5)
+		for n in range(2, 9):
+			var c := a.lerp(b, n / 10.0)
+			if _beside_another(ways, id, Vector2(c.x, c.z)):
+				continue
+			for s: float in [-1.0, 0.0, 1.0]:
+				var p := c + side * s
+				var here = city._have(city.cell_of(p))
+				if here == null or here["root"] == null:
+					continue             # (the square this point is in is not built)
+				var hit := _ray_named(p.x, p.z, c.y + 30.0, c.y - 30.0, "Ground")
+				ground_rays += 1
+				if hit.is_empty():
+					hit = _ray_named(p.x + 0.013, p.z + 0.017, c.y + 30.0, c.y - 30.0, "Ground")
+					if not hit.is_empty():
+						edge_slips += 1     # (a ray straight down exactly on an edge of the ground's triangles can slip through: not a hole)
+				if hit.is_empty():
+					ground_missed += 1
+					var what := _ray_from(p.x, p.z, c.y + 30.0, c.y - 30.0)
+					var by := "nothing" if what.is_empty() else str(what["collider"].name)
+					missed_by[by] = int(missed_by.get(by, 0)) + 1
+					if missed_where == "":
+						missed_where = "%s at %s, square %s (live %s, has a Ground %s, height() %.2f)" % [w["name"], p.round(), city.cell_of(p), here["live"], here["root"].find_child("Ground", true, false) != null, city.height(p.x, p.z)]
+				elif absf(hit["position"].y - c.y) > ground_off:
+					ground_off = absf(hit["position"].y - c.y)
+					ground_where = "%s at %s: %.2f against %.2f" % [w["name"], p.round(), hit["position"].y, c.y]
+	city.extra_anchors.clear()
+	_verdict("built", deck_missed.is_empty() and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
+		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, at most %.3f m from their height; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
+			deck_ids.size(), deck_rays, deck_missed.size(), (" (" + ", ".join(deck_missed.slice(0, 6)) + ")") if not deck_missed.is_empty() else "", deck_off,
+			stretches_looked, ground_rays, edge_slips, ground_missed, (" (first at %s; what they met first: %s)" % [missed_where, missed_by]) if ground_missed > 0 else "", ground_off, ground_where if ground_where != "" else "none", Ways.LIFT])
+
+	# 8. The map draws every stretch.
+	var view = main.get("map_view")
+	_verdict("the map", view != null and int(view.stats.get("ways", 0)) == ways.seg.size(),
+		"%d stretches of ways drawn on the map (%d read)" % [int(view.stats.get("ways", 0)) if view != null else -1, ways.seg.size()])
+
+	_skip("the route", "It drives from the made town to the end of the made country road; on another map there is no pair of places it knows to be joined.")
+	_skip("on_road", "It stands 30 m beside the made avenue, 250 m along it, and expects that avenue back.")
+	_skip("on the deck", "It puts a crate and the player on the made avenue's bridge over the made ring; the decks of this map are checked by rays in \"built\".")
+
+	# 9. Every installed map that has ways.
+	_installed_maps()
+	_finish(ANY_VERDICTS)
 
 
 ## Enough of a city for core/ways.gd to read a map's ways without building the map:
@@ -471,6 +724,21 @@ func _settled(most: float) -> void:
 
 func _ray_from(x: float, z: float, top: float, bottom: float) -> Dictionary:
 	return city.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, top, z), Vector3(x, bottom, z)))
+
+
+## A ray straight down that passes through whatever is not called `name` (a tree, a car)
+## and returns where it meets the first thing that is, or {}.
+func _ray_named(x: float, z: float, top: float, bottom: float, name: String) -> Dictionary:
+	var space: PhysicsDirectSpaceState3D = city.get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(Vector3(x, top, z), Vector3(x, bottom, z))
+	var skip: Array[RID] = []
+	for n in 8:
+		query.exclude = skip
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty() or str(hit["collider"].name) == name:
+			return hit
+		skip.append(hit["rid"])
+	return {}
 
 
 # Does a stretch of another way run close enough to this place (on stretch `id`) to shape the same ground?

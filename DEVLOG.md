@@ -10808,6 +10808,68 @@ push, so its next queue session is the test.
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Iteration 120 (2026-12-06 06:06): the `--ways` tool on a map not its own
+
+Queue item 4 (Vera, 03:03: `--host --ways --map=base:region` stopped on `SCRIPT ERROR:
+Invalid access to property or key 'avenue'` at `tools/ways.gd:150`; Windows 14 and 16 count
+on running the tool against `region.json`). Done by Mac 2, beside the first slot's `--arrive`.
+
+**What changed.**
+
+- `tools/ways.gd`: on its own made map the tool is as it was (12 verdicts). On any other map
+  (`-- --host --ways --map=<id>`) it says so in one line and asks nine verdicts of whatever
+  ways the map has: **read** (the map has ways, no fault in them; stretches too short, too
+  long or too sharply bent are said, not failed), **places** (every run's place is a
+  junction within 1 m of where the map put it, at the height given or the land's), **one
+  way** (every one-way stretch driven forwards and not back), **the land under it** (level
+  across and a straight slope along, at 7 places in every stretch on the land), **the
+  pieces** (the strips handed to whatever draws roads add up to every way, each in its own
+  square), **crossings** (every crossing without a meeting at least 5 m apart in height),
+  **built** (rays down along and across every deck after building the squares round all of
+  them, and onto the ground under every stretch on the land that is built), **the map**
+  (every stretch drawn) and **installed maps**. Three are skipped, each with a line saying
+  why: **the route**, **on_road** and **on the deck** (they drive, stand or put a crate on the
+  made map's own roads). It ends `WAYS: PASS (9 verdicts)` or `FAIL`.
+- A ray down onto the ground that meets nothing is tried once more 2 cm aside: on
+  `region.json` three rays on round coordinates slipped through an edge of the ground's
+  triangles (the square had its `Ground`; 2 cm aside they met it). Those are counted and
+  said, not failed. Rays also pass through anything not named `Ground` or `WayDecks` (a tree,
+  a car) to reach it.
+- `core/main.gd`: `--ways` makes its own map only when no `--map=` is given, so
+  `--map=base:region --ways` and `--ways --map=base:region` are the same run (before, the
+  first order put the tool's made roads on region's legend). `--waytraffic` is unchanged.
+
+**Verified** (this Mac, headless, each run under a time limit, on ports 24612 and 24613):
+
+- Load check: 352 `DUMP`, no `ERROR`, exit 0.
+- `--ways` on its own map: `WAYS: PASS (12 verdicts)`, the same 12 as before, no error.
+- `--ways --map=base:region`: **no script error**; 9 verdicts, 3 skipped with their lines;
+  125 ways, 4,898 stretches, 0 faults; 5,021 places all where given; 402 one-way stretches
+  right; 30,004 places on the land at most 0.009 m off level and 0.006 m off the slope; 6,134
+  pieces adding up; 305 decks, 10,170 rays, none missed, at most 0.007 m off; 455 stretches
+  on the land built, 6,912 rays onto the ground, 0 missed, at most 0.016 m off; 4,898 drawn.
+  **It ends `WAYS: FAIL: crossings`**, on a real finding (below).
+- **A fault put into a copy of region** (`region_fault.json`, a place 0.36 m from the one
+  before it on `circle`, made in my checkout and deleted after): `read: FAILED ... 1 faults:
+  circle: places 3 and 4 are within a metre of each other`, `WAYS: FAIL: read; crossings`.
+- The missed-ray verdict was seen failing before the 2 cm retry (3 misses, all "Seabed"),
+  which is how the edge slips were found.
+
+**Found, for the PC's map:** `east_west` (motorway) crosses `col_-3_1` (country road) at
+(-4850, 19, 407) only **4.9 m** apart in height, under the 5 m the tool asks for a bridge
+(with the deck 0.6 m thick, about 4.3 m clear under it). Asked under "Back to Claude".
+The stub the "installed maps" verdict reads with (no rolling of the ground) puts the same
+crossing at 5 m or more; the built city's heights are what a driver meets.
+
+**Not verified:** a window run (nothing here draws anything new); `--map=base:region --ways`
+in that order (it is the same code path as the other order, by the `--map=` test in
+`main.gd`); the tool on `base:city` (it has no ways: "read" would fail, rightly); the
+"one way" and "places" verdicts seen failing on a broken map (a one-way stretch the wrong
+way cannot be written in a map file: `core/ways.gd` makes the stretches); the deck rays seen
+failing on a map with a gap in a deck.
+
+**Backlog**: the queues in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

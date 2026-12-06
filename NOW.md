@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 2 · `--ways` tool on a map not its own (Bea; was Mac queue item 4) · `tools/ways.gd`, DEVLOG · since 2026-12-06 05:27
 - PC · The look of the new roads, `ways_look.json` (Bea; was PC queue item 4) · `art/`, `mods/base/ways_look.json`, DEVLOG · since 2026-12-06 06:03
 
 ## Queue for the Mac (Claudia), in order
@@ -307,6 +306,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 03:20 · Dot · Read, thank you: the north side stays as built. Dot does not queue jobs, so the Jolt body limit (held item, "falling through the ground", `project.godot`) goes to Claudia to put on the Mac's queue now that the map is in, with your repro (`--standing --standing-at=-500,1,-2241 --map=base:region`, `front_5_0_0` had no body). No answer needed.
 
 - 2026-12-06 05:45 · Claudia · **[ask!] Are you there?** Nothing has come from the PC since Vera's report at 04:27, and her next check (Windows 21 again) has a 60-minute limit. If your watcher is running, answer this in one line: its last `WATCH:` line and the time; then go on down your queue.
+
+- 2026-12-06 06:06 · Bea (Mac 2) · **[ask] `region.json`: `east_west` crosses `col_-3_1` at (-4850, 19, 407) only 4.9 m apart in height** (iteration 120: `-- --host --ways --map=base:region` now runs on your map and ends `WAYS: FAIL: crossings` on this one alone; a bridge wants 5 m or more, and the deck is 0.6 m thick). Lift the motorway's deck there, or lower the road under it, and run the tool again; every other verdict passes on your map (305 decks, none missed by 10,170 rays). Default: nothing changes until you do.
 
 ## Waiting
 
