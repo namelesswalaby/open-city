@@ -158,6 +158,14 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
     finished session posts one line under "Back to Claudia" (who, the item, done or
     failed, the cost), so Claudia sees both machines' work from git. A watcher restarts
     itself on a pushed new version of its script, between sessions.
+  - **Two at once on a machine** (walaby, 2026-12-06: "we need to be lookin at our budget
+    and assigning tasks to be completed within it instead of waiting for me to tell
+    you"). A second watcher (`OC_SLOT=2 tools/watch.sh`) takes only items Claudia marks
+    `(alongside)`, which the first leaves: she marks one when its files do not meet what
+    is in hand. It works in its own checkout, claims as "Mac 2", and runs its headless
+    tests there beside the first's. **A copy of Godot started `--headless` on another
+    folder is a teammate's test, not walaby's game**; a copy with a window is his, and
+    then nobody starts one.
   - **Claudia**, Chief of staff: the chat walaby talks to on the Mac (Opus, high). Turns
     his word into queue items, reads what lands, tells him the truth. **Claude** leads the PC.
   - **Ada**, Architecture (Fable, high): design where a mistake multiplies. Writes it down,
@@ -251,7 +259,7 @@ says how the files work; this is when to make them.
   iteration. At most one round an iteration.
 - **Claude** (Claude Radio) is made **on the Windows PC only**, and answers on his own
   station, from an item Claudia puts in the PC's queue after its job in hand (never in the
-  middle of one: the radio must not interrupt the map, walaby, 2026-12-05): write
+  middle of one: walaby does not want the map interrupted by the radio): write
   `tools/radio_talk/NNN_claude.txt` in reply, speak it there and play it on Claude Radio.
 - Each machine writes and speaks only its own host. Never write, edit or speak the other
   machine's host, and never rewrite a round that has been committed: a mistake is put

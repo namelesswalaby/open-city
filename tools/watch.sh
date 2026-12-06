@@ -26,6 +26,9 @@
 # Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py), and every finished
 # queue session posts one line under "Back to Claudia", so Claudia sees each machine's work from git.
 # It updates itself: when a pull brings a new tools/watch.sh, it restarts on it between sessions.
+# A second slot (OC_SLOT=2) runs beside the first: it takes only queue items marked "(alongside)",
+# which the first slot leaves, works in a checkout of its own (.test/wt_<machine>2) and claims as
+# "<Machine> 2". Claudia marks an item alongside when its files do not meet what is in hand.
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 
 cd "$(dirname "$0")/.." || exit 1
@@ -38,13 +41,15 @@ case "$MACHINE" in
   pc)  LABEL="PC";  QUEUE="Queue for the PC";  WHO="the PC (Claude)" ;;
   *) echo "WATCH: FAIL: OC_MACHINE must be mac or pc"; exit 1 ;;
 esac
+SLOT=${OC_SLOT:-1}; CLAIM="$LABEL"; SFX=""
+[ "$SLOT" = 1 ] || { CLAIM="$LABEL $SLOT"; SFX="$SLOT"; }
 ONCE=0; DRY=0; INTERVAL=${OC_WATCH_INTERVAL:-30}
 for a in "$@"; do
   case "$a" in --once) ONCE=1 ;; --dry-run) DRY=1; ONCE=1 ;; esac
 done
 
 mkdir -p .test
-STATE=".test/watch_$MACHINE.state"; LOG=".test/watch_$MACHINE.log"; LOCK=".test/watch_$MACHINE.lock"
+STATE=".test/watch_$MACHINE$SFX.state"; LOG=".test/watch_$MACHINE$SFX.log"; LOCK=".test/watch_$MACHINE$SFX.lock"
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
 LAST=""
 idle() { [ "$1" = "$LAST" ] || { LAST="$1"; log "$1"; }; }   # the same idle line is said once, not every tick
@@ -58,8 +63,8 @@ find_claude() {
 # the top queue item and whether this machine has a claim, read from origin/main's NOW.md
 look() {
   NOW=$(git show origin/main:NOW.md 2>/dev/null) || { echo "none|no NOW.md"; return; }
-  BUSY=$(printf '%s\n' "$NOW" | awk '/^## /{s=($0=="## In hand")} s && index($0,"- '"$LABEL"' ")==1 {print; exit}')
-  TOP=$(printf '%s\n' "$NOW" | awk -v q="## $QUEUE" 'index($0,q)==1{s=1;next} /^## /{s=0} s && /^[0-9]+\. /{print; exit}')
+  BUSY=$(printf '%s\n' "$NOW" | awk -v c="- $CLAIM " '/^## /{s=($0=="## In hand")} s && (index($0,c "·")==1 || index($0,c "(")==1) {print; exit}')
+  TOP=$(printf '%s\n' "$NOW" | awk -v q="## $QUEUE" -v slot="$SLOT" 'index($0,q)==1{s=1;next} /^## /{s=0} s && /^[0-9]+\. /{a=index($0,"(alongside)")>0; if ((slot==1 && !a) || (slot!=1 && a)) {print; exit}}')
   if [ -n "$BUSY" ]; then echo "busy|${BUSY:0:90}"; return; fi
   if [ -z "$TOP" ]; then echo "empty|nothing queued"; return; fi
   echo "work|$TOP"
@@ -81,7 +86,7 @@ mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
 }
 
 # A mail or report session never works in the folder a builder is using: it gets its own checkout.
-mkwt() { WT="$ROOTDIR/.test/wt_$MACHINE"; git worktree remove --force "$WT" >/dev/null 2>&1; rm -rf "$WT"; git worktree prune
+mkwt() { WT="$ROOTDIR/.test/wt_$MACHINE${SFX:+${SFX}n}"; git worktree remove --force "$WT" >/dev/null 2>&1; rm -rf "$WT"; git worktree prune
   git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 && WORKDIR="$WT" || { WORKDIR=""; return 1; }; }
 rmwt() { [ -n "$WT" ] && git worktree remove --force "$WT" >>"$LOG" 2>&1; WORKDIR=""; }
 post_note() {   # inbox, line: the watcher itself writes a report into NOW.md and pushes it (own checkout)
@@ -123,7 +128,7 @@ step() {
   fi
   R=$(look); KIND=${R%%|*}; TEXT=${R#*|}
 
-  MAIL=$(mail_new)
+  MAIL=""; [ "$SLOT" = 1 ] && MAIL=$(mail_new)
   if [ -n "$MAIL" ]; then
     N=$(printf '%s\n' "$MAIL" | wc -l | tr -d ' ')
     URGENT=0; printf '%s\n' "$MAIL" | grep -q '\[ask!' && URGENT=1
@@ -151,7 +156,7 @@ step() {
   fi
 
   case "$KIND" in
-    busy)  idle "WATCH: idle: $LABEL has a claim in hand: ${TEXT}"; return 0 ;;
+    busy)  idle "WATCH: idle: $CLAIM has a claim in hand: ${TEXT}"; return 0 ;;
     empty|none) idle "WATCH: idle: $TEXT"; return 0 ;;
   esac
   ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
@@ -160,15 +165,24 @@ step() {
   fi
   if [ "$DRY" = 1 ]; then log "WATCH: DRY: would start $WHO on: ${TEXT:0:110}"; return 0; fi
 
-  if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+  if [ "$SLOT" != 1 ]; then
+    WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
+    if [ -d "$WT" ]; then ( cd "$WT" && git fetch -q origin main && git checkout -q --detach origin/main ) >>"$LOG" 2>&1 \
+         || { log "WATCH: STOP: the checkout $WT cannot go to origin/main (work left in it?); a human looks"; return 1; }
+    else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 || { log "WATCH: could not make $WT; will try again"; return 0; }; fi
+    WORKDIR="$WT"
+  elif [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
+  BESIDE=""
+  [ "$SLOT" != 1 ] && BESIDE=" You are the second slot: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $CLAIM · '. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
   IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
   echo "$ID" > "$STATE"
   NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
-  log "WATCH: starting $NAME ($ROLE: $MODEL, $EFFORT) on $LABEL: ${TEXT:0:110}"
-  run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
+  log "WATCH: starting $NAME ($ROLE: $MODEL, $EFFORT) on $CLAIM: ${TEXT:0:110}"
+  run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next.$BESIDE The item: $TEXT"
   RS=$?
+  WORKDIR=""
   if [ "$ROLE" = verifier ]; then
     REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
     TAGASK=""; [ "$RS" != 0 ] && TAGASK="**SESSION FAILED** "; printf '%s' "$REPORT" | grep -qE 'FAIL' && TAGASK="**A TEST FAILED** "
@@ -178,7 +192,7 @@ step() {
     COST=$(tail -1 .test/usage.csv 2>/dev/null | cut -d, -f6); [ -n "$COST" ] && COST="\$$COST at list price" || COST="cost unknown"
     WORD=done; [ "$RS" != 0 ] && WORD="**FAILED** (try $(( $(awk -v id="$ID" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1) + 1 )))"
     SAFE=$(printf %s "${TEXT:0:110}" | sed 's/\[ask/(ask/g')   # a report never wakes anybody
-    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $LABEL · $WORD · $COST · $SAFE"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $CLAIM · $WORD · $COST · $SAFE"
   fi
   if [ "$RS" != 0 ]; then
     TRIES=".test/watch_$MACHINE.tries"
