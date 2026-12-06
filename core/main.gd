@@ -220,6 +220,8 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--districtlook" or arg == "--bugreport":
 			Net.no_capture = true      # (as for the tools in the line below)
+		elif arg.begins_with("--popin"):
+			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--blood" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
@@ -390,6 +392,10 @@ func _ready() -> void:
 			var trench_tool: Node = load("res://tools/trench.gd").new()
 			add_child(trench_tool)
 			trench_tool.run(self)
+		elif arg == "--popin":           # development tool: traffic popping in and out of sight on the motorway, host and guest (tools/popin.gd; item 64), then quit
+			var popin_tool: Node = load("res://tools/popin.gd").new()
+			add_child(popin_tool)
+			popin_tool.run(self)
 		elif arg == "--waytraffic":      # development tool: traffic on ways, on the ways tool's map (tools/way_traffic.gd), then quit
 			var way_traffic: Node = load("res://tools/way_traffic.gd").new()
 			add_child(way_traffic)

@@ -24895,6 +24895,100 @@ the falls' foot or the open channel" also tests only each thing's middle (its `f
 
 Backlog: unchanged; the queues in `NOW.md` hold the order. The tests above are owed.
 
+## Iteration 212 (2026-12-06 18:51): no more cars popping in and out of sight on the motorway
+
+*Written by Claudia, on the Mac (Mac 5).*
+
+Item 64, from walaby's multiplayer test with friends (2026-12-06 18:35): "cars still pop in and
+out of view on the highway".
+
+**Why, measured** (new tool `--popin`, below, on the old traffic: `--reach-old`). A player carried
+along the east-west motorway at 30 m/s on the road and at 70 m/s 40 m over it, every car noted
+as it came and went. Three causes, largest first:
+
+1. **The distant crowd's stand-in cars** (`core/far_crowd.gd`) are drawn from 150 m out, and one
+   that drives up to a player simply stops being drawn at 150 m ("nothing is handed over", its own
+   comment). On a motorway, with nothing in the way, that is in plain sight: in 32 s at 30 m/s,
+   27 stand-ins vanished in sight at 150 to 156 m, drawn whole; in 24 s of the jet, 53.
+2. **Real traffic was put on the road in sight at 99 to 136 m**, drawn whole at once: the radii
+   were fixed (45 m from any player, 100 m where one is looking, no farther than 140 m) whatever
+   the speed. Car run: 1 of 12 (another run: 3 of 12, at 109 to 119 m); jet: 10 of 34, median
+   123 m. As a guest saw it: 9 of 28 and 15 of 38.
+3. **Real traffic was taken off at 175 m whether seen or not**: one went in sight at 176 m on the
+   car run. (Mostly they go behind the player, so this is the rarest.)
+
+The cars' drawing distance was not a cause: the only drawing limit on a car is its driver
+figure's 140 m (`core/vehicle.gd`). A car is still taken off at once where its square is not
+built (it would fall); how often that happened was not counted separately, but with the fixes
+above no car went in sight drawn whole on any run.
+A guest sees the host's cars as they are (every car is sent to every guest), so the guest's pops
+were the host's, seen from the guest's own place.
+
+### What changed
+
+- `mods/base/traffic/reach.json` (new; read by id, a mod's file of the same id replaces it):
+  the radii as data, and how they grow with speed. At speed every radius grows by `ahead_secs`
+  (4) seconds of the fastest player's speed, up to `most_speed` (70 m/s), as the city's loading
+  reaches further ahead (Iteration 135). At 31 m/s cars are put on 169 to 264 m out (224 where
+  seen) and taken off past 299; at 72 m/s, 325 to 420 (380) and past 455. Standing still they
+  are as before (45, 100, 140, 175).
+- `mods/base/scripts/ambient.gd`: the radii from that file; a car a player can see is not taken
+  away nearer than `gone_seen` (500 m); a car that must go while seen (past that, or the rule
+  turned down) **fades out** over `fade_out` (1.5 s) on every machine before the host frees it.
+  Every traffic car is put on the road **fading in** over `fade_in` (1.5 s). `--reach-old` is the
+  old behaviour.
+- `core/vehicle.gd`: `fade` (0 drawn whole, 1 not drawn), set on every mesh of the car through
+  `GeometryInstance3D.transparency`; `"fade_in"` in a car's spawn data starts it see-through on
+  every machine; `fade_away(secs)`, an RPC from the host, fades it out and the host frees it.
+- `core/far_crowd.gd`: the stand-ins **fade out by dither** over the 70 m outside their inner
+  edge (people over 40 m outside theirs), so at the edge they are not drawn. This is a few lines
+  of a shader, the PC's lane: said here, and the look wants the PC's eye (below).
+- `tools/popin.gd` (`--popin`, host, or a guest driving with `--popin-guest` on the host), its row
+  in `CONTRIBUTING.md`, and a line in `tools/sweep.json` with `--reach-old` as the break that must
+  fail. `core/main.gd`: the switch (a hook, five lines).
+
+### What was verified
+
+- The check fails on the old traffic, on the host (`POPIN: FAIL (5)`: the numbers under "Why")
+  and on a guest (`POPIN_GUEST: FAIL (4)`).
+- With the change, host: `POPIN: PASS`, 10 verdicts. Car run: 33 cars came, 7 of them in sight,
+  every one at fade 1.0 (not drawn) when it came; the nearest in sight 235 m away; 37 went, none
+  in sight drawn whole; 24 stand-ins went through the edge in sight, each drawn 0.1 or less at the
+  last look. Jet: 35 came, 15 in sight, all faded; the nearest in sight 386 m; 44 stand-ins, 0.1
+  or less.
+- As a guest saw it (host parked 11 km off, the guest driving, `--port=24641`): `POPIN_GUEST:
+  PASS`, 10 verdicts; 3 and 15 cars came in sight, every one faded; the nearest 186 m and 379 m;
+  25 and 48 stand-ins at 0.1 or less. The host faded 8 cars out.
+- `--traffic` (the town): `TRAFFIC: PASS`, the nearest car to appear in sight 104 m off (the
+  standing radii are unchanged).
+- The load check, before and after rebasing on Iteration 211: 352 `DUMP` lines, no error. A
+  14-second windowed run on the region map: no shader error, the far crowd drew 120 cars.
+
+### What was not verified
+
+- **How the fades look.** The share drawn is worked out from the shader's own numbers
+  (`far_crowd.car_drawn`), and the cars' `fade` is read, but nobody has watched one fade on a
+  screen: that is the PC's to judge (Direct3D), and walaby's on the motorway.
+- The car's fade uses the see-through pass for 1.5 s: shadows and the retro look over a fading
+  car were not looked at.
+- At rest there is now a band from 140 m to about 220 m where the stand-ins are faint and the
+  real cars do not reach; the town may look a little emptier in the middle distance. Not measured.
+- The "in sight" test is a 65-degree cone from where the player faces, with nothing solid in
+  between. A guest looking back with the camera while driving forward is not modelled.
+- The tool's "taken off in sight" verdict failed only once on the old traffic, since cars mostly
+  go behind; the fade-out path was exercised (8 cars on the guest run) but its own break was not
+  separately shown.
+- The rest of the sweep's list (the sweep reruns it on this build).
+
+### Against the bar
+
+- The bar is the era's best: traffic that is just there, appearing out of sight or far enough to
+  be lost in the haze. On the motorway it now meets that on these runs, host and guest. Short of
+  it: the stand-ins and the real cars are still not handed over (a far car fades out, a different
+  real one fades in), so a sharp eye can see one car become none and another appear.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

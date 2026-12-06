@@ -58,6 +58,7 @@
     {"name": "land", "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2},
     {"name": "farways", "args": ["--host", "--farways", "--map=base:region"], "pass": "^FARWAYS: PASS", "weight": 2, "break": ["--farways-break=mesh"]},
     {"name": "tighten", "args": ["--host", "--tighten", "--map=base:region"], "pass": "^TIGHTEN: PASS", "weight": 2, "lane": "PC"},
+    {"name": "popin", "args": ["--host", "--popin", "--map=base:region"], "pass": "^POPIN: PASS", "weight": 2, "break": ["--reach-old"]},
     {"name": "haze", "args": ["--host", "--haze", "--map=base:region"], "pass": "^HAZE: PASS", "weight": 2, "break": ["--haze-break=flat"]},
     {"name": "kerbs", "args": ["--host", "--kerbs", "--map=base:region"], "pass": "^KERBS: PASS", "weight": 2, "break": ["--kerbs-none"]},
     {"name": "heights", "args": ["--host", "--heights", "--map=base:region"], "pass": "^HEIGHTS: PASS", "weight": 2, "break": ["--heights-fault"]},

@@ -273,10 +273,39 @@ var _excepted: Array = []         # bodies the guest's car is not stopped by whi
 var _except_in := 0
 
 
+## Fading (item 64: traffic popping in and out of view on the motorway). A traffic car is put
+## on the road see-through and comes in over "fade_in" seconds (its spawn data, so every
+## machine fades it alike), and one taken away while a player can see it goes out over the
+## seconds fade_away() is given before the host frees it. 0 is drawn whole, 1 is not drawn.
+var fade := 0.0
+var _fade_rate := 0.0             # change in `fade` each second while fading (minus: coming in)
+
+
+func _fade_step(delta: float) -> void:
+	fade = clampf(fade + _fade_rate * delta, 0.0, 1.0)
+	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		g.transparency = fade
+	if fade <= 0.0 and _fade_rate < 0.0:
+		_fade_rate = 0.0
+	elif fade >= 1.0 and _fade_rate > 0.0:
+		_fade_rate = 0.0
+		if multiplayer.is_server():
+			queue_free()
+
+
+## The host takes this car away by fading it out over `secs`, on every machine, then frees it.
+@rpc("authority", "call_local", "reliable")
+func fade_away(secs: float) -> void:
+	_fade_rate = 1.0 / maxf(0.05, secs)
+
+
 func setup(def: Dictionary, data: Dictionary) -> void:
 	def_id = def["id"]
 	name = def_id.get_slice(":", 1)
 	add_to_group("vehicles")
+	if float(data.get("fade_in", 0.0)) > 0.0:
+		fade = 1.0
+		_fade_rate = -1.0 / float(data["fade_in"])
 	has_radio = bool(def.get("radio", true))
 	if not has_radio:
 		radio = ""
@@ -584,6 +613,8 @@ func _add_lamp(at: Vector3, color: Color) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _fade_rate != 0.0:
+		_fade_step(_delta)
 	if lost != _lost_shown:
 		_show_lost(false)
 	if lights_on != _lights_shown:

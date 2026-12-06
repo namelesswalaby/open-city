@@ -1,0 +1,16 @@
+{
+	"id": "base:reach",
+	"_about": "Where traffic is put on the road and taken off it (mods/base/scripts/ambient.gd). Metres from the nearest player, seconds. A mod's traffic/ file with the same id replaces this one whole.",
+	"near": 45,
+	"seen_near": 100,
+	"far": 140,
+	"gone": 175,
+	"ahead_secs": 4.0,
+	"_ahead_secs": "at speed every radius above grows by this many seconds of the fastest player's speed, as the city's loading reaches further ahead (Iteration 135)",
+	"most_speed": 70,
+	"_most_speed": "metres a second past which the radii grow no more",
+	"gone_seen": 500,
+	"_gone_seen": "a car a player can see is not taken away nearer than this; past it, it fades out",
+	"fade_in": 1.5,
+	"fade_out": 1.5
+}

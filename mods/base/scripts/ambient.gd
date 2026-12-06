@@ -73,6 +73,13 @@ const WRECK_STILL := 1.5        # anything slower than this (m/s) counts as stan
 const WRECK_LEFT := 4.0         # seconds a car that is not a wreck must have stood to be gone round (a player's stopping for a moment is waited behind)
 const WRECK_QUEUE_ZONE := 30.0  # metres from the middle of the junction ahead in which a standing car that is not a wreck is queued behind, as at its line
 var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wreck-blind: the old way, a look along the nose only: tools/wreck.gd must fail)
+# Where cars are put on and taken off (item 64): mods/base/traffic/reach.json, the constants
+# above when no mod has one. --reach-old: as before item 64, fixed radii, no fading, a car in
+# plain view taken away at CAR_GONE (tools/popin.gd must FAIL).
+var reach_old := OS.get_cmdline_user_args().has("--reach-old")
+var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0}
+var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
+var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
 
 var walkers: Array = []         # [{node, from, age}]
 var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
@@ -96,6 +103,29 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 
 func _ready() -> void:
 	Hooks.on("driver_put_out", _took_to_the_street)
+	if not reach_old:
+		var file: Dictionary = Mods.data_by_id("traffic").get("base:reach", {})
+		for key in reach:
+			reach[key] = float(file.get(key, reach[key]))
+
+
+## A radius of reach.json at the speed the fastest player is going.
+func _r(key: String) -> float:
+	return float(reach[key]) + float(reach["ahead_secs"]) * minf(anchor_speed, float(reach["most_speed"]))
+
+
+## Takes a traffic car off the road: at once when no player can see it, or faded out on
+## every machine when one can (the host frees it when the fade is done).
+func _retire(main: Node, c: Dictionary) -> void:
+	var node: Node = c["node"]
+	cars.erase(c)
+	if reach_old or float(reach["fade_out"]) <= 0.0 or _in_view(main, node.global_position) == INF or not node.has_method("fade_away"):
+		node.queue_free()
+		return
+	node.autopilot = false
+	node.in_throttle = 0.0
+	node.fade_away.rpc(float(reach["fade_out"]))
+	stats["faded_out"] = int(stats.get("faded_out", 0)) + 1
 
 
 ## A driver put out of their car (core/vehicle.gd) is somebody on foot from then on: once
@@ -208,15 +238,30 @@ func _keep_population(main: Node) -> void:
 				break
 
 	# --- cars ---
+	# How fast the fastest player is going: at speed cars are put on and kept further out
+	# (the loader reaches further ahead the same way, Iteration 135).
+	var fastest := 0.0
+	for p in main.players.get_children():
+		if _was_at.has(p):
+			fastest = maxf(fastest, (p.global_position - _was_at[p]).length() / 0.5)
+		_was_at[p] = p.global_position
+	for p in _was_at.keys():
+		if not is_instance_valid(p):
+			_was_at.erase(p)
+	anchor_speed = fastest if fastest < 400.0 else anchor_speed      # (a teleport is not a speed)
+	var gone := _r("gone")
 	cars = cars.filter(func(c): return is_instance_valid(c["node"]))
 	for c in cars.duplicate():
-		if _nearest(c["node"].global_position, anchors) > CAR_GONE or not city.is_loaded(city.cell_of(c["node"].global_position)):
-			c["node"].queue_free()
+		var d_car := _nearest(c["node"].global_position, anchors)
+		if not city.is_loaded(city.cell_of(c["node"].global_position)):
+			c["node"].queue_free()      # (no ground under it: it would fall)
 			cars.erase(c)
+		elif d_car > maxf(gone, float(reach["gone_seen"])) or (d_car > gone and (reach_old or _in_view(main, c["node"].global_position) == INF)):
+			_retire(main, c)            # (past `gone` and nobody can see it; or past gone_seen, faded)
 	var want_cars := int(Rules.get_value("base:traffic", 0))
 	while cars.size() > want_cars:
-		cars.pop_back()["node"].queue_free()
-	var segments: Array = city.road_segments_near(anchors, CAR_FAR + city.cell_size * 0.5)
+		_retire(main, cars.back())
+	var segments: Array = city.road_segments_near(anchors, _r("far") + city.cell_size * 0.5)
 	var car_kinds := _ids("vehicle")
 	var room := 0.0                # metres of road nearby (a street of the squares is a square long; a stretch of a way is as long as it is)
 	for s: Array in segments:
@@ -239,10 +284,10 @@ func _keep_population(main: Node) -> void:
 			var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(a) + flat * randf_range(0.2, 0.8) + _right(flat.normalized()) * _lane_off(city, a, b, lane)
 			var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.5, spot.z)      # (on a bridge, on its deck: the land is far below)
 			var d := _nearest(at, anchors)
-			if d < CAR_NEAR or d > CAR_FAR or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
+			if d < _r("near") or d > _r("far") or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
 				continue
 			var watched := _in_view(main, at)
-			if watched < CAR_SEEN_NEAR:
+			if watched < _r("seen_near"):
 				stats["cars_not_shown"] = int(stats.get("cars_not_shown", 0)) + 1      # (a place in plain view: try another)
 				continue
 			if watched < INF:
@@ -254,7 +299,7 @@ func _keep_population(main: Node) -> void:
 			# A vehicle's front is +Z, so look "backwards" along the road.
 			var xform := Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at)
 			var colour := "#" + Color.from_hsv(randf(), randf_range(0.2, 0.7), randf_range(0.4, 0.9)).to_html(false)
-			var node: Node = main.spawn_entity({"id": _pick_kind(car_kinds), "xform": xform, "color": colour, "transient": true})
+			var node: Node = main.spawn_entity({"id": _pick_kind(car_kinds), "xform": xform, "color": colour, "transient": true, "fade_in": float(reach["fade_in"])})
 			if node:
 				var seen: Dictionary = stats.get("car_kinds", {})      # how many of each kind have been sent out
 				seen[node.def_id] = int(seen.get(node.def_id, 0)) + 1

@@ -36,14 +36,25 @@ const NEAR_PAVEMENT := 1200.0    # metres of pavement the real people are spread
 const NEAR_SEGMENTS := 22.0      # stretches of road the real traffic is spread over
 const REFRESH := 0.5             # seconds between looking again at which blocks and roads are in range
 const PLACE_EVERY := 0.1         # seconds between working out where everybody is (the picture carries them on in between)
+# Item 64: a far car that drove up to a player vanished at CAR_FROM drawn whole, in plain view
+# on a motorway. Now it fades out over this many metres outside CAR_FROM (a person outside
+# WALK_FROM), so by the edge it is not drawn. --reach-old: no fade (tools/popin.gd must FAIL).
+const CAR_FADE := 70.0
+const WALK_FADE := 40.0
+var near_fades := not OS.get_cmdline_user_args().has("--reach-old")
 
 const SHADER := """
 shader_type spatial;
 global uniform float oc_night;
 uniform float since = 0.0;       // seconds since everybody was last put in place
+uniform float near_from = 0.0;   // nearer the camera than this, not drawn at all (the real ones' ground: CAR_FROM, WALK_FROM)...
+uniform float near_band = 0.0;   // ...and drawn whole only this much further out: in between, faded in by dither (item 64)
 varying vec3 paint;
 varying float lamp;
+varying float near_a;
 void vertex() {
+	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	near_a = near_band > 0.0 ? clamp((distance(origin.xz, CAMERA_POSITION_WORLD.xz) - near_from) / near_band, 0.0, 1.0) : 1.0;
 	// A corner's own colour (alpha 1), or the one this person or car was given (alpha 0).
 	paint = mix(INSTANCE_CUSTOM.rgb, COLOR.rgb, COLOR.a);
 	lamp = UV.x;
@@ -53,6 +64,9 @@ void vertex() {
 	VERTEX.y += UV.y * abs(sin(TIME * 7.0 + INSTANCE_CUSTOM.a * 40.0)) * 0.05;      // a walker's step
 }
 void fragment() {
+	if (near_a < 1.0 && near_a <= fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+		discard;      // (a fade without the see-through pass: a share of the pixels, more as it nears the edge)
+	}
 	ALBEDO = paint;
 	ROUGHNESS = 1.0;
 	EMISSION = paint * lamp * (0.15 + 2.5 * oc_night);      // head and tail lamps
@@ -89,6 +103,11 @@ func setup(m: Node) -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
 		_mats.append(mat)
+	if near_fades:
+		_mats[0].set_shader_parameter("near_from", WALK_FROM)
+		_mats[0].set_shader_parameter("near_band", WALK_FADE)
+		_mats[1].set_shader_parameter("near_from", CAR_FROM)
+		_mats[1].set_shader_parameter("near_band", CAR_FADE)
 	_people = _batch("People", _person_mesh(), _mats[0])
 	_cars = _batch("Cars", _car_mesh(), _mats[1])
 
@@ -505,6 +524,13 @@ static func _box(m: Dictionary, at: Vector3, size: Vector3, colour: Color, lamp:
 ## places: counts, how far the nearest of each is from the nearest anchor, and a number
 ## that two machines agree on only if they worked out the same crowd. `rules`, if given,
 ## is [pedestrians, traffic, distant crowd on] to use in place of the rules as they stand.
+## How much of a far car `metres` from the camera is drawn: the shader's near fade, worked out
+## the same way (0 at CAR_FROM, 1 from CAR_FROM + CAR_FADE). For tools/popin.gd.
+func car_drawn(metres: float) -> float:
+	var band: float = float(_mats[1].get_shader_parameter("near_band")) if _mats.size() > 1 and _mats[1].get_shader_parameter("near_band") != null else 0.0
+	return clampf((metres - CAR_FROM) / band, 0.0, 1.0) if band > 0.0 else 1.0
+
+
 func census(eye: Vector3, t: float, anchors: Array, rules: Array = []) -> Dictionary:
 	_look_round(eye, rules)
 	var lines: Array = []
