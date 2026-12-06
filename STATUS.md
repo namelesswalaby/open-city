@@ -1,4 +1,4 @@
-Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:16 by `tools/manage.py` from `origin/main` (9e1e640), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,11 +8,10 @@ Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the 
 
 ### Can you play on the PC now?
 
-- **No**: PC is running Vera on item 16, Check Windows 51 (2026-12-06 13: 11): the scatter check's hea (Vera starts the game to check) (since 14:11)
+- **Yes**: PC runs Ada headless; PC 2 runs Bea headless (nothing in a window; a session that wants the game waits for yours)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
-- Windows 56: the PC is free again (the jet item is done), so the torso, the damage and the rest below can be played there.
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
@@ -20,7 +19,7 @@ Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the 
 - Iteration 160: rails on every bridge deck (drive into one).
 - Iteration 154: damage by weapon (pistol holes, a close shotgun takes a limb, a grenade at the feet).
 - Iteration 158 and 149: the jet low and fast over the city: is the map still seen loading?
-- Iteration 153: the junctions: kerbs and paint out of the roads (the leaning lamps and corner gaps are still queued).
+- Iteration 153 and 167: the junctions: kerbs, paint, lamps and street things out of the roads (the junction drawn as one piece, with one owner for each piece of ground, is items 32 to 34).
 - Iteration 151: dying to the army: lie still, click to come back, no flying.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
@@ -33,8 +32,8 @@ Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the 
 - **How high the launcher lobs**. Default: 15.
 - **Hands after a fight**. Default: as it is, the 3 s in `stays_up` in `mods/base/weapons/fists.json`.
 - **The city inside the ring changes two things in your layout**. Default: as designed.
-- **The order of the Mac's queue**. Default: none written
-- And 44 older ones in the DEVLOG.
+- **What is the metro in play?**. Default: track and stations are built with the map, the PC's; a train that runs on it and can be ridden is asked of Claudia after the roads.
+- And 43 older ones in the DEVLOG.
 
 ## Who is doing what
 
@@ -44,12 +43,12 @@ Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the 
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
 - **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
-- **PC** · Vera · Check Windows 51 (2026-12-06 13: 11): the scatter check's hea · since 14:11
+- **PC** · Ada · the city grew first, the ring came after: the design, the districts' looks, the lore · since 14:14
 - **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
 
 **Next for the Mac:** [vera] Check Iteration 169 (2026-12-06 14: 04): the police never turn up in fron · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
+**Next for the PC:** [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again 
 
 ## Needs walaby
 
@@ -63,6 +62,7 @@ Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the 
 - Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumbl · since 13:59
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · since 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
+- PC · item 22 (Ada): the city grew first, the ring came after: the design, t · since 14:16
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -81,7 +81,7 @@ Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the 
 - 13:27 · Windows 52 (2026-12-06 13:26): the street and main_street looks, ready and switched off · the PC (builder) · Vera: PASS
 - 13:19 · Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too · the Mac (builder) · Vera: PASS
 - 13:19 · Iteration 160: the second waytraffic run, also cut by its limit, logged · the Mac (builder, nothing to test)
-- 13:11 · Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares an · the PC (builder)
+- 13:11 · Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares an · the PC (builder) · Vera: PASS
 - 13:09 · Iteration 160 (2026-12-06 13:08): rails fitted, carried on, never missing (the bridge rule · the Mac (builder)
 - 13:04 · Windows 50 (2026-12-06 13:04): the study's first recordings read: round corners, and detai · the PC (builder, nothing to test)
 - 13:03 · Iteration 159 (2026-12-06 13:00): one road network: the advice weighed, the junction as a  · the Mac (builder)
@@ -217,11 +217,11 @@ Written 2026-12-06 14:13 by `tools/manage.py` from `origin/main` (d43e942), the 
 
 ## The plan's budget
 
-- Weekly, all models: about 31.0% used (last reading 2026-12-06 14:09); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 19.9% ($298.07); rate 0.061% a dollar, measured from 67 readings.
+- Weekly, all models: about 31.0% used (last reading 2026-12-06 14:17); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 19.9% ($298.07); rate 0.061% a dollar, measured from 68 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:09", "rate": 0.0609, "share": 11.34, "source": "measured from 67 readings", "spent": 19.87, "usd_today": 298.07, "week": 31.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:17", "rate": 0.0613, "share": 11.34, "source": "measured from 68 readings", "spent": 19.89, "usd_today": 298.07, "week": 31.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
