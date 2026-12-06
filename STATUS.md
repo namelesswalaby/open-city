@@ -1,4 +1,4 @@
-Written 2026-12-06 17:30 by `tools/manage.py` from `origin/main` (97aff9e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:31 by `tools/manage.py` from `origin/main` (049ce3e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -86,6 +86,7 @@ Written 2026-12-06 17:30 by `tools/manage.py` from `origin/main` (97aff9e), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 17:31 · Iteration 198 (2026-12-06 17:31): the kept city, step 4, first part: a square's heights an · the Mac (builder)
 - 17:16 · Iteration 197 (2026-12-06 17:15): no grass through a deck's end · the Mac (builder) · Vera: PASS
 - 17:14 · Iteration 196 (2026-12-06 17:13): the manager measures its own process, and lints the queu · the Mac (builder, the sweep covers it)
 - 17:13 · Iteration 195 (2026-12-06 17:13): what gore, wrecks and a full street of traffic add to th · the Mac (builder, the sweep covers it)
@@ -282,14 +283,14 @@ Written 2026-12-06 17:30 by `tools/manage.py` from `origin/main` (97aff9e), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:29", "rate": 0.0587, "share": 11.32, "source": "measured from 126 readings", "spent": 31.73, "usd_today": 516.33, "week": 43.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:29)
+## Process (today since 00:00, measured to the newest commit, 17:30)
 
-- **Mac**: 46 min idle with an item it may take in the queue, of 464 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 415 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 430 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 442 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 442 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 218 min watched (longest 1 min, from 13:52)
+- **Mac**: 47 min idle with an item it may take in the queue, of 465 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 416 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 431 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 443 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 443 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 219 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 160 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
