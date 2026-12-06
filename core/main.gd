@@ -202,7 +202,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--blood":
+		elif arg == "--wounds" or arg == "--blood" or arg == "--woundlook":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -305,6 +305,10 @@ func _ready() -> void:
 			var blood_tool: Node = load("res://tools/blood.gd").new()
 			add_child(blood_tool)
 			blood_tool.run(self)
+		elif arg == "--woundlook":       # development tool: how holes, opened parts and chunks look (tools/wound_look.gd), then quit
+			var look_tool: Node = load("res://tools/wound_look.gd").new()
+			add_child(look_tool)
+			look_tool.run(self)
 		elif arg == "--wounds":          # development tool: what each weapon does to a body (tools/wounds.gd), then quit
 			var wound_tool: Node = load("res://tools/wounds.gd").new()
 			add_child(wound_tool)

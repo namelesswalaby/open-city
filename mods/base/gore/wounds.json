@@ -1,0 +1,28 @@
+{
+  "_about": "How wounds look on a body (core/wound_look.gd): bullet holes, parts laid open, and the chunks and paste of someone blown apart. Sizes in metres, in the part's own space; colours '#rrggbb'. A mod's own gore/wounds.json is laid over this, key by key. holes.<kind>: core (the hole itself), rim (the ring round it), flaps (torn skin round an exit wound, each flap_size long), all drawn flat on the part's surface, lift above it. opened.front: the side of the body a part is laid open on ([0,0,1] is the face's side). opened.<part>: the gash covers 'across' and 'tall' of that side; ribs, lumps and hangs (strands hanging out) are counted. chunk: on each slice of a trunk blown apart, raw plates on both torn ends (tilt: radians of ragged lean), lumps and a bone stub. paste: small bits flung with the chunks; 'splash' of them leave a splash where they land (core/blood.gd).",
+  "lift": 0.003,
+  "colours": {
+    "hole": "#140202",
+    "rim": "#6a0c0c",
+    "bruise": "#3c1420",
+    "flesh": "#a8323c",
+    "meat": "#7a1a20",
+    "fat": "#c86a62",
+    "bone": "#d9cbb2",
+    "cavity": "#2e0305"
+  },
+  "holes": {
+    "in": { "core": 0.010, "rim": 0.017, "rim_colour": "rim" },
+    "out": { "core": 0.020, "rim": 0.030, "rim_colour": "flesh", "flaps": 5, "flap_size": 0.022 },
+    "lodged": { "core": 0.009, "rim": 0.030, "rim_colour": "bruise" }
+  },
+  "opened": {
+    "front": [0, 0, 1],
+    "torso": { "across": 0.62, "tall": 0.6, "low": 0.08, "ribs": 4, "lumps": 4, "hangs": 1 },
+    "hips": { "across": 0.6, "tall": 0.55, "low": 0.0, "ribs": 0, "lumps": 3, "hangs": 2 },
+    "lump_size": [0.028, 0.05],
+    "hang_length": [0.12, 0.22]
+  },
+  "chunk": { "tilt": 0.35, "lumps": 2, "bone": 1 },
+  "paste": { "bits": 10, "splash": 4, "size": [0.03, 0.07], "mass": 0.3 }
+}

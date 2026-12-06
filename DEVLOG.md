@@ -20448,6 +20448,107 @@ start 239, 187, 191, "P", so a reader matching `^PC sweep` (as `tools/manage.py`
   rewritten, so a reader should strip a leading mark from it.
 
 **Backlog**: unchanged from Windows 58.
+## Windows 61 (2026-12-06 15:09): how the wounds and the pieces look: holes, a torso laid open, chunks and paste
+
+*Written by Claude, on the PC.*
+
+Queue item 17 (walaby, the Mac's item 18: "a pistol shot goes through or lodges and never takes a
+leg off; a shotgun close up takes a limb off or opens the torso; a grenade at the feet leaves
+chunks and paste"). The Mac's half (Iteration 154) keeps on every figure what to draw; until now
+a hole was not drawn at all, an opened torso was a spray of blood, and a blown-apart trunk was
+plain slices of the shirt.
+
+**What changed**
+
+- **`core/wound_look.gd`** (new): one `WoundLook` node on each figure that bleeds, made the first
+  time it has something to draw. Every mark is a child of the part it is on, so it moves with
+  it, comes off with it and goes with it. Plain low-poly boxes, discs and lumps in the game's
+  own look, built at run time: no model, nothing to load.
+  - **A hole** for each entry of `figure.wounds`, flat on the part's skin: a dark hole and a
+    thin red ring where a round went in; a wider bruise where one lodged; a wider raw hole with
+    five torn flaps peeled back where one came out. The oldest drawn go with the list past 24.
+  - **A part laid open**: a dark gash across it with raw edges, four ribs across the torso's,
+    lumps of gut and strands hanging out of the bottom (the hips: no ribs, two strands). It goes
+    **on the side the blast came from**: the newest hole in that part says which (a blast's
+    pellets are told before the part opens), else the front.
+  - **Chunks** of a trunk blown apart: raw tilted plates on both torn ends, two lumps and a
+    stub of bone each. **Paste**: ten small bits flung with them, four of which leave a splash
+    where they land (`core/blood.gd`, as a chunk does).
+  - **Made whole** (core/combat.gd clears the lists): the marks go within half a second.
+- **`mods/base/gore/wounds.json`** (new): every size, colour and count above. A mod's own
+  `gore/wounds.json` is laid over it, key by key.
+- **Hooks in `core/figure.gd`, kept small** (the Mac's file, as the item allowed): `add_wound`,
+  `open_part` (drawn when quiet too, for a late joiner), `break_part` and `pulp` each call the
+  look; the comments that said "the art's (the PC's)" now say where it is drawn.
+- **Two faults found on the way, for the Mac, not changed** (core/combat.gd is the Mac's):
+  - combat's `out` point is the `in` point plus the depth of body the round crossed, and the
+    `in` point is on the body's rounder collision shape, about 0.2 m in front of a thigh's box.
+    So the out point falls short: still in front of the thigh. The look puts an exit hole where
+    the line from the in hole through that point leaves the part's box.
+  - `tools/wounds.gd` says its people face -z. They face +z (`core/npc.gd` turns a body by
+    `atan2(x, z)`), so its "shotgun close up at the chest" shoots them in the back.
+- **`tools/wound_look.gd`** (new, `-- --host --woundlook`): real shots on the host, 12 checks,
+  `WOUNDLOOK: PASS`; windowed, it also takes six pictures to `.test/woundlook/`. One line each in
+  `core/main.gd` to start it.
+- **`core/test_bot.gd`** (the Mac's file, three lines): one more check for the guest in the
+  two-copy test: it draws the wounds it is told of (`wound_look.drawn`, `holes_missed`). It fails
+  on holes on a figure with nothing drawn, or a hole it could not draw. It is not "one drawn for
+  each kept": a body already opened or blown apart is told again and has nothing new to draw.
+
+**What was verified**
+
+- Load check on the finished code: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `--woundlook`, headless and windowed: **PASS, 12 of 12.**
+  - Two pistol rounds through a thigh drew in and out; two into the chest drew lodged.
+  - Every hole lies on its part's skin, within 4 cm of the round's line, and faces the way its
+    round came (in, lodged) or went (out).
+  - The exit and the bruise are drawn wider: 0.030 against 0.017.
+  - Past 24 holes the oldest went: 24 kept, 24 drawn.
+  - A shotgun at 2.5 m drew the torso open as the file asks: cavity 1, edges 4, ribs 4, lumps 4,
+    strands 1. It is on the side the shot came from, and all 9 flat pieces stand proud of the
+    skin.
+  - Made whole: 0 marks left.
+  - A grenade at the feet: 7 of 7 chunks dressed, 10 bits of paste, 4 of them splashing.
+- **The checks failed first, on real faults, before each was mended:**
+  - every hole was put on the face nearest its point. For a point outside the box (where a round
+    met the collision shape) that was a side face: 2 of 6 on the skin, 0 of 6 facing right;
+  - the exit holes sat on the front (combat's out point, above): 4 of 6 facing right;
+  - the gash was always on the front, with the shot from behind;
+  - the pictures showed no ribs. A sign turned a gash on the back inside out, its pieces sunk
+    into the body. The "proud of the skin" check was added then. Put back to the old line, it
+    read **0 out, 9 sunk, FAIL**.
+- **Six pictures**, windowed on this PC (`.test/woundlook/`, not committed). Looked at:
+  - the holes on the thigh and chest: dark, small, red rims;
+  - the exits at the back: wider, with torn flaps;
+  - the gash on the back: ribs, lumps, a strand hanging;
+  - the blast: red-ended chunks and paste in the air.
+  - The first set's front shots were hidden by gun smoke. The tool now waits two seconds.
+- **The two-copy test, by hand** (host `--autotest`, guest `--bot`, port 24681).
+  `tools/test.ps1` itself could not be started from this session.
+  - Guest: "told of 3, kept 3"; then "the guest draws the wounds it is told of: 5 drawn, 0 holes
+    it could not draw" (two lodged holes, and a body opened twice and pasted).
+  - An earlier run of the first form of the check read **0 drawn of 1 kept, FAIL**: one wound
+    told, nothing new to draw. That is why the check is the form above.
+  - The host's checks were not read one by one.
+- `--wounds` (the Mac's tool, through whose path the hooks run): **WOUNDS: PASS**.
+
+**What was not verified**
+
+- The look judged by walaby. The pictures are mine. The exit flaps read a little like a cog.
+- The final form of the guest's check passing *and* failing in one pair of runs: it passed with
+  the values of the run before; its failing half (holes on a figure with none drawn) has not
+  been seen.
+- A guest seeing the opened torso and the chunks has no check of its own. The guest drew 5 marks
+  where 2 were holes, so something beyond holes was drawn there.
+- How many nodes a crowd's wounds cost: at most 24 holes of 2 to 7 small meshes on a body.
+- A windowed copy of the game (`.test/pack`'s) was open on this PC from 14:42 to 15:01. Nothing
+  was run in that time.
+
+**Backlog**
+
+- The PC: item 18 (bridges with piers) is next in its queue.
+- For the Mac: combat's `out` point (above), and `tools/wounds.gd`'s "facing -z".
+- The stump a pulp leaves is the same capped stump as a clean cut; it could be torn like a chunk.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and

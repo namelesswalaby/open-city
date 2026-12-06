@@ -441,6 +441,12 @@ func _watch_wounds() -> void:
 	print("CHECK ", "ok" if int(main.combat.wounds_seen) >= 1 and main.combat.wounds_kept == main.combat.wounds_seen else "FAIL",
 		": a guest is told of the wounds shots make and keeps them on the bodies: told of ", main.combat.wounds_seen, ", kept ", main.combat.wounds_kept,
 		"; a second later ", holes, " holes on the players' figures here (", ", ".join(kinds), ")")
+	# And drawn here (core/wound_look.gd, the PC's Windows 61): holes, a part opened, a body blown apart.
+	var look := preload("res://core/wound_look.gd")
+	# (Not "one drawn for each kept": a body already opened or blown apart is told again and has
+	# nothing new to draw. It fails on holes on a figure here with none drawn, or one it could not draw.)
+	print("CHECK ", "ok" if (look.drawn >= 1 or holes == 0) and look.holes_missed == 0 else "FAIL",
+		": the guest draws the wounds it is told of: ", look.drawn, " drawn (", main.combat.wounds_kept, " kept), ", look.holes_missed, " holes it could not draw")
 
 
 ## The host's test shoots out one window of a building near the cars. The guest is sent

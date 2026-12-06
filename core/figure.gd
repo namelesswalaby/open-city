@@ -46,6 +46,7 @@ extends Node3D
 ##         f.free()
 
 const Look := preload("res://core/look.gd")
+const WoundLook := preload("res://core/wound_look.gd")      # (how holes, opened parts and chunks look)
 const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 
 var def: Dictionary = {}
@@ -486,12 +487,15 @@ func path_through(part: String, from: Vector3, way: Vector3) -> float:
 	return t1 - maxf(t0, 0.0)          # (world metres, since d is one world metre long)
 
 
-## Lay a part open (a shotgun close up: see hit_part). It stays on. For now it shows as a
-## spray of blood; how an opened part really looks is the art's (the PC's).
+## Lay a part open (a shotgun close up: see hit_part). It stays on, with a spray of blood and
+## a gash drawn across it (core/wound_look.gd; drawn when quiet too, for a late joiner).
 func open_part(part_name: String, quiet: bool = false) -> bool:
 	if opened.has(part_name) or not parts.has(part_name):
 		return false
 	opened.append(part_name)
+	var wl := WoundLook.of(self)
+	if wl != null:
+		wl.open(part_name)
 	if not quiet and is_inside_tree() and DisplayServer.get_name() != "headless" and str(def.get("blood", "#8a0a0a")) != "":
 		var burst := _blood(60, 0.95, 4.0)
 		get_tree().current_scene.add_child(burst)
@@ -503,8 +507,8 @@ func open_part(part_name: String, quiet: bool = false) -> bool:
 
 ## A bullet hole, in the part's own space so it moves with the part. `kind`: "in" (where a
 ## round went in), "out" (where one came out), "lodged" (went in and stayed). Kept on every
-## machine (core/combat.gd tells them); drawing them is the art's (the PC's), so for now
-## they are only this list. The oldest go first past WOUNDS_KEPT.
+## machine (core/combat.gd tells them) and drawn on the part's skin (core/wound_look.gd).
+## The oldest go first past WOUNDS_KEPT.
 const WOUNDS_KEPT := 24
 var wounds: Array = []           # [{"part", "at": Vector3 in the part's space, "kind"}]
 
@@ -515,13 +519,17 @@ func add_wound(part_name: String, at_world: Vector3, kind: String) -> bool:
 	wounds.append({"part": part_name, "at": part.global_transform.affine_inverse() * at_world, "kind": kind})
 	if wounds.size() > WOUNDS_KEPT:
 		wounds.pop_front()
+	var wl := WoundLook.of(self)
+	if wl != null:
+		wl.hole(wounds.back())
 	return true
 
 
 ## Blown apart (a grenade at the feet): every part that can come off comes off, flung out
 ## from `from` at about `speed` m/s, every part that can be opened is, and every part with
 ## "breaks" in the figure file (the trunk) then breaks into chunks: chunks and paste.
-## Returns how many parts came off. (How it looks: the art's, the PC's.)
+## Returns how many parts came off. The chunks are dressed and small bits of paste flung
+## with them by core/wound_look.gd.
 func pulp(from: Vector3, speed: float = 9.0, quiet: bool = false) -> int:
 	pulped = true
 	for part_name in def.get("parts", {}):
@@ -547,6 +555,9 @@ func pulp(from: Vector3, speed: float = 9.0, quiet: bool = false) -> int:
 		if parts.has(part_name):
 			break_part(str(part_name), from, speed, quiet)
 			n += 1
+	var wl := WoundLook.of(self)
+	if wl != null and not quiet:
+		wl.paste(from, speed)
 	return n
 
 
@@ -565,8 +576,8 @@ func _depth(n: Node) -> int:
 ## It counts as cut (in `cuts` and `lost`, so it is not put back by set_lost) and is listed
 ## in `broken`. Seen on this machine only, like every loose piece. Returns the chunks made
 ## (0 when quiet, or out of the tree: the part just goes).
-## The chunks are plain slices of the part's box in its own colour: how they really look is
-## the art's (the PC's).
+## The chunks are slices of the part's box in its own colour, given raw torn ends, lumps and
+## a stub of bone by core/wound_look.gd.
 func break_part(part_name: String, from: Vector3, speed: float = 9.0, quiet: bool = false) -> int:
 	var spec = def.get("parts", {}).get(part_name, {}).get("breaks")
 	var part: Node3D = parts.get(part_name)
@@ -600,6 +611,7 @@ func break_part(part_name: String, from: Vector3, speed: float = 9.0, quiet: boo
 		look = plain
 	var made := 0
 	var rot := joint.basis.orthonormalized()
+	var wl := WoundLook.of(self)
 	for k in n:
 		var local := box.get_center() * grown
 		local[axis] = box.position[axis] * grown[axis] + slice[axis] * (float(k) + 0.5)
@@ -620,6 +632,8 @@ func break_part(part_name: String, from: Vector3, speed: float = 9.0, quiet: boo
 		look_mi.material_override = look
 		piece.add_child(look_mi)
 		piece.set_meta("chunk_of", part_name)
+		if wl != null:
+			wl.dress_chunk(piece, axis, slice)
 		if str(def.get("blood", "#8a0a0a")) != "":
 			piece.set_meta("blood", true)        # (core/blood.gd splashes where it lands)
 		get_tree().current_scene.add_child(piece)
