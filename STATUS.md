@@ -1,19 +1,19 @@
-Written 2026-12-06 11:39 by `tools/manage.py` from `origin/main` (9975442), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:41 by `tools/manage.py` from `origin/main` (9574344), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
 - **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
-- **Mac 5**: item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) (since 10:58)
 - **Mac 4**: item 20: skateboarding, the building (since 11:26)
+- **Mac 2**: item 16: dying and coming back ("when I respawned I flew super high up in the air. maybe we need a ragdoll and (since 11:40)
 - **PC**: item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) (since 11:33)
 - **Mac**: Vera (verifier: opus, medium) on 1. [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (pushed 11:34, 7ee5508 (since 11:36)
-- **Mac 2**: idle, waiting for an item of its own in the queue
+- **Mac 5**: Bea (builder: opus, medium) on 8. [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada's design, iterati (since 10:57)
 - **PC heartbeat** 11:32: running Bea (builder: opus, medium) on item 13 ([bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued b) since 11:31
 - **PC 2 heartbeat** 11:38: idle: nothing queued since 11:28
 
-**Next for the Mac:** [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (push · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
+**Next for the Mac:** [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (push · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia  · [bea high] (alongside) Damage by weapon, much finer: a pistol shot goes through 
 
 **Next for the PC:** [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
@@ -24,12 +24,13 @@ Written 2026-12-06 11:39 by `tools/manage.py` from `origin/main` (9975442), the 
 ## In hand
 
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
-- Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's · since 10:58
 - Mac 4 · item 20: skateboarding, the building · since 11:26
+- Mac 2 · item 16: dying and coming back ("when I respawned I flew super high up · since 11:40
 - PC · item 13: out to the ring, part 8's fourth (the last era's wide lots an · since 11:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:41 · Iteration 149 (2026-12-06 11:39): the reach, the lead, the budget, and no waking from the  · the Mac (architect)
 - 11:34 · Iteration 148 (2026-12-06 11:33): lights at a six-arm corner · the Mac (builder)
 - 11:28 · Windows 46 (2026-12-06 11:27): haze by height · the PC (architect)
 - 11:27 · Windows 45 (2026-12-06 11:26): recordings into contact sheets, for the study's looking que · the PC (builder) · Vera: PASS
