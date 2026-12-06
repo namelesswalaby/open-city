@@ -1,4 +1,4 @@
-{ "name": "Launcher", "slot": 8, "kind": "launcher", "range": 100, "rate": 0.8, "speed": 32, "drop": 1.0, "fuse": 5, "shell": "models/grenade.glb",
+{ "name": "Launcher", "slot": 8, "kind": "launcher", "range": 100, "rate": 0.8, "speed": 32, "drop": 1.0, "loft": 15, "fuse": 5, "shell": "models/grenade.glb",
   "sound": "sounds/launcher.wav", "loudness": 12, "noise": 45,
   "blast": { "radius": 7, "damage": 260, "push": 14000, "throw": 15, "lift": 0.5, "sound": "sounds/explosion.wav", "loudness": 45, "noise": 120 },
   "model": "models/grenade_launcher.glb", "muzzle": [0, 0.085, 0.52], "pose": "aim_long", "kick": 3.0, "view": [0.2, -0.22, -0.6] }

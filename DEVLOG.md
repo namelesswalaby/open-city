@@ -12873,6 +12873,76 @@ done".
   sides, through the island. And `check_ways.py`'s checks 2 and 3 have to allow those blocks
   (a way inside a listed square; a way along a side with no street): looser, to be said.
 
+## Iteration 133 (2026-12-06 09:27): the launcher's shell lifted alike at every angle
+
+*Written by Claudia, on the Mac (Mac 2, Bea).*
+
+walaby, 2026-12-05 23:51: "launcher still fires at odd angles sometimes, seems like there
+are some angles that are greatly exaggerated and others are not". (Queue item 8.)
+
+**What it was.** Not the compass: the pitch. The launcher throws its shell so that the
+arc comes down on the point under the crosshair (`_launch_way` in `core/combat.gd`, the
+lower of the two arcs), and straight at it when the point is out of reach. With nothing
+under the crosshair the point is made up, the weapon's range (100 m) away, and the
+shell's reach on the flat is v^2/g = 32^2/9.8 = 104 m: that point sits right at the edge
+of reach. So, measured by the new check on the old code, looking north: aim level, the
+shell left at **36.4 degrees**; aim 2 degrees up, **41.7**; aim 3 degrees up (now out of
+reach), **2.9**. Aim at the ground 46 m off and it went 11.6 degrees above the
+crosshair. Every compass angle was the same (0.00 degrees between them), so the "some
+angles" were the pitches near level, and the size of the lob jumped as the point under
+the crosshair moved in and out of reach.
+
+**What changed**
+
+- `core/combat.gd`, `_launch_way`: the shell is lifted above the straight line to the
+  point by what it needs to come down on it, but **no more than the weapon's `loft`**
+  (degrees). Further off, or out of reach, it gets the whole loft and falls short. Out of
+  reach it now takes the angle the arc had at the edge of reach instead of going
+  straight, so nothing jumps there, and it never goes past 85 degrees (over the top).
+  Without `loft` in a file it is 90, the old lob in reach.
+- `mods/base/weapons/grenade_launcher.json`: `"loft": 15`. In reach of that (on the flat
+  about 52 m) the shell still lands on the crosshair; past it, 15 degrees above the line
+  and short. A taste number: see "Questions for walaby".
+- `core/combat.gd`, `aim_along`: what a shot along the view is aimed at (the ray's hit, or
+  the point the range away), taken out of `_fire` in `core/player.gd` so that the check
+  uses the very code a player fires with. No change to what a player's shot does.
+- `tools/heavy.gd` (`-- --host --heavy`), new: the launcher aimed as a player aims it,
+  from the shoulder, at 24 compass angles and every degree of pitch the player can look
+  (-80 to 69), 3,576 aims. It fails if the shell is lifted more than the loft above the
+  line, leaves below the line, is thrown lower when the aim is a degree higher, or differs
+  between compass angles (more than 0.5 degrees in pitch, 0.1 in bearing). Then 24 real
+  shells from eight compass points at the floor 11 to 26 m off must each burst within
+  1.5 m of the crosshair's point. It prints the table, aim pitch to shell pitch.
+- `mods/base/weapons/README.md` and the top of `core/combat.gd` say what `loft` is.
+
+**Verified** (on this Mac; a teammate's headless test on the main folder alongside, no window)
+
+- `-- --host --heavy` on the old `_launch_way`: **HEAVY: FAIL (1)**, "looking a degree
+  higher never throws it lower: the worst drop is 38.8 degrees (compass 30, at pitch 3)";
+  the most lift was 39.8 degrees at pitch 2. That is the check failing on the bug (the
+  loft check only passed then because the file had no loft: with 15 it fails at 39.8 too).
+- After: **HEAVY: PASS**, all 18 lines. Looking north, aim to shell: -30 to -25.9, -10 to
+  -6.5, -5 to 0.2, -2 to 9.6, 0 to 14.9, 2 to 16.9, 3 to 17.9, 5 to 19.9, 10 to 24.9, 30 to
+  44.9, 60 to 64.3. Most lift 15.0, least 0.2, worst drop 0.0, compass spread 0.00 degrees,
+  bearing off 0.00. The 24 real shells: worst 0.62 m from the point. The checks that were
+  there before pass as before (the 26 m shell bursts 0.63 m off, as it did).
+- Load check: 352 `DUMP`, 0 `ERROR`/`Parse Error`, exit 0.
+- `-- --host --playtest --only=fists`, windowed: **PASS** (a punch goes through `_fire`
+  and so through `aim_along`).
+
+**Not verified**
+
+- The launcher fired by hand in a window: the change to `_fire` is covered by the fists
+  playtest and the heavy tool's aims, not by a launcher shot with the mouse. walaby's eye
+  on whether 15 degrees feels right is owed.
+- The two-copy test was not run: nothing in the network changed, and the guest's
+  launcher shot (straight up, under 0.5 m across) takes the same path as before.
+- A guest's own shell is drawn with the same `_launch_way`, so it matches the host's;
+  not run here.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item but walaby's verdict on
+the loft.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -13424,6 +13494,12 @@ done".
   nothing of any game's own content.
 
 ## Questions for walaby
+- **How high the launcher lobs** (Iteration 133, 2026-12-06 09:27). The shell is lifted
+  above the crosshair's line by what it needs to land on the point, up to 15 degrees
+  (`"loft"` in `mods/base/weapons/grenade_launcher.json`); a target further than about
+  52 m gets the 15 and falls short, so aim above it. Default: 15. Say if it should lob
+  more (lands on targets further off, but the shell leaves further above the crosshair)
+  or less.
 - **Hands after a fight** (Iteration 128, 2026-12-06 08:43). Fists and hands are one choice
   now (key 1). For 3 s after a blow or a guard, a click punches whatever is there, a loose
   thing or someone on the ground (a stamp) included; after that it picks things up again.

@@ -1363,12 +1363,9 @@ func _fire(with: String = "") -> void:
 	else:
 		# Start level with the player, so nothing between the camera and the player gets in the way.
 		var start := cam.global_position - cam.global_basis.z * arm.get_hit_length()
-		var far := start - cam.global_basis.z * maxf(20.0, float(def.get("range", 60.0)))
-		var q := PhysicsRayQueryParameters3D.create(start, far)
-		q.exclude = [get_rid()]
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
-		aim = hit.position if hit else far
-		lying = not hit.is_empty() and hit.collider.get("limp") == true
+		var hit: Dictionary = _main.combat.aim_along(def, start, -cam.global_basis.z, [get_rid()])
+		aim = hit["at"]
+		lying = hit.has("collider") and hit.collider.get("limp") == true
 	var move: String = _main.combat.pull_trigger(with, aim, lying)
 	var wait := float(_main.combat.move_of(def, move).get("wait", 0.0))
 	if wait > 0.0:                       # a heavy move: longer before the next

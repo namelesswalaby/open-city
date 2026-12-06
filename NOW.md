@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 2 · item 8: the launcher's shots at odd angles · the launcher's aim and shot in `core/`, a check in `tools/` or `core/main.gd` · since 2026-12-06 09:21
 - PC · item 12: the city's look, part 8's sixth: judge the roads, the avenue squares and the circle's green as scenes, pavements, the axes into the circle, lights · `mods/base/ways_look.json`, `mods/base/blocks/`, `art/`, `tools/make_region.py`, `mods/base/maps/region.json` · since 2026-12-06 09:20
 - Mac · item 5: falling through the ground, Jolt's body limit · `project.godot`, a check in `core/` or `tools/` · since 2026-12-06 09:22
 

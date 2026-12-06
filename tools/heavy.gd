@@ -218,8 +218,94 @@ func run(m: Node) -> void:
 	var fuse := float(gun.get("fuse", 5.0))
 	_say(absf(took - fuse) < 0.3 and combat.blasts["last"].y > from.y + 20.0, "a shell fired into the sky bursts when its fuse of %.0f s runs out: after %.2f s, %.0f m up" % [fuse, took, combat.blasts["last"].y - from.y])
 
+	await _every_angle(gun)
+
 	print("HEAVY: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## The launcher aimed the way a player aims it (the view's line from the shoulder, the
+## point under the crosshair or, under nothing, the point its range away: combat.aim_along)
+## from every compass angle, and from looking at the feet to looking up as far as the
+## player can, a degree at a time. walaby, 2026-12-05: "there are some angles that are
+## greatly exaggerated and others are not". Up to iteration 132 a level aim at open sky
+## was thrown up 30-odd degrees (the made-up point 100 m off was just in reach, so the
+## shell was lobbed to it) while three degrees higher it flew straight (out of reach).
+## The shell may be lifted above the line to the point, to come down on it, by no more
+## than the weapon's "loft"; it never goes lower than the line; looking higher never
+## throws it lower; and every compass angle is thrown alike.
+func _every_angle(gun: Dictionary) -> void:
+	var loft := float(gun.get("loft", 90.0))
+	var low := -1.4         # how far down and up a player can look (core/player.gd, pitch)
+	var high := 1.2
+	var worst_lift := [-INF, 0.0, 0.0]          # degrees above the line, at compass, pitch
+	var worst_under := [INF, 0.0, 0.0]
+	var worst_drop := [0.0, 0.0, 0.0]           # how much one degree up threw the shell lower
+	var worst_turn := [0.0, 0.0, 0.0]           # the shell's compass against the line's
+	var by_pitch := {}                          # pitch (whole degrees) -> [least, most] launch pitch over the compass
+	var table := []
+	for yaw_deg in range(0, 360, 15):
+		var last := NAN
+		var pitch_deg := rad_to_deg(low)
+		while pitch_deg <= rad_to_deg(high) + 0.001:
+			var basis := Basis(Vector3.UP, deg_to_rad(yaw_deg)) * Basis(Vector3.RIGHT, deg_to_rad(pitch_deg))
+			var start: Vector3 = me.global_position + Vector3.UP * 1.6 + basis * Vector3(0.5, 0.0, 0.0)      # the camera arm's root, as in core/player.gd
+			var aim: Vector3 = combat.aim_along(gun, start, -basis.z, [me.get_rid()])["at"]
+			var from: Vector3 = me.global_position + Vector3.UP * me.shot_height()
+			var line: Vector3 = (aim - from).normalized()
+			var way: Vector3 = combat._launch_way(gun, from, aim)
+			var up: float = rad_to_deg(asin(clampf(way.y, -1.0, 1.0)))
+			var lift: float = up - rad_to_deg(asin(clampf(line.y, -1.0, 1.0)))
+			if lift > worst_lift[0]:
+				worst_lift = [lift, yaw_deg, pitch_deg]
+			if lift < worst_under[0]:
+				worst_under = [lift, yaw_deg, pitch_deg]
+			if not is_nan(last) and last - up > worst_drop[0]:
+				worst_drop = [last - up, yaw_deg, pitch_deg]
+			last = up
+			var flat_line := Vector2(line.x, line.z)
+			var flat_way := Vector2(way.x, way.z)
+			if flat_line.length() > 0.05 and flat_way.length() > 0.05:
+				var turn := absf(rad_to_deg(flat_line.angle_to(flat_way)))
+				if turn > worst_turn[0]:
+					worst_turn = [turn, yaw_deg, pitch_deg]
+			var key := int(roundf(pitch_deg))
+			var seen: Array = by_pitch.get(key, [INF, -INF])
+			by_pitch[key] = [minf(seen[0], up), maxf(seen[1], up)]
+			if yaw_deg == 0 and key in [-30, -10, -5, -2, 0, 2, 3, 5, 10, 30, 60]:
+				table.append("%d->%.1f" % [key, up])
+			pitch_deg += 1.0
+	var spread := [0.0, 0]
+	for key in by_pitch:
+		if by_pitch[key][1] - by_pitch[key][0] > spread[0]:
+			spread = [by_pitch[key][1] - by_pitch[key][0], key]
+	print("HEAVY launcher, looking north, aim pitch -> shell pitch (degrees): ", ", ".join(table))
+	_say(worst_lift[0] <= loft + 0.1, "the shell is lifted above the line to the point by no more than its loft of %.0f degrees: at most %.1f (compass %d, pitch %.0f)" % [loft, worst_lift[0], worst_lift[1], worst_lift[2]])
+	_say(worst_under[0] >= -0.1, "it never leaves below the line to the point: least lift %.1f degrees (compass %d, pitch %.0f)" % worst_under)
+	_say(worst_drop[0] <= 0.1, "looking a degree higher never throws it lower: the worst drop is %.1f degrees (compass %d, at pitch %.0f)" % worst_drop)
+	_say(spread[0] <= 0.5 and worst_turn[0] <= 0.1, "every compass angle is thrown alike: the shell's pitch differs by at most %.2f degrees over the compass (at pitch %d), and it turns %.2f degrees off the line's bearing at worst" % [spread[0], spread[1], worst_turn[0]])
+
+	# Real shells, from eight compass points, at the floor 11, 18 and 26 m off: each comes down on the point.
+	var misses := []
+	var worst := 0.0
+	for yaw_deg in range(0, 360, 45):
+		for pitch_deg in [-8.0, -5.0, -3.5]:
+			var basis := Basis(Vector3.UP, deg_to_rad(yaw_deg)) * Basis(Vector3.RIGHT, deg_to_rad(pitch_deg))
+			var start: Vector3 = me.global_position + Vector3.UP * 1.6 + basis * Vector3(0.5, 0.0, 0.0)
+			var aimed: Dictionary = combat.aim_along(gun, start, -basis.z, [me.get_rid()])
+			var from: Vector3 = me.global_position + Vector3.UP * me.shot_height()
+			var before: int = combat.blasts["count"]
+			combat.shoot(LAUNCHER, from, aimed["at"], 1, [me.get_rid()])
+			var took := 0.0
+			while int(combat.blasts["count"]) == before and took < 6.0:
+				await get_tree().physics_frame
+				took += 1.0 / Engine.physics_ticks_per_second
+			var off: float = combat.blasts["last"].distance_to(aimed["at"]) if int(combat.blasts["count"]) > before else INF
+			worst = maxf(worst, off)
+			if not aimed.has("collider") or off > 1.5:
+				misses.append("%d/%.1f: %.1f m" % [yaw_deg, pitch_deg, off])
+			combat.heal(1)
+	_say(misses.is_empty(), "24 shells from eight compass points at the floor 11 to 26 m off each burst within 1.5 m of the crosshair's point: worst %.2f m%s" % [worst, "" if misses.is_empty() else "; off: " + ", ".join(misses)])
 
 
 ## Pictures of both weapons in the hand, from the side and through the player's eyes.

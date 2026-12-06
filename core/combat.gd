@@ -46,6 +46,8 @@ extends Node
 ##     "speed": 45        metres a second as it leaves. It falls as everything falls ("drop": 1 is
 ##                        the world's gravity, 0 flies straight). It is thrown so that its arc
 ##                        passes through the point under the crosshair, when that is in reach.
+##     "loft": 15         the most (degrees) the shell is lifted above the straight line to that
+##                        point to come down on it; further off, it gets this much and falls short
 ##     "fuse": 5          seconds after which it bursts in the air if it has hit nothing
 ##     "shell": "models/grenade.glb"     what flies (its nose along +Z); without it, a small ball
 ##     "blast": { "radius": 7, "damage": 150, "push": 12000, "throw": 15, "lift": 0.5,
@@ -695,6 +697,18 @@ func _spray(def: Dictionary, from: Vector3, aim: Vector3, extra_spread: float, n
 	return out
 
 
+## What a shot along `look` from `start` (on the line of the player's view) is aimed at: the
+## ray's hit, with "at" its position, or with only "at", the point the weapon's range away
+## when the ray meets nothing. (core/player.gd fires with it; tools/heavy.gd checks it.)
+func aim_along(def: Dictionary, start: Vector3, look: Vector3, exclude: Array = []) -> Dictionary:
+	var far := start + look.normalized() * maxf(20.0, float(def.get("range", 60.0)))
+	var q := PhysicsRayQueryParameters3D.create(start, far)
+	q.exclude = exclude
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	hit["at"] = hit["position"] if hit.has("position") else far
+	return hit
+
+
 ## Host only. Returns true if the shot was allowed.
 func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
 	var def: Dictionary = weapons.get(weapon_id, {})
@@ -883,8 +897,15 @@ func _gravity() -> float:
 
 
 ## The way a launcher's shell leaves so that its arc passes through `aim` (the lower of the
-## two arcs that do). When the point is out of reach, or nothing pulls the shell down,
-## straight at it.
+## two arcs that do), but lifted above the straight line to the point by no more than the
+## weapon's "loft" (degrees). A point further than that (or out of reach) gets the whole
+## loft and the shell comes down short of it. So the lift grows smoothly with the distance
+## and stops at the loft: up to iteration 132 a point just in reach was lobbed at 40
+## degrees and one just out of it shot straight, and as the point under nothing is the
+## weapon's range away, near the edge of reach, a level aim at the sky went up 36 degrees
+## and one 3 degrees higher went straight (walaby: "some angles that are greatly
+## exaggerated and others are not"; tools/heavy.gd checks every compass angle and pitch).
+## Nothing pulls the shell down: straight at the point.
 func _launch_way(def: Dictionary, from: Vector3, aim: Vector3) -> Vector3:
 	var straight := (aim - from).normalized()
 	var g := _gravity() * float(def.get("drop", 1.0))
@@ -894,10 +915,12 @@ func _launch_way(def: Dictionary, from: Vector3, aim: Vector3) -> Vector3:
 	if g <= 0.01 or across < 0.5:
 		return straight
 	var up := aim.y - from.y
+	var line := atan2(up, across)
 	var under := v * v * v * v - g * (g * across * across + 2.0 * up * v * v)
-	if under < 0.0:
-		return straight
-	var rise := atan2(v * v - sqrt(under), g * across)
+	# (Out of reach: the angle the lower arc reaches at the edge of reach, so nothing jumps there.)
+	var rise := atan2(v * v - sqrt(maxf(under, 0.0)), g * across)
+	rise = clampf(rise, line, line + deg_to_rad(float(def.get("loft", 90.0))))
+	rise = minf(rise, maxf(line, deg_to_rad(85.0)))        # never over the top and backwards
 	return (flat / across * cos(rise) + Vector3.UP * sin(rise)).normalized()
 
 
