@@ -13,5 +13,12 @@ if [ -z "$py" ]; then echo "privacy guard: no Python that runs, the push is refu
 lines=$(cat)   # git's pre-push lines, read once for both checks
 printf '%s\n' "$lines" | "$py" "$top/tools/privacy.py" hook || exit 1
 # A DEVLOG heading's time is read from the clock (tools/heading_time.py; 2026-12-06)
-[ -f "$top/tools/heading_time.py" ] || exit 0
-printf '%s\n' "$lines" | "$py" "$top/tools/heading_time.py" hook
+if [ -f "$top/tools/heading_time.py" ]; then
+  printf '%s\n' "$lines" | "$py" "$top/tools/heading_time.py" hook || exit 1
+fi
+# The launcher's zip holds the newest OpenCity.bat and read-me (tools/launcher_zip.py; 2026-12-06).
+# Checked as committed at HEAD; a stale zip is mended with `python tools/launcher_zip.py` and a commit.
+if [ -f "$top/tools/launcher_zip.py" ]; then
+  "$py" "$top/tools/launcher_zip.py" --check --rev HEAD >&2 || exit 1
+fi
+exit 0

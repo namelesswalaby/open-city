@@ -4,6 +4,11 @@ An open-source, open-world crime sandbox: a low-poly town about 3 km across, wit
 country north of it, to drive, fly, fight and mess about in, alone or with friends, built so that everything in it can be
 changed. Made with Godot 4.7.
 
+**Play it** (Windows): download
+[OpenCity-launcher.zip](https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip),
+extract it into a folder of its own and double-click `OpenCity.bat`. It fetches the game
+and keeps it up to date; the read-me inside says what Windows may ask the first time.
+
 It is a sandbox, not a simulation, and not a remake of any existing game. Every model,
 sound and piece of music in it was made for it, most of them by scripts that are in this
 repository; nothing comes from an asset pack or from another game.

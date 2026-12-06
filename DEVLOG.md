@@ -17867,6 +17867,93 @@ other half) is the next step if the feed is short again. Still open from 158: cu
 roundabout's square into pieces; read a thing's model on another thread the first time. Questions
 for walaby: none.
 
+## Windows 53 (2026-12-06 13:33): the launcher as a zip in the repository, one link to send
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 23 (walaby, 2026-12-06: "so really I could link people the git and they can
+just run the launcher then yeah", then "can we jsut zip the launcher in the git?"). There is now one
+link to send a Windows player, near the top of `README.md`:
+`https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip`.
+
+**What changed**
+
+- `launcher/OpenCity-launcher.zip` (8,471 bytes): a folder `OpenCity` holding `OpenCity.bat` and
+  `Read me.txt`, both with Windows line ends. The read-me says: extract it first, into a folder of its
+  own (not run from inside the zip, where Windows would use a temporary folder and the game would be
+  fetched into a place that is thrown away); double-click `OpenCity.bat`; the first start is a large
+  download; everything goes into `OpenCityFiles` beside it. It names the two messages Windows may show
+  ("Windows protected your PC": More info, Run anyway; "The publisher could not be verified": Run),
+  says an antivirus program may scan or hold the script for a moment, tells how to Unblock the zip
+  before extracting, and that the `.bat` is plain text to read first.
+- `launcher/zip-readme.txt`: the read-me's source. Change it there, not in the zip.
+- `tools/launcher_zip.py`: makes the zip from those two files, and only when it is behind (it says
+  what was behind). It writes the same bytes each time from the same files (fixed dates and order), so
+  making it again with nothing changed leaves nothing to commit (shown: deleted and made again, same
+  SHA-1). `--check` says `LAUNCHERZIP: PASS` or `FAIL`; `--check --rev HEAD` checks the files as
+  committed; `--run` (Windows) unzips it into a folder named `a tester's folder` under `.test/` and
+  starts the `.bat` through cmd with every address pointed at nothing. It is Python, so the Mac can
+  mend a stale zip too.
+- `tools/hooks/pre-push`: the push guard now also runs `launcher_zip.py --check --rev HEAD`. A push
+  whose `OpenCity.bat` or read-me is newer than the zip is refused, with how to mend it. (The heading
+  check's exit code is now checked in the middle of the hook rather than being its last line; what it
+  refuses is the same.)
+- `tools/build_launcher.ps1`: after making the `.exe`, it makes the zip again if it is behind and runs
+  `--run`. Its `RESULT` fails if either fails.
+- `README.md`: a "Play it" paragraph under the first one, with the zip's link. `CONTRIBUTING.md`: a
+  row for the zip in "Checking a change".
+
+**What a zip changes, and what it does not.** Browsers warn less about a zip than about a `.bat` or
+`.exe` that is downloaded by itself, and a zip carries the read-me with it. Windows does not trust it
+more. The zip carries the mark that says it came from the internet, extracting passes that mark to
+the `.bat`, and SmartScreen and antivirus programs still look at what is inside. So the first start
+can still ask, and the read-me says what to expect. The `.bat` is not signed. Signing it, or the
+`.exe`, is what would remove the warning, and that costs a certificate: walaby's to decide if ever.
+
+**A correction to the item's premise.** The item says "the `.bat` fetches the newest script each
+start anyway, so an old zip still updates itself". That is true of `OpenCityLauncher.exe` (it fetches
+`launcher/OpenCity.bat` from the repository at each start), **not of `OpenCity.bat` itself**: the
+`.bat` keeps the *game* up to date every start, but runs its own text as it is. So a player who
+unzipped an old zip keeps that version of the launcher script until they download the zip again.
+The push guard makes sure the zip *on GitHub* is never behind. Whether the `.bat` should update
+itself too is a question under "Back to Claudia" (default: it does not, since the script rarely
+changes and a self-replacing script is one more thing for an antivirus program to flag).
+
+**What was verified**
+
+- `launcher_zip.py --check` with no zip: `FAIL` ("missing"). Made: `PASS`. Made again: "up to date;
+  left as it is". Deleted and made again: same SHA-1 (`2d18916...`).
+- Shown to fail: a line added to `OpenCity.bat` gives `FAIL` ("its OpenCity/OpenCity.bat is not the
+  repository's launcher/OpenCity.bat"), and a line added to the read-me gives `FAIL` for the read-me.
+  Both files were put back, and it gave `PASS` again.
+- `--run`: unzipped, the `.bat` starts through cmd from a folder with a space and an apostrophe in its
+  name, says "GitHub could not be reached, and the game is not on this computer yet", and has made
+  `OpenCityFiles` beside itself: `LAUNCHERZIP ok`. Shown to fail: with the `.bat`'s hand-over to
+  PowerShell broken (`Invoke-Expression` renamed) and the zip made from it, `LAUNCHERZIP FAIL`. Then
+  the `.bat` was put back and the zip made again, to the same SHA-1.
+- Both files in the zip hold CRLF line ends (read back from the unzipped copy).
+- The push guard: this entry's push went through it, which runs the new check on HEAD.
+
+**What was not verified**
+
+- `tools/build_launcher.ps1` was not run: it would rebuild the `.exe`, which does not need to change.
+  This session could not start PowerShell scripts, so its new lines were not even parse-checked. They
+  are six plain lines, but the next run of it is their first.
+- The zip was unzipped with Python's `zipfile`, not with Windows' "Extract All", and the internet's
+  mark (and so SmartScreen's message) was not tried: that needs a real download from GitHub in a
+  browser, on a machine that has never run it. **For walaby or a tester:** download the link from
+  `README.md`, extract it, and double-click. Does Windows ask what the read-me says?
+- The push guard's refusal of a stale zip was shown through `--check`, not by an actual refused push.
+
+**Backlog**
+
+- If walaby wants an old zip to update its own launcher script: a few lines at the top of
+  `OpenCity.bat` that fetch the newest one and run it (the `.exe` does this already), then the zip and
+  the `.exe` made again. This waits for his answer.
+- The `.bat` could notice that it was started from inside a zip (a folder under the temporary folder
+  named after the zip) and say "extract it first" instead of fetching into a place that is thrown
+  away. Today only the read-me says so.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

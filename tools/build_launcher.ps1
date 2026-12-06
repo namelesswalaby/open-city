@@ -5,6 +5,8 @@
 # Then it checks the program: started in a folder of its own with nowhere to fetch a
 # script from, it must run the script inside it as far as that script's first words.
 # Run it again whenever OpenCity.bat or OpenCityLauncher.cs changes, and commit the .exe.
+# It also makes launcher/OpenCity-launcher.zip again when that is behind (tools/launcher_zip.py,
+# which any machine with Python can run): commit that too.
 # Usage:  powershell -File tools/build_launcher.ps1
 $proj = Split-Path -Parent $PSScriptRoot
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -40,5 +42,14 @@ $ok = ($code -eq 1) -and ($out -match 'Open City') -and ($out -match 'GitHub cou
 "LAUNCHER " + $(if ($ok) { 'ok' } else { 'FAIL' }) + ": with nothing to fetch it runs the script inside it (exit code $code, the script it kept is the one in the repository: $same)"
 if (-not $ok) { $out.Trim() -split "`n" | Select-Object -First 8 | ForEach-Object { "   $_" } }
 Remove-Item $tmp -Recurse -Force
+
+# The zip a player is sent (launcher/OpenCity-launcher.zip, with OpenCity.bat and a read-me):
+# made again if it is behind the .bat, then unzipped and started with nothing to fetch.
+$py = 'python'
+if (-not (Get-Command $py -ErrorAction SilentlyContinue)) { $py = 'py' }
+& $py (Join-Path $proj 'tools\launcher_zip.py')
+if ($LASTEXITCODE -ne 0) { $ok = $false }
+& $py (Join-Path $proj 'tools\launcher_zip.py') --run
+if ($LASTEXITCODE -ne 0) { $ok = $false }
 if ($ok) { "RESULT: PASS"; exit 0 }
 "RESULT: FAIL"; exit 1
