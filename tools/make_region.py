@@ -615,6 +615,17 @@ def build():
         for p in corners:
             station(w, dist(start, corners[0]) + dist(corners[0], p), p)
         by_name[w["name"]] = w
+    # The four axes brought into the circle (Windows 37): each axis (a main road on the
+    # squares' lines) stops on the corner 100 m out, and a short way of its own carries it on
+    # to the circle's nearest free place. The squares either side are not listed, so no
+    # street lies under it. Rank 1, as the axes: traffic coming in gives way to the circle.
+    for name, dx, dz in (("north", 0, -1), ("east", 1, 0), ("south", 0, 1), ("west", -1, 0)):
+        end = (cx + dx * CELL, cz + dz * CELL)
+        start = off_circle(end)
+        w = way("axis_" + name, Curve([start, end]), {"kind": "avenue", "lanes": 2, "speed": 11, "rank": 1}, 9)
+        station(w, 0.0, start)
+        station(w, dist(start, end), end)
+        by_name[w["name"]] = w
     old = lay["old_highway"]
     start = by_name["avenue_north_west"]["curve"].p[-1]          # the old highway comes into town as the north-west avenue
     highway = way(old["name"], Curve(through([start] + [tuple(p) for p in old["run"][1:]])), {"kind": "country", "lanes": old["lanes"], "speed": old["speed"], "rank": 2}, 3)

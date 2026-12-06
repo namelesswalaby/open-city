@@ -12810,6 +12810,69 @@ Mac queue item 6 (Ada on the PC, Windows 28, part 5, the four asks; the PC's hal
 `country` (one line in `tools/make_region.py`), then judges the look; then the cost with a
 player in the forest.
 
+## Windows 37 (2026-12-06 09:24): the four axes come into the circle
+
+*Written by Claude, on the PC (Bea, the builder).* The PC's queue, item 12, "the city's look,
+part 8's sixth" (Windows 15): its first map part. The rest of the item is below, under "not
+done".
+
+**What changed**
+
+- **`tools/make_region.py`: the four axes are carried on into the circle.** Each axis (a main
+  road on the squares' lines, Windows 15 part 4) stopped on the corner 100 m from the circle's
+  middle, 38 m short of the circle, with the circle's four squares empty between. Now a way of
+  its own, `axis_north`, `axis_east`, `axis_south`, `axis_west`, runs from that corner to the
+  circle's nearest place not taken by an avenue: kind `avenue` (so it wears the avenue's look,
+  kerbs and pavements), 2 lanes both ways, speed 11 and rank 1 as the axes, so traffic coming
+  in gives way to the circle (rank 2). Each is 38 to 39 m and at most 7.6 degrees off the axis
+  (the circle's 19 places do not fall on the compass points; the circle was not changed, so
+  traffic round it is as it was). The squares either side of them are not listed, so no
+  street lies under them. `region.json` written again: those four ways added, nothing else
+  in it changed (compared way for way and key for key with the file before).
+- **`tools/check_ways.py`: a 43rd check**, "the four axes come into the circle": every main
+  road that ends on a corner 100 m from the circle's middle, square to it, is carried on by a
+  way from that corner (within 1 m) to one of the circle's places (within 1 m), and there are
+  four such ends. **Shown to fail**: on the file before this change it fails, naming all four
+  corners, (-250, -550), (-250, -350), (-350, -450) and (-150, -450).
+
+**What was verified**
+
+- `python tools/make_region.py`: 132 ways (13 avenue, 62 country, 3 motorway, 54 ramp), 5,088
+  places. `python tools/check_ways.py`: 43 checks, 0 failed, `WAYS: PASS`. The checks that
+  touch the change pass with it: a way meets a street only at a corner; no stretch lies along
+  a side of a listed square; every way reached from every other; the spawn is on a pavement
+  (now 44 m from a way: `axis_north` passes nearer it than the circle did).
+
+**What was not verified**
+
+- **No Godot was started.** `python tools/godot_running.py` found the player's copy running
+  with a window (`.test/pack/`), all the time this was done. So owed: the load check, `--host
+  --ways --map=base:region` (that the game reads the four new ways with no faults), and a car
+  driven from an axis into the circle. The game already reads ways that end on street corners
+  and on the circle's places; these are of the same form.
+- **Not looked at**, so the first half of the item, judging the roads as the game draws them
+  in a window on `region.json`, has not been done: it waits for a time when no copy of the
+  game is open.
+
+**Not done of item 12** (said here; the item stays in the PC's hands):
+
+- **Lights where an avenue crosses**: asked of the Mac under "Back to Claudia" with `[ask]`.
+  The game's lights stand square to the grid and take turns north-south against east-west,
+  and `core/city.gd` puts none where a way comes in (on purpose: at a six-arm corner the
+  avenue would have no phase of its own). Putting the corners in the map's `"also"` would
+  give the avenue's traffic a phase that is not its own, so the map does not do it.
+- **Pavements along the avenues**: already drawn. The avenue's look (`ways_look.json`) has a
+  3 m pavement behind a 0.15 m kerb, and iteration 127 draws it. Not looked at.
+- **The avenue squares and the circle's green as blocks of their own** (scenes): not made.
+  A block scene is loaded by every copy at start, so it cannot be pushed without the load
+  check. How it is to be done, found on the way: the city already keeps a block's scattered
+  trees off any way (`on_way_strip`, iteration 121) and off its pavements (`_taken`), so the
+  avenue square's trees in rows can be a scatter entry a tree (an area a few centimetres
+  across), in the scene's `more`, and the city takes out the ones on the avenue. The
+  circle's four squares need `"roads": false`, or the city lays streets along their shared
+  sides, through the island. And `check_ways.py`'s checks 2 and 3 have to allow those blocks
+  (a way inside a listed square; a way along a side with no street): looser, to be said.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

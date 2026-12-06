@@ -697,6 +697,26 @@ if listed:
     check("the spawn is on a pavement: in a listed square, 7.7 to 10.4 m from one of its streets, and more than 15 m from every way",
           sq in listed and 7.7 <= min(sides) <= 10.4 and off_way > 15.0, "square %s%s, %.1f m from its street, %.0f m from a way" % (list(sq), "" if sq in listed else " (not listed)", min(sides), off_way))
 
+# The four axes come into the circle (Windows 37): every main road that ends on a corner 100 m
+# from the circle's middle, square to it, is carried on by a way from that corner (within 1 m)
+# to one of the circle's own places (within 1 m), and there are four such axes.
+if "circle" in [w["name"] for w in ways]:
+    c_run = [w for w in ways if w["name"] == "circle"][0]["run"]
+    c_mid = (sum(p[0] for p in c_run) / len(c_run), sum(p[1] for p in c_run) / len(c_run))
+    axis_ends = []
+    for entry in m.get("main_roads", []):
+        for i, j in (entry["run"][0], entry["run"][-1]):
+            x, z = cpos((i, j))
+            dx, dz = x - c_mid[0], z - c_mid[1]
+            if abs(math.hypot(dx, dz) - CELL) < 2.0 and min(abs(dx), abs(dz)) < 2.0:
+                axis_ends.append((x, z))
+    def near(p, q): return math.hypot(p[0] - q[0], p[1] - q[1]) <= 1.0
+    loose = ["(%.0f, %.0f)" % e for e in axis_ends
+             if not any(any(near(p, e) for p in w["run"]) and any(near(p, q) for p in w["run"] for q in c_run)
+                        for w in ways if w["name"] != "circle")]
+    check("the four axes come into the circle: each main road ending 100 m from its middle is carried on to a place of the circle by a way",
+          len(axis_ends) == 4 and not loose, "%d axis ends; not carried on: %s" % (len(axis_ends), few(loose) if loose else "none"))
+
 for line in lines:
     print(line)
 print("%s: %d ways, %d places, %d checks, %d failed" % (os.path.basename(path), len(ways), count, len(lines), len(failed)))
