@@ -89,8 +89,10 @@ var _tint_mat: ShaderMaterial     # the part of the body that carries the player
 var _lost_shown: Array = []       # the lost parts the body currently shows
 var col: CollisionShape3D
 
-var vehicle: Vehicle
+var vehicle: Vehicle              # the vehicle this player is in, driving it or riding in it
 var pending_vehicle: Vehicle
+var pending_ride: Vehicle         # a passenger seat asked for and not yet given
+var riding := -1                  # the passenger seat this player sits in (core/vehicle.gd "Passengers"), -1 at the wheel or on foot
 var held: Prop
 var _car_state_applied := false
 var weld_first := ""
@@ -244,6 +246,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cycle(1 if event.is_action_pressed("weapon_next") else -1)      # (in a car the same buttons turn the radio dial)
 	elif event.is_action_pressed("use"):
 		_use()
+	elif InputMap.has_action("ride") and event.is_action_pressed("ride"):
+		_ride()
 	elif event.is_action_pressed("view"):
 		first_person = not first_person
 		if vehicle != null:           # the seat view looks out level; the view from behind looks down a little
@@ -398,8 +402,13 @@ func _physics_process(delta: float) -> void:
 	if weapon != "" and not bool(Rules.get_value("base:weapons", true)):
 		weapon = ""
 
-	# The host confirms we got the driver's seat by setting driver_id.
-	if vehicle == null and is_instance_valid(pending_vehicle) and pending_vehicle.driver_id == peer_id:
+	# The host confirms we got the driver's seat by setting driver_id, a passenger seat by
+	# putting us in `riders`.
+	if vehicle == null and is_instance_valid(pending_ride) and pending_ride.seat_of(peer_id) >= 0:
+		riding = pending_ride.seat_of(peer_id)
+		pending_vehicle = pending_ride
+		pending_ride = null
+	if vehicle == null and is_instance_valid(pending_vehicle) and (pending_vehicle.driver_id == peer_id or riding >= 0):
 		vehicle = pending_vehicle
 		pending_vehicle = null
 		in_car = true
@@ -419,15 +428,19 @@ func _physics_process(delta: float) -> void:
 	if in_car and not is_instance_valid(vehicle):
 		vehicle = null
 		in_car = false
+		riding = -1
 		velocity = Vector3.ZERO
 		_update_camera()
 	if vehicle != null:
 		if not is_instance_valid(vehicle):
 			vehicle = null
 			in_car = false
+			riding = -1
 			_update_camera()
+		elif riding >= 0 and vehicle.seat_of(peer_id) != riding:
+			_use()                      # the host has taken us out of the seat
 		else:
-			global_position = vehicle.global_position + Vector3.UP * 0.6
+			global_position = vehicle.global_position + Vector3.UP * 0.6 if riding < 0 else vehicle.to_global(vehicle.seats[riding])
 			velocity = Vector3.ZERO
 			if stance != "":            # whatever the legs were doing, they are sitting now
 				stance = ""
@@ -441,6 +454,8 @@ func _physics_process(delta: float) -> void:
 				car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
 			rotation.y = lerp_angle(rotation.y, _behind(vehicle) + car_look, minf(1.0, delta * 5.0))
 			_seat_view()
+			if riding >= 0:             # a passenger looks around and does not drive
+				return
 			var throttle := 0.0
 			var steer := 0.0
 			var braking := 0.0
@@ -1006,7 +1021,7 @@ func _seat_view() -> void:
 	if pivot == null or vehicle == null or not first_person or not is_instance_valid(vehicle):
 		return
 	var look := Basis(Vector3.UP, PI + clampf(car_look, -2.5, 2.5)) * Basis(Vector3.RIGHT, pitch)
-	pivot.global_transform = Transform3D(vehicle.global_basis.orthonormalized() * look, vehicle.to_global(vehicle.eye_point()))
+	pivot.global_transform = Transform3D(vehicle.global_basis.orthonormalized() * look, vehicle.to_global(vehicle.eye_point() if riding < 0 else vehicle.rider_eye(riding)))
 
 
 func _process(delta: float) -> void:
@@ -1161,27 +1176,60 @@ func _release(freeze_it: bool) -> void:
 
 func _use() -> void:
 	if vehicle != null:
-		vehicle.rpc_id(1, "request_exit")
+		var side := 1.0
+		if riding >= 0:
+			vehicle.rpc_id(1, "request_leave_seat")
+			side = -1.0 if vehicle.seats[riding].x < 0.0 else 1.0      # out of the door beside the seat
+		else:
+			vehicle.rpc_id(1, "request_exit")
 		if arm:
 			arm.remove_excluded_object(vehicle.get_rid())
-		global_position = exit_spot(vehicle)
+		global_position = exit_spot(vehicle, side)
 		vehicle = null
+		riding = -1
 		in_car = false
 		_update_camera()
+		return
+	# The nearest vehicle we can get into: at the wheel if nobody (no player) is driving it,
+	# beside a player who is, if there is a seat.
+	var best: Vehicle = null
+	var best_d := 4.0
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		var d: float = global_position.distance_to(v.global_position)
+		if d < best_d and (v.driver_id == 0 or (v.driver_id != peer_id and v.riders.has(0) and not v.wrecked)):
+			best = v
+			best_d = d
+	if best:
+		_get_in(best, best.driver_id != 0)
+
+
+## B: a passenger seat in the nearest vehicle that has one free, whoever is driving.
+func _ride() -> void:
+	if vehicle != null or dead:
 		return
 	var best: Vehicle = null
 	var best_d := 4.0
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		var d: float = global_position.distance_to(v.global_position)
-		if d < best_d and v.driver_id == 0:
+		if d < best_d and v.riders.has(0) and v.driver_id != peer_id and not v.wrecked:
 			best = v
 			best_d = d
 	if best:
-		_release(false)
-		auto_move = false
-		_run_on = false
-		pending_vehicle = best
-		best.rpc_id(1, "request_enter")
+		_get_in(best, true)
+
+
+## Ask the host for the wheel, or a passenger seat. (We are in when it says so: see
+## _physics_process.)
+func _get_in(v: Vehicle, as_passenger: bool) -> void:
+	_release(false)
+	auto_move = false
+	_run_on = false
+	if as_passenger:
+		pending_ride = v
+		v.rpc_id(1, "request_ride", -1)
+	else:
+		pending_vehicle = v
+		v.rpc_id(1, "request_enter")
 
 
 ## A body under the ground cannot get out by itself: the ground only stops things from
@@ -1212,12 +1260,12 @@ func _under_ground_check(delta: float) -> void:
 
 
 ## Where someone getting out of a vehicle is put: beside it, measured flat along the
-## ground (a car on its side has its "left" pointing down), first on the driver's side,
-## then the other, then ahead, behind and on top, the first with room for a body, and
+## ground (a car on its side has its "left" pointing down), first on the side asked for
+## (1: the vehicle's left, where its driver sits; -1: its right), then the other, then ahead, behind and on top, the first with room for a body, and
 ## never under the ground there.
-func exit_spot(v: Node3D) -> Vector3:
+func exit_spot(v: Node3D, first_side: float = 1.0) -> Vector3:
 	var b: Basis = v.global_basis
-	var side := Vector3(b.x.x, 0, b.x.z)
+	var side := Vector3(b.x.x, 0, b.x.z) * signf(first_side)
 	var ahead := Vector3(b.z.x, 0, b.z.z)
 	var offs: Array = []
 	if side.length() > 0.3:

@@ -10121,6 +10121,91 @@ hand. Not done here: it was not the item.
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Iteration 117 (2026-12-06 02:52): passengers
+
+*Written by Bea, the builder, on the Mac.* walaby, 2026-12-05 night: "Also passengers still
+aren't allowed in vehicles"; and at 23:51: "vehicles off all types are still not able to
+take passengers".
+
+**What changed**
+
+- `core/vehicle.gd`: every vehicle has passenger seats. A vehicle file can list them,
+  `"passengers": {"seats": [[x, y, z], ...], "model": ..., "eye": [...]}`; with none listed
+  there is one, the driver's seat mirrored (beside the driver), or 0.6 m behind a driver
+  who sits in the middle (the motorcycle, the dirt bike, the jet). The tank has one too,
+  with nobody shown (it has no driver model). `riders` is shared with everyone: one number
+  a seat, the player in it or 0. The host gives seats (`request_ride`, the first free one
+  or the one asked for) and takes them back (`request_leave_seat`, `drop_rider`); nobody is
+  in two seats, nor at the wheel and in a seat at once (`request_enter` now refuses
+  somebody already riding), and a wreck takes no one. The one riding is seen in their
+  seat in their own colours: the driver's model with its steering wheel (and the hands
+  on it) left out, so the arms still reach forward; a passenger model of its own would be
+  the PC's, if wanted. Looking out through their own eyes they do not see themselves. A
+  car that bursts kills its riders as it does its driver. Events `vehicle_boarded` and
+  `vehicle_left` {vehicle, rider, seat}. The vehicle file's header says it all.
+- `core/player.gd`: **E** beside a vehicle a player is driving takes its passenger seat
+  (beside a vehicle nobody drives, or traffic, E is the wheel, as before). **B** (the new
+  action `ride` in `mods/base/controls/default.json`, and a row in F1's help) takes a
+  passenger seat in any vehicle, so a friend can get in first and leave the wheel free. A
+  passenger goes where the vehicle goes, looks round with the mouse, drives nothing, sees
+  through their own seat's eyes in the seat view (V), and gets out with E by the door
+  beside their seat (`exit_spot` takes the side to try first). On the pad, `use` (Y)
+  covers the first case; `ride` has no pad button yet (every button is taken: say which
+  if wanted).
+- `core/combat.gd`: a shot through the bodywork reaches the riders as it does the driver,
+  weakened the same way (`shot_through`); a death frees the seat.
+- `core/main.gd`, two small lines beside Mac 2's work: a player who leaves the game frees
+  their seat; `--passengers` starts the new tool. And **`--port=N`**, to host or join on
+  another port: Mac 2's headless hosts in its own checkout held the game's port, so my
+  load check could not host (`Couldn't create an ENet host`) and then waited until the
+  time limit killed it (exit 142). With `--port=24611` both slots' tests run side by side.
+  (`--port` is a switch, so by iteration 116's rule such a run is a test, on the old town.)
+- `tools/passengers.gd`, `-- --host --passengers`, about 30 s, no window needed, 17
+  verdicts, ends `PASSENGERS: PASS` (exit 0) or `FAIL` (exit 1). In `CONTRIBUTING.md`'s list.
+
+**Where it falls short of the bar**: a passenger cannot shoot from the window (drive-bys),
+cannot move over to the wheel when the driver gets out (they get out and in again), and is
+not thrown out in a bad crash. People in the street never ride. The seat a player gets is
+the first free one; there is no choosing beyond that.
+
+**What was verified** (this checkout, headless, `--port=24611`, beside Mac 2's headless tests
+in `.test/wt_mac2`; no window opened, no copy of walaby's running)
+
+- Load check `-- --port=24611 --host --dump=8`, after rebasing onto iteration 116: 352
+  `DUMP` lines, 0 `ERROR`, exit 0.
+- `--passengers`: `PASSENGERS: PASS`, 17 `ok`, among them: all 15 vehicles have a seat
+  inside the body (or no further out than the driver's own seat: the airliner's cockpit is
+  ahead of its physics box), near the driver's height and away from the driver's seat; the
+  motorcycle's at (0, 0.98, -0.75) behind its rider at (0, 0.92, -0.15); E beside a car
+  driven by player 77 gives riders `[1]`, driver still 77; the figure in the seat has no
+  wheel; 0.00 m from the seat after the car moved 25 m; throttle and steering stay 0.00
+  with the passenger's controls pushed; out on the car's right (-1.9 m); a full car takes
+  nobody; B leaves the wheel free; a pistol shot through the body takes the rider 100 to
+  65; a death empties the seat; a burst kills the rider.
+- **The checks can fail**: the first run failed 2 of them, on a real fault (the seat's
+  figure was made and never kept, so nobody was seen in it) and on the airliner's seat
+  test; with `request_enter` let take a rider to the wheel, "never in two seats" fails
+  (`driver 1, riders [1]`); with the riders' share of a shot switched off, "a shot reaches
+  the rider" fails (100, then 100). (The first time I broke both at once the shot check
+  still passed, because the first break had made me the driver: broken one at a time
+  after that.)
+- `--takecar` (getting in, taking a car from the game's driver): `TAKECAR: PASS`.
+
+**What was not verified**
+
+- **A guest riding.** The shared `riders` and the guest's requests use the same paths as
+  the driver's seat, but no two-copy run was made: `tools/test.ps1` takes no port, and
+  Mac 2's hosts held the usual one throughout. Owed: a guest takes the seat beside the
+  host's driver and the host sees them there, and the other way round. A step in
+  `tools/pair.gd` would be the place.
+- Where the passenger's eyes are in the seat view: the player has no camera without a
+  window (the tool says so in a line of its own). `--playtest` (E into a car, by keys) not
+  run: it needs a window.
+- How the figure in the seat looks with its arms reaching for no wheel: a picture for
+  the PC.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item but the guest's run above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -181,7 +181,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -193,6 +193,8 @@ func _ready() -> void:
 			Net.every_update = false
 		elif arg.begins_with("--lag="):      # testing: pretend the network takes this many milliseconds there and back
 			Net.lag = float(arg.get_slice("=", 1)) / 1000.0
+		elif arg.begins_with("--port="):     # host or join on this port, not the one in the menu (two test runs side by side on one machine)
+			_port_arg = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--rule="):     # --rule=base:traffic=0 starts with a rule already changed
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
 	for arg in OS.get_cmdline_user_args():
@@ -292,6 +294,10 @@ func _ready() -> void:
 			var way_traffic: Node = load("res://tools/way_traffic.gd").new()
 			add_child(way_traffic)
 			way_traffic.run(self)
+		elif arg == "--passengers":      # development tool: riding in a vehicle somebody else drives (tools/passengers.gd), then quit
+			var rider_tool: Node = load("res://tools/passengers.gd").new()
+			add_child(rider_tool)
+			rider_tool.run(self)
 		elif arg == "--temper":          # development tool: people's nerve and temper (tools/temper.gd), then quit
 			var temper_tool: Node = load("res://tools/temper.gd").new()
 			add_child(temper_tool)
@@ -468,7 +474,12 @@ func _how_to_play_together() -> String:
 	])
 
 
+var _port_arg := 0              # --port=N
+
+
 func _port() -> int:
+	if _port_arg > 0:
+		return _port_arg
 	return int(port_box.value) if port_box != null else Net.PORT
 
 
@@ -512,8 +523,10 @@ func _on_peer_disconnected(id: int) -> void:
 	for e in entities.get_children():
 		if e is Prop and e.holder == id:
 			e.drop()
-		elif e is Vehicle and e.driver_id == id:
-			e.clear_driver()
+		elif e is Vehicle:
+			if e.driver_id == id:
+				e.clear_driver()
+			e.drop_rider(id)              # (a passenger seat)
 
 
 func _fail(message: String) -> void:

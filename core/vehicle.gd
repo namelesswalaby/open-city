@@ -19,6 +19,22 @@ extends VehicleBody3D
 ## The driver shows while someone drives: a player (in that player's own colours) or
 ## the game itself (`autopilot`, traffic and police). No "driver": nobody is shown.
 ##
+## Passengers. Every vehicle has room for players who ride and do not drive:
+##     "passengers": { "seats": [[-0.38, 0.95, 0.12], [0.38, 0.95, -0.7]],
+##                     "model": "models/driver.glb", "eye": [0, 0.42, 0.1] }
+##   seats    each seat's point, as the driver's "seat" (+X is the vehicle's left). Not
+##            given: one seat, beside the driver (the driver's seat mirrored), or behind
+##            them on a vehicle whose driver sits in the middle (a motorcycle, a jet)
+##   model    who is seen in a seat: the driver's model if not given, its steering wheel
+##            (and the hands on it) left out. A vehicle with no driver model shows nobody
+##   eye      where a passenger's eyes are, from the seat point (the driver's "eye" if not
+##            given)
+## `riders` is shared with everyone: one number a seat, the player in it or 0. Players
+## ask the host for a seat (request_ride) and to leave it (request_leave_seat); E takes
+## a seat in a vehicle a player is driving, B a seat in any vehicle (core/player.gd).
+## A rider goes where the vehicle goes, burns with it, and is reached, as the driver is,
+## by a shot through its bodywork. Events: vehicle_boarded / vehicle_left {vehicle, rider, seat}.
+##
 ## Fire. A vehicle that runs out of health catches fire, and a few seconds later it bursts
 ## (core/combat.gd explode) and is a burnt-out wreck. "burn" in the vehicle's file changes
 ## how; every part of it is optional, and "burn": false means it never burns:
@@ -77,6 +93,11 @@ const CarSound := preload("res://core/car_sound.gd")
 
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
+var riders := PackedInt32Array()   # one per passenger seat: the player sitting in it, 0 = empty. Shared with everyone.
+var seats: Array = []              # where each passenger seat is, in the vehicle's own space (see "Passengers" above)
+var _rider_def: Dictionary = {}
+var _rider_shown: Array = []       # the figures seen in the seats, one per seat (null: nobody)
+var _rider_for := PackedInt32Array()   # who each was made for
 var autopilot := false             # the game is driving (traffic, police, tests), not a player. Set by the host, shared with everyone.
 var lights_on := false            # headlights and tail lights. Set by the host, shared with everyone.
 var wrecked := false              # out of health: will not drive again. Shared with everyone.
@@ -261,6 +282,22 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	chase = float(def.get("chase_distance", 7.0))
 	horn_pitch = float(def.get("horn_pitch", 1.0))
 	_driver_def = def.get("driver", {})
+	_rider_def = def.get("passengers", {}) if def.get("passengers") is Dictionary else {}
+	seats = []
+	for at in _rider_def.get("seats", []):
+		if at is Array and at.size() >= 3:
+			seats.append(_v3(at, Vector3.ZERO))
+	if seats.is_empty():                # one beside the driver, or behind a driver in the middle
+		var by_driver := _v3(_driver_def.get("seat"), Vector3(0.38, 0.95, 0.3))
+		if absf(by_driver.x) > 0.12:
+			seats.append(Vector3(-by_driver.x, by_driver.y, by_driver.z))
+		else:
+			seats.append(by_driver + Vector3(0, 0.06, -0.6))
+	riders.resize(seats.size())
+	riders.fill(0)
+	_rider_for.resize(seats.size())
+	_rider_for.fill(-1)
+	_rider_shown.resize(seats.size())
 	_mod_dir = str(def.get("mod_dir", ""))
 	var made_at: Vector3 = data.get("xform", Transform3D.IDENTITY).origin
 	_pick = absi(int(made_at.x * 7.0 + made_at.z * 13.0))
@@ -423,7 +460,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	var shared: Array = [".:driver_id", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
+	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty():
 		shared.append(".:air_seen")
 	if not tank.is_empty():
@@ -491,6 +528,12 @@ func _process(_delta: float) -> void:
 	var at_wheel := driver_id if driver_id != 0 else (0 if autopilot else -1)
 	if at_wheel != _driver_for:
 		_show_driver(at_wheel)
+	if riders != _rider_for:
+		_show_riders()
+	var mine := seat_of(multiplayer.get_unique_id()) if multiplayer.has_multiplayer_peer() else -1
+	if mine >= 0 and is_instance_valid(_rider_shown[mine]):      # your own figure is not drawn over your own eyes
+		var me: Node = get_tree().current_scene.players.get_node_or_null(str(multiplayer.get_unique_id()))
+		_rider_shown[mine].visible = not (me != null and me.get("first_person") == true)
 	if is_instance_valid(_driver):
 		if _driver_for > 0:
 			# The player driving, looking out through their own eyes, does not see their own
@@ -556,10 +599,7 @@ func _show_driver(who: int) -> void:
 		var player: Node = get_tree().current_scene.players.get_node_or_null(str(who))
 		if player == null:
 			return
-		var theirs: Node3D = player.get("figure")
-		if theirs != null:
-			for role in theirs.roles:
-				colors[role] = Look.color_of(theirs.roles[role])
+		colors = _colors_of(player)
 	elif who == 0:
 		# Traffic: picked from a character's lists, by this vehicle's own number.
 		var npc: Dictionary = Mods.defs.get(str(_driver_def.get("looks", "")), {})
@@ -614,6 +654,72 @@ func _show_driver(who: int) -> void:
 				"upper_rest": upper.basis, "fore_rest": fore.basis,
 				"bend": fore.position - upper.position,                          # the side the elbow sticks out on
 			})
+
+
+## A player's own colours, for their figure in a seat.
+func _colors_of(player: Node) -> Dictionary:
+	var colors: Dictionary = {}
+	var theirs: Node3D = player.get("figure")
+	if theirs != null:
+		for role in theirs.roles:
+			colors[role] = Look.color_of(theirs.roles[role])
+	return colors
+
+
+## Put the players in the passenger seats where they are seen, in their own colours, and
+## nobody in an empty seat. (The one riding, looking out through their own eyes, does
+## not see their own head: see _process for the driver; a rider's model hides whole.)
+func _show_riders() -> void:
+	var main: Node = get_tree().current_scene
+	for i in seats.size():
+		var who: int = riders[i] if i < riders.size() else 0
+		if i < _rider_for.size() and who == _rider_for[i]:
+			continue
+		var player: Node = main.players.get_node_or_null(str(who)) if who > 0 else null
+		if who > 0 and player == null:
+			continue                        # not arrived on this machine yet: next frame
+		if is_instance_valid(_rider_shown[i]):
+			_rider_shown[i].queue_free()
+		_rider_shown[i] = null
+		_rider_for[i] = who
+		var model_path := str(_rider_def.get("model", _driver_def.get("model", "")))
+		if who <= 0 or model_path == "":
+			continue
+		var fig: Node3D = Mods.model(_mod_dir.path_join(model_path))
+		if fig == null:
+			continue
+		fig.name = "Rider%d" % i
+		var wheel: Node = fig.get_node_or_null("wheel")
+		if wheel:                           # a passenger has no steering wheel, nor hands on one
+			wheel.free()
+		Look.convert(fig, _colors_of(player), true)
+		for mi in fig.find_children("*", "GeometryInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 140.0
+		fig.position = seats[i]
+		fig.visible = not (player.get("is_local") == true and player.get("first_person") == true)
+		add_child(fig)
+		_rider_shown[i] = fig
+
+
+## The seat a player rides in, or -1.
+func seat_of(peer: int) -> int:
+	return riders.find(peer) if peer > 0 else -1
+
+
+## Where a passenger's eyes are, in the vehicle's own space.
+func rider_eye(seat: int) -> Vector3:
+	var at: Vector3 = seats[clampi(seat, 0, seats.size() - 1)]
+	return at + _v3(_rider_def.get("eye", _driver_def.get("eye")), Vector3(0.0, 0.42, 0.1))
+
+
+## For tests: who is seen in each passenger seat on this machine (a player's id, 0 for
+## nobody), and whether a figure is there.
+func riders_seen() -> Array:
+	var out: Array = []
+	for i in seats.size():
+		out.append({"who": _rider_for[i] if is_instance_valid(_rider_shown[i]) else 0, "figure": is_instance_valid(_rider_shown[i]), "at": seats[i]})
+	return out
 
 
 ## Someone is taking this vehicle from the driver the game shows at its wheel: that
@@ -814,6 +920,9 @@ func _burst() -> void:
 		return
 	if driver_id != 0:
 		combat.damage(main.players.get_node_or_null(str(driver_id)), float(burn.get("inside", 1000.0)), _fire_by, {"blast": true})
+	for rider in riders:
+		if rider > 0:
+			combat.damage(main.players.get_node_or_null(str(rider)), float(burn.get("inside", 1000.0)), _fire_by, {"blast": true})
 	if figure and bool(Rules.get_value("base:vehicle_damage", true)):
 		var strip: Array = burn.get("strip", [0.5, 1.3])
 		var specs: Dictionary = figure.def.get("parts", {})
@@ -1546,7 +1655,7 @@ func _show_air(delta: float) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_enter() -> void:
-	if multiplayer.is_server() and driver_id == 0:
+	if multiplayer.is_server() and driver_id == 0 and seat_of(Net.sender()) < 0:
 		if autopilot and bool(Rules.get_value("base:drivers_put_out", true)):
 			put_out_driver(Net.sender())          # the game was driving: there is someone in the seat
 		driver_id = Net.sender()
@@ -1591,6 +1700,40 @@ func horn_heard() -> bool:
 			return bool(_horn_wish[0])
 		_horn_wish = []
 	return horn
+
+
+## A player asks for a passenger seat (the first free one, or the one asked for). Not
+## somebody already in this vehicle, and not in a wreck.
+@rpc("any_peer", "call_local", "reliable")
+func request_ride(want: int = -1) -> void:
+	var who := Net.sender()
+	if not multiplayer.is_server() or who == driver_id or seat_of(who) >= 0 or wrecked:
+		return
+	var seat := want if want >= 0 and want < riders.size() and riders[want] == 0 else riders.find(0)
+	if seat < 0:
+		return
+	var now := riders.duplicate()          # (a new array, so the change is seen and shared)
+	now[seat] = who
+	riders = now
+	Hooks.emit("vehicle_boarded", {"vehicle": self, "rider": who, "seat": seat})
+
+
+## A passenger gets out.
+@rpc("any_peer", "call_local", "reliable")
+func request_leave_seat() -> void:
+	if multiplayer.is_server():
+		drop_rider(Net.sender())
+
+
+## Host: a player is no longer in a passenger seat (got out, died, left the game).
+func drop_rider(peer: int) -> void:
+	var seat := seat_of(peer)
+	if seat < 0:
+		return
+	var now := riders.duplicate()
+	now[seat] = 0
+	riders = now
+	Hooks.emit("vehicle_left", {"vehicle": self, "rider": peer, "seat": seat})
 
 
 @rpc("any_peer", "call_local", "reliable")

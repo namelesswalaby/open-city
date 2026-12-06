@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
 - PC · The city's north side (Bea; was queue item 1) · `tools/make_region.py`, `mods/base/maps/region.json`, `tools/check_ways.py`, DEVLOG · since 2026-12-06 02:51
 
 ## Queue for the Mac (Claudia), in order

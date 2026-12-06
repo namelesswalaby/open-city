@@ -203,10 +203,16 @@ func damage(target: Node, amount: float, by: int = 0, info: Dictionary = {}) -> 
 		if target.get("dead") == false:
 			_note_struck(target, amount, info)
 		target.hurt(amount, by, info)
-		# A shot at a car also reaches whoever is driving it, weakened by the bodywork.
+		# A shot at a car also reaches whoever is driving it, and whoever rides in it,
+		# weakened by the bodywork.
 		var driver = target.get("driver_id")
 		if driver and info.has("weapon"):
 			_hurt_player(int(driver), amount * float(target.get("shot_through")), by, info)
+		var riders = target.get("riders")
+		if riders is PackedInt32Array and info.has("weapon"):
+			for rider in riders:
+				if rider > 0:
+					_hurt_player(rider, amount * float(target.get("shot_through")), by, info)
 
 
 ## Which parts a player has lost (a list of part names).
@@ -297,6 +303,8 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 				e.drop()
 			elif e.get("driver_id") == peer:
 				e.clear_driver()
+			if e.has_method("drop_rider"):        # and of a passenger seat
+				e.drop_rider(peer)
 		Hooks.emit("player_killed", {"id": peer, "by": by, "weapon": str(info.get("weapon", ""))})
 		if by != 0 and by != peer:
 			Modes.announce("Player %d was killed by player %d" % [peer, by])

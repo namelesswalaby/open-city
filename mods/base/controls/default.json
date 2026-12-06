@@ -15,6 +15,7 @@
     "auto_move":   { "keys": ["N"] },
     "crouch":      { "keys": ["C"], "buttons": ["b"] },
     "use":         { "keys": ["E"], "buttons": ["y"] },
+    "ride":        { "keys": ["B"] },
     "view":        { "keys": ["V"], "buttons": ["r3"] },
     "fire":        { "axes": ["rt"] },
     "aim":         { "axes": ["lt"] },
@@ -90,7 +91,8 @@
       { "what": "jump, climb", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] },
       { "what": "crouch, dive", "keys": "[C]", "pad": "{b}", "actions": ["crouch"] },
       { "what": "walk on by itself", "keys": "[N]", "actions": ["auto_move"] },
-      { "what": "get in, get out", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "get in, get out (beside a player who drives)", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "get in as a passenger", "keys": "[B]", "actions": ["ride"] },
       { "what": "camera", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
     ] },
     "hands": { "order": 20, "title": "Hands and weapons", "rows": [
