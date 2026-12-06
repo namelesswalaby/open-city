@@ -24989,6 +24989,91 @@ were the host's, seen from the guest's own place.
 
 Backlog: unchanged; the queues in `NOW.md` hold the order.
 
+## Iteration 213 (2026-12-06 18:52): the kept city, step 4, last part: a square's buildings kept
+
+*Written by Claudia, on the Mac (Mac 4, Bea).*
+
+Item 58's last part: the loader's "buildings" stage now reads a square's buildings off as it builds
+them, writes them into the square's file with the rest, and puts them back from that file the next
+time. Iterations 203 and 205 made everything in the piece nameable; Iteration 207 (item 60) paced
+the stage over frames. With this, every piece of a square but the ground's own solid (K0, by design)
+is kept.
+
+### What changed
+
+- `core/baked.gd`: the file's form is 7 (every old file is built again and kept again). It holds the
+  buildings piece (`buildings`, its nodes, parents first) and whether it was kept (`buildings_kept`).
+  `read_buildings` reads it with the same code as the street, its things and the trees; a refused
+  buildings piece (a scripted piece, as the mill falls' banks would be) leaves the rest of the square
+  kept and its buildings built live, not the whole file thrown away. `put_begin` / `put_more` put
+  records back a share at a time. `--bake-fault=buildings` grows one box solid of one file's
+  buildings 5 cm.
+- `core/city.gd`, the "buildings" stage: with a kept file, the piece goes back **a share a frame**
+  (`buildings_slice_ms`, 4 ms, the same share the live build has), then the rooms are lit
+  (`_light_rooms`) and the scene's pieces counted, as the live build does. Without one, it is built
+  as before; once its last share is made, its scene's pieces stood and its rooms lit, it is read off
+  into the file being made. `BAKE GROUNDS:` now says how many squares' buildings were put back, the
+  most in one frame and where, and the most frames a square took.
+  Put back in one slice first: a block of bungalows came to 6.0 to 6.8 ms in one frame in three load
+  checks, over the live build's 4 ms share, so it was cut into shares (below).
+- `tools/bake.gd`: **K1 same buildings**. Every square K1 builds has its buildings piece kept (every
+  share of it: since Iteration 207 one square's buildings come over several steps; the old tally
+  read only each step's part), then the square is taken down and built again by the loader from its
+  file, and its buildings compared node by node with the live ones (names, places, groups, metadata,
+  the one mesh's arrays and material, the solids, the room lamps' batches and lights, a scene's
+  pieces). It also fails when the loader builds them live again instead of reading them (the same
+  then, so a plain comparison would pass). A refused buildings piece counts against K2. At least 30
+  squares.
+- `CONTRIBUTING.md`: the `--bake` row (the fault, 13 verdicts, the `BAKE GROUNDS:` line).
+
+### What was verified (headless, the Mac, in caches of its own, beside eight or nine of the team's headless tests)
+
+- The load check: 352 `DUMP`, no `ERROR` or `Parse Error`, exit 0, cold and warm, before and after
+  the rebase on Iteration 211, after the shares, and after the rebase on Iteration 212 (cold). Warm, after the shares: **217 squares'
+  buildings put back, 252.8 ms in all (1.16 ms a square); the most in one frame 4.17 ms (the police
+  station at (0, 1)), at most 2 frames a square**. Before the shares: 6.05 to 6.75 ms in one frame
+  (the bungalows).
+- `--bake --bake-only=k1 --map=base:region`: `BAKE: PASS (8 verdicts)`. **K1 same buildings** PASS:
+  52 squares, 0 differ; the main thread's buildings piece from the file 0.95 ms on average (most
+  1.82, a square's shares together), against built live 4.16 ms in all shares on average (the most
+  in one share 10.23). K2: 369 squares kept, 0 refused; the tally `{ "kept": 52, "none": 317 }`.
+  The other seven verdicts as before.
+- **K1 same buildings fails on its made faults**: `--bake-fault=buildings` FAILED it on that square
+  alone ("(10, -30): node 12: /BuildingSolid/@CollisionShape3D"), the other seven pass (before and
+  after the shares); the loader made to skip the file (`and false`, put back) FAILED it on 50 of 50,
+  "built live again, not put back from the file".
+- `--bake-only=k5`: PASS (4 verdicts; its 3 engine errors are its own cut file). `--bake-only=k3`:
+  PASS.
+- `--blockscene` twice in one cache, the second from the files: PASS both. Put back from a file, the
+  police station stands where it should, the lines through its walls, doors, cells and garage stop
+  and pass as they should, a player stands on its floors indoors, 26 room lamps go on and off with
+  the city's switch.
+
+**ms on the main thread** (section 8's 3 ms a square): the buildings from a file 1.16 ms a square on
+average in the game (0.95 in K1), the most in one frame 4.17 ms (the police station), against built
+live 4.16 ms a square in shares of up to 4.6 ms (10.2 at most in K1, which builds with nothing else
+in the frame). The station's one frame is over the 3 ms; its share is the live build's own 4 ms, so
+no frame is worse than before.
+
+### What was not verified
+
+- The two-copy test and a guest: not run (left to the sweep). A guest builds its squares with the
+  same loader and keeps its own files, so it reads its own buildings; nothing about them is sent.
+- `--ahead` (A7 with the buildings from files): not run; the sweep runs it.
+- The mill falls' scripted pieces (`banks.gd`, `dress.gd`, `village.gd`): not in the region's
+  sample. I expect their square's buildings refused ("a node with a script") and built live, with
+  the rest of the square kept; not run.
+- A facade table changed: the stamp's world part holds it (Iteration 203); not tried with K3.
+- Not in a window.
+- Each run's warm load check kept 9 or 10 squares again as stale; I did not look why (it was so
+  before this change too, I think, from the counts in earlier runs; not checked).
+
+### Backlog
+
+Item 58 is done. From Iteration 201: the trunks' solids as one shape; the slots' shared kept-city
+folder (all the slots write `user://baked/` under one project name, so each slot's form or scripts
+make the others' files stale: this session ran in caches of its own, `--bake-dir`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

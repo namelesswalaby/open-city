@@ -14,10 +14,13 @@ extends Resource
 ## things") and written once, in a slice of its own after the street things (city.gd,
 ## _write_square). Since Iteration 201, the trees' piece too (their batches' models are named
 ## "tree:<file>"; trees drawn plain for a missing model are refused), and the file is written in
-## a slice of its own after the trees. Not kept yet: the buildings piece, though since Iterations
-## 203 and 205 everything in it can be named: the buildings' one material "buildings", the room
-## lamps' fittings "fitting:<rrggbb>", and a block scene's pieces (its models' and its own meshes
-## and solids "res:<file>::<part>", their surfaces' shared Look material "look").
+## a slice of its own after the trees. Since Iteration 213, the buildings piece too (read off at
+## "buildings" once its last share is made, its scene's pieces stood and its rooms lit; put back
+## a share a frame, put_begin / put_more, and the rooms lit again): its names are from Iterations 203 and 205, the
+## buildings' one material "buildings", the room lamps' fittings "fitting:<rrggbb>", and a block
+## scene's pieces (its models' and its own meshes and solids "res:<file>::<part>", their surfaces'
+## shared Look material "look"). A buildings piece that cannot be kept (a scripted piece, as the
+## mill falls' banks) leaves the rest of the square kept: buildings_kept false, built live.
 ##
 ## The rules it keeps (section 3):
 ## F1 named, not held: no material, model, mesh of a model, or script is inside the file.
@@ -51,7 +54,7 @@ extends Resource
 ## a square's stamp is taken from the index and not worked out. K3 (tools/bake.gd) holds that a
 ## change moves the stamp of every square whose street it changes.
 
-const FORM := 6                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees)
+const FORM := 7                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees. 6: no buildings)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
 	"res://core/city.gd", "res://core/baked.gd", "res://core/batch.gd"]   # (city.gd until setup()'s shaping is out of it too: Iteration 193)
@@ -82,6 +85,10 @@ const MapBuilder := preload("res://core/map_builder.gd")
 @export var things_rows: Dictionary = {}
 ## The trees' piece (each scatter's "Trees" body: its trunks' solids and a batch a kind of tree).
 @export var trees: Array = []
+## The buildings piece (every building's stand-in and solid, the one "Buildings" mesh, the room
+## lamps and their fittings, a block scene's pieces stood), and whether it was kept at all.
+@export var buildings: Array = []
+@export var buildings_kept := false
 ## A square's file: the stamp it was built under. The index: the world's part.
 @export var stamp := ""
 ## The index only: the fingerprint of the files the map is built from, and each kept square's stamp.
@@ -600,6 +607,50 @@ static func read_trees(city: Node, k: Vector2i, root: Node3D, made: Array, out) 
 	return ""
 
 
+## The buildings piece of square k read off its nodes into `out`: "" when kept, or why it cannot be.
+static func read_buildings(city: Node, k: Vector2i, root: Node3D, made: Array, out) -> String:
+	var got = _read_nodes(city, k, root, made)
+	if got is String:
+		return got
+	out.buildings = got[0]
+	out.buildings_kept = true
+	return ""
+
+
+## Put a kept buildings piece back under `root`; returns the top nodes it added.
+static func put_buildings(city: Node, k: Vector2i, data, root: Node3D) -> Array:
+	return _put_nodes(city, data.buildings, {}, root)
+
+
+## The same over several frames (a block of bungalows put back in one went to 6 ms, past the
+## buildings' 4 ms share): put_begin, then put_more until it says true, each putting records
+## back until `usec` has gone (at least one). job["top"]: the top nodes added, job["longest_ms"].
+static func put_begin(recs: Array, root: Node3D) -> Dictionary:
+	return {"recs": recs, "root": root, "nodes": [], "top": [], "next": 0, "steps": 0, "longest_ms": 0.0}
+
+
+static func put_more(city: Node, job: Dictionary, usec: int) -> bool:
+	var began := Time.get_ticks_usec()
+	var recs: Array = job["recs"]
+	var nodes: Array = job["nodes"]
+	while int(job["next"]) < recs.size():
+		var rec: Dictionary = recs[int(job["next"])]
+		var n: Node = _make(city, rec)
+		nodes.append(n)
+		var parent: int = int(rec["parent"])
+		if parent < 0:
+			(job["root"] as Node3D).add_child(n)
+			job["top"].append(n)
+		else:
+			nodes[parent].add_child(n)
+		job["next"] = int(job["next"]) + 1
+		if usec <= 0 or Time.get_ticks_usec() - began >= usec:
+			break
+	job["steps"] = int(job["steps"]) + 1
+	job["longest_ms"] = maxf(float(job["longest_ms"]), (Time.get_ticks_usec() - began) / 1000.0)
+	return int(job["next"]) >= recs.size()
+
+
 ## Put a kept trees' piece back under `root`; returns the top nodes it added.
 static func put_trees(city: Node, k: Vector2i, data, root: Node3D) -> Array:
 	return _put_nodes(city, data.trees, {}, root)
@@ -969,7 +1020,7 @@ static func differ(a: Array, b: Array) -> String:
 
 ## The made faults of F5 (K1 same ground must fail): "heights", one height near the square's
 ## middle moved 5 cm up in the file; "ground", the lot's colour of its look changed.
-## "things" / "trees": one box solid of the street things' / the trees' piece grown 5 cm.
+## "things" / "trees" / "buildings": one box solid of that piece grown 5 cm.
 static func make_part_fault(path: String, part: String) -> bool:
 	var got = load_file(path)
 	if got == null:
@@ -980,9 +1031,9 @@ static func make_part_fault(path: String, part: String) -> bool:
 		got.heights = h
 	elif part == "ground" and got.ground.has("lot"):
 		got.ground["lot"] = Color(1, 0, 1)
-	elif part == "things" or part == "trees":
+	elif part == "things" or part == "trees" or part == "buildings":
 		var hit := false
-		for rec: Dictionary in (got.things if part == "things" else got.trees):
+		for rec: Dictionary in (got.things if part == "things" else got.trees if part == "trees" else got.buildings):
 			if rec.has("shape") and rec["shape"][0] == "box":
 				rec["shape"][1] += Vector3(0.05, 0.05, 0.05)
 				hit = true

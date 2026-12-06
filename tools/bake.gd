@@ -45,6 +45,11 @@ extends Node
 ##    shared Look material "look" (K1 names holds both). Fault: --bake-fault=pieces ("look" got back
 ##    as a copy: fails this and K1 names). It also prints every node a refused buildings piece holds
 ##    that could not be read, and why.
+## K1 same buildings (Iteration 213). The same squares' buildings pieces (every share of them: the
+##    stand-ins, the block's one solid, the one "Buildings" mesh, the room lamps, a scene's pieces
+##    stood), kept by the loader, the square taken down and the piece put back from the file by the
+##    loader, against the same built live; at least 30 squares. A refused buildings piece counts
+##    against K2. Fault: --bake-fault=buildings (one box solid of one file's buildings grown 5 cm).
 ## Ends BAKE: PASS (n verdicts) or BAKE: FAIL (n of m): <which>.
 
 const Baked := preload("res://core/baked.gd")
@@ -85,7 +90,7 @@ func run(m: Node) -> void:
 			Baked.fault_names = true
 		elif a == "--bake-fault=pieces":
 			Baked.fault_pieces = true
-		elif a == "--bake-fault=heights" or a == "--bake-fault=ground" or a == "--bake-fault=things" or a == "--bake-fault=trees":
+		elif a == "--bake-fault=heights" or a == "--bake-fault=ground" or a == "--bake-fault=things" or a == "--bake-fault=trees" or a == "--bake-fault=buildings":
 			part_fault = a.get_slice("=", 1)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
@@ -397,6 +402,9 @@ func _k1() -> void:
 	var scene_n := 0                       # squares with a block scene's pieces (their round trip through a file: _scene_round)
 	var scene_differ: Array = []
 	var scene_ms: Array = [0.0, 0.0]       # the pieces put back from the file: ms in all, most
+	var bld_n := 0                         # squares whose buildings piece was kept and put back by the loader (K1 same buildings)
+	var bld_differ: Array = []
+	var bld_ms: Array = [0.0, 0.0, 0.0, 0.0]   # put back from the file: ms in all, most; built live: ms in all (every share), the most in one share
 	var trees_differ: Array = []
 	var trees_ms: Array = [0.0, 0.0, 0.0]  # the trees put back by the loader from a file: ms in all, most; built live, ms in all
 	var ground_differ: Array = []
@@ -411,21 +419,13 @@ func _k1() -> void:
 		var street: Array = []
 		var things: Array = []
 		var trees: Array = []
+		var buildings: Array = []
 		for b: Array in built:
 			_names_back(b[2], names)
-			if b[0] == "buildings":       # (not kept yet: why each square's buildings piece would be refused, counted)
-				var why_b = Baked._read_nodes(city, k, root, b[2]) if not b[2].is_empty() else "none"
-				var wb: String = why_b if why_b is String else "would be kept"
-				buildings_why[wb] = int(buildings_why.get(wb, 0)) + 1
-				if why_b is String:
-					_every_why(b[2], every_why)
-				var sp := _scene_round(k, root, b[2])
-				if sp[0] != "none":
-					scene_n += 1
-					scene_ms[0] += float(sp[1])
-					scene_ms[1] = maxf(float(scene_ms[1]), float(sp[1]))
-					if sp[0] != "":
-						scene_differ.append("%s: %s" % [k, sp[0]])
+			if b[0] == "buildings":       # (every share's: since Iteration 207 a square's buildings are made over several frames)
+				buildings.append_array(b[2])
+				bld_ms[2] += float(b[1])
+				bld_ms[3] = maxf(float(bld_ms[3]), float(b[1]))
 			if b[0] == "trees":
 				trees.append_array(b[2])
 				trees_ms[2] += float(b[1]) if not b[2].is_empty() else 0.0
@@ -440,11 +440,28 @@ func _k1() -> void:
 				live_ms[2] += float(b[1])
 			if b[0] == "street":
 				street.append_array(b[2])      # (every step's: a street built over several frames adds nodes on more than its last; until Iteration 198 only the last was kept here)
+		# Why each square's buildings piece is kept or refused, counted (and every node of a refused one).
+		var why_b = Baked._read_nodes(city, k, root, buildings) if not buildings.is_empty() else "none"
+		var wb: String = why_b if why_b is String else "kept"
+		buildings_why[wb] = int(buildings_why.get(wb, 0)) + 1
+		if why_b is String and not buildings.is_empty():
+			_every_why(buildings, every_why)
+		var sp := _scene_round(k, root, buildings)
+		if sp[0] != "none":
+			scene_n += 1
+			scene_ms[0] += float(sp[1])
+			scene_ms[1] = maxf(float(scene_ms[1]), float(sp[1]))
+			if sp[0] != "":
+				scene_differ.append("%s: %s" % [k, sp[0]])
 		var data = city._read_square(k, root, street, things, trees)
 		if data is String:
 			refused[data] = int(refused.get(data, 0)) + 1
 			city._unload(k)
 			continue
+		if not buildings.is_empty():      # (as the loader: a refused buildings piece leaves the rest kept, and is counted against K2)
+			var why_k := Baked.read_buildings(city, k, root, buildings, data)
+			if why_k != "":
+				refused["buildings: " + why_k] = int(refused.get("buildings: " + why_k, 0)) + 1
 		data.stamp = Baked.expected(city, k)
 		var path := Baked.path_of(city, k)
 		var err := Baked.save(data, path)
@@ -464,7 +481,7 @@ func _k1() -> void:
 			continue
 		kept += 1
 		var live_sig := Baked.signature(street) if not street.is_empty() else []
-		var g := _ground_again(k, root, things, trees)
+		var g := _ground_again(k, root, things, trees, buildings if data.buildings_kept else [])
 		grounds[0] += 1
 		if g[0] != "":
 			ground_differ.append("%s: %s" % [k, g[0]])
@@ -485,6 +502,12 @@ func _k1() -> void:
 			trees_ms[1] = maxf(float(trees_ms[1]), float(g[7]))
 		if g[8] != "":
 			trees_differ.append("%s: %s" % [k, g[8]])
+		if data.buildings_kept:
+			bld_n += 1
+			bld_ms[0] += float(g[9])
+			bld_ms[1] = maxf(float(bld_ms[1]), float(g[9]))
+			if g[10] != "":
+				bld_differ.append("%s: %s" % [k, g[10]])
 		root = city.cell_at(k)["root"]
 		if street.is_empty():
 			empty += 1
@@ -524,7 +547,10 @@ func _k1() -> void:
 	print("BAKE K1 names: %s" % str(names.keys()))
 	_verdict("K1 names", names.has("buildings") and names.has("ways") and wrong.is_empty(),
 		"%d materials and models named across %d names, every one got back as the same object%s" % [named, names.size(), (": not so for " + ", ".join(wrong.slice(0, 4))) if not wrong.is_empty() else ""])
-	print("BAKE K1 buildings (not kept yet; what would refuse them): %s" % str(buildings_why))
+	print("BAKE K1 buildings (kept, or what refused them): %s" % str(buildings_why))
+	print("BAKE K1 buildings: %d squares' buildings kept; the main thread's piece from the file %.2f ms on average (most %.2f); built live %.2f ms in all shares on average, the most in one share %.2f" % [bld_n, bld_ms[0] / maxi(1, bld_n), bld_ms[1], bld_ms[2] / maxi(1, bld_n), bld_ms[3]])
+	_verdict("K1 same buildings", bld_n >= 30 and bld_differ.is_empty(),
+		"%d squares' buildings (stand-ins, solids, the one mesh, room lamps, scene pieces) put back by the loader from their files the same as built live, %d differ%s" % [bld_n - bld_differ.size(), bld_differ.size(), (": " + "; ".join(bld_differ.slice(0, 4))) if not bld_differ.is_empty() else ""])
 	print("BAKE K1 buildings, every node refused: %s" % str(every_why))
 	_verdict("K1 same scene pieces", scene_n >= 1 and scene_differ.is_empty(),
 		"%d squares' block scene pieces read, written, read back and put back the same as built live, %d differ%s; put back in %.2f ms on average (most %.2f)" % [scene_n - scene_differ.size(), scene_differ.size(), (": " + "; ".join(scene_differ.slice(0, 4))) if not scene_differ.is_empty() else "", float(scene_ms[0]) / maxi(1, scene_n), scene_ms[1]])
@@ -537,7 +563,7 @@ func _k1() -> void:
 	for r in refused:
 		why.append("%s: %d" % [r, refused[r]])
 	_verdict("K2 how much is kept", refused.is_empty() and kept >= 100,
-		"squares kept %d (street, heights, the ground's look, street things and trees), refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
+		"squares kept %d (street, heights, the ground's look, street things, buildings and trees), refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
 
 
 ## A block scene's pieces in square k's buildings piece (`added`; the nodes in "scene_pieces")
@@ -629,8 +655,9 @@ func _named(names: Dictionary, kind: String, same: bool) -> void:
 ## the file, the ground piece's ms, the heights pieces' ms, the street's top nodes as put back,
 ## the street things piece's ms, where the street things differ or "", the trees piece's ms,
 ## where the trees differ or ""].
-func _ground_again(k: Vector2i, root: Node3D, things: Array, trees: Array) -> Array:
+func _ground_again(k: Vector2i, root: Node3D, things: Array, trees: Array, buildings: Array = []) -> Array:
 	var live := _ground_sig(k, root)
+	var live_bld := Baked.signature(buildings)
 	var live_things := Baked.signature(things)
 	var live_trees := Baked.signature(trees)
 	var had := root.get_child_count()
@@ -640,6 +667,7 @@ func _ground_again(k: Vector2i, root: Node3D, things: Array, trees: Array) -> Ar
 	cell.erase("heights")
 	cell.erase("heights_half")
 	var before := int(city.bake_stats.get("heights", 0))
+	var bld_before := int(city.bake_stats.get("buildings_read", 0))
 	city.bake = true
 	var built := _build(k)
 	city.bake = false
@@ -651,6 +679,8 @@ func _ground_again(k: Vector2i, root: Node3D, things: Array, trees: Array) -> Ar
 	var things_ms := 0.0
 	var back_trees: Array = []
 	var trees_ms := 0.0
+	var back_bld: Array = []
+	var bld_ms := 0.0
 	for b: Array in built:
 		if b[0] == "ground":
 			ground_ms += float(b[1])
@@ -664,6 +694,9 @@ func _ground_again(k: Vector2i, root: Node3D, things: Array, trees: Array) -> Ar
 		elif b[0] == "trees":
 			trees_ms += float(b[1])
 			back_trees.append_array(b[2])
+		elif b[0] == "buildings":
+			bld_ms += float(b[1])
+			back_bld.append_array(b[2])
 	var back := _ground_sig(k, city.cell_at(k)["root"])
 	var td := Baked.differ(live_things, Baked.signature(back_things))
 	var trd := Baked.differ(live_trees, Baked.signature(back_trees))
@@ -682,7 +715,10 @@ func _ground_again(k: Vector2i, root: Node3D, things: Array, trees: Array) -> Ar
 			else:
 				now.erase(n)
 		d = "%d nodes built live, %d put back (only live: %s; only put back: %s)" % [had, city.cell_at(k)["root"].get_child_count(), str(gone.slice(0, 3)), str(now.slice(0, 3))]
-	return [d, took, ground_ms, heights_ms, street, things_ms, td, trees_ms, trd]
+	var bd := Baked.differ(live_bld, Baked.signature(back_bld)) if not buildings.is_empty() else ""
+	if bd == "" and not buildings.is_empty() and int(city.bake_stats.get("buildings_read", 0)) - bld_before != 1:
+		bd = "built live again, not put back from the file"
+	return [d, took, ground_ms, heights_ms, street, things_ms, td, trees_ms, trd, bld_ms, bd]
 
 
 func _names(root: Node) -> Array:

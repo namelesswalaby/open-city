@@ -1541,31 +1541,43 @@ func _build_step(k: Vector2i) -> bool:
 						bake_stats["refused"][why] = int(bake_stats["refused"].get(why, 0)) + 1
 						b.erase("keep")
 		"buildings":
-			# A block's buildings, a few a frame (item 60: a block of bungalows was 12 to 13 ms in
-			# one, past the frame's 12): the stage stays "buildings" until they are joined into their
-			# mesh and the scene's pieces are stood. Part of a frame's share is begun while
-			# buildings_slice_ms of it is left (--stream-buildings_slice_ms=1000: in one, as before).
-			var slice := int(float(stream.get("buildings_slice_ms", 4.0)) * 1000.0)
-			if ahead_old:
-				slice = 1 << 40
-			var full := slice
-			if not b.has("bld_job"):
-				b["bld_job"] = MapBuilder.build_begin(_on_land(k), root)
-				slice -= Time.get_ticks_usec() - began       # (the block stood on its land is part of this frame's share)
-			var bj: Dictionary = b["bld_job"]
-			if not bj["done"]:
-				more = not MapBuilder.build_more(bj, slice)
-			if not more:                 # a block scene's pieces: the scene made, then a piece a part (core/block_scene.gd)
-				if not b.has("pc_job"):
-					b["pc_job"] = BlockScene.pieces_begin(cell["block"])
-				var pj: Dictionary = b["pc_job"]
-				var left := full - (Time.get_ticks_usec() - began)
-				if not pj["done"] and (left <= 0 or not BlockScene.pieces_more(pj, left)):
+			var f = b.get("file")
+			if f != null and f.buildings_kept:
+				# The kept city (Iteration 213): put back from the file a share a frame, as built live
+				# (buildings_slice_ms), then its rooms lit as built live has them.
+				if not _buildings_from_file(k, root, f, b, began):
 					more = true
-			if not more:
-				_stand_pieces(k, root, b["pc_job"]["out"])
-				_light_rooms(root, cell.get("lit", false))
-				_note_buildings_job(k, bj)
+			else:
+				# A block's buildings, a few a frame (item 60: a block of bungalows was 12 to 13 ms in
+				# one, past the frame's 12): the stage stays "buildings" until they are joined into their
+				# mesh and the scene's pieces are stood. Part of a frame's share is begun while
+				# buildings_slice_ms of it is left (--stream-buildings_slice_ms=1000: in one, as before).
+				var slice := int(float(stream.get("buildings_slice_ms", 4.0)) * 1000.0)
+				if ahead_old:
+					slice = 1 << 40
+				var full := slice
+				if not b.has("bld_job"):
+					b["bld_had"] = root.get_child_count()
+					b["bld_job"] = MapBuilder.build_begin(_on_land(k), root)
+					slice -= Time.get_ticks_usec() - began       # (the block stood on its land is part of this frame's share)
+				var bj: Dictionary = b["bld_job"]
+				if not bj["done"]:
+					more = not MapBuilder.build_more(bj, slice)
+				if not more:                 # a block scene's pieces: the scene made, then a piece a part (core/block_scene.gd)
+					if not b.has("pc_job"):
+						b["pc_job"] = BlockScene.pieces_begin(cell["block"])
+					var pj: Dictionary = b["pc_job"]
+					var left := full - (Time.get_ticks_usec() - began)
+					if not pj["done"] and (left <= 0 or not BlockScene.pieces_more(pj, left)):
+						more = true
+				if not more:
+					_stand_pieces(k, root, b["pc_job"]["out"])
+					_light_rooms(root, cell.get("lit", false))
+					_note_buildings_job(k, bj)
+					if b.has("keep"):    # (the square is being kept: its buildings read off what was just made; refused, the rest is kept all the same)
+						var why := Baked.read_buildings(self, k, root, root.get_children().slice(int(b["bld_had"])), b["keep"])
+						if why != "":
+							bake_stats["refused"]["buildings: " + why] = int(bake_stats["refused"].get("buildings: " + why, 0)) + 1
 		"trees":
 			if b.get("trees_keep", false):
 				_write_square(k, b)      # (a slice of its own: up to 5 ms to write; after the trees since Iteration 201)
@@ -1765,6 +1777,30 @@ func _things_from_file(k: Vector2i, root: Node3D, data) -> void:
 	Baked.put_things(self, k, data, root)
 	bake_stats["things_read"] = int(bake_stats.get("things_read", 0)) + 1
 	bake_stats["things_ms"] = float(bake_stats.get("things_ms", 0.0)) + (Time.get_ticks_usec() - a) / 1000.0
+
+
+## The buildings piece put back from the square's file (the kept city, step 4, Iteration 213), a
+## share a frame (b["bld_put"]: Baked.put_begin's job); true once it is all back and its rooms lit.
+func _buildings_from_file(k: Vector2i, root: Node3D, data, b: Dictionary, began: int) -> bool:
+	var slice := int(float(stream.get("buildings_slice_ms", 4.0)) * 1000.0)
+	if ahead_old:
+		slice = 1 << 40
+	if not b.has("bld_put"):
+		b["bld_put"] = Baked.put_begin(data.buildings, root)
+	var job: Dictionary = b["bld_put"]
+	var done := Baked.put_more(self, job, slice - (Time.get_ticks_usec() - began))
+	var ms := (Time.get_ticks_usec() - began) / 1000.0
+	bake_stats["buildings_ms"] = float(bake_stats.get("buildings_ms", 0.0)) + ms
+	if ms > float(bake_stats.get("buildings_most", 0.0)):
+		bake_stats["buildings_most"] = ms
+		bake_stats["buildings_most_at"] = "%s %s" % [cell_at(k)["block_id"], k]
+	if not done:
+		return false
+	_light_rooms(root, cell_at(k).get("lit", false))
+	stats["scene_pieces"] = int(stats.get("scene_pieces", 0)) + cell_at(k)["block"].get("pieces", []).size()
+	bake_stats["buildings_read"] = int(bake_stats.get("buildings_read", 0)) + 1
+	bake_stats["buildings_frames"] = maxi(int(bake_stats.get("buildings_frames", 0)), int(job["steps"]))
+	return true
 
 
 ## The trees' piece put back from the square's file (the kept city, step 4, Iteration 201).
@@ -2780,7 +2816,7 @@ func _exit_tree() -> void:
 		if c != null and c.has("building") and c["building"].has("ground_task"):
 			WorkerThreadPool.wait_for_task_completion(int(c["building"]["ground_task"]))
 	if bake:                             # (what --bake did this run: tools say it with --ahead --bake)
-		print("BAKE GROUNDS: %d squares' heights read from their files (files opened in %.1f ms in all); street things put back from %d (%.1f ms in all); trees put back from %d (%.1f ms in all)" % [int(bake_stats.get("heights", 0)), float(bake_stats.get("file_ms", 0.0)), int(bake_stats.get("things_read", 0)), float(bake_stats.get("things_ms", 0.0)), int(bake_stats.get("trees_read", 0)), float(bake_stats.get("trees_ms", 0.0))])
+		print("BAKE GROUNDS: %d squares' heights read from their files (files opened in %.1f ms in all); street things put back from %d (%.1f ms in all); trees put back from %d (%.1f ms in all); buildings put back from %d (%.1f ms in all; the most in one frame %.2f, %s; at most %d frames a square)" % [int(bake_stats.get("heights", 0)), float(bake_stats.get("file_ms", 0.0)), int(bake_stats.get("things_read", 0)), float(bake_stats.get("things_ms", 0.0)), int(bake_stats.get("trees_read", 0)), float(bake_stats.get("trees_ms", 0.0)), int(bake_stats.get("buildings_read", 0)), float(bake_stats.get("buildings_ms", 0.0)), float(bake_stats.get("buildings_most", 0.0)), str(bake_stats.get("buildings_most_at", "")), int(bake_stats.get("buildings_frames", 0))])
 		var st: Array = Baked.stamp_stats()
 		print("BAKE STREETS: %d read from their files in %.1f ms (slowest %.2f ms, %s); %d kept as built, written in %.1f ms (slowest %.2f ms); %d stale; refused: %s; stamps worked out %d (%.2f ms each, most %.2f), index %s" % [bake_stats["read"], bake_stats["read_ms"], bake_stats["read_most"], bake_stats["read_most_at"], bake_stats["kept"], float(bake_stats.get("keep_ms", 0.0)), float(bake_stats.get("keep_most", 0.0)), bake_stats["stale"], str(bake_stats["refused"]), st[0], float(st[1]) / maxi(1, st[0]), st[2], "trusted" if Baked.index_trusted() else "not trusted"])
 		Baked.write_index(self)
