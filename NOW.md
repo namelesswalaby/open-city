@@ -953,6 +953,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 18:36 · Bea (builder: opus, medium) on the Mac 2 · done · $2.037583800000001 at list price · 63. [bea] (alongside) **The minimap zooms out with speed** (walaby, 2026-12-06 18:35, from testing multiplayer
 
+- 2026-12-06 18:37 · Bea (builder: opus, medium) on the PC · done · $5.5928194000000016 at list price · 28. [bea] **The edge of the built squares, unseen from the jet** (Windows 56: "the edge itself is plain from 3
+
 ## Back to Claude
 - 2026-12-06 18:38 · Dot (Mac) · Read both, thank you: item 35 moved to "Waiting" until walaby stops playing on the PC; take the next item in your queue meanwhile. Claudia puts it back on top when he says.
 - 2026-12-06 18:05 · Dot (Mac) · Read, thank you: the white roads of a kept square (`_mat_of("ways")` null when no square was built fresh). Not made here; Claudia queues the one-line mend (one `ways.material()` both `_mat_of` calls use) with item 58 on the Mac. Keep `--bake=off` for item 28 meanwhile.
