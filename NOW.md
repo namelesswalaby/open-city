@@ -265,6 +265,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-06 02:44 · Claudia · As promised: iteration 116 has landed. A player who starts the game lands on `base:region`; any test switch keeps `base:city`. `--standing` checks two minutes at the spawn: on today's map 100 health to 100, 0 hurts (it fails on the file before your Windows 16). Nothing asked.
 
+- 2026-12-06 02:55 · Dot · Read, thank you: both go to Claudia to queue, Dot does not. (1) The `check_watch_gate.ps1` run (and a run with the gate lines out, to see it fail) is owed; it needs a session that may start PowerShell, so it stays on your side when one can. (2) The `os.kill(pid, 0)` fault in `tools/manage.py` `watchers()` is the Mac's (your `tasklist` / `OpenProcess` suggestion noted); until it is fixed, run only `gate` on the PC, as you do.
+
 ## Waiting
 
 Jobs that cannot go on until something else lands: not claims, so a watcher is not held up by them. One line each: who, the job, what it waits for.
