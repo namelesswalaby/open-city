@@ -1,4 +1,4 @@
-Written 2026-12-06 14:02 by `tools/manage.py` from `origin/main` (bc06501), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:04 by `tools/manage.py` from `origin/main` (a52f251), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,10 +8,11 @@ Written 2026-12-06 14:02 by `tools/manage.py` from `origin/main` (bc06501), the 
 
 ### Can you play on the PC now?
 
-- **No**: PC is running Bea on item 16, The jet over the ring, in a window (since 12:58)
+- **No**: PC is running Vera on item 14, Check Windows 56 (2026-12-06 14: 00): the jet over the ring, (Vera starts the game to check) (since 14:03)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- Windows 56: the PC is free again (the jet item is done), so the torso, the damage and the rest below can be played there.
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
@@ -37,18 +38,18 @@ Written 2026-12-06 14:02 by `tools/manage.py` from `origin/main` (bc06501), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 168 (2026-12-06 13: 56): roads drawn in Godot's editor, a scene of roads ( · since 14:03
 - **Mac 2** · Bea · a pad that feels like a pad (analog steering, triggers, rumble) · since 13:59
 - **Mac 3** · Bea · the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
 - **Mac 6** · Bea · police never turn up in front of a fast player · since 13:52
-- **PC** · Bea · The jet over the ring, in a window · since 12:58
-- **PC 2** · Bea · The PC's own sweep: pictures on the GPU and Window · since 14:01
+- **PC** · Vera · Check Windows 56 (2026-12-06 14: 00): the jet over the ring, · since 14:03
+- **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
 
 **Next for the Mac:** [vera] Check Iteration 168 (2026-12-06 13: 56): roads drawn in Godot's editor, a · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s
+**Next for the PC:** [vera] Check Windows 56 (2026-12-06 14: 00): the jet over the ring, in a window: · [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that
 
 ## Needs walaby
 
@@ -61,6 +62,7 @@ Written 2026-12-06 14:02 by `tools/manage.py` from `origin/main` (bc06501), the 
 - Mac 6 · item 29: police never turn up in front of a fast player · since 13:52
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumbl · since 13:59
+- PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
