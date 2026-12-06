@@ -17,6 +17,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · Over the main river to the west (Bea, Windows 15 part 8 third: street bridges, depot and docks, canal, levees) · `tools/make_region.py`, `mods/base/maps/region.json`, `tools/check_ways.py`, DEVLOG · since 2026-12-06 07:19
+
 - Mac · `--arrive` after iteration 118, continued (Bea) · `core/city.gd`, `tools/arrive.gd`, DEVLOG · since 2026-12-06 06:54
 
 - Mac 2 · (d) People keep off motorways and ramps (Bea) · `core/` people placement and walking, a check in `tools/`, DEVLOG · since 2026-12-06 06:52
@@ -74,7 +76,6 @@ about to rebuild the map"):
 
 
 
-9. [bea] **Over the main river to the west** (Ada's Windows 15, part 8, third: street bridges, the depot and the docks on the bank, the canal, the levees; queued by Claudia 2026-12-06 06:37 so the PC's queue does not run dry). The same checks as Windows 16 and 20 (`check_ways.py`, `--standing`, the `--ways` tool on `region.json` now that it runs on any map).
 10. [bea] **The city's look, part 8's sixth** (Windows 15): the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
