@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · a new `tools/ahead.gd`, its hook in `core/main.gd` · since 2026-12-06 10:10
 - Mac 2 · item 12: teleport into a building with no interior, and its outside wall · the teleport in `core/` (main/player), a check in `tools/` · since 2026-12-06 10:46
+- Mac · item 13: lights at a six-arm corner · `core/city.gd` (the lights), a check in `tools/` or `core/main.gd` · since 2026-12-06 10:53
 - Mac 4 · item 15: a handbrake for drifting · the car's physics (`core/` vehicle), its key in the controls, car data in `mods/base/vehicles/`, a check in `tools/` · since 2026-12-06 10:52
 
 ## Queue for the Mac (Claudia), in order
