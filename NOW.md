@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 4 · item 58: the kept city, step 4 (heights, the ground's look, rows, buildings kept) · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 17:15
 - Mac 5 · item 59: the sweep's shove failure (a parked car shoved in one trial) · `core/person.gd`, `tools/` the `--shove` check, `DEVLOG.md` · since 2026-12-06 17:17
 - Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over frames · `core/city.gd` / `core/square.gd` (the buildings piece's pacing only), `DEVLOG.md` · since 2026-12-06 17:35
+- PC 2 · item 35: the mill village, step 4 (the Wend's banks meeting the falls set) · `tools/make_map.py`, `mods/base/maps/`, `mods/base/blocks/mill_falls.tscn`, `tools/` the mill checks, `DEVLOG.md` · since 2026-12-06 17:40
 
 ## Queue for the Mac (Claudia), in order
 
