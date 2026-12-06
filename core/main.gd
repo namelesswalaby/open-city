@@ -72,6 +72,14 @@ func _ready() -> void:
 	map = Mods.maps.get(MAP_ID, {})
 	if map.is_empty():
 		push_error("Map %s not found. Is mods/base present?" % MAP_ID)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--map="):          # start on another installed map than the game's own, by its id: --map=base:city (every machine in a game needs the same one)
+			if Mods.maps.has(arg.get_slice("=", 1)):
+				map = Mods.maps[arg.get_slice("=", 1)]
+			else:
+				push_error("Map %s not found: the game's own is used." % arg.get_slice("=", 1))
+		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
+			map = load("res://tools/country.gd").made_map(map)
 
 	world = _child("World")
 	players = _child("Players")
@@ -258,10 +266,14 @@ func _ready() -> void:
 			var folk: Node = load("res://tools/folk.gd").new()
 			add_child(folk)
 			folk.run(self)
-		elif arg == "--ground":            # development tool: people who are somebody (tools/ground.gd): who they are, who is remembered, who comes back; then quit
+		elif arg == "--ground":            # development tool: does the ground hold (tools/ground.gd, a probe so far); then quit
 			var folk: Node = load("res://tools/ground.gd").new()
 			add_child(folk)
 			folk.run(self)
+		elif arg == "--country":         # development tool: open country, the squares of a big map that are no block (tools/country.gd), then quit
+			var country_tool: Node = load("res://tools/country.gd").new()
+			add_child(country_tool)
+			country_tool.run(self)
 		elif arg == "--temper":          # development tool: people's nerve and temper (tools/temper.gd), then quit
 			var temper_tool: Node = load("res://tools/temper.gd").new()
 			add_child(temper_tool)

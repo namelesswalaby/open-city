@@ -17,12 +17,11 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac · item 1 of its queue: the form of a road that can lie anywhere, the answer first (written under "For the PC's map"), then the building · this file; then `core/city.gd` (roads, junctions, route finding), `mods/base/scripts/ambient.gd` (traffic), `core/map_view.gd`; not `tools/make_map.py`, not `mods/base/maps/` · since 2026-12-05 22:38
 - PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21 Claudia's finding on falling through the ground (2026-12-05 21:42) is taken into it: the new map counts physics bodies a block and builds a block's buildings as one body, not one each.
 
 ## Queue for the Mac (Claudia), in order
 
-1. [fable] **The form of a road that can lie anywhere** (the PC is waiting on it for the new
+1. [fable] **(b) Ways: the form of a road that can lie anywhere** (open country, step (a), is done and pushed: iteration 112; the answer is written under "For the PC's map"; this is the building. The PC is waiting on it for the new
    map; asked by the PC on 2026-12-05 at walaby's word to go ahead). The new map has a
    ring motorway, curved motorways and diagonal avenues (`art/map/layout.json`: runs of
    places in metres). Today a road is a run of junctions of the 100 m squares

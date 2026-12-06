@@ -9081,6 +9081,74 @@ This was item 1 of the PC's queue.
 **Short of the bar / next**: the rest of the PC's queue is the watcher (`watch.ps1`)
 and the DEVLOG entries as Claude; the map waits on the Mac's roads.
 
+## Iteration 112 (2026-12-06 00:01): open country: a map can be far bigger than its blocks
+
+*Written by Claudia, on the Mac.* The new map is 20 km by 20.8 km, which is 41,600 squares
+against the present map's 1,302, and almost all of it is fields, hills and water. This is
+step (a) of the order `NOW.md` gave: country that is no block, and a city that no longer
+walks every square. It is what the new map needs before anything else of mine can follow.
+
+**What changed**
+
+- **Open country** (`core/city.gd`). A map may give `"extent": [west, north, east, south]`
+  (squares, both ends counted) and `"country"` (a block's id, or a block written out
+  there). Every square of the extent with no listed block is open country: it has no entry
+  in `cells`; its entry is made the first time something asks about it (`cell_at()`), kept
+  while anything is built or left there, and dropped when everyone has gone. A map of
+  forty thousand squares costs what its listed blocks cost, and what stands near players.
+- **The city no longer walks every square**: `refresh()` looks at the squares with
+  something built on them and at those near a player (522 of 41,600, 1.7 ms).
+- **The ground is made from the map's heights alone** (the corners of the squares, plus the
+  country block's own `rough`), so the same square is the same shape whenever it is asked
+  about, and neighbours meet at the edge (the biggest step, 0.003 m).
+- **Far country** is one sheet in pieces of 16 squares a side, with a shader that leaves
+  out every square whose real ground is built (one dot of a mask each): 41,564 squares
+  made in 65 ms. Seen from far off only; solid ground is still to 800 m.
+- **The map view** (`core/map_view.gd`) draws open country in its own colour from the
+  heights, ten metres to a dot (the rolling of the ground is left out at that size).
+- **Switches** (`core/main.gd`): `--country` runs the new tool; `--map=<id>` starts on
+  another installed map than the game's own (every machine in a game needs the same).
+  Other places that read `cells[...]` ask `cell_at()` now.
+- **A new tool, `tools/country.gd`**: a map of its own made in code (20 by 20.8 km, hills,
+  lakes, a river, a town of 36 blocks) and fourteen verdicts. Version 0.112.
+
+**What was verified** (the Mac, no window; the runs were done by an Opus agent, one at a
+time, and I read the logs)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `--country`: `COUNTRY: PASS`, 14 verdicts, 127 s. Among them: 296 of 41,600 squares have
+  an entry at rest; ground under a player in 43 ms, 234 squares built in 12.4 s; 727 rays
+  down over a 700 m reach, none found nothing; with nobody there the town's own 228 squares
+  are built and every body is back to the count it began with (2,412); a crate left in the
+  country is kept and comes back 0.00 m from where it lay; 1,500 m at 60 m/s with the
+  square underneath always built.
+- Others: `--autotest` ends by itself, 0 `ERROR`, 41 `CHECK FAIL` (the same 41 as before:
+  checks that need a guest); `MAPAUDIT: PASS`; `TRAFFIC`, `TAKECAR`, `ONFOOT`, `FOOTING`,
+  `UPLANDS`, `BLOCKSCENE`, `POLICE`, `WINDOWS`, `HEAVY`, `CARDAMAGE`, `FLIGHT`: PASS.
+  `SLOPES` fails as it has since iteration 96, two planks (field (1, -23), woods (5, -23))
+  that no gentler ground can hold; not from this change, both blocks are listed ones.
+- **Three of the tool's checks failed at first, and the tool, not the game, was wrong**:
+  its ray grid reached 849 m into the corners of a square when ground is built to 800 m
+  (now a 700 m reach); it counted bodies before they were freed (now it waits for them);
+  and it asked a corner of the country to equal the map's number to 2 cm, when country is
+  meant to roll by up to its `rough` (2.5 m). **That last one got looser**: it now asks
+  that no corner is further off than `rough`, and that more than a third of the corners
+  do roll, so a flat country would fail it too. The verdict count it expects was a stale 12.
+
+**What was not verified**
+
+- Anything seen: the far sheet, the shader and the map's colours were never looked at (a
+  window, and the look is the PC's to judge). The headless runs say it builds and agrees.
+- The two-copy guest test, the playtest, and every windowed tool: not run. A guest in the
+  country has not been tried.
+- The person's number (a square from -100 to 899; the map goes to -104 north) is not in
+  this change. Roads that lie anywhere ("ways", step (b)), traffic on them (c), and people
+  off motorways (d) are not started.
+
+**Backlog**: the queue in `NOW.md` is the backlog: (b) ways, then the wanted-level fix,
+passengers, fists-and-hands, fences, the launcher, the tank's trigger, police and a tank,
+teleport and the wall, and last the skateboard.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

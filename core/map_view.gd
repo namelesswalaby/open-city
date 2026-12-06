@@ -143,14 +143,8 @@ func setup(m: Node) -> void:
 func _paint() -> void:
 	var began := Time.get_ticks_msec()
 	var cs: float = city.cell_size
-	var lo := Vector2i(1 << 20, 1 << 20)
-	var hi := Vector2i(-(1 << 20), -(1 << 20))
-	for k: Vector2i in city.cells:
-		lo = Vector2i(mini(lo.x, k.x), mini(lo.y, k.y))
-		hi = Vector2i(maxi(hi.x, k.x), maxi(hi.y, k.y))
-	if city.cells.is_empty():
-		lo = Vector2i.ZERO
-		hi = Vector2i.ZERO
+	var lo: Vector2i = city.lo          # (the map's whole extent: its open country as well as its blocks)
+	var hi: Vector2i = city.hi
 	from = (Vector2(lo) - Vector2(0.5, 0.5)) * cs
 	extent = Vector2(hi - lo + Vector2i.ONE) * cs
 	per_metre = minf(2.0, float(PICTURE_MOST) / maxf(extent.x, extent.y))
@@ -160,6 +154,38 @@ func _paint() -> void:
 	var paper := Color(str(style["paper"]))
 	var soften := clampf(float(style["soften"]), 0.0, 1.0)
 	var water: float = city.water_level
+	# Open country first: every square of the extent that is no block, in the country's
+	# own colour, from the map's heights alone (ten metres to a dot is all a map of that
+	# size has room for, so the rolling of the ground is left out).
+	if city.has_country:
+		var open := Color(str(city.country.get("map_color", city.country.get("ground_color", city.map.get("lot_color", "#77736b"))))).lerp(paper, soften)
+		var fine := maxf(SHORE_STEP, 1.0 / per_metre)
+		for j in range(lo.y, hi.y + 1):
+			for i in range(lo.x, hi.x + 1):
+				var k := Vector2i(i, j)
+				if city.cells.has(k) or not city.in_map(k):
+					continue
+				water = city.water_of(k)
+				var a: float = city.corner_height(k)
+				var b: float = city.corner_height(k + Vector2i(1, 0))
+				var c: float = city.corner_height(k + Vector2i(0, 1))
+				var d: float = city.corner_height(k + Vector2i(1, 1))
+				if maxf(maxf(a, b), maxf(c, d)) <= water:
+					continue                       # open water
+				var x0 := (i - 0.5) * cs
+				var z0 := (j - 0.5) * cs
+				if minf(minf(a, b), minf(c, d)) > water:
+					_fill(x0, z0, x0 + cs, z0 + cs, open)
+					stats["land"] += 1
+					continue
+				stats["shore"] += 1
+				var n := ceili(cs / fine)
+				for v in n:
+					for u in n:
+						var fu := (u + 0.5) / n
+						var fv := (v + 0.5) / n
+						if lerpf(lerpf(a, b, fu), lerpf(c, d, fu), fv) > water:
+							_fill(x0 + u * cs / n, z0 + v * cs / n, x0 + (u + 1) * cs / n, z0 + (v + 1) * cs / n, open)
 	# The ground: a block's own colour, and what is painted on it.
 	for k: Vector2i in city.cells:
 		var block: Dictionary = city.cells[k]["block"]

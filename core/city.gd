@@ -121,6 +121,25 @@ const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kep
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
 const WIRE_PIECES := 6           # a wire between two poles hangs in this many straight pieces
+const FAR_COUNTRY_TILE := 16     # open country seen from far off is one sheet, cut into pieces this many squares a side
+# The far sheet of open country leaves out every square whose real ground is built: one
+# dot of `built` for each square of the map's extent says which.
+const FAR_COUNTRY_SHADER := """
+shader_type spatial;
+uniform sampler2D built : filter_nearest, repeat_disable;
+uniform vec4 box;
+varying vec2 place;
+void vertex() {
+	place = ((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz - box.xy) * box.zw;
+}
+void fragment() {
+	if (texture(built, place).r > 0.5) {
+		discard;
+	}
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 1.0;
+}
+"""
 
 var main: Node
 var map: Dictionary = {}
@@ -132,6 +151,20 @@ var seabed := -6.0
 var waters: Array = []           # the map's "waters": water standing above the sea, each {name, level, cells}
 var _water_of: Dictionary = {}   # Vector2i cell -> the level of the water lying in it (only cells of "waters")
 var cells: Dictionary = {}       # Vector2i -> {block_id, block, root, live, stash, visited, pad, level; building, waking while under way}
+## Open country: every square inside the map's "extent" that the map lists no block for.
+## It has no entry in `cells`. Its entry is made the first time something asks about the
+## square (cell_at()), kept in _open while anything is built or left there, and dropped
+## again when everyone has gone: a map of forty thousand squares costs what its listed
+## blocks cost, and what stands near the players.
+var country: Dictionary = {}     # the block open country is made of (the map's "country"); empty when the map has none
+var country_id := ""             # ...and what it is called in logs
+var has_country := false
+var lo := Vector2i.ZERO          # the map reaches from this square...
+var hi := Vector2i.ZERO          # ...to this one: its "extent", and every listed block
+var _ext_lo := Vector2i.ZERO     # the "extent" alone: open country is from here...
+var _ext_hi := Vector2i(-1, -1)  # ...to here
+var _open: Dictionary = {}       # Vector2i -> the entries of open country that exist just now (the same form as in `cells`)
+var _up: Dictionary = {}         # Vector2i -> true: every square with something built or half built on it. refresh() looks at these and at what is near a player, never at the whole map.
 var corner_h: Dictionary = {}    # Vector2i junction -> height
 var roads: Dictionary = {}       # Vector2i junction -> Array of junctions it connects to
 var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
@@ -165,6 +198,9 @@ var _signal_root: Node3D
 var _lines: Dictionary = {}      # a lane into a junction (Vector4i: from x, y, into x, y) -> [what is painted across it, has it the right of way]
 var _noise: FastNoiseLite
 var far: Dictionary = {}         # Vector2i -> the cell's stand-in, seen through the haze (see far_view.gd)
+var _built_mask: Image           # one dot for each square of the extent: white where the real ground is built (see FAR_COUNTRY_SHADER)
+var _built_tex: ImageTexture
+var _mask_stale := false
 var far_groups: Dictionary = {}  # a group of cells (FarView.group_of) -> [the node of its cells' own stand-ins, the node of the group drawn whole, its cells]
 
 
@@ -224,9 +260,38 @@ func setup(m: Node, map_def: Dictionary) -> void:
 			"pad": float(c.get("height", block.get("height", pad))), "level": bool(block.get("level", false)),
 			"rough": float(block.get("rough", 0.0)),
 		}
+	lo = Vector2i(1 << 20, 1 << 20)
+	hi = Vector2i(-(1 << 20), -(1 << 20))
+	for k: Vector2i in cells:
+		lo = lo.min(k)
+		hi = hi.max(k)
+	# Open country: "extent": [west, north, east, south] in squares, both ends counted, and
+	# "country": a block's id, or a block written out there. Streets and pavements are the
+	# listed blocks'; open country never asks for one.
+	var ext = map.get("extent")
+	if ext is Array and ext.size() == 4:
+		_ext_lo = Vector2i(int(ext[0]), int(ext[1]))
+		_ext_hi = Vector2i(int(ext[2]), int(ext[3]))
+		var given = map.get("country", {})
+		if given is String and not blocks.has(given):
+			push_warning("City: the map's country block '%s' is not installed." % given)
+		var def: Dictionary = blocks.get(given, {}) if given is String else (given if given is Dictionary else {})
+		country = def.duplicate()
+		country["roads"] = false
+		country["pavement_ring"] = false
+		country.erase("compound")
+		country_id = str(given) if given is String else "open country"
+		has_country = _ext_hi.x >= _ext_lo.x and _ext_hi.y >= _ext_lo.y
+		if has_country:
+			lo = lo.min(_ext_lo)
+			hi = hi.max(_ext_hi)
+	if cells.is_empty() and not has_country:
+		lo = Vector2i.ZERO
+		hi = Vector2i.ZERO
 	_fence_compounds()
 	_build_roads()
 	_build_sea()
+	_build_far_country()
 	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, 0.5)
 	if map.get("far_view", true):
 		var holder := Node3D.new()
@@ -265,6 +330,9 @@ func _physics_process(delta: float) -> void:
 		_tick = 0.25
 		refresh(false, false)
 	_work()
+	if _mask_stale:
+		_mask_stale = false
+		_built_tex.update(_built_mask)
 	stats["slowest_refresh_ms"] = maxf(float(stats.get("slowest_refresh_ms", 0.0)), (Time.get_ticks_usec() - began) / 1000.0)
 
 
@@ -303,7 +371,8 @@ func ground(v: Vector3) -> Vector3:
 ## Things are stood on this, so nothing starts a hand's breadth inside a bank.
 func surface(x: float, z: float) -> float:
 	var k := Vector2i(roundi(x / cell_size), roundi(z / cell_size))
-	if not cells.has(k):
+	var here = cell_at(k)
+	if here == null:
 		return height(x, z)
 	var grid := _height_grid(k, 3)
 	var n: int = grid[0]
@@ -316,7 +385,7 @@ func surface(x: float, z: float) -> float:
 	var fv := v - j
 	var a := h[j * n + i]
 	var c := h[(j + 1) * n + i + 1]
-	var base: float = cells[k]["pad"]
+	var base: float = here["pad"]
 	if fu >= fv:
 		var b := h[j * n + i + 1]
 		return base + a + (b - a) * fu + (c - b) * fv
@@ -332,6 +401,8 @@ func normal(x: float, z: float) -> Vector3:
 func _cell_height(k: Vector2i, u: float, v: float) -> float:
 	var land := _land(k, u, v)
 	var cell = cells.get(k)
+	if cell == null and has_country:
+		cell = cell_at(k)
 	if cell == null:
 		return land
 	var d := maxf(absf(u), absf(v))
@@ -380,6 +451,8 @@ func _land(k: Vector2i, u: float, v: float) -> float:
 	var south := lerpf(corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), ru)
 	var land := lerpf(north, south, rv)
 	var cell = cells.get(k)
+	if cell == null and has_country:
+		cell = cell_at(k)
 	if cell == null or cell["rough"] <= 0.0:
 		return land
 	# How strongly the ground rolls here: full in the middle of the block, and at each edge
@@ -418,7 +491,7 @@ func _ramp(s: float) -> float:
 func _make_rough(k: Vector2i) -> void:
 	var out := PackedFloat32Array()
 	out.resize(9)
-	var own: float = cells[k]["rough"]
+	var own: float = cell_at(k)["rough"]
 	for j in 3:
 		for i in 3:
 			var least := own
@@ -433,11 +506,13 @@ func _make_rough(k: Vector2i) -> void:
 			elif j != 1:
 				least = 0.0 if _side_has_road(k, 2 + j / 2) else minf(own, _rough_of(k + Vector2i(0, j - 1)))
 			out[j * 3 + i] = least
-	cells[k]["rough_at"] = out
+	var cell: Dictionary = cell_at(k)
+	cell["rough_at"] = out
 
 
 func _rough_of(k: Vector2i) -> float:
-	return float(cells[k]["rough"]) if cells.has(k) else 0.0
+	var cell = cell_at(k)
+	return float(cell["rough"]) if cell != null else 0.0
 
 
 ## Does this building get a level patch of ground under it?
@@ -453,7 +528,7 @@ func _wants_pad(b: Dictionary) -> bool:
 
 ## Work out the level patches under a block's buildings, and which part of the block each reaches.
 func _make_pads(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var pads: Array = []
 	var named: Dictionary = {}                # "pad" name -> indices of the buildings sharing it
 	var walk_in: Array = []
@@ -521,7 +596,7 @@ func _make_pads(k: Vector2i) -> void:
 
 ## The centre of a cell, at the height of its pad.
 func origin(k: Vector2i) -> Vector3:
-	var cell = cells.get(k)
+	var cell = cell_at(k)
 	return Vector3(k.x * cell_size, cell["pad"] if cell else seabed, k.y * cell_size)
 
 
@@ -529,20 +604,62 @@ func cell_of(pos: Vector3) -> Vector2i:
 	return Vector2i(roundi(pos.x / cell_size), roundi(pos.z / cell_size))
 
 
+## Is this square part of the map: a listed block, or open country?
+func in_map(k: Vector2i) -> bool:
+	return cells.has(k) or (has_country and k.x >= _ext_lo.x and k.x <= _ext_hi.x and k.y >= _ext_lo.y and k.y <= _ext_hi.y)
+
+
+## What the city knows about a square: its entry in `cells`, or for open country the
+## entry made for it the first time this is asked (and dropped again when nothing is
+## built or left there and no player is near: it is the same when made again). null
+## past the edge of the map. For script mods and tools too: `cells` holds only the
+## blocks the map lists.
+func cell_at(k: Vector2i):
+	var cell = cells.get(k)
+	if cell != null or not has_country:
+		return cell
+	cell = _open.get(k)
+	if cell != null:
+		return cell
+	if k.x < _ext_lo.x or k.x > _ext_hi.x or k.y < _ext_lo.y or k.y > _ext_hi.y:
+		return null
+	var pad := (corner_height(k) + corner_height(k + Vector2i(1, 0)) + corner_height(k + Vector2i(0, 1)) + corner_height(k + Vector2i(1, 1))) * 0.25
+	cell = {
+		"block_id": country_id, "block": country, "turn": 0, "root": null, "live": false, "stash": [], "visited": false,
+		"pad": pad, "level": false, "rough": float(country.get("rough", 0.0)), "open": true,
+	}
+	_open[k] = cell
+	stats["country_made"] = int(stats.get("country_made", 0)) + 1
+	return cell
+
+
+## The same, without making anything: null for open country nobody has asked about.
+func _have(k: Vector2i):
+	var cell = cells.get(k)
+	return cell if cell != null or not has_country else _open.get(k)
+
+
+## How many squares of open country have an entry just now.
+func open_count() -> int:
+	return _open.size()
+
+
 ## Is this block's ground and shell built here?
 func is_loaded(k: Vector2i) -> bool:
-	return cells.has(k) and cells[k]["root"] != null
+	var cell = _have(k)
+	return cell != null and cell["root"] != null
 
 
 ## Host: is this block alive (its things out, route-finding ready)?
 func is_live(k: Vector2i) -> bool:
-	return cells.has(k) and cells[k]["live"]
+	var cell = _have(k)
+	return cell != null and cell["live"]
 
 
 func live_count() -> int:
 	var n := 0
-	for k in cells:
-		if cells[k]["live"]:
+	for k in _up:
+		if cell_at(k)["live"]:
 			n += 1
 	return n
 
@@ -559,16 +676,19 @@ func ground_ready(pos: Vector3) -> bool:
 ## its "solid" piece is done, before it can be seen. True outside the map.
 func solid_at(pos: Vector3) -> bool:
 	var k := cell_of(pos)
-	if not cells.has(k) or cells[k]["root"] != null:
+	var cell = _have(k)
+	if cell == null:
+		return not in_map(k)         # (open country nobody has asked about yet has no ground; past the map there is the seabed)
+	if cell["root"] != null:
 		return true
-	var b = cells[k].get("building")
+	var b = cell.get("building")
 	return b != null and int(b["stage"]) > BUILD_PIECES.find("solid")
 
 
 func loaded_count() -> int:
 	var n := 0
-	for k in cells:
-		if cells[k]["root"] != null:
+	for k in _up:
+		if cell_at(k)["root"] != null:
 			n += 1
 	return n
 
@@ -588,7 +708,7 @@ func cells_beside(a: Vector2i, b: Vector2i) -> Array:
 ## painted with crossings and stop lines? (The paint itself is in GROUND_SHADER.)
 func street_marked(a: Vector2i, b: Vector2i) -> bool:
 	for k in cells_beside(a, b):
-		if not cells.has(k) or not cells[k]["block"].get("pavement_ring", true):
+		if not cells.has(k) or not cells[k]["block"].get("pavement_ring", true):      # (open country has no pavement)
 			return false
 	return true
 
@@ -694,7 +814,7 @@ func road_speed(a: Vector2i, b: Vector2i) -> float:
 	var usual := float(map.get("road_speed", 9.0))
 	var speed := INF
 	for k in cells_beside(a, b):
-		if cells.has(k):
+		if cells.has(k):                 # (the listed blocks': open country says nothing about a road's speed)
 			speed = minf(speed, float(cells[k]["block"].get("road_speed", usual)))
 	return speed if speed < INF else usual
 
@@ -827,8 +947,8 @@ func route(from: Vector3, to: Vector3, shortest: bool = false) -> PackedVector3A
 func pavement_loops() -> Array:
 	var out: Array = []
 	var r := cell_size * 0.5 - ROAD_HALF - 2.0
-	for k in cells:
-		var cell: Dictionary = cells[k]
+	for k in _up:
+		var cell: Dictionary = cell_at(k)
 		if cell["root"] == null or not cell["live"]:
 			continue
 		var o := origin(k)
@@ -871,9 +991,30 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 	var host: bool = main.in_game and multiplayer.is_server()
 	var wanted: Array = []           # far shells waiting to be built: [distance, cell]
 	var waking: Array = []           # built blocks waiting to be brought to life: [distance, cell]
-	for k in cells:
-		var cell: Dictionary = cells[k]
-		var d := _distance_to_cell(k, anchors)
+	# Which squares to look at: those within reach of a player, and those with something
+	# standing on them (which may have been left behind). Never the whole map: it may be
+	# forty thousand squares, nearly all of them open country with no entry at all.
+	var look: Array = []             # [cell, distance]
+	var seen: Dictionary = {}
+	var reach := int(ceil(shell_beyond / cell_size)) + 1
+	for a: Vector3 in anchors:
+		var mid := cell_of(a)
+		for j in range(maxi(mid.y - reach, lo.y), mini(mid.y + reach, hi.y) + 1):
+			for i in range(maxi(mid.x - reach, lo.x), mini(mid.x + reach, hi.x) + 1):
+				var k := Vector2i(i, j)
+				if seen.has(k):
+					continue
+				seen[k] = true
+				var d := _distance_to_cell(k, anchors)
+				if d <= shell_beyond and in_map(k):
+					look.append([k, d])
+	for k: Vector2i in _up:
+		if not seen.has(k):
+			look.append([k, _distance_to_cell(k, anchors)])
+	for at in look:
+		var k: Vector2i = at[0]
+		var d: float = at[1]
+		var cell: Dictionary = cell_at(k)
 		var sudden := false          # someone has arrived from nowhere (a respawn, a teleport): no time to queue
 		if cell["root"] == null:
 			if (at_once and d <= LIVE_WITHIN) or (everything and d <= shell_within) or (d <= RIDING_NEEDS and not riders.is_empty() and _distance_to_cell(k, riders) <= RIDING_NEEDS):
@@ -916,6 +1057,19 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 		stats["hurries"] = int(stats.get("hurries", 0)) + 1
 	stats["wakes_waiting"] = maxi(int(stats.get("wakes_waiting", 0)), waking.size())
 	stats["shells_waiting"] = maxi(int(stats.get("shells_waiting", 0)), wanted.size())
+	stats["looked_at"] = look.size()
+	# Open country nobody is near, with nothing built on it and nothing left in it, is
+	# forgotten: asked about again, it is made again the same.
+	if not _open.is_empty():
+		var gone: Array = []
+		for k: Vector2i in _open:
+			var cell: Dictionary = _open[k]
+			if cell["root"] == null and not cell.has("building") and not cell["live"] and not cell.has("waking") and (cell["stash"] as Array).is_empty() \
+					and not (cell["visited"] and country.has("entities")) and _distance_to_cell(k, anchors) > shell_beyond + cell_size:
+				gone.append(k)
+		for k: Vector2i in gone:
+			_open.erase(k)
+		stats["country_dropped"] = int(stats.get("country_dropped", 0)) + gone.size()
 
 
 ## A little of the waiting block work. Building a block and bringing it to life are each
@@ -941,11 +1095,11 @@ func _work_one() -> bool:
 	# that ground. (Waking the built blocks round them comes after, not before.)
 	for i in mini(_missing, _to_build.size()):
 		var k: Vector2i = _to_build[i]
-		if cells[k]["root"] == null:
+		if cell_at(k)["root"] == null:
 			_build_step(k)
 			return true
 	for k: Vector2i in _to_wake:
-		var cell: Dictionary = cells[k]
+		var cell: Dictionary = cell_at(k)
 		if cell["root"] == null or cell["live"]:
 			continue                     # taken down, or brought to life, since the list was made
 		if cell.has("waking") and int(cell["waking"]["stage"]) == ROUTES_PENDING:
@@ -953,7 +1107,7 @@ func _work_one() -> bool:
 		_wake_step(k)
 		return true
 	for k: Vector2i in _to_build:
-		if cells[k]["root"] != null:
+		if cell_at(k)["root"] != null:
 			continue
 		_build_step(k)
 		return true
@@ -969,7 +1123,7 @@ func _piece_took(piece: String, k: Vector2i, began: int) -> float:
 	p[1] += ms
 	if ms > float(p[2]):
 		p[2] = ms
-		p[3] = "%s %s" % [cells[k]["block_id"], k]
+		p[3] = "%s %s" % [cell_at(k)["block_id"], k]
 	all[piece] = p
 	stats["pieces"] = all
 	return ms
@@ -1028,7 +1182,7 @@ func _load(k: Vector2i) -> void:
 ## The next piece of building a block. True once the block is finished. Until then the
 ## half-built block is kept out of sight in cell["building"], and cell["root"] stays null.
 func _build_step(k: Vector2i) -> bool:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	if not cell.has("building"):
 		var made := Node3D.new()
 		made.name = "Cell_%d_%d" % [k.x, k.y]
@@ -1036,6 +1190,7 @@ func _build_step(k: Vector2i) -> bool:
 		made.visible = false
 		main.world.add_child(made)
 		cell["building"] = {"root": made, "stage": 0, "ms": 0.0, "parts": []}
+		_up[k] = true
 	var b: Dictionary = cell["building"]
 	var root: Node3D = b["root"]
 	var began := Time.get_ticks_usec()
@@ -1055,7 +1210,7 @@ func _build_step(k: Vector2i) -> bool:
 		"buildings":
 			MapBuilder.build_static(_on_land(k), root)
 			_place_pieces(k, root)
-			_light_rooms(root, cells[k].get("lit", false))
+			_light_rooms(root, cell_at(k).get("lit", false))
 		"trees":
 			_scatter(k, root)
 	var ms := _piece_took(piece, k, began)
@@ -1082,6 +1237,9 @@ func _build_step(k: Vector2i) -> bool:
 ## Show or hide a cell's far-off stand-in. A group of cells with nothing built in it is
 ## drawn whole (two draws); once any of its cells is built the group is drawn cell by cell.
 func _far_show(k: Vector2i, show: bool) -> void:
+	if _built_mask != null and k.x >= _ext_lo.x and k.x <= _ext_hi.x and k.y >= _ext_lo.y and k.y <= _ext_hi.y:
+		_built_mask.set_pixel(k.x - _ext_lo.x, k.y - _ext_lo.y, Color.BLACK if show else Color.WHITE)
+		_mask_stale = true
 	if not far.has(k):
 		return
 	far[k].visible = show
@@ -1101,7 +1259,7 @@ func _far_show(k: Vector2i, show: bool) -> void:
 ## light) is copied out of the scene and stood on the land where the block puts it, turned
 ## as the map turns the block. See core/block_scene.gd.
 func _place_pieces(k: Vector2i, root: Node3D) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var o := origin(k)
 	for made in BlockScene.pieces(cell["block"]):
 		var p: Array = made[0]["pos"]
@@ -1127,7 +1285,7 @@ func scene_sync_line(only: Array = []) -> String:
 	var read := 0
 	var built: Array = []
 	for k: Vector2i in keys:
-		var cell: Dictionary = cells[k]
+		var cell: Dictionary = cell_at(k)
 		var block: Dictionary = cell["block"]
 		if not block.has("scene"):
 			continue
@@ -1147,13 +1305,14 @@ func scene_sync_line(only: Array = []) -> String:
 
 ## A half-built block has been left far behind: throw away what there is of it.
 func _drop_build(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
+	_up.erase(k)
 
 
 func _unload(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	if cell["live"]:
 		_sleep(k)
 	elif cell.has("waking"):
@@ -1161,6 +1320,7 @@ func _unload(k: Vector2i) -> void:
 	cell["root"].queue_free()
 	cell["root"] = null
 	cell["lit"] = false
+	_up.erase(k)
 	_far_show(k, true)
 	stats["unloads"] += 1
 	_note_job("took down %s" % k)
@@ -1169,7 +1329,7 @@ func _unload(k: Vector2i) -> void:
 
 ## Host only: everyone has left this block. Put its things away; the shell stays.
 func _sleep(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	_stash(k)
 	var nav: Node = cell["root"].get_node_or_null("Navigation")
 	if nav:
@@ -1183,7 +1343,7 @@ func _sleep(k: Vector2i) -> void:
 ## Host only: a block that was being brought to life is left behind before it is ready.
 ## What had come out goes back with the rest.
 func _cancel_wake(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var w: Dictionary = cell["waking"]
 	cell.erase("waking")
 	var nav: Node = cell["root"].get_node_or_null("Navigation")
@@ -1198,7 +1358,7 @@ func _cancel_wake(k: Vector2i) -> void:
 ## Host only: bring a loaded block to life (route-finding and its things), all at once.
 ## (Used when someone arrives suddenly; otherwise _work() does it a piece at a time.)
 func _activate(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var began := Time.get_ticks_usec()
 	var w = cell.get("waking")           # it may already be under way
 	if (w == null or int(w["stage"]) < THINGS) and cell["block"].get("nav", true):
@@ -1223,7 +1383,7 @@ func _activate(k: Vector2i) -> void:
 ## are read here, the routes are worked out from them on another thread, and nothing more
 ## is done for this block until they come back. Then its things, a few each step.
 func _wake_step(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	if not cell.has("waking"):
 		cell["waking"] = {"stage": 0, "todo": null, "next": 0, "ms": 0.0, "routes_ms": 0.0, "restoring": false}
 	var w: Dictionary = cell["waking"]
@@ -1261,7 +1421,7 @@ func _wake_step(k: Vector2i) -> void:
 
 ## The routes for a block have been worked out (see _wake_step).
 func _routes_ready(k: Vector2i, w: Dictionary, root_id: int, mesh: NavigationMesh) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var root := instance_from_id(root_id) as Node3D
 	if root == null or root.is_queued_for_deletion() or not is_same(cell.get("waking"), w) or int(w["stage"]) != ROUTES_PENDING:
 		return                           # the block was put away, or brought to life at once, in the meantime
@@ -1276,7 +1436,7 @@ func _routes_ready(k: Vector2i, w: Dictionary, root_id: int, mesh: NavigationMes
 ## What comes out when a block is brought to life: its things as the map has them the first
 ## time, and after that whatever was put away when it was last left.
 func _list_things(k: Vector2i, w: Dictionary) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var o := origin(k)
 	var todo: Array = []
 	if not cell["visited"]:
@@ -1326,7 +1486,7 @@ func off_the_bank(k: Vector2i, x: float, z: float) -> Vector2:
 			if absf(at.x - o.x) > 42.0 or absf(at.y - o.z) > 42.0:
 				continue
 			var inside := false
-			for b in cells[k]["block"].get("buildings", []):
+			for b in cell_at(k)["block"].get("buildings", []):
 				if absf(at.x - o.x - float(b["pos"][0])) < float(b["size"][0]) * 0.5 + 2.2 and absf(at.y - o.z - float(b["pos"][2])) < float(b["size"][2]) * 0.5 + 2.2:
 					inside = true
 					break
@@ -1345,7 +1505,7 @@ func off_the_bank(k: Vector2i, x: float, z: float) -> Vector2:
 
 ## A block has been brought to life.
 func _woke(k: Vector2i, ms: float, where: String) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	cell["live"] = true
 	stats["wakes"] += 1
 	# How long waking blocks takes, and where the slowest one's time went: the travel tool reports it.
@@ -1368,7 +1528,7 @@ func _note_job(what: String) -> void:
 
 ## Host only: put away everything in a block, remembering where it all was.
 func _stash(k: Vector2i) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	for e in main.entities.get_children():
 		if not e is Node3D or e.is_queued_for_deletion() or cell_of(e.position) != k:
 			continue
@@ -1438,7 +1598,7 @@ func _fence_compounds() -> void:
 	var step := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 	var half := cell_size * 0.5
 	for k: Vector2i in cells:
-		var block: Dictionary = cells[k]["block"]
+		var block: Dictionary = cell_at(k)["block"]
 		var compound := str(block.get("compound", ""))
 		if compound == "":
 			continue
@@ -1447,7 +1607,7 @@ func _fence_compounds() -> void:
 		var tall := float(look.get("height", 2.6))
 		var open: Array = []
 		for side_name in block.get("compound_open", []):
-			open.append(posmod(names.find(str(side_name)) + int(cells[k]["turn"]), 4))      # each quarter turn takes north to east
+			open.append(posmod(names.find(str(side_name)) + int(cell_at(k)["turn"]), 4))      # each quarter turn takes north to east
 		var added: Array = []
 		for side in 4:
 			if open.has(side) or in_compound(k + step[side], compound):
@@ -1592,7 +1752,7 @@ func _build_roads() -> void:
 ## "level" block needs none of this: everything in it stands on its one pad.) Long thin
 ## things such as fences and hedges are cut into short pieces that step down a slope.
 func _on_land(k: Vector2i) -> Dictionary:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	if cell["level"]:
 		return cell["block"]
 	if not cell.has("on_land"):
@@ -1635,7 +1795,7 @@ func _on_land(k: Vector2i) -> Dictionary:
 ##                  "anywhere": true,                                      (see below; leave it out)
 ##                  "models": ["models/tree_oak.glb", ...] } ]              (see _plant_trees)
 func _scatter(k: Vector2i, root: Node3D) -> void:
-	for s in cells[k]["block"].get("scatter", []):
+	for s in cell_at(k)["block"].get("scatter", []):
 		var kind := str(s.get("kind", "tree"))
 		if kind == "thing":
 			continue                             # street things: stood with the rest of them (see _scattered_things)
@@ -1691,7 +1851,7 @@ func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 ## The parts of a cell where a scatter plants nothing (see scatter_spots), as rectangles
 ## from the cell's middle. Worked out once for each cell.
 func _taken(k: Vector2i) -> Array:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	if cell.has("taken"):
 		return cell["taken"]
 	var block: Dictionary = cell["block"]
@@ -1770,7 +1930,7 @@ func flat_model(path: String, o: Dictionary = {}) -> ArrayMesh:
 ## The kinds of tree one "scatter" entry plants: [{path, leaves, width}, ...]. Tree number
 ## n is kind n % size on every machine, so everyone (and the far view) sees the same wood.
 func tree_kinds(k: Vector2i, s: Dictionary) -> Array:
-	var dir := str(cells[k]["block"].get("mod_dir", Mods.dir_of("base")))
+	var dir := str(cell_at(k)["block"].get("mod_dir", Mods.dir_of("base")))
 	var kinds: Array = []
 	var models: Array = s.get("models", map.get("tree_models", TREE_MODELS))
 	for m in (models if not models.is_empty() else TREE_MODELS):
@@ -1887,14 +2047,8 @@ func _build_sea() -> void:
 	shape.shape = WorldBoundaryShape3D.new()
 	body.add_child(shape)
 	# The sea reaches 2.5 km past the map on every side, wherever the map is and however big.
-	var sea_lo := Vector2(INF, INF)
-	var sea_hi := Vector2(-INF, -INF)
-	for k: Vector2i in cells:
-		sea_lo = sea_lo.min(Vector2(k))
-		sea_hi = sea_hi.max(Vector2(k))
-	if cells.is_empty():
-		sea_lo = Vector2.ZERO
-		sea_hi = Vector2.ZERO
+	var sea_lo := Vector2(lo)
+	var sea_hi := Vector2(hi)
 	var sea_mid := (sea_lo + sea_hi) * 0.5 * cell_size
 	var bed := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -1952,13 +2106,89 @@ func _build_sea() -> void:
 		add_child(still)
 
 
+## Open country seen from far off: the land as one plain sheet, a flat piece for each
+## square, from the map's heights alone, in the country block's ground colour. Nothing in
+## it is solid. A square's piece is left out while its real ground is built (_far_show).
+## This is a stand-in so that the land does not end where the built ground does; what
+## far-off country should look like is a look, and can replace it.
+func _build_far_country() -> void:
+	if not has_country or not map.get("far_view", true):
+		return
+	var began := Time.get_ticks_msec()
+	var wide := _ext_hi.x - _ext_lo.x + 1
+	var deep := _ext_hi.y - _ext_lo.y + 1
+	_built_mask = Image.create_empty(wide, deep, false, Image.FORMAT_R8)
+	_built_tex = ImageTexture.create_from_image(_built_mask)
+	var shader := Shader.new()
+	shader.code = FAR_COUNTRY_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("built", _built_tex)
+	mat.set_shader_parameter("box", Vector4((_ext_lo.x - 0.5) * cell_size, (_ext_lo.y - 0.5) * cell_size, 1.0 / (wide * cell_size), 1.0 / (deep * cell_size)))
+	var land := _rgb(country.get("ground_color", map.get("lot_color", "#77736b")))
+	var sand := _rgb(map.get("sand_color", "#b9ad86"))
+	var holder := Node3D.new()
+	holder.name = "FarCountry"
+	add_child(holder)
+	var squares := 0
+	for tj in range(_ext_lo.y, _ext_hi.y + 1, FAR_COUNTRY_TILE):
+		for ti in range(_ext_lo.x, _ext_hi.x + 1, FAR_COUNTRY_TILE):
+			var verts := PackedVector3Array()
+			var normals := PackedVector3Array()
+			var colours := PackedColorArray()
+			var indices := PackedInt32Array()
+			for j in range(tj, mini(tj + FAR_COUNTRY_TILE, _ext_hi.y + 1)):
+				for i in range(ti, mini(ti + FAR_COUNTRY_TILE, _ext_hi.x + 1)):
+					var k := Vector2i(i, j)
+					if cells.has(k):
+						continue                 # a listed block has a stand-in of its own (far_view.gd)
+					var a: float = corner_h.get(k, seabed)
+					var b: float = corner_h.get(k + Vector2i(1, 0), seabed)
+					var c: float = corner_h.get(k + Vector2i(1, 1), seabed)
+					var d: float = corner_h.get(k + Vector2i(0, 1), seabed)
+					if maxf(maxf(a, b), maxf(c, d)) <= seabed + 0.01:
+						continue                 # the seabed itself
+					var x0 := (i - 0.5) * cell_size
+					var z0 := (j - 0.5) * cell_size
+					var first := verts.size()
+					verts.append(Vector3(x0, a, z0))
+					verts.append(Vector3(x0 + cell_size, b, z0))
+					verts.append(Vector3(x0 + cell_size, c, z0 + cell_size))
+					verts.append(Vector3(x0, d, z0 + cell_size))
+					var up := Vector3(0.0, d - a, cell_size).cross(Vector3(cell_size, b - a, 0.0)).normalized()
+					var wet := water_of(k)
+					for y: float in [a, b, c, d]:
+						normals.append(up)
+						colours.append(sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else land)
+					indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+					squares += 1
+			if verts.is_empty():
+				continue
+			var arrays: Array = []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			arrays[Mesh.ARRAY_NORMAL] = normals
+			arrays[Mesh.ARRAY_COLOR] = colours
+			arrays[Mesh.ARRAY_INDEX] = indices
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			var piece := MeshInstance3D.new()
+			piece.name = "Far_%d_%d" % [ti, tj]
+			piece.mesh = mesh
+			piece.material_override = mat
+			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			holder.add_child(piece)
+	stats["far_country_ms"] = Time.get_ticks_msec() - began
+	stats["far_country_squares"] = squares
+
+
 ## Heights over one cell (plus `extra` squares past each edge), relative to the cell's pad.
 ## Returns [points_per_side, PackedFloat32Array].
 func _height_grid(k: Vector2i, extra: int) -> Array:
 	# Worked out once, at the widest anything asks for, and kept: the mesh, the surface
 	# you stand on and the route-finding all read the same numbers.
 	var widest := 3
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var wide := int(cell_size / STEP) + 1 + widest * 2
 	if not cell.has("heights"):
 		var all := PackedFloat32Array()
@@ -1981,7 +2211,7 @@ func _height_grid(k: Vector2i, extra: int) -> Array:
 ## Rows `from` up to `to` of a cell's heights (see _height_grid, whose widest grid this fills).
 func _height_rows(k: Vector2i, all: PackedFloat32Array, wide: int, from: int, to: int) -> PackedFloat32Array:
 	var widest := (wide - int(cell_size / STEP) - 1) >> 1
-	var base: float = cells[k]["pad"]
+	var base: float = cell_at(k)["pad"]
 	var x0 := k.x * cell_size - cell_size * 0.5 - widest * STEP
 	var z0 := k.y * cell_size - cell_size * 0.5 - widest * STEP
 	for j in range(from, to):
@@ -1993,7 +2223,7 @@ func _height_rows(k: Vector2i, all: PackedFloat32Array, wide: int, from: int, to
 ## The shape of a cell's land is the longest piece of building it, so the piece-by-piece
 ## builder works it out in two halves. (Anything that asks in between works it all out at once.)
 func _heights_half(k: Vector2i, second: bool) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	if cell.has("heights"):
 		return
 	var wide := int(cell_size / STEP) + 1 + 6
@@ -2033,7 +2263,7 @@ func _ground_faces(k: Vector2i, extra: int) -> PackedVector3Array:
 
 ## The ground of one cell: what you see, and its painted streets.
 func _build_terrain(k: Vector2i, root: Node3D) -> void:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	var block: Dictionary = cell["block"]
 	var grid := _height_grid(k, 1)          # one extra square all round, for smooth shading at the edges
 	var n: int = grid[0]
@@ -2108,7 +2338,7 @@ func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter("half_size", cell_size * 0.5)
 	m.set_shader_parameter("road_half", ROAD_HALF)
 	m.set_shader_parameter("lot_half", float(block.get("paint_reach", LOT)))      # ("paint_reach": 50 paints a block to its very edge)
-	m.set_shader_parameter("pad_y", float(cells[k]["pad"]))
+	m.set_shader_parameter("pad_y", float(cell_at(k)["pad"]))
 	m.set_shader_parameter("water_y", water_of(k))
 	var sides := Vector4()
 	for side in 4:
@@ -2117,7 +2347,7 @@ func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
 	var marked := Vector4()
 	var beside := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
 	for side in 4:
-		var other = cells.get(k + beside[side])
+		var other = cells.get(k + beside[side])      # (open country has no pavement, made or not)
 		marked[side] = 1.0 if sides[side] > 0.5 and block.get("pavement_ring", true) and other != null and other["block"].get("pavement_ring", true) else 0.0
 	m.set_shader_parameter("marked", marked)
 	# The lane that arrives along each side (traffic keeps right): west side northbound,
@@ -2142,7 +2372,7 @@ func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
 	var colours := PackedColorArray()
 	for slab in block.get("paint", []):
 		if rects.size() >= MAX_PAINT:
-			push_warning("City: block '%s' has more than %d paint slabs; the rest are skipped." % [cells[k]["block_id"], MAX_PAINT])
+			push_warning("City: block '%s' has more than %d paint slabs; the rest are skipped." % [cell_at(k)["block_id"], MAX_PAINT])
 			break
 		var at: Array = slab.get("pos", [0, 0, 0])
 		var size: Array = slab.get("size", [1, 0, 1])
@@ -2273,7 +2503,7 @@ void fragment() {
 func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	if not map.get("street_lamps", true):
 		return
-	var block: Dictionary = cells[k]["block"]
+	var block: Dictionary = cell_at(k)["block"]
 	var o := origin(k)
 	var street: Array = []               # where each one stands, as a Transform3D (the arm points along +Z)
 	var lot: Array = []
@@ -2359,10 +2589,10 @@ func _stand_lamps(body: Node3D, spots: Array, path: String, label: String) -> vo
 ## Worked out from the map alone, so it can be asked of a cell that is not built.
 func street_things(k: Vector2i) -> Array:
 	var out: Array = []
-	if not cells.has(k) or map.get("street_things", true) is bool and not map.get("street_things", true):
+	if not in_map(k) or map.get("street_things", true) is bool and not map.get("street_things", true):
 		return out
 	var kinds: Dictionary = Mods.data("street")
-	var block: Dictionary = cells[k]["block"]
+	var block: Dictionary = cell_at(k)["block"]
 	var o := origin(k)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (k.x * 73856093) ^ (k.y * 19349663) ^ (int(map.get("seed", 7)) * 40503)
@@ -2502,9 +2732,9 @@ func _roadside(k: Vector2i) -> Array:
 ## The runs a cell's block has along its sides (see _roadside): the map's and its own.
 func _roadside_runs(k: Vector2i) -> Array:
 	var out: Array = []
-	if not cells.has(k):
+	if not in_map(k):
 		return out
-	var own = cells[k]["block"].get("roadside", false)
+	var own = cell_at(k)["block"].get("roadside", false)
 	if own is bool and not own:
 		return out
 	var kinds: Dictionary = Mods.data("street")
@@ -2535,7 +2765,7 @@ func _run_on_side(k: Vector2i, e: Dictionary, side: int) -> bool:
 ## trees keep clear of, of roads, and of things scattered before them in the same block.
 ## Worked out once for each cell; returns the same as street_things.
 func _scattered_things(k: Vector2i) -> Array:
-	var cell: Dictionary = cells[k]
+	var cell: Dictionary = cell_at(k)
 	if cell.has("scattered"):
 		return cell["scattered"]
 	var out: Array = []
@@ -2818,8 +3048,8 @@ func set_lamps(on: bool) -> void:
 	lamps_lit = on
 	if _lamp_mat:
 		Look.glow(_lamp_mat, on)
-	for k in cells:
-		if cells[k]["root"] != null:
+	for k in _up:
+		if cell_at(k)["root"] != null:
 			_light_cell(k)
 
 
@@ -2833,11 +3063,11 @@ func _light_rooms(root: Node, on: bool) -> void:
 
 ## A block's lamps cast light only when it is night and a player is near.
 func _light_cell(k: Vector2i) -> void:
-	_light_rooms(cells[k]["root"], cells[k].get("lit", false))
-	var lamps: Node = cells[k]["root"].get_node_or_null("Lamps")
+	_light_rooms(cell_at(k)["root"], cell_at(k).get("lit", false))
+	var lamps: Node = cell_at(k)["root"].get_node_or_null("Lamps")
 	if lamps == null:
 		return
-	var on: bool = lamps_lit and cells[k].get("lit", false)
+	var on: bool = lamps_lit and cell_at(k).get("lit", false)
 	for child in lamps.get_children():
 		if child is OmniLight3D:
 			child.visible = on

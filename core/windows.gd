@@ -152,7 +152,7 @@ func _lookup(point: Vector3, radius: float, most: int) -> Array:
 			var c := k + Vector2i(dx, dz)
 			if (radius <= 0.0 and c != k) or not city.is_loaded(c):
 				continue
-			for node in city.cells[c]["root"].get_children():
+			for node in city.cell_at(c)["root"].get_children():
 				if not node.has_meta("walls"):
 					continue
 				var local: Vector3 = node.global_transform.affine_inverse() * point
