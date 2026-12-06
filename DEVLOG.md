@@ -20294,6 +20294,11 @@ window is running now, read by the tracker (queued as the PC's item 29).
   by a worker thread, with merged far levels (the Mac's item 43), in place of squares built on the
   main thread as you fly.
 
+- 2026-12-06 (14:34 by the clock, when Claudia wrote it down), **single player, and a late-nineties
+  menu**: "ok it keeps saying 1/97 couldnt be written and therefore it cant host a game but we need to make a single player thing anyway"; and "can we make the main menu look like windows 98 too". The updater's download box already has that look. Single player is the
+  Mac's item 44 (no network, no port); the menu's look is the PC's item 31, as a theme a mod can
+  replace; the file that could not be written and the port a test held are the PC's item 30, first.
+
 ## Questions for walaby
 - **The ring's size, and how much of it is raised** (Windows 57, 2026-12-06 14:29; the design is that entry).
   (1) The ring is pulled in to hug the city: 15.8 km round instead of 21.7, and about 720 new
