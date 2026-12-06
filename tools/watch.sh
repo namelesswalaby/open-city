@@ -25,7 +25,7 @@
 #
 # Before each queue session it asks the plan's budget (tools/manage.py gate) and holds, one idle line
 # and no try counted, while today's share is spent; mail, the verifier and walaby's [name!] items go.
-# The Mac's first slot runs the manager (tools/manage.py write) after every session and every 30
+# The Mac's first slot runs the manager (tools/manage.py write) after every session and every 10
 # minutes (OC_MANAGE_MINUTES), and pushes STATUS.md when it changed. Sessions print stream-json, so
 # each one's first rate_limit_event becomes a reading of the plan in .test/plan.csv.
 # Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py), and every finished
@@ -233,7 +233,8 @@ step() {
     # her own last line says it (2026-12-06: any FAIL quoted in a report, even '0 FAIL', set the flag)
     if printf '%s' "$DG" | grep -qE '^VERDICT: FAIL'; then TAGASK="**A TEST FAILED** "
     elif ! printf '%s' "$DG" | grep -qE '^VERDICT: PASS'; then TAGASK="${TAGASK}(no verdict line) "; fi
-    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME, verifier ($MODEL, $EFFORT), on the $LABEL · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT" "$TEXT"   # she cannot edit: the watcher closes her item
+    VERD=$(printf '%s\n' "$DG" | grep -m1 -E '^VERDICT: (PASS|FAIL)' | cut -c1-200); [ -n "$VERD" ] && VERD="$VERD · "   # first, since the report is cut at 1500
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME, verifier ($MODEL, $EFFORT), on the $LABEL · ${TAGASK}${VERD}Report on: ${TEXT:0:70} · $REPORT" "$TEXT"   # she cannot edit: the watcher closes her item
   fi
   if [ "$ROLE" != verifier ]; then
     COST=$(tail -1 .test/usage.csv 2>/dev/null | cut -d, -f6); [ -n "$COST" ] && COST="\$$COST at list price" || COST="cost unknown"
@@ -265,7 +266,7 @@ fi
 
 while :; do
   step || exit 1
-  [ $(( $(date +%s) - MANAGE_AT )) -ge $(( ${OC_MANAGE_MINUTES:-30} * 60 )) ] && manage
+  [ $(( $(date +%s) - MANAGE_AT )) -ge $(( ${OC_MANAGE_MINUTES:-10} * 60 )) ] && manage
   [ "$ONCE" = 1 ] && break
   sleep "$INTERVAL"
 done

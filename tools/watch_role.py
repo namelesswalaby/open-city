@@ -119,8 +119,19 @@ def digest(machine, role, model, effort, label, raw, test_dir=None):
     return text, status
 
 
+PRIVATE_PATHS = re.compile(r"`?(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/|/Volumes/|/private/var/|/var/folders/)[^\s`]*`?")
+
+
+def scrub(line):
+    """A folder on a machine names its owner (C:\\Users\\<name>, /Users/<name>, a drive): NOW.md is
+    published, so a session's report loses its folders before it goes in (2026-12-06: two of Vera's
+    reports put the PC's home folder in NOW.md)."""
+    return PRIVATE_PATHS.sub("a local folder", line)
+
+
 def note(inbox, line, path="NOW.md"):
-    """Append one line to the end of an inbox section of NOW.md (in the current folder)."""
+    """Append one line to the end of an inbox section of NOW.md (in the current folder), its folders scrubbed."""
+    line = scrub(line)
     text = open(path, encoding="utf-8").read()
     head = "## " + inbox + "\n"
     i = text.index(head)
@@ -207,6 +218,9 @@ def main(argv):
         note("Back to Claudia", "- new", f)
         got = open(f).read()
         check("a note goes at the end of its own section", got.index("- new") > got.index("- a") and got.index("- new") < got.index("## Next"))
+        note("Back to Claudia", "- logs in `C:\\Users\\someone\\AppData\\x\\` and /Users/someone/y, /Volumes/Drive/z and /tmp/oc1/", f)
+        got = open(f).read()
+        check("a note's folders are scrubbed", "someone" not in got and "Drive" not in got and got.count("a local folder") == 3 and "/tmp/oc1/" in got)
         check("the verifier has no Edit", "Edit" not in tools("verifier") and "Write" not in tools("verifier"))
         pc, mac = tools("verifier", windows=True), tools("verifier", windows=False)
         check("Vera on the PC can see whether Godot is running", "Bash(python tools/godot_running.py:*)" in pc and "Bash(tasklist:*)" in pc and "Bash(python:*)" in pc)

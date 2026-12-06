@@ -567,6 +567,65 @@ def state_save(s):
     json.dump(s, open(os.path.join(TEST, "manage_state.json"), "w"), indent=1)
 
 
+def verdicts(now_text):
+    """{"Iteration 125": "PASS"|"FAIL"|"no verdict"} from Vera's reports under 'Back to Claudia' (the newest wins).
+    The watcher puts her VERDICT line first in the note (2026-12-06; before, it was cut off at the end)."""
+    out = {}
+    for l in section(now_text, "Back to Claudia").splitlines():
+        m = re.search(r"Report on: .{0,25}Check (Iteration|Windows) (\d+)\b", l)
+        if not m:
+            continue
+        v = "FAIL" if "VERDICT: FAIL" in l else "PASS" if "VERDICT: PASS" in l else "no verdict"
+        out["%s %s" % (m.group(1), m.group(2))] = v
+    return out
+
+
+def heartbeat(ref="origin/heartbeat/pc"):
+    """(time, what) of the PC's newest heartbeat commit, or None (the watcher's fetch brings the branch)."""
+    raw = sh("git", "log", "-1", "--format=%ct|%s", ref).strip()
+    if "|" not in raw:
+        return None
+    t, subj = raw.split("|", 1)
+    return dt.datetime.fromtimestamp(int(t)).replace(second=0, microsecond=0), re.sub(r"^PC heartbeat \S+ \S+: ", "", subj)
+
+
+def slot_session(name):
+    """What a slot's watcher started last, if that session has not ended (Vera never claims, so a claim cannot say it)."""
+    try:
+        lines = open(os.path.join(TEST, "watch_%s.log" % name), encoding="utf-8", errors="replace").read().splitlines()
+    except OSError:
+        return ""
+    for l in reversed(lines):
+        if "WATCH: session ended" in l:
+            return ""
+        m = re.match(r"^\S+ (\d\d:\d\d):\d\d WATCH: starting (\w+) \(([^)]*)\) on [^:]+: (.*)", l)
+        if m:
+            return "%s (%s) on %s (since %s)" % (m.group(2), m.group(3), re.sub(r"\*\*", "", m.group(4))[:100], m.group(1))
+    return ""
+
+
+def right_now(now_text, now, beat, running):
+    """One line a worker: what each Mac slot and the PC is doing, from the claims, the watchers' locks and the heartbeat."""
+    L, seen = [], set()
+    for c in claims(now_text):
+        who = c["who"]
+        seen.add(who)
+        since = c["since"].strftime("%H:%M") if c["since"] else "?"
+        L.append("- **%s**: %s (since %s)" % (who, c["job"][:110], since))
+    for name, state in running:
+        who = "Mac" if name == "mac" else "Mac " + name[3:] if name.startswith("mac") else name
+        if who not in seen and state.startswith("running"):
+            L.append("- **%s**: %s" % (who, slot_session(name) or "idle, waiting for an item of its own in the queue"))
+    if beat:
+        t, what = beat
+        age = int((now - t).total_seconds() // 60)
+        word = "" if age <= 20 else " **(no heartbeat for %d minutes: the PC's watcher may be down)**" % age
+        L.append("- **PC heartbeat** %s: %s%s" % (t.strftime("%H:%M"), what[:150], word))
+    else:
+        L.append("- **PC heartbeat**: none seen")
+    return L or ["- Nothing in hand."]
+
+
 def report(now=None, git=None, now_text=None, devlog=None, write=False):
     now = now or dt.datetime.now().replace(second=0, microsecond=0)
     git = git or Git()
@@ -584,7 +643,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
         keep_pc_costs(now_text)
     b = budget(now, usage_rows(), plan_readings())
     loose = loose_ends(devlog, now_text, day_ago)
-    reports = [l for l in section(now_text, "Back to Claudia").splitlines() if re.search(r"\*\*(A TEST FAILED|SESSION FAILED)\*\*", l)]
+    # a report counts as failed by its VERDICT line (the PC's older reports were flagged by any FAIL in them)
+    reports = [l for l in section(now_text, "Back to Claudia").splitlines()
+               if "VERDICT: FAIL" in l or ("**SESSION FAILED**" in l and "VERDICT: PASS" not in l)]
+    verd = verdicts(now_text)
     priv = []
     for t, h, subj, files in commits:
         if t > dt.datetime.strptime(st.get("private_checked", "2000-01-01 00:00"), NOW_FMT) and t > day_ago:
@@ -601,11 +663,19 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     for lim, label in (("all", "all models"), ("fable", "Fable")):
         if b[lim]["week"] >= 100 - b["reserve"]:
             walaby.append("- The plan's weekly limit (%s) is spent down to its reserve: %.1f%% used, %.0f%% kept back; it resets %s" % (label, b[lim]["week"], b["reserve"], b["reset"]))
+    L += ["## Right now", ""] + right_now(now_text, now, heartbeat(), watchers()) + [""]
+    for mach in ("Mac", "PC"):
+        nxt = list(queue_items(now_text, mach).values())[:4]
+        L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
     L += ["- **FLAG** " + x[2] for x in flags] + [""]
-    L += ["## Landed (the last 24 hours)", ""]
-    L += ["- %s · %s · the %s (%s)%s" % (t.strftime("%H:%M"), s[:90], m, r, "" if r == "builder" else "") for t, h, s, m, r, j in lands] or ["- Nothing."]
+    L += ["## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)", ""]
+    def vera(subj):
+        m = re.match(r"(Iteration|Windows) (\d+)\b", subj)
+        v = verd.get("%s %s" % m.groups()) if m else None
+        return "" if not v else " · **Vera: FAIL**" if v == "FAIL" else " · Vera: PASS" if v == "PASS" else " · Vera: checked (no verdict line)"
+    L += ["- %s · %s · the %s (%s)%s" % (t.strftime("%H:%M"), s[:90], m, r, vera(s)) for t, h, s, m, r, j in reversed(lands)] or ["- Nothing."]
     L += [""]
     L += ["## Failed or stalled", ""]
     rows = ["- FAILED TWICE: %s, %s: %s" % (w, t.strftime("%H:%M"), x) for w, t, x in failed]
