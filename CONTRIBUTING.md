@@ -249,6 +249,7 @@ if yours is not where the scripts expect.
 | A player's copy, and its updater | `powershell -File tools/pack.ps1 -Zip` makes `.test/pack/OpenCity-windows.zip` (needs Godot's official program: see the top of the script); `powershell -File tools/updater_test.ps1` tries `core/updater.gd` end to end against a stand-in for GitHub, about four minutes, ends `UPDATER: PASS` |
 | A guest flying | `powershell -File tools/flight.ps1 -Lag 150` | `RESULT: PASS` |
 | Nothing private in a push | `python3 tools/privacy.py check origin/main..HEAD` (the push guard, `tools/hooks/pre-push`, runs it on every push once `git config core.hooksPath tools/hooks` is set; `selftest` ends `PRIVACY: PASS`, `OC_PRIVACY_BREAK=1` shows it fails) | `PRIVACY: clean` |
+| The PC watcher tells every session the privacy rule, and flags a verifier on her verdict alone | `powershell -File tools/check_watch_privacy.ps1` (`OC_WATCH_PRIVACY_BREAK=1` shows it fails) | `WATCH_PRIVACY: PASS` |
 | Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, has Godot import it, and runs the game, the two-copy test and the previews from there) |
 | The editor previews | `powershell -File tools/preview.ps1 -Pictures` | `RESULT: PASS` |
 | Does a build run? | `powershell -File tools/build.ps1` | `RESULT: PASS` (makes the build described below and runs the game, the two-copy test and a dropped-in mod from it) |

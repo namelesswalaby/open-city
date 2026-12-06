@@ -106,6 +106,11 @@ $Alerts = Join-Path $Dir "watch_$Machine$Sfx.alerts"
 $BeatEvery = if ($env:OC_WATCH_BEAT) { [int]$env:OC_WATCH_BEAT } else { 600 }
 $Sim = if ($DryRun -and $Fixture -and $env:OC_WATCH_SIMULATE) { $env:OC_WATCH_SIMULATE.ToLower() } else { "" }
 $EmptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"   # git's empty tree: a heartbeat carries no files
+# walaby's privacy (his word, 2026-12-06: "lets create some rules going forward to protect me please"), told to every
+# session by Run-Session; the same words as PRIVACY_RULE in tools/watch.sh
+$PrivacyRule = 'Privacy: the repository is public, and every file you commit (NOW.md and DEVLOG.md included) and every commit message is published. Never write a folder path from this machine (no /Users/..., C:\Users\..., /Volumes/...; write paths from the project''s root, and say ''the scratchpad'' or ''$TMPDIR'' for temporary ones), a user or machine name, or walaby''s real name or mail address; he is ''walaby''. A picture you commit shows the game alone, never a desktop, a window title or a file browser. tools/hooks/pre-push refuses a push that holds one of these: then take it out of your unpushed commit and push again; never use --no-verify.'
+# a verifier's last line, which alone sets the flag on her report (tools/watch.sh, TAIL)
+$VerdictTail = " The LAST line of your final message, alone on its line and unformatted, must be exactly 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails (a failure already known and owned by another item is said in the report, not a FAIL of this change)."
 $script:Doing = "starting"
 $script:DoingSince = Get-Date
 $script:LastBeat = [datetime]::MinValue
@@ -287,6 +292,19 @@ function Beat([switch]$Now, [string]$Extra = "") {
     Push-Beat $msg
 }
 
+# The flag and verdict that open a verifier's note, from her own last line alone (tools/watch.sh does the same:
+# 2026-12-06, any FAIL quoted in a report, even "0 FAIL", set the flag). The verdict comes first, since the
+# report is cut at 1500 characters.
+function Verdict-Tag([string]$Digest, [int]$Rc) {
+    $lines = @($Digest -split "`r?`n")
+    $tag = ""; if ($Rc -ne 0) { $tag = "**SESSION FAILED** " }
+    if (@($lines | Where-Object { $_ -match '^VERDICT: FAIL' }).Count -gt 0) { $tag = "**A TEST FAILED** " }
+    elseif (@($lines | Where-Object { $_ -match '^VERDICT: PASS' }).Count -eq 0) { $tag = "$tag(no verdict line) " }
+    $verd = @($lines | Where-Object { $_ -match '^VERDICT: (PASS|FAIL)' } | Select-Object -First 1)
+    if ($verd.Count -gt 0) { $tag += (Short $verd[0] 200) + " · " }
+    return $tag
+}
+
 # role model effort minutes label prompt claude -> 0 ran, 1 failed, 2 not signed in; $script:Digest holds the session's text
 function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minutes, [string]$Label, [string]$Prompt, [string]$Claude) {
     $tools = @(Role-Py tools $Role | Where-Object { $_ })
@@ -297,7 +315,7 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     if ($tools | Where-Object { $_ -like "Bash(*godot*" }) { $tools += "Bash(*godot.windows.opt.tools.64.exe*)" }
     $tmp = Join-Path $env:TEMP ("oc_watch_{0}" -f [guid]::NewGuid().ToString("N").Substring(0, 8))
     $inFile = "$tmp.in"; $outFile = "$tmp.out"
-    $Prompt = $Prompt + " (On this PC: Python is 'python', not 'python3'; Godot is " + $env:OC_GODOT + "; the shell is Git Bash; to see whether a copy of Godot is running, and whose, run: python tools/godot_running.py)"
+    $Prompt = $Prompt + " " + $PrivacyRule + " (On this PC: Python is 'python', not 'python3'; Godot is " + $env:OC_GODOT + "; the shell is Git Bash; to see whether a copy of Godot is running, and whose, run: python tools/godot_running.py)"
     [System.IO.File]::WriteAllText($inFile, $Prompt, (New-Object System.Text.UTF8Encoding($false)))
     $budget = if ($env:OC_WATCH_BUDGET) { " --max-budget-usd $($env:OC_WATCH_BUDGET)" } else { "" }
     $allowed = ($tools | ForEach-Object { '"' + $_ + '"' }) -join " "
@@ -464,14 +482,15 @@ function Step {
     Set-Doing "running $name ($role`: $model, $effort) on $num ($(Short ($text -replace '^[0-9]+\. ', '') 70))"
     Beat -Now
     $prompt = "You are $Who, started by tools/watch.ps1 because the top of your queue in NOW.md has an item and you have nothing in hand. $brief Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $minutes minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$beside The item: $text"
+    if ($role -eq "verifier") { $prompt += $VerdictTail }
     $rs = Run-Session $role $model $effort $minutes (Short $text 60) $prompt $claude
     $script:WorkDir = ""                        # slot 2's checkout stays for the next session; it is not removed
     if (-not $Fixture) {
         $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
         if ($role -eq "verifier") {
             $report = Short ((($script:Digest -split "`n") | Where-Object { $_ -notmatch '^STATUS:' }) -join " ") 1500
-            $tag = ""; if ($rs -ne 0) { $tag = "**SESSION FAILED** " }; if ($report -match 'FAIL') { $tag = "**A TEST FAILED** " }
-            Post-Note $Other "- $stamp · $name, verifier ($model, $effort), on the $Claim ·${tag}Report on: $(Short $text 70) · $report" $text   # she cannot edit: the watcher closes her item
+            $tag = Verdict-Tag $script:Digest $rs
+            Post-Note $Other "- $stamp · $name, verifier ($model, $effort), on the $Claim · ${tag}Report on: $(Short $text 70) · $report" $text   # she cannot edit: the watcher closes her item
         } else {
             $cost = ""
             if (Test-Path $Usage) { $cost = ((Get-Content $Usage | Select-Object -Last 1) -split ",")[5] }

@@ -14030,6 +14030,74 @@ queue, and needed this first.
 cuttings (open country's far sheet is one square a cell), which would take the five cutting
 places of A6 back to the strict 1.5 m.
 
+## Windows 42 (2026-12-06 10:27): walaby's privacy guard on the PC
+
+*Written by Claude, on the PC (Bea, the builder).* The PC's queue item 13 (walaby, 2026-12-06:
+"lets create some rules going forward to protect me please").
+
+**What changed.**
+
+- **The push guard runs on the PC.** `git config core.hooksPath tools/hooks` is set in the PC's
+  main clone. Worktrees share that setting (`wt_pc`, `wt_pc2` and the notes checkouts are made by
+  `git worktree add`, so they get it too; none existed at the time).
+- **`tools/hooks/pre-push` picked a Python that does not run.** On Windows, `python3` is on the
+  PATH as the Microsoft Store's stand-in, which only prints how to install Python. `command -v`
+  found it, so the hook ran it and **every push from the PC failed** (the first push of this
+  item's claim did). The hook now takes the first of `python3`, `python`, `py` that really runs
+  (`-c "import sys"`), and refuses the push if none does. This is a shared file, changed for
+  both machines: on the Mac it still takes `python3` first.
+- **`.git/info/private_words`** is written in the main clone, so worktrees read it too: 5 words
+  (the name, as CLAUDE.local.md and the commit address give it, the Windows user name and the
+  computer name). It is in `.git`, so it can never be committed; the words are in no file in the
+  repository.
+- **`tools/watch.ps1` mirrors `tools/watch.sh`:**
+  - `$PrivacyRule`, the same words as `PRIVACY_RULE`, goes into every session's prompt in
+    `Run-Session` (builders, verifiers, mail), as the Mac's `run_session` does.
+  - A verifier is told to end on `VERDICT: PASS` or `VERDICT: FAIL: <what>` (watch.sh's `TAIL`).
+    The PC never told her this before, so her notes had no verdict line to read.
+  - The flag on her note comes from `Verdict-Tag`: **A TEST FAILED** only on a line starting
+    `VERDICT: FAIL`, `(no verdict line)` when there is none, and her verdict first in the note
+    (the report is cut at 1500 characters). Before this, any `FAIL` anywhere in her report set
+    the flag, even "0 FAIL".
+- **`tools/check_watch_privacy.ps1`, new** (and a row in CONTRIBUTING.md): it reads watch.ps1
+  without running it. Checks: the rule matches watch.sh's word for word; Run-Session adds it;
+  the verifier's prompt gets the verdict line; and seven `Verdict-Tag` cases (a FAIL quoted in a
+  passing report, her FAIL verdict, a CRLF digest, no verdict, a failed session, "VERDICT: FAIL"
+  in the middle of a sentence). `OC_WATCH_PRIVACY_BREAK=1` breaks one case on purpose. Ends
+  `WATCH_PRIVACY: PASS` or `FAIL`.
+
+**What was verified.**
+
+- `python tools/privacy.py selftest`: `PRIVACY: PASS`.
+- The mended hook under Git for Windows: the claim commit was pushed through it (`a871f91..8d7f42d`).
+  A probe commit holding a made-up Windows home folder, pushed to a throwaway branch name, was
+  **refused** ("commit 379183f, privacy_probe.md: a home folder"). `git ls-remote` shows no such
+  branch on GitHub. The probe commit was never on a branch, so `git gc` drops it.
+- Each of the 5 words, put in a local probe commit that was never pushed, is found by
+  `privacy.py check`: 5 of 5.
+- `python tools/privacy.py check origin/main~50..origin/main`: **3 findings, all already known**.
+  Each is "a drive's folder" in `NOW.md`, from the Mac's commits `6171f5a` (09:44), `55ce89a`
+  (09:48) and `a1cd1e1` (09:56), all from before the guard. None is in today's `NOW.md` or
+  `DEVLOG.md` (0 matches). None comes from the PC's words. As the rules say, the history is not
+  rewritten.
+
+**What was not verified.**
+
+- **`tools/check_watch_privacy.ps1` has not run, and watch.ps1 has not been parse-checked.** A
+  builder's session on the PC may not start PowerShell: the roster gives it git, python, perl, ps,
+  grep, ls, tasklist and Godot. Python could have started PowerShell, but that would be going
+  round the roster, so I did not. **Owed:** run the check once by hand, or by a session that has
+  PowerShell, both plain and with `OC_WATCH_PRIVACY_BREAK=1` (it must print FAIL), and run
+  `tools/check_watch_slot.ps1` and `python tools/check_watch_beat.py` too, because watch.ps1
+  changed. The watcher restarts on the pushed script, so a parse error would stop the PC's
+  watcher: look at `.test/watch_pc.log` after the push.
+- **Two old Claude worktrees under `.claude/worktrees/`** sit on commits from before the guard,
+  with no `tools/hooks`. A relative `core.hooksPath` finds no hook there, so a push from them
+  would not be checked. Nobody pushes from them; they are walaby's to remove (not done here).
+- The Mac's clones: the Mac's own job.
+
+**Backlog.** Unchanged, apart from the owed run above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

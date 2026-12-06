@@ -3,5 +3,11 @@
 # name, a home or drive folder, or a commit not made with GitHub's no-reply address is refused.
 # Installed per clone with: git config core.hooksPath tools/hooks   (CONTRIBUTING.md, "Privacy")
 top=$(git rev-parse --show-toplevel)
-py=python3; command -v python3 >/dev/null 2>&1 || py=python
+# The first Python that runs, not the first that is found: on Windows "python3" can be the
+# Microsoft Store's stand-in, which is on the PATH and only prints how to install it.
+py=
+for c in python3 python py; do
+  if "$c" -c "import sys" >/dev/null 2>&1; then py=$c; break; fi
+done
+if [ -z "$py" ]; then echo "privacy guard: no Python that runs, the push is refused" >&2; exit 1; fi
 exec "$py" "$top/tools/privacy.py" hook
