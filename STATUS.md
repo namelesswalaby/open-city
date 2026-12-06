@@ -1,4 +1,4 @@
-Written 2026-12-06 15:59 by `tools/manage.py` from `origin/main` (ce326c8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:00 by `tools/manage.py` from `origin/main` (4d66f21), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 15:59 by `tools/manage.py` from `origin/main` (ce326c8), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 17, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 32, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 18, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 36, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -55,12 +55,12 @@ Written 2026-12-06 15:59 by `tools/manage.py` from `origin/main` (ce326c8), the 
 - **Mac 4** · Bea · the sweep, `--country`'s round at 5.0 ms against its 4 ms: the code or the machine · since 15:58
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 65 (2026-12-06 15: 51): two planks off the bank · since 15:53
-- **PC 2** · Bea · The city's story, step 1: the layout · since 15:42
+- **PC** · Bea · bridges with piers, barriers with no notch · since 15:59
+- **PC 2** · Bea · read walaby's play recording for faults · since 15:59
 
 **Next for the Mac:** [vera] Check Iteration 186 (2026-12-06 15: 55): the kept city, step 2: the stamp · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge  · [bea] The city's story, step 3: the looks (Windows 57, Part 9 step 3; queued by 
+**Next for the PC:** [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge  · [bea] The city's story, step 3: the looks (Windows 57, Part 9 step 3; queued by 
 
 **The sweep:** at Windows 59 (eb32d00), 60 of 65 passing, 30 min; also red: `ahead`, `country`, `options`, `slopes`, `twocopy`; now sweeping b0cece5.
 
@@ -74,6 +74,8 @@ Written 2026-12-06 15:59 by `tools/manage.py` from `origin/main` (ce326c8), the 
 
 ## In hand
 
+- PC · item 18: bridges with piers, barriers with no notch · since 16:00
+- PC 2 · item 36: read walaby's play recording for faults · since 16:01
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
 - Mac 4 · item 50: the sweep, `--country`'s round at 5.0 ms against its 4 ms: th · since 15:58
 
