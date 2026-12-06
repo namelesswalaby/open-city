@@ -21,6 +21,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board, wheels, trucks and sound) · `core/` skate code, `tools/skate.gd`, the two-copy test, `mods/base/` skate data · since 2026-12-06 12:01
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · `core/ways.gd`, `tools/bridges.gd` rail check · since 2026-12-06 12:24
 - PC · item 15: the city QC in pictures (five bridges, four junctions and the circle, in a window) · `tools/` picture tool, `tools/make_map.py` / map and look fixes · since 2026-12-06 12:33
+- Mac 2 · item 26: radio, a story from the day if there is one · `tools/radio_talk/stories/`, the station's list · since 2026-12-06 12:43
 
 ## Queue for the Mac (Claudia), in order
 
