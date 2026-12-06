@@ -42,6 +42,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per block) · `core/` block building (kerbs, rails, posts), `tools/` bodies check · since 2026-12-06 14:49
 - Mac 5 · item 44: single player (the offline peer, `--solo`, a title button) · `core/net.gd`, `core/main.gd`, `CONTRIBUTING.md` · since 2026-12-06 15:05
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · new `art/mill.py`, `art/mill_dam.py`, `art/covered_bridge.py`, their models in `mods/base/models/`, new `mods/base/blocks/mill.tscn` and scenes, a `tools/` mill check · since 2026-12-06 15:07
+- PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the host's port) · `core/updater.gd`, `tools/watch.ps1`, `tools/updater_test.ps1` · since 2026-12-06 15:11
 
 ## Queue for the Mac (Claudia), in order
 
