@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 28: no grass through a deck's end · `core/ways.gd`, `core/main.gd` (`--tighten`), `DEVLOG.md` · since 2026-12-06 16:57
 - PC · item 27: why the window draws 30 fps in the air, `--ahead` measured again · `tools/` (a frame probe), the PC's look settings if one is plainly at fault, `DEVLOG.md` · since 2026-12-06 17:09
 - PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in pool), the village round it · `mods/base/blocks/`, `mods/base/sets/`, the map tools, `core/main.gd` (`--mill`), `DEVLOG.md` · since 2026-12-06 17:14
+- Mac 4 · item 58: the kept city, step 4 (heights, the ground's look, rows, buildings kept) · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 17:15
 
 ## Queue for the Mac (Claudia), in order
 
