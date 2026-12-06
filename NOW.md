@@ -54,6 +54,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · item 56: count what gore, wrecks and a full street of traffic add to the solid bodies · `tools/` (`--bodies`), `core/main.gd`, `DEVLOG.md` · since 2026-12-06 17:03
 - Mac 4 · item 57: the manager measures its own process, and lints the queue · `tools/manage.py`, `tools/queue_lint.py`, `DEVLOG.md` · since 2026-12-06 17:07
 - PC · item 27: why the window draws 30 fps in the air, `--ahead` measured again · `tools/` (a frame probe), the PC's look settings if one is plainly at fault, `DEVLOG.md` · since 2026-12-06 17:09
+- PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in pool), the village round it · `mods/base/blocks/`, `mods/base/sets/`, the map tools, `core/main.gd` (`--mill`), `DEVLOG.md` · since 2026-12-06 17:14
 
 ## Queue for the Mac (Claudia), in order
 
