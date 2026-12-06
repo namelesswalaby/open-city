@@ -41,6 +41,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - PC · item 17: how the wounds and the pieces look (holes, opened parts, chunks) · `core/figure.gd` (small hook), new `core/wound_look.gd`, `mods/base/` look data · since 2026-12-06 14:31
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per block) · `core/` block building (kerbs, rails, posts), `tools/` bodies check · since 2026-12-06 14:49
 - Mac 5 · item 44: single player (the offline peer, `--solo`, a title button) · `core/net.gd`, `core/main.gd`, `CONTRIBUTING.md` · since 2026-12-06 15:05
+- Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · new `art/mill.py`, `art/mill_dam.py`, `art/covered_bridge.py`, their models in `mods/base/models/`, new `mods/base/blocks/mill.tscn` and scenes, a `tools/` mill check · since 2026-12-06 15:07
 
 ## Queue for the Mac (Claudia), in order
 
