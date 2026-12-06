@@ -1,6 +1,7 @@
 """Checks the open country's scatter rules (fields, hedges and woods) of a map file against
 the design in DEVLOG.md, "Windows 28": the arithmetic of its part 3, the form of its part 2,
-and the shares of its part 4. This file is the kept Python copy of that arithmetic: the game's
+and the shares of its part 4 (worked out from this map's open squares, since the map keeps
+being built on: see "part 4" below). This file is the kept Python copy of that arithmetic: the game's
 reader (core/city.gd, the Mac's) is to print the same numbers.
 
 The rules are read from the map's "country" block once it has a "seed" and "patches" (after
@@ -8,7 +9,7 @@ the move of part 6, step 3); until then from "region_rules"."scatter", where
 tools/make_region.py keeps them, written exactly as they will stand in "country".
 
 Run:  python tools/check_scatter.py [mods/base/maps/region.json] [--break=NAME] [--show]
-      --break=hash | floor | order | seed | band | share | across  spoil one thing, to see the check fail
+      --break=hash | floor | order | seed | band | share | across | moor | hedge  spoil one thing, to see the check fail
       --show   also print a piece of the land as letters (as in Windows 28, part 4)
 Ends with "SCATTER: PASS" or "SCATTER: FAIL" (and exits 1).
 """
@@ -95,6 +96,12 @@ if BREAK == "share":
 if BREAK == "across":
     rules = json.loads(json.dumps(rules))
     rules["patches"]["wood"]["across"] = [220, 700]
+if BREAK == "moor":   # a land part 3 hardly samples: only the shares of part 4 can see it
+    rules = json.loads(json.dumps(rules))
+    next(e for e in rules["scatter"] if e.get("name") == "moor")["share"] = 0.6
+if BREAK == "hedge":
+    rules = json.loads(json.dumps(rules))
+    next(e for e in rules["scatter"] if e.get("kind") == "hedge")["share"] *= 0.9
 SEED = rules.get("seed", 0)
 PATCHES = rules.get("patches", {})
 ENTRIES = rules.get("scatter", [])
@@ -183,13 +190,17 @@ fc = field_entry["colors"]
 want_l = {(0, 20): ("meadow",), (-30, 5): ("field", ("plot", -15, 2), fc[2]), (-29, 5): ("field", ("plot", -15, 2), fc[2]),
           (20, -13): ("field", ("plot", 10, -7), fc[2]), (-66, 12): ("field", ("plot", -33, 6), fc[0]),
           (-64, 11): ("field", ("plot", -32, 5), fc[3]), (-60, -60): ("rough",), (-57, 14): ("rough",), (90, 40): ("rough",),
-          (47, -90): ("moor",), (70, -85): ("moor",)}
+          (47, -90): ("moor",), (70, -85): ("moor",),
+          # not one of part 3's: the square of mean_height's note, on the edge between meadow and
+          # field; summed without the rounding it is a field. Part 4's exact counts used to catch
+          # --break=order (by this one square); the shares cannot, so it is named here.
+          (42, -19): ("meadow",)}
 bad_l = []
 for k, w in want_l.items():
     g = land(*k)
     if g[:len(w)] != w:
         bad_l.append("%s is %s, not %s" % (k, g, w))
-check("land on this map gives part 3's eleven squares (names, plots and colours)", not bad_l, "; ".join(bad_l[:4]))
+check("land on this map gives part 3's eleven squares and (42, -19) (names, plots and colours)", not bad_l, "; ".join(bad_l[:4]))
 if HEDGES:
     hc = (SEED * 1000 + HEDGES[0]["seed"]) * 16
     check("the hedge entry's lines at square (-30, 5): channel base 80064, west 0.976515, north 0.116613",
@@ -278,10 +289,32 @@ for v in lands.values():
     count[v[0]] = count.get(v[0], 0) + 1
 big = sum(1 for v in lands.values() if v[0] == "field" and v[1][0] == "joined")
 total = len(lands)
-want_count = {"field": 22620, "rough": 7781, "wood": 3604, "meadow": 2305, "moor": 2029, "forest": 1958, "water": 886}
-check("41,183 open squares", total == 41183, str(total))
-check("the lands of part 4's table, square for square", count == want_count and big == 6288,
-      ", ".join("%s %d" % (k, count.get(k, 0)) for k in want_count) + ", 400 m fields %d" % big)
+area = (ext[2] - ext[0] + 1) * (ext[3] - ext[1] + 1)
+
+# Part 4's table was counted on the map of Windows 29 (41,183 open squares; field 22,620,
+# rough 7,781, wood 3,604, meadow 2,305, moor 2,029, forest 1,958, water 886; 6,288 squares
+# in 400 m fields; 21,802 of 81,855 lines hedged). Every block built on the country since
+# takes squares out of it (Windows 32: 109 on the west side) and every corner a generator
+# lowers or raises (Windows 32's canal and levees) moves a land, so exact counts break with
+# each map step. What the rules promise is the shares, so the check works its expected
+# counts out from this map: Ada's share of each land times the open squares here, with room
+# for the map to move (TOL points of the whole), and far less room than a broken rule takes
+# (--break=moor, hedge, share and across move a share by 1.9, 2.7, 3.5 and 11 points).
+ADA_OPEN = 41183
+ADA = {"field": 22620, "rough": 7781, "wood": 3604, "meadow": 2305, "moor": 2029, "forest": 1958, "water": 886}
+ADA_BIG, ADA_HEDGED, ADA_BETWEEN = 6288, 21802, 81855
+TOL = 0.5   # percentage points: 0.5 of 41,000 squares is about 200, twice what Windows 32 moved
+check("the open country is most of the map: %d of the extent's %d squares (at least 90%%), %d built on"
+      % (total, area, area - total), total >= 0.9 * area)
+want_count = {k: v * total / ADA_OPEN for k, v in ADA.items()}
+off = {k: 100.0 * (count.get(k, 0) - want_count[k]) / max(1, total) for k in ADA}
+check("the lands keep part 4's shares on this map's %d open squares, each within %.1f points" % (total, TOL),
+      set(count) <= set(ADA) and all(abs(d) <= TOL for d in off.values()),
+      ", ".join("%s %d (want %.0f)" % (k, count.get(k, 0), want_count[k]) for k in ADA)
+      + "".join(", unknown land %s %d" % (k, n) for k, n in count.items() if k not in ADA))
+big_pct, ada_big_pct = 100.0 * big / max(1, count.get("field", 0)), 100.0 * ADA_BIG / ADA["field"]
+check("400 m fields are part 4's share of the fields, %.1f%% within 1 point" % ada_big_pct, abs(big_pct - ada_big_pct) <= 1.0,
+      "%d of %d fields, %.1f%%" % (big, count.get("field", 0), big_pct))
 pct = lambda k: 100.0 * count.get(k, 0) / max(1, total)
 check("55% fields, 8.8% wood, 4.8% forest (to 0.1)", round(pct("field")) == 55 and round(pct("wood"), 1) == 8.8 and round(pct("forest"), 1) == 4.8,
       "%.1f%% fields, %.1f%% wood, %.1f%% forest" % (pct("field"), pct("wood"), pct("forest")))
@@ -302,7 +335,12 @@ if HEDGES:
                 continue
             if unit(i, j, hc + side) < h["share"]:
                 hedged += 1
-check("21,802 of 81,855 lines between open squares are hedged", (hedged, between) == (21802, 81855), "%d of %d" % (hedged, between))
+ada_hedge_pct = 100.0 * ADA_HEDGED / ADA_BETWEEN
+hedge_pct = 100.0 * hedged / max(1, between)
+check("part 4's share of the lines between open squares is hedged, %.1f%% within %.1f points" % (ada_hedge_pct, TOL),
+      between > 0 and abs(hedge_pct - ada_hedge_pct) <= TOL, "%d of %d, %.2f%%" % (hedged, between, hedge_pct))
+check("the lines between open squares are about two a square (Ada's map: %d for %d squares)" % (ADA_BETWEEN, ADA_OPEN),
+      abs(between / max(1, total) - ADA_BETWEEN / ADA_OPEN) <= 0.02, "%d for %d" % (between, total))
 
 if "--show" in flags:
     letters = {"wood": "w", "forest": "f", "meadow": "m", "moor": "o", "water": "~", "rough": "."}

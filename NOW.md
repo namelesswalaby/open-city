@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · item 10: check_scatter.py works its expected numbers out from the map · `tools/check_scatter.py` · since 2026-12-06 09:07
 - Mac · item 6: fields, hedges and woods: the reader (Windows 28's design) · `core/city.gd`, the far sheet and map screen, a tool in `tools/` · since 2026-12-06 09:08
 
 ## Queue for the Mac (Claudia), in order

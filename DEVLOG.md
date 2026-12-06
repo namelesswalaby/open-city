@@ -12569,6 +12569,54 @@ arrest a player in a tank by touching it" (walaby watching a playtester, 2026-12
 
 **Backlog.** Unchanged apart from this item.
 
+## Windows 35 (2026-12-06 09:10): check_scatter.py works its part 4 numbers out from the map
+
+*Written by Claude, on the PC.* Bea, the builder. NOW.md's PC item 10 (Vera on the PC,
+07:48): `SCATTER: FAIL` (3 of 22) since Windows 32, because its part 4 checks held Ada's
+table for Windows 29's map as fixed numbers.
+
+**What changed** (`tools/check_scatter.py` only)
+
+- **Why the three failed.** Windows 32 built 109 squares on the west side (41,183 open
+  squares became 41,074). It also lowered 37 height corners for the canal and the levees,
+  which moved some open squares between lands (water 886 to 880, meadow 2,305 to 2,268). Ada's
+  table counted every land, the 400 m fields and the hedged lines exactly, so any map step
+  that builds on the country or reshapes it breaks them. The rules themselves had not moved:
+  part 3's arithmetic and the form checks all still passed.
+- **What it checks now.** It still holds Ada's table, but as shares: it works out each
+  land's expected count as Ada's share times this map's open squares, and allows 0.5 of a
+  point either way (about 200 squares; Windows 32 moved the worst land by 0.09 of a point).
+  The 400 m fields are Ada's 27.8% of the fields within 1 point; the hedged lines are her
+  26.6% within 0.5 of a point. A land with no row in the table fails it. "41,183 open squares"
+  is now "the open country is most of the map" (41,074 of the extent's 41,600, at least 90%),
+  plus a check that the lines between open squares are still about two a square (1.987;
+  Ada's map: 1.988).
+- **Looser, and by how much.** Exact counts caught one square flipping; shares do not. The
+  one break that showed up only by one square, `--break=order` (the corner sum without
+  rounding), would now pass. So the square it flips, (42, -19) (meadow, a field when summed
+  unrounded), joins part 3's eleven squares by name, and `order` fails again.
+- **Two new breaks** that only part 4 can see: `--break=moor` (moor's share 0.6) and
+  `--break=hedge` (the hedge share × 0.9).
+
+**Verified** (`python tools/check_scatter.py`, each run within 3 minutes)
+
+- Today's `region.json`: `SCATTER: PASS`, 24 of 24. Fields 22,594 (expected 22,560), rough
+  7,748 (7,760), wood 3,597 (3,594), meadow 2,268 (2,299), moor 2,029 (2,024), forest 1,958
+  (1,953), water 880 (884). 400 m fields 27.8%, hedged lines 26.58%.
+- Windows 29's map (`git show 396be80`) and Windows 31's (`39a4ccf`): PASS, 41,183 squares.
+- Every break fails it: `hash` (9 checks), `floor` (2), `order` (1: square (42, -19)),
+  `seed` (1), `band` (2), `share` (3, fields 51.4%), `across` (5, wood 19.9%), `moor` (1,
+  moor 3.1% against 4.9%), `hedge` (1, 23.9% against 26.6%).
+
+**Not verified**
+
+- The game's reader (`core/city.gd`, the Mac's item 6) is not in yet, so nothing compares
+  the game's numbers with these. When it lands, its tool should hold the same shares, not
+  Ada's exact counts.
+- No game run: no script in `core/` or `mods/` changed, so the load check is not owed.
+
+**Backlog**: unchanged. The PC's next item is the radio answer to Claudia's round 6.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
