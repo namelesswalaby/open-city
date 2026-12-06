@@ -16,7 +16,10 @@ Fails when:
     high or more (the bridge rule, B6 and B9: DEVLOG, iteration 135, Part 3);
   - the junction rule (J5, J7: DEVLOG, iteration 135, Part 2): a kind with a kerb has no
     "crossings"; a crossing is not measured "from" the mouth, or its stop line or give-way
-    line is missing or not behind it; "corner_radius" is anything but 0.
+    line is missing or not behind it; "corner_radius" is anything but 0;
+  - the squares' streets as ways (DEVLOG, Iteration 159, S3): the "street" and "main_street"
+    looks are missing, or do not draw what the ground shader in core/city.gd paints now (its
+    widths, colours, centre line, crossings and waiting lines, read from the script itself).
 Ends with WAYS_LOOK: PASS or WAYS_LOOK: FAIL.
 """
 import glob
@@ -216,6 +219,124 @@ def check_kind(name, look, used):
         fault("%s: raised on a deck in %s, but no rail %.1f m high or more, joined on both sides, stands along its edges there" % (name, sorted(used["maps"]), RAIL_HIGH))
 
 
+def _lin(c):
+    c /= 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _srgb(v):
+    v = min(max(v, 0.0), 1.0)
+    return round((v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055) * 255)
+
+
+def _hex_rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _near(a, b, tol=2):
+    """Two #rrggbb within tol of each other in every channel (rounding between linear and sRGB)."""
+    try:
+        return all(abs(x - y) <= tol for x, y in zip(_hex_rgb(a), _hex_rgb(b)))
+    except (TypeError, ValueError, IndexError):
+        return False
+
+
+def check_streets(kinds):
+    """The squares' streets as ways (Iteration 159, Part 2, S3): the "street" and "main_street"
+    looks must draw what the ground shader in core/city.gd paints now, to the centimetre and
+    the colour. The shader's numbers are read from core/city.gd and core/ways.gd, so a change
+    to either side without the other fails here."""
+    try:
+        city = open(os.path.join(ROOT, "core", "city.gd"), encoding="utf-8").read()
+        ways = open(os.path.join(ROOT, "core", "ways.gd"), encoding="utf-8").read()
+    except OSError as e:
+        fault("streets: cannot read the shader's numbers (%s)" % e)
+        return
+
+    def num(text, pattern, what):
+        m = re.search(pattern, text)
+        if not m:
+            fault("streets: %s not found in the scripts (the check needs it)" % what)
+            return None
+        return float(m.group(1))
+
+    def default(key):
+        m = re.search(r'map\.get\("%s", "(#[0-9a-fA-F]{6})"\)' % key, city)
+        if not m:
+            fault("streets: the ground's default %s not found in core/city.gd" % key)
+            return None
+        return m.group(1)
+
+    road_half = num(city, r"const ROAD_HALF := ([0-9.]+)", "ROAD_HALF")
+    lot = num(city, r"const LOT := ([0-9.]+)", "LOT")
+    cell = num(city, r"var cell_size := ([0-9.]+)", "cell_size")
+    lane = num(ways, r"const LANE := ([0-9.]+)", "LANE")
+    kerb_k = num(city, r"col = min\(pavement \* ([0-9.]+), vec3\(1\.0\)\);\s*// the kerb stone", "the kerb stone's factor")
+    kerb_w = num(city, r"if \(m > half_size - road_half - ([0-9.]+)\) \{", "the kerb stone's width")
+    white = num(city, r"col = vec3\(([0-9.]+)\);", "the crossings' white")
+    road, walk, line = default("road_color"), default("pavement_color"), default("line_color")
+    if None in (road_half, lot, cell, lane, kerb_k, kerb_w, white, road, walk, line):
+        return
+    outer_want = cell * 0.5 - lot
+    kerb_col = "#%02x%02x%02x" % tuple(_srgb(_lin(c) * kerb_k) for c in _hex_rgb(walk))
+    white_col = "#%02x%02x%02x" % ((_srgb(white),) * 3)
+    for name, double in (("street", False), ("main_street", True)):
+        look = kinds.get(name)
+        if not isinstance(look, dict):
+            fault("streets: no %r look (the squares' streets as ways need it)" % name)
+            continue
+        lanes = look.get("lanes")
+        if not isinstance(lanes, int) or lanes < 2 or lanes % 2:
+            fault("%s: lanes must be an even whole number, one each way or more, not %r" % (name, lanes))
+            continue
+        kerb = look.get("kerb") if isinstance(look.get("kerb"), dict) else {}
+        paved = lanes * lane * 0.5 + float(look.get("shoulder", 0) or 0)
+        outer = paved + float(kerb.get("width", 0) or 0) + float(kerb.get("pavement", 0) or 0)
+        if abs(paved - road_half) > 0.005:
+            fault("%s: paved %.2f m from the middle, the shader paints the street to %.2f (ROAD_HALF)" % (name, paved, road_half))
+        if abs(outer - outer_want) > 0.005:
+            fault("%s: outer edge %.2f m from the middle, the shader's pavement reaches %.2f (half a square less LOT)" % (name, outer, outer_want))
+        if abs(float(kerb.get("width", 0) or 0) - kerb_w) > 0.005:
+            fault("%s: kerb %.2f m wide, the shader's kerb stone is %.2f" % (name, float(kerb.get("width", 0) or 0), kerb_w))
+        surf = look.get("surface") if isinstance(look.get("surface"), dict) else {}
+        for what, have, want in (("surface", surf.get("color"), road), ("pavement", kerb.get("pavement_color"), walk),
+                                 ("kerb", kerb.get("color"), kerb_col)):
+            if not _near(have, want):
+                fault("%s: %s colour %r, the shader paints %s" % (name, what, have, want))
+        centre = [p for p in look.get("paint", []) if p.get("at") == "centre"]
+        if len(centre) != 1:
+            fault("%s: %d centre lines, the shader paints one" % (name, len(centre)))
+        else:
+            c = centre[0]
+            if not _near(c.get("color"), line):
+                fault("%s: centre line %r, the shader paints %s" % (name, c.get("color"), line))
+            if c.get("dash") is not None:
+                fault("%s: the shader's centre line is unbroken" % name)
+            wide = float(c.get("width", 0) or 0)
+            if double:
+                gap = float(c.get("double", 0) or 0)
+                # the shader: two lines from 0.1 to 0.3 m each side of the middle
+                if abs(gap * 0.5 - 0.1) > 0.005 or abs(gap * 0.5 + wide - 0.3) > 0.005:
+                    fault("%s: double line %.2f wide with %.2f between, the shader's lie 0.1 to 0.3 m each side" % (name, wide, gap))
+            else:
+                if "double" in c or abs(wide - 0.24) > 0.005:
+                    fault("%s: centre line %.2f wide%s, the shader's is one line 0.24 wide" % (name, wide, " and double" if "double" in c else ""))
+        cross = look.get("crossings") if isinstance(look.get("crossings"), dict) else {}
+        for what, ln in (("crossings", cross), ("stop_line", cross.get("stop_line") or {}), ("give_way", cross.get("give_way") or {})):
+            if not _near(ln.get("color"), white_col):
+                fault("%s.%s: colour %r, the shader paints %s" % (name, what, ln.get("color"), white_col))
+        # the shader: stripes from 0.7 to 3.3 m out, 0.7 on 0.7 off; the waiting line 4.3 to 4.75 m
+        if [cross.get("back"), cross.get("depth"), cross.get("stripe"), cross.get("gap")] != [0.7, 2.6, 0.7, 0.7]:
+            fault("%s.crossings: back/depth/stripe/gap %r, the shader's are 0.7, 2.6, 0.7, 0.7" % (name, [cross.get("back"), cross.get("depth"), cross.get("stripe"), cross.get("gap")]))
+        for ln in ("stop_line", "give_way"):
+            d = cross.get(ln) or {}
+            if d.get("back") != 4.3 or d.get("width") != 0.45:
+                fault("%s.crossings.%s: back %r width %r, the shader's line is 4.3 to 4.75 m out" % (name, ln, d.get("back"), d.get("width")))
+        if look.get("lamps"):
+            fault("%s: lamps on the way, but the block's own ring of posts (core/city.gd) lights the street: they would stand twice" % name)
+    print("  streets: paved %.2f, outer %.2f; kerb %s, white %s (from the shader)" % (road_half, outer_want, kerb_col, white_col))
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else LOOK
     try:
@@ -233,6 +354,7 @@ def main():
         u = used.get(kind)
         print("  %-9s pieces %d, lamps %d, paint %d%s" % (kind, len(entry.get("pieces", [])), len(entry.get("lamps", [])),
               len(entry.get("paint", [])), "" if u else "  (no map uses it yet)"))
+    check_streets(kinds)
     print("WAYS_LOOK: %s (%d kinds, %d faults)" % ("PASS" if not faults else "FAIL", len(kinds), len(faults)))
     return 1 if faults else 0
 

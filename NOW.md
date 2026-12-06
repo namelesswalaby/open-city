@@ -33,7 +33,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
-- PC 2 · item 21: the `street` and `main_street` looks in `ways_look.json` (nothing turned on) · `mods/base/ways_look.json` or its generator, `tools/check_ways.py`, `DEVLOG.md` · since 2026-12-06 13:20
 - Mac 2 · item 26: blood on the ground, and a round through a car door · `core/` wounds and shots, `mods/base/` data, `tools/blood.gd` · since 2026-12-06 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · `core/` ways and blocks' street things, `tools/` tighten · since 2026-12-06 13:20
 - Mac · item 37: the tracker walaby reads ("For you" first, and `docs/status.html`) · `tools/manage.py`, `tools/mo.sh`, `docs/`, `STATUS.md`, `CONTRIBUTING.md` · since 2026-12-06 13:25
@@ -120,7 +119,6 @@ about to rebuild the map"):
 
 
 
-21. [bea] (alongside) **The `street` and `main_street` looks** (Ada's design, Iteration 159, its queue's item 6, S3; queued by Claudia 13:05): in `ways_look.json`, looks for the squares' streets as ways, in the colours the ground shader uses now, ready for the Mac's "streets as ways" behind a switch. Nothing turned on. Checks: `check_ways.py`, the load check, and the looks read by `--ways` with no fault.
 
 23. [bea] (alongside) **The launcher as a zip in the repository, one link to send** (walaby, 2026-12-06: "so really I could link people the git and they can just run the launcher then yeah", then "can we jsut zip the launcher in the git?"; the launcher is the PC's; queued by Claudia 13:21): put `launcher/OpenCity-launcher.zip` in the repository with `OpenCity.bat` and a short plain-text read-me in it (unzip into a folder of its own, double-click, what Windows may ask and why), made by a script (`tools/build_launcher.ps1` or `tools/pack.ps1`, not by hand) and checked so it never falls behind the `.bat` it holds (the script also says so when it runs, and the check fails on a stale zip; the `.bat` fetches the newest script each start anyway, so an old zip still updates itself). In `README.md`, near the top, a "Play it" line with the zip's direct link (`https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip`). Say plainly in the entry what a zip changes and what it does not: browsers warn less on a zip than on a `.bat` or `.exe`, but Windows SmartScreen and antivirus programs still look inside, so the read-me says what to expect. No release, tag or change of who can see the repository: those stay walaby's.
 

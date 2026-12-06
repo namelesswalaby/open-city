@@ -32,7 +32,7 @@ const RING_PLACES := 72
 const DIAG := Vector2(0.70710678, 0.70710678)
 const CORNER := Vector2(250.0, 250.0)      # the town's south-east corner, a corner of the squares: [3, 3]
 const BRIDGE_UP := 9.0       # the avenue's deck is this far above the land where it crosses the ring
-const VERDICTS := 15
+const VERDICTS := 16
 const OWN_NAME := "Ways (the ways tool's own map)"
 const ANY_VERDICTS := 11     # on a map not its own (see _any_map)
 const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
@@ -361,6 +361,7 @@ func run(m: Node) -> void:
 
 	_cost(ways)
 	_look_drawn(ways)
+	_street_looks(ways)
 
 	# 10. Something stands on the deck, and the ring passes underneath.
 	var on_deck := avenue_place(846.0)
@@ -1152,6 +1153,46 @@ func _cost(ways: RefCounted) -> void:
 		most_shapes = maxi(most_shapes, b)
 	print("WAYS cost: %d squares with ways built; draws %.1f a square (at most %d), bodies %.1f a square (at most %d), solid shapes %.1f a square (at most %d)" % [
 		squares, draws / maxf(1.0, squares), most_draws, bodies / maxf(1.0, squares), most_bodies, shapes / maxf(1.0, squares), most_shapes])
+
+
+## The squares' streets as ways (Iteration 159, Part 2, S3), read as the game reads a look,
+## though no map uses them yet: "street" and "main_street" reach exactly as far as the ground
+## shader paints a street (paved to ROAD_HALF, the pavement out to the lot's edge), their
+## colours are colours, and their centre paint lies where the shader's line does.
+## (`--ways-break-street` reads them 0.1 m wide of the shader, and this must fail.)
+func _street_looks(ways: RefCounted) -> void:
+	var off := 0.1 if OS.get_cmdline_user_args().has("--ways-break-street") else 0.0
+	var notes: Array = []
+	var ok := true
+	for kind: String in ["street", "main_street"]:
+		var look: Dictionary = ways.look_of(kind)
+		if look.is_empty():
+			ok = false
+			notes.append("%s: no look" % kind)
+			continue
+		var lanes := int(look.get("lanes", 0))
+		var half := lanes * Ways.LANE * 0.5
+		var paved: float = half + float(look.get("shoulder", -1.0)) + off
+		var outer: float = half + ways.outside(kind) + off
+		var want_outer: float = city.cell_size * 0.5 - city.LOT
+		var cols: Array = [look.get("surface", {}).get("color", ""), look.get("kerb", {}).get("color", ""), look.get("kerb", {}).get("pavement_color", "")]
+		for p in look.get("paint", []):
+			cols.append(p.get("color", ""))
+		var bad_cols := cols.filter(func(c): return not Color.html_is_valid(str(c)))
+		var lines: Array = []
+		for p in look.get("paint", []):
+			if str(p.get("at", "")) == "centre":
+				lines.append_array(Ways.paint_lines({"width": lanes * Ways.LANE, "median": 0.0, "one_way": false, "lanes": lanes}, p))
+		var want_lines: Array = [-0.2, 0.2] if kind == "main_street" else [0.0]
+		var lines_ok := lines.size() == want_lines.size()
+		for i in mini(lines.size(), want_lines.size()):
+			lines_ok = lines_ok and absf(float(lines[i]) - float(want_lines[i])) < 0.005
+		var good := lanes >= 2 and absf(paved - city.ROAD_HALF) < 0.005 and absf(outer - want_outer) < 0.005 and bad_cols.is_empty() \
+			and lines_ok and look.get("crossings") is Dictionary
+		ok = ok and good
+		notes.append("%s: lanes %d, paved %.2f (the shader's %.2f), outer %.2f (%.2f), centre lines at %s%s" % [kind, lanes, paved, city.ROAD_HALF, outer, want_outer, lines,
+			(", colours not read: %s" % [bad_cols]) if not bad_cols.is_empty() else ""])
+	_verdict("street looks", ok, "; ".join(notes))
 
 
 func _verdict(name: String, ok: bool, what: String) -> void:

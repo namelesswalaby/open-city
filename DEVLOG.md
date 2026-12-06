@@ -17669,6 +17669,75 @@ eligible to come off.
 **Backlog**: unchanged, except that item 30 is done. Item 26 (blood on the ground, a round through
 a car door) is next in the wounds' files.
 
+## Windows 52 (2026-12-06 13:26): the `street` and `main_street` looks, ready and switched off
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 21 (Ada's design, Iteration 159, Part 2, S3). When the Mac hands the squares'
+streets to `core/ways.gd` as ways, they need a look that draws what the ground shader paints today.
+Both looks are now in `ways_look.json`. No map uses either kind, so nothing in the game changes until
+the Mac's switch is turned on.
+
+**What changed**
+
+- `mods/base/ways/ways_look.json`: two new kinds, **`street`** and **`main_street`**. The widths
+  are Ada's, and they match the shader's to the centimetre. There are 2 lanes of 3.5 m and a
+  shoulder of 3.5 m (where cars park), so the paved half is 7.0 m (`ROAD_HALF`). The kerb is 0.3 m
+  wide and 0.15 m high, and the pavement is 3.7 m, so the outer edge is 11.0 m, the lot's edge
+  (`LOT` 39 in a 100 m square). The colours are the shader's too, written as sRGB: the map's
+  defaults for road (`#3a3a3d`), pavement (`#8d8d88`) and line (`#c9b037`). The kerb stone is
+  `#9a9a95`: the shader brightens the pavement by 1.22 in linear light, which is darker than the
+  avenue's `#a19e95`. The white is `#e7e7e7` (the shader's 0.80, linear). A street has one unbroken
+  centre line 0.24 m wide. A main street has two lines 0.2 m wide, each 0.1 to 0.3 m from the
+  middle. The crossings and waiting lines use the shader's numbers: stripes 0.7 on and 0.7 off,
+  from 0.7 to 3.3 m out of the junction, and the line where a lane waits 4.3 to 4.75 m out (the same
+  numbers the avenue's J5 crossings already use). **No lamps and no street things**: the block's own
+  ring of lamp posts (`core/city.gd`) still lights the town, and lamps on the way would stand
+  beside them. Each kind also has `"lanes": 2`, the lanes Ada gives a street way; the game reads a
+  way's lanes from the map, not from the look, so this one is for the Mac's street-way builder.
+- `tools/check_ways_look.py`: a new check, **streets**. It reads the shader's numbers from
+  `core/city.gd` and `core/ways.gd` themselves: `ROAD_HALF`, `LOT`, `cell_size`, `LANE`, the
+  kerb stone's width and its 1.22, the crossings' 0.80, and the map's default colours. It fails
+  when either look is missing, or when its widths, colours, centre line, crossings, waiting lines
+  or lamps differ from what the shader paints. A change to either side without the other fails.
+- `tools/ways.gd` (a tool, the Mac's lane; a small addition): a 16th verdict, **street looks**. It
+  reads both looks through the game's own `look_of()`, `outside()` and `paint_lines()`, and checks
+  that they reach as far as the shader paints a street, that their colours parse, and that their
+  centre lines lie where the shader's do. `--ways-break-street` reads them 0.1 m too wide and must
+  fail. `VERDICTS` is 15 → 16.
+- `CONTRIBUTING.md`: `--ways-break-street` added to the `--ways` line.
+
+**What was verified**
+
+- `python tools/check_ways_look.py`: `WAYS_LOOK: PASS (6 kinds, 0 faults)`. It prints
+  "streets: paved 7.00, outer 11.00; kerb #9a9a95, white #e7e7e7 (from the shader)".
+- **Shown to fail**, each break on a copy in the scratchpad, each `WAYS_LOOK: FAIL` with exit 1:
+  street shoulder 3.4 (2 faults: paved 6.90, outer 10.90); kerb `#a19e95`; main street's double
+  gap 0.12; the street's crossings in the avenue's `#e8e6df`; a lamp put on the street; `main_street`
+  taken out.
+- The load check (`-- --port=24611 --host --dump=8`): 352 `DUMP` lines, 0 `ERROR` or `Parse Error`,
+  exit 0.
+- `--ways` (port 24611): `WAYS: PASS (16 verdicts)`. "street looks: ok. street: lanes 2, paved 7.00
+  (the shader's 7.00), outer 11.00 (11.00), centre lines at [0.0]; main_street: … centre lines at
+  [-0.2, 0.2]". The other 15 verdicts read as before (the look: 5 colours found drawn, 0 off).
+- `--ways --ways-break-street`: `WAYS: FAIL: street looks` (paved 7.10, outer 11.10), as it must.
+- `python tools/check_ways.py`: `WAYS: PASS`, 133 ways, 5,084 places, 51 checks, 0 failed.
+
+**What was not verified**
+
+- **Not drawn.** No map has a way of either kind, so these looks have not been seen on a strip, in
+  a window or a picture. The colours are worked out from the shader's sums, not compared in a
+  picture. The first picture belongs with the Mac's switch: a street drawn as a way beside one
+  painted by the shader, on the PC.
+- Two things the shader paints have no field in the form, so the looks do not have them. One is
+  the paving slabs' joints (every 2 m, 10% darker). The other is that the shader keeps the waiting
+  line 0.35 m clear of the middle line. Both wait for a strip drawn on screen.
+- `--ways --map=<id>` (the other-map path, 11 verdicts) was not run; the new verdict is only on the
+  tool's own map.
+
+**Backlog**: unchanged, except that item 21 is done. When the Mac's "streets as ways" step 1 is
+in, the PC owes the picture above (a street way against the shader's paint, the same corner).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
