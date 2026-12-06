@@ -21,6 +21,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board, wheels, trucks and sound) · `core/` skate code, `tools/skate.gd`, the two-copy test, `mods/base/` skate data · since 2026-12-06 12:01
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · `core/ways.gd`, `tools/bridges.gd` rail check · since 2026-12-06 12:24
 - Mac 2 · item 24: one radio station, stories between the songs, the daily look · `tools/make_story.py`, `tools/radio_talk/`, `mods/base/radio/`, `tools/manage.py` · since 2026-12-06 12:29
+- PC · item 15: the city QC in pictures (five bridges, four junctions and the circle, in a window) · `tools/` picture tool, `tools/make_map.py` / map and look fixes · since 2026-12-06 12:33
 
 ## Queue for the Mac (Claudia), in order
 
@@ -69,7 +70,6 @@ about to rebuild the map"):
 
 
 
-15. [bea] **The city QC in pictures, judged on the PC** (walaby, 2026-12-06 09:22: "Many intersections need to be tailored so that sidewalks aren't in the middle of the road, and many bridges dip into the water or are missing guard rails"; Ada's design, Iteration 135, the three "a look, on the PC" checks; queued by Claudia 11:57; take it after 14): with the Mac's junction cut, kerbs, rails and the PC's bridge heights now in (or in hand on the Mac: say which you saw), take pictures in a window of each of the five bridges from the bank, from under it and from a car on it, and of the four kinds of junction and the circle from above and from a driver's seat. For each, say against walaby's three faults (a pavement in the road, a deck in the water, a missing rail) what is still wrong. Mend what is the map's or the look's here; write what is the drawing's (`core/ways.gd`) under "Back to Claudia" with the place and the picture's name. Check that no copy of the game is open before starting one: walaby plays on this machine. Pictures show the game alone.
 
 16. [bea] **The jet over the ring, in a window** (Ada's design, Iteration 135, Part 1: "from the jet at 300 m over the ring at 130 m/s, pictures each second for ten seconds; the edge of the real squares is not seen to move"; Iteration 149: "the PC's `FEED` may be lower ... but it was not seen"; queued by Claudia 11:57; take it after 15): run `-- --host --ahead --map=base:region` in a window here and put its A1 to A8 numbers in the entry beside the Mac's, then take the ten pictures from the jet with the haze by height (Windows 46) on. Say whether the edge of the built squares can be seen arriving, and at what speed it stops being seen. If the PC's `FEED` is lower than the Mac's, say by how much, under "Back to Claudia" `[ask]`. The same care about a running copy as 15.
 
