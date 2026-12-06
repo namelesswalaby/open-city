@@ -13,7 +13,8 @@
 # Usage:  powershell -File tools/fresh.ps1 [-NoWindow]
 param(
     [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
-    [switch]$NoWindow
+    [switch]$NoWindow,
+    [int]$Port = 0               # every run that hosts uses this port, not the game's own (tools/sweep_pc.ps1)
 )
 . (Join-Path $PSScriptRoot '_platform.ps1')
 if (-not (Test-Path $Godot)) { "Godot was not found at $Godot. Pass yours:  -Godot `"C:\path\to\godot.exe`""; exit 1 }
@@ -66,7 +67,8 @@ $r = Run "import" @('--headless','--path',$copy,'--import') 300 -Hidden
 $imported = @(Get-ChildItem (Join-Path $copy ".godot\imported") -Filter "*.scn" -ErrorAction SilentlyContinue).Count
 $models = @($files | Where-Object { $_.Extension -eq '.glb' }).Count
 Say ($r.done -and $imported -ge $models -and $models -gt 0) "Godot imports the copy with no window: $imported of $models models imported"
-$r = Run "load" @('--headless','--path',$copy,'--','--host','--dump=8') 120 -Hidden
+$pa = @(); if ($Port -gt 0) { $pa = @("--port=$Port") }
+$r = Run "load" (@('--headless','--path',$copy,'--') + $pa + @('--host','--dump=8')) 120 -Hidden
 $objects = @($r.lines | Where-Object { $_ -like 'DUMP *' }).Count
 $mods = $r.lines | Where-Object { $_ -like 'Mods:*' } | Select-Object -First 1
 Say ($r.done -and $r.bad.Count -eq 0 -and $objects -gt 100) "it starts with no window and builds the town: $objects objects listed, [$mods], $($r.bad.Count) errors"
@@ -74,14 +76,14 @@ $r.bad | Select-Object -First 8 | ForEach-Object { "   $_" }
 
 # 3. In a window.
 if (-not $NoWindow) {
-    $r = Run "window" @('--path',$copy,'--','--host','--dump=8') 120
+    $r = Run "window" (@('--path',$copy,'--') + $pa + @('--host','--dump=8')) 120
     $objects = @($r.lines | Where-Object { $_ -like 'DUMP *' }).Count
     Say ($r.done -and $r.bad.Count -eq 0 -and $objects -gt 100) "it starts in a window: $objects objects listed, $($r.bad.Count) errors"
     $r.bad | Select-Object -First 8 | ForEach-Object { "   $_" }
 }
 
 # 4. The two-copy test, run from the copy on the copy.
-$test = & powershell -NoProfile -File (Join-Path $copy "tools\test.ps1") -Godot $Godot
+$test = & powershell -NoProfile -File (Join-Path $copy "tools\test.ps1") -Godot $Godot -Port $Port
 $test | Set-Content (Join-Path $logs "test.log")
 $checks = @($test | Where-Object { $_ -like 'CHECK ok*' }).Count
 $bad = @($test | Where-Object { $_ -like 'CHECK FAIL*' })

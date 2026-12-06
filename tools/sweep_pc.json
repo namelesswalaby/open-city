@@ -1,0 +1,28 @@
+{
+  "about": "The PC's sweep (tools/sweep_pc.ps1): what it runs on each new build, with no model. 'checks' are the Windows-only checks, run one at a time at low priority; 'pictures' are the fixed shots, taken on this PC's graphics card and compared with the same shots at the last build that took them. {port} in an argument is replaced by 'port'. A check's 'break' (file, find, replace) is applied in the sweep's own checkout by -Break <name>, to show the check can go red. 'window': it opens a window (it is never started while a copy of the game with a window is open, whoever's it is).",
+  "port": 24691,
+  "checkout": ".test/wt_sweep_pc",
+  "branch": "sweep/pc",
+  "poll_seconds": 300,
+  "night_hour": 3,
+  "builds": "^(Iteration|Windows) \\d+",
+  "checks": [
+    {"name": "launcher", "script": "tools/build_launcher.ps1", "args": [], "pass": "^RESULT: PASS", "seconds": 180, "window": false,
+     "break": {"file": "launcher/OpenCity.bat", "find": "GitHub could not be reached, and the game is not on this computer yet.", "replace": "GitHub was not there, and the game is not on this computer yet."}},
+    {"name": "test", "script": "tools/test.ps1", "args": ["-Port", "{port}"], "pass": "^RESULT: PASS", "seconds": 360, "window": false},
+    {"name": "pair", "script": "tools/pair.ps1", "args": ["-Port", "{port}"], "pass": "^RESULT: PASS", "seconds": 300, "window": true},
+    {"name": "flight_lag150", "script": "tools/flight.ps1", "args": ["-Lag", "150", "-Port", "{port}"], "pass": "^RESULT: PASS", "seconds": 480, "window": false},
+    {"name": "updater", "script": "tools/updater_test.ps1", "args": [], "pass": "^UPDATER: PASS", "seconds": 1200, "window": false},
+    {"name": "fresh", "script": "tools/fresh.ps1", "args": ["-Port", "{port}"], "pass": "^RESULT: PASS", "seconds": 1800, "window": true}
+  ],
+  "pictures": {
+    "pixel_delta": 24,
+    "report_share": 0.02,
+    "triggers": ["^art/", "^mods/base/blocks/", "^mods/base/maps/", "^mods/base/models/", "^mods/base/looks/", "^mods/base/ways", "\\.gdshader$", "\\.tres$", "^core/(haze|sky|weather|land|ways|street_piece|block_scene|blocks/)", "^tools/make_", "^tools/shots\\.gd$"],
+    "sets": [
+      {"name": "qc", "args": ["--host", "--districts=qc_", "--map=base:region", "--rule=base:traffic=0", "--rule=base:pedestrians=0", "--rule=base:police=0"], "seconds": 900,
+       "break": {"file": "mods/base/ways/ways_look.json", "find": "\"surface\": { \"color\": \"#38393b\"", "replace": "\"surface\": { \"color\": \"#b03030\""}},
+      {"name": "town", "args": ["--host", "--shots", "--rule=base:traffic=0", "--rule=base:pedestrians=0", "--rule=base:police=0"], "seconds": 600}
+    ]
+  }
+}

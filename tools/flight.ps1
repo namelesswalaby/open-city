@@ -9,7 +9,8 @@ param(
     [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
     [int]$Lag = 0,
     [string]$Extra = "",
-    [int]$Seconds = 400
+    [int]$Seconds = 400,
+    [int]$Port = 0               # host and join on this port, not the game's own (a run beside another: tools/sweep_pc.ps1)
 )
 . (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
@@ -18,6 +19,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $tag = "lag$Lag" + $Extra.Replace('-', '_')
 $more = @()
 if ($Extra) { $more = @($Extra) }
+if ($Port -gt 0) { $more += @("--port=$Port") }
 $h = Start-Process $Godot -ArgumentList (@('--headless','--path',$proj,'--','--host','--rule=base:traffic=0','--rule=base:pedestrians=0','--rule=base:police=0') + $more) `
     -RedirectStandardOutput "$out\host_$tag.log" -RedirectStandardError "$out\host_$tag.err" -PassThru @hide
 Start-Sleep -Seconds 3

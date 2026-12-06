@@ -4,18 +4,20 @@
 # Usage:  powershell -File tools/pair.ps1
 param(
     [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
-    [int]$Seconds = 170
+    [int]$Seconds = 170,
+    [int]$Port = 0               # host and join on this port, not the game's own (a run beside another: tools/sweep_pc.ps1)
 )
 . (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test\watch"
 New-Item -ItemType Directory -Force $out | Out-Null
 Get-ChildItem $out -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+$pa = @(); if ($Port -gt 0) { $pa = @("--port=$Port") }
 
-$h = Start-Process $Godot -ArgumentList '--headless','--path',$proj,'--','--host','--stage' `
+$h = Start-Process $Godot -ArgumentList (@('--headless','--path',$proj,'--') + $pa + @('--host','--stage')) `
     -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru @hide
 Start-Sleep -Seconds 3
-$c = Start-Process $Godot -ArgumentList '--path',$proj,'--','--join=127.0.0.1','--watch' `
+$c = Start-Process $Godot -ArgumentList (@('--path',$proj,'--') + $pa + @('--join=127.0.0.1','--watch')) `
     -RedirectStandardOutput "$out\guest.log" -RedirectStandardError "$out\guest.err" -PassThru
 $c.WaitForExit($Seconds * 1000) | Out-Null
 $h.WaitForExit(15000) | Out-Null

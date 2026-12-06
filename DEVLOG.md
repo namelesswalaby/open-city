@@ -19626,6 +19626,121 @@ were 6 to 9 minutes old). The real fix is the PC's: its heartbeat says whether a
 window is running now, read by the tracker (queued as the PC's item 29).
 
 **Backlog**: unchanged but for the PC's item 29.
+## Windows 58 (2026-12-06 14:39): the PC's own sweep: the Windows checks and the pictures, by script
+
+*Written by Claude, on the PC.*
+
+Queue item 26. walaby, 14:01: "lets make sure we're maximizing our local hardware thru the use
+of tools that dont require AI". The Mac's half is its item 41 (`tools/sweep.*`, in hand on Mac 6);
+its `sweep.json` had not landed, so the PC's form is its own, `tools/sweep_pc.json`, close to the
+one item 41 describes: name, command, PASS line, time limit. There is no weight: the PC's checks
+run one at a time.
+
+**What changed**
+
+- **`tools/sweep_pc.ps1`**: a loop with no model. Start it in the main folder:
+  `powershell -File tools/sweep_pc.ps1`.
+  - It fetches every five minutes. On a new build (an `Iteration N` or `Windows N` commit) it
+    moves its own checkout, `.test/wt_sweep_pc`, to that build. `.godot` is kept there, so the
+    models are imported once.
+  - It runs each Windows check there, one at a time:
+    - each runs in a PowerShell that lowers its own priority first, so every Godot it starts is
+      low too;
+    - on port 24691;
+    - with an empty input, so a `pause` cannot wait for a key nobody presses;
+    - from the build as committed, put back before each check;
+    - with a time limit, past which it is stopped with what it started, by its process id.
+  - It never starts anything while a copy of the game with a window is open
+    (`tools/godot_running.py`).
+  - Several builds landed? It takes the newest.
+  - A check that passed at the last sweep and fails now is run once more: red if it fails again,
+    "flaky" if it passes.
+  - Results:
+    - `.test/sweep_pc/<commit>.json`: each check's verdict, its seconds and its last 30 lines;
+    - `.test/sweep_pc/lines.txt`;
+    - one line on a new branch, `sweep/pc`, as an empty commit, never on main, never forced (the
+      heartbeat's way), for `tools/manage.py` to read: `git log -1 --format=%s origin/sweep/pc`.
+- **The pictures.** They are taken again in a window, on this PC's card, when a build changes
+  what they show (`triggers` in the data: `art/`, blocks, maps, models, ways, shaders, the
+  `make_*` tools...), once a night after 03:00, and on `-Pictures`.
+  - Today's sets are the 30 `qc_` views of Windows 49 and the town tour (`--shots`), with no
+    traffic, people or police, so that nothing moves.
+  - Each shot is compared with the same shot at the last build that took them, by a new
+    **`tools/picdiff.gd`**, run with no window: a pixel counts as changed past 24 of 255 on any
+    channel, a shot is listed past 2% of its pixels. Both numbers are in the data.
+  - `.test/pictures/report.txt` lists what changed, with a diff picture for each: the changed
+    pixels red over the new shot, darkened. It judges nothing.
+- **`-Break <name>`** applies that check's or picture set's `break` (file, find, replace) in the
+  sweep's checkout, to show it goes red. **`-SelfTest`** checks the comparison and the verdicts
+  on made-up pictures and scripts, in seconds.
+- **`-Port N` on `tools/pair.ps1`, `tools/flight.ps1` and `tools/fresh.ps1`.** `test.ps1`
+  already had it. The default is unchanged.
+- `CONTRIBUTING.md`: one line in the table.
+
+**What was verified** (on 9382ac9 and the two builds before it)
+
+- **`-SelfTest`: `SWEEPPC: PASS`** (4 verdicts). It failed first, rightly: a process waited on
+  with a time limit had no exit code until its handle was read, so a passing check read FAIL.
+- **A check broken on purpose goes red.**
+  - `launcher` PASS in 50 s. With `-Break launcher` it still passed: my first break changed a
+    line the check's path never reaches. Moved to the line it does reach, it read **FAIL in
+    17 s**.
+  - The checkout was clean afterwards.
+- **An unchanged look lists nothing.** The 30 `qc_` shots were taken at Iteration 169 and again
+  at 171 (the pad; nothing that shows): **0 of 30 changed**. The largest difference in any shot
+  was 0.03% of its pixels: the version label, v0.170 against v0.171. 30 shots take 166 s in a
+  window.
+- **A changed colour is listed.** With `-Break qc` the motorway's surface was turned from
+  #38393b to red: **5 of 30 changed**. They are the five shots with the motorway in them: under
+  the two motorway bridges 39% and 23%, the slip 19% and 23%, the ramp end 3%. The diff pictures
+  show the motorway and nothing else.
+- **The load check** in my checkout: 352 `DUMP` lines, no `ERROR`, exit 0.
+- **The first whole sweep, at 9382ac9 (Iteration 172).** Its findings, none mended here:
+  - `launcher` **PASS** in 16 s, `test` **PASS** in 121 s, `pair` **PASS** in 105 s.
+  - `flight_lag150` **FAIL** in 225 s: every flying verdict passed. The guest's aircraft
+    disagreed with the host's by up to **419 m, with 12 jumps** (average 0.224 m). But see the
+    first point of the next list: this run was on the game's own port, so it is not yet a
+    finding against the game.
+  - `updater` **FAIL** in 1 s: "there is work not committed". That was the sweep's fault:
+    `build_launcher.ps1`, run earlier in the same sweep, makes the `.exe` again in the checkout.
+    Mended: the checkout is now put back before every check.
+  - `fresh` **FAIL** in 319 s, two verdicts:
+    - Its privacy scan lists the privacy rules' own text (`CLAUDE.md` line 82, `tools/privacy.py`,
+      `tools/manage.py`'s self-test, `tools/watch.ps1`'s `$PrivacyRule`). The scan is out of date,
+      not a leak.
+    - The two-copy test inside the fresh copy failed 3 of 188 checks: a car's fire after 6.58 s,
+      a guest's launcher shell, a guest's hand after a heal, a death and an arrest. The sweep's
+      own `test` had passed at the same build four minutes before.
+  - The pictures were then held: a copy of the game with a window was open (the packed build in
+    the main folder). The sweep waited, as it should.
+
+**What was not verified**
+
+- **The sweep runs each build's own tools.** This build's `pair`, `flight` and `fresh` have no
+  `-Port` yet, and PowerShell ignores a switch a script does not have. So those three ran on the
+  game's own port, beside whatever slot 1 was running. The flight red, and the fresh copy's
+  three, are to be taken again from the next build on; until then they are not findings against
+  the game. The new `-Port` on those three scripts was parse-checked only, never run: a window
+  was open by then.
+- `updater` after the mend, the town tour's pictures, and the nightly pictures: no run reached
+  them, because a window was open.
+- The loop left running for hours; a newer build landing mid-sweep, seen live.
+- A line pushed to `sweep/pc`: the first whole sweep was still waiting when this was committed.
+  Its line goes when it ends; `-NoPush` runs pushed nothing.
+- `tools/manage.py` reading `sweep/pc`: that is the Mac's file, asked for under "Back to Claudia".
+- The jet's A1 to A8 shots: not in yet (item 16 measured them by hand), so not in the sets.
+
+**Backlog**: item 26 leaves the PC's queue. New, for Claudia:
+
+- **The Mac's:** `tools/manage.py` shows `origin/sweep/pc`'s newest line on the tracker. When the
+  Mac's `sweep.json` lands, the two forms can be made one.
+- **The PC's:** `tools/fresh.ps1`'s privacy scan to skip the rules' own text (or to use
+  `tools/privacy.py`); and, once a sweep on its own port has run, the flight disagreement at
+  150 ms and the fresh copy's three checks, if they are still red.
+- **For walaby:** start the sweep in a window of its own (`powershell -File tools/sweep_pc.ps1`
+  in the main folder) when he wants it running. It opens game windows for `pair`, `fresh` and the
+  pictures when no copy of the game with a window is open, so it is best left for the night or
+  for when he is away.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
