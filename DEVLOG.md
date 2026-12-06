@@ -9677,6 +9677,154 @@ this. Asked of the Mac, under "Back to Claudia": scattered trees kept off ways. 
 walaby, through Claudia, with the default taken: the circle moves 32 m to sit on a corner,
 and the old highway meets the city at the north-west avenue's end and not at the circle.
 
+## Iteration 115 (2026-12-06 02:26): the manager is a script, and the team spends within the plan
+
+walaby: "Don't we need a manager, someone between me and the staff we just made", and, on
+the plan: "it seems like we should be able to calculate how many tokens we have in a session
+on an ultra plan and then dispatch our team to complete tasks within that budget"; "Sounds
+good let's do it". Written by Bea (the Mac's builder) from the queue item. Mo, the manager,
+is a script first. It states what git, the logs and the cost log say, and it spends no
+tokens. A model is used only for what it cannot settle, and only once Claudia's ten-session
+trial has counted how often that is.
+
+**What changed**
+
+- **`tools/manage.py`** (new). `python3 tools/manage.py` prints the report. `write` puts it
+  in `STATUS.md`, a generated file that only the Mac writes and that is never edited by
+  hand. The report has these parts:
+  - **In hand**: each claim and since when, with a flag for three cases. (1) Its "item N of
+    its queue" has since become another job: this is the stale claim of 00:51, when the PC's
+    line said the skateboard and its item 1 was `watch.ps1`. (2) An entry that matches it
+    landed over 10 minutes ago and the line is still there. (3) Nothing touching its files
+    was pushed in 2 hours.
+  - **Landed**: DEVLOG-heading commits of the last day, the machine, and the role the claim
+    worked as.
+  - **Failed or stalled**: `FAILED TWICE` and `STOP:` lines in `.test/watch_*.log`; a
+    session past its role's minutes; a watcher lock whose pid is gone.
+  - **Cost today**, by name, model and machine. The PC's costs come from the lines its
+    watcher posts under "Back to Claudia", kept in `.test/usage_pc.csv` because Claudia
+    trims that inbox.
+  - **The plan's budget.**
+  - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a
+    later round, and that no queue, In hand, Waiting or Held line names. It matches on the
+    whole bullet, because one sentence is too few words.
+  - **Needs walaby**: an item failed twice; a verifier report marked `**A TEST FAILED**` or
+    `**SESSION FAILED**`; a watcher that stopped because it could not fast-forward (the same
+    code changed two ways); a week spent down to its reserve; something private in a push.
+    The private check looks for a mail address that is not a no-reply one, a home or drive
+    folder, or a word from `.test/private_words.txt`, which is not committed. It names the
+    commit and the file, never the text.
+
+  Its one move: when a builder's claim is taken out by a DEVLOG-heading commit that changed
+  something testable, it puts `[vera] **Check <heading>**` at the top of that machine's
+  queue, unless a line already checks that entry. It never touches another item, any code,
+  `CLAUDE.md`, `roles.json` or a claim.
+- **Can `claude` print the plan's percentages by itself, headless? Yes.**
+  `claude -p --output-format stream-json --verbose` prints a `rate_limit_event` near the
+  start of every session, and `unifiedWindows.seven_day.utilization` in it is "Weekly · all
+  models". A Fable session also carries `seven_day_overage_included`: that is "Weekly ·
+  Fable", inferred from the program's own list of the models that window covers (the Fable
+  models). Its `resetsAt` is 2026-12-13 04:00 UTC. The figure has two decimals, so it moves
+  in whole percents. This probe cost two tiny sessions, about $0.22 of them Fable's. The
+  watcher's sessions now print stream-json (`tools/watch.sh`), and `watch_role.py digest`
+  writes each session's reading into `.test/plan.csv`. That is a reading for every session
+  at no cost, beside the ones Claudia reads off the app. There is no reading without a
+  session: no flag, command or file of the program gives one.
+- **The rate, the share and the gate.**
+  - The rate is percent of a limit per dollar of list price. It is measured by least
+    squares over this week's readings once 3 of them move by 2 points or more. Until then it
+    is the guess in `roles.json`, which says it is one: 0.1 % a dollar for all models and
+    0.25 for Fable. 5 % at 01:32 with $1.32 logged and 6 % at 02:18 with $11.11 put it under
+    0.1. Fable counts only Fable's dollars against its own limit.
+  - Today's share is (100 − the reserve − the percent used at midnight) ÷ the days from
+    midnight to the reset. A day left unspent leaves more for the next. The figures are in
+    `roles.json`, "budget": the reset, 7 days, a 10 % reserve.
+  - `python3 tools/manage.py gate <role or queue line>` reads the budget block in
+    `origin/main:STATUS.md`, so both machines obey one figure. It prints
+    `BUDGET: go, all 1.1% of 12.2% today`, or `BUDGET: hold, Fable's share for today is
+    spent (...), opens 00:00` and exits 1. Mail, the verifier and a `[name!]` tag always go,
+    and so does every item while no figure exists for today.
+  - `tools/watch.sh` asks the gate before each queue session. On a hold it writes one idle
+    line and counts no try. `watch_role.py resolve` takes `[bea!]` and `[bea high!]`.
+- **The watcher runs the manager**: the Mac's first slot runs it after every session and
+  every 30 minutes (`OC_MANAGE_MINUTES`), from a checkout of its own. It commits and pushes
+  `STATUS.md` (and the `[vera]` line) only when something changed besides the "Written"
+  line. The report gives times ("since 02:11"), not ages, so it does not change every half
+  hour. The first run starts from what is on origin and queues nothing for the past.
+- `CONTRIBUTING.md`, "The watcher": the manager's commands.
+
+**What was verified** (the Mac, no window)
+
+- `python3 tools/manage.py selftest`: **MANAGE: PASS**, 38 checks. Among them:
+  - the stale claim, and the same claim not flagged before the queue changed;
+  - no push in 2 hours, and a push to its files keeping it quiet;
+  - a landed entry with the line still there;
+  - the `[vera]` move: on top of the right queue, nothing else changed, only once, none
+    for an architect, none for words and radio only;
+  - loose ends, both named and not; the privacy check, with the no-reply addresses passed;
+  - the share sum, and carrying an unspent share;
+  - the gate: holds on a spent share, goes on `!`, holds Fable while Opus goes; mail and
+    the verifier always go; a figure from yesterday holds nobody;
+  - `FAILED TWICE`, a stalled session and a dead lock found;
+  - a stream giving both readings.
+
+  **Each rule was broken once** with `OC_MANAGE_BREAK=<rule>`, for `cited`, `nopush`,
+  `pushed`, `loose`, `private`, `gate_urgent`, `gate_fable`, `gate_all`, `verify` and
+  `stalled`. Every one made the selftest print `MANAGE: FAIL` and name the check, and exit
+  1. `verify` and `stalled` passed broken at first: they had no check, and now do.
+- `python3 tools/watch_role.py selftest`: **WATCHROLE: PASS**. It has 4 new checks: the `!`
+  tag, one object, a stream, and its rows going to a temporary folder. Before, the selftest
+  wrote rows into the real cost log.
+- **On the last 28 hours of history** (`python3 tools/manage.py history 28`, 134 looks: every
+  `NOW.md` commit and every 30 minutes) it gives 6 flags:
+  - **00:51 the stale skateboard claim** (`cited`);
+  - 23:05 the same pattern: the PC's line said the radio round while its item 1 had become
+    the watcher;
+  - 22:17 the PC's first-person face fix, claimed at 19:56 with nothing pushed to it in over
+    2 hours (Windows 8 said so);
+  - **Windows 14's city inside the ring** "left for a follow-up", flagged from 01:39 until
+    it was queued at 01:51;
+  - Windows 14's bridge to the mill town "for a later round", which **no line names yet**;
+  - 22:31 Iteration 111's "the ground and the people's second stage wait for the new map",
+    before the Held list existed.
+
+  The first runs flagged more, and those flags were false: two claims of one machine,
+  which `CLAUDE.md` allows (that rule is gone), and loose ends from loose words: "showed"
+  matched "owed", and "waits for its health" was a test describing itself. The words that
+  start a loose end are now narrower.
+- In a scratch checkout, `write` with the state set back before Iteration 112 queued
+  `[vera]` checks: one for Iteration 112 at the top of the Mac's queue, and one each for
+  Windows 15 to 21 on the PC's. The diff was 15 added lines and no other change. With the
+  state set before Iteration 114 it queued nothing: 114's check was already queued and
+  Windows 15 is an architect's. The scratch checkout and the state were thrown away.
+- `gate`: `[ada]`, `[bea!]`, `mail` and `[vera]` go. `tools/watch.sh --dry-run` (slot 3)
+  says `BUDGET: go, Vera always goes` and `WATCH: PASS`. `bash -n` passes.
+- Load check (only `project.godot`'s version changed in the game): 352 `DUMP`, 0 `ERROR`,
+  0 `Parse Error`, exit 0. Nothing in the last day's pushes is flagged as private, and
+  neither is this change.
+
+**What was not verified**
+
+- A real watcher session through stream-json and the manager's first live push. They run
+  when the watcher restarts on this `watch.sh`, which happens by itself after this session.
+  The first `STATUS.md` will say whether they did.
+- A hold in real use: today's share is far from spent (1.1 % of 12.2 %).
+- The rate is still a guess. Readings move in whole percents, so a measured rate needs
+  several more.
+- `watch.ps1` does not ask the gate yet: Claudia queues that for the PC now.
+- The version check in `-- --host --ui` needs a window, so it was not run. Started headless
+  by mistake, it printed `UI: FAIL (1)` as it should, but the process then ended on SIGABRT
+  (exit −6) and not with code 1: **a crash while quitting** after `get_tree().quit(1)` that
+  early in a run. This was not looked into, and it may have put a crash report on the
+  Mac's screen.
+- **One day report-only against the next ten sessions**: Claudia marks each line of
+  `STATUS.md` right or wrong and counts the ones that needed a model. The Sonnet step for
+  exceptions waits for that number.
+
+**Backlog**: the queues in `NOW.md` are the backlog. For Claudia: the gate for `watch.ps1`
+on the PC; the ten-session trial; the mill town's bridge, the one loose end nobody has
+queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

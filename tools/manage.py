@@ -1,0 +1,838 @@
+#!/usr/bin/env python3
+"""Mo, the manager, as a script: what is true from git, the logs and the cost log; no tokens.
+
+  manage.py                 print the report (STATUS.md's text) for origin/main; change nothing
+  manage.py write           write STATUS.md in this folder, and put a [vera] item at the top of a
+                            machine's queue in this folder's NOW.md for each builder item that has
+                            landed since the last run. Prints "MANAGE: changed" or "MANAGE: same"
+                            (the first line, "Written ...", is not counted). The watcher commits it.
+  manage.py gate <role|queue line|mail>
+                            exit 0 to go, 1 to hold, one line why ("BUDGET: go, ..."); the figures
+                            come from STATUS.md on origin/main, so both machines obey one figure
+  manage.py history [hours] replay the last <hours> (24) of NOW.md versions and commits, every 30
+                            minutes and at every NOW.md commit, and print each flag once
+  manage.py selftest        ends MANAGE: PASS or MANAGE: FAIL; OC_MANAGE_BREAK=<rule> turns one rule
+                            off, to show the test can fail
+
+Report-only: it never reorders, edits, deletes or retries a queue item, never touches code,
+CLAUDE.md, roles.json or another machine's claim. Its one move is the [vera] line above.
+The plan's figures (reset, reserve, the guessed rate) are in tools/roles.json, "budget".
+The Mac is the only writer of STATUS.md (tools/watch.sh, slot 1); the PC only reads it."""
+import csv, datetime as dt, hashlib, json, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import watch_role  # noqa: E402  (roles, names, the ! tag)
+
+CFG = watch_role.CFG
+BUDGET = CFG.get("budget", {})
+BREAK = set(filter(None, os.environ.get("OC_MANAGE_BREAK", "").split(",")))
+HEADING = re.compile(r"^(Iteration|Windows) \d+\b")
+NOW_FMT = "%Y-%m-%d %H:%M"
+
+
+def on(rule):
+    return rule not in BREAK
+
+
+def sh(*args, cwd=None):
+    r = subprocess.run(args, capture_output=True, text=True, cwd=cwd)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def main_root():
+    """The main checkout (where .test lives), also when run from a worktree of it."""
+    if os.environ.get("OC_MANAGE_ROOT"):
+        return os.environ["OC_MANAGE_ROOT"]
+    common = sh("git", "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
+    return os.path.dirname(common) if common else os.path.dirname(HERE)
+
+
+ROOT = main_root()
+TEST = os.path.join(ROOT, ".test")
+
+
+# ---------------------------------------------------------------- reading NOW.md
+
+def section(text, head):
+    """The body of '## <head>...' (the first heading that starts with it), or ''."""
+    m = re.search(r"^## " + re.escape(head) + r".*$", text, re.M)
+    if not m:
+        return ""
+    n = re.search(r"^## ", text[m.end():], re.M)
+    return text[m.end(): m.end() + n.start()] if n else text[m.end():]
+
+
+def queue_items(text, machine):
+    """{number: first line} of a machine's queue ('Mac' or 'PC'), in order."""
+    body = section(text, "Queue for the " + machine)
+    out = {}
+    for line in body.splitlines():
+        m = re.match(r"^(\d+)\. (.*)", line)
+        if m and int(m.group(1)) not in out:
+            out[int(m.group(1))] = m.group(2)
+    return out
+
+
+def named_lines(text):
+    """Every line a loose end may be named by: the queues, In hand, Waiting, the Held list."""
+    out = []
+    for head in ("In hand", "Queue for the Mac", "Queue for the PC", "Waiting"):
+        out += [l for l in section(text, head).splitlines() if l.strip()]
+    return out
+
+
+def claims(text):
+    """Claims under '## In hand': who, machine, job, files, since, the item under it."""
+    out, cur = [], None
+    for line in section(text, "In hand").splitlines():
+        if line.startswith("- "):
+            parts = [p.strip() for p in line[2:].split(" · ")]
+            who = parts[0]
+            m = re.search(r"since (\d{4}-\d\d-\d\d \d\d:\d\d)", line)
+            files = re.findall(r"`([^`\s]+[/.][^`\s]*)`", parts[2] if len(parts) > 2 else line)
+            cur = {"line": line, "who": who, "machine": "PC" if who.startswith("PC") else "Mac",
+                   "job": parts[1] if len(parts) > 1 else line, "files": files,
+                   "since": dt.datetime.strptime(m.group(1), NOW_FMT) if m else None, "item": ""}
+            out.append(cur)
+        elif cur is not None and re.match(r"^\s+\d+\. ", line) and not cur["item"]:
+            cur["item"] = line.strip()
+    return out
+
+
+def claim_role(c):
+    """The role a claim works as: its item's tag, else a name in it ('(Ada)'), else the default."""
+    if c["item"] and re.search(r"\[[A-Za-z]+!?(?: [A-Za-z]+)?!?\]", c["item"]):
+        return watch_role.resolve(c["item"])[0]
+    for role, r in CFG["roles"].items():
+        if re.search(r"\b" + re.escape(r.get("name", "?")) + r"\b", c["job"]):
+            return role
+    if "[verifier]" in c["job"] or "[vera]" in c["job"]:
+        return "verifier"
+    return CFG["default"]
+
+
+STOP = set("""that this with from have will what when which there their them they then than into only also
+each over under some more most such just been were your about after before again because while where these
+those other being does done item items queue line lines machine walaby claudia claude since taken word
+first second make made makes every the and for its not one two all can new now yet""".split())
+
+
+def words(s):
+    s = re.sub(r"'s\b", "", s.lower().replace("\u2019", "'"))
+    return {w.rstrip("s") for w in re.findall(r"[a-z][a-z0-9_]{3,}", s) if w not in STOP}
+
+
+def alike(a, b):
+    A, B = words(a), words(b)
+    k = len(A & B)
+    return k, k / max(1, min(len(A), len(B)))
+
+
+# ---------------------------------------------------------------- reading git
+
+class Git:
+    """Commits and NOW.md versions of a ref, read once."""
+
+    def __init__(self, ref="origin/main", hours=48):
+        self.ref = ref
+        self.commits = []   # (time, hash, subject, [files]) oldest first
+        raw = sh("git", "log", ref, "--since=%d hours ago" % hours, "--reverse", "--format=\x01%H\t%ct\t%s", "--name-only")
+        for chunk in raw.split("\x01")[1:]:
+            head, *files = chunk.strip("\n").split("\n")
+            h, ct, subj = head.split("\t", 2)
+            self.commits.append((dt.datetime.fromtimestamp(int(ct)), h, subj, [f for f in files if f]))
+        self.now_versions = [(t, h) for t, h, s, f in self.commits if "NOW.md" in f]
+        self._text = {}
+
+    def text(self, h, path="NOW.md"):
+        if (h, path) not in self._text:
+            self._text[(h, path)] = sh("git", "show", h + ":" + path)
+        return self._text[(h, path)]
+
+    def now_at(self, t):
+        best = None
+        for vt, h in self.now_versions:
+            if vt <= t:
+                best = h
+        return self.text(best) if best else ""
+
+    def first_with(self, line, t):
+        """The NOW.md text of the earliest version of the run, ending at t, that holds this line."""
+        found = None
+        for vt, h in reversed([v for v in self.now_versions if v[0] <= t]):
+            if line in self.text(h):
+                found = h
+            elif found:
+                break
+        return self.text(found) if found else ""
+
+
+# ---------------------------------------------------------------- the rules
+
+def claim_flags(text, at, commits, first_text):
+    """Flags for the claims in text at time `at`. commits: (time, hash, subject, files) up to `at`.
+    first_text(claim) gives NOW.md as it was when the claim first appeared."""
+    flags, notes = [], []
+    cl = claims(text)
+    for c in cl:   # (two claims of one machine are allowed: a claim is one job's, CLAUDE.md "Claims")
+        since = c["since"]
+        age = (at - since) if since else None
+        desc = c["job"][:70]
+        notes.append("%s · %s · since %s%s" % (c["who"], desc, since.strftime("%H:%M") if since else "?",
+                                              (" (%d h)" % (age.total_seconds() // 3600)) if age and age.total_seconds() >= 3600 else ""))
+        # (1) the claim says "item N of its queue" and that item has become another job since it was made
+        m = re.search(r"item (\d+) of its queue", c["job"])
+        if m and on("cited"):
+            n = int(m.group(1))
+            now_q = queue_items(text, c["machine"])
+            then_q = queue_items(first_text(c), c["machine"])
+            if n in now_q and n in then_q and now_q[n] != then_q[n] and alike(now_q[n], c["job"])[1] < 0.5:
+                flags.append(("cited", c["who"], "%s's claim says item %d of its queue (%s), but item %d is now another job (%s)" % (
+                    c["who"], n, desc[desc.find(":") + 1:].strip()[:40] if ":" in desc else desc[:40], n, re.sub(r"\[[^]]*\]|\*", "", now_q[n]).strip()[:50])))
+        if since is None:
+            continue
+        after = [x for x in commits if x[0] > since]
+        # (2) a DEVLOG heading that matches the job landed more than 10 minutes ago, and the line is still here
+        if on("pushed"):
+            for t, h, subj, files in after:
+                if HEADING.match(subj) and at - t > dt.timedelta(minutes=10):
+                    k, r = alike(subj.split(":", 1)[-1], c["job"] + " " + c["item"])
+                    if k >= 2 and r >= 0.6:
+                        flags.append(("pushed", c["who"], "%s's claim (%s) looks done: '%s' landed at %s and the line is still here" % (
+                            c["who"], desc[:40], subj[:60], t.strftime("%H:%M"))))
+                        break
+        # (3) nothing pushed that touches its files (or, with no files named, no entry of its machine) in 2 hours
+        if on("nopush") and age > dt.timedelta(hours=2):
+            def touches(x):
+                if c["files"]:
+                    return any(f.startswith(p.rstrip("/")) or p.rstrip("/").startswith(f) for f in x[3] for p in c["files"] if p not in ("NOW.md",))
+                return HEADING.match(x[2]) and x[2].startswith("Windows" if c["machine"] == "PC" else "Iteration")
+            last = [x for x in after if touches(x)]
+            if not last or at - last[-1][0] > dt.timedelta(hours=2):
+                flags.append(("nopush", c["who"], "%s's claim (%s) has had no push touching its files for over 2 hours (since %s)" % (
+                    c["who"], desc[:40], (last[-1][0] if last else since).strftime("%H:%M"))))
+    return flags, notes
+
+
+def landed(git, since_hash):
+    """Builder items landed after since_hash: (time, hash, subject, machine, role, claim job)."""
+    out, go = [], since_hash is None
+    for i, (t, h, subj, files) in enumerate(git.commits):
+        if not go:
+            go = h == since_hash
+            continue
+        if not HEADING.match(subj):
+            continue
+        before = git.text(git.commits[i - 1][1]) if i else ""
+        after = git.text(h) if "NOW.md" in files else before
+        gone = [c for c in claims(before) if c["line"] not in after]
+        machine = "PC" if subj.startswith("Windows") else "Mac"
+        mine = [c for c in gone if c["machine"] == machine] or gone
+        role = claim_role(mine[0]) if mine else CFG["default"]
+        if not any(testable(f) for f in files):
+            role += ", nothing to test"
+        out.append((t, h, subj, machine, role, mine[0]["job"] if mine else ""))
+    return out
+
+
+def testable(f):
+    """A file a check could run against: not the logs, the radio's words and sound, or a document."""
+    return not (f.endswith(".md") or f.startswith("tools/radio_talk/") or f.startswith("mods/base/radio") or f == "STATUS.md")
+
+
+def has_verifier(text, subj):
+    """Is a check of this entry already queued, in hand, or reported?"""
+    key = re.match(r"(Iteration|Windows) (\d+)", subj)
+    pat = re.compile(r"\b" + key.group(1) + r" " + key.group(2) + r"\b", re.I)
+    for l in text.splitlines():
+        if pat.search(l) and re.search(r"\[(vera|verifier)\]|verifier|Vera", l):
+            return True
+    return False
+
+
+def add_verifier(text, machine, subj, h, t):
+    """NOW.md with a [vera] line put at the top of a machine's queue; nothing else changes."""
+    head = re.search(r"^## Queue for the " + machine + r".*\n", text, re.M)
+    if not head:
+        return text
+    body_start = head.end()
+    nxt = re.search(r"^## ", text[body_start:], re.M)
+    body_end = body_start + nxt.start() if nxt else len(text)
+    body = text[body_start:body_end]
+    first = re.search(r"^(\d+)\. ", body, re.M)
+    num = max(0, int(first.group(1)) - 1) if first else 1
+    rest = subj.split(":", 1)[1].strip() if ":" in subj else ""
+    if len(rest) > 70:
+        rest = rest[:70].rsplit(" ", 1)[0] + " ..."
+    short = subj.split(":", 1)[0] + (": " + rest if rest else "")
+    line = ("%d. [vera] **Check %s** (pushed %s, %s; put here by the manager, `tools/manage.py`, because every build is "
+            "followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load "
+            "check; and what the change could have touched. Say what was not run.\n" % (num, short.strip(), t.strftime("%H:%M"), h[:7]))
+    if first:
+        spaced = re.search(r"^\d+\. .*\n(?:[ \t]+.*\n)*\n\d+\. ", body, re.M) is not None
+        pos = body_start + first.start()
+        return text[:pos] + line + ("\n" if spaced else "") + text[pos:]
+    pos = body_end
+    return text[:pos].rstrip("\n") + "\n\n" + line + "\n" + text[pos:]
+
+
+TRIGGER = re.compile(r"(?i)\b(waits for (a|the|walaby)\b|wait for the new|for a later round|is left for|left for a (later|follow|design)|"
+                     r"for a follow-up|not yet (built|done|made|driven)|wants a design|for later\b)")
+
+
+def devlog_entries(devlog, newer_than):
+    """[(heading, time, text)] of DEVLOG entries whose heading time is after newer_than."""
+    out = []
+    for m in re.finditer(r"^## ((?:Iteration|Windows) \d+ \((\d{4}-\d\d-\d\d \d\d:\d\d)\).*)$", devlog, re.M):
+        t = dt.datetime.strptime(m.group(2), NOW_FMT)
+        if t <= newer_than:
+            continue
+        nxt = re.search(r"^## ", devlog[m.end():], re.M)
+        out.append((m.group(1), t, devlog[m.end(): m.end() + nxt.start() if nxt else len(devlog)]))
+    return out
+
+
+def loose_ends(devlog, now_text, newer_than):
+    """What a recent entry says is left, waits or is for later, that no queue/Waiting/Held line names."""
+    names = named_lines(now_text)
+    out = []
+    for head, t, body in devlog_entries(devlog, newer_than):
+        body = re.split(r"^\*\*Backlog", body, flags=re.M)[0]
+        # a bullet or a paragraph is what is matched against the queue: one sentence is too few words
+        for para in re.split(r"\n\s*\n|\n(?=- )", body):
+            flat = re.sub(r"\s*\n\s*", " ", para).strip()
+            sents = [s for s in re.split(r"(?<=[.;])\s+", flat) if TRIGGER.search(s)]
+            if not sents:
+                continue
+            best = max([alike(flat, l) for l in names] + [(0, 0.0)])
+            clause = max([alike(x, l) for x in sents for l in names] + [(0, 0.0)])
+            if on("loose") and not (best[0] >= 4 and best[1] >= 0.4) and not (clause[0] >= 3 and clause[1] >= 0.6):
+                said = sents[0] if len(sents[0]) > 60 or flat.startswith(sents[0]) else flat[:80].rstrip() + " ... " + sents[0]
+                out.append((head.split(":")[0], t, said.lstrip("- ").strip()[:240]))
+    return out
+
+
+def watch_logs(day_ago):
+    """FAILED TWICE and STOP lines of the last day, sessions over their time, from .test/watch_*.log."""
+    failed, stops, stalled = [], [], []
+    for name in sorted(os.listdir(TEST)) if os.path.isdir(TEST) else []:
+        m = re.match(r"watch_(\w+)\.log$", name)
+        if not m:
+            continue
+        start = None
+        for line in open(os.path.join(TEST, name), encoding="utf-8", errors="replace"):
+            lm = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (.*)", line.rstrip("\n"))
+            if not lm:
+                continue
+            t = dt.datetime.strptime(lm.group(1), "%Y-%m-%d %H:%M:%S")
+            msg = lm.group(2)
+            if "WATCH: starting" in msg:
+                rm = re.search(r"\((\w+): ", msg)
+                start = (t, rm.group(1) if rm else CFG["default"], msg)
+            elif "session ended" in msg:
+                start = None
+            if t < day_ago:
+                continue
+            if "FAILED TWICE" in msg:
+                failed.append((m.group(1), t, msg.split("FAILED TWICE", 1)[1].strip(" ,:;")[:110]))
+            elif "STOP:" in msg:
+                stops.append((m.group(1), t, msg.split("STOP:", 1)[1].strip()[:110]))
+        if start and on("stalled"):
+            limit = int(CFG["roles"].get(start[1], {}).get("minutes", 90))
+            if dt.datetime.now() - start[0] > dt.timedelta(minutes=limit + 5):
+                stalled.append((m.group(1), start[0], "%s, past its %d minutes: %s" % (start[2][15:90], limit, "")))
+    return failed, stops, stalled
+
+
+def watchers():
+    """[(name, state)] from .test/watch_*.lock: running (pid alive) or dead (a lock left by a pid that is gone)."""
+    out = []
+    for name in sorted(os.listdir(TEST)) if os.path.isdir(TEST) else []:
+        m = re.match(r"watch_(\w+)\.lock$", name)
+        if not m:
+            continue
+        try:
+            pid = int(open(os.path.join(TEST, name, "pid")).read().strip())
+        except (OSError, ValueError):
+            out.append((m.group(1), "a lock with no pid"))
+            continue
+        try:
+            os.kill(pid, 0)
+            out.append((m.group(1), "running (pid %d)" % pid))
+        except ProcessLookupError:
+            out.append((m.group(1), "DEAD (its lock is left, pid %d is gone)" % pid))
+        except PermissionError:
+            out.append((m.group(1), "running (pid %d)" % pid))
+    return out
+
+
+# ---------------------------------------------------------------- cost and the plan's budget
+
+def usage_rows():
+    """[(time, machine, role, model, dollars)] from .test/usage.csv and .test/usage_pc.csv."""
+    out = []
+    for f in ("usage.csv", "usage_pc.csv"):
+        p = os.path.join(TEST, f)
+        if not os.path.exists(p):
+            continue
+        for r in csv.DictReader(open(p, encoding="utf-8")):
+            try:
+                out.append((dt.datetime.strptime(r["time"][:16], NOW_FMT), r["machine"], r["role"], r["model"], float(r["cost_usd"] or 0)))
+            except (ValueError, KeyError):
+                pass
+    return sorted(out)
+
+
+PC_LINE = re.compile(r"^- (\d{4}-\d\d-\d\d \d\d:\d\d) · (\w+) \((\w+): (\w+), (\w+)\) on the PC\b.*?\$([0-9.]+) at list price")
+
+
+def pc_costs_from(text):
+    """The PC's sessions, from the lines its watcher posts under 'Back to Claudia'."""
+    out = []
+    for l in section(text, "Back to Claudia").splitlines():
+        m = PC_LINE.match(l)
+        if m:
+            out.append((hashlib.sha1(l.encode()).hexdigest()[:12], m.group(1), m.group(3), m.group(4), m.group(5), m.group(6)))
+    return out
+
+
+def keep_pc_costs(text):
+    """Append the PC's sessions not yet kept to .test/usage_pc.csv (the inbox is trimmed; this is not)."""
+    p = os.path.join(TEST, "usage_pc.csv")
+    seen = set()
+    if os.path.exists(p):
+        seen = {r.get("label", "") for r in csv.DictReader(open(p, encoding="utf-8"))}
+    new = [x for x in pc_costs_from(text) if x[0] not in seen]
+    if not new:
+        return 0
+    os.makedirs(TEST, exist_ok=True)
+    first = not os.path.exists(p)
+    with open(p, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if first:
+            w.writerow(["time", "machine", "role", "model", "effort", "cost_usd", "label"])
+        for h, t, role, model, effort, cost in new:
+            w.writerow([t + ":00", "pc", role, model, effort, cost, h])
+    return len(new)
+
+
+def plan_readings():
+    """[(time, all %, Fable % or None)] from .test/plan.csv."""
+    p = os.path.join(TEST, "plan.csv")
+    out = []
+    if os.path.exists(p):
+        for r in csv.DictReader(open(p, encoding="utf-8")):
+            try:
+                fab = r.get("weekly_fable_pct", "")
+                out.append((dt.datetime.strptime(r["time"][:16], NOW_FMT), float(r["weekly_all_pct"]), float(fab) if fab not in ("", None) else None))
+            except (ValueError, KeyError):
+                pass
+    return sorted(out)
+
+
+def reset_after(now):
+    """The next weekly reset (local time), from roles.json's budget.reset_utc and period_days."""
+    r = dt.datetime.strptime(BUDGET.get("reset_utc", "2026-12-13T03:59:00Z"), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    r = r.astimezone().replace(tzinfo=None)
+    period = dt.timedelta(days=float(BUDGET.get("period_days", 7)))
+    while r - period > now:
+        r -= period
+    while r <= now:
+        r += period
+    return r
+
+
+def budget(now, rows, readings):
+    """The day's figures for each limit: week %, today's share and spend (percent), the rate and its source."""
+    reset = reset_after(now)
+    week0 = reset - dt.timedelta(days=float(BUDGET.get("period_days", 7)))
+    day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    reserve = float(BUDGET.get("reserve_pct", 10))
+    guess = BUDGET.get("guess_pct_per_usd", {"all": 0.1, "fable": 0.25})
+    rows = [r for r in rows if r[0] >= week0]
+    out = {"day": day0.strftime("%Y-%m-%d"), "reset": reset.strftime(NOW_FMT), "reserve": reserve}
+    for lim in ("all", "fable"):
+        pick = (lambda r: True) if lim == "all" else (lambda r: r[3] == "fable")
+
+        def spent(a, b):
+            return sum(r[4] for r in rows if a < r[0] <= b and pick(r))
+        rd = [(t, a if lim == "all" else f) for t, a, f in readings if t >= week0 and (a if lim == "all" else f) is not None]
+        rate, source = float(guess[lim]), "a guess (roles.json)"
+        if len(rd) >= int(BUDGET.get("rate_min_readings", 3)) and max(p for t, p in rd) - min(p for t, p in rd) >= float(BUDGET.get("rate_min_span_pct", 2)):
+            xs = [spent(week0, t) for t, p in rd]
+            ys = [p for t, p in rd]
+            mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+            sxx = sum((x - mx) ** 2 for x in xs)
+            if sxx > 0:
+                slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+                if slope > 0:
+                    rate, source = slope, "measured from %d readings" % len(rd)
+
+        def est(t):
+            before = [x for x in rd if x[0] <= t]
+            if before:
+                bt, bp = before[-1]
+                return bp + rate * spent(bt, t)
+            after = [x for x in rd if x[0] > t]
+            if after:
+                at_, ap = after[0]
+                return max(0.0, ap - rate * spent(t, at_))
+            return rate * spent(week0, t)
+        days = max(1.0, (reset - day0).total_seconds() / 86400)
+        start, nowp = est(day0), est(now)
+        share = max(0.0, (100 - reserve - start) / days)
+        out[lim] = {"week": round(nowp, 2), "share": round(share, 2), "spent": round(max(0.0, nowp - start), 2),
+                    "usd_today": round(spent(day0, now), 2), "rate": round(rate, 4), "source": source,
+                    "days": round(days, 2), "last_reading": rd[-1][0].strftime(NOW_FMT) if rd else ""}
+    names = {}
+    for r in rows:
+        if r[0] > day0:
+            n = CFG["roles"].get(r[2], {}).get("name", r[2])
+            k = "%s (%s, %s)" % (n, r[3], r[1])
+            names[k] = names.get(k, 0) + r[4]
+    out["by_name"] = {k: round(v, 2) for k, v in sorted(names.items())}
+    return out
+
+
+def gate(line, status_text, today):
+    """(exit code, one line). line: a role, a queue line, or 'mail'."""
+    if on("gate_urgent") and re.search(r"\[[A-Za-z]+!(?: [A-Za-z]+)?\]|\[[A-Za-z]+ [A-Za-z]+!\]", line):
+        return 0, "BUDGET: go, walaby's urgent item (its tag ends in !)"
+    role, model = (line, CFG["roles"][line]["model"]) if line in CFG["roles"] else watch_role.resolve(line)[:2]
+    if line == "mail":
+        role = "dispatcher"
+    if role in BUDGET.get("always_go", ["verifier", "dispatcher"]):
+        return 0, "BUDGET: go, %s always goes" % CFG["roles"].get(role, {}).get("name", role)
+    m = re.search(r"<!-- budget (\{.*?\}) -->", status_text or "")
+    if not m:
+        return 0, "BUDGET: go, no budget figure yet (no STATUS.md on origin/main)"
+    b = json.loads(m.group(1))
+    if b.get("day") != today:
+        return 0, "BUDGET: go, no figure for today yet (STATUS.md is from %s)" % b.get("day")
+    a, f = b["all"], b["fable"]
+    if model == "fable" and on("gate_fable") and f["spent"] >= f["share"]:
+        return 1, "BUDGET: hold, Fable's share for today is spent (%.1f%% of %.1f%%), opens 00:00" % (f["spent"], f["share"])
+    if on("gate_all") and a["spent"] >= a["share"]:
+        return 1, "BUDGET: hold, today's share of the weekly limit is spent (all %.1f%% of %.1f%%), opens 00:00" % (a["spent"], a["share"])
+    tail = (", Fable %.1f%% of %.1f%%" % (f["spent"], f["share"])) if model == "fable" else ""
+    return 0, "BUDGET: go, all %.1f%% of %.1f%% today%s" % (a["spent"], a["share"], tail)
+
+
+# ---------------------------------------------------------------- privacy
+
+PRIVATE = [
+    (re.compile(r"[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com|anthropic\.com|example\.)[A-Za-z0-9-]+\.(com|net|org|io|me)\b"), "a mail address"),
+    (re.compile(r"/Users/[a-z][a-z0-9_-]+|[A-Za-z]:[\\/]Users[\\/][A-Za-z]|/home/[a-z][a-z0-9_-]+"), "a home folder"),
+    (re.compile(r"/Volumes/[A-Za-z]"), "a drive's folder"),
+]
+
+
+def private_words():
+    p = os.path.join(TEST, "private_words.txt")   # never committed (.test/ is ignored): his name and the like
+    if not os.path.exists(p):
+        return []
+    return [w.strip() for w in open(p, encoding="utf-8") if w.strip() and not w.startswith("#")]
+
+
+def private_in(diff_text, extra_words):
+    """[(file, what)] for added lines that hold something private. The text found is never printed."""
+    out, f = [], "?"
+    pats = PRIVATE + [(re.compile(r"\b" + re.escape(w) + r"\b", re.I), "a private word (.test/private_words.txt)") for w in extra_words]
+    for line in diff_text.splitlines():
+        if line.startswith("+++ "):
+            f = line[6:] if line.startswith("+++ b/") else line[4:]
+        elif line.startswith("+") and not line.startswith("+++"):
+            for pat, what in pats:
+                if pat.search(line) and on("private"):
+                    out.append((f, what))
+    return sorted(set(out))
+
+
+# ---------------------------------------------------------------- the report
+
+def state_load():
+    p = os.path.join(TEST, "manage_state.json")
+    try:
+        return json.load(open(p))
+    except (OSError, ValueError):
+        return {}
+
+
+def state_save(s):
+    os.makedirs(TEST, exist_ok=True)
+    json.dump(s, open(os.path.join(TEST, "manage_state.json"), "w"), indent=1)
+
+
+def report(now=None, git=None, now_text=None, devlog=None, write=False):
+    now = now or dt.datetime.now().replace(second=0, microsecond=0)
+    git = git or Git()
+    now_text = now_text if now_text is not None else git.text(git.ref)
+    devlog = devlog if devlog is not None else git.text(git.ref, "DEVLOG.md")
+    st = state_load()
+    day_ago = now - dt.timedelta(days=1)
+    commits = [c for c in git.commits if c[0] <= now]
+    flags, notes = claim_flags(now_text, now, commits, lambda c: git.first_with(c["line"], now))
+    head = commits[-1][1] if commits else ""
+    lands = [x for x in landed(git, None) if x[0] > day_ago]
+    fresh = landed(git, st.get("last_commit") or head or None) if write else []
+    failed, stops, stalled = watch_logs(day_ago)
+    if write:
+        keep_pc_costs(now_text)
+    b = budget(now, usage_rows(), plan_readings())
+    loose = loose_ends(devlog, now_text, day_ago)
+    reports = [l for l in section(now_text, "Back to Claudia").splitlines() if re.search(r"\*\*(A TEST FAILED|SESSION FAILED)\*\*", l)]
+    priv = []
+    for t, h, subj, files in commits:
+        if t > dt.datetime.strptime(st.get("private_checked", "2000-01-01 00:00"), NOW_FMT) and t > day_ago:
+            for f, what in private_in(sh("git", "show", "--format=", "-U0", h), private_words()):
+                priv.append((h[:7], subj[:50], f, what))
+
+    L = ["Written %s by `tools/manage.py` from `origin/main` (%s), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer." % (now.strftime(NOW_FMT), head[:7]), ""]
+    L += ["# Status", ""]
+    walaby = []
+    walaby += ["- An item failed twice (%s, %s): %s" % (w, t.strftime("%H:%M"), x) for w, t, x in failed]
+    walaby += ["- A verifier's report: %s" % r[2:200] for r in reports]
+    walaby += ["- The watcher %s stopped (%s): %s" % (w, t.strftime("%H:%M"), x) for w, t, x in stops if "fast-forward" in x]
+    walaby += ["- Something private in a push: commit %s (%s), %s: %s" % p for p in priv]
+    for lim, label in (("all", "all models"), ("fable", "Fable")):
+        if b[lim]["week"] >= 100 - b["reserve"]:
+            walaby.append("- The plan's weekly limit (%s) is spent down to its reserve: %.1f%% used, %.0f%% kept back; it resets %s" % (label, b[lim]["week"], b["reserve"], b["reset"]))
+    L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
+    L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
+    L += ["- **FLAG** " + x[2] for x in flags] + [""]
+    L += ["## Landed (the last 24 hours)", ""]
+    L += ["- %s · %s · the %s (%s)%s" % (t.strftime("%H:%M"), s[:90], m, r, "" if r == "builder" else "") for t, h, s, m, r, j in lands] or ["- Nothing."]
+    L += [""]
+    L += ["## Failed or stalled", ""]
+    rows = ["- FAILED TWICE: %s, %s: %s" % (w, t.strftime("%H:%M"), x) for w, t, x in failed]
+    rows += ["- Stopped: %s, %s: %s" % (w, t.strftime("%H:%M"), x) for w, t, x in stops]
+    rows += ["- Over its time: %s, started %s: %s" % (w, t.strftime("%H:%M"), x) for w, t, x in stalled]
+    rows += ["- Watcher %s: %s" % w for w in watchers() if "DEAD" in w[1] or "no pid" in w[1]]
+    L += rows or ["- Nothing."]
+    L += ["- Watchers on this Mac: " + (", ".join("%s %s" % w for w in watchers()) or "none") + ". The PC's cannot be seen from here.", ""]
+    L += ["## Cost today (list price)", ""]
+    L += ["- %s: $%.2f" % kv for kv in b["by_name"].items()] or ["- Nothing yet."]
+    L += ["- In all: $%.2f, of which Fable $%.2f. (The PC's, from the lines its watcher posts under \"Back to Claudia\"; chats are not counted.)" % (b["all"]["usd_today"], b["fable"]["usd_today"]), ""]
+    L += ["## The plan's budget", ""]
+    for lim, label in (("all", "Weekly, all models"), ("fable", "Weekly, Fable")):
+        x = b[lim]
+        L.append("- %s: about %.1f%% used (last reading %s); today's share %.1f%% (%.1f days to the reset, %.0f%% kept back), spent %.1f%% ($%.2f); rate %.3f%% a dollar, %s." % (
+            label, x["week"], x["last_reading"] or "none", x["share"], x["days"], b["reserve"], x["spent"], x["usd_today"], x["rate"], x["source"]))
+    L.append("- Resets %s. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go." % b["reset"])
+    L += ["", "<!-- budget %s -->" % json.dumps({k: b[k] for k in ("day", "reset", "reserve", "all", "fable")}, sort_keys=True), ""]
+    L += ["## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)", ""]
+    L += ["- %s: %s" % (h, s) for h, t, s in loose] or ["- None."]
+    L += ["", "Claudia queues each one or says why not."]
+    text = "\n".join(L) + "\n"
+
+    if write:
+        new_now, moves = verifier_moves(now_text, fresh)
+        st["last_commit"] = head or st.get("last_commit")
+        st["private_checked"] = now.strftime(NOW_FMT)
+        state_save(st)
+        return text, new_now, moves
+    return text, now_text, []
+
+
+def verifier_moves(now_text, fresh):
+    """The manager's one move: a [vera] line on top of the machine's queue for each builder item landed."""
+    moves = []
+    for t, h, s, m, r, j in reversed(fresh):   # each goes on top, so the oldest ends first in the queue
+        if r == "builder" and on("verify") and not has_verifier(now_text, s):
+            now_text = add_verifier(now_text, m, s, h, t)
+            moves.append("queued a [vera] check of %s at the top of the %s's queue" % (s.split(":")[0], m))
+    return now_text, moves
+
+
+def history(hours=24):
+    git = Git(hours=hours + 30)
+    end = dt.datetime.now().replace(second=0, microsecond=0)
+    start = end - dt.timedelta(hours=hours)
+    times = sorted(set([t for t, h in git.now_versions if t >= start] +
+                       [start + dt.timedelta(minutes=30 * i) for i in range(hours * 2 + 1)]))
+    seen = {}
+    devlogs = [(t, h) for t, h, s, f in git.commits if "DEVLOG.md" in f]
+    for at in times:
+        text = git.now_at(at)
+        if not text:
+            continue
+        commits = [c for c in git.commits if c[0] <= at]
+        flags, _ = claim_flags(text, at, commits, lambda c: git.first_with(c["line"], at))
+        for rule, who, msg in flags:
+            key = (rule, msg.split(" landed at")[0].split(" for over")[0].split(", but item")[0])
+            if key not in seen:
+                seen[key] = (at, at, msg)
+            else:
+                seen[key] = (seen[key][0], at, seen[key][2])
+        dv = [h for t, h in devlogs if t <= at]
+        if dv:
+            for h_, t_, s in loose_ends(git.text(dv[-1], "DEVLOG.md"), text, at - dt.timedelta(days=1)):
+                key = ("loose", h_ + s[:60])
+                if key not in seen:
+                    seen[key] = (at, at, "%s: %s" % (h_, s))
+                else:
+                    seen[key] = (seen[key][0], at, seen[key][2])
+    for (rule, _), (a, b, msg) in sorted(seen.items(), key=lambda kv: kv[1][0]):
+        print("HISTORY %s %s..%s [%s] %s" % (a.strftime("%d %H:%M"), b.strftime("%H:%M"), "" if a == b else "", rule, msg[:230]))
+    print("HISTORY: %d flags over %d looks" % (len(seen), len(times)))
+
+
+# ---------------------------------------------------------------- selftest
+
+def selftest():
+    import tempfile
+    bad = []
+
+    def check(name, ok):
+        if not ok:
+            bad.append(name)
+    t0 = dt.datetime(2026, 12, 6, 0, 40)
+    q1 = "## In hand\n\n- PC · item 1 of its queue (taken at Claudia's word, 00:38): a skateboard: one model in `art/`, its looks · `art/`, `mods/base/` · since 2026-12-06 00:40\n\n## Queue for the Mac (Claudia), in order\n\n2. [bea] **Passengers**\n\n## Queue for the PC (Claude), in order\n\n1. [bea] **The look of the new roads**\n2. [ada] **Fields, hedges and woods**\n\n## Back to Claudia\n\n"
+    q2 = q1.replace("1. [bea] **The look of the new roads**", "1. [bea] **`watch.ps1` takes the roles and the usage log**\n2. [bea] **The look of the new roads**")
+    first = lambda c: q1
+    f1, _ = claim_flags(q1, t0, [], first)
+    f2, _ = claim_flags(q2, t0 + dt.timedelta(minutes=11), [], first)
+    check("a claim whose item 1 is still the item it was made against is not flagged", not f1)
+    check("the stale claim: the line says the skateboard while item 1 is now watch.ps1", any(r == "cited" for r, w, m in f2))
+    late = t0 + dt.timedelta(hours=2, minutes=30)
+    check("no push touching its files in 2 hours is flagged", any(r == "nopush" for r, w, m in claim_flags(q1, late, [], first)[0]))
+    work = [(t0 + dt.timedelta(hours=2), "a" * 40, "NOW: x", ["art/board.py"])]
+    check("a push touching its files keeps it quiet", not any(r == "nopush" for r, w, m in claim_flags(q1, late, work, first)[0]))
+    done = [(t0 + dt.timedelta(minutes=12), "b" * 40, "Windows 20 (skateboard): a skateboard model with its looks and sounds", ["art/x"])]
+    check("a matching entry landed and the line still there is flagged", any(r == "pushed" for r, w, m in claim_flags(q1, t0 + dt.timedelta(minutes=30), done, first)[0]))
+    check("an entry that does not match is not", not any(r == "pushed" for r, w, m in claim_flags(q1, t0 + dt.timedelta(minutes=30), [(done[0][0], "c" * 40, "Iteration 114 (x): traffic on ways", [])], first)[0]))
+    # the one move: a [vera] line on top of the right queue, nothing else changed, not twice
+    n2 = add_verifier(q2, "PC", "Windows 20 (2026-12-06 00:52): a skateboard model", "d" * 40, t0)
+    added = [l for l in n2.splitlines() if l not in q2.splitlines()]
+    check("the verifier line goes on top of the PC's queue", queue_items(n2, "PC").get(0, "").startswith("[vera] **Check Windows 20"))
+    check("nothing else in NOW.md changes", len(added) == 1 and all(l in n2.splitlines() for l in q2.splitlines()))
+    check("the Mac's queue is left alone", queue_items(n2, "Mac") == queue_items(q2, "Mac"))
+    check("a check already queued is not queued again", has_verifier(n2, "Windows 20 (2026-12-06 00:52): a skateboard model"))
+    check("a different entry is not taken for checked", not has_verifier(n2, "Windows 21 (x): watcher"))
+    check("a claim's role comes from its item's tag", claim_role(claims("## In hand\n\n- Mac · x · `a.py` · since 2026-12-06 01:00\n  3. [ada] **y**\n")[0]) == "architect")
+    # loose ends
+    dv = "## Windows 14 (2026-12-06 01:38): towns\n\n**What was not verified**\n\n- The city inside the ring is not built. Streets inside the ring would cross both motorways. That waits for a design round.\n- A bridge over the river to join the mill town more properly is for a later round.\n\n## Iteration 1 (2026-12-01 00:00): old\n\n- this waits for a thing nobody named.\n"
+    ends = loose_ends(dv, q1, dt.datetime(2026, 12, 5, 12))
+    check("a loose end nobody queued is flagged", any("mill town" in s for h, t, s in ends))
+    check("old entries are not read", not any(h.startswith("Iteration 1") for h, t, s in ends))
+    q3 = q1.replace("2. [ada] **Fields", "2. [ada] **The city inside the ring: the design** (streets that cross the motorways)\n3. [ada] **Fields")
+    check("a loose end a queue line names is not", not any("city inside" in s for h, t, s in loose_ends(dv, q3, dt.datetime(2026, 12, 5, 12))))
+    # privacy
+    diff = "+++ b/DEVLOG.md\n+see someone@" + "mailbox.com\n+++ b/tools/x.py\n+ok noreply@anthropic.com and 123+x@users.noreply.github.com\n"
+    pv = private_in(diff, ["Zebedee"])
+    check("a mail address in a push is flagged, and not the no-reply ones", pv == [("DEVLOG.md", "a mail address")])
+    check("a private word is flagged", private_in("+++ b/a.md\n+hello zebedee\n", ["Zebedee"]) == [("a.md", "a private word (.test/private_words.txt)")])
+    # the budget
+    now = dt.datetime(2026, 12, 6, 2, 0)
+    rows = [(dt.datetime(2026, 12, 6, 1, 3), "mac", "verifier", "opus", 1.32), (dt.datetime(2026, 12, 6, 1, 50), "mac", "builder", "opus", 30.0),
+            (dt.datetime(2026, 12, 6, 1, 55), "mac", "architect", "fable", 40.0)]
+    b = budget(now, rows, [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])
+    exp_share = (100 - BUDGET.get("reserve_pct", 10) - (5.0 - BUDGET["guess_pct_per_usd"]["all"] * 1.32)) / ((reset_after(now) - now.replace(hour=0, minute=0)).total_seconds() / 86400)
+    check("today's share is the rest of the week over the days left, less the reserve", abs(b["all"]["share"] - round(exp_share, 2)) < 0.02)
+    check("spend today counts every model for the all-models limit", b["all"]["usd_today"] == 71.32 and b["fable"]["usd_today"] == 40.0)
+    rd3 = [(dt.datetime(2026, 12, 6, 1, 0), 5.0, None), (dt.datetime(2026, 12, 6, 1, 52), 8.0, None), (dt.datetime(2026, 12, 6, 1, 58), 12.0, None)]
+    check("three readings that move give a measured rate", b["all"]["source"].startswith("a guess") and budget(now, rows, rd3)["all"]["source"].startswith("measured"))
+    yday = budget(dt.datetime(2026, 12, 7, 0, 30), rows, [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])
+    check("an unspent share is carried: tomorrow's share grows when today's is not used", yday["all"]["share"] > 0 and budget(dt.datetime(2026, 12, 7, 0, 30), [], [(dt.datetime(2026, 12, 6, 1, 32), 5.0, 5.0)])["all"]["share"] > b["all"]["share"])
+
+    def status(a_spent, a_share, f_spent, f_share, day="2026-12-06"):
+        return "<!-- budget %s -->" % json.dumps({"day": day, "all": {"spent": a_spent, "share": a_share}, "fable": {"spent": f_spent, "share": f_share}})
+    check("the gate goes with share left", gate("1. [bea] x", status(3.1, 13.8, 0, 5), "2026-12-06")[0] == 0)
+    check("the gate holds on a spent share", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 1)
+    check("walaby's ! item goes on a spent share", gate("1. [bea!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0 and gate("1. [bea high!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0)
+    check("Fable is held while Opus goes", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 1 and gate("1. [bea] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0)
+    check("mail and the verifier always go", gate("mail", status(99, 1, 99, 1), "2026-12-06")[0] == 0 and gate("1. [vera] x", status(99, 1, 99, 1), "2026-12-06")[0] == 0)
+    check("a figure from another day does not hold anybody", gate("1. [bea] x", status(99, 1, 99, 1, "2026-12-05"), "2026-12-06")[0] == 0)
+    check("the hold line says why", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[1].startswith("BUDGET: hold, Fable's share for today is spent"))
+    check("resolve takes the !", watch_role.resolve("1. [ada!] x")[0] == "architect" and watch_role.resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
+    # landed: a heading commit that took a builder's claim out queues one [vera] line; an architect's does not
+    class FakeGit(Git):
+        def __init__(self, commits, texts):
+            self.ref, self.commits, self._t = "x", commits, texts
+            self.now_versions = [(t, h) for t, h, s, f in commits if "NOW.md" in f]
+
+        def text(self, h, path="NOW.md"):
+            return self._t.get(h, "")
+    mac_claim = "## In hand\n\n- Mac · Passengers in a second seat · `core/vehicle.gd` · since 2026-12-06 01:00\n  5. [bea] **Passengers**\n\n## Queue for the Mac (Claudia), in order\n\n6. [bea] **Fists**\n\n## Queue for the PC (Claude), in order\n\n1. [ada] **x**\n"
+    ada_claim = mac_claim.replace("[bea] **Passengers**", "[ada] **Passengers: the design**")
+    freed = mac_claim.split("## In hand")[0] + "## In hand\n\n## Queue for the Mac" + mac_claim.split("## Queue for the Mac")[1]
+    t1 = dt.datetime(2026, 12, 6, 1, 0)
+    fg = FakeGit([(t1, "p1", "NOW: Bea takes passengers", ["NOW.md"]), (t1 + dt.timedelta(minutes=50), "p2", "Iteration 115 (2026-12-06 01:50): passengers", ["NOW.md", "core/vehicle.gd"])],
+                 {"p1": mac_claim, "p2": freed})
+    fresh = landed(fg, "p1")
+    new_now, moves = verifier_moves(freed, fresh)
+    check("a landed builder item puts a [vera] check on top of its machine's queue", len(moves) == 1 and queue_items(new_now, "Mac").get(5, "").startswith("[vera] **Check Iteration 115"))
+    check("and only once", verifier_moves(new_now, fresh)[1] == [])
+    fg2 = FakeGit(fg.commits, {"p1": ada_claim, "p2": freed})
+    check("an architect's design gets no [vera] line", verifier_moves(freed, landed(fg2, "p1"))[1] == [])
+    check("nothing before the last run is taken for landed", landed(fg, "p2") == [])
+    fg3 = FakeGit([fg.commits[0], (fg.commits[1][0], "p2", fg.commits[1][2], ["NOW.md", "DEVLOG.md", "tools/radio_talk/004_claudia.txt"])], {"p1": mac_claim, "p2": freed})
+    check("a build that changed nothing testable (words, radio) gets no [vera] line", verifier_moves(freed, landed(fg3, "p1"))[1] == [])
+    # the watch logs and the locks
+    global TEST
+    keep, TEST = TEST, tempfile.mkdtemp()
+    try:
+        old = (dt.datetime.now() - dt.timedelta(minutes=200)).strftime("%Y-%m-%d %H:%M:%S")
+        fresh_t = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        open(os.path.join(TEST, "watch_mac.log"), "w").write(
+            "%s WATCH: starting Bea (builder: opus, medium) on Mac: 4. [bea] **x**\n%s WATCH: FAILED TWICE, not trying this item again; a human looks (the log above): 4. [bea] **x**\n" % (old, fresh_t))
+        os.makedirs(os.path.join(TEST, "watch_pc9.lock"))
+        dead = subprocess.Popen(["true"]); dead.wait()
+        open(os.path.join(TEST, "watch_pc9.lock", "pid"), "w").write(str(dead.pid))
+        fl, stp, stl = watch_logs(dt.datetime.now() - dt.timedelta(days=1))
+        check("a FAILED TWICE line is found", len(fl) == 1 and "4. [bea]" in fl[0][2])
+        check("a session past its role's minutes is stalled", len(stl) == 1)
+        check("a watcher whose pid is gone is dead", any("DEAD" in s for w, s in watchers()))
+    finally:
+        TEST = keep
+    # the watcher's readings: a stream-json session records the plan's percentages
+    d = tempfile.mkdtemp()
+    stream = "\n".join([json.dumps({"type": "system", "subtype": "init"}),
+                        json.dumps({"type": "rate_limit_event", "rate_limit_info": {"unifiedWindows": {"seven_day": {"utilization": 0.07}, "seven_day_overage_included": {"utilization": 0.12}}}}),
+                        json.dumps({"type": "result", "subtype": "success", "result": "done", "total_cost_usd": 0.5, "num_turns": 2, "usage": {}})])
+    text, status_ = watch_role.digest("t", "builder", "fable", "low", "x", stream, test_dir=d)
+    got = list(csv.DictReader(open(os.path.join(d, "plan.csv"))))
+    check("a session's stream gives a reading of both weekly limits", status_ == "ok" and text == "done" and got and got[-1]["weekly_all_pct"] == "7.0" and got[-1]["weekly_fable_pct"] == "12.0")
+    print("MANAGE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
+    return 0 if not bad else 1
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else ""
+    if cmd == "selftest":
+        return selftest()
+    if cmd == "gate":
+        line = argv[2] if len(argv) > 2 else CFG["default"]
+        st = sh("git", "show", "origin/main:STATUS.md")
+        code, why = gate(line, st, dt.datetime.now().strftime("%Y-%m-%d"))
+        print(why)
+        return code
+    if cmd == "history":
+        history(int(argv[2]) if len(argv) > 2 else 24)
+        return 0
+    if cmd == "write":
+        old = open("STATUS.md", encoding="utf-8").read() if os.path.exists("STATUS.md") else ""
+        text, new_now, moves = report(write=True)
+        old_now = open("NOW.md", encoding="utf-8").read() if os.path.exists("NOW.md") else ""
+        changed = old.split("\n", 1)[-1] != text.split("\n", 1)[-1]
+        if changed:
+            open("STATUS.md", "w", encoding="utf-8").write(text)
+        if moves and new_now != old_now:
+            # the move is made on this folder's NOW.md only if it is the origin/main version the report read
+            if old_now == Git(hours=1).text("origin/main"):
+                open("NOW.md", "w", encoding="utf-8").write(new_now)
+                changed = True
+                for m in moves:
+                    print("MANAGE: " + m)
+        print("MANAGE: changed" if changed else "MANAGE: same")
+        return 0
+    if cmd in ("", "report"):
+        print(report()[0], end="")
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

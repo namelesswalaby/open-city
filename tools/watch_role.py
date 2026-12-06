@@ -19,7 +19,7 @@ MAC_GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
 
 def resolve(text):
     role, effort, model = CFG["default"], None, None
-    for m in re.finditer(r"\[([A-Za-z]+)(?: ([A-Za-z]+))?\]", text):
+    for m in re.finditer(r"\[([A-Za-z]+)!?(?: ([A-Za-z]+))?!?\]", text):   # [bea!], [bea high!]: walaby's urgent (manage.py gate)
         a, b = m.group(1).lower(), (m.group(2) or "").lower()
         byname = {v.get("name", "").lower(): k for k, v in CFG["roles"].items()}
         if a in byname:
@@ -40,33 +40,63 @@ def tools(role):
     return [t.replace("{godot}", godot) for t in CFG["tool_sets"][CFG["roles"][role]["tools"]]]
 
 
-def digest(machine, role, model, effort, label, raw):
-    status, text = "error", raw.strip()
+HEADER = ["time", "machine", "role", "model", "effort", "cost_usd", "turns", "seconds", "input", "output", "cache_read", "cache_write", "status", "label"]
+PLAN_HEADER = ["time", "weekly_all_pct", "weekly_fable_pct", "mac_usage_csv_total_usd", "note"]
+
+
+def _row(path, row, header):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(header)
+        w.writerow(row)
+
+
+def _total(path):
+    try:
+        return round(sum(float(r.get("cost_usd") or 0) for r in csv.DictReader(open(path, encoding="utf-8"))), 2)
+    except (OSError, ValueError):
+        return ""
+
+
+def digest(machine, role, model, effort, label, raw, test_dir=None):
+    """Reads `claude -p --output-format json` (one object) or `stream-json --verbose` (one a line).
+    From a stream, the first rate_limit_event is the plan's reading as the session began: its
+    "seven_day" window is "Weekly, all models", and "seven_day_overage_included" (there when the
+    session is Fable's) is "Weekly, Fable". It goes to .test/plan.csv with the cost log's total
+    before this session, so that tools/manage.py can measure percent per dollar."""
+    tdir = test_dir or os.path.join(ROOT, ".test")
+    path = os.path.join(tdir, "usage.csv")
+    status, text, d, limits = "error", raw.strip(), None, None
     try:
         d = json.loads(raw)
+    except ValueError:
+        for line in raw.splitlines():
+            try:
+                o = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(o, dict) and o.get("type") == "result":
+                d = o
+            elif isinstance(o, dict) and o.get("type") == "rate_limit_event" and limits is None:
+                limits = (o.get("rate_limit_info") or {}).get("unifiedWindows") or {}
+    if limits and (limits.get("seven_day") or {}).get("utilization") is not None:
+        fab = (limits.get("seven_day_overage_included") or {}).get("utilization")
+        _row(os.path.join(tdir, "plan.csv"), [time.strftime("%Y-%m-%d %H:%M"), round(limits["seven_day"]["utilization"] * 100, 1),
+                                              "" if fab is None else round(fab * 100, 1), _total(path),
+                                              "auto: the start of a %s session (%s)" % (role, model)], PLAN_HEADER)
+    if isinstance(d, dict):
         text = str(d.get("result", ""))
         status = "error" if d.get("is_error") else "ok"
         u = d.get("usage", {}) or {}
-        path = os.path.join(ROOT, ".test", "usage.csv")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        new = not os.path.exists(path)
-        with open(path, "a", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            if new:
-                w.writerow(["time", "machine", "role", "model", "effort", "cost_usd", "turns", "seconds", "input", "output", "cache_read", "cache_write", "status", "label"])
-            w.writerow([time.strftime("%F %T"), machine, role, model, effort, d.get("total_cost_usd"), d.get("num_turns"),
-                        round((d.get("duration_ms") or 0) / 1000), u.get("input_tokens"), u.get("output_tokens"),
-                        u.get("cache_read_input_tokens"), u.get("cache_creation_input_tokens"), d.get("subtype"), label[:60]])
-    except ValueError:
+        _row(path, [time.strftime("%F %T"), machine, role, model, effort, d.get("total_cost_usd"), d.get("num_turns"),
+                    round((d.get("duration_ms") or 0) / 1000), u.get("input_tokens"), u.get("output_tokens"),
+                    u.get("cache_read_input_tokens"), u.get("cache_creation_input_tokens"), d.get("subtype"), label[:60]], HEADER)
+    else:
         # no JSON: a session killed by the time limit, or not signed in. It still gets its row.
-        path = os.path.join(ROOT, ".test", "usage.csv")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        new = not os.path.exists(path)
-        with open(path, "a", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            if new:
-                w.writerow(["time", "machine", "role", "model", "effort", "cost_usd", "turns", "seconds", "input", "output", "cache_read", "cache_write", "status", "label"])
-            w.writerow([time.strftime("%F %T"), machine, role, model, effort, "", "", "", "", "", "", "", "nojson", label[:60]])
+        _row(path, [time.strftime("%F %T"), machine, role, model, effort, "", "", "", "", "", "", "", "nojson", label[:60]], HEADER)
     if any(t in raw for t in ("Not logged in", "OAuth access token has expired", "Failed to authenticate", "Please run /login")):
         status = "login"
     return text, status
@@ -112,9 +142,14 @@ def main(argv):
         check("other brackets are skipped", resolve("1. [ask] y [verifier] x")[0] == "verifier")
         check("bad effort is ignored", resolve("1. [opus banana] x")[2] == "medium")
         check("every role has real tools", all(tools(r) for r in CFG["roles"]))
-        check("an expired sign-in is seen", digest("t", "builder", "opus", "medium", "", "Failed to authenticate. API Error: 401 OAuth access token has expired")[1] == "login")
-        check("login is seen", digest("t", "builder", "opus", "medium", "", "Not logged in · Please run /login")[1] == "login")
         import tempfile
+        td = tempfile.mkdtemp()   # the checks' rows go here, not into the real cost log
+        check("an expired sign-in is seen", digest("t", "builder", "opus", "medium", "", "Failed to authenticate. API Error: 401 OAuth access token has expired", td)[1] == "login")
+        check("login is seen", digest("t", "builder", "opus", "medium", "", "Not logged in · Please run /login", td)[1] == "login")
+        check("the ! of an urgent tag is taken", resolve("1. [ada!] x")[0] == "architect" and resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
+        one = json.dumps({"type": "result", "result": "hi", "total_cost_usd": 0.1})
+        check("one JSON object still reads", digest("t", "builder", "opus", "medium", "", one, td)[:2] == ("hi", "ok"))
+        check("a stream reads", digest("t", "builder", "opus", "medium", "", json.dumps({"type": "system"}) + "\n" + one, td)[:2] == ("hi", "ok"))
         d = tempfile.mkdtemp(); f = os.path.join(d, "NOW.md")
         open(f, "w").write("# x\n\n## Back to Claudia\n\n- a\n\n## Next\n\n- b\n")
         note("Back to Claudia", "- new", f)

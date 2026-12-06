@@ -1,6 +1,16 @@
 {
   "_": "Who does a queue item. An item is tagged [role], [role effort] or (for an odd case) [model effort]; tools/watch.sh and tools/watch.ps1 read this file through tools/watch_role.py. Change a model or an effort HERE, not in the queue. 'tools' names a set below; {godot} is OC_GODOT or the Mac's Godot. Each role has a name whose first letter is its department's (walaby, 2026-12-06): Ada (Architecture), Bea (Build), Vera (Verification), Dot (Dispatch), Sam (Scribe), Mo (Management, mostly a script). A tag may give the name instead of the role: [bea high]. Claudia (Chief of staff, the chat walaby talks to on the Mac) and Claude (the PC's lead) are not in this file: they are people's chats, not watcher sessions.",
   "default": "builder",
+  "budget": {
+    "_": "The plan's weekly limits, read by tools/manage.py (walaby, 2026-12-06: dispatch the team within the plan). Each limit's remaining percent, less the reserve, is spread evenly over the days left to the reset; a day's unspent share is carried to the next. guess_pct_per_usd is percent of a limit per dollar of list price, a GUESS used until rate_min_readings readings that move by rate_min_span_pct exist in .test/plan.csv; 'fable' counts only Fable's dollars against Fable's own limit. The guess: 5% at 01:32 with $1.32 logged, still 5% at 02:12 with about $11 logged, so under 0.1% a dollar; Fable's limit is taken as smaller.",
+    "reset_utc": "2026-12-13T03:59:00Z",
+    "period_days": 7,
+    "reserve_pct": 10,
+    "guess_pct_per_usd": {"all": 0.1, "fable": 0.25},
+    "rate_min_readings": 3,
+    "rate_min_span_pct": 2,
+    "always_go": ["verifier", "dispatcher"]
+  },
   "models": [
     "fable",
     "opus",

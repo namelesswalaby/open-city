@@ -23,6 +23,11 @@
 #   OC_WATCH_BUDGET=<dollars>      optional dollar ceiling (only if billed per use; unset by default)
 #   OC_CLAUDE=/path/to/claude      the claude program (else PATH, else the desktop app's copy)
 #
+# Before each queue session it asks the plan's budget (tools/manage.py gate) and holds, one idle line
+# and no try counted, while today's share is spent; mail, the verifier and walaby's [name!] items go.
+# The Mac's first slot runs the manager (tools/manage.py write) after every session and every 30
+# minutes (OC_MANAGE_MINUTES), and pushes STATUS.md when it changed. Sessions print stream-json, so
+# each one's first rate_limit_event becomes a reading of the plan in .test/plan.csv.
 # Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py), and every finished
 # queue session posts one line under "Back to Claudia", so Claudia sees each machine's work from git.
 # It updates itself: when a pull brings a new tools/watch.sh, it restarts on it between sessions.
@@ -96,16 +101,35 @@ post_note() {   # inbox, line: the watcher itself writes a report into NOW.md an
   rmwt
 }
 
+MANAGE_AT=0
+manage() {   # Mo: STATUS.md (and a [vera] line for a landed build), written and pushed by the Mac's first slot only
+  [ "$MACHINE" = mac ] && [ "$SLOT" = 1 ] && [ "$DRY" = 0 ] || return 0
+  MANAGE_AT=$(date +%s)
+  mkwt || { log "WATCH: could not make a checkout for the manager"; return 0; }
+  MO=$(cd "$WORKDIR" && python3 "$ROOTDIR/tools/manage.py" write 2>&1)
+  if printf '%s\n' "$MO" | grep -q '^MANAGE: changed'; then
+    MSG="STATUS: the manager's report"; printf '%s\n' "$MO" | grep -q 'queued a' && MSG="NOW: the manager queues a check of what landed; STATUS"
+    ( cd "$WORKDIR" && git add STATUS.md NOW.md && git commit -q -m "$MSG" \
+      && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1 \
+      || log "WATCH: the manager's report did not push"
+    printf '%s\n' "$MO" | grep 'queued a' | while IFS= read -r l; do log "WATCH: ${l#MANAGE: }"; done
+  elif ! printf '%s\n' "$MO" | grep -q '^MANAGE: same'; then
+    log "WATCH: the manager failed: $(printf '%s' "$MO" | tail -1 | cut -c1-150)"
+  fi
+  rmwt
+}
+
 run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2 not logged in
   local role="$1" model="$2" effort="$3" minutes="$4" label="$5" prompt="$6" t
   TOOLARR=(); while IFS= read -r t; do TOOLARR+=("$t"); done < <(python3 "$ROOTDIR/tools/watch_role.py" tools "$role")
   OUT=$(mktemp)
-  ( cd "${WORKDIR:-$ROOTDIR}" && perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" --model "$model" --effort "$effort" --output-format json ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
+  ( cd "${WORKDIR:-$ROOTDIR}" && perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" --model "$model" --effort "$effort" --output-format stream-json --verbose ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
     --permission-mode acceptEdits --allowedTools "${TOOLARR[@]}" >"$OUT" 2>&1 )
   RC=$?
   DG=$(python3 "$ROOTDIR/tools/watch_role.py" digest "$MACHINE" "$role" "$model" "$effort" "$label" < "$OUT")
   printf '%s\n' "$DG" >> "$LOG"
   log "WATCH: session ended with code $RC ($role, $model, $effort)"
+  MANAGE_AT=0   # the manager reports after every finished session
   rm -f "$OUT"
   case "$(printf '%s\n' "$DG" | tail -1)" in
     "STATUS: login") return 2 ;;
@@ -163,7 +187,10 @@ step() {
   if [ -f "$STATE" ] && [ "$(cat "$STATE")" = "$ID" ]; then
     idle "WATCH: idle: top item already started once and is still on the queue (look at $LOG): ${TEXT:0:90}"; return 0
   fi
-  if [ "$DRY" = 1 ]; then log "WATCH: DRY: would start $WHO on: ${TEXT:0:110}"; return 0; fi
+  # the plan's budget (tools/manage.py gate): hold while today's share is spent; walaby's ! items and the verifier go
+  GATE=$(python3 "$ROOTDIR/tools/manage.py" gate "$TEXT"); GRC=$?
+  if [ "$GRC" = 1 ]; then idle "WATCH: hold: $GATE (no try counted): ${TEXT:0:70}"; return 0; fi
+  if [ "$DRY" = 1 ]; then log "WATCH: DRY: would start $WHO on: ${TEXT:0:110} ($GATE)"; return 0; fi
 
   if [ "$SLOT" != 1 ]; then
     WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
@@ -218,6 +245,7 @@ fi
 
 while :; do
   step || exit 1
+  [ $(( $(date +%s) - MANAGE_AT )) -ge $(( ${OC_MANAGE_MINUTES:-30} * 60 )) ] && manage
   [ "$ONCE" = 1 ] && break
   sleep "$INTERVAL"
 done

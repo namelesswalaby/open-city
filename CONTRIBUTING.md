@@ -303,6 +303,17 @@ item, and that item is not the one it last started; otherwise it costs no tokens
 session does the "One dispatcher" protocol for that item and stops. `--dry-run` says what
 it would do, `--once` looks once; a `[role]` or `[role effort]` tag on a queue item picks who does it (`tools/roles.json`; no tag: builder; the team is in `CLAUDE.md`, "The team"; a tag may be a name, `[bea high]`); `python3 tools/watch_role.py selftest` ends `WATCHROLE: PASS`; every session's cost goes to `.test/usage.csv`;
 `OC_MACHINE`, `OC_WATCH_MINUTES`, `OC_WATCH_TOOLS`, `OC_CLAUDE` are the settings (top of the script). Log: `.test/watch_<machine>.log`.
+The manager, `tools/manage.py` (Mo, a script; no tokens): `python3 tools/manage.py` prints the report
+from `origin/main`, the watch logs and the cost logs (claims and what is wrong with them, what landed,
+what failed or stalled, cost today, the plan's budget, loose ends in the DEVLOG, and what needs walaby);
+`write` puts it in `STATUS.md` (the Mac's first watcher slot does this after every session and every 30
+minutes, and pushes it; nobody else writes that file) and queues a `[vera]` check of a build that has
+landed; `gate <role|queue line>` exits 1 to hold a session when today's share of the plan is spent
+(`[bea!]` items, mail and the verifier always go; the figures are `tools/roles.json`, "budget");
+`history 24` replays a day of `NOW.md`; `selftest` ends `MANAGE: PASS`, and `OC_MANAGE_BREAK=<rule>`
+shows it fails. Readings of the plan go in `.test/plan.csv`: one from every watcher session (its
+stream's `rate_limit_event`), and any Claudia reads off the app. Words that must never be pushed go in
+`.test/private_words.txt` (not committed).
 Mail: a line tagged `[ask]` / `[ask!]` in a machine's inbox section of `NOW.md` wakes that machine's watcher once (rules in `CLAUDE.md`, "One dispatcher"); delivered lines are remembered in `.test/watch_<machine>.mail`.
 
 The PC's twin is `tools/watch.ps1` (`powershell -File tools/watch.ps1`, with `-Once`, `-DryRun`, and `-Fixture <NOW.md copy>` to try a case without touching git; `OC_MACHINE` defaults to `pc`). A `[model]` or `[model effort]` tag in a queue item picks the model and effort of the session it starts, and an untagged item is Opus at medium, as in `watch.sh`. It reads only bullet lines (`- ...`) of an inbox as mail, and a session that runs over `OC_WATCH_MINUTES` is stopped by its process id; its log (`.test/watch_pc.log`) shows a `WATCH: started (pid N, ...)` line at each start, so a restart can be told from a repeated idle line.
