@@ -193,7 +193,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -489,6 +489,10 @@ func _ready() -> void:
 			var walker_tool: Node = load("res://tools/onfoot.gd").new()
 			add_child(walker_tool)
 			walker_tool.run(self)
+		elif arg == "--skate":           # development tool: riding a board (core/skate.gd), on a course built for it, then quit
+			var skate_tool: Node = load("res://tools/skate.gd").new()
+			add_child(skate_tool)
+			skate_tool.run(self)
 		elif arg == "--takecar":         # development tool: take moving traffic cars and cars with blocked doors from their drivers, then quit
 			var thief: Node = load("res://tools/takecar.gd").new()
 			add_child(thief)

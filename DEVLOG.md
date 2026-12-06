@@ -16095,6 +16095,114 @@ own grids (fifth) and the look (sixth) are left.
 Windows 15's part 8: the districts' own grids (it wants its own design) and the look. For a
 later design: a slip onto the ring from the north and north-east sides' frontage roads.
 
+## Iteration 152 (2026-12-06 11:59): skateboarding: riding, the ollie, the kerb and the bail (steps S1 to S12)
+
+*Written by Claudia, on the Mac (Mac 4, Bea, the builder).* Queue item 20, built from
+Ada's design in Iteration 147, in its order, and stopped after the bail (S10 to S12), whose
+checks pass. On and off with the host's whole say (S13), the guest (G1 to G5), the wheels,
+trucks and sound are what is left: the item goes back to the queue's top with that said.
+
+### What changed
+
+- **`core/skate.gd`, new**: the "ride" numbers' defaults, laid under a prop file's own
+  (`conf(def)`), and the pure sums: the speed along the nose (`step`: slope, roll, drag,
+  kick, brake, top), the kick (`kick_accel`: never carried past `top`, or `fast` with the
+  run key), the turn rate, the landing's verdict, what meeting something means, a bail's
+  harm. No state, no scene.
+- **`mods/base/props/skateboard.json`** (the PC's file, a small edit, said here): a `"ride"`
+  section with the design's numbers. `python tools/check_skateboard.py` still ends
+  `SKATEBOARD: PASS`.
+- **`core/prop.gd`**: a prop whose file has `"ride"` is in the group `rides`; `rider` (a
+  peer id) is shared beside `holder`; `request_ride` (the host's yes: nobody on it, nobody
+  holding it, not frozen, the asker alive, on foot, on no other board, within `reach` +
+  1.5 m, the rule on; two at once, the first heard) and `request_off` (the board set free
+  with the speed **the host has seen** that player move at; a bail's harm from that same
+  speed, times the Damage rule, none with Harm from falling off; `player_bailed`). A ridden
+  board is frozen, touches nothing, and is put under its rider's feet on every machine from
+  the rider's own node (`board_pose`); a rider who leaves sets it free where it was.
+- **`core/net_body.gd`**: a board with a rider is not glided to the host's word (one line,
+  beside the guest's own car).
+- **`core/player.gd`**: `mount(prop)`, `dismount()`, `board`, `auto_ride`, `auto_ollie`,
+  `auto_fast`, `on_board()`, `ridden_board()`, `limp` (true while bailed). The use key
+  takes the nearest of a car within 4 m and a board within its reach. `_skate_step`: the
+  push (W, the pad's right trigger; with the run key it spends stamina), the lean (A/D, the
+  stick), the brake (S), the ollie (Space), gravity and the air turn; the velocity is laid
+  along the ground. `_skate_meet`: a wall, or a kerb's leaning face met going up it, at
+  `bail.hit` (4 m/s) straight into it is a bail; slower, the board turns along it with the
+  speed it had along it, and at a kerb it is put back off the face, never up onto the
+  pavement. `_skate_land`: within `land.angle` and slower than `land.fall` it rides on with
+  the speed along the nose, otherwise a bail. `_skate_bail` / `_bail_step`: the stance
+  `"bail"`, the host told, the body sliding to a stop on the crouched shape, up after
+  `bail.down` and `bail.up`. On every machine, from the stance alone: the body stands on
+  the deck turned `body_turn` across it, the poses the board names, and a bail tips the
+  body over in 0.3 s and starts its limp limbs (`core/limp.gd`), pulled back on getting up.
+  The mouse (the right stick) looks round the rider, swinging back behind, as in a car.
+- **`core/combat.gd`**: the fall watch takes `"skate_air"` and `"bail"` as it takes `"fall"`.
+- **`core/main.gd`**: the `--skate` switch.
+- **`tools/skate.gd`, new**: `-- --host --skate`, the course high in the air (a 200 m
+  floor, a ramp of 10 in 100 and 44 m, a kerb with the real one's numbers on a body marked
+  `kerbs`, a wall, a 5 m ledge). Counts its verdicts (21); a case that did not run fails it.
+
+Two departures from the design, both small: a board freed by a bail at a wall or a kerb is
+thrown **back and up** off it (0.4 of the speed back, 1.5 m/s up), not on into what stopped
+the rider (thrown on, it lay dead against the wall: S10's "the board moving" failed); and
+the air turn is not applied on the step that lands (with it, a flat ollie at full steer came
+down 40.1 degrees round, just outside the 40 that the design meant it to be just inside).
+
+### What was verified
+
+- `-- --host --skate`: **SKATE: PASS**, 21 verdicts. The numbers: S1 6.22 m/s, 18.5 m,
+  72.3 m; S2 the real body down the ramp 6.22 m/s at 30.1 m (the sums 6.22); S3 up it from
+  7 m/s stopped after 19.2 m and rolled back 5.6 m in 3 s; S4 the flat from 7 m/s stopped
+  after 72.8 m in 23.0 s, and at rest moved 0.000 m in 5 s; S5 6.5 m/s after 2.25 s and
+  never over 6.99; with the run key 9.49 m/s and stamina falling; S6 a whole circle at full
+  lean, 1.80 rad/s, 5.55 m across (5.56 worked out); S7 popped 1.5 m before the kerb at
+  6.24 m/s: over it, 4.4 m beyond, 0.15 m up, 6.12 m/s, 0.62 m at the highest; S8 without
+  the pop at 6 m/s a bail of kind "kerb", 0.00 m up while riding; at 3 m/s stopped 0.10 m
+  short of the face, still riding; S9 down off the kerb at 6 m/s rides on at 6.06; S10 8 m/s
+  into the wall: a bail "hit" at the face, limp, the board free and moving at 1.9 m/s, harm
+  5.6 taken by the host from the 7.9 m/s it saw; on foot again 1.7 s later; S11 3 m/s into
+  it, no bail, stopped; at 20 degrees and 8 m/s running along it at 7.13; S12 off the 5 m
+  ledge a bail "fall", an ollie landed 60 degrees round a bail "landing", a flat ollie at
+  full steer no bail.
+- **The checks can fail**, each shown once: `--skate-flat` (the slope's term out of the
+  sums) fails S1 down and up, S2 and S3, and passes the flat ones; `--skate-soft` (`bail.hit`
+  at 99) fails S8 and S10. The first `--skate-flat` run hung in S1's own loop (no slope, it
+  never reached 30 m): the tool's loops are bounded now.
+- Two of the tool's own faults found and mended on the way: S5's run-key case was left with
+  no push (`_place` clears it), and S11's glancing case read the speed 1.5 s after the wall
+  rather than as it ran along it.
+- Two tightenings against the design's table: a kick no longer carries the board past its
+  top by one step (it reached 7.08 and 9.57); S5 now holds 7.02 and 9.52, stricter than the
+  design's 7.1.
+- The old checks: the load check, 352 `DUMP` lines, no `ERROR` (the new rule, `mods/base/rules/skating.json` "Skateboards", on, did
+  not add one); `SKATEBOARD: PASS`; `ONFOOT: PASS`; `FIGHT: PASS` (the design asked for it after
+  `limp`); `LIMP: PASS`; the two-copy test (`pwsh -File tools/test.ps1 -Godot godot -Port 24631`), `RESULT: PASS`, which says the change broke nothing a guest already sees, not that a guest can ride.
+
+### What was not verified
+
+- **The guest (G1 to G5)**: not built. The parts it rests on are in (the shared `rider`,
+  the board placed from the rider's node on every machine, NetBody leaving it alone, the
+  stance's limp on every machine), but no check has watched a guest ride, bail or leave.
+- **S13, on and off**: the use key's choice, getting off at 8 m/s as a bail, refusals for a
+  held or ridden board, the board removed under the rider and the rule off: written, not
+  checked. Getting on is checked only as the tool's own way onto the board.
+- No window: the poses (`skate`, `skate_push`, `skate_air`) are only names here (the
+  figure has none of them yet, so the body keeps its arms where they were), the lean of
+  board and body is not drawn, the view looking round the rider was not tried by hand.
+  The wheels, trucks and the roll and land sounds are not hooked up.
+- A rider can still fire and grab through `_primary` (the design's "no firing in this
+  round" is held only because the walking code that fires is skipped).
+- `-- --host --ui` needs a window and was not run: the version rule was read and holds by
+  hand.
+
+### Backlog
+
+Item 20 goes back to the top of the Mac's queue with what is left, in the design's order:
+S13 (on and off and the host's say, with its checks), G1 to G5 in the two-copy test (with
+G1's fault, the board left to NetBody under `Net.lag` 150 ms), the three poses and a "On a
+board" help page, then the wheels, trucks and sound, and a rider kept from firing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

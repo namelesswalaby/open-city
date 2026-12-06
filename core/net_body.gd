@@ -51,6 +51,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		if body.get("predicting") == true:       # a guest's own car: simulated here, corrected in core/vehicle.gd
 			return
+		var ridden = body.get("rider")
+		if ridden is int and ridden != 0:       # a board under someone's feet: put there by core/prop.gd on every machine
+			return
 		if Net.lag > 0.0:
 			var now := Time.get_ticks_msec()
 			_late.append([now + Net.lag * 500.0, net_pos, net_rot])

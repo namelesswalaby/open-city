@@ -36,6 +36,7 @@ const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
 const Movement := preload("res://core/movement.gd")
+const Skate := preload("res://core/skate.gd")
 const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
 
@@ -136,6 +137,29 @@ var _next_fire := 0.0
 var _knock := Vector3.ZERO      # being thrown by something (a car); fades out
 var _held_for_ground := 0       # steps spent waiting for the ground here to be built (see _physics_process)
 var _solid_in := 0              # physics frames until the body is solid again after leaving a car
+# On a board (core/skate.gd; DEVLOG Iteration 147). The board is a prop the host says we
+# ride (its `rider`); the body is moved here, on this machine, as walking is.
+var board: Node3D               # the board this machine's own player rides, or null
+var pending_board: Node3D       # a board asked for and not yet given
+var _board_asked := 0           # when it was asked for (ms)
+var auto_ride = null            # a script can ride for this player: Vector3(push, steer, brake); null = the keys
+var auto_ollie := false         # ...and pop one ollie (true for one step)
+var auto_fast := false          # ...with the run key held
+var skate_v := 0.0              # the speed along the nose (m/s; below 0 rolling tail first). Its own machine's.
+var skate_stats := {"rides": 0, "ollies": 0, "landed": 0, "met": 0}      # for the tests
+var _kick_t := 0.0              # seconds left of the kick under way
+var _kick_wait := 0.0           # seconds before the next kick may begin
+var _ollie_wait := 0.0          # seconds before the next ollie may pop
+var _skate_n := Vector3.UP      # the ground's normal under the board, as last seen
+var _skate_shown := false
+var _bail_t := 0.0              # seconds since a bail began (its own machine)
+var _bail_up := 0.0             # seconds spent getting up
+var _bail_conf: Dictionary = {} # the bail's numbers, from the board that threw us
+var _bail_tip := 0.0            # 0 to 1: how far a bailed body has tipped over (every machine, from the stance)
+var _bail_limp := false
+var limp: bool:                 # down: true while bailed (the fight code asks whether someone is on the ground)
+	get:
+		return stance == "bail"
 
 
 func setup(id: int) -> void:
@@ -222,7 +246,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Time.get_ticks_msec() < Net.look_from:
 			return
 		# screen_relative is in real screen pixels, so look speed does not change with window size.
-		if vehicle != null:           # in a car the mouse looks around; the view drifts back behind the car
+		if vehicle != null or board != null:           # in a car (or on a board) the mouse looks around; the view drifts back behind
 			car_look = wrapf(car_look - event.screen_relative.x * LOOK, -PI, PI)
 			_look_idle = 0.0
 		else:
@@ -312,11 +336,22 @@ func _physics_process(delta: float) -> void:
 			var stance_poses: Dictionary = stance_conf["climb"].get("poses", {}).duplicate()
 			stance_poses.merge(stance_conf["swim"].get("poses", {}))
 			stance_poses.merge(stance_conf["fall"].get("poses", {}))
+			if on_board():
+				var rb := ridden_board()
+				var bp: Dictionary = (rb.ride if rb else Skate.DEFAULTS)["poses"]
+				stance_poses.merge({"skate": bp.get("ride", ""), "skate_push": bp.get("push", ""), "skate_air": bp.get("air", "")})
 			# Crouching, and a hard landing, are taken by the legs, under whatever the arms are doing.
 			figure.under = str(stance_conf["crouch"].get("pose", "")) if stance == "crouch" else (str(stance_conf["fall"].get("land_pose", "")) if stance == "land" else "")
 			figure.pose = str(guard_def().get("pose", _pose)) if stance == "block" else (str(stance_poses.get(stance, _pose)) if stance != "" else _pose)
 			figure.flip = false
-		_set_height(stance == "crouch")
+		_set_height(stance == "crouch" or stance == "bail")      # (a body down after a bail is not a pillar)
+		# A bail: the limbs go limp, on every machine, from the stance alone (core/limp.gd); up again, they are pulled back.
+		if (stance == "bail") != _bail_limp and _limp and not dead:
+			_bail_limp = stance == "bail"
+			if _bail_limp:
+				_limp.start()
+			else:
+				_limp.stop(0.35)
 		if (stance == "swim" or stance == "dive") and not was_wet:
 			swims += 1
 			_splash()
@@ -396,6 +431,20 @@ func _physics_process(delta: float) -> void:
 		_duck = move_toward(_duck, down, delta * 7.0)
 		body_mesh.rotation.x = -_lie
 		body_mesh.position.y = lerpf(lerpf(0.9, float(swim_look["body_at"]), _lie / maxf(0.01, float(swim_look["tilt"]))), float(low_look["body_at"]), _duck)
+	# On a board the body stands on the deck, turned across it, on every machine, from the stance.
+	var skating := on_board() and not dead
+	if skating != _skate_shown:
+		_skate_shown = skating
+		var sb := ridden_board()
+		body_mesh.rotation.y = deg_to_rad(float((sb.ride if sb else Skate.DEFAULTS)["body_turn"])) if skating else 0.0
+		body_mesh.position.y = 0.9 + ((sb.deck_top if sb else 0.09) if skating else 0.0)
+	# Down after a bail: the body tips over as a dying one does, quicker.
+	var tip_to := 1.0 if stance == "bail" and not dead else 0.0
+	if _bail_tip != tip_to and not dead:
+		_bail_tip = move_toward(_bail_tip, tip_to, delta / 0.3)
+		var tip := _bail_tip * _bail_tip
+		body_mesh.rotation.x = -PI * 0.5 * tip
+		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
 	if not is_local:
 		return
 	# Put somewhere whose ground is not built yet (a respawn a long way off): wait for it
@@ -504,6 +553,25 @@ func _physics_process(delta: float) -> void:
 			vehicle.drive(throttle, steer, braking, pitch, hand)
 			if not vehicle.tank.is_empty():
 				_tank_gun()
+			return
+
+	# A board: the host has said yes (its `rider` is us), or taken it from under us.
+	if board == null and is_instance_valid(pending_board):
+		if pending_board.rider == peer_id:
+			_begin_ride(pending_board)
+		elif Time.get_ticks_msec() - _board_asked > 1500 + int(Net.lag * 1000.0):
+			pending_board = null                 # the host said no
+	if board != null:
+		if not is_instance_valid(board) or board.rider != peer_id or dead:
+			_end_ride("")                        # on foot where we are (the host took it, it was removed, we died)
+		else:
+			_skate_step(delta)
+			return
+	if stance == "bail":
+		if dead:
+			stance = ""
+		else:
+			_bail_step(delta)
 			return
 
 	var moves: Dictionary = Movement.conf()
@@ -1143,7 +1211,7 @@ func _pad_step(delta: float) -> void:
 		return
 	if Options.pad_invert:
 		turn.y = -turn.y
-	if vehicle != null:
+	if vehicle != null or board != null:
 		car_look = wrapf(car_look - turn.x, -PI, PI)
 		_look_idle = 0.0
 	else:
@@ -1227,6 +1295,9 @@ func _use() -> void:
 		in_car = false
 		_update_camera()
 		return
+	if board != null:
+		dismount()
+		return
 	# The nearest vehicle we can get into: at the wheel if nobody (no player) is driving it,
 	# beside a player who is, if there is a seat.
 	var best: Vehicle = null
@@ -1236,8 +1307,288 @@ func _use() -> void:
 		if d < best_d and (v.driver_id == 0 or (v.driver_id != peer_id and v.riders.has(0) and not v.wrecked)):
 			best = v
 			best_d = d
-	if best:
+	# ...or a board nearer than that, within its own reach.
+	var near_board: Node3D = null
+	for b in get_tree().get_nodes_in_group("rides"):
+		var d: float = global_position.distance_to(b.global_position)
+		if d < float(b.ride["reach"]) and d < best_d and b.rider == 0 and b.holder == 0:
+			near_board = b
+			best_d = d
+	if near_board:
+		mount(near_board)
+	elif best:
 		_get_in(best, best.driver_id != 0)
+
+
+# --- On a board (core/skate.gd; DEVLOG Iteration 147, "skateboarding: the design") ---
+
+## Is this player on a board (from the stance, so true on every machine)?
+func on_board() -> bool:
+	return stance.begins_with("skate")
+
+
+## The board this player rides, on any machine (the prop whose `rider` is this player), or null.
+func ridden_board() -> Node3D:
+	if is_instance_valid(board):
+		return board
+	for b in get_tree().get_nodes_in_group("rides"):
+		if b.rider == peer_id:
+			return b
+	return null
+
+
+## Ask the host to ride this board. False if it cannot even be asked for.
+func mount(b: Node3D) -> bool:
+	if b == null or not b.is_in_group("rides") or vehicle != null or dead or board != null or not is_on_floor() or held != null:
+		return false
+	pending_board = b
+	_board_asked = Time.get_ticks_msec()
+	b._ask("request_ride", [])
+	return true
+
+
+## Off the board: on foot at once, the speed there was fading as a shove does.
+func dismount() -> void:
+	if board == null:
+		return
+	if absf(skate_v) > float(board.ride["bail"]["step_off"]):
+		_skate_bail("stepped_off")      # too fast to step off: that is a bail too
+		velocity = -global_basis.z * skate_v if velocity.length() < 0.1 else velocity
+		return
+	_end_ride("off")
+
+
+func _begin_ride(b: Node3D) -> void:
+	board = b
+	pending_board = null
+	# The nose is whichever end of the board is nearer the way the player faces; the speed
+	# the player had along that line is kept (run at a board, press the key, roll away).
+	var face := -global_basis.z
+	var bz: Vector3 = b.global_basis.z
+	var along := Vector3(bz.x, 0.0, bz.z)
+	along = face if along.length() < 0.1 else along.normalized()
+	if along.dot(face) < 0.0:
+		along = -along
+	skate_v = maxf(0.0, Vector3(velocity.x, 0.0, velocity.z).dot(along))
+	global_position = Vector3(b.global_position.x, b.global_position.y - b.ride_half, b.global_position.z)
+	rotation.y = atan2(-along.x, -along.z)
+	velocity = along * skate_v
+	_kick_t = 0.0
+	_kick_wait = 0.0
+	_ollie_wait = 0.0
+	_knock = Vector3.ZERO
+	auto_move = false
+	if stance == "crouch" or stance == "block":
+		_set_height(false)
+	_set_lock(null)
+	stance = "skate"
+	skate_stats["rides"] += 1
+	car_look = 0.0
+	Hooks.emit("player_mounted", {"id": peer_id, "prop": b})
+
+
+## On foot again. `kind` is "off" (the use key), or "" when the board went from under us.
+func _end_ride(kind: String) -> void:
+	var b := board
+	board = null
+	if kind != "" and is_instance_valid(b):
+		b._ask("request_off", [kind])
+	_knock = Vector3(velocity.x, 0.0, velocity.z)
+	skate_v = 0.0
+	if on_board():
+		stance = ""
+	rotation.y += car_look           # the view stays where it was looking
+	car_look = 0.0
+	if pivot:
+		pivot.rotation.y = 0.0
+	Hooks.emit("player_dismounted", {"id": peer_id, "prop": b, "bail": false})
+
+
+## Where the board under this player sits: its nose the way the body faces, tilted to the
+## ground. On every machine (the board itself calls it, core/prop.gd).
+func board_pose() -> Transform3D:
+	var n := _skate_n
+	if not is_local:                 # the others have no floor of their own: one ray down from the feet
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.4, global_position + Vector3.DOWN * 1.0)
+		q.exclude = [get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		n = hit["normal"] if hit else Vector3.UP
+	var nose := -global_basis.z
+	var t := (nose - n * nose.dot(n)).normalized()
+	var x := n.cross(t).normalized()
+	var rb := ridden_board()
+	var half: float = rb.ride_half if rb else 0.07
+	return Transform3D(Basis(x, n, t), global_position + n * half)
+
+
+## One physics step on a board, this machine's own player. The sums are core/skate.gd's.
+func _skate_step(delta: float) -> void:
+	var c: Dictionary = board.ride
+	var push := 0.0
+	var steer := 0.0
+	var brake := 0.0
+	var fast := false
+	var pop := false
+	if not Net.ui_open:
+		push = Input.get_action_strength("drive_fwd")
+		brake = Input.get_action_strength("drive_back")
+		steer = Input.get_axis("steer_right", "steer_left")
+		fast = _run_held()
+		pop = Time.get_ticks_msec() >= Net.look_from and Input.is_action_just_pressed("jump")
+		if auto_move:
+			push = 1.0
+	if auto_ride is Vector3:
+		push = auto_ride.x
+		steer = auto_ride.y
+		brake = auto_ride.z
+		fast = auto_fast
+	if auto_ollie:
+		pop = true
+		auto_ollie = false
+	# The view: looked around with the mouse, swinging back behind after a moment (as in a car).
+	_look_idle += delta
+	if _look_idle > 1.2:
+		car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
+	if pivot:
+		pivot.rotation.y = car_look
+	var g := get_gravity().length()
+	_ollie_wait -= delta
+	_kick_wait -= delta
+	var grounded := is_on_floor()
+	if grounded:
+		_skate_n = get_floor_normal()
+		rotation.y += steer * Skate.turn_rate(c, skate_v) * delta
+		var nose := -global_basis.z
+		var t := (nose - _skate_n * nose.dot(_skate_n)).normalized()
+		if push > 0.5 and _kick_t <= 0.0 and _kick_wait <= 0.0:
+			_kick_t = float(c["push"]["time"])
+			_kick_wait = float(c["push"]["every"])
+		var kick := 0.0
+		if _kick_t > 0.0:
+			_kick_t -= delta
+			kick = Skate.kick_accel(c, skate_v, fast and not winded, delta)
+			_working = fast and not winded and kick > 0.0 and skate_v > float(c["push"]["top"]) - 0.5      # pushing past a run's pace spends stamina
+		skate_v = Skate.step(c, skate_v, t.y, g, delta, kick, brake > 0.5)
+		velocity = t * skate_v
+		if pop and _ollie_wait <= 0.0:
+			velocity.y = float(c["ollie"]["speed"])
+			_ollie_wait = float(c["ollie"]["again"])
+			skate_stats["ollies"] += 1
+		stance = "skate_push" if _kick_t > 0.0 else "skate"
+	else:
+		velocity += get_gravity() * delta
+		stance = "skate_air"
+	var before := velocity
+	var was_at := global_position
+	move_and_slide()
+	if not grounded and not is_on_floor():
+		rotation.y += steer * float(c["turn"]["air"]) * delta      # (turned in the air: not on the step that comes down)
+	if _skate_meet(c, before, was_at):
+		return
+	if not grounded and is_on_floor():
+		_skate_land(c, before)
+
+
+## After a step: what the board ran into. A wall (steeper than the body's 50 degrees), or a
+## kerb's leaning face met going up it (a 27 mm wheel does not roll up what a walking body's
+## round foot does: it is met as an upright face). Straight into it at bail.hit or more: a
+## bail. Slower: turned to run along it with the speed it had along it; met square on, stopped.
+## True if it was a bail.
+func _skate_meet(c: Dictionary, before: Vector3, was_at: Vector3) -> bool:
+	var flat := Vector3(before.x, 0.0, before.z)
+	for i in get_slide_collision_count():
+		var k := get_slide_collision(i)
+		var nrm := k.get_normal()
+		var hit: Object = k.get_collider()
+		var lean := Vector3(nrm.x, 0.0, nrm.z)
+		var kerb: bool = hit is Node and (hit as Node).has_meta("kerbs") and lean.length() > Skate.KERB_LEAN and nrm.y >= cos(floor_max_angle)
+		var wall: bool = nrm.y < cos(floor_max_angle) and lean.length() > 0.01
+		if not (kerb or wall):
+			continue
+		var face := lean.normalized()
+		var into := -flat.dot(face)
+		if into <= 0.05:
+			continue                     # (rolling down off a kerb, or brushing past)
+		skate_stats["met"] += 1
+		if Skate.meets(c, into) == "bail":
+			_skate_bail("kerb" if kerb else "hit")
+			return true
+		var along := flat + face * into
+		if kerb:                         # never up onto the pavement: back where it was, off the face
+			global_position = was_at + face * 0.01
+		if along.length() < 0.3:
+			skate_v = 0.0
+			velocity = Vector3.ZERO
+		else:
+			var dir := along.normalized() * (1.0 if skate_v >= 0.0 else -1.0)
+			rotation.y = atan2(-dir.x, -dir.z)
+			skate_v = along.length() * signf(skate_v if skate_v != 0.0 else 1.0)
+			velocity = Vector3(along.x, velocity.y, along.z)
+		flat = Vector3(velocity.x, 0.0, velocity.z)
+	return false
+
+
+## Thrown off the board. The rider's own machine finds it (it owns the body), goes limp from
+## the stance on every machine, and tells the host, which sets the board free and takes the
+## harm from the speed it has seen. `kind` is for the event and the tests; nothing is decided by it.
+func _skate_bail(kind: String) -> void:
+	var b := board
+	board = null
+	_bail_conf = b.ride["bail"] if is_instance_valid(b) else {}
+	skate_stats["bails"] = int(skate_stats.get("bails", 0)) + 1
+	skate_stats["last_bail"] = kind
+	if is_instance_valid(b):
+		b._ask("request_off", [kind])
+	_bail_t = 0.0
+	_bail_up = 0.0
+	skate_v = 0.0
+	stance = "bail"
+	rotation.y += car_look
+	car_look = 0.0
+	if pivot:
+		pivot.rotation.y = 0.0
+	Hooks.emit("player_dismounted", {"id": peer_id, "prop": b, "bail": true, "kind": kind})
+
+
+## Down after a bail: the body slides, falls, stops against what it meets; the keys only look
+## around. After bail.down seconds and once it has all but stopped, it gets up.
+func _bail_step(delta: float) -> void:
+	var b: Dictionary = _bail_conf if not _bail_conf.is_empty() else Skate.DEFAULTS["bail"]
+	_bail_t += delta
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if is_on_floor():
+		flat = flat.move_toward(Vector3.ZERO, float(b["slide"]) * delta)
+		velocity.x = flat.x
+		velocity.z = flat.z
+	else:
+		velocity += get_gravity() * delta
+	move_and_slide()
+	if _bail_t >= float(b["down"]) and flat.length() < 0.5 and is_on_floor():
+		_bail_up += delta
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if _bail_up >= float(b["up"]):
+			stance = ""
+			if not _room_at(global_position):
+				stance = "crouch"
+
+
+## The wheels have come down. Within the landing angle and slow enough: it rides on, with the
+## part of the speed that lies along the nose.
+func _skate_land(c: Dictionary, before: Vector3) -> void:
+	var flat := Vector2(before.x, before.z)
+	var nose := -global_basis.z
+	var nf := Vector2(nose.x, nose.z).normalized()
+	var angle := 0.0
+	if flat.length() > 0.3:
+		angle = rad_to_deg(flat.normalized().angle_to(nf))
+		angle = minf(absf(angle), 180.0 - absf(angle))      # (tail first is a landing too)
+	if Skate.lands(c, angle, -before.y):
+		skate_v = flat.dot(nf)
+		skate_stats["landed"] += 1
+		stance = "skate"
+	else:
+		_skate_bail("fall" if -before.y > float(c["land"]["fall"]) else "landing")
 
 
 ## B: a passenger seat in the nearest vehicle that has one free, whoever is driving.

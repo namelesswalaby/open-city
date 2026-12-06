@@ -22,6 +22,21 @@
     "painted": { "paint": "#b3261e", "graphic": "#f2c230", "grip": "#1d1d1f", "wheel": "#f2c230", "bushing": "#1d1d1f" },
     "night": { "paint": "#1f2a44", "graphic": "#5fd3e6", "grip": "#121214", "wheel": "#5fd3e6", "bushing": "#e8e8e8" }
   },
+  "ride": {
+    "about": "Riding it (core/skate.gd, which says what each number is). Every key is optional: a mod's board says only what differs.",
+    "reach": 2.0,
+    "push": { "kick": 1.5, "time": 0.3, "every": 0.5, "top": 7.0, "fast": 9.5 },
+    "roll": 0.25,
+    "drag": 0.004,
+    "brake": 5.0,
+    "top": 22.0,
+    "turn": { "rate": 2.4, "grip": 9.0, "air": 1.0, "lean": 22 },
+    "ollie": { "speed": 3.4, "again": 0.25, "pop": 25 },
+    "land": { "angle": 40, "fall": 9.0 },
+    "bail": { "hit": 4.0, "shove": 3.0, "step_off": 6.0, "water": 0.3, "slide": 6.0, "down": 1.2, "up": 0.6, "safe": 6.0, "harm": 3.0, "board_keeps": 0.7, "board_spin": 6.0 },
+    "body_turn": 70,
+    "poses": { "ride": "skate", "push": "skate_push", "air": "skate_air" }
+  },
   "sounds": {
     "roll": "sounds/skateboard_roll.ogg",
     "roll_speed": 4.0,

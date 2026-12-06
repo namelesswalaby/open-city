@@ -1,0 +1,420 @@
+extends Node
+## Development tool: riding a board (core/skate.gd; DEVLOG Iteration 147, "skateboarding: the design").
+##     -- --host --skate              (needs no window)
+##     -- --host --skate --skate-flat (the slope's term taken out of the sums: S1 to S3 must FAIL)
+## The course is a floor high in the air with a ramp of 10 in 100 on it, so nothing in the
+## city gets in the way. The host's own player gets on a skateboard and rides it by
+## `auto_ride`. Prints one SKATE line per check, a count of the verdicts (a check that did
+## not run fails the tool), and ends with SKATE: PASS or FAIL.
+## Built so far: S1 (the sums), S2 to S6 (riding on the host), S7 to S9 (the ollie and the
+## kerb), S10 to S12 (the bail). On and off (S13) and the guest (G1 to G5) are the design's
+## later steps.
+
+const Skate := preload("res://core/skate.gd")
+
+const FLOOR := 120.0           # how high the course floor is
+const AT := Vector3(300.0, 0.0, -300.0)
+const SLOPE := 0.1             # the ramp: 10 in 100
+const RAMP := 44.0             # ...and this long, along its face
+const RAMP_X := 20.0
+const KERB_X := 40.0
+const WALL_X := 80.0
+const EXPECTED := 21         # verdicts this run should give
+
+var main: Node
+var me: Node3D
+var board: Node3D
+var failed := 0
+var verdicts := 0
+
+
+func run(m: Node) -> void:
+	main = m
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	Skate.no_slope = OS.get_cmdline_user_args().has("--skate-flat")
+	var c: Dictionary = Skate.conf(Mods.defs.get("base:skateboard", {}))
+	_say(not c.is_empty(), "the skateboard's file has a \"ride\" section (%d keys after the defaults)" % c.size())
+	if c.is_empty():
+		return _end()
+
+	# S1: the sums alone, stepped at 60 a second.
+	var g := 9.8
+	var ty := SLOPE / sqrt(1.0 + SLOPE * SLOPE)
+	var v := 0.0
+	var s := 0.0
+	var steps := 0
+	while s < 30.0 and steps < 6000:           # (a hundred seconds: with the slope's term gone it never gets there)
+		v = Skate.step(c, v, -ty, g, 1.0 / 60.0, 0.0, false)
+		s += v / 60.0
+		steps += 1
+	_say(absf(v - 6.22) <= 6.22 * 0.02, "S1 the sums: down 10 in 100 from rest, at 30 m: %.2f m/s (6.22, within 2 in 100)" % v)
+	var down_30 := v
+	v = 7.0
+	s = 0.0
+	steps = 0
+	while v > 0.0 and steps < 6000:
+		v = Skate.step(c, v, ty, g, 1.0 / 60.0, 0.0, false)
+		s += maxf(v, 0.0) / 60.0
+		steps += 1
+	_say(absf(s - 18.5) <= 18.5 * 0.02, "S1 the sums: up 10 in 100 from 7 m/s, stops after %.1f m (18.5)" % s)
+	v = 7.0
+	s = 0.0
+	steps = 0
+	while v > 0.0 and steps < 6000:
+		v = Skate.step(c, v, 0.0, g, 1.0 / 60.0, 0.0, false)
+		s += v / 60.0
+		steps += 1
+	_say(absf(s - 72.0) <= 72.0 * 0.02, "S1 the sums: the flat from 7 m/s, stops after %.1f m (72)" % s)
+
+	# The course.
+	_box(Vector3(0, -0.5, 0), Vector3(200, 1, 200), Basis.IDENTITY)
+	var a := atan(SLOPE)
+	var up := Vector3(0, sin(a), -cos(a))          # up the ramp's face (it rises to the north, -Z)
+	var n := Vector3(0, cos(a), sin(a))
+	_box(Vector3(RAMP_X, 0, 0) + up * RAMP * 0.5 - n * 0.5, Vector3(4, 1, RAMP), Basis(Vector3.RIGHT, a))
+	board = main.spawn_entity({"id": "base:skateboard", "xform": Transform3D(Basis.IDENTITY, AT + Vector3(-20, FLOOR + 0.1, 95))})
+	if OS.get_cmdline_user_args().has("--skate-soft"):
+		board.ride["bail"]["hit"] = 99.0         # (to show S10 can fail: nothing is hard enough to bail)
+	me.global_position = AT + Vector3(-20, FLOOR + 0.05, 96.0)
+	await _wait(0.6)
+	var asked: bool = me.mount(board)
+	await _until(func(): return me.board != null, 1.0)
+	if me.board == null:
+		_say(false, "getting on: asked %s, riding %s (the host's board_stats %s)" % [asked, me.board != null, board.board_stats])
+		return _end()
+
+	# S2: a rider keeps up with a slope: the real body down the ramp from rest.
+	await _place(RAMP_X, 42.0, PI, 0.0)
+	var from: Vector3 = me.global_position
+	var went := 0.0
+	var last := from
+	var speed := 0.0
+	var t := 0.0
+	while went < 30.0 and t < 15.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		var now: Vector3 = me.global_position
+		went += now.distance_to(last)
+		speed = now.distance_to(last) * 60.0
+		last = now
+	_say(absf(speed - 6.22) <= 6.22 * 0.08, "S2 a rider keeps up with a slope: down the ramp from rest, at %.1f m the body moves at %.2f m/s (the sums %.2f; 6.22, within 8 in 100), after %.1f s, stance '%s'" % [went, speed, down_30, t, me.stance])
+
+	# S3: ...and up it at 7 m/s, no push: stops in the sums' distance, then rolls back.
+	await _place(RAMP_X, 0.5, 0.0, 7.0)
+	var start_s := _ramp_s()
+	var top := start_s
+	t = 0.0
+	while t < 8.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		top = maxf(top, _ramp_s())
+		if _ramp_s() < top - 0.3:
+			break
+	var at_top := top
+	await _wait(3.0)
+	_say(top - start_s >= 16.5 and top - start_s <= 20.5 and _ramp_s() < at_top - 1.0,
+		"S3 up the ramp at 7 m/s, no push: stopped after %.1f m (16.5 to 20.5), 3 s later %.1f m lower down" % [top - start_s, at_top - _ramp_s()])
+
+	# S4: the flat: from 7 m/s it stops in 65 to 80 m; at rest it stays put.
+	await _place(-40.0, -90.0, 0.0, 7.0)
+	from = me.global_position
+	t = 0.0
+	while t < 40.0 and (me.skate_v > 0.0 or t < 0.5):
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	var rolled: float = from.distance_to(me.global_position)
+	_say(rolled >= 65.0 and rolled <= 80.0, "S4 the flat from 7 m/s: stopped after %.1f m (65 to 80) in %.1f s" % [rolled, t])
+	from = me.global_position
+	await _wait(5.0)
+	_say(from.distance_to(me.global_position) <= 0.01 and me.board != null, "S4 at rest on the flat it stays: moved %.3f m in 5 s (1 cm at most), still riding %s" % [from.distance_to(me.global_position), me.board != null])
+
+	# S5: pushing from rest; with the run key.
+	await _place(-60.0, -90.0, 0.0, 0.0)
+	me.auto_ride = Vector3(1, 0, 0)
+	var fastest := 0.0
+	var reached := -1.0
+	var pushing := false
+	t = 0.0
+	while t < 5.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		fastest = maxf(fastest, me.skate_v)
+		pushing = pushing or me.stance == "skate_push"
+		if reached < 0.0 and me.skate_v >= 6.5:
+			reached = t
+	_say(reached >= 0.0 and reached <= 3.5 and fastest <= 7.02 and pushing, "S5 pushing from rest: 6.5 m/s after %.2f s (3.5 at most), never over %.2f (7.0), stance skate_push seen %s" % [reached, fastest, pushing])
+	await _place(-80.0, -90.0, 0.0, 0.0)
+	me.auto_ride = Vector3(1, 0, 0)
+	me.auto_fast = true
+	var stamina_was: float = me.stamina
+	fastest = 0.0
+	t = 0.0
+	while t < 8.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		fastest = maxf(fastest, me.skate_v)
+	_say(fastest > 9.0 and fastest <= 9.52 and me.stamina < stamina_was, "S5 with the run key: up to %.2f m/s (over 9, no more than 9.5), stamina %.2f to %.2f" % [fastest, stamina_was, me.stamina])
+	me.auto_fast = false
+
+	# S6: full lean at 5 m/s, a whole circle: 1.8 radians a second.
+	await _place(60.0, 0.0, 0.0, 5.0)
+	me.auto_ride = Vector3(0, 1, 0)
+	var yaw0: float = me.rotation.y
+	var turned := 0.0
+	var prev: float = yaw0
+	from = me.global_position
+	var widest := 0.0
+	t = 0.0
+	while turned < TAU and t < 8.0:
+		me.skate_v = 5.0                         # (held: the turn at 5 m/s, not at what coasting leaves)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		turned += absf(wrapf(me.rotation.y - prev, -PI, PI))
+		prev = me.rotation.y
+		widest = maxf(widest, from.distance_to(me.global_position))
+	me.auto_ride = Vector3.ZERO
+	var rate := turned / t
+	var want := Skate.turn_rate(c, 5.0)
+	_say(absf(rate - 1.8) <= 0.18 and absf(widest * 0.5 - 5.0 / want) <= 0.3,
+		"S6 full lean at 5 m/s: a whole circle in %.2f s, %.2f rad/s (1.8, within 10 in 100); the circle %.2f m across (%.2f)" % [t, rate, widest, 2.0 * 5.0 / want])
+	me.auto_ride = Vector3.ZERO
+	await _ollie_and_kerb()
+	await _bails(c)
+	me.auto_ride = null
+	_end()
+
+
+## S7 to S9: an ollie clears a kerb, and without it the kerb is not cleared; down off a kerb rides on.
+func _ollie_and_kerb() -> void:
+	# A kerb with the real one's numbers (0.15 m up over 0.3 m), on a body marked "kerbs" as
+	# core/ways.gd's are: its face at z = 0, rising to the north, the pavement beyond it.
+	var kerb := StaticBody3D.new()
+	kerb.set_meta("kerbs", true)
+	var shape := CollisionShape3D.new()
+	var prism := ConvexPolygonShape3D.new()
+	var pts := PackedVector3Array()
+	for x in [-2.0, 2.0]:
+		pts.append_array([Vector3(x, 0, 0), Vector3(x, 0, -20), Vector3(x, Skate.KERB_HIGH, -0.3), Vector3(x, Skate.KERB_HIGH, -20)])
+	prism.points = pts
+	shape.shape = prism
+	kerb.add_child(shape)
+	main.add_child(kerb)
+	kerb.global_position = AT + Vector3(KERB_X, FLOOR, 0)
+
+	# S7: 6 m/s at the kerb, popped 1.5 m before it.
+	await _place(KERB_X, -4.0, 0.0, 6.4)
+	var popped := false
+	var high := 0.0
+	var t := 0.0
+	while t < 3.0 and _z() > -3.0:
+		if not popped and _z() <= 1.5:
+			me.auto_ollie = true
+			popped = true
+			_note("S7 at the pop: %.2f m/s" % me.skate_v)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		high = maxf(high, me.global_position.y - FLOOR)
+	await _wait(0.2)
+	var up: float = me.global_position.y - FLOOR
+	_say(_z() <= -3.0 and absf(up - Skate.KERB_HIGH) < 0.04 and me.stance == "skate" and me.skate_v >= 5.6 and me.board != null,
+		"S7 an ollie clears a kerb: %.1f m beyond it, %.2f m up (0.15), stance '%s', %.2f m/s (5.6 or more), %.2f m at the highest, bails %d" % [-_z(), up, me.stance, me.skate_v, high, me.skate_stats.get("bails", 0)])
+
+	# S8: the same without the ollie: at 6 m/s a bail, never riding on the pavement; at 3, stopped.
+	var bails: int = me.skate_stats.get("bails", 0)
+	await _place(KERB_X, -4.0, 0.0, 6.4)
+	var riding_high := 0.0
+	t = 0.0
+	while t < 2.0 and me.on_board():
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if me.on_board():
+			riding_high = maxf(riding_high, me.global_position.y - FLOOR)
+	_say(me.skate_stats.get("bails", 0) == bails + 1 and me.skate_stats.get("last_bail", "") == "kerb" and riding_high < 0.08,
+		"S8 no ollie at 6 m/s: a bail of kind '%s' (kerb), %.2f m up at the most while riding (under 0.08)" % [me.skate_stats.get("last_bail", ""), riding_high])
+	await _remount()
+	await _place(KERB_X, -1.5, 0.0, 3.0)
+	await _wait(1.5)
+	_say(me.board != null and me.on_board() and absf(me.skate_v) < 0.3 and _z() > -0.05 and me.global_position.y - FLOOR < 0.08 and me.skate_stats.get("bails", 0) == bails + 1,
+		"S8 no ollie at 3 m/s: no bail, stopped at the kerb (%.2f m/s, %.2f m before its face, %.2f m up), still riding %s" % [me.skate_v, _z(), me.global_position.y - FLOOR, me.on_board()])
+
+	# S9: down off the kerb at 6 m/s: rides on, speed kept.
+	await _place(KERB_X, 1.5, PI, 6.0, Skate.KERB_HIGH)
+	t = 0.0
+	while t < 2.0 and _z() < 1.5:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	_say(me.board != null and me.skate_stats.get("bails", 0) == bails + 1 and me.skate_v >= 6.0 * 0.95,
+		"S9 down off the kerb at 6 m/s: rides on (bails %d), %.2f m/s 3 m on (5.7 or more)" % [int(me.skate_stats.get("bails", 0)) - bails - 1, me.skate_v])
+
+
+## S10 to S12: a crash bails; slow or glancing it does not; landings.
+func _bails(c: Dictionary) -> void:
+	_box(Vector3(WALL_X, 1.5, -10.5), Vector3(40, 3, 1), Basis.IDENTITY)       # a wall: its face at z = -10
+	_box(Vector3(-80, 2.5, -50), Vector3(10, 5, 20), Basis.IDENTITY)           # a ledge 5 m high: its edge at z = -40
+
+	# S10: 8 m/s square into the wall.
+	var health_was: float = float(main.combat.health.get(1, 0.0))
+	var bails: int = me.skate_stats.get("bails", 0)
+	await _place(WALL_X, 7.2, 0.0, 8.0)
+	var t := 0.0
+	while t < 2.0 and me.stance != "bail":
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	var at_face: float = -10.0 - _z() + 0.35
+	await get_tree().physics_frame
+	var limp_now: bool = me.limp and me._bail_limp
+	var board_free: bool = board.rider == 0
+	await _wait(0.1)
+	var board_moving: float = board.linear_velocity.length()
+	var harm: float = health_was - float(main.combat.health.get(1, 0.0))
+	var host_harm: float = float(board.board_stats.get("bail_harm", -1.0))
+	t = 0.0
+	while t < 4.0 and me.stance == "bail":
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	_say(me.skate_stats.get("bails", 0) == bails + 1 and me.skate_stats.get("last_bail", "") == "hit" and absf(at_face) < 0.3 and limp_now and board_free
+			and board_moving > 1.0 and absf(harm - 6.0) <= 1.5 and absf(harm - host_harm) < 0.01 and me.stance == "" and t < 4.0,
+		"S10 a crash bails: 8 m/s into the wall: a bail '%s' %.2f m from its face, limp %s, the board free %s and moving at %.1f m/s, harm %.1f (6, give or take 1.5; the host took %.1f from %.1f m/s seen), on foot again after %.1f s more" % [
+			me.skate_stats.get("last_bail", ""), at_face, limp_now, board_free, board_moving, harm, host_harm, float(board.board_stats.get("bail_speed", -1.0)), t])
+
+	# S11: 3 m/s square into it: stopped. 8 m/s at 20 degrees to it: running along it.
+	await _remount()
+	bails = me.skate_stats.get("bails", 0)
+	await _place(WALL_X, 8.5, 0.0, 3.0)
+	await _wait(1.0)
+	_say(me.skate_stats.get("bails", 0) == bails and me.on_board() and absf(me.skate_v) < 0.3,
+		"S11 3 m/s square into the wall: no bail (%d), stopped (%.2f m/s), still riding %s" % [int(me.skate_stats.get("bails", 0)) - bails, me.skate_v, me.on_board()])
+	var a := deg_to_rad(20.0)
+	await _place(WALL_X - 15.0, 8.0, atan2(-cos(a), sin(a)), 8.0)      # the nose (cos 20, 0, -sin 20): mostly east, a little into the wall
+	var met: int = me.skate_stats["met"]
+	t = 0.0
+	while t < 1.5 and me.skate_stats["met"] == met:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	await _wait(0.2)
+	var along: float = me.velocity.x
+	_say(me.skate_stats.get("bails", 0) == bails and me.on_board() and me.skate_v >= 7.0 and along >= 7.0,
+		"S11 8 m/s at 20 degrees to the wall: no bail (%d), running along it at %.2f m/s (%.2f along; 7 or more)" % [int(me.skate_stats.get("bails", 0)) - bails, me.skate_v, along])
+
+	# S12: landings. Off the 5 m ledge; an ollie landed 60 degrees round; a flat ollie at full steer.
+	await _place(-80.0, 50.0, PI, 6.0, 5.0)
+	t = 0.0
+	while t < 3.0 and me.on_board():
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	var kind: String = me.skate_stats.get("last_bail", "")
+	_say(me.skate_stats.get("bails", 0) == bails + 1 and (kind == "fall" or kind == "landing"), "S12 off the 5 m ledge at 6 m/s: a bail of kind '%s'" % kind)
+	await _until(func(): return me.stance == "", 4.0)
+	await _remount()
+	bails = me.skate_stats.get("bails", 0)
+	await _place(-20.0, -60.0, 0.0, 5.0)
+	me.auto_ollie = true
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	me.rotation.y += deg_to_rad(60.0)
+	await _until(func(): return not me.on_board() or me.stance == "skate", 2.0)
+	_say(me.skate_stats.get("bails", 0) == bails + 1 and me.skate_stats.get("last_bail", "") == "landing", "S12 an ollie landed 60 degrees round: a bail of kind '%s'" % me.skate_stats.get("last_bail", ""))
+	await _until(func(): return me.stance == "", 4.0)
+	await _remount()
+	bails = me.skate_stats.get("bails", 0)
+	await _place(-20.0, -60.0, 0.0, 5.0)
+	var yaw0: float = me.rotation.y
+	me.auto_ride = Vector3(0, 1, 0)
+	me.auto_ollie = true
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await _until(func(): return me.is_on_floor(), 2.0)
+	me.auto_ride = Vector3.ZERO
+	var turned := rad_to_deg(absf(wrapf(me.rotation.y - yaw0, -PI, PI)))
+	await _wait(0.3)
+	_say(me.skate_stats.get("bails", 0) == bails and me.on_board(), "S12 a flat ollie at full steer: turned %.1f degrees from just before the pop (the pop's own step turns on the ground; 40 in the air is a bail), no bail (%d), riding %s" % [turned, int(me.skate_stats.get("bails", 0)) - bails, me.on_board()])
+
+
+## Get back on the board after a bail: it is brought to the rider's feet.
+func _remount() -> void:
+	await _until(func(): return me.stance == "" or me.stance == "crouch", 4.0)
+	board.linear_velocity = Vector3.ZERO
+	board.angular_velocity = Vector3.ZERO
+	board.global_transform = Transform3D(Basis.IDENTITY, me.global_position + Vector3(0, 0.1, -0.5))
+	await get_tree().physics_frame
+	me.mount(board)
+	await _until(func(): return me.board != null, 1.0)
+	if me.board == null:
+		_note("could not get back on: %s, stance '%s'" % [board.board_stats, me.stance])
+
+
+func _note(what: String) -> void:
+	print("SKATE note: ", what)
+
+
+## How far south (+) of the course's middle the rider is.
+func _z() -> float:
+	return me.global_position.z - AT.z
+
+
+## Put the rider on the course: `x` across, `along` metres up the ramp's face (on the ramp's
+## lane) or `along` metres south of the middle (elsewhere: a negative number is north),
+## facing `yaw`, at `v` m/s along the nose.
+func _place(x: float, along: float, yaw: float, v: float, lift: float = 0.0) -> void:
+	me.auto_ride = Vector3.ZERO
+	me.auto_ollie = false
+	var at := AT + Vector3(x, FLOOR + lift + 0.03, -along)
+	if is_equal_approx(x, RAMP_X):
+		var a := atan(SLOPE)
+		at = AT + Vector3(x, FLOOR + along * sin(a) + 0.03, -along * cos(a))
+	me.global_position = at
+	me.rotation.y = yaw
+	me.skate_v = v
+	me.velocity = -me.global_basis.z * v
+	await get_tree().physics_frame
+
+
+## How far up the ramp's face the rider is (metres).
+func _ramp_s() -> float:
+	return (AT.z - me.global_position.z) / cos(atan(SLOPE))
+
+
+func _box(center: Vector3, size: Vector3, basis: Basis) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mesh.mesh = bm
+	body.add_child(mesh)
+	main.add_child(body)
+	body.global_transform = Transform3D(basis, AT + Vector3(center.x, FLOOR + center.y, center.z))
+
+
+func _until(done: Callable, most: float) -> void:
+	var t := 0.0
+	while t < most and not done.call():
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _say(ok: bool, what: String) -> void:
+	verdicts += 1
+	if not ok:
+		failed += 1
+	print("SKATE ", "ok" if ok else "FAIL", ": ", what)
+
+
+func _end() -> void:
+	if verdicts != EXPECTED:
+		failed += 1
+		print("SKATE FAIL: %d verdicts, %d expected (a check did not run)" % [verdicts, EXPECTED])
+	print("SKATE: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
+	get_tree().quit()

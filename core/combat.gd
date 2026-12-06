@@ -477,7 +477,7 @@ func _watch_falls(delta: float) -> void:
 		var seen: float = (float(ys[0]) - y) / over
 		var g: float = p.get_gravity().length()
 		st["v"] = clampf(seen, 0.0, float(st["v"]) + g * delta * 1.5 + 0.3)
-		if (p.stance == "fall" or seen > across * 1.3 + 3.0) and float(st["v"]) > float(st["peak"]):
+		if (p.stance == "fall" or p.stance == "skate_air" or p.stance == "bail" or seen > across * 1.3 + 3.0) and float(st["v"]) > float(st["peak"]):
 			st["peak"] = st["v"]
 		if seen >= 1.0:
 			continue

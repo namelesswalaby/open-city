@@ -1,0 +1,6 @@
+{
+  "name": "Skateboards",
+  "type": "bool",
+  "default": 1,
+  "help": "Boards can be ridden (the use key beside one). Off, a board is only a prop."
+}

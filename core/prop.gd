@@ -13,6 +13,7 @@ extends RigidBody3D
 
 const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
+const Skate := preload("res://core/skate.gd")
 
 var def_id := ""
 var holder := 0                    # peer id of whoever is carrying this, 0 = nobody (the host decides; shared with everyone)
@@ -34,6 +35,12 @@ var _break_area: Area3D
 var last_holder := 0             # who carried this most recently
 var last_held_at := -100.0
 var health := 0.0                  # > 0 means enough damage destroys it ("health" in its data file)
+var ride: Dictionary = {}          # a board: its "ride" numbers (core/skate.gd), {} for any other prop
+var rider := 0                     # peer id of whoever is riding this board, 0 = nobody (the host decides; shared with everyone)
+var deck_top := 0.09               # a board: how far its deck stands above the ground (its file's deck.top)
+var ride_half := 0.07              # a board: how far its middle is above the ground it stands on
+var _ridden_shown := false
+var board_stats := {"asked": 0, "refused": 0, "freed": 0}     # for the tests
 
 
 func setup(def: Dictionary, data: Dictionary) -> void:
@@ -118,6 +125,13 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	health = float(def.get("health", 0.0))
 	if def.get("grabbable", true):
 		add_to_group("grabbable")
+	ride = Skate.conf(def)
+	if not ride.is_empty():
+		add_to_group("rides")
+		deck_top = float(def.get("deck", {}).get("top", deck_top))
+		for c in get_children():
+			if c is CollisionShape3D and c.shape is BoxShape3D:
+				ride_half = c.shape.size.y * 0.5
 
 	if def.has("breakable"):
 		break_speed = float(def["breakable"])
@@ -144,6 +158,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not ride.is_empty():
+		_board_step()
 	# Breakable things shatter when anything nearby is moving fast enough, checked
 	# every frame so an object that was already resting beside them still counts.
 	if _break_area != null and multiplayer.is_server() and _break_area.has_overlapping_bodies():
@@ -307,6 +323,131 @@ func drop() -> void:
 	linear_velocity = linear_velocity.limit_length(12.0)
 
 
+# --- A board (a prop with "ride"). Players ask; the host decides who is on it. ---
+
+## Whose player node rides this, or null.
+func rider_node() -> Node3D:
+	if rider == 0:
+		return null
+	var main := get_tree().current_scene
+	var players: Node = main.get("players") if main else null
+	return players.get_node_or_null(str(rider)) as Node3D if players else null
+
+
+## Every machine, every physics step: a ridden board is not moved by the network at all. It
+## is frozen, touches nothing, and is put under its rider's feet from the rider's own node
+## here (Iteration 147, part 2: left to glide to the host's word, it would trail a guest's
+## feet by the network's delay; core/net_body.gd leaves a ridden board alone).
+func _board_step() -> void:
+	var ridden := rider != 0
+	if ridden != _ridden_shown:
+		_ridden_shown = ridden
+		if ridden:
+			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+			freeze = true
+			collision_layer = 0
+			collision_mask = 0
+		else:
+			collision_layer = 1
+			collision_mask = 1
+			if multiplayer.is_server():
+				freeze = false
+				sleeping = false
+	if ridden:
+		var who := rider_node()
+		if who != null and who.has_method("board_pose"):
+			global_transform = who.board_pose()
+		elif who == null and multiplayer.is_server():
+			_free_board(Vector3.ZERO, "gone")       # the rider has left the game: set free where it was
+
+
+## A player asks to ride this. The host says yes when nobody rides or holds it, it is not
+## frozen in place, the asker is alive, on foot, on no other board and within reach (and a
+## little more: a guest's body is a little late here), and the rule is on. Two asking at
+## once: the first heard.
+@rpc("any_peer", "call_local", "reliable")
+func request_ride() -> void:
+	if not multiplayer.is_server():
+		return
+	board_stats["asked"] += 1
+	var who_id := Net.sender()
+	var main := get_tree().current_scene
+	var p: Node3D = main.players.get_node_or_null(str(who_id)) as Node3D if main and main.get("players") else null
+	var combat = main.get("combat") if main else null
+	var ok: bool = not ride.is_empty() and rider == 0 and holder == 0 and bool(Rules.get_value("base:skating", true)) and p != null
+	ok = ok and not p.in_car and not (combat != null and combat.is_dead(who_id)) and not freeze
+	ok = ok and p.global_position.distance_to(global_position) <= float(ride["reach"]) + 1.5 and not _ridden_by(who_id)
+	if not ok:
+		board_stats["refused"] += 1
+		return
+	rider = who_id
+	_board_step()
+	Hooks.emit("board_taken", {"entity": self, "by": who_id})
+
+
+## Is this player already on some board?
+func _ridden_by(id: int) -> bool:
+	for b in get_tree().get_nodes_in_group("rides"):
+		if b != self and b.rider == id:
+			return true
+	return false
+
+
+## The rider is off (`kind`: "off", or a bail's kind). The host sets the board free where the
+## rider's feet were, with the speed the host itself has seen that player move at.
+@rpc("any_peer", "call_local", "reliable")
+func request_off(kind: String) -> void:
+	if not multiplayer.is_server() or Net.sender() != rider:
+		return
+	var who := rider_node()
+	var seen := Vector3.ZERO
+	var id := rider
+	var speed := 0.0
+	var combat = get_tree().current_scene.get("combat")
+	if who != null:
+		speed = combat.speed_seen(rider) if combat != null else 0.0
+		seen = -who.global_basis.z * speed
+	var fly := seen * float(ride["bail"]["board_keeps"])
+	if kind == "hit" or kind == "kerb":
+		fly = -fly * 0.4 + Vector3.UP * 1.5      # what stopped the rider stopped the board: it kicks back and up off it
+	_free_board(seen if kind == "off" else fly, kind)
+	if kind == "off":
+		return
+	# A bail: the harm is the host's, from the speed it has seen that player move at, never a number sent.
+	var harm := Skate.harm(ride, speed) * float(Rules.get_value("base:damage", 1.0))
+	if not bool(Rules.get_value("base:fall_harm", true)):
+		harm = 0.0
+	board_stats["bail_speed"] = speed
+	board_stats["bail_harm"] = harm
+	if harm > 0.0 and combat != null:
+		combat._hurt_player(id, harm, 0, {"fall": true, "bail": kind})
+	Hooks.emit("player_bailed", {"id": id, "speed": speed, "harm": harm, "kind": kind})
+
+
+## Host: nobody rides this now. It is solid again and flies on with `vel`.
+func _free_board(vel: Vector3, kind: String) -> void:
+	var was := rider
+	var who := rider_node()
+	rider = 0
+	board_stats["freed"] += 1
+	_board_step()
+	if who is PhysicsBody3D:              # it does not touch its rider for the first moment
+		add_collision_exception_with(who)
+		get_tree().create_timer(0.3).timeout.connect(func():
+			if is_instance_valid(who) and is_instance_valid(self):
+				remove_collision_exception_with(who))
+	linear_velocity = vel
+	if kind != "off" and kind != "gone" and kind != "taken":
+		angular_velocity = global_basis.x * float(ride["bail"]["board_spin"])
+	Hooks.emit("board_freed", {"entity": self, "by": was, "kind": kind})
+
+
+## Host: put whoever rides this on foot (the board taken away, the rule off).
+func take_rider_off() -> void:
+	if multiplayer.is_server() and rider != 0:
+		_free_board(Vector3.ZERO, "taken")
+
+
 # --- helpers ---
 
 static func _v3(a, fallback: Vector3) -> Vector3:
@@ -320,7 +461,7 @@ static func _v3(a, fallback: Vector3) -> Vector3:
 ## Loads a .glb/.gltf straight from the mod folder, no editor needed.
 ## More properties of this object to keep the same on every screen (see core/net_body.gd).
 func _net_extras() -> Array:
-	return [".:holder"]
+	return [".:holder", ".:rider"]
 
 
 static func _bounds(root: Node3D) -> AABB:
