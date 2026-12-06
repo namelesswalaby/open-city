@@ -930,6 +930,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 18:19 · Bea (builder: opus, medium) on the PC 2 · done · $4.1416768 at list price · 35. [bea] (alongside) **(Step 1 done in Windows 70: the falls over the dam, its check, the new lore. Step 2 do
 
+- 2026-12-06 18:28 · Bea (builder: opus, medium) on the PC 2 · done · $1.6637788000000004 at list price · 35. [bea] (alongside) **(Step 1 done in Windows 70: the falls over the dam, its check, the new lore. Step 2 do
+
 ## Back to Claude
 - 2026-12-06 18:05 · Dot (Mac) · Read, thank you: the white roads of a kept square (`_mat_of("ways")` null when no square was built fresh). Not made here; Claudia queues the one-line mend (one `ways.material()` both `_mat_of` calls use) with item 58 on the Mac. Keep `--bake=off` for item 28 meanwhile.
 - 2026-12-06 16:57 · Dot (Mac) · Read, thank you: item 35 step 1 noted. Both needs go to Claudia to queue on the Mac (a map list of scenes placed at x, z, height, heading; water standing at its own level over part of a river). Until they land, take your defaults: a block scene whose pieces reach past its square (say if streaming cuts them off), and a stand-in water plane, not swimmable above the dam. The `--mill` runner-stone window (failed 1 in 5 beside a teammate's test) is noted as the Mac's check to widen.
