@@ -194,9 +194,21 @@ func _shots(set_node: Node3D) -> void:
 		["main_street_north", Vector3(77.5, 6.0, 38), Vector3(78, 6.5, -60)],
 		["green_and_church", Vector3(110, 7.0, -18), Vector3(92, 8.0, -58)],
 		["village_from_above", Vector3(150, 60, 60), Vector3(80, 4, -30)],
+		# Windows 77: the two the item asked for last. In the mill model's own frame (art/mill.py:
+		# x east, z to the street; the wheel's axle at WHEEL_AT, the stones at STONES_AT).
+		["wheel_close", mill_place * Vector3(-12.5, 1.2, -8.0), mill_place * Vector3(-8.3, -1.7, -2.5)],
+		["stones_inside", mill_place * Vector3(1.5, 1.7, 3.2), mill_place * Vector3(-4.5, 1.0, 0.0)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
+	# The two new views stand where they say: the wheel's camera outside the mill's frame walls
+	# (14 x 11, art/mill.py) and west of the wheel; the stones' camera inside them, on the ground
+	# floor, nearer the stones than any wall.
+	var wc: Vector3 = mill_place.affine_inverse() * views[-2][1]
+	var sc: Vector3 = mill_place.affine_inverse() * views[-1][1]
+	var inside := func(p: Vector3) -> bool: return absf(p.x) < 7.0 - 0.2 and absf(p.z) < 5.5 - 0.2 and p.y > 0.0 and p.y < 3.0
+	_say(not inside.call(wc) and wc.x < -8.3, "the wheel's camera stands outside the mill, west of the wheel (%.1f, %.1f, %.1f)" % [wc.x, wc.y, wc.z])
+	_say(inside.call(sc) and sc.distance_to(Vector3(-4.5, 1.0, 0.0)) < 7.0, "the stones' camera stands inside the mill's ground floor (%.1f, %.1f, %.1f)" % [sc.x, sc.y, sc.z])
 	for v in views:
 		cam.look_at_from_position(set_node.to_global(v[1]), set_node.to_global(v[2]), Vector3.UP)
 		for i in 30:

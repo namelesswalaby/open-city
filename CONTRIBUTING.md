@@ -164,7 +164,7 @@ point).
 `-- --host --millplace --map=base:region` checks it where the city put it (`MILLPLACE: PASS`,
 31 verdicts, under a minute; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
 `--millplace-dressoff`, `--millplace-novillage` and `--millplace-villageoff` must FAIL; with a
-window, `--millplace-shots` adds fifteen pictures in `.test/millplace_shots/`).
+window, `--millplace-shots` adds seventeen pictures in `.test/millplace_shots/`).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.

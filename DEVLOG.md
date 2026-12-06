@@ -24233,6 +24233,55 @@ store walked into, if wanted; the town's centre moved to the mill's bank; the vi
 far view. Of the Mac, if wanted: the village's street joined to the region's roads and known to
 `city.height()` (Windows 73's ask).
 
+## Windows 77 (2026-12-06 18:27): the mill village, step 7: the wheel close and the stones inside, ready to be taken
+
+*Written by Claude, on the PC.*
+
+What item 35 had left was pictures, and the player's build (`.test/pack/`) had a window open all
+through this session again, so none were taken. What could be done without a window was done: the
+last two viewpoints the item names are in the list.
+
+### What changed
+
+- `tools/mill_place.gd`, `--millplace-shots`: two more pictures, seventeen in all. **wheel_close**:
+  from 4 m west of the wheel's axle and 5.5 m towards the creek, 2.9 m over it, looking down into
+  the wheel pit at the axle (`art/mill.py`'s `WHEEL_AT`). **stones_inside**: from the ground floor
+  2.3 m inside the street wall, 1.7 m up (eye height), looking at the runner stone (`STONES_AT`) across the
+  floor. Both are written in the mill model's own frame, as `mill_front_and_street` is.
+- Two verdicts, in the shots run only: the wheel's camera stands outside the mill's frame walls
+  (14 x 11) and west of the wheel; the stones' camera stands inside them, on the ground floor,
+  within 7 m of the stones. They guard against a moved mill or a mistyped point putting the
+  camera in a wall or outside the building.
+
+### What was verified
+
+- Load check (`-- --host --port=24611 --dump=8`, headless): 352 `DUMP` lines, no `ERROR` or
+  `Parse Error`.
+- `--millplace --map=base:region`, headless: 31 ok, `MILLPLACE: PASS` (the shots run only with
+  `--millplace-shots`, so this run is unchanged).
+- `--millplace --millplace-shots`, headless: both new verdicts ok ("(-12.5, 1.2, -8.0)" and "(1.5,
+  1.7, 3.2)" in the mill's frame); every picture fails, as it must with no renderer ("Parameter
+  "t" is null"): the shots need a window.
+- **It fails when it should**: the stones' camera moved by hand to z 6.2, past the street wall
+  (then put back): "FAIL: the stones' camera stands inside the mill's ground floor (1.5, 1.7, 6.2)".
+
+### What was not verified, and what is not done
+
+- **No picture taken.** All seventeen `--millplace-shots` are owed, and what they ask for: so
+  whether the wheel's view clears the pit's outer wall, and whether a post, the stairs or the
+  hopper stand between the door and the stones, is not known. The two verdicts say only where
+  the cameras stand, not what they see.
+- Not run: `--mill`, the two-copy test, a guest (a tool's change only).
+
+### Backlog
+
+The rest of item 35, unchanged: the seventeen pictures in a window
+(`-- --host --port=24611 --millplace --millplace-shots --map=base:region`, without `--headless`,
+when no window is open); then from them, dry reeds and the photographs' trees, and what the
+village's look asks for. The store walked into, if wanted; the town's centre moved to the mill's
+bank; the village drawn in the far view. Of the Mac, if wanted: the village's street joined to the
+region's roads and known to `city.height()` (Windows 73's ask).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
