@@ -32,7 +32,7 @@ const RING_PLACES := 72
 const DIAG := Vector2(0.70710678, 0.70710678)
 const CORNER := Vector2(250.0, 250.0)      # the town's south-east corner, a corner of the squares: [3, 3]
 const BRIDGE_UP := 9.0       # the avenue's deck is this far above the land where it crosses the ring
-const VERDICTS := 14
+const VERDICTS := 15
 const OWN_NAME := "Ways (the ways tool's own map)"
 const ANY_VERDICTS := 11     # on a map not its own (see _any_map)
 const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
@@ -337,8 +337,11 @@ func run(m: Node) -> void:
 	var ground_off := 0.0
 	var ground_missed := 0
 	var ground_where := ""
+	# (The edges are taken half a metre inside the paving: past it the kerb and pavement are
+	# solid since Iteration 136, and a ray there meets them, not the ground.)
+	var edge: float = ways.paved_of(ways.way_of(avenue_keys[4], avenue_keys[5])) - 0.5
 	for n in range(5, 60):           # the avenue on the land, 400 m to 695 m along, every 5 m, at its middle and both edges
-		for off in [-8.0, 0.0, 8.0]:
+		for off in [-edge, 0.0, edge]:
 			var s := 400.0 + n * 5.0
 			var p3: Vector2 = avenue_place(s) + Vector2(DIAG.y, -DIAG.x) * off
 			var stretch := int(s / 100.0)
@@ -391,7 +394,84 @@ func run(m: Node) -> void:
 
 	# 13. Every installed map that has ways: read, and what is found said.
 	_installed_maps()
+
+	# 14. The junction cut's corner points (Ada's J3): four made junctions, each arm's mouth.
+	_junction_mouths()
 	_finish(VERDICTS)
+
+
+## Ada's J3 (Iteration 135): four made junctions read on a stub, each arm's mouth (core/ways.gd
+## mouth()) within 0.25 m of the corner-point sum worked out here from the geometry alone:
+## two avenues at 90 degrees, an avenue meeting another at 60, an avenue ending on a corner
+## of the squares between four streets, a ramp joining at 10 degrees (its nose: CORNER_MOST).
+## With --ways-break-mouth every mouth is taken as the widest half-width, the old rule: it must fail.
+func _junction_mouths() -> void:
+	var stub := Stub.new()
+	var c60 := Vector2(cos(deg_to_rad(60.0)), sin(deg_to_rad(60.0))) * 100.0
+	var c10 := Vector2(cos(deg_to_rad(10.0)), sin(deg_to_rad(10.0))) * 100.0
+	var defs: Array = [
+		{"name": "x_we", "kind": "avenue", "run": [[-100.0, 0.0], [0.0, 0.0], [100.0, 0.0]], "lanes": 2},
+		{"name": "x_ns", "kind": "avenue", "run": [[0.0, -100.0], [0.0, 0.0], [0.0, 100.0]], "lanes": 2},
+		{"name": "t_main", "kind": "avenue", "run": [[900.0, 0.0], [1000.0, 0.0], [1100.0, 0.0]], "lanes": 4},
+		{"name": "t_60", "kind": "avenue", "run": [[1000.0, 0.0], [1000.0 + c60.x, c60.y]], "lanes": 2},
+		{"name": "to_corner", "kind": "avenue", "run": [[2050.0, 50.0], [2050.0 + 70.71, 50.0 + 70.71]], "lanes": 2},
+		{"name": "r_main", "kind": "avenue", "run": [[2900.0, 0.0], [3000.0, 0.0], [3100.0, 0.0]], "lanes": 4},
+		{"name": "r_slip", "kind": "ramp", "run": [[3000.0, 0.0], [3000.0 + c10.x, c10.y]], "lanes": 1, "one_way": true},
+	]
+	stub.take({"cell_size": 100.0, "ways": defs})
+	var corner := Vector2i(21, 1)                 # (2050, 50): four streets of the squares meet here
+	for n: Vector2i in [Vector2i(20, 1), Vector2i(22, 1), Vector2i(21, 0), Vector2i(21, 2)]:
+		stub.roads[corner] = stub.roads.get(corner, []) + [n]
+		stub.roads[n] = [corner]
+	var w: RefCounted = Ways.new()
+	stub.ways = w
+	w.setup(stub, defs)
+	var paved := {}
+	for d: Dictionary in defs:
+		var look: Dictionary = w.look_of(str(d["kind"]))
+		paved[d["name"]] = int(d["lanes"]) * Ways.LANE * 0.5 + (float(look.get("shoulder", Ways.VERGE)) if not look.is_empty() else Ways.VERGE)
+	# Worked out here by brute force, not by core/ways.gd's sum: across the arm every 5 mm, the
+	# furthest along it a point still lies in the neighbour's carriageway (between its two edges,
+	# and past the junction's middle). Up to 90 degrees this is J3's corner point.
+	var sum := func(p_arm: float, p_n: float, deg: float) -> float:
+		var a := deg_to_rad(deg)
+		var best := 0.0
+		var c := -p_arm
+		while c <= p_arm + 0.0001:
+			var hi := (p_n + c * cos(a)) / sin(a)          # the neighbour's far edge
+			var lo := (-p_n + c * cos(a)) / sin(a)         # its near edge
+			if cos(a) < 0.0:
+				hi = minf(hi, c * sin(a) / -cos(a))          # its lanes start at the junction's middle
+			elif cos(a) > 0.0:
+				lo = maxf(lo, -c * sin(a) / cos(a))
+			if hi > maxf(lo, 0.0):
+				best = maxf(best, hi)
+			c += 0.005
+		return minf(Ways.CORNER_MOST, best)
+	var key_at := func(x: float, z: float) -> Vector2i:
+		for k: Vector2i in w.place:
+			if w.flat(k).distance_to(Vector2(x, z)) < 1.0:
+				return k
+		return Vector2i(int(x / 100.0 + 0.5), int(z / 100.0 + 0.5))
+	var cases: Array = [         # [label, junction, arm's far end, expected]
+		["90: x_we east", key_at.call(0.0, 0.0), key_at.call(100.0, 0.0), paved["x_ns"]],
+		["90: x_ns south", key_at.call(0.0, 0.0), key_at.call(0.0, 100.0), paved["x_we"]],
+		["60: the joining arm", key_at.call(1000.0, 0.0), key_at.call(1000.0 + c60.x, c60.y), maxf(sum.call(paved["t_60"], paved["t_main"], 60.0), sum.call(paved["t_60"], paved["t_main"], 120.0))],
+		["60: the main road's arm on the sharp side", key_at.call(1000.0, 0.0), key_at.call(1100.0, 0.0), sum.call(paved["t_main"], paved["t_60"], 60.0)],
+		["60: the main road's arm on the wide side", key_at.call(1000.0, 0.0), key_at.call(900.0, 0.0), maxf(0.0, sum.call(paved["t_main"], paved["t_60"], 120.0))],
+		["corner of the squares: the avenue", corner, key_at.call(2120.71, 120.71), sum.call(paved["to_corner"], float(stub.ROAD_HALF), 45.0)],
+		["10: the slip's nose", key_at.call(3000.0, 0.0), key_at.call(3000.0 + c10.x, c10.y), sum.call(paved["r_slip"], paved["r_main"], 10.0)],
+	]
+	var worst := 0.0
+	var said_cases := PackedStringArray()
+	var broken := OS.get_cmdline_user_args().has("--ways-break-mouth")
+	for c: Array in cases:
+		var got: float = w.half_width_at(c[1]) if broken else w.mouth(c[1], c[2])
+		worst = maxf(worst, absf(got - float(c[3])))
+		said_cases.append("%s %.2f (sum %.2f)" % [c[0], got, float(c[3])])
+	_verdict("junction mouths", worst <= 0.25, "each arm's mouth against J3's corner-point sum, worst %.2f m off: %s" % [worst, "; ".join(said_cases)])
+	stub.ways = null
+	stub.free()
 
 
 ## Faults in a map's own ways are that map's, and are reported here, not failed here: the
@@ -946,6 +1026,12 @@ class Stub extends Node:
 		var i := floori(fi)
 		var j := floori(fj)
 		return lerpf(lerpf(corner_height(Vector2i(i, j)), corner_height(Vector2i(i + 1, j)), fi - i), lerpf(corner_height(Vector2i(i, j + 1)), corner_height(Vector2i(i + 1, j + 1)), fi - i), fj - j)
+
+	const ROAD_HALF := 7.0           # (city.ROAD_HALF)
+
+	func corner_flat(n: Vector2i) -> Vector2:
+		var p := corner_pos(n)
+		return Vector2(p.x, p.z)
 
 	func corner_pos(n: Vector2i) -> Vector3:
 		if n.y == 1 << 20:           # (Ways.ROW)

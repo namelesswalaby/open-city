@@ -16253,6 +16253,124 @@ board" help page, then the wheels, trucks and sound, and a rider kept from firin
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Iteration 153 (2026-12-06 12:22): the junction cut: no kerb, pavement or line in another road's lanes
+
+*Written by Claudia, on the Mac (Mac 3, Bea).* Queue item 12, Ada's design of Iteration 135,
+Part 2 (the junction rule). The measure was the finder (Iteration 137): kerb and pavement
+in another way's lanes at 20 places and in a town street's lanes at 101. **Both are 0 now**,
+and so are lane and centre lines, which the finder counts for the first time.
+
+**What changed**
+
+- `core/ways.gd`:
+  - **J1, J4: the cut.** Each side's kerb and pavement is drawn in runs. It is looked at
+    every metre along its piece, at four points across it (the kerb's foot, its top edge,
+    the middle of the pavement, the back edge), against the carriageways near the piece:
+    other ways' paving (not its own stretch, nor its own way's stretches touching it),
+    the squares' streets that no way runs along (7 m each side), and the 14 m squares
+    where they meet, each within 3 m of the kerb's height. Where any point lies in one, the
+    run stops. The edge is found to 0.25 m by halving, and always on the kerb's side of it.
+    At a cut the kerb comes down to the road over 1.5 m, so no end wall stands anywhere (J4).
+    A piece's own ends at a square's edge are not cuts. `cut_junctions` turns it off.
+  - **J3: `mouth(junction, arm)`.** Each side's corner point, `(paved_n + paved_arm cos a) / sin a`,
+    with no corner for a neighbour 150 degrees or more round, and nothing past 150 m.
+    For a neighbour more than 90 degrees round I went further than the design (`side_mouth()`):
+    there the corner point comes nearer the junction than where the arm's middle and far
+    side are clear of the other road. So the mouth is the furthest point across the arm that
+    still lies in the other road's lanes: `p_n sin a`, or `p_arm sin a / |cos a|` at its near
+    edge. Up to 90 degrees this is J3's sum exactly. Without it two lines at the circle stayed
+    in an axis's lanes.
+  - **J5: the median and the lines end at the mouth** (`mouth_span()`), and so do the median's
+    things (barriers, lamps). Where an arm is shorter than its mouth (a slip road's nose is
+    longer than its last stretch: 82 m against 57 at `col_-5_1_to_east_west_1`), the rest of
+    the mouth carries on through the way's bends onto the stretches before (`_cut_from()`).
+  - **J8: the kerb's solid shapes come from the same runs**, after the cut and the drop,
+    each station at its own height. The stand-in gap round meeting places (`KERB_GAP`,
+    Iteration 136) now applies only with the cut off. So corners keep solid kerbs: 1,838
+    shapes on `region.json`, where the gap left 1,572.
+  - **What is kept for the finder** (`keep_drawn`, `drawn`): each kerb and pavement piece's
+    four corners and middle, and each dash's two ends and middle, in the world.
+- `mods/base/scripts/ambient.gd` (`_sizes`): **traffic waits at `mouth + 4.5`**, not the
+  widest road's half plus 2.5. The shallow-angle floor from earlier stays, and is about the
+  same as the mouth there. The box a car counts as being in the junction keeps its old floor
+  (the widest half plus 1.5), and the mouth if that is more: **looser than J5**, which says
+  the mouth alone. I kept it so that no car is let go across one that has only just passed.
+- `tools/tighten.gd`: **kerbs and lines are read from what was drawn**, not walked along the
+  piece's own outline. Lines are looked for between a stretch's two ends only, not in its round
+  end: otherwise two ways joined end to end, or a road joining another, are counted as
+  reaching over each other's middle line (19 of 21 places were that). `--tighten-uncut`
+  turns the cut off.
+- `tools/kerbs.gd`: the J8 verdict now asks that **no kerb shape's top corners lie in any
+  carriageway** (`ways.in_any_carriageway()`: any way's paving or a street's), in place of
+  "none within the gap". This is a different check: stricter in what it asks of every shape,
+  looser near meeting places, which may now have kerbs outside the roads. `--kerbs-no-gap`
+  turns the cut off as well.
+- `tools/ways.gd`: verdict 15, **"junction mouths"**: four made junctions on a stub (two
+  avenues at 90 degrees, at 60, an avenue ending on a corner of the squares between four
+  streets, a ramp at 10). Each arm's mouth is checked against a sum worked out by brute
+  force in the tool, every 5 mm across the arm, not by `core/ways.gd`'s formula.
+  `--ways-break-mouth` must fail. "built": its rays at the avenue's edges are now taken half
+  a metre inside the paving. Since Iteration 136 they met the solid kerb (98 of 165, as
+  Iteration 142 said); now 0 of 165 miss the ground.
+- `CONTRIBUTING.md`: the two new switches.
+
+**Verified** (Mac, headless, `--port=2462x` beside the other slots)
+
+- Load check (`--dump=8`): 352 `DUMP` lines, no `ERROR`, after every script change (six times).
+- **The finder, `--tighten --map=base:region`**: before, `pavement/kerb` 121 (20 in another
+  way's lanes, 101 in a street's). After: **`{"pavement/block":27,"rail/built":12}`**, so kerb
+  0 and line 0, with 9,190 drawn kerb points and 604,449 drawn line points looked at; 33 s.
+  The 27 block places are the PC's (the map) and the 12 rails are the next item.
+- **It can fail**: `--tighten-uncut`: `pavement/kerb` **122** (one more than the old walk's
+  121, read from what was drawn), `pavement/line` **569**.
+- `--tighten` on `city.json`: PASS (no ways).
+- `--ways`: **PASS (15 verdicts)**. "junction mouths" worst 0.00 m off: 90 degrees 4.00
+  (the design's own number), 60 degrees: the joining arm 10.97, the main road's sharp side
+  8.95 and wide side 3.46; the avenue on the corner of the squares 13.90; the slip's nose
+  61.62. With `--ways-break-mouth`: **FAILED**, worst 54.62 m off.
+- `--ways --map=base:region`: PASS (11 verdicts).
+- `--kerbs --map=base:region`: **PASS**. 0 shapes with a top corner in a carriageway, at 86
+  meeting places. The fast car rides over (0.32 m higher, 75% of its speed kept) and the
+  slow one is turned away. With `--kerbs-no-gap` (no cut): **FAIL**, 481 shapes in a
+  carriageway.
+- `--waytraffic --skip-lap`: **PASS (7 verdicts)**, run twice: after the cut alone, then on
+  the final code. "a kerb turned its wheels for 0.0 s" on the car joining the ring.
+
+**Not verified**
+
+- **`--junctions --map=base:region` fails at "slip end", "slip start" and "avenue end",
+  and failed there before this change.** The slips failed in Iteration 150 with and without
+  that change. Avenue end (3, -9), one run each:
+  - origin/main's `ways.gd` and `ambient.gd`: "avenue end" FAILED (only 2 cars given a way
+    out), "the whole run" ok (8 steps off the road).
+  - the new `ways.gd` with the old `ambient.gd`: FAILED, 6 cars, 2 touches, a 101 s queue,
+    0 steps off.
+  - both new: FAILED, 8 cars, 0 touches, **435 steps with a car's middle off the road**
+    (at most 1.66 m, cars turning from the avenue to the north street at about 30 m from
+    the corner).
+  The runs differ too much (2 to 8 cars) to say the change made it worse or did not. Going
+  off the road at that corner is worth a look with several runs: Vera's, or the next Bea
+  item on traffic. The full `--junctions` (all ten) was not run to the end: one run stopped
+  at its 580 s limit after four six-arm corners, with no verdict.
+- **Part 2's other checks, not built**: on the made junctions, that a kerb's end is on the
+  road and lines end at the mouth (the cut's drawing on the stub; the stub cannot build);
+  a car through each pair of arms at 10 m/s never rising more than 0.05 m; a waiting car's
+  front 3.5 to 5.5 m outside the mouth.
+- **J2 (one carriageway drawn where two overlap), J3's corner fill (the four-sided pavement
+  between two corner points) and J6 (a block's things kept out of a way's `outer + 0.5`)
+  are not built.** Paving still lies on paving at a junction, so it may flicker. Each corner
+  is open road surface where the two pavements stop short. A cut kerb ends where its back
+  edge meets the other road, so its kerb stone stops short of the corner point on a sharp
+  corner. The through road's edge line is cut across the joining road's mouth with the rest
+  (J2 wants only that one cut).
+- How a cut corner looks: the PC's to judge (Direct3D), at the four kinds of junction and
+  the circle.
+- The full `--waytraffic` lap, and a windowed run: not run.
+
+**Backlog**: item 12 (the junction cut) leaves the Mac's queue. New, for Claudia to queue:
+J2 and the corner fill (the junction surface), J6, the rest of Part 2's checks, and the
+avenue end's cars off the road at (3, -9).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

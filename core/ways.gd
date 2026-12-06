@@ -71,6 +71,14 @@ var _looks = null                    # kind -> what it wears (look_of)
 var kerb_gap := true                 # no kerb shapes near where ways or streets meet (Ada's J8; tools/kerbs.gd turns it off to show its check fails)
 var kerb_solid := true               # kerbs and pavements are solid (tools/kerbs.gd turns it off to show its checks fail)
 var kerb_clear := true               # no kerb shape where it would stand on another way's paving (tools/way_traffic.gd turns it off to show its check fails)
+var cut_junctions := true            # Ada's J1: a kerb or pavement is cut where it would lie in another road's carriageway (--tighten-uncut turns it off to show the finder fails)
+var keep_drawn := false              # build() keeps what it drew that is not carriageway in `drawn` (tools/tighten.gd reads it)
+var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
+var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
+const CUT_STEP := 1.0                # a kerb is looked at this often along its piece for the cut...
+const CUT_TRUE := 0.25               # ...and the cut found to this
+const DROP := 1.5                    # a kerb cut short comes down to the road over this (J4)
+const CORNER_MOST := 150.0           # a corner point is never further than this along an arm (J3)
 
 
 func setup(c: Node, defs) -> void:
@@ -524,19 +532,30 @@ func build(k: Vector2i, root: Node3D) -> void:
 		# The paving, the ground between the carriageways, the kerbs and the pavements.
 		_ribbon(mesh, st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
 		var median := float(p["median"])
-		if median > 0.0 and look.has("median_color"):
-			_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), d0, d1)
+		# J5: the median and the lines end at each arm's mouth where the stretch meets another road.
+		var span := mouth_span(p) if cut_junctions else Vector2(-INF, INF)
+		var m0 := maxf(d0, span.x)
+		var m1 := minf(d1, span.y)
+		if median > 0.0 and look.has("median_color") and m1 > m0:
+			_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), m0, m1)
 		if not kerb.is_empty():
 			var kerb_col := Color.from_string(str(kerb.get("color", "#a19e95")), Color.GRAY)
 			var walk_col := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
+			var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+			var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
 			for s: float in [-1.0, 1.0]:
-				_ribbon(mesh, st, minf(s * paved, s * (paved + kerb_w)), maxf(s * paved, s * (paved + kerb_w)), kerb_h, kerb_col, d0, d1)
-				_wall(mesh, st, s * paved, 0.0, kerb_h, kerb_col, d0, d1, -s)
-				if outer > paved + kerb_w:
-					_ribbon(mesh, st, minf(s * (paved + kerb_w), s * outer), maxf(s * (paved + kerb_w), s * outer), kerb_h, walk_col, d0, d1)
-				_wall(mesh, st, s * outer, kerb_h - (DECK_THICK if deck else 0.6), kerb_h, walk_col, d0, d1, s)
-				if kerb_solid:
-					kerb_shapes.append_array(_kerb_solid(st, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1) if kerb_clear else -2, off))
+				# J1, J4: the kerb and pavement in runs, each cut where it would lie in another
+				# road's carriageway, and brought down to the road over DROP at a cut.
+				for sub: Array in _kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, d0, d1):
+					_band(mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
+					_band_wall(mesh, sub, s * paved, true, 0.0, kerb_col, -s)
+					if outer > paved + kerb_w:
+						_band(mesh, sub, s * (paved + kerb_w), s * outer, walk_col)
+					_band_wall(mesh, sub, s * outer, false, DECK_THICK if deck else 0.6, walk_col, s)
+					if keep_drawn:
+						_keep(sub, s, paved, outer, own, str(p["name"]), off)
+					if kerb_solid:          # J8: the kerb's shapes are made from the same runs, after the cut and the drop
+						kerb_shapes.append_array(_kerb_solid(sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off))
 		# The paint.
 		for paint in look.get("paint", []):
 			if not paint is Dictionary:
@@ -554,10 +573,12 @@ func build(k: Vector2i, root: Node3D) -> void:
 				while s < d1:
 					var n_dash := roundi(s / period)
 					if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
-						var from := maxf(s, d0)
-						var to := minf(s + on, d1)
+						var from := maxf(s, m0)
+						var to := minf(s + on, m1)
 						if to > from:
 							_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
+							if keep_drawn:
+								_keep_line(st, c, from, to, p, off)
 					s += period
 		# The deck: a slab under the paving, solid, its top the road.
 		if deck:
@@ -710,6 +731,10 @@ func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: fl
 	var d1: float = st[st.size() - 1][2]
 	var turn := deg_to_rad(float(spec.get("turn", 0.0)))
 	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+	if where == "median" and cut_junctions:      # J5: a median's things end at its road's mouth
+		var span := mouth_span(p)
+		d0 = maxf(d0, span.x)
+		d1 = minf(d1, span.y)
 	for s: float in sides:
 		var shift := every * 0.5 if joined or (spec.get("stagger", false) and s < 0.0) else 0.0
 		var d := ceilf((d0 - shift) / every) * every + shift
@@ -823,9 +848,10 @@ func _kerb_solid(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float
 		for m in [n - 1, n]:
 			var mid: Vector3 = st[m][0]
 			var side: Vector3 = st[m][1]
+			var h: float = st[m][3] if st[m].size() > 3 else kerb_h     # (a run's station carries its own height: J4's drop)
 			points.append(mid + side * (s * paved) + Vector3.UP * -LIFT)
-			points.append(mid + side * (s * (paved + kerb_w)) + Vector3.UP * kerb_h)
-			points.append(mid + side * (s * outer) + Vector3.UP * kerb_h)
+			points.append(mid + side * (s * (paved + kerb_w)) + Vector3.UP * h)
+			points.append(mid + side * (s * outer) + Vector3.UP * h)
 			points.append(mid + side * (s * outer) + Vector3.UP * -KERB_FOOT)
 			points.append(mid + side * (s * paved) + Vector3.UP * -KERB_FOOT)
 		var shape := ConvexPolygonShape3D.new()
@@ -849,7 +875,20 @@ func kerb_gaps_of(p: Dictionary, off: Vector3) -> Array:
 
 
 func _kerb_gaps(p: Dictionary, off: Vector3) -> Array:
-	return kerb_gaps_of(p, off) if kerb_gap else []
+	# (With the junction cut the kerb's shapes come from the cut runs, J8, and need no gap:
+	# the gap was the stand-in until the cut was built.)
+	return kerb_gaps_of(p, off) if kerb_gap and not cut_junctions else []
+
+
+## Does a place lie in any road's carriageway at its height: any way's paving (its own too),
+## or a street of the squares that no way runs along? (tools/kerbs.gd asks it of every kerb
+## shape's top corners: J8.)
+func in_any_carriageway(at: Vector3) -> bool:
+	if on_paving_of_another(-1, at):
+		return true
+	var near := _carriageways_near(-1, PackedVector3Array([at, at]), 0.0)
+	near.erase("ways")
+	return in_carriageway(near, at)
 
 
 ## Is this place one where ways meet, or a way meets a street (not a bend of one way)?
@@ -866,6 +905,313 @@ func meets(j: Vector2i) -> bool:
 			return true
 		way = seg_way[id]
 	return false
+
+
+# --- the junction cut (Ada's design, Iteration 135, Part 2) ---
+
+## Metres from a way's middle line to the edge of its carriageway: its lanes, median and shoulder.
+func paved_of(w: Dictionary) -> float:
+	var look := look_of(str(w["kind"]))
+	return float(w["width"]) * 0.5 + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
+
+
+# How far a road's carriageway reaches from its middle line along one arm of a junction: the
+# way's paving, or a street's ROAD_HALF.
+func _arm_paved(j: Vector2i, n: Vector2i) -> float:
+	var id: int = edges.get(city._road_key(j, n), -1)
+	return paved_of(list[seg_way[id]]) if id >= 0 else float(city.ROAD_HALF)
+
+
+## J3: an arm's mouth, how far from the junction along that arm nothing but carriageway lies:
+## the greater of its two corner points, each where the edge of its carriageway meets the
+## edge of the neighbouring arm's on that side, d = (paved_n + paved_arm cos a) / sin a, for
+## a neighbour less than 150 degrees round (wider is a bend, with no corner). Never more than
+## CORNER_MOST; 0 where the arm only bends on.
+func mouth(j: Vector2i, arm: Vector2i) -> float:
+	var at: Vector2 = city.corner_flat(j)
+	var mine: Vector2 = (city.corner_flat(arm) - at).normalized()
+	var left := TAU
+	var right := TAU
+	var n_left = null
+	var n_right = null
+	for n: Vector2i in city.arms(j):
+		if n == arm:
+			continue
+		var turn := fposmod(mine.angle_to((city.corner_flat(n) - at).normalized()), TAU)
+		if turn < 0.0001 or turn > TAU - 0.0001:
+			continue
+		if turn < left:
+			left = turn
+			n_left = n
+		if TAU - turn < right:
+			right = TAU - turn
+			n_right = n
+	var p_arm := _arm_paved(j, arm)
+	var most := 0.0
+	for pair in [[left, n_left], [right, n_right]]:
+		var a: float = pair[0]
+		if pair[1] == null or a >= deg_to_rad(150.0):
+			continue
+		most = maxf(most, minf(CORNER_MOST, side_mouth(p_arm, _arm_paved(j, pair[1]), a)))
+	return most
+
+
+## How far along an arm (carriageway p_arm each side of its middle) its whole width is clear of
+## a neighbouring arm's carriageway (p_n), a radians round: up to 90 degrees that is J3's corner
+## point, (p_n + p_arm cos a) / sin a, where the near edges meet. Wider, the corner point comes
+## nearer the junction than the arm's middle and far side are clear of the other road (its lanes
+## start at the junction's middle), so it is the furthest a point across the arm, c from its
+## middle toward the neighbour, still lies in them: p_n sin a, where c = p_n |cos a| fits in the
+## arm; else p_arm sin a / |cos a|, at its near edge.
+static func side_mouth(p_arm: float, p_n: float, a: float) -> float:
+	var c := cos(a)
+	var s := sin(a)
+	if c >= 0.0:
+		return maxf(0.0, (p_n + p_arm * c) / s)
+	return p_n * s if p_n * -c <= p_arm else p_arm * s / -c
+
+
+## J5: the part of a piece's stretch (metres along it from its first junction) outside the
+## mouths of the junctions at its two ends where it meets another road; at a bend of its own
+## way, or a dead end, it runs on (-INF, INF).
+func mouth_span(p: Dictionary) -> Vector2:
+	var a: Vector2i = p["ends"][0]
+	var b: Vector2i = p["ends"][1]
+	var key := Vector4i(a.x, a.y, b.x, b.y)
+	if not _spans.has(key):
+		var out := Vector2(-INF, INF)
+		var id: int = edges.get(city._road_key(a, b), -1)
+		if id >= 0:
+			var from_a := _cut_from(id, a, 0)
+			var from_b := _cut_from(id, b, 0)
+			if from_a > 0.0:
+				out.x = from_a
+			if from_b > 0.0:
+				out.y = flat(a).distance_to(flat(b)) - from_b
+		_spans[key] = out
+	return _spans[key]
+
+
+# How far from its end at junction j a stretch lies inside a mouth: the mouth itself where
+# the stretch meets another road at j; where its own way only bends on at j, what is left of
+# a mouth further along (a slip road's nose can be longer than its last stretch).
+func _cut_from(id: int, j: Vector2i, depth: int) -> float:
+	var o: Vector2i = seg_keys[id][1] if seg_keys[id][0] == j else seg_keys[id][0]
+	var arms: Array = city.arms(j)
+	if arms.size() < 2:
+		return 0.0
+	if meets(j):
+		return mouth(j, o)
+	if depth > 8:
+		return 0.0
+	for n: Vector2i in arms:
+		if n == o:
+			continue
+		var next: int = edges.get(city._road_key(j, n), -1)
+		if next < 0 or next == id:
+			continue
+		return maxf(0.0, _cut_from(next, n, depth + 1) - flat(j).distance_to(flat(n)))
+	return 0.0
+
+
+# What a dash of paint drew, kept for the finder: its two ends and its middle, in the world.
+func _keep_line(st: Array, c: float, from: float, to: float, p: Dictionary, off: Vector3) -> void:
+	var pts := PackedVector3Array()
+	for d: float in [from, (from + to) * 0.5, to]:
+		var at := _station(st, d)
+		pts.append(at[0] + at[1] * c + off)
+	drawn.append({"what": "line", "own": edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1), "name": str(p["name"]), "points": pts})
+
+
+# The carriageways near a piece that its kerbs may not lie in (J1): other ways' stretches
+# (not its own, nor its own way's stretches that touch it), the squares' streets that no way
+# runs along, and the 14 m squares where those streets meet. `line` is the piece's middle
+# line in the world.
+func _carriageways_near(own: int, line: PackedVector3Array, outer: float) -> Dictionary:
+	var cs: float = city.cell_size
+	var reach := outer + 30.0
+	var lo := Vector2(minf(line[0].x, line[1].x) - reach, minf(line[0].z, line[1].z) - reach)
+	var hi := Vector2(maxf(line[0].x, line[1].x) + reach, maxf(line[0].z, line[1].z) + reach)
+	var keys: Array = seg_keys[own] if own >= 0 else []
+	var ways_near: Array = []
+	var seen: Dictionary = {}
+	for j in range(roundi(lo.y / cs), roundi(hi.y / cs) + 1):
+		for i in range(roundi(lo.x / cs), roundi(hi.x / cs) + 1):
+			for id in in_cell.get(Vector2i(i, j), PackedInt32Array()):
+				if id == own or seen.has(id):
+					continue
+				seen[id] = true
+				if own >= 0 and seg_way[id] == seg_way[own] and (keys.has(seg_keys[id][0]) or keys.has(seg_keys[id][1])):
+					continue
+				var s := _ready_seg(id)
+				if maxf(s[0], s[2]) < lo.x or minf(s[0], s[2]) > hi.x or maxf(s[1], s[3]) < lo.y or minf(s[1], s[3]) > hi.y:
+					continue
+				ways_near.append([Vector2(s[0], s[1]), Vector2(s[2], s[3]), paved_of(list[seg_way[id]]), s[7] > 0.5, s[4], s[5]])
+	var streets: Array = []
+	var corners: Array = []
+	var done: Dictionary = {}
+	for j in range(floori(lo.y / cs + 0.5), floori(hi.y / cs + 0.5) + 1):
+		for i in range(floori(lo.x / cs + 0.5), floori(hi.x / cs + 0.5) + 1):
+			var c := Vector2i(i, j)
+			var street_here := false
+			for n: Vector2i in city.roads.get(c, []):
+				if n.y == ROW or c.y == ROW or edges.has(city._road_key(c, n)):
+					continue
+				street_here = true
+				var key: Vector4i = city._road_key(c, n)
+				if not done.has(key):
+					done[key] = true
+					streets.append([flat(c), flat(n)])
+			if street_here:
+				corners.append(flat(c))
+	if ways_near.is_empty() and streets.is_empty():
+		return {}
+	return {"ways": ways_near, "streets": streets, "corners": corners}
+
+
+## Does a place in the world lie in one of these carriageways, within 3 m of its height?
+func in_carriageway(near: Dictionary, at: Vector3) -> bool:
+	var p := Vector2(at.x, at.z)
+	for w: Array in near.get("ways", []):
+		var a: Vector2 = w[0]
+		var ab: Vector2 = w[1] - a
+		var t := clampf((p - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
+		var c := a + ab * t
+		if p.distance_to(c) < float(w[2]):
+			var y: float = lerpf(w[4], w[5], t) if w[3] else city.height(c.x, c.y)
+			if absf(y - at.y) < 3.0:
+				return true
+	var land := NAN
+	for st: Array in near.get("streets", []):
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, st[0], st[1])) < city.ROAD_HALF:
+			land = city.height(at.x, at.z) if is_nan(land) else land
+			if absf(land - at.y) < 3.0:
+				return true
+	for c: Vector2 in near.get("corners", []):
+		if absf(p.x - c.x) < city.ROAD_HALF and absf(p.y - c.y) < city.ROAD_HALF:
+			land = city.height(at.x, at.z) if is_nan(land) else land
+			if absf(land - at.y) < 3.0:
+				return true
+	return false
+
+
+# Whether one side's kerb and pavement at a distance along the stretch lies in a carriageway.
+func _kerb_cut_at(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, near: Dictionary, off: Vector3, d: float) -> bool:
+	var at := _station(st, d)
+	var mid: Vector3 = at[0] + off
+	var side: Vector3 = at[1]
+	for o: float in [paved, paved + kerb_w, (paved + kerb_w + outer) * 0.5, outer]:
+		var q := mid + side * (s * o)
+		if in_carriageway(near, Vector3(q.x, mid.y + kerb_h, q.z)):
+			return true
+	return false
+
+
+# One side's kerb as runs along the piece, each a list of stations [middle, across, distance
+# along the stretch, the kerb's height there]: cut where it would lie in a carriageway (J1, to
+# CUT_TRUE), and at each cut brought down to the road over DROP (J4). The piece's own ends at a
+# square's edge are not cuts: the next square's piece carries the kerb on.
+func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, near: Dictionary, off: Vector3, d0: float, d1: float) -> Array:
+	var spans: Array = []            # [from, to, cut at from, cut at to]
+	if near.is_empty():
+		spans.append([d0, d1, false, false])
+	else:
+		var n := maxi(1, ceili((d1 - d0) / CUT_STEP))
+		var start := d0
+		var start_cut := false
+		var prev_ok := false
+		var prev_d := d0
+		for i in n + 1:
+			var d := lerpf(d0, d1, float(i) / n)
+			var ok := not _kerb_cut_at(st, s, paved, kerb_w, kerb_h, outer, near, off, d)
+			if i > 0 and ok != prev_ok:
+				# The edge between, to CUT_TRUE, always on the side the kerb may be.
+				var good := d if ok else prev_d
+				var bad := prev_d if ok else d
+				while absf(good - bad) > CUT_TRUE:
+					var m := (good + bad) * 0.5
+					if _kerb_cut_at(st, s, paved, kerb_w, kerb_h, outer, near, off, m):
+						bad = m
+					else:
+						good = m
+				if ok:
+					start = good
+					start_cut = true
+				else:
+					spans.append([start, good, start_cut, true])
+			elif i == 0 and ok:
+				start = d
+			prev_ok = ok
+			prev_d = d
+		if prev_ok:
+			spans.append([start, d1, start_cut, false])
+	var out: Array = []
+	for sp: Array in spans:
+		var a: float = sp[0]
+		var b: float = sp[1]
+		if b - a < CUT_TRUE:
+			continue
+		var ds: Array = [a, b]
+		if sp[2] and a + DROP < b:
+			ds.append(a + DROP)
+		if sp[3] and b - DROP > a:
+			ds.append(b - DROP)
+		for e: Array in st:
+			if e[2] > a and e[2] < b:
+				ds.append(e[2])
+		ds.sort()
+		var sub: Array = []
+		var last := -INF
+		for d: float in ds:
+			if d - last < 0.01:
+				continue
+			last = d
+			var f := 1.0
+			if sp[2]:
+				f = minf(f, (d - a) / DROP)
+			if sp[3]:
+				f = minf(f, (b - d) / DROP)
+			var at := _station(st, d)
+			sub.append([at[0], at[1], d, kerb_h * clampf(f, 0.0, 1.0)])
+		if sub.size() >= 2:
+			out.append(sub)
+	return out
+
+
+# A flat band across a run (o0, o1 metres right of the middle line, either order) at each
+# station's own height.
+func _band(mesh: Dictionary, sub: Array, o0: float, o1: float, col: Color) -> void:
+	for n in range(1, sub.size()):
+		var a: Array = sub[n - 1]
+		var b: Array = sub[n]
+		_quad(mesh, a[0] + a[1] * o0 + Vector3.UP * a[3], a[0] + a[1] * o1 + Vector3.UP * a[3], b[0] + b[1] * o0 + Vector3.UP * b[3], b[0] + b[1] * o1 + Vector3.UP * b[3], col, Vector3.UP)
+
+
+# An upright band along a run at o metres across: from the road up to the station's height
+# (from_road), or from `below` under that height up to it; facing `facing` (+1 to the right).
+func _band_wall(mesh: Dictionary, sub: Array, o: float, from_road: bool, below: float, col: Color, facing: float) -> void:
+	for n in range(1, sub.size()):
+		var a: Array = sub[n - 1]
+		var b: Array = sub[n]
+		if from_road and a[3] < 0.005 and b[3] < 0.005:
+			continue
+		var pa: Vector3 = a[0] + a[1] * o
+		var pb: Vector3 = b[0] + b[1] * o
+		var ya0: float = 0.0 if from_road else a[3] - below
+		var yb0: float = 0.0 if from_road else b[3] - below
+		_quad(mesh, pa + Vector3.UP * ya0, pa + Vector3.UP * a[3], pb + Vector3.UP * yb0, pb + Vector3.UP * b[3], col, a[1] * facing)
+
+
+# What a run drew, kept for the finder: each stretch between two stations, its four corners
+# and its middle in the world, at the kerb's top.
+func _keep(sub: Array, s: float, paved: float, outer: float, own: int, name: String, off: Vector3) -> void:
+	for n in range(1, sub.size()):
+		var pts := PackedVector3Array()
+		for e: Array in [sub[n - 1], sub[n]]:
+			for o: float in [paved, outer]:
+				pts.append(e[0] + e[1] * (s * o) + Vector3.UP * e[3] + off)
+		pts.append((pts[0] + pts[1] + pts[2] + pts[3]) * 0.25)
+		drawn.append({"what": "kerb", "own": own, "name": name, "points": pts})
 
 
 # A flat band from o0 to o1 metres across (o0 < o1), dy above the road, from d0 to d1 along

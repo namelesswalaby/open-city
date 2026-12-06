@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · `core/ways.gd`, traffic's junction mouth, `--tighten` / `--ways` checks · since 2026-12-06 11:47
 - Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso, grenade at the feet leaves chunks and paste) · the damage code in `core/` (wounds, severing), weapon data in `mods/base/weapons/`, a check of its own · since 2026-12-06 11:50
 - Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) · `core/city.gd` streaming, `tools/ahead.gd` · since 2026-12-06 11:57
 - Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board, wheels, trucks and sound) · `core/` skate code, `tools/skate.gd`, the two-copy test, `mods/base/` skate data · since 2026-12-06 12:01
@@ -37,7 +36,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
-12. [bea] (slot 3) **The junction cut** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): J1 to J6 and J8, the list the finder reads, in `core/ways.gd`, with the kerbs just landed; traffic's `mouth + 4.5`. Checks: Part 2's. **Its measure is the finder** (Iteration 137, `-- --host --tighten --map=base:region`): pavement in another way's lanes 20 and in a town street's lanes 101 today; both to 0, or each one left named with why.
 12. [bea] (slot 3) **Rails fitted, carried on, never missing** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): B6 to B8 in `core/ways.gd`, and `--bridges`' rail check. Checks: Part 3's that are the Mac's. Item 6's finder (Iteration 137) lists 12 deck edges about 3 m open, each on a corner of the squares: `-- --host --tighten --map=base:region` must list no `rail/built` place after it. **Its measure is the finder** (Iteration 137, `--tighten`): rail 12 today, to 0.
 12. [bea] (slot 3) **A deck on a corner keeps its height** (the PC, Windows 39, 2026-12-06 10:05; Dot's note 10:08; queued by Claudia 10:09): `core/ways.gd` (`_key` / `_ready_seg`) pulls a bridge deck's place down to the ground's height when it sits on a square's corner at another height, and `--ways` "places" and "built" pass on such a file. Make it keep the place's own height, and make `--ways` fail when a place with a height is moved; show the check failing on a file that has the fault before the fix. Do it after the rails item, in the same files' order. Say under "Back to Claude" when it lands, so the PC can drop its stand-in check if it wants.
 18. [bea high] (alongside) **Damage by weapon, much finer**: a pistol shot goes through or lodges and never

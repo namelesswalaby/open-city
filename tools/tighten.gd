@@ -41,6 +41,8 @@ var made: Array = []
 var squares := 0
 var pieces_seen := 0
 var samples := 0
+var kerb_points := 0             # corners and middles of drawn kerb and pavement pieces looked at
+var line_points := 0             # ends and middles of drawn dashes of paint looked at
 var lowest: Dictionary = {}      # way -> [its road top's least height above water lying near it, where, on a deck]
 
 
@@ -56,6 +58,8 @@ func run(m: Node) -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--tighten-make="):
 			made = Array(arg.get_slice("=", 1).split(","))
+	if OS.get_cmdline_user_args().has("--tighten-uncut") and W != null:
+		W.cut_junctions = false          # the junction cut off: the kerbs run on through the junctions, and must be found
 	var began := Time.get_ticks_msec()
 	if W == null or W.list.is_empty():
 		print("TIGHTEN: PASS (the map %s has no ways: nothing to tighten; its streets are the squares' own, drawn by the ground)" % main.map_id)
@@ -79,7 +83,25 @@ func _square(k: Vector2i) -> void:
 	var root := Node3D.new()
 	root.position = city.origin(k)
 	add_child(root)
+	W.keep_drawn = true
+	W.drawn.clear()
 	W.build(k, root)
+	# 1. pavement, as drawn (Ada's J1): every kept kerb and pavement piece's corners and
+	# middle, against another way's lanes and the squares' streets at its height.
+	# And (J5) every dash of lane and centre line's ends and middle: none in another road's lanes.
+	for d: Dictionary in W.drawn:
+		for q: Vector3 in d["points"]:
+			if d["what"] == "line":
+				line_points += 1
+			else:
+				kerb_points += 1
+			# (A line is looked for in another stretch's lanes between its two ends only, not in
+			# a round end past its place: a road that ends where another carries on straight,
+			# or that joins one, does not reach across the other's middle line.)
+			var hit := _in_lanes_of(int(d["own"]), q, d["what"] == "line")
+			if hit != "":
+				_add("pavement", str(d["what"]), str(d["name"]), hit, Vector2(q.x, q.z), 0.0)
+	W.drawn.clear()
 	# Rails as built: their solid shapes (a multimesh keeps no copies' places in a run with
 	# no window, so the shapes are what can be read). A rail's shape is a box 4 m long.
 	var rails := PackedVector3Array()
@@ -134,15 +156,8 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 			top = maxf(city.height(mid.x, mid.z), maxf(city.height(l.x, l.z), city.height(r.x, r.z))) + W.LIFT
 		samples += 1
 		var flat := Vector2(mid.x, mid.z)
-		# 1. pavement: this way's kerb and pavement in another's lanes...
-		if kerb_w > 0.0:
-			for s: float in [-1.0, 1.0]:
-				for off: float in [paved + kerb_w * 0.5, (paved + kerb_w + outer) * 0.5]:
-					var q := mid + side * off * s
-					var hit := _in_lanes_of(own, Vector3(q.x, top + kerb_h, q.z))
-					if hit != "":
-						_add("pavement", "kerb", name, hit, Vector2(q.x, q.z), 0.0)
-		# ...and this way's lanes on a block's ground.
+		# 1. pavement: (kerbs in another's lanes are read from what was drawn: _square)
+		# this way's lanes on a block's ground.
 		if not deck or top - city.height(mid.x, mid.z) < SAME_HEIGHT:
 			for off: float in [-lanes_half * 0.9, 0.0, lanes_half * 0.9]:
 				var q := mid + side * off
@@ -203,7 +218,7 @@ func _rail_given(look: Dictionary) -> bool:
 ## The way or street whose lanes a point lies in, at its height ("" for none): any stretch
 ## near it but `own` and the stretches of the same way that touch `own`; then the squares'
 ## own streets (no way along them) on the land.
-func _in_lanes_of(own: int, at: Vector3) -> String:
+func _in_lanes_of(own: int, at: Vector3, square_ends := false) -> String:
 	var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
 	var keys: Array = W.seg_keys[own] if own >= 0 else []
 	var p := Vector2(at.x, at.z)
@@ -218,7 +233,10 @@ func _in_lanes_of(own: int, at: Vector3) -> String:
 				var a := Vector2(s[0], s[1])
 				var b := Vector2(s[2], s[3])
 				var ab := b - a
-				var t := clampf((p - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
+				var t_raw := (p - a).dot(ab) / maxf(0.0001, ab.length_squared())
+				if square_ends and (t_raw <= 0.0 or t_raw >= 1.0):
+					continue
+				var t := clampf(t_raw, 0.0, 1.0)
 				var w: Dictionary = W.list[W.seg_way[id]]
 				var y: float = lerpf(s[4], s[5], t) if s[7] > 0.5 else city.height(a.lerp(b, t).x, a.lerp(b, t).y)
 				if p.distance_to(a + ab * t) < float(w["width"]) * 0.5 and absf(y - at.y) < SAME_HEIGHT:
@@ -281,6 +299,7 @@ func _district(at: Vector2) -> String:
 static func whose(place: Dictionary) -> String:
 	match "%s/%s" % [place["kind"], place["sub"]]:
 		"pavement/kerb": return "Mac (core/ways.gd draws a way's kerb and pavement on through the junction)" if str(place["other"]).begins_with("way ") else "PC (a way laid along a square's street; or the Mac, if the street should give way)"
+		"pavement/line": return "Mac (core/ways.gd: a lane or centre line runs on past its arm's mouth, J5)"
 		"pavement/block": return "PC (the map: a way over a block's ground)"
 		"water/deck", "water/land": return "PC (the map: the way's heights)"
 		"rail/look": return "PC (the look: ways_look.json gives the kind no deck rail)"
@@ -305,7 +324,7 @@ func _report(began: int) -> void:
 		text.append(line)
 		print(line)
 	var bad := places.size()
-	print("TIGHTEN looked at %d squares, %d pieces, %d samples of %d ways in %.0f s" % [squares, pieces_seen, samples, W.list.size(), (Time.get_ticks_msec() - began) / 1000.0])
+	print("TIGHTEN looked at %d squares, %d pieces, %d samples, %d drawn kerb points and %d drawn line points of %d ways in %.0f s" % [squares, pieces_seen, samples, kerb_points, line_points, W.list.size(), (Time.get_ticks_msec() - began) / 1000.0])
 	print("TIGHTEN by kind: %s" % JSON.stringify({"pavement": by_kind.get("pavement", 0), "water": by_kind.get("water", 0), "rail": by_kind.get("rail", 0)}))
 	print("TIGHTEN by kind and part: %s" % JSON.stringify(by_sub))
 	var low_ways: Array = lowest.keys()

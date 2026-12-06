@@ -918,7 +918,11 @@ func _sizes(city: Node, j: Vector2i, from = null) -> Vector2:
 	var got = _sizes_of.get(key)
 	if got == null:
 		var half: float = city.ways.half_width_at(j) if city.ways != null else 0.0
-		got = Vector2(LINE_AT, BOX) if half <= 0.0 else Vector2(maxf(LINE_AT, half + 2.5), maxf(BOX, half + 1.5))
+		# Ada's J5: the line is 4.5 m outside the arm's mouth (J3: where its kerbs begin), the
+		# streets' own distance from a junction's edge. (The box keeps its old floor, the
+		# widest road's half and a little: a car inside it still counts as in the junction.)
+		var mouth: float = city.ways.mouth(j, from) if half > 0.0 and from != null else half
+		got = Vector2(LINE_AT, BOX) if half <= 0.0 else Vector2(maxf(LINE_AT, mouth + 4.5), maxf(BOX, maxf(mouth, half + 1.5)))
 		# A street as well as a way: where an avenue crosses a corner of the squares, each street
 		# meets it at 45 degrees, and the avenue's lanes cross the street's mouth well past
 		# the streets' own line. The line stands where a car in its own lane (which may be the
