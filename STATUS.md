@@ -1,4 +1,4 @@
-Written 2026-12-06 13:20 by `tools/manage.py` from `origin/main` (27b3f6a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:22 by `tools/manage.py` from `origin/main` (0a49dfd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,13 +8,13 @@ Written 2026-12-06 13:20 by `tools/manage.py` from `origin/main` (27b3f6a), the 
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **PC 2**: item 21: the `street` and `main_street` looks in `ways_look.json` (nothing turned on) (since 13:20)
+- **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
+- **Mac 3**: item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` (since 13:20)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 161 (2026-12-06 13: 18): a direct blast breaks the torso too (pushed 13:19 (since 13:20)
-- **Mac 2**: Bea (builder: opus, medium) on 26. [bea] (alongside) Blood on the ground, and a round through a car door (Iteration 154's backlog:  (since 13:20)
-- **Mac 3**: Bea (builder: opus, medium) on 31. [bea] (slot 3) Why the lamps lean, a block's things kept off the ways, and the finder's new coun (since 13:20)
 - **PC heartbeat** 13:18: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 20 of 90 min
 - **PC 2 heartbeat** 13:19: running Bea (builder: opus, medium) on item 21 ([bea] (alongside) **The `street` and `main_street` looks** (Ada's desi) since 13:19
 
-**Next for the Mac:** [vera] Check Iteration 161 (2026-12-06 13: 18): a direct blast breaks the torso  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Why the lamps lean, a block's things kept off the ways, and the f
+**Next for the Mac:** [vera] Check Iteration 161 (2026-12-06 13: 18): a direct blast breaks the torso  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
 
 **Next for the PC:** [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -28,6 +28,8 @@ Written 2026-12-06 13:20 by `tools/manage.py` from `origin/main` (27b3f6a), the 
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
 - PC 2 · item 21: the `street` and `main_street` looks in `ways_look.json` (not · since 13:20
+- Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
+- Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6),  · since 13:20
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
