@@ -21,6 +21,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 2 · (d) People keep off motorways and ramps (Bea) · `core/` people placement and walking, a check in `tools/`, DEVLOG · since 2026-12-06 06:52
 
+- PC · The low crossing: `east_west` over `col_-3_1` (Bea) · `tools/make_region.py`, `mods/base/maps/region.json`, DEVLOG · since 2026-12-06 07:04
+
 ## Queue for the Mac (Claudia), in order
 
 5. [bea] **The new roads drawn with their look** (the PC, Windows 27, 2026-12-06 06:10: `mods/base/ways/ways_look.json`, read with `Mods.data("ways")`: five models, four street things, `shoulder` per kind in place of `VERGE`, motorway 3 m, the deck slab included; `tools/check_ways_look.py` ends `WAYS_LOOK: PASS`; "nothing draws it yet, that is the Mac's when it replaces the plain strip"). Replace `build()` in `core/ways.gd`, the grey strip, with what the file says, from `city.way_strips(cell)`. Checks: the load check; `--ways` still passes on its own map and on `region.json`; the bodies and draw calls a square costs, before and after, said in the DEVLOG; how it looks is the PC's to judge (say so).
@@ -73,8 +75,6 @@ about to rebuild the map"):
 
 
 
-
-8. [bea] **The low crossing: `east_west` over `col_-3_1`** (Claudia, 2026-12-06 07:03: in every `--ways` run on `region.json` since iteration 120, Vera's and yours, the one map fault: the two pass 4.9 m apart in height at (-4850, 407), and the rule is 5; Dot asked for it at 06:11). Lift the one over or lower the one under in `tools/make_region.py` (or join them, if they should meet), so the crossings verdict passes; the same checks as Windows 30, and the rest of the file unchanged way for way.
 
 9. [bea] **Over the main river to the west** (Ada's Windows 15, part 8, third: street bridges, the depot and the docks on the bank, the canal, the levees; queued by Claudia 2026-12-06 06:37 so the PC's queue does not run dry). The same checks as Windows 16 and 20 (`check_ways.py`, `--standing`, the `--ways` tool on `region.json` now that it runs on any map).
 10. [bea] **The city's look, part 8's sixth** (Windows 15): the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
