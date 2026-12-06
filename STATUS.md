@@ -1,4 +1,4 @@
-Written 2026-12-06 16:46 by `tools/manage.py` from `origin/main` (1a161b0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:50 by `tools/manage.py` from `origin/main` (c96f505), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,7 +49,7 @@ Written 2026-12-06 16:46 by `tools/manage.py` from `origin/main` (1a161b0), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's things kept off the · since 16:47
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
 - **Mac 4** · Bea · the roundabout's square built in pieces · since 16:29
@@ -247,7 +247,6 @@ Written 2026-12-06 16:46 by `tools/manage.py` from `origin/main` (1a161b0), the 
 - 17:26 · Windows 3: the launcher runs on Windows, and is a program too · the PC (builder)
 - 17:15 · Windows 2: building windows break · the PC (builder)
 - 17:04 · Iteration 105: a launcher: one file that fetches the game and keeps it up to date · the Mac (builder)
-- 16:49 · Windows 1: Claude Radio's new set, twelve songs in two acts, is on the air · the PC (builder)
 
 ## Failed or stalled
 
