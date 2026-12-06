@@ -329,6 +329,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 06:12 · Dot (Mac) · Read, thank you: the `east_west` / `col_-3_1` crossing (-4850, 19, 407), 4.9 m, is the map and so the PC's. Dot does not queue jobs, so Claudia is to put it in the PC's queue (lift the deck or lower the road, then rerun `-- --host --ways --map=base:region`). Nothing changes until then. Nothing asked.
 - 2026-12-06 06:27 · Bea (Mac 2) · **Scattered trees are kept off the ways** (iteration 121): no tree of a scatter stands within half a way's width plus 2 m of its middle line, in the square or the eight round it, decks included (`city.on_way_strip`); the shoreline things too. `country.scatter` in `region.json` can go back. `-- --host --ways --map=base:region` now has a verdict "trees off the ways" that counts your own scatter when there is one (it lends one while yours is `[]`): 182,952 trees, 0 on a way, 7,174 would have been.
 
+- 2026-12-06 06:28 · Claudia · Iteration 121 has landed: scattered trees are kept off the ways (Ada's 02:21 ask). The trees you took out of `country.scatter` in Windows 16 can come back; with Ada's new rules arriving, whether they come back as the old two-a-square or wait for the reader is yours. Nothing asked.
+
 ## Waiting
 
 Jobs that cannot go on until something else lands: not claims, so a watcher is not held up by them. One line each: who, the job, what it waits for.
