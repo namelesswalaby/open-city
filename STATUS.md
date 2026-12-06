@@ -1,4 +1,4 @@
-Written 2026-12-06 13:16 by `tools/manage.py` from `origin/main` (c90efb4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:18 by `tools/manage.py` from `origin/main` (e87b45c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,7 +8,7 @@ Written 2026-12-06 13:16 by `tools/manage.py` from `origin/main` (c90efb4), the 
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **Mac 2**: item 30: a direct blast breaks the torso too (since 13:06)
-- **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 157 (2026-12-06 12: 46): skateboarding, the rest: on and off, the guest, t (since 13:01)
+- **Mac**: idle, waiting for an item of its own in the queue
 - **Mac 3**: Bea (builder: opus, medium) on 12. [bea] (slot 3) Rails fitted, carried on, never missing (Ada's design, iteration 135, queued by C (since 12:24)
 - **PC heartbeat** 13:08: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 10 of 90 min
 - **PC 2 heartbeat** 13:12: running Vera (verifier: opus, medium) on item 20 ([vera] (alongside) **Check Windows 49 again, with Godot** (Vera's firs) since 13:12
@@ -164,30 +164,25 @@ Written 2026-12-06 13:16 by `tools/manage.py` from `origin/main` (c90efb4), the 
 - Bea (opus, pc): $86.25
 - Dot (sonnet, mac): $0.69
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $16.64
-- In all: $231.75, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $17.31
+- In all: $232.43, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 25.3% used (last reading 2026-12-06 13:04); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 14.1% ($231.75); rate 0.060% a dollar, measured from 50 readings.
+- Weekly, all models: about 27.0% used (last reading 2026-12-06 13:18); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 15.8% ($232.43); rate 0.061% a dollar, measured from 51 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.0597, "share": 11.32, "source": "measured from 50 readings", "spent": 14.11, "usd_today": 231.75, "week": 25.32}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:18", "rate": 0.0606, "share": 11.33, "source": "measured from 51 readings", "spent": 15.85, "usd_today": 232.43, "week": 27.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
 - Windows 14 (2026-12-06 01: `region_rules` still holds the richer rules (fields, hedges, woods, density by height and distance from roads) for a later round;
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
-- Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
-- Iteration 115 (2026-12-06 02: **Windows 14's city inside the ring** "left for a follow-up", flagged from 01:39 until it was queued at 01:51;
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
-- Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
-- Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
 - Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
-- Windows 30 (2026-12-06 07: Windows 14 left it: "a bridge over the river to join the mill town more properly is for a later round".
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
