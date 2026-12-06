@@ -1,10 +1,11 @@
-Written 2026-12-06 13:28 by `tools/manage.py` from `origin/main` (536318a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:29 by `tools/manage.py` from `origin/main` (512d283), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
 - **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
+- **PC 2**: item 23: the launcher as a zip in the repository, one link to send (since 13:29)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
@@ -24,6 +25,7 @@ Written 2026-12-06 13:28 by `tools/manage.py` from `origin/main` (536318a), the 
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
+- PC 2 · item 23: the launcher as a zip in the repository, one link to send · since 13:29
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
 - Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
@@ -185,15 +187,11 @@ Written 2026-12-06 13:28 by `tools/manage.py` from `origin/main` (536318a), the 
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
-- Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
-- Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
-- Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
-- Windows 48 (2026-12-06 12: speaking only the rounds not yet made is a small change for later.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 
 Claudia queues each one or says why not.
