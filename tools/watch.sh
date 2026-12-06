@@ -23,11 +23,15 @@
 #   OC_WATCH_BUDGET=<dollars>      optional dollar ceiling (only if billed per use; unset by default)
 #   OC_CLAUDE=/path/to/claude      the claude program (else PATH, else the desktop app's copy)
 #
-# Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py).
+# Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py), and every finished
+# queue session posts one line under "Back to Claudia", so Claudia sees each machine's work from git.
+# It updates itself: when a pull brings a new tools/watch.sh, it restarts on it between sessions.
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 
 cd "$(dirname "$0")/.." || exit 1
 ROOTDIR=$(pwd)
+SELF_HASH=$(git hash-object tools/watch.sh 2>/dev/null)
+ARGS=("$@")
 MACHINE=$(printf %s "${OC_MACHINE:-mac}" | tr 'A-Z' 'a-z')
 case "$MACHINE" in
   mac) LABEL="Mac"; QUEUE="Queue for the Mac"; WHO="the Mac (Claudia)" ;;
@@ -108,6 +112,15 @@ run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2
 step() {
   C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
   git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
+  NEWEST=$(git rev-parse -q origin/main:tools/watch.sh 2>/dev/null)
+  if [ -n "$NEWEST" ] && [ "$NEWEST" != "$SELF_HASH" ] && [ "$DRY" = 0 ]; then
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || git merge --ff-only -q origin/main >>"$LOG" 2>&1
+    if [ "$(git hash-object tools/watch.sh)" = "$NEWEST" ]; then
+      log "WATCH: a pull brought a new tools/watch.sh; restarting on it"
+      rm -rf "$LOCK"; exec "$ROOTDIR/tools/watch.sh" "${ARGS[@]}"
+    fi
+    idle "WATCH: a new tools/watch.sh is on origin but this folder cannot fast-forward to it yet; carrying on with this one"
+  fi
   R=$(look); KIND=${R%%|*}; TEXT=${R#*|}
 
   MAIL=$(mail_new)
@@ -158,8 +171,14 @@ step() {
   RS=$?
   if [ "$ROLE" = verifier ]; then
     REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
-    TAGASK=""; [ "$RS" != 0 ] && TAGASK="[ask] "; printf '%s' "$REPORT" | grep -qE 'FAIL' && TAGASK="[ask] "
+    TAGASK=""; [ "$RS" != 0 ] && TAGASK="**SESSION FAILED** "; printf '%s' "$REPORT" | grep -qE 'FAIL' && TAGASK="**A TEST FAILED** "
     post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME, verifier ($MODEL, $EFFORT), on the $LABEL · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT"
+  fi
+  if [ "$ROLE" != verifier ]; then
+    COST=$(tail -1 .test/usage.csv 2>/dev/null | cut -d, -f6); [ -n "$COST" ] && COST="\$$COST at list price" || COST="cost unknown"
+    WORD=done; [ "$RS" != 0 ] && WORD="**FAILED** (try $(( $(awk -v id="$ID" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1) + 1 )))"
+    SAFE=$(printf %s "${TEXT:0:110}" | sed 's/\[ask/(ask/g')   # a report never wakes anybody
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $LABEL · $WORD · $COST · $SAFE"
   fi
   if [ "$RS" != 0 ]; then
     TRIES=".test/watch_$MACHINE.tries"

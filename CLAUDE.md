@@ -153,6 +153,11 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   an effort (`[bea high]`); `tools/roles.json` holds each one's model, effort, time limit
   and tools, so a model or an effort is changed there, never in the queue. The watchers
   read it through `tools/watch_role.py` and log each session's cost to `.test/usage.csv`.
+  - **Sending one of them to a machine is a queue line**: Claudia writes the item, tagged
+    with the name, into that machine's queue and pushes; its watcher runs it. Each
+    finished session posts one line under "Back to Claudia" (who, the item, done or
+    failed, the cost), so Claudia sees both machines' work from git. A watcher restarts
+    itself on a pushed new version of its script, between sessions.
   - **Claudia**, Chief of staff: the chat walaby talks to on the Mac (Opus, high). Turns
     his word into queue items, reads what lands, tells him the truth. **Claude** leads the PC.
   - **Ada**, Architecture (Fable, high): design where a mistake multiplies. Writes it down,
