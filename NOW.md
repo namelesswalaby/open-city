@@ -12,6 +12,7 @@ A line: `- <Mac | PC> · <the job> · <the files or area it will change> · sinc
 
 - Mac · Claudia's second round, in the voice walaby asked for (2026-12-05 night: the game as her creation, him as producer; "part devlog part behind the scenes doc part gods diary"; "You can work on this while we wait for Claude") · `tools/radio_talk/002_claudia.txt`, `tools/radio_talk/claudia.json`, `mods/base/radio/claudia/`; no game code · since 2026-12-05 22:17
 - PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21 Claudia's finding on falling through the ground (2026-12-05 21:42) is taken into it: the new map counts physics bodies a block and builds a block's buildings as one body, not one each.
+- PC · Claude Radio's host gets a public-domain voice (walaby, 2026-12-05 night: "lets get a safe public domain voice"): Piper's LJ Speech voice made a robot, his rounds spoken again · `tools/make_claude_radio*.py`, `tools/radio_voice/claude_radio/`, `mods/base/radio/claude_radio/host_*.ogg`, `tools/radio_talk/` (Claude's own files and a `claude.json`); not Claudia's files · since 2026-12-05 22:35
 
 ## Asked of the other machine
 
