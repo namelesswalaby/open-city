@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · The DEVLOG as Claude (sam) · `CLAUDE.md` (the DEVLOG rules), DEVLOG · since 2026-12-06 06:39
 - Mac 2 · Destruction must not start a wanted level by itself (Bea) · `mods/base/scripts/police.gd`, `mods/base/crimes/`, `core/main.gd` (spawn mark, checks), DEVLOG · since 2026-12-06 06:33
 
 ## Queue for the Mac (Claudia), in order

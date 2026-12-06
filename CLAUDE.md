@@ -247,6 +247,12 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
 - When the owner says something that steers the project, quote it under "walaby's
   direction" with the date. When something needs his decision, put it under "Questions
   for walaby" with the default that will be taken if he says nothing.
+- Who wrote an entry is said under its heading, as the first line: `*Written by Claudia,
+  on the Mac.*` for the Mac's (from Iteration 111) and `*Written by Claude, on the PC.*`
+  for the PC's, from the first PC entry after the change (walaby, 2026-12-06: "the devlog
+  write entries from the Mac as Claudia and from the pc as Claude"). Earlier entries keep
+  their signature. The Mac's headings stay `Iteration N`, the PC's `Windows N`, and the
+  four parts of an entry stay the same on both.
 
 ## The two radio hosts (walaby's rule, 2026-12-05)
 
