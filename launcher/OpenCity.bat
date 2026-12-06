@@ -15,11 +15,17 @@ exit /b
 # Put this file in a folder of its own and start it. Beside itself it makes a folder
 # "OpenCityFiles" with two things in it:
 #     godot\    the Godot engine, fetched once from Godot's own releases on GitHub
-#     game\     the game, fetched from the game's repository; fetched again when there is
-#               a newer version (your own mods in game\mods\ are carried over)
+#     game\     the game, fetched from the game's repository (your own mods in game\mods\
+#               are left alone)
 # Each start it asks GitHub whether there is a newer version, says which one you have
 # and which is the newest, fetches it if need be, and starts the game. With no network
 # it starts what is there.
+#
+# The first time, the whole game comes as one zip. After that an update fetches only the
+# files that changed: GitHub's lists of the files of the two versions are compared, each
+# changed file is fetched by itself and checked against the name git gives its contents,
+# and only when every one of them is here and right is the game touched. If any of that
+# does not work, the whole zip is fetched as it was the first time.
 #
 # It is one file of plain text on purpose: read it before you run it. It downloads from
 # github.com only, and runs nothing but Godot.
@@ -39,6 +45,8 @@ $Raw     = $(if ($env:OC_RAW)    { $env:OC_RAW }    else { 'https://raw.githubus
 $Api     = $(if ($env:OC_API)    { $env:OC_API }    else { 'https://api.github.com' })         # which commit is newest
 $GodotAt = $(if ($env:OC_GODOT_SITE) { $env:OC_GODOT_SITE } else { 'https://github.com/godotengine/godot/releases/download' })
 $FallbackGodot = '4.7.2-stable'                 # used only if the game does not say (launcher.json)
+$MostFiles = 400                                # an update that changes more files than this, or more
+$MostBytes = 60MB                               # bytes, is fetched as the whole zip: that is quicker
 
 $OnWindows = ($env:OS -eq 'Windows_NT')
 $OnMac = ((-not $OnWindows) -and (Test-Path '/Applications'))
@@ -50,10 +58,10 @@ $Mark  = Join-Path $Files 'version.txt'         # the commit the game folder was
 function Say($text) { Write-Host $text }
 function Fail($text) { Write-Host ''; Write-Host "Open City's launcher stopped: $text" -ForegroundColor Yellow; exit 1 }
 
-function Fetch-Text($url) {
+function Fetch-Text($url, $accept = 'application/vnd.github.sha') {
     # (Small answers. $null when it cannot be had: no network, or GitHub says no.)
     try {
-        $got = (Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{ 'User-Agent' = 'OpenCityLauncher'; 'Accept' = 'application/vnd.github.sha' } -TimeoutSec 20).Content
+        $got = (Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{ 'User-Agent' = 'OpenCityLauncher'; 'Accept' = $accept } -TimeoutSec 30).Content
         if ($got -is [byte[]]) { return [Text.Encoding]::UTF8.GetString($got) }      # (text or bytes, as the server's label for it has it)
         return [string]$got
     } catch { return $null }
@@ -171,6 +179,116 @@ function Get-Game($sha) {
     Set-Content -LiteralPath (Join-Path $Files 'prepare.txt') -Value 'the game changed: Godot has to look at the files once' -Encoding ASCII
 }
 
+function Size-Words($bytes) {
+    if ($bytes -lt 1MB) { return ('{0:N0} KB' -f [Math]::Ceiling($bytes / 1KB)) }
+    return ('{0:N1} MB' -f ($bytes / 1MB))
+}
+
+function Blob-Sha($file) {
+    # The name git gives a file's contents: the SHA-1 of "blob", the length, a zero byte, and the bytes.
+    $bytes = [IO.File]::ReadAllBytes($file)
+    $head = [Text.Encoding]::ASCII.GetBytes("blob $($bytes.Length)`0")
+    $sha = [Security.Cryptography.SHA1]::Create()
+    [void]$sha.TransformBlock($head, 0, $head.Length, $null, 0)
+    [void]$sha.TransformFinalBlock($bytes, 0, $bytes.Length)
+    return ([BitConverter]::ToString($sha.Hash) -replace '-', '').ToLower()
+}
+
+function Safe-Path($path) {
+    # A file's place in the game as a list has it: plain characters, and no way out of the game's folder.
+    if (-not ($path -cmatch '^[\x20-\x7E]+$') -or ($path -match '[\\:*?"<>|]')) { return $false }
+    foreach ($part in $path.Split('/')) { if ($part -eq '' -or $part -eq '.' -or $part -eq '..' -or $part -match '^ |[ .]$') { return $false } }
+    return $true
+}
+
+function Get-Tree($sha) {
+    # Every file of one commit, as GitHub lists them: where it is, and the name git gives its contents.
+    $text = Fetch-Text "$Api/repos/$Repo/git/trees/${sha}?recursive=1" 'application/vnd.github+json'
+    if (-not $text) { throw "GitHub's list of the game's files could not be had" }
+    $json = $text | ConvertFrom-Json
+    if ($json.truncated -or -not $json.tree) { throw "GitHub's list of the game's files is not whole" }
+    $list = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal)
+    foreach ($e in $json.tree) {
+        if ($e.type -eq 'tree') { continue }          # (a folder)
+        $path = [string]$e.path
+        $plain = ($e.type -eq 'blob') -and ($e.mode -eq '100644' -or $e.mode -eq '100755') -and ([string]$e.sha -match '^[0-9a-f]{40}$') -and (Safe-Path $path)
+        if (-not $plain) { throw "GitHub's list has something in it that is not a plain file ($path)" }
+        $list[$path] = $e
+    }
+    if ($list.Count -eq 0) { throw "GitHub's list of the game's files is empty" }
+    return ,$list
+}
+
+function Get-Changes($from, $to) {
+    # An update, the short way: only the files that differ between the commit the game here
+    # was made from and the newest one. Whatever goes wrong is thrown, nothing in the game
+    # has been touched by then (but see the last step), and the whole zip is fetched instead.
+    if ($from -notmatch '^[0-9a-f]{40}$') { throw 'which version is here is not known exactly' }
+    $old = Get-Tree $from
+    $new = Get-Tree $to
+    $fetch = New-Object System.Collections.ArrayList
+    [long]$bytes = 0
+    foreach ($path in $new.Keys) {
+        $e = $new[$path]
+        if ($old.ContainsKey($path) -and $old[$path].sha -eq $e.sha -and $old[$path].mode -eq $e.mode) { continue }
+        [void]$fetch.Add($e)
+        $bytes += [long]$e.size
+    }
+    $gone = @($old.Keys | Where-Object { -not $new.ContainsKey($_) })
+    if ($fetch.Count -gt $MostFiles -or $bytes -gt $MostBytes) { throw "a great deal changed ($($fetch.Count) files, $(Size-Words $bytes))" }
+    $sep = [IO.Path]::DirectorySeparatorChar
+    $stage = Join-Path $Files 'changes.new'
+    if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+    try {
+        if ($fetch.Count -gt 0) {
+            [void][IO.Directory]::CreateDirectory($stage)
+            Say "  fetching the $($fetch.Count) $(if ($fetch.Count -eq 1) { 'file' } else { 'files' }) that changed ($(Size-Words $bytes)) ..."
+            $n = 0
+            foreach ($e in $fetch) {
+                # (Kept under a number until it is checked: its own name is not trusted with anything yet.)
+                $n++
+                $part = Join-Path $stage "$n"
+                if ([long]$e.size -eq 0) { [IO.File]::WriteAllBytes($part, (New-Object byte[] 0)) }
+                else {
+                    $tail = (([string]$e.path).Split('/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
+                    Invoke-WebRequest -UseBasicParsing -Uri "$Raw/$Repo/$to/$tail" -OutFile $part -Headers @{ 'User-Agent' = 'OpenCityLauncher' }
+                }
+                if (-not (Test-Path -LiteralPath $part) -or ((Blob-Sha $part) -ne [string]$e.sha)) { throw "$($e.path) came back as something other than the file GitHub lists" }
+            }
+        }
+        # Every changed file is here and is the right one. Now the game is changed: what is
+        # no longer part of it goes first (so a file renamed only in its capitals survives on
+        # Windows), then each new file takes its place. If this stops half way the mark is
+        # not moved, so the whole zip, or the next start, puts it right.
+        if ($fetch.Count -gt 0 -or $gone.Count -gt 0) {
+            Set-Content -LiteralPath (Join-Path $Files 'prepare.txt') -Value 'the game changed: Godot has to look at the files once' -Encoding ASCII
+        }
+        foreach ($path in $gone) {
+            $at = Join-Path $Game $path.Replace('/', $sep)
+            if (Test-Path -LiteralPath $at -PathType Leaf) { Remove-Item -LiteralPath $at -Force }
+            # (and the folder it was in, if that is now empty)
+            $dir = Split-Path -Parent $at
+            while ($dir -and $dir.Length -gt $Game.Length -and (Test-Path -LiteralPath $dir -PathType Container) -and -not (Get-ChildItem -LiteralPath $dir -Force | Select-Object -First 1)) {
+                Remove-Item -LiteralPath $dir -Force
+                $dir = Split-Path -Parent $dir
+            }
+        }
+        $n = 0
+        foreach ($e in $fetch) {
+            $n++
+            $at = Join-Path $Game ([string]$e.path).Replace('/', $sep)
+            [void][IO.Directory]::CreateDirectory((Split-Path -Parent $at))
+            if (Test-Path -LiteralPath $at -PathType Leaf) { Remove-Item -LiteralPath $at -Force }
+            [IO.File]::Move((Join-Path $stage "$n"), $at)
+        }
+    } finally {
+        if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+    }
+    if ($gone.Count -gt 0) { Say "  ... and took away $($gone.Count) that $(if ($gone.Count -eq 1) { 'is' } else { 'are' }) no longer part of the game" }
+    if ($fetch.Count -eq 0 -and $gone.Count -eq 0) { Say '  (none of the game''s files differ)' }
+    Set-Content -LiteralPath $Mark -Value $to -Encoding ASCII
+}
+
 function Prepare-Game($version) {
     # Godot reads every model, picture and sound once and keeps what it works out in game\.godot.
     $need = Join-Path $Files 'prepare.txt'
@@ -226,10 +344,17 @@ if ($running) {
     $newestVersion = Version-In (Fetch-Text "$Raw/$Repo/$newest/project.godot")
     if ($newestVersion -eq $haveVersion) { Say "You have version $haveVersion. There is a newer build of it ($($newest.Substring(0, 7)))." }
     else { Say "You have version $haveVersion. The newest is $newestVersion." }
-    try { Get-Game $newest }
-    catch {
-        if (-not $have) { Fail "the game could not be fetched: $($_.Exception.Message)" }
-        Say "  the newer one could not be fetched ($($_.Exception.Message)); starting the one you have."
+    $got = $false
+    if ($have) {
+        try { Get-Changes $have $newest; $got = $true }
+        catch { Say "  $($_.Exception.Message)"; Say '  ... so the whole game is fetched instead.' }
+    }
+    if (-not $got) {
+        try { Get-Game $newest }
+        catch {
+            if (-not $have) { Fail "the game could not be fetched: $($_.Exception.Message)" }
+            Say "  the newer one could not be fetched ($($_.Exception.Message)); starting the one you have."
+        }
     }
 }
 

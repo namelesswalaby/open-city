@@ -3,11 +3,17 @@
 # install. Put this file in a folder of its own and double-click it (the first time:
 # right-click, Open, since it was downloaded). Beside itself it makes "OpenCityFiles":
 #     godot/    the Godot engine, fetched once from Godot's own releases on GitHub
-#     game/     the game, fetched from the game's repository; fetched again when there is
-#               a newer version (your own mods in game/mods/ are carried over)
+#     game/     the game, fetched from the game's repository (your own mods in game/mods/
+#               are left alone)
 # Each start it asks GitHub whether there is a newer version, says which one you have and
 # which is the newest, fetches it if need be, and starts the game. With no network it
 # starts what is there. It downloads from github.com only and runs nothing but Godot.
+#
+# The first time, the whole game comes as one zip. After that an update fetches only the
+# files that changed: GitHub's lists of the files of the two versions are compared, each
+# changed file is fetched by itself and checked against the name git gives its contents,
+# and only when every one of them is here and right is the game touched. If any of that
+# does not work, the whole zip is fetched as it was the first time.
 # It does what OpenCity.bat does on Windows; keep the two in step.
 
 REPO="${OC_REPO:-namelesswalaby/open-city}"
@@ -17,6 +23,8 @@ RAW="${OC_RAW:-https://raw.githubusercontent.com}"
 API="${OC_API:-https://api.github.com}"
 GODOT_AT="${OC_GODOT_SITE:-https://github.com/godotengine/godot/releases/download}"
 FALLBACK_GODOT="4.7.2-stable"
+MOST_FILES=400          # an update that changes more files than this, or more bytes than
+MOST_BYTES=62914560     # this (60 MB), is fetched as the whole zip: that is quicker
 
 HERE="${OC_HOME:-$(cd "$(dirname "$0")" && pwd)}"
 [ -n "$HERE" ] && [ -d "$HERE" ] || { echo "Open City's launcher stopped: it could not tell which folder it is in."; exit 1; }
@@ -61,6 +69,114 @@ get_godot() {      # version
   /usr/bin/ditto -x -k "$FILES/$asset" "$FILES/godot/$version" || return 1
   rm -f "${FILES:?}/${asset:?}"
   [ -x "$exe" ]
+}
+
+size_words() { awk -v b="$1" 'BEGIN { if (b < 1048576) printf "%d KB", (b + 1023) / 1024; else printf "%.1f MB", b / 1048576 }'; }
+# The name git gives a file's contents: the SHA-1 of "blob", the length, a zero byte, and the bytes.
+blob_sha() { { printf 'blob %s\0' "$(stat -f%z "$1")"; cat "$1"; } | /usr/bin/shasum -a 1 | cut -c1-40; }
+
+# Compares GitHub's lists of the files of two commits, which are JSON. It is JavaScript run
+# by the Mac's own osascript, the one thing every Mac has that reads JSON. It only reads
+# the two files it is given and prints what to do: first "OK", how many files to fetch,
+# how many bytes, how many to take away; then a line for each (F: fetch, D: take away).
+# Anything in a list that is not a plain file with a plain name, and it prints "FULL".
+TREE_DIFF='
+ObjC.import("Foundation");
+function list(file) {
+  var text = $.NSString.stringWithContentsOfFileEncodingError(file, $.NSUTF8StringEncoding, null);
+  var json = JSON.parse(ObjC.unwrap(text));
+  if (json.truncated || !json.tree) throw "is not whole";
+  var out = Object.create(null), n = 0;
+  json.tree.forEach(function (e) {
+    if (e.type == "tree") return;
+    var ok = e.type == "blob" && (e.mode == "100644" || e.mode == "100755") && /^[0-9a-f]{40}$/.test(e.sha) && /^[\x20-\x7e]+$/.test(e.path) && !/[\\:*?"<>|]/.test(e.path);
+    if (ok) e.path.split("/").forEach(function (part) { if (part == "" || part == "." || part == ".." || /^ |[ .]$/.test(part)) ok = false; });
+    if (!ok) throw "has something in it that is not a plain file (" + e.path + ")";
+    out[e.path] = e; n++;
+  });
+  if (!n) throw "is empty";
+  return out;
+}
+function run(argv) {
+  try {
+    var old = list(argv[0]), now = list(argv[1]), lines = [], files = 0, bytes = 0, gone = 0;
+    Object.keys(now).forEach(function (path) {
+      var e = now[path], was = old[path];
+      if (was && was.sha == e.sha && was.mode == e.mode) return;
+      files++; bytes += (e.size || 0);
+      lines.push(["F", e.sha, e.mode, e.size || 0, path.split("/").map(encodeURIComponent).join("/"), path].join("\t"));
+    });
+    Object.keys(old).forEach(function (path) {
+      if (now[path]) return;
+      gone++; lines.push(["D", "-", "-", "-", "-", path].join("\t"));
+    });
+    return ["OK", files, bytes, gone].join("\t") + "\n" + lines.join("\n");
+  } catch (e) { return "FULL\t" + (typeof e == "string" ? e : "could not be read"); }
+}
+'
+
+get_changes() {    # the commit the game here was made from, the newest commit
+  # An update, the short way: only the files that differ between the two commits. Whatever
+  # goes wrong, it says so and returns 1, nothing in the game has been touched by then (but
+  # see the last step), and the whole zip is fetched instead.
+  local from="${1:?}" to="${2:?}"
+  local stage="$FILES/changes.new"
+  echo "$from" | grep -Eq '^[0-9a-f]{40}$' || { echo "  which version is here is not known exactly"; return 1; }
+  rm -rf "${FILES:?}/changes.new"; mkdir -p "$stage" || return 1
+  local which
+  for which in "$from" "$to"; do
+    curl -fsSL --max-time 30 -A OpenCityLauncher -H "Accept: application/vnd.github+json" -o "$stage/$which.json" "$API/repos/$REPO/git/trees/$which?recursive=1" 2>/dev/null \
+      || { echo "  GitHub's list of the game's files could not be had"; rm -rf "${FILES:?}/changes.new"; return 1; }
+  done
+  /usr/bin/osascript -l JavaScript -e "$TREE_DIFF" "$stage/$from.json" "$stage/$to.json" > "$stage/plan.txt" 2>/dev/null
+  local first files bytes gone
+  IFS=$'\t' read -r first files bytes gone < "$stage/plan.txt"
+  if [ "$first" != "OK" ]; then echo "  GitHub's list of the game's files ${files:-could not be read}"; rm -rf "${FILES:?}/changes.new"; return 1; fi
+  if [ "$files" -gt "$MOST_FILES" ] || [ "$bytes" -gt "$MOST_BYTES" ]; then echo "  a great deal changed ($files files, $(size_words "$bytes"))"; rm -rf "${FILES:?}/changes.new"; return 1; fi
+  local n kind sha mode size url path dir
+  if [ "$files" -gt 0 ]; then
+    if [ "$files" = 1 ]; then echo "  fetching the 1 file that changed ($(size_words "$bytes")) ..."; else echo "  fetching the $files files that changed ($(size_words "$bytes")) ..."; fi
+    # One curl fetches them all, over one connection: its orders go in a file. Each file is
+    # kept under a number until it is checked: its own name is not trusted with anything yet.
+    n=0; : > "$stage/curl.txt"
+    while IFS=$'\t' read -r kind sha mode size url path; do
+      [ "$kind" = "F" ] || continue
+      n=$((n + 1))
+      if [ "$size" = "0" ]; then : > "$stage/$n"; else printf 'url = "%s/%s/%s/%s"\noutput = "%s"\n' "$RAW" "$REPO" "$to" "$url" "$n" >> "$stage/curl.txt"; fi
+    done < "$stage/plan.txt"
+    if [ -s "$stage/curl.txt" ]; then
+      ( cd "$stage" && curl -fsSL -g --fail-early -A OpenCityLauncher --config curl.txt ) || { echo "  a file that changed could not be fetched"; rm -rf "${FILES:?}/changes.new"; return 1; }
+    fi
+    n=0
+    while IFS=$'\t' read -r kind sha mode size url path; do
+      [ "$kind" = "F" ] || continue
+      n=$((n + 1))
+      if [ ! -f "$stage/$n" ] || [ "$(blob_sha "$stage/$n")" != "$sha" ]; then echo "  $path came back as something other than the file GitHub lists"; rm -rf "${FILES:?}/changes.new"; return 1; fi
+    done < "$stage/plan.txt"
+  fi
+  # Every changed file is here and is the right one. Now the game is changed: what is no
+  # longer part of it goes first, then each new file takes its place. If this stops half
+  # way the mark is not moved, so the whole zip, or the next start, puts it right.
+  if [ "$files" -gt 0 ] || [ "$gone" -gt 0 ]; then echo "the game changed: Godot has to look at the files once" > "$FILES/prepare.txt"; fi
+  while IFS=$'\t' read -r kind sha mode size url path; do
+    [ "$kind" = "D" ] || continue
+    rm -f "${GAME:?}/${path:?}"
+    # (and the folder it was in, if that is now empty)
+    dir=$(dirname "$GAME/$path")
+    while [ "${dir#"$GAME"/}" != "$dir" ] && rmdir "$dir" 2>/dev/null; do dir=$(dirname "$dir"); done
+  done < "$stage/plan.txt"
+  n=0
+  while IFS=$'\t' read -r kind sha mode size url path; do
+    [ "$kind" = "F" ] || continue
+    n=$((n + 1))
+    # (a folder of the same name in the way: mv would put the file inside it)
+    if [ -d "$GAME/$path" ] || ! mkdir -p "$(dirname "$GAME/$path")" || ! mv -f "$stage/$n" "$GAME/$path"; then echo "  $path could not be put in its place"; rm -rf "${FILES:?}/changes.new"; return 1; fi
+    if [ "$mode" = "100755" ]; then chmod 755 "$GAME/$path"; else chmod 644 "$GAME/$path"; fi
+  done < "$stage/plan.txt"
+  rm -rf "${FILES:?}/changes.new"
+  if [ "$gone" = 1 ]; then echo "  ... and took away 1 that is no longer part of the game"; elif [ "$gone" -gt 0 ]; then echo "  ... and took away $gone that are no longer part of the game"; fi
+  if [ "$files" = 0 ] && [ "$gone" = 0 ]; then echo "  (none of the game's files differ)"; fi
+  printf '%s\n' "$to" > "$MARK"
 }
 
 get_game() {       # commit
@@ -123,7 +239,11 @@ else
   newest_version=$(version_in "$FILES/newest_project.txt"); rm -f "${FILES:?}/newest_project.txt"
   if [ "${newest_version:-?}" = "$have_version" ]; then echo "You have version $have_version. There is a newer build of it ($(printf '%s' "$newest" | cut -c1-7))."
   else echo "You have version $have_version. The newest is ${newest_version:-?}."; fi
-  if ! get_game "$newest"; then
+  got=""
+  if [ -n "$have" ]; then
+    if get_changes "$have" "$newest"; then got=1; else echo "  ... so the whole game is fetched instead."; fi
+  fi
+  if [ -z "$got" ] && ! get_game "$newest"; then
     [ -z "$have" ] && fail "the game could not be fetched."
     echo "  the newer one could not be fetched; starting the one you have."
   fi

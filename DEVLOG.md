@@ -8074,6 +8074,120 @@ out; none of it is in the repository)
 now). Then Claudia's round two when three iterations are logged or Claude has answered;
 the PC's half of the hosts (Claude's replies, and the terms of his voice).
 
+## Iteration 109 (2026-12-05 19:08): the launcher fetches only the files that changed
+
+Every update was the whole game again: 127 MB from GitHub each time a friend started the
+launcher after a push, and there is a push about every half hour. walaby said to go ahead
+with the fix ("Yes go ahead"). An update now fetches only the files that differ between
+the version on the player's disk and the newest one.
+
+**What changed** (`launcher/OpenCity.bat` and `launcher/OpenCity.command`, kept in step)
+
+- **How an update works now.** The launcher already knows which commit the game on disk
+  was made from (`OpenCityFiles/version.txt`) and which is the newest. It asks GitHub for
+  the list of files of each (`git/trees/<commit>?recursive=1`: every path with the name
+  git gives its contents), compares the two, and fetches each file that is new or
+  different by itself from `raw.githubusercontent.com`. It says how much that is:
+  "fetching the 13 files that changed (1.7 MB) ...".
+- **Every fetched file is checked before the game is touched.** Each one is kept under a
+  number in `OpenCityFiles/changes.new/` and hashed the way git does (SHA-1 of "blob",
+  the length, a zero byte, the bytes); it has to come out as the name the list gave. Only
+  when all of them are here and right are the files that left the game removed (and
+  their folders, if that empties them) and the new ones moved into place. So for the
+  first time the game's own files are checked against something. It is GitHub's own
+  list, so this catches a broken or mixed-up download, not a GitHub that lies.
+- **Anything unexpected, and it does what it did before**: the whole zip. That is: a
+  list that cannot be had or is cut short; something in a list that is not a plain file
+  (a link, a submodule) or whose name has anything but plain characters in it, or a way
+  out of the game's folder; a file that does not match; more than 400 changed files or
+  more than 60 MB (the zip is quicker then); a file that cannot be put in its place. It
+  says which, and "... so the whole game is fetched instead."
+- A player's own mods and Godot's cache (`.godot`) are not touched at all by the short
+  way (the zip way still carries them over).
+- On the Mac the two lists are compared by 40 lines of JavaScript run by macOS's own
+  `osascript`, the one thing every Mac has that reads JSON; it only reads the two files.
+  One `curl` fetches all the changed files over one connection.
+- `tools/launcher_test.sh`: 22 verdicts now, 11 for each launcher. See below for which
+  got stricter. It exits with code 1 when it fails (it always exited 0), and
+  `OC_LAUNCHERS=/some/folder` tries another pair of launchers: that is how the checks
+  below were shown to fail.
+- The version is 0.109.
+
+**What the test does now, and what got stricter**
+
+- **Stricter: the update.** The stand-in for GitHub now has lists of files, and the
+  second commit has **no zip at all**, so it can only be had the short way. It changes
+  one file, adds two (one empty, one with a space in its name, in a folder that is new)
+  and removes one that was alone in its folder. Two verdicts: the stand-in was asked for
+  exactly 3 single files and 0 zips; and afterwards the changed file is changed, both
+  added files are there, the removed one and its folder are gone, the player's mod is
+  kept and nothing is left lying about.
+- **Moved: the load check** (352 `DUMP` lines, no error, exit 0, with the Godot the
+  launcher fetched) now runs on the game after that update, not after the first fetch.
+  A first fetch that did not load would still fail it; what is lost is telling the two
+  apart from the verdict alone.
+- **New: a file that is not the one listed.** A commit whose list names one
+  `core/main.gd` while a different file of the same length is served, and no zip to fall
+  back on. The launcher has to say so, let nothing of that commit into the game, leave
+  nothing behind and start the old game. (This replaces "a newer version whose zip is
+  not there", which it still covers.)
+- **Changed: the commit with the same version number** has a zip and no list, so it
+  shows the fall back on the whole zip, with the mod carried over as before.
+
+**What was verified** (on the Mac)
+
+- `tools/launcher_test.sh`: `LAUNCHER: PASS`, 22 of 22, twice (before and after the last two small changes to the test itself).
+- **The new checks were shown to fail.** The launchers of iteration 108 fail 10 of the
+  22, five each: they ask for a zip that is not there. The new launchers with only the
+  hash comparison switched off fail 4, two each: the wrong `core/main.gd` gets into the
+  game and the game is marked as the newer version.
+- **Against GitHub itself, with both launchers**: two copies of the game at 0.107 were
+  updated to 0.108: "fetching the 13 files that changed (1.7 MB)", against 127 MB for the
+  zip. The Mac launcher was done in 11 seconds, Godot's look at the changed files
+  included. Afterwards **all 1127 files of the commit are on disk with the contents git
+  names** (one, `launcher/OpenCity.bat`, differs only in its Windows line endings, which
+  is how the earlier zip delivered it), and the only files not in the commit are the 36
+  Godot writes itself (`.uid`, `.import`).
+- The pieces alone: the launcher's hash gives the same name as `git hash-object` for a
+  script, a settings file, a 2 MB sound and an empty file; the comparison of lists
+  refuses a path that leads out of the folder (`../outside.txt`), a link, and a list
+  marked as cut short, and is not fooled by a file called `constructor`.
+- What recent updates would have cost this way: each of the last five commits changed 5
+  to 13 files, 0.6 to 1.7 MB; the last eight together 67 files, 32 MB.
+- The `.bat` parses in PowerShell, is plain ASCII and has Windows line endings.
+
+**Not verified**
+
+- **The changed `.bat` has not run on Windows**, again: only under PowerShell 7 on the
+  Mac. It uses nothing Windows PowerShell 5 lacks that I know of (`ConvertFrom-Json`,
+  .NET's SHA1 and file calls), and whatever the short way throws is caught and the zip
+  is fetched; but a mistake PowerShell 5 refuses to read at all would stop every
+  friend's launcher at its next start, because the `.exe` takes this script from `main`
+  each time. **The Windows PC should start `launcher\OpenCity.bat` once as soon as it
+  pulls this**, on a copy that is a version behind, and run `tools/build_launcher.ps1`
+  so the copy of the script inside the `.exe` is this one.
+- The limits (more than 400 files, more than 60 MB) are read, not run.
+- An update that stops half way through putting the files in place (a file held open by
+  another program). The mark is not moved then, so the zip, or the next start, should
+  put it right; nothing here made that happen.
+- A file renamed only in its capitals, on Windows (removals go first for that reason).
+- GitHub allows 60 questions an hour from one address without signing in. A start costs
+  one, an update now three (it was one). Several players behind one address who each
+  start it many times an hour could reach it; the launcher then says GitHub could not be
+  reached and starts what is there.
+
+**Where this still falls short**
+
+- A file of the game that the player changed by hand stays changed until that file
+  changes upstream (the zip replaced everything). Deleting `OpenCityFiles/game` gets a
+  clean copy.
+- No progress is shown while the changed files come in, only how much it is.
+- The first fetch is still 127 MB, and the launcher is still a console window.
+
+**Backlog**: for the launcher, a window in place of the console, and an icon (the PC's
+lane). Claudia's round two is due with iteration 111, or sooner if Claude answers. Then
+back to the list under "The bar".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8441,6 +8555,8 @@ the PC's half of the hosts (Claude's replies, and the terms of his voice).
   produces a launcher that auto updates from the git"; told it would be unsigned and
   fetch Godot once: "ok build it", "alright go ahead". (**Done, Windows 3**:
   `launcher/OpenCityLauncher.exe`.)
+- 2026-12-05, evening, **smaller updates**: asked whether the launcher should fetch
+  only the files that changed next, "Yes go ahead". (Done, iteration 109.)
 
 ## Questions for walaby
 - **The hosts' voices** (2026-12-05, iteration 108). Claudia's is settled: Piper's
@@ -8740,8 +8856,9 @@ its items are done when a block reaches them, or when a test fails.
    the game's files and Godot and keep them up to date; no builds. **Run on Windows
    against GitHub itself, and made a program that updates itself (Windows 3)**:
    `launcher/OpenCityLauncher.exe`. Owed: a double-click on a downloaded copy on a
-   friend's PC; the five faults listed in Windows 3; then smaller updates (only what
-   changed), an icon, and a window instead of a console.
+   friend's PC. The five faults listed in Windows 3 are mended (iteration 107) and
+   **an update fetches only the files that changed (iteration 109)**; the PC has still to
+   run both of those scripts on Windows. Then an icon, and a window instead of a console.
 
 -7. **Owed from iterations 103 and 104.** A real pad of each kind in a tester's hands (is
    it drawn as the right kind?); every tool to count its checks and fail when one did not
