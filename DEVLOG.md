@@ -9681,6 +9681,7 @@ teleport and the wall, and last the skateboard.
   with them).
   And at 23:59: "Cops are able to arrest a player driving a tank by touching the tank"
   (an eighth, queued with them).
+  And at 00:02: "Sometimes the tank shots don't seem to do damage" (a ninth).
 
 - 2026-12-06 (00:00 by the clock), **skateboarding**: "Ya know something else we should do is skateboarding". Queued last, for after the map plays: the riding is the Mac's, the board's model and sound the PC's. Default scope in `NOW.md` (a board you ride, push, lean, jump and bail from; grinding rails and tricks later); he may widen or narrow it.
 
