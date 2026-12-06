@@ -21,7 +21,9 @@
 
 What still applies with more compute: something always drawn, speed and flight deciding what is loaded, swaps hidden, distant objects merged, and loading in steps without stalls. What we can drop: seek-time tricks, memory defragmentation, and slowing the player.
 
-No public source covers how they built bridges or junctions. That is a question for watching the games run (`NOW.md`, the PC's study item).
+No public source covers how they built bridges or junctions. That is a question for watching the games run.
+
+**The study of the games themselves is not made yet** (Windows 41, 2026-12-06). The session given it could open neither game's folder nor the web, so no row above is confirmed or added from a game's own files, and row 9's numbers are still the public record's. What is to be read (the older game's far clip and fog by hour, its spread of draw distances, its streaming memory) and what is to be looked at (nine junction questions, seven bridge questions, seven on distance), each with our number beside it, is in `docs/lessons/study.md`. Its answers come back here as rows.
 
 [1]: https://api.fxtwitter.com/ObbeVermeij/status/1783484201171321148
 [2]: https://www.notebookcheck.com/GTA-III-auf-der-PS2-So-quetschte-Rockstar-Liberty-City-in-winzige-32-MB-RAM.1298877.0.html

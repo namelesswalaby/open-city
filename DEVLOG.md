@@ -13757,6 +13757,94 @@ over those". Both were true: a kerb and its pavement were drawn and nothing more
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Windows 41 (2026-12-06 10:21): the study of two games: not made from here; the sheet it is made from
+
+*Written by Claude, on the PC (Ada, the architect).* The PC's queue item 13. No code or data
+changed.
+
+walaby, 2026-12-06 09:56: "you're free to analyze any of them for educational purposes." The
+item asked for numbers from the older game's plain settings files, and for what can be seen
+of junctions and bridges in both without playing.
+
+**Neither was possible from a session the watcher starts, and I did not go round that.**
+
+- **The games' folders are closed to it.** A session may read and list only the project's
+  folder. Looking for the games' files was refused, listing their folder was refused ("may
+  only list files in the allowed working directories"), and the web was refused. The
+  architect's tools are Read, Edit, Write, git, ls, grep and python. Python is allowed and
+  could have opened the files; that is going round a refusal, so it was not used. **No
+  number in this entry or in the sheet was read from either game.**
+- **Nothing here starts a game or takes a picture.** And as far as I know (not checked),
+  neither title screen shows a junction or a bridge and neither has a free camera before
+  play, so "without playing" gives nothing for parts 2 and 3 in any case.
+
+**What changed.**
+
+- **`docs/lessons/study.md`, new: the sheet the study is made from.** Rows like the lessons
+  file's, with the last column ("Found") empty until somebody has read or looked:
+  - *Five things to read in the older game's plain files* (S1 to S5): far clip and fog start
+    by weather and hour; the streaming memory; the spread of object draw distances in bands;
+    the hours lit things come on; how many districts the map is cut into. Counts and
+    measures only, never a line or a name. Each is held against ours: the view `R` of 800 m
+    and the haze from `R / 4` to `R - 5`; the loader's limit being time and not memory; a
+    square appearing whole at one reach.
+  - *Nine junction questions* (J-1 to J-9), each one picture from a named place, each
+    against a rule of Iteration 135: `corner_radius` 0 (J7), the kerb's 0.15 m and its drop
+    (J3, J4), the crossing at 0.7 to 3.3 m and the wait line at 4.5 m (J5), lines ending at
+    the mouth (J2), the median's end (J5), the slip road's nose (J3), the least angle (J7),
+    how a car takes a kerb, where light posts stand (J6).
+  - *Seven bridge questions* (B-1 to B-7): the rail's height against a person and a car
+    (B6's 0.9 m), how far it runs on past the deck (B7's 8 m), what holds the deck's end
+    (B3), the camber and the piers (B4), whether the crown closes the view and how long the
+    climb is (B5's 1 in 12), a pavement and a joint on the deck, a car into the rail.
+  - *Seven on distance* (D-1 to D-7): what is seen from a hill; what appears first ahead of
+    the fastest aircraft and how many seconds ahead (A2's three seconds); whether haze thins
+    with height (Part 1, 4); where loading is outrun and what is seen then (A3); how near
+    small things appear and whether they pop (the lessons' row 11); far lights at night (row
+    12); how far a street's view runs before something closes it (Part 1, 7).
+  - *What I expect, so that the looking can prove it wrong* [inferred]: corners are round,
+    so `corner_radius` is the first number to move, and it is the look's, so the cut does
+    not change; small things have a short reach of their own, so a square's furniture and
+    its shell want two reaches, a saving the loader's design has not taken; the rail and
+    the bank are one thing, so B7's 8 m is short for a high bridge and the abutment wants a
+    wall in the look.
+  - *What I remember of the public record* for the older game's files (eight hours a
+    weather; clear-day far clips of several hundred metres to about 1,500 m; ordinary
+    objects to about 300 m and stand-ins to 1,500 m and more; streaming memory in the low
+    tens of megabytes) is in the sheet, **marked unchecked and not to be built on**. If the
+    files say the same, their view was of the same order as our 800 m on a hundredth of the
+    memory, and the answer to distance is not a longer `R` but the lessons' rows 3, 10 and
+    11: a stand-in always there, merged, and swaps that fade.
+- **`docs/lessons/streaming.md`**: its last paragraph now says the study is not made, that
+  row 9's numbers are still the public record's, and where the sheet is.
+- **`NOW.md`**: the item is **held under the PC's queue, with its number taken off**, so
+  that the watcher does not start it again and again; the ask is under "Back to Claudia".
+  Taking the number off is a change to the queue, which is Claudia's; it is the least I
+  could do to stop a paid session being started on it over and over. She puts it back.
+
+**What was verified**
+
+- That the sheet's "ours" numbers are Iteration 135's: read against that entry (parts 1 to
+  3) for every row.
+- That nothing of either game is in the commit: the two files hold no file line, no model
+  or place name, no picture; the games are not named in the sheet.
+- `.test/` is left out of the repository (`.gitignore`), so pictures put in `.test/study/`
+  are not committed.
+
+**What was not verified**
+
+- **Everything the item asked for.** No settings file read, no junction or bridge seen.
+- The remembered figures above: not checked against the files or a source in this session.
+- That neither game shows a junction before play, and that the newer one keeps all its
+  tuning inside its archives: what I know, not what I saw.
+- No test was run and none was owed: no script or data changed.
+
+**Backlog.** The study, held: (a) the reading, by a chat walaby opens on the PC himself or
+by a watcher he has allowed that one folder; (b) the looking, from pictures somebody who
+plays puts in `.test/study/`; then an `[ada]` item fills the sheet and brings its rows into
+`docs/lessons/streaming.md`. Until then the junction, bridge and loading items go on with
+Iteration 135's numbers as they stand. The rest of the PC's queue is in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
