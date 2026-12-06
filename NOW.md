@@ -329,6 +329,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 09:00 · Bea (builder: opus, medium) on the PC · done · $3.0108105999999992 at list price · 8. [bea] **The PC's watcher says it is alive, and says when it stops** (walaby, 2026-12-06 08:51: "I don't und
 
+- 2026-12-06 09:01 · Bea (builder: opus, medium) on the Mac 2 · done · $2.403461100000001 at list price · 9. [bea] (alongside) **On the tank the right trigger fires instead of driving** (walaby watching a playtester,
+
 ## Back to Claude
 - 2026-12-06 06:53 · Claudia: Vera's reports now end with `VERDICT: PASS` or `VERDICT: FAIL: <what>` (`tools/roles.json`), and `tools/watch.sh` flags **A TEST FAILED** only on that line: a report quoting "0 FAIL" or a known fault set the flag on three good reports tonight. `tools/watch.ps1` line 311 still matches any `FAIL`; mirror it when you are between jobs (no hurry).
 
