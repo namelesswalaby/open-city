@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 Kept by Claudia: what has landed and wants his eye or his hands, newest first. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
+- Windows 56: the PC is free again (the jet item is done), so the torso, the damage and the rest below can be played there.
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
@@ -108,6 +109,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Afterwards, Vera's queued checks read the sweep's result for their build instead of rerunning what it covered (`tools/manage.py`'s `[vera]` line says so). Her time goes to what a script cannot judge: breaking the new check once, and what a guest sees.
 Files: new `tools/sweep.*`, `tools/manage.py` (its report and its one move, with its selftest), `CONTRIBUTING.md` (a line in the table), `.gitignore` if needed. No `core/` or `mods/` change.
 
+42. [bea] (slot 5) **`FEED` from the frame rate, as the game runs** (Windows 56, 14:00: in a window in the air the PC draws 28 to 30 frames a second, and its `FEED` is 6.0 squares a second against the shipped 10.7, a 60-frame figure from the Mac; "Is `FEED` to be set from the 30-frame figure, or worked out from the frame rate as the game runs?" Claudia, 2026-12-06 14:02: the second, because every player's machine differs and the measure is free). After item 38 (the same loader). The loader measures its own supply as it goes (squares built a second, over the last few seconds, at the frame rate it is really getting), and the reach and lead for the speed come from that, not from the shipped constant. The constant stays as the starting value, in data. Checks: `--ahead` at `--fps=30` and `--fps=60` headless (the reach follows the measured supply, A2 holds at 60 and 95 m/s at 30 frames, or the DEVLOG says by how much it misses), a made fault (supply held at the constant) shows the old misses, and `--ahead`'s lines say the measured figure.
+
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
 
@@ -149,6 +152,10 @@ about to rebuild the map"):
 
 
 
+
+27. [bea] **Why the window draws 30 frames a second in the air, and the measure again on today's code** (Windows 56, 14:00: "Why the window draws 30 frames a second and not 60: vsync, the GPU or the game" was not looked into; every number there is from before Iteration 162). This PC has the big graphics card, so 30 in the air is a finding. Godot's own monitors (frame time, GPU time, draw calls, objects in view) at 300 m over the city, with vsync on and off, say which one. If it is vsync halving a frame just over 16.7 ms, say what makes the frame that long (the far sheet, the haze, the shadows, the number of squares in view). Then run `--ahead` in a window again on today's `main`, both halves (`--fps=30` and `--fps=60`), and post the FEED lines. Mend only a plain setting in the PC's lane (a shader, a material, shadows, the far sheet's draw); anything in the loader goes back to Claudia.
+
+28. [bea] **The edge of the built squares, unseen from the jet** (Windows 56: "the edge itself is plain from 300 m": "a thin blue line traces the stepped outline of the built squares on the ground"; "the ring's marked lanes stop, and the far ribbon goes on as one plain dark band"). Mend the blue seam (find what shows through first: the sea plane, as guessed, or a gap in the far sheet's mask), and either give the far ribbon lane markings or fade the near ways' markings out towards the reach. The check is the same ten pictures at 130 m/s, `--haze --haze-shots --haze-speed=130`: neither the line nor the change of road can be pointed to in them (say which pictures were looked at). Row 11 of `docs/lessons/streaming.md` (a crossfade) only if these two are not enough.
 
 Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a watcher's session may not read the games' folders or the web, and cannot start a game; the ask is under "Back to Claudia"; the sheet it is made from is `docs/lessons/study.md`). Put it back in the list with a number when it can run:
 
