@@ -18406,6 +18406,110 @@ how to do the systems" (the PC's item 25). Only `docs/lessons/study.md` and this
 **Backlog**: unchanged. The study's skating rows wait on walaby's clips; item 40's grinding numbers
 are best set after S-3 to S-6 are found.
 
+## Iteration 167 (2026-12-06 13:52): why the lamps lean, a block's things kept off the ways (J6), and the finder's junction counts
+*Written by Claudia, on the Mac.*
+
+Item 31 (walaby, playing v0.154: "The roads are looking better but still need some attention",
+with his photo of a junction at 12:44). Nothing of the junction's surface, corner fill or crossings
+is built here: items 32 to 34 do that, held to the counts below.
+
+**(1) Why the lamps lean: the camera, not the lamps.** Iteration 159's N9 named one likely cause:
+a lamp stood at the land's height, 0.15 m inside an avenue's pavement, pushed over if it were a
+body. **It is not that.** Every lamp is a shape in a `StaticBody3D` (the block's in `_street_lamps`,
+a way's in `WayLamps`), which nothing pushes, and every one is stood turned about the vertical only.
+Measured: the finder's new `tipped` count reads every block lamp's transform on `region.json`, and
+**0** lean more than 0.05 degrees (the made fault, every lamp turned 2 degrees, finds all 59 on
+`city.json`'s squares with ways). A way's lamp is built as `Basis(x, UP, face)`, so its post is
+upright by construction. What the photo shows is the view's perspective: the camera looks down
+(0.25 rad, 14 degrees, on foot as the game starts; more if the mouse looks lower) with Godot's
+75-degree field of view, about 107 degrees across a 16:9 screen. Upright lines then run together
+towards a point below the screen, and lean more the further they are from its middle: at
+mid-height on the left or right edge, atan(1.364 / 3.916) = **19 degrees**; halfway out, about 10.
+The photo agrees: the three leaning lamps on the left and the traffic light on the right, drawn
+on, meet within about 150 px of each other, some 3,000 px below the horizon, which a lamp that was
+really tipped would not do; the buildings' edges near the middle are upright. The lamps that lean
+most are the ones that **stood in the road**, near the camera and at the edge of the view: those
+are what is mended, by (2). Whether the view should be narrower is walaby's to say ("Questions").
+
+**(2) J6: a block's things kept out of a way's `outer + 0.5`** (`core/city.gd`):
+- `on_way_strip` (the scatter's test) now keeps out to half the way's width plus the larger of
+  `WAY_ROOM` (2 m, as before) and the way's shoulder, kerb and pavement and `KEEP_OFF_WAY`
+  (0.5 m, new). The scatter's trees and hedges use it, so near an avenue they now stand at least
+  0.5 m behind its pavement, where they stood 2 m from its lanes (stricter).
+- `lamp_spots(k)` (new; `_street_lamps` uses it, and the finder reads it): the block's ring of
+  lamps and its lot lamps, none inside it.
+- `street_things(k)`: the street mix and the roadside runs, none inside it. A block's own
+  `street_things`, placed by hand, are left as placed.
+- `keep_off_ways` (true) switches the rule; `--tighten-make=lamps` turns it off.
+- **Shared with Iteration 165** (Mac 4, pushed while this was in hand): it dropped a ring lamp on
+  a way's paving (`ways.thing_on_paving`, within 1 m of a carriageway, at its height) in the same
+  lines this moved into `lamp_spots`. Both are kept there (J6 is flat, so 165's test still covers a
+  deck), and both go off with `keep_off_ways`, so the made fault shows what stood before either.
+
+**(3) The finder's junction counts** (`tools/tighten.gd`, `_junction_counts`), printed as
+`TIGHTEN junction counts` with the first places of each listed:
+- `lamps` / `way_lamps` / `things` / `posts`: a block's lamp, a way's own lamp (not one on its
+  median), a block's street thing, a traffic light's post (`signal_posts`), standing in any
+  carriageway at its height (`ways.in_any_carriageway`: a way's paving or a squares' street);
+- `tipped`: a block lamp more than 0.05 degrees off upright;
+- `crossings`: a striped crossing (the ground's, 0.7 to 3.3 m past a marked street's junction)
+  with a way's paving over part of it, so it shows in pieces (the ways draw none yet, so none can
+  be off square across its own road today; item 34's will be);
+- `paving`: two ways' paving as drawn (`ways.gd` now keeps each paving quad in `drawn` when
+  `keep_drawn`) over each other at one height, more than 0.5 m2, one place a junction's worth;
+- `corners`: at a junction of ways, each corner between neighbouring arms 25 to 175 degrees apart
+  that both have a pavement (a street's counts if it is marked): points every 0.5 m between where
+  the kerb lines meet (the arc, radius 0 today) and where the backs meet, more than 0.5 m2 of them
+  on no drawn kerb or pavement piece, no block's paved ground and no carriageway.
+- `lamps`, `things` and `tipped` fail the run now; the rest fail it only with
+  `--tighten-junctions`, which items 32 to 34 turn on when they bring them to 0.
+
+**What was verified** (headless, in this slot's own checkout, beside teammates' headless runs)
+
+- **Today's numbers, `--tighten --map=base:region`** (on the code after the rebase onto Iteration
+  165): `{"lamps":0, "way_lamps":0, "things":0, "posts":0, "tipped":0, "crossings":66,
+  "paving":348, "corners":77}`, `TIGHTEN: PASS` (pavement 0, water 0, rail 0 as before). So for
+  items 32 to 34: **crossings 66, paving on paving 348, corner gaps 77**; lamps and posts in a
+  carriageway already 0 (posts: the lights' search already keeps them out of lanes; way lamps:
+  165's `things_clear`; it was 64 before the rebase).
+- **J6, before and after**: with it off (`--tighten-make=lamps`, which turns 165's lamp test off
+  too) **36 block lamps and 5 street things** stand in a carriageway on `region.json`, all on
+  `base:avenue_square` blocks where an avenue crosses the squares' corner (as in the photo);
+  with it on, **0 and 0**.
+- **Each count shown to fail**, on `city.json` (no ways but the made ones):
+  `--tighten-make=lampway,lamps`: lamps 3, things 2, "made lamps: found (5)";
+  `--tighten-make=pavement,lampway,bare,tipped`: "made lampway: kept out (0 ...)", paving 1 (the
+  made X, 64 m2), corners 4 (the X's four, 10.9 m2 each, with its corner pieces left out; 0 with
+  them in), tipped 59, `TIGHTEN` saying no made fault missed. On `region.json` the crossings (66),
+  paving (348) and corners (77) fail as they stand. A first version of the corner count found 0
+  at the made X: both arms' pavements run to the middle and cover a square corner; the gaps are
+  where a way meets a street or a green, which is where the region's 77 are (the circle's greens,
+  the avenue squares).
+- `--kerbs --map=base:region`: `KERBS: PASS`. `--ways`: `WAYS: PASS (16 verdicts)` (its "trees off
+  the ways": 0 within half a way's width and 2 m, as before). `--traffic`: `TRAFFIC: PASS`. Each
+  was run before the rebase onto Iteration 165 and again after it, with the same verdicts. The
+  load check: 352 `DUMP` lines, no `ERROR`, exit 0 (after the rebase too).
+
+**What was not verified**
+
+- No window: walaby's junction was not looked at again, nor the lean at another pitch or field of
+  view. The perspective numbers are worked from the camera's settings and the photo, not from a
+  picture taken in the game.
+- N9's other half (a thing on a way's pavement stood at its top, not 0.15 m inside it) is item
+  34's `ground()`, not done; it does not tip anything, but the lamps' feet are still sunk 0.15 m
+  where they stand on a way's pavement.
+- `corners` is a stand-in for the record's corners (item 32): it works out each corner from the
+  arms' lines, as N3 will, but with radius 0; item 33 should read the record's arc instead.
+  `crossings` reads the ground shader's crossing from its numbers (0.7 to 3.3 m), not the picture.
+- The two-copy test: not run. The changes are which places the host and a guest stand lamps and
+  street things on, worked out from the map alike on both.
+- Against the PS2-era bar: lamps no longer stand in the road where an avenue crosses town; the
+  junctions themselves (surface, corners, crossings) are still short of it, by the counts above.
+
+**Backlog**: item 31 done. Items 32 to 34 are held to: crossings 66, paving 348, corners 77, way
+lamps and posts 0, and turn on `--tighten-junctions`. Item 21's "street things in a way's lanes at
+a cut block corner" (Iteration 165's backlog) is covered by J6: 5 before, 0 now.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -19056,6 +19160,11 @@ are best set after S-3 to S-6 are found.
   2026-12-04) does: "Yes, MIT". The README said "Not settled yet"; the PC's item 24 mends it.
 
 ## Questions for walaby
+- **A narrower view?** (Iteration 167, 2026-12-06 13:52.) The lamps in your 12:44 photo lean
+  because the camera looks down with a 75-degree field of view (about 107 across the screen):
+  upright things near the edges lean up to about 19 degrees. A narrower view (60 to 65) would
+  roughly halve that, and show less to the sides. Default: leave it at 75; the lamps that stood
+  in the road, which leaned most, are gone.
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
   it, a slow one is turned away); the town's streets have a painted one. When the streets

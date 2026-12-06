@@ -32,7 +32,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
-- Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · `core/` ways and blocks' street things, `tools/` tighten · since 2026-12-06 13:20
 - Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 2 · item 35: roads drawn in Godot's editor, a scene of roads · `core/` ways reading a roads scene and its editor script, `tools/` roadscene check, `CONTRIBUTING.md` · since 2026-12-06 13:47

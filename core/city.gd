@@ -148,6 +148,7 @@ const KERB_LINE := 0.65          # things on the kerb line stand this far in fro
 const BACK_LINE := 3.45          # ...and things on the back line this far, against the lot
 const SCATTER_ROOM := 0.7        # a scattered tree stands at least this far from a building's wall (half that from a fence or a hedge)
 const WAY_ROOM := 2.0           # ...and at least this far past the edge of a way's strip (half its width from its middle line)
+const KEEP_OFF_WAY := 0.5       # J6: a block's things stand this far outside a way's outer edge (its pavement's back), or WAY_ROOM past its strip, whichever is further (on_way_strip)
 const NO_FOOT_KINDS := ["motorway", "ramp"]      # ways nobody walks on, beside or across (a map may give its own "no_foot_kinds")
 const FOOT_ROOM := 3.0           # ...out to this far past the edge of their lanes (a hard shoulder)
 const FOOT_HEIGHT := 3.0       # ...at the road's own height: this far over or under it (a bridge over it, a deck over you) is not on it
@@ -206,6 +207,7 @@ var foot_guard := true           # false: no_foot() says no everywhere (only for
 var ways: RefCounted             # the map's "ways": roads that lie anywhere (core/ways.gd). Their junctions are keys in `roads` too; corner_pos() says where each is.
 var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
 var lamps_lit := false
+var keep_off_ways := true        # J6 (on_way_strip); tools/tighten.gd's --tighten-make=lamps turns it off
 var _tick := 0.0
 var _to_wake: Array = []         # cells waiting to be brought to life, nearest first (refresh() makes the lists)
 var _to_build: Array = []        # cells waiting to be built, nearest first
@@ -2819,15 +2821,27 @@ func _taken(k: Vector2i) -> Array:
 ## its middle line, decks included (a tree would stand up through the bridge). The ways
 ## of the eight squares round this one count too: a way often runs along a square's edge,
 ## and a scatter's "area" can reach past it. Worked out once for each cell.
+## J6 (Ada's junction rule, Iteration 135; Iteration 162): a block's things are kept out of a
+## way's `outer + KEEP_OFF_WAY` (its lanes, shoulder, kerb and pavement, and half a metre more),
+## where that reaches further than WAY_ROOM past its strip: the scatter's trees and hedges, the
+## block's ring of lamps and lot lamps (lamp_spots), the street mix and the roadside runs
+## (street_things). `keep_off_ways` false is the rule switched off (tools/tighten.gd's made fault).
 func on_way_strip(k: Vector2i, x: float, z: float) -> bool:
 	var p := Vector2(x, z)
 	for band: Array in _way_bands(k):
-		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, band[0], band[1])) < band[2]:
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, band[0], band[1])) < (band[3] if keep_off_ways else band[2]):
 			return true
 	return false
 
 
-## The middle lines of the ways near a cell, from its middle, as [a, b, reach] (see on_way_strip).
+## Is a place (from square k's middle) one J6 keeps a block's lamps and street things off?
+## Never with the rule off (they stand where they did before it).
+func kept_off_way(k: Vector2i, x: float, z: float) -> bool:
+	return keep_off_ways and on_way_strip(k, x, z)
+
+
+## The middle lines of the ways near a cell, from its middle, as [a, b, reach, keep out]
+## (see on_way_strip): reach is half the width and WAY_ROOM; keep out is J6's, the larger.
 func _way_bands(k: Vector2i) -> Array:
 	var cell: Dictionary = cell_at(k)
 	if cell.has("taken_ways"):
@@ -2839,7 +2853,8 @@ func _way_bands(k: Vector2i) -> Array:
 			for dz in range(-1, 2):
 				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
 					var line: PackedVector3Array = st["line"]
-					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, float(st["width"]) * 0.5 + WAY_ROOM])
+					var half := float(st["width"]) * 0.5
+					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, half + WAY_ROOM, half + maxf(WAY_ROOM, ways.outside(str(st["kind"])) + KEEP_OFF_WAY)])
 	cell["taken_ways"] = out
 	return out
 
@@ -3677,18 +3692,9 @@ void fragment() {
 func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	if not map.get("street_lamps", true):
 		return
-	var block: Dictionary = cell_at(k)["block"]
-	var o := origin(k)
-	var street: Array = []               # where each one stands, as a Transform3D (the arm points along +Z)
-	var lot: Array = []
-	if block.get("pavement_ring", true):
-		var r := cell_size * 0.5 - ROAD_HALF - 0.4
-		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
-			if ways != null and ways.thing_on_paving(Vector3(o.x + p.x * r, height(o.x + p.x * r, o.z + p.y * r), o.z + p.y * r)):
-				continue                     # (where a way cuts the block's corner, as an avenue does through a corner of the squares, not in its lanes)
-			street.append(Transform3D(Basis(Vector3.UP, atan2(p.x, p.y)), Vector3(p.x * r, height(o.x + p.x * r, o.z + p.y * r) - o.y, p.y * r)))
-	for p in block.get("lamps", []):
-		lot.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2])) if p.size() > 2 else 0.0), Vector3(p[0], height(o.x + p[0], o.z + p[1]) - o.y, p[1])))
+	var spots := lamp_spots(k)
+	var street: Array = spots[0]
+	var lot: Array = spots[1]
 	if street.is_empty() and lot.is_empty():
 		return
 	lamp_material()
@@ -3698,6 +3704,29 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	var dir := str(map.get("mod_dir", Mods.dir_of("base")))
 	_stand_lamps(body, street, model_path(str(map.get("lamp_model", "base:models/lamp_post.glb")), dir), "Street")
 	_stand_lamps(body, lot, model_path(str(map.get("lot_lamp_model", "base:models/lamp_lot.glb")), dir), "Lot")
+
+
+## Where a block's lamps stand, from the square's origin: [street ring, lot], each a list of
+## Transform3D turned about the vertical only (the arm along +Z). None within a way's
+## `outer + KEEP_OFF_WAY` (J6, on_way_strip). Worked out from the map alone (tools/tighten.gd
+## asks it of squares it does not build).
+func lamp_spots(k: Vector2i) -> Array:
+	var block: Dictionary = cell_at(k)["block"]
+	var o := origin(k)
+	var street: Array = []
+	var lot: Array = []
+	if block.get("pavement_ring", true):
+		var r := cell_size * 0.5 - ROAD_HALF - 0.4
+		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
+			if kept_off_way(k, p.x * r, p.y * r):
+				continue                         # J6
+			if keep_off_ways and ways != null and ways.thing_on_paving(Vector3(o.x + p.x * r, height(o.x + p.x * r, o.z + p.y * r), o.z + p.y * r)):
+				continue                         # (Iteration 165: within a metre of a carriageway at its height, a deck's too, which J6's flat test does not weigh)
+			street.append(Transform3D(Basis(Vector3.UP, atan2(p.x, p.y)), Vector3(p.x * r, height(o.x + p.x * r, o.z + p.y * r) - o.y, p.y * r)))
+	for p in block.get("lamps", []):
+		if not kept_off_way(k, float(p[0]), float(p[1])):
+			lot.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2])) if p.size() > 2 else 0.0), Vector3(p[0], height(o.x + p[0], o.z + p[1]) - o.y, p[1])))
+	return [street, lot]
 
 
 ## The glass of every street lamp: one material, lit at night.
@@ -3797,7 +3826,10 @@ func street_things(k: Vector2i) -> Array:
 			if t is Array and t.size() >= 3 and kinds.has(str(t[0])):
 				var turn := deg_to_rad(float(t[3])) if t.size() > 3 else 0.0
 				out.append({"id": str(t[0]), "xform": _stood(kinds[str(t[0])], o, Vector2(t[1], t[2]), turn), "tint": rng.randi()})
-	out.append_array(_roadside(k))
+	for t: Dictionary in _roadside(k):
+		var at: Vector3 = t["xform"].origin
+		if not kept_off_way(k, at.x, at.z):          # J6
+			out.append(t)
 	out.append_array(_scattered_things(k))
 	var mix = block.get("street_mix", map.get("street_mix", {}))
 	if not mix is Dictionary or not block.get("pavement_ring", true):
@@ -3841,6 +3873,8 @@ func street_things(k: Vector2i) -> Array:
 					break
 			var def: Dictionary = kinds[id]
 			var at := n * (kerb - (BACK_LINE if str(def.get("line", "kerb")) == "back" else KERB_LINE)) + Vector2(-n.y, n.x) * along
+			if kept_off_way(k, at.x, at.y):
+				continue                         # J6: nothing of the block's within a way's outer edge and half a metre
 			var face := n
 			match str(def.get("faces", "road")):
 				"pavement":

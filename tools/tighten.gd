@@ -4,7 +4,8 @@ extends Node
 ## the middle of the road, and many bridges dip into the water or are missing guard rails").
 ##     -- --host --tighten --map=base:region          (no window; a few minutes)
 ##     -- --host --tighten                             the game's own map (city.json)
-##     ... --tighten-make=pavement,block,water,rail,strip,unfit,uncarried   made faults, each must be found (below)
+##     ... --tighten-make=pavement,block,water,rail,strip,unfit,uncarried,lamps,lampway,bare   made faults, each must be found (below)
+##     ... --tighten-junctions                          every junction count fails the run (_junction_counts), not only lamps, things and tipped
 ##     ... --tighten-way=NAME                           each piece of one way: is it a deck, the rails near it
 ## Every square a way's middle line crosses has its ways built as the game builds them
 ## (core/ways.gd build(), into a node of this tool's own, freed again), and each piece is
@@ -26,6 +27,7 @@ extends Node
 ## among those found: "TIGHTEN made <kind>: found" or "MISSED" (and then the run fails).
 ## The whole list is written to .test/tighten_<map>.txt as well.
 
+const Ways := preload("res://core/ways.gd")
 const STEP := 2.0                # metres between samples along a piece
 const FREEBOARD := 1.5           # a road's top must be this far above water lying near it
 const REACH := 6.0               # water this far past a way's outer edge counts as near it
@@ -50,6 +52,12 @@ var _rails_of: Dictionary = {}   # square -> the rails built in it (the middles 
 var _pieces_of: Dictionary = {}  # square -> its pieces of ways (W.strips)
 var made_bare_seen := false      # the made bare deck (--tighten-make=rail) was sampled
 var lowest: Dictionary = {}      # way -> [its road top's least height above water lying near it, where, on a deck]
+# The junction counts (item 31; items 32 to 34 are held to them): see _junction_counts.
+var _paving_of: Dictionary = {}  # square -> its pieces' paving as drawn: [{own, name, poly, box, y}]
+var _walks_of: Dictionary = {}   # square -> its kerb and pavement pieces as drawn, the same
+var _way_lamps: Array = []       # the feet of the ways' own lamps, as built
+var counts: Dictionary = {}      # name -> places
+var count_places: Dictionary = {}    # name -> [where, what] for the first few, to list
 
 
 func run(m: Node) -> void:
@@ -68,6 +76,8 @@ func run(m: Node) -> void:
 		W.carry_rails = false            # B7 off: no rail carries on along an approach, and the approaches must be found bare
 	if made.has("unfit") and W != null:
 		W.fit_rails = false              # the bridge rule's fitting off (B6 to B8): the rails as they were, and must be found missing
+	if made.has("lamps"):
+		city.keep_off_ways = false       # J6 off: the block's lamps and street things stand where they did, and must be found in the road
 	if OS.get_cmdline_user_args().has("--tighten-uncut") and W != null:
 		W.cut_junctions = false          # the junction cut off: the kerbs run on through the junctions, and must be found
 	var began := Time.get_ticks_msec()
@@ -100,6 +110,7 @@ func run(m: Node) -> void:
 		n += 1
 		if n % 200 == 0:
 			await get_tree().process_frame
+	await _junction_counts(keys)
 	_report(began)
 
 
@@ -117,7 +128,16 @@ func _square(k: Vector2i) -> void:
 	# 1. pavement, as drawn (Ada's J1): every kept kerb and pavement piece's corners and
 	# middle, against another way's lanes and the squares' streets at its height.
 	# And (J5) every dash of lane and centre line's ends and middle: none in another road's lanes.
+	var paving: Array = []
+	var walks: Array = []
 	for d: Dictionary in W.drawn:
+		if d["what"] == "paving" or d["what"] == "kerb":
+			var pts: PackedVector3Array = d["points"]
+			var poly := PackedVector2Array([Vector2(pts[0].x, pts[0].z), Vector2(pts[1].x, pts[1].z), Vector2(pts[3].x, pts[3].z), Vector2(pts[2].x, pts[2].z)])
+			var rec := {"own": int(d["own"]), "name": str(d["name"]), "poly": poly, "box": _box_of(poly), "y": (pts[0].y + pts[3].y) * 0.5}
+			(paving if d["what"] == "paving" else walks).append(rec)
+		if d["what"] == "paving":
+			continue
 		for q: Vector3 in d["points"]:
 			if d["what"] == "line":
 				line_points += 1
@@ -130,6 +150,17 @@ func _square(k: Vector2i) -> void:
 			if hit != "":
 				_add("pavement", str(d["what"]), str(d["name"]), hit, Vector2(q.x, q.z), 0.0)
 	W.drawn.clear()
+	_paving_of[k] = paving
+	if made.has("bare"):
+		# (--tighten-make=pavement,bare: the made X's kerb and pavement pieces within BARE m of
+		# its crossing left out, as if the corners were not paved: its corners must be found)
+		walks = walks.filter(func(r): return not _bare_near(r["poly"]))
+	_walks_of[k] = walks
+	# The way's own lamps as built: their posts' shapes (a box 0.22 m across), each one's foot.
+	for body: Node in root.find_children("WayLamps", "", true, false):
+		for cs: Node in body.get_children():
+			if cs is CollisionShape3D and cs.shape is BoxShape3D and absf(cs.shape.size.x - 0.22) < 0.01:
+				_way_lamps.append((root.transform * body.transform * cs.transform).origin - Vector3.UP * cs.shape.size.y * 0.5)
 	# Rails as built: their solid shapes (a multimesh keeps no copies' places in a run with
 	# no window, so the shapes are what can be read). A rail's shape is a box 4 m long; a
 	# rail's place here is the middle of its box's top.
@@ -230,6 +261,284 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 							near = dd
 							dy = r.y - top
 					_add("rail", "built" if deck else "approach", name, "no rail built on its %s edge%s (the nearest %.1f m away, its top %.1f m above the road)" % ["left" if s < 0.0 else "right", "" if deck else " of the approach", near, dy], Vector2(e.x, e.z), 0.0)
+
+
+## The junction counts (item 31, from Ada's Iteration 159: the faults in walaby's photo of
+## 12:44), each a number of places on the map:
+##   lamps   a block's lamp (its ring or its lot, city.lamp_spots) standing in a carriageway
+##           (any way's paving, or a street of the squares'), at its height;
+##   way_lamps  a way's own lamp the same (one on its own median is not): N9's keep-out, item 34;
+##   things  a block's street thing (the mix, the roadside runs, its own) in a carriageway;
+##   posts   a traffic light's post (city.signal_posts) in a carriageway (item 34's slots);
+##   tipped  a block's or a way's lamp whose up is not straight up (more than 0.05 degrees);
+##   crossings  a striped crossing (the ground's, at a marked street's end) with another
+##           road's paving over part of it, so it shows in pieces; or one not square across
+##           the road it crosses (none can be yet: the ways draw no crossings);
+##   paving  two ways' paving drawn over each other at one height, more than PAVE_MIN m2 (both
+##           arms run to the junction's middle: J2, the one surface, not built);
+##   corners at a junction of ways, each corner between two neighbouring arms with kerbs (25 to
+##           175 degrees apart): points every CORNER_STEP m between where the kerbs meet (the
+##           arc, radius 0 today) and where the backs of the pavements meet, any not on a drawn
+##           kerb or pavement piece (the pale wedges).
+## Each place is listed (the first few) and counted in "TIGHTEN junction counts".
+const PAVE_MIN := 0.5
+const CORNER_STEP := 0.5
+const CORNER_MIN := 0.5          # m2 of a corner on no pavement before it counts (one or two points on a piece's very edge are not a wedge)
+func _junction_counts(keys: Array) -> void:
+	for c in ["lamps", "way_lamps", "things", "posts", "tipped", "crossings", "paving", "corners"]:
+		counts[c] = 0
+		count_places[c] = []
+	# Lamps, things and posts.
+	var cells_seen: Dictionary = {}
+	for k: Vector2i in keys:
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				var c: Vector2i = k + Vector2i(dx, dz)
+				if city.cells.has(c):
+					cells_seen[c] = true
+	var n := 0
+	for c: Vector2i in cells_seen:
+		var o: Vector3 = city.origin(c)
+		var spots: Array = city.lamp_spots(c)
+		for list: Array in spots:
+			for spot: Transform3D in list:
+				var xf := spot
+				if made.has("tipped"):
+					xf.basis = Basis(Vector3.RIGHT, deg_to_rad(2.0)) * xf.basis      # (--tighten-make=tipped: every block lamp leant 2 degrees, and must be found)
+				var at: Vector3 = o + xf.origin
+				if W.in_any_carriageway(at):
+					_count("lamps", at, "the block %s's lamp" % city.cells[c]["block_id"])
+				if rad_to_deg(xf.basis.y.normalized().angle_to(Vector3.UP)) > 0.05:
+					_count("tipped", at, "the block %s's lamp, %.2f degrees" % [city.cells[c]["block_id"], rad_to_deg(xf.basis.y.normalized().angle_to(Vector3.UP))])
+		for t: Dictionary in city.street_things(c):
+			var at: Vector3 = o + (t["xform"] as Transform3D).origin
+			if W.in_any_carriageway(at):
+				_count("things", at, "the block %s's %s" % [city.cells[c]["block_id"], t["id"]])
+		n += 1
+		if n % 100 == 0:
+			await get_tree().process_frame
+	for at: Vector3 in _way_lamps:
+		if W.in_any_carriageway(at) and not _on_median(at):
+			_count("way_lamps", at, "a way's lamp")
+	for post: Array in city.signal_posts:
+		var spot: Vector3 = post[2]
+		var at := Vector3(spot.x, city.height(spot.x, spot.z), spot.z)
+		if W.in_any_carriageway(at):
+			_count("posts", at, "the light at %s for the arm from %s" % [post[0], post[1]])
+	# Crossings: each marked street's end at a junction, its stripes (0.7 to 3.3 m past the
+	# junction's square, the ground shader's) looked at every 0.5 m across, 3 along.
+	for j: Vector2i in city.roads:
+		if j.y == Ways.ROW:
+			continue
+		var near_way := false
+		for dx in [0, 1]:
+			for dz in [0, 1]:
+				if W.in_cell.has(j - Vector2i(dx, dz)):
+					near_way = true
+		if not near_way:
+			continue
+		var mid: Vector2 = city.corner_flat(j)
+		for nb: Vector2i in city.roads[j]:
+			if nb.y == Ways.ROW or not city.street_marked(j, nb):
+				continue
+			var go: Vector2 = (city.corner_flat(nb) - mid).normalized()
+			var side := Vector2(-go.y, go.x)
+			var hit := false
+			for along: float in [0.7, 2.0, 3.3]:
+				var a: float = city.ROAD_HALF + along
+				var s: float = -city.ROAD_HALF + 0.25
+				while s < city.ROAD_HALF and not hit:
+					var q: Vector2 = mid + go * a + side * s
+					if W.on_paving_of_another(-1, Vector3(q.x, city.height(q.x, q.y), q.y)):
+						hit = true
+					s += 0.5
+			if hit:
+				_count("crossings", Vector3(mid.x + go.x * (city.ROAD_HALF + 2.0), 0.0, mid.y + go.y * (city.ROAD_HALF + 2.0)), "the crossing at %s on the street to %s, a way's paving over part of it" % [j, nb])
+	await get_tree().process_frame
+	# Paving on paving, square by square.
+	for k: Vector2i in _paving_of:
+		var list: Array = _paving_of[k]
+		var seen_here: Array = []
+		for i in list.size():
+			var a: Dictionary = list[i]
+			for jj in range(i + 1, list.size()):
+				var b: Dictionary = list[jj]
+				if a["own"] == b["own"] or not (a["box"] as Rect2).intersects(b["box"]):
+					continue
+				if absf(float(a["y"]) - float(b["y"])) >= SAME_HEIGHT:
+					continue
+				if a["own"] >= 0 and b["own"] >= 0 and W.seg_way[a["own"]] == W.seg_way[b["own"]]:
+					var ka: Array = W.seg_keys[a["own"]]
+					var kb: Array = W.seg_keys[b["own"]]
+					if ka.has(kb[0]) or ka.has(kb[1]):
+						continue             # (one way's two stretches at a bend: its own joint, not a junction)
+				var area := 0.0
+				var centre := Vector2.ZERO
+				for piece: PackedVector2Array in Geometry2D.intersect_polygons(a["poly"], b["poly"]):
+					var pa := absf(_area(piece))
+					area += pa
+					centre = piece[0]
+				if area > 0.05:
+					seen_here.append([centre, area, "%s over %s" % [a["name"], b["name"]]])
+		# One place for each junction's worth (overlaps within JOIN m of each other).
+		var groups: Array = []
+		for s: Array in seen_here:
+			var joined := false
+			for g: Array in groups:
+				if (g[0] as Vector2).distance_to(s[0]) < JOIN:
+					g[1] += s[1]
+					joined = true
+					break
+			if not joined:
+				groups.append([s[0], s[1], s[2]])
+		for g: Array in groups:
+			if g[1] > PAVE_MIN:
+				_count("paving", Vector3(g[0].x, 0.0, g[0].y), "%s, %.1f m2" % [g[2], g[1]])
+	await get_tree().process_frame
+	# Corner gaps.
+	var places_done: Dictionary = {}
+	for id in W.seg_keys.size():
+		for j: Vector2i in W.seg_keys[id]:
+			if places_done.has(j):
+				continue
+			places_done[j] = true
+			_corners_at(j)
+
+
+const BARE := 14.0
+func _bare_near(poly: PackedVector2Array) -> bool:
+	for w in main.map.get("ways", []):
+		if w is Dictionary and str(w.get("name", "")) == "made_x_we":
+			var c: Array = w["run"][1]
+			var mid := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
+			return mid.distance_to(Vector2(float(c[0]), float(c[1]))) < BARE
+	return false
+
+
+## One junction's corners (see _junction_counts).
+func _corners_at(j: Vector2i) -> void:
+	var nbs: Array = city.arms(j)
+	if nbs.size() < 3:
+		return
+	var mid: Vector2 = city.corner_flat(j)
+	var arms: Array = []                 # [angle, dir, paved, outer]
+	var seen: Dictionary = {}
+	for nb: Vector2i in nbs:
+		if seen.has(nb):
+			continue
+		seen[nb] = true
+		var id: int = W.edges.get(city._road_key(j, nb), -1)
+		var d0: Vector2 = (city.corner_flat(nb) - mid).normalized()
+		if id < 0:
+			# A street of the squares: its carriageway ROAD_HALF, the block's pavement to the back line.
+			arms.append([atan2(d0.y, d0.x), d0, city.ROAD_HALF, city.ROAD_HALF + city.BACK_LINE if city.street_marked(j, nb) else -1.0])
+			continue
+		var w: Dictionary = W.list[W.seg_way[id]]
+		var look: Dictionary = W.look_of(str(w["kind"]))
+		var kerb: Dictionary = look["kerb"] if look.get("kerb") is Dictionary else {}
+		var paved: float = W.paved_of(w)
+		var outer := paved + float(kerb.get("width", 0.3)) + float(kerb.get("pavement", 0.0)) if not kerb.is_empty() else -1.0
+		arms.append([atan2(d0.y, d0.x), d0, paved, outer])
+	arms.sort_custom(func(a, b): return a[0] < b[0])
+	var y: float = W.pos(j).y if j.y == Ways.ROW else city.height(mid.x, mid.y)
+	for i in arms.size():
+		var A: Array = arms[i]
+		var B: Array = arms[(i + 1) % arms.size()]
+		if A[3] < 0.0 or B[3] < 0.0:
+			continue                     # (an arm with no pavement has no corner to fill)
+		var turn := wrapf(B[0] - A[0], 0.0, TAU)
+		if turn < deg_to_rad(25.0) or turn > deg_to_rad(175.0):
+			continue
+		var dA: Vector2 = A[1]
+		var dB: Vector2 = B[1]
+		var nA := Vector2(-dA.y, dA.x)
+		if nA.dot(dB) < 0.0:
+			nA = -nA
+		var nB := Vector2(-dB.y, dB.x)
+		if nB.dot(dA) < 0.0:
+			nB = -nB
+		var K = Geometry2D.line_intersects_line(mid + nA * A[2], dA, mid + nB * B[2], dB)
+		var Q1 = Geometry2D.line_intersects_line(mid + nA * A[2], dA, mid + nB * B[3], dB)
+		var Q2 = Geometry2D.line_intersects_line(mid + nA * A[3], dA, mid + nB * B[2], dB)
+		if K == null or Q1 == null or Q2 == null:
+			continue
+		var ea: Vector2 = Q1 - K
+		var eb: Vector2 = Q2 - K
+		var na := maxi(1, ceili(ea.length() / CORNER_STEP))
+		var nb2 := maxi(1, ceili(eb.length() / CORNER_STEP))
+		var missing := 0
+		for u in na:
+			for v in nb2:
+				var q: Vector2 = K + ea * ((u + 0.5) / na) + eb * ((v + 0.5) / nb2)
+				if not _on_walk(q, y) and not _on_pavement_ring(q) and not W.in_any_carriageway(Vector3(q.x, y, q.y)):
+					missing += 1
+		if missing * (ea.length() / na) * (eb.length() / nb2) * sin(turn) > CORNER_MIN:
+			_count("corners", Vector3(K.x, y, K.y), "the corner at %s between %s and %s: %d of %d points (%.1f m2) on no pavement" % [j, _arm_name(A), _arm_name(B), missing, na * nb2, missing * (ea.length() / na) * (eb.length() / nb2) * sin(turn)])
+
+
+func _arm_name(arm: Array) -> String:
+	return "the arm at %.0f degrees" % rad_to_deg(arm[0])
+
+
+## Is a place on any drawn kerb or pavement piece of its square or the eight round it, near this height?
+func _on_walk(q: Vector2, y: float) -> bool:
+	var k := Vector2i(roundi(q.x / city.cell_size), roundi(q.y / city.cell_size))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for r: Dictionary in _walks_of.get(k + Vector2i(dx, dz), []):
+				if (r["box"] as Rect2).grow(0.01).has_point(q) and absf(float(r["y"]) - y) < SAME_HEIGHT and Geometry2D.is_point_in_polygon(q, r["poly"]):
+					return true
+	return false
+
+
+## Is a place on the ground of a block with a pavement round it (inside the square, less the
+## street), where the ground draws its pavement? A block made for a way to cross (ways_through:
+## the greens) is grass, not pavement.
+func _on_pavement_ring(q: Vector2) -> bool:
+	var k := Vector2i(roundi(q.x / city.cell_size), roundi(q.y / city.cell_size))
+	if not city.cells.has(k):
+		return false
+	var block: Dictionary = city.cells[k]["block"]
+	if block.get("ways_through", false) or not block.get("pavement_ring", true):
+		return false
+	var inner: float = city.cell_size * 0.5 - city.ROAD_HALF
+	return absf(q.x - k.x * city.cell_size) < inner and absf(q.y - k.y * city.cell_size) < inner
+
+
+## Is a place on a way's median (within half its width of the middle line), where its own lamps stand?
+func _on_median(at: Vector3) -> bool:
+	var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for id in W.in_cell.get(k + Vector2i(dx, dz), PackedInt32Array()):
+				var s: PackedFloat32Array = W._ready_seg(id)
+				var med := float(W.list[W.seg_way[id]].get("median", 0.0))
+				if med <= 0.0:
+					continue
+				var p := Vector2(at.x, at.z)
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(s[0], s[1]), Vector2(s[2], s[3]))) < med * 0.5 + 0.05:
+					return true
+	return false
+
+
+func _count(what: String, at: Vector3, said: String) -> void:
+	counts[what] = int(counts[what]) + 1
+	if (count_places[what] as Array).size() < 12:
+		count_places[what].append("(%.0f, %.0f) [%s]: %s" % [at.x, at.z, _district(Vector2(at.x, at.z)), said])
+
+
+static func _box_of(poly: PackedVector2Array) -> Rect2:
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for p in poly:
+		r = r.expand(p)
+	return r
+
+
+static func _area(poly: PackedVector2Array) -> float:
+	var s := 0.0
+	for i in poly.size():
+		s += poly[i].cross(poly[(i + 1) % poly.size()])
+	return s * 0.5
 
 
 ## Does the look give a rail along both edges of a deck?
@@ -381,6 +690,19 @@ func _report(began: int) -> void:
 	dkeys.sort()
 	for d: String in dkeys:
 		print("TIGHTEN by district %s: %s" % [d, JSON.stringify(by_district[d])])
+	# The junction counts (item 31). lamps, things and tipped are J6's and the lamps' own, and
+	# fail the run now; posts, crossings, paving and corners are what items 32 to 34 take to 0,
+	# and fail it only with --tighten-junctions until then.
+	var strict := OS.get_cmdline_user_args().has("--tighten-junctions")
+	for c: String in counts:
+		for said: String in count_places[c]:
+			var line := "TIGHTEN junction %s at %s" % [c, said]
+			text.append(line)
+			print(line)
+	print("TIGHTEN junction counts: %s (lamps, things and tipped fail the run; way_lamps, posts, crossings, paving and corners %s)" % [JSON.stringify(counts), "too (--tighten-junctions)" if strict else "only with --tighten-junctions, until items 32 to 34"])
+	var bad_j := int(counts.get("lamps", 0)) + int(counts.get("things", 0)) + int(counts.get("tipped", 0))
+	if strict:
+		bad_j += int(counts.get("way_lamps", 0)) + int(counts.get("posts", 0)) + int(counts.get("crossings", 0)) + int(counts.get("paving", 0)) + int(counts.get("corners", 0))
 	# Made faults: each must be among those found.
 	var missed := 0
 	for what: String in made:
@@ -404,6 +726,27 @@ func _report(began: int) -> void:
 			if not ok:
 				missed += 1
 			continue
+		if what == "lamps":
+			n = int(counts.get("lamps", 0)) + int(counts.get("things", 0))
+		if what == "lampway" and not made.has("lamps"):
+			var stood := int(counts.get("lamps", 0)) + int(counts.get("things", 0))
+			print("TIGHTEN made lampway: %s (%d of the block's lamps and things in the made avenue's lanes; J6 keeps them out)" % ["kept out" if stood == 0 else "NOT KEPT OUT", stood])
+			if stood > 0:
+				missed += 1
+			continue
+		if what == "bare":
+			n = int(counts.get("corners", 0))
+		if what == "tipped":
+			n = int(counts.get("tipped", 0))
+		if what == "lampway" and made.has("lamps"):
+			continue
+		if what == "pavement":
+			# The made X's crossing: its paving drawn over each other (on a map with no other
+			# ways, city.json, this can only be the X's).
+			for c: String in ["paving"]:
+				print("TIGHTEN made pavement, %s: %s (%d places)" % [c, "found" if int(counts.get(c, 0)) > 0 else "MISSED", int(counts.get(c, 0))])
+				if int(counts.get(c, 0)) == 0:
+					missed += 1
 		print("TIGHTEN made %s: %s (%d places)" % [what, "found" if n > 0 else "MISSED", n])
 		if n == 0:
 			missed += 1
@@ -414,11 +757,11 @@ func _report(began: int) -> void:
 		f.store_string("\n".join(text) + "\n")
 		f.close()
 	if missed > 0:
-		print("TIGHTEN: FAIL (%d made faults missed; %d places)" % [missed, bad])
-	elif bad == 0:
+		print("TIGHTEN: FAIL (%d made faults missed; %d places)" % [missed, bad + bad_j])
+	elif bad + bad_j == 0:
 		print("TIGHTEN: PASS")
 	else:
-		print("TIGHTEN: FAIL (%d) pavement %d, water %d, rail %d" % [bad, by_kind.get("pavement", 0), by_kind.get("water", 0), by_kind.get("rail", 0)])
+		print("TIGHTEN: FAIL (%d) pavement %d, water %d, rail %d, junction counts %d" % [bad + bad_j, by_kind.get("pavement", 0), by_kind.get("water", 0), by_kind.get("rail", 0), bad_j])
 	get_tree().quit()
 
 
@@ -478,6 +821,28 @@ static func made_map(base: Dictionary) -> Dictionary:
 				for p in w["run"]:
 					if p is Array and p.size() >= 3:
 						p[2] = wl + 0.5
+	# A town square (a block with a pavement and lamps round it): the first the grid lists of
+	# the kinds below, for the faults that need one.
+	var town := [x, z]
+	if grid is Dictionary:
+		var o: Array = grid.get("origin", [0, 0])
+		var rows: Array = grid.get("rows", [])
+		var legend: Dictionary = map.get("legend", {})
+		var found := false
+		for j in rows.size():
+			for i in str(rows[j]).length():
+				if str(legend.get(str(rows[j])[i], "")) in ["base:shops", "base:houses", "base:terrace", "base:block_one", "base:offices"]:
+					town = [(int(o[0]) + i) * cs, (int(o[1]) + j) * cs]
+					found = true
+					break
+			if found:
+				break
+	var tx: float = town[0]
+	var tz: float = town[1]
+	if what.has("lampway"):
+		# An avenue along the block's north pavement, over its ring of lamps: J6 keeps them out
+		# (none must be found); with J6 off as well ("lamps") they stand in its lanes.
+		ways.append({"name": "made_lamp_way", "kind": "avenue", "run": [[tx - 45.0, tz - cs * 0.5 + 7.4], [tx + 45.0, tz - cs * 0.5 + 7.4]], "lanes": 2})
 	if what.has("rail"):
 		# A deck of a kind no look lists: nothing gives it a rail.
 		ways.append({"name": "made_bare_deck", "kind": "made_bare", "run": [[x - 30.0, z - 25.0, 30.0], [x + 30.0, z - 25.0, 30.0]], "lanes": 2})

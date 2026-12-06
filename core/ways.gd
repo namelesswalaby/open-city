@@ -556,6 +556,14 @@ func build(k: Vector2i, root: Node3D) -> void:
 		var rag := float(look.get("ragged", 0.0))
 		# The paving, the ground between the carriageways, the kerbs and the pavements.
 		_ribbon(mesh, st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
+		if keep_drawn:                   # (the paving as drawn, for the finder's "paving on paving")
+			var own_p: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+			for n in range(1, st.size()):
+				var pts := PackedVector3Array()
+				for e: Array in [st[n - 1], st[n]]:
+					for o: float in [-paved, paved]:
+						pts.append(e[0] + e[1] * o + off)
+				drawn.append({"what": "paving", "own": own_p, "name": str(p["name"]), "points": pts})
 		var median := float(p["median"])
 		# J5: the median and the lines end at each arm's mouth where the stretch meets another road.
 		var span := mouth_span(p) if cut_junctions else Vector2(-INF, INF)
