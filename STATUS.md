@@ -1,17 +1,17 @@
-Written 2026-12-06 11:47 by `tools/manage.py` from `origin/main` (24047e8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:49 by `tools/manage.py` from `origin/main` (eb7c68e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
 - **Mac 4**: item 20: skateboarding, the building (since 11:26)
-- **Mac 2**: item 16: dying and coming back ("when I respawned I flew super high up in the air. maybe we need a ragdoll and (since 11:40)
 - **Mac 3**: item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) (since 11:47)
 - **PC**: item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) (since 11:33)
 - **Mac**: Vera (verifier: opus, medium) on 1. [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (pushed 11:34, 7ee5508 (since 11:36)
+- **Mac 2**: idle, waiting for an item of its own in the queue
 - **Mac 5**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 11:42: running Bea (builder: opus, medium) on item 13 ([bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued b) since 11:31, 10 of 90 min
-- **PC 2 heartbeat** 11:38: idle: nothing queued since 11:28
+- **PC 2 heartbeat** 11:49: idle: nothing queued since 11:28
 
 **Next for the Mac:** [vera] Check Iteration 150 (2026-12-06 11: 44): cars join the ring again: no lef · [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (push · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
@@ -24,12 +24,12 @@ Written 2026-12-06 11:47 by `tools/manage.py` from `origin/main` (24047e8), the 
 ## In hand
 
 - Mac 4 · item 20: skateboarding, the building · since 11:26
-- Mac 2 · item 16: dying and coming back ("when I respawned I flew super high up · since 11:40
 - Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · since 11:47
 - PC · item 13: out to the ring, part 8's fourth (the last era's wide lots an · since 11:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:49 · Iteration 151 (2026-12-06 11:48): dying and coming back: no throw carried over, back on a  · the Mac (builder)
 - 11:45 · Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median b · the Mac (builder)
 - 11:41 · Iteration 149 (2026-12-06 11:39): the reach, the lead, the budget, and no waking from the  · the Mac (architect)
 - 11:34 · Iteration 148 (2026-12-06 11:33): lights at a six-arm corner · the Mac (builder)
@@ -144,20 +144,20 @@ Written 2026-12-06 11:47 by `tools/manage.py` from `origin/main` (24047e8), the 
 
 - Ada (fable, mac): $6.50
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $55.14
+- Bea (opus, mac): $57.94
 - Bea (opus, pc): $69.89
 - Dot (sonnet, mac): $0.69
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $10.13
-- In all: $160.21, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $163.00, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 19.0% used (last reading 2026-12-06 11:46); today's share 11.2% (7.0 days to the reset, 10% kept back), spent 7.2% ($160.21); rate 0.051% a dollar, measured from 32 readings.
+- Weekly, all models: about 22.0% used (last reading 2026-12-06 11:49); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 10.4% ($163.00); rate 0.053% a dollar, measured from 33 readings.
 - Weekly, Fable: about 9.0% used (last reading 2026-12-06 11:24); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 6.1% ($24.22); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:46", "rate": 0.0511, "share": 11.25, "source": "measured from 32 readings", "spent": 7.24, "usd_today": 160.21, "week": 19.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:49", "rate": 0.0529, "share": 11.26, "source": "measured from 33 readings", "spent": 10.36, "usd_today": 163.0, "week": 22.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
