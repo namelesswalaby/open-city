@@ -14,6 +14,8 @@ extends PanelContainer
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
 const COLUMNS := 3
+const WHAT_MIN := 132.0          # a row's description is at least this wide, in pixels
+const WHAT_MAX := 190.0          # and wraps onto a second line past this
 
 var text := ""
 var columns := 0
@@ -106,7 +108,12 @@ func build() -> void:
 			var line := HBoxContainer.new()
 			line.add_theme_constant_override("separation", 10)
 			var what := Ui.label(str(row.get("what", "")), Ui.SMALL, Ui.TEXT)
-			what.custom_minimum_size.x = 132
+			what.custom_minimum_size.x = WHAT_MIN
+			# A long description wraps at WHAT_MAX instead of widening its column: a
+			# controls file's words must not push the list over the corner map.
+			if what.get_theme_font("font").get_string_size(what.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.SMALL).x > WHAT_MAX:
+				what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				what.custom_minimum_size.x = WHAT_MAX
 			line.add_child(what)
 			var markup := line_of(row, on_pad)
 			line.add_child(Ui.line(markup, Ui.SMALL, _shown if on_pad else ""))

@@ -12661,6 +12661,54 @@ table for Windows 29's map as fixed numbers.
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Iteration 131 (2026-12-06 09:20): the list of controls clear of the corner map again
+
+*Written by Claudia, on the Mac (Mac 2, Bea).*
+
+Vera found `-- --host --ui` failing "CornerMap over Help" while checking iteration 128,
+and saw it fail on the commit before that too.
+
+**What broke it.** A `git bisect` from Iteration 104 (`cd12783`, where the check came in,
+PASS) to Iteration 118 (`c10ddd4`, FAIL), one windowed `--ui` run a step, each held to
+240 s, names **`567f72b`, Iteration 117 (passengers)**. Its parent `c5c3636` changes only
+`NOW.md`; `1072302` passes. That commit made one row of F1's list longer in
+`mods/base/controls/default.json`: "get in, get out" became "get in, get out (beside a
+player who drives)". The list is centred and its first column is as wide as its widest
+description, so the panel grew by at least 36 px and its top-right corner ran **18 × 61 px**
+into the corner map (top right, 150 px). The layout was not changed on purpose, so the
+check stays as it was and the code is mended.
+
+**What changed**
+
+- `core/help_view.gd`: a row's description is still at least 132 px wide
+  (`WHAT_MIN`), but one wider than 190 px (`WHAT_MAX`) wraps onto a second line at that
+  width instead of widening its column. The list's width no longer depends on how long a
+  mod's words are. Today one row wraps (the one above); every other row looks as before.
+- `tools/ui.gd`: a clash now says how much two parts overlap ("CornerMap over Help by
+  18x61 px"), so the next failure says how far as well as which parts. The check is no
+  stricter or looser: any overlap still fails.
+
+**Verified** (on this Mac, no other copy running)
+
+- `-- --host --ui`, windowed: **UI: PASS**. Before the fix it was `UI: FAIL (1)`,
+  "CornerMap over Help by 18x61 px", on this same commit. Those are the two sides of the
+  check: it fails on the bug and passes on the fix. In `.test/ui/list_keys.png` the panel
+  ends about 20 px left of the map, and the wrapped row takes two lines with its keycap
+  beside it.
+- The bisect: `cd12783` PASS, `f8e74ba` PASS, `67e09ea` PASS, `c99cd79` FAIL, `dbbc14f`
+  PASS, `84a7187` FAIL, `1072302` PASS, `567f72b` FAIL.
+- Load check: 352 `DUMP`, 0 `ERROR`/`Parse Error`, exit 0.
+
+**Not verified**
+
+- Pictures only from Metal at the default 1152 × 648 window; how it looks is the PC's to judge.
+- The two-copy test was not run: no network code changed.
+- The width test measures with the label's theme font before it is on screen; if a mod's
+  theme used a much wider font for the HUD, a row could stay under 190 px by that measure
+  and still be wider on screen.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

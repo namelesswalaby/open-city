@@ -294,7 +294,9 @@ func _clashes() -> Array:
 			out.append("%s off the screen" % keys[i])
 		for j in range(i + 1, keys.size()):
 			if (parts[keys[i]] as Rect2).intersects(parts[keys[j]]):
-				out.append("%s over %s" % [keys[i], keys[j]])
+				# How much they share, so a failure says by how far, not only that.
+				var shared: Rect2 = (parts[keys[i]] as Rect2).intersection(parts[keys[j]])
+				out.append("%s over %s by %dx%d px" % [keys[i], keys[j], shared.size.x, shared.size.y])
 	return out
 
 
