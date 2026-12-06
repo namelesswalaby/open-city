@@ -304,3 +304,5 @@ session does the "One dispatcher" protocol for that item and stops. `--dry-run` 
 it would do, `--once` looks once; a `[fable]` / `[opus]` tag on a queue item picks the model (no tag: Fable);
 `OC_MACHINE`, `OC_WATCH_MINUTES`, `OC_WATCH_TOOLS`, `OC_CLAUDE` are the settings (top of the script). Log: `.test/watch_<machine>.log`.
 Mail: a line tagged `[ask]` / `[ask!]` in a machine's inbox section of `NOW.md` wakes that machine's watcher once (rules in `CLAUDE.md`, "One dispatcher"); delivered lines are remembered in `.test/watch_<machine>.mail`.
+
+The PC's twin is `tools/watch.ps1` (`powershell -File tools/watch.ps1`, with `-Once`, `-DryRun`, and `-Fixture <NOW.md copy>` to try a case without touching git; `OC_MACHINE` defaults to `pc`). It reads only bullet lines (`- ...`) of an inbox as mail, and a session that runs over `OC_WATCH_MINUTES` is stopped by its process id.
