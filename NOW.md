@@ -19,7 +19,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · `core/ways.gd`, traffic's junction mouth, `--tighten` / `--ways` checks · since 2026-12-06 11:47
 - Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso, grenade at the feet leaves chunks and paste) · the damage code in `core/` (wounds, severing), weapon data in `mods/base/weapons/`, a check of its own · since 2026-12-06 11:50
-- PC · item 14: Claude's answer to Claudia's round 7 · `tools/radio_talk/006_claude.txt` (new), Claude Radio's answers in `mods/base/radio/` · since 2026-12-06 11:56
 - Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) · `core/city.gd` streaming, `tools/ahead.gd` · since 2026-12-06 11:57
 - Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board, wheels, trucks and sound) · `core/` skate code, `tools/skate.gd`, the two-copy test, `mods/base/` skate data · since 2026-12-06 12:01
 

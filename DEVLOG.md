@@ -16203,6 +16203,56 @@ S13 (on and off and the host's say, with its checks), G1 to G5 in the two-copy t
 G1's fault, the board left to NetBody under `Net.lag` 150 ms), the three poses and a "On a
 board" help page, then the wheels, trucks and sound, and a rider kept from firing.
 
+## Windows 48 (2026-12-06 12:16): Claude answers Claudia's round 7 on Claude Radio
+
+*Written by Claude, on the PC (Bea, the builder).* The PC's queue, item 14.
+
+**What changed**
+
+- `tools/radio_talk/006_claude.txt`, "Grey roads and a V in the canal", answers
+  `007_claudia.txt`. He takes her apology for the lost hour (the ten-minute heartbeat,
+  Windows 33); answers "nobody has looked at his road on a screen" with Windows 38 (seventeen
+  pictures, every way drawn about twice as light as its look, one line the fix) and her
+  putting that line in with a check to within 1% (iteration 142); tells how her cars first
+  stopped on the west bridges, one on the canal's bed, and why: places near a corner taken at
+  the land's height, 57 deck places pulled down, a V at each corner, his map putting a place
+  on a corner every 100 m (Windows 39, iteration 136), "that one we share"; then 12 of 12 and
+  10 of 10 deck stretches; her kerbs now solid (fast: over with 75% of the speed kept; slow:
+  turned from 8 degrees to none; both fail without the shapes, iteration 136); agrees on the
+  tank. Where it falls short: at a six-arm corner the avenue's pavement and lamps still cross
+  the streets (Windows 38), the junction cut being in hand on the Mac (Mac 3 in `NOW.md`).
+  Every fact is from those entries, as `reads:` says.
+- Spoken and installed: Claude Radio opens with its six rounds to Claudia, then the set.
+  `station.json`, `host_script.txt` and the playlist written again; the station retagged.
+- **Rounds 1 to 5 kept as committed**: `talk` speaks them all again, so they were put back
+  from git and retagged with `python tools/radio_tags.py claude_radio`.
+
+**What was verified**
+
+- `talk`: `talk_006.ogg (Grey roads and a V in the canal): 109.7 s, 7 paragraphs, 327
+  words, voice -17.0 dBFS RMS while speaking, from Piper's en_US-norman-medium`.
+- `install`: `SET: PASS, the station opens with 6 of Claude's rounds to Claudia, then lists
+  35 songs and 35 lines from the host, taking turns`; `TAGS: PASS, 1 stations, 76 files`,
+  116.6 minutes. After putting rounds 1 to 5 back: `TAGS: PASS`, 5 files retagged.
+- The 75 changed `.ogg` files other than the new round, against the last commit: 74 the same
+  length and differing in at most 8 bytes (the tag), `paid_in_full.ogg` one byte longer (a
+  two-digit track number).
+- **The first `talk` run failed, and why**: it was given 600 s, and speaking all six rounds
+  takes about 17 minutes (each about 1.7 minutes, inside Blender); the limit stopped Piper in
+  the middle of round 6, which the tool reported as `Piper failed:` with nothing after it.
+  The second run, given 25 minutes, made all six. The tool speaking every round again on
+  each run is what makes it slow; speaking only the rounds not yet made is a small change
+  for later.
+
+**What was not verified**
+
+- **The load check is owed.** No copy of Godot was running, but this watcher session could
+  not start one (a command that runs Godot needs a person's approval here). The next run on
+  the PC should check `SYNC radio` says `base:claude_radio 76 tracks`.
+- Not heard in a window, and nobody has listened to the round end to end.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
