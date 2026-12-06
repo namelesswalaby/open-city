@@ -1,16 +1,15 @@
-Written 2026-12-06 13:29 by `tools/manage.py` from `origin/main` (512d283), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:36 by `tools/manage.py` from `origin/main` (f26f381), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
 - **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
-- **PC 2**: item 23: the launcher as a zip in the repository, one link to send (since 13:29)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
-- **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
 - **Mac 3**: item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` (since 13:20)
 - **Mac**: item 37: the tracker walaby reads ("For you" first, and `docs/status.html`) (since 13:25)
+- **Mac 5**: item 38: a thing's model read on another thread the first time (since 13:35)
 - **PC heartbeat** 13:28: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 30 of 90 min
 - **PC 2 heartbeat** 13:28: running Bea (builder: opus, medium) on item 23 ([bea] (alongside) **The launcher as a zip in the repository, one link ) since 13:28
 
@@ -25,15 +24,16 @@ Written 2026-12-06 13:29 by `tools/manage.py` from `origin/main` (512d283), the 
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
-- PC 2 · item 23: the launcher as a zip in the repository, one link to send · since 13:29
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
-- Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
 - Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6),  · since 13:20
 - Mac · item 37: the tracker walaby reads ("For you" first, and `docs/status.h · since 13:25
+- Mac 5 · item 38: a thing's model read on another thread the first time · since 13:35
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:33 · Windows 53 (2026-12-06 13:33): the launcher as a zip in the repository, one link to send · the PC (builder)
+- 13:31 · Iteration 162 (2026-12-06 13:29): a square's heights worked out on another thread · the Mac (builder)
 - 13:27 · Windows 52 (2026-12-06 13:26): the street and main_street looks, ready and switched off · the PC (builder)
 - 13:19 · Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too · the Mac (builder) · Vera: PASS
 - 13:19 · Iteration 160: the second waytraffic run, also cut by its limit, logged · the Mac (builder, nothing to test)
@@ -166,20 +166,20 @@ Written 2026-12-06 13:29 by `tools/manage.py` from `origin/main` (512d283), the 
 
 - Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $105.46
-- Bea (opus, pc): $88.50
+- Bea (opus, mac): $114.30
+- Bea (opus, pc): $90.77
 - Dot (sonnet, mac): $0.83
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $17.90
-- In all: $243.51, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $254.62, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 28.1% used (last reading 2026-12-06 13:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 17.0% ($243.51); rate 0.061% a dollar, measured from 55 readings.
+- Weekly, all models: about 26.1% used (last reading 2026-12-06 13:32); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 15.0% ($254.62); rate 0.060% a dollar, measured from 56 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:24", "rate": 0.0612, "share": 11.34, "source": "measured from 55 readings", "spent": 17.02, "usd_today": 243.51, "week": 28.14}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:32", "rate": 0.0604, "share": 11.33, "source": "measured from 56 readings", "spent": 14.97, "usd_today": 254.62, "week": 26.14}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
