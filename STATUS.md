@@ -1,4 +1,4 @@
-Written 2026-12-06 13:18 by `tools/manage.py` from `origin/main` (e87b45c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:19 by `tools/manage.py` from `origin/main` (97da716), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,10 +7,10 @@ Written 2026-12-06 13:18 by `tools/manage.py` from `origin/main` (e87b45c), the 
 - **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
-- **Mac 2**: item 30: a direct blast breaks the torso too (since 13:06)
 - **Mac**: idle, waiting for an item of its own in the queue
-- **Mac 3**: Bea (builder: opus, medium) on 12. [bea] (slot 3) Rails fitted, carried on, never missing (Ada's design, iteration 135, queued by C (since 12:24)
-- **PC heartbeat** 13:08: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 10 of 90 min
+- **Mac 2**: idle, waiting for an item of its own in the queue
+- **Mac 3**: idle, waiting for an item of its own in the queue
+- **PC heartbeat** 13:18: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 20 of 90 min
 - **PC 2 heartbeat** 13:12: running Vera (verifier: opus, medium) on item 20 ([vera] (alongside) **Check Windows 49 again, with Godot** (Vera's firs) since 13:12
 
 **Next for the Mac:** [vera] Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Why the lamps lean, a block's things kept off the ways, and the f
@@ -20,24 +20,24 @@ Written 2026-12-06 13:18 by `tools/manage.py` from `origin/main` (e87b45c), the 
 ## Needs walaby
 
 - A verifier's report: 2026-12-06 12:57 · Vera, verifier (opus, medium), on the PC 2 · **A TEST FAILED** VERDICT: FAIL: `check_scatter.py` passes on the map from before Windows 47 and fails on the map Windows 47 wrote. Th
-- A verifier's report: 2026-12-06 12:57 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified: walaby's game was open with a window on this PC (OpenCity.exe from `.test/pack/`, pid 370
 
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
-- Mac 2 · item 30: a direct blast breaks the torso too · since 13:06
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:19 · Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too · the Mac (builder)
+- 13:19 · Iteration 160: the second waytraffic run, also cut by its limit, logged · the Mac (builder, nothing to test)
 - 13:11 · Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares an · the PC (builder)
 - 13:09 · Iteration 160 (2026-12-06 13:08): rails fitted, carried on, never missing (the bridge rule · the Mac (builder)
 - 13:04 · Windows 50 (2026-12-06 13:04): the study's first recordings read: round corners, and detai · the PC (builder, nothing to test)
 - 13:03 · Iteration 159 (2026-12-06 13:00): one road network: the advice weighed, the junction as a  · the Mac (builder)
 - 12:52 · Iteration 158 (2026-12-06 12:50): the loader's last of Part 1: no square dropped half buil · the Mac (builder) · Vera: PASS
-- 12:51 · Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of juncti · the PC (builder) · **Vera: FAIL**
-- 12:47 · Iteration 157 (2026-12-06 12:46): skateboarding, the rest: on and off, the guest, the pose · the Mac (builder)
+- 12:51 · Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of juncti · the PC (builder) · Vera: PASS
+- 12:47 · Iteration 157 (2026-12-06 12:46): skateboarding, the rest: on and off, the guest, the pose · the Mac (builder) · Vera: PASS
 - 12:46 · Iteration 156 (2026-12-06 12:46): Claude Radio's first story, "Nobody was driving" · the Mac (builder) · Vera: PASS
 - 12:42 · Iteration 155 (2026-12-06 12:41): one radio station: Claudia's 107.3 comes off the dial, a · the Mac (builder)
 - 12:28 · Iteration 154 (2026-12-06 12:23): damage by weapon: a pistol goes through or lodges, a sho · the Mac (builder) · Vera: PASS
@@ -160,20 +160,20 @@ Written 2026-12-06 13:18 by `tools/manage.py` from `origin/main` (e87b45c), the 
 
 - Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $97.36
+- Bea (opus, mac): $105.46
 - Bea (opus, pc): $86.25
-- Dot (sonnet, mac): $0.69
+- Dot (sonnet, mac): $0.83
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $17.31
-- In all: $232.43, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $240.67, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 27.0% used (last reading 2026-12-06 13:18); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 15.8% ($232.43); rate 0.061% a dollar, measured from 51 readings.
+- Weekly, all models: about 28.0% used (last reading 2026-12-06 13:19); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 16.8% ($240.67); rate 0.060% a dollar, measured from 54 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:18", "rate": 0.0606, "share": 11.33, "source": "measured from 51 readings", "spent": 15.85, "usd_today": 232.43, "week": 27.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:19", "rate": 0.0603, "share": 11.33, "source": "measured from 54 readings", "spent": 16.83, "usd_today": 240.67, "week": 28.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
