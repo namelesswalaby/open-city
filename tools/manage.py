@@ -533,17 +533,11 @@ def private_words():
 
 
 def private_in(diff_text, extra_words):
-    """[(file, what)] for added lines that hold something private. The text found is never printed."""
-    out, f = [], "?"
-    pats = PRIVATE + [(re.compile(r"\b" + re.escape(w) + r"\b", re.I), "a private word (<git dir>/info/private_words)") for w in extra_words]
-    for line in diff_text.splitlines():
-        if line.startswith("+++ "):
-            f = line[6:] if line.startswith("+++ b/") else line[4:]
-        elif line.startswith("+") and not line.startswith("+++"):
-            for pat, what in pats:
-                if pat.search(line) and on("private"):
-                    out.append((f, what))
-    return sorted(set(out))
+    """[(file, what)] for added lines that hold something private (privacy.py's rules, its pattern files
+    excepted as the push guard excepts them). The text found is never printed."""
+    if not on("private"):
+        return []
+    return sorted(set(privacy.scan_diff(diff_text, extra_words)))
 
 
 # ---------------------------------------------------------------- the report
