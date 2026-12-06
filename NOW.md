@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 4 · item 58 (third part): the materials nobody can name, named, then the trees kept · `core/baked.gd`, `core/square.gd`, `core/look.gd`/`core/map_builder.gd` (material naming only), `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 17:42
 - Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · `mods/base/vehicles/`, `core/vehicle.gd` (contact height only), `tools/roll.gd`, `DEVLOG.md` · since 2026-12-06 17:47
 - PC 2 · item 35: the mill village, step 4 (the Wend's banks meeting the falls set) · `tools/make_map.py`, `mods/base/maps/`, `mods/base/blocks/mill_falls.tscn`, `tools/` the mill checks, `DEVLOG.md` · since 2026-12-06 17:40
+- PC · item 28: the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · `core/` the far sheet / far ribbon and their shaders, `tools/haze.gd`, `DEVLOG.md` · since 2026-12-06 17:51
 
 ## Queue for the Mac (Claudia), in order
 
@@ -199,7 +200,6 @@ Pictures in a window, the game alone in the picture: the mill from the bridge, t
 
 
 
-28. [bea] **The edge of the built squares, unseen from the jet** (Windows 56: "the edge itself is plain from 300 m": "a thin blue line traces the stepped outline of the built squares on the ground"; "the ring's marked lanes stop, and the far ribbon goes on as one plain dark band"). Mend the blue seam (find what shows through first: the sea plane, as guessed, or a gap in the far sheet's mask), and either give the far ribbon lane markings or fade the near ways' markings out towards the reach. The check is the same ten pictures at 130 m/s, `--haze --haze-shots --haze-speed=130`: neither the line nor the change of road can be pointed to in them (say which pictures were looked at). Row 11 of `docs/lessons/streaming.md` (a crossfade) only if these two are not enough.
 
 
 
