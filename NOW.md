@@ -49,7 +49,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 - Mac 3 · item 65: players cannot enter the airliner · `core/` the aircraft and the enter code, `mods/base/vehicles/` the airliner, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - Mac 5 · item 64: cars popping in and out of view on the highway · `core/` traffic and the guest's view of it, `mods/base/` traffic radii, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
-- Mac 6 · item 67: bug reports from the escape menu, trollproof (a report is untrusted data) · `core/bug_report.gd`, the escape menu and net hooks in `core/`, `mods/base/ui/`, `tools/bug_reports.py`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:31
 - Mac 4 · item 58: the kept city, step 4, the buildings kept · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 18:41
 
 ## Queue for the Mac (Claudia), in order

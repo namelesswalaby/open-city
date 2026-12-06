@@ -24,6 +24,7 @@ const FlightView := preload("res://core/flight_view.gd")
 const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
 const Options := preload("res://core/options.gd")
+const BugReport := preload("res://core/bug_report.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
@@ -179,6 +180,14 @@ func _ready() -> void:
 		options_panel.hide()
 		_set_ui_open(false)
 		howto.show_card("menu")
+	bug_report = BugReport.new()             # Report a bug (Esc): a guest's goes to the host, never anywhere else
+	bug_report.name = "BugReport"            # (the same path on every machine: its RPCs find each other by it)
+	add_child(bug_report)
+	bug_report.setup(self)
+	bug_report.closed = func(): _set_ui_open(false)
+	options_panel.report_bug = func():
+		options_panel.hide()
+		bug_report.open()
 	var options_layer := CanvasLayer.new()
 	options_layer.layer = 5
 	add_child(options_layer)
@@ -209,7 +218,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--districtlook":
+		elif arg == "--skatenet" or arg == "--districtlook" or arg == "--bugreport":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--blood" or arg == "--sights" or arg == "--howto" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -605,6 +614,10 @@ func _ready() -> void:
 			var skate_tool: Node = load("res://tools/skate.gd").new()
 			add_child(skate_tool)
 			skate_tool.run(self)
+		elif arg == "--bugreport":       # development tool, both halves (host and guest): bug reports, cleaned, limited and kept on the host only (tools/bug_report.gd), then quit
+			var bug_tool: Node = load("res://tools/bug_report.gd").new()
+			add_child(bug_tool)
+			bug_tool.run(self)
 		elif arg == "--skatenet":        # development tool, both halves (host and guest) of tools/test.ps1's board scenario: what a guest sees of a board
 			var skate_net: Node = load("res://tools/skate_net.gd").new()
 			add_child(skate_net)
@@ -968,8 +981,10 @@ func _input(event: InputEvent) -> void:
 	Controls.note(event)
 	# Esc, Start or a pad's B close an open menu before the menu itself sees them: a slider
 	# or button holding the focus would otherwise keep them.
-	if in_game and (spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible) \
+	if in_game and (spawn_menu.visible or rules_panel.visible or map_view.is_open() or options_panel.visible or bug_report.is_open()) \
 			and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		if bug_report.is_open():
+			bug_report.close()
 		spawn_menu.hide()
 		rules_panel.hide()
 		map_view.close()
@@ -3918,6 +3933,7 @@ const NIGHT_AMBIENT := Color(0.10, 0.13, 0.22)
 var env: Environment
 var rules_panel: PanelContainer
 var options_panel: PanelContainer      # core/options.gd: Esc
+var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters
 var howto: HowTo                       # core/howto.gd: the essentials on one card, at a first spawn and from the menus

@@ -105,6 +105,7 @@ var show_help: Callable                  # called when "Every control" is presse
 var show_howto: Callable                 # called when "How to play" is pressed
 var closed: Callable                     # called when Resume is pressed
 var leave: Callable                      # called when "Leave to the title screen" is pressed
+var report_bug: Callable                 # called when "Report a bug" is pressed (core/bug_report.gd)
 
 
 ## Read the file (if `use_file`) and make the buses that have no other owner.
@@ -491,6 +492,14 @@ func _ready() -> void:
 	var quit_row := HBoxContainer.new()
 	quit_row.alignment = BoxContainer.ALIGNMENT_END
 	list.add_child(quit_row)
+	var bug_btn := Button.new()
+	bug_btn.name = "ReportBug"
+	bug_btn.text = "Report a bug"
+	bug_btn.focus_mode = Control.FOCUS_ALL
+	bug_btn.pressed.connect(func():
+		if report_bug.is_valid():
+			report_bug.call())
+	quit_row.add_child(bug_btn)
 	var leave_btn := Button.new()
 	leave_btn.text = "Leave to the title screen"
 	leave_btn.focus_mode = Control.FOCUS_ALL

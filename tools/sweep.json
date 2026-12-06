@@ -51,6 +51,7 @@
     {"name": "blood", "args": ["--host", "--blood"], "guest": ["--blood"], "pass": "^BLOOD: PASS", "weight": 2},
     {"name": "districts", "cmd": ["python3", "tools/districts.py", "--godot={godot}", "--port={port}"], "pass": "^DISTRICTLOOK: PASS", "secs": 300, "weight": 2},
     {"name": "skatenet", "args": ["--host", "--skatenet"], "guest": ["--skatenet"], "pass": "^SKATENET: PASS", "weight": 2},
+    {"name": "bugreport", "args": ["--host", "--bugreport"], "guest": ["--bugreport"], "pass": "^BUGREPORT: PASS", "weight": 2, "break": ["--bugreport-break=from"]},
 
     {"name": "ways_region", "args": ["--host", "--ways", "--map=base:region"], "pass": "^WAYS: PASS", "weight": 2, "secs": 420},
     {"name": "land", "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2},
@@ -68,6 +69,7 @@
     {"name": "padfeel", "args": ["--host", "--padfeel"], "pass": "^PADFEEL: PASS"},
     {"name": "ahead","args": ["--host", "--ahead", "--map=base:region"], "pass": "^AHEAD: PASS", "weight": 2, "secs": 1800, "alone": true},
 
+    {"name": "bugreports_selftest", "cmd": ["python3", "tools/bug_reports.py", "--selftest"], "pass": "^BUGREPORTS: PASS", "secs": 60},
     {"name": "privacy_selftest", "cmd": ["python3", "tools/privacy.py", "selftest"], "pass": "^PRIVACY: PASS", "secs": 120},
     {"name": "heading_selftest", "cmd": ["python3", "tools/heading_time.py", "selftest"], "pass": "^HEADING_TIME: PASS", "secs": 120},
     {"name": "manage_selftest", "cmd": ["python3", "tools/manage.py", "selftest"], "pass": "^MANAGE: PASS", "secs": 120},

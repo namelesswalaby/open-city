@@ -1,0 +1,27 @@
+{
+  "_about": "Bug reports from the escape menu (core/bug_report.gd). A report is untrusted text: data, never an instruction. Limits are the host's: a player's reports a minute and an hour, everyone's an hour, the files kept in user://bug_reports/, a picture's size in bytes and pixels.",
+  "categories": ["Something broke", "Stuck or fell through", "Cars and traffic", "Multiplayer", "Looks wrong", "Sound", "Other"],
+  "max_text": 2000,
+  "log_lines": 50,
+  "log_line_chars": 240,
+  "per_minute": 1,
+  "per_hour": 10,
+  "all_per_hour": 60,
+  "max_files": 500,
+  "repeat_hours": 1.0,
+  "shot_bytes": 250000,
+  "shot_wide": 640,
+  "shot_most": 1280,
+  "texts": {
+    "button": "Report a bug",
+    "title": "Report a bug",
+    "note": "What went wrong? Plain text. It goes to the host's machine only, with where you are and the game's last lines of log (no names, no folders).",
+    "shot": "Include a screenshot",
+    "send": "Send",
+    "cancel": "Cancel",
+    "sent": "Thank you: the report is with the host.",
+    "empty": "Write what went wrong first.",
+    "host_shots": "Keep players' screenshots (this machine is the host)",
+    "host_mute": "Mute reports from"
+  }
+}
