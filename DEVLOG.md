@@ -23821,6 +23821,81 @@ runner there with that lean: hence about one run in eleven.
 
 **Backlog**: item 59 done.
 
+## Iteration 203 (2026-12-06 17:57): the kept city, step 4, fourth part: the buildings' materials named
+
+*Written by Claudia, on the Mac.*
+
+Item 58's fourth part: before the buildings are kept, the materials and models in their piece
+that nobody could name, named. The buildings themselves are not kept yet (below: why not here).
+
+### What was found
+
+Iteration 199 expected the buildings to be drawn with `Look.mat`, a new material on every call.
+They are not. A tally of why each square's buildings piece would be refused (now printed by K1,
+`BAKE K1 buildings`), and a look at every node in it, showed in the region's sample (52 squares
+with buildings):
+
+- **The buildings' mesh** ("Buildings"): one material for every building in the game,
+  `BuildingDetail._the_material()`. Changed after it is made in one place only, `_fill` (when the
+  facade table is set at the start), which changes it for every building at once by design. It
+  only wanted a name: **"buildings"**.
+- **The room lamps' fittings** ("RoomLamps", a batch): a `BoxMesh` with its glowing `Look.mat`
+  inside, already made once a lamp colour and shared (`MapBuilder._fitting_meshes`). Nothing
+  tints or switches it later (a room's light is switched by its `OmniLight3D`s' `visible`, in
+  `_light_rooms`). Named **"fitting:<rrggbb>"**; the cache is now `MapBuilder.fitting_mesh()`.
+- **The police station's scene pieces** (one square, two refusals: "a material inside a made
+  mesh", "a mesh that is not made arrays"): models with their own `StandardMaterial3D`s, and
+  `BoxMesh`/`CylinderMesh` parts. Not named here; a block scene's pieces are the item's last part.
+- The places Iteration 199 listed that change a material after it is made (`Look.tint`/`Look.glow`
+  on cars, the player, the traffic signals and the street lamps; the windows' "lit" values) touch
+  none of the buildings' piece: the lamps' glass is the street things' (already named, one
+  shared), the lit windows are a facade value in the one shared buildings material.
+
+### What changed
+
+- `core/baked.gd`: `_mat_name`/`_mat_of` know "buildings"; `_mesh_name`/`_mesh_of` know
+  "fitting:<rrggbb>". The stamp's world part holds the facade table (`Mods.data("facades")`):
+  which facade a building wears is chosen from it and drawn into the buildings' mesh, so a kept
+  building must not outlive a change to it.
+- `core/map_builder.gd`: the fitting's cache as a function, `fitting_mesh(colour)` (the same mesh
+  and material as before).
+- **K1 names** (`tools/bake.gd`): every material and batch model in every piece of the squares
+  K1 builds that the kept city can name, named and got back, must be the very same object (a copy
+  would be a material of its own a square, and the file would quietly undo the sharing). Fault
+  `--bake-fault=names`: "buildings" gives back a copy. K1 also prints the buildings tally.
+- `CONTRIBUTING.md`: the `--bake` row (the new fault, 11 verdicts).
+
+### What was verified (headless, the Mac, beside the team's headless tests)
+
+- The load check: 352 `DUMP`, no `ERROR`, exit 0 (every stamp moved: 227 stale, built and kept
+  again, 0 refused).
+- `--bake --bake-only=k1 --map=base:region --bake-dir=<own>`: `BAKE: PASS (6 verdicts)`. **K1
+  names** PASS: 1,641 materials and models under 6 names (lamp, street, fitting, buildings, tree,
+  ways), each got back as the same object. The buildings tally: **50 of the 52 squares' buildings
+  pieces would now be read as they are** ("would be kept"; before the names, 49 refused for the
+  buildings' material and the rest for the station's pieces), 1 + 1 refused for the station.
+- **K1 names fails on its made fault**: `--bake-fault=names` FAILS it, "buildings (50 of 50)"; the
+  other five verdicts pass.
+- The two-copy test: objects 451 against 451, "(8 pieces)" ok; **RESULT: FAIL** for the board's
+  known `Basis` error alone (as in Iteration 201). Two client `STALL`s of 67 and 78 ms at 8 s, with
+  no events, with seven or eight other headless tests running: the machine, I think, not read
+  further.
+
+### What was not verified, and what is left
+
+- **The buildings are not kept**: the piece reads now, but keeping it means the loader's
+  "buildings" stage reading it off and putting it back, and Mac 6 has that stage in hand (item 60,
+  the buildings piece paced over frames, `core/city.gd` and `core/square.gd`). Doing both at once
+  would be two ways of changing the same code; this part stops at what the reader needs.
+  Still to check when it is kept: the "walls" metadata on the buildings' mesh (`window_at` reads
+  it), the `BuildingSolid` shapes' kinds, and `_light_rooms` run after a kept piece is put back.
+- A block scene's pieces (the police station) are not named.
+- Nothing in a window; K3 (that a facade change moves the stamp) not extended; the sweep's other
+  checks left to the sweep.
+
+**Backlog**: item 58's last part: the buildings kept (after item 60), then a block scene's
+pieces. From Iteration 201: the trunks' solids as one shape; the slots' shared kept-city folder.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

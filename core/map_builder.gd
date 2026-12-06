@@ -208,19 +208,26 @@ static func _room_lights(b: Dictionary, body: Node3D, size: Vector3) -> void:
 		var at := Vector3(float(spot[0]), top, float(spot[1]))
 		_room_lamp(body, nx * nz + r, at, room_reach, float(o.get("energy", 1.0)) * 1.7 * clampf(top / 3.0, 1.0, 3.5) * 0.8, colour)
 		fittings.append(Transform3D(Basis(), at))
+	var shown := Batch.many(fitting_mesh(colour), fittings)
+	shown.name = "RoomLamps"
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.add_child(shown)
+
+
+static var _fitting_meshes: Dictionary = {}      # lamp colour ("rrggbb") -> the fitting's mesh
+
+
+## The ceiling lamp's fitting in a lamp colour: one mesh (and its glowing material) for every
+## room lit that colour, made once. Shared, so never tinted or switched one at a time; the kept
+## city names it "fitting:<rrggbb>" (core/baked.gd).
+static func fitting_mesh(colour: Color) -> Mesh:
 	var key := colour.to_html(false)
 	if not _fitting_meshes.has(key):
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(1.3, 0.07, 0.34)
 		mesh.material = Look.mat(Color(0.95, 0.93, 0.88), {"glow": colour, "glow_power": 2.2})
 		_fitting_meshes[key] = mesh
-	var shown := Batch.many(_fitting_meshes[key], fittings)
-	shown.name = "RoomLamps"
-	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	body.add_child(shown)
-
-
-static var _fitting_meshes: Dictionary = {}      # lamp colour -> the fitting's mesh
+	return _fitting_meshes[key]
 
 
 static func _room_lamp(body: Node3D, n: int, at: Vector3, reach: float, energy: float, colour: Color) -> void:

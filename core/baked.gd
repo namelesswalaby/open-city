@@ -60,6 +60,8 @@ const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dum
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")
 const Batch := preload("res://core/batch.gd")
+const BuildingDetail := preload("res://core/building_detail.gd")
+const MapBuilder := preload("res://core/map_builder.gd")
 
 @export var form := 0               # (set to FORM when written: Godot does not write a value that is its default, so an old file would read as new)
 @export var square := Vector2i.ZERO
@@ -87,6 +89,7 @@ const Batch := preload("res://core/batch.gd")
 
 static var tag := ""                  # --bake-dir=<name>: a cache of its own (a cold run without emptying the usual one)
 static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out the neighbours (K3 must FAIL)
+static var fault_names := false       # --bake-fault=names: "buildings" gives back a copy of the material (K1 names must FAIL)
 static var _world := ""               # this run's world part (worked out once)
 static var _world_of := ""            # (the map it was worked out for)
 static var _md5: Dictionary = {}      # a model file -> its hash, once a run
@@ -122,6 +125,7 @@ static func world_part(city: Node) -> String:
 	parts.append(settings)
 	parts.append(Mods.data("ways"))
 	parts.append(Mods.data("street"))
+	parts.append(Mods.data("facades"))     # (which facade a building wears is chosen from the table, and drawn into the buildings' mesh)
 	var mods: Array = []
 	for m: Dictionary in Mods.mods:
 		mods.append([str(m.get("id", "")), str(m.get("version", ""))])
@@ -451,6 +455,8 @@ static func _mat_name(city: Node, m: Material) -> String:
 	for c in city._wire_mats:
 		if city._wire_mats[c] == m:
 			return "wire:%s" % c
+	if m == BuildingDetail._material:
+		return "buildings"         # (the one material of every building's mesh; changed only by the facade table, for all at once)
 	return ""
 
 
@@ -469,12 +475,17 @@ static func _mat_of(city: Node, name: String) -> Material:
 		if not city._wire_mats.has(c):
 			city._wire_mats[c] = Look.mat(c, {"unshaded": true})
 		return city._wire_mats[c]
+	if name == "buildings":
+		return BuildingDetail._the_material().duplicate() if fault_names else BuildingDetail._the_material()
 	return null
 
 
 ## The name of a batch's model: "street:<kind>" when a street kind's model is that file,
 ## otherwise "lamp:<file>" (a lamp post, flattened with its lamp apart); "" if not the game's.
 static func _mesh_name(city: Node, mesh: Mesh) -> String:
+	for key: String in MapBuilder._fitting_meshes:
+		if MapBuilder._fitting_meshes[key] == mesh:
+			return "fitting:%s" % key      # (a room lamp's fitting: one mesh, and its material, a lamp colour)
 	var path := ""
 	for p in city._flat:
 		if city._flat[p] == mesh:
@@ -494,6 +505,8 @@ static func _mesh_name(city: Node, mesh: Mesh) -> String:
 static func _mesh_of(city: Node, name: String) -> Mesh:
 	if name.begins_with("street:"):
 		return city.street_mesh(name.substr(7))
+	if name.begins_with("fitting:"):
+		return MapBuilder.fitting_mesh(Color.html(name.substr(8)))
 	if name.begins_with("tree:"):
 		return city.flat_model(name.substr(5), city.TREE_FLAT)
 	if name.begins_with("lamp:"):
