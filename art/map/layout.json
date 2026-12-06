@@ -946,8 +946,8 @@
    "across": 600.0
   },
   {
-   "name": "farm_town",
-   "kind": "farm",
+   "name": "quarry_town",
+   "kind": "quarry",
    "at": [
     7200.0,
     5440.0
@@ -955,8 +955,8 @@
    "across": 600.0
   },
   {
-   "name": "quarry_town",
-   "kind": "quarry",
+   "name": "farm_town",
+   "kind": "farm",
    "at": [
     -6800.0,
     6800.0
@@ -969,7 +969,89 @@
    -4160.0,
    2720.0
   ],
-  "runway": 1200.0
+  "runway": 1200.0,
+  "runways": 2
  },
- "country_grid": 1600.0
+ "country_grid": 1600.0,
+ "metro": [
+  {
+   "name": "lake_line",
+   "run": [
+    [
+     -240.0,
+     -480.0
+    ],
+    [
+     7920.0,
+     -5200.0
+    ]
+   ],
+   "stops": [
+    "downtown",
+    "lake_town"
+   ]
+  },
+  {
+   "name": "quarry_line",
+   "run": [
+    [
+     -240.0,
+     -480.0
+    ],
+    [
+     7200.0,
+     5440.0
+    ]
+   ],
+   "stops": [
+    "downtown",
+    "quarry_town"
+   ]
+  },
+  {
+   "name": "airport_line",
+   "run": [
+    [
+     -240.0,
+     -480.0
+    ],
+    [
+     -4160.0,
+     2720.0
+    ],
+    [
+     -6800.0,
+     6800.0
+    ]
+   ],
+   "stops": [
+    "downtown",
+    "airport",
+    "farm_town"
+   ]
+  }
+ ],
+ "old_highway": {
+  "name": "old_highway",
+  "lanes": 2,
+  "speed": 22,
+  "run": [
+   [
+    -240.0,
+    -480.0
+   ],
+   [
+    -3300.0,
+    -5140.0
+   ],
+   [
+    -6100.0,
+    -7220.0
+   ],
+   [
+    -9740.0,
+    -9920.0
+   ]
+  ]
+ }
 }

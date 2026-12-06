@@ -93,11 +93,31 @@ DISTRICTS = [     # inside the ring; the edges are drawn when the streets are
 TOWNS = [
     {"name": "mill_town", "kind": "mill", "at": at(132, 135), "across": 600.0},      # on the main river
     {"name": "lake_town", "kind": "lake", "at": at(488, 170), "across": 600.0},      # by the reservoir
-    {"name": "farm_town", "kind": "farm", "at": at(470, 436), "across": 600.0},
-    {"name": "quarry_town", "kind": "quarry", "at": at(120, 470), "across": 600.0},
+    {"name": "quarry_town", "kind": "quarry", "at": at(470, 436), "across": 600.0},  # south-east (walaby's sketch of 2026-12-05, night: these two changed places)
+    {"name": "farm_town", "kind": "farm", "at": at(120, 470), "across": 600.0},      # south-west, beyond the airport
 ]
 
-AIRPORT = {"at": at(186, 368), "runway": 1200.0}     # outside the ring, to the south-west
+AIRPORT = {"at": at(186, 368), "runway": 1200.0, "runways": 2}     # outside the ring, to the south-west
+
+
+def town_at(name):
+    return [t for t in TOWNS if t["name"] == name][0]["at"]
+
+
+# The metro (walaby's sketch): three lines out of downtown's circle, each dead straight
+# to a town. The south-west one calls at the airport, which lies on its way. The mill
+# town has no line: the old highway is its road.
+METRO = [
+    {"name": "lake_line", "run": [CIRCLE["at"], town_at("lake_town")], "stops": ["downtown", "lake_town"]},
+    {"name": "quarry_line", "run": [CIRCLE["at"], town_at("quarry_town")], "stops": ["downtown", "quarry_town"]},
+    {"name": "airport_line", "run": [CIRCLE["at"], AIRPORT["at"], town_at("farm_town")], "stops": ["downtown", "airport", "farm_town"]},
+]
+
+# The old highway (walaby's sketch): the road there was before the motorways. Out of
+# downtown to the north-west, up the main river's east bank, past the mill town and on
+# to the corner of the map. Two lanes, slower than a motorway.
+OLD_HIGHWAY = {"name": "old_highway", "lanes": 2, "speed": 22,
+               "run": [CIRCLE["at"], [-3300.0, -5140.0], [-6100.0, -7220.0], [-9740.0, -9920.0]]}
 
 
 def ring_gap(p):
@@ -155,6 +175,25 @@ def checks():
         check("%s is inside the ring" % d["name"], ring_gap(d["at"]) < -200, round(ring_gap(d["at"])))
     check("the airport is outside the ring, and its runway clear of it", ring_gap(AIRPORT["at"]) > AIRPORT["runway"] / 2,
           round(ring_gap(AIRPORT["at"])))
+    for line in METRO:
+        ends = math.hypot(line["run"][0][0] - CIRCLE["at"][0], line["run"][0][1] - CIRCLE["at"][1])
+        far = min(math.hypot(line["run"][-1][0] - t["at"][0], line["run"][-1][1] - t["at"][1]) for t in TOWNS)
+        check("the metro's %s runs from downtown's circle to a town, and leaves the ring once" % line["name"],
+              ends < 1 and far < 1 and ring_crossings(line["run"]) == 1, [round(ends), round(far), ring_crossings(line["run"])])
+    check("the airport is a stop on the metro's airport line", to_run(AIRPORT["at"], METRO[2]["run"]) < 100 and "airport" in METRO[2]["stops"],
+          round(to_run(AIRPORT["at"], METRO[2]["run"])))
+    served = set(stop for line in METRO for stop in line["stops"])
+    check("every town but the mill town is on the metro", sorted(t["name"] for t in TOWNS if t["name"] not in served) == ["mill_town"],
+          sorted(t["name"] for t in TOWNS if t["name"] not in served))
+    old = OLD_HIGHWAY["run"]
+    check("the old highway leaves downtown, leaves the ring once and reaches the map's north-west corner",
+          old[0] == CIRCLE["at"] and ring_crossings(old) == 1 and old[-1][0] - EDGE[0] < 500 and old[-1][1] - EDGE[1] < 500,
+          [ring_crossings(old), round(old[-1][0] - EDGE[0]), round(old[-1][1] - EDGE[1])])
+    check("the old highway passes the mill town (within 1 km of its middle)", to_run(town_at("mill_town"), old) < 1000, round(to_run(town_at("mill_town"), old)))
+    near = min(to_run(p, RIVERS[0]["run"]) for a, b in zip(old, old[1:]) for p in [[a[0] + (b[0] - a[0]) * k / 40.0, a[1] + (b[1] - a[1]) * k / 40.0] for k in range(41)])
+    check("the old highway keeps to one bank of the main river (never nearer than 100 m)", near > 100, round(near))
+    check("the farm town is south-west and the quarry town south-east", town_at("farm_town")[0] < 0 < town_at("farm_town")[1] and town_at("quarry_town")[0] > 0 and town_at("quarry_town")[1] > 0,
+          [town_at("farm_town"), town_at("quarry_town")])
     check("the mill town is on the main river", to_run(TOWNS[0]["at"], RIVERS[0]["run"]) < 400, round(to_run(TOWNS[0]["at"], RIVERS[0]["run"])))
     return out
 
@@ -166,6 +205,7 @@ def layout():
         "ring": dict(RING, run=ring_run()),
         "motorways": MOTORWAYS, "rivers": RIVERS, "lakes": LAKES, "circle": CIRCLE,
         "districts": DISTRICTS, "towns": TOWNS, "airport": AIRPORT, "country_grid": COUNTRY_GRID,
+        "metro": METRO, "old_highway": OLD_HIGHWAY,
     }
 
 
@@ -202,17 +242,20 @@ def svg():
     out.append(line(ring, "#D85A30", 3))
     for road in MOTORWAYS:
         out.append(line(road["run"], "#D85A30", 3))
-    for town in TOWNS + [dict(AIRPORT, name="airport")]:
-        x, y = [float(v) for v in xy(town["at"]).split(",")]
+    out.append(line(OLD_HIGHWAY["run"], "#B5764F", 2))
+    for metro in METRO:
+        out.append(line(metro["run"], "#A144A8", 2))
+    for place in TOWNS + [dict(AIRPORT, name="airport")]:
+        x, y = [float(v) for v in xy(place["at"]).split(",")]
         out.append('<rect x="%.1f" y="%.1f" width="12" height="12" fill="#444441"/>' % (x - 6, y - 6))
-        out.append('<text x="%.1f" y="%.1f" text-anchor="middle" fill="#2C2C2A">%s</text>' % (x, y + 22, town["name"].replace("_", " ")))
+        out.append('<text x="%.1f" y="%.1f" text-anchor="middle" fill="#2C2C2A">%s</text>' % (x, y + 22, place["name"].replace("_", " ")))
     for d in DISTRICTS:
         x, y = [float(v) for v in xy(d["at"]).split(",")]
         out.append('<circle cx="%.1f" cy="%.1f" r="2" fill="#2C2C2A"/>' % (x, y))
     x, y = [float(v) for v in xy(TOWNS[0]["at"]).split(",")]
     out.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-dasharray="5 4"/>' % (x, y, SIGHT * s))
     out.append(line([[EDGE[0] + 400, EDGE[3] - 400], [EDGE[0] + 2400, EDGE[3] - 400]], "#2C2C2A", 2))
-    out.append('<text x="12" y="%d" fill="#2C2C2A">2 km; the dashed circle is a pilot\'s sight</text>' % (h - 16))
+    out.append('<text x="12" y="%d" fill="#2C2C2A">2 km; the dashed circle is a pilot\'s sight; purple: metro; brown: the old highway</text>' % (h - 16))
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
