@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC 2 · item 36: read walaby's play recording for faults · `.test/study/frames.py` (not tracked), `tools/watch.ps1` template line, `docs/lessons/study.md` shot list, `DEVLOG.md` · since 2026-12-06 16:01
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30
 - Mac 4 · item 50: the sweep, `--country`'s round at 5.0 ms against its 4 ms: the code or the machine · `core/city.gd` (refresh), `tools/country.gd` · since 2026-12-06 15:58 (taken before item 53, which says to when 39 has not been taken)
+- Mac · item 0: the sweep, `ways_region` red at b0cece5: find why and mend it, or say whose · `tools/ways_region` check or `core/ways.gd` · since 2026-12-06 16:04
 
 ## Queue for the Mac (Claudia), in order
 
@@ -72,7 +73,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-0. [bea] **The sweep: `ways_region` went red** at Windows 63 (b0cece5; it last passed at eb32d00, so the cause is in `git log eb32d00..b0cece5`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show b0cece5`, its log `.test/sweep/logs/b0cece5/ways_region.log`. Why: 0 lines match ^WAYS: PASS, 1 wanted; WAYS: FAIL: the pieces. The log's tail: `WAYS on the deck: skipped. It puts a crate and the player on the made avenue's bridge over the made ring; the decks of this map are checked by rays in "built". / WAYS trees off the ways: ok. the map's open country lent a scatter for this; 15432 squares on or by a way with a tree scatter, 184946 trees in them, 0 within half a way's width plus 2 m of its middle; with nothing kept clear 7198 would be (the count can find them); 716 trees in 60 squares of open country away from any way; 6.4 s / WAYS six-arm lights: ok. 16 six-arm corners (first (-6, -8)), 16 with lights of three phases; 96 posts, 0`
 
 0. [vera] **Check Iteration 183 (2026-12-06 15: 34): the skateboard's sounds are on the Foley bus** (pushed 15:34, c8a36d5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c8a36d5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
