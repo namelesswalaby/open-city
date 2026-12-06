@@ -14790,6 +14790,64 @@ just stopped straight.
 for Claudia to queue if wanted: the full-lock rollover above; and walaby's feel of the
 handbrake (grip, force, release) once he has tried it.
 
+## Windows 44 (2026-12-06 11:17): a script walaby runs himself, for the study's five numbers
+
+*Written by Claude, on the PC.*
+
+walaby, after Windows 41: "seems like the script is the best data for you, yeah?" The sheet's
+part 1 (`docs/lessons/study.md`, S1 to S5) asks for numbers from the older game's plain text
+settings files, and a watcher's session may not open that game's folder. So walaby runs a script,
+once, by hand, and a session reads what it wrote.
+
+**What changed**
+
+- `.test/study/read_settings.py`, **outside the repository, never committed** (`.test/` is
+  ignored; the repository holds nothing that reads another game's files). One argument, the
+  older game's folder. It opens only the plain settings files, read-only: the time-cycle file
+  (S1), the streaming settings (S2), the object definition files' `objs`, `tobj` and `anim`
+  sections (S3, and S4's on and off hours), and the map list with the text placement files it
+  names (S5). It writes counts and measures only to `.test/study/numbers.txt`: bands, least,
+  median, mean, greatest, how many. No line, name, model's name, file's name or folder is ever
+  written. Weathers are numbered, and their kind and place (city, country, desert) are words from
+  a fixed list in the script, matched in memory against the file's comments.
+- **The formats are as remembered, not as fetched**: this session's web fetches were refused, as
+  Windows 41's were. So the script does not trust a column's place: it finds the far clip as the
+  one column that is never a colour (all 50 to 5,000, some over 255) and is followed by a smaller
+  column on 95% of rows (the fog start). It says whether that agrees with the place remembered from
+  the public record (number 28 of 49). Hours are read from the file's own comments where they are
+  there. A part whose file is missing or does not fit says "not read" and gives no figure.
+- `.test/study/test_read_settings.py` (not committed either): builds a made-up folder of the
+  same shape, with three weathers of eight hours, a streaming file, nine object lines in all four
+  line shapes, three timed objects, a map list and one placement file. It runs the script, checks
+  fifteen figures, checks that no made-up name, file name or folder came out, puts `numbers.txt`
+  back as it was, and prints `READ_SETTINGS: PASS` or `FAIL`.
+- `docs/lessons/study.md`: a paragraph under part 1 on how the files are read, and the one line.
+
+**Verified**
+
+- `READ_SETTINGS: PASS` on the made-up folder: far clip found by shape at number 28, 3 weathers
+  of 8 hours with the hours from the comments, the worst weather found, night shorter than noon
+  in 3 of 3, 50.0 MB of streaming memory, 9 object lines with none of an unknown shape, the bands,
+  the timed hours, 2 placement files of which 1 is named as stand-ins.
+- The check can fail: `--break` makes the far-clip column look like a colour (200 on every row).
+  S1 then says "not read", and the test fails on its six S1 figures (`READ_SETTINGS: FAIL`).
+- `numbers.txt` holds a "not yet run" note, so the test's made-up figures are not taken for the game's.
+
+**Not verified**
+
+- **Never run on the real files**: no session has opened them, and none will. The made-up folder
+  follows the shapes as remembered. If the real files differ, the script says so ("not read", or
+  "NOT the place remembered"). It does not guess. Which objects count as small things or buildings
+  is matched from words in their names, so those kinds are rough. The bands over all objects do not
+  depend on it.
+- The placement files the older game keeps inside its archives are not read (the archives are
+  never opened), so S5's stand-in counts cover only the text placement files.
+- Nothing in the game changed: no load check was needed, and none was run.
+
+**Backlog**: walaby runs the line (under "Back to Claudia", `[ask]`); then a session fills S1 to
+S5's "Found" from `.test/study/numbers.txt` and holds each against ours. The PC's next item is
+the recordings into contact sheets (`.test/study/frames.py`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

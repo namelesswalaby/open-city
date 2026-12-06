@@ -10,6 +10,8 @@ Rulers for anything judged by eye: a standing person is about 1.8 m, a car about
 
 These are text files in the game's own folder. Read them where they are; write down numbers, never lines. The archives beside them are not opened.
 
+**How they are read** (Windows 44): walaby runs a script himself, once, from the project's folder: `python .test/study/read_settings.py "<the older game's folder>"`. The script lives in `.test/study/`, outside the repository, and is never committed. It prints counts and measures only to `.test/study/numbers.txt`, and a session fills the "Found" column below from that file. Its test on a made-up folder of the same shape: `python .test/study/test_read_settings.py`.
+
 | # | What to read | The numbers wanted | Held against (ours) | What it would change | Found |
 |---|---|---|---|---|---|
 | S1 | The file of light, fog and far clip by weather and hour (`streaming.md` row 9, source [10]): one line a weather and hour, with a far clip and a fog start in metres among the colours. | For each weather: far clip and fog start at each hour. Then: the least, the middle and the greatest far clip on a clear day and in the worst weather; fog start as a part of far clip; whether city, country and desert differ; whether night is shorter than noon. | View `R` 800 m (160 to 1200); haze from `R / 4` to `R - 5`, thickest 0.8. | Whether our haze begins too early (a fog start that is a small part of the far clip says theirs began early too, and that is the "grey wall" of row 9); whether a map should give its own view by district, under `"stream"`. | |
