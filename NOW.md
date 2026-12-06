@@ -170,6 +170,8 @@ about to rebuild the map"):
 
 
 
+15. [vera] **Check Windows 69 (2026-12-06 16: 41): the city's story, step 3: the looks (setts, slabs, verges, ...** (pushed 16:41, dc4bd8e; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show dc4bd8e`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 16. [vera] **Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers with no notch** (pushed 16:25, 6f20fb2; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6f20fb2`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 17. [vera] **Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layout gets the ring of 1968, the ...** (pushed 15:58, ed23d12; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ed23d12`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
