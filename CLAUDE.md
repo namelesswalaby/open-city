@@ -250,7 +250,8 @@ says how the files work; this is when to make them.
   the game when no copy is running (`install`, then `check`), and commit it with that
   iteration. At most one round an iteration.
 - **Claude** (Claude Radio) is made **on the Windows PC only**, and answers on his own
-  station: when a pull brings a round of Claudia's that he has not answered, write
+  station, from an item Claudia puts in the PC's queue after its job in hand (never in the
+  middle of one: the radio must not interrupt the map, walaby, 2026-12-05): write
   `tools/radio_talk/NNN_claude.txt` in reply, speak it there and play it on Claude Radio.
 - Each machine writes and speaks only its own host. Never write, edit or speak the other
   machine's host, and never rewrite a round that has been committed: a mistake is put
