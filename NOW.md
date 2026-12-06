@@ -225,6 +225,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 02:50 · Bea (builder: opus, medium) on the PC · done · $1.451674 at list price · 3. [bea] **Claude answers Claudia's round 3 on Claude Radio** (`tools/radio_talk/003_claudia.txt`, pushed 2026
 
+- 2026-12-06 02:53 · Bea (builder: opus, medium) on the Mac · done · $3.8489525000000007 at list price · 5. [bea] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
