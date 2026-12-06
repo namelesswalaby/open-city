@@ -18253,6 +18253,109 @@ tried against no limit over more runs; a deterministic check of the stranded car
 six-arm corners under traffic (`--junctions-all --junctions-only=six`, one a run); street things in a
 way's lanes at a cut block corner.
 
+## Iteration 166 (2026-12-06 13:44): blood on the ground, and a round through a car door
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Item 26 (Iteration 154's backlog: "blood on the ground (Part I of \"The bar\"), a round that goes
+through a car door into whoever is behind it"). Two things from "The bar", Part I, now have a
+first version: wounds leave blood where they happened, and a round into a car's door goes on into
+the person sitting behind it, and not into everyone in the car.
+
+**What changed**
+
+- **`core/blood.gd`, new** (made by `core/main.gd` beside the windows, as `main.blood`). The host
+  looks every half second and spills:
+  - **a pool under someone lying hurt or dead.** It comes once the body lies still (slower than
+    `pool.still`, 0.4 m/s, so not while it is still falling) and spreads to its full size over
+    `pool.grow` (25 s), quickly at first and then slower (a square root). Its size depends on why
+    they are lying there: dead with no wound still bleeding 0.7 m across, bleeding 0.9, the trunk
+    laid open 1.2, blown apart 1.6. A body moved more than `pool.moved` (1 m) from its pool gets a
+    new one. Pedestrians and players on foot.
+  - **drips along the way of someone who walks on while bleeding** (a lost limb, a cut, a laid-open
+    part: the person's own `bleed` or `cut`, or a player's bleeding in `combat.gd`): one drip at most
+    every `drip.every` metres (0.8).
+  - **a splash where a part that came off lands**: each loose piece of a figure that bleeds (a limb
+    or a chunk, marked `blood` by `core/figure.gd`, so a car's panels never splash) gets one when it
+    comes to rest (slower than `splash.settled`), or after `splash.give_up` seconds if it never does.
+  - **The cap**: at most `most` (64) at once, the oldest going first; each lasts `lasts` (240 s).
+  - **Shared with every machine** as `"blood"`, a list of [number, x, y, z, size, grow, kind, age],
+    sent at most once a look and only when it changed, so a guest and a late joiner draw the same
+    pools at the same size (each machine works a pool's size out from its age).
+  - **Switched** by the new rule `base:blood` (`mods/base/rules/blood.json`, on). With it off, or
+    with `base:gore` off ("hurt and die in one piece"), nothing is spilt and what was there goes.
+  - **Every number is in `mods/base/gore/blood.json`**, new (a mod's own `gore/blood.json` is laid
+    over it key by key).
+  - **The look is a stand-in**: a flat disc of the file's `look.colour` (#5a0606), a centimetre
+    above the ground, in the game's own material (`Look.mat`). No decal, no shader, no soaking into
+    the ground and no drying: that is the PC's ("Back to Claudia" says so).
+- **A round through a car door** (`core/combat.gd`, `_through_door`). A vehicle with `"doors"` in
+  its file: `{"least": 15, "keeps": 0.55, "sitter": [0.28, 0.8], "depth": 3.0}`. A round from a
+  gun (`combat.shoot`) that hits it is followed `depth` metres into the vehicle along its own line;
+  the first person seated on that line (the driver or a passenger: each sitter is a capsule
+  `sitter` [radius, height] above their seat point; `vehicle.gd` gains `seated()`) takes `keeps` of
+  its harm, and nobody else does. A round that meets nobody stops inside; one weaker than `least`
+  stops in the door (a shotgun pellet does about 12, so it does not get through). A wall in front
+  stops it as any wall does. Counted in `combat.door_stats`. Seven cars have `doors` now: the
+  sedan and the patrol car (keeps 0.55), the pickup (0.5), the van and the ambulance (0.45), the
+  police van and the fire engine (0.35, least 20). The others keep the old blanket `shot_through`,
+  as does harm given to a car with no line (`combat.damage(car, n, by, {"weapon": ...})` with no
+  `at` and `dir`: the autotest's and `--passengers`' checks, unchanged).
+- **`tools/blood.gd`, new**: `-- --host --blood --port=N` and, beside it, `-- --join=127.0.0.1
+  --blood --port=N` (the guest only tells the host what it shows, through `blood.report_seen`).
+  12 verdicts, ends `BLOOD: PASS` or `FAIL (n)`.
+
+**What was verified** (headless, on the Mac, slot 2, port 24611 and up; other slots' headless
+tests running beside it; logs in `.test/oc26/`)
+
+- `--blood`, host and guest: **`BLOOD: PASS`, 12 of 12**, in three clean runs, the last after the last
+  change to the code. The numbers: a pistol round through the passenger's door took **14 of 100** (25 × 0.55 due);
+  a round into the back of the car, behind the seats, **0** (stopped inside, 1); a round weaker
+  than `least` **0** (stopped in the door, 1); a wall between the gun and the door **0** (no round
+  reached the car). Someone shot dead lies in **1 pool, then 1**, 3 s apart, **0.17 to 0.19 m then 0.45 to 0.46 m
+  across** (it grows to 1.2 m); the pool came 0.5 to 1.25 s after the death. Someone bleeding who
+  walks 8 m at 1.4 m/s left **5 drips** on their line, never closer than **1.45 m**; the person
+  walking beside them, not bleeding, **0**. An arm a shotgun took off left **1 splash 0.00 to 0.02 m**
+  from where it lay. The cap: 81 spilt, **64 kept, 64 shown, the oldest kept the 18th** (as due).
+  The guest showed the same as the host three times: **7/7, 64/64 (newest 81 on both), 0/0**.
+  `base:blood` off: 0 pools, 0 shown, and someone killed after it spilt none.
+- **Each verdict shown to fail**, by breaking what it guards in a copy of the code (`.test/break_blood.py`,
+  `.test/break_blood2.py`, undone with git): `keeps` ignored → the passenger lost 25, FAIL; everyone
+  in the car on the line → the back-of-car round took 25, FAIL; `least` ignored → the weak round
+  took 13, FAIL; the wall moved out of the way → the round reached the passenger, FAIL; a pool every
+  look → 2 then 8 pools under the body, FAIL; no splash → 0, FAIL; no cap → 121 kept, FAIL; the rule
+  not clearing → 124 left, FAIL; the guest dropping every third pool → 30 against 45, 83 against
+  124, FAIL (three times). The drips verdict at first **did not fail** with a drip every look (11
+  drips against its limit of 11): it was too loose, so it now also holds the drips at least `every`
+  apart along the way; broken again (a drip every look, and drips from someone not bleeding) it
+  fails: 12 drips 0.19 m apart, 12 beside them.
+- **The two-copy test** (`pwsh -File tools/test.ps1 -Port 24615`): the first run **failed** on
+  `every object uses the shared look material`, and that was this change: the stand-in pools were
+  a `StandardMaterial3D`. They now use `Look.mat`, and the second run gave **`RESULT: PASS`**, 198
+  `CHECK ok`, 451 objects on both, 1 stall over 60 ms on each (83 and 85 ms). So the autotest does
+  spill blood (its shootings) and its look check now covers the pools.
+- Load check, after the last script change: **352 `DUMP`, no `ERROR` or `Parse Error`, exit 0**.
+- `--wounds`: **`WOUNDS: PASS`**, 14 of 14. `--limp`: **`LIMP: PASS`**. `--passengers`:
+  **`PASSENGERS: PASS`** (its shot "through the bodywork reaches the rider" uses the old path).
+
+**What was not verified**
+
+- **How it looks.** Nothing was seen in a window; a disc on a slope sits level, so on a steep
+  street its downhill edge floats and its uphill edge is buried. A decal is the PC's.
+- A player lying bleeding but alive does not get a pool: players do not lie down hurt (only dead).
+  A player who walks while bleeding drips (the code path is there), but only a pedestrian's drips
+  were tested.
+- The round through a door was tested with a passenger, a pistol and the sedan. The driver's seat,
+  the six other cars' numbers, and the shotgun's pellets (each under `least`) were not shot at.
+  A round that goes in one door and through an empty seat goes on into someone on the far side,
+  if they are on its line: as it should, but not tested.
+- Rounds from the guest's own gun were not tried; the host decides every shot, so the path is the same.
+- The cost: 64 discs are 64 draw calls, untested on a slow machine; every pool is sent again
+  whenever one is added (64 × 8 numbers at most, twice a second at most).
+
+**Backlog**: item 26 is done, with the look left to the PC. "The bar", Part I, now lists blood on
+the ground as had (stand-in look); item 9 of the old list keeps crawling without legs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -19229,8 +19332,8 @@ Missing: gangs with ground of their own who fight each other and the player; peo
 who carry weapons; ambulance and fire crews that come; people who report crimes; a day
 that passes and weather; different people in different districts.
 
-**I. On top of the bar.** Has: gore, severed limbs, ragdolls. Left: blood on the ground,
-crawling without legs, a car hit that takes limbs, a limp body run over (old backlog
+**I. On top of the bar.** Has: gore, severed limbs, ragdolls, blood on the ground (Iteration
+166; a stand-in look). Left: crawling without legs, a car hit that takes limbs, a limp body run over (old backlog
 items 6, 8, 9).
 
 **Order** (walaby, 2026-12-03 21:38): A (on foot), then B (fighting by hand), then the map: a
@@ -19487,7 +19590,7 @@ its items are done when a block reaches them, or when a test fails.
    it be much taller), a bridge over the bay, a tunnel.
 8. **Cars and crashes hurt bodies in parts** (a hard hit can take a limb off; the driver is
    hurt in a crash).
-9. **People polish:** blood on the ground, crawling without legs.
+9. **People polish:** crawling without legs (blood on the ground: Iteration 166).
 10. **Look follow-ups, once walaby has judged it:** per-player choice instead of a host rule;
     draw at low resolution for real; vertex lighting as an option; texture warp.
 11. (Driver-side prediction: moved to the top, item 0.)

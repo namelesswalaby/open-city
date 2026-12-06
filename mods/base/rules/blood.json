@@ -1,0 +1,1 @@
+{ "name": "Blood on the ground", "type": "bool", "default": true, "help": "Wounds leave blood on the ground: a pool under someone lying hurt or dead, drips where someone bleeding walks, a splash where a part lands. Its numbers are in gore/blood.json. (Needs Gore on.)" }

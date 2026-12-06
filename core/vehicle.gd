@@ -126,6 +126,7 @@ var has_radio := true             # "radio": false in the vehicle's file = it ha
 var health := 300.0
 var _wet := -INF                  # host: metres of water over the floor, as last measured
 var shot_through := 0.35          # share of a shot's damage that reaches the driver ("shot_through")
+var doors: Dictionary = {}         # a round through the bodywork goes on into whoever sits on its line ("doors"; see core/combat.gd, _through_door)
 var body_size := Vector3(1.8, 0.7, 4.2)
 
 var engine_power := 3000.0
@@ -272,6 +273,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	wade = float(def.get("wade", 0.9))
 	siren_file = str(def.get("siren", ""))
 	shot_through = float(def.get("shot_through", 0.35))
+	doors = def["doors"] if def.get("doors") is Dictionary else {}
 	burns = not (def.get("burn") is bool and not def["burn"])
 	burn = def["burn"] if def.get("burn") is Dictionary else {}
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
@@ -2026,3 +2028,16 @@ static func _v3(a, fallback: Vector3) -> Vector3:
 	if a is Array and a.size() >= 3:
 		return Vector3(a[0], a[1], a[2])
 	return fallback
+
+
+## Who sits where: [[peer, seat point in the vehicle's own space], ...] for the driver and
+## every passenger seat taken (the seat point is on the waist line; see "driver" and
+## "passengers" above). Used to find who is behind a door a round came through.
+func seated() -> Array:
+	var out: Array = []
+	if driver_id > 0:
+		out.append([driver_id, _v3(_driver_def.get("seat"), Vector3(0.38, 0.95, 0.3))])
+	for i in mini(riders.size(), seats.size()):
+		if riders[i] > 0:
+			out.append([int(riders[i]), seats[i]])
+	return out

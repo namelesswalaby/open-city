@@ -132,7 +132,8 @@ var _mine: Dictionary = {}         # guest: shots of its own it has already show
 var _later: Array = []             # testing a slow network (Net.lag): [when (ms), what to do]
 var shells: Array = []             # shells in the air, as this machine sees them: {weapon, at, vel, by, age, fuse, drop, exclude, node}. The host's are the ones that burst.
 var wound_stats := {"through": 0, "in": 0, "out": 0, "lodged": 0, "opened": 0, "pulped": 0}     # host: wounds made, by kind ("through": rounds that came out the far side of someone)
-var wounds_seen := 0               # wounds this machine was told of (_wounded)
+var door_stats := {"through": 0, "inside": 0, "stopped": 0, "last": 0}     # host: rounds into a vehicle with "doors": into someone seated, stopped inside, stopped in the bodywork; who took the last
+var wounds_seen := 0              # wounds this machine was told of (_wounded)
 var wounds_kept := 0               # ...and how many of them it found the body and part for, and kept on the figure
 var blasts := {"count": 0, "hurt": 0, "seen": 0, "last": Vector3.ZERO, "thrown": 0}     # bursts the host made and how many things they hurt; bursts this machine showed, and where the last was; things a weapon with "throw" threw
 
@@ -242,8 +243,14 @@ func damage(target: Node, amount: float, by: int = 0, info: Dictionary = {}) -> 
 		if target.get("dead") == false:
 			_note_struck(target, amount, info)
 		target.hurt(amount, by, info)
-		# A shot at a car also reaches whoever is driving it, and whoever rides in it,
-		# weakened by the bodywork.
+		# A round into a car that has "doors" in its file goes on through the bodywork into
+		# whoever sits on its line, and no one else (_through_door).
+		var doors = target.get("doors")
+		if doors is Dictionary and not doors.is_empty() and info.has("weapon") and info.get("at") is Vector3 and info.get("dir") is Vector3 and target.has_method("seated"):
+			_through_door(target, amount, by, info)
+			return
+		# Otherwise a shot at a car also reaches whoever is driving it, and whoever rides in it,
+		# weakened by the bodywork ("shot_through").
 		var driver = target.get("driver_id")
 		if driver and info.has("weapon"):
 			_hurt_player(int(driver), amount * float(target.get("shot_through")), by, info)
@@ -252,6 +259,50 @@ func damage(target: Node, amount: float, by: int = 0, info: Dictionary = {}) -> 
 			for rider in riders:
 				if rider > 0:
 					_hurt_player(rider, amount * float(target.get("shot_through")), by, info)
+
+
+## Host: a round came into a vehicle at info.at, going info.dir. Its "doors" in the vehicle's file:
+##     "doors": { "least": 15, "keeps": 0.55, "sitter": [0.28, 0.8], "depth": 3.0 }
+##   least    a round with less harm than this stops in the bodywork (a pistol does 25)
+##   keeps    the share of its harm it still has when it comes out the inside
+##   sitter   someone seated, as a round meets them: [radius, height above the seat point] (metres)
+##   depth    how far into the vehicle the round is followed (metres)
+## The first person seated on its line (driver or passenger) takes it; nobody else does. A
+## round that meets nobody stops inside. (Without "doors", "shot_through" hurts everyone in it.)
+## Counted in door_stats.
+func _through_door(v: Node, amount: float, by: int, info: Dictionary) -> void:
+	var doors: Dictionary = v.doors
+	if amount < float(doors.get("least", 15.0)):
+		door_stats["stopped"] += 1
+		return
+	var sitter: Array = doors.get("sitter", [0.28, 0.8]) if doors.get("sitter") is Array else [0.28, 0.8]
+	var r := float(sitter[0]) if sitter.size() > 0 else 0.28
+	var h := float(sitter[1]) if sitter.size() > 1 else 0.8
+	var inv: Transform3D = (v as Node3D).global_transform.affine_inverse()
+	var a: Vector3 = inv * (info["at"] as Vector3)
+	var way: Vector3 = (inv.basis * (info["dir"] as Vector3)).normalized()
+	var depth := float(doors.get("depth", 3.0))
+	var who := 0
+	var first := INF
+	for s in v.seated():
+		var seat: Vector3 = s[1]
+		var t := 0.0
+		while t <= depth and t < first:          # (in 4 cm steps: the nearest the line comes to the sitter)
+			var p: Vector3 = a + way * t
+			var on_axis := Vector3(seat.x, clampf(p.y, seat.y, seat.y + h), seat.z)
+			if p.distance_to(on_axis) <= r:
+				first = t
+				who = int(s[0])
+				break
+			t += 0.04
+	if who == 0:
+		door_stats["inside"] += 1
+		return
+	door_stats["through"] += 1
+	door_stats["last"] = who
+	var on := info.duplicate()
+	on["door"] = true
+	_hurt_player(who, amount * float(doors.get("keeps", 0.55)), by, on)
 
 
 ## Which parts a player has lost (a list of part names).

@@ -620,6 +620,8 @@ func break_part(part_name: String, from: Vector3, speed: float = 9.0, quiet: boo
 		look_mi.material_override = look
 		piece.add_child(look_mi)
 		piece.set_meta("chunk_of", part_name)
+		if str(def.get("blood", "#8a0a0a")) != "":
+			piece.set_meta("blood", true)        # (core/blood.gd splashes where it lands)
 		get_tree().current_scene.add_child(piece)
 		piece.global_transform = Transform3D(rot, joint.origin + rot * local)
 		var out: Vector3 = piece.global_position - from
@@ -714,6 +716,8 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	piece.linear_velocity = out.normalized() * randf_range(1.0, 2.5) + Vector3(randf_range(-0.6, 0.6), randf_range(2.0, 3.5), randf_range(-0.6, 0.6))
 	piece.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))
 	piece.add_to_group("debris")
+	if str(def.get("blood", "#8a0a0a")) != "":
+		piece.set_meta("blood", true)            # (core/blood.gd splashes where it lands)
 	get_tree().create_timer(float(def.get("debris_time", 25.0))).timeout.connect(piece.queue_free)
 
 	if DisplayServer.get_name() != "headless" and str(def.get("blood", "#8a0a0a")) != "":      # "blood": "" for things that do not bleed

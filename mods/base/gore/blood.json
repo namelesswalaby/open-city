@@ -1,0 +1,11 @@
+{
+  "_about": "Blood on the ground (core/blood.gd). Sizes are across, in metres; grow: seconds to spread to full size; every: seconds between looks; pool.still: a body lies in its pool once it moves slower than this (m/s); pool.moved: further than this from its pool, it gets a new one; lasts: seconds a pool stays; most: how many stand at once (the oldest goes first). The look is a stand-in.",
+  "every": 0.5,
+  "lasts": 240,
+  "most": 64,
+  "reach_down": 3.0,
+  "pool": { "size": 0.9, "size_dead": 0.7, "size_opened": 1.2, "size_blown_apart": 1.6, "grow": 25, "moved": 1.0, "still": 0.4 },
+  "drip": { "every": 0.8, "size": 0.08, "grow": 0.3 },
+  "splash": { "size": 0.35, "grow": 0.4, "after": 0.3, "settled": 0.8, "give_up": 4.0 },
+  "look": { "colour": "#5a0606", "roughness": 0.25, "lift": 0.012 }
+}

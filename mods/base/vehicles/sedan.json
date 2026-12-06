@@ -1,5 +1,6 @@
 {
   "name": "Sedan",
+  "doors": {"least": 15, "keeps": 0.55, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#a02c2c",
   "mass": 1100,
   "engine_force": 3200,

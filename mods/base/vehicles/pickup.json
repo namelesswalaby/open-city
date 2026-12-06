@@ -1,5 +1,6 @@
 {
   "name": "Pickup",
+  "doors": {"least": 15, "keeps": 0.5, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#3d6b8f",
   "traffic_share": 0.5,
   "mass": 1500,
