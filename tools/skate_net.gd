@@ -5,7 +5,8 @@ extends Node
 ##     guest: -- --join=127.0.0.1 --skatenet [--lag=150] [--skate-netbody]
 ## tools/test.ps1 runs it as its third scenario. The host leads, step by step, with a shared
 ## value ("skatenet"); each copy prints CHECK lines of its own, and the host ends with
-## SKATENET: PASS or FAIL. `--skate-netbody` on the guest leaves a ridden board to NetBody's
+## SKATENET: PASS or FAIL. `--skate-nogrind` on the guest catches no edge there: G6 must FAIL;
+## `--skatenet-trace` on the guest prints its G6 run step by step. `--skate-netbody` on the guest leaves a ridden board to NetBody's
 ## gliding there (the fault the design exists to prevent): with --lag=150, G1 must FAIL.
 ##   G1 the guest rides a board the host spawned, 5 s, turning: on the host the board is
 ##      always within 0.2 m of where the host has the guest's feet; on the guest, of its own.
@@ -14,11 +15,16 @@ extends Node
 ##   G3 the host rides and bails: the guest sees the same of the host.
 ##   G4 both ask for one board at once: exactly one is riding.
 ##   G5 the guest leaves while riding: the board is free where it was.
+##   G6 the guest grinds the Grind Rail prop (an ollie onto it, along it, off the end): on the
+##      host its stance is the grind's, its feet on the rail's line, the board under them.
+
+const Skate := preload("res://core/skate.gd")
 
 const AT := Vector3(-300.0, 150.0, 300.0)     # the course: a floor high in the air, out of the city's way
 const WALL_Z := -40.0                          # the wall's face (the floor's middle is 0)
 const G0 := Vector3(-10.0, 0.05, 20.0)         # where the guest stands
 const H0 := Vector3(10.0, 0.05, 20.0)          # where the host stands
+const RAIL := Vector3(30.0, 0.2, 0.0)          # the Grind Rail prop's middle (G6): 6 m along Z, its top 0.4 up
 
 var main: Node
 var me: Node3D
@@ -47,6 +53,7 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	me = main.local_player()
 	_course()
+	Skate.no_grind = OS.get_cmdline_user_args().has("--skate-nogrind")      # (on the guest: no edge caught there, so G6 must FAIL on both)
 	if OS.get_cmdline_user_args().has("--skate-netbody"):
 		Net.board_glides = true
 	Net.shared_changed.connect(func(key, value):
@@ -166,6 +173,43 @@ func _host() -> void:
 		me.velocity = Vector3.ZERO
 		await _wait(0.3)
 		me.dismount()
+	await _wait(1.0)
+
+	# G6: the guest grinds the Grind Rail prop the host spawned (its edge is the prop file's,
+	# so the guest has it too): on the host its stance is the grind's, its feet on the rail's
+	# line, the board under them.
+	_say("g6pre")
+	_place(me, H0, 0.0)
+	main.spawn_entity({"id": "base:grind_rail", "xform": Transform3D(Basis.IDENTITY, AT + RAIL)})
+	await _wait(1.0)
+	_board_to(board, null, AT + RAIL + Vector3(2.0, -0.1, 4.5))
+	await _wait(0.5)
+	_say("g6")
+	var grind_frames := 0
+	var off_line := 0.0
+	var under := 0.0
+	sample_worst = 0.0
+	sample_n = 0
+	t = 0.0
+	var after := 0
+	while t < 12.0 and after < 30:                   # (half a second once the grind is over)
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		t += 1.0 / 60.0
+		if grind_frames > 0 and gp.stance != "skate_grind":
+			after += 1
+		if gp.stance == "skate_grind":
+			grind_frames += 1
+			off_line = maxf(off_line, absf(gp.global_position.x - (AT.x + RAIL.x)))
+			sample_board = board              # (the board against the feet as drawn, after everything has moved: as G1)
+			sample_feet = gp
+		else:
+			sample_board = null
+	sample_board = null
+	under = sample_worst
+	_check(grind_frames >= 20 and off_line <= 0.05 and under <= 0.2,
+		"G6 on the host: the guest's stance skate_grind seen %d steps (20 or more), its feet at most %.3f m off the rail's line there (0.05), the board at most %.3f m from them (0.2) in %d drawn frames" % [grind_frames, off_line, under, sample_n])
+	await _until(func(): return gp.stance == "" or gp.stance.begins_with("skate"), 5.0)
 	await _wait(1.0)
 
 	# G5: the guest leaves while riding.
@@ -296,6 +340,40 @@ func _guest() -> void:
 		await _wait(0.3)
 		me.dismount()
 
+	# G6: get on, ride at the rail, ollie onto it and grind it, leaning against the tip.
+	await _phase("g6")
+	_place(me, RAIL + Vector3(2.0, -0.17, 5.2), 0.0)
+	await _wait(0.5)
+	if me.board == null:
+		me.mount(board)
+		await _until(func(): return me.board != null, 3.0)
+	await _wait(0.5)                            # (settled on the board before it is moved: the board catching up under a body just put elsewhere throws it)
+	var grinds: int = me.skate_stats.get("grinds", 0)
+	print("SKATENET guest note: G6 riding %s, the board at %s, edges near the rail %d, stance '%s'" % [me.board != null, board.global_position - AT, Skate.edges_near(get_tree(), AT + RAIL, 4.0).size(), me.stance])
+	_place(me, RAIL + Vector3(2.0, -0.17, 4.5), deg_to_rad(25.0), 5.5)
+	await get_tree().physics_frame
+	var popped := false
+	var landed := false
+	t = 0.0
+	while t < 6.0 and me.board != null and not landed:
+		if not popped and me.global_position.x - (AT.x + RAIL.x) <= 0.9 and me.is_on_floor():
+			me.auto_ollie = true
+			popped = true
+		me.auto_ride = Vector3(0.0, -clampf(me.grind_balance * 5.0, -1.0, 1.0), 0.0) if me.stance == "skate_grind" else Vector3.ZERO
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if OS.get_cmdline_user_args().has("--skatenet-trace"):
+			print("SKATENET trace %.2f at %s v %s stance %s popped %s floor %s" % [t, me.global_position - AT, me.velocity, me.stance, popped, me.is_on_floor()])
+		landed = int(me.skate_stats.get("grinds", 0)) > grinds and me.stance == "skate"
+	me.auto_ride = Vector3.ZERO
+	_check(int(me.skate_stats.get("grinds", 0)) == grinds + 1 and float(me.skate_stats.get("grind_m", 0.0)) >= 3.0 and me.skate_stats.get("last_grind_end", "") == "end" and landed,
+		"G6 on the guest: ground the rail %d time, %.1f m, ended '%s' (end), landed riding %s" % [int(me.skate_stats.get("grinds", 0)) - grinds, float(me.skate_stats.get("grind_m", 0.0)), me.skate_stats.get("last_grind_end", ""), landed])
+	me.skate_v = 0.0
+	me.velocity = Vector3.ZERO
+	await _wait(0.3)
+	if me.board != null:
+		me.dismount()
+
 	# G5: get on, roll, and leave the game while riding.
 	await _phase("g5pre")
 	_place(me, G0, 0.0)
@@ -371,8 +449,8 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _end() -> void:
-	if checks != 5:
+	if checks != 6:
 		failed += 1
-		print("CHECK FAIL: skateboard, the host gave %d verdicts, 5 expected (a step did not run)" % checks)
+		print("CHECK FAIL: skateboard, the host gave %d verdicts, 6 expected (a step did not run)" % checks)
 	print("SKATENET: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	get_tree().quit()

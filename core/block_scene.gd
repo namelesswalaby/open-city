@@ -230,6 +230,16 @@ static func pieces(block: Dictionary) -> Array:
 		node.get_parent().remove_child(node)
 		node.owner = null
 		Look.convert(node, {}, true)
+		_mark_grinds(node)
 		out.append([entry, node])
 	top.free()
 	return out
+
+
+## A node given the metadata "grind" in the editor (an Array of polylines, each an Array of
+## Vector3 in that node's own space) is an edge a board grinds (core/skate.gd).
+static func _mark_grinds(node: Node) -> void:
+	if node.has_meta("grind"):
+		node.add_to_group("grinds")
+	for c in node.get_children():
+		_mark_grinds(c)

@@ -1,0 +1,13 @@
+{
+  "name": "Grind Rail",
+  "about": "A steel rail set in the ground, for a board to grind (core/skate.gd). \"grind\" is its edge: polylines in the prop's own space, its middle at 0. A plain box until a model is made for it.",
+  "author": "namelesswalaby",
+  "menu": "ride",
+  "shape": "box",
+  "size": [0.06, 0.4, 6.0],
+  "color": "#8c9198",
+  "mass": 80,
+  "fixed": true,
+  "grabbable": false,
+  "grind": [[[0, 0.2, -3.0], [0, 0.2, 3.0]]]
+}

@@ -114,15 +114,32 @@ func read_json(path: String) -> Dictionary:
 	return {}
 
 
-## Everything that should appear in the spawn menu, sorted by kind then name.
+## The spawn menu's groups in the order it lists them. A thing is in its kind's group unless
+## its file names another with "menu" (the skateboard says "ride", so it is listed with the
+## things you ride, after the vehicles); a mod may name a group of its own, listed after these.
+const MENU_ORDER := ["vehicle", "ride", "prop", "npc"]
+
+
+## The group of the spawn menu a thing is listed in.
+static func menu_group(def: Dictionary) -> String:
+	return str(def.get("menu", def.get("kind", "")))
+
+
+## Everything that should appear in the spawn menu, sorted by group (MENU_ORDER) then name.
 func menu_entries() -> Array:
 	var out: Array = []
 	for id in defs:
 		if not defs[id].get("hidden", false):
 			out.append(defs[id])
 	out.sort_custom(func(a, b):
-		if a["kind"] != b["kind"]:
-			return a["kind"] > b["kind"]
+		var ga := menu_group(a)
+		var gb := menu_group(b)
+		if ga != gb:
+			var ra := MENU_ORDER.find(ga)
+			var rb := MENU_ORDER.find(gb)
+			ra = MENU_ORDER.size() if ra < 0 else ra
+			rb = MENU_ORDER.size() if rb < 0 else rb
+			return ra < rb if ra != rb else ga < gb
 		return str(a.get("name", a["id"])) < str(b.get("name", b["id"])))
 	return out
 

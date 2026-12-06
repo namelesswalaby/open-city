@@ -8,7 +8,9 @@ extends Node
 ## not run fails the tool), and ends with SKATE: PASS or FAIL.
 ## Built so far: S1 (the sums), S2 to S6 (riding on the host), S7 to S9 (the ollie and the
 ## kerb), S10 to S12 (the bail), S13 (on and off, and the host's say). The guest's half
-## (G1 to G5) is in the two-copy test (core/test_bot.gd and _autotest() in core/main.gd).
+## G1 to G6 here are grinding (Iteration 160): `--skate-nogrind` catches no edge, so
+## G1 to G5 must FAIL; `--skate-markall` marks the edge G6 leaves unmarked, so G6 must FAIL.
+## The guest's half of riding (G1 to G5 there) is in the two-copy test (core/test_bot.gd and _autotest() in core/main.gd).
 
 const Skate := preload("res://core/skate.gd")
 const Controls := preload("res://core/controls.gd")
@@ -20,7 +22,7 @@ const RAMP := 44.0             # ...and this long, along its face
 const RAMP_X := 20.0
 const KERB_X := 40.0
 const WALL_X := 80.0
-const EXPECTED := 32         # verdicts this run should give
+const EXPECTED := 40         # verdicts this run should give
 
 var main: Node
 var me: Node3D
@@ -37,6 +39,7 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Skate.no_slope = OS.get_cmdline_user_args().has("--skate-flat")
+	Skate.no_grind = OS.get_cmdline_user_args().has("--skate-nogrind")
 	var c: Dictionary = Skate.conf(Mods.defs.get("base:skateboard", {}))
 	_say(not c.is_empty(), "the skateboard's file has a \"ride\" section (%d keys after the defaults)" % c.size())
 	if c.is_empty():
@@ -202,6 +205,7 @@ func run(m: Node) -> void:
 	await _bails(c)
 	await _on_off()
 	await _look_and_sound()
+	await _grinds(c)
 	me.auto_ride = null
 	_end()
 
@@ -477,6 +481,161 @@ func _bails(c: Dictionary) -> void:
 	var turned := rad_to_deg(absf(wrapf(me.rotation.y - yaw0, -PI, PI)))
 	await _wait(0.3)
 	_say(me.skate_stats.get("bails", 0) == bails and me.on_board(), "S12 a flat ollie at full steer: turned %.1f degrees from just before the pop (the pop's own step turns on the ground; 40 in the air is a bail), no bail (%d), riding %s" % [turned, int(me.skate_stats.get("bails", 0)) - bails, me.on_board()])
+
+
+# --- G1 to G6: grinding, on a pad of its own (300 m south of the course's middle) ---
+
+const PAD := Vector3(0.0, 0.0, 300.0)
+
+
+## A rail on the pad: boxes along `pts` (pad space, each point the rail's top), marked as an
+## edge to grind if `marked` (the meta core/skate.gd reads), or not.
+func _rail(pts: Array, marked: bool) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.06, a.y, a.distance_to(b))
+		cs.shape = box
+		var mid := (a + b) * 0.5
+		cs.transform = Transform3D(Basis.looking_at(b - a, Vector3.UP), Vector3(mid.x, a.y * 0.5, mid.z))
+		body.add_child(cs)
+	if marked:
+		body.set_meta("grind", [PackedVector3Array(pts)])
+		body.add_to_group("grinds")
+	main.add_child(body)
+	body.global_position = AT + Vector3(PAD.x, FLOOR, PAD.z)
+	return body
+
+
+## Ride at an edge that runs along -Z at pad x `ex`: from `lat` metres to its +X side at pad z
+## `z0`, nose 25 degrees across it, at `v` m/s; pop at `pop_at` metres across it; then, on the
+## edge, lean against the tip (`lean`) or not. Watches until riding on the ground again, or a
+## bail, or `most` seconds. What it saw: caught, metres ground, how it ended, the most it was
+## off the edge's line on the first straight, the highest after leaving it, landed, bailed,
+## the grind heard and posed.
+func _grind_run(ex: float, z0: float, lat: float, pop_at: float, v: float, lean: bool, most: float = 6.0) -> Dictionary:
+	var yaw := deg_to_rad(25.0)
+	me.auto_ride = Vector3.ZERO
+	me.auto_ollie = false
+	me.global_position = AT + Vector3(PAD.x + ex + lat, FLOOR + 0.03, PAD.z + z0)
+	me.rotation.y = yaw
+	me.skate_v = v
+	me.velocity = -me.global_basis.z * v
+	await get_tree().physics_frame
+	var out := {"caught": false, "m": 0.0, "end": "", "off_line": 0.0, "high": -1.0, "landed": false, "bailed": false, "heard": false, "posed": false, "edge_y": 0.0, "kind": ""}
+	var grinds: int = me.skate_stats.get("grinds", 0)
+	var bails: int = me.skate_stats.get("bails", 0)
+	var landed: int = me.skate_stats["landed"]
+	var popped := false
+	var left := false
+	var t := 0.0
+	while t < most:
+		var across: float = me.global_position.x - (AT.x + PAD.x + ex)
+		if not popped and across <= pop_at and me.is_on_floor():
+			me.auto_ollie = true
+			popped = true
+		if me.stance == "skate_grind":
+			me.auto_ride = Vector3(0.0, -clampf(me.grind_balance * 5.0, -1.0, 1.0) if lean else 0.0, 0.0)
+		else:
+			me.auto_ride = Vector3.ZERO
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		t += 1.0 / 60.0
+		if me.stance == "skate_grind":
+			if not out["caught"]:
+				out["edge_y"] = me.global_position.y - FLOOR
+			out["caught"] = true
+			if me.global_position.z > AT.z + PAD.z - 1.0:      # (the first straight: every rail here runs along x = ex down to z = -1)
+				out["off_line"] = maxf(out["off_line"], absf(me.global_position.x - (AT.x + PAD.x + ex)))
+			out["heard"] = out["heard"] or (board.look_stats.get("grinding", false) and board._grind != null and board._grind.playing)
+			out["posed"] = out["posed"] or (me.figure != null and me.figure.def.get("poses", {}).has(str(board.ride["poses"]["grind"])))
+		elif out["caught"]:
+			left = true
+			out["high"] = maxf(out["high"], me.global_position.y - FLOOR)
+		if int(me.skate_stats.get("bails", 0)) > bails:
+			out["bailed"] = true
+			break
+		if left and me.stance == "skate" and int(me.skate_stats["landed"]) > landed:
+			out["landed"] = true
+			break
+	me.auto_ride = Vector3.ZERO
+	out["caught"] = out["caught"] and int(me.skate_stats.get("grinds", 0)) > grinds
+	out["m"] = float(me.skate_stats.get("grind_m", 0.0)) if out["caught"] else 0.0
+	out["end"] = str(me.skate_stats.get("last_grind_end", "")) if out["caught"] else ""
+	out["kind"] = str(me.skate_stats.get("last_bail", ""))
+	_note("grind run at x %.0f: %s" % [ex, out])
+	return out
+
+
+## G1 to G6 (the city's own kerbs marked as edges are checked by tools/kerbs.gd, where a square of them is built).
+func _grinds(_c: Dictionary) -> void:
+	var rail_def: Dictionary = Mods.defs.get("base:grind_rail", {})
+	_box(PAD + Vector3(0, -0.5, 0), Vector3(200, 1, 200), Basis.IDENTITY)
+	# G1: a kerb with the real one's numbers, its lip running along -Z, marked as core/ways.gd marks one.
+	var kerb := StaticBody3D.new()
+	kerb.set_meta("kerbs", true)
+	var shape := CollisionShape3D.new()
+	var prism := ConvexPolygonShape3D.new()
+	var pts := PackedVector3Array()
+	for z in [20.0, -20.0]:
+		pts.append_array([Vector3(0.3, 0, z), Vector3(0, Skate.KERB_HIGH, z), Vector3(-3, Skate.KERB_HIGH, z), Vector3(-3, 0, z)])
+	prism.points = pts
+	shape.shape = prism
+	kerb.add_child(shape)
+	kerb.set_meta("grind", [PackedVector3Array([Vector3(0, Skate.KERB_HIGH, 20.0), Vector3(0, Skate.KERB_HIGH, -20.0)])])
+	kerb.add_to_group("grinds")
+	main.add_child(kerb)
+	kerb.global_position = AT + PAD + Vector3(-60.0, FLOOR, 0)
+	_rail([Vector3(-30, 0.4, 5), Vector3(-30, 0.4, -5)], true)                       # G2, G3, G4: a 10 m rail
+	var sharp := Vector3(0, 0.4, -1) + Vector3(-sin(deg_to_rad(60.0)), 0, -cos(deg_to_rad(60.0))) * 6.0
+	_rail([Vector3(0, 0.4, 5), Vector3(0, 0.4, -1), sharp], true)                      # G5: bent 60 degrees, 6 m in
+	var gentle := Vector3(30, 0.4, -1) + Vector3(-sin(deg_to_rad(20.0)), 0, -cos(deg_to_rad(20.0))) * 6.0
+	_rail([Vector3(30, 0.4, 5), Vector3(30, 0.4, -1), gentle], true)                  # G5: bent 20 degrees
+	_rail([Vector3(60, 0.4, 5), Vector3(60, 0.4, -5)], OS.get_cmdline_user_args().has("--skate-markall"))   # G6: not marked
+	if me.board == null:
+		await _remount()
+	await _wait(0.3)
+
+	var r := await _grind_run(-60.0, 12.0, 2.5, 1.25, 5.0, true)
+	_say(r["caught"] and absf(r["edge_y"] - Skate.KERB_HIGH) < 0.03 and r["m"] >= 3.0 and not r["bailed"],
+		"G1 an ollie onto a kerb: caught %s, %.2f m up (0.15), ground %.1f m (3 or more), ended '%s', bailed %s" % [r["caught"], r["edge_y"], r["m"], r["end"], r["bailed"]])
+	if me.board == null:
+		await _remount()
+
+	r = await _grind_run(-30.0, 6.5, 2.0, 0.9, 5.5, true)
+	_say(r["caught"] and r["m"] >= 7.0 and r["off_line"] <= 0.02 and absf(r["edge_y"] - 0.4) < 0.03 and r["end"] == "end",
+		"G2 along a 10 m rail: caught %s, %.2f m up (0.4), ground %.1f m (7 or more), %.3f m off its line at most (0.02), ended '%s' (end)" % [r["caught"], r["edge_y"], r["m"], r["off_line"], r["end"]])
+	_say(r["end"] == "end" and r["high"] >= 0.4 + 0.1 and r["landed"] and not r["bailed"] and me.on_board(),
+		"G3 off the end with a pop: %.2f m up at the highest after it (0.5 or more), landed riding %s, bailed %s" % [r["high"], r["landed"], r["bailed"]])
+	_say(r["heard"] and r["posed"] and board.look_stats.get("grinding", true) == false and rail_def.get("grind") is Array and rail_def.get("menu", "") == "ride",
+		"the grind heard on the board %s (and silent after %s), the pose '%s' on the figure %s; the Grind Rail prop has its edge %s" % [r["heard"], board.look_stats.get("grinding", true) == false, board.ride["poses"]["grind"], r["posed"], rail_def.get("grind") is Array])
+	if me.board == null:
+		await _remount()
+
+	r = await _grind_run(30.0, 5.5, 2.0, 0.9, 5.5, true)
+	_say(r["caught"] and r["m"] >= 7.0 and r["end"] == "end" and not r["bailed"],
+		"G5 a bend of 20 degrees is ridden round: ground %.1f m (7 or more: past the bend at 6), ended '%s' (end), bailed %s" % [r["m"], r["end"], r["bailed"]])
+	if me.board == null:
+		await _remount()
+	r = await _grind_run(0.0, 5.5, 2.0, 0.9, 5.5, true)
+	_say(r["caught"] and r["bailed"] and r["end"] == "bend" and r["kind"] == "bend" and r["m"] <= 6.5,
+		"G5 a bend of 60 degrees is too sharp: caught %s, ground %.1f m (to the bend, 6 at most), a bail %s of kind '%s' (bend)" % [r["caught"], r["m"], r["bailed"], r["kind"]])
+	if me.board == null:
+		await _remount()
+
+	r = await _grind_run(-30.0, 5.5, 2.0, 0.9, 5.5, false)
+	_say(r["caught"] and r["bailed"] and r["end"] == "balance" and r["kind"] == "balance" and r["m"] < 8.0 and board.rider == 0,
+		"G4 no lean: the balance goes, a bail of kind '%s' (balance) after %.1f m (before the end), the board free %s" % [r["kind"], r["m"], board.rider == 0])
+	if me.board == null:
+		await _remount()
+
+	var grinds: int = me.skate_stats.get("grinds", 0)
+	r = await _grind_run(60.0, 5.5, 2.0, 0.9, 5.5, true, 3.0)
+	_say(int(me.skate_stats.get("grinds", 0)) == grinds and not r["caught"],
+		"G6 a rail not marked is not ground: grinds %d (none)" % [int(me.skate_stats.get("grinds", 0)) - grinds])
 
 
 ## Get back on the board after a bail: it is brought to the rider's feet.

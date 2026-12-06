@@ -1074,7 +1074,7 @@ func _build_ui() -> void:
 # (menu_1 to menu_9, menu_back), so a mod can move them.
 
 const SPAWN_PAGE := 9
-const SPAWN_KINDS := {"vehicle": "Vehicles", "prop": "Props", "npc": "People"}
+const SPAWN_KINDS := {"vehicle": "Vehicles", "ride": "Rides", "prop": "Props", "npc": "People"}      # (the groups' names; their order is core/mod_loader.gd's MENU_ORDER)
 var _spawn_heading: Label
 var _spawn_list: VBoxContainer
 var spawn_kind := ""          # "" is the first screen, the kinds
@@ -1087,7 +1087,7 @@ func _spawn_kinds() -> Array:
 	var out: Array = []
 	var at := {}
 	for def in Mods.menu_entries():
-		var k := str(def["kind"])
+		var k: String = Mods.menu_group(def)
 		if not at.has(k):
 			at[k] = out.size()
 			out.append({"kind": k, "entries": []})

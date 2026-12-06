@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 Kept by Claudia: what has landed and wants his eye or his hands, newest first. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
+- Iteration 173: grinding: ollie onto a kerb, the Concrete Barrier or the new Grind Rail (spawn menu, "Rides", with the Skateboard), lean against the tip to stay on.
 - Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
 - Iteration 171: the pad: steering by how far the stick goes and the wheels as fast as the stick moves, triggers by pressure, rumble (crashes, kerbs, shots, the engine's hum), and on a PS5 pad the light bar flashing red and blue with the wanted level. Tune it in Options, PAD (Steering curve, Steering speed, Rumble). The trigger motors are not in (Godot has no way to drive them yet).
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
@@ -34,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 ## In hand
 
-- Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · new `tools/sweep.*`, `tools/manage.py` report and move, `CONTRIBUTING.md` · since 2026-12-06 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · new `tools/sweep_pc.ps1`, `tools/sweep_pc.json`, `CONTRIBUTING.md` · since 2026-12-06 14:05
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · `core/` loader (reach and lead), `mods/base/` loader data, `tools/ahead.gd` · since 2026-12-06 14:18

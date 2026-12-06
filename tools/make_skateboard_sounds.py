@@ -8,6 +8,12 @@ and the game uses it. What each one has to be is in mods/base/sounds/README.txt.
                         steady 4.0 m/s (54 mm wheels turning 23.5 times a second). The game
                         raises its level and pitch with speed ("roll_speed" in the data
                         file is the speed it was made at).
+  skateboard_grind.ogg  a seamless 2.000 s loop: the trucks' axles sliding along a steel
+                        rail or a kerb's edge (a bright metal scrape, 1.5 to 6 kHz, its
+                        partials ringing, a chatter at 25 and 37 Hz, and a gritty floor
+                        under it). The game plays it while the rider's stance is
+                        "skate_grind" (the file and its level are in the board's
+                        "ride" > "grind").
   skateboard_land.ogg   a one-shot, 0.60 s: the board coming down flat on the road after a
                         jump (the deck's slap, the wheels' thud, the trucks' rattle).
 
@@ -133,6 +139,23 @@ def land():
     return x
 
 
+def grind():
+    n = int(RATE * LOOP_SECONDS)
+    t = np.arange(n) / RATE
+    rng = np.random.default_rng(91)
+    # The scrape: bright noise, the steel's own band, with a dip below it.
+    scrape = shaped_noise(n, lambda f: (peak_bell(f, 2800.0, 1400.0) + 0.5 * peak_bell(f, 5200.0, 900.0)) * (f > 600.0), rng)
+    # The metal ringing: inharmonic partials, each a whole number of cycles in the loop.
+    ring = sum(a * np.sin(2 * np.pi * (round(f * LOOP_SECONDS) / LOOP_SECONDS) * t + rng.uniform(0, 6.28))
+               for f, a in ((1873.0, 1.0), (2611.0, 0.7), (3947.0, 0.5), (5303.0, 0.3)))
+    ring *= 1.0 + 0.5 * np.sin(2 * np.pi * 0.5 * t)
+    # The chatter: the trucks skipping on the edge.
+    chat = 1.0 + 0.35 * np.sin(2 * np.pi * 25.0 * t) + 0.2 * np.sin(2 * np.pi * 37.0 * t + 0.9)
+    # Under it, grit and the board's own body.
+    floor = shaped_noise(n, lambda f: peak_bell(f, 300.0, 200.0) * (f > 60.0), rng)
+    return 1.0 * scrape * chat + 0.08 * ring * chat + 0.35 * floor
+
+
 def level(x, peak_db):
     return x * (10.0 ** (peak_db / 20.0) / (np.abs(x).max() + 1e-12))
 
@@ -152,6 +175,7 @@ def save(name, x):
 def main():
     save("skateboard_roll.ogg", level(roll(), -6.0))
     save("skateboard_land.ogg", level(land(), -1.0))
+    save("skateboard_grind.ogg", level(grind(), -6.0))
 
 
 if __name__ == "__main__":

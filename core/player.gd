@@ -159,6 +159,9 @@ var _kick_wait := 0.0           # seconds before the next kick may begin
 var _ollie_wait := 0.0          # seconds before the next ollie may pop
 var _skate_n := Vector3.UP      # the ground's normal under the board, as last seen
 var _skate_shown := false
+var _grind: Dictionary = {}     # on an edge: {pts (the polyline, in the world), i (its piece), u (metres along it), dir}; {} when not
+var _grind_wait := 0.0          # seconds before another edge may be caught (not the one just left)
+var grind_balance := 0.0        # -1 to 1 on an edge (core/skate.gd balance_step); past either, a bail
 var _bail_t := 0.0              # seconds since a bail began (its own machine)
 var _bail_up := 0.0             # seconds spent getting up
 var _bail_conf: Dictionary = {} # the bail's numbers, from the board that threw us
@@ -348,7 +351,7 @@ func _physics_process(delta: float) -> void:
 			if on_board():
 				var rb := ridden_board()
 				var bp: Dictionary = (rb.ride if rb else Skate.DEFAULTS)["poses"]
-				stance_poses.merge({"skate": bp.get("ride", ""), "skate_push": bp.get("push", ""), "skate_air": bp.get("air", "")})
+				stance_poses.merge({"skate": bp.get("ride", ""), "skate_push": bp.get("push", ""), "skate_air": bp.get("air", ""), "skate_grind": bp.get("grind", "")})
 			# Crouching, and a hard landing, are taken by the legs, under whatever the arms are doing.
 			figure.under = str(stance_conf["crouch"].get("pose", "")) if stance == "crouch" else (str(stance_conf["fall"].get("land_pose", "")) if stance == "land" else "")
 			figure.pose = str(guard_def().get("pose", _pose)) if stance == "block" else (str(stance_poses.get(stance, _pose)) if stance != "" else _pose)
@@ -1412,6 +1415,7 @@ func _end_ride(kind: String) -> void:
 	var b := board
 	board = null
 	_riding_board = false
+	_grind = {}
 	if kind != "" and is_instance_valid(b):
 		b._ask("request_off", [kind])
 	_knock = Vector3(velocity.x, 0.0, velocity.z)
@@ -1476,6 +1480,10 @@ func _skate_step(delta: float) -> void:
 	var g := get_gravity().length()
 	_ollie_wait -= delta
 	_kick_wait -= delta
+	_grind_wait -= delta
+	if not _grind.is_empty():
+		_grind_step(c, delta, steer, pop, g)
+		return
 	var grounded := is_on_floor()
 	if grounded:
 		_skate_n = get_floor_normal()
@@ -1500,6 +1508,13 @@ func _skate_step(delta: float) -> void:
 	else:
 		velocity += get_gravity() * delta
 		stance = "skate_air"
+		if _grind_wait <= 0.0:
+			var near := Skate.edges_near(get_tree(), global_position, 2.0)
+			if not near.is_empty():
+				var e := Skate.catch_edge(c, near, global_position, global_position + velocity * delta, velocity)
+				if not e.is_empty():
+					_grind_begin(c, e)
+					return
 	var before := velocity
 	var was_at := global_position
 	move_and_slide()
@@ -1509,6 +1524,120 @@ func _skate_step(delta: float) -> void:
 		return
 	if not grounded and is_on_floor():
 		_skate_land(c, before)
+
+
+## The way along the edge it is grinding, in the direction of travel (a unit vector).
+func _grind_tangent() -> Vector3:
+	var pts: PackedVector3Array = _grind["pts"]
+	var i: int = _grind["i"]
+	return (pts[i + 1] - pts[i]).normalized() * float(_grind["dir"])
+
+
+## Caught an edge (core/skate.gd catch_edge): the board on it, the nose along it, the speed
+## that lay along it kept, and the balance tipped from the start by grind.balance.start, the
+## way the rider came on from (more for a sharper way on).
+func _grind_begin(c: Dictionary, e: Dictionary) -> void:
+	_grind = {"pts": e["pts"], "i": e["i"], "u": e["u"], "dir": e["dir"]}
+	var t := _grind_tangent()
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var across := t.cross(Vector3.UP).normalized().dot(flat.normalized()) if flat.length() > 0.01 else 0.0
+	var start := float(c["grind"]["balance"]["start"])
+	grind_balance = (start + absf(across) * 0.5) * (1.0 if across >= 0.0 else -1.0)
+	skate_v = maxf(0.0, flat.dot(Vector3(t.x, 0.0, t.z).normalized()))
+	global_position = e["at"]
+	rotation.y = atan2(-t.x, -t.z)
+	velocity = t * skate_v
+	_skate_n = Vector3.UP
+	stance = "skate_grind"
+	skate_stats["grinds"] = int(skate_stats.get("grinds", 0)) + 1
+	skate_stats["grind_m"] = 0.0
+	skate_stats["last_grind_end"] = ""
+	Hooks.emit("player_grind", {"id": peer_id, "at": e["at"]})
+
+
+## One physics step on an edge: the speed (friction and slope), the balance (the lean keys
+## against the tip), then along the polyline. Off the end, or the jump key: off with a pop.
+## Too slow: off the side. The balance gone, or a bend sharper than grind.bend: a bail.
+func _grind_step(c: Dictionary, delta: float, steer: float, pop: bool, g: float) -> void:
+	var gr: Dictionary = c["grind"]
+	var pts: PackedVector3Array = _grind["pts"]
+	var t := _grind_tangent()
+	skate_v = Skate.grind_speed(c, skate_v, t.y, g, delta)
+	grind_balance = Skate.balance_step(c, grind_balance, steer, delta)
+	if absf(grind_balance) >= 1.0:
+		_grind_bail("balance")
+		return
+	if pop and _ollie_wait <= 0.0:
+		_grind_leave(c, "pop")
+		return
+	if skate_v < float(gr["min"]):
+		_grind_leave(c, "slow")
+		return
+	var go := skate_v * delta
+	skate_stats["grind_m"] = float(skate_stats.get("grind_m", 0.0)) + go
+	var i: int = _grind["i"]
+	var u: float = _grind["u"]
+	var dir: int = _grind["dir"]
+	while true:
+		var seg := pts[i].distance_to(pts[i + 1])
+		var room := seg - u if dir > 0 else u
+		if go <= room:
+			u += dir * go
+			break
+		go -= room
+		var ni := i + dir
+		if ni < 0 or ni >= pts.size() - 1:
+			global_position = pts[i + 1] if dir > 0 else pts[i]
+			_grind_leave(c, "end")
+			return
+		var nt := (pts[ni + 1] - pts[ni]).normalized() * dir
+		var bend := rad_to_deg(Vector2(t.x, t.z).angle_to(Vector2(nt.x, nt.z)))
+		if absf(bend) > float(gr["bend"]):
+			global_position = pts[i + 1] if dir > 0 else pts[i]
+			skate_stats["bend"] = absf(bend)
+			_grind_bail("bend")
+			return
+		grind_balance += bend / float(gr["bend"]) * float(gr["balance"]["bend_kick"])
+		i = ni
+		u = 0.0 if dir > 0 else pts[ni].distance_to(pts[ni + 1])
+		t = nt
+	_grind["i"] = i
+	_grind["u"] = u
+	global_position = pts[i] + (pts[i + 1] - pts[i]).normalized() * u
+	rotation.y = atan2(-t.x, -t.z)
+	velocity = t * skate_v
+	stance = "skate_grind"
+
+
+## Off the edge, still riding: "end" and "pop" with a pop (grind.pop up), "slow" dropped off
+## the side it leans to. The landing is the ordinary one (_skate_land).
+func _grind_leave(c: Dictionary, kind: String) -> void:
+	var t := _grind_tangent()
+	_grind = {}
+	_grind_wait = 0.3
+	skate_stats["last_grind_end"] = kind
+	velocity = t * skate_v
+	if kind == "slow":
+		velocity += global_basis.x * (1.0 if grind_balance >= 0.0 else -1.0) * 0.4      # (off the side, the nose still near enough the way it goes to land)
+	else:
+		velocity.y = maxf(velocity.y, 0.0) + float(c["grind"]["pop"])
+		_ollie_wait = float(c["ollie"]["again"])
+	global_position += Vector3.UP * 0.02
+	grind_balance = 0.0
+	stance = "skate_air"
+
+
+## Off the edge and off the board: thrown the way the balance went.
+func _grind_bail(kind: String) -> void:
+	var t := _grind_tangent()
+	var side := global_basis.x * (1.0 if grind_balance >= 0.0 else -1.0)
+	_grind = {}
+	_grind_wait = 0.3
+	skate_stats["last_grind_end"] = kind
+	var keep := skate_v
+	_skate_bail(kind)
+	velocity = t * keep + side * 1.5
+	grind_balance = 0.0
 
 
 ## After a step: what the board ran into. A wall (steeper than the body's 50 degrees), or a
@@ -1557,6 +1686,7 @@ func _skate_bail(kind: String) -> void:
 	var b := board
 	board = null
 	_riding_board = false
+	_grind = {}
 	_bail_conf = b.ride["bail"] if is_instance_valid(b) else {}
 	skate_stats["bails"] = int(skate_stats.get("bails", 0)) + 1
 	skate_stats["last_bail"] = kind

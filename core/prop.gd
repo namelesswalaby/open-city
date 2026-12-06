@@ -54,6 +54,7 @@ var _lean := 0.0                       # radians it is rolled by the lean
 var _rider_stance := ""
 var _roll: AudioStreamPlayer3D
 var _land: AudioStreamPlayer3D
+var _grind: AudioStreamPlayer3D
 
 
 func setup(def: Dictionary, data: Dictionary) -> void:
@@ -135,6 +136,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		cs.shape = shape
 		add_child(cs)
 
+	if def.get("grind") is Array:       # edges a board grinds (core/skate.gd): polylines in the prop's own space, its middle at 0
+		set_meta("grind", def["grind"])
+		add_to_group("grinds")
+	if def.get("fixed", false):         # a thing that never moves (a rail set in the ground)
+		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		freeze = true
 	health = float(def.get("health", 0.0))
 	if def.get("grabbable", true):
 		add_to_group("grabbable")
@@ -159,6 +166,13 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				(_roll.stream as AudioStreamOggVorbis).loop = true
 			elif _roll.stream is AudioStreamWAV:
 				(_roll.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		var gs := str(ride["grind"].get("sound", ""))
+		if gs != "":                       # the grind, from the board's "ride" > "grind" (a loop)
+			_grind = _player(Mods.sound(dir.path_join(gs)), float(ride["grind"].get("sound_gain_db", 0.0)))
+			if _grind.stream is AudioStreamOggVorbis:
+				(_grind.stream as AudioStreamOggVorbis).loop = true
+			elif _grind.stream is AudioStreamWAV:
+				(_grind.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 		if sounds.has("land"):
 			_land = _player(Mods.sound(dir.path_join(str(sounds["land"]))), float(sounds.get("land_gain_db", 0.0)))
 		deck_top = float(def.get("deck", {}).get("top", deck_top))
@@ -470,6 +484,14 @@ func _board_look(delta: float) -> void:
 			_roll.play()
 		elif not rolling and _roll.playing:
 			_roll.stop()
+	var grinding := riding_it and stance == "skate_grind"
+	look_stats["grinding"] = grinding
+	if _grind != null and _grind.stream != null:
+		_grind.pitch_scale = clampf(absf(_look_v) / 4.0, 0.7, 1.5)
+		if grinding and not _grind.playing:
+			_grind.play()
+		elif not grinding and _grind.playing:
+			_grind.stop()
 	if _rider_stance == "skate_air" and (stance == "skate" or stance == "skate_push"):
 		look_stats["lands"] = int(look_stats["lands"]) + 1
 		if _land != null and _land.stream != null:

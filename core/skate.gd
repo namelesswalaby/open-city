@@ -24,7 +24,10 @@ const DEFAULTS := {
 	"bail": {"hit": 4.0, "shove": 3.0, "step_off": 6.0, "water": 0.3, "slide": 6.0, "down": 1.2, "up": 0.6,
 		"safe": 6.0, "harm": 3.0, "board_keeps": 0.7, "board_spin": 6.0},
 	"body_turn": 70.0,
-	"poses": {"ride": "skate", "push": "skate_push", "air": "skate_air"}}
+	"grind": {"snap": 0.3, "above": 0.25, "angle": 50.0, "friction": 1.2, "min": 1.0, "bend": 35.0, "pop": 2.0,
+		"balance": {"start": 0.15, "grow": 1.4, "lean": 3.0, "bend_kick": 0.3},
+		"sound": "", "sound_gain_db": -6.0},
+	"poses": {"ride": "skate", "push": "skate_push", "air": "skate_air", "grind": "skate_grind"}}
 
 ## For the checks only (tools/skate.gd, --skate-flat): the slope's term left out, to show S1 to S3 can fail.
 static var no_slope := false
@@ -115,3 +118,102 @@ static func meets(c: Dictionary, into: float) -> String:
 static func harm(c: Dictionary, speed: float) -> float:
 	var b: Dictionary = c["bail"]
 	return maxf(0.0, speed - float(b["safe"])) * float(b["harm"])
+
+
+# --- Grinding: an ollie onto an edge that is marked grindable. ---
+#
+# An edge is marked by a node in the group "grinds" with a meta "grind": an Array of
+# polylines, each an Array (or PackedVector3Array) of points in the node's own space. Who
+# marks one: core/prop.gd from a prop file's "grind" key; core/ways.gd for kerbs (the lip
+# where a kerb meets the pavement) unless the kerb's look says "grind": false; and a block
+# scene by hand (a node's metadata "grind", set in the editor: core/block_scene.gd puts
+# every node that has one in the group).
+
+## For the checks only (tools/skate.gd, --skate-nogrind): no edge is ever caught, to show the G cases can fail.
+static var no_grind := false
+
+
+## Every marked polyline whose bounds come within `r` of `at`, in the world: each a PackedVector3Array.
+static func edges_near(tree: SceneTree, at: Vector3, r: float) -> Array:
+	var out: Array = []
+	for n in tree.get_nodes_in_group("grinds"):
+		if not n is Node3D or not n.has_meta("grind"):
+			continue
+		var node := n as Node3D
+		var moves := node is RigidBody3D and not (node as RigidBody3D).freeze
+		var w: Array
+		if moves or not node.has_meta("_grind_world"):
+			w = []
+			var xf := node.global_transform
+			for line in node.get_meta("grind"):
+				var pts := PackedVector3Array()
+				for p in line:
+					pts.append(xf * (p if p is Vector3 else Vector3(float(p[0]), float(p[1]), float(p[2]))))
+				if pts.size() >= 2:
+					var box := AABB(pts[0], Vector3.ZERO)
+					for p in pts:
+						box = box.expand(p)
+					w.append([pts, box])
+			if not moves:
+				node.set_meta("_grind_world", w)
+		else:
+			w = node.get_meta("_grind_world")
+		for e: Array in w:
+			if (e[1] as AABB).grow(r).has_point(at):
+				out.append(e[0])
+	return out
+
+
+## Is an edge caught on this step? `from` the board's feet now, `to` where this step would
+## put them, `vel` its velocity. The feet must come down onto the edge from above (no more
+## than grind.above over it, no lower than it), within grind.snap of it across, travelling
+## within grind.angle degrees of along it, at grind.min or more. {} if none, else {pts, i,
+## u (metres from point i), dir (+1 towards the later points, -1 back), at (the point)}.
+static func catch_edge(c: Dictionary, edges: Array, from: Vector3, to: Vector3, vel: Vector3) -> Dictionary:
+	if no_grind or vel.y > 0.5:
+		return {}
+	var gr: Dictionary = c["grind"]
+	var snap := float(gr["snap"])
+	var above := float(gr["above"])
+	var cos_max := cos(deg_to_rad(float(gr["angle"])))
+	var flat := Vector2(vel.x, vel.z)
+	if flat.length() < float(gr["min"]):
+		return {}
+	var best := {}
+	var best_d := INF
+	for pts: PackedVector3Array in edges:
+		for i in pts.size() - 1:
+			var a := pts[i]
+			var b := pts[i + 1]
+			var ab := Vector2(b.x - a.x, b.z - a.z)
+			var len2 := ab.length_squared()
+			if len2 < 0.0001:
+				continue
+			var p := Vector2(to.x - a.x, to.z - a.z)
+			var t := clampf(p.dot(ab) / len2, 0.0, 1.0)
+			var q := a.lerp(b, t)
+			var d := Vector2(to.x - q.x, to.z - q.z).length()
+			if d > snap or d >= best_d:
+				continue
+			if from.y < q.y - 0.02 or to.y > q.y + above:
+				continue
+			var along := flat.normalized().dot(ab.normalized())
+			if absf(along) < cos_max:
+				continue
+			best_d = d
+			best = {"pts": pts, "i": i, "u": a.distance_to(q), "dir": 1 if along >= 0.0 else -1, "at": q}
+	return best
+
+
+## One step of the speed along an edge: friction, and the slope of the way it is going
+## (`ty`, the unit tangent's y in the direction of travel).
+static func grind_speed(c: Dictionary, v: float, ty: float, g: float, dt: float) -> float:
+	return minf(float(c["top"]), v - (float(c["grind"]["friction"]) + g * ty) * dt)
+
+
+## One step of the balance (-1 to 1; past either the rider is off): it tips further the
+## further it leans (balance.grow), and the rider's lean (`steer`, -1 to 1, against the tip)
+## brings it back (balance.lean).
+static func balance_step(c: Dictionary, b: float, steer: float, dt: float) -> float:
+	var bc: Dictionary = c["grind"]["balance"]
+	return b + (b * float(bc["grow"]) + steer * float(bc["lean"])) * dt

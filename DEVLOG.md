@@ -19183,6 +19183,107 @@ once item 33 draws it. Default: N3 as written stands.
 **Backlog**: item 32 leaves the Mac's queue. Next in Iteration 159's order is item 33
 (drawn from the record), then 34 (paint and slots). The circle question is under "Back to
 Claudia".
+## Iteration 173 (2026-12-06 14:27): grinding, and the board where you look for it in the spawn menu
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-06: "what about grinding on objects with the skateboard, and can we get the
+skateboard in the spawn menu" (queue item 40).
+
+**What changed**
+
+- **Grinding** (`core/skate.gd`, `core/player.gd`). In the air, coming down, the board looks
+  for a marked edge near it (`Skate.edges_near`); it catches one (`Skate.catch_edge`) when the
+  feet come down onto it from above (no more than `above` over it), within `snap` of it across,
+  travelling within `angle` degrees of along it at `min` m/s or more. On it the body is held on
+  the edge's line, the nose along it, the stance `skate_grind`; the speed falls by `friction`
+  (m/s2) and the slope; the **balance** (-1 to 1) tips further the further it leans
+  (`balance.grow`) and the lean keys bring it back (`balance.lean`, against the tip), starting
+  tipped by `balance.start` plus more for a sharper way on. A polyline is followed round its
+  corners: a bend sharper than `bend` degrees is a **bail** ("bend"), a gentler one kicks the
+  balance (`bend_kick`). **Off the end, or the jump key: off with a pop** (`pop` m/s up), and the
+  ordinary landing. **Too slow** (under `min`): dropped off the side it leans to, still riding.
+  **The balance past 1: a bail** ("balance"), thrown the way it tipped. Every number is in the
+  board's `"ride"` > `"grind"` (`mods/base/props/skateboard.json`), over defaults in
+  `core/skate.gd`; a mod's board says only what differs.
+- **Which edges grind is data**: a node in the group `grinds` with a meta `"grind"` (polylines in
+  its own space). Who marks one:
+  - a prop's file, `"grind": [[[x, y, z], ...], ...]` (`core/prop.gd`): the **Concrete Barrier's
+    top** is marked, and a new prop, **Grind Rail** (`mods/base/props/grind_rail.json`, 6 m, set
+    in the ground by a new `"fixed": true`, a plain box until a model is made);
+  - **every kerb in the city** (`core/ways.gd`): the lip where the kerb's top meets the pavement,
+    joined into runs (one square's longest is 103.9 m); a kerb look with `"grind": false` is not;
+  - **a block scene**, by hand: a node given the metadata `grind` in the editor
+    (`core/block_scene.gd` puts it in the group).
+  Not marked yet: street things' looks (rails by a road, benches as street things, planters,
+  ledges), bridge parapets, a ramp's coping. The way to mark them is there; which of them, and
+  where on each model their edge lies, is the PC's (the models are its).
+- **A grind pose** (`skate_grind` on the figure, `mods/base/figures/person.json`: knees bent,
+  arms out) and **a grinding sound**: `mods/base/sounds/skateboard_grind.ogg`, a stand-in made
+  by `tools/make_skateboard_sounds.py` (a seamless 2 s loop: a bright metal scrape around
+  1.5 to 6 kHz with ringing inharmonic partials, a truck chatter at 25 and 37 Hz, grit under it;
+  peak -6 dBFS). Swap it for a recording of the same name; its file and level are in
+  `"ride"` > `"grind"`. The board plays it on every machine from the rider's stance.
+- **The guest**: as for riding, the rider's own machine moves its body on the edge; the host
+  and the others see the stance and the feet, and put the board under them.
+- **The spawn menu: the board is now under "Rides"**, the second entry on the first screen,
+  right after Vehicles (Vehicles, Rides, Props, People). A thing's file may name the group it
+  is listed in, `"menu": "ride"` (the skateboard and the Grind Rail say so); a mod may name a
+  group of its own, listed after these (`MENU_ORDER` in `core/mod_loader.gd`).
+
+**Verified** (headless, in this checkout, beside the other slots' runs; after rebasing onto
+Iterations 169 to 171; Iteration 172, which landed as this was pushed, got the load check again)
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `-- --host --skate`: the new cases, all ok:
+  - G1, an ollie onto a kerb: caught at 0.15 m, ground 7.4 m, then off the side when slow, no bail;
+  - G2, along a 10 m rail: 7.6 m ground, 0.000 m off its line, off at the end;
+  - G3, off the end: up to 0.61 m after it, landed riding;
+  - G4, no lean: a bail ("balance") after 3.2 m, the board free;
+  - G5, a 20 degree bend ridden round (8.6 m, off at the end); a 60 degree bend: a bail ("bend")
+    after 2.7 m, at the bend;
+  - G6, a rail not marked: not ground;
+  - the grind heard on the board and silent after it, the pose on the figure, the Grind Rail's edge.
+  **Shown to fail**: `--skate-nogrind` (no edge is caught) fails G1 to G5 and the sound/pose
+  check (8 FAIL); `--skate-markall` (the G6 rail marked) fails G6. 40 verdicts now (32 before).
+- `-- --host --kerbs --map=base:region`: KERBS: PASS, with a new check: square (14, -16)'s kerbs
+  are edges, 2 runs, the longest 103.9 m. `--kerbs-nogrind` (core/ways.gd's marks off): it fails
+  (0 runs).
+- The two-copy board scenario (`--skatenet`, host and guest, port 24634): SKATENET: PASS, with
+  a new G6: the guest grinds the Grind Rail prop the host spawned (3.7 m, off the end, landed);
+  on the host its stance was the grind's for 51 steps, its feet 0.000 m off the rail's line, the
+  board at most 0.069 m from them over 124 drawn frames. `--skate-nogrind` on the guest: G6 fails
+  on both. One earlier run failed the host's G6 on the board's distance (0.235 m against 0.2):
+  that version measured after the physics step; it now measures as G1 does, in the drawn
+  frame after everything has moved (one run since, 0.069 m).
+- `-- --host --spawnmenu`: SPAWNMENU: PASS, with a new check: Rides is the second entry on the
+  first screen, after Vehicles, the Skateboard in it and not among the Props. With the board's
+  `"menu"` taken out it fails (the board back among the Props).
+- `python3 tools/check_skateboard.py`: SKATEBOARD: PASS.
+
+**Not verified**
+
+- **Seen in a window, played by hand: nothing.** Whether the numbers feel right (the snap, the
+  balance's speed, the friction) is walaby's to say; they are all in the board's file.
+- **One old check failed in 4 of 6 `--skate` runs today**: "the board's look", on the roll's
+  pitch only (measured 1.24 to 1.49 against 1.35 to 1.36; the wheels, the lean and the sound
+  held). None of the grinding code runs in that check, and it passed in the two runs that had
+  the machine more to themselves, so the likely cause is load: the check reads the speed from
+  how far the board moved in one drawn frame, and a loaded machine draws frames with one or
+  several physics steps in them. Not proven: owed, the same check on the code before this
+  change, under the same load; and a check that reads the speed over several frames.
+- While grinding, the body passes through whatever stands on the edge (it is held on the line,
+  not slid by physics); a lamp post on a kerb's lip is ridden through.
+- A kerb's run ends where its square ends: a grind along a kerb pops off at a square's edge.
+- No trick names, no score, no grind kinds (nose, tail, board slide): one grind.
+- The Barrier's edge is its top's middle line: the model is a plain box, so this is right for
+  it; the bench is not marked (where its seat's edge lies on the model is the PC's to say).
+- The two-copy test with `--lag=150`: not run for G6.
+
+**Backlog**: item 40 done. Next for the board, if walaby wants them: mark the street things and
+block edges that should grind (rails by roads and on bridges, benches, planters, ledges, a
+ramp's coping: the PC's models, each a `"grind"` key); a Grind Rail model; grind kinds by how
+the board meets the edge; a check of "the board's look" that does not hang on one frame.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and

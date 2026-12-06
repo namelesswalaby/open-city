@@ -5,7 +5,8 @@ extends Node
 ##     ... --kerbs-no-gap                            no junction cut (core/ways.gd cut_junctions off): kerbs solid across junctions' mouths: it must FAIL
 ##     ... --kerbs-no-gap --kerbs-in-lanes           and on another way's paving too (core/ways.gd kerb_clear off): FAIL, with
 ##                                                   shapes counted on a way's paving (region.json has none outside the gaps)
-##     ... --kerbs-trace                             the cars' path, every few steps
+##     ... --kerbs-nogrind                           the kerbs' lips not marked as edges a board grinds: it must FAIL
+##     ... --kerbs-trace                            the cars' path, every few steps
 ## Finds a straight kerbed stretch of a way (an avenue) on land with clear pavement, and
 ## drives an empty car at its kerb twice:
 ##   1. fast, FAST m/s at FAST_ANGLE degrees to the kerb: it rides up and over onto the
@@ -56,6 +57,8 @@ func run(m: Node) -> void:
 		city.ways.cut_junctions = false      # (and no junction cut: the kerbs run on across the mouths)
 	if OS.get_cmdline_user_args().has("--kerbs-in-lanes"):
 		city.ways.kerb_clear = false
+	if OS.get_cmdline_user_args().has("--kerbs-nogrind"):
+		city.ways.kerb_grind_marks = false   # (the kerbs' lips not marked as edges to grind: that check must FAIL)
 	_bodies()
 	# A straight kerbed stretch on land: the longest piece alone in its square.
 	var best := {}
@@ -112,6 +115,20 @@ func run(m: Node) -> void:
 		print("KERBS --kerbs-none: %d kerb shapes taken away from %s and the squares round it" % [shapes, k])
 	else:
 		_say(shapes > 0, "the square %s has %d kerb shapes (built in %.1f s)" % [k, shapes, waited])
+		# Its kerbs' lips are edges a board grinds (core/skate.gd): on the body that holds
+		# the kerbs, joined into runs, every point on a kerb's top.
+		var c0 = city._have(k)
+		var runs := 0
+		var longest := 0.0
+		for body in c0["root"].get_children():
+			if body.has_meta("kerbs") and body.has_meta("grind") and body.is_in_group("grinds"):
+				for edge in body.get_meta("grind"):
+					runs += 1
+					var l := 0.0
+					for i in edge.size() - 1:
+						l += (edge[i] as Vector3).distance_to(edge[i + 1])
+					longest = maxf(longest, l)
+		_say(runs > 0 and longest >= 10.0, "the square %s's kerbs are edges to grind: %d runs, the longest %.1f m (10 or more)" % [k, runs, longest])
 	await _wait(0.3)
 	# Which side's kerb, and where along: a spot whose pavement is clear for the fast car.
 	var mid := (line[0] + line[1]) * 0.5

@@ -71,6 +71,7 @@ var _material: StandardMaterial3D
 var _looks = null                    # kind -> what it wears (look_of)
 var kerb_gap := true                 # no kerb shapes near where ways or streets meet (Ada's J8; tools/kerbs.gd turns it off to show its check fails)
 var kerb_solid := true               # kerbs and pavements are solid (tools/kerbs.gd turns it off to show its checks fail)
+var kerb_grind_marks := true         # kerbs' lips marked as edges a board grinds (tools/kerbs.gd --kerbs-nogrind turns it off to show its check fails)
 var kerb_clear := true               # no kerb shape where it would stand on another way's paving (tools/way_traffic.gd turns it off to show its check fails)
 var cut_junctions := true            # Ada's J1: a kerb or pavement is cut where it would lie in another road's carriageway (--tighten-uncut turns it off to show the finder fails)
 var things_clear := not OS.get_cmdline_user_args().has("--things-in-roads")      # no lamp or street thing along a way where it would stand in a street's or another way's carriageway (where an avenue crosses a corner of the squares, its lamps stood in the streets' lanes and stopped the cars turning there; --things-in-roads puts them back, for tools/junction_traffic.gd to fail on)
@@ -550,6 +551,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 	var mesh := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()}
 	var decks: StaticBody3D = null
 	var things: Array = []
+	var kerb_grind: Array = []           # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
 	var kerb_shapes: Array = []          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
 	var lamps: Dictionary = {}           # "model|lights" -> [model, lights, [xforms]]
 	var plain := Color(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))))
@@ -620,7 +622,16 @@ func build(k: Vector2i, root: Node3D) -> void:
 					if keep_drawn:
 						_keep(sub, s, paved, outer, own, str(p["name"]), off)
 					if kerb_solid:          # J8: the kerb's shapes are made from the same runs, after the cut and the drop
-						kerb_shapes.append_array(_kerb_solid(sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off))
+						var solid := _kerb_solid(sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off)
+						kerb_shapes.append_array(solid)
+						if kerb.get("grind", true) and kerb_grind_marks:
+							for sh: ConvexPolygonShape3D in solid:      # (its lip: the point where the kerb's top meets the pavement, at each end)
+								var last: PackedVector3Array = kerb_grind[-1] if not kerb_grind.is_empty() else PackedVector3Array()
+								if not last.is_empty() and last[last.size() - 1].distance_to(sh.points[1]) < 0.02:
+									last.append(sh.points[6])           # (joined to the piece before: one run, one edge)
+									kerb_grind[-1] = last
+								else:
+									kerb_grind.append(PackedVector3Array([sh.points[1], sh.points[6]]))
 		# The paint.
 		for paint in look.get("paint", []):
 			if not paint is Dictionary:
@@ -726,6 +737,10 @@ func build(k: Vector2i, root: Node3D) -> void:
 			body.name = "WayThings"
 			root.add_child(body)
 		body.set_meta("kerbs", true)          # (a car's steered wheel on a kerb's face is turned by it: core/vehicle.gd)
+		if not kerb_grind.is_empty():       # the kerbs' lips are edges a board grinds (core/skate.gd)
+			var had: Array = body.get_meta("grind", [])
+			body.set_meta("grind", had + kerb_grind)
+			body.add_to_group("grinds")
 		for n in kerb_shapes.size():
 			var cs := CollisionShape3D.new()
 			cs.name = "Kerb%d" % n          # (a name of its own: Godot renames a sibling's double)

@@ -1,5 +1,6 @@
 {
   "name": "Skateboard",
+  "menu": "ride",
   "shape": "box",
   "size": [0.218, 0.137, 0.8],
   "model": "models/skateboard.glb",
@@ -35,7 +36,10 @@
     "land": { "angle": 40, "fall": 9.0 },
     "bail": { "hit": 4.0, "shove": 3.0, "step_off": 6.0, "water": 0.3, "slide": 6.0, "down": 1.2, "up": 0.6, "safe": 6.0, "harm": 3.0, "board_keeps": 0.7, "board_spin": 6.0 },
     "body_turn": 70,
-    "poses": { "ride": "skate", "push": "skate_push", "air": "skate_air" }
+    "grind": { "snap": 0.3, "above": 0.25, "angle": 50, "friction": 1.2, "min": 1.0, "bend": 35, "pop": 2.0,
+      "balance": { "start": 0.15, "grow": 1.4, "lean": 3.0, "bend_kick": 0.3 },
+      "sound": "sounds/skateboard_grind.ogg", "sound_gain_db": -6 },
+    "poses": { "ride": "skate", "push": "skate_push", "air": "skate_air", "grind": "skate_grind" }
   },
   "sounds": {
     "roll": "sounds/skateboard_roll.ogg",

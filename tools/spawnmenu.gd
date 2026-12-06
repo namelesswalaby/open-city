@@ -13,7 +13,7 @@ extends Node
 ## Runs headless. Ends with SPAWNMENU: PASS or FAIL.
 
 const Controls := preload("res://core/controls.gd")
-const EXPECT := 9                # checks: a script error stops one part way, and that must not pass
+const EXPECT := 10                # checks: a script error stops one part way, and that must not pass
 
 var main: Node
 var failed := 0
@@ -54,6 +54,29 @@ func run(m: Node) -> void:
 	_say(main.spawn_menu.visible and Net.ui_open and main.spawn_kind == "" and main.spawn_slots.size() == kinds.size() and kinds.size() >= 1 and kinds.size() <= 9
 			and _buttons() == kinds.size() + 1,
 		"Q opens the menu on the kinds: %d of them (%s), a button each and one for 0" % [kinds.size(), _texts()])
+
+	# --- the things you ride: their own group, second after the vehicles, the board in it ---
+	# (walaby, 2026-12-06: he could not find the skateboard among the props.)
+	var ride_at := -1
+	for k in kinds.size():
+		if kinds[k]["kind"] == "ride":
+			ride_at = k
+	var ride_text: String = main.spawn_slots[ride_at]["text"] if ride_at >= 0 else ""
+	var board_in_ride := false
+	var board_in_props := false
+	if ride_at >= 0:
+		_tap(KEY_KP_1 + ride_at)
+		await _wait(0.1)
+		for sl in main.spawn_slots:
+			board_in_ride = board_in_ride or (sl.get("id", "") == "base:skateboard" and sl["text"] == "Skateboard")
+		_tap(KEY_KP_0)
+		await _wait(0.1)
+	for k in kinds:
+		if k["kind"] == "prop":
+			for d in k["entries"]:
+				board_in_props = board_in_props or d["id"] == "base:skateboard"
+	_say(ride_at == 1 and kinds[0]["kind"] == "vehicle" and ride_text.begins_with("Rides") and board_in_ride and not board_in_props and main.spawn_kind == "",
+		"the things you ride have their own group, 2 on the first screen after the vehicles (at %d: '%s'), the Skateboard in it %s, not among the props %s" % [ride_at + 1, ride_text, board_in_ride, not board_in_props])
 
 	# --- every thing, exactly once, nine to a screen at most ---
 	var seen := {}

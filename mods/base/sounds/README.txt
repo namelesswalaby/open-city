@@ -56,3 +56,7 @@ The skateboard's files (made by tools/make_skateboard_sounds.py, named in ../pro
                 Peak -6 dBFS, RMS about -17 dBFS.
   skateboard_land.ogg  A one-shot, 0.6 s: the board landing flat after a jump (the deck's
                 slap, the wheels' thump, the trucks' tick 18 ms later). Peak -1 dBFS.
+  skateboard_grind.ogg A seamless loop, 2.000 s, mono: the trucks sliding along a rail or a
+                kerb's edge (a bright metal scrape, its partials ringing, a chatter at
+                25 and 37 Hz). Played while the rider grinds; named, with its level, in
+                the board's "ride" > "grind". Peak -6 dBFS, RMS about -21 dBFS.
