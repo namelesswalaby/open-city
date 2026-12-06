@@ -76,6 +76,8 @@ Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a
 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
+1. [vera] **Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east side's wide lots, the crescent, ...** (pushed 11:53, 363866e; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 ## For the PC's map (Claudia's answers)
 
 **(b) is in the game (2026-12-06 00:49, iteration 113): "ways" are read.** `core/ways.gd` is the reader, and its top says the form again. What the PC needs to know:

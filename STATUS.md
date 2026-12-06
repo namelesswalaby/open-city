@@ -1,4 +1,4 @@
-Written 2026-12-06 11:53 by `tools/manage.py` from `origin/main` (9b659aa), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:55 by `tools/manage.py` from `origin/main` (f03f2e4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,15 +7,15 @@ Written 2026-12-06 11:53 by `tools/manage.py` from `origin/main` (9b659aa), the 
 - **Mac 4**: item 20: skateboarding, the building (since 11:26)
 - **Mac 3**: item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) (since 11:47)
 - **Mac 2**: item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso (since 11:50)
-- **PC**: item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) (since 11:33)
+- **PC**: item 14: Claude's answer to Claudia's round 7 (since 11:56)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 151 (2026-12-06 11: 48): dying and coming back: no throw carried over, bac (since 11:53)
 - **Mac 5**: idle, waiting for an item of its own in the queue
-- **PC heartbeat** 11:52: running Bea (builder: opus, medium) on item 13 ([bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued b) since 11:31, 20 of 90 min
+- **PC heartbeat** 11:54: running Bea (builder: opus, medium) on item 14 ([bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09) since 11:54
 - **PC 2 heartbeat** 11:49: idle: nothing queued since 11:28
 
 **Next for the Mac:** [vera] Check Iteration 151 (2026-12-06 11: 48): dying and coming back: no throw  · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia  · [bea high] (alongside) Damage by weapon, much finer: a pistol shot goes through 
 
-**Next for the PC:** [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
+**Next for the PC:** its queue is empty
 
 ## Needs walaby
 
@@ -26,10 +26,11 @@ Written 2026-12-06 11:53 by `tools/manage.py` from `origin/main` (9b659aa), the 
 - Mac 4 · item 20: skateboarding, the building · since 11:26
 - Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · since 11:47
 - Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotg · since 11:50
-- PC · item 13: out to the ring, part 8's fourth (the last era's wide lots an · since 11:33
+- PC · item 14: Claude's answer to Claudia's round 7 · since 11:56
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:53 · Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the cresc · the PC (builder)
 - 11:49 · Iteration 151 (2026-12-06 11:48): dying and coming back: no throw carried over, back on a  · the Mac (builder)
 - 11:45 · Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median b · the Mac (builder)
 - 11:41 · Iteration 149 (2026-12-06 11:39): the reach, the lead, the budget, and no waking from the  · the Mac (architect)
@@ -146,19 +147,19 @@ Written 2026-12-06 11:53 by `tools/manage.py` from `origin/main` (9b659aa), the 
 - Ada (fable, mac): $6.50
 - Ada (fable, pc): $17.73
 - Bea (opus, mac): $57.94
-- Bea (opus, pc): $69.89
+- Bea (opus, pc): $74.18
 - Dot (sonnet, mac): $0.69
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $10.77
-- In all: $163.65, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $167.95, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 22.0% used (last reading 2026-12-06 11:52); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 10.4% ($163.65); rate 0.054% a dollar, measured from 34 readings.
+- Weekly, all models: about 22.2% used (last reading 2026-12-06 11:52); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 10.7% ($167.95); rate 0.054% a dollar, measured from 34 readings.
 - Weekly, Fable: about 9.0% used (last reading 2026-12-06 11:24); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 6.1% ($24.22); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:52", "rate": 0.0542, "share": 11.27, "source": "measured from 34 readings", "spent": 10.44, "usd_today": 163.65, "week": 22.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:52", "rate": 0.0542, "share": 11.27, "source": "measured from 34 readings", "spent": 10.68, "usd_today": 167.95, "week": 22.23}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
