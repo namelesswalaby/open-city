@@ -10,11 +10,16 @@ A line: `- <Mac | PC> · <the job> · <the files or area it will change> · sinc
 
 ## In hand
 
-(nothing)
+- PC · in first person, the player's own face stays over the view after getting out of a car (walaby's playtest, 2026-12-05; his word to do it here) · `core/player.gd`, only the part that shows and hides the player's own body · since 2026-12-05 19:56
 
 ## Asked of the other machine
 
 Something a job needs from the other machine's lane. The machine that owns the lane
 takes it from here (with a claim of its own) or says why not.
 
-(nothing)
+- For the Mac, from walaby's playtest on the PC, 2026-12-05 evening (his words):
+  - **A handbrake**: "we need a handbrake for drifting."
+  - **Dying and coming back**: "when the army showed up I may have been hit really hard
+    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
+    wait for player click to respawn." (So: what threw him is carried over the respawn;
+    and he suggests that a dead player falls as a ragdoll and comes back on a click.)
