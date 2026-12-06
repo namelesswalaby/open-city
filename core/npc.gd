@@ -53,6 +53,8 @@ var path: Array = []          # points to walk between, in a loop
 var path_i := 0
 var knocked := 0.0            # seconds left lying on the ground
 var _stuck := 0.0
+var kept_off := 0               # steps turned aside from a motorway or a ramp (_keep_off), for the tests
+const FEET := 0.95              # the body's middle is this far over the ground it stands on
 var walked := 0.0             # total metres walked, for tests and stats
 var dead := false
 var corpse_time := 20.0       # seconds a dead body stays before it is cleared away
@@ -395,7 +397,7 @@ func _physics_process(delta: float) -> void:
 		if scared <= 0.0:           # calm again: drop to a walk at once, so the slowdown is not taken for a blow
 			pace = walk_speed
 			_stuck = 0.0
-		flee_dir = _round_heavy(flee_dir)
+		flee_dir = _keep_off(_round_heavy(flee_dir), pace, _haven != null)
 		linear_velocity = Vector3(flee_dir.x * pace, linear_velocity.y, flee_dir.z * pace)
 		angular_velocity.y = wrapf(atan2(flee_dir.x, flee_dir.z) - rotation.y, -PI, PI) * 6.0
 		walked += flat.length() * delta
@@ -415,9 +417,34 @@ func _physics_process(delta: float) -> void:
 	# Blocked for a moment (someone coming the other way, a bench): step around to the right.
 	if _stuck > 0.6:
 		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
-	dir = _round_heavy(dir)
+	dir = _keep_off(_round_heavy(dir), walk_speed, false)
 	linear_velocity = Vector3(dir.x * walk_speed, linear_velocity.y, dir.z * walk_speed)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## Nobody walks onto a motorway or a ramp (city.no_foot): a step that would is turned
+## aside, up to three quarters of the way round, or not taken. Somebody already on one
+## (put out of a car there) walks off it the nearest way, unless they were given a place
+## to make for (`heading`), which is off it already. A bridge over one is not on it.
+func _keep_off(dir: Vector3, pace: float, heading: bool) -> Vector3:
+	var city = get_tree().current_scene.get("city")
+	if city == null or not city.has_method("no_foot") or dir == Vector3.ZERO:
+		return dir
+	var feet := global_position + Vector3.DOWN * FEET
+	if city.no_foot(feet):
+		if heading:
+			return dir
+		var out: Vector3 = (city.foot_way_out(feet) - feet) * Vector3(1, 0, 1)
+		return out.normalized() if out.length() > 0.1 else dir
+	var ahead := maxf(1.5, pace * 0.4)
+	for turn in [0.0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75]:
+		var d := dir.rotated(Vector3.UP, turn * PI)
+		if not city.no_foot(feet + d * ahead):
+			if turn != 0.0:
+				kept_off += 1
+			return d
+	kept_off += 1
+	return Vector3.ZERO
 
 
 ## A gun went off. Called on everyone on foot; those close enough run: how close is a

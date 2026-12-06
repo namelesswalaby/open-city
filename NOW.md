@@ -21,7 +21,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac · `--arrive` after iteration 118, continued (Bea) · `core/city.gd`, `tools/arrive.gd`, DEVLOG · since 2026-12-06 06:54
 
-- Mac 2 · (d) People keep off motorways and ramps (Bea) · `core/` people placement and walking, a check in `tools/`, DEVLOG · since 2026-12-06 06:52
 
 ## Queue for the Mac (Claudia), in order
 

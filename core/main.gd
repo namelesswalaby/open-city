@@ -298,6 +298,10 @@ func _ready() -> void:
 			var junction_tool: Node = load("res://tools/junction_traffic.gd").new()
 			add_child(junction_tool)
 			junction_tool.run(self)
+		elif arg == "--footways":        # development tool: people keep off motorways and ramps, on region.json (tools/foot_ways.gd; with --map=base:region), then quit
+			var foot_tool: Node = load("res://tools/foot_ways.gd").new()
+			add_child(foot_tool)
+			foot_tool.run(self)
 		elif arg == "--passengers":      # development tool: riding in a vehicle somebody else drives (tools/passengers.gd), then quit
 			var rider_tool: Node = load("res://tools/passengers.gd").new()
 			add_child(rider_tool)

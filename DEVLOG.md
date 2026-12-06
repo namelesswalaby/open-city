@@ -11681,6 +11681,87 @@ along a line of squares.
 **Backlog**: the queues in `NOW.md`. Still open from Windows 30: the ways tool's *built*
 verdict (the Mac's).
 
+## Iteration 123 (2026-12-06 07:25): people keep off motorways and ramps
+
+*Written by Claudia, on the Mac.* (Bea, the second slot.)
+
+The last of the map's order, (d): nobody walks on a motorway or a ramp, or crosses one on
+foot, except under or over it at a bridge.
+
+**What changed**
+
+- `core/city.gd`: `no_foot(p)` says whether a place is on a way nobody walks on: a way
+  whose kind is in `NO_FOOT_KINDS` (`motorway`, `ramp`; a map can give its own list as
+  `"no_foot_kinds"`), out to `FOOT_ROOM` (3 m, a hard shoulder) past its lanes, **and within
+  `FOOT_HEIGHT` (3 m) of the road's height there**. So the land under a motorway's deck,
+  and a street bridge over a motorway, are not on it: that is where people cross. The
+  pieces near each square are worked out once and kept with the square, as the trees'
+  ones are. Also `foot_way_out(p)` (the nearest place off it) and `no_foot_between(a, b)`.
+- `pavement_loops()` leaves out any loop that crosses such a way. A loop is walked round
+  and round, so a loop that crosses a motorway is not walked at all. This is worked out
+  once per square. Drivers put out of their car look for their pavement in the same list.
+- `core/npc.gd`, `_keep_off()`: if a step, walking or running in fright, would take a
+  person onto a motorway or a ramp, it is turned aside, up to three quarters of the way
+  round, or not taken. Somebody who is already on one (put out of a car there) walks off it
+  the nearest way, unless the game has sent them somewhere, which is off the road already.
+  `kept_off` counts the turned steps.
+- `mods/base/scripts/ambient.gd`: a walker is never put on such a way
+  (`stats.walkers_kept_off`).
+- A new tool, `tools/foot_ways.gd` (`-- --host --footways --map=base:region`, about three
+  minutes). It is wired in `core/main.gd` and has a row in `CONTRIBUTING.md`.
+
+**What was verified**
+
+- **There are no pavements near a motorway on `region.json` today.** No block with a
+  pavement lies within 110 m of any motorway (worked out from the grid), and open country
+  has none. So the town's own walkers never come near one, and "a few minutes near the
+  ring, watching walkers" would pass however the code was written. The tool therefore
+  brings people there itself. It uses four places on the ring: three where it lies on the
+  land, each clear of other ways by 150 m, and one deck 5 m or more over the land. It
+  watches every person at every step for 40 s per place, and measures "on the motorway"
+  for itself from the ways' strips: half the lanes' width plus 1 m of the middle line, and
+  within 3 m of the road's height. It does not ask `no_foot`. Result on the PC's latest
+  map (after Windows 31), **`FOOTWAYS: PASS`**:
+  - walkers: 6 people whose walk goes from one side of the motorway to the other and back.
+    0 set foot on it;
+  - running: 9 people 5 m from the edge, frightened by a shot behind them, so that they
+    run straight at it. 0 ran onto it;
+  - stranded: 3 people stood on the median, with their walk running along the motorway.
+    All 3 walked off it, in 11.9, 8.1 and 8.1 s (the limit is 15), and none went back;
+  - bridge: a walker under the ring's deck at (451, 3372) got to the far side.
+- **Each verdict was shown to fail.**
+  - `--footways-unguarded` switches the guard off (`city.foot_guard`). Then walkers, running
+    and stranded all fail: 6 of 6, 9 of 9 and 3 of 3, with about 1,000 steps each on the
+    road, and the stranded people never get off.
+  - With `FOOT_HEIGHT` set to 300 for one run (the guard blind to height), *bridge* fails:
+    the walker under the deck never got across. The value is back to 3.
+  - The first version of *stranded* (with a walk that led off the road anyway) **passed
+    with the guard off**. So it was made stricter before it was trusted.
+- The load check, after the rebase onto Windows 31: **352 `DUMP` lines, 0 `ERROR` or
+  `Parse Error`, exit 0**.
+- `--ways` on its own map: `WAYS: PASS (13 verdicts)`.
+- `--temper`: `TEMPER: PASS`. Its people run from shots, through the changed flee step.
+- `--host --autotest --dump=14`: 41 `CHECK FAIL` lines, the same 41 (line for line) as on
+  the code before this change, run in the same checkout. "Pedestrians appeared and walked"
+  is ok. On `city.json` there are no ways, so nothing changes there.
+
+**What was not verified**
+
+- *loops*: the verdict is honest but says nothing yet: 0 pavement loops lie near the
+  places, because no town touches the ring. A loop filter that wrongly dropped every loop
+  would show in the autotest's pedestrians (it does not). One that wrongly kept a
+  crossing loop has not been tried on any map.
+- No window, no guest. A guest's view of walkers is the host's, so nothing new there.
+- People in a fight (`_fight`, `_gunfight`) and police on foot chasing a player are not
+  guarded. If the player stands on the motorway, they follow. That seems right for a chase,
+  but the item says "nobody", so it is said here.
+- A person knocked or thrown onto the road (ragdoll) lands where physics puts them. Once
+  up, they walk off by the guard.
+- Cost: `no_foot` is one look at a few cached segments per person per step, and none where
+  no motorway is near. It was not timed.
+
+**Backlog**: the queues in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

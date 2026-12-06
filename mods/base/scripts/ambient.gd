@@ -289,6 +289,9 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 	var d_walker := _nearest(at, anchors)
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
 		return false
+	if city.no_foot(at + Vector3.DOWN * 0.95):      # (never on a motorway or a ramp: pavement_loops leaves out loops that cross one, this is the place itself)
+		stats["walkers_kept_off"] = int(stats.get("walkers_kept_off", 0)) + 1
+		return false
 	if near_limit >= WALKER_NEAR:
 		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
 	var data := {"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}

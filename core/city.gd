@@ -122,6 +122,9 @@ const KERB_LINE := 0.65          # things on the kerb line stand this far in fro
 const BACK_LINE := 3.45          # ...and things on the back line this far, against the lot
 const SCATTER_ROOM := 0.7        # a scattered tree stands at least this far from a building's wall (half that from a fence or a hedge)
 const WAY_ROOM := 2.0           # ...and at least this far past the edge of a way's strip (half its width from its middle line)
+const NO_FOOT_KINDS := ["motorway", "ramp"]      # ways nobody walks on, beside or across (a map may give its own "no_foot_kinds")
+const FOOT_ROOM := 3.0           # ...out to this far past the edge of their lanes (a hard shoulder)
+const FOOT_HEIGHT := 3.0       # ...at the road's own height: this far over or under it (a bridge over it, a deck over you) is not on it
 const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kept clear of them
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
@@ -172,6 +175,7 @@ var _open: Dictionary = {}       # Vector2i -> the entries of open country that 
 var _up: Dictionary = {}         # Vector2i -> true: every square with something built or half built on it. refresh() looks at these and at what is near a player, never at the whole map.
 var corner_h: Dictionary = {}    # Vector2i junction -> height
 var roads: Dictionary = {}       # Vector2i junction -> Array of junctions it connects to (those you may drive to from it: see arms())
+var foot_guard := true           # false: no_foot() says no everywhere (only for tools/foot_ways.gd to show its check can fail)
 var ways: RefCounted             # the map's "ways": roads that lie anywhere (core/ways.gd). Their junctions are keys in `roads` too; corner_pos() says where each is.
 var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
 var lamps_lit := false
@@ -1096,19 +1100,35 @@ func pavement_loops() -> Array:
 		var cell: Dictionary = cell_at(k)
 		if cell["root"] == null or not cell["live"]:
 			continue
-		var o := origin(k)
-		if cell["block"].get("pavement_ring", true):
-			var ring: Array = []
-			for p in [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]:
-				ring.append(ground(Vector3(o.x + p.x, 0, o.z + p.z)))
-			out.append(ring)
-		var own: Array = cell["block"].get("paths", {}).get("pavement", [])
-		if own.size() >= 2:
-			var loop: Array = []
-			for p in own:
-				loop.append(o + Vector3(p[0], p[1], p[2]))
-			out.append(loop)
+		if not cell.has("foot_loops"):
+			cell["foot_loops"] = _foot_loops(k, cell, r)
+		out.append_array(cell["foot_loops"])
 	return out
+
+
+## A block's pavement loops, less any that cross a way nobody walks on (no_foot): a loop is
+## walked round and round, so one that crosses a motorway is not walked at all.
+func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
+	var out: Array = []
+	var o := origin(k)
+	if cell["block"].get("pavement_ring", true):
+		var ring: Array = []
+		for p in [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]:
+			ring.append(ground(Vector3(o.x + p.x, 0, o.z + p.z)))
+		out.append(ring)
+	var own: Array = cell["block"].get("paths", {}).get("pavement", [])
+	if own.size() >= 2:
+		var loop: Array = []
+		for p in own:
+			loop.append(o + Vector3(p[0], p[1], p[2]))
+		out.append(loop)
+	if ways == null or _foot_bands(k).is_empty():
+		return out
+	return out.filter(func(loop: Array) -> bool:
+		for i in loop.size():
+			if no_foot_between(loop[i], loop[(i + 1) % loop.size()]):
+				return false
+		return true)
 
 
 # --- loading and unloading ---
@@ -2110,6 +2130,78 @@ func _way_bands(k: Vector2i) -> Array:
 					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, float(st["width"]) * 0.5 + WAY_ROOM])
 	cell["taken_ways"] = out
 	return out
+
+
+## Is a place in the world on a way nobody walks on (a motorway or a ramp: NO_FOOT_KINDS,
+## or the map's "no_foot_kinds"), out to FOOT_ROOM past its lanes, and at its height? A
+## street bridge over a motorway, and the land under a motorway's deck, are not on it:
+## that is where people cross. People are never put there, nor walk onto it (core/npc.gd,
+## pavement_loops(), mods/base/scripts/ambient.gd).
+func no_foot(p: Vector3) -> bool:
+	if not foot_guard:
+		return false
+	var q := Vector2(p.x, p.z)
+	for band: Array in _foot_bands(cell_of(p)):
+		var a: Vector2 = band[0]
+		var b: Vector2 = band[1]
+		var c := Geometry2D.get_closest_point_to_segment(q, a, b)
+		if q.distance_to(c) >= band[2]:
+			continue
+		var t := 0.0 if a.distance_squared_to(b) < 0.0001 else a.distance_to(c) / a.distance_to(b)
+		var road: float = lerpf(band[3], band[4], t) if band[5] else height(c.x, c.y)
+		if absf(p.y - road) < FOOT_HEIGHT:
+			return true
+	return false
+
+
+## The no-foot ways near a cell (its own and the eight round it), in the world, as
+## [a, b, reach, height at a, height at b, deck]. Worked out once for each cell.
+func _foot_bands(k: Vector2i) -> Array:
+	var cell: Dictionary = cell_at(k)
+	if cell.has("foot_ways"):
+		return cell["foot_ways"]
+	var out: Array = []
+	if ways != null:
+		var kinds: Array = map.get("no_foot_kinds", NO_FOOT_KINDS)
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
+					if not kinds.has(str(st["kind"])):
+						continue
+					var line: PackedVector3Array = st["line"]
+					out.append([Vector2(line[0].x, line[0].z), Vector2(line[1].x, line[1].z), float(st["width"]) * 0.5 + FOOT_ROOM, line[0].y, line[1].y, bool(st["deck"])])
+	cell["foot_ways"] = out
+	return out
+
+
+## The nearest place off the no-foot way a place is on (a metre past its reach, flat), or
+## the place itself when it is on none: where somebody put out of a car there walks to.
+func foot_way_out(p: Vector3) -> Vector3:
+	var q := Vector2(p.x, p.z)
+	for band: Array in _foot_bands(cell_of(p)):
+		var a: Vector2 = band[0]
+		var b: Vector2 = band[1]
+		var reach: float = band[2]
+		var c := Geometry2D.get_closest_point_to_segment(q, a, b)
+		var off := q - c
+		if off.length() >= reach:
+			continue
+		if off.length() < 0.01:
+			off = (b - a).orthogonal()
+		var out := c + off.normalized() * (reach + 1.0)
+		return Vector3(out.x, p.y, out.y)
+	return p
+
+
+## Does a walk from a to b (on the ground) touch a no-foot way anywhere? Looked at every
+## metre or so.
+func no_foot_between(a: Vector3, b: Vector3) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b)))
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		if no_foot(Vector3(p.x, height(p.x, p.z), p.z)):
+			return true
+	return false
 
 
 ## The full path of a model named in a block or map file. "mod:file" looks in that mod;
