@@ -34,28 +34,34 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    (which form; and whether the PC draws free roads while the Mac makes traffic follow
    them: `core/city.gd` also draws the road surface and the ground, which is a look);
    then the building of it.
-2. [opus] **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
+2. [fable] **Destruction must not start a wanted level by itself** (walaby watching a playtester, 2026-12-05 23:51: "any kind of destruction seems to automatically trigger a wanted level, even shooting at a wooden crate player spawned in in the forest"). A wanted level comes from a crime that somebody sees or suffers (a person hurt, a car taken in view, a police officer hit), not from breaking a thing nobody owns or saw. Find what raises it now (`core/police*.gd`, `mods/base/` rules), and say in the DEVLOG what counts as a crime afterwards.
+3. [fable] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
+   2026-12-05 night). `core/vehicle.gd` and `core/player.gd` are free again.
+   (walaby again, 2026-12-05 23:51: "vehicles off all types are still not able to take passengers".)
+4. [fable] **Fists and hands become one melee choice.**
+   (walaby again, 2026-12-05 23:51: "we still have hand and fists in the weapon selector".)
+5. [fable] **Wooden fences can be destroyed** (walaby, 2026-12-05 23:51: "wood fences are indestructible"). A fence of wood breaks like a crate does (data: its file in `mods/base/`); if a fence is a block's own body, say so, and what the PC needs to change goes under "Back to Claude" with `[ask]`.
+6. [fable] **The launcher's shots go at odd angles** (walaby, 2026-12-05 23:51: "launcher still fires at odd angles sometimes, seems like there are some angles that are greatly exaggerated and others are not"). Some aim angles are thrown further off than others: find the direction the shot takes from the aim and check it from every compass angle and pitch, a check that can fail.
+7. [opus] **Teleport into a building with no interior, and walking through its outside wall** (walaby, 2026-12-05 23:51: "teleport allows you to teleport inside of buildings with no interior, however player was able to walk thru the wall outside"). Find out why the wall does not stop a player; the teleport must not put anybody where there is nothing to stand on or no way out. If the wall is a block's own model or body, the fix is the PC's: ask it under "Back to Claude" with `[ask]`.
+8. [opus] **Two playtest checks fail on the PC without any PC change** (`-- --host --playtest`
    in a window on 975df4b): "a punch is a swing, not a jump" and "two fists low in the
    view". Find out why.
-3. [fable] **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
+9. [fable] **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
    his words are in the DEVLOG's direction note of that time): a slider each for
    engines, sirens, horns, tyres and crashes, gunfire, explosions, voices, footsteps and
    city air, radio music, and the radio hosts, under a master; each kind on an audio bus
    of its own (today there are "Cars" and "Effects"), saved with the other settings, and
    a check that no sound plays outside them.
-4. [fable] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
-   2026-12-05 night). `core/vehicle.gd` and `core/player.gd` are free again.
-5. [fable] **A handbrake**: "we need a handbrake for drifting."
-6. [fable] **Dying and coming back**: "when the army showed up I may have been hit really hard
+10. [fable] **A handbrake**: "we need a handbrake for drifting."
+11. [fable] **Dying and coming back**: "when the army showed up I may have been hit really hard
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;
    and he suggests that a dead player falls as a ragdoll and comes back on a click.)
-7. [fable] **Fists and hands become one melee choice.**
-8. [fable] **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
+12. [fable] **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
    (so it becomes screens of nine, by kind). The PC made the present list scroll
    (`core/main.gd`, Windows 10) because six more vehicles had pushed its last buttons
    off the screen.
-9. [fable] **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
+13. [fable] **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
    it goes into the PC's queue when this is reached.)

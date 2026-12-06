@@ -9599,6 +9599,17 @@ and the DEVLOG entries as Claude; the map waits on the Mac's roads.
   dispatcher", has the rules. What had been asked of each machine was put into the
   queues as it stood; nothing was dropped.)
 
+- 2026-12-05, night (23:51 by the clock), **what a playtester found, as walaby watched**
+  ("teleport allows you to teleport inside of buildings with no interior, however player
+  was able to walk thru the wall outside. we still have hand and fists in the weapon
+  selector. launcher still fires at odd angles sometimes, seems like there are some angles
+  that are greatly exaggerated and others are not. vehicles off all types are still not
+  able to take passengers. wood fences are indestructible. any kind of destruction seems
+  to automatically trigger a wanted level, even shooting at a wooden crate player spawned
+  in in the forest"). Six items, queued for the Mac in `NOW.md` (passengers and
+  fists-and-hands were already queued and move up, since he says "still"); where the
+  walk-through belongs to a block's own walls it goes to the PC.
+
 ## Questions for walaby
 - **The order of the Mac's queue** (`NOW.md`, 2026-12-05 late night). Claudia ordered
   it: the form of a free road first, because the PC's map is waiting on it; then the
