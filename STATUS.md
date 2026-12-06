@@ -1,4 +1,4 @@
-Written 2026-12-06 10:28 by `tools/manage.py` from `origin/main` (19f7bbf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:29 by `tools/manage.py` from `origin/main` (4de6d43), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -6,9 +6,8 @@ Written 2026-12-06 10:28 by `tools/manage.py` from `origin/main` (19f7bbf), the 
 
 - **Mac 2**: item 10: tank shells that sometimes do no damage (since 09:44)
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
-- **PC**: item 13: walaby's privacy guard on the PC (since 10:23)
 - **Mac 4**: item 14: a volume mixer tab in the options (since 10:28)
-- **Mac**: Vera (verifier: opus, medium) on 4. [vera] Check Iteration 138 (2026-12-06 10: 30): the far view gets the ways (pushed 10:25, 069b9b3 (since 10:28)
+- **Mac**: idle, waiting for an item of its own in the queue
 - **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
 - **PC heartbeat** 10:22: running Bea (builder: opus, medium) on item 13 ([bea] **walaby's privacy guard on the PC** (walaby, 2026-12-06, betwee) since 10:22
 
@@ -18,17 +17,17 @@ Written 2026-12-06 10:28 by `tools/manage.py` from `origin/main` (19f7bbf), the 
 
 ## Needs walaby
 
-- Nothing.
+- A verifier's report: 2026-12-06 10:28 · Claude (PC) · item 13 done (Windows 42): walaby's privacy guard on the PC. (1) `core.hooksPath tools/hooks` is set in the main clone, and worktrees share it. The hook failed every
 
 ## In hand
 
 - Mac 2 · item 10: tank shells that sometimes do no damage · since 09:44
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
-- PC · item 13: walaby's privacy guard on the PC · since 10:23
 - Mac 4 · item 14: a volume mixer tab in the options · since 10:28
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:28 · Windows 42 (2026-12-06 10:27): walaby's privacy guard on the PC · the PC (builder)
 - 10:25 · Iteration 138 (2026-12-06 10:30): the far view gets the ways · the Mac (builder)
 - 10:23 · Iteration 137 (2026-12-06 10:21): tightening the map: a finder for the three faults walaby · the Mac (builder) · Vera: PASS
 - 10:21 · Windows 41 (2026-12-06 10:21): the study of two games: not made from here; the sheet it is · the PC (builder, nothing to test)
@@ -126,19 +125,19 @@ Written 2026-12-06 10:28 by `tools/manage.py` from `origin/main` (19f7bbf), the 
 
 - Ada (fable, pc): $17.73
 - Bea (opus, mac): $14.70
-- Bea (opus, pc): $54.93
+- Bea (opus, pc): $57.43
 - Dot (sonnet, mac): $0.40
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $2.33
-- In all: $90.23, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $2.89
+- In all: $93.30, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 18.0% used (last reading 2026-12-06 10:27); today's share 11.4% (7.0 days to the reset, 10% kept back), spent 7.4% ($90.23); rate 0.069% a dollar, measured from 9 readings.
+- Weekly, all models: about 18.0% used (last reading 2026-12-06 10:29); today's share 11.4% (7.0 days to the reset, 10% kept back), spent 7.6% ($93.30); rate 0.072% a dollar, measured from 10 readings.
 - Weekly, Fable: about 4.4% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 4.4% ($17.73); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:27", "rate": 0.0692, "share": 11.41, "source": "measured from 9 readings", "spent": 7.39, "usd_today": 90.23, "week": 18.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:29", "rate": 0.0725, "share": 11.44, "source": "measured from 10 readings", "spent": 7.61, "usd_today": 93.3, "week": 18.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
