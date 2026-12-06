@@ -94,6 +94,9 @@ var kerb_clear := true               # no kerb shape where it would stand on ano
 var cut_junctions := true            # Ada's J1: a kerb or pavement is cut where it would lie in another road's carriageway (--tighten-uncut turns it off to show the finder fails)
 var things_clear := not OS.get_cmdline_user_args().has("--things-in-roads")      # no lamp or street thing along a way where it would stand in a street's or another way's carriageway (where an avenue crosses a corner of the squares, its lamps stood in the streets' lanes and stopped the cars turning there; --things-in-roads puts them back, for tools/junction_traffic.gd to fail on)
 var keep_drawn := false              # build() keeps what it drew that is not carriageway in `drawn` (tools/tighten.gd reads it)
+var keep_piers := false              # build() keeps each pier column it stands in `piers_made` (tools/piers.gd reads it)
+var piers_made: Array = []           # each {at (its foot's middle, in the world, on the land), top, bottom, size: Vector2(across, along), side, along: Vector3, own, name, cap}
+var piers_clear := not OS.get_cmdline_user_args().has("--piers-break=lanes")   # false: piers stand where the look puts them, roads below or not (tools/piers.gd must FAIL)
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
 var fit_rails := true                # the bridge rule, B6 to B8: rails fitted, carried on, never missing (--tighten-make=unfit turns it off to show the finder fails)
 var carry_rails := true              # B7: a deck's rail carries on along its approaches (--tighten-make=uncarried turns it off to show the finder fails)
@@ -784,6 +787,8 @@ func build(k: Vector2i, root: Node3D) -> void:
 			var cs := CollisionShape3D.new()
 			cs.shape = shape
 			decks.add_child(cs)
+			if look.get("piers") is Dictionary:
+				_piers(p, look["piers"], st, outer, off, mesh, decks)
 		# A cut's walls: from the floor's edge over the bank, level with the land behind.
 		if p["cut"] and cut_walls:
 			var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
@@ -864,6 +869,129 @@ func build(k: Vector2i, root: Node3D) -> void:
 			var shape: Shape3D = kerb_shapes[n]
 			cs.shape = shape
 			body.add_child(cs)
+
+
+## A deck's piers (item 18; Windows 49: "No bridge has piers"), as its look's "piers" says:
+## a bent (its columns, and a cap beam across under the deck) every "every" metres or so along
+## the stretch, and at its far end where the next stretch is a deck too, counted from its start
+## so that each square stands the same ones whichever builds them; a square stands those whose place lies in its piece. Each column stands on
+## the land, or the river's bed (the land under water), sunk "sink" into it, and is solid: a
+## box in the deck's own body, so a pier adds shapes and no body. A bent is moved along, up to
+## "shift" of "every", until no column comes within "clear" m of a road below (another way, or
+## a square's street, at the land's height); where none can be found it is left out. The cap
+## is left out where a road runs under it. None where the deck is under "min_height" up.
+func _piers(p: Dictionary, spec: Dictionary, st: Array, outer: float, off: Vector3, mesh: Dictionary, body: StaticBody3D) -> void:
+	var id: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+	if id < 0:
+		return
+	var a := flat(p["ends"][0])
+	var b := flat(p["ends"][1])
+	var length := a.distance_to(b)
+	var every := maxf(4.0, float(spec.get("every", 30.0)))
+	var n := maxi(1, roundi(length / every))
+	var step := length / n
+	# A deck is drawn as stretches of about a square each (40 m), so most bents stand at the
+	# joints between two deck stretches of the way: the one ending there stands it. A stretch's
+	# end on the bank (the next stretch on the land) stands none: the land holds it.
+	var sg: PackedFloat32Array = seg[id]
+	var b_is_seg_end := Vector2(sg[2], sg[3]).distance_to(b) < Vector2(sg[0], sg[1]).distance_to(b)
+	var next := _next_of_way(id, 1 if b_is_seg_end else 0)
+	var joint: bool = next >= 0 and seg[next][7] > 0.5
+	var lo: float = st[0][2]
+	var hi: float = st[st.size() - 1][2]
+	var size: Array = spec.get("size", [1.4, 1.4]) if spec.get("size") is Array else [1.4, 1.4]
+	var hx := float(size[0]) * 0.5
+	var hz := float(size[1]) * 0.5
+	var across: Array = spec.get("across", [0.0]) if spec.get("across") is Array else [0.0]
+	var cap := float(spec.get("cap", 0.0))
+	var col := Color.from_string(str(spec.get("color", "#8f8c84")), Color.GRAY)
+	var min_h := float(spec.get("min_height", 2.5))
+	var clear := float(spec.get("clear", 1.0))
+	var sink := float(spec.get("sink", 1.5))
+	var reach := float(spec.get("shift", 0.4)) * every
+	var dir := (b - a) / maxf(length, 0.001)
+	var side2 := Vector2(-dir.y, dir.x)
+	var along3 := Vector3(dir.x, 0.0, dir.y)
+	var side3 := Vector3(side2.x, 0.0, side2.y)
+	var near: Dictionary = _carriageways_near(id, p["line"], outer)
+	for i in range(1, n + (1 if joint else 0)):
+		var nominal := i * step
+		if nominal < lo or nominal > hi or (nominal == hi and hi < length - 0.01):
+			continue
+		var tries: Array = [0.0]
+		var o := 2.0
+		while o <= reach + 0.001:
+			tries.append(o)
+			tries.append(-o)
+			o += 2.0
+		for shift: float in tries:
+			var d := nominal + shift
+			if d < 2.0 or d > length + (2.0 if joint else -2.0):
+				continue
+			var c := a + dir * d
+			var top: float = height_on(p["ends"][0], p["ends"][1], c.x, c.y) - DECK_THICK
+			var feet: Array = []         # [middle (Vector2), lowest land under it]
+			var ok := true
+			for f in across:
+				var m: Vector2 = c + side2 * float(f) * outer
+				var low := INF
+				var high := -INF
+				for u: float in [-1.0, 0.0, 1.0]:
+					for v: float in [-1.0, 0.0, 1.0]:
+						var q: Vector2 = m + side2 * u * (hx + clear) + dir * v * (hz + clear)
+						var g: float = city.height(q.x, q.y)
+						low = minf(low, g)
+						high = maxf(high, g)
+						if piers_clear and in_carriageway(near, Vector3(q.x, g, q.y)):
+							ok = false
+				if top - high < min_h:
+					ok = false
+				if not ok:
+					break
+				feet.append([m, low])
+			if not ok:
+				continue
+			# The cap: across the deck's width, unless a road runs under it.
+			var capped := cap > 0.0
+			if capped and piers_clear:
+				var x := -outer
+				while x <= outer and capped:
+					for v: float in [-1.0, 1.0]:
+						var q: Vector2 = c + side2 * x + dir * v * hz * 1.2
+						if in_carriageway(near, Vector3(q.x, city.height(q.x, q.y), q.y)):
+							capped = false
+					x += 1.0
+			for foot: Array in feet:
+				var m: Vector2 = foot[0]
+				var bottom: float = foot[1] - sink
+				_pier_box(mesh, body, Vector3(m.x, 0.0, m.y) - off, side3, along3, hx, hz, bottom - off.y, top - off.y, col, false)
+				if keep_piers:
+					piers_made.append({"at": Vector3(m.x, city.height(m.x, m.y), m.y), "top": top, "bottom": bottom, "size": Vector2(hx * 2.0, hz * 2.0),
+						"side": side3, "along": along3, "own": id, "name": str(p["name"]), "cap": capped})
+			if capped:
+				_pier_box(mesh, body, Vector3(c.x, 0.0, c.y) - off, side3, along3, outer, hz * 1.2, top - cap - off.y, top - off.y, col.darkened(0.08), true)
+			break
+
+
+# One box of a pier, drawn (its four sides, and its underside if `under`) and solid in `body`.
+func _pier_box(mesh: Dictionary, body: StaticBody3D, mid: Vector3, side: Vector3, along: Vector3, hx: float, hz: float, y0: float, y1: float, col: Color, under: bool) -> void:
+	var c: Array = []
+	for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		c.append(mid + side * s.x * hx + along * s.y * hz)
+	for k in 4:
+		var p0: Vector3 = c[k]
+		var p1: Vector3 = c[(k + 1) % 4]
+		var facing := ((p0 + p1) * 0.5 - mid).normalized()
+		_quad(mesh, Vector3(p0.x, y0, p0.z), Vector3(p1.x, y0, p1.z), Vector3(p0.x, y1, p0.z), Vector3(p1.x, y1, p1.z), col, facing)
+	if under:
+		_quad(mesh, Vector3(c[0].x, y0, c[0].z), Vector3(c[1].x, y0, c[1].z), Vector3(c[3].x, y0, c[3].z), Vector3(c[2].x, y0, c[2].z), col, Vector3.DOWN)
+	var box := BoxShape3D.new()
+	box.size = Vector3(hx * 2.0, y1 - y0, hz * 2.0)
+	var cs := CollisionShape3D.new()
+	cs.name = "Pier%d" % body.get_child_count()
+	cs.shape = box
+	cs.transform = Transform3D(Basis(side, Vector3.UP, -along), Vector3(mid.x, (y0 + y1) * 0.5, mid.z))
+	body.add_child(cs)
 
 
 ## The junctions' records (core/junctions.gd), made the first time they are asked for, and
@@ -1602,7 +1730,14 @@ func _fitted(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: f
 			var face := (-side * s).normalized()
 			if face.length() < 0.5:
 				face = Vector3.BACK
-			var basis := Basis(Vector3.UP.cross(face).normalized() * squeeze, Vector3.UP, face).rotated(Vector3.UP, turn)
+			# Item 18: on a sloping deck each piece leans with the road, so the run has no step at a
+			# piece's end (level pieces climbed in stairs, and each step's end showed as a dark notch).
+			var x_axis := Vector3.UP.cross(face).normalized()
+			var rise: Vector3 = st[st.size() - 1][0] - st[0][0]
+			if p["deck"] and rise.length() > 0.5:
+				rise = rise.normalized() * signf(rise.dot(x_axis))
+				x_axis = rise if absf(rise.y) < 0.3 else x_axis
+			var basis := Basis(x_axis * squeeze, face.cross(x_axis).normalized(), face).rotated(Vector3.UP, turn)
 			out.append(Transform3D(basis, pos))
 	return out
 

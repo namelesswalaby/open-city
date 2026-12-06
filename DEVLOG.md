@@ -21955,6 +21955,106 @@ first to see it. The roads were right and the check was wrong, so nothing in `co
 **Backlog**: the sweep's `ways_region` item done. `ahead` and `country` were also red at
 b0cece5; `country` is Mac 4's item 50; `ahead` was not queued to this session.
 
+## Windows 68 (2026-12-06 16:17): bridges with piers, and barriers with no notch
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's queue, item 18 (Windows 49, "seen, not one of the three faults": "No bridge has
+piers. Each deck is a thin span from bank to bank, 470 m long over the west river", and "The
+concrete barriers on the decks show a dark notch at every block's joint").
+
+**What changed**
+
+- **Piers under every deck** (`core/ways.gd`, `_piers` and `_pier_box`, called where a deck's
+  slab is built). A deck stretch is about a square long (26 to 45 m), so a bent stands at each
+  joint between two deck stretches of a way, and more along a stretch longer than the kind's
+  spacing; never at a deck's end on the bank. A bent is its columns and a cap beam across under
+  the deck. Each column stands on the land, or on the river's bed (the land under the water),
+  sunk into it. No bent where the deck is less than `min_height` above the land under it (the
+  low ends near the banks). A bent is moved along the deck, 2 m at a time up to `shift` of the
+  spacing, until no column is within `clear` m of a road below: another way's paving, shoulders
+  included, or a square's street, at the land's height. If no place works, the bent is left out.
+  The cap is left out wherever a road runs under it, so the clearance over a road below is the
+  deck's, as before.
+- **Sized by the look's file**: `"piers"` for each of the six kinds in
+  `mods/base/ways/ways_look.json`: `every`, `size` [across, along], `across` (where the columns
+  stand, as a share of the deck's half width), `cap`, `color`, `min_height`, `clear`, `sink`,
+  `shift`. The file's `_about` explains each key. Motorway: 1.6 m columns every 32 m, two to a
+  bent, a 0.9 m cap. Ramp: one 1.5 m column. Avenue: two 1.4 m columns every 30 m. Streets: two
+  1.2 m columns every 25 m. Country: two 1.0 m columns every 22 m.
+- **Solid, with no new body**: each column and cap is a box shape in the square's `WayDecks`
+  body, the deck's own. **A pier adds no body**, only shapes: one per column, one per cap.
+- **No notch in the barriers**: there were two causes.
+  - The parapet and the median barrier had a dark "joint line" box at one end of each 4 m piece
+    (`art/road_things.py`). It stood out in front of the sloped faces, so it read as a dark
+    notch. I took it out and rebuilt both models (`python art/build.py road_things`:
+    `parapet.glb` 72 triangles, was 84; `median_barrier.glb` 36).
+  - On a deck that rises, each piece stood level, so the run climbed in steps, and each step's
+    end face showed dark. Now a fitted rail piece on a deck leans with the deck's rise
+    (`_fitted`), so the pieces meet end to end.
+- **`tools/piers.gd`, a new check** (`-- --host --piers --map=base:region`, a few seconds). It
+  builds every square that holds a deck, keeps each column, and checks four things:
+  1. no column within 0.5 m of a road below it. It works this out from the ways' own stretches
+     and the squares' streets, not with the test `core/ways.gd` uses;
+  2. each foot is in the land, and each column is at least 2 m high;
+  3. a ray across each column at half its height meets the deck's body;
+  4. it counts long deck stretches with no bent.
+
+  It prints each bridge's columns and ends `PIERS: PASS` or `FAIL (n)`. With
+  `--piers-break=lanes`, columns stand where the look puts them, whatever is below, and the
+  check must fail.
+- A small edit to `core/main.gd` (one `--piers` line), which is in the Mac's lane.
+
+**What was verified** (on this PC, headless runs on port 24601, the window on the same port)
+
+- Load check: 352 `DUMP` lines, 0 `ERROR`, exit 0, after the last change.
+- `--piers --map=base:region`: **PIERS: PASS**.
+  - 175 squares with decks, **630 columns**.
+  - west_bridge: 2 columns on each of 10 deck stretches and 4 on one (24, about a bent every
+    40 m over the river). Its last stretch, 2.1 m above the land, has none.
+  - south_bridge: 8 columns on 4 of its 6 stretches.
+  - east_bridge: 6 columns on 3 of 6.
+  - mill_town_bridge: 12 columns.
+  - The motorways' crossings stay clear.
+- **The check can fail**: `--piers --piers-break=lanes` gives `PIERS: FAIL (43)`. There were
+  42 lane faults, for example "south_bridge at (-246, 198): in east_west's paving, 0.9 m from
+  its middle", and the same on the ring over east_west and north_south, and on each country
+  bridge over a motorway. 672 columns stood, against 630 when kept clear: 42 bents' columns
+  are kept out of the roads below.
+  - The broken run also gave one "solid" fault: at (653, -8052) the ray met a lamp's body before
+    the column. That is a weakness of the check, not of the pier: in the run that passed, no
+    column had a lamp between the ray and it.
+- `--bodies --map=base:region`: **BODIES: PASS**. 684 blocks, 4009 bodies (6% of the limit), 0
+  refused, 5.0 a block. **A bridge adds 0 bodies**; its piers add one shape per column and per cap
+  to its squares' `WayDecks` body.
+- **Pictures**, in a window (Direct3D 12), `--districts=qc_b --out=oc18_after`, all 18 bridge
+  views. Before: Windows 49's set, retaken by PC 2 at 14:38. Not committed: they are in
+  `.test/oc18_after/` and `.test/wt_pc2/.test/pictures/9382ac9-20261206-1438/qc/`.
+  - `qc_b4_west_under`: before, a bare 470 m span; now a row of twin columns stands in the
+    river, with caps, all the way across.
+  - `qc_b2_south_under`, seen from the motorway under it: bents on both sides of the
+    carriageways, none in them, and the median and lanes are open.
+  - `qc_b1_east_car`: before, the right-hand parapet showed a dark step every 4 m; now (taken
+    again after the lean) it runs as one smooth wall. Its pieces' joints are hairlines.
+- `--bridges --map=base:region`: **BRIDGES: PASS (10 verdicts)** in 438 s.
+  - A car crossed all five bridges, end to end.
+  - Each bridge's six rail crashes kept the car on the deck: on a sloped deck the parapet pieces
+    now lean, and they still hold.
+  - The traffic on north_south and east_west passes under the east and south bridges, past the
+    new bents.
+
+**What was not verified**
+
+- No guest has looked at the piers. They are built from the same map data on every machine, so
+  a guest should see the same piers, but nobody has watched one.
+- I looked at 3 of the 18 bridge views closely, not all 18. The junction views (`qc_j*`) were
+  not retaken.
+- 30 long deck stretches have no bent. Most are 45 m stretches on the country rows' bridges
+  (`row_-6_1`, `row_-5_1`, ...), where the check prints them; their decks are either low or
+  over a road at the place a bent would stand. The check counts them but does not fail on them.
+- The Mac's checks that read `WayDecks` (`--tighten`, `--ways`, `--kerbs`) are left to the
+  sweep.
+
 ## Iteration 188 (2026-12-06 16:20): `--country`'s round, 5.0 ms against 4: the code, not the machine
 
 *Written by Claudia, on the Mac (Bea, slot 4).* The Mac's queue, item 50 (taken before item 53,
@@ -22143,7 +22243,6 @@ lies on that ground and stands what stands at its corners, and nothing else may 
 
 **Backlog**: item 34 leaves the Mac's queue. Next in Iteration 159's order: the PC's radius and
 judging (item 4 of that queue), and Vera's check of items 1 to 3.
-
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

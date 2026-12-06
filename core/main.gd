@@ -370,6 +370,10 @@ func _ready() -> void:
 			var junction_tool: Node = load("res://tools/junction_traffic.gd").new()
 			add_child(junction_tool)
 			junction_tool.run(self)
+		elif arg == "--piers":           # check: a deck's piers out of the roads below, on the land, solid (tools/piers.gd; with --map=base:region), then quit
+			var piers_tool: Node = load("res://tools/piers.gd").new()
+			add_child(piers_tool)
+			piers_tool.run(self)
 		elif arg == "--tighten":         # development tool: the map's ways tightened: pavement in lanes, roads near water, deck rails (tools/tighten.gd), then quit
 			var tighten_tool: Node = load("res://tools/tighten.gd").new()
 			add_child(tighten_tool)

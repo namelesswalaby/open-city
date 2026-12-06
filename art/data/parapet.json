@@ -1,11 +1,11 @@
 {
   "model": "parapet",
   "file": "mods/base/models/parapet.glb",
-  "bytes": 7096,
+  "bytes": 5692,
   "blender": "5.3.0",
   "built": "2026-12-06",
   "build_seconds": 0.01,
-  "triangles": 84,
+  "triangles": 72,
   "size_m": [
     4.0,
     0.4,
@@ -32,11 +32,10 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 84,
+      "triangles": 72,
       "roles": [
         "concrete",
-        "steel",
-        "dark"
+        "steel"
       ]
     }
   ]

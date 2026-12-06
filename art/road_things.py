@@ -66,7 +66,8 @@ p = oc.Part("median_barrier")
 p.prism((0, 0, -0.05, LENGTH, 0.60), (0, 0, 0.08, LENGTH, 0.60), m["concrete"])          # the foot, sunk a little for slopes
 p.prism((0, 0, 0.08, LENGTH, 0.60), (0, 0, 0.26, LENGTH, 0.42), m["concrete"])           # the steep step
 p.prism((0, 0, 0.26, LENGTH, 0.42), (0, 0, 0.82, LENGTH, 0.17), m["concrete"])           # the slope in to the top
-p.box((h - 0.01, 0, 0.40), (0.02, 0.44, 0.78), m["dark"])                                 # a joint line at one end, so pieces read as cast sections
+# (No dark joint line at a piece's end: it stood proud of the sloped faces and read as a
+# notch every 4 m, Windows 49. The pieces meet flush, so the run reads as one wall.)
 done("median_barrier", p, "Concrete median barrier, 4 m piece, 0.82 m high, 0.6 m wide at the foot. Same both faces. One part.")
 
 # --- A deck parapet: a solid concrete upstand with a steel rail on top, for bridges and
@@ -79,7 +80,7 @@ p.box((0, 0.06, 0.82), (LENGTH, 0.30, 0.04), m["concrete"])                     
 for x in (-h + 0.5, -h + 2.5):
     p.box((x, 0.08, 0.98), (0.08, 0.08, 0.30), m["steel"])                                # rail posts
 p.box((0, 0.08, 1.14), (LENGTH, 0.10, 0.06), m["steel"])                                  # the top rail, at 1.14 m
-p.box((h - 0.01, 0.04, 0.42), (0.02, 0.32, 0.76), m["dark"])                              # the joint line
+# (No dark joint line: it stood out of the leaning wall and read as a notch every 4 m, Windows 49.)
 done("parapet", p, "Bridge parapet, 4 m piece: concrete upstand 0.84 m with a steel rail at 1.14 m. Road side is the front (-Y). One part.")
 
 # --- A marker post: the white post that shows where a country road's edge is at night. ---

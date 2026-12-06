@@ -1,11 +1,11 @@
 {
   "model": "median_barrier",
   "file": "mods/base/models/median_barrier.glb",
-  "bytes": 4420,
+  "bytes": 3016,
   "blender": "5.3.0",
   "built": "2026-12-06",
   "build_seconds": 0.01,
-  "triangles": 48,
+  "triangles": 36,
   "size_m": [
     4.0,
     0.6,
@@ -32,10 +32,9 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 48,
+      "triangles": 36,
       "roles": [
-        "concrete",
-        "dark"
+        "concrete"
       ]
     }
   ]
