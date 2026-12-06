@@ -67,7 +67,7 @@ def digest(machine, role, model, effort, label, raw):
             if new:
                 w.writerow(["time", "machine", "role", "model", "effort", "cost_usd", "turns", "seconds", "input", "output", "cache_read", "cache_write", "status", "label"])
             w.writerow([time.strftime("%F %T"), machine, role, model, effort, "", "", "", "", "", "", "", "nojson", label[:60]])
-    if "Not logged in" in raw or "/login" in raw[:300]:
+    if any(t in raw for t in ("Not logged in", "OAuth access token has expired", "Failed to authenticate", "Please run /login")):
         status = "login"
     return text, status
 
@@ -112,6 +112,7 @@ def main(argv):
         check("other brackets are skipped", resolve("1. [ask] y [verifier] x")[0] == "verifier")
         check("bad effort is ignored", resolve("1. [opus banana] x")[2] == "medium")
         check("every role has real tools", all(tools(r) for r in CFG["roles"]))
+        check("an expired sign-in is seen", digest("t", "builder", "opus", "medium", "", "Failed to authenticate. API Error: 401 OAuth access token has expired")[1] == "login")
         check("login is seen", digest("t", "builder", "opus", "medium", "", "Not logged in · Please run /login")[1] == "login")
         import tempfile
         d = tempfile.mkdtemp(); f = os.path.join(d, "NOW.md")
