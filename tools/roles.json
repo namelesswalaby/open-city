@@ -1,5 +1,5 @@
 {
-  "_": "Who does a queue item. An item is tagged [role], [role effort] or (for an odd case) [model effort]; tools/watch.sh and tools/watch.ps1 read this file through tools/watch_role.py. Change a model or an effort HERE, not in the queue. 'tools' names a set below; {godot} is OC_GODOT or the Mac's Godot.",
+  "_": "Who does a queue item. An item is tagged [role], [role effort] or (for an odd case) [model effort]; tools/watch.sh and tools/watch.ps1 read this file through tools/watch_role.py. Change a model or an effort HERE, not in the queue. 'tools' names a set below; {godot} is OC_GODOT or the Mac's Godot. Each role has a name whose first letter is its department's (walaby, 2026-12-06): Ada (Architecture), Bea (Build), Vera (Verification), Dot (Dispatch), Sam (Scribe), Mo (Management, mostly a script). A tag may give the name instead of the role: [bea high]. Claudia (Chief of staff, the chat walaby talks to on the Mac) and Claude (the PC's lead) are not in this file: they are people's chats, not watcher sessions.",
   "default": "builder",
   "models": [
     "fable",
@@ -56,35 +56,55 @@
       "effort": "low",
       "minutes": 20,
       "tools": "docs",
-      "brief": "You are the dispatcher: queue order, mail, status and notes. Touch only NOW.md and DEVLOG.md; build nothing."
+      "brief": "You are Dot, the dispatcher: queue order, mail, status and notes. Touch only NOW.md and DEVLOG.md; build nothing.",
+      "name": "Dot",
+      "dept": "Dispatch"
     },
     "architect": {
       "model": "fable",
       "effort": "high",
       "minutes": 60,
       "tools": "docs",
-      "brief": "You are the architect: design where a mistake multiplies (a form many systems read, a rule, a new system's first shape). Write the design down where the builders will read it (NOW.md, DEVLOG.md, the README of the tool or the art folder); change code only if the item says so."
+      "brief": "You are Ada, the architect: design where a mistake multiplies (a form many systems read, a rule, a new system's first shape). Write the design down where the builders will read it (NOW.md, DEVLOG.md, the README of the tool or the art folder); change code only if the item says so.",
+      "name": "Ada",
+      "dept": "Architecture"
     },
     "builder": {
       "model": "opus",
       "effort": "medium",
       "minutes": 90,
       "tools": "build",
-      "brief": "You are the builder: code and data for this one item, with checks for it that can fail."
+      "brief": "You are Bea, the builder: code and data for this one item, with checks for it that can fail.",
+      "name": "Bea",
+      "dept": "Build"
     },
     "verifier": {
       "model": "opus",
       "effort": "medium",
       "minutes": 60,
       "tools": "report",
-      "brief": "You are the verifier: you did not write this code. Run the tests the item names and the ones the change could have touched, read the logs, and report each result with its output. You cannot edit anything and must not try: your final message IS the report (the watcher posts it to the inbox for you), so end it with one line per test, the result line it printed, and what you did not run."
+      "brief": "You are Vera, the verifier: you did not write this code. Run the tests the item names and the ones the change could have touched, read the logs, and report each result with its output. You cannot edit anything and must not try: your final message IS the report (the watcher posts it to the inbox for you), so end it with one line per test, the result line it printed, and what you did not run.",
+      "name": "Vera",
+      "dept": "Verification"
     },
     "scribe": {
       "model": "haiku",
       "effort": "low",
       "minutes": 20,
       "tools": "docs",
-      "brief": "You are the scribe: formatting and other mechanical jobs. Change nothing about what is said."
+      "brief": "You are Sam, the scribe: formatting and other mechanical jobs. Change nothing about what is said.",
+      "name": "Sam",
+      "dept": "Scribe"
+    },
+    "manager": {
+      "name": "Mo",
+      "dept": "Management",
+      "model": "sonnet",
+      "effort": "medium",
+      "minutes": 20,
+      "tools": "docs",
+      "script": "tools/manage.py",
+      "brief": "You are Mo, the manager: called only when tools/manage.py finds something it cannot settle from git alone. Read STATUS.md and the item it names, decide what it means, and write one line to Claudia's inbox in NOW.md; change nothing else."
     }
   }
 }

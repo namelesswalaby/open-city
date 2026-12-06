@@ -147,27 +147,27 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   at once, by a session that touches only NOW.md; for what blocks the other machine). A
   reply that wants an answer carries `[ask 2]`, then `[ask 3]`: a fourth is never
   delivered, it is walaby's. A line without a tag is read at the next fetch and wakes nobody.
-- **Roles, not model names** (walaby, 2026-12-06: "lets go with what Anthropic says", then
-  "delegate specific positions to specific models and efforts"). Every queue item is tagged
-  with the role that does it, `[role]` or `[role effort]`, and `tools/roles.json` says what
-  each role is: model, effort, time limit, tools. To change a model or an effort, change
-  that file, never the queue. The watchers (`tools/watch.sh`, `tools/watch.ps1`) read it
-  through `tools/watch_role.py` and log every session's cost and tokens in
-  `.test/usage.csv`. The roster, from Anthropic's best-practices page (effort is the main
-  control; Opus for most coding; Sonnet for routine work; Haiku for simple jobs) and their
-  prices (per million tokens in/out: Fable 5.2 $8/$40, Opus 5.5 $4/$20, Sonnet 5.5
-  $2/$10, Haiku 5.5 $0.10/$0.50):
-  - `[builder]`: Opus, medium. Code and data for one item, with checks that can fail. The
-    default for an untagged item. `[builder high]` for a bug that is wrong only sometimes.
-  - `[architect]`: Fable, high. Design where a mistake multiplies: a form many systems read,
-    a rule, a new system's first shape. It writes the design down and builds nothing; a
-    `[builder]` item follows it. It costs twice a builder, so only for that.
-  - `[verifier]`: Opus, medium. Did not write the code. Runs the tests and reports each with
-    its output; edits nothing. Every finished build is followed by one.
-  - `[dispatcher]`: Sonnet, low. Queue order, mail, status, notes. `[scribe]`: Haiku, low.
-    Formatting and other mechanical work.
-  These choices are a first guess from general advice, not from our own work: read
-  `.test/usage.csv` after a day and change `tools/roles.json` where the numbers say so.
+- **The team** (walaby, 2026-12-06: "delegate specific positions to specific models and
+  efforts", "give them all names ... the first letter goes with the first letter of their
+  dept"). A queue item is tagged with who does it, `[bea]` or `[builder]`, optionally with
+  an effort (`[bea high]`); `tools/roles.json` holds each one's model, effort, time limit
+  and tools, so a model or an effort is changed there, never in the queue. The watchers
+  read it through `tools/watch_role.py` and log each session's cost to `.test/usage.csv`.
+  - **Claudia**, Chief of staff: the chat walaby talks to on the Mac (Opus, high). Turns
+    his word into queue items, reads what lands, tells him the truth. **Claude** leads the PC.
+  - **Ada**, Architecture (Fable, high): design where a mistake multiplies. Writes it down,
+    builds nothing; a Bea item follows. Twice a builder's price, so only for that.
+  - **Bea**, Build (Opus, medium; `high` for a bug that is wrong only sometimes): code and
+    data for one item, with checks that can fail. The default for an untagged item.
+  - **Vera**, Verification (Opus, medium): did not write it; runs the tests, reports each
+    with its output; cannot edit (no Edit tool), and the watcher posts her report.
+  - **Dot**, Dispatch (Sonnet, low): answers mail. **Sam**, Scribe (Haiku, low): mechanical
+    jobs. **Mo**, Management: `tools/manage.py`, a script that states facts from git and
+    writes `STATUS.md`; a Sonnet call only for what it cannot settle.
+  The models come from Anthropic's advice (effort is the main control; Opus for most
+  coding; Sonnet routine; Haiku simple) and prices (in/out per million tokens: Fable 5.2
+  $8/$40, Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50), not from our own
+  work yet: read `.test/usage.csv` and change `tools/roles.json` where it says so.
 - **Claudia works her own queue the same way**: its top, without asking him. She asks
   him only what is his to decide (DEVLOG, "Questions for walaby", with the default).
 - Where the claims below say "tell walaby", the PC tells Claudia, through the file,

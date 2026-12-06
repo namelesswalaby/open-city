@@ -2,6 +2,7 @@
 """Roles and usage for the watchers (tools/watch.sh, tools/watch.ps1).
 
   watch_role.py resolve "<queue line>"   one tab-separated line: role model effort minutes brief
+  watch_role.py name <role>                its name (Bea for builder)
   watch_role.py tools <role>             the --allowedTools entries of the role, one a line
   watch_role.py digest <machine> <role> <model> <effort> <label>
                                          reads `claude -p --output-format json` on stdin; prints the
@@ -20,6 +21,9 @@ def resolve(text):
     role, effort, model = CFG["default"], None, None
     for m in re.finditer(r"\[([A-Za-z]+)(?: ([A-Za-z]+))?\]", text):
         a, b = m.group(1).lower(), (m.group(2) or "").lower()
+        byname = {v.get("name", "").lower(): k for k, v in CFG["roles"].items()}
+        if a in byname:
+            a = byname[a]
         if a in CFG["roles"] or a in CFG["models"]:
             if a in CFG["roles"]:
                 role = a
@@ -83,6 +87,8 @@ def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "resolve":
         print("\t".join(str(x) for x in resolve(argv[2] if len(argv) > 2 else "")))
+    elif cmd == "name":
+        print(CFG["roles"].get(argv[2], {}).get("name", argv[2]))
     elif cmd == "tools":
         print("\n".join(tools(argv[2])))
     elif cmd == "digest":
@@ -101,6 +107,8 @@ def main(argv):
         check("role and effort", resolve("1. [builder high] x")[:3] == ("builder", "opus", "high"))
         check("a model alone", resolve("1. [fable] x")[:3] == ("builder", "fable", "medium"))
         check("model and effort", resolve("1. [fable high] x")[:3] == ("builder", "fable", "high"))
+        check("a name stands for its role", resolve("1. [bea high] x")[:3] == ("builder", "opus", "high") and resolve("1. [vera] x")[0] == "verifier")
+        check("every name begins with its department's letter", all(v["name"][0] == v["dept"][0] for v in CFG["roles"].values()))
         check("other brackets are skipped", resolve("1. [ask] y [verifier] x")[0] == "verifier")
         check("bad effort is ignored", resolve("1. [opus banana] x")[2] == "medium")
         check("every role has real tools", all(tools(r) for r in CFG["roles"]))

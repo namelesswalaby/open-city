@@ -18,8 +18,7 @@
 #   [builder] [architect high] ...  a tag in the queue item names the ROLE (and, after a space, the
 #                                  effort); tools/roles.json says what each role is: model, effort,
 #                                  time limit, tools. Untagged: builder (Opus, medium). [fable high]
-#                                  alone still works (a builder on that model). CLAUDE.md, "Roles, not model
-#                                  names", says what goes where.
+#                                  alone still works (a builder on that model). CLAUDE.md, "The team", says who is who.
 #   OC_WATCH_MINUTES=<n>           overrides the role's time limit (wall clock; the role's own: roles.json)
 #   OC_WATCH_BUDGET=<dollars>      optional dollar ceiling (only if billed per use; unset by default)
 #   OC_CLAUDE=/path/to/claude      the claude program (else PATH, else the desktop app's copy)
@@ -153,13 +152,14 @@ step() {
   fi
   IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
   echo "$ID" > "$STATE"
-  log "WATCH: starting $WHO ($ROLE: $MODEL, $EFFORT) on: ${TEXT:0:110}"
+  NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
+  log "WATCH: starting $NAME ($ROLE: $MODEL, $EFFORT) on $LABEL: ${TEXT:0:110}"
   run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
   RS=$?
   if [ "$ROLE" = verifier ]; then
     REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
     TAGASK=""; [ "$RS" != 0 ] && TAGASK="[ask] "; printf '%s' "$REPORT" | grep -qE 'FAIL' && TAGASK="[ask] "
-    post_note "Back to Claudia" "- $(date '+%F %H:%M') · verifier ($MODEL, $EFFORT) · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME, verifier ($MODEL, $EFFORT), on the $LABEL · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT"
   fi
   if [ "$RS" != 0 ]; then
     TRIES=".test/watch_$MACHINE.tries"
