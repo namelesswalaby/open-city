@@ -50,6 +50,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
+0. [vera] **Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's things kept off the ways (J6), and ...** (pushed 13:53, 1df8620; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 166 (2026-12-06 13: 44): blood on the ground, and a round through a car door** (pushed 13:45, d344256; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 0. [vera] **Check Iteration 165 (2026-12-06 13: 40): traffic through a six-arm corner: lamps out of the lanes, and a ...** (pushed 13:40, 28e4885; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
