@@ -1,4 +1,4 @@
-Written 2026-12-06 17:49 by `tools/manage.py` from `origin/main` (0c74792), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:51 by `tools/manage.py` from `origin/main` (a529205), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 17:49 by `tools/manage.py` from `origin/main` (0c74792), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 34, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Bea on item 28, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -49,18 +49,18 @@ Written 2026-12-06 17:49 by `tools/manage.py` from `origin/main` (0c74792), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 200 (2026-12-06 17: 43): a lane change no longer tips a car; a hard hit d · since 17:49
 - **Mac 2** · Bea · a hard hit flips a car, and most flips land on the wheels · since 17:47
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · the materials nobody can name, named, then the trees kept · since 17:42
 - **Mac 5** · Bea · the sweep's shove failure (a parked car shoved in one trial) · since 17:17
 - **Mac 6** · Bea · --ahead's A7, the buildings piece of a square paced over frames · since 17:35
-- **PC** · Vera · Check Windows 71 (2026-12-06 17: 07): the mill village, step · since 17:46
+- **PC** · Bea · the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · since 17:49
 - **PC 2** · Bea · the mill village, step 4 (the Wend's banks meeting the falls set) · since 16:54
 
 **Next for the Mac:** [vera] Check Iteration 200 (2026-12-06 17: 43): a lane change no longer tips a c · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design
 
-**Next for the PC:** [vera] Check Windows 71 (2026-12-06 17: 07): the mill village, step 2: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check,
 
 **The sweep:** at Iteration 189 (a61179f), 68 of 70 passing, 26 min; also red: `ahead`, `twocopy`; flaky (failed once, passed again): `arrive`, `blood`; now sweeping 35a30f5.
 
@@ -83,6 +83,7 @@ Written 2026-12-06 17:49 by `tools/manage.py` from `origin/main` (0c74792), the 
 - Mac 4 · item 58 (third part): the materials nobody can name, named, then the t · since 17:42
 - Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · since 17:47
 - PC 2 · item 35: the mill village, step 4 (the Wend's banks meeting the falls  · since 17:40
+- PC · item 28: the edge of the built squares unseen from the jet (the blue s · since 17:51
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -95,7 +96,7 @@ Written 2026-12-06 17:49 by `tools/manage.py` from `origin/main` (0c74792), the 
 - 17:14 · Iteration 196 (2026-12-06 17:13): the manager measures its own process, and lints the queu · the Mac (builder, the sweep covers it)
 - 17:13 · Iteration 195 (2026-12-06 17:13): what gore, wrecks and a full street of traffic add to th · the Mac (builder, the sweep covers it)
 - 17:12 · Iteration 194 (2026-12-06 17:10): traffic goes round a wreck · the Mac (builder) · Vera: PASS
-- 17:10 · Windows 71 (2026-12-06 17:07): the mill village, step 2: the falls, the mill and the bridg · the PC (builder)
+- 17:10 · Windows 71 (2026-12-06 17:07): the mill village, step 2: the falls, the mill and the bridg · the PC (builder) · Vera: PASS
 - 17:05 · Iteration 193 (2026-12-06 17:05): the kept city, step 3: a square's building code moved ou · the Mac (builder) · Vera: PASS
 - 16:56 · Iteration 192 (2026-12-06 16:54): a deck on a corner keeps its height · the Mac (builder) · Vera: PASS
 - 16:53 · Windows 70 (2026-12-06 16:53): the mill village, step 1: the falls over the dam, the water · the PC (builder) · Vera: PASS
@@ -287,14 +288,14 @@ Written 2026-12-06 17:49 by `tools/manage.py` from `origin/main` (0c74792), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:49", "rate": 0.0582, "share": 11.31, "source": "measured from 133 readings", "spent": 32.7, "usd_today": 539.2, "week": 44.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:48)
+## Process (today since 00:00, measured to the newest commit, 17:50)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 483 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 434 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 449 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 461 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 461 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 237 min watched (longest 1 min, from 13:52)
+- **Mac**: 49 min idle with an item it may take in the queue, of 485 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 436 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 451 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 463 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 463 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 239 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 160 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -315,7 +316,7 @@ Sessions that ended without a landed entry (1 of 60 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $354.87 over 91 landed Iteration entries: $3.90 each, of which builders and architects $3.36 each
+- The Mac: $355.74 over 91 landed Iteration entries: $3.91 each, of which builders and architects $3.36 each
 - The PC: $183.46 over 68 landed Windows entries: $2.70 each, of which builders and architects $2.70 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
