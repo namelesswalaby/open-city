@@ -86,6 +86,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+0. [vera] **Check Iteration 191 (2026-12-06 16: 51): the roundabout's square built in pieces** (pushed 16:52, 35a30f5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 35a30f5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 0. [vera] **Check Iteration 166 (2026-12-06 13: 44): blood on the ground, and a round through a car door** (pushed 13:45, d344256; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 

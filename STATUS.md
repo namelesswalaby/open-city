@@ -1,4 +1,4 @@
-Written 2026-12-06 16:51 by `tools/manage.py` from `origin/main` (f94a8fe), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:53 by `tools/manage.py` from `origin/main` (8a5229d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,20 +49,20 @@ Written 2026-12-06 16:51 by `tools/manage.py` from `origin/main` (f94a8fe), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 166 (2026-12-06 13: 44): blood on the ground, and a round through a car do · since 16:52
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
-- **Mac 4** · Bea · the roundabout's square built in pieces · since 16:29
+- **Mac 4** · Bea · The kept city, step 3: the square-building functions out of `core/city.gd` into ` · since 16:53
 - **Mac 5** · Bea · traffic goes round a wreck · since 16:29
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Vera · Check Windows 68 (2026-12-06 16: 17): bridges with piers, and · since 16:36
+- **PC** · Vera · Check Windows 69 (2026-12-06 16: 41): the city's story, step · since 16:51
 - **PC 2** · Bea · the mill village (the creek, the dam's falls, the village on the map, the mill block) · since 16:42
 
-**Next for the Mac:** [vera] Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's th · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
+**Next for the Mac:** [vera] Check Iteration 166 (2026-12-06 13: 44): blood on the ground, and a round · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
 **Next for the PC:** [vera] Check Windows 69 (2026-12-06 16: 41): the city's story, step 3: the looks · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
-**The sweep:** at Windows 66 (ed23d12), 66 of 70 passing, 20 min; also red: `ahead`, `country`, `twocopy`, `ways_region`; now sweeping a61179f.
+**The sweep:** at Iteration 189 (a61179f), 68 of 70 passing, 26 min; also red: `ahead`, `twocopy`; flaky (failed once, passed again): `arrive`, `blood`; now sweeping 35a30f5.
 
 ## Needs walaby
 
@@ -76,12 +76,12 @@ Written 2026-12-06 16:51 by `tools/manage.py` from `origin/main` (f94a8fe), the 
 
 - PC 2 · item 35: the mill village (the creek, the dam's falls, the village on  · since 16:44
 - Mac 3 · item 12: a deck on a corner keeps its height · since 16:25
-- Mac 4 · item 39: the roundabout's square built in pieces · since 16:29
 - Mac 2 · item 54: vehicles roll too easily · since 16:35
 - Mac 5 · item 55: traffic goes round a wreck · since 16:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 16:52 · Iteration 191 (2026-12-06 16:51): the roundabout's square built in pieces · the Mac (builder)
 - 16:41 · Windows 69 (2026-12-06 16:41): the city's story, step 3: the looks (setts, slabs, verges,  · the PC (builder)
 - 16:34 · Iteration 190 (2026-12-06 16:32): the sweep runs its timing checks alone · the Mac (builder, the sweep covers it)
 - 16:25 · Windows 68 (2026-12-06 16:17): bridges with piers, and barriers with no notch · the PC (builder) · Vera: PASS
@@ -120,7 +120,7 @@ Written 2026-12-06 16:51 by `tools/manage.py` from `origin/main` (f94a8fe), the 
 - 14:05 · Iteration 169 (2026-12-06 14:04): the police never turn up in front of a fast player · the Mac (builder) · Vera: PASS
 - 14:01 · Windows 56 (2026-12-06 14:00): the jet over the ring, in a window: the PC's FEED, and wher · the PC (builder, the sweep covers it) · Vera: PASS
 - 13:57 · Iteration 168 (2026-12-06 13:56): roads drawn in Godot's editor, a scene of roads · the Mac (builder) · Vera: PASS
-- 13:53 · Iteration 167 (2026-12-06 13:52): why the lamps lean, a block's things kept off the ways ( · the Mac (builder)
+- 13:53 · Iteration 167 (2026-12-06 13:52): why the lamps lean, a block's things kept off the ways ( · the Mac (builder) · Vera: PASS
 - 13:50 · Windows 55 (2026-12-06 13:50): skating questions for walaby's clips, S-1 to S-9 · the PC (builder, nothing to test)
 - 13:45 · Iteration 166 (2026-12-06 13:44): blood on the ground, and a round through a car door · the Mac (builder)
 - 13:40 · Iteration 165 (2026-12-06 13:40): traffic through a six-arm corner: lamps out of the lanes · the Mac (builder) · Vera: PASS
@@ -257,20 +257,20 @@ Written 2026-12-06 16:51 by `tools/manage.py` from `origin/main` (f94a8fe), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $244.75
+- Bea (opus, mac): $249.47
 - Bea (opus, pc): $142.42
 - Dot (sonnet, mac): $1.53
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $40.71
-- In all: $475.06, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $479.77, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 41.0% used (last reading 2026-12-06 16:51); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 29.8% ($475.06); rate 0.060% a dollar, measured from 112 readings.
+- Weekly, all models: about 40.0% used (last reading 2026-12-06 16:52); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 28.8% ($479.77); rate 0.060% a dollar, measured from 113 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:51", "rate": 0.0598, "share": 11.33, "source": "measured from 112 readings", "spent": 29.8, "usd_today": 475.06, "week": 41.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:52", "rate": 0.0597, "share": 11.32, "source": "measured from 113 readings", "spent": 28.79, "usd_today": 479.77, "week": 40.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
