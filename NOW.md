@@ -36,6 +36,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 2 · item 35: roads drawn in Godot's editor, a scene of roads · `core/` ways reading a roads scene and its editor script, `tools/` roadscene check, `CONTRIBUTING.md` · since 2026-12-06 13:47
+- PC 2 · item 25: skating questions for the study (S-1 to S-9) and the shot list · `docs/lessons/study.md`, `DEVLOG.md` · since 2026-12-06 13:48
 
 ## Queue for the Mac (Claudia), in order
 
