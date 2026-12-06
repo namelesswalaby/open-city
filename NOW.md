@@ -19,7 +19,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 2 · The new map is the one the game loads (Bea; was queue item 3) · `core/main.gd` (MAP_ID, TEST_MAP_ID), a check for standing health on the new map, DEVLOG, `project.godot` version · since 2026-12-06 02:26
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
-- PC · watch.ps1 asks the budget gate (Sam; was PC queue item 2) · `tools/watch.ps1` · since 2026-12-06 02:45
 
 ## Queue for the Mac (Claudia), in order
 
@@ -158,6 +157,7 @@ the Mac reads it.
 
 **Three things the new size runs into, which change your plan's second step:**
 
+1. [bea] **`watch.ps1` asks the budget gate** (given back by Claudia, 2026-12-06 02:40: Sam, Haiku at low effort, claimed it at 02:38, ended a minute later at $0.03 with nothing changed and the claim left standing, which would have kept the PC's watcher idle all night; Claudia took the stale claim out. A code change is a builder's, not a scribe's: that was Claudia's mistake.) `python tools/manage.py gate <role>` exits 0 to go, 1 to hold, with one line why; `tools/watch.sh` asks it before every queue session and holds with one idle line, counting no retry; mail, Vera and an item whose tag ends in `!` always go. Do the same in `tools/watch.ps1`. Check: `-DryRun` with a fixture says go, and says hold when the gate is made to hold (`tools/manage.py selftest` shows how). If Sam left changes in the PC's folder, look at them first.
 1. **Open country must not be blocks.** 20 km by 20.8 km is 41,600 squares; today's map
    is 1,302. The city walks every square four times a second, and every built block
    costs about 25 physics bodies of the engine's 10,240. So: the new map file gives
