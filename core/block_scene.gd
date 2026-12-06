@@ -21,6 +21,59 @@ extends RefCounted
 const Look := preload("res://core/look.gd")
 
 static var _packed: Dictionary = {}     # a block scene's path -> its PackedScene, once pieces() has needed it
+static var _asked: Dictionary = {}      # a block scene's path -> the name its threaded load was asked under ("" if the asking failed): out on Godot's loading threads (item 38)
+## How the block scenes were read: "thread" by Godot's threaded loading (request()), "main" by
+## pieces() on the main thread, "fallback" sent to a thread that failed and read again on the
+## main thread, "waited" pieces() wanting one still on its way.
+static var stats := {"asked": 0, "thread": 0, "main": 0, "main_ms": 0.0, "fallback": 0, "fallback_ms": 0.0, "waited": 0}
+
+
+## Starts loading a block's scene on Godot's loading threads, the first time a square of it
+## is begun (core/city.gd), so that pieces() finds it ready. Mods.models_on_main (--models=main)
+## turns it off; Mods.models_fault (--models-fault) takes every one as refused by the loading
+## threads, so every one must fall back to the main thread.
+static func request(block: Dictionary) -> void:
+	if not block.has("scene") or block.get("pieces", []).is_empty():
+		return
+	var path := str(block["scene"])
+	if _packed.has(path) or _asked.has(path) or Mods.models_on_main:
+		return
+	stats["asked"] += 1
+	if Mods.models_fault:
+		_asked[path] = ""                # (as if the loading threads refused it)
+		return
+	_asked[path] = path if ResourceLoader.load_threaded_request(path, "PackedScene") == OK else ""
+
+
+## True when pieces() can have this block's scene without loading or waiting: loaded, never
+## asked for, or back from the loading threads (taken in here).
+static func ready(block: Dictionary) -> bool:
+	var path := str(block.get("scene", ""))
+	if not _asked.has(path):
+		return true
+	var name: String = _asked[path]
+	if name != "" and ResourceLoader.load_threaded_get_status(name) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return false
+	_take(path)
+	return true
+
+
+## Takes a scene back from the loading threads (waiting if it is not done); one that failed
+## there is loaded here, on the main thread.
+static func _take(path: String) -> void:
+	var name: String = _asked[path]
+	_asked.erase(path)
+	var got: PackedScene = null
+	if name != "" and ResourceLoader.load_threaded_get_status(name) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		got = ResourceLoader.load_threaded_get(name) as PackedScene
+	if got != null:
+		_packed[path] = got
+		stats["thread"] += 1
+		return
+	var began := Time.get_ticks_usec()
+	_packed[path] = load(path) as PackedScene
+	stats["fallback"] += 1
+	stats["fallback_ms"] += (Time.get_ticks_usec() - began) / 1000.0
 
 
 ## The table of blocks with every mod's block scenes added: "mod:name" -> description.
@@ -158,8 +211,14 @@ static func pieces(block: Dictionary) -> Array:
 	if not block.has("scene") or block.get("pieces", []).is_empty():
 		return out
 	var path := str(block["scene"])
+	if _asked.has(path):
+		stats["waited"] += 1
+		_take(path)
 	if not _packed.has(path):            # kept: read() lets go of it, and loading it again from the disk each time a block is built cost a frame of hundreds of ms (Iteration 158, A7)
+		var began := Time.get_ticks_usec()
 		_packed[path] = load(path) as PackedScene
+		stats["main"] += 1
+		stats["main_ms"] += (Time.get_ticks_usec() - began) / 1000.0
 	var packed: PackedScene = _packed[path]
 	if packed == null:
 		return out

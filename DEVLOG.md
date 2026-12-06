@@ -18813,6 +18813,117 @@ so at 40 m/s a van could appear about a second ahead.
 speed: units sent ahead along a parallel street to cut a fast player off at a junction, out of
 sight, rather than only from behind.
 
+## Iteration 170 (2026-12-06 14:14): a square's models read on another thread the first time
+
+*Written by Claudia, on the Mac (Mac 5, Bea, the builder).* Queue item 38: Iterations 158 and 162's
+backlog, "read a thing's model on another thread the first time" (158: `base:bunk` 78 ms and
+`base:toilet` 49 ms, once each, on the main thread). walaby, 09:22: "When airborne it's possible to
+fly so fast that you watch the map load in front of you", and "don't slow the jet down".
+
+**What changed**
+
+- **`core/mod_loader.gd` (`Mods`)**: `model_request(path)` sends a model file's first read to
+  `WorkerThreadPool` (`_model_job`, static: it reads the file named in its own dictionary and writes
+  only there). `model_ready(path)` says whether it is back, and takes it in. `model()` is unchanged
+  for every caller: it waits for a read still out, and reads one never asked for itself, as before.
+  **One job at a time**, in the order asked: reading a model makes materials and textures, and the
+  check's first version, which read 71 files at once, broke the headless renderer's list of
+  materials (RID errors). A read whose thread gives nothing back for a file that is there is read
+  again on the main thread and **counted** (`model_stats["fallback"]`, with its ms); so are reads on
+  the main thread (`"main"`; `model_main_paths` names them) and waits (`"waited"`).
+- **`core/block_scene.gd`**: a block scene's first load goes to **Godot's threaded resource
+  loading** (`request()`, `ready()`; `ResourceLoader.load_threaded_request`), with the same fallback
+  and counts (`BlockScene.stats`).
+- **`core/city.gd`**: when a square is begun (its "heights" piece), `_models_want` asks for every
+  model it will draw that is not read yet: its block scene, its trees, the street and lot lamps, the
+  lamps along the ways that cross it, and its things' models (a vehicle's through its figure).
+  `_models_waiting` keeps its **"ground" piece from starting while one is out**: the square stays
+  hidden and unbuilt, and `_work_one` goes on to other work, as for a square whose heights are out.
+  A waking square's things wait in the same way (`_wake_models`; asked for again when they are
+  listed, in case a thing put away there is new). `_load` (a square wanted at once) does not wait:
+  `Mods.model` and `BlockScene.pieces` wait for what is still out. `_work` calls `Mods.models_pump()`
+  once a frame, so the jobs go on with nobody waiting for one.
+- **Headless, the reads stay on the main thread** unless `--models=thread` is given. With reads on
+  the thread, the two-copy test's headless guest printed RID errors in `RendererDummy::MaterialStorage`
+  (`RESULT: FAIL`): the main thread made a material while the worker read a model. The renderer that
+  draws a window keeps thread-safe lists (Godot's own threaded loading relies on that), and in a
+  window the check ran clean (below). `--models=main` puts the main thread back in a window too.
+- **`tools/models.gd`, a new check**: `-- --host --models --models=thread --map=base:region`.
+  **M1**: every model file of every mod read on a thread is the same as read on the main thread
+  (nodes, transforms, surfaces, vertices, indices, bounds, colours). **M2**: an extra anchor through
+  the city at 31 m/s and over the country at 60 m/s; models read on the thread, none first read on
+  the main thread, none fallen back, no square past its ground with a model it asked for unread.
+  **M3**: a model and a block scene let go and asked for again with the thread failing: each read
+  on the main thread, counted as a fallback, and the model the same as before. `CONTRIBUTING.md`
+  has its row; `core/main.gd` the switch.
+- Not mine, one line: `tools/launcher_zip.py` (the PC's lane) gained `from __future__ import
+  annotations`. The push guard runs it, and on the Mac's Python 3.9 its `str | None` refused every
+  push from this slot. What it does is unchanged (`LAUNCHERZIP: PASS`). Pushed at once (f26f381).
+
+**What was verified** (the Mac; up to six of my copies and eight of the other slots' running at once)
+
+- **`--models`**: `MODELS: PASS (3 verdicts)` four times headless with `--models=thread` (the last on
+  the code as committed, rebased), and **once in a window (Metal), threads on by default: PASS, no
+  `ERROR`, exit 0**. M2 each time: 609 to 616 squares past their ground, 921 models asked for by
+  them, 10 to 19 read on the thread (one of them a block scene), **0 first read on the main thread, 0
+  fallen back, 0 waits**; 3 squares waited for their models (10 to 31 frames in all).
+  **Shown to fail**: the first M2 failed for real (pickup, van and lamp_twin first read on the main
+  thread: a vehicle's model is in its figure, and the ways have lamps of their own), which is why
+  `_models_want` asks for those two now. `--models-fault`: `MODELS: FAIL (1 of 3)`, M2 with 0 on the
+  thread and **10, then 19, fallbacks counted**; M1 and M3 still pass. `--models=main`: M2 fails with
+  11 first reads on the main thread and 53 (86 in the window) squares past their ground with a model
+  unread; M3 fails too there, since nothing is sent to a thread.
+- **The first versions' RID errors**, kept as findings: M1 reading 71 files at once while the main
+  thread read them too printed 8 `ERROR` lines; the two-copy test's guest printed them with threads on
+  in a headless game. After one job at a time and main-thread reads headless: none in any run since.
+- **`--ahead`, three full runs before (the old code, in a checkout of its own) and three after
+  (`--models=thread`)**, at the same time on the same busy machine:
+
+  | | `AHEAD` | A7 frames over 12 ms, city @60 / @30 | A7, country @60 / @30 | A2 city 130 @30 | things over 5 ms to make | A3 |
+  |---|---|---|---|---|---|---|
+  | before | FAIL (11 of 80), three times | 92 to 98 / 93 to 98 | 2 to 4 / 0 to 1 | failed 3 of 3 | 1 to 2 a run (14.4 ms the slowest) | 0 of 60 runs missed |
+  | after | FAIL (11), (10), (10) | 91 to 94 / 83 to 87 | 0 to 3 / 1 to 3 | passed 3 of 3 | 0 to 1 a run (5.2 ms) | 0 of 60 runs missed |
+
+  FEED is 8.2 squares a second at 60 frames a second and 7.8 at 30 in all six. **Every A7 fail in the
+  city, before and after, is the street piece** (`base:circle_monument` 292 to 381 ms, `base:avenue_square`
+  47 to 49 ms, open country's ways 12 to 28 ms), which this item does not touch (item 39). In the
+  country the after-runs' few frames are the solid piece (11 to 18 ms), as in Iteration 162.
+- **What the headless measure cannot show.** In three earlier before-runs of the same old code (13:39,
+  cut off by my tool's ten-minute limit after the first 13 runs), making things cost **15 to 16 frames a
+  run over 12 ms, each 30 to 151 ms** (16 kinds, the first of each: van 151, sedan 139, pickup 137,
+  locker 101...). The partial after-runs that followed had 0. But the full before-runs above, made
+  half an hour later, also had 0. A model read costs **0.5 ms headless and 0.9 ms in a window with a
+  warm disk cache** (`--models=main` in a window: 10 first reads in 8.6 ms). The first window run,
+  with threads on, read at 5.7 ms a file on the thread and its one fallback took 116 ms on the main
+  thread. So **the first read is cheap or very slow depending on the machine's state**, most likely
+  whether the file is in the disk cache yet (the project is on an external drive). That was not
+  settled. This item takes that read, however long it is, off the frame. The headless before/after
+  above cannot show it, because both sides had warm caches.
+- **The load check**: 352 `DUMP`, no `ERROR`, exit 0, four times (the last on the rebased code).
+- **`--bodies`**: `BODIES: PASS`, 684 blocks, 21,389 bodies (33%), 0 refused.
+- **The two-copy test** (`tools/test.ps1 -Port 24653`), on the final code: `RESULT: PASS`, 0 `ERROR`;
+  host 2 frames over 60 ms (longest 259 ms, an entity spawned), guest 1 (72 ms, a square loaded).
+
+**What was not verified**
+
+- **In a window, `--ahead`**: only `--models` ran in a window. The jet at 30 and 60 frames a second
+  was measured headless only, where reads are cheap and the threads made no difference to A7. So
+  "the map seen loading" over the city was not measured in a window, and on the PC not at all.
+- **The cold first read**: the 30 to 151 ms makings were seen in one set of runs and not after. A run
+  that empties the disk cache first, before and after, would settle it, and was not made.
+- **One A4 drop** in one after-run (country 130 @30: "1 half-built square dropped"), none in the
+  three before. A square that waits for its models stays half-built for longer, so this may be mine;
+  it was seen once in 60 after-runs and not looked into.
+- **That Metal's and D3D12's lists of materials are thread-safe** I take from how Godot's threaded
+  loading works, plus one clean window run. It was not read in Godot's source.
+- The two-copy test ran with headless copies, so the guest read its models on the main thread; a
+  guest in a window reading them on a thread was not tried.
+
+**Backlog.** The street piece of the roundabout's and avenue squares (item 39) is the whole of the
+city's A7, before and after. Next for the models, if the jet still sees the map load in a window:
+measure a cold first read in a window (`--models=main` against the default, with the disk cache
+emptied) to show what this item saves there. Questions for walaby: none.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

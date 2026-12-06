@@ -361,6 +361,10 @@ func _ready() -> void:
 			var heights_tool: Node = load("res://tools/heights.gd").new()
 			add_child(heights_tool)
 			heights_tool.run(self)
+		elif arg == "--models":          # check: a square's models read on another thread the first time, the same as on the main thread, falling back when the thread fails (tools/models.gd; item 38; with --map=base:region), then quit
+			var models_tool: Node = load("res://tools/models.gd").new()
+			add_child(models_tool)
+			models_tool.run(self)
 		elif arg == "--bridges":         # development tool: a car over each bridge of region.json, and the way underneath (tools/bridges.gd; with --map=base:region), then quit
 			var bridge_tool: Node = load("res://tools/bridges.gd").new()
 			add_child(bridge_tool)

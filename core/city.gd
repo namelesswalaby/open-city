@@ -1798,6 +1798,7 @@ func _work() -> void:
 		_free_one()                  # (driving on, blocks always waking: the pile is kept short)
 	if not _heights_jobs.is_empty():
 		_heights_reap_all()          # squares' heights back from the other thread (item 23)
+	Mods.models_pump()               # the next model file to the other thread (item 38)
 	if _collect_routes():
 		return                       # placing a block's routes is the frame's one big piece
 	var began := Time.get_ticks_usec()
@@ -1841,8 +1842,8 @@ func _work_one(left: int = 0) -> bool:
 	for i in mini(_missing, _to_build.size()):
 		var k: Vector2i = _to_build[i]
 		if cell_at(k)["root"] == null:
-			if _heights_waiting(k):
-				continue                     # its heights are being worked out on another thread: back next frame
+			if _heights_waiting(k) or _models_waiting(k):
+				continue                     # its heights (or its models) are being worked out on another thread: back next frame
 			if not _fits(k, left):
 				return false
 			_build_step(k)
@@ -1853,12 +1854,14 @@ func _work_one(left: int = 0) -> bool:
 			continue                     # taken down, or brought to life, since the list was made
 		if cell.has("waking") and int(cell["waking"]["stage"]) == ROUTES_PENDING:
 			continue                     # its routes are being worked out on another thread
+		if cell.has("waking") and cell["waking"]["todo"] != null and _wake_models(cell["waking"]):
+			continue                     # its things' models are being read on another thread (item 38)
 		if not fault_ceiling and not _fits(k, left, _wake_piece(cell)):
 			return false
 		_wake_step(k)
 		return true
 	for k: Vector2i in _to_build:
-		if cell_at(k)["root"] != null or _heights_waiting(k):
+		if cell_at(k)["root"] != null or _heights_waiting(k) or _models_waiting(k):
 			continue
 		if not _fits(k, left):
 			return false
@@ -2001,6 +2004,7 @@ func _build_step(k: Vector2i) -> bool:
 	match piece:
 		"heights":
 			_heights_start(k)        # the shape of the land here, worked out on another thread (item 23) and kept for everything after
+			b["models"] = _models_want(k)    # and the models it will draw, read on another thread the first time (item 38; _models_waiting)
 		"heights 2":
 			_heights_finish(k)
 		"ground":
@@ -2329,6 +2333,14 @@ func _list_things(k: Vector2i, w: Dictionary) -> void:
 	cell["visited"] = true
 	w["todo"] = todo
 	w["next"] = 0
+	var ids: Array = []
+	for data in todo:
+		if data is Dictionary:
+			ids.append(str(data.get("id", "")))
+	w["models"] = []
+	for p: String in _thing_models(ids):
+		Mods.model_request(p)        # (most were asked for when the square was begun; a thing put away here may be new: item 38)
+		w["models"].append(p)
 
 
 ## How far the built ground falls in a metre at a place.
@@ -3318,6 +3330,111 @@ func _heights_waiting(k: Vector2i) -> bool:
 		return false
 	var cell: Dictionary = cell_at(k)
 	return not cell.has("heights") and (not cell.has("building") or int(cell["building"]["stage"]) == 0)
+
+
+## --- A square's models, read on another thread the first time (item 38) ---
+# The first time a square needs a model file (a block scene's, a tree's, a lamp's, one of its
+# things'), reading it from the disk on the main thread cost a frame of 49 to 78 ms (Iteration
+# 158: base:bunk, base:toilet). So when a square is begun (its "heights" piece) every model it
+# will draw is asked for (Mods.model_request, BlockScene.request: GLTF files read by
+# WorkerThreadPool, block scenes by Godot's threaded resource loading), and its "ground" piece
+# is not begun until they are all back: the square waits, hidden, as it does for its heights,
+# and the frame goes on with other work. Its things wait in the same way before they are made
+# (_wake_models). A square wanted at once (_load) does not wait: Mods.model and
+# BlockScene.pieces wait for what is still out. A file the other thread could not read is read
+# again on the main thread and counted (Mods.model_stats "fallback").
+
+## The model files square k's building and things will need that are not read yet; each one
+## asked for on another thread.
+func _models_want(k: Vector2i) -> Array:
+	var cell: Dictionary = cell_at(k)
+	var block: Dictionary = cell["block"]
+	BlockScene.request(block)
+	var paths: Array = []
+	var dir := str(map.get("mod_dir", Mods.dir_of("base")))
+	if map.get("street_lamps", true):        # (as _street_lamps decides)
+		if block.get("pavement_ring", true):
+			paths.append(model_path(str(map.get("lamp_model", "base:models/lamp_post.glb")), dir))
+		if not block.get("lamps", []).is_empty():
+			paths.append(model_path(str(map.get("lot_lamp_model", "base:models/lamp_lot.glb")), dir))
+	if ways != null and ways.in_cell.has(k):  # the lamps along the ways that cross it (core/ways.gd, build)
+		var kinds := {}
+		for s: int in ways.in_cell[k]:
+			kinds[str(ways.list[ways.seg_way[s]]["kind"])] = true
+		for kind: String in kinds:
+			for spec in ways.look_of(kind).get("lamps", []):
+				if spec is Dictionary and str(spec.get("model", "")) != "":
+					paths.append(model_path(str(spec["model"]), dir))
+	for s in block.get("scatter", []):
+		if str(s.get("kind", "tree")) == "tree":
+			for kind: Dictionary in tree_kinds(k, s):
+				paths.append(kind["path"])
+	var ids: Array = []
+	for e in block.get("entities", []):
+		ids.append(str(e.get("id", "")))
+	for b in block.get("buildings", []):
+		if b.get("enterable", false):
+			for e in b.get("interior", []):
+				ids.append(str(e.get("id", "")))
+	paths.append_array(_thing_models(ids))
+	var out: Array = []
+	for p: String in paths:
+		if not _flat.has(p) and not out.has(p):
+			Mods.model_request(p)
+			out.append(p)
+	return out
+
+
+## The model files of the things with these ids (their definitions' "model").
+func _thing_models(ids: Array) -> Array:
+	var out: Array = []
+	for id in ids:
+		var def: Dictionary = Mods.defs.get(str(id), {})
+		var p := ""
+		var m := str(def.get("model", ""))
+		if m.get_extension().to_lower() in ["glb", "gltf"]:
+			p = str(def.get("mod_dir", "")).path_join(m)
+		elif def.has("figure"):              # a vehicle wears a figure (core/figure.gd, build)
+			var fid := str(def["figure"])
+			var fig: Dictionary = Mods.data("figures").get(fid, {})
+			if fig.has("model"):
+				p = Mods.dir_of(fid.get_slice(":", 0)).path_join(str(fig["model"]))
+		if p != "" and not out.has(p):
+			out.append(p)
+	return out
+
+
+## Is square k's building waiting for its models (about to begin its ground with one still out)?
+func _models_waiting(k: Vector2i) -> bool:
+	var cell: Dictionary = cell_at(k)
+	if not cell.has("building"):
+		return false
+	var b: Dictionary = cell["building"]
+	if int(b["stage"]) != BUILD_PIECES.find("ground"):
+		return false
+	if not BlockScene.ready(cell["block"]):
+		return _model_wait_noted(b)
+	for p: String in b.get("models", []):
+		if not Mods.model_ready(p):
+			return _model_wait_noted(b)
+	return false
+
+
+## Counts a frame a square waited for its models (stats "model_waits": frames; "model_waited": squares).
+func _model_wait_noted(w: Dictionary) -> bool:
+	stats["model_waits"] = int(stats.get("model_waits", 0)) + 1
+	if not w.get("model_waited", false):
+		w["model_waited"] = true
+		stats["model_waited"] = int(stats.get("model_waited", 0)) + 1
+	return true
+
+
+## Are a waking square's things waiting for their models? (Asked for when they were listed.)
+func _wake_models(w: Dictionary) -> bool:
+	for p: String in w.get("models", []):
+		if not Mods.model_ready(p):
+			return _model_wait_noted(w)
+	return false
 
 
 ## A finished job's answer kept for its square (if the square is still being built and has

@@ -21,6 +21,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--skip-mod="):
 			skipped.append(arg.get_slice("=", 1))
+	_model_switches()
 	reload()
 	multiplayer.peer_connected.connect(_on_peer_connected)
 
@@ -216,20 +217,171 @@ var _models: Dictionary = {}
 ## Returns null if the file is missing or cannot be read. The file is read once;
 ## later calls copy the first result. Pass the copy to Look.convert() so it takes
 ## part in the game's look.
+## If model_request() sent the file to another thread and it is not back yet, this waits for
+## it (counted in model_stats "waited").
 func model(path: String) -> Node3D:
+	if _model_jobs.has(path):
+		model_stats["waited"] += 1
+		_model_take(path)
 	if not _models.has(path):
-		var made: Node3D = null
-		if FileAccess.file_exists(path):
-			var doc := GLTFDocument.new()
-			var state := GLTFState.new()
-			if doc.append_from_file(path, state) == OK:
-				made = doc.generate_scene(state) as Node3D
-		_models[path] = made
+		var began := Time.get_ticks_usec()
+		_models[path] = _model_read(path)
+		model_stats["main"] += 1
+		model_stats["main_ms"] += (Time.get_ticks_usec() - began) / 1000.0
+		model_main_paths.append(path)
 	var template: Node3D = _models[path]
 	return template.duplicate() as Node3D if template else null
 
 
+# --- the first read of a model, on another thread (item 38; the city asks for a square's
+# models when it begins the square, and builds the parts that draw them once they are back) ---
+
+var _model_jobs: Dictionary = {}     # path -> {"task": WorkerThreadPool id (-1 until started), "job": {"path", "fault", and once done "out", "ms"}}
+## How the models were read: "thread" on another thread; "main" by model() on the main thread
+## (never asked for, or --models=main); "fallback" sent to a thread that gave nothing back for a
+## file that is there, and read again on the main thread; "waited" model() wanting one still out.
+var model_stats := {"asked": 0, "thread": 0, "thread_ms": 0.0, "main": 0, "main_ms": 0.0, "fallback": 0, "fallback_ms": 0.0, "waited": 0, "missing": 0}
+var model_main_paths: Array = []     # each file model() read on the main thread, in order (tools/models.gd names them)
+var models_on_main := false          # --models=main, or headless without --models=thread: model_request() does nothing, every model is read on the main thread (as before item 38)
+var models_fault := false            # --models-fault: the other thread gives nothing back (a made fault: every one falls back to the main thread)
+
+
+func _model_switches() -> void:
+	var args := OS.get_cmdline_user_args()
+	# Headless, Godot draws with a stand-in renderer whose list of materials is not safe to write
+	# from two threads: a model read on the other thread while the main thread made a material
+	# printed RID errors there (the two-copy test's guest, item 38). The renderers that draw a
+	# window keep thread-safe lists (Godot's threaded resource loading relies on it), so there
+	# the reads go to the other thread; headless only with --models=thread (tools/models.gd).
+	var headless := DisplayServer.get_name() == "headless"
+	models_on_main = "--models=main" in args or (headless and not "--models=thread" in args)
+	models_fault = "--models-fault" in args
+
+
+## Starts reading a model file on another thread, unless it is read already, on its way, or
+## not there (model() then gives null, as it always did).
+func model_request(path: String) -> void:
+	if path == "" or _models.has(path) or _model_jobs.has(path) or models_on_main:
+		return
+	if not FileAccess.file_exists(path):
+		_models[path] = null
+		model_stats["missing"] += 1
+		return
+	model_stats["asked"] += 1
+	_model_jobs[path] = {"task": -1, "job": {"path": path, "fault": models_fault}}
+	_model_order.append(path)
+	_model_pump()
+
+
+# One job on the other thread at a time, in the order asked: reading a model makes materials
+# and textures, and two threads making them at once broke the headless renderer's list of
+# materials (RID errors, in tools/models.gd's first version, with 71 files read at once). A
+# file takes 0.5 to 2 ms there, so one at a time keeps up with any square.
+var _model_order: Array = []         # paths whose jobs have not started, in the order asked
+var _model_running := ""             # the path whose job is on the other thread now ("" if none)
+
+
+## Once a frame (core/city.gd, _work), so the jobs go on with nobody waiting for one.
+func models_pump() -> void:
+	if not _model_jobs.is_empty():
+		_model_pump()
+
+
+## Starts the next job if none is running.
+func _model_pump() -> void:
+	if _model_running != "":
+		var t = _model_jobs.get(_model_running)
+		if t != null and not WorkerThreadPool.is_task_completed(int(t["task"])):
+			return
+		_model_running = ""
+	while not _model_order.is_empty():
+		var p: String = _model_order.pop_front()
+		if _model_jobs.has(p):
+			_model_jobs[p]["task"] = WorkerThreadPool.add_task(_model_job.bind(_model_jobs[p]["job"]), false, "model %s" % p.get_file())
+			_model_running = p
+			return
+
+
+## True when model() can give this model without reading the disk or waiting: read already,
+## never asked for, or back from the other thread (which this takes in).
+func model_ready(path: String) -> bool:
+	_model_pump()
+	var t = _model_jobs.get(path)
+	if t == null:
+		return true
+	if int(t["task"]) < 0 or not WorkerThreadPool.is_task_completed(int(t["task"])):
+		return false
+	_model_take(path)
+	return true
+
+
+## How many models are still out on the other thread.
+func models_in_flight() -> int:
+	return _model_jobs.size()
+
+
+## The work done on the other thread. Static, so it cannot touch the mod loader: it reads the
+## file named in its own dictionary and writes only into that dictionary.
+static func _model_job(job: Dictionary) -> void:
+	var began := Time.get_ticks_usec()
+	if not bool(job["fault"]):
+		var made := _model_read(str(job["path"]))
+		if made:
+			job["out"] = made
+	job["ms"] = (Time.get_ticks_usec() - began) / 1000.0
+
+
+## Takes a model back from the other thread (waiting for it if it is not done). A job that
+## gave nothing back for a file that is there is read again here, on the main thread.
+## One not started yet is read here, on the main thread, and counted as such.
+func _model_take(path: String) -> void:
+	var t: Dictionary = _model_jobs[path]
+	_model_jobs.erase(path)
+	if int(t["task"]) < 0:
+		_model_order.erase(path)
+		var at := Time.get_ticks_usec()
+		_models[path] = _model_read(path)
+		model_stats["main"] += 1
+		model_stats["main_ms"] += (Time.get_ticks_usec() - at) / 1000.0
+		model_main_paths.append(path)
+		return
+	WorkerThreadPool.wait_for_task_completion(int(t["task"]))
+	if _model_running == path:
+		_model_running = ""
+	_model_pump()
+	var job: Dictionary = t["job"]
+	if job.has("out"):
+		_models[path] = job["out"]
+		model_stats["thread"] += 1
+		model_stats["thread_ms"] += float(job.get("ms", 0.0))
+		return
+	var began := Time.get_ticks_usec()
+	_models[path] = _model_read(path)
+	model_stats["fallback"] += 1
+	model_stats["fallback_ms"] += (Time.get_ticks_usec() - began) / 1000.0
+	if _models[path] == null:
+		push_warning("Mods: model '%s' could not be read." % path)
+
+
+static func _model_read(path: String) -> Node3D:
+	if not FileAccess.file_exists(path):
+		return null
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(path, state) == OK:
+		return doc.generate_scene(state) as Node3D
+	return null
+
+
 func _exit_tree() -> void:
+	_model_order.clear()
+	for path in _model_jobs:             # (none left running as the program quits: see core/city.gd, _exit_tree)
+		if int(_model_jobs[path]["task"]) >= 0:
+			WorkerThreadPool.wait_for_task_completion(int(_model_jobs[path]["task"]))
+		var out = _model_jobs[path]["job"].get("out")
+		if out:
+			out.free()
+	_model_jobs.clear()
 	for path in _models:
 		if _models[path]:
 			_models[path].free()
