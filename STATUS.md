@@ -1,4 +1,4 @@
-Written 2026-12-06 10:46 by `tools/manage.py` from `origin/main` (3c875c5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:48 by `tools/manage.py` from `origin/main` (cdb8dd0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -9,7 +9,7 @@ Written 2026-12-06 10:46 by `tools/manage.py` from `origin/main` (3c875c5), the 
 - **PC**: item 13: the junction rule's map half (J7) (since 10:31)
 - **Mac 2**: item 12: teleport into a building with no interior, and its outside wall (since 10:46)
 - **Mac**: Vera (verifier: opus, medium) on 3. [vera] Check Iteration 140 (2026-12-06 10: 40): the two fists checks that failed on the PC counte (since 10:42)
-- **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
+- **Mac 3**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 10:40: running Bea (builder: opus, medium) on item 13 ([bea] **The junction rule's map half** (Ada's design, iteration 135, q) since 10:30, 10 of 90 min
 
 **Next for the Mac:** [vera] Check Iteration 140 (2026-12-06 10: 40): the two fists checks that failed · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Lights at a six-arm corner (the PC, 2026-12-06, Dot's note 09:30; queued b
@@ -36,7 +36,7 @@ Written 2026-12-06 10:46 by `tools/manage.py` from `origin/main` (3c875c5), the 
 - 10:25 · Iteration 138 (2026-12-06 10:30): the far view gets the ways · the Mac (builder) · Vera: PASS
 - 10:23 · Iteration 137 (2026-12-06 10:21): tightening the map: a finder for the three faults walaby · the Mac (builder) · Vera: PASS
 - 10:21 · Windows 41 (2026-12-06 10:21): the study of two games: not made from here; the sheet it is · the PC (builder, nothing to test)
-- 10:19 · Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the west bridges · the Mac (builder)
+- 10:19 · Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the west bridges · the Mac (builder) · Vera: checked (no verdict line)
 - 10:13 · Windows 40 (2026-12-06 10:13): a second slot on the PC · the PC (builder)
 - 10:06 · Windows 39 (2026-12-06 10:05): the bridges' heights by the bridge rule, and decks no longe · the PC (architect)
 - 09:43 · Iteration 135 (2026-12-06 09:42): tightening the scale: the design (loading ahead of speed · the Mac (architect)
@@ -133,16 +133,16 @@ Written 2026-12-06 10:46 by `tools/manage.py` from `origin/main` (3c875c5), the 
 - Bea (opus, pc): $57.43
 - Dot (sonnet, mac): $0.56
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $4.80
-- In all: $99.97, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $6.63
+- In all: $101.80, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 18.0% used (last reading 2026-12-06 10:44); today's share 11.4% (7.0 days to the reset, 10% kept back), spent 7.1% ($99.97); rate 0.064% a dollar, measured from 15 readings.
+- Weekly, all models: about 18.0% used (last reading 2026-12-06 10:47); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 7.0% ($101.80); rate 0.063% a dollar, measured from 16 readings.
 - Weekly, Fable: about 4.4% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 4.4% ($17.73); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:44", "rate": 0.0639, "share": 11.36, "source": "measured from 15 readings", "spent": 7.06, "usd_today": 99.97, "week": 18.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:47", "rate": 0.0627, "share": 11.35, "source": "measured from 16 readings", "spent": 6.98, "usd_today": 101.8, "week": 18.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
