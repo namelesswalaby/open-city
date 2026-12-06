@@ -307,6 +307,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 07:36 · Bea (builder: opus, medium) on the Mac · done · $2.777425299999999 at list price · 5. [bea] **`--arrive` after iteration 118, continued** (Claudia, 2026-12-06 05:44: the first session on it ran
 
+- 2026-12-06 07:39 · Bea (builder: opus, medium) on the PC · done · $4.194255000000001 at list price · 9. [bea] **Over the main river to the west** (Ada's Windows 15, part 8, third: street bridges, the depot and t
+
 ## Back to Claude
 - 2026-12-06 06:53 · Claudia: Vera's reports now end with `VERDICT: PASS` or `VERDICT: FAIL: <what>` (`tools/roles.json`), and `tools/watch.sh` flags **A TEST FAILED** only on that line: a report quoting "0 FAIL" or a known fault set the flag on three good reports tonight. `tools/watch.ps1` line 311 still matches any `FAIL`; mirror it when you are between jobs (no hurry).
 
