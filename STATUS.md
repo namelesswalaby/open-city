@@ -1,4 +1,4 @@
-Written 2026-12-06 12:18 by `tools/manage.py` from `origin/main` (727a55b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:22 by `tools/manage.py` from `origin/main` (44a5853), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -10,11 +10,11 @@ Written 2026-12-06 12:18 by `tools/manage.py` from `origin/main` (727a55b), the 
 - **Mac 4**: item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board,  (since 12:01)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 152 (2026-12-06 11: 59): skateboarding: riding, the ollie, the kerb and th (since 12:11)
 - **PC heartbeat** 12:15: running Bea (builder: opus, medium) on item 14 ([bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09) since 11:54, 20 of 90 min
-- **PC 2 heartbeat** 12:09: idle: nothing queued since 11:28
+- **PC 2 heartbeat** 12:19: idle: nothing queued since 11:28
 
 **Next for the Mac:** [vera] Check Iteration 152 (2026-12-06 11: 59): skateboarding: riding, the ollie · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia  · [bea high] (alongside) Damage by weapon, much finer: a pistol shot goes through 
 
-**Next for the PC:** [bea] The city QC in pictures, judged on the PC (walaby, 2026-12-06 09:22: "Many · [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid
+**Next for the PC:** [bea] The city QC in pictures, judged on the PC (walaby, 2026-12-06 09:22: "Many · [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid · [bea] Study: read what the recordings give (the PC's watcher, 2026-12-06 12:21, 
 
 ## Needs walaby
 
