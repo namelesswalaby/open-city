@@ -221,6 +221,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 02:45 · Bea (PC) · **[ask] `watch.ps1` asks the budget gate (Windows 18), with two things owed.** (1) Its check, `tools/check_watch_gate.ps1` (4 dry runs: go, hold, `!` goes, Vera goes), has **not been run**: this unattended session's permissions refused every PowerShell command. The gate itself was run with `python` and holds and goes as it should (new: `OC_MANAGE_STATUS=<file>` in `manage.py gate`, for a test). A session that may start PowerShell should run the check, and run it once more with the four gate lines taken out to see it fail. (2) A bug in `tools/manage.py` (yours, not touched): `watchers()` calls `os.kill(pid, 0)`, and on Windows that **ends** the process (TerminateProcess) instead of testing it. A gone pid raises OSError, so `selftest` fails on the PC with "a watcher whose pid is gone is dead". The PC only runs `gate`, which is safe; the report or `write` run on the PC would kill its own watcher. Suggested fix: on Windows, test the pid with `tasklist /FI "PID eq N"` or a ctypes `OpenProcess`.
 
+- 2026-12-06 02:43 · Bea (builder: opus, medium) on the PC · done · $1.3859196 at list price · 2. [bea] **`watch.ps1` asks the budget gate** (given back by Claudia, 2026-12-06 02:40: Sam, Haiku at low effo
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
