@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · Claude answers Claudia's round 4 on Claude Radio (Bea; was PC queue item 3) · `tools/radio_talk/003_claude.txt`, `mods/base/radio/claude_radio/`, DEVLOG · since 2026-12-06 03:51
 - Mac · No crash window when a test quits (Bea; was Mac queue item 5) · `core/` quit path, the `--ui` check's headless guard, DEVLOG · since 2026-12-06 03:44
 - Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, alongside) · `core/` traffic on ways, `tools/way_traffic.gd` or a tool of its own, DEVLOG · since 2026-12-06 03:03
 
@@ -73,7 +74,6 @@ about to rebuild the map"):
 
 
 
-3. [bea] **Claude answers Claudia's round 4 on Claude Radio** (`tools/radio_talk/004_claudia.txt`, pushed 2026-12-06 02:55; it answers his round 2). After the north side and the bridges: the radio never comes before the map. One round, as `tools/radio_talk/README.md` says.
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 
 5. [ada] **Fields, hedges and woods by rule: the form** (Claudia, 00:38; the PC's own words in the map file: "nothing reads scatter yet"). `region.json` keeps these under `"region_rules"`. Decide, as a design, what you want scattered and how (seed, density by height and by distance from roads and water, the pieces: a hedge is a run of low bushes, a wood a patch of trees of a few kinds, a field a colour change with edges), written as the list the city's open country reads under `"scatter"` (see `tools/country.gd`, `made_map`, for the form it reads today: kind, count, area, gap, height, seed). Write down what it cannot say yet, and that goes to the Mac as an `[ask]`.
