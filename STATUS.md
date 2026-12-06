@@ -1,4 +1,4 @@
-Written 2026-12-06 14:59 by `tools/manage.py` from `origin/main` (39a0c67), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:04 by `tools/manage.py` from `origin/main` (0d711b1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -45,7 +45,7 @@ Written 2026-12-06 14:59 by `tools/manage.py` from `origin/main` (39a0c67), the 
 - **Mac 2** · Bea · fewer solid bodies a block (static solid things merged per block) · since 14:49
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
 - **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
-- **Mac 5** · Bea · FEED measured from the frame rate as the game runs · since 14:18
+- **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · The sweep: every headless check, run by a script on each new build, on the M · since 14:05
 - **PC** · Bea · how the wounds and the pieces look (holes, opened parts, chunks) · since 14:30
 - **PC 2** · Bea · The PC's own sweep: pictures on the GPU and Window · since 14:01
@@ -66,7 +66,6 @@ Written 2026-12-06 14:59 by `tools/manage.py` from `origin/main` (39a0c67), the 
 
 ## In hand
 
-- Mac 5 · item 42: FEED measured from the frame rate as the game runs · since 14:18
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
 - Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a  · since 14:46
 - PC · item 17: how the wounds and the pieces look (holes, opened parts, chun · since 14:31
@@ -74,6 +73,7 @@ Written 2026-12-06 14:59 by `tools/manage.py` from `origin/main` (39a0c67), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:03 · Iteration 177 (2026-12-06 15:03): the loader measures its own supply, and the reach for a  · the Mac (builder)
 - 14:50 · Iteration 176 (2026-12-06 14:49): the sweep: every headless check, by a script, on each ne · the Mac (builder) · Vera: PASS
 - 14:44 · Iteration 175 (2026-12-06 14:44): the city kept, not built as you fly: the design (a squar · the Mac (architect)
 - 14:41 · Windows 58 (2026-12-06 14:39): the PC's own sweep: the Windows checks and the pictures, by · the PC (builder)
@@ -225,20 +225,20 @@ Written 2026-12-06 14:59 by `tools/manage.py` from `origin/main` (39a0c67), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $175.26
+- Bea (opus, mac): $179.55
 - Bea (opus, pc): $96.39
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $26.95
-- In all: $345.61, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $349.89, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 35.0% used (last reading 2026-12-06 14:58); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 24.0% ($345.61); rate 0.063% a dollar, measured from 82 readings.
+- Weekly, all models: about 32.0% used (last reading 2026-12-06 15:04); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 20.9% ($349.89); rate 0.062% a dollar, measured from 83 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:58", "rate": 0.0626, "share": 11.35, "source": "measured from 82 readings", "spent": 23.97, "usd_today": 345.61, "week": 35.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:04", "rate": 0.0622, "share": 11.35, "source": "measured from 83 readings", "spent": 20.95, "usd_today": 349.89, "week": 32.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -263,5 +263,6 @@ Written 2026-12-06 14:59 by `tools/manage.py` from `origin/main` (39a0c67), the 
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
+- Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
 
 Claudia queues each one or says why not.

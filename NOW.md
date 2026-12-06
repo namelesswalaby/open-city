@@ -58,6 +58,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 
 
+0. [vera] **Check Iteration 177 (2026-12-06 15: 03): the loader measures its own supply, and the reach for a speed ...** (pushed 15:03, 0d711b1; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 0d711b1`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 0. [vera] **Check Iteration 171 (2026-12-06 14: 16): a pad that feels like a pad: sticks and triggers by how far, the ...** (pushed 14:16, b218249; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 
