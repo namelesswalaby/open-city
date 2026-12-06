@@ -50,6 +50,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30
 - PC 2 · item 29: the heartbeat says whether a game window is open, and whose; the tracker reads it · `tools/watch.ps1`, `tools/manage.py` (small), `DEVLOG.md` · since 2026-12-06 15:33
 - Mac 2 · item 48: the city's story, step 2: districts read · new `core/districts.gd`, `core/city.gd` (small), `core/mod_loader.gd`, `mods/base/districts/`, `CONTRIBUTING.md`, a `tools/` check · since 2026-12-06 15:36
+- Mac 4 · item 47: the kept city, step 2: the stamp and the index (`_bake_inputs`, K3, F7 on, K5; `--bake` on by default) · the bake in `core/`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 15:41
 
 ## Queue for the Mac (Claudia), in order
 
@@ -119,7 +120,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-47. [bea] (slot 4) **The kept city, step 2: the stamp and the index** (Iteration 175, section 4 and section 10 step 2; queued by Claudia 14:46). After item 46. `_bake_inputs`, K3, F7 on, kept as built (K5); from here `--bake` is on by default.
 
 
 
