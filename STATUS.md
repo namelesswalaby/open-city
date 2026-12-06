@@ -1,4 +1,4 @@
-Written 2026-12-06 17:38 by `tools/manage.py` from `origin/main` (ad2f898), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:40 by `tools/manage.py` from `origin/main` (20e277a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,24 +49,24 @@ Written 2026-12-06 17:38 by `tools/manage.py` from `origin/main` (ad2f898), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 198 (2026-12-06 17: 31): the kept city, step 4, first part: a square's he · since 17:33
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · the kept city, step 4 (heights, the ground's look, rows, buildings kept) · since 17:15
 - **Mac 5** · Bea · the sweep's shove failure (a parked car shoved in one trial) · since 17:17
 - **Mac 6** · Bea · --ahead's A7, the buildings piece of a square paced over frames · since 17:35
 - **PC** · Vera · Check Windows 72 (2026-12-06 17: 34): why the window draws 30 · since 17:35
-- **PC 2** · Bea · (Step 1 done in Windows 70: the falls over the dam · since 16:54
+- **PC 2** · Bea · the mill village, step 4 (the Wend's banks meeting the falls set) · since 16:54
 
-**Next for the Mac:** [vera] Check Iteration 198 (2026-12-06 17: 31): the kept city, step 4, first par · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
+**Next for the Mac:** [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
 
-**Next for the PC:** [vera] Check Windows 72 (2026-12-06 17: 34): why the window draws 30 frames a se · [vera] Check Windows 71 (2026-12-06 17: 07): the mill village, step 2: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [vera] Check Windows 73 (2026-12-06 17: 35): the mill village, step 3: the falls · [vera] Check Windows 72 (2026-12-06 17: 34): why the window draws 30 frames a se · [vera] Check Windows 71 (2026-12-06 17: 07): the mill village, step 2: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check,
 
 **The sweep:** at Iteration 189 (a61179f), 68 of 70 passing, 26 min; also red: `ahead`, `twocopy`; flaky (failed once, passed again): `arrive`, `blood`; now sweeping 35a30f5.
 
 ## Needs walaby
 
-- Nothing.
+- A verifier's report: 2026-12-06 17:40 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** VERDICT: FAIL: the full `--bake --map=base:region` crashes in K5 in 3 runs out of 3, so it never prints `BAKE: PASS (
 
 ## Needs Claudia
 
@@ -82,12 +82,13 @@ Written 2026-12-06 17:38 by `tools/manage.py` from `origin/main` (ad2f898), the 
 - Mac 4 · item 58: the kept city, step 4 (heights, the ground's look, rows, buil · since 17:15
 - Mac 5 · item 59: the sweep's shove failure (a parked car shoved in one trial) · since 17:17
 - Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over fram · since 17:35
+- PC 2 · item 35: the mill village, step 4 (the Wend's banks meeting the falls  · since 17:40
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 17:37 · Windows 73 (2026-12-06 17:35): the mill village, step 3: the falls set stands on the Wend, · the PC (builder)
 - 17:34 · Windows 72 (2026-12-06 17:34): why the window draws 30 frames a second in the air: the scr · the PC (builder)
-- 17:31 · Iteration 198 (2026-12-06 17:31): the kept city, step 4, first part: a square's heights an · the Mac (builder)
+- 17:31 · Iteration 198 (2026-12-06 17:31): the kept city, step 4, first part: a square's heights an · the Mac (builder) · **Vera: FAIL**
 - 17:16 · Iteration 197 (2026-12-06 17:15): no grass through a deck's end · the Mac (builder) · Vera: PASS
 - 17:14 · Iteration 196 (2026-12-06 17:13): the manager measures its own process, and lints the queu · the Mac (builder, the sweep covers it)
 - 17:13 · Iteration 195 (2026-12-06 17:13): what gore, wrecks and a full street of traffic add to th · the Mac (builder, the sweep covers it)
@@ -273,25 +274,25 @@ Written 2026-12-06 17:38 by `tools/manage.py` from `origin/main` (ad2f898), the 
 - Bea (opus, pc): $158.60
 - Dot (sonnet, mac): $1.66
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $46.09
-- In all: $524.50, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $47.11
+- In all: $525.52, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 43.5% used (last reading 2026-12-06 17:32); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 32.2% ($524.50); rate 0.059% a dollar, measured from 127 readings.
+- Weekly, all models: about 43.0% used (last reading 2026-12-06 17:40); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 31.7% ($525.52); rate 0.059% a dollar, measured from 128 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:32", "rate": 0.0587, "share": 11.32, "source": "measured from 127 readings", "spent": 32.18, "usd_today": 524.5, "week": 43.45}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:40", "rate": 0.0587, "share": 11.32, "source": "measured from 128 readings", "spent": 31.73, "usd_today": 525.52, "week": 43.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:37)
+## Process (today since 00:00, measured to the newest commit, 17:38)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 472 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 423 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 438 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 450 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 450 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 226 min watched (longest 1 min, from 13:52)
+- **Mac**: 48 min idle with an item it may take in the queue, of 473 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 424 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 439 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 451 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 451 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 227 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 160 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
