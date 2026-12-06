@@ -29,6 +29,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+2. [vera] **Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the number pad** (pushed 11:23, 95b9a92; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 3. [vera] (alongside) **Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting** (pushed 11:10, ab61689; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 
