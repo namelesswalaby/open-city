@@ -28,6 +28,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+3. [vera] **Check Iteration 142 (2026-12-06 10: 52): ways drawn in their look's colours** (pushed 10:53, 5d20462; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 4. [vera] **Check Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options** (queued by Claudia; the manager's line was lost when the shared origin/main ref moved mid-run, mended in `tools/manage.py`): the load check alone first, then the mixer's own check with its failing case, `--ui`, and `--autotest`.
 
 8. [bea] (slot 5) **The reach, the lead, the budget, and no waking from the air** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): Part 1, 2 to 5; A2 to A5, A7, A8. `core/city.gd`. After `--ahead` (its verdicts are this item's checks). Read `docs/lessons/streaming.md` first (what that era did, where it fell short, what we do instead), and say in the DEVLOG which of its rows this item takes.
