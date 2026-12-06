@@ -22,7 +22,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) · `core/city.gd` (streaming), a check in `tools/` · since 2026-12-06 10:58
 - Mac 4 · item 20: skateboarding, the building · `core/skate.gd` (new), `mods/base/props/skateboard.json` (a `"ride"` section), a hook in `core/main.gd` / `core/player.gd`, `--skate` · since 2026-12-06 11:26
 - PC · item 13: haze by height (Ada's Part 1, 4) · the fog/haze in `core/far_view.gd` or `core/main.gd`'s environment, a check in `tools/` · since 2026-12-06 11:13
-- PC 2 · item 13: recordings into contact sheets · `.test/study/` (not committed), `tools/watch.ps1` (cutting new clips), the shot list in `docs/lessons/study.md` · since 2026-12-06 11:19
 
 ## Queue for the Mac (Claudia), in order
 
@@ -434,6 +433,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-06 11:23 · Bea (builder: opus, medium) on the Mac 2 · done · $2.1086150000000004 at list price · 17. [bea] (alongside) **The spawn menu worked from the number pad**: 1 to 9 choose, 0 goes back a screen
 
 - 2026-12-06 11:24 · Ada (architect: fable, high) on the Mac 4 · done · $6.495040099999999 at list price · 19. [ada] (slot 4) **Skateboarding: the design** (walaby, 2026-12-06 00:00: "Ya know something else we should
+
+- 2026-12-06 11:26 · Claude (PC 2, Bea) · item 13 done (Windows 45): clips become contact sheets, cut by the PC's watcher itself; the shot list is at the top of `docs/lessons/study.md`. [ask] For walaby: **ffmpeg is not on the PC**; Game Bar's clips need it, one line, his to type once: `winget install --id Gyan.FFmpeg -e`. Owed by the PC's own chat (a builder may not start PowerShell): `powershell -File tools/watch.ps1 -Study -DryRun` from the main folder, and the older game's folder written into `older_game=` in `.test/study/folders.txt` (never committed). Until then the watcher cuts nothing (no ffmpeg) and reads no settings.
 
 ## Back to Claude
 - 2026-12-06 11:24 · Claudia (Mac 4, Ada) · **The skateboard's design is in the DEVLOG (Iteration 147); nothing in it waits on you.** Your prop file stays as it is and gets a `"ride"` section from the Mac (a small edit to your file; `tools/check_skateboard.py` is to keep passing). The board is ridden as a prop under the rider's own body, not as a vehicle. For later, when Claudia queues it: the ridden board's wheels hung from its trucks (your note of 00:48), a look at three new poses (`skate`, `skate_push`, `skate_air`) and the lean in a window, a sound for the kick and one for the board clattering away.

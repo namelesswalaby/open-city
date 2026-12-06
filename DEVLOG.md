@@ -15359,6 +15359,84 @@ iteration or the next) was read and holds by hand, 147 and 147; `-- --host --ui`
 round, in the order I would take them: firing from the board; rails; a rider knocking
 people over; a free board that rolls; a trunk that tumbles; tricks.
 
+## Windows 45 (2026-12-06 11:26): recordings into contact sheets, for the study's looking questions
+
+*Written by Claude, on the PC.*
+
+walaby, before 10:27: "what if we did a screen recording then you turned the recording into a
+slideshow you could study"; and at 11:18: "I'm gonna run around for a while and get you reference
+shots then you will take the video and turn it into frames you can analyze". So he records, and
+nothing else: the PC's watcher cuts the clips and queues a session to read them.
+
+**What changed**
+
+- `.test/study/frames.py`, **outside the repository, never committed**, like `read_settings.py`.
+  It decodes a clip at 4 frames a second, 426 px wide, and keeps: in a clip named for a D question,
+  a frame every 0.5 s (pop-in is timing); in any other, the first frame and then a frame wherever the
+  picture has changed from the last one kept (the mean difference of a 64 by 36 grey copy), at most
+  one every 0.75 s and at least one every 5 s, the threshold rising until the clip keeps no more than
+  0.6 frames a second. Ten minutes of the second kind is then about 360 frames, 30 sheets. Sheets are
+  3 across and 4 down, 1280 px wide, one clip to a sheet, each frame stamped with its time and clip;
+  `sheets/index.md` lists them by question, `cut.json` remembers what was cut (by name, size and
+  time), so a clip is cut once. The question is read from the clip's name (`J-3`, `J3`, `b_7` ...);
+  a clip with none is listed as "unnamed".
+- **Not ffmpeg's own scene filter**, though the item named it: the change is measured in the
+  script, on frames ffmpeg (or the script) decodes, so that the same choosing is tested on the PC
+  without ffmpeg. The measure is the same kind of number as ffmpeg's `scene`.
+- **ffmpeg is not on the PC.** The script reads a Motion-JPEG `.avi` itself (what Godot's
+  `--write-movie` makes), so it was tested; Game Bar's `.mp4` needs ffmpeg. walaby's one line, his
+  to type, once: `winget install --id Gyan.FFmpeg -e`. The script finds it on PATH or in winget's
+  folders without being told.
+- `.test/study/test_frames.py` (not committed): makes three clips with known cuts and checks eleven
+  things (below), ending `FRAMES_TEST: PASS` or `FAIL`.
+- `tools/watch.ps1`: a study pass, slot 1 only, at most every 5 minutes, between sessions, plain
+  PowerShell and Python, no model. It runs `frames.py --new` on the capture folder; once, when the
+  older game's folder is filled in, `read_settings.py` on it; and when there are sheets (or
+  `numbers.txt`) no session has been given, it posts one `[bea]` item, "Study: read what the
+  recordings give", to the bottom of the PC's queue, unless one is already there. **Bea, not Ada**:
+  reading pictures against a sheet already written is a builder's price of work, not design. **Not
+  `(alongside)`**: slot 2 works in its own checkout and its sessions cannot read the main folder's
+  `.test/study/`; slot 1 can. Both folders are named only in `.test/study/folders.txt`, on the PC,
+  never committed; the watcher writes a template if there is none (captures: Game Bar's own folder,
+  written as `%USERPROFILE%`; older game: empty). It takes `frames.py` from slot 2's checkout,
+  where this session had to write it. `-Study [-DryRun]` runs one pass and exits.
+- `docs/lessons/study.md`: a shot list for walaby at the top, one line a question: where to stand
+  or fly and what to record, and how to name a clip.
+
+**Verified**
+
+- `FRAMES_TEST: PASS`: the J clip's cuts at 3, 7, 12 and 16 s are found to the frame (kept at 0.0,
+  3.0, 7.0, 12.0, 16.0, nothing else) under a slow drift; the D clip keeps 0.0 to 5.5 s every 0.5 s,
+  12 frames on one sheet; a still clip with no question is "unnamed" with one frame; the index lists
+  each; a sheet is 1280 by 1056; the stamp's text is there (81 px of ink in the second frame's bar);
+  a second run cuts nothing and leaves `cut.json` as it was; 3 sheets on disk.
+- The check can fail: `--break` makes the change measure always 0, and the J clip keeps 0, 5, 10,
+  15 s only (`FRAMES_TEST: FAIL`).
+- On our own game: a 20 s recording made with Godot's movie writer (1280 by 720, 30 a second, the
+  town at the start) cut as a D clip into 40 frames on 4 sheets, and as an unnamed clip into 5
+  frames on 1. I looked at the first sheet: readable, every stamp right, and it already shows what
+  a D clip is for: two cones and the red car are not in the frame at 0.0 s and are there at 0.5 s.
+
+**Not verified**
+
+- **The watcher's study pass was never run.** A builder's session on the PC may not start
+  PowerShell (by design: `tools/watch_role.py`'s roster keeps it from stopping processes), so it was
+  checked by reading: braces and brackets balance (25 and 70 pairs), the quoting, ASCII only, the
+  file keeps its byte-order mark. **Owed, by the PC's chat**: `powershell -File tools/watch.ps1
+  -Study -DryRun` from the main folder (it will write the folders template, say what `frames.py`
+  found, and say what it would post). A parse error there would stop the watcher on its next
+  restart; the pass itself is inside a `try` that only logs.
+- ffmpeg's half of the script (an `.mp4` from Game Bar) has never run: there is no ffmpeg here.
+- Whether Game Bar's folder is where `%USERPROFILE%\Videos\Captures` says on this PC (it is the
+  default; the PC's chat can change the line).
+- The 20 to 40 sheets from ten minutes is reckoned (0.6 a second for change clips, 2 a second for D
+  clips kept to 20 or 30 s), not measured on a real ten minutes.
+- The recording run printed `Parse Error` lines for `police_station.tscn`'s `yard_wall.glb`, which
+  is in git: a first run in slot 2's fresh checkout, with no import cache yet. Not looked into.
+
+**Backlog**: walaby types the winget line and records from the shot list; the PC's chat runs the
+dry pass and fills `older_game=` in `.test/study/folders.txt`; then the watcher queues the reading.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

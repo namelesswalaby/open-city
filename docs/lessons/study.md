@@ -2,6 +2,34 @@
 
 *Written 2026-12-06 by Ada on the PC (Windows 41), for the PC's study item. **Nothing here was read from either game.** The session that was given the job could open neither game's folder nor the web (the DEVLOG entry says why), so this is the sheet the study is made from: what to read, what to look at, which of our numbers each answer is held against, and what it would change. A row's last column is empty until somebody has read the file or looked at the game. Techniques and measures only: no model, texture, map, name or picture of theirs goes into the repository.*
 
+## Shot list, for walaby (Windows 45)
+
+Record the game window only (Windows Game Bar, Win+Alt+R starts and stops), one short clip a question. Start the clip's name with its question (`J-1 old`, `B-4 new`: rename it in the capture folder), or say the question and which game aloud at its start. The PC's watcher cuts every new clip into contact sheets by itself, and queues a session to read them; nothing to run. A clip named for a D question is cut every half second, so keep those to 20 or 30 seconds; the others are cut where the picture changes, so length matters less. About ten minutes in all is plenty.
+
+- **J-1**: on a roof or with the camera raised over a plain crossing of two town streets; hold still on one corner for 5 s.
+- **J-2**: stand at that corner's kerb, the camera low and close, then walk round the corner along the kerb.
+- **J-3**: drive up to that crossing and stop at the line; hold 5 s, looking ahead.
+- **J-4**: back on the roof, look straight down at the middle of the crossing; hold 5 s.
+- **J-5**: walk along the middle strip of a wide road to where a side street crosses it, and look at its end from both sides.
+- **J-6**: from a bridge or a roof over a motorway, film a slip road leaving it, nose to where it joins; or drive along it slowly.
+- **J-7**: find a slanted or five-way junction; slow turn of the camera from its middle, then from above if you can.
+- **J-8**: in an ordinary car, creep into a kerb head on at walking pace, then at a slant.
+- **J-9**: stand at a crossing with lights and turn slowly round, so every post and its distance from the kerb is in view.
+- **B-1**: stand on a road bridge beside the rail, then park a car against it; look along the rail.
+- **B-2**: from the side of the bridge's end, pan along the rail from the deck to where it stops on the approach.
+- **B-3**: stand on the bank under the end of the deck and look up and along it.
+- **B-4**: from the bank, the whole bridge side on, still for 5 s; then the same from the water's edge if you can.
+- **B-5**: drive slowly from the foot of the approach over the crown and down; camera behind the car, low.
+- **B-6**: walk across the deck from rail to rail, looking down at the surface and the kerb.
+- **B-7**: drive into the rail at full speed at a slant; record from just before to a few seconds after.
+- **D-1**: a hill or a tall roof at clear noon; turn slowly through a full circle over the city (20 to 30 s).
+- **D-2**: the fastest aircraft, low and flat out along a long straight road, looking ahead (20 to 30 s).
+- **D-3**: the same aircraft climbing to its ceiling over the city, then looking out and down (20 to 30 s).
+- **D-4**: the same aircraft flat out in a straight line until something fails to keep up, or for 30 s.
+- **D-5**: drive at motorway speed down a road with lamps, trees and parked cars; camera ahead (20 to 30 s).
+- **D-6**: the D-1 roof at night; turn slowly through a full circle (20 to 30 s).
+- **D-7**: stand in the middle of the longest straight street in the city and look along it, then the other way (20 s).
+
 Our numbers are from Ada's design, Iteration 135 (parts 1 to 3, rules A, J and B), and are what each answer is held against.
 
 Rulers for anything judged by eye: a standing person is about 1.8 m, a car about 4.5 m long and 1.8 m wide, a lane about 3.5 m.

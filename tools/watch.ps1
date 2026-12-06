@@ -30,6 +30,7 @@
 #   powershell -File tools/watch.ps1 -Once            one look, then exit
 #   powershell -File tools/watch.ps1 -DryRun          say what it would do; start nothing, merge nothing
 #   powershell -File tools/watch.ps1 -DryRun -Fixture f.md   read NOW.md from a file (to try a case)
+#   powershell -File tools/watch.ps1 -Study [-DryRun]   one study pass (the recordings, Study-Pass below), then exit
 #   $env:OC_MACHINE='mac'               the other queue (default pc)
 #   [builder] [architect high] [bea] ...  a tag in the queue item names the ROLE, or a member of
 #                                       the team by name (and, after a space, the effort);
@@ -70,7 +71,7 @@
 # It never stops Godot by its program name: a session that times out is stopped by the
 # process id of the copy this script started (and what that started).
 
-param([switch]$Once, [switch]$DryRun, [string]$Fixture = "")
+param([switch]$Once, [switch]$DryRun, [string]$Fixture = "", [switch]$Study)
 
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -359,6 +360,72 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     return 1
 }
 
+# The study's recordings (Windows 45; walaby, 2026-12-06 11:18: "I'm gonna run around for a while and get
+# you reference shots then you will take the video and turn it into frames you can analyze"). Slot 1 only,
+# at most every OC_STUDY_EVERY seconds (300), and only with no session running: plain PowerShell and python,
+# no model. It runs .test/study/frames.py --new, which cuts every clip in the capture folder it has not cut
+# (frames.py remembers them in .test/study/cut.json) into contact sheets in .test/study/sheets/; and once,
+# .test/study/read_settings.py on the older game's folder (numbers.txt). Both folders are named only in
+# .test/study/folders.txt, on this machine, never committed; the watcher writes a template of it if there is
+# none. When there are sheets no session has been given, it posts one "[bea]" study item to the
+# PC's queue (for slot 1, which works in the main folder where the sheets are), unless one is already queued. Neither script nor any sheet is in the repository.
+$StudyEvery = if ($env:OC_STUDY_EVERY) { [int]$env:OC_STUDY_EVERY } else { 300 }
+$script:LastStudy = [datetime]::MinValue
+$script:StudySaid = ""
+function Study-Pass {
+    if ($Slot -ne 1 -or $Fixture -or ($DryRun -and -not $Study)) { return }
+    if (-not $Study -and ((Get-Date) - $script:LastStudy).TotalSeconds -lt $StudyEvery) { return }
+    $script:LastStudy = Get-Date
+    $sd = Join-Path $RootDir ".test/study"
+    New-Item -ItemType Directory -Force $sd | Out-Null
+    $fp = Join-Path $sd "frames.py"
+    $spare = Join-Path $RootDir ".test/wt_pc2/.test/study/frames.py"   # where slot 2's builder wrote it, when it could not write here
+    if ((Test-Path $spare) -and (-not (Test-Path $fp) -or (Get-Item $spare).LastWriteTime -gt (Get-Item $fp).LastWriteTime)) {
+        Copy-Item $spare $fp -Force; Say "WATCH: study: took frames.py from slot 2's checkout"
+    }
+    if (-not (Test-Path $fp)) { return }
+    $ft = Join-Path $sd "folders.txt"
+    if (-not (Test-Path $ft)) {
+        $tpl = @("# The study's folders, on this machine only: never committed, never written into NOW.md or the DEVLOG.",
+                 "# captures: where Windows Game Bar saves clips (Win+Alt+R). older_game: the older game's own folder, for read_settings.py.",
+                 "captures=%USERPROFILE%\Videos\Captures", "older_game=")
+        [System.IO.File]::WriteAllLines($ft, $tpl, (New-Object System.Text.UTF8Encoding($false)))
+        Say "WATCH: study: wrote a template .test/study/folders.txt (captures: Game Bar's own folder; older_game: empty)"
+    }
+    $out = @(python $fp --new 2>&1 | ForEach-Object { "$_" })
+    $last = ($out | Select-Object -Last 1)
+    if ($last -ne $script:StudySaid) { $script:StudySaid = $last; $out | ForEach-Object { Say "WATCH: study: $_" } }
+    $fresh = 0
+    if ($last -match '^FRAMES: ([0-9]+) new sheets') { $fresh = [int]$Matches[1] }
+    # read_settings.py, once: when older_game= is filled in and numbers.txt has not been written from it
+    $older = ""; foreach ($l in Get-Content $ft -Encoding UTF8) { if ($l -match '^\s*older_game\s*=\s*(.+?)\s*$') { $older = [Environment]::ExpandEnvironmentVariables($Matches[1].Trim('"')) } }
+    $rs = Join-Path $sd "read_settings.py"; $done = Join-Path $sd "numbers.done"
+    $numbers = $false
+    if ($older -and (Test-Path $older) -and (Test-Path $rs) -and -not (Test-Path $done)) {
+        $r = @(python $rs $older 2>&1 | ForEach-Object { "$_" })
+        Set-Content -Path $done -Value (Get-Date -Format "yyyy-MM-dd HH:mm")
+        Say "WATCH: study: read_settings.py ran once (numbers.txt): $(Short (($r | Select-Object -Last 1)) 120)"
+        $numbers = $true
+    }
+    $pend = Join-Path $sd "unread.txt"
+    $owed = 0; if (Test-Path $pend) { $owed = [int]((Get-Content $pend -Raw).Trim()) }
+    $owed += $fresh
+    $owedNumbers = $numbers -or ((Test-Path (Join-Path $sd "numbers.owed")))
+    if ($owed -le 0 -and -not $owedNumbers) { Remove-Item $pend -ErrorAction SilentlyContinue; return }
+    Set-Content -Path $pend -Value $owed
+    if ($numbers) { Set-Content -Path (Join-Path $sd "numbers.owed") -Value "1" }
+    $now = Get-Now
+    if ($null -eq $now -or ($now -join "`n").Contains("**Study: read what the recordings give**")) { return }   # one is waiting or in hand: it reads the index whole
+    $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
+    $what = @(); if ($owed -gt 0) { $what += "$owed new contact sheets (``.test/study/sheets/index.md`` lists every sheet by question)" }
+    if ($owedNumbers) { $what += "``.test/study/numbers.txt``, written by read_settings.py" }
+    # not "(alongside)": slot 1 works in the main folder, where the sheets are; slot 2's sessions cannot read it
+    $item = "14. [bea] **Study: read what the recordings give** (the PC's watcher, $stamp, Windows 45: $($what -join '; and ')): read each sheet against its question in ``docs/lessons/study.md`` (J-1 to J-9, B-1 to B-7, D-1 to D-7; numbers.txt: S1 to S5) and fill its 'Found' column: counts and measures where you can (rulers: a person 1.8 m, a car 4.5 m long, a lane 3.5 m; a D clip's frames are 0.5 s apart), and what you see in your own words, saying which game. Sheets nobody can match to a question are listed under 'unnamed'. Never write a clip's name, a file's name or a folder into the repository, and commit no frame or sheet. Open neither game's folder nor the capture folder: the sheets and numbers.txt are all you read."
+    Post-Note "## Queue for the PC (Claude), in order" $item "" "NOW: the PC's watcher queues a study session ($(if ($owed -gt 0) { "$owed sheets" } else { "numbers.txt" }))"
+    if ($DryRun) { return }
+    Remove-Item $pend, (Join-Path $sd "numbers.owed") -ErrorAction SilentlyContinue
+}
+
 function Get-Tries([string]$id) {
     if (-not (Test-Path $Tries)) { return 0 }
     $n = 0
@@ -384,6 +451,7 @@ function Step {
             Idle "WATCH: a new tools/watch.ps1 is on origin but this folder cannot fast-forward to it yet; carrying on with this one"
         }
     }
+    try { Study-Pass } catch { Say "WATCH: study: the pass failed: $_" }   # never stops the watcher
     $r = Look; $kind = $r[0]; $text = $r[1]
 
     $mail = @(Get-NewMail)
@@ -517,6 +585,7 @@ function Step {
     return $true
 }
 
+if ($Study) { Study-Pass; Write-Output "WATCH: study pass done"; exit 0 }
 if (-not $DryRun) {
     if (Test-Path "$Lock/pid") {
         $old = (Get-Content "$Lock/pid" -ErrorAction SilentlyContinue)
