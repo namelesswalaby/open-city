@@ -36,7 +36,8 @@ once() {
   cp "$st" "$st.before" 2>/dev/null
   mo=$(cd "$WT" && python3 tools/manage.py write 2>&1)
   if printf '%s\n' "$mo" | grep -q '^MANAGE: changed'; then
-    msg="STATUS: the manager's report"; printf '%s\n' "$mo" | grep -q 'queued a' && msg="NOW: the manager queues a check of what landed; STATUS"
+    msg="STATUS: the manager's report"; printf '%s\n' "$mo" | grep -q 'queued a \[vera\]' && msg="NOW: the manager queues a check of what landed; STATUS"
+    printf '%s\n' "$mo" | grep -q "queued a \[bea\] item for the sweep" && msg="NOW: the manager queues a check the sweep saw go red; STATUS"
     for try in 1 2 3; do
       if ( cd "$WT" && git add STATUS.md NOW.md docs/status.html && git commit -q -m "$msg" \
            && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1; then

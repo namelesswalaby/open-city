@@ -1,0 +1,511 @@
+#!/usr/bin/env python3
+"""The sweep: every headless check in tools/sweep.json, run by a script on each new build, on the Mac's spare
+cores (walaby, 2026-12-06: "lets make sure we're maximizing our local hardware thru the use of tools that dont
+require AI"). It is a script, not a model: it costs nothing.
+
+  tools/sweep.sh                       on a loop, in the main folder (caffeinate -i tools/sweep.sh; Ctrl-C stops it)
+  python3 tools/sweep.py loop          the same, without the starter
+  python3 tools/sweep.py once          sweep the newest build on origin/main if it has no result yet, then stop
+  python3 tools/sweep.py run [<commit>] [--only=a,b] [--break=name] [--out=DIR] [--no-rerun]
+                                       sweep one commit (default origin/main's newest build) now, whatever is saved
+  python3 tools/sweep.py show [<commit>]  one line a check from a saved result (default the newest)
+  python3 tools/sweep.py selftest      ends SWEEP: PASS or SWEEP: FAIL; OC_SWEEP_BREAK=1 shows it fails
+
+A build is a commit on origin/main whose subject starts "Iteration N" or "Windows N" (not NOW or STATUS). Each
+is checked out in .test/wt_sweep (one checkout, kept between sweeps, so Godot's import cache is kept), its
+checks run at nice 19, as many at once as the cores allow (the cores, less what the rest of the machine is
+using, less 2), on ports 24701 and up; nothing new starts while tools/godot_running.py sees a copy of the game
+with a window (walaby playing). A newer build that lands mid-sweep waits until this one is done; then the
+newest is taken and the ones between are skipped. The result is .test/sweep/<commit>.json: each check PASS,
+FAIL, TIMEOUT or OFF, its seconds and the last 30 lines of its log (whole logs in .test/sweep/logs/).
+
+A check that passed in the last sweep that ran it and fails now is run once more: failing again it is
+"regressed" (with the commit it last passed at), and tools/manage.py shows it under "Needs attention" and
+queues one [bea] item for it, once; passing, it is "flaky" and nothing is queued. `--break=<name>` runs that
+check with its 'break' args from sweep.json, to show the whole chain goes red.
+"""
+import datetime as dt, json, os, re, shutil, signal, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HEADING = re.compile(r"^(Iteration|Windows) \d+\b")
+PORT0 = 24701
+TAIL = 30
+BREAK_SELF = os.environ.get("OC_SWEEP_BREAK") == "1"
+
+
+def main_root():
+    try:
+        common = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=HERE, capture_output=True, text=True, timeout=30).stdout.strip()
+        if common:
+            return os.path.dirname(os.path.abspath(os.path.join(HERE, common)))
+    except Exception:
+        pass
+    return os.path.dirname(HERE)
+
+
+ROOT = main_root()
+OUT = os.path.join(ROOT, ".test", "sweep")
+WT = os.path.join(ROOT, ".test", "wt_sweep")
+
+
+def now():
+    return dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def log(msg):
+    os.makedirs(OUT, exist_ok=True)
+    line = "%s %s" % (now(), msg)
+    print(line, flush=True)
+    with open(os.path.join(OUT, "sweep.log"), "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def git(*args, cwd=None, timeout=120):
+    return subprocess.run(["git"] + list(args), cwd=cwd or ROOT, capture_output=True, text=True, timeout=timeout)
+
+
+def godot():
+    for p in (os.environ.get("GODOT"), shutil.which("godot"), "/Applications/Godot.app/Contents/MacOS/Godot"):
+        if p and os.path.exists(p):
+            return p
+    return "godot"
+
+
+# ---------------------------------------------------------------- the list
+
+def load_checks(path, only=None):
+    cfg = json.load(open(path, encoding="utf-8"))
+    d = cfg.get("defaults", {})
+    out = []
+    for c in cfg["checks"]:
+        x = dict(d)
+        x.update(c)
+        if only and x["name"] not in only:
+            continue
+        out.append(x)
+    return out
+
+
+def command(c, wt, port, gd, broken=False):
+    """(host argv, guest argv or None) for a check."""
+    if "cmd" in c:
+        return [a.replace("{godot}", gd).replace("{port}", str(port)) for a in c["cmd"]], None
+    extra = list(c.get("break", [])) if broken else []
+    host = [gd, "--headless", "--path", wt, "--", "--port=%d" % port] + c["args"] + extra
+    guest = [gd, "--headless", "--path", wt, "--", "--port=%d" % port, "--join=127.0.0.1"] + c["guest"] if c.get("guest") else None
+    return host, guest
+
+
+def judge(c, lines, code, timed_out):
+    """PASS, FAIL or TIMEOUT, and why."""
+    if timed_out:
+        return "TIMEOUT", "over its %d s" % c["secs"]
+    pat = re.compile(c["pass"])
+    n = sum(1 for l in lines if pat.search(l))
+    want = c.get("count", 1)
+    if c.get("fail"):
+        bad = [l for l in lines if re.search(c["fail"], l)]
+        if bad:
+            return "FAIL", "a line it must not print: " + bad[0][:160]
+    if c.get("exit0") and code != 0:
+        return "FAIL", "exit code %s" % code
+    if (n != want) if "count" in c else (n < want):
+        last = [l for l in lines if re.search(r"\b(FAIL|PASS)\b", l)]
+        return "FAIL", ("%d lines match %s, %d wanted" % (n, c["pass"], want)) + ("; " + last[-1][:160] if last else "")
+    return "PASS", ""
+
+
+# ---------------------------------------------------------------- the machine
+
+def window_open():
+    """A copy of Godot or the game with a window is running: walaby may be playing."""
+    try:
+        sys.path.insert(0, HERE)
+        import godot_running
+        return any(godot_running.kind(cmd) == "game" for _, cmd in godot_running.listing() if is_godot(cmd))
+    except Exception as e:
+        log("SWEEP: could not look for a window (%s); holding" % e)
+        return True
+
+
+def is_godot(cmd):
+    """The program itself is Godot or the game, not another program whose words name Godot (a Claude session's
+    prompt names it, and godot_running.py's listing takes it in: 2026-12-06, five of them listed as tests)."""
+    exe = re.split(r" -", cmd or "", 1)[0].rstrip()
+    return re.match(r"(?i)^(godot|opencity)", os.path.basename(exe)) is not None
+
+
+def capacity(cores, load, mine):
+    """How many cores the sweep may fill: the cores, less the rest of the machine's load, less 2; at least 1."""
+    others = max(0.0, load - mine)
+    return max(1, int(cores - others - 2))
+
+
+class Run:
+    def __init__(self, c, port, wt, gd, logdir, broken):
+        self.c, self.port, self.t0 = c, port, time.time()
+        self.path = os.path.join(logdir, c["name"] + ".log")
+        self.f = open(self.path, "w", encoding="utf-8", errors="replace")
+        host, guest = command(c, wt, port, gd, broken)
+        self.f.write("$ " + " ".join(host).replace(wt, ".test/wt_sweep").replace(gd, "godot") + "\n")   # no folder of this machine in a tail that may be posted
+        self.f.flush()
+        nice = ["nice", "-n", "19"]
+        self.p = subprocess.Popen(nice + host, cwd=wt, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True)
+        self.g = None
+        if guest:
+            time.sleep(3)
+            self.gpath = self.path[:-4] + ".guest.log"
+            self.gf = open(self.gpath, "w", encoding="utf-8", errors="replace")
+            self.g = subprocess.Popen(nice + guest, cwd=wt, stdout=self.gf, stderr=subprocess.STDOUT, start_new_session=True)
+
+    def stop(self, p):
+        # only the copies this sweep started, by their own process group
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except Exception:
+            pass
+
+    def poll(self):
+        """None while running, else the result."""
+        if self.p.poll() is not None:
+            over = False
+        else:
+            over = time.time() - self.t0 > self.c["secs"]
+            if not over:
+                return None
+            self.stop(self.p)
+            self.p.wait()
+        if self.g:
+            if self.g.poll() is None:
+                try:
+                    self.g.wait(timeout=20)
+                except subprocess.TimeoutExpired:
+                    self.stop(self.g)
+                    self.g.wait()
+            self.gf.close()
+        self.f.close()
+        lines = open(self.path, encoding="utf-8", errors="replace").read().splitlines()
+        verdict, why = judge(self.c, lines, self.p.returncode, over)
+        return {"verdict": verdict, "why": why, "seconds": round(time.time() - self.t0), "tail": lines[-TAIL:], "log": os.path.relpath(self.path, ROOT)}
+
+
+def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_open, load=None):
+    """Run each check, as many at once as the cores allow, longest first; returns {name: result}."""
+    os.makedirs(logdir, exist_ok=True)
+    gd = godot()
+    cores = cores or os.cpu_count() or 4
+    load = load or (lambda: os.getloadavg()[0])
+    todo = sorted(checks, key=lambda c: -c["secs"] * c.get("weight", 1))
+    running, done, free_ports = [], {}, list(range(PORT0, PORT0 + 400, 2))
+    held = False
+    while todo or running:
+        for r in list(running):
+            res = r.poll()
+            if res is not None:
+                running.remove(r)
+                free_ports.append(r.port)
+                done[r.c["name"]] = res
+                log("SWEEP: %-22s %s (%d s)%s" % (r.c["name"], res["verdict"], res["seconds"], " " + res["why"] if res["why"] else ""))
+        if todo:
+            if window():
+                if not held:
+                    log("SWEEP: a copy of the game with a window is running: starting nothing until it closes")
+                held = True
+            else:
+                held = False
+                mine = sum(r.c.get("weight", 1) for r in running)
+                room = capacity(cores, load(), mine) - mine
+                while todo and (room >= todo[0].get("weight", 1) or not running):
+                    c = todo.pop(0)
+                    running.append(Run(c, free_ports.pop(0), wt, gd, logdir, c["name"] in broken))
+                    room -= c.get("weight", 1)
+        time.sleep(sleep)
+    return done
+
+
+# ---------------------------------------------------------------- the results
+
+def results(out=None):
+    """Every saved sweep, oldest first."""
+    out = out or OUT
+    rs = []
+    if os.path.isdir(out):
+        for f in os.listdir(out):
+            if re.match(r"^[0-9a-f]{40}\.json$", f):
+                try:
+                    rs.append(json.load(open(os.path.join(out, f), encoding="utf-8")))
+                except Exception:
+                    pass
+    return sorted(rs, key=lambda r: r.get("finished", ""))
+
+
+def history_of(name, earlier):
+    """(the verdict the last sweep that ran it gave, the commit it last passed at) from earlier sweeps, oldest first."""
+    last, passed = None, None
+    for r in earlier:
+        if r.get("broken"):            # a sweep with a check broken on purpose says nothing about the build
+            continue
+        x = r.get("checks", {}).get(name)
+        if not x or x["verdict"] == "OFF":
+            continue
+        last = x["verdict"]
+        if x["verdict"] == "PASS":
+            passed = r["commit"]
+    return last, passed
+
+
+def needs_rerun(name, first, earlier):
+    last, _ = history_of(name, earlier)
+    return first["verdict"] in ("FAIL", "TIMEOUT") and last == "PASS"
+
+
+def settle(name, first, rerun, earlier):
+    """The check's entry after its rerun: regressed (failed twice, passed before), flaky (the rerun passed)."""
+    _, passed = history_of(name, earlier)
+    x = dict(first)
+    if rerun is None:
+        return x
+    x["rerun"] = {k: rerun[k] for k in ("verdict", "why", "seconds")}
+    if rerun["verdict"] == "PASS":
+        x.update(verdict="PASS", flaky=True, why="failed once (%s), passed when run again" % first["why"])
+    else:
+        x.update(regressed=True, last_pass=passed)
+    return x
+
+
+def summary(checks):
+    on = {k: v for k, v in checks.items() if v["verdict"] != "OFF"}
+    return {"passing": sum(1 for v in on.values() if v["verdict"] == "PASS"), "total": len(on),
+            "red": sorted(k for k, v in on.items() if v["verdict"] != "PASS"),
+            "regressed": sorted(k for k, v in on.items() if v.get("regressed")),
+            "flaky": sorted(k for k, v in on.items() if v.get("flaky"))}
+
+
+# ---------------------------------------------------------------- the builds
+
+def builds(ref="origin/main", n=200):
+    """[(hash, subject)] of builds on ref, newest first."""
+    out = git("log", "--format=%H\t%s", "-n", str(n), ref).stdout
+    return [tuple(l.split("\t", 1)) for l in out.splitlines() if "\t" in l and HEADING.match(l.split("\t", 1)[1])]
+
+
+def checkout(commit):
+    if not os.path.isdir(WT):
+        git("worktree", "prune")
+        r = git("worktree", "add", "-q", "--detach", WT, commit, timeout=600)
+        if r.returncode:
+            raise RuntimeError("could not make .test/wt_sweep: " + r.stderr.strip()[:200])
+    else:
+        r = git("checkout", "-q", "--detach", "--force", commit, cwd=WT, timeout=600)
+        if r.returncode:
+            raise RuntimeError("could not check out %s: %s" % (commit[:7], r.stderr.strip()[:200]))
+    # Godot's import first, so the checks do not each start one (and a scene block's models are there)
+    try:
+        subprocess.run(["nice", "-n", "19", godot(), "--headless", "--path", WT, "--import"], cwd=WT,
+                       capture_output=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        log("SWEEP: the import ran over 600 s; going on")
+
+
+def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=None):
+    out = out or OUT
+    os.makedirs(out, exist_ok=True)
+    t0 = time.time()
+    started = now()
+    json.dump({"commit": commit, "subject": subject, "started": started}, open(os.path.join(out, "running.json"), "w"))
+    log("SWEEP: %s %s: checking out" % (commit[:7], subject[:60]))
+    checkout(commit)
+    lst = os.path.join(WT, "tools", "sweep.json")
+    checks = load_checks(lst if os.path.exists(lst) else os.path.join(HERE, "sweep.json"), only)   # a build from before the sweep: today's list
+    for c in checks:
+        if "cmd" in c and not c.get("off") and c["cmd"][1:2] and c["cmd"][1].startswith("tools/") and not os.path.exists(os.path.join(WT, c["cmd"][1])):
+            c["off"] = "not in this build"
+    on = [c for c in checks if not c.get("off")]
+    log("SWEEP: %s: %d checks (%d left out), %d cores" % (commit[:7], len(on), len(checks) - len(on), cores or os.cpu_count()))
+    logdir = os.path.join(out, "logs", commit[:7])
+    first = run_all(on, WT, logdir, broken, cores)
+    earlier = [r for r in results(out) if r.get("commit") != commit]
+    again = [c for c in on if rerun and needs_rerun(c["name"], first[c["name"]], earlier)]
+    second = {}
+    if again:
+        log("SWEEP: %d passed last time and failed now; running them once more: %s" % (len(again), ", ".join(c["name"] for c in again)))
+        second = run_all(again, WT, os.path.join(logdir, "again"), broken, cores)
+    res = {c["name"]: settle(c["name"], first[c["name"]], second.get(c["name"]), earlier) for c in on}
+    for c in checks:
+        if c.get("off"):
+            res[c["name"]] = {"verdict": "OFF", "why": c["off"], "seconds": 0, "tail": []}
+        res[c["name"]]["lane"] = c.get("lane", "Mac")
+    r = {"commit": commit, "subject": subject, "started": started, "finished": now(), "seconds": round(time.time() - t0),
+         "cores": cores or os.cpu_count(), "broken": sorted(broken), "only": sorted(only) if only else None, "checks": res}
+    r.update(summary(res))
+    path = os.path.join(out, commit + ".json")
+    json.dump(r, open(path, "w", encoding="utf-8"), indent=1)
+    try:
+        os.remove(os.path.join(out, "running.json"))
+    except OSError:
+        pass
+    log("SWEEP: %s done in %d min: %d of %d passing%s%s" % (commit[:7], r["seconds"] // 60, r["passing"], r["total"],
+        "; red: " + ", ".join(r["red"]) if r["red"] else "", "; regressed: " + ", ".join(r["regressed"]) if r["regressed"] else ""))
+    return r
+
+
+def show(r):
+    print("SWEEP %s (%s) %s to %s, %d min: %d of %d passing" % (r["commit"][:7], r.get("subject", "")[:60], r["started"], r["finished"], r["seconds"] // 60, r["passing"], r["total"]))
+    for k, v in sorted(r["checks"].items()):
+        tag = " REGRESSED (last passed at %s)" % (v.get("last_pass") or "?")[:7] if v.get("regressed") else " flaky" if v.get("flaky") else ""
+        print("  %-22s %-7s %5d s%s %s" % (k, v["verdict"], v["seconds"], tag, v.get("why", "")[:120]))
+
+
+def once():
+    git("fetch", "-q", "origin")
+    b = builds()
+    if not b:
+        return None
+    h, s = b[0]
+    if os.path.exists(os.path.join(OUT, h + ".json")):
+        return None
+    return sweep(h, s)
+
+
+def loop():
+    run_copy = os.path.abspath(__file__)
+    lock = os.path.join(ROOT, ".test", "sweep.lock")
+    os.makedirs(os.path.dirname(lock), exist_ok=True)
+    try:
+        os.mkdir(lock)
+    except FileExistsError:
+        try:
+            pid = int(open(os.path.join(lock, "pid")).read())
+            os.kill(pid, 0)
+            print("SWEEP: already running (pid %d)" % pid)
+            return 1
+        except (OSError, ValueError):
+            pass
+    open(os.path.join(lock, "pid"), "w").write(str(os.getpid()))
+    log("SWEEP: started (pid %d): every new build on origin/main, looked at each minute" % os.getpid())
+    try:
+        while True:
+            try:
+                once()
+            except Exception as e:
+                log("SWEEP: the sweep failed: %s" % str(e)[:200])
+            time.sleep(60)
+            git("fetch", "-q", "origin")
+            new = git("show", "origin/main:tools/sweep.py").stdout
+            if new and new != open(run_copy, encoding="utf-8").read():
+                log("SWEEP: a new tools/sweep.py is on origin: restarting with it")
+                shutil.rmtree(lock, ignore_errors=True)
+                os.execvp("bash", ["bash", os.path.join(ROOT, ".test", "sweep_run", "sweep.sh")])
+    finally:
+        shutil.rmtree(lock, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- the selftest
+
+def selftest():
+    global OUT
+    bad = []
+    def check(name, ok):
+        if not ok:
+            bad.append(name)
+    OUT = tempfile.mkdtemp()           # its log lines go to a folder of its own, not the real sweep's log
+    checks = load_checks(os.path.join(HERE, "sweep.json"))
+    names = [c["name"] for c in checks]
+    check("names are one each", len(names) == len(set(names)))
+    check("every check says what passes and how long", all(c.get("pass") and c.get("secs") for c in checks))
+    check("no check carries a port of its own", not any("--port" in " ".join(c.get("args", [])) for c in checks))
+    check("no check needs a window: every Godot run is headless", all("--headless" in command(c, "/w", 1, "g")[0] for c in checks if "args" in c))
+    check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--folk", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
+    check("each left-out check says why", all(isinstance(c.get("off"), str) and c["off"] for c in checks if "off" in c))
+    h, g = command({"name": "b", "args": ["--host", "--blood"], "guest": ["--blood"]}, "/w", 24703, "god")
+    check("a guest joins its host's port", g == ["god", "--headless", "--path", "/w", "--", "--port=24703", "--join=127.0.0.1", "--blood"] and "--port=24703" in h)
+    h2, _ = command({"name": "k", "args": ["--host", "--kerbs"], "break": ["--kerbs-none"]}, "/w", 1, "g", broken=True)
+    check("--break adds the check's own break", h2[-1] == "--kerbs-none")
+    c = {"name": "x", "pass": "^X: PASS", "secs": 10}
+    check("a PASS line passes", judge(c, ["a", "X: PASS (3 verdicts)"], 0, False)[0] == "PASS")
+    check("no PASS line fails", judge(c, ["X: FAIL (2 of 3)"], 0, False)[0] == "FAIL")
+    check("a time-out is a TIMEOUT", judge(c, ["X: PASS"], -9, True)[0] == "TIMEOUT")
+    ld = {"name": "load", "pass": "^DUMP", "count": 3, "fail": "ERROR|Parse Error", "exit0": True, "secs": 10}
+    check("the load check: the count, no ERROR, exit 0", judge(ld, ["DUMP"] * 3, 0, False)[0] == "PASS"
+          and judge(ld, ["DUMP"] * 2, 0, False)[0] == "FAIL" and judge(ld, ["DUMP"] * 3 + ["ERROR: x"], 0, False)[0] == "FAIL"
+          and judge(ld, ["DUMP"] * 3, 134, False)[0] == "FAIL")
+    check("a Claude session that names Godot is not a copy of it", not is_godot("/x/claude.app/Contents/MacOS/claude -p run godot --path .")
+          and is_godot("/Applications/Godot.app/Contents/MacOS/Godot --path .") and is_godot("C:/g/godot.windows.opt.tools.64.exe --headless") and is_godot("OpenCity.exe"))
+    check("the cores: less the others' load, less 2, at least 1", capacity(10, 3.0, 0) == 5 and capacity(10, 9.0, 6) == 5 and capacity(10, 20, 0) == 1)
+    # regressions and flakes
+    P = lambda: {"verdict": "PASS", "why": "", "seconds": 1, "tail": []}
+    F = lambda: {"verdict": "FAIL", "why": "x", "seconds": 1, "tail": []}
+    old = [{"commit": "a" * 40, "finished": "1", "checks": {"k": P(), "j": F()}}, {"commit": "b" * 40, "finished": "2", "checks": {"k": P(), "j": F()}}]
+    check("a check that passed last time and fails now is run again", needs_rerun("k", F(), old))
+    check("a check red before is not run again", not needs_rerun("j", F(), old) and not needs_rerun("new", F(), old))
+    s = settle("k", F(), F(), old)
+    check("failing twice it is regressed, with the commit it last passed at", s.get("regressed") and s["last_pass"] == "b" * 40 and s["verdict"] == "FAIL")
+    s2 = settle("k", F(), P(), old)
+    check("passing the second time it is flaky and PASS", s2["verdict"] == "PASS" and s2.get("flaky") and not s2.get("regressed"))
+    sm = summary({"k": s, "j": F(), "z": P(), "o": {"verdict": "OFF"}, "f": s2})
+    check("the summary: N of M, red, regressed, flaky; OFF not counted", sm == {"passing": 2, "total": 4, "red": ["j", "k"], "regressed": ["k"], "flaky": ["f"]})
+    # the builds: only Iteration and Windows commits
+    check("a build is an Iteration or Windows commit", HEADING.match("Iteration 170 (x): y") and HEADING.match("Windows 56 (x)")
+          and not HEADING.match("NOW: Mac 6 takes item 41") and not HEADING.match("STATUS: the manager's report"))
+    # the scheduler, with python standing in for Godot, and a window that holds it
+    d = tempfile.mkdtemp()
+    fake = [{"name": "ok", "cmd": [sys.executable, "-c", "print('OK: PASS')"], "pass": "^OK: PASS", "secs": 20, "weight": 1},
+            {"name": "no", "cmd": [sys.executable, "-c", "print('NO: FAIL')"], "pass": "^NO: PASS", "secs": 20, "weight": 1},
+            {"name": "slow", "cmd": [sys.executable, "-c", "import time; time.sleep(30)"], "pass": "^S: PASS", "secs": 2, "weight": 1}]
+    looks = []
+    def win():
+        looks.append(1)
+        return len(looks) < 3          # a window for the first two looks: nothing may start
+    t0 = time.time()
+    got = run_all(fake, d, d, cores=8, sleep=0.3, window=win, load=lambda: 0.0)
+    check("the scheduler: PASS, FAIL, TIMEOUT", {k: v["verdict"] for k, v in got.items()} == {"ok": "PASS", "no": "FAIL", "slow": "TIMEOUT"})
+    check("a timed-out run is stopped", got["slow"]["seconds"] < 15)
+    check("nothing starts while a window is open", len(looks) >= 3 and time.time() - t0 >= 0.6)
+    check("the log's tail is kept", got["ok"]["tail"][-1] == "OK: PASS")
+    if BREAK_SELF:
+        check("OC_SWEEP_BREAK: made to fail", False)
+    src = open(os.path.abspath(__file__), encoding="utf-8").read().split("\ndef selftest")[0]
+    check("it stops only what it started (by its own process group, never a name)", "pkill" not in src and "killall" not in src)
+    print("SWEEP: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
+    return 0 if not bad else 1
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else ""
+    opts = dict(a[2:].split("=", 1) if "=" in a else (a[2:], "1") for a in argv[2:] if a.startswith("--"))
+    pos = [a for a in argv[2:] if not a.startswith("--")]
+    if cmd == "selftest":
+        return selftest()
+    if cmd == "loop":
+        return loop()
+    if cmd == "once":
+        once()
+        return 0
+    if cmd == "run":
+        git("fetch", "-q", "origin")
+        if pos:
+            h = git("rev-parse", pos[0]).stdout.strip()
+            s = git("log", "-1", "--format=%s", h).stdout.strip()
+        else:
+            h, s = builds()[0]
+        only = set(opts["only"].split(",")) if "only" in opts else None
+        broken = set(opts["break"].split(",")) if "break" in opts else set()
+        r = sweep(h, s, only=only, broken=broken, out=opts.get("out"), rerun="no-rerun" not in opts,
+                  cores=int(opts["cores"]) if "cores" in opts else None)
+        show(r)
+        return 0
+    if cmd == "show":
+        rs = results(opts.get("out"))
+        if pos:
+            rs = [r for r in rs if r["commit"].startswith(pos[0])]
+        if not rs:
+            print("SWEEP: no saved result")
+            return 1
+        show(rs[-1])
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

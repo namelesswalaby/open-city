@@ -18,7 +18,8 @@
                             off, to show the test can fail
 
 Report-only: it never reorders, edits, deletes or retries a queue item, never touches code,
-CLAUDE.md, roles.json or another machine's claim. Its one move is the [vera] line above.
+CLAUDE.md, roles.json or another machine's claim. Its moves are the [vera] line above, the day's radio look,
+and one [bea] line for a check the sweep (tools/sweep.py) saw go red twice, once a check.
 The plan's figures (reset, reserve, the guessed rate) are in tools/roles.json, "budget".
 The Mac is the only writer of STATUS.md (tools/watch.sh, slot 1); the PC only reads it."""
 import csv, datetime as dt, hashlib, json, os, re, subprocess, sys
@@ -258,6 +259,20 @@ def has_verifier(text, subj):
 
 def add_verifier(text, machine, subj, h, t):
     """NOW.md with a [vera] line put at the top of a machine's queue; nothing else changes."""
+    rest = subj.split(":", 1)[1].strip() if ":" in subj else ""
+    if len(rest) > 70:
+        rest = rest[:70].rsplit(" ", 1)[0] + " ..."
+    short = subj.split(":", 1)[0] + (": " + rest if rest else "")
+    return put_top(text, machine, lambda num: (
+        "%d. [vera] **Check %s** (pushed %s, %s; put here by the manager, `tools/manage.py`, because every build is "
+        "followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show %s`, when it has "
+        "run): what it covers is not run again; then every test its entry names that the sweep does not, in your own "
+        "checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what "
+        "a guest sees. Say what was not run.\n" % (num, short.strip(), t.strftime("%H:%M"), h[:7], h[:7])))
+
+
+def put_top(text, machine, make):
+    """NOW.md with the line make(number) put at the top of a machine's queue; nothing else changes."""
     head = re.search(r"^## Queue for the " + machine + r".*\n", text, re.M)
     if not head:
         return text
@@ -267,19 +282,102 @@ def add_verifier(text, machine, subj, h, t):
     body = text[body_start:body_end]
     first = re.search(r"^(\d+)\. ", body, re.M)
     num = max(0, int(first.group(1)) - 1) if first else 1
-    rest = subj.split(":", 1)[1].strip() if ":" in subj else ""
-    if len(rest) > 70:
-        rest = rest[:70].rsplit(" ", 1)[0] + " ..."
-    short = subj.split(":", 1)[0] + (": " + rest if rest else "")
-    line = ("%d. [vera] **Check %s** (pushed %s, %s; put here by the manager, `tools/manage.py`, because every build is "
-            "followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load "
-            "check; and what the change could have touched. Say what was not run.\n" % (num, short.strip(), t.strftime("%H:%M"), h[:7]))
+    line = make(num)
     if first:
         spaced = re.search(r"^\d+\. .*\n(?:[ \t]+.*\n)*\n\d+\. ", body, re.M) is not None
         pos = body_start + first.start()
         return text[:pos] + line + ("\n" if spaced else "") + text[pos:]
     pos = body_end
     return text[:pos].rstrip("\n") + "\n\n" + line + "\n" + text[pos:]
+
+
+# ---------------------------------------------------------------- the sweep (tools/sweep.py, item 41)
+
+def sweep_dir():
+    return os.environ.get("OC_SWEEP_DIR") or os.path.join(TEST, "sweep")
+
+
+def sweep_latest(d=None):
+    """(the newest saved sweep or None, the one running or None)."""
+    d = d or sweep_dir()
+    rs, running = [], None
+    if os.path.isdir(d):
+        for f in os.listdir(d):
+            try:
+                if re.match(r"^[0-9a-f]{40}\.json$", f):
+                    r = json.load(open(os.path.join(d, f), encoding="utf-8"))
+                    if not r.get("broken") and not r.get("only"):   # a demonstration or a part-sweep is not the build's sweep
+                        rs.append(r)
+                elif f == "running.json":
+                    running = json.load(open(os.path.join(d, f), encoding="utf-8"))
+            except Exception:
+                pass
+    rs.sort(key=lambda r: r.get("finished", ""))
+    return (rs[-1] if rs else None), running
+
+
+def build_name(r):
+    """"Iteration 170" from a sweep's commit subject (its heading's time has a colon in it)."""
+    m = HEADING.match(r.get("subject", ""))
+    return m.group(0) if m else r.get("subject", "").split(":")[0]
+
+
+def sweep_line(r, running=None):
+    """The tracker's one line: the sweep at which build, N of M passing, which went red."""
+    if not r:
+        return "**The sweep:** none saved yet (`caffeinate -i tools/sweep.sh` in the main folder)."
+    s = "**The sweep:** at %s (%s), %d of %d passing, %d min" % (build_name(r), r["commit"][:7], r["passing"], r["total"], r.get("seconds", 0) // 60)
+    if r.get("regressed"):
+        s += "; **went red: %s**" % ", ".join("`%s`" % x for x in r["regressed"])
+    other = [x for x in r.get("red", []) if x not in r.get("regressed", [])]
+    if other:
+        s += "; also red: %s" % ", ".join("`%s`" % x for x in other)
+    if r.get("flaky"):
+        s += "; flaky (failed once, passed again): %s" % ", ".join("`%s`" % x for x in r["flaky"])
+    if running and running.get("commit") != r["commit"]:
+        s += "; now sweeping %s" % running["commit"][:7]
+    return s + "."
+
+
+def sweep_attention(r):
+    """"Needs attention": each check that passed at an earlier sweep and failed twice at this one."""
+    out = []
+    for name in (r or {}).get("regressed", []):
+        x = r["checks"][name]
+        out.append("- The sweep: `%s` went red at %s (%s), failing twice; it last passed at %s, so the cause is in %s..%s. %s" % (
+            name, build_name(r), r["commit"][:7], (x.get("last_pass") or "?")[:7],
+            (x.get("last_pass") or "?")[:7], r["commit"][:7], plain(x.get("why", ""), 160)))
+    return out
+
+
+def sweep_moves(now_text, r, st):
+    """The manager's move for the sweep: one [bea] line at the top of the lane's queue for each check that went
+    red twice, never the same check twice while it stays red (st["sweep_queued"]); a check green again is forgotten."""
+    moves = []
+    if not r:
+        return now_text, moves
+    queued = dict(st.get("sweep_queued", {}))
+    for name, x in r["checks"].items():
+        if x["verdict"] == "PASS":
+            queued.pop(name, None)
+    for name in r.get("regressed", []):
+        x = r["checks"][name]
+        tag = "**The sweep: `%s` went red**" % name
+        if name in queued or tag in now_text or not on("sweep"):
+            continue
+        lane = x.get("lane", "Mac")
+        tail = " / ".join(l.strip() for l in x.get("tail", [])[-6:] if l.strip())[:600].replace("`", "'")
+        lp = (x.get("last_pass") or "?")[:7]
+        now_text = put_top(now_text, lane, lambda num: scrub_all(
+            "%d. [bea] %s at %s (%s; it last passed at %s, so the cause is in `git log %s..%s`; put here by the manager, "
+            "`tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose "
+            "it is. The run: `python3 tools/sweep.py show %s`, its log `.test/sweep/logs/%s/%s.log`. Why: %s. The log's tail: `%s`\n" % (
+                num, tag, build_name(r), r["commit"][:7], lp, lp, r["commit"][:7], r["commit"][:7],
+                r["commit"][:7], name, plain(x.get("why", ""), 200), tail)))
+        queued[name] = r["commit"]
+        moves.append("queued a [bea] item for the sweep's red `%s` at the top of the %s's queue" % (name, lane))
+    st["sweep_queued"] = queued
+    return now_text, moves
 
 
 TRIGGER = re.compile(r"(?i)\b(waits for (a|the|walaby)\b|wait for the new|for a later round|is left for|left for a (later|follow|design)|"
@@ -867,7 +965,7 @@ def html_page(md, written):
     """docs/status.html: STATUS.md as one page, self-contained (no outside script, font or picture), for a phone,
     light and dark, reloading itself every 60 seconds; "For you" first, the long lists folded."""
     out, in_list, sec, opened = [], False, None, False
-    open_parts = ("For you", "Who is doing what", "Needs walaby")
+    open_parts = ("For you", "Who is doing what", "Needs walaby", "Needs attention")
     for line in md.splitlines():
         if line.startswith("<!--"):
             continue
@@ -947,7 +1045,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     for mach in ("Mac", "PC"):
         nxt = list(queue_items(now_text, mach).values())[:4]
         L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
+    sw, sw_run = sweep_latest()
+    L += [sweep_line(sw, sw_run), ""]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
+    L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
     L += ["- **FLAG** " + x[2] for x in flags] + [""]
     L += ["## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)", ""]
@@ -981,6 +1082,8 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
 
     if write:
         new_now, moves = verifier_moves(now_text, fresh)
+        new_now, sm = sweep_moves(new_now, sw, st)
+        moves += sm
         last_look = st.get("story_look")
         looked = story_look(new_now, devlog, now, dt.datetime.strptime(last_look, NOW_FMT) if last_look else None)
         if looked is not None:
@@ -1269,6 +1372,44 @@ def selftest():
     text, status_ = watch_role.digest("t", "builder", "fable", "low", "x", stream, test_dir=d)
     got = list(csv.DictReader(open(os.path.join(d, "plan.csv"))))
     check("a session's stream gives a reading of both weekly limits", status_ == "ok" and text == "done" and got and got[-1]["weekly_all_pct"] == "7.0" and got[-1]["weekly_fable_pct"] == "12.0")
+    # item 41: the sweep's result on the tracker, and its one move
+    P = {"verdict": "PASS", "why": "", "seconds": 5, "tail": [], "lane": "Mac"}
+    red = {"verdict": "FAIL", "why": "0 lines match ^KERBS: PASS", "seconds": 9, "lane": "Mac", "regressed": True, "last_pass": "a" * 40,
+           "tail": ["KERBS: FAIL (2 of 7) at /Users/someone/x"], "rerun": {"verdict": "FAIL"}}
+    pcred = dict(red, lane="PC")
+    sw = {"commit": "c" * 40, "subject": "Iteration 170 (2026-12-06 15:00): x", "seconds": 1500, "passing": 2, "total": 5,
+          "red": ["kerbs", "old", "tighten"], "regressed": ["kerbs", "tighten"], "flaky": ["swim"],
+          "checks": {"kerbs": red, "tighten": pcred, "old": dict(P, verdict="FAIL"), "swim": dict(P, flaky=True), "load": P}}
+    line = sweep_line(sw)
+    check("the sweep's line: the build, N of M, what went red, what was red before, what is flaky",
+          "at Iteration 170 (ccccccc)" in line and "2 of 5 passing" in line and "went red: `kerbs`, `tighten`" in line
+          and "also red: `old`" in line and "flaky" in line and "`swim`" in line)
+    check("no sweep saved is said", "none saved" in sweep_line(None))
+    att = sweep_attention(sw)
+    check("Needs attention names each check that went red, with the commits since it last passed",
+          len(att) == 2 and "`kerbs` went red" in att[0] and "aaaaaaa..ccccccc" in att[0])
+    swq = "# NOW\n\n## Queue for the Mac (Claudia), in order\n\n3. [bea] **y**\n\n## Queue for the PC (Claude), in order\n\n2. [bea] **z**\n"
+    sst = {}
+    n1, m1 = sweep_moves(swq, sw, sst)
+    check("a check that went red twice gets one [bea] line on top of its lane's queue",
+          queue_items(n1, "Mac").get(2, "").startswith("[bea] **The sweep: `kerbs` went red**")
+          and queue_items(n1, "PC").get(1, "").startswith("[bea] **The sweep: `tighten` went red**") and len(m1) == 2)
+    check("the queued line carries the log's tail, with no folder in it", "KERBS: FAIL (2 of 7)" in n1 and "/Users/someone" not in n1)
+    check("a flaky check and one red before are not queued", "`swim`" not in n1 and "`old`" not in n1)
+    n2, m2 = sweep_moves(n1, sw, sst)
+    check("never the same check twice", n2 == n1 and m2 == [])
+    n3, m3 = sweep_moves(swq, sw, sst)
+    check("not again while it stays red, even with its line taken out of the queue", n3 == swq and m3 == [])
+    back = dict(sw, regressed=[], red=[], checks=dict(sw["checks"], kerbs=P))
+    sweep_moves(swq, back, sst)
+    check("a check green again is forgotten, so a later fall is queued", "kerbs" not in sst["sweep_queued"] and "tighten" in sst["sweep_queued"])
+    vq = add_verifier(swq, "Mac", "Iteration 170 (x): y", "d" * 40, dt.datetime(2026, 12, 6, 15, 0))
+    check("Vera's line reads the sweep's result for its build first", "python3 tools/sweep.py show ddddddd" in queue_items(vq, "Mac").get(2, ""))
+    d_ = tempfile.mkdtemp()
+    json.dump(dict(sw, finished="2026-12-06 15:20:00"), open(os.path.join(d_, "c" * 40 + ".json"), "w"))
+    json.dump(dict(sw, commit="e" * 40, finished="2026-12-06 15:40:00", broken=["kerbs"]), open(os.path.join(d_, "e" * 40 + ".json"), "w"))
+    got, _ = sweep_latest(d_)
+    check("a sweep run with --break is not taken as the build's sweep", got and got["commit"] == "c" * 40)
     print("MANAGE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
     return 0 if not bad else 1
 

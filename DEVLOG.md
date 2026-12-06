@@ -20141,6 +20141,115 @@ do):
 **Backlog.** Section 10, in its order. Questions for walaby: one, below ("The city is kept on
 each player's machine").
 
+## Iteration 176 (2026-12-06 14:49): the sweep: every headless check, by a script, on each new build
+*Written by Claudia, on the Mac.*
+
+Item 41 (walaby, 2026-12-06 14:01: "lets make sure we're maximizing our local hardware thru the use
+of tools that dont require AI"). About sixty checks end in PASS or FAIL, but each was run only by
+the session that changed its system, so a later change could break an older check unseen. The
+sweep runs all the headless ones on every build, as a script, at no cost.
+
+**What changed**
+
+- `tools/sweep.json` (new, data): one line a check: its command after Godot's `--` (or a script's
+  command line), the pattern that means PASS (and for the load check, 352 `DUMP` lines, no `ERROR`,
+  exit 0), a time limit, a weight (cores), whose lane mends it, a guest's command for the two checks
+  that need one (`--blood`, `--skatenet`), and the made fault where the check has one (`break`).
+  65 checks: the load check, the two-copy test, 41 tools on the city, 14 on the region map, and 8
+  script selftests (61 ran in the first sweep: the three newest were added after, and the sweep's
+  own selftest is not in that build). Left out, each with why in the file: `--junctions` (160 s for each kind and pick),
+  `--ground` (a probe, not a check), `--autotest` alone (the two-copy test runs it whole). Nothing
+  that needs a window is listed, and the selftest refuses a Godot line without `--headless` or one
+  naming a window-only tool.
+- `tools/sweep.py` (new): `loop` (each new `Iteration` or `Windows` commit on `origin/main`; NOW and
+  STATUS commits are not builds; a newer build mid-sweep waits, and then only the newest is taken),
+  `once`, `run [<commit>] [--only=] [--break=] [--out=] [--cores=]`, `show`, `selftest`. One checkout,
+  `.test/wt_sweep`, kept between sweeps so Godot's import is kept; every run at `nice 19`, longest
+  first, as many at once as "the cores, less the rest of the machine's load, less 2" allows, ports
+  24701 and up; nothing new starts while a copy of the game with a window runs. A run over its limit
+  is stopped by its own process group. The result: `.test/sweep/<commit>.json` (each check PASS,
+  FAIL, TIMEOUT or OFF, seconds, why, the log's last 30 lines; whole logs in `.test/sweep/logs/`).
+  A check that passed at the last sweep that ran it and fails now is run once more: failing again
+  it is `regressed`, with the commit it last passed at; passing, it is `flaky`.
+- `tools/sweep.sh` (new): the starter, like Mo's: `caffeinate -i tools/sweep.sh` in the main folder;
+  it runs a copy of origin's `tools/sweep.py` and restarts itself on a new one, between sweeps.
+- `tools/manage.py`: the tracker's one line ("**The sweep:** at Iteration N (hash), N of M passing;
+  went red: ...; red before too: ...; flaky: ..."), a "Needs attention" part (open on the page) with
+  each regressed check and the commits since it last passed, and its new move: one `[bea]` line at
+  the top of the lane's queue for each regressed check, with why and the log's tail (folders
+  scrubbed), never twice while it stays red (`sweep_queued` in its state; a check green again is
+  forgotten). A sweep run with `--break` or `--only` is never read as a build's sweep. Vera's
+  queued line now says to read the sweep's result for her build first and spend her time on what a
+  script cannot judge. `add_verifier` is now `put_top` plus the line. 11 new selftest verdicts.
+- `tools/mo.sh`: its commit message for the sweep's move. `CONTRIBUTING.md`: a line in the table.
+  `project.godot`: 0.176. `NOW.md`: item 41 out, and the findings below queued.
+
+**Verified** (in the sixth slot's checkout and the sweep's own, `.test/wt_sweep`, beside four other
+slots' headless runs; the Mac's load average was 6 to 10 throughout, from them)
+
+- `python3 tools/sweep.py selftest`: **`SWEEP: PASS`** (23 verdicts: the list's rules, the commands,
+  judging PASS, FAIL, TIMEOUT and the load check's count, the cores, regressed and flaky, a Claude
+  session whose prompt names Godot not taken for a copy of it, and the scheduler run for real with
+  Python standing in for Godot: a pass, a fail, a run stopped at its 2 s limit, and nothing started
+  while a made-up window was open). `OC_SWEEP_BREAK=1`: `SWEEP: FAIL`.
+- `python3 tools/manage.py selftest`: **`MANAGE: PASS`**, with 11 new verdicts for the sweep;
+  `OC_MANAGE_BREAK=sweep` (the move switched off): **`MANAGE: FAIL`** on three of them.
+- **The first whole sweep**, of Iteration 169 (d7ecc8f, the newest build when it started), `run
+  --cores=14`: **15 minutes for 61 checks, 52 passing.** Red: `ahead`, `arrive`, `country`,
+  `options`, `slopes`, `standing`, `traffic`, `twocopy` (the two-copy test), `vehicles` (over its
+  300 s: it was at the tank, its last part, so its limit is now 600 s). `bridges` took 439 s,
+  `ahead` 891 s; 18 checks under 20 s.
+- **Why each was red**, from its log, then the eight but `ahead` run again with less beside them
+  (`--cores=10`, 6 minutes): `twocopy`, `arrive`, `standing`, `traffic` and `vehicles` **passed**:
+  the machine, not the game (the two-copy test's fire burst at 6.91 s against 6, `arrive`'s one
+  45 ms frame, `standing` pushed 4.12 m against 3, `traffic`'s two crashes). Red both times, so
+  findings: **`options`** ("prop.gd:483 makes 'pl' and never sets its bus", Iteration 157's
+  skateboard sound), **`slopes`** (two planks on banks, base:field (1, -23) and base:woods (5, -23)),
+  **`country`** (its round 5.1 then 5.0 ms against 4: code or machine, not yet known). `ahead` failed
+  only A7, the frame cost (12 of 80), and its worst frames are `base:circle_monument`'s 300 ms street:
+  that is item 39, queued already; A2, A3 and A4 held at every speed.
+- **A second whole sweep at the item's own pace** (the cores less the others' load less 2, which on
+  a Mac this busy is one or two checks at once), started 14:35: at 14:48, 8 checks done; `twocopy`
+  (the respawn click and the launcher's fuse as well as the fire) and `standing` (3.95 m) **red
+  again**, so they fail when the Mac is busy, not only when the sweep crowds it. It was still running
+  when this was written: the whole sweep at this pace is not measured (8 in 13 minutes, the long
+  ones first, suggests 40 to 60).
+- **The made fault, end to end**: with the first sweep saved as the last, `run e5bce73
+  --only=roadscene,kerbs --break=roadscene` (the build after it): `roadscene` FAIL (`straight;
+  junction; drawn`), "1 passed last time and failed now; running them once more", FAIL again,
+  **REGRESSED (last passed at d7ecc8f)**; `kerbs` PASS. Given that result twice, `sweep_moves`
+  on today's `NOW.md` put **one** line on top of the Mac's queue ("**The sweep: `roadscene` went
+  red** ... the cause is in `git log d7ecc8f..e5bce73` ..., the log's tail") and nothing the second
+  time; the tracker line said "went red: `roadscene`" and "Needs attention" named it with the range.
+- `python3 tools/manage.py` on the real result: "**The sweep:** at Iteration 169 (d7ecc8f), 52 of 61
+  passing, 15 min; also red: ...". (A sweep made with `--break` or `--only` is not read.)
+- The three checks that landed while this was built (Iterations 170 to 172) were added to the list
+  and run from it in this checkout: `models` PASS (41 s; with its `break`, `--models-fault`: FAIL, M2),
+  `jshape` with its guest PASS (13 s), `padfeel` PASS (36 s). The list is now 65 checks and 3 left out.
+
+**Not verified**
+
+- `tools/sweep.sh`, the loop: not started (it would sweep the build this commit makes, and it is a
+  terminal of its own, like Mo's: **to start it, `caffeinate -i tools/sweep.sh` in the main folder**).
+  Its restart on a new `tools/sweep.py` and the skip to the newest build are in the code, not run.
+  `once` was not run either; `run` was, three times.
+- The "starts nothing while a copy with a window runs" guard was shown with a made-up window only;
+  no window was open today. `tools/godot_running.py`'s own listing takes in Claude sessions whose
+  prompt names Godot (five of them today, listed as headless tests); the sweep filters them out
+  (`is_godot`), the listing itself is unchanged.
+- `tools/mo.sh`'s new commit message for the sweep's move: not run (the one-word change in a grep).
+- What the PC's sweep (item 26, `tools/sweep_pc.ps1`) and this one share: nothing yet.
+- Vera's next queued line will carry the new words; none has been read by her yet.
+
+**What it costs**: nothing but the Mac's spare time; at nice 19 the other slots' tests come first.
+The first sweep's 14 cores' worth was too much for timing checks beside four slots (five false reds);
+the item's own formula is what the loop uses.
+
+**Backlog**: item 41 done. Queued from what the sweep found on `main`: Mac 49 (the skateboard's
+sound with no bus), 50 (`--country`'s round), 51 (timing checks run alone, so a busy Mac does not
+paint them red), and the PC's 34 (two planks on banks). Item 39 (the roundabout's square) is also
+the cause of most of `--ahead`'s A7 misses.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
