@@ -1,4 +1,4 @@
-Written 2026-12-06 16:50 by `tools/manage.py` from `origin/main` (c96f505), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:51 by `tools/manage.py` from `origin/main` (f94a8fe), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 16:50 by `tools/manage.py` from `origin/main` (c96f505), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 16, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -49,7 +49,7 @@ Written 2026-12-06 16:50 by `tools/manage.py` from `origin/main` (c96f505), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's things kept off the · since 16:47
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
 - **Mac 4** · Bea · the roundabout's square built in pieces · since 16:29
@@ -60,7 +60,7 @@ Written 2026-12-06 16:50 by `tools/manage.py` from `origin/main` (c96f505), the 
 
 **Next for the Mac:** [vera] Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's th · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [vera] Check Windows 69 (2026-12-06 16: 41): the city's story, step 3: the looks · [vera] Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers wi · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again 
+**Next for the PC:** [vera] Check Windows 69 (2026-12-06 16: 41): the city's story, step 3: the looks · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 **The sweep:** at Windows 66 (ed23d12), 66 of 70 passing, 20 min; also red: `ahead`, `country`, `twocopy`, `ways_region`; now sweeping a61179f.
 
@@ -84,7 +84,7 @@ Written 2026-12-06 16:50 by `tools/manage.py` from `origin/main` (c96f505), the 
 
 - 16:41 · Windows 69 (2026-12-06 16:41): the city's story, step 3: the looks (setts, slabs, verges,  · the PC (builder)
 - 16:34 · Iteration 190 (2026-12-06 16:32): the sweep runs its timing checks alone · the Mac (builder, the sweep covers it)
-- 16:25 · Windows 68 (2026-12-06 16:17): bridges with piers, and barriers with no notch · the PC (builder)
+- 16:25 · Windows 68 (2026-12-06 16:17): bridges with piers, and barriers with no notch · the PC (builder) · Vera: PASS
 - 16:23 · Iteration 189 (2026-12-06 16:22): paint and slots: the junction paints its crossings and l · the Mac (builder) · Vera: PASS
 - 16:21 · Iteration 188 (2026-12-06 16:20): `--country`'s round, 5.0 ms against 4: the code, not the · the Mac (builder) · Vera: PASS
 - 16:11 · Iteration 187 (2026-12-06 16:11): the sweep's red ways_region: the check, not the roads · the Mac (builder, the sweep covers it)
@@ -261,16 +261,16 @@ Written 2026-12-06 16:50 by `tools/manage.py` from `origin/main` (c96f505), the 
 - Bea (opus, pc): $142.42
 - Dot (sonnet, mac): $1.53
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $39.75
-- In all: $474.10, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $40.71
+- In all: $475.06, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 40.0% used (last reading 2026-12-06 16:46); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 28.8% ($474.10); rate 0.060% a dollar, measured from 111 readings.
+- Weekly, all models: about 41.0% used (last reading 2026-12-06 16:51); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 29.8% ($475.06); rate 0.060% a dollar, measured from 112 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:46", "rate": 0.0597, "share": 11.32, "source": "measured from 111 readings", "spent": 28.79, "usd_today": 474.1, "week": 40.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:51", "rate": 0.0598, "share": 11.33, "source": "measured from 112 readings", "spent": 29.8, "usd_today": 475.06, "week": 41.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
