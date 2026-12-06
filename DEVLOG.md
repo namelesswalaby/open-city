@@ -9614,6 +9614,8 @@ and the DEVLOG entries as Claude; the map waits on the Mac's roads.
   And at 23:59: "Cops are able to arrest a player driving a tank by touching the tank"
   (an eighth, queued with them).
 
+- 2026-12-06 (00:00 by the clock), **skateboarding**: "Ya know something else we should do is skateboarding". Queued last, for after the map plays: the riding is the Mac's, the board's model and sound the PC's. Default scope in `NOW.md` (a board you ride, push, lean, jump and bail from; grinding rails and tricks later); he may widen or narrow it.
+
 ## Questions for walaby
 - **The order of the Mac's queue** (`NOW.md`, 2026-12-05 late night). Claudia ordered
   it: the form of a free road first, because the PC's map is waiting on it; then the

@@ -67,6 +67,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
    it goes into the PC's queue when this is reached.)
+16. [fable] **Skateboarding** (walaby, 2026-12-06 00:00: "Ya know something else we should do is skateboarding"; a new idea, not tonight: after the map plays and the fixes above). Default scope until he says more: a board that is a vehicle of its own in `mods/base/` (data: one file), got onto and off in a button press; pushing off to a speed, leaning to turn, a jump (ollie) that keeps the speed, coasting downhill and slowing uphill, a bail as a ragdoll when it hits something hard or lands badly, and the other players seeing it. Grinding rails and tricks wait for a second round. The board's model is the PC's (its queue, below); until it exists the Mac uses a plain slab. Checks: a rider keeps up with a slope, an ollie clears a kerb, a crash bails.
 
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
@@ -92,6 +93,8 @@ The map job in hand first. Then:
    the Mac as Claudia and from the pc as Claude"): from the PC's next entry, written
    and signed by Claude, as the Mac's are by Claudia from iteration 111. The headings
    stay "Windows N" and the four parts of an entry stay.
+
+3. [fable] **A skateboard** (walaby, 2026-12-06 00:00: "skateboarding"; after the map plays): a deck with trucks and four wheels, low and simple, one model in `art/` built by the Blender scripts, with the rider's feet marks and a second look or two (plain, painted); its sound (wheels on the road, a clack when it lands) is a swappable file. The Mac makes it ride; until yours exists it uses a slab.
 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
