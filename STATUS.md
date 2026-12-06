@@ -1,20 +1,22 @@
-Written 2026-12-06 12:58 by `tools/manage.py` from `origin/main` (e4d6f54), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:59 by `tools/manage.py` from `origin/main` (94ef1ed), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
+- **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
 - **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
 - **Mac 2**: item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker ge (since 12:48)
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
+- **PC 2**: item 14: study, read what the recordings give (the Found column) (since 12:59)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 158 (2026-12-06 12: 50): the loader's last of Part 1: no square dropped ha (since 12:53)
-- **PC heartbeat** 12:56: running Vera (verifier: opus, medium) on item 15 ([vera] **Check Windows 49 (2026-12-06 12: 49): the city QC in pictures) since 12:56
-- **PC 2 heartbeat** 12:53: running Vera (verifier: opus, medium) on item 1 ([vera] (alongside) **Check Windows 47 (2026-12-06 11: 48): out to the ) since 12:53
+- **PC heartbeat** 12:58: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58
+- **PC 2 heartbeat** 12:58: running Bea (builder: opus, medium) on item 14 ([bea] (alongside) **Study: read what the recordings give** (the PC's w) since 12:58
 
 **Next for the Mac:** [vera] Check Iteration 158 (2026-12-06 12: 50): the loader's last of Part 1: no  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) The junction surface: J2, the corner fill, J6, and why the lamps 
 
-**Next for the PC:** [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] (alongside) Study: read what the recordings give (the PC's watcher, 2026-1
+**Next for the PC:** [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] (alongside) Study: read what the recordings give (the PC's watcher, 2026-1
 
 ## Needs walaby
 
@@ -23,10 +25,12 @@ Written 2026-12-06 12:58 by `tools/manage.py` from `origin/main` (e4d6f54), the 
 
 ## In hand
 
+- PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
 - Mac 2 · item 27: one road network, a design (the junction as a node, the squar · since 12:48
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height cac · since 12:53
+- PC 2 · item 14: study, read what the recordings give (the Found column) · since 12:59
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
