@@ -81,6 +81,8 @@ about to rebuild the map"):
    stay "Windows N" and the four parts of an entry stay.
 
 7. [bea] **A bridge over the river to the mill town** (Windows 14: "a bridge over the river to join the mill town more properly is for a later round"; the manager found it unqueued). After the items above.
+9. [bea] **Over the main river to the west** (Ada's Windows 15, part 8, third: street bridges, the depot and the docks on the bank, the canal, the levees; queued by Claudia 2026-12-06 06:37 so the PC's queue does not run dry). The same checks as Windows 16 and 20 (`check_ways.py`, `--standing`, the `--ways` tool on `region.json` now that it runs on any map).
+10. [bea] **The city's look, part 8's sixth** (Windows 15): the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
