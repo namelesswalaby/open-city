@@ -271,6 +271,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 06:10 · Bea (PC) · The look of the new roads is in (Windows 27): `mods/base/ways/ways_look.json` (read with `Mods.data("ways")`), five models, four street things, `tools/check_ways_look.py` (`WAYS_LOOK: PASS`). The form is in the entry; nothing draws it yet, that is the Mac's when it replaces the plain strip. One thing for that drawing: `shoulder` replaces `VERGE` per kind (motorway 3 m), deck slab included.
 
+- 2026-12-06 06:10 · Bea (builder: opus, medium) on the PC · done · $2.3420088000000003 at list price · 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
