@@ -6,6 +6,8 @@
                             machine's queue in this folder's NOW.md for each builder item that has
                             landed since the last run. Prints "MANAGE: changed" or "MANAGE: same"
                             (the first line, "Written ...", is not counted). The watcher commits it.
+                            It writes the same report as docs/status.html too (walaby's tracker page,
+                            https://namelesswalaby.github.io/open-city/status.html, "For you" first).
   manage.py gate <role|queue line|mail>
                             exit 0 to go, 1 to hold, one line why ("BUDGET: go, ..."); the figures
                             come from STATUS.md on origin/main, so both machines obey one figure
@@ -618,9 +620,10 @@ def right_now(now_text, now, beat, running):
     return L or ["- Nothing in hand."]
 
 
-def open_failures(now_text):
-    """Vera's failed reports under 'Back to Claudia' that no later report on the same check has passed.
-    Only her own report lines count, not a note that quotes a verdict."""
+def open_failures(now_text, devlog=""):
+    """Vera's failed reports under 'Back to Claudia' that no later report on the same check has passed,
+    and that no later DEVLOG entry or note has settled (settled_by). Only her own report lines count,
+    not a note that quotes a verdict."""
     def check_of(l):
         m = re.search(r"Report on: .{0,25}(Check (?:Iteration|Windows) \d+)\b", l)
         return m.group(1) if m else None
@@ -632,8 +635,265 @@ def open_failures(now_text):
         if "VERDICT: PASS" in l and c:
             passed_later.add(c)
         elif ("VERDICT: FAIL" in l or "**SESSION FAILED**" in l) and c not in passed_later:
-            out.append(l)
+            if not settled_by(l, c, devlog, now_text):
+                out.append(l)
     return out[::-1]
+
+
+def settled_by(line, check, devlog, now_text):
+    """The DEVLOG entry (or note) after a failed check that answers it, or None (walaby's item 37: the scatter
+    check's failure at 12:57 stayed under "Needs walaby" after Windows 51 had settled it). An entry settles it
+    when its heading is later than the report and it names Vera's check of that entry ("Vera's check of
+    Windows 47"); a later note under "Back to Claudia" that names the entry and says "settled" does too."""
+    if not on("settled") or not check:
+        return None
+    m = re.match(r"^- (\d{4}-\d\d-\d\d \d\d:\d\d)", line)
+    if not m:
+        return None
+    t = dt.datetime.strptime(m.group(1), NOW_FMT)
+    name = re.escape(check.split(" ", 1)[1])   # "Windows 47"
+    pat = re.compile(r"Vera.{0,120}?\b%s\b(?! ?\d)|\b%s\b(?! ?\d).{0,120}?Vera" % (name, name), re.S)
+    for head, ht, body in devlog_entries(devlog, t):
+        if not head.startswith(check.split(" ", 1)[1] + " ") and pat.search(body):
+            return head.split(":")[0]
+    for l in section(now_text, "Back to Claudia").splitlines():
+        lm = re.match(r"^- (\d{4}-\d\d-\d\d \d\d:\d\d)", l)
+        if lm and dt.datetime.strptime(lm.group(1), NOW_FMT) > t and "Vera, verifier" not in l \
+                and re.search(r"\b%s\b(?! ?\d)" % name, l) and re.search(r"(?i)\bsettled\b", l):
+            return "a note at " + lm.group(1)[11:]
+    return None
+
+
+# ---------------------------------------------------------------- what walaby reads first (item 37)
+
+PAGES = "https://namelesswalaby.github.io/open-city/status.html"
+WINDOW = re.compile(r"(?i)\bin a window\b|\bwindowed\b|\bwith a window\b")
+BEAT_FRESH = 25   # minutes: the PC beats every 10
+
+
+def plain(s, n=100):
+    """An item or a job in plain words: its bold title if it has one, without tags, numbers or markup."""
+    s = re.sub(r"^\s*\d+\.\s*", "", s)
+    b = re.search(r"\*\*(.+?)\*\*", s)
+    if b:
+        s = b.group(1)
+    s = re.sub(r"\[[a-z]+!?(?: [a-z]+)?!?\]|\((?:alongside|slot \d+)\)", "", s)
+    s = re.sub(r"^item \d+(?: of its queue)?(?: \([^)]*\))?:\s*", "", s.strip())
+    s = re.sub(r"\s+", " ", s.replace("**", "")).strip(" ·")
+    return s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + " ..."
+
+
+def parse_beat(what):
+    """A heartbeat's words: {state: running|idle|mail|?, name, item, text, since}."""
+    m = re.match(r"running (\w+) \(\w+: [^)]*\) on item (\d+) \((.*)\) since (\d\d:\d\d)", what)
+    if m:
+        return {"state": "running", "name": m.group(1), "item": m.group(2), "text": m.group(3), "since": m.group(4)}
+    m = re.match(r"running (\w+)\b(.*)", what)
+    if m:
+        s = re.search(r"since (\d\d:\d\d)", what)
+        return {"state": "running", "name": m.group(1), "item": "", "text": m.group(2), "since": s.group(1) if s else ""}
+    s = re.search(r"since (\d\d:\d\d)", what)
+    if what.startswith("answering"):
+        return {"state": "mail", "name": "Dot", "item": "", "text": what, "since": s.group(1) if s else ""}
+    if what.startswith("idle"):
+        return {"state": "idle", "name": "", "item": "", "text": what, "since": s.group(1) if s else ""}
+    return {"state": "?", "name": "", "item": "", "text": what, "since": s.group(1) if s else ""}
+
+
+def pc_state(now_text, now, beats):
+    """[(who, beat dict or None, minutes old or None, the claim's job or '')] for each PC slot."""
+    out = []
+    cl = {c["who"]: c for c in claims(now_text)}
+    for who, b in beats:
+        c = cl.get(who)
+        job = c["job"] if c else ""
+        if not b:
+            out.append((who, None, None, job))
+            continue
+        t, what = b
+        out.append((who, parse_beat(what), int((now - t).total_seconds() // 60), job))
+    return out
+
+
+def can_play(now_text, now, beats):
+    """(answer, why, since): can walaby play on the PC now? "No" while a PC slot runs something in a window
+    (its item says "in a window") or Vera runs the game there; "Yes" otherwise; "Can't tell" with no
+    heartbeat from the PC for BEAT_FRESH minutes."""
+    busy, fresh = [], []
+    for who, b, age, job in pc_state(now_text, now, beats):
+        live = b is not None and age is not None and age <= BEAT_FRESH
+        if live:
+            fresh.append((who, b))
+        if live and b["state"] == "running" and on("play"):
+            if b["name"] == "Vera" or WINDOW.search(b["text"] + " " + job):
+                what = plain(job) if job and re.search(r"\bitem %s\b" % b["item"], job) else plain(b["text"])
+                busy.append(("%s is running %s on item %s, %s%s" % (who, b["name"], b["item"] or "?", what,
+                             "" if b["name"] != "Vera" else " (Vera starts the game to check)"), b["since"]))
+        elif not live and job and WINDOW.search(job) and on("play"):
+            busy.append(("%s's claim is %s (no fresh heartbeat to say it ended)" % (who, plain(job)), ""))
+    if busy:
+        return "No", "; ".join(w for w, s in busy), min((s for w, s in busy if s), default="")
+    if not fresh:
+        return "Can't tell", "no heartbeat from the PC in the last %d minutes" % BEAT_FRESH, ""
+    bits = []
+    for who, b in fresh:
+        if b["state"] == "running":
+            bits.append("%s runs %s headless" % (who, b["name"]))
+        elif b["state"] == "mail":
+            bits.append("%s answers mail" % who)
+        else:
+            bits.append("%s is idle" % who)
+    since = max((b["since"] for w, b in fresh if b["state"] == "idle" and b["since"]), default="")
+    return "Yes", "; ".join(bits) + " (nothing in a window; a session that wants the game waits for yours)", since
+
+
+def questions(devlog):
+    """[(title, default)] of the DEVLOG's "Questions for walaby" still open (a bullet that says "answered" is not)."""
+    if not on("questions"):
+        return []
+    body = section(devlog, "Questions for walaby")
+    out = []
+    for bullet in re.split(r"\n(?=- )", body):
+        flat = re.sub(r"\s*\n\s*", " ", bullet).strip()
+        if not flat.startswith("- ") or re.search(r"(?i)\banswered\b", flat):
+            continue
+        flat = flat[2:]
+        t = re.match(r"\*\*(.+?)\*\*", flat)
+        title = t.group(1).rstrip(":") if t else re.split(r"(?<=[.?:])\s", flat, 1)[0]
+        d = re.search(r"(?:Default[^:.]{0,30}|taken if you say nothing|[Ii]f you say nothing)[:,]\s*(.+?)(?:(?<=[.!?])\s|$)", flat)
+        dflt = re.sub(r"\s+", " ", d.group(1)).strip() if d else "none written"
+        out.append((plain(title, 90), dflt if len(dflt) <= 170 else dflt[:170].rsplit(" ", 1)[0] + " ..."))
+    return out
+
+
+def try_list(now_text):
+    return [l[2:].strip() for l in section(now_text, "For walaby to try").splitlines() if l.startswith("- ")] if on("trylist") else []
+
+
+def for_you(now_text, devlog, now, beats, shown=8):
+    """The "For you" part, at the very top of STATUS.md and the page: can he play, what waits on his eye, his questions."""
+    ans, why, since = can_play(now_text, now, beats)
+    L = ["## For you", "", "### Can you play on the PC now?", ""]
+    L += ["- **%s**: %s%s" % (ans, why, (" (since %s)" % since) if since else ""), ""]
+    tries = try_list(now_text)
+    L += ["### Waiting on your eye (`NOW.md`, \"For walaby to try\")", ""]
+    L += ["- " + x for x in tries] or ["- Nothing waits on you."]
+    qs = questions(devlog)
+    L += ["", "### Questions for you (the DEVLOG's \"Questions for walaby\", newest first; the default is taken if you say nothing)", ""]
+    L += ["- **%s**. Default: %s" % q for q in qs[:shown]] or ["- None open."]
+    if len(qs) > shown:
+        L += ["- And %d older ones in the DEVLOG." % (len(qs) - shown)]
+    return L + [""]
+
+
+def who_doing(now_text, now, beats, running):
+    """One line a slot: the machine, the teammate by name, the item in plain words, since when."""
+    names = {r: v.get("name", r) for r, v in CFG["roles"].items()}
+    cl = {c["who"]: c for c in claims(now_text)}
+    L, seen = [], set()
+    for name, state in running:
+        who = "Mac" if name == "mac" else "Mac " + name[3:] if name.startswith("mac") else name
+        if not state.startswith("running"):
+            continue
+        seen.add(who)
+        s = slot_session(name)
+        c = cl.get(who)
+        m = re.match(r"(\w+) \(([^)]*)\) on (.*) \(since (\d\d:\d\d)\)$", s) if s else None
+        if m:
+            what = plain(c["job"]) if c else plain(m.group(3))
+            L.append("- **%s** · %s · %s · since %s" % (who, m.group(1), what, c["since"].strftime("%H:%M") if c and c["since"] else m.group(4)))
+        elif c:
+            L.append("- **%s** · %s · %s · since %s" % (who, names.get(claim_role(c), "?"), plain(c["job"]), c["since"].strftime("%H:%M") if c["since"] else "?"))
+        else:
+            L.append("- **%s** · idle, nothing queued for it" % who)
+    for who, c in cl.items():
+        if c["machine"] == "Mac" and who not in seen:
+            L.append("- **%s** · %s · %s · since %s (its watcher is not running here)" % (who, names.get(claim_role(c), "?"), plain(c["job"]), c["since"].strftime("%H:%M") if c["since"] else "?"))
+    for who, b, age, job in pc_state(now_text, now, beats):
+        if b is None:
+            L.append("- **%s** · no heartbeat seen%s" % (who, (" · its claim: " + plain(job)) if job else ""))
+            continue
+        old = "" if age <= BEAT_FRESH else " **(no heartbeat for %d minutes: its watcher may be down)**" % age
+        if b["state"] == "running":
+            what = plain(job) if job and (not b["item"] or re.search(r"\bitem %s\b" % b["item"], job)) else plain(b["text"])
+            L.append("- **%s** · %s · %s · since %s%s" % (who, b["name"], what, b["since"] or "?", old))
+        elif b["state"] == "mail":
+            L.append("- **%s** · Dot · answering mail · since %s%s" % (who, b["since"] or "?", old))
+        else:
+            L.append("- **%s** · %s%s" % (who, plain(b["text"], 120), old))
+    return L or ["- Nothing in hand."]
+
+
+def scrub_all(text, words=None):
+    """The report is published (STATUS.md, the page): any folder, mail address or private word that came in
+    from NOW.md or a log is put out of it, as privacy.py would find it."""
+    if not on("scrub"):
+        return text
+    for pat, what in PRIVATE:
+        text = pat.sub("(" + what + ")", text)
+    for w in (private_words() if words is None else words):
+        text = re.sub(r"(?<![A-Za-z0-9])" + re.escape(w) + r"(?![A-Za-z0-9])", "(private)", text, flags=re.I)
+    return text
+
+
+def _inline(s):
+    import html as H
+    s = H.escape(s, quote=False)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"(https://namelesswalaby\.github\.io/[^\s<)]+)", r'<a href="\1">\1</a>', s)
+    return s
+
+
+CSS = """:root{color-scheme:light dark;--bg:#fbfbf8;--fg:#1d1d1b;--mute:#6b6b66;--card:#fff;--line:#e2e1dc;--yes:#1f7a3a;--no:#b3261e;--tell:#8a6d00}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--mute:#a09f99;--card:#1e1e1c;--line:#33322f;--yes:#5cc47a;--no:#ff8a80;--tell:#e8c34a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:12px 14px 40px}h1{font-size:1.4em;margin:.4em 0}h2{font-size:1.15em;margin:1.2em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+h3{font-size:1em;margin:.9em 0 .3em;color:var(--mute)}ul{padding-left:1.1em;margin:.3em 0}li{margin:.25em 0;overflow-wrap:anywhere}p{margin:.4em 0;overflow-wrap:anywhere}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 .25em}
+.top{font-size:.85em;color:var(--mute)}section.you{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 14px 8px;margin:10px 0}
+.Yes{color:var(--yes)}.No{color:var(--no)}.Cant{color:var(--tell)}details{margin:.6em 0}summary{cursor:pointer;font-weight:600;font-size:1.05em}a{color:inherit}"""
+
+
+def html_page(md, written):
+    """docs/status.html: STATUS.md as one page, self-contained (no outside script, font or picture), for a phone,
+    light and dark, reloading itself every 60 seconds; "For you" first, the long lists folded."""
+    out, in_list, sec, opened = [], False, None, False
+    open_parts = ("For you", "Who is doing what", "Needs walaby")
+    for line in md.splitlines():
+        if line.startswith("<!--"):
+            continue
+        if in_list and not line.startswith("- "):
+            out.append("</ul>")
+            in_list = False
+        if line.startswith("## "):
+            if sec:
+                out.append("</section>" if opened else "</details>")
+            sec = line[3:]
+            opened = sec in open_parts
+            cls = ' class="you"' if sec == "For you" else ""
+            out.append(("<section%s><h2>%s</h2>" % (cls, _inline(sec))) if opened else "<details><summary>%s</summary>" % _inline(sec))
+        elif line.startswith("### "):
+            out.append("<h3>%s</h3>" % _inline(line[4:]))
+        elif line.startswith("# "):
+            out.append("<h1>%s</h1>" % _inline(line[2:]))
+        elif line.startswith("- "):
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            m = re.match(r"- \*\*(Yes|No|Can't tell)\*\*", line)
+            cls = (' class="%s"' % m.group(1).replace("Can't tell", "Cant")) if m else ""
+            out.append("<li%s>%s</li>" % (cls, _inline(line[2:])))
+        elif line.strip():
+            out.append('<p%s>%s</p>' % (' class="top"' if line.startswith("Written ") else "", _inline(line)))
+    if in_list:
+        out.append("</ul>")
+    if sec:
+        out.append("</section>" if opened else "</details>")
+    return ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
+            "<meta http-equiv=\"refresh\" content=\"60\">\n<title>Open City: status</title>\n"
+            "<style>\n%s\n</style></head>\n<body><main>\n<!-- written %s -->\n%s\n</main></body></html>\n") % (CSS, written, "\n".join(out))
 
 
 def report(now=None, git=None, now_text=None, devlog=None, write=False):
@@ -654,7 +914,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     b = budget(now, usage_rows(), plan_readings())
     loose = loose_ends(devlog, now_text, day_ago)
     # a report counts as failed by its VERDICT line (the PC's older reports were flagged by any FAIL in them)
-    reports = open_failures(now_text)
+    reports = open_failures(now_text, devlog)
     verd = verdicts(now_text)
     priv = []
     for t, h, subj, files in commits:
@@ -663,7 +923,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
                 priv.append((h[:7], subj[:50], f, what))
 
     L = ["Written %s by `tools/manage.py` from `origin/main` (%s), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer." % (now.strftime(NOW_FMT), head[:7]), ""]
+    L += ["**On your phone:** %s (the same report, reloading itself every minute)" % PAGES, ""]
     L += ["# Status", ""]
+    beats = [("PC", heartbeat()), ("PC 2", heartbeat("origin/heartbeat/pc2"))]
+    L += for_you(now_text, devlog, now, beats)
     walaby = []
     walaby += ["- An item failed twice (%s, %s): %s" % (w, t.strftime("%H:%M"), x) for w, t, x in failed]
     walaby += ["- A verifier's report: %s" % r[2:200] for r in reports]
@@ -672,7 +935,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     for lim, label in (("all", "all models"), ("fable", "Fable")):
         if b[lim]["week"] >= 100 - b["reserve"]:
             walaby.append("- The plan's weekly limit (%s) is spent down to its reserve: %.1f%% used, %.0f%% kept back; it resets %s" % (label, b[lim]["week"], b["reserve"], b["reset"]))
-    L += ["## Right now", ""] + right_now(now_text, now, [("PC", heartbeat()), ("PC 2", heartbeat("origin/heartbeat/pc2"))], watchers()) + [""]
+    L += ["## Who is doing what", ""] + who_doing(now_text, now, beats, watchers()) + [""]
     for mach in ("Mac", "PC"):
         nxt = list(queue_items(now_text, mach).values())[:4]
         L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
@@ -706,7 +969,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     L += ["## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)", ""]
     L += ["- %s: %s" % (h, s) for h, t, s in loose] or ["- None."]
     L += ["", "Claudia queues each one or says why not."]
-    text = "\n".join(L) + "\n"
+    text = scrub_all("\n".join(L) + "\n")
 
     if write:
         new_now, moves = verifier_moves(now_text, fresh)
@@ -857,6 +1120,52 @@ def selftest():
            "- 2026-12-06 10:41 · Bea (builder) · a note quoting VERDICT: FAIL\n\n## Waiting\n")
     of = open_failures(rep)
     check("a failure passed later is settled, an open one stays, a note is not a report", len(of) == 1 and "Iteration 139" in of[0])
+    # item 37: a failure a later entry settled leaves "Needs walaby"; one nobody answered stays
+    rep2 = ("## Back to Claudia\n\n"
+            "- 2026-12-06 12:57 · Vera, verifier (opus, medium), on the PC 2 · **A TEST FAILED** VERDICT: FAIL: scatter · Report on: 1. [vera] (alongside) **Check Windows 47 (2026-12-06 11: 48): out\n"
+            "- 2026-12-06 12:58 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: x · Report on: 15. [vera] **Check Windows 49 (2026-12-06 12: 49): qc\n\n## Waiting\n")
+    dv51 = ("## Windows 51 (2026-12-06 13:11): the scatter check's headline lands\n\nThe PC's queue, item 19 (Vera's check of Windows 47, 12:57: \"fails\").\n\n"
+            "## Windows 47 (2026-12-06 11:48): out to the ring\n\nVera will check Windows 47.\n\n## walaby's direction\n")
+    of2 = open_failures(rep2, dv51)
+    check("a verifier's failure settled by a later entry is dropped, an unanswered one stays", len(of2) == 1 and "Windows 49" in of2[0])
+    check("an entry naming Windows 470 does not settle Windows 47", len(open_failures(rep2, dv51.replace("Windows 47,", "Windows 470,"))) == 2)
+    # item 37: can walaby play on the PC now?
+    pn = dt.datetime(2026, 12, 6, 13, 20)
+    win = "running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 20 of 90 min"
+    head_ = "running Bea (builder: opus, medium) on item 21 ([bea] (alongside) **The `street` looks** (Ada's desi) since 13:19"
+    vera_ = "running Vera (verifier: opus, medium) on item 20 ([vera] (alongside) **Check Windows 49 again** (Vera's firs) since 13:12"
+    idle_ = "idle: nothing queued since 11:28"
+    nt = "## In hand\n\n- PC · item 16: the jet over the ring, in a window (ten pictures) · `DEVLOG.md` · since 2026-12-06 13:00\n\n## Queue for the Mac\n"
+    b = lambda w, m=2: (pn - dt.timedelta(minutes=m), w)
+    cp = can_play(nt, pn, [("PC", b(win)), ("PC 2", b(head_))])
+    check("the PC busy: a session on an item 'in a window' says No, with what and since when", cp[0] == "No" and "item 16" in cp[1] and cp[2] == "12:58")
+    check("Vera on the PC says No", can_play("", pn, [("PC", b(idle_)), ("PC 2", b(vera_))])[0] == "No")
+    cf = can_play("", pn, [("PC", b(idle_)), ("PC 2", b(head_))])
+    check("the PC free: idle and a headless session say Yes, since the idle time", cf[0] == "Yes" and cf[2] == "11:28")
+    check("no fresh heartbeat says Can't tell", can_play("", pn, [("PC", b(idle_, 60)), ("PC 2", None)])[0] == "Can't tell")
+    check("a stale heartbeat with a claim 'in a window' still says No", can_play(nt, pn, [("PC", b(idle_, 60)), ("PC 2", None)])[0] == "No")
+    # item 37: the "For you" part and the page
+    tl = ("## For walaby to try\n\nKept by Claudia.\n\n- Iteration 161: a direct blast breaks the torso.\n- Iteration 145: the handbrake.\n\n"
+          "## In hand\n\n- Mac 2 · item 26: blood on the ground · `core/` · since 2026-12-06 13:20\n\n## Back to Claudia\n\n- a note from /Users/zz/x and Zebedee\n")
+    qd = ("## Questions for walaby\n- **Real kerbs** (Iteration 159). Text\n  more. Default: yes, measured behind a switch first.\n"
+          "- **How high the launcher lobs** (x). Default: 15. Say if more.\n- **How fast the jet is** (y). **Answered 2026-12-06: \"no\".**\n"
+          "- **The pad** (z). No default here.\n\n## The bar\n")
+    qs = questions(qd)
+    check("questions: each open one with its default, an answered one left out",
+          qs == [("Real kerbs", "yes, measured behind a switch first."), ("How high the launcher lobs", "15."), ("The pad", "none written")])
+    fy = for_you(tl, qd, pn, [("PC", b(win))])
+    check("For you: the try list is shown", "- Iteration 161: a direct blast breaks the torso." in fy and "- Iteration 145: the handbrake." in fy)
+    check("For you: the play answer and the questions are in it", any(l.startswith("- **No**") for l in fy) and any("Real kerbs" in l for l in fy))
+    md = "\n".join(["Written 2026-12-06 13:20 by x", "", "# Status", ""] + fy + ["## Who is doing what", ""]
+                   + who_doing(tl, pn, [("PC", b(win))], []) + ["", "## Needs walaby", "", "- Nothing.", "", "## Landed", "", "- " + tl.split("## Back to Claudia\n\n")[1]])
+    page = html_page(scrub_all(md, ["Zebedee"]), "2026-12-06 13:20")
+    check("the page holds each part, For you first", all(x in page for x in ("For you", "Can you play on the PC now?", "Waiting on your eye", "Questions for you", "Who is doing what", "Needs walaby", "the handbrake", "Real kerbs", "Mac 2</b> · Bea · blood on the ground"))
+          and page.index("For you") < page.index("Who is doing what") < page.index("Needs walaby"))
+    check("the page is self-contained, for a phone, light and dark, reloading every 60 s",
+          not re.search(r"<script|<link|<img|@import|url\(|src=", page) and 'http-equiv="refresh" content="60"' in page and "width=device-width" in page and "prefers-color-scheme:dark" in page)
+    check("the page holds no folder or private word (privacy.py's own patterns)", not privacy.findings_in_text(page, "p", ["Zebedee"]))
+    check("the page is well formed: every section and list closed", page.count("<ul>") == page.count("</ul>") and page.count("<section") == page.count("</section>") and page.count("<details>") == page.count("</details>"))
+    check("plain words: tags, numbers and bold go", plain("3. [bea high] (slot 3) **The junction's record** (Ada's design)") == "The junction's record" and plain("item 26: blood on the ground") == "blood on the ground")
     check("a private word is flagged", private_in("+++ b/a.md\n+hello zebedee\n", ["Zebedee"]) == [("a.md", "a private word (<git dir>/info/private_words)")])
     # the budget
     now = dt.datetime(2026, 12, 6, 2, 0)
@@ -978,6 +1287,15 @@ def main(argv):
         changed = old.split("\n", 1)[-1] != text.split("\n", 1)[-1]
         if changed:
             open("STATUS.md", "w", encoding="utf-8").write(text)
+        # the same report as a page (item 37), committed with STATUS.md; its "written" line is not counted
+        page = html_page(text, text.split(" by ", 1)[0].replace("Written ", ""))
+        hp = os.path.join("docs", "status.html")
+        old_page = open(hp, encoding="utf-8").read() if os.path.exists(hp) else ""
+        strip = lambda h: re.sub(r"<!-- written [^>]* -->|<p class=\"top\">Written [^<]*</p>", "", h)
+        if changed or strip(old_page) != strip(page):
+            os.makedirs("docs", exist_ok=True)
+            open(hp, "w", encoding="utf-8").write(page)
+            changed = True
         if moves and new_now != old_now:
             # the move is made on this folder's NOW.md only if it is the origin/main version the report read
             if old_now == Git("HEAD", hours=1).text("HEAD"):

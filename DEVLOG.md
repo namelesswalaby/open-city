@@ -17954,6 +17954,86 @@ changes and a self-replacing script is one more thing for an antivirus program t
   named after the zip) and say "extract it first" instead of fetching into a place that is thrown
   away. Today only the read-me says so.
 
+## Iteration 163 (2026-12-06 13:36): the tracker walaby reads: "For you" first, and a page for his phone
+
+*Written by Claudia, on the Mac.*
+
+The Mac's queue, item 37. walaby, 2026-12-06: "can we build some kind of html tracker so I can get
+status updates like what agent is doin what on what machine and if youre waiting on me to check
+things, cuz i feel like im wasting tokens asking you all the time". The manager (`tools/manage.py`,
+a script, no tokens) already wrote `STATUS.md` on every push. It now puts what he needs at the top
+and writes the same report as a web page.
+
+**What changed**
+
+- **"For you"**, at the very top of `STATUS.md`, in three parts:
+  1. **Can you play on the PC now?** "No" while a PC slot runs an item whose text says "in a
+     window", or while Vera runs there (she starts the game to check). It says which item and
+     since when. A claim that says "in a window" with no fresh heartbeat also counts as No.
+     "Yes" otherwise, since the PC went idle. "Can't tell" when neither PC slot has sent a
+     heartbeat for 25 minutes (they send one every 10).
+  2. **Waiting on your eye**: the lines of `NOW.md`'s "For walaby to try".
+  3. **Questions for you**: each open bullet under the DEVLOG's "Questions for walaby", with its
+     default ("none written" where it has none). A bullet that says "answered" is left out. The
+     newest eight are shown, then how many older ones there are.
+- **Who is doing what**, one line a slot, in place of "Right now": the machine, the teammate by
+  name, the item in plain words (its bold title, without tags or numbers), and since when. It is
+  read from the watch logs and claims on the Mac, and from the heartbeats and claims for the PC.
+- **A failure that was later settled leaves "Needs walaby"**. A failure stays only while no later
+  entry has answered it. An entry answers it when its heading is later than the report and it
+  names Vera's check of that entry ("Vera's check of Windows 47"). A later note under "Back to
+  Claudia" that names the entry and says "settled" answers it too. The scatter check's failure
+  at 12:57 is gone from the list, settled by Windows 51. On the live NOW.md, "Needs walaby" now
+  says "Nothing."
+- **`docs/status.html`**: the same report as one page that needs nothing from outside (no script,
+  font or picture), sized for a phone, light and dark by the phone's own setting, and reloading
+  itself every 60 seconds. "For you" sits in a box at the top, then who is doing what and "Needs
+  walaby". The long lists (landed, cost, budget, loose ends) are folded. `manage.py write` writes
+  it alongside `STATUS.md`, and it counts as changed when its text changes, apart from the time it
+  was written. `tools/mo.sh` and the watcher's fallback in `tools/watch.sh` now commit it in the
+  same commit as `STATUS.md`. Both the report and the page pass through `scrub_all`, which takes
+  out anything `privacy.py`'s patterns or the private words would find. Text in them comes from
+  NOW.md and the logs, so a folder in a report must not reach the page.
+- **GitHub Pages** (turned on by Claudia at walaby's word, served from `main`'s `/docs`):
+  `docs/.nojekyll`, so files are served as they are, and `docs/index.html`, which goes straight to
+  `status.html`. The address is https://namelesswalaby.github.io/open-city/status.html. It is
+  given at the top of `STATUS.md` and in `CONTRIBUTING.md`. With `.nojekyll`, the three notes in
+  `docs/lessons/` are served as plain text and no longer as Jekyll's pages. Nobody linked them as
+  pages. No other setting of the repository was changed.
+
+**What was verified**
+
+- `python3 tools/manage.py selftest`: `MANAGE: PASS`, with 16 new cases. Five rules were switched
+  off one at a time (`OC_MANAGE_BREAK`), and each made its own cases fail:
+  - `settled`: "a verifier's failure settled by a later entry is dropped".
+  - `play`: the PC busy, Vera on the PC, and a stale heartbeat with a window claim.
+  - `questions`: questions with their defaults, and the page holding each part.
+  - `trylist`: the try list shown, and the page holding each part.
+  - `scrub`: "the page holds no folder or private word" (the test's NOW.md carries a home folder
+    and a private word).
+  The guard that "Windows 470" does not settle "Windows 47" is also among the cases.
+- A dry run of `manage.py write`, in a scratch checkout with a scratch copy of `.test`, so that the
+  real manager's memory was untouched. The first run wrote `STATUS.md` and `docs/status.html`
+  (27 KB, 181 list lines) and said `MANAGE: changed`. The second said `MANAGE: same`. On the live
+  data the page reads "No: PC is running Bea on item 16, the jet over the ring, in a window ...
+  (since 12:58)". `privacy.findings_in_text` with this machine's seven private words finds nothing
+  in the page, and it holds no `<script`, `<link`, `<img`, `src=` or `url(`.
+
+**What was not verified**
+
+- **Not yet shown to fail:** the two page checks "self-contained" and "every section and list
+  closed". No rule switch breaks them: the page's own code escapes every line it is given.
+- The page has not been looked at on a phone, or in a browser here. Light and dark are a CSS media
+  query, and both are untested by eye.
+- `tools/mo.sh --once` was not run by hand. Mo's loop was already running (it holds the lock). It
+  restarts itself on a new `tools/mo.sh` from origin, so its first report after this push is the
+  real run of the new code. Whether that report carries `docs/status.html` is in the next line of
+  this entry, with how long Pages took to serve the address.
+- "Can you play" can only see the PC through its heartbeats. A game walaby starts by hand on the PC
+  with no session running reads as "Yes", because nothing reports it.
+
+**Backlog**: unchanged; the next item for the Mac is the queue's top (Vera's checks, then the junction's record in slot 3).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

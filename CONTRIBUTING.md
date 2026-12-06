@@ -330,7 +330,7 @@ what failed or stalled, cost today, the plan's budget, loose ends in the DEVLOG,
 `write` puts it in `STATUS.md` (`tools/mo.sh` does this on every push to origin/main, looked at each
 minute, and every 10 minutes, in a terminal of its own on the Mac: `caffeinate -i tools/mo.sh`; while it
 is not running, the Mac's first watcher slot does it between sessions; nobody else writes that file;
-walaby reads it on GitHub as his tracker) and queues a `[vera]` check of a build that has
+walaby reads it on GitHub as his tracker; the same report is written as `docs/status.html`, one page with "For you" first (can he play on the PC now, what waits on his eye, his questions with their defaults), then who is doing what, served by GitHub Pages at https://namelesswalaby.github.io/open-city/status.html and reloading itself every minute) and queues a `[vera]` check of a build that has
 landed; `gate <role|queue line>` exits 1 to hold a session when today's share of the plan is spent
 (`[bea!]` items, mail and the verifier always go; the figures are `tools/roles.json`, "budget");
 `history 24` replays a day of `NOW.md`; `selftest` ends `MANAGE: PASS`, and `OC_MANAGE_BREAK=<rule>`

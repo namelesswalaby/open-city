@@ -38,7 +38,7 @@ once() {
   if printf '%s\n' "$mo" | grep -q '^MANAGE: changed'; then
     msg="STATUS: the manager's report"; printf '%s\n' "$mo" | grep -q 'queued a' && msg="NOW: the manager queues a check of what landed; STATUS"
     for try in 1 2 3; do
-      if ( cd "$WT" && git add STATUS.md NOW.md && git commit -q -m "$msg" \
+      if ( cd "$WT" && git add STATUS.md NOW.md docs/status.html && git commit -q -m "$msg" \
            && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1; then
         log "MO: pushed ($msg)"; break
       fi
