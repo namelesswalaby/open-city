@@ -199,3 +199,182 @@ static func _box_batch(list: Array, box: Mesh, mat: Material) -> MultiMeshInstan
 	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mmi
+
+
+# --- the far ways (Ada's design, iteration 135, part 1, 1) ---
+#
+# The map's ways seen from far off: one mesh for the whole map, made once at start. For
+# each stretch a flat ribbon as wide as its carriageway (lanes, median and shoulder: what
+# the near view paves, so nothing changes width at the swap), in its kind's surface colour
+# (ways_look.json; the map's way_color otherwise). On the land it lies WAYS_LIFT above
+# whichever is higher, the road or the coarse far land under it (which does not know
+# cuttings); a deck lies on its own heights. No paint, kerbs, barriers or lamps. A square's
+# part is left out while the real square is built (mask_ways(), from city._far_show), as
+# the far sheet of open country is. Something is always drawn (docs/lessons/streaming.md,
+# row 3).
+
+const WAYS_STEP := 20.0          # a ribbon on the land follows it in pieces this long (the far land's own square)
+const WAYS_LIFT := 0.5           # metres above the far land (or the road, if higher)
+const DECK_LIFT := 0.05          # metres above a deck's top
+
+const WAYS_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D built : filter_nearest, repeat_disable;
+uniform vec4 box;
+varying vec2 place;
+void vertex() {
+	place = ((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz - box.xy) * box.zw;
+}
+void fragment() {
+	if (texture(built, place).r > 0.5) {
+		discard;
+	}
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 1.0;
+}
+"""
+
+
+## The height of the coarse far land at a place, as it is drawn: a listed cell's 20 m
+## squares (from city.height), open country's one square a cell (from its corners), or the
+## land's own shape where neither is drawn.
+static func far_land(city: Node3D, x: float, z: float, cache: Dictionary = {}) -> float:
+	var size: float = city.cell_size
+	var k := Vector2i(roundi(x / size), roundi(z / size))
+	if city.cells.has(k):
+		var x0 := k.x * size - size * 0.5
+		var z0 := k.y * size - size * 0.5
+		var fi := (x - x0) / SQUARE
+		var fj := (z - z0) / SQUARE
+		var last := int(size / SQUARE) - 1
+		var i := clampi(floori(fi), 0, last)
+		var j := clampi(floori(fj), 0, last)
+		var u := clampf(fi - i, 0.0, 1.0)
+		var v := clampf(fj - j, 0.0, 1.0)
+		var h00 := _grid_h(city, x0 + i * SQUARE, z0 + j * SQUARE, cache)
+		var h11 := _grid_h(city, x0 + (i + 1) * SQUARE, z0 + (j + 1) * SQUARE, cache)
+		# The square's two triangles, as _land_arrays makes them: (a, a+1, a+n+1) and (a, a+n+1, a+n).
+		if u >= v:
+			var h10 := _grid_h(city, x0 + (i + 1) * SQUARE, z0 + j * SQUARE, cache)
+			return h00 + (h10 - h00) * u + (h11 - h10) * v
+		var h01 := _grid_h(city, x0 + i * SQUARE, z0 + (j + 1) * SQUARE, cache)
+		return h00 + (h11 - h01) * u + (h01 - h00) * v
+	if city.has_country and k.x >= city._ext_lo.x and k.x <= city._ext_hi.x and k.y >= city._ext_lo.y and k.y <= city._ext_hi.y:
+		var sb: float = city.seabed
+		var a: float = city.corner_h.get(k, sb)
+		var b: float = city.corner_h.get(k + Vector2i(1, 0), sb)
+		var c: float = city.corner_h.get(k + Vector2i(1, 1), sb)
+		var d: float = city.corner_h.get(k + Vector2i(0, 1), sb)
+		var u := clampf((x - (k.x - 0.5) * size) / size, 0.0, 1.0)
+		var v := clampf((z - (k.y - 0.5) * size) / size, 0.0, 1.0)
+		# Its two triangles, as _build_far_country makes them: (a, b, c) and (a, c, d).
+		if u >= v:
+			return a + (b - a) * u + (c - b) * v
+		return a + (c - d) * u + (d - a) * v
+	return city.height(x, z)
+
+
+static func _grid_h(city: Node3D, x: float, z: float, cache: Dictionary) -> float:
+	var key := Vector2i(roundi(x), roundi(z))
+	if not cache.has(key):
+		cache[key] = city.height(x, z)
+	return cache[key]
+
+
+## Builds the far ways. Returns {} for a map with no ways, else {"node": the MeshInstance3D,
+## "mask": Image (one dot a square, white where the real square is built), "tex", "lo": the
+## mask's first square, "stale", "triangles", "ms"}.
+static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
+	var ways = city.ways
+	if ways == null or ways.seg.is_empty():
+		return {}
+	var began := Time.get_ticks_msec()
+	var size: float = city.cell_size
+	var lo := Vector2i(1 << 30, 1 << 30)
+	var hi := -lo
+	for k: Vector2i in ways.near:
+		lo = lo.min(k)
+		hi = hi.max(k)
+	var mask := Image.create_empty(hi.x - lo.x + 1, hi.y - lo.y + 1, false, Image.FORMAT_R8)
+	var tex := ImageTexture.create_from_image(mask)
+	var shader := Shader.new()
+	shader.code = WAYS_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("built", tex)
+	mat.set_shader_parameter("box", Vector4((lo.x - 0.5) * size, (lo.y - 0.5) * size, 1.0 / (mask.get_width() * size), 1.0 / (mask.get_height() * size)))
+	var plain := Color.from_string(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))), Color.DIM_GRAY)
+	var verts := PackedVector3Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	var cache: Dictionary = {}
+	for id in ways.seg.size():
+		var s: PackedFloat32Array = ways._ready_seg(id)
+		var w: Dictionary = ways.list[ways.seg_way[id]]
+		var look: Dictionary = ways.look_of(str(w["kind"]))
+		var half: float = float(w["width"]) * 0.5 + (float(look.get("shoulder", ways.VERGE)) if not look.is_empty() else ways.VERGE)
+		var surface: Dictionary = look["surface"] if look.get("surface") is Dictionary else {}
+		var col := Color.from_string(str(surface.get("color", "")), plain).srgb_to_linear()
+		var deck: bool = s[7] > 0.5
+		var a := Vector2(s[0], s[1])
+		var b := Vector2(s[2], s[3])
+		var steps := 1 if deck else maxi(1, ceili(a.distance_to(b) / WAYS_STEP))
+		var first := verts.size()
+		for n in steps + 1:
+			var t := float(n) / steps
+			var p := a.lerp(b, t)
+			var side: Vector3 = ways._across(id, t) if (n == 0 or n == steps) else ways._right(id)
+			# Three points across (left, middle, right), each above the road and the far land
+			# at its own spot, so a far land that rises at one edge does not lift the middle.
+			var road: float = city.height(p.x, p.y)
+			for o: float in [-half, 0.0, half]:
+				var at := Vector3(p.x, 0.0, p.y) + side * o
+				if deck:
+					at.y = lerpf(s[4], s[5], t) + DECK_LIFT
+				else:
+					at.y = maxf(road, far_land(city, at.x, at.z, cache)) + WAYS_LIFT
+				verts.append(at)
+				colours.append(col)
+		for n in steps:
+			var l0 := first + n * 3
+			for c in 2:
+				var q := l0 + c
+				indices.append_array([q, q + 1, q + 4, q, q + 4, q + 3])
+	var normals := PackedVector3Array()
+	normals.resize(verts.size())
+	normals.fill(Vector3.UP)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = "FarWays"
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return {"node": mi, "mask": mask, "tex": tex, "lo": lo, "stale": false, "triangles": indices.size() / 3, "ms": Time.get_ticks_msec() - began}
+
+
+## Leave a square's part of the far ways out while its real square is built, or show it again.
+static func mask_ways(fw: Dictionary, k: Vector2i, built: bool) -> void:
+	var mask: Image = fw["mask"]
+	var at: Vector2i = k - fw["lo"]
+	if at.x < 0 or at.y < 0 or at.x >= mask.get_width() or at.y >= mask.get_height():
+		return
+	mask.set_pixel(at.x, at.y, Color.WHITE if built else Color.BLACK)
+	fw["stale"] = true
+
+
+## Is a square's part of the far ways left out just now?
+static func ways_hidden(fw: Dictionary, k: Vector2i) -> bool:
+	var mask: Image = fw["mask"]
+	var at: Vector2i = k - fw["lo"]
+	if at.x < 0 or at.y < 0 or at.x >= mask.get_width() or at.y >= mask.get_height():
+		return false
+	return mask.get_pixel(at.x, at.y).r > 0.5

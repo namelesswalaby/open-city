@@ -76,7 +76,8 @@ extends Node3D
 ## Further off than that, every block has a rough stand-in (the far view, far_view.gd): its
 ## land, a plain box for each building, a box of leaves for each tree. It shows faintly
 ## through the haze, so hills and the skyline are there from anywhere. "far_view": false
-## in the map file leaves it out.
+## in the map file leaves it out. The map's ways are in it too, one ribbon mesh for the
+## whole map (FarView.build_ways); "far_ways": false leaves only them out.
 
 const MapBuilder := preload("res://core/map_builder.gd")
 const Look := preload("res://core/look.gd")
@@ -223,6 +224,7 @@ var far: Dictionary = {}         # Vector2i -> the cell's stand-in, seen through
 var _built_mask: Image           # one dot for each square of the extent: white where the real ground is built (see FAR_COUNTRY_SHADER)
 var _built_tex: ImageTexture
 var _mask_stale := false
+var far_ways: Dictionary = {}    # the map's ways seen from far off, one mesh (FarView.build_ways); {} for none
 var far_groups: Dictionary = {}  # a group of cells (FarView.group_of) -> [the node of its cells' own stand-ins, the node of the group drawn whole, its cells]
 
 
@@ -316,6 +318,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	_build_sea()
 	_build_far_country()
 	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, 0.5)
+	far_ways = {}
 	if map.get("far_view", true):
 		var holder := Node3D.new()
 		holder.name = "FarView"
@@ -324,6 +327,10 @@ func setup(m: Node, map_def: Dictionary) -> void:
 		far_groups.clear()
 		far = FarView.build(self, holder, far_groups)
 		stats["far_view_ms"] = Time.get_ticks_msec() - began
+		far_ways = FarView.build_ways(self, holder) if map.get("far_ways", true) else {}
+		if not far_ways.is_empty():
+			stats["far_ways_ms"] = far_ways["ms"]
+			stats["far_ways_triangles"] = far_ways["triangles"]
 	if not (map.get("street_things", true) is bool and not map.get("street_things", true)):
 		for id: String in Mods.data("street"):       # ready before the first block needs them
 			street_mesh(id)
@@ -361,6 +368,9 @@ func _physics_process(delta: float) -> void:
 	if _mask_stale:
 		_mask_stale = false
 		_built_tex.update(_built_mask)
+	if not far_ways.is_empty() and far_ways["stale"]:
+		far_ways["stale"] = false
+		far_ways["tex"].update(far_ways["mask"])
 	stats["slowest_refresh_ms"] = maxf(float(stats.get("slowest_refresh_ms", 0.0)), (Time.get_ticks_usec() - began) / 1000.0)
 
 
@@ -1596,6 +1606,8 @@ func _far_show(k: Vector2i, show: bool) -> void:
 	if _built_mask != null and k.x >= _ext_lo.x and k.x <= _ext_hi.x and k.y >= _ext_lo.y and k.y <= _ext_hi.y:
 		_built_mask.set_pixel(k.x - _ext_lo.x, k.y - _ext_lo.y, Color.BLACK if show else Color.WHITE)
 		_mask_stale = true
+	if not far_ways.is_empty():
+		FarView.mask_ways(far_ways, k, not show)
 	if not far.has(k):
 		return
 	far[k].visible = show

@@ -322,6 +322,10 @@ func _ready() -> void:
 			var kerb_tool: Node = load("res://tools/kerbs.gd").new()
 			add_child(kerb_tool)
 			kerb_tool.run(self)
+		elif arg == "--farways":         # check: the far view has the ways (tools/far_ways.gd; with --map=base:region; Ada's A6), then quit
+			var far_ways_tool: Node = load("res://tools/far_ways.gd").new()
+			add_child(far_ways_tool)
+			far_ways_tool.run(self)
 		elif arg == "--land":            # development tool: open country's fields, hedges and woods by rule, against Ada's numbers (tools/land.gd; with --map=base:region), then quit
 			var land_tool: Node = load("res://tools/land.gd").new()
 			add_child(land_tool)

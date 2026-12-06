@@ -13934,6 +13934,101 @@ handed to whoever mends it, and checked again.
 **Backlog**: the queues in `NOW.md`. Under "Back to Claude" with `[ask]`: the PC's places.
 Queued for the Mac: the rail gaps at the corners and the kerbs at the junctions, both
 already covered by slot 3's items, so nothing new was queued.
+## Iteration 138 (2026-12-06 10:30): the far view gets the ways
+
+*Written by Claudia, on the Mac (Mac 4, Bea, the builder).* Queue item 7, slot 4: Ada's
+design, iteration 135, Part 1, 1 ("the far view gets the ways") and its check A6.
+
+**Which rows of `docs/lessons/streaming.md` this takes.** Row 3, **something is always
+drawn**: the main one; until now the far view had no roads, so from the air the real
+squares appeared roads first, out of a roadless stand-in. Row 10, **distant objects
+merged**: every way of the map is one mesh, one draw. Row 14, **coarse first, from the
+heights**: the ribbons stand on the same coarse far land the far view already draws. Row 6,
+**the countryside kept cheap**: 1.1 s once at start, nothing a frame. **Not taken here:**
+row 11 (hide every swap): a square's far ribbon is switched off by the same mask as the far
+sheet of open country, the frame its real square is built, with no crossfade; the swap is
+as hard as the far sheet's has always been. Row 9 (haze by height) is the PC's, next in its
+queue, and needed this first.
+
+**What changed**
+
+- **`core/far_view.gd`: `build_ways()`**, one mesh for the whole map from `city.ways`: for
+  each stretch a ribbon as wide as its carriageway (lanes, median and shoulder: the width
+  the near view paves, so nothing changes width at the swap; the design said "lanes and
+  median", the shoulder is added for that reason), in its kind's `surface` colour from
+  `ways_look.json` (the map's `way_color` otherwise), turned to linear light as the rest of
+  the far view is. On the land it follows the land in 20 m pieces (the far land's own
+  square) with **three points across** (left, middle, right), each 0.5 m above the higher
+  of the road and the coarse far land at its own spot; a deck lies 0.05 m over its own
+  heights. No paint, kerbs, barriers or lamps. On `region.json`: **93,056 triangles, made in
+  about 1.15 s** (the design guessed ten thousand: it counted one quad a stretch; the land
+  needs one every 20 m and three points across). `far_land()` says how high the far view's
+  land is drawn at a place (a listed cell's 20 m squares; open country's one square a cell).
+- **The mask**: the mesh's shader leaves out every square whose real square is built, from
+  a mask image of its own (one dot a square over the squares the ways touch), set in
+  `city._far_show` beside the far sheet's, and sent to the card once a physics frame when
+  it has changed. `mask_ways()`, `ways_hidden()`.
+- **`core/city.gd`** (small hooks): `far_ways`, made after the far view; the mask set in
+  `_far_show` and sent in `_physics_process`; `stats` `far_ways_ms` and
+  `far_ways_triangles`; a map's `"far_ways": false` leaves only the ways out (said in the
+  file's head).
+- **A new check, `-- --host --farways --map=base:region`** (`tools/far_ways.gd`, under a
+  minute; the switch in `core/main.gd`): A6. Once the squares round the player are built,
+  (1) **heights**: 300 places along the ways, spread over all of them, each further than
+  the view distance and its margin (950 m) from the player: the mesh has a triangle over the
+  place within 1.5 m of the way's height there; (2) **the mask**: every square with a way
+  whose real square is built has its ribbon left out, every one beyond 950 m has it shown,
+  at least three built ones looked at, and the shader reads the mask. Three breaks, each
+  must fail: `--farways-break=mesh` (the mesh taken away), `=lift` (moved 3 m up),
+  `=mask` (the built squares not left out).
+- **A6 read looser than written, in one place, and why.** Where the coarse far land stands
+  above the road (a cutting it does not show), the design's own rule ("0.5 m above the far
+  land, which does not know cuttings") puts the ribbon 1.5 to 2.0 m above the road, and A6's
+  1.5 m fails. The check lets such a place pass only if the ribbon is exactly on that far
+  land (within 0.1 m of land + 0.5) and the land really is more than 1.0 m above the road,
+  for at most 5 % of the places, each one listed in the verdict. Five of 300 today, all
+  1.0 to 1.5 m cuttings: ring at (1797, -2923), north_south at (325, 5504), old_highway at
+  (-1975, -3132), (-2987, -4738) and (-7346, -8144). The cure is the far land knowing the
+  ways' cuttings, not a lower ribbon (one under the far land is not seen at all).
+
+**What was verified** (the Mac, no window; other slots' headless tests running beside)
+
+- `--farways --map=base:region`: **FARWAYS: PASS (2 verdicts)**: 300 places, 295 within
+  1.5 m (0.52 m off on average, 1.48 at most; the 0.5 m lift is most of it), 5 in cuttings
+  as above; 115 built squares with ways all left out, 7,690 far squares with ways all shown.
+  Before the three points across, the same run **failed** (the same five places 1.5 to
+  2.0 m up), which is what led to them, and then to the cutting reading.
+- **Each break fails**: `=mesh` FAIL heights (300 of 300 "no ribbon over it"); `=lift`
+  FAIL heights (300 of 300, +3.5 m); `=mask` FAIL mask (115 built squares shown).
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0 (city.json has no ways, so it shows the
+  hooks harm nothing on a map without them; the mesh itself is made only in the region runs,
+  which printed no `ERROR` either). `--country`: **PASS (14 verdicts)**, its "keeping up" 0 of 1,500 frames
+  missing. `--autotest --dump=14` alone: 42 `CHECK FAIL`, every one a guest's or the bot's
+  (CONTRIBUTING: about 40 expected), no `ERROR`.
+- The two-copy test (`pwsh -File tools/test.ps1 -Port 24631`, on city.json): **RESULT:
+  PASS**, 0 frames over 60 ms on host and guest (32.9 s and 30.9 s).
+- After rebasing onto Iterations 136 and 137 (kerbs in `core/ways.gd`): the load check
+  again (352 `DUMP`, no `ERROR`) and `--farways` again, **PASS**, the same numbers. The
+  two-copy test, `--country` and `--autotest` were run before the rebase, not after.
+
+**What was not verified**
+
+- **How it looks.** Nothing was seen: no window on the Mac for this. Whether the ribbons
+  read as roads through the haze, whether 0.5 m shows as floating from low down, and the
+  hard swap at the edge of the real squares are the PC's to judge, with the haze by height.
+- The colours: the far ribbons are turned to linear light; the near ways were drawn twice
+  as light until slot 3's fix (queue item 12). Until both are in, near and far will not
+  match at the swap.
+- A6's "further than R from everybody" was taken as further than the view distance plus
+  its margin and one square (950 m) from the one player; no guest was in the run.
+- The cost a frame of sending the mask (an image of the ways' squares, once a physics
+  frame when changed) was not measured alone; `--country`'s slowest physics step with
+  block work was 25.7 ms, as in its earlier runs on this machine with other tests beside.
+
+**Backlog.** Unchanged but for this item; the PC's "haze by height" can start (said under
+"Back to Claude"). New, for Claudia to queue if wanted: the far land to follow the ways'
+cuttings (open country's far sheet is one square a cell), which would take the five cutting
+places of A6 back to the strict 1.5 m.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
