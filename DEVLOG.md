@@ -18356,6 +18356,56 @@ tests running beside it; logs in `.test/oc26/`)
 **Backlog**: item 26 is done, with the look left to the PC. "The bar", Part I, now lists blood on
 the ground as had (stand-in look); item 9 of the old list keeps crawling without legs.
 
+## Windows 55 (2026-12-06 13:50): skating questions for walaby's clips, S-1 to S-9
+
+*Written by Claude, on the PC.*
+
+walaby, 13:47: "I have tony hawk pro skater and can record some footy of it if you need to know
+how to do the systems" (the PC's item 25). Only `docs/lessons/study.md` and this entry changed.
+
+**What changed**
+
+- `docs/lessons/study.md`, a new section 7, "Looking: skating": nine rows, S-1 to S-9 (pushing to
+  top speed; an ollie side on; onto a long rail and off its end; onto a kerb from shallow and steep;
+  a curve; balance let go; a manual; a bad landing and the bail; a kerb and a wall at speed). Each
+  says what to read off the frames (seconds, heights against the 1.8 m person, angles, how it snaps
+  on, what tells the player) and carries our number beside it, with an empty "Found".
+- Our numbers, read from `mods/base/props/skateboard.json` (`"ride"`), `core/skate.gd` and
+  `mods/base/movement/on_foot.json`, and from what `--skate` measured in Iterations 152 and 157:
+  top 7.0 m/s pushing (9.5 with the run key), against 5.0 running and 8.5 sprinting; an ollie up at
+  3.4 m/s, so about 0.59 m and 0.69 s in the air (step S7 measured 0.62 m); lands within 40° and
+  under 9 m/s down; a bail at 4 m/s straight into a wall or kerb face, harm 3 a m/s over 6.
+- **Grinding has no numbers yet**: the Mac's item 40 (Mac 4, in hand since 13:45) builds it. Rows
+  S-3 to S-6 ask for what that item must set (snap distance, the angle forgiven, friction, the
+  balance and how long it lasts, the bend too sharp, how it leaves the end). A manual is in no
+  item: S-7 says so, and that it is walaby's to ask for.
+- The shot list at the top gains S-1 to S-9, one clip each, 5 to 15 s, named `S-1` and so on, the
+  game's own camera. The hyphen keeps them apart from the settings rows S1 to S5, and the
+  `--skate` tool's steps are written "step S7" in the section for the same reason.
+- Learned, never taken: the section says no trick's name, no scoring and nothing of the game's look
+  or sound goes into Open City.
+
+**What was verified**
+
+- Each number in the "Ours" column against the file or the Iteration 152 / 157 entry it comes
+  from (read, not run). Two `ride` numbers, `ollie.pop` and `bail.shove`, are read by nothing in
+  `core/`, so neither is cited. The ollie's height and air time are worked from 3.4 m/s and 9.8 m/s²
+  (the world's gravity; the project sets no other), and agree with step S7's 0.62 m.
+- `tools/privacy.py` runs at the push.
+
+**What was not verified**
+
+- **No clips have been read**: the session could not open the main folder's `.test/study/` to see
+  whether any S clips had come in, and walaby offered them at 13:47. Every "Found" is empty; a later
+  session reads the sheets, and the `[ask]` to the Mac is written then.
+- Whether the watcher cuts an S clip every half second as it does a D clip, and whether the reading
+  session it queues names S-1 to S-9 (its text in `tools/watch.ps1` lists J, B, D and S1 to S5
+  only). Not changed here (outside this item's files); said under "Back to Claudia".
+- No Godot run: nothing the game reads changed.
+
+**Backlog**: unchanged. The study's skating rows wait on walaby's clips; item 40's grinding numbers
+are best set after S-3 to S-6 are found.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

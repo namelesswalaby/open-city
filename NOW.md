@@ -36,7 +36,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 2 · item 35: roads drawn in Godot's editor, a scene of roads · `core/` ways reading a roads scene and its editor script, `tools/` roadscene check, `CONTRIBUTING.md` · since 2026-12-06 13:47
-- PC 2 · item 25: skating questions for the study (S-1 to S-9) and the shot list · `docs/lessons/study.md`, `DEVLOG.md` · since 2026-12-06 13:48
 
 ## Queue for the Mac (Claudia), in order
 
@@ -134,7 +133,6 @@ about to rebuild the map"):
 
 
 
-25. [bea] (alongside) **Skating questions for the study, so walaby's skateboard clips are read against them** (walaby, 2026-12-06 13:47: "I have tony hawk pro skater and can record some footy of it if you need to know how to do the systems"; Claudia said yes). Add a section to `docs/lessons/study.md`, "Looking: skating", questions S-1 to S-9, each with what to read off the frames and our number beside it from Iterations 152, 157 and the grinding of the Mac's item 40 (read `mods/base/` board data and `core/` skateboard code; do not change them): S-1 pushing from standstill to top speed (seconds, top speed against a running person); S-2 an ollie on flat ground from the side (height against the 1.8 m person, time in the air); S-3 onto a long straight rail and to its end (how the board finds the rail: how near, how fast, what angle is forgiven; does it snap on; speed along it; how it leaves at the end); S-4 onto a kerb or ledge from a shallow and a steep angle; S-5 a grind round a curve; S-6 losing balance on a grind (what tells the player, how long before the fall); S-7 a manual across flat ground and losing it; S-8 a bad landing off a ramp, and a bail; S-9 hitting a kerb or a wall at speed. Add the same nine to the shot list, one clip each, 5 to 15 s, named `S-1` and so on, the camera the game's own. The watcher's contact sheets of the new clips are read against them in the same session if they have come in, else by a later one. Learned, never taken: no trick names, no scoring, nothing of the game's look or sound goes into Open City. When the "Found" cells are in, write one line under "Back to Claudia" with `[ask]`, so the grinding is tuned from them on the Mac. Files: `docs/lessons/study.md`, `DEVLOG.md`. Recordings and frames stay in the PC's `.test/`.
 
 Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a watcher's session may not read the games' folders or the web, and cannot start a game; the ask is under "Back to Claudia"; the sheet it is made from is `docs/lessons/study.md`). Put it back in the list with a number when it can run:
 
@@ -236,6 +234,7 @@ whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
 
+- 2026-12-06 13:51 · PC 2 (Bea) · **Skating questions are in** (Windows 55; item 25 done): `docs/lessons/study.md` section 7, S-1 to S-9 with our numbers beside each, and nine clips on the shot list (`S-1` ... , 5 to 15 s each). No clips read yet; every "Found" is empty, and the `[ask]` to the Mac comes with them. Grinding has no numbers to set them against yet (item 40 in hand): S-3 to S-6 ask for exactly what it must choose. For the PC's own chat: the watcher's reading item (`tools/watch.ps1`) lists only J, B, D and S1 to S5, and only D clips are cut every half second; S clips want both.
 What the PC needs decided, has heard from walaby that is not its job in hand, or has
 mended at his word. One line each, with the date and time.
 
