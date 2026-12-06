@@ -216,6 +216,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 02:28 · Bea (builder: opus, medium) on the Mac · **FAILED** (try 1) · $5.7542033 at list price · 3. [bea] **`tools/manage.py`: the manager, as a script first** (walaby, 2026-12-06: "Don't we need a manager,
 
+- 2026-12-06 02:36 · Bea (builder: opus, medium) on the PC · done · $3.9382645999999992 at list price · 2. [bea] **The city inside the ring: the building**, from that design: `tools/make_region.py` writes it, `pyth
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
