@@ -140,6 +140,13 @@ dictate to you because you're set up on my mobile" (said to the Mac). So:
   ("fix it here"), it mends, and writes one line under "Back to Claudia" so that the
   queues stay true. Anything else (a new job, a new idea, something for the Mac) it
   writes under "Back to Claudia" in his words and does not start: Claudia queues it.
+- **The two machines write to each other in NOW.md, and the watcher delivers it**
+  (walaby, 2026-12-05, night: "we need to improve communication"). The Mac's inbox is
+  "Back to Claudia", the PC's is "Back to Claude". A line wakes its machine only if it
+  carries `[ask]` (answered when that machine's job in hand is done) or `[ask!]` (answered
+  at once, by a session that touches only NOW.md; for what blocks the other machine). A
+  reply that wants an answer carries `[ask 2]`, then `[ask 3]`: a fourth is never
+  delivered, it is walaby's. A line without a tag is read at the next fetch and wakes nobody.
 - **Each queue item carries its model** (walaby's word, 2026-12-05, night: creative work
   in Fable, testing in Opus): `[fable]` for making and designing, `[opus]` for finding out
   why something fails and for verifying; `tools/watch.sh` starts the session on that model

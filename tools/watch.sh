@@ -57,9 +57,52 @@ look() {
   echo "work|$TOP"
 }
 
+# Mail. Each machine has an inbox section in NOW.md: "## Back to Claudia" (the Mac) and
+# "## Back to Claude" (the PC). A line wakes its machine only if it carries [ask] (or [ask!],
+# blocking); a reply that needs an answer carries [ask 2], then [ask 3]. A fourth is never
+# delivered: after three turns on one thing it is walaby's. [ask] waits for a job boundary
+# (the machine has no claim in hand); [ask!] is answered at once, by a session that touches
+# only NOW.md. A line is delivered once (its hash goes in .test/watch_<machine>.mail).
+case "$MACHINE" in mac) INBOX="## Back to Claudia"; OTHER="## Back to Claude" ;; pc) INBOX="## Back to Claude"; OTHER="## Back to Claudia" ;; esac
+MAILSEEN=".test/watch_$MACHINE.mail"
+mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
+  git show origin/main:NOW.md 2>/dev/null | awk -v h="$INBOX" '/^## /{s=($0==h)} s' | grep -E '\[ask!?( [123])?\]' | while IFS= read -r l; do
+    h=$(printf %s "$l" | shasum | cut -c1-12)
+    grep -qx "$h" "$MAILSEEN" 2>/dev/null || printf '%s\t%s\n' "$h" "$l"
+  done
+}
+
+run_session() {   # model, prompt
+  C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
+  perl -e 'alarm shift; exec @ARGV' $(( ${OC_WATCH_MINUTES:-90} * 60 )) "$C" -p "$2" --model "$1" ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
+    --permission-mode acceptEdits \
+    --allowedTools ${OC_WATCH_TOOLS:-Read Edit Write "Bash(git:*)" "Bash(python3:*)" "Bash(perl:*)" "Bash(ps:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(/Applications/Godot.app/Contents/MacOS/Godot:*)"} \
+    >>"$LOG" 2>&1
+  log "WATCH: session ended with code $?"
+}
+
 step() {
   git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
   R=$(look); KIND=${R%%|*}; TEXT=${R#*|}
+
+  MAIL=$(mail_new)
+  if [ -n "$MAIL" ]; then
+    N=$(printf '%s\n' "$MAIL" | wc -l | tr -d ' ')
+    URGENT=0; printf '%s\n' "$MAIL" | grep -q '\[ask!' && URGENT=1
+    if [ "$KIND" = busy ] && [ "$URGENT" = 0 ]; then
+      idle "WATCH: mail: $N line(s) waiting for the end of the job in hand"
+    elif [ "$DRY" = 1 ]; then
+      log "WATCH: DRY: would answer $N line(s) of mail$([ "$URGENT" = 1 ] && echo ', at once'): $(printf '%s' "$MAIL" | head -1 | cut -f2 | cut -c1-100)"
+    else
+      printf '%s\n' "$MAIL" | cut -f1 >> "$MAILSEEN"
+      LINES=$(printf '%s\n' "$MAIL" | cut -f2-)
+      LIMIT=""; [ "$KIND" = busy ] && LIMIT=" Another session of yours has a job in hand in this folder: touch nothing but NOW.md, commit only NOW.md (git add NOW.md; git pull --rebase --autostash; git push), and do not start any other work."
+      log "WATCH: answering $N line(s) of mail ($(printf '%s' "$LINES" | head -1 | cut -c1-90))"
+      run_session sonnet "You are $WHO, started by tools/watch.sh because mail came into your inbox ('$INBOX' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$OTHER'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$LIMIT The mail: $LINES"
+    fi
+    return 0
+  fi
+
   case "$KIND" in
     busy)  idle "WATCH: idle: $LABEL has a claim in hand: ${TEXT}"; return 0 ;;
     empty|none) idle "WATCH: idle: $TEXT"; return 0 ;;
@@ -75,15 +118,9 @@ step() {
   fi
   MODEL=$(printf %s "$TEXT" | grep -oiE '\[(fable|opus|sonnet|haiku)\]' | head -1 | tr -d '[]' | tr 'A-Z' 'a-z')
   MODEL=${MODEL:-${OC_WATCH_MODEL:-fable}}
-  C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
   echo "$ID" > "$STATE"
   log "WATCH: starting $WHO ($MODEL) on: ${TEXT:0:110}"
-  PROMPT="You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
-  perl -e 'alarm shift; exec @ARGV' $(( ${OC_WATCH_MINUTES:-90} * 60 )) "$C" -p "$PROMPT" --model "$MODEL" ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
-    --permission-mode acceptEdits \
-    --allowedTools ${OC_WATCH_TOOLS:-Read Edit Write "Bash(git:*)" "Bash(python3:*)" "Bash(perl:*)" "Bash(ps:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(/Applications/Godot.app/Contents/MacOS/Godot:*)"} \
-    >>"$LOG" 2>&1
-  log "WATCH: session ended with code $?"
+  run_session "$MODEL" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
   return 0
 }
 

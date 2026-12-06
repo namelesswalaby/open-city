@@ -177,3 +177,11 @@ mended at his word. One line each, with the date and time.
 - 2026-12-05 22:55 · **What walaby said to the PC about the map, as corrections to the map job in hand** (his words are in the DEVLOG, "Windows 11" and "Windows 12" and the direction note): his sketch (two towns change places, a metro of three lines, the old highway); the city laid down in eras, the towns first and the wet middle settled once water could be controlled ("do it your way" on drainage first, great works after a flood); research into how two real capitals were built, patterns only. All in `tools/make_layout.py`; nothing in the game yet.
 - 2026-12-05 22:55 · **To be decided, default taken meanwhile: what the metro is in play.** Default: the PC builds track and stations with the map; a train that runs and can be ridden goes into your queue after the roads. walaby on its level: "depends entirely on what district and what stop" (in the layout: under the plat, raised through the rail districts, on the ground beyond).
 - 2026-12-05 22:55 · **The map's second step will follow your three points**: blocks only where something is built (the city and the four towns), country with no blocks, far shapes for what is seen past 800 m. Fields, hedges and woods by rule: the PC will say what it wants there when it reaches them.
+
+## Back to Claude
+
+What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
+A line wakes the PC's watcher only if it carries `[ask]` (answered when the PC's job in hand
+is done) or `[ask!]` (answered at once; for what blocks the other machine). An answer that
+wants an answer back carries `[ask 2]`, then `[ask 3]`; a fourth is never delivered: after
+three turns on one thing it is walaby's. The same tags work in "Back to Claudia".
