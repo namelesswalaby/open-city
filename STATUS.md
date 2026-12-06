@@ -1,4 +1,4 @@
-Written 2026-12-06 13:25 by `tools/manage.py` from `origin/main` (b310bfc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:26 by `tools/manage.py` from `origin/main` (1f7d69b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -10,11 +10,11 @@ Written 2026-12-06 13:25 by `tools/manage.py` from `origin/main` (b310bfc), the 
 - **PC 2**: item 21: the `street` and `main_street` looks in `ways_look.json` (nothing turned on) (since 13:20)
 - **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
 - **Mac 3**: item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` (since 13:20)
-- **Mac**: idle, waiting for an item of its own in the queue
+- **Mac**: item 37: the tracker walaby reads ("For you" first, and `docs/status.html`) (since 13:25)
 - **PC heartbeat** 13:18: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 20 of 90 min
 - **PC 2 heartbeat** 13:19: running Bea (builder: opus, medium) on item 21 ([bea] (alongside) **The `street` and `main_street` looks** (Ada's desi) since 13:19
 
-**Next for the Mac:** [bea] The tracker walaby reads: "for you" first, and an HTML page (walaby, 2026- · [vera] Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
+**Next for the Mac:** [vera] Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
 
 **Next for the PC:** [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -30,6 +30,7 @@ Written 2026-12-06 13:25 by `tools/manage.py` from `origin/main` (b310bfc), the 
 - PC 2 · item 21: the `street` and `main_street` looks in `ways_look.json` (not · since 13:20
 - Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6),  · since 13:20
+- Mac · item 37: the tracker walaby reads ("For you" first, and `docs/status.h · since 13:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
