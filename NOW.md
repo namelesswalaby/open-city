@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 2 · item 36: a pad that feels like a pad (analog steering, triggers, rumble) · `core/controls.gd`, `core/player.gd` input reading, `core/vehicle.gd` steering rate, new `core/rumble.gd`, `mods/base/controls/`, options menu, new `tools/pad.gd` · since 2026-12-06 13:59
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · new `tools/sweep.*`, `tools/manage.py` report and move, `CONTRIBUTING.md` · since 2026-12-06 14:06
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · new `tools/sweep_pc.ps1`, `tools/sweep_pc.json`, `CONTRIBUTING.md` · since 2026-12-06 14:05
+- PC · item 22 (Ada): the city grew first, the ring came after: the design, the districts' looks, the lore · `DEVLOG.md`, new `mods/base/lore/`, a page in `docs/`; no `core/`, no map file, no generator · since 2026-12-06 14:16
 
 ## Queue for the Mac (Claudia), in order
 
