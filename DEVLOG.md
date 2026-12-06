@@ -13502,6 +13502,92 @@ The finder (queue item 6) comes before 5, 7 and 8: its three counts are their me
 **Backlog.** The eight items above, for Claudia to queue. Two questions for walaby are
 added below ("How fast the jet is"; "Clear air from the air").
 
+## Windows 39 (2026-12-06 10:05): the bridges' heights by the bridge rule, and decks no longer pulled down at the corners
+
+*Written by Claude, on the PC (Bea, the builder).* The PC's queue item 13 (walaby, 09:23:
+"many bridges dip into the water or are missing guard rails"), by iteration 135's Part 3,
+B1 to B5 and the look's half of B9. The rails' fitting (B6 to B8) is the Mac's and is not
+touched here.
+
+**What changed**
+
+- **`tools/check_ways.py` asks the bridge rule of the file**, five new verdicts: **B1** a way
+  on the land (or an approach, at its line's height) within 30 m of water is 2.0 m or more
+  above it, at its middle and both carriageway edges; **B2** every side of a listed square
+  is 1.5 m or more above the water all along; **B3** a deck over water has both ends 3.0 m or
+  more above it, on land 1.0 m or more above it, 10 m or more from it; **B4** a deck is never
+  lower than its ends, and over the middle half of water 30 m or more across it is 4.5 m or
+  more above it; **B5** an approach (one end with a height, one on the land) is no steeper
+  than 1 in 12. And a sixth, found in the window (below): **a place with a height of its own
+  is not on a corner of the squares** unless the corner is at that height.
+- **The cause of most of the dipping, found in a window**: `core/ways.gd` takes any place
+  within 1 m of a corner of the squares as that corner, at the corner's land height,
+  whatever height the place gives (`_key`, `_ready_seg`). Every road laid along a line of
+  corners (the street bridges, the country roads `row_` and `col_`) had a place every 100 m
+  on a corner, so **57 deck places were pulled down to the land, and the west bridges' to the
+  canal's bed**: the deck came down in a V to the water at every corner. Seen in
+  `bridges_09_west_canal_side`; the file said 4.8 m there.
+- **`tools/make_region.py`**: a deck over water has its ends at 3.2 m (`ABUTMENT`), is level
+  at 4.8 m (`CROWN`) over each water 30 m or more across, from 5 m before it to 5 m past it,
+  and climbs to that from its ends no steeper than 1 in 12 (`DECK_CLIMB`), with a place where
+  the climb meets the level so the file's straight lines keep the crown. No place of a deck
+  is within 2.5 m of a corner of the squares: the deck's ends and the crown's places are moved
+  along off it, the corner places of a straight road are left out where it is on a deck, and
+  a deck's other places are moved the nearer way off a corner. A town's streets keep to land
+  2.3 m above the water (`DRY`, was 1.5), and a town's centre is chosen where one of its
+  streets fits: **the mill town is one square (100 m) south of where it was**, its streets, its
+  link and its bridge with it. `region.json` written again: 132 ways as before, 5,063 places
+  (5,100), every other key unchanged.
+- **The country road's deck rail is the parapet (1.2 m)**, not the crash barrier (0.75 m), in
+  `ways_look.json`. **`tools/check_ways_look.py`** now asks of every kind raised on a deck a
+  joined piece on both edges whose body is 0.9 m high or more (B9), not just any piece.
+- **`tools/shots.gd`**: ten views of the bridges, `-- --host --districts=bridges_
+  --map=base:region`: the mill town's bridge from the bank, from under, from a car and at its
+  end; the ring over the water from the bank and from under; the west bridge from the bank,
+  from a car, over the canal and from the land between the canal and the river.
+
+**What was verified** (on this PC, Direct3D 12 for the pictures)
+
+- `check_ways.py` on the file as it was: **B1, B3 and B4 FAIL** (B1: the mill town's streets
+  1.8 to 1.9 m above the river; B3: 34 deck ends at 2.0 to 2.3 m; B4: 18 decks at 2.1 m over
+  water up to 201 m across), as Part 3 said they would. **B2 and B5 shown to fail on made
+  faults**: a corner of a listed square lowered to 1.0 m (B2 and the old corner verdict both
+  FAIL); the mill town bridge's first deck place raised 6 m (B5: 1 in 10.5, and the old 1 in
+  10 verdict). The corner verdict FAILs on the file before the corner fix (57 places, the
+  first `row_-6_1` place 104, 32.6 m against its corner's 31.2). On the new file: **`WAYS:
+  PASS`, 49 checks, 0 failed.**
+- `check_ways_look.py` FAILs on the old look ("country: ... no rail 0.9 m high or more"),
+  PASSes on the new one (4 kinds, 0 faults).
+- `-- --host --ways --map=base:region`: **PASS (10 verdicts)**; 317 decks (354 before: the
+  corner places taken out of decks), 11,388 rays, 0 missed, at most 0.008 m from their height.
+- `-- --port=24611 --host --bridges --map=base:region`: **PASS (3 verdicts)**; the mill town
+  bridge, moved, driven over in 32 s, -0.32 to 0.12 m from its top.
+- `check_scatter.py`: PASS. Load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- **In a window**: the west bridge over the canal, a V down to the water before the corner
+  fix, is level after it (`bridges_09`, `bridges_10`); the mill town's deck from a car stands
+  clear of the river with a parapet on both edges (`bridges_03`); the ring's deck and the west
+  bridge from under are a slab clear above the water (`bridges_02`, `bridges_06`).
+
+**What was not verified**
+
+- **The game's own tools did not see the corner pull.** `--ways`' "places" verdict said
+  "0.000 m off the height given" and "built" "at most 0.008 m from their height" on the old
+  file, with 57 deck places 1 to 6 m (and the canal's 6 m) under what the file gave: they
+  compare with the heights the game worked out, not the file's. Asked of the Mac under "Back
+  to Claudia": the reader could warn of a place with a height on a corner, or keep its height.
+- **The game's roll** (up to 2.5 m in open country) is not known to the file: B1 asks 2.0 m in
+  the file for the 1.5 m in the game, as Part 3 says. The Mac's `--tighten` will measure it.
+- The bank views (`bridges_01`, `04`, `05`, `07`) were taken from too far and too low to judge
+  an abutment or an approach's bank; not taken again. **No pier stands under any deck**: the
+  slab floats (`bridges_02`, `06`). A pier is the look's (B9) and is not in this item.
+- The parapet's joints at a bend show small wedges (`bridges_03`): the fitting, B6, the Mac's.
+- The west street bridges are not in `--bridges`' drive (only east, south and the mill town).
+- Not run: `tools/test.ps1`, `--standing` (no block was moved; the mill town has none).
+
+**Backlog.** The rest of the PC's queue in `NOW.md`: the junction rule's map half (J7), haze by
+height, out to the ring, Claude's answer to round 7. Piers under the decks are for Claudia to
+queue if walaby wants them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

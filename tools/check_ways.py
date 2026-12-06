@@ -338,6 +338,7 @@ check("a deck is never under the land", not sunk, few(sunk) if sunk else "%d pla
 check("no way is steeper than 1 in 10 from place to place", not steep, few(steep) if steep else "steepest 1 in %.0f" % (1 / max(worst_grade, 1e-9)))
 check("the land is level across a way: no more than 1.5 m from edge to edge", not tilted, few(tilted) if tilted else "worst %.2f m" % worst_tilt)
 
+
 # --- can it be driven? ---
 group = {}
 def find(k):
@@ -738,6 +739,159 @@ if "circle" in [w["name"] for w in ways]:
                         for w in ways if w["name"] != "circle")]
     check("the four axes come into the circle: each main road ending 100 m from its middle is carried on to a place of the circle by a way",
           len(axis_ends) == 4 and not loose, "%d axis ends; not carried on: %s" % (len(axis_ends), few(loose) if loose else "none"))
+
+# --- the bridge rule (DEVLOG, iteration 135, Part 3: B1 to B5) ---
+# Heights are above the water under the place: the sea and rivers (corners under WATER), or a
+# "waters" level. The game rolls open country up to 2.5 m from the file's corners, so the file
+# asks 2.0 m where the game asks 1.5 m of a road on the land (B1).
+B1_FILE, B2_LEAST, B3_END, B3_LAND, B3_BACK, B4_CROWN, B4_SPAN, B5_GRADE = 2.0, 1.5, 3.0, 1.0, 10.0, 4.5, 30.0, 1.0 / 12.0
+
+_levels = {(c[0], c[1]): w["level"] for w in m.get("waters", []) for c in w["cells"]}
+def water_at(x, z):
+    return _levels.get((int(round(x / CELL)), int(round(z / CELL))), WATER)
+
+def wet(x, z):
+    g = land(x, z)
+    return g is not None and g < water_at(x, z)
+
+_RING = [(math.cos(a * math.pi / 8), math.sin(a * math.pi / 8)) for a in range(16)]
+def water_within(x, z, r):
+    """The distance to the nearest water within r (in steps of 2.5 m), or None."""
+    if wet(x, z):
+        return 0.0
+    d = 2.5
+    while d <= r + 1e-6:
+        if any(wet(x + c * d, z + s * d) for c, s in _RING):
+            return d
+        d += 2.5
+    return None
+
+b1_low, b3_bad, b4_bad, b5_bad = [], [], [], []
+b1_samples, wet_decks, b1_least = 0, 0, 1e9
+for wn, pn, a, b in segs:
+    w = ways[wn]
+    if len(a) == 3 and len(b) == 3:
+        continue                                    # a deck: B3 and B4 below
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    nx, nz = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
+    hw = half_width(w)
+    parts = max(1, int(length / 5.0))
+    for k in range(parts + 1):
+        t = k / parts
+        x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        if water_within(x, z, 30.0 + hw) is None:
+            continue
+        b1_samples += 1
+        for off in (0.0, hw, -hw):              # the middle and both carriageway edges
+            px, pz = x + nx * off, z + nz * off
+            # on a bank (one end with a height) the game shapes the land to the road's line
+            y = seg_height(a, b, t) if len(a) != len(b) else land(px, pz)
+            if y is None or water_within(px, pz, 30.0) is None:
+                continue
+            b1_least = min(b1_least, y - water_at(px, pz))
+            if y < water_at(px, pz) + B1_FILE:
+                b1_low.append("%s at (%.0f, %.0f): %.1f m above the water" % (w["name"], px, pz, y - water_at(px, pz)))
+                break
+    if len(a) != len(b):                             # B5: an approach, from an abutment to the land
+        grade = abs(place_height(a) - place_height(b)) / length
+        if grade > B5_GRADE + 1e-6:
+            b5_bad.append("%s place %d: 1 in %.1f" % (w["name"], pn, 1 / grade))
+check("B1: a way on the land within 30 m of water is %.1f m or more above it, middle and both edges (1.5 m in the game, which rolls)" % B1_FILE,
+      not b1_low, few(b1_low) if b1_low else "%d samples near water, the least %.1f m" % (b1_samples, b1_least if b1_samples else 0))
+# B2: a street of the squares never crosses water on the ground: every side of a listed square,
+# along its whole length (the land between two corners is a straight line on the side).
+b2_low, b2_sides = [], 0
+for c in sorted(street_corners):
+    for o in ((c[0] + 1, c[1]), (c[0], c[1] + 1)):
+        if o not in street_corners:
+            continue
+        b2_sides += 1
+        p, q = cpos(c), cpos(o)
+        for k in range(21):
+            x, z = p[0] + (q[0] - p[0]) * k / 20, p[1] + (q[1] - p[1]) * k / 20
+            g = land(x, z)
+            if g is None or g < water_at(x, z) + B2_LEAST:
+                b2_low.append("the side %s to %s at (%.0f, %.0f): %s" % (list(c), list(o), x, z, "off the map" if g is None else "%.1f m above the water" % (g - water_at(x, z))))
+                break
+check("B2: every side of a listed square is %.1f m or more above the water all along (what crosses water is a deck)" % B2_LEAST,
+      not b2_low and b2_sides > 0, few(b2_low) if b2_low else "%d sides" % b2_sides)
+# B3, B4: a deck over water. A deck is a stretch of places with a height of their own.
+for wn, w in enumerate(ways):
+    run = w["run"]
+    n = len(run)
+    pn = 0
+    while pn < n:
+        if len(run[pn]) != 3:
+            pn += 1
+            continue
+        e = pn
+        while e + 1 < n and len(run[e + 1]) == 3:
+            e += 1
+        deck = run[pn:e + 1]
+        pn = e + 1
+        if len(deck) < 2:
+            continue
+        samples = []                                 # (distance along, x, z, height, wet)
+        along = 0.0
+        for k in range(len(deck) - 1):
+            p, q = deck[k], deck[k + 1]
+            L = math.hypot(q[0] - p[0], q[1] - p[1])
+            parts = max(1, int(L / 2.5))
+            for j in range(parts + (1 if k == len(deck) - 2 else 0)):
+                t = j / parts
+                x, z = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+                samples.append((along + L * t, x, z, p[2] + (q[2] - p[2]) * t, wet(x, z)))
+            along += L
+        if not any(s[4] for s in samples):
+            continue                                 # over a road, not water
+        wet_decks += 1
+        where = "%s places %d to %d" % (w["name"], pn - len(deck), pn - 1)
+        for end in (deck[0], deck[-1]):              # B3: the abutments
+            wl = water_at(end[0], end[1])
+            g = land(end[0], end[1])
+            back = water_within(end[0], end[1], B3_BACK - 2.5)
+            if end[2] < wl + B3_END - 0.05 or g is None or g < wl + B3_LAND - 0.05 or back is not None:
+                b3_bad.append("%s, the end at (%.0f, %.0f): %.1f m up, land %s, water %s" % (where, end[0], end[1], end[2] - wl,
+                              "?" if g is None else "%.1f" % (g - wl), "%.1f m off" % back if back is not None else "10 m or more off"))
+        lowest_end = min(deck[0][2], deck[-1][2])
+        under = [s for s in samples if s[3] < lowest_end - 0.05]
+        if under:
+            s = under[0]
+            b4_bad.append("%s at (%.0f, %.0f): %.1f, under its ends (%.1f)" % (where, s[1], s[2], s[3], lowest_end))
+        k = 0                                        # each water under it: the middle half 4.5 m up when 30 m or more across
+        while k < len(samples):
+            if not samples[k][4]:
+                k += 1
+                continue
+            j = k
+            while j + 1 < len(samples) and samples[j + 1][4]:
+                j += 1
+            s0, s1 = samples[k][0], samples[j][0]
+            if s1 - s0 >= B4_SPAN:
+                mid = [s for s in samples[k:j + 1] if s0 + (s1 - s0) / 4 <= s[0] <= s1 - (s1 - s0) / 4]
+                low = [s for s in mid if s[3] < water_at(s[1], s[2]) + B4_CROWN - 0.05]
+                if low:
+                    s = min(low, key=lambda s: s[3])
+                    b4_bad.append("%s at (%.0f, %.0f): %.1f m over %.0f m of water" % (where, s[1], s[2], s[3] - water_at(s[1], s[2]), s1 - s0))
+            k = j + 1
+check("B3: a deck's two ends over water are %.1f m or more above it, on land %.1f m or more above it, %.0f m or more back from it" % (B3_END, B3_LAND, B3_BACK),
+      not b3_bad and wet_decks > 0, few(b3_bad) if b3_bad else "%d decks over water" % wet_decks)
+check("B4: a deck is never lower than its ends, and over the middle half of water 30 m or more across it is %.1f m or more above it" % B4_CROWN,
+      not b4_bad and wet_decks > 0, few(b4_bad) if b4_bad else "%d decks over water" % wet_decks)
+check("B5: an approach (one end with a height, one on the land) is no steeper than 1 in 12", not b5_bad, few(b5_bad))
+# The game takes a place within 1 m of a corner of the squares as that corner, at the corner's
+# own height (core/ways.gd, _key and _ready_seg), whatever height the place gives: so a deck's
+# place on a corner is pulled down to the land, or into a canal (the west bridges, seen in a
+# window in the Windows entry of the bridge rule).
+on_corner_deck = []
+for w in ways:
+    for pn, p in enumerate(w["run"]):
+        if len(p) != 3:
+            continue
+        c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
+        if math.hypot(p[0] - (c[0] - 0.5) * CELL, p[1] - (c[1] - 0.5) * CELL) <= 1.0 and corner(*c) is not None and abs(corner(*c) - p[2]) > 0.5:
+            on_corner_deck.append("%s place %d at %s: %.1f, the corner %.1f" % (w["name"], pn, p[:2], p[2], corner(*c)))
+check("a place with a height of its own is not on a corner of the squares unless the corner is at that height (the game takes the corner's)", not on_corner_deck, few(on_corner_deck))
 
 for line in lines:
     print(line)

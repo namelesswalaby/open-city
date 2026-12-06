@@ -12,7 +12,8 @@ Fails when:
     in its model (art/data/<name>.json), so the run would have gaps or overlaps;
   - a median piece is wider than the narrowest median of the maps that would carry it;
   - a kind that some map raises on a deck has nothing along its edges there (a car could
-    go over the side of a bridge).
+    go over the side of a bridge): a joined piece on both sides whose body is RAIL_HIGH m
+    high or more (the bridge rule, B6 and B9: DEVLOG, iteration 135, Part 3).
 Ends with WAYS_LOOK: PASS or WAYS_LOOK: FAIL.
 """
 import glob
@@ -28,6 +29,7 @@ PAINT_AT = {"outer", "inner", "lanes", "centre"}
 WHERE = {"edge", "median", "pavement"}
 ON = {"land", "deck", "both"}
 SIDES = {"both", "left", "right"}
+RAIL_HIGH = 0.9             # a deck's rail stands this high or more above the road
 
 faults = []
 
@@ -161,7 +163,12 @@ def check_kind(name, look, used):
         if p.get("where") == "pavement" and kerb is None:
             fault("%s: on a pavement, but this kind has no kerb" % where)
         if p.get("where") == "edge" and p.get("on", "both") in ("deck", "both"):
-            deck_edge = True
+            top = max([float(b.get("pos", [0, 0, 0])[1]) + float(b.get("size", [0, 0, 0])[1]) / 2 for b in thing.get("solid", [])] or [0.0])
+            if p.get("joined") and p.get("sides", "both") == "both" and top >= RAIL_HIGH - 1e-6:
+                deck_edge = True
+            else:
+                deck_edge = deck_edge or None
+                print("  (%s: along a deck's edge, but %s)" % (where, "not joined on both sides" if top >= RAIL_HIGH - 1e-6 else "its body is %.2f m high, under %.2f" % (top, RAIL_HIGH)))
     for i, lamp in enumerate(look.get("lamps", [])):
         where = "%s.lamps[%d]" % (name, i)
         path = resolve(str(lamp.get("model", "")))
@@ -176,7 +183,7 @@ def check_kind(name, look, used):
         if lamp.get("where") == "pavement" and kerb is None:
             fault("%s: on a pavement, but this kind has no kerb" % where)
     if used and used.get("deck") and not deck_edge:
-        fault("%s: raised on a deck in %s, but nothing stands along its edges there" % (name, sorted(used["maps"])))
+        fault("%s: raised on a deck in %s, but no rail %.1f m high or more, joined on both sides, stands along its edges there" % (name, sorted(used["maps"]), RAIL_HIGH))
 
 
 def main():

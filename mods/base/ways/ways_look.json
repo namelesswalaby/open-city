@@ -73,7 +73,7 @@
     "crossings": null,
     "pieces": [
       { "id": "base:marker_post", "every": 50.0, "joined": false, "where": "edge", "on": "land", "back": 0.6, "sides": "both", "turn": 90 },
-      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.3, "sides": "both" }
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both", "_note": "1.2 m: a deck's rail is 0.9 m or more (the bridge rule, B9); the crash barrier is 0.75 m" }
     ],
     "lamps": []
   }

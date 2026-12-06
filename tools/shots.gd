@@ -219,6 +219,17 @@ const DISTRICTS := [
 	{"name": "roads_15_monument", "from": [-215, 2.0, -420], "at": [-250, 8, -450], "settle": 5.0},
 	{"name": "roads_16_avenue_square", "from": [-395, 12, -575], "at": [-460, 2, -640], "settle": 5.0},
 	{"name": "roads_17_avenue_trees_walk", "from": [-340, 1.7, -545], "at": [-450, 3, -655], "settle": 5.0},
+	# Bridges by the bridge rule (DEVLOG, iteration 135, Part 3):  -- --host --districts=bridges_ --map=base:region
+	{"name": "bridges_01_mill_from_bank", "from": [-6422, 1.8, -6895], "at": [-6560, 7.7, -6803], "settle": 5.0},
+	{"name": "bridges_02_mill_from_under", "from": [-6504, 3.2, -6814], "at": [-6601, 4.7, -6791], "settle": 5.0},
+	{"name": "bridges_03_mill_from_car", "from": [-6420, 3.4, -6833.5], "at": [-6560, 9.7, -6801], "settle": 5.0},
+	{"name": "bridges_04_mill_abutment", "from": [-6380, 1.8, -6870], "at": [-6430, 1.6, -6830], "settle": 5.0},
+	{"name": "bridges_05_ring_from_bank", "from": [-747, 1.8, 3261], "at": [-900, 7.3, 3290], "settle": 5.0},
+	{"name": "bridges_06_ring_from_under", "from": [-850, 2.0, 3300], "at": [-990, 4.1, 3262], "settle": 5.0},
+	{"name": "bridges_07_west_from_bank", "from": [-770, 1.8, -395], "at": [-950, 2.5, -450], "settle": 5.0},
+	{"name": "bridges_08_west_from_car", "from": [-790, 3.7, -451.5], "at": [-950, 4.0, -451.5], "settle": 5.0},
+	{"name": "bridges_09_west_canal_side", "from": [-860, 9.0, -385], "at": [-860, 2.0, -450], "settle": 5.0},
+	{"name": "bridges_10_west_between", "from": [-940, 1.8, -400], "at": [-900, 3.0, -450], "settle": 5.0},
 	{"name": "roads_12_avenue_night", "from": [-178, 1.8, -518], "at": [-50, 2, -650], "hour": 22.0},
 	{"name": "roads_13_motorway_night", "from": [445, 7, -1000], "at": [418, 0, -700], "hour": 22.0, "settle": 4.0},
 ]

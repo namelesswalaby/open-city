@@ -106,6 +106,15 @@ TOWN_BRIDGE = {"kinds": ["mill"], "bank": 80.0, "least": 300.0, "most": 3000.0, 
 STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
 CLEAR = 6.5                 # a bridge's deck is this far above the road under it (5 is the least allowed)
+# The bridge rule (DEVLOG, iteration 135, Part 3): a deck over water has its ends (abutments)
+# 3.0 m or more above the water (B3), and over water 30 m or more across it is 4.5 m or more
+# above it (B4); it climbs from its ends no steeper than 1 in 12 (B5). A way on the land is
+# kept 2.0 m above water near it (B1), for the game's roll. A little over each, for rounding.
+ABUTMENT = 3.2
+CROWN = 4.8
+CROWN_SPAN = 30.0
+DECK_CLIMB = 12.0           # metres along for each metre up, at most
+DRY = 2.3                   # a town's streets keep to land this far above the water (B1's 2.0 and the edges)
 # The game rolls open country up and down by up to its "rough" (2.5 m, from Godot's own noise,
 # so not known here), and a way on the land rolls with it: CLEAR's 1.5 m to spare can fall
 # short. A crossing the game's ways tool measured short is listed here and gets the whole roll
@@ -717,7 +726,7 @@ def build():
     def dry_line(a_end, b_end, clear=120.0):
         fine = straight(a_end, b_end, 10.0)
         for p in fine:
-            if would_be_land(p) < WATER + 1.5:
+            if would_be_land(p) < WATER + DRY:
                 return False
             if motor_near.nearest(p)[0] < clear:
                 return False
@@ -750,7 +759,9 @@ def build():
         # A mill town sits on the river's bank, so nudge the centre to the nearest corner on
         # ground that is clear of the river bed and not on a country-road line.
         tx, tz = tx0, tz0
-        best_d = 1e9 if (on_grid_line(tx0) or on_grid_line(tz0) or would_be_land((tx0, tz0)) < WATER + 3.0) else 0.0
+        def streets_fit(cx, cz):     # one of its two streets, at the shorter length, is on dry land (B1)
+            return dry_line((cx - CELL, cz), (cx + CELL, cz)) or dry_line((cx, cz - CELL), (cx, cz + CELL))
+        best_d = 1e9 if (on_grid_line(tx0) or on_grid_line(tz0) or would_be_land((tx0, tz0)) < WATER + 3.0 or not streets_fit(tx0, tz0)) else 0.0
         if best_d > 0:
             for di in range(-8, 9):
                 for dj in range(-8, 9):
@@ -760,7 +771,7 @@ def build():
                     if would_be_land((cx, cz)) < WATER + 3.0:
                         continue
                     d = math.hypot(di, dj)
-                    if d < best_d:
+                    if d < best_d and streets_fit(cx, cz):
                         best_d, tx, tz = d, cx, cz
             if best_d >= 1e9:
                 continue                                    # no clear spot: skip this town
@@ -1084,9 +1095,16 @@ def build():
     # Bridges: over water, and over the roads below.
     def deck_height(w, s):
         """The height of w's own deck at s, or None where it lies on the land."""
-        for a, b, la, lb, rises in w["decks"]:
+        for a, b, la, lb, rises, crowns in w["decks"]:
             if a - 1e-6 <= s <= b + 1e-6:
                 base = la + (lb - la) * (s - a) / (b - a)
+                for c0, c1 in crowns:           # B4: level at CROWN over the water, up to it from the ends
+                    if s < c0:
+                        base = max(base, la + (CROWN - la) * (s - a) / (c0 - a))
+                    elif s > c1:
+                        base = max(base, lb + (CROWN - lb) * (b - s) / (b - c1))
+                    else:
+                        base = max(base, CROWN)
                 up = max([0.0] + [r * min(1.0, max(0.0, 1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN)) for s0, r in rises])
                 return max(base + up, land(w["curve"].at(s)), WATER + BANK)
         return None
@@ -1094,6 +1112,16 @@ def build():
     def height(w, s):
         y = deck_height(w, s)
         return y if y is not None else land(w["curve"].at(s))
+
+    # The game takes a place within 1 m of a corner of the squares as that corner, at the
+    # corner's height (core/ways.gd), so no place of a deck may sit on one: it would be pulled
+    # down to the land or into the water.
+    def by_corner(p, reach=2.5):
+        return math.hypot(p[0] - (round(p[0] / CELL + 0.5) - 0.5) * CELL, p[1] - (round(p[1] / CELL + 0.5) - 0.5) * CELL) <= reach
+    def off_corner(c, s, step):
+        while by_corner(c.at(s)):
+            s += step
+        return s
 
     for w in sorted(ways, key=lambda w: w["level"]):
         c = w["curve"]
@@ -1125,8 +1153,34 @@ def build():
             else:
                 joined.append(sp)
         for a, b, over in joined:
+            a, b = off_corner(c, a, -2.5), off_corner(c, b, 2.5)
             assert a > 0 and b < c.length, "%s: a bridge at its end (%.0f to %.0f of %.0f)" % (w["name"], a, b, c.length)
             la, lb = land(c.at(a)), land(c.at(b))
+            # the water under it, each stretch of it (land under the water's level)
+            waters, s, began = [], a, None
+            while s <= b:
+                if land(c.at(s)) < WATER and began is None:
+                    began = s
+                if land(c.at(s)) >= WATER and began is not None:
+                    waters.append((began, s))
+                    began = None
+                s += 2.5
+            assert began is None, "%s: a deck ends in water" % w["name"]
+            crowns = []
+            if waters:                           # B3: the abutments
+                la, lb = max(la, WATER + ABUTMENT), max(lb, WATER + ABUTMENT)
+                for w0, w1 in waters:
+                    if w1 - w0 < CROWN_SPAN:
+                        continue
+                    # level at CROWN from 5 m before the water to 5 m past it, or further in
+                    # where the deck's ends are too near for 1 in DECK_CLIMB (a street bridge's 20 m)
+                    c0 = off_corner(c, max(w0 - 5.0, a + (CROWN - la) * DECK_CLIMB, a + 20.0), 2.5)
+                    c1 = off_corner(c, min(w1 + 5.0, b - (CROWN - lb) * DECK_CLIMB, b - 20.0), -2.5)
+                    assert c0 < w0 + (w1 - w0) / 4 and c1 > w1 - (w1 - w0) / 4, "%s: no room to climb to the crown" % w["name"]
+                    if crowns and c0 < crowns[-1][1] + 20.0:
+                        crowns[-1] = (crowns[-1][0], c1)
+                    else:
+                        crowns.append((c0, c1))
             rises = []
             for su, lower, sl in over:
                 base = la + (lb - la) * (su - a) / (b - a)
@@ -1135,9 +1189,12 @@ def build():
                 station(w, su)
             for have in w["hard"]:
                 assert not (a - 20.0 < have < b + 20.0) or any(abs(have - su) < 0.5 for su, _, _ in over), "%s: a junction at %.0f is on the bridge from %.0f to %.0f" % (w["name"], have, a, b)
-            w["decks"].append((a, b, la, lb, rises))
+            w["decks"].append((a, b, la, lb, rises, crowns))
             station(w, a)
             station(w, b)
+            for c0, c1 in crowns:               # places where the climb meets the level, so the file's lines keep the crown
+                station(w, c0)
+                station(w, c1)
 
     # The street bridges' heights: CLEAR over the motorway at the crossing, level "flat" each
     # side, then down at "grade" (or to the land at the deck's ends); never under the land.
@@ -1178,8 +1235,8 @@ def build():
             hard = sorted(w["hard"])
         marks = [(s, w["hard"][s]) for s in hard]
         for s in w["soft"]:
-            if all(abs(s - h) >= 25.0 for h in hard):
-                marks.append((s, None))
+            if all(abs(s - h) >= 25.0 for h in hard) and deck_height(w, s % c.length if c.closed else s) is None:
+                marks.append((s, None))         # (none on a deck: a soft place is a corner of the squares)
         marks.sort()
         if c.closed:
             marks.append((marks[0][0] + c.length, marks[0][1]))
@@ -1200,11 +1257,18 @@ def build():
                         break
                     parts += 1
                     assert gap / parts >= 22.0, "%s: too tight a curve" % w["name"]
-            # no place of the lower road at a crossing: the two would be taken to join there
+            # no place of the lower road at a crossing: the two would be taken to join there;
+            # and no place of a deck on a corner of the squares
+            def deck_on_corner(k):
+                at = s0 + gap * k / parts
+                return deck_height(w, at % c.length if c.closed else at) is not None and by_corner(c.at(at))
             while any(abs(s0 + gap * k / parts - u) < 15.0 for k in range(1, parts) for u in w["under"]):
                 parts += 1
             for k in range(parts):
                 s = s0 + gap * k / parts
+                if k > 0 and deck_on_corner(k):  # moved along off the corner, the nearer way
+                    s = min((off_corner(c, s, 0.5), off_corner(c, s, -0.5)), key=lambda t: abs(t - s))
+                    assert gap / parts - abs(s - (s0 + gap * k / parts)) >= 20.0, "%s: no room for a place off a corner at %.0f" % (w["name"], s)
                 run.append((s, p0 if k == 0 else None))
         if not c.closed:
             run.append(marks[-1])
