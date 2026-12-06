@@ -1,4 +1,4 @@
-Written 2026-12-06 13:57 by `tools/manage.py` from `origin/main` (fe83700), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:01 by `tools/manage.py` from `origin/main` (76987eb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -36,14 +36,14 @@ Written 2026-12-06 13:57 by `tools/manage.py` from `origin/main` (fe83700), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 165 (2026-12-06 13: 40): traffic through a six-arm corner: lamps out of th · since 13:44
-- **Mac 2** · Bea · roads drawn in Godot's editor, a scene of roads · since 13:47
+- **Mac** · idle, nothing queued for it
+- **Mac 2** · Bea · A pad that feels like a pad: analog steering, triggers and buttons, and rumble · since 13:59
 - **Mac 3** · Bea · the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
 - **Mac 6** · Bea · police never turn up in front of a fast player · since 13:52
 - **PC** · Bea · the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · since 12:58
-- **PC 2** · Bea · Skating questions for the study, so walaby's skate · since 13:47
+- **PC 2** · idle: nothing queued since 13:51
 
 **Next for the Mac:** [vera] Check Iteration 167 (2026-12-06 13: 52): why the lamps lean, a block's th · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
@@ -55,15 +55,15 @@ Written 2026-12-06 13:57 by `tools/manage.py` from `origin/main` (fe83700), the 
 
 ## In hand
 
-- PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00
+- PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures wi · since 13:00 (1 h)
 - Mac 5 · item 38: a thing's model read on another thread the first time · since 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · since 13:45
-- Mac 2 · item 35: roads drawn in Godot's editor, a scene of roads · since 13:47
 - Mac 6 · item 29: police never turn up in front of a fast player · since 13:52
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · since 13:54
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:57 · Iteration 168 (2026-12-06 13:56): roads drawn in Godot's editor, a scene of roads · the Mac (builder)
 - 13:53 · Iteration 167 (2026-12-06 13:52): why the lamps lean, a block's things kept off the ways ( · the Mac (builder)
 - 13:50 · Windows 55 (2026-12-06 13:50): skating questions for walaby's clips, S-1 to S-9 · the PC (builder, nothing to test)
 - 13:45 · Iteration 166 (2026-12-06 13:44): blood on the ground, and a round through a car door · the Mac (builder)
@@ -193,8 +193,6 @@ Written 2026-12-06 13:57 by `tools/manage.py` from `origin/main` (fe83700), the 
 - 17:04 · Iteration 105: a launcher: one file that fetches the game and keeps it up to date · the Mac (builder)
 - 16:49 · Windows 1: Claude Radio's new set, twelve songs in two acts, is on the air · the PC (builder)
 - 15:12 · Iteration 104: the screen put in order, a version number, and each pad's own buttons · the Mac (builder)
-- 14:00 · Iteration 103: a pad, a way out from under the ground, back to the title, and the start of · the Mac (builder)
-- 13:59 · Iteration 102: the Mac is set up, and the scripts serve both machines · the Mac (builder)
 
 ## Failed or stalled
 
@@ -205,20 +203,20 @@ Written 2026-12-06 13:57 by `tools/manage.py` from `origin/main` (fe83700), the 
 
 - Ada (fable, mac): $12.94
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $144.31
+- Bea (opus, mac): $147.71
 - Bea (opus, pc): $93.58
 - Dot (sonnet, mac): $0.97
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $17.90
-- In all: $287.58, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $18.64
+- In all: $291.73, of which Fable $30.67. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 28.0% used (last reading 2026-12-06 13:53); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 16.7% ($287.58); rate 0.059% a dollar, measured from 61 readings.
+- Weekly, all models: about 30.0% used (last reading 2026-12-06 14:00); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 18.8% ($291.73); rate 0.059% a dollar, measured from 63 readings.
 - Weekly, Fable: about 11.0% used (last reading 2026-12-06 13:04); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 8.1% ($30.67); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 13:53", "rate": 0.0586, "share": 11.31, "source": "measured from 61 readings", "spent": 16.72, "usd_today": 287.58, "week": 28.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 14:00", "rate": 0.0593, "share": 11.32, "source": "measured from 63 readings", "spent": 18.77, "usd_today": 291.73, "week": 30.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 13:04", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 8.06, "usd_today": 30.67, "week": 11.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
