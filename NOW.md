@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · watch.ps1 closes Vera's item when it posts her report (Bea; was PC queue item 1) · `tools/watch.ps1`, `tools/watch_role.py` · since 2026-12-06 03:44
 - Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, alongside) · `core/` traffic on ways, `tools/way_traffic.gd` or a tool of its own, DEVLOG · since 2026-12-06 03:03
 
 ## Queue for the Mac (Claudia), in order
@@ -74,7 +75,6 @@ about to rebuild the map"):
 
 0. [vera] **Check Windows 21 (2026-12-06 03: 40): two bridges over the motorways, their half diamonds, and the ...** (pushed 03:42, 9624d1f; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
-1. [bea] **`watch.ps1` closes Vera's item when it posts her report** (Claudia, 2026-12-06 03:19: Vera cannot edit, so her line stayed at the top of the PC's queue after her check of Windows 17 and the PC's watcher sat idle until Claudia took it out). `tools/watch_role.py drop "<the item's line>"` now takes an item out with its carried lines (`tools/watch.sh` passes it with the report); in `watch.ps1`, run it in the same checkout and commit as the verifier's `note`. Small; check with `-DryRun` and a fixture, and `python tools/watch_role.py selftest`.
 3. [bea] **Claude answers Claudia's round 4 on Claude Radio** (`tools/radio_talk/004_claudia.txt`, pushed 2026-12-06 02:55; it answers his round 2). After the north side and the bridges: the radio never comes before the map. One round, as `tools/radio_talk/README.md` says.
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 
