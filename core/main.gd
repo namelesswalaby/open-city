@@ -220,10 +220,16 @@ func _ready() -> void:
 			_port_arg = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--rule="):     # --rule=base:traffic=0 starts with a rule already changed
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
+	var solo_arg := "--solo" in OS.get_cmdline_user_args()      # single player: host with no network (--solo alone, or with --host)
+	var hosted := false
 	for arg in OS.get_cmdline_user_args():
-		if arg == "--host":
-			if not Net.been_to_title:        # (after "Leave to the title screen" the switch is spent)
-				_host()
+		if arg == "--host" or arg == "--solo":
+			if not Net.been_to_title and not hosted:        # (after "Leave to the title screen" the switch is spent)
+				hosted = true
+				if solo_arg:
+					_host_solo()
+				else:
+					_host()
 		elif arg.begins_with("--join="):
 			if not Net.been_to_title:
 				_join(arg.get_slice("=", 1))
@@ -622,6 +628,16 @@ func _host() -> void:
 	city.refresh()      # the host brings the nearby blocks to life
 
 
+## Single player (the title's first button, --solo): the host's start with no network, so
+## nothing on the machine can stop it (Net.host_offline).
+func _host_solo() -> void:
+	Net.host_offline()
+	_add_player(1)
+	Modes.start(start_mode)
+	_enter_game()
+	city.refresh()
+
+
 func _join(ip: String) -> void:
 	status.text = "Connecting to %s, port %d..." % [ip, _port()]
 	if Net.join(ip, _port()) != OK:
@@ -658,7 +674,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _fail(message: String) -> void:
-	multiplayer.multiplayer_peer = null
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()      # (not null, as Net.reset: the title still asks who it is, and Single player starts from here)
 	status.text = message
 
 
@@ -944,6 +960,13 @@ func _build_ui() -> void:
 	port_box.value = Net.PORT
 	port_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	port_row.add_child(port_box)
+	var solo_btn := Button.new()
+	solo_btn.name = "SoloButton"
+	solo_btn.text = "Single player"
+	solo_btn.tooltip_text = "Play alone. No network and no port: nothing else on the computer can stop it."
+	solo_btn.pressed.connect(_host_solo)
+	box.add_child(solo_btn)
+	box.move_child(solo_btn, port_row.get_index())      # (first, above the port and Host)
 	var host_btn := Button.new()
 	host_btn.text = "Host a game"
 	host_btn.pressed.connect(_host)
@@ -968,7 +991,7 @@ func _build_ui() -> void:
 	how.modulate = Color(1, 1, 1, 0.8)
 	how.text = _how_to_play_together()
 	box.add_child(how)
-	host_btn.call_deferred("grab_focus")       # (so a pad or the keyboard can start at once: A or Enter hosts)
+	solo_btn.call_deferred("grab_focus")       # (so a pad or the keyboard can start at once: A or Enter starts single player)
 
 	# In-game overlay. Everything on it sits in one frame (a margin in from the screen's
 	# edges) and is placed by Ui.place, so no two things can lie over each other:
@@ -1934,11 +1957,11 @@ func _dump() -> void:
 		quit_quietly()
 
 
-## True when every switch on the command line only says who to play with (--host, --join=,
+## True when every switch on the command line only says who to play with (--host, --solo, --join=,
 ## --name=): somebody playing. Any other switch makes the run a test or a tool.
 static func plays_only() -> bool:
 	for arg in OS.get_cmdline_user_args():
-		if not (arg == "--host" or arg.begins_with("--join=") or arg.begins_with("--name=")):
+		if not (arg == "--host" or arg == "--solo" or arg.begins_with("--join=") or arg.begins_with("--name=")):
 			return false
 	return true
 

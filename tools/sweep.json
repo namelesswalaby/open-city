@@ -3,6 +3,8 @@
   "defaults": {"secs": 300, "weight": 1, "lane": "Mac"},
   "checks": [
     {"name": "load", "args": ["--host", "--dump=8"], "pass": "^DUMP", "count": 352, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120},
+    {"name": "load_solo", "args": ["--host", "--dump=8", "--solo"], "pass": "^DUMP", "count": 352, "fail": "Parse Error", "exit0": true, "secs": 120},
+    {"name": "solo", "args": ["--title=solo"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120},
     {"name": "twocopy", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Godot", "{godot}", "-Port", "{port}"], "pass": "^RESULT: PASS", "secs": 420, "weight": 2},
 
     {"name": "flight", "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS"},

@@ -26,12 +26,30 @@ var board_glides := false       # testing only (tools/skate_net.gd --skate-netbo
 var every_update := true
 
 
+## True while this copy plays alone (host_offline): there is nobody to wait for.
+var solo := false
+
+
 func host(port: int = PORT) -> Error:
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(port, MAX_PLAYERS)
 	if err == OK:
 		multiplayer.multiplayer_peer = peer
+		solo = false
 	return err
+
+
+## Single player: this copy is the host, with Godot's offline peer instead of a network
+## link. No port is opened, so another copy hosting on the same port, a port the system
+## will not hand out or a firewall cannot stop it, and nothing asks to be let through.
+## The offline peer is the host (id 1, is_server() true), so every "the host decides" path
+## runs as it does for a host; an RPC with call_local runs here and goes nowhere else.
+func host_offline() -> Error:
+	if multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	solo = true
+	return OK
 
 
 func join(address: String, port: int = PORT) -> Error:
@@ -102,6 +120,7 @@ func reset() -> void:
 	if multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()      # (not null: scripts still ask who they are until the scene is rebuilt)
+	solo = false
 	shared.clear()
 	ui_open = true
 	look_from = 0

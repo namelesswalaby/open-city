@@ -6,12 +6,15 @@ extends Node
 ##     -- --title=host         two copies: host, wait for a guest, then leave
 ##     -- --title=guest        two copies: join, and land on the title screen told the host left
 ##     -- --host --title=hosted   started by the --host switch: leaving must stay at the title
-## Needs a window. Ends with TITLE: PASS or FAIL.
+##     -- --title=solo --port=N   single player: the title's first button, with the port already
+##                             taken (Host fails, Single player starts), then back and Host
+##                             (runs headless too)
+## Needs a window (but solo). Ends with TITLE: PASS or FAIL.
 
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4}
 
 
 func run(m: String) -> void:
@@ -22,6 +25,8 @@ func run(m: String) -> void:
 		await _guest()
 	elif mode == "host":
 		await _host_then_leave()
+	elif mode == "solo":
+		await _solo()
 	elif mode == "hosted":
 		var main: Node = get_tree().current_scene
 		await _wait(3.0)
@@ -89,6 +94,48 @@ func _alone() -> void:
 	var cars: int = ambient.cars.size() if ambient != null else 0
 	_say(fresh.in_game and fresh.local_player() != null and Modes.current_id != "" and people + cars > 0,
 		"a second game starts from there: a player, the mode '%s', %d people walking and %d cars driving" % [Modes.current_id, people, cars])
+
+
+## Single player (item 44): the first button on the title screen, and it starts with the
+## port already taken by somebody else (here a server this tool opens on the menu's port).
+func _solo() -> void:
+	var main: Node = get_tree().current_scene
+	var buttons: Array = []
+	for c in main.start_menu.get_child(0).get_children():
+		if c is Button:
+			buttons.append(c)
+	var first: Button = buttons[0] if not buttons.is_empty() else null
+	await _wait(0.2)
+	_say(first != null and first.text == "Single player" and buttons.size() >= 3 and buttons[1].text == "Host a game" and first.has_focus(),
+		"the title's first button is '%s' (then '%s'), and it has the focus" % [first.text if first else "none", buttons[1].text if buttons.size() > 1 else "none"])
+	var blocker := ENetMultiplayerPeer.new()
+	var blocked: bool = blocker.create_server(main._port(), 2) == OK
+	main._host()
+	var host_failed: bool = not main.in_game and main.status.text.begins_with("Could not host")
+	first.pressed.emit()
+	await _wait(4.0)
+	var me: Node = main.local_player()
+	Net.share("solo_test", 1)
+	_say(blocked and host_failed and main.in_game and me != null and Net.solo and multiplayer.multiplayer_peer is OfflineMultiplayerPeer \
+			and multiplayer.is_server() and multiplayer.get_unique_id() == 1 and str(me.name) == "1" and multiplayer.get_peers().is_empty() and Net.shared.get("solo_test", 0) == 1,
+		"with port %d taken (%s), Host fails (%s) and Single player starts: in a game (%s), a player %s, the offline peer as host (id %d), nobody else, a shared value set (%s)" % [
+			main._port(), blocked, host_failed, main.in_game, str(me.name) if me else "none", multiplayer.get_unique_id(), Net.shared.has("solo_test")])
+	blocker.close()
+	await _wait(1.0)
+	_say(not get_tree().paused, "the menu does not pause the world in single player (yet: walaby's to say)")
+	main.leave_to_title()
+	await _wait(2.0)
+	var fresh: Node = get_tree().current_scene
+	var waited := 0.0
+	while (fresh == null or fresh == main) and waited < 5.0:
+		await _wait(0.1)
+		waited += 0.1
+		fresh = get_tree().current_scene
+	var back_solo: bool = Net.solo
+	fresh._host()
+	await _wait(3.0)
+	_say(fresh != main and not back_solo and fresh.in_game and not Net.solo and multiplayer.multiplayer_peer is ENetMultiplayerPeer,
+		"back at the title single player is over (%s), and Host a game hosts on the network again (%s)" % [not back_solo, multiplayer.multiplayer_peer.get_class()])
 
 
 func _host_then_leave() -> void:

@@ -20550,6 +20550,77 @@ plain slices of the shirt.
 - For the Mac: combat's `out` point (above), and `tools/wounds.gd`'s "facing -z".
 - The stump a pulp leaves is the same capped stump as a clean cut; it could be torn like a chunk.
 
+## Iteration 178 (2026-12-06 15:13): single player: play alone, with no network and no port
+
+*Written by Claudia, on the Mac.*
+
+walaby, 14:34: "ok it keeps saying 1/97 couldnt be written and therefore it cant host a game
+but we need to make a single player thing anyway". The updater's file is the PC's (item 30);
+this is the other half, item 44: a game that needs no port at all.
+
+**What changed**
+
+- **`Net.host_offline()`** (`core/net.gd`): this copy becomes the host on Godot's
+  `OfflineMultiplayerPeer` in place of a network link. No port is opened, so another copy on
+  the port, a port the system will not give, or a firewall cannot stop it, and nothing asks to
+  be let through. The offline peer is id 1 and `is_server()` is true, so every "the host
+  decides" path runs as it does for a host. `Net.solo` says single player is on; `Net.host()`
+  and `Net.reset()` turn it off.
+- **A Single player button**, first on the title screen, above the port and Host a game, and it
+  has the focus (A or Enter starts it). `--solo` on the command line does the same, alone or with
+  `--host` (`--port=` is ignored by it). It counts as a player's switch, like `--host`, so
+  `--solo` alone is on the game's own map.
+- **A failed Host or Join leaves the offline peer**, not no peer at all (`_fail`, as
+  `Net.reset()` already did): the title still asks who it is, and Single player starts from there.
+- **What assumes a real peer, checked**: `get_unique_id()` is 1 and the player is node "1";
+  `get_peers()` is empty; `Net.share` (an RPC run here too) sets its value; RPCs sent to peers
+  go nowhere and print nothing (a whole `--autotest` printed no `ERROR`); `_keep_every_update`
+  already leaves a link that is not ENet's alone.
+- **Pause: the menu does not pause the world in single player**, as in multiplayer. It is
+  walaby's to say ("Questions for walaby").
+- **`--title=solo`** (`tools/title.gd`), headless or in a window: 4 verdicts. The first button;
+  with the menu's port already taken by a server the tool opens itself, Host fails and Single
+  player starts on the offline peer; the world is not paused; back at the title, Host hosts on
+  the network again. In the sweep as `solo`, and `--host --dump=8 --solo` as `load_solo`
+  (`tools/sweep.json`).
+- `CONTRIBUTING.md`: a row for it under "Checking a change".
+
+**Verified** (in slot 5's checkout, port 24641 or 24642, beside the other slots' headless runs)
+
+- Load check: `--host --dump=8` 352 `DUMP`, no `ERROR`, exit 0; **`--host --dump=8 --solo` 352
+  `DUMP`, no `ERROR`**.
+- **`--autotest --dump=14 --solo` against `--host --autotest --dump=14`: 172 `CHECK` lines each,
+  125 ok and 47 FAIL each** (the 47 are the ones that need a guest), the same verdict for every
+  check. The one line whose words differ is the traffic drivers' mix, which is random
+  (`base:hurried` and `base:steady` against `base:careful`), ok in both.
+- **With a copy already hosting on 24641**: `--host --dump=8 --port=24641` fails (`ERROR:
+  Couldn't create an ENet host.`), and `--host --dump=8 --solo --port=24641` loads with 352
+  `DUMP`, no `ERROR`, exit 0.
+- `--title=solo`: `TITLE: PASS`, 4 of 4, headless and in a window. **It can fail**: with
+  `_host_solo` made to host on the network, "Single player starts" is FAIL (in a game: false)
+  and `TITLE: FAIL (1)`.
+- The old `--title` (in a window): `TITLE: PASS`, 4 of 4 (`_fail` and the focus changed).
+- A finding about the test, not the game: the first window run of `--title=solo` was on 24641
+  while my own blocking host still held it; the tool could not open its blocker and its last
+  Host failed, so 2 FAIL. Run again on 24642: PASS.
+
+**Not verified**
+
+- The two-copy test and a guest: single player has no guest, and nothing a guest runs was
+  changed, but `tools/test.ps1` was not run.
+- Played by hand: the button was pressed by the tool, not by a person with a pad.
+- The sweep's two new lines were not run through `tools/sweep.py` itself (the same switches
+  were run by hand).
+- Found, not mended: `--host --dump=8` on a port already taken prints one `DUMP` line, no
+  game, and exits 0, so only its `ERROR` line or the `DUMP` count tells the load check that
+  hosting failed.
+
+**Backlog**
+
+- Item 44 done. walaby's choice on pausing in single player ("Questions").
+- New, small: a load check whose host could not open its port should exit with a code that
+  is not 0.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -21240,6 +21311,10 @@ plain slices of the shirt.
   walaby to try".
 
 ## Questions for walaby
+- **Does single player stop the world while the menu is open?** (Iteration 178, 2026-12-06 15:13.)
+  Single player has nobody else in the world, so Esc could pause the traffic, the people and
+  the police until you close the menu, as a game for one usually does; with others in the game
+  it cannot. Default: no pause for now, the same as multiplayer, until you say.
 - **The city is kept on each player's machine** (Iteration 175, 2026-12-06 14:44; the design is that entry).
   To stop working the city out again on every flight, each machine keeps the squares it has
   built, in the player's own folder (not the game's: an update never touches it). Reckoned at

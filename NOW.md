@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 **Next time you play** (planned 2026-12-06 15:10, at your word: "lets make sure we're utilizing our resources properly to make token usage most efficient and get the hardware doing the majority of the work. can we plan for the next milestone for me to play again?"). The queues are ordered so that these land first; Claudia tells you when all are in, the sweep is green on that build, and Vera has passed the game's parts:
+- Iteration 178: Single player, the first button on the title screen: a game with no network and no port, so nothing on the computer can stop it starting.
 - **You can always start**: Single player, with no network port (the Mac's item 44, in hand); a test never takes the game's port again, and the updater names and mends the file it could not write (the PC's item 30, in hand).
 - **Junctions drawn as one piece**, one owner for each piece of ground, no two sidewalks fighting (the Mac's 33, in hand, then 34).
 - **No falling through the ground**: fewer solid bodies a block (the Mac's 25, in hand).
@@ -49,7 +50,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · `core/` junction drawing, `tools/` finder and kerbs check · since 2026-12-06 14:24
 - Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a file · new `tools/bake.gd`, new `core/baked.gd`, `core/city.gd` (street piece's second way, small), `core/main.gd` (switch) · since 2026-12-06 14:46
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per block) · `core/` block building (kerbs, rails, posts), `tools/` bodies check · since 2026-12-06 14:49
-- Mac 5 · item 44: single player (the offline peer, `--solo`, a title button) · `core/net.gd`, `core/main.gd`, `CONTRIBUTING.md` · since 2026-12-06 15:05
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · new `art/mill.py`, `art/mill_dam.py`, `art/covered_bridge.py`, their models in `mods/base/models/`, new `mods/base/blocks/mill.tscn` and scenes, a `tools/` mill check · since 2026-12-06 15:07
 - PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the host's port) · `core/updater.gd`, `tools/watch.ps1`, `tools/updater_test.ps1` · since 2026-12-06 15:11
 
