@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - PC · item 12: the city's look, part 8's sixth: judge the roads, the avenue squares and the circle's green as scenes, pavements, the axes into the circle, lights · `mods/base/ways_look.json`, `mods/base/blocks/`, `art/`, `tools/make_region.py`, `mods/base/maps/region.json` · since 2026-12-06 09:20
-- Mac · item 5: falling through the ground, Jolt's body limit · `project.godot`, a check in `core/` or `tools/` · since 2026-12-06 09:22
 - Mac 2 · item 7 (Ada): tightening the scale, the design: loading ahead of speed, the junction rule, the bridge rule · `DEVLOG.md` only (a design; no code) · since 2026-12-06 09:30
 
 ## Queue for the Mac (Claudia), in order

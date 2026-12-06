@@ -12943,6 +12943,66 @@ the crosshair moved in and out of reach.
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item but walaby's verdict on
 the loft.
 
+## Iteration 134 (2026-12-06 09:28): room for every solid thing: the physics limit raised
+
+*Written by Claudia, on the Mac.*
+
+The Mac's queue, item 5 ("falling through the ground"; Claude on air, round 3: in the
+city's north "the game ran out of room for solid things, and one building front had
+none"). The host builds the blocks round every player, and each block brings about 20
+collision bodies. The physics engine (Jolt) holds 10,240 as shipped; past that it refuses
+each new body with "Failed to create underlying Jolt Physics body", and that block's
+ground, front or lamps are drawn but hold nothing up.
+
+**What changed**
+
+- `project.godot`: `physics/jolt_physics_3d/limits/max_bodies=65536` (one line, the cure
+  found on 2026-12-05).
+- `tools/bodies.gd`, run by `-- --host --map=base:region --bodies` (about a minute, no
+  window): it pretends two more players stand on the north side (`-500,-2241` and
+  `900,-1900`; `OC_ANCHORS="x,z;..."` moves them or adds more), waits until every block
+  round the three is built, and catches the engine's refusal as it is printed (a
+  `Logger`). `BODIES: FAIL` if the engine refused any body, a built block has no body at
+  all, blocks are left unbuilt, or the bodies come within a fifth of the limit (that
+  fifth is for traffic, people, wrecks and gore, which it does not count). A line in
+  `CONTRIBUTING.md` and the switch in `core/main.gd`.
+
+**What it costs**: memory, not time. Jolt sets aside its tables for the limit when it
+starts: static memory after loading was 261.5 MB at 10,240 and 263.3 MB at 65,536, so
+about 2 MB. The bodies themselves cost what they did; the limit only stops them being
+refused. Building the 684 blocks took 41 s and 45 s in the two runs (one run each, so
+that difference is not shown to be real).
+
+**What was verified**
+
+- **The check fails before the change**: at 10,240, three players apart on the north
+  side: 684 blocks, **13,545 bodies (132% of the limit)**, the engine refused a body at
+  27 s (`Lamps`, a street's lamp posts), `BODIES: FAIL (the engine refused 1 bodies;
+  13545 bodies is within a fifth of the limit 10240)`.
+- **And passes after**: the same run at 65,536: 684 blocks, none without a body, 13,545
+  bodies (21%), none refused, `BODIES: PASS`.
+- Five players apart (`OC_ANCHORS` with two more, at `-2500,-800` and `2500,1500`): 1,166
+  blocks, 16,863 bodies (26%), none refused, `BODIES: PASS`; static memory 965.6 MB at the
+  end, which is the blocks, not the limit.
+- The load check: 352 `DUMP` lines, 0 `ERROR`, exit 0.
+
+**What was not verified**
+
+- **The engine printed its refusal once although some 3,300 bodies were over**: the
+  check counted 1. Either Godot prints that error only once, or the engine refused only
+  one and the count of nodes is not the count of Jolt bodies (an `Area3D` is a body too).
+  It does not change the verdict (the fifth-of-the-limit test fails as well), but "the
+  engine refused N" is a floor, not a count.
+- Nobody fell through the ground in a run: this check counts bodies; `--ground` (the
+  probe that drives a car) was not run, nor any players actually apart over the network.
+- What gore, wrecks and full traffic add on top of the blocks; the PC (Direct3D 12) is
+  not involved: the limit is the same on both.
+- The two-copy test and the other checks were not run: only `project.godot` and a new
+  tool's switch changed.
+
+**Backlog**: -10 is mended but for fewer bodies a block; the Mac's queue goes on at item
+10 (tank shells that do no damage).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -13523,12 +13583,10 @@ the loft.
   a hard edge? Default: about two, not to the second. (2) The station is still called
   "Claudia Reads the Log", which is no longer all she does. Default: the name stays
   until you give her another.
-- **Falling through the ground** (2026-12-05, night). The cause is found (the direction
-  note of that night has it): the host runs out of physics bodies when several players
-  are apart. Default when you say go: the Mac raises the limit in `project.godot` (one
-  line), shows with the probe that three players apart no longer lose their ground,
-  then makes blocks cost fewer bodies and adds the check. Until then, a way round it
-  for tonight's testers: the host turns the rule "View distance" down (it is 800 m).
+- **Falling through the ground** (2026-12-05, night). **The limit is raised (iteration
+  134)** to 65,536 bodies and `--bodies` checks it. Still open: fewer bodies a block
+  (one body for a block's buildings). Default: it waits, since five players apart use
+  26% of the new limit.
 - **The DEVLOG written by the two hosts** ("Maybe we should have the devlog write
   entries from the Mac as Claudia and from the pc as Claude"). Not done yet: it changes
   how both machines write, and the heading "Iteration N" is what the version on the
@@ -13848,13 +13906,13 @@ air vehicles. What a first public release also needs, none of it started:
 its items are done when a block reaches them, or when a test fails.
 
 -10. **Everything falls through the ground when several players are apart** (walaby,
-   2026-12-05, night). Found, not mended: the host passes the physics engine's 10,240
-   bodies (16,046 with three players apart) and what is built after that has no body.
-   To do, on his word: raise the limit in `project.godot`; fewer bodies a block; a
-   check that counts them with three players apart; `tools/ground.gd` is the probe that
-   found it and is to become that check. The Mac put it down at his word, for the PC's
-   map changes. **Passengers** in a second seat: asked for the same night; whose job is
-   his to say (the files are the PC's just now).
+   2026-12-05, night). **Mended (iteration 134)**: the limit is raised to 65,536 in
+   `project.godot`; `-- --host --map=base:region --bodies` builds the north side with
+   three players apart (13,545 bodies, 21%) and five apart (16,863, 26%) and fails on a
+   refused body, a block with none, or within a fifth of the limit. Left: fewer bodies a
+   block; counting what gore, wrecks and a full street of traffic add; a guest's own
+   world (it builds only round itself, so it is far under). **Passengers** in a second
+   seat: asked for the same night; whose job is his to say.
 
 -9. **People who are somebody** (walaby's plan, 2026-12-05). **Stage one is made
    (iteration 110)**: 2,396 residents worked out from numbers, the remembered cast, coming

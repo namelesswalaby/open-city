@@ -288,6 +288,10 @@ func _ready() -> void:
 			var folk: Node = load("res://tools/ground.gd").new()
 			add_child(folk)
 			folk.run(self)
+		elif arg == "--bodies":            # check: room for every solid thing with players far apart (tools/bodies.gd); then quit
+			var bodies_tool: Node = load("res://tools/bodies.gd").new()
+			add_child(bodies_tool)
+			bodies_tool.run(self)
 		elif arg == "--country":         # development tool: open country, the squares of a big map that are no block (tools/country.gd), then quit
 			var country_tool: Node = load("res://tools/country.gd").new()
 			add_child(country_tool)
