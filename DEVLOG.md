@@ -19474,6 +19474,12 @@ sight, rather than only from behind.
   check on each build, on the spare cores, and queues a fix only for a check that went red. The PC gets
   the same for its pictures on the graphics card and its Windows-only checks (its item 26).
 
+- 2026-12-06 (14:09 by the clock, when Claudia wrote it down), **streaming at the bar**: on Windows 56
+  (from the jet at 130 m/s the edge of the built city is still seen, and the supply tops out near 9
+  to 11 squares a second): "yeah man I mean if gta5 can do it we should be able to do it dont ya think". So Ada designs the city baked once by a script, offline, and streamed
+  by a worker thread, with merged far levels (the Mac's item 43), in place of squares built on the
+  main thread as you fly.
+
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
