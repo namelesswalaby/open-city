@@ -1,4 +1,4 @@
-Written 2026-12-06 06:52 by `tools/manage.py` from `origin/main` (ad3ba5e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 07:36 by `tools/manage.py` from `origin/main` (2d48bb7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -14,8 +14,8 @@ Written 2026-12-06 06:52 by `tools/manage.py` from `origin/main` (ad3ba5e), the 
 
 ## In hand
 
-- Mac 2 · (d) People keep off motorways and ramps (Bea) · since 06:52
-- PC · A bridge over the river to the mill town (Bea) · since 06:40
+- PC · Over the main river to the west (Bea, Windows 15 part 8 third: street  · since 07:19
+- Mac 2 · A car drives over each motorway bridge, and the ways tool's "built" ve · since 07:28
 
 ## Landed (the last 24 hours)
 
@@ -78,6 +78,10 @@ Written 2026-12-06 06:52 by `tools/manage.py` from `origin/main` (ad3ba5e), the 
 - 06:28 · Iteration 121 (2026-12-06 06:27): scattered trees kept off the ways · the Mac (builder)
 - 06:37 · Windows 29 (2026-12-06 06:36): fields, hedges and woods: the rules in the map file, their  · the PC (architect)
 - 06:40 · Iteration 122 (2026-12-06 06:40): breaking things is a crime only if they are somebody's a · the Mac (builder)
+- 07:03 · Windows 30 (2026-12-06 07:02): a bridge over the river to the mill town · the PC (builder)
+- 07:17 · Windows 31 (2026-12-06 07:16): the low crossing, col_-3_1 over east_west · the PC (builder)
+- 07:26 · Iteration 123 (2026-12-06 07:25): people keep off motorways and ramps · the Mac (builder)
+- 07:36 · Iteration 124 (2026-12-06 07:36): a teleport no longer frees every block it leaves behind  · the Mac (builder)
 
 ## Failed or stalled
 
@@ -87,20 +91,20 @@ Written 2026-12-06 06:52 by `tools/manage.py` from `origin/main` (ad3ba5e), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $14.19
-- Bea (opus, mac): $44.78
-- Bea (opus, pc): $27.62
+- Bea (opus, mac): $50.99
+- Bea (opus, pc): $32.34
 - Dot (sonnet, mac): $0.93
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $13.25
-- In all: $100.90, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $111.84, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 11.0% used (last reading 2026-12-06 06:52); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 6.1% ($100.90); rate 0.059% a dollar, measured from 27 readings.
-- Weekly, Fable: about 8.2% used (last reading 2026-12-06 06:00); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.2% ($14.19); rate 0.190% a dollar, measured from 5 readings.
+- Weekly, all models: about 11.0% used (last reading 2026-12-06 07:36); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 6.1% ($111.84); rate 0.061% a dollar, measured from 31 readings.
+- Weekly, Fable: about 8.0% used (last reading 2026-12-06 07:28); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.0% ($14.19); rate 0.177% a dollar, measured from 7 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:52", "rate": 0.0595, "share": 12.23, "source": "measured from 27 readings", "spent": 6.08, "usd_today": 100.9, "week": 11.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 3.19, "usd_today": 14.19, "week": 8.19}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 07:36", "rate": 0.0611, "share": 12.23, "source": "measured from 31 readings", "spent": 6.08, "usd_today": 111.84, "week": 11.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 07:28", "rate": 0.177, "share": 12.22, "source": "measured from 7 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -113,5 +117,7 @@ Written 2026-12-06 06:52 by `tools/manage.py` from `origin/main` (ad3ba5e), the 
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
 - Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
+- Windows 30 (2026-12-06 07: Windows 14 left it: "a bridge over the river to join the mill town more properly is for a later round".
+- Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 
 Claudia queues each one or says why not.
