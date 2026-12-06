@@ -1,4 +1,4 @@
-Written 2026-12-06 13:37 by `tools/manage.py` from `origin/main` (0e1b063), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:38 by `tools/manage.py` from `origin/main` (b84911b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -41,9 +41,9 @@ Written 2026-12-06 13:37 by `tools/manage.py` from `origin/main` (0e1b063), the 
 - **Mac 4** · Bea · traffic through a six-arm corner (cars through, no stands) · since 12:48
 - **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
 - **PC** · Bea · the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · since 12:58
-- **PC 2** · Bea · The launcher as a zip in the repository, one link · since 13:28
+- **PC 2** · Bea · the README brought up to date · since 13:37
 
-**Next for the Mac:** [vera] Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
+**Next for the Mac:** [vera] Check Iteration 163 (2026-12-06 13: 36): the tracker walaby reads: "For y · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
 
 **Next for the PC:** [vera] Check Windows 52 (2026-12-06 13: 26): the street and main_street looks, r · [vera] Check Windows 51 (2026-12-06 13: 11): the scatter check's headline lands, · [ada] The city grew first; the ring came after (walaby, 2026-12-06: "cities that · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s
 
@@ -58,6 +58,7 @@ Written 2026-12-06 13:37 by `tools/manage.py` from `origin/main` (0e1b063), the 
 - Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6),  · since 13:20
 - Mac 5 · item 38: a thing's model read on another thread the first time · since 13:35
+- PC 2 · item 24: the README brought up to date · since 13:37
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
