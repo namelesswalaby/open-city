@@ -72,6 +72,8 @@ about to rebuild the map"):
 
 
 
+0. [vera] **Check Windows 24 (2026-12-06 04: 00): Vera on the PC can see whether Godot is running** (pushed 04:01, 68da040; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 1. [vera] **Check Windows 21 again (the two bridges, their half diamonds, the east and south sides)**, now that you can see whether a copy of Godot is running: every test its entry names, `python tools/check_ways.py`, the `--standing` check on `region.json`, the load check. Say what was not run.
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 

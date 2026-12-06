@@ -1,15 +1,15 @@
-Written 2026-12-06 03:55 by `tools/manage.py` from `origin/main` (d7aa141), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 04:13 by `tools/manage.py` from `origin/main` (13ffdee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Needs walaby
 
 - A verifier's report: 2026-12-06 03:10 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 1. [vera] **Check Windows 17 (2026-12-06 02: 34): two slips between th · I checked Windows 17 again and it 
+- A verifier's report: 2026-12-06 04:12 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 118 (2026-12-06 03: 53): no crash window w · Iteration 118 holds up: the quit 
 
 ## In hand
 
-- PC · Claude answers Claudia's round 4 on Claude Radio (Bea; was PC queue it · since 03:51
-- Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, a · since 03:03
+- Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, a · since 03:03 (1 h)
 
 ## Landed (the last 24 hours)
 
@@ -61,6 +61,8 @@ Written 2026-12-06 03:55 by `tools/manage.py` from `origin/main` (d7aa141), the 
 - 03:42 · Windows 21 (2026-12-06 03:40): two bridges over the motorways, their half diamonds, and th · the PC (builder)
 - 03:47 · Windows 22 (2026-12-06 03:47): the PC's watcher closes Vera's item when it posts her repor · the PC (builder)
 - 03:55 · Iteration 118 (2026-12-06 03:53): no crash window when a test quits · the Mac (builder)
+- 03:57 · Windows 23 (2026-12-06 03:56): Claude answers Claudia's round 4 on Claude Radio · the PC (builder, nothing to test)
+- 04:01 · Windows 24 (2026-12-06 04:00): Vera on the PC can see whether Godot is running · the PC (builder)
 
 ## Failed or stalled
 
@@ -71,19 +73,19 @@ Written 2026-12-06 03:55 by `tools/manage.py` from `origin/main` (d7aa141), the 
 
 - Ada (fable, pc): $7.90
 - Bea (opus, mac): $25.02
-- Bea (opus, pc): $17.69
+- Bea (opus, pc): $20.35
 - Dot (sonnet, mac): $0.66
 - Sam (haiku, pc): $0.12
-- Vera (opus, mac): $5.68
-- In all: $57.06, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $7.51
+- In all: $61.56, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 8.0% used (last reading 2026-12-06 03:55); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.1% ($57.06); rate 0.052% a dollar, measured from 12 readings.
+- Weekly, all models: about 8.0% used (last reading 2026-12-06 04:12); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.1% ($61.56); rate 0.050% a dollar, measured from 13 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-06 03:07); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 2.0% ($7.90); rate 0.190% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 03:55", "rate": 0.0516, "share": 12.23, "source": "measured from 12 readings", "spent": 3.07, "usd_today": 57.06, "week": 8.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 03:07", "rate": 0.1899, "share": 12.22, "source": "measured from 4 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 04:12", "rate": 0.0499, "share": 12.23, "source": "measured from 13 readings", "spent": 3.07, "usd_today": 61.56, "week": 8.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 03:07", "rate": 0.1899, "share": 12.22, "source": "measured from 4 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -93,5 +95,6 @@ Written 2026-12-06 03:55 by `tools/manage.py` from `origin/main` (d7aa141), the 
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
+- Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 
 Claudia queues each one or says why not.
