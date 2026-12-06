@@ -50,6 +50,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30
 - Mac 2 · item 48: the city's story, step 2: districts read · new `core/districts.gd`, `core/city.gd` (small), `core/mod_loader.gd`, `mods/base/districts/`, `CONTRIBUTING.md`, a `tools/` check · since 2026-12-06 15:36
 - Mac 4 · item 47: the kept city, step 2: the stamp and the index (`_bake_inputs`, K3, F7 on, K5; `--bake` on by default) · the bake in `core/`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 15:41
+- PC · item 34: two planks stood on banks (the sweep's `--slopes`) · the planks in `tools/make_*.py` and their block files · since 2026-12-06 15:47
 - PC 2 · item 32: the city's story, step 1: the layout (`tools/make_layout.py`, `--growth` G1 G2 G3 G5 G6) · new `tools/make_layout.py`, `mods/base/maps/layout.json`, `DEVLOG.md` · since 2026-12-06 15:43
 
 ## Queue for the Mac (Claudia), in order
@@ -166,7 +167,6 @@ about to rebuild the map"):
 
 
 
-34. [bea] **The sweep: two planks stood on banks** (the Mac's sweep, Iteration 176: `--slopes` fails on `main` at d7ecc8f, twice: "of 11356 things on sloping blocks, 295 were drawn on one and are stood on gentler ground nearby (the furthest moved 8.0 m); 2 could not be: base:plank in base:field (1, -23) (falls 0.44 in 1 m); base:plank in base:woods (5, -23) (falls 0.52 in 1 m)"). The blocks' things are the PC's (the map's lane): move the two planks off the banks in their block files or their generator, and `-- --host --slopes` (headless, about three minutes) passes.
 
 18. [bea] **Bridges with piers, and barriers with no notch** (Windows 49, 12:49, "seen, not one of the three faults": "No bridge has piers. Each deck is a thin span from bank to bank, 470 m long over the west river", and "The concrete barriers on the decks show a dark notch at every block's joint"; queued by Claudia 12:52; take it after 17): piers under every deck, spaced and sized by the look's file (`ways_look.json` or the deck's own), standing on the land or the river's bed, never in a road or a lane below, and solid; the barriers drawn with no notch at a square's joint. Pictures before and after with the `qc_` views; a check that no pier stands in a carriageway under it, shown to fail. The pier's body counts against the engine's limit: say how many a bridge adds (`--bodies`).
 
