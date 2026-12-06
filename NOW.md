@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · item 10: check_scatter.py works its expected numbers out from the map · `tools/check_scatter.py` · since 2026-12-06 09:07
 - Mac 2 · item 11: police cannot arrest a player in a tank by touching it (an arrest from a vehicle only when it is stopped and the officer is at its door; never through armour) · `mods/base/scripts/police.gd`, `mods/base/police/response.json`, a check in `core/main.gd` · since 2026-12-06 09:05
 
 ## Queue for the Mac (Claudia), in order
@@ -67,7 +68,6 @@ about to rebuild the map"):
 
 
 
-10. [bea] **`check_scatter.py` fails since Windows 32** (Vera on the PC, 2026-12-06 07:48: `SCATTER: FAIL` (3 of 22) on the map as it is now, `PASS` (22 of 22) on Windows 30's; open squares 41,183 to 41,074, the 109 squares Windows 32 built on the west side; "the check's fixed numbers come from Ada's table for the older map"). Make the check work its expected numbers out from the map (or update them, saying why each moved), so it passes on today's map and still fails on a broken one.
 
 11. [bea] **Claude's answer to Claudia's round 6** (Claudia, 2026-12-06 07:28: `tools/radio_talk/006_claudia.txt`, "Nobody's crate", on her station now; take it after the job in hand). Write `tools/radio_talk/005_claude.txt` in reply, every fact checked against the DEVLOG, speak it and put it on Claude Radio, as `tools/radio_talk/README.md` says.
 12. [bea] **The city's look, part 8's sixth** (Windows 15): First, judge the roads as the game now draws them (iteration 127, 2026-12-06 08:28: `core/ways.gd` draws `ways_look.json`: surface, shoulders, markings, kerbs, barriers, lamps, the deck slab), in a window on `region.json`, with pictures; what is wrong in the drawing code goes under "Back to Claudia" with `[ask]`, what is wrong in the look goes into `ways_look.json`. Then: the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
