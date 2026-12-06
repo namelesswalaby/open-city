@@ -1,4 +1,4 @@
-Written 2026-12-06 11:25 by `tools/manage.py` from `origin/main` (f4424d8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:26 by `tools/manage.py` from `origin/main` (9943dad), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,14 +7,14 @@ Written 2026-12-06 11:25 by `tools/manage.py` from `origin/main` (f4424d8), the 
 - **Mac**: item 13: lights at a six-arm corner (since 10:53)
 - **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
 - **Mac 5**: item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) (since 10:58)
-- **Mac 4**: item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) (since 11:12)
+- **Mac 4**: item 20: skateboarding, the building (since 11:26)
 - **PC**: item 13: haze by height (Ada's Part 1, 4) (since 11:13)
 - **PC 2**: item 13: recordings into contact sheets (since 11:19)
 - **Mac 2**: Vera (verifier: opus, medium) on 3. [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting (pushed 11: (since 11:24)
 - **PC heartbeat** 11:21: running Bea (builder: opus, medium) on item 13 ([bea] **Haze by height** (Ada's design, iteration 135, queued by Claud) since 11:11, 10 of 90 min
 - **PC 2 heartbeat** 11:18: running Bea (builder: opus, medium) on item 13 ([bea] (alongside) **Recordings into contact sheets, for the study's lo) since 11:18
 
-**Next for the Mac:** [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for dri · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
+**Next for the Mac:** [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for dri · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
 **Next for the PC:** [bea] Out to the ring, part 8's fourth (Ada's Windows 15; queued by Claudia 2026 · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
@@ -27,12 +27,13 @@ Written 2026-12-06 11:25 by `tools/manage.py` from `origin/main` (f4424d8), the 
 - Mac · item 13: lights at a six-arm corner · since 10:53
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's · since 10:58
-- Mac 4 · item 19: skateboarding, the design (Ada; written into the DEVLOG, no c · since 11:12
+- Mac 4 · item 20: skateboarding, the building · since 11:26
 - PC · item 13: haze by height (Ada's Part 1, 4) · since 11:13
 - PC 2 · item 13: recordings into contact sheets · since 11:19
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:24 · Iteration 147 (2026-12-06 11:24): skateboarding: the design · the Mac (architect)
 - 11:23 · Iteration 146 (2026-12-06 11:26): the spawn menu worked from the number pad · the Mac (builder)
 - 11:17 · Windows 44 (2026-12-06 11:17): a script walaby runs himself, for the study's five numbers · the PC (builder, nothing to test)
 - 11:10 · Iteration 145 (2026-12-06 11:10): a handbrake, for drifting · the Mac (builder)
@@ -160,6 +161,7 @@ Written 2026-12-06 11:25 by `tools/manage.py` from `origin/main` (f4424d8), the 
 
 - Windows 14 (2026-12-06 01: the city inside the ring is left for a follow-up (its streets have to cross the two motorways, which wants a design round first).
 - Windows 14 (2026-12-06 01: `region_rules` still holds the richer rules (fields, hedges, woods, density by height and distance from roads) for a later round;
+- Windows 14 (2026-12-06 01: The city inside the ring is not built. Streets inside the ring would cross bot ... That waits for a design round.
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
 - Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
@@ -173,5 +175,7 @@ Written 2026-12-06 11:25 by `tools/manage.py` from `origin/main` (f4424d8), the 
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
 - Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
+- Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
+- Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 
 Claudia queues each one or says why not.
