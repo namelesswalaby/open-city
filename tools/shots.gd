@@ -230,6 +230,16 @@ const DISTRICTS := [
 	{"name": "bridges_08_west_from_car", "from": [-790, 3.7, -451.5], "at": [-950, 4.0, -451.5], "settle": 5.0},
 	{"name": "bridges_09_west_canal_side", "from": [-860, 9.0, -385], "at": [-860, 2.0, -450], "settle": 5.0},
 	{"name": "bridges_10_west_between", "from": [-940, 1.8, -400], "at": [-900, 3.0, -450], "settle": 5.0},
+	# The junction rule's map half (J7; DEVLOG, iteration 135, Part 2): the kinds of junction and the circle:  -- --host --districts=junc_ --map=base:region
+	{"name": "junc_01_circle_above", "from": [-160, 60, -360], "at": [-250, 0, -450], "settle": 5.0},
+	{"name": "junc_02_circle_driver", "from": [-128, 1.4, -452], "at": [-200, 1, -452], "settle": 5.0},
+	{"name": "junc_03_six_arm_above", "from": [-115, 32, -515], "at": [-150, 0, -550], "settle": 5.0},
+	{"name": "junc_04_six_arm_driver", "from": [-112, 1.4, -592], "at": [-150, 1, -550], "settle": 5.0},
+	{"name": "junc_05_slip_above", "from": [520, 40, 7995], "at": [575, 0, 7945], "settle": 5.0},
+	{"name": "junc_06_slip_driver", "from": [536, 1.4, 7952], "at": [620, 1, 7946], "settle": 5.0},
+	{"name": "junc_07_country_meeting_above", "from": [7895, 40, -4795], "at": [7950, 0, -4850], "settle": 5.0},
+	{"name": "junc_08_lake_link_from_street_end", "from": [7600, 35, -5200], "at": [7665, 0, -5235], "settle": 5.0},
+	{"name": "junc_09_mill_centre_above", "from": [-6195, 45, -6820], "at": [-6250, 0, -6900], "settle": 5.0},
 	{"name": "roads_12_avenue_night", "from": [-178, 1.8, -518], "at": [-50, 2, -650], "hour": 22.0},
 	{"name": "roads_13_motorway_night", "from": [445, 7, -1000], "at": [418, 0, -700], "hour": 22.0, "settle": 4.0},
 ]

@@ -1,5 +1,5 @@
 {
-  "_about": "What a way of each kind wears. Read by whatever draws ways (city.way_strips); the form is in DEVLOG, Windows 27. Keys starting with _ are notes. A kind not listed here is drawn as the plain strip. Another mod's ways/*.json adds kinds or replaces one whole.",
+  "_about": "What a way of each kind wears. corner_radius: how a kerb rounds a junction's corner, 0 (a true corner) until the junction cut draws others (J7). Read by whatever draws ways (city.way_strips); the form is in DEVLOG, Windows 27. Keys starting with _ are notes. A kind not listed here is drawn as the plain strip. Another mod's ways/*.json adds kinds or replaces one whole.",
 
   "motorway": {
     "surface": { "color": "#38393b", "rough": 0.95, "texture": null },
@@ -12,6 +12,7 @@
       { "at": "lanes", "width": 0.15, "color": "#e8e6df", "dash": [3.0, 9.0] }
     ],
     "crossings": null,
+    "corner_radius": 0,
     "pieces": [
       { "id": "base:median_barrier", "every": 4.0, "joined": true, "where": "median", "on": "both", "median_min": 0.5 },
       { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "edge", "on": "land", "back": 0.4, "sides": "both" },
@@ -32,6 +33,7 @@
       { "at": "lanes", "width": 0.15, "color": "#e8e6df", "dash": [3.0, 9.0] }
     ],
     "crossings": null,
+    "corner_radius": 0,
     "pieces": [
       { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "edge", "on": "land", "back": 0.4, "sides": "both" },
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
@@ -51,8 +53,12 @@
       { "at": "lanes", "width": 0.12, "color": "#e8e6df", "dash": [3.0, 6.0] },
       { "at": "outer", "inset": 0.0, "width": 0.1, "color": "#e8e6df", "dash": [1.0, 1.0], "_note": "the gutter line, broken" }
     ],
-    "crossings": { "where": "meetings", "style": "zebra", "depth": 3.0, "stripe": 0.5, "gap": 0.5, "back": 2.0,
-                   "color": "#e8e6df", "stop_line": { "width": 0.3, "back": 1.5, "color": "#e8e6df" } },
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+                   "color": "#e8e6df",
+                   "stop_line": { "width": 0.45, "back": 4.3, "color": "#e8e6df" },
+                   "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e8e6df" },
+                   "_note": "the junction rule, J5 (DEVLOG, iteration 135): metres outward from the arm's mouth; the streets' own numbers (a crossing 0.7 to 3.3 m out, stripes 0.7 on 0.7 off; the line a lane waits at 4.3 to 4.75 m out, a stop line or a broken give-way line by rank), so both kinds of junction read alike" },
+    "corner_radius": 0,
     "pieces": [
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
     ],
@@ -71,6 +77,7 @@
       { "at": "centre", "width": 0.1, "color": "#d6d2c2", "dash": [3.0, 9.0], "wear": 0.15, "_note": "0.45 was judged in a window (Windows 37): the line read as missing" }
     ],
     "crossings": null,
+    "corner_radius": 0,
     "pieces": [
       { "id": "base:marker_post", "every": 50.0, "joined": false, "where": "edge", "on": "land", "back": 0.6, "sides": "both", "turn": 90 },
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both", "_note": "1.2 m: a deck's rail is 0.9 m or more (the bridge rule, B9); the crash barrier is 0.75 m" }

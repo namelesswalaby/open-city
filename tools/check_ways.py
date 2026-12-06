@@ -456,6 +456,81 @@ for entry in m.get("main_roads", []):
             at = nxt
 street_corners = {c for st in streets for c in st}
 
+# --- J7: what the junction rule cannot make right is the map's fault (DEVLOG, iteration 135, Part 2) ---
+# The cut (J3) makes any junction whose arms are far enough apart; it cannot make two arms that
+# lie almost on each other (their corner point runs out to 150 m), except where one is a slip
+# road parting from the road it joins (a one-way ramp: its nose is meant to be long). Nor can it
+# make two junctions so close that their mouths overlap.
+LEAST_ARMS = 30.0           # degrees between two neighbouring arms at one place
+LEAST_APART = 20.0          # metres from a place to another way's place it does not share
+ONE_HEIGHT = 3.0            # within this in height two things are at one height (J1, `_on_another`)
+def arms_at(group):
+    """[(degrees, who, slip)] of every arm leaving a meeting: each way's run to its place before
+    and after, and the streets of the squares when the meeting is on a corner where they run."""
+    out = []
+    for (wn, pn) in group:
+        w = ways[wn]
+        run, n = w["run"], len(w["run"])
+        p = run[pn]
+        slip = w["kind"] == "ramp" and bool(w.get("one_way"))
+        for k in (pn - 1, pn + 1):
+            if not w.get("closed") and not 0 <= k < n:
+                continue
+            q = run[k % n]
+            out.append((math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) % 360.0, w["name"], slip))
+    p = ways[group[0][0]]["run"][group[0][1]]
+    c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
+    if c in street_corners and math.hypot(p[0] - cpos(c)[0], p[1] - cpos(c)[1]) <= 1.0:
+        for d, step in ((0.0, (1, 0)), (90.0, (0, 1)), (180.0, (-1, 0)), (270.0, (0, -1))):
+            if tuple(sorted((c, (c[0] + step[0], c[1] + step[1])))) in streets:
+                out.append((d, "the street", False))
+    return out
+
+narrow, meetings, widest_least = [], 0, 1e9
+done = set()
+for start in sorted(set(joins) | {(wn, pn) for wn, w in enumerate(ways) for pn, p in enumerate(w["run"]) if on_street_corner(p) or (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5)) in street_corners}):
+    if start in done:
+        continue
+    group = [start] + [o for o in joins.get(start, []) if o != start]
+    done |= set(group)
+    arms = sorted(arms_at(group))
+    if len(arms) < 3:
+        continue                # a way passing a corner where no street runs, or a way's own end: no junction
+    meetings += 1
+    for k in range(len(arms)):
+        a, b = arms[k], arms[(k + 1) % len(arms)]
+        gap = (b[0] - a[0]) % 360.0
+        widest_least = min(widest_least, gap) if not (a[2] or b[2]) else widest_least
+        if gap < LEAST_ARMS and not (a[2] or b[2]):
+            p = ways[group[0][0]]["run"][group[0][1]]
+            narrow.append("%s and %s at (%.0f, %.0f): %.0f degrees apart" % (a[1], b[1], p[0], p[1], gap))
+check("J7: no two arms of a meeting are less than %.0f degrees apart, unless one is a one-way ramp (a slip road's nose)" % LEAST_ARMS,
+      not narrow, few(narrow) if narrow else "%d meetings, the least angle without a slip %.0f degrees" % (meetings, widest_least if meetings else 0))
+
+close, least_apart = [], 1e9
+for (i, j), here in spots.items():
+    for di in range(-int(LEAST_APART // 2.0) - 1, int(LEAST_APART // 2.0) + 2):
+        for dj in range(-int(LEAST_APART // 2.0) - 1, int(LEAST_APART // 2.0) + 2):
+            for a in here:
+                for b in spots.get((i + di, j + dj), ()):
+                    if a >= b or a[0] == b[0] or b in joins.get(a, ()):
+                        continue
+                    pa, pb = ways[a[0]]["run"][a[1]], ways[b[0]]["run"][b[1]]
+                    d = math.hypot(pa[0] - pb[0], pa[1] - pb[1])
+                    if d <= 1.0 or d >= LEAST_APART or abs(place_height(pa) - place_height(pb)) > ONE_HEIGHT:
+                        continue
+                    if any(o[0] == b[0] and abs(o[1] - b[1]) <= 1 for k in (a[1] - 1, a[1], a[1] + 1) for o in joins.get((a[0], k), ())):
+                        continue    # the two are each one place along from a meeting of their two ways: one junction's arms (J7's angle rule judges those), not two junctions
+                    if any(ways[x[0]]["kind"] == "ramp" and ways[x[0]].get("one_way") for x in (a, b)) and any(
+                            o[0] == b[0] and math.hypot(ways[k[0]]["run"][k[1]][0] - pa[0], ways[k[0]]["run"][k[1]][1] - pa[1]) <= 150.0
+                            for k, others in joins.items() if k[0] == a[0] for o in others):
+                        continue    # a slip road beside the road it parts from, within 150 m of where they meet: its nose (J3), meant to be long
+                    least_apart = min(least_apart, d)
+                    close.append("%s place %d and %s place %d: %.1f m" % (ways[a[0]]["name"], a[1], ways[b[0]]["name"], b[1], d))
+check("J7: no place is nearer than %.0f m to a place of another way at one height (within %.0f m) that it does not share" % (LEAST_APART, ONE_HEIGHT),
+      not close, few(close) if close else ("the nearest such %.1f m" % least_apart if least_apart < 1e9 else "none nearer than %.0f m" % LEAST_APART))
+
+
 def seg_dist(p, a, b):
     """How far p is from the piece of line a-b, and how far along it (0 to 1)."""
     dx, dz = b[0] - a[0], b[1] - a[1]

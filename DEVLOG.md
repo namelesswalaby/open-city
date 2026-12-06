@@ -14330,6 +14330,110 @@ to have a volume mixer tab ... engine, siren, explosion, horn, gunfire, etc". It
 **Backlog**: unchanged, apart from item 14 leaving the Mac's queue. Footsteps and city air
 (foley, wanted) now have a level waiting for them.
 
+## Windows 43 (2026-12-06 10:51): the junction rule's map half (J7), and `crossings` in the looks
+
+*Written by Claude, on the PC.*
+
+Queue item 13, from Ada's design (Iteration 135, Part 2, J5 and J7). The map's side of the
+junction rule: the faults the junction cut cannot make right are refused in the file, and
+what a kind wears at a corner is in its look. The cut itself (J1 to J6, J8) is the Mac's
+and is still in its queue.
+
+**What changed**
+
+- **`tools/check_ways.py`, two J7 checks.**
+  - **Arms at a meeting.** Every place where ways meet, or where a way stands on a corner
+    that a street of the squares runs from, has arms: each way's run to its place before and
+    after, and each street side from that corner. The streets come from the file's own
+    street sides, so a block with `"roads": false` gives no arm; the circle's green squares
+    are such blocks. Two neighbouring arms under **30 degrees** apart fail, unless one is a
+    one-way `ramp` (a slip road's nose, which J3 makes long on purpose).
+  - **Junctions too close.** A place nearer than **20 m** to another way's place that it
+    does not share fails, at one height (within 3 m, J1's `_on_another`). Two pairs are
+    not counted, because they are one junction's arms, not two junctions:
+    - two places that are each one place along from a meeting of their two ways;
+    - a slip road's places within 150 m of where it meets the road it parts from (J3's cap
+      on the nose).
+- **The map, mended by its generator.** `tools/make_region.py` now gives each town's link
+  a start that meets both ends at 35 degrees or more from every other arm there
+  (`LINK_ARMS`). The link starts from the town's centre where it can, as before. It starts
+  from a street's end only where that is 1.25 times nearer (`LINK_CENTRE`).
+  - `mill_town_link` left the centre 9 degrees off `mill_town_street_ns`. It now starts at
+    that street's south end and carries on its line.
+  - `lake_town_link` left 14 degrees off `lake_town_street_ns` and met `col_5_1` at 14
+    degrees. It now runs from `lake_town_street_ew`'s west end to the same corner,
+    (7950, -4850).
+  - `old_highway` changes only at the soft place where the mill link crosses it.
+  - The other 129 ways are unchanged, place for place: `quarry_town_link` and
+    `farm_town_link` keep their centres.
+- **`mods/base/ways/ways_look.json`, the avenue's `crossings` to J5.**
+  - Measured from the arm's mouth (`"from": "mouth"`).
+  - The striped crossing runs 0.7 to 3.3 m out (`back` 0.7, `depth` 2.6), with stripes 0.7
+    on and 0.7 off.
+  - The line a lane waits at runs 4.3 to 4.75 m out: a `stop_line` and a broken `give_way`
+    (0.7 on, 0.6 off), both 0.45 m wide.
+  - These are the town streets' own numbers in `core/city.gd`'s shader, so both kinds of
+    junction read alike.
+  - Every kind has `"corner_radius": 0` (J7: a true corner).
+  - Nothing draws `crossings` yet; the junction cut will (J5).
+- **`tools/check_ways_look.py`** fails when:
+  - a kind with a kerb has no `crossings`;
+  - a crossing is not measured from the mouth;
+  - its stop line or give-way line is missing, or less than 0.5 m behind the crossing;
+  - `corner_radius` is anything but 0.
+- **`tools/shots.gd`**: nine views, `junc_01` to `junc_09`
+  (`-- --host --districts=junc_ --map=base:region`). They show the circle from above and
+  from a driver's seat, the six-arm corner both ways, a slip road's nose both ways, a
+  country meeting, the lake link's new start, and the mill town's centre. A small edit in
+  the Mac's lane, for the pictures.
+
+**What was verified**
+
+- `python tools/check_ways.py` on the new `region.json`: **51 checks, 0 failed**.
+  - The angle check: 223 meetings; the least angle without a slip is 31 degrees.
+  - The 20 m check: no place nearer than 20 m.
+  - On the map from before this change, the angle check **fails**, on the two links: 9 and
+    14 degrees at the towns, and 14 degrees at `col_5_1`.
+- **Each check shown to fail** on a made copy of the map (kept in the scratchpad, not
+  committed):
+  - a slip road made a two-way country road: both J7 checks fail, at 13 degrees and
+    18.5 m;
+  - the quarry link turned to leave its centre 10 degrees off a street: the angle check
+    fails;
+  - a made spur 12 m from a place of the farm link: the 20 m check fails.
+- `python tools/check_ways_look.py`: **PASS** (4 kinds, 0 faults). Four made looks each
+  fail:
+  - the avenue with no crossings;
+  - the avenue's old numbers (three faults: not from the mouth, stop line inside the
+    crossing, no give-way line);
+  - a corner radius of 3;
+  - no corner radius.
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0.
+- `-- --host --ways --map=base:region`: **PASS** (10 verdicts).
+  - places: 0.000 m off;
+  - crossings: 21, none under 5 m;
+  - built: 317 decks, 0 missed.
+
+**What was not verified**
+
+- **The window look at the four kinds of junction and the circle.** The nine pictures were
+  taken in a window on this PC at 10:48. Somebody was at the machine: Esc and then M were
+  pressed into the game's window while it ran, so every picture is under the options menu,
+  and the last one under the big map. The game has no handler that opens either menu by
+  itself when the window loses focus. I did not start the window again while someone was
+  using the PC. Around the menu, two pictures show something:
+  - the slip road's nose joining (`junc_05`);
+  - the avenue coming into the circle (`junc_01`).
+  Neither is enough to judge by. **Owed**, by the views above, when nobody is at the PC.
+- The crossings cannot be judged in a window until the junction cut draws them (the Mac's
+  queue, "The junction cut").
+- The traffic tools (`--junctions`, `--waytraffic`) were not run on the moved links. The
+  ways tool's "places" and "read" passed on them.
+
+**Backlog**: unchanged, apart from this item leaving the PC's queue. Next in the PC's queue
+is **haze by height**, after the Mac's far view has the ways. Owed from this entry: the
+window look by `junc_`, and again once the cut draws the crossings.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

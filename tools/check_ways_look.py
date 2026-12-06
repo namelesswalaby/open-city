@@ -13,7 +13,10 @@ Fails when:
   - a median piece is wider than the narrowest median of the maps that would carry it;
   - a kind that some map raises on a deck has nothing along its edges there (a car could
     go over the side of a bridge): a joined piece on both sides whose body is RAIL_HIGH m
-    high or more (the bridge rule, B6 and B9: DEVLOG, iteration 135, Part 3).
+    high or more (the bridge rule, B6 and B9: DEVLOG, iteration 135, Part 3);
+  - the junction rule (J5, J7: DEVLOG, iteration 135, Part 2): a kind with a kerb has no
+    "crossings"; a crossing is not measured "from" the mouth, or its stop line or give-way
+    line is missing or not behind it; "corner_radius" is anything but 0.
 Ends with WAYS_LOOK: PASS or WAYS_LOOK: FAIL.
 """
 import glob
@@ -129,6 +132,33 @@ def check_kind(name, look, used):
             if not isinstance(cross.get(key), (int, float)) or cross[key] <= 0:
                 fault("%s.crossings: %s must be more than 0" % (name, key))
         colour(name + ".crossings", cross.get("color"))
+        # The junction rule, J5: a crossing and the line a lane waits at are measured outward
+        # from the arm's mouth (where its kerbs begin), the crossing nearest, the line behind it.
+        if cross.get("from") != "mouth":
+            fault('%s.crossings: "from" must be "mouth" (J5: measured outward from where the arm\'s kerbs begin)' % name)
+        back = cross.get("back")
+        if not isinstance(back, (int, float)) or back < 0:
+            fault("%s.crossings: back must be metres, 0 or more" % name)
+            back = 0.0
+        outer_edge = back + float(cross.get("depth", 0) or 0)
+        for line in ("stop_line", "give_way"):
+            ln = cross.get(line)
+            if not isinstance(ln, dict):
+                fault("%s.crossings: no %s (J5: a lane waits at a stop line or a give-way line, by rank)" % (name, line))
+                continue
+            if not isinstance(ln.get("width"), (int, float)) or not 0 < ln["width"] <= 0.6:
+                fault("%s.crossings.%s: width must be over 0 and at most 0.6 m" % (name, line))
+            if not isinstance(ln.get("back"), (int, float)) or ln["back"] < outer_edge + 0.5:
+                fault("%s.crossings.%s: back %s must be 0.5 m or more behind the crossing's outer edge (%.1f m from the mouth)" % (name, line, ln.get("back"), outer_edge))
+            colour("%s.crossings.%s" % (name, line), ln.get("color"))
+        gw = cross.get("give_way") if isinstance(cross.get("give_way"), dict) else {}
+        if "dash" in gw and (not isinstance(gw["dash"], list) or len(gw["dash"]) != 2 or min(gw["dash"]) <= 0):
+            fault("%s.crossings.give_way: dash must be [on, off], both metres over 0" % name)
+    elif kerb is not None:
+        fault("%s: a kind with a kerb and a pavement has no crossings (J5: where people walk, a junction has its striped crossing, as the streets' do)" % name)
+    radius = look.get("corner_radius")
+    if radius != 0:
+        fault("%s: corner_radius must be 0 (J7: a true corner, until the junction cut draws rounded ones), not %r" % (name, radius))
     deck_edge = False
     for i, p in enumerate(look.get("pieces", [])):
         where = "%s.pieces[%d] (%s)" % (name, i, p.get("id"))

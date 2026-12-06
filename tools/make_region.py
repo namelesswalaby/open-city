@@ -102,6 +102,8 @@ HILLS = [                   # (x, z, height, width): the high ground the towns s
 # nearest corner of the country roads on the far side (DEVLOG, Windows 14 and Windows 30).
 # "bank": dry land kept at each end of it before the water (the deck runs 40 m past the water
 # and may not reach a junction), "least"/"most": how long it may be, "speed": m/s.
+LINK_CENTRE = 1.25          # ...and starts from a street's end, not the centre, only where that is this many times shorter
+LINK_ARMS = 35.0            # a town's link leaves and meets at this many degrees or more from every other arm (J7 refuses under 30)
 TOWN_BRIDGE = {"kinds": ["mill"], "bank": 80.0, "least": 300.0, "most": 3000.0, "speed": 14}
 STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
@@ -800,18 +802,46 @@ def build():
                 break
         if not built_any:
             continue
-        # A link from the town's centre to the nearest hard place of a country road.
-        best_d, best_p = 1e9, None
-        for cr in country:
-            for s_, p in cr["hard"].items():
-                d = dist((tx, tz), p)
-                if d < best_d:
-                    best_d, best_p = d, p
-        if best_p is None or best_d < CELL * 2.0 + 50.0 or best_d > 3500.0:
+        # A link from the town to the nearest hard place of a country road: from its centre, or
+        # from the end of one of its streets where that is LINK_CENTRE times nearer; one that meets both ends at
+        # LINK_ARMS degrees or more from every other arm there (the junction rule, J7: two arms
+        # nearer than 30 degrees are the map's fault, which the junction cut cannot make right).
+        def arms_from(p, own=None):
+            out = []
+            for other in country + ([own] if own else []):
+                for s_, q in other["hard"].items():
+                    if dist(p, q) <= 1.0:
+                        c_ = other["curve"]
+                        if s_ < c_.length - 0.5 or c_.closed:
+                            out.append(c_.tan(s_ + 0.5))
+                        if s_ > 0.5 or c_.closed:
+                            out.append(mul(c_.tan(s_ - 0.5), -1.0))
+            return out
+        def apart(v, arms):
+            return min([math.degrees(math.acos(max(-1.0, min(1.0, v[0] * a[0] + v[1] * a[1])))) for a in arms] or [180.0])
+        nearest = min([dist((tx, tz), p) for cr in country for p in cr["hard"].values()] or [1e9])
+        if nearest < CELL * 2.0 + 50.0 or nearest > 3500.0:
+            continue                                        # as before J7: too near a road to want a link, or too far for one
+        centre_arms = [unit(sub(e, (tx, tz))) for e in street_ends]
+        starts = [((tx, tz), centre_arms)] + [(e, [unit(sub((tx, tz), e))]) for e in street_ends]
+        best_d, best_p, best_from = 1e9, None, None
+        for n_start, (start, s_arms) in enumerate(starts):
+            if n_start == 1 and best_p is not None:
+                best_d /= LINK_CENTRE                       # the centre's link stands (as before J7) unless a street's end is much nearer
+            for cr in country:
+                for s_, p in cr["hard"].items():
+                    d = dist(start, p)
+                    if d >= best_d or d < CELL * 2.0 + 50.0 or d > 3500.0 or d < 1.0:
+                        continue
+                    out = unit(sub(p, start))
+                    if apart(out, s_arms) < LINK_ARMS or apart(mul(out, -1.0), arms_from(p)) < LINK_ARMS:
+                        continue
+                    if not dry_line(start, p, clear=120.0):
+                        continue
+                    best_d, best_p, best_from = d, p, start
+        if best_p is None:
             continue
-        if not dry_line((tx, tz), best_p, clear=120.0):
-            continue
-        pts = straight((tx, tz), best_p, CELL)
+        pts = straight(best_from, best_p, CELL)
         c = Curve(pts)
         w = way("%s_link" % name, c, {"kind": "country", "lanes": 2, "speed": 14, "rank": 1}, 4,
                 soft=[c.s[n] for n in range(1, len(pts) - 1)])
