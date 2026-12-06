@@ -1,4 +1,4 @@
-Written 2026-12-06 17:06 by `tools/manage.py` from `origin/main` (b455d80), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:08 by `tools/manage.py` from `origin/main` (00c94ec), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 17:06 by `tools/manage.py` from `origin/main` (b455d80), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Bea on item 27, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -52,15 +52,15 @@ Written 2026-12-06 17:06 by `tools/manage.py` from `origin/main` (b455d80), the 
 - **Mac** · Vera · Check Iteration 192 (2026-12-06 16: 54): a deck on a corner keeps its height (pushed 16:56 · since 17:01
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · no grass through a deck's end · since 16:57
-- **Mac 4** · Bea · The manager measures its own process, and lints the queue (walaby, 2026-12-06, on · since 17:06
+- **Mac 4** · Bea · the manager measures its own process, and lints the queue · since 17:07
 - **Mac 5** · Bea · traffic goes round a wreck · since 16:29
 - **Mac 6** · Bea · count what gore, wrecks and a full street of traffic add to the solid bodies · since 17:03
-- **PC** · Vera · Check Windows 66 (2026-12-06 15: 58): the city's story, step · since 17:04
+- **PC** · Bea · Why the window draws 30 frames a second in the air, and the me · since 17:07
 - **PC 2** · Bea · item 35, the mill village step 2: the village, mill, dam, falls and bridge set on the Wend ... · since 16:54
 
-**Next for the Mac:** [bea] (slot 4) The manager measures its own process, and lints the queue (walaby · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 192 (2026-12-06 16: 54): a deck on a corner keeps its hei · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107
+**Next for the Mac:** [vera] Check Iteration 193 (2026-12-06 17: 05): the kept city, step 3: a square' · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 192 (2026-12-06 16: 54): a deck on a corner keeps its hei · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107
 
-**Next for the PC:** [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 **The sweep:** at Iteration 189 (a61179f), 68 of 70 passing, 26 min; also red: `ahead`, `twocopy`; flaky (failed once, passed again): `arrive`, `blood`; now sweeping 35a30f5.
 
@@ -79,6 +79,7 @@ Written 2026-12-06 17:06 by `tools/manage.py` from `origin/main` (b455d80), the 
 - Mac 3 · item 28: no grass through a deck's end · since 16:57
 - PC 2 · item 35, the mill village step 2: the village, mill, dam, falls and br · since 16:57
 - Mac 6 · item 56: count what gore, wrecks and a full street of traffic add to t · since 17:03
+- Mac 4 · item 57: the manager measures its own process, and lints the queue · since 17:07
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -93,7 +94,7 @@ Written 2026-12-06 17:06 by `tools/manage.py` from `origin/main` (b455d80), the 
 - 16:21 · Iteration 188 (2026-12-06 16:20): `--country`'s round, 5.0 ms against 4: the code, not the · the Mac (builder) · Vera: PASS
 - 16:11 · Iteration 187 (2026-12-06 16:11): the sweep's red ways_region: the check, not the roads · the Mac (builder, the sweep covers it)
 - 16:10 · Windows 67 (2026-12-06 16:09): walaby's play recording read for faults; the frame cutter f · the PC (builder, the sweep covers it)
-- 15:58 · Windows 66 (2026-12-06 15:58): the city's story, step 1: the layout gets the ring of 1968, · the PC (builder)
+- 15:58 · Windows 66 (2026-12-06 15:58): the city's story, step 1: the layout gets the ring of 1968, · the PC (builder) · Vera: PASS
 - 15:56 · Iteration 186 (2026-12-06 15:55): the kept city, step 2: the stamp and the index, and the  · the Mac (builder) · Vera: PASS
 - 15:52 · Windows 65 (2026-12-06 15:51): two planks off the banks · the PC (builder) · Vera: PASS
 - 15:47 · Iteration 185 (2026-12-06 15:46): the city's story, step 2: districts read · the Mac (builder) · Vera: PASS
