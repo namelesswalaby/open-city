@@ -1,4 +1,4 @@
-Written 2026-12-06 10:25 by `tools/manage.py` from `origin/main` (7121d95), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:27 by `tools/manage.py` from `origin/main` (0b80357), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -6,14 +6,15 @@ Written 2026-12-06 10:25 by `tools/manage.py` from `origin/main` (7121d95), the 
 
 - **Mac 2**: item 10: tank shells that sometimes do no damage (since 09:44)
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
+- **PC**: item 13: walaby's privacy guard on the PC (since 10:23)
+- **Mac 4**: item 14: a volume mixer tab in the options (since 10:28)
 - **Mac**: Vera (verifier: opus, medium) on 5. [vera] Check Iteration 137 (2026-12-06 10:21): tightening the map: a finder for the three faults  (since 10:25)
 - **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
-- **Mac 4**: Bea (builder: opus, medium) on 7. [bea] (slot 4) The far view gets the ways (Ada's design, iteration 135, queued by Claudia 2026-12 (since 10:08)
 - **PC heartbeat** 10:22: running Bea (builder: opus, medium) on item 13 ([bea] **walaby's privacy guard on the PC** (walaby, 2026-12-06, betwee) since 10:22
 
-**Next for the Mac:** [vera] Check Iteration 137 (2026-12-06 10:21): tightening the map: a finder for  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th · [bea] Two playtest checks fail on the PC without any PC change (`-- --host --pla
+**Next for the Mac:** [vera] Check Iteration 138 (2026-12-06 10: 30): the far view gets the ways (push · [vera] Check Iteration 137 (2026-12-06 10:21): tightening the map: a finder for  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th
 
-**Next for the PC:** [bea] walaby's privacy guard on the PC (walaby, 2026-12-06, between 10:12 and 10 · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
+**Next for the PC:** [bea] The junction rule's map half (Ada's design, iteration 135, queued by Claud · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
 ## Needs walaby
 
@@ -23,6 +24,8 @@ Written 2026-12-06 10:25 by `tools/manage.py` from `origin/main` (7121d95), the 
 
 - Mac 2 · item 10: tank shells that sometimes do no damage · since 09:44
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
+- PC · item 13: walaby's privacy guard on the PC · since 10:23
+- Mac 4 · item 14: a volume mixer tab in the options · since 10:28
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -122,20 +125,20 @@ Written 2026-12-06 10:25 by `tools/manage.py` from `origin/main` (7121d95), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $10.14
+- Bea (opus, mac): $14.70
 - Bea (opus, pc): $54.93
 - Dot (sonnet, mac): $0.40
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $1.60
-- In all: $84.95, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $89.51, of which Fable $17.73. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 18.0% used (last reading 2026-12-06 10:24); today's share 11.4% (7.0 days to the reset, 10% kept back), spent 7.4% ($84.95); rate 0.070% a dollar, measured from 7 readings.
+- Weekly, all models: about 17.0% used (last reading 2026-12-06 10:26); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 5.8% ($89.51); rate 0.059% a dollar, measured from 8 readings.
 - Weekly, Fable: about 4.4% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 4.4% ($17.73); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:24", "rate": 0.0697, "share": 11.42, "source": "measured from 7 readings", "spent": 7.43, "usd_today": 84.95, "week": 18.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:26", "rate": 0.059, "share": 11.32, "source": "measured from 8 readings", "spent": 5.75, "usd_today": 89.51, "week": 17.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 4.43, "usd_today": 17.73, "week": 4.43}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
