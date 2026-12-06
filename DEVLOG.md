@@ -19600,6 +19600,33 @@ It builds none of it, and its city is its own: no real city's plan and no game's
 **Backlog**: item 22 is done. The twelve items of Part 9 are for Claudia to queue; nothing is
 added to the PC's queue by this entry.
 
+## Iteration 174 (2026-12-06 14:33): "Can you play on the PC now?" says Maybe while a builder works there
+
+*Written by Claudia, on the Mac.*
+
+walaby, 14:30: "ok cuz the tracker said yes but I watched a debug window open". The tracker said
+**Yes** whenever no PC slot's item said "in a window" and Vera was not running: it took every builder
+for headless. But a builder's own checks open the game in a window for a minute or two (`--pad`,
+`--ui`, `tools/preview.ps1 -Pictures`), and at 14:30 PC 2 was on the picture sweep (item 26) and the
+PC had just taken the wounds' look (item 17).
+
+**What changed** (`tools/manage.py`, `can_play`): a slot running Bea (or anyone but Ada, Dot and Sam,
+who never start the game) now makes the answer **Maybe**, with who and which item, and what to do: he
+can play; a window that opens is a test, best left to close itself; nothing new starts while his game is
+open. **Yes** is kept for slots that are idle, answer mail, or run Ada, Dot or Sam. The page draws Maybe
+in the "can't tell" colour. `config/version` 0.174.
+
+**Verified**: `python3 tools/manage.py selftest`: `MANAGE: PASS`, with a new check (a builder on the PC
+says Maybe) and the old "the PC free" check now made with Ada, not a builder. **The new check fails**
+with the Maybe branch switched off (`MANAGE: FAIL: a builder on the PC says Maybe`). `manage.py write`
+on today's state says **Maybe**: PC on item 17, PC 2 on item 26.
+
+**Not verified**: what opened the window at 14:30 (PC 2's sweep or the PC's wounds item; their heartbeats
+were 6 to 9 minutes old). The real fix is the PC's: its heartbeat says whether a copy of the game with a
+window is running now, read by the tracker (queued as the PC's item 29).
+
+**Backlog**: unchanged but for the PC's item 29.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

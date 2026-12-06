@@ -733,12 +733,20 @@ def can_play(now_text, now, beats):
             busy.append(("%s's claim is %s (no fresh heartbeat to say it ended)" % (who, plain(job)), ""))
     if busy:
         return "No", "; ".join(w for w, s in busy), min((s for w, s in busy if s), default="")
+    # A builder's own checks may open the game in a window for a minute or two (2026-12-06 14:30: the page
+    # said Yes while Bea was on the PC's picture sweep, and walaby watched a debug window open). Only a
+    # slot that is idle, answers mail, or runs a teammate who never starts the game (Ada, Dot, Sam) is a Yes.
+    maybe = [(who, b) for who, b in fresh if b["state"] == "running" and b["name"] not in ("Ada", "Dot", "Sam")]
+    if maybe:
+        return "Maybe", "; ".join("%s runs %s on item %s, whose own checks may open the game in a window for a minute or two"
+                                  % (who, b["name"], b["item"] or "?") for who, b in maybe) + \
+               " (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)", ""
     if not fresh:
         return "Can't tell", "no heartbeat from the PC in the last %d minutes" % BEAT_FRESH, ""
     bits = []
     for who, b in fresh:
         if b["state"] == "running":
-            bits.append("%s runs %s headless" % (who, b["name"]))
+            bits.append("%s runs %s, who never starts the game" % (who, b["name"]))
         elif b["state"] == "mail":
             bits.append("%s answers mail" % who)
         else:
@@ -881,8 +889,8 @@ def html_page(md, written):
             if not in_list:
                 out.append("<ul>")
                 in_list = True
-            m = re.match(r"- \*\*(Yes|No|Can't tell)\*\*", line)
-            cls = (' class="%s"' % m.group(1).replace("Can't tell", "Cant")) if m else ""
+            m = re.match(r"- \*\*(Yes|No|Maybe|Can't tell)\*\*", line)
+            cls = (' class="%s"' % m.group(1).replace("Can't tell", "Cant").replace("Maybe", "Cant")) if m else ""
             out.append("<li%s>%s</li>" % (cls, _inline(line[2:])))
         elif line.strip():
             out.append('<p%s>%s</p>' % (' class="top"' if line.startswith("Written ") else "", _inline(line)))
@@ -1141,7 +1149,10 @@ def selftest():
     check("the PC busy: a session on an item 'in a window' says No, with what and since when", cp[0] == "No" and "item 16" in cp[1] and cp[2] == "12:58")
     check("Vera on the PC says No", can_play("", pn, [("PC", b(idle_)), ("PC 2", b(vera_))])[0] == "No")
     cf = can_play("", pn, [("PC", b(idle_)), ("PC 2", b(head_))])
-    check("the PC free: idle and a headless session say Yes, since the idle time", cf[0] == "Yes" and cf[2] == "11:28")
+    check("a builder on the PC says Maybe: her checks may open a window (2026-12-06 14:30)", cf[0] == "Maybe" and "item 21" in cf[1])
+    ada_ = "running Ada (architect: fable, high) on item 22 ([ada] **The city grew first** (walaby, 2026-12-06) since 14:14, 10 of 60 min"
+    cy = can_play("", pn, [("PC", b(idle_)), ("PC 2", b(ada_))])
+    check("the PC free: idle and Ada, who never starts the game, say Yes, since the idle time", cy[0] == "Yes" and cy[2] == "11:28")
     check("no fresh heartbeat says Can't tell", can_play("", pn, [("PC", b(idle_, 60)), ("PC 2", None)])[0] == "Can't tell")
     check("a stale heartbeat with a claim 'in a window' still says No", can_play(nt, pn, [("PC", b(idle_, 60)), ("PC 2", None)])[0] == "No")
     # item 37: the "For you" part and the page
