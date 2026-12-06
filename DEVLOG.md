@@ -16966,6 +16966,11 @@ avenue end's cars off the road at (3, -9).
   was never spoken or committed. From now on: Claude Radio only, with stories told by both
   hosts between its songs, written in one go, made on the Mac, about one for every ten entries.
   CLAUDE.md, "One radio station", has the rule.
+  Three minutes later, before anything was built, he did one better: "why dont we do one
+  better, how about every 24 hours the devlog is evaluated for new stories. only generate new
+  radio if theres something interesting or funny to be said. then claude isnt just cranking
+  out music arbitrarily to match demand". So the one-in-ten rule is gone: one look a day,
+  and a story only when there is one.
 
 ## Questions for walaby
 - **Skateboarding: three things that are yours to say** (Iteration 147, 2026-12-06 11:24; the design is

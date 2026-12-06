@@ -303,9 +303,13 @@ stories are told between music"; asked, "Yes, merge it". So:
   `claude.json`), which runs there, so the PC is never interrupted by the radio (his word,
   2026-12-05). The stories and the station's list are the Mac's; the music stays where it is,
   and a new song from the PC is asked for in `NOW.md`.
-- **When**: Claudia writes the next story when ten or more entries (Iterations and Windows
-  together) have been logged since the last one, speaks it, puts it in the game when no copy
-  with a window is running, and commits it. Not more often.
+- **When: once a day, and only if there is something worth telling** (walaby, 2026-12-06,
+  12:24: "every 24 hours the devlog is evaluated for new stories. only generate new radio if
+  theres something interesting or funny to be said"). Every 24 hours `tools/manage.py` queues
+  one look at the DEVLOG since the last look. That session writes a story only if something
+  in it is interesting or funny; otherwise it posts "no story today" and why, in one line.
+  No quota: a day with no story is a good day. Nothing on the radio, story or song, is made
+  just to fill air.
 - A story is short (one to two minutes), written for the ear, every fact checked against the
   DEVLOG; commentary, not a reading; walaby is "walaby". Once spoken and committed it is never
   rewritten: a mistake is put right in a later story, on air. `tools/radio_talk/README.md` says
