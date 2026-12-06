@@ -99,6 +99,11 @@ var fit_rails := true                # the bridge rule, B6 to B8: rails fitted, 
 var carry_rails := true              # B7: a deck's rail carries on along its approaches (--tighten-make=uncarried turns it off to show the finder fails)
 var junctions = null                # core/junctions.gd, made once (junction_records()): the stretches are drawn from join to join, and the junction draws the ground between (Iteration 159, N5 to N7)
 var draw_junctions := not OS.get_cmdline_user_args().has("--junctions-undrawn")   # (--junctions-undrawn: every stretch to the middle as before, for the finder to fail on)
+var junction_paint := not _made("nopaint")   # N8: the junctions' crossings and waiting lines (--tighten-make=nopaint leaves them out: the finder's "crossings" must come back)
+var slot_lamps := not _made("noslots")        # N9: a lamp in each corner slot of a drawn junction (--tighten-make=noslots: none, and the finder's "slot_lamps" must fail)
+var keep_out := not _made("nokeepout")        # N9's keep-out: nothing along a stretch, nor of a block's, within a drawn junction's ground and KEEP_OUT more (--tighten-make=nokeepout: the finder's "kept_out" must fail)
+const KEEP_OUT := 0.5
+const SLOT_LAMP_DEG := 60.0       # a corner slot gets a lamp only where its two arms are this far apart or more
 var corner_pieces := not _made("nocorners")   # (the junctions' corner kerbs and pavements left out: the finder's corner gaps must come back)
 var join_short := 0.1 if _made("short") else 0.0   # (every stretch drawn this much short of its join: the finder's join must fail)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
@@ -622,6 +627,10 @@ func build(k: Vector2i, root: Node3D) -> void:
 	var plain := Color(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))))
 	for rec: Dictionary in _junctions_in.get(k, []):
 		_draw_junction(rec, mesh, kerb_shapes, off, plain)
+		if junction_paint:
+			_paint_junction(rec, mesh, off)
+		if slot_lamps:
+			_slot_lamps(rec, lamps, off)
 	for p: Dictionary in pieces:
 		var look := look_of(city.districts.look_name(p) if city.districts != null else str(p["kind"]))   # (its district may dress it: core/districts.gd)
 		var line: PackedVector3Array = p["line"]
@@ -1088,23 +1097,11 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 	for c: Dictionary in rec["corners"]:
 		if c["kind"] == "open":
 			continue
-		var ai: Dictionary = arms[c["i"]]
-		var aj: Dictionary = arms[c["j"]]
-		# A street of the squares beside a kerbed way: the block's pavement ring owns the corner
-		# where it has one; where it has none (a green a way crosses), the junction paves it, at
-		# the way's kerb.
-		if int(ai["way"]) < 0 and int(aj["way"]) >= 0 and _kerbed(aj) and c["kind"] == "corner" and (ring_corners or not _ring_at(c["back"])):
-			ai = ai.duplicate()
-			ai["kerb_h"] = aj["kerb_h"]
-			ai["kerb_w"] = aj["kerb_w"] if float(ai["kerb_w"]) <= 0.0 else ai["kerb_w"]
-		elif int(aj["way"]) < 0 and int(ai["way"]) >= 0 and _kerbed(ai) and c["kind"] == "corner" and (ring_corners or not _ring_at(c["back"])):
-			aj = aj.duplicate()
-			aj["kerb_h"] = ai["kerb_h"]
-			aj["kerb_w"] = ai["kerb_w"] if float(aj["kerb_w"]) <= 0.0 else aj["kerb_w"]
-		if not (_kerbed(ai) and _kerbed(aj)) or not (ai["cut"] or aj["cut"]):
+		var pair := _corner_arms(rec, c)
+		if pair.is_empty():
 			continue
-		if _bends_inside(ai, rec) or _bends_inside(aj, rec):
-			continue                     # (an arm that bends within the junction's ground, the circle's: the record's arm runs straight on along its first stretch (Iteration 172, not verified), and a corner drawn from it lies in the next arm's lanes)
+		var ai: Dictionary = pair[0]
+		var aj: Dictionary = pair[1]
 		var ui: Vector2 = ai["dir"]
 		var uj: Vector2 = aj["dir"]
 		var li := Vector2(-ui.y, ui.x)
@@ -1213,6 +1210,183 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 				var shape := ConvexPolygonShape3D.new()
 				shape.points = pts
 				kerb_shapes.append(shape)
+
+
+## The two arms of a corner the junction draws a kerb and pavement round (N7), as drawn (a
+## street of the squares beside a kerbed way takes the way's kerb); [] where it draws none.
+func _corner_arms(rec: Dictionary, c: Dictionary) -> Array:
+	if c["kind"] == "open":
+		return []
+	var arms: Array = rec["arms"]
+	var ai: Dictionary = arms[c["i"]]
+	var aj: Dictionary = arms[c["j"]]
+	# A street of the squares beside a kerbed way: the block's pavement ring owns the corner
+	# where it has one; where it has none (a green a way crosses), the junction paves it, at
+	# the way's kerb.
+	if int(ai["way"]) < 0 and int(aj["way"]) >= 0 and _kerbed(aj) and c["kind"] == "corner" and (ring_corners or not _ring_at(c["back"])):
+		ai = ai.duplicate()
+		ai["kerb_h"] = aj["kerb_h"]
+		ai["kerb_w"] = aj["kerb_w"] if float(ai["kerb_w"]) <= 0.0 else ai["kerb_w"]
+	elif int(aj["way"]) < 0 and int(ai["way"]) >= 0 and _kerbed(ai) and c["kind"] == "corner" and (ring_corners or not _ring_at(c["back"])):
+		aj = aj.duplicate()
+		aj["kerb_h"] = ai["kerb_h"]
+		aj["kerb_w"] = ai["kerb_w"] if float(aj["kerb_w"]) <= 0.0 else aj["kerb_w"]
+	if not (_kerbed(ai) and _kerbed(aj)) or not (ai["cut"] or aj["cut"]):
+		return []
+	if _bends_inside(ai, rec) or _bends_inside(aj, rec):
+		return []                        # (an arm that bends within the junction's ground, the circle's: the record's arm runs straight on along its first stretch (Iteration 172, not verified), and a corner drawn from it lies in the next arm's lanes)
+	return [ai, aj]
+
+
+## N9's keep-out: does a place (in the world; y ignored) lie within a drawn junction's ground,
+## or within KEEP_OUT of it? Only the junction stands things there, in its slots.
+func in_drawn_ground(at: Vector3) -> bool:
+	if not keep_out or not draw_junctions or junctions == null:
+		return false                     # (the records are made once the lights are known: city.gd, after its signals)
+	var p := Vector2(at.x, at.z)
+	for q: Vector2 in [p, p + Vector2(KEEP_OUT, 0.0), p - Vector2(KEEP_OUT, 0.0), p + Vector2(0.0, KEEP_OUT), p - Vector2(0.0, KEEP_OUT)]:
+		var j = junctions.ground_of(q)
+		if j != null and junctions.records[j].get("drawn", false):
+			return true
+	return false
+
+
+## N8: what a drawn junction paints, from its record alone (so tools read it without building):
+## for each arm that is not part of a through road, the line its lane waits at (4.3 to 4.75 m
+## outside the mouth, across the lanes that come in, solid or broken as city.line_at() says)
+## and, where its look has "crossings" and the arm and both its neighbours have a pavement,
+## a striped crossing square across the arm, kerb to kerb (0.7 to 3.3 m out). The look's own
+## numbers ("crossings" in ways_look.json), these as defaults. Each:
+## {what ("crossing" or "line"), arm (index), poly (PackedVector2Array), color}.
+func junction_paint_of(rec: Dictionary) -> Array:
+	if rec.has("paint"):
+		return rec["paint"]
+	var out: Array = []
+	var arms: Array = rec["arms"]
+	var at: Vector2 = rec["at"]
+	var n_arms := arms.size()
+	for i in n_arms:
+		var a: Dictionary = arms[i]
+		if not a["cut"]:
+			continue                     # (a through road's arm: it runs on through, unpainted)
+		var look := look_of(str(a["kind"]))
+		var cr: Dictionary = look["crossings"] if look.get("crossings") is Dictionary else {}
+		var u: Vector2 = a["dir"]
+		var right := Vector2(u.y, -u.x)      # the incoming driver's right (traffic keeps right)
+		var mouth: float = a["mouth"]
+		var paved: float = a["paved"]
+		var half: float = paved
+		var median: float = float(a["median"])
+		var one_way := false
+		if int(a["way"]) >= 0:
+			var w: Dictionary = list[int(a["way"])]
+			half = float(w["width"]) * 0.5
+			one_way = w["one_way"]
+		# the line a lane waits at
+		if a["incoming"]:
+			var kind: String = city.line_at(a["to"], rec["key"])
+			var spec: Dictionary = {}
+			if not cr.is_empty() and cr.get("give_way" if kind == "give_way" else "stop_line") is Dictionary:
+				spec = cr["give_way" if kind == "give_way" else "stop_line"]
+			if kind != "":
+				var wide := float(spec.get("width", 0.45))
+				var from := mouth + float(spec.get("back", 4.3))
+				var col := Color.from_string(str(spec.get("color", cr.get("color", "#e8e6df"))), Color(0.9, 0.9, 0.88))
+				var s0 := -half if one_way else maxf(0.35, median * 0.5)
+				var s1 := half
+				var dash: Array = spec.get("dash", [0.715, 0.585]) if kind == "give_way" else []
+				var s := s0
+				while s < s1 - 0.01:
+					var e := s1 if dash.is_empty() else minf(s1, s + float(dash[0]))
+					out.append({"what": "line", "arm": i, "color": col, "poly": PackedVector2Array([
+						at + u * from + right * s, at + u * from + right * e, at + u * (from + wide) + right * e, at + u * (from + wide) + right * s])})
+					s = s1 if dash.is_empty() else e + float(dash[1])
+		# the crossing
+		if cr.is_empty() or float(a["outer"]) <= paved + 0.01:
+			continue
+		var prev: Dictionary = arms[(i - 1 + n_arms) % n_arms]
+		var next: Dictionary = arms[(i + 1) % n_arms]
+		if float(prev["outer"]) <= float(prev["paved"]) + 0.01 or float(next["outer"]) <= float(next["paved"]) + 0.01:
+			continue
+		var back := float(cr.get("back", 0.7))
+		var depth := float(cr.get("depth", 2.6))
+		var stripe := float(cr.get("stripe", 0.7))
+		var gap := float(cr.get("gap", 0.7))
+		var col := Color.from_string(str(cr.get("color", "#e8e6df")), Color(0.9, 0.9, 0.88))
+		var s := -paved + gap * 0.5
+		while s < paved - 0.05:
+			var e := minf(paved, s + stripe)
+			out.append({"what": "crossing", "arm": i, "color": col, "poly": PackedVector2Array([
+				at + u * (mouth + back) + right * s, at + u * (mouth + back) + right * e, at + u * (mouth + back + depth) + right * e, at + u * (mouth + back + depth) + right * s])})
+			s = e + gap
+	rec["paint"] = out
+	return out
+
+
+const PAINT_UP := 0.012      # the junction's paint lies this far above its surface
+
+func _paint_junction(rec: Dictionary, mesh: Dictionary, off: Vector3) -> void:
+	for one: Dictionary in junction_paint_of(rec):
+		var q: PackedVector2Array = one["poly"]
+		var v: Array = []
+		for m in 4:
+			v.append(Vector3(q[m].x, _jy(q[m]) + PAINT_UP, q[m].y) - off)
+		_tri(mesh, v[0], v[1], v[2], one["color"])
+		_tri(mesh, v[0], v[2], v[3], one["color"])
+		if keep_drawn:
+			drawn.append({"what": one["what"], "own": -1000 - int(rec["n"]), "name": "the junction at %s" % [rec["key"]], "poly": q, "arm": one["arm"], "key": rec["key"]})
+
+
+## N9: a drawn junction's lamps, one in each corner slot whose corner has a pavement, upright,
+## stood on the pavement's top. The model is the higher arm's look's (its first lamp that is not
+## a median's); none where neither arm's look has one.
+func slot_lamps_of(rec: Dictionary) -> Array:
+	var out: Array = []
+	var arms: Array = rec["arms"]
+	for s: Dictionary in rec["slots"]:
+		if s["what"] != "lamp":
+			continue
+		var c: Dictionary = rec["corners"][s["corner"]]
+		var ai: Dictionary = arms[c["i"]]
+		var aj: Dictionary = arms[c["j"]]
+		var i_higher: bool = (int(ai["way"]) >= 0 and int(aj["way"]) < 0) or ((int(ai["way"]) >= 0) == (int(aj["way"]) >= 0) and int(ai["rank"]) >= int(aj["rank"]))
+		var spec: Dictionary = {}
+		for one: Dictionary in ([ai, aj] if i_higher else [aj, ai]):
+			for l in look_of(str(one["kind"])).get("lamps", []):
+				if l is Dictionary and str(l.get("where", "edge")) != "median":
+					spec = l
+					break
+			if not spec.is_empty():
+				break
+		if spec.is_empty():
+			continue
+		# Its height is the top of what it stands on: the junction's own corner pavement (the
+		# land, the strip's lift and the kerb's height), or the land where the corner is the
+		# block's pavement ring or unpaved.
+		# Only a corner the junction paves itself, behind its own kerb: on a block's pavement
+		# ring, or a corner with no kerb, a turning car cuts across where the slot is, and stood
+		# against the lamp (--junctions, avenue end (3, 1), Iteration 189: "touching WayLamps").
+		# Those corners keep the lamps they had.
+		# Nor a corner sharper than SLOT_LAMP_DEG: it is the inside of a turn that doubles back
+		# (ambient.gd's hairpin arc touches that corner's kerb), and a car's corner swept the lamp
+		# 0.65 m behind it (avenue end (3, 1): 17 cars backed up near the middle).
+		var p: Vector2 = s["at"]
+		var paved_by := _corner_arms(rec, c) if corner_pieces else []
+		if paved_by.is_empty() or rad_to_deg(float(c["angle"])) < SLOT_LAMP_DEG:
+			continue
+		var y: float = _jy(p) + (float(paved_by[0]["kerb_h"]) + float(paved_by[1]["kerb_h"])) * 0.5
+		out.append({"model": str(spec.get("model", "")), "lights": spec.get("lights", []), "xform": Transform3D(s["basis"], Vector3(p.x, y, p.y)), "corner": s["corner"]})
+	return out
+
+
+func _slot_lamps(rec: Dictionary, lamps: Dictionary, off: Vector3) -> void:
+	for one: Dictionary in slot_lamps_of(rec):
+		var key := "%s|%s" % [one["model"], one["lights"]]
+		if not lamps.has(key):
+			lamps[key] = [one["model"], one["lights"], []]
+		var xf: Transform3D = one["xform"]
+		xf.origin -= off
+		lamps[key][2].append(xf)
 
 
 # A through road's paving near its junction, as one polygon: each through arm's strip from a
@@ -1352,6 +1526,9 @@ func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: fl
 			if _on_another(own, pos + off):
 				d += every
 				continue                 # (where another road meets or crosses it at this height, it is left out)
+			if where != "median" and in_drawn_ground(pos + off):
+				d += every
+				continue                 # (N9's keep-out: a drawn junction's ground is its own, and its slots stand its things)
 			if where != "median" and things_clear and not near.is_empty() and _near_carriageway(near, pos + off, side):
 				d += every
 				continue                 # (nor where a street of the squares runs through its pavement)

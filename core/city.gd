@@ -2806,6 +2806,26 @@ func _build_roads() -> void:
 				spot = mid - going * back + going.cross(Vector3.UP) * aside
 			signal_posts.append([j, n, spot, going])
 	ways.junction_records()                  # the junctions' records, which the ways are drawn from (core/junctions.gd; needs the lights above)
+	# N9: at a junction the ways draw, its lights stand in its "signal" slots, not where the search
+	# above put them: level with the middle of the waiting line, 0.65 m behind the kerb's face,
+	# on its pavement's top (the fifth entry: metres above the land).
+	if ways.junctions != null and ways.slot_lamps:
+		var kept: Array = []
+		for post: Array in signal_posts:
+			if not ways.junctions.records.get(post[0], {}).get("drawn", false):
+				kept.append(post)
+		for j: Vector2i in signals:
+			var rec: Dictionary = ways.junctions.records.get(j, {})
+			if not rec.get("drawn", false):
+				continue
+			for s: Dictionary in rec["slots"]:
+				if s["what"] != "signal":
+					continue
+				var a: Dictionary = rec["arms"][s["arm"]]
+				var lift: float = ways.LIFT + float(a["kerb_h"]) if float(a["outer"]) > float(a["paved"]) + 0.01 and float(a["kerb_h"]) > 0.0 else 0.0
+				var u: Vector2 = a["dir"]
+				kept.append([j, a["to"], Vector3(s["at"].x, 0.0, s["at"].y), Vector3(-u.x, 0.0, -u.y), lift])
+		signal_posts = kept
 	_segments.clear()
 	_lines.clear()
 
@@ -3007,7 +3027,11 @@ func on_way_strip(k: Vector2i, x: float, z: float) -> bool:
 ## Is a place (from square k's middle) one J6 keeps a block's lamps and street things off?
 ## Never with the rule off (they stand where they did before it).
 func kept_off_way(k: Vector2i, x: float, z: float) -> bool:
-	return keep_off_ways and on_way_strip(k, x, z)
+	if not keep_off_ways:
+		return false
+	if on_way_strip(k, x, z):
+		return true
+	return ways != null and ways.in_drawn_ground(Vector3(k.x * cell_size + x, 0.0, k.y * cell_size + z))      # N9's keep-out: a drawn junction's ground and half a metre more; its slots stand its things
 
 
 ## The middle lines of the ways near a cell, from its middle, as [a, b, reach, keep out]
@@ -3835,6 +3859,11 @@ func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
 	for c in 4:
 		corners[c] = 1.0 if roads.has(which[c]) else 0.0
 	m.set_shader_parameter("junctions", corners)
+	var owned := Vector4()
+	if ways != null and ways.junctions != null and ways.junction_paint:
+		for c in 4:
+			owned[c] = 1.0 if ways.junctions.records.get(which[c], {}).get("drawn", false) else 0.0
+	m.set_shader_parameter("owned", owned)
 	# The block's "paint": flat coloured rectangles, later ones on top.
 	var rects := PackedVector4Array()
 	var colours := PackedColorArray()
@@ -3868,6 +3897,7 @@ uniform vec3 line : source_color = vec3(0.8, 0.7, 0.2);
 uniform vec3 sand : source_color = vec3(0.72, 0.68, 0.52);
 uniform vec4 sides;         // is there a street on the west, east, north, south side
 uniform vec4 junctions;     // is there a junction at the NW, NE, SW, SE corner
+uniform vec4 owned;         // ...one the ways draw (core/ways.gd, N8): it paints its own crossings and lines, so these are left out there
 uniform float ring = 1.0;
 uniform vec4 marked;        // does that side's street have pavement both sides (so it gets striped crossings)
 uniform vec4 stops;         // what is painted across the lane arriving along that side: 0 nothing, 1 a broken give-way line, 2 a stop line
@@ -3941,6 +3971,8 @@ void fragment() {
 			float is_marked = run_z ? (low ? marked.x : marked.y) : (low ? marked.z : marked.w);
 			float at_a = run_z ? (low ? junctions.x : junctions.y) : (low ? junctions.x : junctions.z);
 			float at_b = run_z ? (low ? junctions.z : junctions.w) : (low ? junctions.y : junctions.w);
+			at_a *= 1.0 - (run_z ? (low ? owned.x : owned.y) : (low ? owned.x : owned.z));
+			at_b *= 1.0 - (run_z ? (low ? owned.z : owned.w) : (low ? owned.y : owned.w));
 			if (is_marked > 0.5) {
 				float near = min(at_a > 0.5 ? to_a : 99.0, at_b > 0.5 ? to_b : 99.0);
 				if (near > 0.7 && near < 3.3 && fract(across / 1.4 + 0.25) < 0.5) {
@@ -4669,7 +4701,7 @@ func _stand_signals() -> void:
 				return
 			var going: Vector3 = one[3]          # (the lamps face back along it, at the driver)
 			var at: Vector3 = one[2]
-			at.y = surface(at.x, at.z)
+			at.y = surface(at.x, at.z) + (float(one[4]) if one.size() > 4 else 0.0)
 			var shared := Look.convert(model, {}, true)
 			var group := signal_phase(n, j) + (2 if signal_ways.has(j) else 0)
 			var meshes: Array = model.find_children("*", "MeshInstance3D", true, false)

@@ -22012,6 +22012,138 @@ a new entry from `cell_at()` (four corner heights), every round.
 **Backlog**: item 50 done. Item 53 (the kept city, step 3) waits for item 39, as it says.
 Item 51 (timing checks run alone) still stands: this one was the code, but the next may not be.
 
+## Iteration 189 (2026-12-06 16:22): paint and slots: the junction paints its crossings and lines, and stands its lamps and lights
+
+*Written by Claudia, on the Mac (Mac 3, Bea).* The Mac's queue, item 34 (Iteration 159's
+queue, item 3; N8 and N9). After Iteration 181 a junction owns its ground. Now it paints what
+lies on that ground and stands what stands at its corners, and nothing else may stand there.
+
+**What changed**
+
+- **`core/ways.gd`**:
+  - **N8, the paint**: `junction_paint_of(rec)` works out a drawn junction's paint from its
+    record alone, so a tool can read it without building anything. For each arm that is not
+    a through road's: the line its lane waits at, 4.3 to 4.75 m outside the mouth, across the
+    incoming lanes, solid or broken as `city.line_at()` says, and none where it says nothing.
+    Where the arm's look has `crossings` and the arm and both its neighbours have a pavement,
+    a striped crossing 0.7 to 3.3 m out, square across the arm, kerb to kerb. All numbers come
+    from the look's `crossings` in `ways_look.json`, with these as defaults. `build()` draws it
+    0.012 m above the junction's surface.
+  - **N9, the corner lamps**: `slot_lamps_of(rec)` puts a lamp in a corner slot (Iteration
+    172's record), upright. The model is the higher arm's look's first lamp that is not on a
+    median; there is none where neither look has one. It stands on the top of the junction's
+    own corner pavement (the land, the strip's lift and the kerb). **Short of N9**: there is a
+    lamp only where the junction paves the corner behind its own kerb, and the arms are
+    `SLOT_LAMP_DEG` (60) or more apart. That is 23 lamps of 111 slots on `base:region`. With
+    lamps in the others, cars stood against them at the avenue ends (below, under `--junctions`). A corner on a block's
+    pavement ring keeps the block's own lamps.
+  - **N9, the keep-out**: `in_drawn_ground(place)`: a place within a drawn junction's ground
+    or 0.5 m of it. A way's things along a stretch (a median's apart) are not stood there.
+  - `_corner_arms()`: the test for which corners the junction paves, taken out of
+    `_draw_junction()` so the lamps read the same test. Nothing it draws changed.
+- **`core/city.gd`**:
+  - **Lights from their slots**: at a drawn junction, each light post stands in its `signal`
+    slot: level with the middle of the waiting line, 0.65 m behind the kerb's face, facing
+    its traffic, on the pavement's top (a fifth entry in `signal_posts`, its lift). Elsewhere
+    the old search stays.
+  - **The keep-out for blocks**: `kept_off_way()` (J6's one test, which a block's lamps,
+    street mix, roadside runs, hedges, fences and scattered trees all go through) also
+    refuses a drawn junction's ground and 0.5 m.
+  - **The ground shader** gets `owned`, one flag for each corner of the square: the ground
+    leaves out its own crossings and waiting lines at a junction the ways draw, because the
+    junction paints them. These were the 66 "crossings in pieces" (a way's paving over the
+    ground's stripes).
+- **`mods/base/scripts/ambient.gd`**: at a drawn junction a car's line is the record's
+  `wait_at()` (mouth + 4.5), and the box is the widest mouth (N10). The shallow-angle sum is
+  not used there: N5's mouth is already where nothing across the arm lies in another arm's
+  lanes. **Measured**: the old line stood 4.50 to 4.82 m outside the record's mouth on the 210
+  lanes (with `--wait-old`), so it already met the item's 3.5 to 5.5 m. The change makes the
+  line and the paint one number.
+- **`tools/tighten.gd`** (the finder): the ground's crossings are not counted at a junction
+  that paints its own. Four new counts: `paint`, `waiting`, `slot_lamps` and `kept_out`. A
+  junction's own crossing stripe with another way's paving under it counts as `crossings`.
+  `way_lamps`, `posts` and `crossings` now fail the run (**stricter**: before, only with
+  `--tighten-junctions`), and so do the four new ones. Paving and corners still fail only with
+  `--tighten-junctions` (the circle). New made faults: `nopaint`, `noslots`, `nokeepout`, and
+  `waitmouth` with `--wait-at-mouth`.
+- `CONTRIBUTING.md`: the finder's row. `project.godot`: 0.189.
+
+**Verified** (logs in `.test/m34/` of the Mac 3 checkout; `base:region` unless said)
+
+- **The load check**: 352 `DUMP` lines, 0 `ERROR`, exit 0 (after each of the three changes below, and after the rebase).
+- **The finder**, `TIGHTEN: PASS`, 47 s (the final code: 23 slot lamps):
+
+  | count | before (Iteration 181) | after |
+  |---|---|---|
+  | crossings in pieces | 66 | **0** |
+  | way lamps, posts, lamps, things, tipped | 0 | 0 |
+  | paint missing (of 2,228 pieces) | none | **0** |
+  | waiting (210 lanes to a line) | none | **0**: every front 4.50 m outside the mouth |
+  | slot lamps missing (of 23) | none | **0** |
+  | kept out | none | **0** |
+  | paving, corners (the circle) | 9, 5 | 9, 5 |
+
+- **Each new count shown to fail**: `nopaint` brings back crossings **66** and paint **217**
+  junctions. `noslots` gives slot_lamps **111**. `nokeepout` gives kept_out **1**: a country
+  road's lamp at (414, -1118). J6 already kept nearly everything off, so the keep-out mends
+  one place today. `waitmouth --wait-at-mouth` gives waiting **210** (each front 0.00 m out, on
+  the surface).
+- **`--jshape`, host and guest: PASS (8 verdicts)**, digest `fa7e9b866a89`, the same as
+  Iterations 172 and 181. The record did not change.
+- **`--kerbs`: PASS** (seven verdicts; 2,980 kerb shapes; fast drive 0.30 m up, 75% of its speed kept;
+  slow drive turned to 0.0 degrees).
+- **`--waytraffic`: PASS (8 verdicts)**, the lap included (7,359 m of the ring in 301 s). It did
+  not finish in Iteration 181's run.
+- **`--traffic`: PASS**. This runs on the old town (`city.json`), which has no ways, so it shows
+  only that the town is unchanged.
+- **`--junctions`: it found two faults of this change, both mended; it passes on the final code**
+  at the junctions it failed at. Each run was one or a few junctions, side by side. A copy of the
+  unchanged commit ran beside them, in the same conditions, as the measure:
+  - first, with a lamp in all 111 slots: pick 0 (five kinds) failed at "six arms" (-1, -5) and
+    "slip end" (3, -8); picks 1 to 3 failed at "avenue end" (3, 1) and (-7, 1). The unchanged copy
+    passed "avenue end" and "slip end". With this change they failed twice each, and the same
+    with `--wait-old` (the old traffic sums). So it was not `ambient.gd`.
+  - **The cause**: the new corner lamps. At (3, 1) the cars that backed up were "touching
+    WayLamps". 12 lamps stood near against the unchanged copy's 8, and 17 cars backed up near the
+    middle against 0. A car turning from the avenue into the street doubles back (135 degrees),
+    and its arc touches the inside corner's kerb, as `ambient.gd` means it to. The lamp 0.65 m
+    behind that kerb was in the car's way.
+  - **Mended in two steps**: first, no slot lamp on a corner the junction does not pave behind
+    its own kerb (99 left). "Slip end" then passed and "avenue end" still failed, on the same
+    lamp. Then, no slot lamp on a corner sharper than 60 degrees (23 left). "Avenue end" (3, 1)
+    and (-7, 1): **PASS**, 0 cars backed up, 8 lamps near. "Slip end" and "slip start":
+    **PASS**. The unchanged copy passed there too.
+  - "Six arms" (-1, -5), the light junction: 4 of 5 runs with this change passed (one with all
+    111 lamps failed: two cars from the same arm touched turning). The unchanged copy passed 1 of
+    2 (the other failed the same way). Iteration 167 recorded this fault, one run in two or
+    three. The last run, on the final code: **PASS**, 0 touches.
+  - picks 1 to 3, "six arms" (2, 0), (-3, -3), (-6, -8): ok (35 of 35 cars through), before the
+    lamp mends (they only take lamps away). "Avenue end" (3, -9), "highway" (-7, -9), "slip
+    start" (3, -7): ok in the first run.
+  - **Not rerun on the final code**: "six arms" (2, 0), (-3, -3) and (-6, -8), "avenue end"
+    (3, -9) and "highway" (-7, -9). The mends only take lamps away, but the runs are owed: the
+    sweep or Vera.
+
+**Not verified**
+
+- **Nothing was looked at in a window.** The paint's colour, the stripes on a slope, and
+  whether the corner lamps sit well are the PC's to judge (Windows 49's `qc_j*` pictures, again).
+- **The kerb is not dropped at a crossing** (N8: 0.02 m over the crossing's width and 1.5 m
+  each side). An avenue's crossing ends at the junction's corner kerb, which stays 0.15 m
+  high there. That comes next, with the network for feet.
+- **`ground()` on a pavement's top** is done for the slots' things only (the lamps and the
+  lights), not in `city.ground()` itself. A thing a block stands on a way's pavement elsewhere
+  still stands at the land's height. The finder's height test for a slot lamp uses the same sum
+  that placed it, so it cannot fail on its own: it shows only that the lamp was built where it
+  was meant to be.
+- The circle's 8 junctions are still not drawn (Iteration 181), so they get no paint, slots or
+  keep-out.
+- A sign slot stands nothing yet, as N9 says.
+- The guest ran on the same machine, not over a network.
+
+**Backlog**: item 34 leaves the Mac's queue. Next in Iteration 159's order: the PC's radius and
+judging (item 4 of that queue), and Vera's check of items 1 to 3.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

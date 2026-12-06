@@ -29,6 +29,8 @@ extends Node
 const CORNER := 4.5             # metres per second through a junction
 const LINE_AT := 11.6           # a stop line is this far from the middle of its junction (painted by core/city.gd)
 const BOX := 9.5                # a car nearer the middle of a junction than this is in it
+var wait_from_record := not OS.get_cmdline_user_args().has("--wait-old")   # (--wait-old: the line where it was before the junctions' records: 4.50 to 4.82 m outside the mouth on region.json, Iteration 189)
+var wait_at_mouth := OS.get_cmdline_user_args().has("--wait-at-mouth")    # (--wait-at-mouth: a drawn junction's line at its mouth, a car waiting on its surface: tools/tighten.gd's "waiting" must fail)
 const HAIRPIN_R := 6.0          # metres: the arc a car drives round a turning that doubles back (a way's 135-degree corner); its top touches the inside corner's kerb (5 was tried: the cars could not hold it)
 const HAIRPIN_WIDE := 0.6       # metres left of its lane's middle a car comes up to such a turning, swinging wide as a driver does (the arc's top then clears the inside corner's kerb)
 const HAIRPIN_LOOK := 6.0       # metres ahead along that arc it steers for
@@ -945,7 +947,19 @@ func _sizes(city: Node, j: Vector2i, from = null) -> Vector2:
 		# side nearer the other road) is clear of the other road's edge; and anything moving
 		# that near the middle counts as in the junction, so nobody is let go across a car
 		# that has just passed through it.
-		if half > 0.0 and from != null:
+		# N10: a junction the ways draw has its own record; the line is its wait_at() (mouth +
+		# 4.5, where the junction paints it), and the box its widest mouth. Its mouth is already
+		# where no point across the arm lies in another arm's lanes (N5), so the shallow-angle
+		# sum below is not wanted there.
+		var rec: Dictionary = city.ways.junctions.records.get(j, {}) if city.ways != null and city.ways.junctions != null and wait_from_record else {}
+		if rec.get("drawn", false) and from != null and city.ways.junctions.wait_at(j, from) > 0.0:
+			var widest := 0.0
+			for a: Dictionary in rec["arms"]:
+				widest = maxf(widest, float(a["mouth"]))
+			got = Vector2(city.ways.junctions.wait_at(j, from) - (city.ways.junctions.WAIT_PAST if wait_at_mouth else 0.0), maxf(BOX, widest))
+			got.y = maxf(got.y, got.x - 3.0)
+			half = 0.0                   # (nothing more to add)
+		elif half > 0.0 and from != null:
 			var back := _heading(city, j, from)
 			var mine: float = absf(_lane_off(city, from, j, 0))
 			for n: Vector2i in city.arms(j):

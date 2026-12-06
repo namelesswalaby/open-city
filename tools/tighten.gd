@@ -59,6 +59,8 @@ var _way_lamps: Array = []       # the feet of the ways' own lamps, as built
 var _ends_of: Dictionary = {}    # stretch -> the across-edges of its drawn paving pieces [[left, right], ...] (the join)
 var join_worst := 0.0            # metres: the furthest a drawn junction's join lies from its stretch's drawn end
 var joins_seen := 0
+var _paint_drawn: Dictionary = {}    # junction key -> how many pieces of paint (crossing stripes, waiting lines) build() drew for it (item 34)
+var _built_junctions: Dictionary = {}    # junction key -> true: a drawn junction whose square was built here
 var counts: Dictionary = {}      # name -> places
 var count_places: Dictionary = {}    # name -> [where, what] for the first few, to list
 
@@ -166,6 +168,11 @@ func _square(k: Vector2i) -> void:
 			var hit := _in_lanes_of(int(d["own"]), q, d["what"] == "line" or int(d["own"]) <= -1000)
 			if hit != "":
 				_add("pavement", str(d["what"]), str(d["name"]), hit, Vector2(q.x, q.z), 0.0)
+	for d: Dictionary in W.drawn:
+		if d.has("key") and (d["what"] == "crossing" or d["what"] == "line"):
+			_paint_drawn[d["key"]] = int(_paint_drawn.get(d["key"], 0)) + 1
+	for rec: Dictionary in W._junctions_in.get(k, []):
+		_built_junctions[rec["key"]] = true
 	W.drawn.clear()
 	_paving_of[k] = paving
 	if made.has("bare"):
@@ -298,6 +305,116 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 ##           arc, radius 0 today) and where the backs of the pavements meet, any not on a drawn
 ##           kerb or pavement piece (the pale wedges).
 ## Each place is listed (the first few) and counted in "TIGHTEN junction counts".
+## Item 34 (N8, N9), at every junction the ways draw:
+##   crossings  (as well) a junction's own crossing stripe with another way's paving under a
+##           corner or its middle;
+##   paint   a piece of the junction's paint (junction_paint_of) that build() did not draw;
+##   waiting where a lane comes in to a line, a waiting car's front (ambient.gd's line) less
+##           than WAIT_LO or more than WAIT_HI m outside the arm's mouth, or inside the surface
+##           as it is at the mouths (outline_of);
+##   slot_lamps  a corner slot's lamp (slot_lamps_of) with no lamp post built at its foot, or
+##           one built more than 0.02 m off the top of what it stands on;
+##   kept_out  a way's lamp, or a block's lamp or street thing, inside a drawn junction's
+##           ground that is not one of its slot lamps (the keep-out).
+const WAIT_LO := 3.5
+const WAIT_HI := 5.5
+var waiting_seen := 0
+var waiting_range := Vector2(INF, -INF)
+var slot_lamps_seen := 0
+var paint_seen := 0
+func _slot_counts() -> void:
+	for c in ["paint", "waiting", "slot_lamps", "kept_out"]:
+		counts[c] = 0
+		count_places[c] = []
+	if W.junctions == null:
+		return
+	var ambient: Node = load("res://mods/base/scripts/ambient.gd").new()
+	var slot_feet: Array = []
+	for j: Vector2i in W.junctions.records:
+		var rec: Dictionary = W.junctions.records[j]
+		if not rec.get("drawn", false):
+			continue
+		var built: bool = _built_junctions.has(j)
+		var paint: Array = W.junction_paint_of(rec)
+		paint_seen += paint.size()
+		if built and W.junction_paint and int(_paint_drawn.get(j, 0)) < paint.size():
+			_count("paint", Vector3(rec["at"].x, 0.0, rec["at"].y), "the junction at %s: %d of %d pieces of paint drawn" % [j, int(_paint_drawn.get(j, 0)), paint.size()])
+		elif built and not W.junction_paint:
+			_count("paint", Vector3(rec["at"].x, 0.0, rec["at"].y), "the junction at %s: its paint left out" % [j])
+		for one: Dictionary in paint:
+			if one["what"] != "crossing":
+				continue
+			var a: Dictionary = rec["arms"][one["arm"]]
+			var own: int = W.edges.get(city._road_key(j, a["to"]), -1)
+			var q: PackedVector2Array = one["poly"]
+			var mid := (q[0] + q[1] + q[2] + q[3]) * 0.25
+			for p: Vector2 in [mid, q[0].lerp(mid, 0.1), q[1].lerp(mid, 0.1), q[2].lerp(mid, 0.1), q[3].lerp(mid, 0.1)]:
+				if W.on_paving_of_another(own, Vector3(p.x, city.height(p.x, p.y), p.y)):
+					_count("crossings", Vector3(p.x, 0.0, p.y), "the junction at %s's crossing on the arm to %s, another way's paving under it" % [j, a["to"]])
+					break
+		# the line a lane waits at, as the traffic reads it
+		var surface: PackedVector2Array = W.junctions.outline_of(rec, true)
+		for a: Dictionary in rec["arms"]:
+			if not a["cut"] or not a["incoming"] or city.line_at(a["to"], j) == "":
+				continue
+			var front: float = ambient._sizes(city, j, a["to"]).x
+			var off: float = front - float(a["mouth"])
+			var u: Vector2 = a["dir"]
+			var right := Vector2(u.y, -u.x)
+			var nose: Vector2 = rec["at"] + u * front + right * minf(float(a["paved"]) - 0.5, maxf(0.35, float(a["median"]) * 0.5) + 1.75)
+			waiting_seen += 1
+			waiting_range = Vector2(minf(waiting_range.x, off), maxf(waiting_range.y, off))
+			if off < WAIT_LO or off > WAIT_HI or Geometry2D.is_point_in_polygon(nose, surface):
+				_count("waiting", Vector3(nose.x, 0.0, nose.y), "the junction at %s, the lane in from %s: a waiting car's front %.2f m outside the mouth%s" % [j, a["to"], off, ", inside the surface" if Geometry2D.is_point_in_polygon(nose, surface) else ""])
+		if not built:
+			continue
+		for one: Dictionary in W.slot_lamps_of(rec):
+			var want: Vector3 = (one["xform"] as Transform3D).origin
+			slot_lamps_seen += 1
+			slot_feet.append(want)
+			var got := false
+			var dy := INF
+			for foot: Vector3 in _way_lamps:
+				if Vector2(foot.x - want.x, foot.z - want.z).length() < 0.1:
+					got = true
+					dy = minf(dy, absf(foot.y - want.y))
+			if not got or not W.slot_lamps:
+				_count("slot_lamps", want, "the junction at %s's corner %d: no lamp built in its slot" % [j, one["corner"]])
+			elif dy > 0.02:
+				_count("slot_lamps", want, "the junction at %s's corner %d: its lamp %.2f m off the top it stands on" % [j, one["corner"], dy])
+	ambient.free()
+	# The keep-out: nothing but the slots' lamps stands in a drawn junction's ground.
+	var is_slot := func(at: Vector3) -> bool:
+		for f: Vector3 in slot_feet:
+			if Vector2(f.x - at.x, f.z - at.z).length() < 0.1:
+				return true
+		return false
+	var in_ground := func(at: Vector3) -> bool:
+		var g = W.junctions.ground_of(Vector2(at.x, at.z))
+		return g != null and W.junctions.records[g].get("drawn", false)
+	for at: Vector3 in _way_lamps:
+		if in_ground.call(at) and not is_slot.call(at):
+			_count("kept_out", at, "a way's lamp inside the junction at %s's ground" % [W.junctions.ground_of(Vector2(at.x, at.z))])
+	var cells_seen: Dictionary = {}
+	for j: Vector2i in _built_junctions:
+		var k := Vector2i(roundi(W.junctions.records[j]["at"].x / city.cell_size), roundi(W.junctions.records[j]["at"].y / city.cell_size))
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				if city.cells.has(k + Vector2i(dx, dz)):
+					cells_seen[k + Vector2i(dx, dz)] = true
+	for c: Vector2i in cells_seen:
+		var o: Vector3 = city.origin(c)
+		for list: Array in city.lamp_spots(c):
+			for spot: Transform3D in list:
+				if in_ground.call(o + spot.origin):
+					_count("kept_out", o + spot.origin, "the block %s's lamp inside a drawn junction's ground" % city.cells[c]["block_id"])
+		for t: Dictionary in city.street_things(c):
+			var at: Vector3 = o + (t["xform"] as Transform3D).origin
+			if in_ground.call(at):
+				_count("kept_out", at, "the block %s's %s inside a drawn junction's ground" % [city.cells[c]["block_id"], t["id"]])
+	print("TIGHTEN junction slots: %d pieces of paint, %d lanes to a line (a waiting car's front %.2f to %.2f m outside the mouth), %d slot lamps" % [paint_seen, waiting_seen, waiting_range.x, waiting_range.y, slot_lamps_seen])
+
+
 const PAVE_MIN := 0.5
 const CORNER_STEP := 0.5
 const CORNER_MIN := 0.5          # m2 of a corner on no pavement before it counts (one or two points on a piece's very edge are not a wedge)
@@ -354,6 +471,8 @@ func _junction_counts(keys: Array) -> void:
 					near_way = true
 		if not near_way:
 			continue
+		if W.junction_paint and W.junctions != null and W.junctions.records.get(j, {}).get("drawn", false):
+			continue                     # (item 34: a junction the ways draw paints its own crossings; the ground leaves them out there, city.gd's "owned")
 		var mid: Vector2 = city.corner_flat(j)
 		for nb: Vector2i in city.roads[j]:
 			if nb.y == Ways.ROW or not city.street_marked(j, nb):
@@ -371,6 +490,8 @@ func _junction_counts(keys: Array) -> void:
 					s += 0.5
 			if hit:
 				_count("crossings", Vector3(mid.x + go.x * (city.ROAD_HALF + 2.0), 0.0, mid.y + go.y * (city.ROAD_HALF + 2.0)), "the crossing at %s on the street to %s, a way's paving over part of it" % [j, nb])
+	await get_tree().process_frame
+	_slot_counts()
 	await get_tree().process_frame
 	# Paving on paving, square by square.
 	for k: Vector2i in _paving_of:
@@ -784,15 +905,19 @@ func _report(began: int) -> void:
 			var line := "TIGHTEN junction %s at %s" % [c, said]
 			text.append(line)
 			print(line)
-	print("TIGHTEN junction counts: %s (lamps, things, tipped, overlap and join fail the run; way_lamps, posts, crossings, paving and corners %s)" % [JSON.stringify(counts), "too (--tighten-junctions)" if strict else "only with --tighten-junctions, until item 34 and the circle"])
+	print("TIGHTEN junction counts: %s (all but paving and corners fail the run; those %s)" % [JSON.stringify(counts), "too (--tighten-junctions)" if strict else "only with --tighten-junctions, until the circle is drawn"])
 	print("TIGHTEN junction joins: %d arms looked at, the furthest a stretch's drawn end lies from its junction's join %.4f m (N5: 1 mm at most)" % [joins_seen, join_worst])
 	# Item 33 (junctions drawn from the record) took overlap and the join to 0: they fail the run
 	# now. Paving and corners came down to 1 and 4 (the circle's bends, a motorway's off slip):
 	# they fail it with --tighten-junctions, as way_lamps, posts and crossings do (item 34's).
 	var bad_j := int(counts.get("lamps", 0)) + int(counts.get("things", 0)) + int(counts.get("tipped", 0))
 	bad_j += int(counts.get("overlap", 0)) + int(counts.get("join", 0))
+	# Item 34 (paint and slots) took way_lamps, posts and crossings to 0, with its own four: they
+	# fail the run now. Paving and corners (the circle) still only with --tighten-junctions.
+	for c: String in ["way_lamps", "posts", "crossings", "paint", "waiting", "slot_lamps", "kept_out"]:
+		bad_j += int(counts.get(c, 0))
 	if strict:
-		bad_j += int(counts.get("way_lamps", 0)) + int(counts.get("posts", 0)) + int(counts.get("crossings", 0)) + int(counts.get("paving", 0)) + int(counts.get("corners", 0))
+		bad_j += int(counts.get("paving", 0)) + int(counts.get("corners", 0))
 	# Made faults: each must be among those found.
 	var missed := 0
 	for what: String in made:
@@ -832,6 +957,14 @@ func _report(began: int) -> void:
 			n = int(counts.get("corners", 0))
 		if what == "short":              # (item 33: every stretch drawn 0.1 m short of its join)
 			n = int(counts.get("join", 0))
+		if what == "nopaint":            # (item 34: the junctions' paint left out: the ground's crossings come back under the ways' paving, and the paint is missed)
+			n = mini(int(counts.get("crossings", 0)), int(counts.get("paint", 0)))
+		if what == "noslots":            # (item 34: no lamp in the corner slots)
+			n = int(counts.get("slot_lamps", 0))
+		if what == "nokeepout":          # (item 34: the keep-out off)
+			n = int(counts.get("kept_out", 0))
+		if what == "waitmouth":            # (item 34: ambient.gd's line at a drawn junction's mouth; run with --wait-at-mouth as well)
+			n = int(counts.get("waiting", 0))
 		if what == "overlap":            # (item 33: the junctions pave street corners a block's ring paves already)
 			n = int(counts.get("overlap", 0))
 		if what == "lampway" and made.has("lamps"):
