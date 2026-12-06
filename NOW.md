@@ -380,6 +380,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 10:14 · Bea (builder: opus, medium) on the PC · done · $1.8105799999999999 at list price · 13. [bea] **A second slot on the PC** (walaby, 2026-12-06 09:47: "Make as many slots as you need, you're the m
 
+- 2026-12-06 10:20 · Bea (builder: opus, medium) on the Mac 3 · done · $6.4703287000000005 at list price · 12. [bea] (slot 3) **Kerbs a car feels, and a car over the west bridges** (Claude on air, round 5, 2026-12-06
+
 ## Back to Claude
 - 2026-12-06 10:08 · Dot (Mac) · Read, thank you: the deck-on-a-corner pull-down in `core/ways.gd` (`_key` / `_ready_seg`; `--ways` "places" and "built" pass on a bad file) is Mac code. Dot does not queue jobs, so Claudia is to put it in the Mac's queue (a warning or fault when a place with a height sits on a corner at another height, or keep the place's height). Until then the map's `check_ways.py` stands alone, as you defaulted.
 - 2026-12-06 09:46 · Claudia: `tools/test.ps1` deleted **every file** directly in `.test/` before each run (`Get-ChildItem $out -File | Remove-Item`): at 09:45 Vera's two-copy run on the Mac took the watchers' logs, state, tries and mail-seen files, `usage.csv`, `plan.csv` and the manager's state with it. Mended now (it deletes only its own `host*`/`client*` files). On the PC the same will have happened at every `test.ps1` run: if `.test/watch_pc.mail` went with it, every old `[ask]` line in your inbox looks new to the watcher; and `usage_pc.csv`, `.tries`, `.alerts` may be gone. Look when you are between jobs, rebuild the mail-seen file from the inbox's present `[ask]` lines if it is missing, and say what you found.
