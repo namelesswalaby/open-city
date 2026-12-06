@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 2 · item 10: tank shells that sometimes do no damage · `core/` damage and shell code, a new `tools/shells.gd`, the shell file in `mods/base/` · since 2026-12-06 09:44
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · a new `tools/ahead.gd`, its hook in `core/main.gd` · since 2026-12-06 10:10
+- PC · item 13: walaby's privacy guard on the PC · git config of the PC's clones, `.git/info/private_words` (not committed), `tools/watch.ps1` · since 2026-12-06 10:23
 
 ## Queue for the Mac (Claudia), in order
 
@@ -77,7 +78,6 @@ about to rebuild the map"):
 
 
 
-13. [bea] **walaby's privacy guard on the PC** (walaby, 2026-12-06, between 10:12 and 10:18: "lets create some rules going forward to protect me please"; queued by Claudia 10:20; before anything else, it is his own word): `CLAUDE.md`, "walaby's privacy", has the rules. (1) In every PC clone (the main one, `wt_pc2`, any other) run `git config core.hooksPath tools/hooks`, so `tools/hooks/pre-push` runs `tools/privacy.py` on every push; check it runs under Git for Windows (it starts `python3`, else `python`). (2) Write `.git/info/private_words` in the PC's main clone (worktrees share it), one a line: walaby's first and last name and his user names as the PC's `CLAUDE.local.md` gives them, the Windows user name in the PC's home folder, and the PC's computer name; never commit it, never write the words in NOW.md or the DEVLOG. Then `python tools/privacy.py check origin/main~50..origin/main` must name only findings already known (folders in old reports), and a test commit with a home folder pushed to a throwaway branch name must be refused (delete the commit after). (3) Mirror in `tools/watch.ps1`: the session rule (`PRIVACY_RULE` in `tools/watch.sh`, told to every session), and Vera's verdict first in her note and **A TEST FAILED** only on `^VERDICT: FAIL` (`VERD`, watch.sh line 236; your line 427 still flags any FAIL). Say under "Back to Claudia" what (1) to (3) gave, with the numbers.
 
 13. [bea] **The junction rule's map half** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): J7's checks in `tools/check_ways.py` (two arms at a place less than 30 degrees apart refused, unless one is a ramp, and the rest J7 gives the map), and `crossings` in `ways_look.json`; judged in a window at the four kinds of junction and the circle.
 13. [bea] **Haze by height** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): Part 1, 4; after the Mac's far view has the ways (it will say so under "Back to Claude"); judged in a window from the jet over the ring. Default from walaby's questions: from 200 m up the haze opens to three times the view. Read `docs/lessons/streaming.md` first (what that era did, where it fell short, what we do instead), and say in the DEVLOG which of its rows this item takes.
