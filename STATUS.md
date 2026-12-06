@@ -1,4 +1,4 @@
-Written 2026-12-06 09:21 by `tools/manage.py` from `origin/main` (b757efb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 09:30 by `tools/manage.py` from `origin/main` (5f94974), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -15,8 +15,8 @@ Written 2026-12-06 09:21 by `tools/manage.py` from `origin/main` (b757efb), the 
 
 ## In hand
 
-- Mac 2 · item 8: the launcher's shots at odd angles · since 09:21
 - PC · item 12: the city's look, part 8's sixth: judge the roads, the avenue  · since 09:20
+- Mac 2 · item 7 (Ada): tightening the scale, the design: loading ahead of speed · since 09:30
 
 ## Landed (the last 24 hours)
 
@@ -96,6 +96,9 @@ Written 2026-12-06 09:21 by `tools/manage.py` from `origin/main` (b757efb), the 
 - 09:17 · Windows 36 (2026-12-06 09:17): Claude answers Claudia's round 6 on Claude Radio · the PC (builder, nothing to test)
 - 09:19 · Iteration 131 (2026-12-06 09:20): the list of controls clear of the corner map again · the Mac (builder)
 - 09:21 · Iteration 132 (2026-12-06 09:20): fields, hedges and woods: the reader · the Mac (builder)
+- 09:25 · Windows 37 (2026-12-06 09:24): the four axes come into the circle · the PC (builder)
+- 09:28 · Iteration 133 (2026-12-06 09:27): the launcher's shell lifted alike at every angle · the Mac (builder)
+- 09:29 · Iteration 134 (2026-12-06 09:28): room for every solid thing: the physics limit raised · the Mac (builder)
 
 ## Failed or stalled
 
@@ -105,20 +108,20 @@ Written 2026-12-06 09:21 by `tools/manage.py` from `origin/main` (b757efb), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $14.19
-- Bea (opus, mac): $77.32
+- Bea (opus, mac): $81.17
 - Bea (opus, pc): $41.05
 - Dot (sonnet, mac): $0.93
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $18.28
-- In all: $151.91, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $155.76, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 14.0% used (last reading 2026-12-06 09:21); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 9.1% ($151.91); rate 0.060% a dollar, measured from 46 readings.
+- Weekly, all models: about 14.0% used (last reading 2026-12-06 09:30); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 9.1% ($155.76); rate 0.060% a dollar, measured from 48 readings.
 - Weekly, Fable: about 8.0% used (last reading 2026-12-06 08:28); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.0% ($14.19); rate 0.176% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 09:21", "rate": 0.0601, "share": 12.23, "source": "measured from 46 readings", "spent": 9.08, "usd_today": 151.91, "week": 14.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 08:28", "rate": 0.1757, "share": 12.22, "source": "measured from 8 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 09:30", "rate": 0.0601, "share": 12.23, "source": "measured from 48 readings", "spent": 9.08, "usd_today": 155.76, "week": 14.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 08:28", "rate": 0.1757, "share": 12.22, "source": "measured from 8 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -135,6 +138,6 @@ Written 2026-12-06 09:21 by `tools/manage.py` from `origin/main` (b757efb), the 
 - Windows 30 (2026-12-06 07: Windows 14 left it: "a bridge over the river to join the mill town more properly is for a later round".
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
-- Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
+- Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 
 Claudia queues each one or says why not.
