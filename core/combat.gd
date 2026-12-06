@@ -56,7 +56,10 @@ extends Node
 ##                        (explode() also takes "skip": a body the burst leaves alone.)
 ##   bare_hands  true on one weapon: it is what a player with nothing in their hands does on
 ##            left mouse when there is nothing to pick up there (a punch). The first one in
-##            slot order counts; with none, empty hands only pick things up.
+##            slot order counts; with none, empty hands only pick things up. It is not in
+##            the list of weapons one picks (`order`): "Hands" is that choice.
+##   stays_up    (with bare_hands) seconds the fists stay up after a blow or a guard: while
+##            they are up, a click punches even at something that could be picked up.
 ##
 ## Rules: base:weapons (on/off), base:damage (multiplier), base:player_health, base:respawn_time.
 ##
@@ -89,7 +92,7 @@ const Controls := preload("res://core/controls.gd")
 
 var main: Node
 var weapons: Dictionary = {}       # "mod:name" -> weapon data
-var order: Array = []              # weapon ids in the order of their number keys
+var order: Array = []              # weapon ids in the order of their number keys (2 and up; not the bare_hands one)
 var bare := ""                     # the weapon empty hands use (the one marked "bare_hands"), or ""
 var health: Dictionary = {}        # peer id -> health (the host's copy is the real one)
 var stats := {"shots": 0, "hits": 0, "seen": 0, "own_at_once": 0, "own_echoes": 0, "own_late": 0, "own_unanswered": 0}
@@ -151,6 +154,7 @@ func setup(m: Node) -> void:
 		if bool(weapons[id].get("bare_hands", false)):
 			bare = id
 			break
+	order.erase(bare)       # what empty hands use is not picked as well: it is "Hands", key 1 (one melee choice, not two)
 	_fx = Node3D.new()
 	_fx.name = "Effects"
 	add_child(_fx)
@@ -815,6 +819,10 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 	var launcher := str(def.get("kind", "hitscan")) == "launcher"
 	if launcher and not ends.is_empty():
 		_add_shell(weapon_id, from, (ends[0] - from).normalized(), by)
+	if weapon_id == bare and by != 0:             # empty hands threw a blow: the fists come up (on every machine, a window or none)
+		var puncher: Node = main.players.get_node_or_null(str(by))
+		if puncher != null and puncher.has_method("raise_fists") and puncher.weapon == "":
+			puncher.raise_fists()
 	if DisplayServer.get_name() == "headless":
 		return
 	var gun := str(def.get("kind", "hitscan")) != "melee"

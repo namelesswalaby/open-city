@@ -110,6 +110,7 @@ var strikes := 0                # blows this player has been seen to throw on th
 var _hands_view: Node3D         # two fists in front of the camera, for the first-person view (your own player only)
 var _hands_conf: Dictionary = {}    # the "view_hands" they were made from
 var _hands_rest := false        # the weapon in hand keeps them up between blows (fists); otherwise they come up only to strike
+var fists_up := 0.0             # empty hands: seconds the fists stay up after a blow or a guard (the bare_hands weapon's "stays_up"); on every machine
 var _hands_up := 0.0            # 0 out of sight below the view, 1 up where they rest
 var _hand_t := -1.0             # seconds into the jab now showing; below 0 for none
 var _hand_len := 0.3            # how long a jab takes in the view
@@ -299,6 +300,8 @@ func _physics_process(delta: float) -> void:
 		var was_wet: bool = _stance_shown == "swim" or _stance_shown == "dive"
 		_stance_shown = stance
 		var stance_conf: Dictionary = Movement.conf()
+		if stance == "block" and weapon == "":
+			raise_fists()
 		if figure:
 			var stance_poses: Dictionary = stance_conf["climb"].get("poses", {}).duplicate()
 			stance_poses.merge(stance_conf["swim"].get("poses", {}))
@@ -315,6 +318,14 @@ func _physics_process(delta: float) -> void:
 			landings += 1
 			_thud()
 		Hooks.emit("player_stance", {"id": peer_id, "stance": stance})
+	if fists_up > 0.0 and weapon == "" and stance != "block":
+		fists_up -= delta
+		if fists_up <= 0.0:              # the fight has gone quiet: the fists come down
+			_pose = ""
+			_hands_rest = false
+			if figure and _strike <= 0.0 and (stance == "" or stance == "crouch"):
+				figure.pose = ""
+				figure.flip = false
 	if figure:
 		figure.aim = pitch if _pose != "" and (stance == "" or stance == "crouch") and not dead else 0.0
 		if _strike > 0.0:
@@ -1059,7 +1070,9 @@ func _primary(pressed: bool) -> void:
 	if weapon != "":           # a weapon in hand: the button is the trigger
 		_trigger = pressed and vehicle == null and not dead
 	elif pressed:
-		if not _try_grab():      # empty hands pick up what the crosshair is on, or punch
+		# Empty hands pick up what the crosshair is on, or punch; with the fists up (a fight
+		# going on) they punch whatever is there.
+		if fists_up > 0.0 or not _try_grab():
 			_punch()
 	else:
 		_release(false)
@@ -1471,6 +1484,7 @@ func _show_weapon() -> void:
 	var shown: bool = def.has("size") or def.has("model")
 	_pose = str(def.get("pose", "aim" if shown else ""))      # (bare fists have a pose and nothing to show)
 	_strike = 0.0
+	fists_up = 0.0
 	if figure:
 		figure.pose = _pose
 		figure.flip = false
@@ -1553,6 +1567,24 @@ func kicked(def: Dictionary, move_name: String = "") -> void:
 			_swing_t = 0.0
 	_view_kick = 1.0
 	_view_kick_by = amount
+
+
+## Empty hands, after a blow or with the guard up: the fists come up for the bare_hands
+## weapon's "stays_up" seconds (its "pose", and both fists in the first-person view), so
+## that "Hands" is the one melee choice and there is no separate "Fists" to pick.
+func raise_fists() -> void:
+	var combat = _main.get("combat") if _main else null
+	var def: Dictionary = combat.weapons.get(combat.bare, {}) if combat else {}
+	var stays := float(def.get("stays_up", 0.0))
+	if stays <= 0.0:
+		return
+	fists_up = stays
+	_pose = str(def.get("pose", ""))
+	_hands_rest = def.has("view_hands")
+	if _hands_rest:
+		_make_hands(def["view_hands"])
+	if figure and _strike <= 0.0 and (stance == "" or stance == "crouch"):
+		figure.pose = _pose
 
 
 ## The two fists of the first-person view, made once from a weapon's "view_hands" (see

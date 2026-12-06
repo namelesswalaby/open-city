@@ -55,7 +55,7 @@ func run(m: Node) -> void:
 	var fist: Dictionary = combat.weapons.get(FIST, {})
 	var gun: Dictionary = combat.weapons.get(LAUNCHER, {})
 	_say(str(fist.get("kind", "")) == "melee" and fist.has("throw") and str(gun.get("kind", "")) == "launcher" and gun.get("blast") is Dictionary
-		and combat.order.find(FIST) == 6 and combat.order.find(LAUNCHER) == 7,
+		and combat.order.find(FIST) == 5 and combat.order.find(LAUNCHER) == 6,
 		"both load from their files: the fist on key %d, the launcher on key %d" % [combat.order.find(FIST) + 2, combat.order.find(LAUNCHER) + 2])
 	var top := float(fist.get("throw", 0.0))
 

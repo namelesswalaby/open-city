@@ -298,9 +298,9 @@ func run(m: Node) -> void:
 	_place(Vector3(12, 0.1, 35), 0.0)
 	var target: Node3D = main.spawn_entity({"id": "base:crate", "xform": Transform3D(Basis(), main.ground(Vector3(12, 0.5, 28))), "asleep": false})
 	await _wait(0.8)
-	_key_tap(KEY_3)
+	_key_tap(KEY_2)
 	await _wait(0.3)
-	_check("3 takes out the pistol", me.weapon == "base:pistol" and me._gun != null, me.weapon)
+	_check("2 takes out the pistol", me.weapon == "base:pistol" and me._gun != null, me.weapon)
 	var out_front: Vector3 = me.global_transform.affine_inverse() * me.muzzle()
 	var gun_way: Vector3 = me.global_basis.inverse() * me._gun.global_basis.z       # the gun's front, as the player sees it
 	var gun_rise := asin(clampf(gun_way.y, -1.0, 1.0))
@@ -343,21 +343,21 @@ func run(m: Node) -> void:
 	_check("shooting a pedestrian kills them", walker.dead and int(Hooks.counts.get("npc_killed", 0)) >= 1, walker.health)
 	await _shot("play_shot_pedestrian")
 
-	_key_tap(KEY_4)
+	_key_tap(KEY_3)
 	await _wait(0.3)
 	var shots: int = combat.stats["shots"]
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
 	await _wait(1.0)
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
 	await _wait(0.2)
-	_check("4 takes out the SMG, which keeps firing while held", me.weapon == "base:smg" and combat.stats["shots"] - shots >= 7, combat.stats["shots"] - shots)
+	_check("3 takes out the SMG, which keeps firing while held", me.weapon == "base:smg" and combat.stats["shots"] - shots >= 7, combat.stats["shots"] - shots)
 	shots = combat.stats["shots"]
 	await _wait(0.4)
 	_check("and stops when the button is released", combat.stats["shots"] == shots)
 
 	var banger: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, 0.6), main.ground(Vector3(13, 0.5, 27)))})
 	await _wait(0.8)
-	_key_tap(KEY_5)
+	_key_tap(KEY_4)
 	await _wait(0.3)
 	for i in 6:
 		if banger.wrecked:
@@ -367,7 +367,7 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 		_mouse_button(MOUSE_BUTTON_LEFT, false)
 		await _wait(0.9)
-	_check("5 takes out the shotgun; a few blasts wreck a car", me.weapon == "base:shotgun" and banger.wrecked, banger.health)
+	_check("4 takes out the shotgun; a few blasts wreck a car", me.weapon == "base:shotgun" and banger.wrecked, banger.health)
 	await _wait(1.5)
 	await _shot("play_wreck")
 	_check("the wreck is alight", banger.fire == 1, banger.fire)
@@ -377,8 +377,23 @@ func run(m: Node) -> void:
 	var bag: Node3D = main.spawn_entity({"id": "base:barrel", "xform": Transform3D(Basis(), main.ground(Vector3(20, 0.5, 34.4))), "asleep": false})
 	var far_one: Node3D = main.spawn_entity({"id": "base:barrel", "xform": Transform3D(Basis(), main.ground(Vector3(20, 0.5, 30))), "asleep": false})
 	await _wait(0.8)
-	_key_tap(KEY_2)
+	# Fists and hands are one choice, key 1 (walaby, 2026-12-05: "we still have hand and fists in
+	# the weapon selector"): at rest a click on a loose thing picks it up; once a blow has put
+	# the fists up, a click punches whatever is there, until they come down again.
+	_key_tap(KEY_1)
 	await _wait(0.3)
+	await _aim_at(bag.position)
+	_mouse_button(MOUSE_BUTTON_LEFT, true)
+	await _wait(0.2)
+	var grabbed_bag: bool = me.held == bag
+	_mouse_button(MOUSE_BUTTON_LEFT, false)
+	await _wait(1.0)
+	await _aim_at(me.global_position + Vector3(0, 6, -1))          # a punch at nothing puts the fists up
+	_mouse_button(MOUSE_BUTTON_LEFT, true)
+	await get_tree().physics_frame
+	_mouse_button(MOUSE_BUTTON_LEFT, false)
+	await _wait(0.6)
+	var up_after: float = me.fists_up
 	var bag_at: Vector3 = bag.position
 	var far_at: Vector3 = far_one.position
 	await _aim_at(bag.position)
@@ -386,7 +401,8 @@ func run(m: Node) -> void:
 	await get_tree().physics_frame
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
 	await _wait(0.6)
-	_check("2 is fists: a punch shoves what is in reach", me.weapon == "base:fists" and bag.position.distance_to(bag_at) > 0.2, bag.position.distance_to(bag_at))
+	_check("1 is hands and fists in one: a click on a loose thing picks it up (%s); a punch puts the fists up (%.1f s), and then a click punches it instead, shoving it %.2f m; no Fists among the weapons" % [grabbed_bag, up_after, bag.position.distance_to(bag_at)],
+		grabbed_bag and up_after > 0.0 and me.weapon == "" and me.held == null and bag.position.distance_to(bag_at) > 0.2 and not combat.order.has(combat.bare), [grabbed_bag, up_after, me.held])
 	await _aim_at(far_one.position)
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
 	await get_tree().physics_frame
@@ -444,12 +460,12 @@ func run(m: Node) -> void:
 		var which := 0 if most_ahead[0] - rest_at[0] > most_ahead[1] - rest_at[1] else 1
 		jabs.append([which, snappedf(most_ahead[which], 0.01), snappedf(nearest[which], 1.0), snappedf(most_ahead[1 - which] - rest_at[1 - which], 0.01)])
 	var back: Array = me.hands_seen()
-	_check("in the first-person view with fists selected there are two fists low in the view, right and left; each blow sends one out toward the middle and back, first one and then the other",
+	_check("in the first-person view with the fists up there are two fists low in the view, right and left; each blow sends one out toward the middle and back, first one and then the other",
 		up_ok and jabs[0][0] != jabs[1][0] and jabs.all(func(j): return j[1] > 0.65 and j[2] < screen.y * 0.25 and absf(j[3]) < 0.02) and back.all(func(h): return h["shown"] and h["ahead"] < 0.5),
 		[up_ok, hands.map(func(h): return [h["shown"], Vector2i(h["at"]), snappedf(h["ahead"], 0.01)]), jabs])
-	_key_tap(KEY_1)
-	await _wait(0.6)
-	var hidden: bool = me.weapon == "" and me.hands_seen().all(func(h): return not h["shown"])
+	var stays := float(combat.weapons[combat.bare].get("stays_up", 0.0))
+	await _wait(stays + 0.6)                   # the fight goes quiet: the fists come down
+	var hidden: bool = me.weapon == "" and me.fists_up <= 0.0 and me.hands_seen().all(func(h): return not h["shown"])
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
 	await get_tree().physics_frame
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
@@ -460,11 +476,14 @@ func run(m: Node) -> void:
 			if h["shown"] and Rect2(Vector2.ZERO, screen).has_point(h["at"]):
 				came_up = maxf(came_up, h["ahead"])
 	await _wait(0.6)
+	var still_up: bool = me.hands_seen().all(func(h): return h["shown"])
+	await _wait(stays)
 	var fist_gone: bool = me.hands_seen().all(func(h): return not h["shown"])
-	_check("with empty hands nothing is in the first-person view until a punch: then a fist comes up, goes out and is gone again", hidden and came_up > 0.65 and fist_gone, [hidden, snappedf(came_up, 0.01), fist_gone])
+	_check("with empty hands and no fight nothing is in the first-person view; a punch sends a fist out, both stay up a while (%.0f s), then are gone" % stays,
+		hidden and came_up > 0.65 and still_up and fist_gone, [hidden, snappedf(came_up, 0.01), still_up, fist_gone])
 	_key_tap(KEY_V)
 	await _wait(0.3)
-	_key_tap(KEY_2)
+	_key_tap(KEY_1)
 	await _wait(0.3)
 
 	# --- the walk: arms swing, and elbows fold forward only (they once folded back, which looked like a throw) ---
@@ -540,6 +559,8 @@ func run(m: Node) -> void:
 	var floored: bool = sparring.limp
 	sparring.freeze = false
 	await _wait(0.4)
+	var up_then: float = me.fists_up
+	await _wait(float(combat.weapons[combat.bare].get("stays_up", 0.0)))     # while the fists are up a click fights (a stamp); once they are down it picks up
 	thrown = combat.stats["shots"]
 	await _aim_at(sparring.position)
 	_mouse_button(MOUSE_BUTTON_LEFT, true)
@@ -547,8 +568,8 @@ func run(m: Node) -> void:
 	var lifted: bool = me.held == sparring
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
 	await _wait(0.3)
-	_check("more blows with empty hands end in a kick that puts them down; and someone who is down can be picked up, as before",
-		floored and not floored_by.is_empty() and floored_by[-1] == "kick" and lifted and combat.stats["shots"] == thrown, [floored_by, floored, lifted, sparring.limp, combat.stats["shots"] - thrown])
+	_check("more blows with empty hands end in a kick that puts them down; and once the fists are down again someone who is down can be picked up, as before",
+		floored and not floored_by.is_empty() and floored_by[-1] == "kick" and up_then > 0.0 and lifted and combat.stats["shots"] == thrown, [floored_by, floored, snappedf(up_then, 0.1), lifted, sparring.limp, combat.stats["shots"] - thrown])
 	var loose: Node3D = main.spawn_entity({"id": "base:crate", "xform": Transform3D(Basis(), main.ground(Vector3(-12, 0.5, 31))), "asleep": false})
 	_place(Vector3(-12, 0.1, 36), 0.0)
 	await _wait(0.8)
@@ -805,7 +826,7 @@ func run(m: Node) -> void:
 	_check("and it goes when the waypoint does", mv.beam == null)
 	_check("and it is back when the rule is on again", mv.mini.visible)
 	var silent: Array = []
-	for id in combat.order:
+	for id in combat.weapons:
 		var w: Dictionary = combat.weapons[id]
 		if Mods.sound(str(w["mod_dir"]).path_join(str(w.get("sound", "")))) == null:
 			silent.append(id)
@@ -1005,7 +1026,7 @@ func run(m: Node) -> void:
 	_place(Vector3(-6, 0.1, course_z), 0.0)
 	main.combat.heal(1)
 	await _wait(0.6)
-	_key_tap(KEY_3)
+	_key_tap(KEY_2)
 	await _wait(0.4)
 	await _hold([KEY_SHIFT, KEY_W], 0.6)
 	var puff_left: float = me.stamina
@@ -1059,15 +1080,15 @@ func run(m: Node) -> void:
 
 	await _fists(course_z)
 
-	# The things to hit with, by the real keys and mouse: 6 is the bat (it is in the hand and
-	# swings with the arm; a click hurts the one ahead); 7 is the knife (one click in the back
+	# The things to hit with, by the real keys and mouse: 5 is the bat (it is in the hand and
+	# swings with the arm; a click hurts the one ahead); 6 is the knife (one click in the back
 	# of someone who does not know, and they are dead).
 	_place(Vector3(-6, 0.1, course_z), 0.0)
 	var club_at: Vector3 = main.ground(Vector3(-6, 0.9, course_z - 1.7))
 	var club_one: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), club_at), "path": [club_at], "transient": true, "fighter": false})
 	await _wait(0.6)
 	club_one.freeze = true
-	_key_tap(KEY_6)
+	_key_tap(KEY_5)
 	await _wait(0.5)
 	var club_weapon: String = me.weapon
 	var club_held: bool = me.figure.held != null and me.figure.held_follows
@@ -1088,7 +1109,7 @@ func run(m: Node) -> void:
 	await _wait(0.6)
 	blade_one.freeze = true
 	blade_one.rotation.y = PI          # (their back to us)
-	_key_tap(KEY_7)
+	_key_tap(KEY_6)
 	await _wait(0.5)
 	var blade_weapon: String = me.weapon
 	var blade_rest: String = me.figure.pose
@@ -1102,7 +1123,7 @@ func run(m: Node) -> void:
 	await _shot("play_knife")
 	await _wait(0.5)
 	var blade_dead: bool = blade_one.dead
-	_check("6 takes out the bat, held so that it swings with the arm, and a click hurts the one ahead; 7 is the knife, and one click in the back of someone who does not know kills them",
+	_check("5 takes out the bat, held so that it swings with the arm, and a click hurts the one ahead; 6 is the knife, and one click in the back of someone who does not know kills them",
 		club_weapon == "base:bat" and club_held and club_rest == "bat" and club_pose == "bat_swing" and club_lost > 15.0 and blade_weapon == "base:knife" and blade_rest == "knife" and blade_strike == "knife_stab" and blade_dead,
 		["bat: weapon '%s', follows the arm %s, pose '%s' then '%s', the blow cost them %.1f" % [club_weapon, club_held, club_rest, club_pose, club_lost],
 			"knife: weapon '%s', pose '%s', the blow was '%s', dead %s" % [blade_weapon, blade_rest, blade_strike, blade_dead]])
@@ -1192,7 +1213,7 @@ func _fists(course_z: float) -> void:
 	# that floors them; a click at them lying there is a stamp.
 	_place(Vector3(-6, 0.1, course_z), 0.0)
 	main.combat.heal(1)
-	_key_tap(KEY_2)
+	_key_tap(KEY_1)
 	var spar_at: Vector3 = main.ground(Vector3(-6 + 0.9, 0.9, course_z - 1.7))
 	var spar: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), spar_at), "path": [spar_at], "transient": true, "fighter": false})
 	await _wait(0.6)
@@ -1395,7 +1416,7 @@ func _police() -> void:
 	var mark: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), mark_at), "path": [mark_at], "transient": true})
 	var watcher: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), watcher_at), "path": [watcher_at], "transient": true})
 	await _wait(1.0)
-	_key_tap(KEY_3)
+	_key_tap(KEY_2)
 	await _wait(0.3)
 	for i in 10:                   # a shot that lands on a limb counts for less, so allow a few more
 		if mark.dead:

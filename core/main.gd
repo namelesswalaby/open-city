@@ -1146,6 +1146,9 @@ func _autotest() -> void:
 	# Empty hands: the host's own player, nothing selected, throws the punch the bare_hands weapon describes (into the air).
 	var host_me: Node3D = players.get_node_or_null("1")
 	combat_test["bare_punch"] = host_me != null and host_me.weapon == "" and combat.bare != "" and combat.fire(1, combat.bare, host_me.global_position + Vector3(0, 3.5, 0))
+	# ...and that punch puts the fists up, for the seconds its file says ("Hands" is fists and hands as one choice).
+	await get_tree().create_timer(0.3).timeout
+	combat_test["fists_up"] = [snappedf(float(host_me.fists_up), 0.1), str(host_me.figure.pose) if host_me.figure else "-"] if host_me else [0.0, "-"]
 	# Fight or run: someone a player punches goes after them if they are one who hits back, and runs if not; a bullet makes nobody fight.
 	var reactions: Array = []
 	var angry_events := int(Hooks.counts.get("npc_angry", 0))
@@ -1477,7 +1480,7 @@ func _guns_in_hand() -> Dictionary:
 	for part_name in fig.def.get("aims", []):          # the parts that tip with the aim are real parts
 		if fig.parts.has(str(part_name)):
 			out["aims"] += 1
-	for id in combat.order:
+	for id in combat.weapons:          # (every weapon, the bare_hands one too)
 		var w: Dictionary = combat.weapons[id]
 		for key in ["pose", "strike_pose"]:             # every pose a weapon asks for is in the figure file
 			if w.has(key) and not fig.def.get("poses", {}).has(str(w[key])):
@@ -2409,8 +2412,8 @@ func _checks() -> void:
 	_check("welded crate was lifted along with its partner", pair.size() == 2 and pair[1].position.y > city.height(pair[1].position.x, pair[1].position.z) + 2.0 and absf(pair[0].position.distance_to(pair[1].position) - 1.2) < 0.15)
 	_check("undo removed the barrel the bot spawned", find_entity("base:barrel", ground(Vector3(26, 0.5, 30)), 3.0) == null and int(c.get("entity_removed", 0)) >= 2)
 	_check("weapons loaded from data", combat.order.size() >= 4 and combat.weapons.has("base:pistol"))
-	_check("the heavy weapons are on keys 8 and 9: a power fist that throws, a launcher whose shell bursts",
-		combat.order.find("base:power_fist") == 6 and combat.order.find("base:grenade_launcher") == 7 and combat.weapons["base:power_fist"].has("throw") and combat.weapons["base:grenade_launcher"].get("blast") is Dictionary)
+	_check("the heavy weapons are on keys 7 and 8: a power fist that throws, a launcher whose shell bursts",
+		combat.order.find("base:power_fist") == 5 and combat.order.find("base:grenade_launcher") == 6 and combat.weapons["base:power_fist"].has("throw") and combat.weapons["base:grenade_launcher"].get("blast") is Dictionary)
 	# (The guest fires the launcher into the sky during its run: core/test_bot.gd. The burst is the host's.)
 	_check("a guest's launcher shell bursts on the host when its fuse runs out, hurting nobody (%d bursts of a shell, %d things hurt, %.0f m up)" % [_shell_bursts.size(), int(_shell_bursts[0]["hurt"]) if not _shell_bursts.is_empty() else -1, _shell_bursts[0]["at"].y if not _shell_bursts.is_empty() else -1.0],
 		_shell_bursts.size() == 1 and int(_shell_bursts[0]["hurt"]) == 0 and _shell_bursts[0]["at"].y > 20.0 and combat.shells.is_empty())
@@ -2738,6 +2741,10 @@ func _checks() -> void:
 			and int(hf["nowhere"]["shown"]) == 1 and hf["nowhere"]["flinch_local"].distance_to(Vector3(0, 0, -1)) < 0.05 and int(hf["bleeding"]["shown"]) == 0)
 	_check("empty hands punch: the weapon marked bare_hands is what they use (%s), and the host lets a player with nothing selected use it" % combat.bare,
 		combat.bare == "base:fists" and combat_test.get("bare_punch", false))
+	var bare_in_list: Array = combat.order.filter(func(id): return bool(combat.weapons[id].get("bare_hands", false)))
+	var fu: Array = combat_test.get("fists_up", [0.0, "-"])
+	_check("fists and hands are one choice: no bare_hands weapon is in the list one picks from (%s), %d weapons on keys 2 and up; a punch with empty hands puts the fists up (%.1f s left, pose '%s')" % [bare_in_list, combat.order.size(), fu[0], fu[1]],
+		bare_in_list.is_empty() and combat.weapons.has(combat.bare) and float(fu[0]) > 0.0 and float(fu[0]) <= float(combat.weapons[combat.bare].get("stays_up", 0.0)) and str(fu[1]) in ["guard", "punch"])
 	var fr: Dictionary = combat_test.get("fight_or_run", {})
 	_check("someone a player punches fights or runs: one who hits back goes after them (%s), one who does not runs (%s), and a bullet makes nobody fight (%s); %d of 400 people are ones who hit back; a person seen with fists up is seen so by everyone (see SYNC fists)" % [
 			fr.get("reactions", [[]])[0], fr.get("reactions", [[], []])[1], fr.get("reactions", [[], [], []])[2], fr.get("of_400", 0)],
@@ -2822,10 +2829,10 @@ func _checks() -> void:
 			"on" if shipped_on else "off", snap_shipped, snap_on, snap_coarse, snap_off],
 		not shipped_on and snap_shipped == 0.0 and is_equal_approx(snap_on, 240.0) and is_equal_approx(snap_coarse, 120.0) and snap_off == 0.0 and Look.state()["snap"] == 0.0)
 	var with_sound := 0
-	for id in combat.order:
+	for id in combat.weapons:          # (every weapon, the bare_hands one too: it is not in the list one picks from)
 		if Mods.sound(str(combat.weapons[id]["mod_dir"]).path_join(str(combat.weapons[id].get("sound", "")))) != null:
 			with_sound += 1
-	_check("weapon sounds load straight from the mod folder", with_sound == combat.order.size())
+	_check("weapon sounds load straight from the mod folder", with_sound == combat.weapons.size())
 	_check("damage hurt a pedestrian without killing it", combat_test.get("npc_hurt", false))
 	_check("more damage killed it", combat_test.get("npc_dead", false))
 	_check("a car takes a scratch, then enough damage wrecks it", combat_test.get("car_survives_a_scratch", false) and combat_test.get("car_wrecked", false))

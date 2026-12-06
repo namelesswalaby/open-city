@@ -1,5 +1,5 @@
 { "name": "Fists", "slot": 1, "kind": "melee", "damage": 15, "range": 2.4, "rate": 2.5, "push": 180, "sound": "sounds/punch.wav", "loudness": 5, "severs": false,
-  "pose": "guard", "strike_pose": "punch", "strike_time": 0.14, "strike_hands": "both", "bare_hands": true,
+  "pose": "guard", "strike_pose": "punch", "strike_time": 0.14, "strike_hands": "both", "bare_hands": true, "stays_up": 3,
   "combo": [ {}, { "flip": true }, { "pose": "kick", "damage": 1.8, "push": 2.5, "floors": true, "time": 0.3, "wait": 0.75 } ],
   "combo_window": 0.9,
   "running": { "speed": 6.5, "pose": "kick", "damage": 1.5, "push": 3.0, "floors": true, "time": 0.3, "wait": 0.75 },

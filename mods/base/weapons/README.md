@@ -34,7 +34,11 @@ One file per weapon. The file name is its id (`pistol.json` in the `base` mod is
   (see `bare_hands`) one comes up, jabs and goes.
 - `bare_hands`: `true` on one weapon makes it what empty hands do. With nothing selected
   (key 1), left mouse picks up the loose thing under the crosshair; if there is nothing
-  to pick up there, it uses this weapon instead. Fists have it, so empty hands punch.
+  to pick up there, it uses this weapon instead. Fists have it, so empty hands punch. It is
+  not in the list of weapons one picks: "Hands" (key 1) is fists and hands as one choice.
+- `stays_up`: with `bare_hands`, the seconds the fists stay up after a blow or a guard
+  (the guard pose, and both fists in the first-person view); while they are up a click
+  punches even at a loose thing in reach instead of picking it up.
 - `view`: where the model sits in front of the camera in the first-person view (right,
   up, ahead as negative).
 - `held_turn`: `[x, y, z]` in degrees. With it the model follows the arm that holds it,
