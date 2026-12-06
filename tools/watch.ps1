@@ -58,6 +58,9 @@
 # opus, medium) on item 9 (...) since 07:48, 12 of 90 min", "stopped: ...". To watch it from the
 # other machine: git fetch origin heartbeat/pc && git log -1 --format='%cd %s' origin/heartbeat/pc
 # Nothing newer than 20 minutes means the watcher is not running (window closed, machine asleep).
+# Each beat ends with the game's windows and whose ("[windows: none]", "[windows: 1 this slot's test]",
+# "[windows: 1 walaby's]": tools/godot_running.py beat); while a session runs they are looked at every
+# minute and a change is beaten at once. tools/manage.py answers "Can you play?" from it (item 29).
 # When it has to stop, or gives an item up, it says so under the other machine's inbox with [ask],
 # once: every STOP, FAILED TWICE, a session past its time limit, a top item it will not start again.
 #
@@ -118,6 +121,8 @@ $script:LastBeat = [datetime]::MinValue
 $script:Last = ""
 $script:Digest = ""
 $script:WorkDir = ""
+$script:SessionPid = 0                          # the session running now (its windows are "this slot's test")
+$script:Windows = ""                            # what the last heartbeat said of game windows
 
 function Say([string]$text) {
     $line = "{0} {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $text
@@ -285,10 +290,19 @@ function Push-Beat([string]$msg) {              # an empty commit on heartbeat/<
     Say "WATCH: the heartbeat could not be pushed (will try at the next): $msg"
 }
 # Says what the watcher is doing, at most every $BeatEvery seconds (-Now: at once)
-function Beat([switch]$Now, [string]$Extra = "") {
+# Every beat ends with what tools/godot_running.py sees of the game's windows, and whose (NOW.md item 29;
+# walaby, 2026-12-06 14:30: "the tracker said yes but I watched a debug window open"): "[windows: none]",
+# "[windows: 1 this slot's test]", "[windows: 1 walaby's]", "[windows: ?]". tools/manage.py reads it.
+function Windows-Seen {
+    $w = @(& python (Join-Path $RootDir "tools/godot_running.py") beat $script:SessionPid 2>$null | Where-Object { $_ -match '^\[windows: ' })
+    if ($w.Count -gt 0) { return $w[-1].Trim() } else { return "[windows: ?]" }
+}
+function Beat([switch]$Now, [string]$Extra = "", [string]$Windows = "") {
     if (-not $Now -and ((Get-Date) - $script:LastBeat).TotalSeconds -lt $BeatEvery) { return }
     $script:LastBeat = Get-Date
-    $msg = "$($script:Claim) heartbeat $(Get-Date -Format 'yyyy-MM-dd HH:mm'): $($script:Doing) since $($script:DoingSince.ToString('HH:mm'))$Extra"
+    if (-not $Windows) { $Windows = Windows-Seen }
+    $script:Windows = $Windows
+    $msg = "$($script:Claim) heartbeat $(Get-Date -Format 'yyyy-MM-dd HH:mm'): $($script:Doing) since $($script:DoingSince.ToString('HH:mm'))$Extra $Windows"
     if ($DryRun) { Say "WATCH: DRY: heartbeat: $msg"; return }
     Push-Beat $msg
 }
@@ -336,6 +350,7 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     }
     $limitSec = if ($Sim -and $env:OC_WATCH_LIMIT_SECONDS) { [int]$env:OC_WATCH_LIMIT_SECONDS } else { $Minutes * 60 }
     $start = Get-Date; $rc = $null
+    $script:SessionPid = $p.Id
     while ($null -eq $rc) {                     # wait in short pieces, so the heartbeat goes on while a session runs
         $left = $limitSec - ((Get-Date) - $start).TotalSeconds
         if ($left -le 0) {
@@ -347,8 +362,13 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
         }
         $piece = [int][Math]::Ceiling([Math]::Min([Math]::Min(60, $BeatEvery), $left) * 1000)
         if ($p.WaitForExit($piece)) { $rc = $p.ExitCode; break }
-        Beat -Extra (", {0} of {1} min" -f [int][Math]::Floor(((Get-Date) - $start).TotalMinutes), $Minutes)
+        # look at the windows every piece (a minute at most): a change is beaten at once, so the tracker's
+        # "Can you play?" is never more than a minute behind a test window opening or closing
+        $w = Windows-Seen
+        $ex = ", {0} of {1} min" -f [int][Math]::Floor(((Get-Date) - $start).TotalMinutes), $Minutes
+        if ($w -ne $script:Windows) { Beat -Now -Extra $ex -Windows $w } else { Beat -Extra $ex -Windows $w }
     }
+    $script:SessionPid = 0
     $raw = if (Test-Path $outFile) { Get-Content -Raw -Encoding UTF8 $outFile } else { "" }
     if (-not $raw) { $raw = " " }
     if ($Sim) {

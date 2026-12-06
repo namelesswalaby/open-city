@@ -50,6 +50,8 @@ class Run:
         env = dict(os.environ, OC_WATCH_DIR=self.state, OC_WATCH_BEAT="1", OC_WATCH_RETRY_WAIT="0",
                    OC_WATCH_LIMIT_SECONDS="3", OC_WATCH_SIMULATE=sim, OC_MANAGE_STATUS=st)
         env.pop("OC_CLAUDE", None)
+        for k in ("OC_SLOT", "OC_MACHINE"):     # the cases are the first slot's: a check run from slot 2's session inherits OC_SLOT=2
+            env.pop(k, None)
         if claude:
             env["OC_CLAUDE"] = claude
         try:
@@ -68,6 +70,28 @@ class Run:
         else:
             print("CHECK FAIL %s: missing %s unwanted %s\n%s" % (name, miss, extra, out))
             self.bad.append(name)
+
+
+def window_case(r):
+    """--window (NOW.md item 29): open the game in a small window, as a builder's check does, and want a beat sent
+    while it is open to say so ("[windows: 1 another slot's test]": this check is not the stand-in session), then
+    close it by its own process id. Started only when no copy of the game has a window (walaby may be playing)."""
+    gr = [sys.executable, os.path.join(ROOT, "tools", "godot_running.py"), "beat"]
+    seen = subprocess.run(gr, capture_output=True, text=True, timeout=90).stdout.strip()
+    if seen != "[windows: none]":
+        print("CHECK window: skipped (%s: a window is open already, so nothing is started)" % seen)
+        return
+    godot = os.environ.get("OC_GODOT") or r"G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe"
+    g = subprocess.Popen([godot, "--path", ROOT, "--resolution", "320x240", "--quit-after", "3600", "--", "--port=24611"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        beat = r"DRY: heartbeat: PC heartbeat \d{4}-\d\d-\d\d \d\d:\d\d: "
+        r.fresh()
+        r.case("a beat while a test window is open says so", "", ITEM, "timeout",
+               [beat + r"running Bea .*\[windows: 1 another slot's test\]"], [r"walaby's\]"])
+    finally:
+        g.kill()                         # ours, by its own process id: never by the program's name
+        g.wait(timeout=30)
 
 
 def main():
@@ -101,6 +125,8 @@ def main():
     r.case("no claude program: STOP, said", "", ITEM, "",
            [r"WATCH: STOP: no claude program found", POST + r"STOP: .*no claude program"],
            claude=os.path.join(r.tmp, "no_such_claude.cmd"))
+    if "--window" in sys.argv:
+        window_case(r)
     shutil.rmtree(r.tmp, ignore_errors=True)
     if not r.bad:
         print("WATCHBEAT: PASS (%d cases)" % r.n)

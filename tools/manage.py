@@ -458,6 +458,19 @@ def watch_logs(day_ago):
     return failed, stops, stalled
 
 
+def _pid_alive_nt(pid):
+    """Is a process with this id running? Windows only, read-only (it opens the process to read, never to end it)."""
+    import ctypes
+    k = ctypes.windll.kernel32
+    h = k.OpenProcess(0x1000, False, pid)        # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return k.GetLastError() == 5             # access denied: it is there
+    code = ctypes.c_ulong()
+    ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+    k.CloseHandle(h)
+    return bool(ok) and code.value == 259        # STILL_ACTIVE
+
+
 def watchers():
     """[(name, state)] from .test/watch_*.lock: running (pid alive) or dead (a lock left by a pid that is gone)."""
     out = []
@@ -469,6 +482,9 @@ def watchers():
             pid = int(open(os.path.join(TEST, name, "pid")).read().strip())
         except (OSError, ValueError):
             out.append((m.group(1), "a lock with no pid"))
+            continue
+        if os.name == "nt":                     # os.kill(pid, 0) on Windows ends a live process: only ask whether it is there
+            out.append((m.group(1), ("running (pid %d)" % pid) if _pid_alive_nt(pid) else "DEAD (its lock is left, pid %d is gone)" % pid))
             continue
         try:
             os.kill(pid, 0)
@@ -792,7 +808,23 @@ def plain(s, n=100):
 
 
 def parse_beat(what):
-    """A heartbeat's words: {state: running|idle|mail|?, name, item, text, since}."""
+    """A heartbeat's words: {state: running|idle|mail|?, name, item, text, since, windows}. windows: what the PC
+    watcher's beat ends with (item 29, "[windows: 1 this slot's test, 1 walaby's]"), as {mine, test, walaby},
+    or None when the beat says nothing of windows or could not look ("[windows: ?]")."""
+    b = _parse_beat(what)
+    b["windows"] = None
+    w = re.search(r"\s*\[windows: ([^\]]*)\]\s*$", what)
+    if w:
+        if w.group(1).strip() != "?":
+            n = {"mine": 0, "test": 0, "walaby": 0}
+            for num, k in re.findall(r"(\d+) (this slot's test|another slot's test|walaby's)", w.group(1)):
+                n[{"this slot's test": "mine", "another slot's test": "test", "walaby's": "walaby"}[k]] += int(num)
+            b["windows"] = n
+    return b
+
+
+def _parse_beat(what):
+    what = re.sub(r"\s*\[windows: [^\]]*\]\s*$", "", what)
     m = re.match(r"running (\w+) \(\w+: [^)]*\) on item (\d+) \((.*)\) since (\d\d:\d\d)", what)
     if m:
         return {"state": "running", "name": m.group(1), "item": m.group(2), "text": m.group(3), "since": m.group(4)}
@@ -826,13 +858,30 @@ def pc_state(now_text, now, beats):
 def can_play(now_text, now, beats):
     """(answer, why, since): can walaby play on the PC now? "No" while a PC slot runs something in a window
     (its item says "in a window") or Vera runs the game there; "Yes" otherwise; "Can't tell" with no
-    heartbeat from the PC for BEAT_FRESH minutes."""
+    heartbeat from the PC for BEAT_FRESH minutes.
+    A beat that says what windows are open (item 29: walaby, 2026-12-06 14:30, "the tracker said yes but I
+    watched a debug window open") settles it from what is on the screen: "You are playing" when a window is his,
+    "No" while a test's window is open, and for that slot the guess from its item's words gives way to it."""
     busy, fresh = [], []
-    for who, b, age, job in pc_state(now_text, now, beats):
+    states = pc_state(now_text, now, beats)
+    seen = [(who, b) for who, b, age, job in states if b is not None and age is not None and age <= BEAT_FRESH and b.get("windows") is not None]
+    if seen and on("play"):
+        his = max(b["windows"]["walaby"] for w, b in seen)
+        tests = max(b["windows"]["mine"] + b["windows"]["test"] for w, b in seen)
+        owners = ["%s's %s on item %s" % (w, b["name"] or "session", b["item"] or "?") for w, b in seen if b["windows"]["mine"]]
+        whose_ = (" (%s)" % ", ".join(owners)) if owners else ""
+        if his:
+            return ("You are playing", "%d game window%s on the PC %s yours" % (his, "" if his == 1 else "s", "is" if his == 1 else "are") +
+                    ("; a test's window is open too%s: it closes itself" % whose_ if tests else "") +
+                    " (no session starts the game while yours is open)", "")
+        if tests:
+            return ("No", "a test's game window is open on the PC%s: it closes itself when that check ends" % whose_,
+                    min((b["since"] for w, b in seen if b["windows"]["mine"] and b["since"]), default=""))
+    for who, b, age, job in states:
         live = b is not None and age is not None and age <= BEAT_FRESH
         if live:
             fresh.append((who, b))
-        if live and b["state"] == "running" and on("play"):
+        if live and b["state"] == "running" and on("play") and b.get("windows") is None:
             if b["name"] == "Vera" or WINDOW.search(b["text"] + " " + job):
                 what = plain(job) if job and re.search(r"\bitem %s\b" % b["item"], job) else plain(b["text"])
                 busy.append(("%s is running %s on item %s, %s%s" % (who, b["name"], b["item"] or "?", what,
@@ -997,8 +1046,8 @@ def html_page(md, written):
             if not in_list:
                 out.append("<ul>")
                 in_list = True
-            m = re.match(r"- \*\*(Yes|No|Maybe|Can't tell)\*\*", line)
-            cls = (' class="%s"' % m.group(1).replace("Can't tell", "Cant").replace("Maybe", "Cant")) if m else ""
+            m = re.match(r"- \*\*(Yes|No|Maybe|Can't tell|You are playing)\*\*", line)
+            cls = (' class="%s"' % m.group(1).replace("Can't tell", "Cant").replace("Maybe", "Cant").replace("You are playing", "Yes")) if m else ""
             out.append("<li%s>%s</li>" % (cls, _inline(line[2:])))
         elif line.strip():
             out.append('<p%s>%s</p>' % (' class="top"' if line.startswith("Written ") else "", _inline(line)))
@@ -1270,6 +1319,26 @@ def selftest():
     check("the PC free: idle and Ada, who never starts the game, say Yes, since the idle time", cy[0] == "Yes" and cy[2] == "11:28")
     check("no fresh heartbeat says Can't tell", can_play("", pn, [("PC", b(idle_, 60)), ("PC 2", None)])[0] == "Can't tell")
     check("a stale heartbeat with a claim 'in a window' still says No", can_play(nt, pn, [("PC", b(idle_, 60)), ("PC 2", None)])[0] == "No")
+    # item 29: the beat says what windows are open, and whose
+    W = lambda w, s: w + " [windows: %s]" % s
+    pw = parse_beat(W(head_ + ", 3 of 90 min", "1 this slot's test, 2 walaby's"))
+    check("a beat's windows are read, and its words are the same without them",
+          pw["windows"] == {"mine": 1, "test": 0, "walaby": 2} and pw["item"] == "21" and "[windows" not in pw["text"]
+          and parse_beat(W(idle_, "none"))["windows"] == {"mine": 0, "test": 0, "walaby": 0} and parse_beat(W(idle_, "?"))["windows"] is None
+          and parse_beat(idle_)["windows"] is None and parse_beat(W(idle_, "none"))["since"] == "11:28")
+    cw = can_play("", pn, [("PC", b(W(idle_, "1 another slot's test"))), ("PC 2", b(W(head_, "1 this slot's test")))])
+    check("a test's window open says No, and whose", cw[0] == "No" and "PC 2's Bea on item 21" in cw[1] and cw[2] == "13:19")
+    check("no window and nobody mid-session says Yes", can_play("", pn, [("PC", b(W(idle_, "none"))), ("PC 2", b(W(idle_, "none")))])[0] == "Yes")
+    check("no window but a builder mid-session says Maybe", can_play("", pn, [("PC", b(W(idle_, "none"))), ("PC 2", b(W(head_, "none")))])[0] == "Maybe")
+    check("Vera between her runs, with no window, says Maybe, not No", can_play("", pn, [("PC", b(W(idle_, "none"))), ("PC 2", b(W(vera_, "none")))])[0] == "Maybe")
+    check("an item 'in a window' with no window open yet says Maybe", can_play(nt, pn, [("PC", b(W(win, "none")))])[0] == "Maybe")
+    check("a beat that could not look keeps the old guess (Vera: No)", can_play("", pn, [("PC 2", b(W(vera_, "?")))])[0] == "No")
+    yp = can_play("", pn, [("PC", b(W(idle_, "1 walaby's"))), ("PC 2", b(W(head_, "none, 1 walaby's")))])
+    check("his window says You are playing", yp[0] == "You are playing" and "test" not in yp[1])
+    yt = can_play("", pn, [("PC", b(W(idle_, "1 another slot's test, 1 walaby's"))), ("PC 2", b(W(head_, "1 this slot's test, 1 walaby's")))])
+    check("his window and a test's: You are playing, the test named", yt[0] == "You are playing" and "PC 2's Bea on item 21" in yt[1])
+    check("a stale beat's window is not believed", can_play("", pn, [("PC", b(W(idle_, "1 walaby's"), 60))])[0] == "Can't tell")
+    check("the page colours You are playing", '<li class="Yes">' in html_page("## For you\n\n- **You are playing**: x\n", "x"))
     # item 37: the "For you" part and the page
     tl = ("## For walaby to try\n\nKept by Claudia.\n\n- Iteration 161: a direct blast breaks the torso.\n- Iteration 145: the handbrake.\n\n"
           "## In hand\n\n- Mac 2 · item 26: blood on the ground · `core/` · since 2026-12-06 13:20\n\n## Back to Claudia\n\n- a note from /Users/zz/x and Zebedee\n")

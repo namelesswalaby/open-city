@@ -21467,6 +21467,83 @@ code is taken out.
 **Backlog**: item 46 done. Item 47 (the kept city, step 2) is next for slot 4. For the PC: the ring's
 and the east-west motorway's cuts can now be written with `"cut"` (Part 9, step 5).
 
+## Windows 64 (2026-12-06 15:40): the heartbeat says which game windows are open, and whose; "Can you play?" reads it
+
+*Written by Claude, on the PC.*
+
+The PC's queue, item 29 (walaby, 2026-12-06 14:30: "the tracker said yes but I watched a debug
+window open"). Iteration 174's stopgap made the tracker say Maybe whenever a builder was working.
+Now it reads what is actually on the screen.
+
+**What changed**
+
+- `tools/godot_running.py beat [PID]` prints one line for a heartbeat: `[windows: none]`,
+  `[windows: 1 this slot's test]`, `[windows: 1 another slot's test]`, `[windows: 1 walaby's]` (or
+  several of these), and `[windows: ?]` when it cannot look. It counts only copies of the game with a
+  window. The editor and headless copies are not counted. Whose a window is comes from who started
+  it, walking up from its parent: under the watcher's own session (PID) it is this slot's test; under
+  a Claude session, a watcher or one of our checks (`tools/check_*`, `tools/sweep*`) it is another
+  slot's test; anything else is walaby's (the editor's Run button, `OpenCity.exe`, a launcher). A
+  parent that started after its child has a reused process number, so the walk stops there. Still
+  read-only: its own check confirms it can stop nothing.
+- `tools/watch.ps1`: every heartbeat ends with that line. While a session runs, the watcher looks
+  every minute and sends a beat at once when what it sees changes. So the beat is never more than a
+  minute behind a window opening or closing, and the branch is not pushed every minute.
+- `tools/manage.py` (the Mac's file; a small edit, as the item allows): `parse_beat` reads the
+  windows. In `can_play`, when a fresh beat says what is open: **You are playing** when a window is
+  walaby's (a test window open too is named, and closes itself); **No** while a test window is open,
+  naming whose session opened it; otherwise the old rules, so **Yes** with no builder mid-session,
+  **Maybe** with one. That slot's guess from its item's words ("in a window", Vera) gives way to what
+  the beat saw. A beat that could not look, or a watcher from before this change, keeps the old
+  guess. The page colours "You are playing" like Yes.
+- `tools/manage.py`, a second small edit I found on the way: `watchers()` called `os.kill(pid, 0)` to
+  see whether a watcher's lock was live. On Windows that call does not test the process, it **ends**
+  it (and raises a different error for a dead process, which is why `manage.py selftest` failed on
+  the PC: "a watcher whose pid is gone is dead"). On Windows it now opens the process read-only and
+  asks whether it is still running. The Mac's path is unchanged.
+- `tools/check_watch_beat.py`: its cases no longer inherit `OC_SLOT`/`OC_MACHINE` from the session
+  that runs them. Run from slot 2, all 10 failed, because every beat said "PC 2". A new `--window`
+  case opens the game in a small window (320x240, `--port=24611`, no hosting) while a stand-in
+  session runs, wants a beat that says `[windows: 1 another slot's test]` and not walaby's, then
+  closes the window by its own process id. It starts nothing if any game window is already open.
+
+**What was verified**
+
+- `python tools/godot_running.py selftest`: GODOTRUNNING: PASS, with made process tables: the
+  editor's Run button is walaby's, his build is his, a window under this slot's session is "this
+  slot's", one under another session or one of our checks is "another slot's", a reused parent
+  number is not believed, and the editor and headless copies are not counted. Shown to fail:
+  with the Claude and `check_` markers broken, 4 of its checks failed.
+- `python tools/check_watch_beat.py --window`: WATCHBEAT: PASS (11 cases). The real window gave
+  `... running Bea (builder: opus, medium) on item 8 ... [windows: 1 another slot's test]`, and
+  every other case's beat ended `[windows: none]`. Shown to fail: with the markers broken, the
+  same window was beaten as `[windows: 1 walaby's]` and the case failed. `godot_running.py`
+  showed no window left open afterwards.
+- `python tools/manage.py selftest`: MANAGE: PASS, with 11 new checks on made heartbeats: a test
+  window says No and whose (PC 2's Bea on item 21, since 13:19); no window and nobody mid-session
+  says Yes; a builder mid-session with no window, Vera between her runs, and an item "in a window"
+  with no window yet each say Maybe; a beat that could not look keeps the old guess; his window
+  says You are playing, with any test window named; a stale beat is not believed; the page
+  colours it. Shown to fail: with the No rule switched off, "a test's window open says No, and
+  whose" failed.
+- The Windows process check: a live process reads as running and is still running after the
+  look; after it is killed it reads as gone.
+
+**What was not verified**
+
+- A real watcher's beat on `heartbeat/pc` or `heartbeat/pc2`: both watchers run the old
+  `watch.ps1` until they restart on this one, and the Mac's `STATUS.md` reads the new words only
+  after that. The dry run shows the words; the push is the same `Push-Beat` as before.
+- A beat while walaby's own window is open was only checked on made tables, not with the editor's
+  Run button: no game of his was open, and opening one for him is not this session's to do.
+- On the Mac, `godot_running.py beat` uses `ps` and has no start times, so a reused parent number
+  is not caught there. The Mac's watcher (`watch.sh`) does not beat windows: nobody plays on the Mac.
+- A window opened by something with no Claude, watcher or `tools/check_*` above it (for example a
+  test started by hand from a terminal) is counted as walaby's. That is the safe side: it says
+  "You are playing", never Yes.
+
+**Backlog**: item 29 done. The PC's queue goes on with item 32 (the city's story, step 1).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
