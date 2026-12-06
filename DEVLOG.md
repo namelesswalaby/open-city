@@ -8752,6 +8752,28 @@ lane, each was asked separately, and neither could see the other had begun.
   claims file and a rule for jobs in the other lane: "yes do the claims file, and tell me
   and wait". (**`NOW.md`, and `CLAUDE.md`, "Claims".** The Mac's NPC overhaul is the
   first job to be claimed under it.)
+- 2026-12-05, evening, **a pause, and people who are somebody**. "Just pause development
+  until further notice"; then, talking it through while paused: "I wonder if there is a
+  way to achieve that feeling of rimworld style NPCs in our toy box as it's supposed to
+  feel like a larger population". (The feeling, not that game: nothing of it is used.)
+  What he settled, in his words:
+  - saving: "we are not yet saving but we will soon";
+  - a block that has been emptied: "Blocks should refil once heat dies down" (taken as:
+    the dead stay dead, and strangers move into their places once nobody is wanted there);
+  - how a person's card is shown: "On a button";
+  - what the card says of their character: "Only what you have seen that person do."
+  - and of what comes after: "I'm wondering if it doesn't make sense to do activities at
+    the same time, then people have places to go and aren't just aimlessly wandering".
+  Then, once the PC had pushed: "Ok pull and get started".
+  (**The plan, in three stages.** One: each person is worked out from a number (name,
+  job, home block, character, looks), blocks have residents, the host remembers the ones
+  something happened to (built so that it can be saved later), they come back to their
+  streets with what was done to them, and a button shows who somebody is and what you
+  have seen them do. Two: people walk from one block to another for a reason the clock
+  gives them, which needs them to cross roads. Three: places to be in a block (a bench,
+  a counter, a door), marked in the block's scene. Nobody is worked out while no player
+  is near: where a person is comes from their number and the clock. **The first stage is
+  the Mac's job now**, claimed in `NOW.md`.)
 
 ## Questions for walaby
 - **The hosts' voices** (2026-12-05, iteration 108). Claudia's is settled: Piper's
