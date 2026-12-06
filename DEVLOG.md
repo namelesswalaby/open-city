@@ -8313,11 +8313,13 @@ Windows 4 owed a real update. The first try found what a stand-in could not.
 - `tools/pack.ps1 -Zip`: 1224 files, 341 MB, zip 241 MB; `OpenCity.exe`'s signature
   `Valid`; started in its own folder with no path given it loaded 352 objects, 0 errors.
 
+- **After the push (19:28), the full round against GitHub**: a copy of f1a13da told it
+  is e7cee4d fetched 2 files through curl in 1 s, was prepared in 4.3 s, started again,
+  asked again and found itself the newest: 14 s from the double-click to "newest".
+  `.test/pack/OpenCity-windows.zip` (241 MB) is made from f1a13da: that is the one to send.
+
 **Not verified**
 
-- The copy that restarted had the updater as GitHub then had it (without this fallback),
-  so its own second look failed as before. A full round with this commit on GitHub
-  follows the push.
 - Why mbedTLS refuses AVG's certificate when OpenSSL takes it. Not pursued.
 - A friend's PC and its antivirus: whether a game that starts `curl.exe` troubles one.
   It starts it only where Godot's own connection has already failed.
