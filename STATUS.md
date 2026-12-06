@@ -1,4 +1,4 @@
-Written 2026-12-06 06:35 by `tools/manage.py` from `origin/main` (f361012), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 06:36 by `tools/manage.py` from `origin/main` (eac7e3d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -85,18 +85,18 @@ Written 2026-12-06 06:35 by `tools/manage.py` from `origin/main` (f361012), the 
 - Ada (fable, pc): $14.19
 - Bea (opus, mac): $42.73
 - Bea (opus, pc): $24.60
-- Dot (sonnet, mac): $0.80
+- Dot (sonnet, mac): $0.93
 - Sam (haiku, pc): $0.12
 - Vera (opus, mac): $10.12
-- In all: $92.55, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $92.68, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 10.0% used (last reading 2026-12-06 06:35); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 5.1% ($92.55); rate 0.053% a dollar, measured from 22 readings.
+- Weekly, all models: about 11.0% used (last reading 2026-12-06 06:36); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 6.1% ($92.68); rate 0.056% a dollar, measured from 23 readings.
 - Weekly, Fable: about 8.2% used (last reading 2026-12-06 06:00); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.2% ($14.19); rate 0.190% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:35", "rate": 0.0529, "share": 12.23, "source": "measured from 22 readings", "spent": 5.07, "usd_today": 92.55, "week": 10.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 3.19, "usd_today": 14.19, "week": 8.19}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:36", "rate": 0.0555, "share": 12.23, "source": "measured from 23 readings", "spent": 6.07, "usd_today": 92.68, "week": 11.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 3.19, "usd_today": 14.19, "week": 8.19}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
