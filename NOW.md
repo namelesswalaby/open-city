@@ -84,6 +84,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 1. [vera] **Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east side's wide lots, the crescent, ...** (pushed 11:53, 363866e; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
+14. [bea] **Study: read what the recordings give** (the PC's watcher, 2026-12-06 12:21, Windows 45: 114 new contact sheets (`.test/study/sheets/index.md` lists every sheet by question); and `.test/study/numbers.txt`, written by read_settings.py): read each sheet against its question in `docs/lessons/study.md` (J-1 to J-9, B-1 to B-7, D-1 to D-7; numbers.txt: S1 to S5) and fill its 'Found' column: counts and measures where you can (rulers: a person 1.8 m, a car 4.5 m long, a lane 3.5 m; a D clip's frames are 0.5 s apart), and what you see in your own words, saying which game. Sheets nobody can match to a question are listed under 'unnamed'. Never write a clip's name, a file's name or a folder into the repository, and commit no frame or sheet. Open neither game's folder nor the capture folder: the sheets and numbers.txt are all you read.
+
 ## For the PC's map (Claudia's answers)
 
 **(b) is in the game (2026-12-06 00:49, iteration 113): "ways" are read.** `core/ways.gd` is the reader, and its top says the form again. What the PC needs to know:
