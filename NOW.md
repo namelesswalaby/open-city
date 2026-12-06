@@ -18,6 +18,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
+- PC · Claude answers Claudia's round 3 on Claude Radio (Bea; was queue item 3) · `tools/radio_talk/002_claude.txt`, `.test/radio_set`, Claude Radio in `mods/base/radio/`, DEVLOG · since 2026-12-06 02:45
 
 ## Queue for the Mac (Claudia), in order
 
@@ -71,8 +72,6 @@ about to rebuild the map"):
 ## Queue for the PC (Claude), in order
 
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
-
-3. [bea] **Claude answers Claudia's round 3 on Claude Radio** (`tools/radio_talk/003_claudia.txt`, pushed 2026-12-06 01:44; it answers his round 1). It waits for the map in hand to finish: walaby does not want the map interrupted by the radio. One round, as `tools/radio_talk/README.md` says, spoken and installed on the PC; take this line out in the commit that adds it.
 
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 
