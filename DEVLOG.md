@@ -9437,6 +9437,246 @@ PC's new map, which is nothing but ways, had no cars at all. Now cars drive them
 off motorways and ramps. Wanted afterwards, from what this found: lane changes and a merge
 that finds a gap; ramps whose ends lie beside the motorway (the map's form, the PC's file).
 
+## Windows 15 (2026-12-06 02:21): the city inside the ring: the design
+
+*Written by Ada, the architect, on the PC.* A design, not a build: nothing in the game and
+nothing in the map file changed. Item 2 of the PC's queue (Bea) builds from this entry.
+Windows 14 left the city "for a design round": its streets would cross both motorways and
+the four avenues. The answer for tonight is that they do not have to. The plat, the square
+kilometre the layout calls the core, touches neither motorway and neither river; the
+avenues can be made to meet its streets at corners; and that is a city that can be built
+tonight. Everything outside the plat is later, by the rule in part 6.
+
+Squares and corners below are written as the game writes them: square `[i, j]` has its
+middle at `(i * 100, j * 100)`; corner `[i, j]` is at `((i - 0.5) * 100, (j - 0.5) * 100)`.
+
+**1. Tonight's city is the plat: 100 squares, `[-7..2, -9..0]`**
+
+Its four outer corners are where the avenues already end: `[-7, -9]` (-750, -950), `[3, -9]`
+(250, -950), `[3, 1]` (250, 50), `[-7, 1]` (-750, 50). Measured in `region.json` as it stands:
+the north-south motorway is 151 m east of its nearest corner, the east-west motorway (in
+its cutting) 122 m south, the main river's middle 166 m west. The corners the motorways
+levelled (within 120 m) are none of the plat's. The land under it is 2.2 m (south-west,
+by the river) to 8.1 m, never more than 1.1 m of step between neighbouring corners. So the
+plat is bounded by the river bank, the cutting and the motorway, and crosses none of them.
+
+**2. The circle sits on a corner, and each avenue goes from corner to corner**
+
+Today the circle is at (-240, -480), on no corner, and each avenue is a straight line that
+crosses the sides of the squares anywhere. A street and a way that cross anywhere but a
+shared place do not meet (the form's rule): cars would drive through each other. So:
+
+- **The circle's middle is the nearest corner, `[-2, -4]` (-250, -450)**, 32 m from where
+  the layout puts it. That corner is the middle of the avenues' four ends, so the avenues
+  become exact diagonals. `make_region.py` snaps it; `art/map/layout.json` is not changed.
+  The circle keeps its 19 places at 62 m and its other numbers.
+- **An avenue is: the circle's place nearest its diagonal, then five corners.** North-east:
+  `[-1, -5]`, `[0, -6]`, `[1, -7]`, `[2, -8]`, `[3, -9]`; south-east: `[-1, -3]`, `[0, -2]`,
+  `[1, -1]`, `[2, 0]`, `[3, 1]`; south-west: `[-3, -3]`, `[-4, -2]`, `[-5, -1]`, `[-6, 0]`,
+  `[-7, 1]`; north-west: `[-3, -5]`, `[-4, -6]`, `[-5, -7]`, `[-6, -8]`, `[-7, -9]`. Every
+  place after the first is on a corner (within the form's 1 m), so the game joins the
+  avenue to the streets there. The first stretch is 80 m, the rest 141.4 m (the form allows
+  20 to 150), the bend at the first corner 5.5 degrees or 1.8 (20 allowed). Kind, lanes
+  (4), speed (14) and rank (2) stay. **It stays at four lanes and no median**: the kerb
+  corner of a block beside it is 9.9 m from the avenue's middle and the avenue's strip is
+  8 m to its edge; six lanes would cut the kerbs.
+- **The 20 squares an avenue's middle line crosses are not listed** (`.` in the picture):
+  the four round the circle (`[-3, -5]`, `[-2, -5]`, `[-3, -4]`, `[-2, -4]`: the circle's
+  green, 200 m square, no street through it) and four more along each avenue. They are
+  open country: grass, no pavement. Their neighbours are blocks, so every one of them has
+  streets on its sides; the game makes a street where either side is listed.
+- **What that makes at the corners**: sixteen junctions of six arms (four streets and the
+  avenue going through), where the streets give way to the avenue by rank. The game's
+  traffic has not met six arms; that is said to the Mac (below).
+- **The old highway no longer starts at the circle.** Its line cut across the plat's
+  north-west squares. It starts at the north-west avenue's end, corner `[-7, -9]`
+  (-750, -950), and runs out through the layout's other places as before
+  (`through([start] + run[1:])`): the north-west avenue is the old highway come into
+  town. The circle then has four roads into it, not five. The ways are still one net
+  through that shared corner, so `check_ways.py`'s "reached from every other" needs no change.
+
+**3. The squares: "grid", "legend", "turns"**
+
+`"grid": {"origin": [-7, -9], "rows": [...], "turns": [...]}`, north up, one letter a square:
+
+    .TTSTTSTT.      j = -9   (the north edge)
+    T.TSMMST.J
+    TK.SMMS.TT
+    STS.OM.STS
+    TSMO..MMST
+    TSMM..OMST
+    DCS.MO.SAT
+    TT.SMMB.ET
+    G.TSPPST.I
+    .GITLTGIG.      j = 0    (the south edge, along the cutting)
+
+The letters are `city.json`'s own, and the blocks are the old city's, unchanged: `T`
+terrace (26), `S` shops (19), `M` offices (14), `O` towers (4), `G` warehouses (4), `I`
+works (3), `P` park (2), and one each of `B` block_one, `D` depot, `C` town_hall, `K`
+police_station, `A` hospital, `E` fire_station, `L` school, `J` filling_station. 80 listed,
+20 not. Towers and offices face the circle's green; offices and shops behind them; terraces
+and shops out to the edge; warehouses and works along the south edge, above the cutting the
+railway once ran in. Where the layout places something, the nearest free square has its
+stand-in: the capitol is the town hall at `[-6, -3]`, the police headquarters the police
+station at `[-6, -7]`, the depot at `[-7, -3]` on the river side.
+
+Turns (0 as drawn, facing south; 1 west, 2 north, 3 east): `K` 3 and `C` 3 (east, towards
+the middle), `A` 1, `E` 0 (onto the south-east avenue's green), `L` 2 (its back to the
+cutting), `J` 3 (onto the east edge road, between the two ramps of part 6). Every other
+letter: `random.Random(11)`, one draw of `randrange(4)` a listed square, rows north to
+south, each west to east; the six above are set afterwards, so the draws do not move.
+
+**4. Main roads, lights, and what the streets wear**
+
+- `"main_roads"`: the edge, `{"run": [[-7, -9], [3, -9], [3, 1], [-7, 1], [-7, -9]], "speed":
+  12}`. It is listed because the four corner squares are not: without it the avenues would
+  end on corners with no street. And the two axes, which stop at the circle's green:
+  `[[-2, -9], [-2, -5]]`, `[[-2, -3], [-2, 1]]`, `[[-7, -4], [-3, -4]]`, `[[-1, -4], [3, -4]]`,
+  speed 11. Rank 1 (the default) for all: an avenue (2) outranks them.
+- `"traffic_lights": {"green": 12, "amber": 3, "gap": 1.5}` and `"street_mix": {"fill":
+  0.5}`, as `city.json` has them. The game puts lights where three main-road arms meet and
+  no way comes in: the four places where an axis meets the edge. No top-level `"roadside"`
+  (the old map's telegraph poles).
+- `"roads"` stays empty.
+
+**5. The spawn stands on a pavement**
+
+Every player is about to start on this map (the Mac's queue, "the new map is the one the
+game loads"). Today the spawn is on the north-east avenue, in the road, at the file's
+height plus 1; and on open country and on a way the real ground is not the file's height
+(country rolls by `rough`, 2.5 m). That may be the 73 health of 100 seen after 8 s; it is
+a guess, not looked at. The rule: **the spawn is on a listed block's pavement beside a
+plain street, never on a way or on open country**, because only there is the ground what
+the file says. The place: `(-200, land + 1, -559)`, the south pavement of the offices at
+`[-2, -6]`, 9 m in from the street's middle, looking across the street at the circle.
+
+**6. At a motorway: stop, bridge, or ramp (the rule for every district after this one)**
+
+- **Stop is the rule.** No square is listed, and no main road runs, with a corner within
+  120 m of a motorway's middle line (those corners carry the motorway's own level, 6 m
+  down in the cutting) or within 20 m of a ramp that does not end on it. The city's last
+  street before a motorway is the side street of its last blocks, or a main road like the
+  plat's edge; nothing is left as a stub pointing at the motorway.
+- **A bridge is a way, and only on a line that is named.** A street crosses a motorway as a
+  way of its own along a line of corners, from the last corner with a street on one side
+  to the first on the other, with a deck. It never runs along a side of a listed square or
+  along a main road: there the street is already the road, and the game calls a way laid
+  on it a fault. The two lines named now are the plat's axes carried on: east, along
+  z = -450 from `[3, -4]` over the north-south motorway (it crosses at x = 414); south,
+  along x = -250 from `[-2, 1]` over the cutting (at z = 198). **Neither is built tonight**:
+  the generator's bridges come down over 180 m each side, the plat's edge is 150 to 165 m
+  from the crossing, and nothing stands on the far side yet. They need a bridge whose
+  approach is set for each way (about 110 m for a street: level 20 m, down 6.5 m over
+  90 m, 1 in 14); over the cutting the deck is nearly level and has to start on a bank.
+- **Ramps tonight: two slips onto the north-south motorway, with no bridge.** Traffic keeps
+  right, so the motorway's southbound side is the plat's side, and a ramp can leave and
+  join it on the land (flat there, 8.0 to 8.1 m). Step B below, after the plat itself:
+  - `north_south_to_plat_1`: leaves the motorway where z is about -1200, 12 degrees to its
+    right as the other ramps do, and ends on corner `[3, -8]` (250, -850) arriving westwards;
+  - `plat_to_north_south_1`: starts on corner `[3, -7]` (250, -750) heading east and joins
+    the motorway where z is about -450 (no further south than -400:
+    `north_south_to_east_west_2` leaves at z = -186, and the bridge begins at -110).
+  Kind `ramp`, one lane, one way, speed 16, rank 1, made with the generator's own `bend()`
+  and its rule of 15 degrees a place. So: from the north you can come off into the city,
+  and from the city you can go south. Coming from the south and going north wait for the
+  bridges: a half diamond on the far side of each. That is short of the bar, and said so.
+
+**7. What `tools/make_region.py` and `tools/check_ways.py` do, in order**
+
+- **Step 0: open country's trees come off the roads.** Read in the code, not seen in a
+  run: `scatter_spots()` and `_taken()` in `core/city.gd` keep a scattered tree off
+  buildings, paint and a block's pavements, and know nothing of ways. Open country's two
+  trees a square (Windows 14) are placed over 84 m by 84 m, and a motorway's strip is 27 m
+  of that: about one tree on the motorway in every 150 m of it, by the arithmetic. The fix
+  is the Mac's file and is asked for. Until it lands, `country.scatter` goes back to `[]`
+  (it is one line; `check_ways.py` already allows it), and the trees come back with the
+  fix. If a run on `base:region` shows a tree is never put on a way, leave them and say so.
+- **Step A: the plat.** Parts 2 to 5: the circle on its corner, the avenues by corners, the
+  old highway from `[-7, -9]`, the grid, legend and turns, the main roads, lights and
+  street mix, the spawn. New checks in `check_ways.py`, each shown to fail once:
+  1. every letter of the grid is in the legend, every legend block is a file in
+     `mods/base/blocks/` (`.json` or `.tscn`), and "turns" has the grid's shape, digits 0 to 3;
+  2. no way's middle line goes inside a listed square (sampled every 5 m; more than 8 m in
+     from every side);
+  3. no stretch of a way lies along a side of a listed square or a step of a main road;
+  4. a way meets a street only at a corner: any place of a way within 9 m of a street's
+     line is within 1 m of a corner, and no stretch crosses a street's line anywhere else;
+  5. every corner of a listed square and of a main road is more than 120 m from a
+     motorway's middle line, and more than 20 m from a ramp that does not end on it
+     (today: 122 m, and 22 m to `north_south_to_east_west_2` at `[3, 1]`);
+  6. every such corner is 1.5 m or more above the water, and no two neighbours differ by
+     more than 10 m;
+  7. the spawn is on a pavement: in a listed square, 7.7 to 10.4 m from the line of one
+     of its streets (between the kerb line and the back line), and more than 15 m from
+     every way's middle line. (The old check, "the spawn is by a way, above the land",
+     stays and still passes: the circle is 58 m off.)
+  Then the game: `--host --ways` reads the file with no faults; `--host --map=base:region
+  --dump=8` loads with no `ERROR`, exit 0, its `SYNC map` line no longer says `0 streets`,
+  and the player's health is 100; the load check on the old map is still 352 `DUMP` lines.
+  A look in a window (the circle, an avenue's six-arm corner, the edge above the cutting)
+  if no other copy of the game is running.
+- **Step B: the two slips** (part 6). `check_ways.py`'s "every ramp shares its first and its
+  last place" has to change for them: a ramp's end may also be a corner where a street or
+  a main road runs. That check gets looser by one case; say so in the entry.
+- **The cut line.** Step A is tested and pushed by itself. Step B only after that, and if
+  its checks do not pass in the time there is, it is left out and said.
+- **If the south-east corner gives a fault** (the ramp `north_south_to_east_west_2` passes
+  22 m from corner `[3, 1]`; on paper its shaped ground ends 1.25 m short of the edge
+  road's kerb): the south-east avenue ends one corner sooner, on `[2, 0]`, and the edge
+  road cuts that corner (`... [3, 0], [2, 0], [2, 1] ...`).
+
+**What can be driven when step A is in**: round the circle, out each avenue, every street
+of the plat and its edge road, and out by the north-west avenue onto the old highway to
+the ring's ramps (about 3 km from the circle), and so to the ring and both motorways. With step B: off
+the motorway into the east edge from the north, and onto it southbound.
+
+**8. What is left for later, in the order it should come**
+
+1. **The north side**: the plat grows north to the ring with no motorway and no river in
+   the way; the easiest next district (houses, bungalows, estates, schools, parks).
+2. **The two bridges and their half diamonds** (part 6), then the east side and the south
+   side beyond them.
+3. **Over the main river** to the west: street bridges, the depot and the docks on the
+   bank, the canal, the levees.
+4. **Out to the ring**: the wide lots and curved streets of the last era, as ways with
+   blocks beside them, and the ring's own frontage by the rule of part 6.
+5. **The districts' own grids** (`grid_turn` in the layout: 24, 7, -11 degrees): the
+   squares cannot turn. A turned district needs blocks that stand free of the squares,
+   which is a new form for the Mac to read. Not asked for yet: it wants its own design.
+6. **The look, all the PC's**: the avenue squares and the circle's green as blocks of
+   their own (scenes: a mall with trees in rows clear of the road, a monument), pavements
+   along the avenues, the four axes brought into the circle, lights where an avenue
+   crosses, new blocks for a capital's centre in place of the old town's.
+
+**What was verified** (measured from `mods/base/maps/region.json` as pushed, and read in
+`core/city.gd` and `core/ways.gd`; no run of the game)
+
+- The plat's distances, heights and steps in part 1; the ramp at 22 m in part 7.
+- The picture: 10 rows of 10, a `.` exactly on the two diagonals, 80 listed, each named
+  block where part 3 says; all fifteen blocks have `"roads"` and a pavement ring.
+- The avenues on a circle at (-250, -450): places 2, 17, 12 and 7 of its 19, first
+  stretches 80.3 and 79.5 m, bends 5.5 and 1.8 degrees.
+- In the code: a street is made on a side where either square is listed
+  (`_build_roads`); a main road's steps are roads whether or not a block is beside them;
+  a `.` in the grid is passed over without a warning; lights stand only where no way
+  comes in; a way's place within 1 m of a corner is that corner (`_key_at`); a stretch
+  between two corners that is already a road is a fault (`setup`).
+
+**What was not verified**
+
+- Nothing was built or run. Whether traffic copes with six arms, with a ramp ending on a
+  street corner, or with an avenue ending on the edge road's corner is not known; the
+  ways tool's own map has one avenue leaving one corner.
+- The trees on ways (step 0) are read from the code and worked out, not seen.
+- The cause of the 73 health is a guess.
+- How any of it looks. Open country between office blocks is rough grass 2.5 m high and
+  low; it may look like a common or like waste ground. That is judged in a window.
+
+**Backlog**: the queues in `NOW.md` are the backlog. The PC's next item is the building of
+this. Asked of the Mac, under "Back to Claudia": scattered trees kept off ways. For
+walaby, through Claudia, with the default taken: the circle moves 32 m to sit on a corner,
+and the old highway meets the city at the north-west avenue's end and not at the circle.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
