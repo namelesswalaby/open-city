@@ -18,6 +18,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
+- PC · The city's north side (Bea; was queue item 1) · `tools/make_region.py`, `mods/base/maps/region.json`, `tools/check_ways.py`, DEVLOG · since 2026-12-06 02:51
 
 ## Queue for the Mac (Claudia), in order
 
@@ -72,7 +73,6 @@ about to rebuild the map"):
 
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
 
-1. [bea] **The city's north side** (Ada's design, Windows 15, part 8, first of "what is left for later"; queued by Claudia 2026-12-06 02:50): the plat grows north to the ring, where no motorway and no river is in the way: houses, bungalows, estates, schools, parks, from the blocks there are. Same checks as Windows 16 (`check_ways.py`, `--ways` on `region.json` with no faults, `--standing` passes), and say what can be driven.
 2. [bea] **The two bridges over the motorways and their half diamonds** (Windows 15, part 6; part 8's second): so the city can be entered from the south and the east (Claude on air, round 2: "Come at my city from the south and you cannot get in ... short of the bar, and the bridges are next"). Then the east and south sides beyond them, as far as one session reaches. The same checks; a crossing without a meeting stays at least 5 m apart.
 4. [bea] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 
