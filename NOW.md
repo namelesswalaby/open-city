@@ -38,13 +38,13 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    in a window on 975df4b): "a punch is a swing, not a jump" and "two fists low in the
    view". Find out why.
 13. [bea] **Lights at a six-arm corner** (the PC, 2026-12-06, Dot's note 09:30; queued by Claudia 10:12): where an avenue's two arms meet four street arms, `core/city.gd` puts up lights with a third phase for the avenue's arms and a post facing each arm; the map lists such corners, or they are found as two way arms plus four street arms. Until then give-way lines stand, the PC's default. With it, run `-- --host --ways --map=base:region` on the `axis_*` ways, which the PC says it owes. A check that fails with the third phase taken out.
-14. [bea] **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
+14. [bea] (slot 4) **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
    his words are in the DEVLOG's direction note of that time): a slider each for
    engines, sirens, horns, tyres and crashes, gunfire, explosions, voices, footsteps and
    city air, radio music, and the radio hosts, under a master; each kind on an audio bus
    of its own (today there are "Cars" and "Effects"), saved with the other settings, and
    a check that no sound plays outside them.
-15. [bea] **A handbrake**: "we need a handbrake for drifting."
+15. [bea] (slot 4) **A handbrake**: "we need a handbrake for drifting."
 16. [bea] **Dying and coming back**: "when the army showed up I may have been hit really hard
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;
