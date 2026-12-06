@@ -18,8 +18,8 @@
 #   [builder] [architect high] ...  a tag in the queue item names the ROLE (and, after a space, the
 #                                  effort); tools/roles.json says what each role is: model, effort,
 #                                  time limit, tools. Untagged: builder (Opus, medium). [fable high]
-#                                  alone still works (a builder on that model). CLAUDE.md, "Which
-#                                  model", says what goes where.
+#                                  alone still works (a builder on that model). CLAUDE.md, "Roles, not model
+#                                  names", says what goes where.
 #   OC_WATCH_MINUTES=<n>           overrides the role's time limit (wall clock; the role's own: roles.json)
 #   OC_WATCH_BUDGET=<dollars>      optional dollar ceiling (only if billed per use; unset by default)
 #   OC_CLAUDE=/path/to/claude      the claude program (else PATH, else the desktop app's copy)
@@ -28,6 +28,7 @@
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 
 cd "$(dirname "$0")/.." || exit 1
+ROOTDIR=$(pwd)
 MACHINE=$(printf %s "${OC_MACHINE:-mac}" | tr 'A-Z' 'a-z')
 case "$MACHINE" in
   mac) LABEL="Mac"; QUEUE="Queue for the Mac"; WHO="the Mac (Claudia)" ;;
@@ -76,14 +77,25 @@ mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
   done
 }
 
+# A mail or report session never works in the folder a builder is using: it gets its own checkout.
+mkwt() { WT="$ROOTDIR/.test/wt_$MACHINE"; git worktree remove --force "$WT" >/dev/null 2>&1; rm -rf "$WT"; git worktree prune
+  git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 && WORKDIR="$WT" || { WORKDIR=""; return 1; }; }
+rmwt() { [ -n "$WT" ] && git worktree remove --force "$WT" >>"$LOG" 2>&1; WORKDIR=""; }
+post_note() {   # inbox, line: the watcher itself writes a report into NOW.md and pushes it (own checkout)
+  mkwt || { log "WATCH: could not make a checkout to post a note"; return 1; }
+  ( cd "$WORKDIR" && python3 "$ROOTDIR/tools/watch_role.py" note "$1" "$2" && git add NOW.md && git commit -q -m "NOW: a session's report" \
+    && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1
+  rmwt
+}
+
 run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2 not logged in
   local role="$1" model="$2" effort="$3" minutes="$4" label="$5" prompt="$6" t
-  TOOLARR=(); while IFS= read -r t; do TOOLARR+=("$t"); done < <(python3 tools/watch_role.py tools "$role")
+  TOOLARR=(); while IFS= read -r t; do TOOLARR+=("$t"); done < <(python3 "$ROOTDIR/tools/watch_role.py" tools "$role")
   OUT=$(mktemp)
-  perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" --model "$model" --effort "$effort" --output-format json ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
-    --permission-mode acceptEdits --allowedTools "${TOOLARR[@]}" >"$OUT" 2>&1
+  ( cd "${WORKDIR:-$ROOTDIR}" && perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" --model "$model" --effort "$effort" --output-format json ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
+    --permission-mode acceptEdits --allowedTools "${TOOLARR[@]}" >"$OUT" 2>&1 )
   RC=$?
-  DG=$(python3 tools/watch_role.py digest "$MACHINE" "$role" "$model" "$effort" "$label" < "$OUT")
+  DG=$(python3 "$ROOTDIR/tools/watch_role.py" digest "$MACHINE" "$role" "$model" "$effort" "$label" < "$OUT")
   printf '%s\n' "$DG" >> "$LOG"
   log "WATCH: session ended with code $RC ($role, $model, $effort)"
   rm -f "$OUT"
@@ -108,17 +120,19 @@ step() {
     elif [ "$DRY" = 1 ]; then
       log "WATCH: DRY: would answer $N line(s) of mail$([ "$URGENT" = 1 ] && echo ', at once'): $(printf '%s' "$MAIL" | head -1 | cut -f2 | cut -c1-100)"
     else
+      mkwt || { log "WATCH: could not make a checkout for the mail; will try again"; return 0; }
       printf '%s\n' "$MAIL" | cut -f1 >> "$MAILSEEN"
       LINES=$(printf '%s\n' "$MAIL" | cut -f2-)
-      LIMIT=""; [ "$KIND" = busy ] && LIMIT=" Another session of yours has a job in hand in this folder: touch nothing but NOW.md, commit only NOW.md (git add NOW.md; git pull --rebase --autostash; git push), and do not start any other work."
+      LIMIT=" You work in a checkout of your own, so nothing here disturbs a job in hand: touch only NOW.md, commit only it, git pull --rebase before git push, and start no other work."
       log "WATCH: answering $N line(s) of mail ($(printf '%s' "$LINES" | head -1 | cut -c1-90))"
-      IFS=$'\t' read -r _r DMODEL DEFFORT DMIN DBRIEF <<< "$(python3 tools/watch_role.py resolve "[dispatcher]")"
+      IFS=$'\t' read -r _r DMODEL DEFFORT DMIN DBRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "[dispatcher]")"
       run_session dispatcher "$DMODEL" "$DEFFORT" "$DMIN" "mail" "$DBRIEF You are $WHO, started by tools/watch.sh because mail came into your inbox ('$INBOX' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$OTHER'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$LIMIT The mail: $LINES"
       RS=$?
+      rmwt
       if [ "$RS" != 0 ]; then
         printf '%s\n' "$MAIL" | cut -f1 | while read -r hh; do grep -vx "$hh" "$MAILSEEN" > "$MAILSEEN.t"; mv "$MAILSEEN.t" "$MAILSEEN"; done
         [ "$RS" = 2 ] && { log "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login); mail will be delivered when the watcher is started again"; return 1; }
-        log "WATCH: the mail session failed; it will be tried again in ten minutes"; sleep 600
+        log "WATCH: the mail session failed; it will be tried again in ${OC_WATCH_RETRY_WAIT:-600} seconds"; sleep "${OC_WATCH_RETRY_WAIT:-600}"
       fi
     fi
     return 0
@@ -137,15 +151,26 @@ step() {
   if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
-  IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 tools/watch_role.py resolve "$TEXT")"
+  IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
   echo "$ID" > "$STATE"
   log "WATCH: starting $WHO ($ROLE: $MODEL, $EFFORT) on: ${TEXT:0:110}"
   run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
   RS=$?
+  if [ "$ROLE" = verifier ]; then
+    REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
+    TAGASK=""; [ "$RS" != 0 ] && TAGASK="[ask] "; printf '%s' "$REPORT" | grep -qE 'FAIL' && TAGASK="[ask] "
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · verifier ($MODEL, $EFFORT) · ${TAGASK}Report on: ${TEXT:0:70} · $REPORT"
+  fi
   if [ "$RS" != 0 ]; then
-    rm -f "$STATE"
-    [ "$RS" = 2 ] && { log "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login), then start the watcher again"; return 1; }
-    log "WATCH: the session failed; it will be tried again in ten minutes"; sleep 600
+    TRIES=".test/watch_$MACHINE.tries"
+    N=$(( $(awk -v id="$ID" '$1==id{print $2}' "$TRIES" 2>/dev/null | tail -1) + 1 ))
+    printf '%s %s\n' "$ID" "$N" >> "$TRIES"
+    [ "$RS" = 2 ] && { rm -f "$STATE"; log "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login), then start the watcher again"; return 1; }
+    if [ "$N" -ge 2 ]; then
+      log "WATCH: FAILED TWICE, not trying this item again; a human looks (the log above): ${TEXT:0:90}"
+    else
+      rm -f "$STATE"; log "WATCH: the session failed; it will be tried once more in ${OC_WATCH_RETRY_WAIT:-600} seconds"; sleep "${OC_WATCH_RETRY_WAIT:-600}"
+    fi
   fi
   return 0
 }

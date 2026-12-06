@@ -54,10 +54,29 @@ def digest(machine, role, model, effort, label, raw):
                         round((d.get("duration_ms") or 0) / 1000), u.get("input_tokens"), u.get("output_tokens"),
                         u.get("cache_read_input_tokens"), u.get("cache_creation_input_tokens"), d.get("subtype"), label[:60]])
     except ValueError:
-        pass
+        # no JSON: a session killed by the time limit, or not signed in. It still gets its row.
+        path = os.path.join(ROOT, ".test", "usage.csv")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        new = not os.path.exists(path)
+        with open(path, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["time", "machine", "role", "model", "effort", "cost_usd", "turns", "seconds", "input", "output", "cache_read", "cache_write", "status", "label"])
+            w.writerow([time.strftime("%F %T"), machine, role, model, effort, "", "", "", "", "", "", "", "nojson", label[:60]])
     if "Not logged in" in raw or "/login" in raw[:300]:
         status = "login"
     return text, status
+
+
+def note(inbox, line, path="NOW.md"):
+    """Append one line to the end of an inbox section of NOW.md (in the current folder)."""
+    text = open(path, encoding="utf-8").read()
+    head = "## " + inbox + "\n"
+    i = text.index(head)
+    j = text.find("\n## ", i + len(head))
+    j = len(text) if j < 0 else j
+    text = text[:j].rstrip("\n") + "\n\n" + line.strip() + "\n" + text[j:]
+    open(path, "w", encoding="utf-8").write(text)
 
 
 def main(argv):
@@ -70,6 +89,8 @@ def main(argv):
         text, status = digest(argv[2], argv[3], argv[4], argv[5], argv[6] if len(argv) > 6 else "", sys.stdin.read())
         print(text[:4000])
         print("STATUS: " + status)
+    elif cmd == "note":
+        note(argv[2], argv[3])
     elif cmd == "selftest":
         bad = []
         def check(name, ok):
@@ -84,6 +105,13 @@ def main(argv):
         check("bad effort is ignored", resolve("1. [opus banana] x")[2] == "medium")
         check("every role has real tools", all(tools(r) for r in CFG["roles"]))
         check("login is seen", digest("t", "builder", "opus", "medium", "", "Not logged in · Please run /login")[1] == "login")
+        import tempfile
+        d = tempfile.mkdtemp(); f = os.path.join(d, "NOW.md")
+        open(f, "w").write("# x\n\n## Back to Claudia\n\n- a\n\n## Next\n\n- b\n")
+        note("Back to Claudia", "- new", f)
+        got = open(f).read()
+        check("a note goes at the end of its own section", got.index("- new") > got.index("- a") and got.index("- new") < got.index("## Next"))
+        check("the verifier has no Edit", "Edit" not in tools("verifier") and "Write" not in tools("verifier"))
         print("WATCHROLE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
         return 0 if not bad else 1
     else:
