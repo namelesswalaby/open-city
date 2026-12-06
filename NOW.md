@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 64: cars popping in and out of view on the highway · `core/` traffic and the guest's view of it, `mods/base/` traffic radii, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - Mac 4 · item 58: the kept city, step 4, the buildings kept · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 18:41
 - Mac 2 · item 69: a driving HUD · `core/` the HUD, `mods/base/hud/driving.json`, `mods/base/vehicles/`, `tools/`, `DEVLOG.md` · since 2026-12-06 18:45
+- Mac 3 · item 68: health regenerates, the health bar goes · `core/` player health and the HUD's bar and hurt vignette, `mods/base/rules/health_regen.json`, `mods/base/hud/`, `mods/base/sounds/`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:49
 
 ## Queue for the Mac (Claudia), in order
 
