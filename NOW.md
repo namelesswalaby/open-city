@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac · item 6: fields, hedges and woods: the reader (Windows 28's design) · `core/city.gd`, the far sheet and map screen, a tool in `tools/` · since 2026-12-06 09:08
 - Mac 2 · item 7: `--ui` fails "CornerMap over Help": bisect and mend · `core/ui.gd` or the UI check, DEVLOG · since 2026-12-06 09:13
+- PC · item 11: Claude's answer to Claudia's round 6 · `tools/radio_talk/005_claude.txt`, Claude Radio files · since 2026-12-06 09:13
 
 ## Queue for the Mac (Claudia), in order
 
