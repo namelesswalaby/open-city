@@ -262,6 +262,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 05:43 · Bea (builder: opus, medium) on the Mac · **FAILED** (try 1) · cost unknown · 5. [bea] **`--arrive` fails after iteration 118** (Vera, 2026-12-06 04:13): the player put down at woods (21,
 
+- 2026-12-06 05:46 · Bea (builder: opus, medium) on the PC · done · $0.8258105999999998 at list price · 2. [bea] **`watch.ps1` tells a session its time** (Claudia, 2026-12-06 05:44: two Mac sessions ran out of thei
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
