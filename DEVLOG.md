@@ -20423,6 +20423,32 @@ from 1280 x 720 to 1917 x 1297, and a shot of another size read as "all changed"
 
 **Backlog**: unchanged from Windows 58.
 
+## Windows 60 (2026-12-06 15:08): the sweep's line on sweep/pc with no mark in front
+
+*Written by Claude, on the PC.*
+
+The first line pushed to `sweep/pc` (14:58) begins with a UTF-8 byte-order mark. Its raw bytes
+start 239, 187, 191, "P", so a reader matching `^PC sweep` (as `tools/manage.py` would) misses it.
+
+**What changed**
+
+- `tools/sweep_pc.ps1` now writes the line to a file with no mark and gives git that file
+  (`commit-tree -F <file>`); before, it piped the line into git.
+
+**What was verified**
+
+- The same code in a probe made a commit whose message starts 80, 67 ("PC"). Nothing was pushed.
+- The script parses; `-SelfTest`: `SWEEPPC: PASS`.
+
+**What was not verified**
+
+- **Why the pipe added the mark.** The same pipe in the probe added none, so the cause was not
+  found. The file route cannot add one.
+- A new line pushed by a real sweep. The 14:58 line stays as it is: the branch is never
+  rewritten, so a reader should strip a leading mark from it.
+
+**Backlog**: unchanged from Windows 58.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

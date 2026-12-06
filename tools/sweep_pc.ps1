@@ -138,7 +138,11 @@ function Push-Line([string]$msg) {
         git -C $proj fetch -q origin "+refs/heads/${branch}:refs/remotes/origin/$branch" 2>&1 | Out-Null
         $parent = (git -C $proj rev-parse -q --verify "refs/remotes/origin/$branch" 2>$null)
         $ca = @('-C', $proj, 'commit-tree', $EmptyTree); if ($parent) { $ca += @('-p', $parent) }
-        $sha = ($msg | git @ca -F - 2>$null)
+        # The message from a file with no byte-order mark: piped, PowerShell 5.1 can put one in front
+        # of it (the first line on sweep/pc began with one), and a reader matching "^PC sweep" misses it.
+        $mf = Join-Path $res 'line_msg.txt'
+        [IO.File]::WriteAllText($mf, $msg, (New-Object System.Text.UTF8Encoding($false)))
+        $sha = (git @ca -F $mf 2>$null)
         if (-not $sha) { break }
         git -C $proj push -q origin "${sha}:refs/heads/$branch" 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) { Say "pushed to $branch"; return }
