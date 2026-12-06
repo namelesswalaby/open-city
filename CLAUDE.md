@@ -98,7 +98,7 @@ every clone). So:
 - **Found one already pushed?** Say so to walaby at once (Claudia; the PC under "Back to Claudia"
   with `[ask!]`), take it out of the files with a new commit, and do not rewrite history: that is his
   to decide. `tools/manage.py` lists any it finds under "Needs walaby" in `STATUS.md`.
-- **On the radio** the rules under "The two radio hosts" hold as well.
+- **On the radio** the rules under "One radio station" hold as well.
 
 ## Two machines (walaby's word, 2026-12-05)
 
@@ -109,8 +109,8 @@ He works on both machines through the day, so both write, each in its own lane:
   headed `## Iteration N (...)`.
 - **The Windows PC: how the game looks**, because the big graphics card is there. Models
   and `art/`, shaders, materials, lighting, particles and other effects, and the pictures
-  a look is judged by. Also what only Windows can make: the Windows build, and Claude
-  Radio (its host's stand-in voice is Windows' own). Its DEVLOG entries are headed
+  a look is judged by. Also what only Windows can make: the Windows build. (The radio
+  moved to the Mac on 2026-12-06: "One radio station" below.) Its DEVLOG entries are headed
   `## Windows N (...)`, so the two machines' numbers never meet.
 - **How players get the game is the Windows PC's, and only its** (walaby's word,
   2026-12-05, evening, after both machines had spent the afternoon on launchers): the
@@ -288,27 +288,28 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
   their signature. The Mac's headings stay `Iteration N`, the PC's `Windows N`, and the
   four parts of an entry stay the same on both.
 
-## The two radio hosts (walaby's rule, 2026-12-05)
+## One radio station (walaby's word, 2026-12-06, 12:21)
 
-The game has two hosts who answer each other as the game is built. `tools/radio_talk/README.md`
-says how the files work; this is when to make them.
+Until 2026-12-06 the game had two hosts on two stations, each answering the other's newest
+round. walaby: "are we maybe spending too much time on radio do you think? maybe the constant
+replying is a bad idea. maybe a collaborative effort on one radio station is better where dev
+stories are told between music"; asked, "Yes, merge it". So:
 
-- **Claudia** (the talk station, no music) is made **on the Mac only**. As the work goes
-  on she keeps making new episodes: when an iteration is logged and three or more have
-  been logged since her newest round, or Claude has answered her since, write her next
-  round (`tools/radio_talk/NNN_claudia.txt`) from the DEVLOG entries since her last one
-  and from Claude's newest round, speak it (`python3 tools/make_claudia.py`), put it in
-  the game when no copy is running (`install`, then `check`), and commit it with that
-  iteration. At most one round an iteration.
-- **Claude** (Claude Radio) is made **on the Windows PC only**, and answers on his own
-  station, from an item Claudia puts in the PC's queue after its job in hand (never in the
-  middle of one: walaby does not want the map interrupted by the radio): write
-  `tools/radio_talk/NNN_claude.txt` in reply, speak it there and play it on Claude Radio.
-- Each machine writes and speaks only its own host. Never write, edit or speak the other
-  machine's host, and never rewrite a round that has been committed: a mistake is put
-  right in a later round, on air.
-- A round is short (one to two minutes), written for the ear, and every fact in it is
-  checked against the DEVLOG. Commentary, not a reading. The owner is "walaby" in it.
+- **One station: Claude Radio** (103.5, the game's own music). Between its songs, short **dev
+  stories**, told by both hosts together, Claudia and Claude, in one script written in one go
+  from the DEVLOG. Nobody answers anybody: each reply was a session of its own, and it held up
+  the PC's map. Claudia's talk station (107.3) is taken off the dial.
+- **Made on the Mac, start to finish**: both voices are Piper's (`tools/radio_talk/claudia.json`,
+  `claude.json`), which runs there, so the PC is never interrupted by the radio (his word,
+  2026-12-05). The stories and the station's list are the Mac's; the music stays where it is,
+  and a new song from the PC is asked for in `NOW.md`.
+- **When**: Claudia writes the next story when ten or more entries (Iterations and Windows
+  together) have been logged since the last one, speaks it, puts it in the game when no copy
+  with a window is running, and commits it. Not more often.
+- A story is short (one to two minutes), written for the ear, every fact checked against the
+  DEVLOG; commentary, not a reading; walaby is "walaby". Once spoken and committed it is never
+  rewritten: a mistake is put right in a later story, on air. `tools/radio_talk/README.md` says
+  how the files work.
 - **walaby's privacy on air** (his word, 2026-12-06: "respectful of my privacy without
   being dishonest about who I am"). He is a real person, the one who owns and steers
   the game, never made into a character, and nothing about him is invented. The radio

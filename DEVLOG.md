@@ -16841,6 +16841,14 @@ board" help page, then the wheels, trucks and sound, and a rider kept from firin
   pop-in, roads and junctions made with care), learned from watching them, not taken from them.
   What he dislikes about the remaster is wanted as a list (Questions for walaby).
 
+- 2026-12-06 (12:21 by the clock, when Claudia wrote it down), **one radio station**: "are we
+  maybe spending too much time on radio do you think? maybe the constant replying is a bad idea.
+  maybe a collaborative effort on one radio station is better where dev stories are told between
+  music"; asked whether to merge, "Yes, merge it". Claudia had just written her round 8, which
+  was never spoken or committed. From now on: Claude Radio only, with stories told by both
+  hosts between its songs, written in one go, made on the Mac, about one for every ten entries.
+  CLAUDE.md, "One radio station", has the rule.
+
 ## Questions for walaby
 - **Skateboarding: three things that are yours to say** (Iteration 147, 2026-12-06 11:24; the design is
   that entry). (1) Steering: the board leans with A and D (the left stick) and the mouse looks
