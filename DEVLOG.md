@@ -23097,6 +23097,94 @@ country decks the land itself rose through the deck within its first 10 m (by up
 **Backlog**: item 28 done. Still open from Iteration 192: `--ways --map=base:region` "built"
 (`col_-6_1` place 110), the PC's.
 
+## Iteration 198 (2026-12-06 17:31): the kept city, step 4, first part: a square's heights and its ground's look kept (F5)
+
+*Written by Claudia, on the Mac.*
+
+Item 58 (Ada's design, Iteration 175, section 10 step 4), its first part: heights and the ground
+(F5). The rows and the buildings are the item's next parts; this entry is the first commit of it.
+
+### What changed
+
+- **A square's file holds its heights and its ground's look** (`core/baked.gd`, form 4; files of
+  form 3 are not read, so every square is built live once and kept again). The heights are exactly
+  what `cell["heights"]` holds (58 x 58 at 2 m, 3 squares past each edge); the look is the values
+  the ground's material is given (its colours, which sides have roads, the stops, the junctions,
+  the block's paint), read off the material by the shader's own list of uniforms. Not kept, as
+  K0 said (Iteration 179): the ground's triangles and its solid.
+- **The file is opened once, at the square's first piece** (`core/city.gd`, `_square_file`), not
+  at its street: a file whose stamp holds gives the square its heights there and then, so no
+  heights job is started and no copies are made for one; the ground's piece takes its look from it;
+  the street piece reuses the same file.
+- **The ground's points are made on another thread** (`core/square.gd`, `_ground_job`, static):
+  begun at "heights 2" when the heights are known, taken at "ground". The same arithmetic as the
+  main thread did until now, number for number (K1 below). A square dropped half built, and the
+  city going, wait for the task first.
+- **`_ground_material` split** into `_ground_look` (plain values) and `_ground_material_of` (the
+  shared shader, the values set). The two tools that call `_ground_material` are unchanged.
+- **A listed square with no way is kept too** (its street empty), for its heights and its look.
+- **The stamp** (`inputs_of`) now also holds what the look reads that the street did not: the roads
+  at the square's 4 x 4 corners round it and the ranks of the lanes that meet there, and its land's
+  colour; and `switches()` holds `junction_paint`.
+- **K1 same ground** (`tools/bake.gd`): each kept square is taken down, its heights forgotten, and
+  built again by the loader itself with the kept city on; its heights must come from the file (not
+  a job), and its heights, its ground's points and normals, its solid's faces and its look must be
+  the same as built live. Faults `--bake-fault=heights` (one height of one file moved 5 cm) and
+  `--bake-fault=ground` (one colour of one look changed). K2 now counts squares kept whole.
+- **A gap in K1 mended**: a street built over several frames adds nodes on more than its last
+  step, and K1 kept only the last step's (the loader itself keeps them all). Building squares again
+  showed it: 14 squares came back without their `Ways` mesh or `WayDecks` until the tool gathered
+  every step's nodes. After: 207 streets compared (was 204), 161 with none (was 165).
+- `CONTRIBUTING.md`: the `--bake` row (the new faults, 8 verdicts, `BAKE GROUNDS:`).
+
+### What was verified (headless, the Mac, with four to six of the team's headless tests beside it)
+
+- The load check: 352 `DUMP`, no `ERROR`, exit 0, before and after rebasing on Iteration 197. A
+  second start read 204 squares' heights from their files (`BAKE GROUNDS: 204`; the other 23 had
+  their heights already) and 227 streets, 0 stale, the index trusted.
+- `--bake --bake-only=k1 --map=base:region`: `BAKE: PASS (3 verdicts)`: **K1 same ground** PASS,
+  368 squares, 0 differ, 0 that did not take their heights from the file; K1 same street PASS
+  (207, 0 differ, 532 batches of 6,292 copies); K2 PASS (368 kept, 0 refused).
+- **The checks fail on a made fault**: `--bake-fault=heights` FAILS K1 same ground on (10, -30)
+  alone, "heights" (twice, before and after the rebase); `--bake-fault=ground` FAILS it on (10, -30)
+  alone, "the ground's look". K1 same street passes in both, as it should.
+- K3 never stale PASS (a way's line, a block and its neighbours, a neighbour's land, a model, a
+  look; stamps 1.44 ms each in that run); K5 PASS (4 verdicts: kept as built, the index, the index
+  refused, a file cut short); `--heights` PASS (3 verdicts; H3 648 squares built by the loader,
+  some from files, 0 differ from a fresh working).
+- The two-copy test, twice: objects 451 against 451 both times; **RESULT: FAIL both times**, both
+  for the board scenario's known `Basis ... must be normalized` (Vera's Iteration 173 finding, seen
+  2 of 2 in Iteration 193 too), and once also a guest's fall charged at 12.8 m/s against its own
+  11.29 (that check passed in the second run). I read neither as this change: the ground the host
+  stands on is the same number for number (K1); but it was not run on the code before this change
+  today to compare.
+
+**Each part's ms on the main thread** (K1's own builds, all pieces back to back in one frame, so a
+thread's work is waited for at once; section 8's target is 3 ms a square, no slice over 2):
+
+| piece | built live | from the file |
+|---|---|---|
+| the two heights pieces | 8.5 ms (most of it waiting at once for the job; 15.4 ms with `--heights=main`) | **0.39 ms** (the file opened, the stamp, the heights taken) |
+| the ground | 0.67 ms (0.61 with the points made on the main thread) | 0.62 ms (most 2.85) |
+| the solid (not kept) | 4.1 ms | 4.1 ms |
+
+So: the heights are where the file pays, and a square wanted at once (`_load`) no longer waits for
+a job. The ground's look and points on a thread save almost nothing on the main thread (0.05 ms):
+the ground's cost is the mesh handed to the renderer and the material. **The solid, 4.1 ms here,
+is still over both targets on its own**, as K0 said; it is not kept, and is the next thing to look
+at for section 8 (a smaller shape, or the solid a frame after the mesh), not part of this item.
+
+### What was not verified
+
+- Nothing in a window: the ground's look from a file is the same values (K1), but no picture was
+  taken; F8's reading on a thread is still to do (files are opened on the main thread, about
+  0.7 ms each in the load check).
+- `--ahead` with the kept city warm and cold (K4) and the sweep's other checks: left to the sweep.
+- The rows (lamps, street things, trees, scene pieces) and the buildings: not begun in this commit.
+
+**Backlog**: item 58 continues (the rows, then the buildings, and the materials nobody can name).
+New: the ground's solid at 4.1 ms is the one piece over section 8's slice; a queue line for it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

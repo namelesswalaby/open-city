@@ -22,6 +22,12 @@ extends Node
 ##    every shape and every row are the same.
 ## K2, how much is kept: of those squares, how many street pieces were kept and how many
 ##    refused, and why, by kind. It fails if any square with ways refused its street.
+## K1 ground (F5, the kept city step 4). Each of those squares, once kept, is taken down and
+##    built again by the loader itself with the kept city on and its heights forgotten: its
+##    heights must come from the file (not a job), and its heights, its ground's points, normals
+##    and solid, and its ground's look must be the same, number for number, as built live.
+##    Faults: --bake-fault=heights (one height moved 5 cm in one file), --bake-fault=ground (one
+##    colour of one file's look changed); either must FAIL it.
 ## Ends BAKE: PASS (n verdicts) or BAKE: FAIL (n of m): <which>.
 
 const Baked := preload("res://core/baked.gd")
@@ -32,6 +38,7 @@ var said := 0
 var failed: Array = []
 var only := ""
 var fault := false
+var part_fault := ""               # --bake-fault=heights / ground: one kept square's heights or ground's look changed in its file (K1 heights / ground must FAIL)
 var errors := 0                    # what the engine logged as errors (the logger below)
 var _logger = null
 
@@ -57,6 +64,8 @@ func run(m: Node) -> void:
 			fault = true
 		elif a == "--bake-fault=k3":
 			Baked.fault_k3 = true
+		elif a == "--bake-fault=heights" or a == "--bake-fault=ground":
+			part_fault = a.get_slice("=", 1)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
@@ -353,24 +362,35 @@ func _k1() -> void:
 	var faulted := false
 	var empty := 0
 	var round_ms: Array = [0, 0.0, 0.0]    # roundabout street read: [n, ms, most]
+	var part_faulted := false
+	var live_ms: Array = [0.0, 0.0, 0.0]    # built live: the ground piece, the two heights pieces, the solid (ms in all)
+	var builds := 0
+	var grounds: Array = [0]
+	var ground_differ: Array = []
+	var ground_unread: Array = []
+	var ground_ms: Array = [0.0, 0.0, 0.0]  # the ground piece built from a file: ms in all, most; the heights pieces in all
 	for k: Vector2i in squares:
 		if not _make_free(k):
 			continue
 		var built := _build(k)
+		builds += 1
 		var root: Node3D = city.cell_at(k)["root"]
 		var street: Array = []
 		for b: Array in built:
+			if b[0] == "ground":
+				live_ms[0] += float(b[1])
+			elif b[0].begins_with("heights"):
+				live_ms[1] += float(b[1])
+			elif b[0] == "solid":
+				live_ms[2] += float(b[1])
 			if b[0] == "street":
-				street = b[2]
-		if street.is_empty():
-			empty += 1
-			city._unload(k)
-			continue
-		var data = Baked.read_street(city, k, root, street)
+				street.append_array(b[2])      # (every step's: a street built over several frames adds nodes on more than its last; until Iteration 197 only the last was kept here)
+		var data = city._read_square(k, root, street)
 		if data is String:
 			refused[data] = int(refused.get(data, 0)) + 1
 			city._unload(k)
 			continue
+		data.stamp = Baked.expected(city, k)
 		var path := Baked.path_of(city, k)
 		var err := Baked.save(data, path)
 		if err != OK:
@@ -378,15 +398,31 @@ func _k1() -> void:
 			refused[why] = int(refused.get(why, 0)) + 1
 			city._unload(k)
 			continue
-		if fault and not faulted:
+		if fault and not faulted and not street.is_empty():
 			faulted = Baked.make_fault(path)
+		if part_fault != "" and not part_faulted:
+			part_faulted = Baked.make_part_fault(path, part_fault)
 		var back = Baked.load_file(path)
 		if back == null:
 			refused["could not be read"] = int(refused.get("could not be read", 0)) + 1
 			city._unload(k)
 			continue
 		kept += 1
-		var live_sig := Baked.signature(street)
+		var live_sig := Baked.signature(street) if not street.is_empty() else []
+		var g := _ground_again(k, root)
+		grounds[0] += 1
+		if g[0] != "":
+			ground_differ.append("%s: %s" % [k, g[0]])
+		if not g[1]:
+			ground_unread.append(k)
+		ground_ms[0] += float(g[2])
+		ground_ms[1] = maxf(float(ground_ms[1]), float(g[2]))
+		ground_ms[2] += float(g[3])
+		root = city.cell_at(k)["root"]
+		if street.is_empty():
+			empty += 1
+			city._unload(k)
+			continue
 		var holder := Node3D.new()
 		var a := Time.get_ticks_usec()
 		var nodes: Array = Baked.put_street(city, k, back, holder)
@@ -406,13 +442,79 @@ func _k1() -> void:
 			await get_tree().process_frame
 	print("BAKE K1 squares: %d tried, %d compared, %d with no street piece; roundabouts' streets put back in %.2f ms on average (most %.2f, %d)" % [squares.size(), compared, empty, float(round_ms[1]) / maxi(1, round_ms[0]), round_ms[2], round_ms[0]])
 	print("BAKE K1 batches: %d batches of %d copies compared place by place" % [Baked.batches_seen[0], Baked.batches_seen[1]])
+	print("BAKE K1 ground: %d squares built again from their files; the main thread's ground piece %.2f ms on average (most %.2f), the two heights pieces %.2f ms; built live (%d): the ground piece %.2f ms, the heights pieces %.2f ms, the solid %.2f ms" % [grounds[0], ground_ms[0] / maxi(1, grounds[0]), ground_ms[1], ground_ms[2] / maxi(1, grounds[0]), builds, live_ms[0] / maxi(1, builds), live_ms[1] / maxi(1, builds), live_ms[2] / maxi(1, builds)])
+	_verdict("K1 same ground", grounds[0] >= 100 and ground_differ.is_empty() and ground_unread.is_empty(),
+		"%d squares' heights, ground points, normals, solid and look put back from their files the same as built live, %d differ%s; %d did not take their heights from the file%s" % [grounds[0] - ground_differ.size(), ground_differ.size(), (": " + "; ".join(ground_differ.slice(0, 4))) if not ground_differ.is_empty() else "", ground_unread.size(), (" " + str(ground_unread.slice(0, 4))) if not ground_unread.is_empty() else ""])
 	_verdict("K1 same street", compared >= 100 and differ.is_empty(),
 		"%d squares' street pieces put back from their files the same as built live, %d differ%s" % [compared - differ.size(), differ.size(), (": " + "; ".join(differ.slice(0, 4))) if not differ.is_empty() else ""])
 	var why: Array = []
 	for r in refused:
 		why.append("%s: %d" % [r, refused[r]])
 	_verdict("K2 how much is kept", refused.is_empty() and kept >= 100,
-		"street pieces kept %d, refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
+		"squares kept %d (street, heights and the ground's look), refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
+
+
+## Square k (just built live, under `root`) taken down and built again by the loader with the
+## kept city on and its heights forgotten. Returns [where it differs or "", heights taken from
+## the file, the ground piece's ms, the heights pieces' ms, the street's top nodes as put back].
+func _ground_again(k: Vector2i, root: Node3D) -> Array:
+	var live := _ground_sig(k, root)
+	var had := root.get_child_count()
+	var had_names := _names(root)
+	city._unload(k)
+	var cell: Dictionary = city.cell_at(k)
+	cell.erase("heights")
+	cell.erase("heights_half")
+	var before := int(city.bake_stats.get("heights", 0))
+	city.bake = true
+	var built := _build(k)
+	city.bake = false
+	var took := int(city.bake_stats.get("heights", 0)) - before == 1
+	var ground_ms := 0.0
+	var heights_ms := 0.0
+	var street: Array = []
+	for b: Array in built:
+		if b[0] == "ground":
+			ground_ms += float(b[1])
+		elif b[0].begins_with("heights"):
+			heights_ms += float(b[1])
+		elif b[0] == "street":
+			street.append_array(b[2])
+	var back := _ground_sig(k, city.cell_at(k)["root"])
+	var d := ""
+	var names := ["heights", "the ground's points and normals", "the ground's solid", "the ground's look"]
+	for i in live.size():
+		if live[i] != back[i]:
+			d = names[i]
+			break
+	if d == "" and city.cell_at(k)["root"].get_child_count() != had:
+		var now := _names(city.cell_at(k)["root"])
+		var gone: Array = []
+		for n in had_names:
+			if not now.has(n):
+				gone.append(n)
+			else:
+				now.erase(n)
+		d = "%d nodes built live, %d put back (only live: %s; only put back: %s)" % [had, city.cell_at(k)["root"].get_child_count(), str(gone.slice(0, 3)), str(now.slice(0, 3))]
+	return [d, took, ground_ms, heights_ms, street]
+
+
+func _names(root: Node) -> Array:
+	var out: Array = []
+	for ch in root.get_children():
+		out.append("%s:%s" % [ch.get_class(), str(ch.name).left(24)])
+	return out
+
+
+## The ground's K1 measure: its heights, its mesh's arrays, its solid's faces, its look.
+func _ground_sig(k: Vector2i, root: Node3D) -> Array:
+	var g: Node = root.get_node("Ground")
+	var mi: MeshInstance3D = g.get_child(0)
+	var faces := PackedVector3Array()
+	for ch in g.get_children():
+		if ch is CollisionShape3D:
+			faces = (ch.shape as ConcavePolygonShape3D).get_faces()
+	return [hash(var_to_bytes(city.cell_at(k)["heights"])), hash(var_to_bytes(mi.mesh.surface_get_arrays(0))), hash(var_to_bytes(faces)), var_to_str(Baked.read_ground(city, root))]
 
 
 ## Square k's street built straight from the ways (no square built), and its K1 measure.

@@ -1470,12 +1470,24 @@ func _build_step(k: Vector2i) -> bool:
 	var more := false                # a piece that is not finished yet (the street, item 39): the same stage next time
 	match piece:
 		"heights":
+			if bake:
+				_square_file(k, b)   # the square's file, if it is kept and its stamp holds (core/baked.gd, F7): its heights taken from it (F5)
 			_heights_start(k)        # the shape of the land here, worked out on another thread (item 23) and kept for everything after
 			b["models"] = _models_want(k)    # and the models it will draw, read on another thread the first time (item 38; _models_waiting)
 		"heights 2":
 			_heights_finish(k)
+			if not heights_on_main:  # the ground's points made from them on another thread (F5), taken at "ground"
+				var job := {"h": cell["heights"], "cs": cell_size}
+				b["ground_job"] = job
+				b["ground_task"] = WorkerThreadPool.add_task(_ground_job.bind(job), false, "ground %s" % k)
 		"ground":
-			_build_terrain(k, root)
+			var made = null
+			if b.has("ground_task"):
+				WorkerThreadPool.wait_for_task_completion(int(b["ground_task"]))
+				b.erase("ground_task")
+				made = b["ground_job"]["out"]
+			var f = b.get("file")
+			_build_terrain(k, root, made, f.ground if f != null and not f.ground.is_empty() else null)
 		"solid":
 			_build_ground_solid(k, root)
 		"street":
@@ -1483,9 +1495,11 @@ func _build_step(k: Vector2i) -> bool:
 			# (item 39: the circle's square was 300 ms in one): the stage stays "street" until done.
 			if not b.has("ways_job"):
 				b["ways_job"] = {}
-				if ways != null and not (bake and not ways.keep_drawn and _street_from_file(k, root)):   # (a check that reads what build() drew builds it)
+				if ways != null and not (bake and not ways.keep_drawn and _street_from_file(k, root, b)):   # (a check that reads what build() drew builds it)
 					b["ways_had"] = root.get_child_count()
 					b["ways_job"] = ways.build_begin(k, root)
+					if (b["ways_job"] as Dictionary).is_empty() and bake and not ways.keep_drawn:
+						_keep_street(k, root, [])     # (a listed square with no way: its heights and its ground's look kept all the same)
 			var job: Dictionary = b["ways_job"]
 			if b.get("ways_keep", false):
 				_keep_street(k, root, root.get_children().slice(int(b["ways_had"])))   # (a frame of its own: up to 5 ms to write)
@@ -1581,13 +1595,12 @@ func _note_street_job(k: Vector2i, job: Dictionary) -> void:
 
 ## The street piece's second way (core/baked.gd; the kept city, steps 1 and 2): put back from
 ## the square's file if it has one and its stamp is the one this machine works out now (F7).
-func _street_from_file(k: Vector2i, root: Node3D) -> bool:
+func _street_from_file(k: Vector2i, root: Node3D, b: Dictionary) -> bool:
 	var a := Time.get_ticks_usec()
-	var data = Baked.load_file(Baked.path_of(self, k))
+	if not b.has("file"):
+		_square_file(k, b)
+	var data = b["file"]
 	if data == null:
-		return false
-	if str(data.stamp) != Baked.expected(self, k):
-		bake_stats["stale"] += 1             # (built live, and kept again under the new stamp)
 		return false
 	Baked.put_street(self, k, data, root)
 	var ms := (Time.get_ticks_usec() - a) / 1000.0
@@ -1599,11 +1612,33 @@ func _street_from_file(k: Vector2i, root: Node3D) -> bool:
 	return true
 
 
-## Kept as built: the street piece just made, read off its nodes and written out.
-func _keep_street(k: Vector2i, root: Node3D, made: Array) -> void:
-	if made.is_empty():
+## Square k's file read once, at its first piece (b["file"]: the file, or null when there is none,
+## it is of another form, or its stamp is not the one this machine works out now). A file read
+## gives the square its heights at once (F5): no heights job, and no copies made for one.
+func _square_file(k: Vector2i, b: Dictionary) -> void:
+	var a := Time.get_ticks_usec()
+	b["file"] = null
+	var data = Baked.load_file(Baked.path_of(self, k))
+	if data == null:
 		return
-	var data = Baked.read_street(self, k, root, made)
+	if str(data.stamp) != Baked.expected(self, k):
+		bake_stats["stale"] += 1             # (built live, and kept again under the new stamp)
+		return
+	b["file"] = data
+	var cell: Dictionary = cell_at(k)
+	if not cell.has("heights") and data.heights.size() == Baked.heights_size(self):
+		cell["heights"] = data.heights
+		cell.erase("heights_half")
+		bake_stats["heights"] = int(bake_stats.get("heights", 0)) + 1
+	bake_stats["file_ms"] = float(bake_stats.get("file_ms", 0.0)) + (Time.get_ticks_usec() - a) / 1000.0
+
+
+## Kept as built: the street piece just made, read off its nodes and written out, with the
+## square's heights and its ground's look (F5). A listed square with no street is kept too.
+func _keep_street(k: Vector2i, root: Node3D, made: Array) -> void:
+	if made.is_empty() and not cells.has(k):
+		return
+	var data = _read_square(k, root, made)
 	if data is String:
 		bake_stats["refused"][data] = int(bake_stats["refused"].get(data, 0)) + 1
 		return
@@ -1616,6 +1651,23 @@ func _keep_street(k: Vector2i, root: Node3D, made: Array) -> void:
 	var ms := (Time.get_ticks_usec() - a) / 1000.0
 	bake_stats["keep_ms"] = float(bake_stats.get("keep_ms", 0.0)) + ms
 	bake_stats["keep_most"] = maxf(float(bake_stats.get("keep_most", 0.0)), ms)
+
+
+## Square k's file as it would be written now: its street (read off `made`), its heights and its
+## ground's look (read off the ground's material: F5). Or a String, why it cannot be kept.
+func _read_square(k: Vector2i, root: Node3D, made: Array):
+	var data = Baked.read_street(self, k, root, made)
+	if data is String:
+		return data
+	var cell: Dictionary = cell_at(k)
+	if not cell.has("heights"):
+		return "no heights"
+	var look = Baked.read_ground(self, root)
+	if look is String:
+		return look
+	data.heights = cell["heights"]
+	data.ground = look
+	return data
 
 
 ## For the two-copy test: the blocks that are scenes, as this machine read them and as it
@@ -1653,6 +1705,8 @@ func scene_sync_line(only: Array = []) -> String:
 ## A half-built block has been left far behind: throw away what there is of it.
 func _drop_build(k: Vector2i) -> void:
 	var cell: Dictionary = cell_at(k)
+	if cell["building"].has("ground_task"):          # (its ground's points still being made: let the task go)
+		WorkerThreadPool.wait_for_task_completion(int(cell["building"]["ground_task"]))
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
 	_up.erase(k)
@@ -2567,7 +2621,12 @@ func _exit_tree() -> void:
 	for k: Vector2i in _heights_jobs:
 		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
 	_heights_jobs.clear()
+	for k: Vector2i in _up:              # (a square half built: its ground's points may still be being made)
+		var c = _have(k)
+		if c != null and c.has("building") and c["building"].has("ground_task"):
+			WorkerThreadPool.wait_for_task_completion(int(c["building"]["ground_task"]))
 	if bake:                             # (what --bake did this run: tools say it with --ahead --bake)
+		print("BAKE GROUNDS: %d squares' heights read from their files (files opened in %.1f ms in all)" % [int(bake_stats.get("heights", 0)), float(bake_stats.get("file_ms", 0.0))])
 		var st: Array = Baked.stamp_stats()
 		print("BAKE STREETS: %d read from their files in %.1f ms (slowest %.2f ms, %s); %d kept as built, written in %.1f ms (slowest %.2f ms); %d stale; refused: %s; stamps worked out %d (%.2f ms each, most %.2f), index %s" % [bake_stats["read"], bake_stats["read_ms"], bake_stats["read_most"], bake_stats["read_most_at"], bake_stats["kept"], float(bake_stats.get("keep_ms", 0.0)), float(bake_stats.get("keep_most", 0.0)), bake_stats["stale"], str(bake_stats["refused"]), st[0], float(st[1]) / maxi(1, st[0]), st[2], "trusted" if Baked.index_trusted() else "not trusted"])
 		Baked.write_index(self)

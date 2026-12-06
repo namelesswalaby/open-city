@@ -1,8 +1,13 @@
 extends Resource
 ## A square kept in a file: the kept city, step 1 (Ada's design, the DEVLOG's Iteration 175,
-## section 3). For now only the street's part (the piece `ways.build` makes): read off the
-## nodes the piece built, written as a binary resource under user://baked/<map>/<x>_<z>.res,
-## and put back in the tree in place of building it again.
+## section 3). The street's part (the piece `ways.build` makes): read off the nodes the piece
+## built, written as a binary resource under user://baked/<map>/<x>_<z>.res, and put back in
+## the tree in place of building it again. Since step 4 (Iteration 198), F5: the square's
+## heights and its ground's look too. The file is opened once, at the square's first piece
+## (city.gd, _square_file): its heights are the square's at once (no heights job), its look is
+## given to the ground's material, and the ground's points are made from the heights on another
+## thread (square.gd, _ground_job). The ground's solid is not kept (K0: adding it costs the same
+## however it was made). A listed square with no way is kept too, for its heights and look.
 ##
 ## The rules it keeps (section 3):
 ## F1 named, not held: no material, model, mesh of a model, or script is inside the file.
@@ -36,7 +41,7 @@ extends Resource
 ## a square's stamp is taken from the index and not worked out. K3 (tools/bake.gd) holds that a
 ## change moves the stamp of every square whose street it changes.
 
-const FORM := 3                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp)
+const FORM := 4                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
 	"res://core/city.gd", "res://core/baked.gd", "res://core/batch.gd"]   # (city.gd until setup()'s shaping is out of it too: Iteration 193)
@@ -54,6 +59,11 @@ const Batch := preload("res://core/batch.gd")
 @export var street: Array = []
 ## The square root's own metadata that the piece set ("street_pieces", as rows: key -> [batch's index, copy, piece's index]).
 @export var street_rows: Dictionary = {}
+## F5: the square's heights exactly as cell["heights"] holds them (its widest grid, 3 squares past
+## each edge, from its pad), and the values its ground's material is given (core/square.gd,
+## _ground_look). The ground's mesh is made from the heights on another thread; its solid as today.
+@export var heights := PackedFloat32Array()
+@export var ground: Dictionary = {}
 ## A square's file: the stamp it was built under. The index: the world's part.
 @export var stamp := ""
 ## The index only: the fingerprint of the files the map is built from, and each kept square's stamp.
@@ -130,7 +140,7 @@ static func switches(city: Node) -> Array:
 		return [city.fault_heights, city.keep_off_ways]
 	return [w.kerb_gap, w.kerb_solid, w.kerb_grind_marks, w.kerb_clear, w.cut_junctions, w.things_clear, w.fit_rails,
 		w.carry_rails, w.draw_junctions, w.corner_pieces, w.join_short, w.ring_corners, w.cut_into_land, w.cut_walls,
-		w.deck_lift, w.deck_ceiling, city.fault_heights, city.keep_off_ways]
+		w.deck_lift, w.deck_ceiling, w.junction_paint, city.fault_heights, city.keep_off_ways]   # (junction_paint: the ground's look reads it, F5)
 
 
 ## The fingerprint of the files the map is built from: each file of the mods that are on and
@@ -176,6 +186,18 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 	var cells: Array = []
 	var segs := {}
 	var w = city.ways
+	# The ground's look (F5) reads the roads at the square's corners and the lanes that arrive at
+	# them (sides, stops, ranks), and its land's colour.
+	var roads: Array = [str(city.land_at(k).get("color", ""))]
+	for j in range(-1, 3):
+		for i in range(-1, 3):
+			var c := k + Vector2i(i, j)
+			var r = city.roads.get(c)
+			roads.append([c, _plain(r)])
+			if r is Dictionary:
+				for o in r:
+					roads.append(_plain(city._ranks.get(city._road_key(c, o))))
+	cells.append(_sha(roads))
 	for j in range(-reach, reach + 1):
 		for i in range(-reach, reach + 1):
 			var q := k + Vector2i(i, j)
@@ -454,6 +476,28 @@ static func _mesh_of(city: Node, name: String) -> Mesh:
 			m.surface_set_material(1, city._lamp_mat)
 		return m
 	return null
+
+
+## The number of heights a square holds (core/square.gd, _height_grid's widest: 3 past each edge).
+static func heights_size(city: Node) -> int:
+	var wide := int(city.cell_size / city.STEP) + 1 + 6
+	return wide * wide
+
+
+## The ground's look read off its material (root/Ground's mesh), or a String: why it cannot be kept.
+static func read_ground(city: Node, root: Node3D):
+	var g := root.get_node_or_null("Ground")
+	if g == null or g.get_child_count() == 0 or not (g.get_child(0) is MeshInstance3D):
+		return "no ground"
+	var m = (g.get_child(0) as MeshInstance3D).material_override
+	if not (m is ShaderMaterial) or m.shader != city._ground_shader:
+		return "a ground material nobody can name"
+	var out := {}
+	for u: Dictionary in m.shader.get_shader_uniform_list():
+		var v = m.get_shader_parameter(u["name"])
+		if v != null:
+			out[str(u["name"])] = v
+	return out
 
 
 ## Read the street piece of square k off the nodes it built (`made`, children of `root`).
@@ -754,6 +798,25 @@ static func differ(a: Array, b: Array) -> String:
 		if a[i] != b[i]:
 			return "node %d: %s" % [i, str(a[i]).left(120)]
 	return ""
+
+
+## The made faults of F5 (K1 same ground must fail): "heights", one height near the square's
+## middle moved 5 cm up in the file; "ground", the lot's colour of its look changed.
+static func make_part_fault(path: String, part: String) -> bool:
+	var got = load_file(path)
+	if got == null:
+		return false
+	if part == "heights" and got.heights.size() > 0:
+		var h: PackedFloat32Array = got.heights
+		h[h.size() / 2] += 0.05
+		got.heights = h
+	elif part == "ground" and got.ground.has("lot"):
+		got.ground["lot"] = Color(1, 0, 1)
+	else:
+		return false
+	save(got, path)
+	print("BAKE fault: the %s of %s changed" % [part, path.get_file()])
+	return true
 
 
 ## The made fault (K1 must fail): one point of one solid shape (a deck's or a kerb's) in the

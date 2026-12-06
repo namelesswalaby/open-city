@@ -1238,23 +1238,16 @@ func _ground_faces(k: Vector2i, extra: int) -> PackedVector3Array:
 
 
 ## The ground of one cell: what you see, and its painted streets.
-func _build_terrain(k: Vector2i, root: Node3D) -> void:
+func _build_terrain(k: Vector2i, root: Node3D, made = null, look = null) -> void:
 	var cell: Dictionary = cell_at(k)
 	var block: Dictionary = cell["block"]
-	var grid := _height_grid(k, 1)          # one extra square all round, for smooth shading at the edges
-	var n: int = grid[0]
-	var h: PackedFloat32Array = grid[1]
-	var side := n - 2
-	var start := -cell_size * 0.5
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	verts.resize(side * side)
-	normals.resize(side * side)
-	for j in side:
-		for i in side:
-			var gi := (j + 1) * n + (i + 1)
-			verts[j * side + i] = Vector3(start + i * STEP, h[gi], start + j * STEP)
-			normals[j * side + i] = Vector3(h[gi - 1] - h[gi + 1], STEP * 2.0, h[gi - n] - h[gi + n]).normalized()
+	if made == null:                        # (the points not made on a thread already: _ground_job)
+		var job := {"h": _height_grid(k, 3)[1], "cs": cell_size}
+		_ground_job(job)
+		made = job["out"]
+	var verts: PackedVector3Array = made[0]
+	var normals: PackedVector3Array = made[1]
+	var side := int(cell_size / STEP) + 1
 	# Which corners make which triangle is the same for every block: worked out once.
 	if _ground_indices.size() != (side - 1) * (side - 1) * 6:
 		_ground_indices.resize((side - 1) * (side - 1) * 6)
@@ -1281,9 +1274,30 @@ func _build_terrain(k: Vector2i, root: Node3D) -> void:
 	body.name = "Ground"
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = _ground_material(k, block)
+	mi.material_override = _ground_material_of(look if look != null else _ground_look(k, block))
 	body.add_child(mi)
 	root.add_child(body)
+
+
+## The ground's points and their normals from a square's widest heights (_height_grid's, 3
+## squares past each edge): arithmetic only, so it runs on another thread (F5, core/baked.gd).
+## The numbers are the ones _build_terrain worked out on the main thread until Iteration 197.
+static func _ground_job(job: Dictionary) -> void:
+	var h: PackedFloat32Array = job["h"]
+	var cs: float = job["cs"]
+	var side := int(cs / STEP) + 1
+	var wide := side + 6
+	var start := -cs * 0.5
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	verts.resize(side * side)
+	normals.resize(side * side)
+	for j in side:
+		for i in side:
+			var gi := (j + 3) * wide + (i + 3)
+			verts[j * side + i] = Vector3(start + i * STEP, h[gi], start + j * STEP)
+			normals[j * side + i] = Vector3(h[gi - 1] - h[gi + 1], STEP * 2.0, h[gi - wide] - h[gi + wide]).normalized()
+	job["out"] = [verts, normals]
 
 
 ## ...and what you stand on: the same triangles, made solid. (A piece of its own: see _build_step.)
@@ -1298,34 +1312,49 @@ func _build_ground_solid(k: Vector2i, root: Node3D) -> void:
 ## Streets, pavements, centre lines and the block's own paint are drawn by the ground's
 ## material, so they follow every slope and never flicker.
 func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
+	return _ground_material_of(_ground_look(k, block))
+
+
+## The ground's material made from its look (kept in a square's file: core/baked.gd, F5). The
+## shader is the one every square shares; only the values are the square's own.
+func _ground_material_of(look: Dictionary) -> ShaderMaterial:
 	if _ground_shader == null:
 		_ground_shader = Shader.new()
 		_ground_shader.code = Look.with_snap(GROUND_SHADER)
 	var m := ShaderMaterial.new()
 	m.shader = _ground_shader
+	for p: String in look:
+		m.set_shader_parameter(p, look[p])
+	return m
+
+
+## The values square k's ground material is given: its colours, which sides have roads, the
+## lines and stops painted on them, the junctions and the block's paint. Plain values only.
+func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
+	var m := {}
 	var lot: String = block.get("ground_color", map.get("lot_color", "#77736b"))
-	m.set_shader_parameter("lot", land_color(k, _rgb(lot)) if is_open_country(k) else _rgb(lot))      # (open country: its land's own colour, if it has one)
-	m.set_shader_parameter("verge", _rgb(block.get("verge_color", map.get("verge_color", "#5f6e48"))))
-	m.set_shader_parameter("asphalt", _rgb(map.get("road_color", "#3a3a3d")))
-	m.set_shader_parameter("pavement", _rgb(map.get("pavement_color", "#8d8d88")))
-	m.set_shader_parameter("line", _rgb(map.get("line_color", "#c9b037")))
-	m.set_shader_parameter("sand", _rgb(map.get("sand_color", "#b9ad86")))
-	m.set_shader_parameter("ring", 1.0 if block.get("pavement_ring", true) else 0.0)
-	m.set_shader_parameter("half_size", cell_size * 0.5)
-	m.set_shader_parameter("road_half", ROAD_HALF)
-	m.set_shader_parameter("lot_half", float(block.get("paint_reach", LOT)))      # ("paint_reach": 50 paints a block to its very edge)
-	m.set_shader_parameter("pad_y", float(cell_at(k)["pad"]))
-	m.set_shader_parameter("water_y", water_of(k))
+	m["lot"] = (land_color(k, _rgb(lot)) if is_open_country(k) else _rgb(lot))      # (open country: its land's own colour, if it has one)
+	m["verge"] = (_rgb(block.get("verge_color", map.get("verge_color", "#5f6e48"))))
+	m["asphalt"] = (_rgb(map.get("road_color", "#3a3a3d")))
+	m["pavement"] = (_rgb(map.get("pavement_color", "#8d8d88")))
+	m["line"] = (_rgb(map.get("line_color", "#c9b037")))
+	m["sand"] = (_rgb(map.get("sand_color", "#b9ad86")))
+	m["ring"] = (1.0 if block.get("pavement_ring", true) else 0.0)
+	m["half_size"] = (cell_size * 0.5)
+	m["road_half"] = (ROAD_HALF)
+	m["lot_half"] = (float(block.get("paint_reach", LOT)))      # ("paint_reach": 50 paints a block to its very edge)
+	m["pad_y"] = (float(cell_at(k)["pad"]))
+	m["water_y"] = (water_of(k))
 	var sides := Vector4()
 	for side in 4:
 		sides[side] = 1.0 if _side_has_road(k, side) else 0.0
-	m.set_shader_parameter("sides", sides)
+	m["sides"] = (sides)
 	var marked := Vector4()
 	var beside := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
 	for side in 4:
 		var other = cells.get(k + beside[side])      # (open country has no pavement, made or not)
 		marked[side] = 1.0 if sides[side] > 0.5 and block.get("pavement_ring", true) and other != null and other["block"].get("pavement_ring", true) else 0.0
-	m.set_shader_parameter("marked", marked)
+	m["marked"] = (marked)
 	# The lane that arrives along each side (traffic keeps right): west side northbound,
 	# east side southbound, north side eastbound, south side westbound.
 	var arriving := [[k + Vector2i(0, 1), k], [k + Vector2i(1, 0), k + Vector2i(1, 1)], [k, k + Vector2i(1, 0)], [k + Vector2i(1, 1), k + Vector2i(0, 1)]]
@@ -1336,18 +1365,18 @@ func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
 			var kind := line_at(arriving[side][0], arriving[side][1])
 			stops[side] = 2.0 if kind == "stop" or kind == "light" else (1.0 if kind == "give_way" else 0.0)
 			mains[side] = 1.0 if road_rank(arriving[side][0], arriving[side][1]) > 0 else 0.0
-	m.set_shader_parameter("stops", stops)
-	m.set_shader_parameter("mains", mains)
+	m["stops"] = (stops)
+	m["mains"] = (mains)
 	var corners := Vector4()
 	var which := [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]
 	for c in 4:
 		corners[c] = 1.0 if roads.has(which[c]) else 0.0
-	m.set_shader_parameter("junctions", corners)
+	m["junctions"] = (corners)
 	var owned := Vector4()
 	if ways != null and ways.junctions != null and ways.junction_paint:
 		for c in 4:
 			owned[c] = 1.0 if ways.junctions.records.get(which[c], {}).get("drawn", false) else 0.0
-	m.set_shader_parameter("owned", owned)
+	m["owned"] = (owned)
 	# The block's "paint": flat coloured rectangles, later ones on top.
 	var rects := PackedVector4Array()
 	var colours := PackedColorArray()
@@ -1359,11 +1388,11 @@ func _ground_material(k: Vector2i, block: Dictionary) -> ShaderMaterial:
 		var size: Array = slab.get("size", [1, 0, 1])
 		rects.append(Vector4(at[0], at[2], size[0] * 0.5, size[2] * 0.5))
 		colours.append(_rgb(slab.get("color", "#8d8d88")))
-	m.set_shader_parameter("rect_count", rects.size())
+	m["rect_count"] = (rects.size())
 	rects.resize(MAX_PAINT)
 	colours.resize(MAX_PAINT)
-	m.set_shader_parameter("rects", rects)
-	m.set_shader_parameter("rect_cols", colours)
+	m["rects"] = (rects)
+	m["rect_cols"] = (colours)
 	return m
 
 
