@@ -1,0 +1,81 @@
+Written 2026-12-06 02:29 by `tools/manage.py` from `origin/main` (1197357), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+
+# Status
+
+## Needs walaby
+
+- Nothing.
+
+## In hand
+
+- PC · The city inside the ring: the building (Bea) · since 02:25
+- Mac 2 · The new map is the one the game loads (Bea; was queue item 3) · since 02:26
+
+## Landed (the last 24 hours)
+
+- 13:59 · Iteration 102: the Mac is set up, and the scripts serve both machines · the Mac (builder)
+- 14:00 · Iteration 103: a pad, a way out from under the ground, back to the title, and the start of · the Mac (builder)
+- 15:12 · Iteration 104: the screen put in order, a version number, and each pad's own buttons · the Mac (builder)
+- 16:49 · Windows 1: Claude Radio's new set, twelve songs in two acts, is on the air · the PC (builder)
+- 17:04 · Iteration 105: a launcher: one file that fetches the game and keeps it up to date · the Mac (builder)
+- 17:15 · Windows 2: building windows break · the PC (builder)
+- 17:26 · Windows 3: the launcher runs on Windows, and is a program too · the PC (builder)
+- 18:23 · Iteration 106: people go round a parked car instead of pushing it along · the Mac (builder)
+- 18:32 · Iteration 107: the launcher script's five faults, found on Windows, fixed on the Mac · the Mac (builder)
+- 18:40 · Iteration 108: Claudia Reads the Log: a second station, a second host, and a voice anyone  · the Mac (builder)
+- 19:11 · Iteration 109: the launcher fetches only the files that changed · the Mac (builder)
+- 19:18 · Windows 4: the game updates itself: a zip once, then no launcher · the PC (builder)
+- 19:26 · Windows 5: the updater against GitHub itself, and past an antivirus that reads secure traf · the PC (builder)
+- 19:31 · Windows 6: a commit that changes nothing a player carries no longer restarts the game · the PC (builder)
+- 19:48 · Windows 7: claims: NOW.md, so two machines do not take the same job · the PC (builder)
+- 20:33 · Windows 8 (2026-12-05 20:33): the new map's layout, agreed and written down · the PC (builder)
+- 21:29 · Windows 9 (2026-12-05 21:28): four new vehicles: a jet, an airliner, a motorcycle and a di · the PC (builder)
+- 21:32 · Iteration 110 (2026-12-05 21:27): people who are somebody, first stage: everybody has a na · the Mac (builder)
+- 22:17 · Windows 10 (2026-12-05 22:16): a helicopter and a tank, which finishes the six vehicles; a · the PC (builder)
+- 22:28 · Windows 11 (2026-12-05 22:27): the layout takes walaby's sketch: two towns change places,  · the PC (builder)
+- 22:31 · Iteration 111 (2026-12-05 22:22): Claudia's second round: the station is hers now, and wal · the Mac (builder)
+- 22:51 · Windows 12 (2026-12-05 22:49): Claude Radio's host has a public-domain voice; the new map' · the PC (builder)
+- 23:12 · Windows 13 (2026-12-05 23:13): Claude answers Claudia on the air: the first round, and Cla · the PC (builder)
+- 23:19 · Windows 13 (2026-12-05 23:13): the owed load check and radio check are run and logged · the PC (builder, nothing to test)
+- 00:01 · Iteration 112 (2026-12-06 00:01): open country: a map can be far bigger than its blocks · the Mac (builder)
+- 00:02 · Windows 14 (map): the new map's second file: ways, extent and country from the layout · the PC (builder)
+- 00:11 · Windows 15 (map): region.json takes Claudia's three changes: extent in squares, country as · the PC (builder)
+- 00:18 · Windows 16 (watcher): tools/watch.ps1, the PC's twin of tools/watch.sh · the PC (builder)
+- 00:23 · Windows 17 (watcher): the PC's watcher logs a started line · the PC (builder)
+- 00:32 · Windows 18 (watcher): watch.ps1 reads [model effort] tags like watch.sh · the PC (builder)
+- 00:34 · Windows 19 (watcher): an expired sign-in stops the PC's watcher like Not logged in does · the PC (builder)
+- 00:50 · Iteration 113 (2026-12-06 00:49): ways: a road can lie anywhere · the Mac (builder)
+- 00:52 · Windows 20 (skateboard): a skateboard model with its looks and sounds, ready for the Mac t · the PC (builder)
+- 01:19 · Windows 21 (watcher): watch.ps1 goes through watch_role.py, and launches claude.cmd, not N · the PC (builder)
+- 01:39 · Windows 14 (2026-12-06 01:38): the new map's four towns have streets and a link to the cou · the PC (builder)
+- 02:07 · Iteration 114 (2026-12-06 01:56): traffic on ways · the Mac (builder)
+- 02:22 · Windows 15 (2026-12-06 02:21): the city inside the ring: the design · the PC (architect, nothing to test)
+- 02:27 · Iteration 115 (2026-12-06 02:26): the manager is a script, and the team spends within the  · the Mac (builder)
+
+## Failed or stalled
+
+- Stopped: mac, 02:28: the claude program is not logged in (run it once by hand and type /login), then start the watcher again
+- Watchers on this Mac: mac running (pid 94141), mac2 running (pid 89168). The PC's cannot be seen from here.
+
+## Cost today (list price)
+
+- Ada (fable, pc): $7.90
+- Bea (opus, mac): $15.27
+- Dot (sonnet, mac): $0.40
+- Vera (opus, mac): $2.45
+- In all: $26.02, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+
+## The plan's budget
+
+- Weekly, all models: about 7.0% used (last reading 2026-12-06 02:29); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 2.1% ($26.02); rate 0.056% a dollar, measured from 4 readings.
+- Weekly, Fable: about 7.0% used (last reading 2026-12-06 02:29); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 2.0% ($7.90); rate 0.190% a dollar, measured from 3 readings.
+- Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
+
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 02:29", "rate": 0.0561, "share": 12.23, "source": "measured from 4 readings", "spent": 2.07, "usd_today": 26.02, "week": 7.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 02:29", "rate": 0.1899, "share": 12.22, "source": "measured from 3 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+
+## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
+
+- Windows 14 (2026-12-06 01: the city inside the ring is left for a follow-up (its streets have to cross the two motorways, which wants a design round first).
+- Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
+
+Claudia queues each one or says why not.
