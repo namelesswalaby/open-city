@@ -15,7 +15,11 @@ param(
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test"
 New-Item -ItemType Directory -Force $out | Out-Null
-Get-ChildItem $out -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+# Only this test's own files: .test also holds the watchers' logs and state, the cost and plan
+# readings and the manager's state, which this line once deleted with everything else (2026-12-06 09:45).
+foreach ($f in @('host.log','host.err','client.log','client.err','host2.log','host2.err','client2.log','client2.err')) {
+    Remove-Item (Join-Path $out $f) -Force -ErrorAction SilentlyContinue
+}
 
 # How a copy is started: Godot running this project, or a built game, which needs no project.
 $start = @('--headless','--path',$proj,'--')
