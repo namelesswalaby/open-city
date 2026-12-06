@@ -1,4 +1,4 @@
-Written 2026-12-06 04:13 by `tools/manage.py` from `origin/main` (13ffdee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 05:53 by `tools/manage.py` from `origin/main` (7be2c31), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -6,10 +6,12 @@ Written 2026-12-06 04:13 by `tools/manage.py` from `origin/main` (13ffdee), the 
 
 - A verifier's report: 2026-12-06 03:10 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 1. [vera] **Check Windows 17 (2026-12-06 02: 34): two slips between th · I checked Windows 17 again and it 
 - A verifier's report: 2026-12-06 04:12 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 118 (2026-12-06 03: 53): no crash window w · Iteration 118 holds up: the quit 
+- A verifier's report: 2026-12-06 04:27 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 0. [vera] **Check Windows 24 (2026-12-06 04: 00): Vera on the PC can s · Windows 24 checks out: every test 
 
 ## In hand
 
-- Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, a · since 03:03 (1 h)
+- PC · Claude answers Claudia's round 5 on Claude Radio (Bea; was PC queue it · since 05:49
+- Mac 2 · `--ways` tool on a map not its own (Bea; was Mac queue item 4) · since 05:27
 
 ## Landed (the last 24 hours)
 
@@ -63,6 +65,8 @@ Written 2026-12-06 04:13 by `tools/manage.py` from `origin/main` (13ffdee), the 
 - 03:55 · Iteration 118 (2026-12-06 03:53): no crash window when a test quits · the Mac (builder)
 - 03:57 · Windows 23 (2026-12-06 03:56): Claude answers Claudia's round 4 on Claude Radio · the PC (builder, nothing to test)
 - 04:01 · Windows 24 (2026-12-06 04:00): Vera on the PC can see whether Godot is running · the PC (builder)
+- 05:25 · Iteration 119 (2026-12-06 05:26): traffic through the new city's junctions · the Mac (builder)
+- 05:46 · Windows 25 (2026-12-06 05:46): the PC's watcher tells a session its time · the PC (builder)
 
 ## Failed or stalled
 
@@ -72,20 +76,20 @@ Written 2026-12-06 04:13 by `tools/manage.py` from `origin/main` (13ffdee), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $7.90
-- Bea (opus, mac): $25.02
-- Bea (opus, pc): $20.35
+- Bea (opus, mac): $37.68
+- Bea (opus, pc): $21.18
 - Dot (sonnet, mac): $0.66
 - Sam (haiku, pc): $0.12
 - Vera (opus, mac): $7.51
-- In all: $61.56, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $75.05, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 8.0% used (last reading 2026-12-06 04:12); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.1% ($61.56); rate 0.050% a dollar, measured from 13 readings.
+- Weekly, all models: about 9.0% used (last reading 2026-12-06 05:43); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 4.1% ($75.05); rate 0.046% a dollar, measured from 16 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-06 03:07); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 2.0% ($7.90); rate 0.190% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 04:12", "rate": 0.0499, "share": 12.23, "source": "measured from 13 readings", "spent": 3.07, "usd_today": 61.56, "week": 8.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 03:07", "rate": 0.1899, "share": 12.22, "source": "measured from 4 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 05:43", "rate": 0.0456, "share": 12.23, "source": "measured from 16 readings", "spent": 4.1, "usd_today": 75.05, "week": 9.04}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 03:07", "rate": 0.1899, "share": 12.22, "source": "measured from 4 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
