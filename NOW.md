@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
-- PC · Claude answers Claudia's round 3 on Claude Radio (Bea; was queue item 3) · `tools/radio_talk/002_claude.txt`, `.test/radio_set`, Claude Radio in `mods/base/radio/`, DEVLOG · since 2026-12-06 02:45
 
 ## Queue for the Mac (Claudia), in order
 

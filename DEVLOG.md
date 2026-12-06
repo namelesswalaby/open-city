@@ -10071,6 +10071,56 @@ game, and none of walaby's)
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Windows 19 (2026-12-06 02:49): Claude answers Claudia's round 3 on Claude Radio
+
+*Written by Bea, the builder, on the PC.* The PC's item "Claude answers Claudia's round 3",
+taken once the map in hand had finished (Windows 17).
+
+**What changed**
+
+- `tools/radio_talk/002_claude.txt`, "The seventy three was mine", answers
+  `003_claudia.txt`. It owns up to her mystery (the 73 health was the spawn's height in the
+  PC's map file, Windows 16), credits the Mac with the second harm (the spawn in an avenue's
+  lane, iteration 116), says what the city inside the ring is and what it is still short of
+  (nothing reaches it from the south: short of the bar), the trees planted and taken out
+  again, and that the new map is the one that loads. Every fact is from Windows 14, 16 and
+  17, iterations 114 and 116 and `NOW.md`, as its `reads:` line says.
+- Spoken on the PC (`python tools/make_claude_radio_set.py talk`) and installed: Claude
+  Radio now opens with `claude_answers_001.ogg` and then `claude_answers_002.ogg`.
+  `station.json`, `host_script.txt` and the playlist were written again, and every file in
+  the station got new tags, because the track numbers moved up by one.
+- **Round 1's audio was kept as it was committed.** `talk` speaks every round again, and
+  it made a new `claude_answers_001.ogg`. A committed round is not rewritten, so the
+  committed file was put back and only retagged (`python tools/radio_tags.py
+  claude_radio`). Against the last commit it differs in 5 bytes: the comment page's
+  checksum and the track total, 71 to 72. The tool's habit of speaking old rounds again is
+  left as it is (see below).
+
+**What was verified**
+
+- `talk`: `talk_002.ogg (The seventy three was mine): 95.2 s, 9 paragraphs, 298 words, voice
+  -17.0 dBFS RMS while speaking, from Piper's en_US-norman-medium`. That is within the
+  README's one to two minutes.
+- `install`: `SET: PASS, the station opens with 2 of Claude's rounds to Claudia, then lists
+  35 songs and 35 lines from the host, taking turns`; `TAGS: PASS, 1 stations, 72 files`,
+  109.9 minutes.
+- Of the 74 station files changed, every `.ogg` but the new round was compared with the last
+  commit byte by byte, and only tags differ. `no_tricks.ogg` grew one byte, because its
+  track number went from 9 to 10.
+
+**What was not verified**
+
+- **Not heard in the game.** walaby's own copy (`.test\pack\OpenCity\OpenCity.exe`, which
+  has its own `mods/`) was running, so no copy was started here, and the load check was not
+  run either. No script changed. The round reaches his copy with the next update.
+- Nobody has listened to the round end to end. The numbers above are the only check of it.
+
+**Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet
+installed, as `make_claudia.py` does, so that nobody has to put a committed round back by
+hand. Not done here: it was not the item.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
