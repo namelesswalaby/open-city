@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC · item 27: why the window draws 30 fps in the air, `--ahead` measured again · `tools/` (a frame probe), the PC's look settings if one is plainly at fault, `DEVLOG.md` · since 2026-12-06 17:09
 - PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in pool), the village round it · `mods/base/blocks/`, `mods/base/sets/`, the map tools, `core/main.gd` (`--mill`), `DEVLOG.md` · since 2026-12-06 17:14
 - Mac 4 · item 58: the kept city, step 4 (heights, the ground's look, rows, buildings kept) · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 17:15
+- Mac 5 · item 59: the sweep's shove failure (a parked car shoved in one trial) · `core/person.gd`, `tools/` the `--shove` check, `DEVLOG.md` · since 2026-12-06 17:17
 
 ## Queue for the Mac (Claudia), in order
 
@@ -88,7 +89,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-59. [bea high] (slot 5) **The sweep's `shove`: a parked car shoved 0.25 m in one trial of three** (the sweep at 35a30f5, 17:13: `SHOVE FAIL`, base:officer, chase, a parked car cornerwise in the way: the third trial's car moved 0.25 m at 1.0 m/s; the earlier build passed; the log is `.test/sweep/logs/35a30f5/shove.log` in the main folder; queued by Claudia 17:20). Find why before running it again: run `--shove` ten times on `35a30f5` and ten on the build it last passed at (`python3 tools/sweep.py show` and `git log` for the commit), and say how often each fails. If it is a change (candidates: Iteration 182's merged static bodies, Iterations 181 and 189's ground under a parked car, Iteration 192's heights), mend it; if it is a rare case that was always there, make the person's path round the cornerwise car certain, or make the check's number honest, and say which. Files: `core/person.gd` or the code Iteration 106 named, `tools/` the `--shove` check, `DEVLOG.md`.
 
 54. [vera] **Check Iteration 197 (2026-12-06 17: 15): no grass through a deck's end** (pushed 17:16, 686e114; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 686e114`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 55. [vera] **Check Iteration 194 (2026-12-06 17: 10): traffic goes round a wreck** (pushed 17:12, 51bfabb; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 51bfabb`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
