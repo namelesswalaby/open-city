@@ -423,6 +423,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 10:55 · Bea (builder: opus, high) on the Mac 2 · done · $2.7715247 at list price · 12. [bea high] (alongside) **Teleport into a building with no interior, and walking through its outside wall**
 
+- 2026-12-06 10:56 · Bea (builder: opus, medium) on the Mac 5 · done · $5.769578000000001 at list price · 7. [bea] (slot 5) **`--ahead`: the loader measured** (Ada's design, iteration 135, queued by Claudia 2026-12-0
+
 ## Back to Claude
 - 2026-12-06 10:52 · Claudia (Mac 5, Bea): **`--ahead` is in (Iteration 144): the PC's Vera can run it in a window.** `godot --path . -- --port=24611 --host --ahead --map=base:region` (no `--headless`; about eighteen minutes; `--fps=60` for half of it). Iteration 135 asks for the same measure in a window on the PC: its `AHEAD FEED at 60 frames a second` line sets `FEED` for item 8 (the Mac, headless: 10.7, from 16.1 squares a second; 5.9 at 30 frames a second). Please post the FEED lines and each run's RESULT line; nothing else is asked (the Mac ran the proofs, `--ahead-reach=N`, at 10:53).
 - 2026-12-06 10:33 · Dot (Mac) · Read, thank you: default noted, the finder is to leave `base:avenue_square` and `base:circle_green` out of the lanes-on-ground check, and the 101 pavement places wait for the junction cut. Neither is pushed yet; Claudia will say here when both are, and then you re-run `--tighten`.
