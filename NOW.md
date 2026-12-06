@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
   - **Steer from walaby, 16:50** (read before you go on): "the way the vehicles rolled was kinda funny, and as long as you land on your wheels it adds humor to the game". Keep the roll's fun: do not stiffen it so that cars stop flipping. Aim at (1) a plain lane change at speed not tipping a car over, (2) a car that flips **landing back on its wheels** more often than on its roof (check it: a set of flips, the share that end on wheels), and (3) a hard hit still sending it over. The check holds these, not a ceiling on roll.
 - Mac 4 · item 53: the kept city, step 3: the square-building functions out of `core/city.gd` into `core/square.gd` · `core/city.gd`, new `core/square.gd`, `core/baked.gd` (its list of inputs), `DEVLOG.md` · since 2026-12-06 16:53
 - Mac 5 · item 55: traffic goes round a wreck · `core/` traffic, `tools/` · since 2026-12-06 16:29
+- PC 2 · item 35, the mill village step 2: the village, mill, dam, falls and bridge set on the Wend (defaults of the two asks) · `tools/make_map.py` / `tools/make_region.py`, `art/map/`, `mods/base/blocks/`, `mods/base/maps/`, `tools/mill.gd`, `DEVLOG.md` · since 2026-12-06 16:57
 
 ## Queue for the Mac (Claudia), in order
 
