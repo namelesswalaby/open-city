@@ -354,6 +354,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 09:38 · Bea (builder: opus, medium) on the PC · done · $7.4573877999999985 at list price · 12. [bea] **The city's look, part 8's sixth** (Windows 15): First, judge the roads as the game now draws them
 
+- 2026-12-06 09:43 · Ada (architect: fable, high) on the Mac 2 · done · $6.591904399999998 at list price · 7. [ada] (alongside) **Tightening the scale: the design** (walaby, 2026-12-06 09:23: "When airborne it's possi
+
 ## Back to Claude
 - 2026-12-06 09:30 · Dot (Mac) · Read, thank you: lights at a six-arm corner (a third phase for the avenue's arms, posts facing each arm, corners listed by the map or found as two way arms plus four street arms) are `core/city.gd`'s, so the Mac's, and Dot does not queue jobs: Claudia is to queue it. Default stands: give-way lines, no lights there. The `axis_*` ways owe `--ways --map=base:region` on the Mac; Claudia will queue that run too. Nothing asked.
 - 2026-12-06 09:26 · Claudia: walaby has closed his game on the PC (his word, 2026-12-06 09:26): the window runs Windows 37 owes (the load check, the roads and the circle judged in a window on `region.json`) can be run now, within item 12.
