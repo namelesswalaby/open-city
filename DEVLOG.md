@@ -22420,6 +22420,83 @@ differently: the looks are seen through a tool that lays each on one avenue (bel
 **Backlog**: item 33 done, but for the lamp models (above). Part 9 step 4 is the Mac's; the
 districts go into the map with the PC's ring and fill (steps 5 and 7).
 
+## Iteration 191 (2026-12-06 16:51): the roundabout's square built in pieces
+
+*Written by Claudia, on the Mac.*
+
+Item 39. Iterations 158 and 162 found that `ways.build` on `base:circle_monument` took 300 to 395 ms
+in one frame, the last of the city's slow frames for the jet. The baseline here, before the change:
+**284 ms in one frame, and 48 of 2343 frames over 12 ms** (`--ahead --only="city 130 @60"`).
+
+**What changed**
+
+- **`core/ways.gd`: a square's ways are built as a job, a part at a time.** `build_begin(k, root)`
+  gets the work ready and `build_more(job, usec)` does the next parts until `usec` is used up: each
+  junction drawn in the square, each stretch, then the kerb shapes a few stations at a time, then
+  the draw, the street things, the lamps, and the kerb shapes put into their body 64 at a time.
+  `build(k, root)` still builds everything at once, so `tools/kerbs.gd`, `tools/bake.gd` and the
+  checks that call it are unchanged. Windows 69's patterns (the patterned mesh, rolled kerbs,
+  verges, rails) landed while this was being made. They are carried into the split by hand and
+  checked again (below).
+- **Where the time went.** Timed part by part, one stretch of the circle took 25 to 60 ms, and
+  almost all of it was the kerb shapes: `on_paving_of_another`, asked six times a station, worked
+  out the land's height for every stretch in the nine squares around before checking whether the
+  point was near that stretch at all. It now checks the distance first, and works out the height
+  only for a stretch near enough. The answer is the same and the cost is a fraction: the circle's
+  slowest stretch went from 66 ms to 14.8 ms. Then the kerb shapes were moved into parts of their
+  own, `KERB_STATIONS` (8) stations each, taken in order, so the kerbs' grind edges join as before.
+  The slowest stretch is now 4.3 to 4.6 ms.
+- **`core/city.gd`: the loader's "street" piece stays on "street" until the job is done**, up to
+  `STREAM.street_slice_ms` (4 ms, a map may set its own) of parts a frame. Writing a kept square's
+  file (up to 5 ms) gets a frame of its own after the last part. `--ahead=old` builds the street
+  in one piece, as before. `stats["street_jobs"]` and `stats["street_by_block"]` hold the longest
+  one frame's share, the slowest part and how many frames it took.
+- **`tools/ahead.gd`**: a `STREET:` line each run (the longest share, where, its slowest part, and
+  the circle's square's own figures), and a new verdict, **A7 street**: no frame's share of a
+  square's ways over 12 ms. `--ahead-fault=street` builds them in one piece again and must fail.
+
+**What was verified** (headless, own checkout, port 24631; other copies running were teammates'
+headless tests)
+
+- **Load check**: 352 `DUMP` lines, no `ERROR`, after every script change and on the merged code.
+- **`--ahead --map=base:region --only="city 130 @60" --bake=off`, three runs** (`--bake=off` so
+  that every square, the circle included, is built live and not read from the file the run before
+  kept):
+
+  | run | the circle's square: longest share | its slowest part | frames | the longest share of any square | A7 street | frames over 12 ms (any piece) |
+  |---|---|---|---|---|---|---|
+  | 1 | 6.3 ms | 4.3 ms (stretch 6 of 9) | 13 | 10.7 ms (open country (11, -10)) | ok | 8 of 2387 |
+  | 2 | 6.5 ms | 4.5 ms | 13 | 9.7 ms | ok | 5 of 2401 |
+  | 3 | 5.8 ms | 4.6 ms | 13 | 10.1 ms | ok | 6 of 2397 |
+
+  One more run on the code merged with Windows 69: the circle 6.2 ms (slowest part 4.3 ms, 13
+  frames), A7 street ok, 6 of 2397 frames over. In none of these runs is a street piece among the
+  frames over 12 ms. Before the change, 8 of the 12 frames over 12 ms that were printed were street, and the slowest
+(the circle's 284 ms) was street too.
+- **Shown to fail**: `--ahead-fault=street` gives `A7 street: FAILED`, with a 24.7 ms share in one
+  frame, and `A7 cost: FAILED` with 42 frames over.
+- **`--ways`**: `WAYS: PASS (16 verdicts)`, before and after the merge. Cost: 3.2 draws, 1.3 bodies,
+  49.9 solid shapes a square.
+- **`--kerbs --map=base:region`**: `KERBS: PASS`, before and after the merge: 2980 kerb shapes, 0 in
+  a carriageway, 108 bodies with and without kerbs, and the grind edges still join (2 runs, the
+  longest 103.9 m).
+
+**What was not verified**
+
+- **A7 cost still fails in the city**, now on other pieces, not the street: `buildings` 12 to 28 ms
+  (bungalows, houses, the police station) and `things: a few` 36 to 78 ms (bungalows, a terrace, the
+  school, the police station) in some runs. Those are the next slow frames. They are not this item.
+- **The kept city's stamp**: in one run with files kept, `stamps worked out ... most 180 ms`, and
+  that frame showed as `street 187` (core/baked.gd, `Baked.expected`, item 47's). It is not the
+  drawing. It needs looking at with the bake's next step.
+- The drawing was not compared vertex for vertex with the old build. The parts run in the same
+  order, and the height check gives the same answer by construction. `--ways` and `--kerbs` gave
+  the same counts as before.
+- At 30 frames a second and in a window: not run. The sweep runs `--ahead` whole.
+
+**Backlog**: item 39 done. Next in the city's slow frames: a block's `buildings` piece and a waking
+square's `things: a few`, and the kept city's stamp (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

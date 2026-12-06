@@ -126,7 +126,8 @@ const STREAM := {
 	"start_secs": 1.0,     # a square that will be outside its disc this many seconds from now is not begun (it would be dropped half built)
 	"ceiling_ms": 12.0,    # a frame's block work begins no piece that would, by what it has lately taken on squares like this, take it past this (A7)...
 	"ceiling_margin": 1.0, # ...with this much to spare (1.15 cut the jet's supply at 30 frames a second by a sixth, Iteration 158)...
-	"ceiling_peak": 0.0,   # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
+	"street_slice_ms": 4.0, # a square's ways are drawn a part at a time, each frame's share begun while this much of it is left (item 39: the circle's square was 300 ms in one frame)
+	"ceiling_peak": 0.0,  # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
@@ -232,6 +233,7 @@ var last_look: Dictionary = {}   # Vector2i -> true (only with keep_look)
 var _worked_frame := -1
 var _rest_until := 0             # no block work before this frame
 var stream := STREAM.duplicate() # STREAM with the map's "stream" over it (setup)
+var fault_street_whole := false  # tools/ahead.gd --ahead-fault=street: a square's ways built in one piece, as before item 39 (A7 street must fail)
 var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
 var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
@@ -2111,6 +2113,7 @@ func _build_step(k: Vector2i) -> bool:
 	var root: Node3D = b["root"]
 	var began := Time.get_ticks_usec()
 	var piece: String = BUILD_PIECES[int(b["stage"])]
+	var more := false                # a piece that is not finished yet (the street, item 39): the same stage next time
 	match piece:
 		"heights":
 			_heights_start(k)        # the shape of the land here, worked out on another thread (item 23) and kept for everything after
@@ -2122,11 +2125,25 @@ func _build_step(k: Vector2i) -> bool:
 		"solid":
 			_build_ground_solid(k, root)
 		"street":
-			if ways != null and not (bake and not ways.keep_drawn and _street_from_file(k, root)):   # (a check that reads what build() drew builds it)
-				var had := root.get_child_count()
-				ways.build(k, root)      # the plain strip of a way that lies here, and its deck made solid
-				if bake:
-					_keep_street(k, root, root.get_children().slice(had))
+			# The plain strip of a way that lies here, and its deck made solid, a part a frame
+			# (item 39: the circle's square was 300 ms in one): the stage stays "street" until done.
+			if not b.has("ways_job"):
+				b["ways_job"] = {}
+				if ways != null and not (bake and not ways.keep_drawn and _street_from_file(k, root)):   # (a check that reads what build() drew builds it)
+					b["ways_had"] = root.get_child_count()
+					b["ways_job"] = ways.build_begin(k, root)
+			var job: Dictionary = b["ways_job"]
+			if b.get("ways_keep", false):
+				_keep_street(k, root, root.get_children().slice(int(b["ways_had"])))   # (a frame of its own: up to 5 ms to write)
+			elif not job.is_empty() and not ways.build_more(job, 1 << 40 if ahead_old or fault_street_whole else int(float(stream["street_slice_ms"]) * 1000.0)):
+				more = true
+			elif not job.is_empty():
+				_note_street_job(k, job)
+				if bake and (ahead_old or fault_street_whole):
+					_keep_street(k, root, root.get_children().slice(int(b["ways_had"])))
+				elif bake:
+					b["ways_keep"] = true
+					more = true
 		"street things":             # (a piece of its own since Iteration 158: with the ways, a motorway's square came to 10 to 20 ms in one frame)
 			_street_lamps(k, root)
 			_stand_street_things(k, root)
@@ -2139,6 +2156,8 @@ func _build_step(k: Vector2i) -> bool:
 	var ms := _piece_took(piece, k, began)
 	b["ms"] += ms
 	b["parts"].append("%s %.1f" % [piece, ms])
+	if more:
+		return false
 	b["stage"] += 1
 	if int(b["stage"]) < BUILD_PIECES.size():
 		return false
@@ -2178,6 +2197,32 @@ func _far_show(k: Vector2i, show: bool) -> void:
 			break
 	group[1].visible = whole
 	group[0].visible = not whole
+
+
+## A square's ways built over several frames (item 39): stats["street_jobs"] = [squares, the
+## longest one frame's share in ms, where, how many frames that square took; the most frames, where;
+## the slowest single part in that square, and its ms].
+func _note_street_job(k: Vector2i, job: Dictionary) -> void:
+	var s: Array = stats.get("street_jobs", [0, 0.0, "", 0, 0, "", "", 0.0])
+	s[0] += 1
+	var where := "%s %s" % [cell_at(k)["block_id"], k]
+	if float(job["longest_ms"]) > float(s[1]):
+		s[1] = float(job["longest_ms"])
+		s[2] = where
+		s[3] = int(job["steps"])
+		s.resize(8)
+		s[6] = str(job["part"])
+		s[7] = float(job["part_ms"])
+	if int(job["steps"]) > int(s[4]):
+		s[4] = int(job["steps"])
+		s[5] = where
+	stats["street_jobs"] = s
+	var by: Dictionary = stats.get("street_by_block", {})      # block -> [longest share ms, most frames]
+	var bk := str(cell_at(k)["block_id"])
+	var e: Array = by.get(bk, [0.0, 0, "", 0.0])
+	by[bk] = [maxf(float(e[0]), float(job["longest_ms"])), maxi(int(e[1]), int(job["steps"])),
+		str(job["part"]) if float(job["part_ms"]) > float(e[3]) else e[2], maxf(float(e[3]), float(job["part_ms"]))]
+	stats["street_by_block"] = by
 
 
 ## The street piece's second way (core/baked.gd; the kept city, steps 1 and 2): put back from

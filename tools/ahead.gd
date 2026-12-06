@@ -42,6 +42,8 @@ extends Node
 ##   A7 the cost: the slowest frame of block work in a run is 12 ms or under. Each frame over it
 ##      is printed (OVER, up to 12 a run) with its pieces; --ahead-fault=ceiling puts back the
 ##      ceiling as Iteration 149 left it (a piece judged by its average alone, waking unjudged).
+##      A7 street (item 39): no frame's share of a square's ways is over 12 ms (the circle's square
+##      was 300 ms in one); --ahead-fault=street builds them in one piece again and must fail.
 ##   A8 the reach corrects itself: with the budget forced to 0.5 ms a frame the reach falls to
 ##      the least (350 m) while A3 holds; with the budget back it returns within 30 s.
 ##   A9 the feed is measured (item 42): at the end of a run the city's feed is its own measured
@@ -72,6 +74,7 @@ var fault_far := false              # --ahead-fault=far
 var fault_supply := false           # --ahead-fault=supply
 var fault_starve := false           # --ahead-fault=starve: a square begun is not finished first (A4's drops must come back)
 var fault_ceiling := false          # --ahead-fault=ceiling: the frame's ceiling as Iteration 149 left it (A7 must fail)
+var fault_street := false           # --ahead-fault=street: a square's ways built in one piece, as before item 39 (A7 street must fail)
 var fault_air := 0.0                # --ahead-fault=wake|nowake: the city's air height put wrong
 var mode := ""                      # "a8", "a5" or "" (the measure and A2 to A4, A7)
 var altitude := 0.0                 # the mover's height above the ground in a run (A5)
@@ -100,6 +103,8 @@ func run(m: Node) -> void:
 			fault_starve = true
 		elif a == "--ahead-fault=ceiling":
 			fault_ceiling = true
+		elif a == "--ahead-fault=street":
+			fault_street = true
 		elif a == "--ahead-fault=wake":
 			fault_air = 100000.0             # nothing counts as in the air: A5 high must FAIL
 		elif a == "--ahead-fault=nowake":
@@ -125,6 +130,8 @@ func run(m: Node) -> void:
 		city.set("fault_supply", true)
 	if fault_ceiling:
 		city.set("fault_ceiling", true)
+	if fault_street:
+		city.set("fault_street_whole", true)
 	if fault_air > 0.0:
 		city.stream["air_height"] = fault_air
 	Rules.set_value("base:police", 0)
@@ -271,6 +278,8 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	var dropped0: int = int(city.stats.get("dropped_builds", 0))
 	var ms0 := _ms_total()
 	var pieces0: Dictionary = (city.stats.get("pieces", {}) as Dictionary).duplicate(true)
+	city.stats.erase("street_jobs")         # (item 39: each run's squares' ways on their own)
+	city.stats.erase("street_by_block")
 	print("AHEAD %s: start with %d squares built (made at once in %d ms), ahead %.0f, to the side %.0f; reach %.0f, lead %.0f" % [
 		name, built0, settle_ms, _ahead(at, dir), _ahead(at, side), reach, lead])
 	var began := Time.get_ticks_msec()
@@ -383,6 +392,14 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 		name, speed, gone, wall, frames, frames / maxf(0.001, wall), need, loads, rate, ms / maxf(1.0, loads), ms / maxf(1.0, frames), slowest_work, mean_late, least, most_waiting])
 	print("AHEAD %s PIECES:%s" % [name, by_piece])
 	print("AHEAD %s FEED: %s" % [name, _feed_said(speed)])
+	# Item 39: a square's ways drawn over several frames; its longest one frame's share, over the
+	# whole run so far, and the circle's own (each "street" in PIECES above is one such share).
+	var sj: Array = city.stats.get("street_jobs", [])
+	if not sj.is_empty():
+		var circle: Array = (city.stats.get("street_by_block", {}) as Dictionary).get("base:circle_monument", [])
+		print("AHEAD %s STREET: %d squares' ways; the longest share %.1f ms (%s, in %d frames; its slowest part %s, %.1f ms); the most frames %d (%s); the circle's square: %s" % [
+			name, int(sj[0]), float(sj[1]), sj[2], int(sj[3]), sj[6], float(sj[7]), int(sj[4]), sj[5],
+			("longest share %.1f ms, in %d frames; its slowest part %s, %.1f ms" % [float(circle[0]), int(circle[1]), circle[2], float(circle[3])]) if not circle.is_empty() else "not built"])
 	last_wakes = int(city.stats.get("wakes", 0)) - wakes0
 	last_under = under_missing + not_solid
 	print("AHEAD %s WAKES: %d blocks woken; frames of block work over 12 ms: %d of %d; reach cap now %.0f m; things slower than 5 ms to make, so far (count, slowest ms): %s" % [name, last_wakes, over12, frames, float(city.get("reach_cap")), str(city.stats.get("slow_spawns", {}))])
@@ -409,6 +426,12 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	_verdict("%s A9 feed measured" % name, measured and absf(feed_now - float(city.feed_now)) < 0.01 and absf(feed_now - want_feed) <= 0.2 * want_feed and absf(float(city.ahead_reach(speed)) - reach_from) < 0.5,
 		"%s; the feed in use %.2f, %s, against %.2f from the measure alone (within a fifth wanted); reach %.0f m against %.0f m from that feed" % [
 			_feed_said(speed), feed_now, "the shipped constant (a made fault)" if city.fault_supply else ("measured" if measured else "NOT measured yet"), want_feed, float(city.ahead_reach(speed)), reach_from])
+	# A7 street (item 39): no frame's share of a square's ways, the circle's included, over 12 ms.
+	# --ahead-fault=street builds each square's ways in one piece, as before, and must fail.
+	var sj7: Array = city.stats.get("street_jobs", [])
+	if not sj7.is_empty():
+		_verdict("%s A7 street" % name, float(sj7[1]) <= 12.0,
+			"the longest one frame's share of a square's ways %.1f ms (12 or under), %s, in %d frames; its slowest part %s, %.1f ms" % [float(sj7[1]), sj7[2], int(sj7[3]), sj7[6], float(sj7[7])])
 	_verdict("%s A7 cost" % name, slowest_work <= 12.0,
 		"slowest frame of block work %.1f ms (12 or under); %d of %d frames over 12 ms; the slowest was: %s" % [slowest_work, over12, frames, slowest_what])
 	city.extra_anchors.clear()

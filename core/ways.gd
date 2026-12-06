@@ -609,246 +609,368 @@ func outside(kind: String) -> float:
 ## One square's ways as their kinds' looks say (or the plain strip, for a kind with none),
 ## under the square's own node: the paving, median, paint, kerbs and pavements as one draw
 ## ("Ways"), the decks made solid ("WayDecks"), the street things along them, one draw a kind
-## ("WayThings"), and their lamps ("WayLamps").
+## ("WayThings"), and their lamps ("WayLamps"). All at once: the loader builds it a piece a
+## frame instead (build_begin and build_more, item 39).
 func build(k: Vector2i, root: Node3D) -> void:
+	var job := build_begin(k, root)
+	while not job.is_empty() and not build_more(job, 0):
+		pass
+
+
+## Item 39: a square's ways built over several frames. build_begin readies the work (nothing is
+## drawn yet; {} for a square with no ways) and build_more does the next pieces of it: each
+## junction drawn here, each stretch, then the draw, the things, the lamps and the kerbs' shapes
+## a batch at a time. Iterations 158 and 162: the circle's square took 300 to 395 ms in one frame.
+func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
 	var pieces := strips(k)
 	junction_records()
 	if pieces.is_empty() and not _junctions_in.has(k):
-		return
+		return {}
 	if _material == null:
 		_material = StandardMaterial3D.new()
 		_material.vertex_color_use_as_albedo = true
 		_material.vertex_color_is_srgb = true     # the look's colours are sRGB, as a colour picker gives them
 		_material.roughness = 0.95
 		_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var off: Vector3 = root.position
-	var mesh := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()}
-	# What a look lays a pattern on goes into a mesh of its own, drawn with the pattern shader.
-	var pmesh := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array(),
-		"u": PackedVector2Array(), "u2": PackedVector2Array(), "pat": Vector2.ZERO, "dir": Vector2.RIGHT}
-	var decks: StaticBody3D = null
-	var walls: StaticBody3D = null
-	var things: Array = []
-	var kerb_grind: Array = []           # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
-	var kerb_shapes: Array = []          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
-	var lamps: Dictionary = {}           # "model|lights" -> [model, lights, [xforms]]
-	var plain := Color(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))))
-	for rec: Dictionary in _junctions_in.get(k, []):
-		_draw_junction(rec, mesh, kerb_shapes, off, plain)
+	return {
+		"k": k, "root": root, "off": root.position,
+		"mesh": {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()},
+		# What a look lays a pattern on goes into a mesh of its own, drawn with the pattern shader.
+		"pmesh": {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array(),
+			"u": PackedVector2Array(), "u2": PackedVector2Array(), "pat": Vector2.ZERO, "dir": Vector2.RIGHT},
+		"decks": null, "walls": null,
+		"things": [],
+		"kerb_grind": [],           # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
+		"kerb_shapes": [],          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
+		"lamps": {},                # "model|lights" -> [model, lights, [xforms]]
+		"plain": Color(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d")))),
+		"recs": _junctions_in.get(k, []), "pieces": pieces,
+		"at": 0,                    # the next junction, then stretch, then finishing step
+		"kerb_todo": [],            # runs whose kerb shapes are still to be made: [run, side, paved, kerb_w, kerb_h, outer, gaps, own, off, grind, from]
+		"kerbs_at": 0, "kerb_body": null, "lamp_body": null,
+		"steps": 0, "longest_ms": 0.0,   # how many calls it took, and the longest (the loader's stats)
+		"part": "", "part_ms": 0.0,      # the slowest single part, and what it was
+	}
+
+
+## The next pieces of a job from build_begin, until `usec` has gone by (0: one piece). True once
+## the square's ways are all built. A piece is begun only while time is left, so a call runs over
+## by at most one piece: the longest is a stretch of the circle, or KERB_BATCH kerb shapes.
+func build_more(job: Dictionary, usec: int) -> bool:
+	var began := Time.get_ticks_usec()
+	var done := false
+	while true:
+		var name := _next_name(job)
+		var t := Time.get_ticks_usec()
+		done = _build_next(job)
+		var ms := (Time.get_ticks_usec() - t) / 1000.0
+		if ms > float(job["part_ms"]):
+			job["part_ms"] = ms
+			job["part"] = name
+		if done or usec <= 0 or Time.get_ticks_usec() - began >= usec:
+			break
+	job["steps"] = int(job["steps"]) + 1
+	job["longest_ms"] = maxf(float(job["longest_ms"]), (Time.get_ticks_usec() - began) / 1000.0)
+	return done
+
+
+const KERB_BATCH := 64           # kerb shapes put into the body in one piece of build_more
+
+
+const KERB_STATIONS := 8         # a run's stations whose kerb shapes are made in one part of build_more
+
+
+## The next KERB_STATIONS stations' kerb shapes of the first run still to do (J8), and the lips a board grinds.
+func _kerb_solid_part(job: Dictionary) -> void:
+	var todo: Array = job["kerb_todo"]
+	var t: Array = todo[0]
+	var sub: Array = t[0]
+	var from: int = t[10]
+	var to := mini(from + KERB_STATIONS, sub.size() - 1)
+	var solid := _kerb_solid(sub.slice(from, to + 1), t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8])
+	var kerb_shapes: Array = job["kerb_shapes"]
+	var kerb_grind: Array = job["kerb_grind"]
+	kerb_shapes.append_array(solid)
+	if t[9]:
+		for sh: ConvexPolygonShape3D in solid:      # (its lip: the point where the kerb's top meets the pavement, at each end)
+			var last: PackedVector3Array = kerb_grind[-1] if not kerb_grind.is_empty() else PackedVector3Array()
+			if not last.is_empty() and last[last.size() - 1].distance_to(sh.points[1]) < 0.02:
+				last.append(sh.points[6])           # (joined to the piece before: one run, one edge)
+				kerb_grind[-1] = last
+			else:
+				kerb_grind.append(PackedVector3Array([sh.points[1], sh.points[6]]))
+	t[10] = to
+	if to >= sub.size() - 1:
+		todo.pop_front()
+
+
+## What the next part of a job is, for the stats: "junction N", "stretch N", "draw", "things", "lamps", "kerbs".
+func _next_name(job: Dictionary) -> String:
+	var at: int = job["at"]
+	var n_recs: int = (job["recs"] as Array).size()
+	var n_pieces: int = (job["pieces"] as Array).size()
+	if at < n_recs:
+		return "junction %d" % at
+	if at < n_recs + n_pieces:
+		return "stretch %d of %d" % [at - n_recs, n_pieces]
+	if not (job["kerb_todo"] as Array).is_empty():
+		return "kerb shapes"
+	return ["draw", "things", "lamps", "kerbs"][mini(at - n_recs - n_pieces, 3)]
+
+
+func _build_next(job: Dictionary) -> bool:
+	var at: int = job["at"]
+	var recs: Array = job["recs"]
+	var pieces: Array = job["pieces"]
+	if at < recs.size():
+		var rec: Dictionary = recs[at]
+		_draw_junction(rec, job["mesh"], job["kerb_shapes"], job["off"], job["plain"])
 		if junction_paint:
-			_paint_junction(rec, mesh, off)
+			_paint_junction(rec, job["mesh"], job["off"])
 		if slot_lamps:
-			_slot_lamps(rec, lamps, off)
-	for p: Dictionary in pieces:
-		var look := look_of(city.districts.look_name(p) if city.districts != null else str(p["kind"]))   # (its district may dress it: core/districts.gd)
-		var line: PackedVector3Array = p["line"]
-		var across: PackedVector3Array = p["across"]
-		var lanes_half: float = float(p["width"]) * 0.5
-		var paved: float = lanes_half + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
-		var kerb: Dictionary = look["kerb"] if look.get("kerb") is Dictionary else {}
-		var kerb_w := float(kerb.get("width", 0.3)) if not kerb.is_empty() else 0.0
-		var kerb_h := float(kerb.get("height", 0.15)) if not kerb.is_empty() else 0.0
-		var outer: float = paved + (kerb_w + float(kerb.get("pavement", 0.0)) if not kerb.is_empty() else 0.0)
-		var surface: Dictionary = look["surface"] if look.get("surface") is Dictionary else {}
-		var ground_col := Color.from_string(str(surface.get("color", "")), plain)
-		var deck: bool = p["deck"]
-		# Stations along the piece: where the middle line is, which way is across, and how far along its stretch.
-		var a_end := flat(p["ends"][0])
-		var b_end := flat(p["ends"][1])
-		var stretch_len := a_end.distance_to(b_end)
-		var t0: float = p["t"][0]
-		var t1: float = p["t"][1]
-		var steps := 1 if deck else maxi(1, ceili(line[0].distance_to(line[1]) / STRIP_STEP))
-		# N5: a stretch is drawn from one junction's join to the other's, never nearer a place,
-		# and square across itself at a join (not leaning with its way's mitre at the place), so
-		# that its end is the junction's join to the millimetre.
-		var span_d := drawn_span(p["ends"][0], p["ends"][1], stretch_len)
-		var side_a: Vector3 = across[0]
-		var side_b: Vector3 = across[1]
-		var own_right := _right(edges.get(city._road_key(p["ends"][0], p["ends"][1]), 0))
-		if span_d.x > 0.0 and t0 < 0.000001:
-			side_a = own_right
-		if span_d.y < stretch_len and t1 > 0.999999:
-			side_b = own_right
-		var side_lo := maxf(t0 * stretch_len, span_d.x)
-		var side_hi := minf(t1 * stretch_len, span_d.y)
-		var st: Array = []
-		for n in steps + 1:
-			var t := float(n) / steps
-			var mid := line[0].lerp(line[1], t)
-			var side := side_a.lerp(side_b, (lerpf(t0, t1, t) * stretch_len - side_lo) / maxf(0.0001, side_hi - side_lo))
-			if not deck:
-				var l := mid - side * outer
-				var r := mid + side * outer
-				mid.y = maxf(city.height(mid.x, mid.z), maxf(city.height(l.x, l.z), city.height(r.x, r.z))) + LIFT
-			st.append([mid - off, side, lerpf(t0, t1, t) * stretch_len])
-		var d0: float = st[0][2]
-		var d1: float = st[st.size() - 1][2]
-		d0 = maxf(d0, span_d.x)
-		d1 = minf(d1, span_d.y)
-		if d1 - d0 < 0.01:
+			_slot_lamps(rec, job["lamps"], job["off"])
+	elif at < recs.size() + pieces.size():
+		_build_piece(job, pieces[at - recs.size()])
+	elif not (job["kerb_todo"] as Array).is_empty():
+		_kerb_solid_part(job)
+		return false             # ("at" stays until the runs are done)
+	else:
+		match at - recs.size() - pieces.size():
+			0:
+				_finish_mesh(job)
+			1:
+				_finish_things(job)
+			2:
+				_finish_lamps(job)
+			_:
+				if _finish_kerbs(job):
+					return true
+				return false         # (more kerb shapes: "at" stays)
+	job["at"] = at + 1
+	return false
+
+
+## One stretch of a square's ways, into the job (build_more).
+func _build_piece(job: Dictionary, p: Dictionary) -> void:
+	var root: Node3D = job["root"]
+	var off: Vector3 = job["off"]
+	var mesh: Dictionary = job["mesh"]
+	var pmesh: Dictionary = job["pmesh"]
+	var decks: StaticBody3D = job["decks"]
+	var walls: StaticBody3D = job["walls"]
+	var things: Array = job["things"]
+	var lamps: Dictionary = job["lamps"]
+	var plain: Color = job["plain"]
+
+	var look := look_of(city.districts.look_name(p) if city.districts != null else str(p["kind"]))   # (its district may dress it: core/districts.gd)
+	var line: PackedVector3Array = p["line"]
+	var across: PackedVector3Array = p["across"]
+	var lanes_half: float = float(p["width"]) * 0.5
+	var paved: float = lanes_half + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
+	var kerb: Dictionary = look["kerb"] if look.get("kerb") is Dictionary else {}
+	var kerb_w := float(kerb.get("width", 0.3)) if not kerb.is_empty() else 0.0
+	var kerb_h := float(kerb.get("height", 0.15)) if not kerb.is_empty() else 0.0
+	var outer: float = paved + (kerb_w + float(kerb.get("pavement", 0.0)) if not kerb.is_empty() else 0.0)
+	var surface: Dictionary = look["surface"] if look.get("surface") is Dictionary else {}
+	var ground_col := Color.from_string(str(surface.get("color", "")), plain)
+	var deck: bool = p["deck"]
+	# Stations along the piece: where the middle line is, which way is across, and how far along its stretch.
+	var a_end := flat(p["ends"][0])
+	var b_end := flat(p["ends"][1])
+	var stretch_len := a_end.distance_to(b_end)
+	var t0: float = p["t"][0]
+	var t1: float = p["t"][1]
+	var steps := 1 if deck else maxi(1, ceili(line[0].distance_to(line[1]) / STRIP_STEP))
+	# N5: a stretch is drawn from one junction's join to the other's, never nearer a place,
+	# and square across itself at a join (not leaning with its way's mitre at the place), so
+	# that its end is the junction's join to the millimetre.
+	var span_d := drawn_span(p["ends"][0], p["ends"][1], stretch_len)
+	var side_a: Vector3 = across[0]
+	var side_b: Vector3 = across[1]
+	var own_right := _right(edges.get(city._road_key(p["ends"][0], p["ends"][1]), 0))
+	if span_d.x > 0.0 and t0 < 0.000001:
+		side_a = own_right
+	if span_d.y < stretch_len and t1 > 0.999999:
+		side_b = own_right
+	var side_lo := maxf(t0 * stretch_len, span_d.x)
+	var side_hi := minf(t1 * stretch_len, span_d.y)
+	var st: Array = []
+	for n in steps + 1:
+		var t := float(n) / steps
+		var mid := line[0].lerp(line[1], t)
+		var side := side_a.lerp(side_b, (lerpf(t0, t1, t) * stretch_len - side_lo) / maxf(0.0001, side_hi - side_lo))
+		if not deck:
+			var l := mid - side * outer
+			var r := mid + side * outer
+			mid.y = maxf(city.height(mid.x, mid.z), maxf(city.height(l.x, l.z), city.height(r.x, r.z))) + LIFT
+		st.append([mid - off, side, lerpf(t0, t1, t) * stretch_len])
+	var d0: float = st[0][2]
+	var d1: float = st[st.size() - 1][2]
+	d0 = maxf(d0, span_d.x)
+	d1 = minf(d1, span_d.y)
+	if d1 - d0 < 0.01:
+		return
+	var rag := float(look.get("ragged", 0.0))
+	pmesh["dir"] = Vector2(across[0].x, across[0].z)
+	# The paving, the ground between the carriageways, the kerbs and the pavements.
+	_ribbon(_patterned(mesh, pmesh, surface.get("pattern")), st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
+	if keep_drawn:                   # (the paving as drawn, for the finder's "paving on paving")
+		var own_p: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+		var ds: Array = [d0]
+		for e: Array in st:
+			if e[2] > d0 + 0.01 and e[2] < d1 - 0.01:
+				ds.append(e[2])
+		ds.append(d1)
+		for n in range(1, ds.size()):
+			var pts := PackedVector3Array()
+			for d: float in [ds[n - 1], ds[n]]:
+				var e := _station(st, d)
+				for o: float in [-paved, paved]:
+					pts.append(e[0] + e[1] * o + off)
+			drawn.append({"what": "paving", "own": own_p, "name": str(p["name"]), "points": pts})
+	var median := float(p["median"])
+	# J5: the median and the lines end at each arm's mouth where the stretch meets another road.
+	var span := mouth_span(p) if cut_junctions else Vector2(-INF, INF)
+	var m0 := maxf(d0, span.x)
+	var m1 := minf(d1, span.y)
+	if median > 0.0 and look.has("median_color") and m1 > m0:
+		_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), m0, m1)
+	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+	var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
+	if not kerb.is_empty():
+		var kerb_col := Color.from_string(str(kerb.get("color", "#a19e95")), Color.GRAY)
+		var walk_col := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
+		var gaps := through_gaps(p["ends"][0], p["ends"][1], stretch_len)
+		for s: float in [-1.0, 1.0]:
+			# N3: a through road leaves out its kerb and pavement over each junction's gap on
+			# that side (the junction draws that ground). Then J1, J4: the kerb and pavement in
+			# runs, each cut where it would lie in another road's carriageway, and brought down
+			# to the road over DROP at a cut.
+			var runs: Array = []
+			for run_d: Vector2 in _less_gaps(d0, d1, gaps, s):
+				runs.append_array(_kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, run_d.x, run_d.y))
+			var profile := str(kerb.get("profile", "square"))
+			var kerb_pat = {"kind": "blocks", "size": 0.9, "strength": 0.7} if profile == "rough" else null
+			var verge: Dictionary = look["verge"] if look.get("verge") is Dictionary else {}
+			var verge_w := clampf(float(verge.get("width", 0.0)), 0.0, maxf(0.0, outer - paved - kerb_w - 0.5))
+			var verge_col := Color.from_string(str(verge.get("color", "#5f7a3f")), Color.DARK_OLIVE_GREEN)
+			for sub: Array in runs:
+				var kerb_mesh := _patterned(mesh, pmesh, kerb_pat)    # (set again each run: the pavement's sets its own)
+				if profile == "rolled":     # Part 4 (d): a rolled kerb rises from the road over its width, no upright face
+					_band_slope(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
+				else:
+					_band(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
+					_band_wall(kerb_mesh, sub, s * paved, true, 0.0, kerb_col, -s)
+				if verge_w > 0.0:           # Part 4 (d): the verge, the first metres of the pavement past the kerb
+					_band(mesh, sub, s * (paved + kerb_w), s * (paved + kerb_w + verge_w), verge_col)
+				if outer > paved + kerb_w + verge_w:
+					_band(_patterned(mesh, pmesh, kerb.get("pavement_pattern")), sub, s * (paved + kerb_w + verge_w), s * outer, walk_col)
+				_band_wall(mesh, sub, s * outer, false, DECK_THICK if deck else 0.6, walk_col, s)
+				if keep_drawn:
+					_keep(sub, s, paved, outer, own, str(p["name"]), off)
+				if kerb_solid:          # J8: the kerb's shapes are made from the same runs, after the cut and the drop
+					# (a few stations at a time, in later parts of the job: item 39, they were most of a circle stretch's time)
+					(job["kerb_todo"] as Array).append([sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off, kerb.get("grind", true) and kerb_grind_marks, 0])
+	# The paint.
+	for paint in look.get("paint", []):
+		if not paint is Dictionary:
 			continue
-		var rag := float(look.get("ragged", 0.0))
-		pmesh["dir"] = Vector2(across[0].x, across[0].z)
-		# The paving, the ground between the carriageways, the kerbs and the pavements.
-		_ribbon(_patterned(mesh, pmesh, surface.get("pattern")), st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
-		if keep_drawn:                   # (the paving as drawn, for the finder's "paving on paving")
-			var own_p: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
-			var ds: Array = [d0]
-			for e: Array in st:
-				if e[2] > d0 + 0.01 and e[2] < d1 - 0.01:
-					ds.append(e[2])
-			ds.append(d1)
-			for n in range(1, ds.size()):
-				var pts := PackedVector3Array()
-				for d: float in [ds[n - 1], ds[n]]:
-					var e := _station(st, d)
-					for o: float in [-paved, paved]:
-						pts.append(e[0] + e[1] * o + off)
-				drawn.append({"what": "paving", "own": own_p, "name": str(p["name"]), "points": pts})
-		var median := float(p["median"])
-		# J5: the median and the lines end at each arm's mouth where the stretch meets another road.
-		var span := mouth_span(p) if cut_junctions else Vector2(-INF, INF)
-		var m0 := maxf(d0, span.x)
-		var m1 := minf(d1, span.y)
-		if median > 0.0 and look.has("median_color") and m1 > m0:
-			_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), m0, m1)
-		var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
-		var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
-		if not kerb.is_empty():
-			var kerb_col := Color.from_string(str(kerb.get("color", "#a19e95")), Color.GRAY)
-			var walk_col := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
-			var gaps := through_gaps(p["ends"][0], p["ends"][1], stretch_len)
-			for s: float in [-1.0, 1.0]:
-				# N3: a through road leaves out its kerb and pavement over each junction's gap on
-				# that side (the junction draws that ground). Then J1, J4: the kerb and pavement in
-				# runs, each cut where it would lie in another road's carriageway, and brought down
-				# to the road over DROP at a cut.
-				var runs: Array = []
-				for run_d: Vector2 in _less_gaps(d0, d1, gaps, s):
-					runs.append_array(_kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, run_d.x, run_d.y))
-				var profile := str(kerb.get("profile", "square"))
-				var kerb_pat = {"kind": "blocks", "size": 0.9, "strength": 0.7} if profile == "rough" else null
-				var verge: Dictionary = look["verge"] if look.get("verge") is Dictionary else {}
-				var verge_w := clampf(float(verge.get("width", 0.0)), 0.0, maxf(0.0, outer - paved - kerb_w - 0.5))
-				var verge_col := Color.from_string(str(verge.get("color", "#5f7a3f")), Color.DARK_OLIVE_GREEN)
-				for sub: Array in runs:
-					var kerb_mesh := _patterned(mesh, pmesh, kerb_pat)    # (set again each run: the pavement's sets its own)
-					if profile == "rolled":     # Part 4 (d): a rolled kerb rises from the road over its width, no upright face
-						_band_slope(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
-					else:
-						_band(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
-						_band_wall(kerb_mesh, sub, s * paved, true, 0.0, kerb_col, -s)
-					if verge_w > 0.0:           # Part 4 (d): the verge, the first metres of the pavement past the kerb
-						_band(mesh, sub, s * (paved + kerb_w), s * (paved + kerb_w + verge_w), verge_col)
-					if outer > paved + kerb_w + verge_w:
-						_band(_patterned(mesh, pmesh, kerb.get("pavement_pattern")), sub, s * (paved + kerb_w + verge_w), s * outer, walk_col)
-					_band_wall(mesh, sub, s * outer, false, DECK_THICK if deck else 0.6, walk_col, s)
-					if keep_drawn:
-						_keep(sub, s, paved, outer, own, str(p["name"]), off)
-					if kerb_solid:          # J8: the kerb's shapes are made from the same runs, after the cut and the drop
-						var solid := _kerb_solid(sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off)
-						kerb_shapes.append_array(solid)
-						if kerb.get("grind", true) and kerb_grind_marks:
-							for sh: ConvexPolygonShape3D in solid:      # (its lip: the point where the kerb's top meets the pavement, at each end)
-								var last: PackedVector3Array = kerb_grind[-1] if not kerb_grind.is_empty() else PackedVector3Array()
-								if not last.is_empty() and last[last.size() - 1].distance_to(sh.points[1]) < 0.02:
-									last.append(sh.points[6])           # (joined to the piece before: one run, one edge)
-									kerb_grind[-1] = last
-								else:
-									kerb_grind.append(PackedVector3Array([sh.points[1], sh.points[6]]))
-		# The paint.
-		for paint in look.get("paint", []):
-			if not paint is Dictionary:
-				continue
-			var col := Color.from_string(str(paint.get("color", "#e8e6df")), Color.WHITE)
-			var wide := float(paint.get("width", 0.15))
-			var dash: Array = paint.get("dash", []) if paint.get("dash") is Array else []
-			var wear := float(paint.get("wear", 0.0))
-			var period := float(dash[0]) + float(dash[1]) if dash.size() >= 2 else 2.0
-			var on := float(dash[0]) if dash.size() >= 2 else 2.0
-			var at_n := 0
-			for c: float in paint_lines(p, paint):
-				at_n += 1
-				var s := floorf(d0 / period) * period
-				while s < d1:
-					var n_dash := roundi(s / period)
-					if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
-						var from := maxf(s, m0)
-						var to := minf(s + on, m1)
-						if to > from:
-							_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
-							if keep_drawn:
-								_keep_line(st, c, from, to, p, off)
-					s += period
-		# Part 4 (d): rails let into the road, two steel lines a track, each track centred "at"
-		# metres across (+ right of the way's middle), the whole length of the piece.
-		if look.get("rails") is Dictionary:
-			var rails: Dictionary = look["rails"]
-			var rail_col := Color.from_string(str(rails.get("color", "#6f6e6a")), Color.GRAY)
-			var rail_w := float(rails.get("width", 0.08))
-			var gauge := float(rails.get("gauge", 1.435))
-			for a in rails.get("at", [0.0]):
-				for g: float in [-0.5, 0.5]:
-					var c := float(a) + g * gauge
-					_ribbon(mesh, st, c - rail_w * 0.5, c + rail_w * 0.5, 0.015, rail_col, d0, d1)
-		# The deck: a slab under the paving, solid, its top the road.
-		if deck:
-			var corners := PackedVector3Array()
-			for n in 2:
-				for s in [-1.0, 1.0]:
-					corners.append(st[n * (st.size() - 1)][0] + st[n * (st.size() - 1)][1] * outer * s)
-			var under := Vector3.DOWN * DECK_THICK
-			_quad(mesh, corners[1] + under, corners[0] + under, corners[3] + under, corners[2] + under, plain.darkened(0.2), Vector3.DOWN)
-			_quad(mesh, corners[0] + under, corners[0], corners[2] + under, corners[2], plain.darkened(0.2), -st[0][1])
-			_quad(mesh, corners[1], corners[1] + under, corners[3], corners[3] + under, plain.darkened(0.2), st[0][1])
-			if decks == null:
-				decks = StaticBody3D.new()
-				decks.name = "WayDecks"
-				root.add_child(decks)
-			var shape := ConvexPolygonShape3D.new()
-			var points := PackedVector3Array()
-			for c in corners:
-				points.append(c)
-				points.append(c + under)
-			shape.points = points
-			var cs := CollisionShape3D.new()
-			cs.shape = shape
-			decks.add_child(cs)
-			if look.get("piers") is Dictionary:
-				_piers(p, look["piers"], st, outer, off, mesh, decks)
-		# A cut's walls: from the floor's edge over the bank, level with the land behind.
-		if p["cut"] and cut_walls:
-			var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
-			for s: float in [-1.0, 1.0]:
-				for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col):
-					if walls == null:
-						walls = StaticBody3D.new()
-						walls.name = "WayWalls"
-						root.add_child(walls)
-					var wcs := CollisionShape3D.new()
-					wcs.shape = shape
-					walls.add_child(wcs)
-		# Things along it: street things (barriers, parapets, posts) and lamps.
-		for spec in rail_specs(look) if fit_rails else look.get("pieces", []):
-			if not (spec is Dictionary and Mods.data("street").has(str(spec.get("id", "")))):
-				continue
-			if fit_rails and is_rail(spec):
-				# The bridge rule, B6 and B7: a deck's rails fitted end to end over the whole
-				# stretch, and carried on along an approach off the deck.
-				var rail_span := Vector2(0.0, stretch_len) if deck else Vector2.ZERO if not carry_rails else approach(edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
-				for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
-					things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
-				continue
-			for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
+		var col := Color.from_string(str(paint.get("color", "#e8e6df")), Color.WHITE)
+		var wide := float(paint.get("width", 0.15))
+		var dash: Array = paint.get("dash", []) if paint.get("dash") is Array else []
+		var wear := float(paint.get("wear", 0.0))
+		var period := float(dash[0]) + float(dash[1]) if dash.size() >= 2 else 2.0
+		var on := float(dash[0]) if dash.size() >= 2 else 2.0
+		var at_n := 0
+		for c: float in paint_lines(p, paint):
+			at_n += 1
+			var s := floorf(d0 / period) * period
+			while s < d1:
+				var n_dash := roundi(s / period)
+				if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
+					var from := maxf(s, m0)
+					var to := minf(s + on, m1)
+					if to > from:
+						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
+						if keep_drawn:
+							_keep_line(st, c, from, to, p, off)
+				s += period
+	# Part 4 (d): rails let into the road, two steel lines a track, each track centred "at"
+	# metres across (+ right of the way's middle), the whole length of the piece.
+	if look.get("rails") is Dictionary:
+		var rails: Dictionary = look["rails"]
+		var rail_col := Color.from_string(str(rails.get("color", "#6f6e6a")), Color.GRAY)
+		var rail_w := float(rails.get("width", 0.08))
+		var gauge := float(rails.get("gauge", 1.435))
+		for a in rails.get("at", [0.0]):
+			for g: float in [-0.5, 0.5]:
+				var c := float(a) + g * gauge
+				_ribbon(mesh, st, c - rail_w * 0.5, c + rail_w * 0.5, 0.015, rail_col, d0, d1)
+	# The deck: a slab under the paving, solid, its top the road.
+	if deck:
+		var corners := PackedVector3Array()
+		for n in 2:
+			for s in [-1.0, 1.0]:
+				corners.append(st[n * (st.size() - 1)][0] + st[n * (st.size() - 1)][1] * outer * s)
+		var under := Vector3.DOWN * DECK_THICK
+		_quad(mesh, corners[1] + under, corners[0] + under, corners[3] + under, corners[2] + under, plain.darkened(0.2), Vector3.DOWN)
+		_quad(mesh, corners[0] + under, corners[0], corners[2] + under, corners[2], plain.darkened(0.2), -st[0][1])
+		_quad(mesh, corners[1], corners[1] + under, corners[3], corners[3] + under, plain.darkened(0.2), st[0][1])
+		if decks == null:
+			decks = StaticBody3D.new()
+			decks.name = "WayDecks"
+			root.add_child(decks)
+		var shape := ConvexPolygonShape3D.new()
+		var points := PackedVector3Array()
+		for c in corners:
+			points.append(c)
+			points.append(c + under)
+		shape.points = points
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		decks.add_child(cs)
+		if look.get("piers") is Dictionary:
+			_piers(p, look["piers"], st, outer, off, mesh, decks)
+	# A cut's walls: from the floor's edge over the bank, level with the land behind.
+	if p["cut"] and cut_walls:
+		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
+		for s: float in [-1.0, 1.0]:
+			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col):
+				if walls == null:
+					walls = StaticBody3D.new()
+					walls.name = "WayWalls"
+					root.add_child(walls)
+				var wcs := CollisionShape3D.new()
+				wcs.shape = shape
+				walls.add_child(wcs)
+	# Things along it: street things (barriers, parapets, posts) and lamps.
+	for spec in rail_specs(look) if fit_rails else look.get("pieces", []):
+		if not (spec is Dictionary and Mods.data("street").has(str(spec.get("id", "")))):
+			continue
+		if fit_rails and is_rail(spec):
+			# The bridge rule, B6 and B7: a deck's rails fitted end to end over the whole
+			# stretch, and carried on along an approach off the deck.
+			var rail_span := Vector2(0.0, stretch_len) if deck else Vector2.ZERO if not carry_rails else approach(edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
+			for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
 				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
-		for spec in look.get("lamps", []):
-			if not spec is Dictionary:
-				continue
-			var key := "%s|%s" % [spec.get("model", ""), spec.get("lights", [])]
-			if not lamps.has(key):
-				lamps[key] = [str(spec.get("model", "")), spec.get("lights", []), []]
-			lamps[key][2].append_array(_along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near))
+			continue
+		for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
+			things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
+	for spec in look.get("lamps", []):
+		if not spec is Dictionary:
+			continue
+		var key := "%s|%s" % [spec.get("model", ""), spec.get("lights", [])]
+		if not lamps.has(key):
+			lamps[key] = [str(spec.get("model", "")), spec.get("lights", []), []]
+		lamps[key][2].append_array(_along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near))
+
+	job["decks"] = decks
+	job["walls"] = walls
+
+
+func _finish_mesh(job: Dictionary) -> void:
+	var mesh: Dictionary = job["mesh"]
+	var root: Node3D = job["root"]
 	if not mesh["v"].is_empty():
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
@@ -862,6 +984,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 		mi.mesh = am
 		mi.material_override = _material
 		root.add_child(mi)
+	var pmesh: Dictionary = job["pmesh"]
 	if not pmesh["v"].is_empty():
 		if _pattern_material == null:
 			_pattern_material = ShaderMaterial.new()
@@ -880,8 +1003,16 @@ func build(k: Vector2i, root: Node3D) -> void:
 		pmi.mesh = pam
 		pmi.material_override = _pattern_material
 		root.add_child(pmi)
-	if not things.is_empty():
-		city._stand_street_things(k, root, things, "WayThings")
+
+
+func _finish_things(job: Dictionary) -> void:
+	if not (job["things"] as Array).is_empty():
+		city._stand_street_things(job["k"], job["root"], job["things"], "WayThings")
+
+
+func _finish_lamps(job: Dictionary) -> void:
+	var root: Node3D = job["root"]
+	var lamps: Dictionary = job["lamps"]
 	var lamp_body: StaticBody3D = null
 	var dir := str(city.map.get("mod_dir", Mods.dir_of("base")))
 	for key: String in lamps:
@@ -893,28 +1024,44 @@ func build(k: Vector2i, root: Node3D) -> void:
 			root.add_child(lamp_body)
 		city.lamp_material()
 		city._stand_lamps(lamp_body, lamps[key][2], city.model_path(lamps[key][0], dir), "Lamps", lamps[key][1])
-	if not kerb_shapes.is_empty():
+	job["lamp_body"] = lamp_body
+
+
+## The kerbs' shapes, KERB_BATCH at a time. True once all are in.
+func _finish_kerbs(job: Dictionary) -> bool:
+	var kerb_shapes: Array = job["kerb_shapes"]
+	if kerb_shapes.is_empty():
+		return true
+	var root: Node3D = job["root"]
+	var body: Node = job["kerb_body"]
+	if body == null:
 		# The kerbs go into the square's one body for its ways' things. A square with kerbs but
 		# no street things on its ways (an avenue on land: its parapets are on decks only) puts
 		# them in its lamps' body, or its decks': a body of their own only where it has none.
-		var body: Node = root.get_node_or_null("WayThings")
+		body = root.get_node_or_null("WayThings")
 		if body == null:
-			body = lamp_body if lamp_body != null else decks
+			body = job["lamp_body"] if job["lamp_body"] != null else job["decks"]
 		if body == null:
 			body = StaticBody3D.new()
 			body.name = "WayThings"
 			root.add_child(body)
 		body.set_meta("kerbs", true)          # (a car's steered wheel on a kerb's face is turned by it: core/vehicle.gd)
+		var kerb_grind: Array = job["kerb_grind"]
 		if not kerb_grind.is_empty():       # the kerbs' lips are edges a board grinds (core/skate.gd)
 			var had: Array = body.get_meta("grind", [])
 			body.set_meta("grind", had + kerb_grind)
 			body.add_to_group("grinds")
-		for n in kerb_shapes.size():
-			var cs := CollisionShape3D.new()
-			cs.name = "Kerb%d" % n          # (a name of its own: Godot renames a sibling's double)
-			var shape: Shape3D = kerb_shapes[n]
-			cs.shape = shape
-			body.add_child(cs)
+		job["kerb_body"] = body
+	var from: int = job["kerbs_at"]
+	var to := mini(from + KERB_BATCH, kerb_shapes.size())
+	for n in range(from, to):
+		var cs := CollisionShape3D.new()
+		cs.name = "Kerb%d" % n          # (a name of its own: Godot renames a sibling's double)
+		var shape: Shape3D = kerb_shapes[n]
+		cs.shape = shape
+		body.add_child(cs)
+	job["kerbs_at"] = to
+	return to >= kerb_shapes.size()
 
 
 ## A deck's piers (item 18; Windows 49: "No bridge has piers"), as its look's "piers" says:
@@ -1951,8 +2098,10 @@ func on_paving_of_another(own: int, at: Vector3) -> bool:
 				var w: Dictionary = list[seg_way[id]]
 				var look := look_of(str(w["kind"]))
 				var paved: float = float(w["width"]) * 0.5 + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
+				if Vector2(at.x, at.z).distance_to(a + ab * t) >= paved:
+					continue             # (item 39: the land's height only for a stretch near enough; worked out first, it was most of the circle's 300 ms)
 				var y: float = lerpf(s[4], s[5], t) if s[7] > 0.5 else city.height(a.lerp(b, t).x, a.lerp(b, t).y)
-				if Vector2(at.x, at.z).distance_to(a + ab * t) < paved and absf(y - at.y) < 3.0:
+				if absf(y - at.y) < 3.0:
 					return true
 	return false
 
