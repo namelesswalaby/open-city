@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 2 · The new map is the one the game loads (Bea; was queue item 3) · `core/main.gd` (MAP_ID, TEST_MAP_ID), a check for standing health on the new map, DEVLOG, `project.godot` version · since 2026-12-06 02:26
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
 
 ## Queue for the Mac (Claudia), in order

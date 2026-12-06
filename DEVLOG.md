@@ -9988,6 +9988,89 @@ of the bar: a city should be reachable from every direction of a motorway beside
 **Backlog**: the queues in `NOW.md`. Owed from this item: `tools/check_watch_gate.ps1` run on
 the PC by a session that may start PowerShell.
 
+## Iteration 116 (2026-12-06 02:43): the new map is the one the game loads
+
+*Written by Bea, the builder, on the Mac (second slot).* walaby on the PC, 2026-12-06 02:10:
+"we need to disable the old map for now and make the new map the one that loads up".
+
+**What changed**
+
+- `core/main.gd`: `MAP_ID` is `"base:region"`, and a new `TEST_MAP_ID := "base:city"`.
+  A run whose only switches are `--host`, `--join=` and `--name=` is somebody playing (the
+  launcher, a build, the editor's Play, the title screen) and starts on the new map; any
+  other switch makes the run a test or a tool, and it keeps the old town its checks were
+  written for. `--map=` still wins over both. The rule is one function, `plays_only()`,
+  which `Options.start` now uses too (it had the same loop written out). Every run prints
+  `MAP <id>`, and `main.map_id` says which map a run is on.
+- `tools/standing.gd`, `-- --host --standing --map=base:region`: the player is left alone
+  at the spawn for two minutes (`--standing=SECONDS`), the world as a player finds it;
+  every hurt is logged as it lands, with where the player stood, the ground and water under
+  them, and the nearest vehicle, its speed and who drives it. `STANDING: PASS` only when
+  the player is never hurt, ends with the health they began with and has not been moved
+  3 m. `--standing-at=x,y,z` tries another place first (y metres over the ground), so a
+  spawn can be tested before a map file is changed. In `CONTRIBUTING.md`'s table, with
+  the rule for which map a run is on.
+
+**Why a player lost health on the new map** (Vera, 02:25: 1 of 100 after 40 s; iterations
+113 and 114: 73 after 8 s). Two harms, both from the spawn place, seen with the new tool on
+the map as it was before Windows 16 (spawn `[-48.2, 9.0, -658.0]`):
+
+1. **A 9 m fall at the start, 27 health.** The file's spawn y was the land's height plus 1;
+   the game adds the land's height to it (y is metres over the ground, as `city.json`'s
+   `[0, 1, 6]`), so the player started at 18.6 m over ground at 9.6 and fell at 13.15 m/s:
+   `STANDING fell: speed 13.15, harm 27.0`.
+2. **Run over by traffic.** The spawn was in the north-east avenue's lane. In one run a
+   sedan driven by the game hit the player at 37 s: `89.1 by 0 ... nearest vehicle sedan2 at
+   4.7 m, 17.9 m/s, driven by the game`, and the player died. In another, hits of 57, 12.3
+   and 31.9 at 60, 73 and 88 s, the last one fatal. "Steady harm" was cars, one after
+   another, and coming back put the player in the road again (and dropped them 9 m again).
+
+The PC mended both in the map file while this was being done (Windows 16, 02:32): the spawn
+is now on the offices' south pavement at (-200, -559), y 1. The Mac tried that place with
+`--standing-at=-200,1,-559` on the old file before the PC's push, and it passed; then ran the
+check on the pushed file. Nothing in `core/` needed changing for the spawn.
+
+**What a player finds on the new map today**: they start on a pavement in the city inside
+the ring (Windows 16), beside a plain street, across from the circle. From there: the
+circle, its four avenues and the plat's hundred squares (80 blocks, 20 open), the old
+highway out of the north-west corner to the ring motorway and the country roads beyond,
+and since Windows 17 two slips to and from the north-south motorway. Not yet: the bridges,
+anything reached from the south or the north by motorway, scattered trees in the country
+(off until the Mac keeps them off the ways), and the look of the new roads (plain grey).
+
+**What was verified** (this checkout, headless, no window open; only my own copies of the
+game, and none of walaby's)
+
+- Load check `-- --host --dump=8`: 352 `DUMP` lines, 0 `ERROR`, exit 0; it prints
+  `MAP base:city` (a test).
+- **The check fails on the map it was written against**: twice on the pre-Windows-16 file,
+  `STANDING: FAIL`, 100 at the start and 73 after 120 s (died and came back in between), 5
+  and 3 hurts, moved 6.3 and 7.6 m.
+- **And passes on today's**: `STANDING map base:region, spawn (-199.7, 8.9, -557.4), 120 s`
+  ... `health 100.0 at the start, 100.0 after 120 s; 0 hurts; drifted 0.00 m at most`,
+  `STANDING: PASS`. The old town, `--standing` with no `--map=`: `STANDING: PASS`, 100 to 100, 0 hurts (run beside a teammate's headless `--passengers` test in the main folder).
+- A plain headless `-- --host` for 20 s prints `MAP base:region` (and `[example] player 1
+  joined`), no `ERROR`.
+- A plain host and a guest started with only `--join=127.0.0.1`: both print `MAP
+  base:region`; the guest `MODCHECK ok`, the host `[example] player 655705723 joined`.
+- `-- --host --autotest --dump=14`: ends by itself, `MAP base:city`, 0 `ERROR`, 41 `CHECK
+  FAIL` (the same 41 that need a guest, as in iterations 112 to 114), 125 `CHECK ok`.
+
+**What was not verified**
+
+- A windowed run: the editor's Play, a build and the launcher all start with no switches,
+  so `plays_only()` is true and they land on the new map, but no window was opened to see
+  it. The title screen, too: hosting from it keeps the new map.
+- `tools/test.ps1` (Windows only). Its guests all carry a second switch (`--bot`,
+  `--skip-mod=`), so they stay on the old town with their host; read, not run.
+- **A known gap**: a host started with a switch (a test) and a guest started plain would
+  be on different maps, and nothing says so; the mod check compares mods, not the map.
+  Only a tester mixing the two would meet it. Worth a line in that check later.
+- Whether a player coming back after a death on the new map can be run over on the
+  pavement: the standing check had no death to come back from.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -28,10 +28,15 @@ const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
 const HelpView := preload("res://core/help_view.gd")
 
-const MAP_ID := "base:city"
+# The map a player starts on (walaby, 2026-12-06: "make the new map the one that loads up").
+# A run with any switch but who to play with (--host, --join=, --name=) is a test or a tool,
+# and keeps the old town its checks were written for. --map= wins over both.
+const MAP_ID := "base:region"
+const TEST_MAP_ID := "base:city"
 const MAX_ENTITIES := 400
 
 var map: Dictionary = {}
+var map_id := ""                 # which installed map this run is on (MAP_ID, TEST_MAP_ID or --map=)
 var city: City                   # the grid of blocks; see core/city.gd
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
@@ -69,13 +74,15 @@ var start_mode := "base:sandbox"
 
 func _ready() -> void:
 	_setup_input()
-	map = Mods.maps.get(MAP_ID, {})
+	map_id = MAP_ID if plays_only() else TEST_MAP_ID
+	map = Mods.maps.get(map_id, {})
 	if map.is_empty():
-		push_error("Map %s not found. Is mods/base present?" % MAP_ID)
+		push_error("Map %s not found. Is mods/base present?" % map_id)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--map="):          # start on another installed map than the game's own, by its id: --map=base:city (every machine in a game needs the same one)
 			if Mods.maps.has(arg.get_slice("=", 1)):
-				map = Mods.maps[arg.get_slice("=", 1)]
+				map_id = arg.get_slice("=", 1)
+				map = Mods.maps[map_id]
 			else:
 				push_error("Map %s not found: the game's own is used." % arg.get_slice("=", 1))
 		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
@@ -83,6 +90,7 @@ func _ready() -> void:
 		elif arg == "--ways" or arg == "--waytraffic":      # ...and so do the ways tool (tools/ways.gd) and the tool for traffic on ways
 			map = load("res://tools/ways.gd").made_map(map)
 
+	print("MAP %s" % map_id)
 	world = _child("World")
 	players = _child("Players")
 	entities = _child("Entities")
@@ -109,11 +117,7 @@ func _ready() -> void:
 	add_child(radio)
 	# This machine's own settings (core/options.gd). A run with any switch but who to play
 	# with is a test or a tool: it starts from the shipped levels and leaves the file alone.
-	var plain_run := DisplayServer.get_name() != "headless"
-	for arg in OS.get_cmdline_user_args():
-		if not (arg == "--host" or arg.begins_with("--join=") or arg.begins_with("--name=")):
-			plain_run = false
-	Options.start(plain_run)
+	Options.start(DisplayServer.get_name() != "headless" and plays_only())
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--radio-volume="):
 			Options.set_value("radio", float(arg.get_slice("=", 1)), false)
@@ -177,7 +181,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -268,6 +272,10 @@ func _ready() -> void:
 			var folk: Node = load("res://tools/folk.gd").new()
 			add_child(folk)
 			folk.run(self)
+		elif arg == "--standing" or arg.begins_with("--standing="):      # development tool: the player left alone at the spawn keeps their health (tools/standing.gd); --standing=SECONDS (120), then quit
+			var standing_tool: Node = load("res://tools/standing.gd").new()
+			add_child(standing_tool)
+			standing_tool.run(self)
 		elif arg == "--ground":            # development tool: does the ground hold (tools/ground.gd, a probe so far); then quit
 			var folk: Node = load("res://tools/ground.gd").new()
 			add_child(folk)
@@ -1617,6 +1625,15 @@ func _dump() -> void:
 	# A guest stays connected after reporting, so its leaving cannot change the host's result.
 	if multiplayer.is_server():
 		quit_quietly()
+
+
+## True when every switch on the command line only says who to play with (--host, --join=,
+## --name=): somebody playing. Any other switch makes the run a test or a tool.
+static func plays_only() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if not (arg == "--host" or arg.begins_with("--join=") or arg.begins_with("--name=")):
+			return false
+	return true
 
 
 ## Stop the game and leave. Sounds that are still playing are stopped first and given a
