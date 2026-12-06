@@ -2885,8 +2885,7 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 		lot.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2])) if p.size() > 2 else 0.0), Vector3(p[0], height(o.x + p[0], o.z + p[1]) - o.y, p[1])))
 	if street.is_empty() and lot.is_empty():
 		return
-	if _lamp_mat == null:
-		_lamp_mat = Look.mat(Color(0.9, 0.88, 0.8), {"glow": map.get("lamp_color", "#ffd28c"), "glow_power": 3.0, "glow_on": lamps_lit})
+	lamp_material()
 	var body := StaticBody3D.new()
 	body.name = "Lamps"
 	root.add_child(body)
@@ -2895,9 +2894,16 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	_stand_lamps(body, lot, model_path(str(map.get("lot_lamp_model", "base:models/lamp_lot.glb")), dir), "Lot")
 
 
-## One kind of lamp at each of `spots`: the posts as one draw, a light under each lens,
-## and a post you can walk into.
-func _stand_lamps(body: Node3D, spots: Array, path: String, label: String) -> void:
+## The glass of every street lamp: one material, lit at night.
+func lamp_material() -> ShaderMaterial:
+	if _lamp_mat == null:
+		_lamp_mat = Look.mat(Color(0.9, 0.88, 0.8), {"glow": map.get("lamp_color", "#ffd28c"), "glow_power": 3.0, "glow_on": lamps_lit})
+	return _lamp_mat
+
+
+## One kind of lamp at each of `spots`: the posts as one draw, a light under each lens
+## (or at each of `lights`, in the model's own metres), and a post you can walk into.
+func _stand_lamps(body: Node3D, spots: Array, path: String, label: String, lights: Array = []) -> void:
 	if spots.is_empty():
 		return
 	var mesh := flat_model(path, {"separate": ["lamp"]})
@@ -2920,14 +2926,25 @@ func _stand_lamps(body: Node3D, spots: Array, path: String, label: String) -> vo
 		cs.shape = bs
 		cs.position = xf.origin + Vector3.UP * tall * 0.5
 		body.add_child(cs)
-		var light := OmniLight3D.new()
-		light.position = xf * (lens - Vector3(0, 0.3, 0))
-		light.light_color = Look.glow_color(_lamp_mat)
-		light.light_energy = 2.6
-		light.omni_range = 19.0
-		light.visible = false             # switched on by _light_cell when a player is near
-		light.add_to_group("street_lights")
-		body.add_child(light)
+		var hang: Array = []
+		for at in lights:
+			if at is Array and at.size() >= 3:
+				hang.append(Vector3(at[0], at[1], at[2]))
+		if hang.is_empty():
+			hang = [lens]
+		for at: Vector3 in hang:
+			_hang_light(body, xf * (at - Vector3(0, 0.3, 0)))
+
+
+func _hang_light(body: Node3D, where: Vector3) -> void:
+	var light := OmniLight3D.new()
+	light.position = where
+	light.light_color = Look.glow_color(_lamp_mat)
+	light.light_energy = 2.6
+	light.omni_range = 19.0
+	light.visible = false             # switched on by _light_cell when a player is near
+	light.add_to_group("street_lights")
+	body.add_child(light)
 
 
 # --- street things ---
@@ -3264,8 +3281,9 @@ func street_mesh(id: String) -> ArrayMesh:
 
 
 ## Builds a cell's street things: one draw for each kind, and boxes to bump into.
-func _stand_street_things(k: Vector2i, root: Node3D) -> void:
-	var things := street_things(k)
+## (core/ways.gd hands it the things along a way, with a body name of its own.)
+func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Street") -> void:
+	var things: Array = given if given is Array else street_things(k)
 	if things.is_empty():
 		return
 	var kinds: Dictionary = Mods.data("street")
@@ -3285,7 +3303,7 @@ func _stand_street_things(k: Vector2i, root: Node3D) -> void:
 		if not tints.is_empty():
 			by_kind[t["id"]][1].append(Color.from_string(str(tints[int(t["tint"]) % tints.size()]), Color.GRAY))
 	var body := StaticBody3D.new()
-	body.name = "Street"
+	body.name = label
 	root.add_child(body)
 	for id: String in by_kind:
 		var def: Dictionary = kinds[id]
@@ -3546,10 +3564,11 @@ func _light_rooms(root: Node, on: bool) -> void:
 ## A block's lamps cast light only when it is night and a player is near.
 func _light_cell(k: Vector2i) -> void:
 	_light_rooms(cell_at(k)["root"], cell_at(k).get("lit", false))
-	var lamps: Node = cell_at(k)["root"].get_node_or_null("Lamps")
-	if lamps == null:
-		return
 	var on: bool = lamps_lit and cell_at(k).get("lit", false)
-	for child in lamps.get_children():
-		if child is OmniLight3D:
-			child.visible = on
+	for name in ["Lamps", "WayLamps"]:          # (WayLamps: the lamps along a way, core/ways.gd)
+		var lamps: Node = cell_at(k)["root"].get_node_or_null(name)
+		if lamps == null:
+			continue
+		for child in lamps.get_children():
+			if child is OmniLight3D:
+				child.visible = on

@@ -12138,6 +12138,105 @@ drives through now, as it should; there are no loose rails left lying about, onl
 splinters, and a broken fence brings no police heat. Nothing new is added; the rest of the
 queue stands as `NOW.md` has it.
 
+## Iteration 127 (2026-12-06 08:26): the new roads drawn with their look
+
+*Written by Claudia, on the Mac.* Bea, in the first slot. The queue's item 5: "The new
+roads drawn with their look" (the PC's `mods/base/ways/ways_look.json`, Windows 27:
+"nothing draws it yet, that is the Mac's when it replaces the plain strip").
+
+**What changed**
+
+- **`core/ways.gd`: `build()` draws what the look file says**, from `strips(k)` (what
+  `city.way_strips(k)` hands out), in place of the grey strip. `look_of(kind)` reads
+  `Mods.data("ways")` (a later mod's file replaces a kind whole; keys starting with `_` are
+  notes); a kind with no look is still the plain strip, `VERGE` wide, and costs what it did.
+  For a kind with a look, per piece of a way in the square:
+  - the **paving** out to `shoulder` past the outer lane (motorway 3 m, ramp 1.5, avenue
+    0.5, country 0.3) in `surface.color`, its edges wandering by up to `ragged` (country,
+    the same on every machine: a smooth function of the place); the **median** in
+    `median_color`;
+  - the **kerb** (`height`, `width`, `color`) with its face, and the **pavement** behind
+    it, with a skirt down its outer edge so no gap shows over the ground;
+  - the **paint**: `outer`, `inner`, `lanes` and `centre` lines at their `inset`, solid or
+    `dash`ed (dashes counted from each stretch's start), `double`, and `wear` (whole dashes
+    left out by a hash of the way, the dash and the line: the same on every machine);
+  - the **deck slab** out to the road's outer edge (shoulder, kerb and pavement), as Windows
+    27 asked, and its body likewise;
+  - the **street things** of `pieces` (barriers, parapets, marker posts) every `every`
+    metres by `where`, `back`, `on`, `sides`, `turn`, `median_min`, front to the road; a
+    joined one centred in each span, so a run carries on into the next square;
+  - the **lamps** of `lamps`, staggered where asked, with a light at each of their `lights`
+    (two on the twin median lamp), lit at night like the blocks' lamps.
+  All the paving, paint, kerbs and pavements of a square are **one draw** (one mesh,
+  colours per vertex); the street things are one draw a kind (`city._stand_street_things`,
+  now given a list and a body name: `WayThings`); the lamps one draw a model (`WayLamps`,
+  `_stand_lamps` now takes the model's `lights`; `_light_cell` switches `WayLamps` too).
+- **A thing is left out where it would stand on another road** (within its paving or
+  pavement, and within 3 m of its height): the first run put a ramp's crash barrier
+  across the avenue where the ramp joins it, and the ways tool's ground rays hit it
+  (`WayThings` at 450 m along, 8 m to the side). A deck's parapet over the ring is kept:
+  the ring is more than 3 m below.
+- **The levelled ground reaches the outer edge** (`outside(kind)`: shoulder, and kerb and
+  pavement) plus `LEVEL`, in place of `VERGE` plus `LEVEL`; so an avenue's pavement (3.8 m
+  past the lanes) is on level ground, as Windows 27 said it was not.
+- **`tools/ways.gd`**: a cost line (`WAYS cost`: draws, bodies and solid shapes a square,
+  of the squares with ways built at that moment; said, not judged), a 14th verdict on its
+  own map, **"the look"** (the street things the looks give the ways on the land there are
+  drawn, lamps hang lights, and the paint's white is in the paving's colours), and a line
+  naming what a ground ray hit when it missed the ground. `VERDICTS` 13 to 14: stricter.
+
+**What a square costs, before and after** (the squares with ways built when the tool
+measures: by the bridge on its own map, round the last deck group on `region.json`):
+
+| | draws a square (most) | bodies (most) | solid shapes (most) |
+|---|---|---|---|
+| own map, the plain strip | 0.7 (1) | 0.1 (1) | 0.1 (2) |
+| own map, the look | 3.2 (8) | 1.3 (3) | 38.4 (113) |
+| `region.json`, the plain strip | 0.6 (1) | 0.2 (1) | 0.4 (4) |
+| `region.json`, the look | 2.6 (8) | 1.1 (3) | 32.2 (159) |
+
+The bodies are at most three a square (`WayDecks`, `WayThings`, `WayLamps`), each holding
+many shapes; so against Jolt's 10,240 bodies (the queue's "falling through the ground"
+item) the look adds about one body for each square that has a way, not one a barrier.
+The shapes (a box a barrier every 4 m) are the bigger cost, and are not yet measured for
+time.
+
+**What was verified**
+
+- The load check: 352 `DUMP`, no `ERROR`, exit 0 (after the last change to `core/`).
+- `-- --host --ways`: `WAYS: PASS (14 verdicts)`; "built" ok (297 rays on the deck, 0
+  missed; 165 ground rays by the avenue, 0 missed, 0.018 m off). **"The look" seen
+  failing**: with `ways_look.json` moved aside for one run it fails (nothing drawn, no
+  lamps, no paint) and the cost is the plain strip's to the decimal, so a kind with no look
+  is drawn as before. "Built" failed rightly on the first run (the barrier across the
+  avenue, above) and passed once it was mended.
+- `-- --host --ways --map=base:region`: `WAYS: PASS (10 verdicts)`, before and after; 338
+  decks in 36 groups, every ray found its deck.
+- `python3 tools/check_ways_look.py`: `WAYS_LOOK: PASS (4 kinds, 0 faults)`. No `ERROR` or
+  warning in any of the runs' logs.
+
+**What was not verified**
+
+- **How it looks is the PC's to judge**: nothing here was looked at in a window, and the
+  Mac draws with Metal. Wanted from the PC: the motorway, a ramp, an avenue with its kerbs
+  and lamps, a country road, a deck and the ring's curves, by day and at night.
+- **Not drawn yet**: `crossings` (the avenue's zebras and stop lines where it meets a
+  road); `surface.rough` per kind (one roughness, 0.95, for the whole mesh); a joined piece
+  bent at the stretch's `across` (each 4 m piece is placed straight, so on a curve the
+  outer side of a run opens small gaps).
+- **The kerb and pavement on the land have no body**: a car drives through the 0.15 m kerb
+  as if it were paint, and a person walks 0.15 m into the pavement. On a deck the slab
+  is solid to the outer edge.
+- Where two ways meet, the paving of each is drawn over the other's (no junction surface),
+  and lines and kerbs run on into the junction.
+- The time the shapes cost (building a square, and the physics step) was not measured;
+  nor did a car hit a barrier.
+- The guest: the drawing is the same function of the map on every machine, but no guest
+  was run.
+
+**Backlog**: the queues in `NOW.md`. Left of this job, for whoever takes it: the zebras
+and stop lines, kerbs with a body, the barriers bent on curves, a junction's surface.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

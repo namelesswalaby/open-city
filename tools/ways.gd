@@ -31,7 +31,7 @@ const RING_PLACES := 72
 const DIAG := Vector2(0.70710678, 0.70710678)
 const CORNER := Vector2(250.0, 250.0)      # the town's south-east corner, a corner of the squares: [3, 3]
 const BRIDGE_UP := 9.0       # the avenue's deck is this far above the land where it crosses the ring
-const VERDICTS := 13
+const VERDICTS := 14
 const OWN_NAME := "Ways (the ways tool's own map)"
 const ANY_VERDICTS := 10     # on a map not its own (see _any_map)
 const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
@@ -344,6 +344,7 @@ func run(m: Node) -> void:
 			ground_rays += 1
 			if hit2.is_empty() or str(hit2["collider"].name) != "Ground":
 				ground_missed += 1
+				print("WAYS ground missed at %.0f m along, %.0f m to the side: %s" % [s, off, "nothing" if hit2.is_empty() else "%s at %.2f m" % [hit2["collider"].name, hit2["position"].y]])
 			else:
 				if absf(hit2["position"].y - want2) > ground_off:
 					ground_where = "%.0f m along, %.0f m to the side: %.2f against %.2f, height() %.2f" % [s, off, hit2["position"].y, want2, city.height(p3.x, p3.y)]
@@ -351,6 +352,9 @@ func run(m: Node) -> void:
 	_verdict("built", drawn >= 6 and deck_bodies >= 2 and deck_missed == 0 and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
 		"%d squares near the bridge have a strip and %d a deck; %d rays down along the deck, %d missed it, the deck at most %.3f m from its height; %d rays down along 300 m of the avenue on the land, %d missed the ground, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
 			drawn, deck_bodies, deck_rays, deck_missed, deck_off, ground_rays, ground_missed, ground_off, ground_where, Ways.LIFT])
+
+	_cost(ways)
+	_look_drawn(ways)
 
 	# 10. Something stands on the deck, and the ring passes underneath.
 	var on_deck := avenue_place(846.0)
@@ -645,6 +649,7 @@ func _any_map(ways: RefCounted) -> void:
 				deck_missed.append("%s from place %d: %d" % [w["name"], ways.seg_at[id], missed])
 			if unbuilt > 0:
 				deck_unbuilt.append("%s from place %d: %d" % [w["name"], ways.seg_at[id], unbuilt])
+	_cost(ways)
 	print("WAYS decks: %d in %d groups (decks within %.0f m of a group's first), the longest wait for a group's squares %.1f s%s" % [deck_ids.size(), groups.size(), DECK_GROUP, deck_waits, "; --ways-no-slab: every deck's solid body taken away" if no_slab else ""])
 	var ground_rays := 0
 	var ground_missed := 0
@@ -847,6 +852,83 @@ class Stub extends Node:
 		if n.y == 1 << 20:           # (Ways.ROW)
 			return ways.pos(n)
 		return Vector3((n.x - 0.5) * cell_size, corner_height(n), (n.y - 0.5) * cell_size)
+
+
+## The look (mods/base/ways/ways_look.json) is drawn, not the plain strip: in the squares
+## built now, the street things and lamps of every kind the look gives some to, and the
+## paint's white in the paving's colours.
+func _look_drawn(ways: RefCounted) -> void:
+	var kinds_with_things: Dictionary = {}
+	var kinds_drawn: Dictionary = {}
+	var lamps := 0
+	var painted := 0
+	var white := Color("#e8e6df")
+	for k: Vector2i in ways.in_cell:
+		var cell = city._have(k)
+		if cell == null or cell["root"] == null:
+			continue
+		for st: Dictionary in ways.strips(k):
+			var look: Dictionary = ways.look_of(str(st["kind"]))
+			if not st["deck"]:
+				for spec in look.get("pieces", []):
+					if str(spec.get("on", "both")) != "deck" and (str(spec.get("where", "")) != "median" or float(st["median"]) >= float(spec.get("median_min", 0.01))):
+						kinds_with_things[str(spec["id"]).get_slice(":", 1)] = st["kind"]
+		var things: Node = cell["root"].get_node_or_null("WayThings")
+		if things != null:
+			for mm: Node in things.get_children():
+				if mm is MultiMeshInstance3D:
+					kinds_drawn[str(mm.name)] = true
+		var lamp_body: Node = cell["root"].get_node_or_null("WayLamps")
+		if lamp_body != null:
+			lamps += lamp_body.get_children().filter(func(n): return n is OmniLight3D).size()
+		var drawn: Node = cell["root"].get_node_or_null("Ways")
+		if drawn is MeshInstance3D and drawn.mesh != null and drawn.mesh.get_surface_count() > 0:
+			var cols = drawn.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			if cols is PackedColorArray and Array(cols).any(func(c): return c.is_equal_approx(white)):
+				painted += 1
+	_verdict("the look", not kinds_with_things.is_empty() and kinds_with_things.keys().all(func(n): return kinds_drawn.has(n)) and lamps > 0 and painted > 0,
+		"street things the looks give the ways on the land here: %s; drawn: %s; %d lamp lights; %d squares with white paint" % [kinds_with_things.keys(), kinds_drawn.keys(), lamps, painted])
+
+
+## What the ways cost the squares built now that have some: draws (a surface of a mesh, or of
+## the mesh a batch repeats) and solid shapes, under the nodes core/ways.gd makes ("Way...").
+## Said, not judged: the numbers before and after a change to the drawing go in the DEVLOG.
+func _cost(ways: RefCounted) -> void:
+	var squares := 0
+	var draws := 0
+	var shapes := 0
+	var most_draws := 0
+	var most_shapes := 0
+	var bodies := 0
+	var most_bodies := 0
+	for k: Vector2i in ways.in_cell:
+		var cell = city._have(k)
+		if cell == null or cell["root"] == null:
+			continue
+		var d := 0
+		var b := 0
+		var o := 0
+		for top: Node in cell["root"].get_children():
+			if not str(top.name).begins_with("Way"):
+				continue
+			for n: Node in [top] + top.find_children("*", "", true, false):
+				if n is MeshInstance3D and n.mesh != null:
+					d += n.mesh.get_surface_count()
+				elif n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.mesh != null:
+					d += n.multimesh.mesh.get_surface_count()
+				elif n is CollisionShape3D:
+					b += 1
+				elif n is CollisionObject3D:
+					o += 1
+		squares += 1
+		bodies += o
+		most_bodies = maxi(most_bodies, o)
+		draws += d
+		shapes += b
+		most_draws = maxi(most_draws, d)
+		most_shapes = maxi(most_shapes, b)
+	print("WAYS cost: %d squares with ways built; draws %.1f a square (at most %d), bodies %.1f a square (at most %d), solid shapes %.1f a square (at most %d)" % [
+		squares, draws / maxf(1.0, squares), most_draws, bodies / maxf(1.0, squares), most_bodies, shapes / maxf(1.0, squares), most_shapes])
 
 
 func _verdict(name: String, ok: bool, what: String) -> void:
