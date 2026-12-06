@@ -18377,6 +18377,12 @@ in, the PC owes the picture above (a street way against the shader's paint, the 
   (Mac item 37). Asked whether to turn on GitHub Pages for it: "Yes, turn it on". Claudia turned
   it on, served from `main`'s `/docs`: https://namelesswalaby.github.io/open-city/status.html.
 
+- 2026-12-06 (13:29 by the clock, when Claudia wrote it down), **no one look for the whole city**:
+  "I dont think there would be one look for the whole city. the different parts would have been
+  built by different people with different building styles, then different influences happen over
+  time. even the towns outside the city should have character." Added to Ada's design of the
+  city's story on the PC (its item 22): a look for each era, district and town, in data.
+
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
