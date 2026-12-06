@@ -9896,6 +9896,50 @@ from the city onto one, other than by that one road (step B and the bridges).
 **Backlog**: the queues in `NOW.md`. Left of this item: step B (the two slips), next, in its
 own entry if it passes in time.
 
+## Windows 17 (2026-12-06 02:34): two slips between the city and the north-south motorway
+
+*Written by Bea, the builder, on the PC.* Step B of Windows 15's design; it finishes the PC's
+item "the city inside the ring: the building".
+
+**What changed**
+
+- `tools/make_region.py` writes two ramps (kind `ramp`, one lane, one way, speed 16), made
+  with the generator's own `bend()` and its 15-degree rule, their places in `PLAT["slips"]`:
+  `north_south_to_plat_1` leaves the motorway's southbound side at (434, -1203), 12 degrees
+  to its right, and ends on corner `[3, -8]` (250, -850) going west, 16 places;
+  `plat_to_north_south_1` sets off east from corner `[3, -7]` (250, -750) and joins the
+  motorway at (414, -449), 15 places. Both lie on the land (flat there, about 8 m).
+- `tools/check_ways.py`: **"every ramp shares its first and its last place" got looser by
+  one case**, as the design said it must: a ramp's end may also be a corner where a street
+  or a main road runs. Shown to still fail: the off slip's last place moved to corner
+  `[4, -8]`, where no street runs, prints `FAIL ... north_south_to_plat_1`.
+
+**What can be driven now**, beyond Windows 16: coming south on the north-south motorway, off
+at the slip and into the city at the east edge road; from the east edge road, onto the
+motorway going south. Coming from the south into the city, and leaving it northwards, wait
+for the two bridges (Windows 15, part 6): the half diamonds on their far sides. That is short
+of the bar: a city should be reachable from every direction of a motorway beside it.
+
+**What was verified** (on the PC, no other copy running)
+
+- `python tools/make_region.py`: 119 ways (50 ramps), 4,970 places; `python
+  tools/check_ways.py`: 37 checks, 0 failed, `WAYS: PASS`; corners still 122 m from a
+  motorway and 22 m from a ramp that does not end on them.
+- `-- --host --ways`: `WAYS map base:region: 119 ways, 4853 stretches, 1279 junctions made,
+  3439 on corners of the squares, 178 where roads meet, 293 decks; ... 0 faults`, `WAYS: PASS
+  (12 verdicts)`.
+- `-- --host --map=base:region --dump=8`: exit 0, no `ERROR`, no warnings, health 100, 160
+  streets; `SYNC road lines: ... 220 give way` (218 before: the two slips' corners).
+
+**What was not verified**
+
+- That traffic, or the route finder, takes a slip: nothing drove one. Whether a one-way
+  ramp ending on a street corner is handled by the Mac's traffic is the Mac's to test (Vera
+  checks this city next, and traffic through its junctions is queued there).
+- No look in a window, as in Windows 16.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

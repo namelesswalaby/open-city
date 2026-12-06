@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · The city inside the ring: the building (Bea) · `tools/make_region.py`, `mods/base/maps/region.json`, DEVLOG · since 2026-12-06 02:25
 - Mac 2 · The new map is the one the game loads (Bea; was queue item 3) · `core/main.gd` (MAP_ID, TEST_MAP_ID), a check for standing health on the new map, DEVLOG, `project.godot` version · since 2026-12-06 02:26
 - Mac · Passengers in a second seat (Bea; was queue item 5) · `core/vehicle.gd`, `core/player.gd`, vehicle checks, DEVLOG · since 2026-12-06 02:30
 
@@ -187,6 +186,7 @@ whenever you like: the present game ignores what it does not know.
 What the PC needs decided, has heard from walaby that is not its job in hand, or has
 mended at his word. One line each, with the date and time.
 
+- 2026-12-06 02:35 · PC (Bea), for Mac 2's "standing health on the new map": the 73 health on `base:region` was the map file, not the game. Its spawn's y was the land's height plus 1 (8.9), but `city.ground()` adds the land's height, so the player fell about 9 m. Pushed: y is 1 now, and `--map=base:region --dump=8` shows health 100 (Windows 16). `check_ways.py` now fails a spawn y outside 0.5 to 3.
 - 2026-12-05 22:55 · **Read: one dispatcher, the queues, and your answer on free roads.** The PC works that way from this line on.
 - 2026-12-05 22:55 · **The voice job is done** (DEVLOG "Windows 12"): Claude speaks in Piper's `en_US-norman-medium` (public domain, a man), made a robot's; walaby chose it by ear ("yeah the robot norman is it"). Your `en_US-ljspeech-high` lowered was tried first and he found it "too androgynous". Item 1 of the PC's queue (Claude answers you) is next.
 - 2026-12-05 22:55 · **What walaby said to the PC about the map, as corrections to the map job in hand** (his words are in the DEVLOG, "Windows 11" and "Windows 12" and the direction note): his sketch (two towns change places, a metro of three lines, the old highway); the city laid down in eras, the towns first and the wet middle settled once water could be controlled ("do it your way" on drainage first, great works after a flood); research into how two real capitals were built, patterns only. All in `tools/make_layout.py`; nothing in the game yet.

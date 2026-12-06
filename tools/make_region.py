@@ -127,7 +127,8 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         {"run": [[-2, -9], [-2, -5]], "speed": 11}, {"run": [[-2, -3], [-2, 1]], "speed": 11},
         {"run": [[-7, -4], [-3, -4]], "speed": 11}, {"run": [[-1, -4], [3, -4]], "speed": 11},
     ],
-    "spawn": (-200.0, -559.0),                  # the south pavement of the offices at [-2, -6], looking across at the circle
+    "spawn": (-200.0, -559.0),
+    "slips": {"off_z": -1200.0, "off_corner": [3, -8], "on_z": -450.0, "on_corner": [3, -7]},     # where each leaves or joins the motorway, and its corner                  # the south pavement of the offices at [-2, -6], looking across at the circle
 }
 SCATTER = {
     "seed": 5,
@@ -618,6 +619,30 @@ def build():
         elif abs(upper.get("line", 0)) in DIAMONDS:
             if interchange(upper, su, lower, sl, 240.0, 350.0, 16, False):
                 said.append("%s joins %s" % (upper["name"], lower["name"]))
+
+    # Two slips between the plat's east edge and the north-south motorway's southbound side
+    # (Windows 15, part 6): off it into the city from the north, out of the city onto it going
+    # south. Each ends on a corner of the edge road, where the game joins it to the streets.
+    ns = by_name["north_south"]
+    def at_z(z):
+        c = ns["curve"]
+        return min((abs(c.p[n][1] - z), c.s[n]) for n in range(len(c.p)))[1]
+    for name, z, corner_at, leaving in (("north_south_to_plat_1", PLAT["slips"]["off_z"], PLAT["slips"]["off_corner"], True),
+                                        ("plat_to_north_south_1", PLAT["slips"]["on_z"], PLAT["slips"]["on_corner"], False)):
+        s_m = at_z(z)
+        on_m = ns["curve"].at(s_m)
+        corner_p = ((corner_at[0] - 0.5) * CELL, (corner_at[1] - 0.5) * CELL)
+        if leaving:         # it leaves to the right of the southbound side, and arrives at the corner going west
+            pts = bend(on_m, turned(ns["curve"].tan(s_m), RAMP_LEAVES), corner_p, (-1.0, 0.0))
+        else:               # it sets off east from the corner, and joins from the right
+            pts = bend(corner_p, (1.0, 0.0), on_m, turned(ns["curve"].tan(s_m), -RAMP_LEAVES))
+        first = station(ns, s_m) if leaving else corner_p
+        last = corner_p if leaving else station(ns, s_m)
+        c = Curve([first] + pts[1:-1] + [last])
+        r = way(name, c, {"kind": "ramp", "lanes": 1, "one_way": True, "speed": 16, "rank": 1}, 9)
+        station(r, 0.0, first)
+        station(r, c.length, last)
+        ramps.append(r)
 
     # The land: a height at every corner.
     H = {}

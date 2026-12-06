@@ -170,14 +170,33 @@ for (wn, pn), others in joins.items():
         if w["kind"] == "motorway" and not (o["kind"] == "ramp" and opn in (0, len(o["run"]) - 1)):
             wrong_motor.append("%s meets %s at %s" % (w["name"], o["name"], w["run"][pn][:2]))
 ramps = [(wn, w) for wn, w in enumerate(ways) if w["kind"] == "ramp"]
+street_corner_set = set()       # corners where a street or a main road runs: a ramp may end on one (Windows 15, step B)
+for _j, _row in enumerate((m.get("grid", {}) or {}).get("rows", [])):
+    for _i, _ch in enumerate(str(_row)):
+        if _ch not in ". ":
+            _g = m["grid"].get("origin", [0, 0])
+            street_corner_set |= {(_g[0] + _i + a, _g[1] + _j + b) for a in (0, 1) for b in (0, 1)}
+for _e in m.get("main_roads", []):
+    _run = _e.get("run", []) if isinstance(_e, dict) else _e
+    for _n in range(len(_run) - 1):
+        _at, _to = tuple(_run[_n]), tuple(_run[_n + 1])
+        street_corner_set.add(_at)
+        while _at != _to:
+            _at = (_at[0] + (_to[0] > _at[0]) - (_to[0] < _at[0]), _at[1] + (_to[1] > _at[1]) - (_to[1] < _at[1]))
+            street_corner_set.add(_at)
+
+def on_street_corner(p):
+    c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
+    return c in street_corner_set and math.hypot(p[0] - (c[0] - 0.5) * CELL, p[1] - (c[1] - 0.5) * CELL) <= 1.0
+
 for wn, w in ramps:
-    ends = [joins.get((wn, 0), []), joins.get((wn, len(w["run"]) - 1), [])]
+    ends = [joins.get((wn, 0), []) or on_street_corner(w["run"][0]), joins.get((wn, len(w["run"]) - 1), []) or on_street_corner(w["run"][-1])]
     inner = [pn for pn in range(1, len(w["run"]) - 1) if (wn, pn) in joins]
-    if not all(ends) or inner or not w.get("one_way") or not any(ways[on]["kind"] == "motorway" for e in ends for on, _ in e):
+    if not all(ends) or inner or not w.get("one_way") or not any(ways[on]["kind"] == "motorway" for e in ends if isinstance(e, list) for on, _ in e):
         wrong_ramp.append(w["name"])
 check("where two runs share a place they are at the same height there", not steps, few(steps) if steps else "%d shared places" % (len(joins) // 2 if joins else 0))
 check("a motorway meets nothing at grade: only the first or last place of a ramp", not wrong_motor, few(wrong_motor))
-check("every ramp is one-way, shares its first and its last place and no other, and one of them with a motorway", not wrong_ramp and len(ramps) > 0, few(wrong_ramp) if wrong_ramp else "%d ramps" % len(ramps))
+check("every ramp is one-way, shares its first and its last place (or ends on a corner where a street runs) and no other, and one of them with a motorway", not wrong_ramp and len(ramps) > 0, few(wrong_ramp) if wrong_ramp else "%d ramps" % len(ramps))
 on_corner = 0
 for w in ways:
     for p in w["run"]:
