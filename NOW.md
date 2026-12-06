@@ -22,6 +22,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 2 · item 10: tank shells that sometimes do no damage · `core/` damage and shell code, a new `tools/shells.gd`, the shell file in `mods/base/` · since 2026-12-06 09:44
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · a new `tools/ahead.gd`, its hook in `core/main.gd` · since 2026-12-06 10:10
 - Mac · item 6: tightening the map, a finder for the three faults · a new `tools/tighten.gd`, its hook in `core/main.gd` · since 2026-12-06 10:11
+- PC · item 13: study two games walaby owns (junctions, bridges, distance) · `docs/lessons/`, the DEVLOG; no code · since 2026-12-06 10:17
 
 ## Queue for the Mac (Claudia), in order
 
