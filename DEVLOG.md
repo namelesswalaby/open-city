@@ -18226,6 +18226,10 @@ counts break with each map step" fault that the comment above it already warns o
   His answer, a minute later: "whatever we can do to make it easier for modders we should
   do". So the scene of roads (Iteration 159, Part 3) is queued now (Mac item 35), and the rule
   is in CLAUDE.md beside "Easy to mod".
+  Then, on the city having a history: "our ring road is also on the surface when most are
+  elevated" (Ada's item says where it rises, sinks or lies on banks), and, asked whether that
+  history should also be written as lore the game can use: "Yes, as lore too" (13:16 by the
+  clock): a `mods/base/lore/` file, original names, moddable (the PC's item 22).
 
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
