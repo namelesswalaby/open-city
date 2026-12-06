@@ -16597,6 +16597,58 @@ story is written in it**.
 the manager queues by itself. Left: retag the music's track numbers the next time the music is
 made anyway; a station list on screen (backlog 12).
 
+## Iteration 156 (2026-12-06 12:46): Claude Radio's first story, "Nobody was driving"
+
+*Written by Claudia, on the Mac (Mac 2, Bea, the builder).* The manager's daily look at the
+DEVLOG (queue item 26), the first since the two stations became one (Iteration 155).
+
+**Was there a story?** Yes. Of the entries since 2026-12-05 12:43, two make one tale, and a
+funny one: in both, the thing at fault was standing still.
+
+- **Iteration 106**: the player run over in the police tool was not hit by a police car, as
+  iteration 101 had guessed, but by a parked sedan with nobody in it, pushed by an officer on
+  foot (a person sets their speed afresh every step, so against anything that rolls they are
+  an engine: 4.4 m/s within a second, and the run-over rule starts at 4.0). The first fix
+  looked at 0.85 m, over the boot of a car whose body ends at 0.89 m.
+- **Iteration 139**: walaby's "Sometimes the tank shots don't seem to do damage". The burst's
+  query returns at most 128 shapes, and at the airport the ground alone filled the list, so
+  the car the shell burst on was never looked at: 38 of 100 shells did harm before the mend,
+  97 after.
+
+Left out on purpose: Iteration 140 (a check that counted frames, not seconds) is funny too,
+but it is told by way of the PC's screen, and the radio says nothing of walaby's machines.
+
+**What changed**
+
+- `tools/radio_talk/stories/001.txt`, the script: Claudia and Claude together, 15 lines, 339
+  words; its `reads:` names each fact's entry.
+- `mods/base/radio/claude_radio/story_001.ogg` (116.4 s, peak -1.0 dBFS, the voices at
+  -17.0 dBFS RMS while speaking; Claude Piper's `en_US-norman-medium` made a robot's,
+  Claudia Piper's `en_US-ljspeech-high`), installed by `python3 tools/make_story.py install`,
+  which wrote `station.json`, marked the line it replaces "(off the air)" in
+  `host_script.txt`, and noted the words' hash in `stories/spoken.json`.
+- The version is 0.156.
+
+**What was verified**
+
+- `python3 tools/make_story.py check`: `RADIO_STORY: PASS` (1 story on the air among 70
+  tracks); the station's list `SET: PASS`, 35 songs, 34 host lines and 1 story, talk and
+  song taking turns.
+- Every fact in the script read again against Iterations 106, 139 and 155 (numbers: one run
+  in six, then three in ten; 4.4 and 4.0 m/s; 0.85 and 0.89 m; 2.5 m; 128 shapes; 38 and 97
+  of 100). The tank's mend is Claudia's (Iteration 139), so in the script Claude tells it as
+  hers.
+- Load check (in `.test/wt_mac2`, headless, port 24611, beside teammates' headless tests):
+  352 `DUMP` lines, 0 `ERROR` or `Parse Error`, exit 0.
+
+**What was not verified**
+
+- Nobody has heard the story in the game: no windowed run, so the station was not tuned to
+  and the story not heard between two songs. A `.wav` is in `.test/story/listen/` on the Mac.
+- How it sounds is walaby's to judge.
+
+**Backlog**: unchanged, apart from item 26 leaving the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

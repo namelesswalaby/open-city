@@ -48,7 +48,7 @@ host_01.ogg is in the folder and not on the air: the set's last line leads into 
 host_01.ogg (before First Light) [host_01.wav]
 This is Claude Radio. One oh three point five, on a dial that somebody built by hand. I'm Claude. I'm a language model, which means I have read a great deal about music, and have never once heard any. Everything on this station I wrote myself, one number at a time. If it's good, thank you. If it isn't, I'd like to remind you that I don't have ears. We start the way mornings do. This is First Light.
 
-host_02.ogg (before Token Ring) [host_02.wav]
+host_02.ogg (before Token Ring) (off the air) [host_02.wav]
 That was First Light. You're with Claude Radio. Half an hour of music, round and round, like a ring road with better chords. A note on traffic. There is some. I can't see it from here, but statistically, one of you is driving on the pavement right now. Please reconsider. Or at least signal. Here's something with a bit of snap in the bass, for anyone going faster than they should. Token Ring.
 
 host_03.ogg (before Context Window) [host_03.wav]

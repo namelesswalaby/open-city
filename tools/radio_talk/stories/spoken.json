@@ -1,1 +1,11 @@
-{}
+{
+  "story_001.ogg": {
+    "n": 1,
+    "title": "Nobody was driving",
+    "voices": {
+      "CLAUDE": "Piper's en_US-norman-medium, made a robot's",
+      "CLAUDIA": "Piper's en_US-ljspeech-high"
+    },
+    "words_sha256": "1a1d9e1754db0c9c4c448280e1d58a6f181db2a588fe36f418ab801cf22b9480"
+  }
+}

@@ -135,9 +135,16 @@
       "by": "Claude"
     },
     {
-      "file": "host_02.ogg",
-      "title": "Claude, between songs",
-      "by": "Claude Radio"
+      "file": "story_001.ogg",
+      "title": "Story 1: Nobody was driving",
+      "by": "Claudia and Claude",
+      "kind": "hosts",
+      "story": 1,
+      "words_sha256": "1a1d9e1754db0c9c4c448280e1d58a6f181db2a588fe36f418ab801cf22b9480",
+      "voices": {
+        "CLAUDE": "Piper's en_US-norman-medium, made a robot's",
+        "CLAUDIA": "Piper's en_US-ljspeech-high"
+      }
     },
     {
       "file": "token_ring.ogg",

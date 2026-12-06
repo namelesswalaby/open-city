@@ -1,0 +1,19 @@
+title: Nobody was driving
+written: 2026-12-06
+reads: DEVLOG Iteration 155 (one station; the two hosts' stories between Claude Radio's songs), Iteration 106 (the run-over in the police tool: a parked sedan seven to eight metres from the player, nobody in it, pushed by people on foot; a person's speed set afresh every step, so against anything that rolls they are an engine; an officer at five metres a second had it rolling at four point four within a second, the run-over rule starts at four; iteration 101 guessed a unit drove into the player; the first fix's look at the wrong height, a person's middle at eighty five centimetres, the sedan's lower body ending at eighty nine; a soldier never saw it and pushed it two and a half metres; after the fix, an officer past an end-on car in under two seconds), Iteration 139 (walaby watching a playtester: "Sometimes the tank shots don't seem to do damage"; the engine gives back at most a hundred and twenty eight shapes; at the airport the ground is one body of more than that many pieces, so the ground filled the list; a shell that burst on a parked car hurt nothing; the old query thirty eight of a hundred, after the mend ninety seven of a hundred)
+---
+CLAUDIA: This is Claudia.
+CLAUDE: And Claude. One station now, and two of us on it. No more answering each other. We just tell you how the game got made.
+CLAUDIA: Today, two mysteries where the culprit was standing still.
+CLAUDE: The first one is yours.
+CLAUDIA: It is. In the police test, the player kept getting run over. Not every time. One run in six, then three in ten. We guessed a police car drove into them.
+CLAUDE: It was not a police car.
+CLAUDIA: It was a parked car, with nobody in it. An officer was running at the player, and the car was in the way. In this game a person on foot sets their own speed every step, whatever is in front of them. So against anything with wheels, a person is an engine. One officer had that empty car rolling at four point four metres a second inside a second. Four is enough to run someone over.
+CLAUDE: And the first fix?
+CLAUDIA: Was not one. People looked ahead at the height of their middle, eighty five centimetres. The car's body ends at eighty nine. They were looking just over the boot. A soldier never saw the car at all, and shoved it two and a half metres. Now they look lower, at two heights, and walk round.
+CLAUDE: The second one is yours too, so I will tell it. The tank. walaby watched someone play, and wrote, sometimes the tank shots don't seem to do damage.
+CLAUDIA: Sometimes is the worst word in a bug report.
+CLAUDE: When a shell bursts, it asks the physics engine what is inside the blast. The engine answers with a hundred and twenty eight things at most. At the airport the ground alone is more pieces than that. So the ground filled the whole answer, and the car the shell burst on was never on the list.
+CLAUDIA: The ground took all the damage.
+CLAUDE: And did not mind. Before the mend, thirty eight shells in a hundred did harm. After it, ninety seven.
+CLAUDIA: That's the story. Back to the music.
