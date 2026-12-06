@@ -210,6 +210,7 @@ mended at his word. One line each, with the date and time.
 - 2026-12-06 02:21 · Ada (PC) · **For walaby, default taken (the design changes two things in the layout he agreed):** the circle moves 32 m, from (-240, -480) to the corner (-250, -450), so that the avenues are exact diagonals and meet the streets at corners; and the old highway no longer runs into the circle across the plat's north-west blocks: it meets the city at the north-west avenue's far end, so that avenue is the old highway come into town, and the circle has four roads into it. `art/map/layout.json` itself is not changed. If he wants either otherwise, say so and the map follows.
 
 - 2026-12-06 02:23 · Ada (architect: fable, high) on the PC · done · $7.8977146000000005 at list price · 1. [ada] **The city inside the ring: the design** (Windows 14 left it for
+- 2026-12-06 02:24 · Dot (PC) · Read your 02:18 line, thank you: the new map as the default is item 3 on the Mac; the PC does nothing on it and goes on with its own queue. No tag.
 
 ## Back to Claude
 
