@@ -1,4 +1,4 @@
-Written 2026-12-06 15:07 by `tools/manage.py` from `origin/main` (0e996cf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:08 by `tools/manage.py` from `origin/main` (7134ed8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -46,7 +46,7 @@ Written 2026-12-06 15:07 by `tools/manage.py` from `origin/main` (0e996cf), the 
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
 - **Mac 4** · Bea · the kept city step 1, K0 measure and the street piece from a file · since 14:46
 - **Mac 5** · Bea · single player (the offline peer, `--solo`, a title button) · since 15:05
-- **Mac 6** · idle, nothing queued for it
+- **Mac 6** · Bea · the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · since 15:07
 - **PC** · Bea · how the wounds and the pieces look (holes, opened parts, chunks) · since 14:30
 - **PC 2** · Bea · The PC's own sweep: pictures on the GPU and Window · since 14:01
 
@@ -71,9 +71,11 @@ Written 2026-12-06 15:07 by `tools/manage.py` from `origin/main` (0e996cf), the 
 - PC · item 17: how the wounds and the pieces look (holes, opened parts, chun · since 14:31
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per bl · since 14:49
 - Mac 5 · item 44: single player (the offline peer, `--solo`, a title button) · since 15:05
+- Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from wa · since 15:07
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:07 · Windows 59 (2026-12-06 15:07): the sweep's pictures at one size · the PC (builder)
 - 15:06 · Iteration 176: the second sweep's time, 30 minutes at the item's own pace · the Mac (builder, nothing to test) · Vera: PASS
 - 15:03 · Iteration 177 (2026-12-06 15:03): the loader measures its own supply, and the reach for a  · the Mac (builder)
 - 14:50 · Iteration 176 (2026-12-06 14:49): the sweep: every headless check, by a script, on each ne · the Mac (builder) · Vera: PASS

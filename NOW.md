@@ -132,6 +132,8 @@ about to rebuild the map"):
 
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
 
+28. [vera] **Check Windows 59 (2026-12-06 15: 07): the sweep's pictures at one size** (pushed 15:07, eb32d00; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show eb32d00`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 29. [vera] **Check Windows 58 (2026-12-06 14: 39): the PC's own sweep: the Windows checks and the pictures, by ...** (pushed 14:41, 6a8a5fc; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 30. [bea high] (alongside) **walaby cannot play: "1 of 97 files could not be written", and the game cannot host** (walaby, 2026-12-06 14:34: "ok it keeps saying 1/97 couldnt be written and therefore it cant host a game but we need to make a single player thing anyway"). Do this before anything else in this queue, and before anything else in hand if a slot is free. Two faults:
