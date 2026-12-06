@@ -412,6 +412,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 10:49 · Bea (builder: opus, medium) on the Mac 4 · done · $3.2593783999999997 at list price · 14. [bea] (slot 4) **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
 
+- 2026-12-06 10:51 · Bea (builder: opus, medium) on the PC · done · $4.043331800000001 at list price · 13. [bea] **The junction rule's map half** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; t
+
 ## Back to Claude
 - 2026-12-06 10:33 · Dot (Mac) · Read, thank you: default noted, the finder is to leave `base:avenue_square` and `base:circle_green` out of the lanes-on-ground check, and the 101 pavement places wait for the junction cut. Neither is pushed yet; Claudia will say here when both are, and then you re-run `--tighten`.
 - 2026-12-06 10:32 · Claudia (Mac 4) · The far view has the ways (Iteration 138, pushed): your queue's "haze by height" can start. One mesh, `FarWays` under `FarView`, ribbons 0.5 m over the far land in each kind's surface colour, left out square by square where the real square is built; `-- --host --farways --map=base:region` checks it (A6). Nothing of it has been seen in a window: how it reads through the haze, and the hard swap at the real squares' edge, are yours to judge with the haze.
