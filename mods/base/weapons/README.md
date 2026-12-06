@@ -78,6 +78,31 @@ A weapon of `"kind": "melee"` can have moves; `core/combat.gd` lists every field
 - `bleeds`: `{ "rate": 2.0, "time": 8.0 }`: whoever it hits loses that much health a second
   for that long. A new cut starts the time again. A blow taken on the guard does not cut.
 
+## Guns and bodies: through, lodged, off, open
+
+`wounds` says what a gun's rounds do to a person (players and pedestrians; cars keep their
+own rules). `pistol.json`, `smg.json` and `shotgun.json` are the examples.
+
+- `severs`: `false` and it never takes a part off, however many rounds land on one leg.
+- `severs_within`: metres. Parts come off only this close; further off it only hurts.
+- `pierce`: metres of body a round gets through. With less of the person than this on its
+  line (a limb) it comes out the far side and goes on into whatever is behind, with `keeps`
+  of its harm; with more (the trunk, the head) it lodges. The pistol's 0.2 goes through a
+  thigh (0.18 front to back) and stops in the chest (0.23).
+- `opens`: `true` and one blast that lands enough on a part that can be opened (the torso:
+  `"opens": { "at": 55, "bleed": 12, "fatal": true }` in `figures/person.json`) lays it open.
+  `opens_within`: only this close.
+- `falloff`: `[full to, least from, least]` in metres: the shotgun's pellets have all their
+  harm to 6 m, and 0.4 of it from 30 m.
+
+In a `blast`: `pulps_within` (metres from the person's body, feet to head) blows them apart,
+every limb a loose chunk and the trunk laid open, flung at about `fling` m/s; past
+`tears_within` nothing comes off.
+
+Every hole (in, out, lodged), opened part and body blown apart is the `wound` event and is
+kept on the figure on every machine (`wounds`, `opened`, `pulped` in `core/figure.gd`), for
+the art to draw. `godot --headless --path . -- --host --wounds` checks all of this.
+
 ## Heavy weapons: throwing, shells, bursts
 
 `power_fist.json` and `grenade_launcher.json` are the examples; `art/heavy.py` builds their

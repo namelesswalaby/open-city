@@ -19,6 +19,7 @@ func run(m: Node) -> void:
 	_watch_car_fire()
 	_watch_window()
 	_watch_own_death()
+	_watch_wounds()
 	var me := multiplayer.get_unique_id()
 	await _wait(2.0)           # let everything the host already has arrive first
 
@@ -416,6 +417,30 @@ func _watch_own_death() -> void:
 		await _wait(1.5)
 		print("CHECK ", "ok" if still and not body.dead else "FAIL", ": a guest that clicked too soon is still lying there (", still, "), and its click after the respawn time brings it back (back ", not body.dead, ")")
 		return
+
+
+## The bot's pistol shots hit the host's player, and the host's hit this guest: each makes a
+## wound (a hole in, out or lodged: core/combat.gd, _wound) that every machine is told of
+## and keeps on that person's figure, for the art to draw. Item 18 (Iteration 154).
+func _watch_wounds() -> void:
+	var began := Time.get_ticks_msec()
+	while int(main.combat.wounds_seen) == 0 and Time.get_ticks_msec() - began < 150000:
+		await _wait(0.25)
+	await _wait(1.0)
+	var holes := 0
+	var kinds: Array = []
+	for p in main.players.get_children():
+		var fig = p.get("figure")
+		if fig != null and is_instance_valid(fig):
+			holes += fig.wounds.size()
+			for w in fig.wounds:
+				if not kinds.has(w["kind"]):
+					kinds.append(w["kind"])
+	# (Kept as they came: the host heals its player soon after the bot's shots, and a heal
+	# clears the holes, so how many are on the figures a second later is only told.)
+	print("CHECK ", "ok" if int(main.combat.wounds_seen) >= 1 and main.combat.wounds_kept == main.combat.wounds_seen else "FAIL",
+		": a guest is told of the wounds shots make and keeps them on the bodies: told of ", main.combat.wounds_seen, ", kept ", main.combat.wounds_kept,
+		"; a second later ", holes, " holes on the players' figures here (", ", ".join(kinds), ")")
 
 
 ## The host's test shoots out one window of a building near the cars. The guest is sent

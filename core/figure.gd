@@ -392,6 +392,8 @@ func rest_of(part_name: String) -> Transform3D:
 
 var lost: Array = []             # every part that is gone, including what hung from a cut part
 var cuts: Array = []             # just the parts that were cut
+var opened: Array = []           # parts laid open, still on (open_part)
+var pulped := false              # blown apart (pulp)
 
 
 ## The part nearest a point in the world (where a shot landed), or "" if none are left.
@@ -421,24 +423,119 @@ func part_at(at: Vector3) -> String:
 ## Works out what a hit at a point does, without changing anything you can see.
 ## `wear` is the caller's record of damage per part (the figure adds to it).
 ## Returns {"part", "amount" (scaled for the whole body), "severed" (a part name or ""),
-## "fatal", "falls", "bleed"}.
-func hit(at: Vector3, amount: float, wear: Dictionary, can_sever: bool = true) -> Dictionary:
-	return hit_part(part_at(at), amount, wear, can_sever)
+## "opened" (a part name or ""), "fatal", "falls", "bleed"}.
+## `how` (from core/combat.gd, what the weapon's "wounds" allow; see there):
+##     "blow": {}      this one shot's harm so far, per part (the same dictionary for every
+##                     pellet of one blast): what opens a part is one blow, not wear
+##     "opens": true   a part with "opens" in the figure file can be opened by this blow
+## A part's entry in the figure file:
+##     "torso": { "opens": { "at": 55, "bleed": 12, "fatal": true } }
+##              one blow of this much harm to it (from a weapon that opens) lays it open
+func hit(at: Vector3, amount: float, wear: Dictionary, can_sever: bool = true, how: Dictionary = {}) -> Dictionary:
+	return hit_part(part_at(at), amount, wear, can_sever, how)
 
 
 ## The same, for a hit on a part you name.
-func hit_part(part: String, amount: float, wear: Dictionary, can_sever: bool = true) -> Dictionary:
+func hit_part(part: String, amount: float, wear: Dictionary, can_sever: bool = true, how: Dictionary = {}) -> Dictionary:
 	var spec: Dictionary = def.get("parts", {}).get(part, {})
-	var out := {"part": part, "amount": amount * float(spec.get("scale", 1.0)), "severed": "", "fatal": false, "falls": false, "bleed": 0.0}
+	var out := {"part": part, "amount": amount * float(spec.get("scale", 1.0)), "severed": "", "opened": "", "fatal": false, "falls": false, "bleed": 0.0}
 	if part == "" or not parts.has(part):
 		return out
 	wear[part] = float(wear.get(part, 0.0)) + amount
+	var blow = how.get("blow")
+	if blow is Dictionary:
+		blow[part] = float(blow.get(part, 0.0)) + amount
 	if can_sever and spec.has("health") and float(wear[part]) >= float(spec["health"]):
 		out["severed"] = part
 		out["fatal"] = bool(spec.get("fatal", false))
 		out["falls"] = bool(spec.get("falls", false))
 		out["bleed"] = float(spec.get("bleed", 0.0))
+	elif can_sever and bool(how.get("opens", false)) and spec.get("opens") is Dictionary and not opened.has(part) \
+			and blow is Dictionary and float(blow[part]) >= float(spec["opens"].get("at", 60.0)):
+		out["opened"] = part
+		out["fatal"] = bool(spec["opens"].get("fatal", false))
+		out["bleed"] = float(spec["opens"].get("bleed", 0.0))
 	return out
+
+
+## The length a straight line (from `from`, along `way`) runs inside a part's box: how much
+## of the body a bullet has to get through there. 0 if it misses the box.
+func path_through(part: String, from: Vector3, way: Vector3) -> float:
+	var mi := parts.get(part) as MeshInstance3D
+	if mi == null or mi.mesh == null or way.length() < 0.0001:
+		return 0.0
+	var box: AABB = mi.mesh.get_aabb()
+	var inv := mi.global_transform.affine_inverse()
+	var a: Vector3 = inv * from
+	var d: Vector3 = inv * (from + way.normalized()) - a      # (one world metre on: the box may be scaled)
+	var t0 := -INF
+	var t1 := INF
+	for i in 3:
+		if absf(d[i]) < 0.000001:
+			if a[i] < box.position[i] or a[i] > box.end[i]:
+				return 0.0
+			continue
+		var ta := (box.position[i] - a[i]) / d[i]
+		var tb := (box.end[i] - a[i]) / d[i]
+		t0 = maxf(t0, minf(ta, tb))
+		t1 = minf(t1, maxf(ta, tb))
+	if t1 < maxf(t0, 0.0):
+		return 0.0
+	return t1 - maxf(t0, 0.0)          # (world metres, since d is one world metre long)
+
+
+## Lay a part open (a shotgun close up: see hit_part). It stays on. For now it shows as a
+## spray of blood; how an opened part really looks is the art's (the PC's).
+func open_part(part_name: String, quiet: bool = false) -> bool:
+	if opened.has(part_name) or not parts.has(part_name):
+		return false
+	opened.append(part_name)
+	if not quiet and is_inside_tree() and DisplayServer.get_name() != "headless" and str(def.get("blood", "#8a0a0a")) != "":
+		var burst := _blood(60, 0.95, 4.0)
+		get_tree().current_scene.add_child(burst)
+		burst.global_position = (parts[part_name] as Node3D).global_position
+		burst.emitting = true
+		get_tree().create_timer(2.0).timeout.connect(burst.queue_free)
+	return true
+
+
+## A bullet hole, in the part's own space so it moves with the part. `kind`: "in" (where a
+## round went in), "out" (where one came out), "lodged" (went in and stayed). Kept on every
+## machine (core/combat.gd tells them); drawing them is the art's (the PC's), so for now
+## they are only this list. The oldest go first past WOUNDS_KEPT.
+const WOUNDS_KEPT := 24
+var wounds: Array = []           # [{"part", "at": Vector3 in the part's space, "kind"}]
+
+func add_wound(part_name: String, at_world: Vector3, kind: String) -> bool:
+	var part := parts.get(part_name) as Node3D
+	if part == null:
+		return false
+	wounds.append({"part": part_name, "at": part.global_transform.affine_inverse() * at_world, "kind": kind})
+	if wounds.size() > WOUNDS_KEPT:
+		wounds.pop_front()
+	return true
+
+
+## Blown apart (a grenade at the feet): every part that can come off comes off, flung out
+## from `from` at about `speed` m/s, and every part that can be opened is: chunks and paste.
+## Returns how many parts came off. (How it looks: the art's, the PC's.)
+func pulp(from: Vector3, speed: float = 9.0, quiet: bool = false) -> int:
+	pulped = true
+	for part_name in def.get("parts", {}):
+		if def["parts"][part_name].get("opens") is Dictionary:
+			open_part(str(part_name), true)
+	var n := 0
+	var names: Array = def.get("parts", {}).keys()
+	names.reverse()                  # (the figure file lists a limb before what hangs from it: the shin comes off as its own chunk first)
+	for part_name in names:
+		if def["parts"][part_name].has("health") and parts.has(part_name):
+			var piece := sever(str(part_name), quiet)
+			n += 1
+			if piece != null:
+				var out: Vector3 = piece.global_position - from
+				out = (out.normalized() if out.length() > 0.05 else Vector3.UP) + Vector3.UP * 0.6
+				piece.linear_velocity = out.normalized() * speed * randf_range(0.6, 1.2)
+	return n
 
 
 ## Make the figure match a list of cut parts. New cuts come off as loose pieces with

@@ -48,8 +48,8 @@
   "debris_time": 25,
   "parts": {
     "head": { "scale": 2.0, "health": 45, "fatal": true },
-    "torso": { "scale": 1.0 },
-    "hips": { "scale": 1.0 },
+    "torso": { "scale": 1.0, "opens": { "at": 55, "bleed": 12, "fatal": true } },
+    "hips": { "scale": 1.0, "opens": { "at": 70, "bleed": 8 } },
     "upper_arm_l": { "scale": 0.7, "health": 40, "bleed": 5, "stump": [0.213, 0.385, 0, 0.03, 0.11, 0.115] },
     "upper_arm_r": { "scale": 0.7, "health": 40, "bleed": 5, "stump": [-0.213, 0.385, 0, 0.03, 0.11, 0.115] },
     "forearm_l": { "scale": 0.6, "health": 30, "bleed": 3 },

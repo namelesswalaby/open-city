@@ -497,20 +497,23 @@ func make_for(place: Vector3) -> void:
 ## a limb less, and a part that takes enough comes off. That works on the dead too.
 func hurt(amount: float, by: int, info: Dictionary) -> void:
 	var fatal := false
-	if figure and info.has("at"):
-		var can_sever: bool = bool(Rules.get_value("base:gore", true)) and bool(info.get("sever", true))
-		var r: Dictionary = figure.hit(info["at"], amount, _wear, can_sever)
+	var combat_here = get_tree().current_scene.get("combat")
+	if figure and info.has("at") and combat_here != null:
+		var r: Dictionary = combat_here.hit_body(self, figure, _wear, amount, info)      # (a part off or laid open, the holes, blown apart: core/combat.gd)
 		amount = r["amount"]
-		if r["severed"] != "":
-			lost = r["severed"] if lost == "" else lost + "," + r["severed"]
+		if not r["cut"].is_empty():
+			var names: Array = Array(lost.split(",", false)) + r["cut"]
+			lost = ",".join(names)
 			_show_lost(false)          # at once, so the next pellet of the same blast finds it gone
-			bleed += float(r["bleed"])
-			_bled_by = by
 			if bool(r["falls"]) and not legless:
 				legless = true
 				_topple()
-			fatal = bool(r["fatal"])
-			Hooks.emit("limb_severed", {"entity": self, "part": r["severed"], "by": by})
+			for part_name in r["cut"]:
+				Hooks.emit("limb_severed", {"entity": self, "part": part_name, "by": by})
+		if r["bleed"] > 0.0:
+			bleed += float(r["bleed"])
+			_bled_by = by
+		fatal = bool(r["fatal"])
 	if dead:
 		return
 	health -= amount

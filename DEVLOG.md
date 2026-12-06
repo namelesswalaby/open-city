@@ -16370,6 +16370,117 @@ and so are lane and centre lines, which the finder counts for the first time.
 **Backlog**: item 12 (the junction cut) leaves the Mac's queue. New, for Claudia to queue:
 J2 and the corner fill (the junction surface), J6, the rest of Part 2's checks, and the
 avenue end's cars off the road at (3, -9).
+## Iteration 154 (2026-12-06 12:23): damage by weapon: a pistol goes through or lodges, a shotgun close up takes a limb or opens the chest, a grenade at the feet leaves chunks and paste
+
+*Written by Claudia, on the Mac.*
+
+walaby's item 18: "a pistol shot goes through or lodges and never takes a leg off; a shotgun
+close up takes a limb off or opens the torso; a grenade at the feet leaves chunks and paste.
+(How the wounds and the pieces look is the PC's.)"
+
+**Before this**, every hit on a person added to that part's wear, and a part came off when its
+wear passed its `health`, whatever did it: two pistol rounds took a thigh off (25 each, thigh
+50), a shotgun from 20 m took an arm off in a couple of blasts, and a grenade did the same as
+a shotgun, one part at a time. A round always stopped in the first body.
+
+**What changed** (all in data where it describes a weapon or a body)
+
+- **`"wounds"` in a gun's file** (`core/combat.gd` lists the fields; `mods/base/weapons/README.md`,
+  "Guns and bodies"). `severs: false`: never takes a part off. `severs_within` (m): only this
+  close. `pierce` (m of body a round gets through) and `keeps` (its share of harm after): a
+  round finds how much of the person is on its line (the length of its path through each of
+  the figure's part boxes, `figure.path_through`); less than `pierce`, it comes out the far
+  side and goes on into whatever is behind; more, it lodges. `opens` / `opens_within`: one
+  blast that lands enough on a part with `"opens"` lays it open. `falloff`: harm by distance.
+  - Pistol: `severs: false`, `pierce` 0.2, `keeps` 0.6. A thigh is 0.18 m front to back, an
+    arm 0.12: through. The chest is 0.23, the head 0.25, the shin with its foot 0.26 from the
+    front: lodged. SMG: the same, `pierce` 0.16 (through an arm, lodged in a thigh).
+  - Shotgun: `severs_within` 6, `opens` within 4, `falloff` full to 6 m and 0.4 of it from
+    30 m. Its eight pellets of 11 are unchanged.
+- **Opening** (`core/figure.gd`, `hit_part`): what opens a part is one blow, the sum of a
+  blast's pellets on it (`blow`, one dictionary for the whole shot), not wear. In
+  `figures/person.json`: torso `"opens": { "at": 55, "bleed": 12, "fatal": true }`, hips
+  `{ "at": 70, "bleed": 8 }`. An opened torso kills.
+- **A burst** (`"blast"` in the launcher's file): `pulps_within` 1.2 m of the person's body (the
+  line from feet to head) blows them apart (`figure.pulp`): every part that can come off does,
+  each a loose piece flung at about `fling` (10 m/s), shins and forearms as their own chunks,
+  and the torso and hips are laid open. Past `tears_within` (3.5 m) nothing comes off; they
+  are hurt and thrown as before. A car's own burst takes the launcher's numbers, so it can
+  blow apart someone at its side too.
+- **Every wound is told and kept** for the art: `combat._wound` fires the `wound` event (`{id or
+  entity, part, kind: in / out / lodged / opened / pulped, at, weapon}`) and tells every machine
+  (`_wounded`, reliable), which keeps holes on the figure (`figure.wounds`, the part's own
+  space, the last 24), opens the part (`figure.opened`) or blows the body apart
+  (`figure.pulped`). A respawn clears them on every machine. A pedestrian and a player go
+  through one function, `combat.hit_body`.
+- Hits with no weapon named (the old tests, a mod's `combat.damage`) behave exactly as before.
+- **Shown today as stand-ins**: a hole is not drawn; an opened part is a spray of blood; the
+  chunks are the cut parts with their capped stumps. How they look is the PC's item 17 in
+  `NOW.md`.
+- New check `-- --host --wounds` (`tools/wounds.gd`), ending `WOUNDS: PASS`; a guest check in
+  `core/test_bot.gd` (`_watch_wounds`).
+
+**Verified** (headless, beside teammates' headless tests, ports 24617 and 24618: see below)
+
+- Load check after rebasing onto Iteration 152: 352 `DUMP` lines, no `ERROR`, exit code 0.
+- `--wounds`: `WOUNDS: PASS`, 10 verdicts, exit 0, no `ERROR`, before and after the rebase:
+  - eight pistol rounds into one thigh from 6 m: 200 of wear on it (four times its 50), nothing off;
+  - all 8 came out the far side, and all 8 hurt the person 2 m behind; 16 holes kept (8 in, 8 out);
+  - 4 pistol rounds into the chest: 4 lodged, none through, the one behind never hurt;
+  - a shotgun at 2.5 m from the side took the upper arm off in 1 blast;
+  - a shotgun at 2.5 m into the chest: torso opened (88 in one blast), dead;
+  - a shotgun from 8 m at the arm, 3 blasts, 73 wear (it comes off at 40 close up): nothing off;
+  - a grenade 0.4 m from the feet: 9 parts off as 9 loose pieces, torso and hips opened, dead;
+  - a grenade 5 m off: 51 harm, nothing off;
+  - 62 wounds made, 62 told.
+- **Shown to fail**: with the pistol's `severs` set true and the shotgun's `severs_within`
+  taken out, `WOUNDS: FAIL (4)`, exit 1: the thigh came off at 50 wear, so only 2 rounds came
+  out the far side and 2 holes were kept; the shotgun took the arm off from 8 m (42 wear).
+  The files were then put back.
+- `--heavy` (`HEAVY: PASS`, 18 verdicts), `--limp` (`LIMP: PASS`), `--fight` (`FIGHT: PASS`), no
+  `ERROR` in any; host-only `--autotest --dump=14`: 171 checks, 47 `CHECK FAIL`, every one of
+  them a guest's or the bot's; the limb checks (`a limb takes some damage before it comes off`,
+  `enough damage severs it`, `fists and the gore rule switched off do not sever`, the capped
+  stump) pass.
+- **Two-copy test (`tools/test.ps1 -Port 24617`) before the rebase: `RESULT: PASS`**, host 171
+  checks and guest 16, none failed, no `ERROR` in either's log.
+- **After the rebase, the two-copy test with the new guest check: first `RESULT: FAIL`**, the
+  one failure the new check: "told of 2, 0 holes on the players' figures here", a second after
+  the first was told. Why: the host's test heals its own player (`combat.heal(1)`, the line
+  after `host_health_after_two_shots`) as soon as the bot's two shots bring it under 70, polled
+  every 0.2 s, and a full heal clears the holes on every machine; so counting holes a second
+  later measured the heal, not the wounds. The heal's timing is read from the code, not caught
+  in that run's log. The check now counts, as each wound arrives, whether this machine found
+  the body and the part and kept it (`combat.wounds_kept`), and passes when every wound told
+  was kept. **Run again: `RESULT: PASS`**, host 171 checks and guest 17, none failed, no
+  `ERROR`; the new line: "told of 2, kept 2; a second later 2 holes on the players' figures
+  here (lodged)". The load check (352, no `ERROR`, exit 0) and `--wounds` (`PASS`, "62 made,
+  62 told, 62 kept") were run again on this last version.
+- `--heavy`, `--limp`, `--fight` and the host-only autotest ran before the rebase onto Iteration
+  152 (skateboarding: `core/player.gd`, `core/prop.gd`, one line of `core/combat.gd`'s fall
+  watch), which does not touch damage.
+
+**Not verified**
+
+- **Nothing was seen**: no windowed run (a window here would read as walaby playing), so the
+  blood spray, the flung chunks and the feel of it are owed to his eye, and the look to the PC.
+- A player blown apart or opened by another player, end to end: `hit_body` is the same for
+  players and pedestrians, and the guest's check counts holes on the players' figures, but
+  `--wounds` shoots pedestrians only.
+- Someone who joins after a body was opened or blown apart does not see it opened (the parts
+  that came off are shared, as before; `opened` and the holes are told when they happen only).
+- Many SMG rounds at once: each hole is one reliable message to every machine; at 11 rounds
+  a second that is about 20 a second while someone is hit. Not measured.
+- `--shots` / `--gore` (pictures of limbs coming off) not run: they need a window.
+- **Two copies I started are still running** (pid 40386 and 41363, holding port 24611): the
+  first was started under a time limit that ended the wrapper but not Godot, and this
+  session may not stop a process by hand. They are mine, headless and idle on a test; they
+  can be stopped by their ids. Until then the second slot's port 24611 is taken, so these
+  runs used 24617 and 24618.
+
+**Backlog**: item 18 leaves the Mac's queue; its look is the PC's item 17. Left against the
+bar: a hole that shows where it went in, blood on the ground (Part I of "The bar"), a round
+that goes through a car door into whoever is behind it (cars keep `shot_through`).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and

@@ -37,6 +37,22 @@ extends Node
 ##   bleeds   { "rate": 2.0, "time": 8.0 }: whoever it hits goes on losing this much health a
 ##            second for this long (a cut). A new cut starts the time again; it does not add up.
 ##            A blow taken on the guard does not cut.
+##   wounds   what a gun's rounds do to a person (players and pedestrians; not cars):
+##            { "severs": false, "pierce": 0.2, "keeps": 0.6 }                         (the pistol)
+##            { "severs_within": 6, "opens": true, "opens_within": 4, "falloff": [6, 30, 0.4] }  (the shotgun)
+##     severs        false: never takes a part off, however much a part has taken
+##     severs_within metres: takes parts off only this close (a shotgun far off only hurts)
+##     pierce        metres of body a round gets through: if there is less of the person than
+##                   this on its line (a thigh, an arm) it comes out the far side and goes on
+##                   into what is behind with "keeps" of its harm; if more (the trunk, the
+##                   head) it lodges. 0 or none: it always stops in the first body.
+##     opens         true: one blow (all the pellets of one blast) of the part's "opens.at"
+##                   or more lays a part open that has "opens" in the figure file (the torso);
+##                   opens_within: only this close. See core/figure.gd, hit_part.
+##     falloff       [full to, least from, least]: the harm left with distance, in metres
+##            Each wound (a hole in, out or lodged; a part opened; a body blown apart) is the
+##            "wound" event, and is told to every machine and kept on the figure (figure.wounds,
+##            figure.opened, figure.pulped) for the art to draw.
 ##   throw    the most speed (metres a second) one use may give a loose thing or a person: "push"
 ##            is cut down to the thing's weight times this. With it a huge push throws a bin and a
 ##            car at the same speed instead of sending the bin into orbit (the power fist).
@@ -55,6 +71,11 @@ extends Node
 ##                        what a burst does: everything inside the radius that a wall does not
 ##                        shelter is hurt and thrown, most at the middle and nothing at the edge
 ##                        ("push" and "throw" as above); the bang; how far people hear it.
+##                "pulps_within": 1.2, "tears_within": 3.5, "fling": 10
+##                        a person whose body (feet to head) is this close to the burst is blown
+##                        apart: every part that can come off does, flung at about "fling" m/s,
+##                        and the trunk is laid open. Further than "tears_within", nothing comes
+##                        off: they are only hurt and thrown.
 ##                        (explode() also takes "skip": a body the burst leaves alone.)
 ##   bare_hands  true on one weapon: it is what a player with nothing in their hands does on
 ##            left mouse when there is nothing to pick up there (a punch). The first one in
@@ -105,6 +126,9 @@ var last_own_shown := 0            # when this machine last showed a shot of its
 var _mine: Dictionary = {}         # guest: shots of its own it has already shown (their numbers), so the host's word of them is not shown twice
 var _later: Array = []             # testing a slow network (Net.lag): [when (ms), what to do]
 var shells: Array = []             # shells in the air, as this machine sees them: {weapon, at, vel, by, age, fuse, drop, exclude, node}. The host's are the ones that burst.
+var wound_stats := {"through": 0, "in": 0, "out": 0, "lodged": 0, "opened": 0, "pulped": 0}     # host: wounds made, by kind ("through": rounds that came out the far side of someone)
+var wounds_seen := 0               # wounds this machine was told of (_wounded)
+var wounds_kept := 0               # ...and how many of them it found the body and part for, and kept on the figure
 var blasts := {"count": 0, "hurt": 0, "seen": 0, "last": Vector3.ZERO, "thrown": 0}     # bursts the host made and how many things they hurt; bursts this machine showed, and where the last was; things a weapon with "throw" threw
 
 const RUN_OVER_FROM := 4.0         # a car faster than this (m/s) hurts a player it hits
@@ -237,6 +261,8 @@ func _whole_again(peer: int) -> void:
 	if lost.has(peer):
 		lost.erase(peer)
 		Net.share("lost", lost)
+	if multiplayer.is_server():
+		_wounded.rpc(peer, "", "", "whole", Vector3.ZERO)       # (holes and opened parts go too)
 
 
 func heal(peer: int, amount: float = INF) -> void:
@@ -278,18 +304,19 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 		var back: Vector3 = info["dir"]
 		p.shove.rpc_id(peer, Vector3(back.x, 0.0, back.z).normalized() * float(info.get("throw", 5.0)) + Vector3.UP * (2.0 + float(info.get("throw", 0.0)) * float(info.get("lift", 0.0))))
 	if p and p.figure and info.has("at") and not p.in_car:
-		var can_sever: bool = bool(Rules.get_value("base:gore", true)) and bool(info.get("sever", true))
-		var r: Dictionary = p.figure.hit(info["at"], amount, _wear.get_or_add(peer, {}), can_sever)
+		var r: Dictionary = hit_body(p, p.figure, _wear.get_or_add(peer, {}), amount, info)
 		amount = r["amount"]
-		if r["severed"] != "":
-			lost[peer] = lost.get(peer, []) + [r["severed"]]
+		if not r["cut"].is_empty():
+			lost[peer] = lost.get(peer, []) + r["cut"]
 			p.show_lost(lost[peer])        # at once, so the next pellet of the same blast finds it gone
+			Net.share("lost", lost)
+			for part_name in r["cut"]:
+				Hooks.emit("limb_severed", {"id": peer, "part": part_name, "by": by})
+		if r["bleed"] > 0.0:
 			_bleed[peer] = float(_bleed.get(peer, 0.0)) + float(r["bleed"])
 			_bled_by[peer] = by
-			Net.share("lost", lost)
-			Hooks.emit("limb_severed", {"id": peer, "part": r["severed"], "by": by})
-			if r["fatal"]:
-				amount = float(health[peer])
+		if r["fatal"]:
+			amount = float(health[peer])
 	# What the hurt player is told. Everything in one tick goes as one message (a shotgun
 	# blast is a dozen hurts at once), from the middle of where it all came from.
 	var took := minf(amount, float(health[peer]))
@@ -324,6 +351,35 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 		else:
 			Modes.announce("Player %d died" % peer)
 	_share()
+
+
+## Host: what a hit does to a person's body (a player's or a pedestrian's figure), by what the
+## weapon's details allow (see shoot and explode): a part cut off, a part laid open, holes
+## where a round went in and came out or lodged, or the whole body blown apart. Returns the
+## figure's answer (figure.hit_part) and "cut": every part that came off.
+func hit_body(body: Node, fig: Node, wear: Dictionary, amount: float, info: Dictionary) -> Dictionary:
+	var can_sever: bool = bool(Rules.get_value("base:gore", true)) and bool(info.get("sever", true))
+	var weapon_id := str(info.get("weapon", ""))
+	if info.get("pulp") is Vector3 and bool(Rules.get_value("base:gore", true)) and not fig.pulped:
+		var before: Array = fig.cuts.duplicate()
+		fig.pulp(info["pulp"], float(info.get("fling", 9.0)))
+		var cut: Array = []
+		for part_name in fig.cuts:
+			if not before.has(part_name):
+				cut.append(part_name)
+		_wound(body, "", "pulped", info["pulp"], weapon_id)
+		return {"part": "", "amount": amount, "severed": "", "opened": "", "fatal": true, "falls": true, "bleed": 0.0, "cut": cut}
+	var r: Dictionary = fig.hit(info["at"], amount, wear, can_sever, {"blow": info.get("blow"), "opens": bool(info.get("opens", false))})
+	r["cut"] = [r["severed"]] if r["severed"] != "" else []
+	if r["opened"] != "":
+		fig.open_part(r["opened"])
+		_wound(body, r["opened"], "opened", info["at"], weapon_id)
+	var w = info.get("wound")
+	if w is Dictionary and str(w.get("part", "")) != "" and r["severed"] != str(w["part"]):
+		_wound(body, str(w["part"]), "in" if bool(w["through"]) else "lodged", w["in"], weapon_id)
+		if bool(w["through"]):
+			_wound(body, fig.part_at(w["out"]), "out", w["out"], weapon_id)
+	return r
 
 
 ## Where a hurt came from, as far as its details say: [known, where].
@@ -787,36 +843,69 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var ends := PackedVector3Array()
 	var hits := 0
+	var wounds: Dictionary = def["wounds"] if def.get("wounds") is Dictionary else {}
+	var blows: Dictionary = {}           # body -> {part: harm}: this one shot's harm to each body (see figure.hit_part, "opens")
 	for d: Vector3 in _spray(def, from, aim, extra_spread, number):
-		var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
-		q.exclude = exclude
-		var hit: Dictionary = space.intersect_ray(q)
-		if hit.is_empty():
-			ends.append(from + d * reach)
-			continue
-		hits += 1
-		ends.append(hit.position)
-		var target: Node = hit.collider
-		if def.get("ground") is Dictionary and target.get("limp") == true:
-			move = "ground"
-		elif def.get("behind") is Dictionary and _unaware(target, from, def["behind"]):
-			move = "behind"
-		var how: Dictionary = move_of(def, move)
-		var details := {"weapon": weapon_id, "at": hit.position, "dir": d, "from": from, "sever": bool(def.get("severs", true)),
-			"floors": bool(how.get("floors", def.get("floors", false))), "move": move, "bleeds": def.get("bleeds")}
-		if def.has("throw"):
-			details["throw"] = float(def["throw"])
-			details["lift"] = float(def.get("lift", 0.0))
-		if target is RigidBody3D and not target.freeze:
-			var shove := push * float(how.get("push", 1.0))
-			if def.has("throw"):                 # no faster than this, whatever it weighs
-				shove = minf(shove, target.mass * float(def["throw"]))
-				blasts["thrown"] += 1
-			target.sleeping = false
-			target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
-		damage(target, amount * float(how.get("damage", 1.0)), by, details)
-		if target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
-			main.windows.shot(hit.position)
+		var start := from
+		var skip: Array = exclude.duplicate()
+		var left := float(wounds.get("pierce", 0.0))      # metres of body this round can still get through
+		var keep := 1.0                                    # the share of its harm it still has
+		var end := from + d * reach
+		for passed in 4:                                   # (through one body into the next, a few at most)
+			var q := PhysicsRayQueryParameters3D.create(start, from + d * reach)
+			q.exclude = skip
+			var hit: Dictionary = space.intersect_ray(q)
+			if hit.is_empty():
+				end = from + d * reach
+				break
+			if passed == 0:
+				hits += 1
+			end = hit.position
+			var target: Node = hit.collider
+			if def.get("ground") is Dictionary and target.get("limp") == true:
+				move = "ground"
+			elif def.get("behind") is Dictionary and _unaware(target, from, def["behind"]):
+				move = "behind"
+			var how: Dictionary = move_of(def, move)
+			var gap: float = from.distance_to(hit.position)
+			var details := {"weapon": weapon_id, "at": hit.position, "dir": d, "from": from,
+				"sever": bool(def.get("severs", true)) and bool(wounds.get("severs", true)) and gap <= float(wounds.get("severs_within", INF)),
+				"opens": bool(wounds.get("opens", false)) and gap <= float(wounds.get("opens_within", INF)),
+				"blow": blows.get_or_add(target, {}),
+				"floors": bool(how.get("floors", def.get("floors", false))), "move": move, "bleeds": def.get("bleeds")}
+			if def.has("throw"):
+				details["throw"] = float(def["throw"])
+				details["lift"] = float(def.get("lift", 0.0))
+			# A round in a person goes through them if there is less of them on its line than it
+			# can get through ("pierce"), and lodges if not.
+			var through := false
+			var fig = target.get("figure")
+			if (target is Player or target.is_in_group("npcs")) and fig != null and is_instance_valid(fig) and str(def.get("kind", "hitscan")) == "hitscan":
+				var depth := 0.0
+				var back: Vector3 = hit.position - d * 0.6              # (from just before the body, so the part it entered counts whole)
+				for part_name in fig.parts:
+					depth += fig.path_through(str(part_name), back, d)
+				through = left > 0.0 and depth < left
+				details["wound"] = {"part": fig.part_at(hit.position), "in": hit.position, "out": hit.position + d * depth, "through": through, "depth": depth}
+				if through:
+					left -= depth
+			if target is RigidBody3D and not target.freeze:
+				var shove := push * float(how.get("push", 1.0)) * keep
+				if def.has("throw"):                 # no faster than this, whatever it weighs
+					shove = minf(shove, target.mass * float(def["throw"]))
+					blasts["thrown"] += 1
+				target.sleeping = false
+				target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
+			damage(target, amount * float(how.get("damage", 1.0)) * keep * _falloff(wounds, gap), by, details)
+			if target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
+				main.windows.shot(hit.position)
+			if not through:
+				break
+			wound_stats["through"] += 1
+			keep *= float(wounds.get("keeps", 0.6))
+			skip.append(target.get_rid())
+			start = hit.position
+		ends.append(end)
 	stats["shots"] += 1
 	stats["hits"] += hits
 	# Gunfire is loud: everyone on foot nearby hears it. "noise" in the weapon file is the distance.
@@ -828,6 +917,52 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move})
 	_fired.rpc(weapon_id, from, ends, by, number, move)
 	return hits
+
+
+## How much of a shot's harm is left at `gap` metres: "falloff": [full to, least from, least]
+## in the weapon's "wounds" (a shotgun's pellets spend themselves). 1 without it.
+func _falloff(wounds: Dictionary, gap: float) -> float:
+	var f = wounds.get("falloff")
+	if not (f is Array) or f.size() < 3:
+		return 1.0
+	var near := float(f[0])
+	var far := maxf(near + 0.01, float(f[1]))
+	return lerpf(1.0, float(f[2]), clampf((gap - near) / (far - near), 0.0, 1.0))
+
+
+## Host: a wound to a person (a hole, a part laid open, a body blown apart). Kept on their
+## figure here, told to every machine (_wounded), and given to mods as the "wound" event:
+##     {id (a player) or entity, part, kind ("in", "out", "lodged", "opened", "pulped"), at, weapon}
+func _wound(body: Node, part: String, kind: String, at: Vector3, weapon_id: String) -> void:
+	wound_stats[kind] = int(wound_stats.get(kind, 0)) + 1
+	var peer: int = body.peer_id if body is Player else 0
+	Hooks.emit("wound", {"id": peer, "entity": null if peer != 0 else body, "part": part, "kind": kind, "at": at, "weapon": weapon_id})
+	_wounded.rpc(peer, "" if peer != 0 else str(body.name), part, kind, at)
+
+
+## Every machine: the host's word of a wound (see _wound). Holes go on the figure's list for
+## the art to draw; an opened part opens; a body blown apart comes apart here too.
+@rpc("authority", "call_local", "reliable")
+func _wounded(peer: int, entity: String, part: String, kind: String, at: Vector3) -> void:
+	var body: Node = main.players.get_node_or_null(str(peer)) if peer != 0 else main.entities.get_node_or_null(entity)
+	var fig = body.get("figure") if body != null else null
+	if fig == null or not is_instance_valid(fig):
+		return
+	if kind == "whole":
+		fig.opened.clear()
+		fig.wounds.clear()
+		fig.pulped = false
+		return
+	wounds_seen += 1
+	if kind == "opened":
+		fig.open_part(part, multiplayer.is_server())       # (the host's own already burst when it happened)
+		wounds_kept += int(fig.opened.has(part))
+	elif kind == "pulped":
+		if not fig.pulped:
+			fig.pulp(at)
+		wounds_kept += 1
+	else:
+		wounds_kept += int(fig.add_wound(part, at, kind))
 
 
 ## The host's word that a shot was fired, on every machine. A guest that has already
@@ -1086,7 +1221,20 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 		var touch: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(at, mid))
 		var landed: Vector3 = touch.position if not touch.is_empty() and touch.collider == body else mid
 		hurt += 1
-		damage(body, harm * share, by, {"weapon": weapon_id, "at": landed, "dir": way, "from": at, "floors": true, "blast": true})
+		var details := {"weapon": weapon_id, "at": landed, "dir": way, "from": at, "floors": true, "blast": true}
+		# A person close to the burst: within "pulps_within" of their body (the line from their
+		# feet to the top of their head) they are blown apart; further than "tears_within" no
+		# part comes off, only harm.
+		var fig = body.get("figure")
+		if (body is Player or body.is_in_group("npcs")) and fig != null and is_instance_valid(fig):
+			var feet: Vector3 = fig.global_position
+			var near: float = Geometry3D.get_closest_point_to_segment(at, feet, feet + fig.global_basis.y.normalized() * 1.7).distance_to(at)
+			if near <= float(b.get("pulps_within", 0.0)):
+				details["pulp"] = at
+				details["fling"] = float(b.get("fling", 9.0))
+			elif near > float(b.get("tears_within", INF)):
+				details["sever"] = false
+		damage(body, harm * share, by, details)
 		if not is_instance_valid(body) or not body.is_inside_tree():
 			continue
 		if body is Player:
