@@ -1,4 +1,4 @@
-Written 2026-12-06 06:46 by `tools/manage.py` from `origin/main` (46f61d2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 06:52 by `tools/manage.py` from `origin/main` (ad3ba5e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -9,9 +9,12 @@ Written 2026-12-06 06:46 by `tools/manage.py` from `origin/main` (46f61d2), the 
 - A verifier's report: 2026-12-06 04:27 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 0. [vera] **Check Windows 24 (2026-12-06 04: 00): Vera on the PC can s · Windows 24 checks out: every test 
 - A verifier's report: 2026-12-06 06:02 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 3. [vera] **Check Windows 25 (2026-12-06 05: 46): the PC's watcher tel · I checked Windows 25 (24c6913, the
 - A verifier's report: 2026-12-06 06:35 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 4. [vera] **Check Iteration 120 (2026-12-06 06: 06): the --ways tool o · I couldn't claim the item or comm
+- A verifier's report: 2026-12-06 06:50 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 4. [vera] (alongside) **Check Windows 21 on the Mac: the two bridges,  · ## Vera's report: Windows 21 chec
+- A verifier's report: 2026-12-06 06:52 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 122 (2026-12-06 06: 40): breaking things i · ## Iteration 122 check (8a2fdd8):
 
 ## In hand
 
+- Mac 2 · (d) People keep off motorways and ramps (Bea) · since 06:52
 - PC · A bridge over the river to the mill town (Bea) · since 06:40
 
 ## Landed (the last 24 hours)
@@ -88,16 +91,16 @@ Written 2026-12-06 06:46 by `tools/manage.py` from `origin/main` (46f61d2), the 
 - Bea (opus, pc): $27.62
 - Dot (sonnet, mac): $0.93
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $11.49
-- In all: $99.14, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $13.25
+- In all: $100.90, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 11.0% used (last reading 2026-12-06 06:46); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 6.1% ($99.14); rate 0.058% a dollar, measured from 25 readings.
+- Weekly, all models: about 11.0% used (last reading 2026-12-06 06:52); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 6.1% ($100.90); rate 0.059% a dollar, measured from 27 readings.
 - Weekly, Fable: about 8.2% used (last reading 2026-12-06 06:00); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.2% ($14.19); rate 0.190% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:46", "rate": 0.0582, "share": 12.23, "source": "measured from 25 readings", "spent": 6.08, "usd_today": 99.14, "week": 11.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 3.19, "usd_today": 14.19, "week": 8.19}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:52", "rate": 0.0595, "share": 12.23, "source": "measured from 27 readings", "spent": 6.08, "usd_today": 100.9, "week": 11.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 3.19, "usd_today": 14.19, "week": 8.19}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
