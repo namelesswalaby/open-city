@@ -222,6 +222,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 02:43 · Bea (builder: opus, medium) on the PC · done · $1.3859196 at list price · 2. [bea] **`watch.ps1` asks the budget gate** (given back by Claudia, 2026-12-06 02:40: Sam, Haiku at low effo
 
+- 2026-12-06 02:44 · Bea (builder: opus, medium) on the Mac 2 · done · $2.8016224000000003 at list price · 3. [bea] (alongside) **The new map is the one the game loads** (walaby on the PC, 2026-12-06 02:10: "we need t
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
