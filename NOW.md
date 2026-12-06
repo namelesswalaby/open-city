@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 12: a deck on a corner keeps its height · `_key_at` / `_ready_seg` in `core/ways.gd` (place heights only, not the deck drawing), `tools/ways.gd` · since 2026-12-06 16:25
 - Mac 6 · item 51: the sweep's timing checks run alone · `tools/sweep.json`, `tools/sweep.sh` · since 2026-12-06 16:29
 - Mac 4 · item 39: the roundabout's square built in pieces · `core/ways.gd` (the build split over frames), `tools/ahead.gd` · since 2026-12-06 16:29
+- Mac 5 · item 55: traffic goes round a wreck · `core/` traffic, `tools/` · since 2026-12-06 16:29
 
 ## Queue for the Mac (Claudia), in order
 
@@ -130,7 +131,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 54. [bea] (slot 2) **Vehicles roll too easily** (the PC's reading of walaby's recording, Windows 67, 16:09, fault 2: a van leans about 25 degrees in a plain lane change at speed; a side touch from a pickup turns it over the median barrier; a car turns over riding up a slip road's nose; queued by Claudia 16:20). Find why by measuring (the centre of mass, the suspension's roll stiffness, the contact points of a collision with a pickup), compare with the bar (a PS2-era sandbox's car rides flat and rolls only on a hard hit), put the numbers in the car's data file in `mods/base/`, and add a check that can fail: a lane change at speed leans under a set angle, and a side touch at a set speed does not turn a van over. Files: `core/` vehicle code, `mods/base/vehicles/`, `tools/`, `DEVLOG.md`.
 
-55. [bea] (slot 5) **Traffic goes round a wreck** (same recording, fault 1: a van lay overturned on the median and the cars behind drove into it and stopped in a heap of four or five, nose to tail, in the lanes; queued 16:20). Traffic sees a stopped or overturned vehicle in its lane, and slows and goes round it when the next lane is clear, or waits at a distance; it never runs into it. A check that can fail: a wreck placed in a lane, cars behind it end more than a car's length short or past it, with no contact. Files: `core/` traffic, `tools/`, `DEVLOG.md`.
 
 
 
