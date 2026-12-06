@@ -1,4 +1,4 @@
-Written 2026-12-06 13:55 by `tools/manage.py` from `origin/main` (12c4031), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:57 by `tools/manage.py` from `origin/main` (fe83700), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -24,7 +24,6 @@ Written 2026-12-06 13:55 by `tools/manage.py` from `origin/main` (12c4031), the 
 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
-- **A narrower view?**. Default: leave it at 75; the lamps that stood in the road, which leaned most, are gone.
 - **Real kerbs on every street in town**. Default: yes, measured behind a switch first, and turned on when the PC has judged it in a window.
 - **Skateboarding: three things that are yours to say**. Default: all three as designed, until you have ridden it.
 - **What you don't like about the remaster**. Default: the study finds what it can in your recordings, and the list stays open.
@@ -32,7 +31,8 @@ Written 2026-12-06 13:55 by `tools/manage.py` from `origin/main` (12c4031), the 
 - **How high the launcher lobs**. Default: 15.
 - **Hands after a fight**. Default: as it is, the 3 s in `stays_up` in `mods/base/weapons/fists.json`.
 - **The city inside the ring changes two things in your layout**. Default: as designed.
-- And 45 older ones in the DEVLOG.
+- **The order of the Mac's queue**. Default: none written
+- And 44 older ones in the DEVLOG.
 
 ## Who is doing what
 
