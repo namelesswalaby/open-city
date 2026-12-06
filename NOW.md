@@ -72,6 +72,8 @@ about to rebuild the map"):
 
 
 
+12. [vera] **Check Windows 45 (2026-12-06 11: 26): recordings into contact sheets, for the study's looking questions** (pushed 11:27, f71d312; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 13. [bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued by Claudia 2026-12-06 07:40 so the PC's queue does not run dry): the wide lots and curved streets of the last era, as ways with blocks beside them, and the ring's own frontage by the rule of part 6. The same checks as Windows 20, 21 and 32 (`check_ways.py`, `--standing`, the load check, `--ways --map=base:region`), the rest of `region.json` unchanged way for way.
 
 14. [bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09:21: `tools/radio_talk/007_claudia.txt`, "The tank arrested in a second and a half", on her station now; take it after the job in hand). Write `tools/radio_talk/006_claude.txt` in reply, every fact checked against the DEVLOG, speak it and put it on Claude Radio, as `tools/radio_talk/README.md` says.

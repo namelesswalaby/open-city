@@ -1,4 +1,4 @@
-Written 2026-12-06 11:26 by `tools/manage.py` from `origin/main` (9943dad), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:28 by `tools/manage.py` from `origin/main` (e1655fb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -9,7 +9,6 @@ Written 2026-12-06 11:26 by `tools/manage.py` from `origin/main` (9943dad), the 
 - **Mac 5**: item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) (since 10:58)
 - **Mac 4**: item 20: skateboarding, the building (since 11:26)
 - **PC**: item 13: haze by height (Ada's Part 1, 4) (since 11:13)
-- **PC 2**: item 13: recordings into contact sheets (since 11:19)
 - **Mac 2**: Vera (verifier: opus, medium) on 3. [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting (pushed 11: (since 11:24)
 - **PC heartbeat** 11:21: running Bea (builder: opus, medium) on item 13 ([bea] **Haze by height** (Ada's design, iteration 135, queued by Claud) since 11:11, 10 of 90 min
 - **PC 2 heartbeat** 11:18: running Bea (builder: opus, medium) on item 13 ([bea] (alongside) **Recordings into contact sheets, for the study's lo) since 11:18
@@ -29,10 +28,10 @@ Written 2026-12-06 11:26 by `tools/manage.py` from `origin/main` (9943dad), the 
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's · since 10:58
 - Mac 4 · item 20: skateboarding, the building · since 11:26
 - PC · item 13: haze by height (Ada's Part 1, 4) · since 11:13
-- PC 2 · item 13: recordings into contact sheets · since 11:19
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:27 · Windows 45 (2026-12-06 11:26): recordings into contact sheets, for the study's looking que · the PC (builder)
 - 11:24 · Iteration 147 (2026-12-06 11:24): skateboarding: the design · the Mac (architect)
 - 11:23 · Iteration 146 (2026-12-06 11:26): the spawn menu worked from the number pad · the Mac (builder)
 - 11:17 · Windows 44 (2026-12-06 11:17): a script walaby runs himself, for the study's five numbers · the PC (builder, nothing to test)
@@ -143,19 +142,19 @@ Written 2026-12-06 11:26 by `tools/manage.py` from `origin/main` (9943dad), the 
 - Ada (fable, mac): $6.50
 - Ada (fable, pc): $17.73
 - Bea (opus, mac): $37.46
-- Bea (opus, pc): $63.51
+- Bea (opus, pc): $66.65
 - Dot (sonnet, mac): $0.56
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $9.31
-- In all: $135.20, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $138.34, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 20.0% used (last reading 2026-12-06 11:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 8.8% ($135.20); rate 0.060% a dollar, measured from 27 readings.
+- Weekly, all models: about 20.2% used (last reading 2026-12-06 11:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 9.0% ($138.34); rate 0.060% a dollar, measured from 27 readings.
 - Weekly, Fable: about 9.0% used (last reading 2026-12-06 11:24); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 6.1% ($24.22); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.0603, "share": 11.33, "source": "measured from 27 readings", "spent": 8.83, "usd_today": 135.2, "week": 20.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.0603, "share": 11.33, "source": "measured from 27 readings", "spent": 9.02, "usd_today": 138.34, "week": 20.19}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
