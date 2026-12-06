@@ -1,4 +1,4 @@
-Written 2026-12-06 16:03 by `tools/manage.py` from `origin/main` (4ed5a97), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:05 by `tools/manage.py` from `origin/main` (59badeb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,7 +49,7 @@ Written 2026-12-06 16:03 by `tools/manage.py` from `origin/main` (4ed5a97), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · the sweep, `ways_region` red at b0cece5: find why and mend it, or say whose · since 16:04
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the ... · since 15:30
 - **Mac 4** · Bea · the sweep, `--country`'s round at 5.0 ms against its 4 ms: the code or the machine · since 15:58
@@ -78,6 +78,7 @@ Written 2026-12-06 16:03 by `tools/manage.py` from `origin/main` (4ed5a97), the 
 - PC 2 · item 36: read walaby's play recording for faults · since 16:01
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
 - Mac 4 · item 50: the sweep, `--country`'s round at 5.0 ms against its 4 ms: th · since 15:58
+- Mac · item 0: the sweep, `ways_region` red at b0cece5: find why and mend it, · since 16:04
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
