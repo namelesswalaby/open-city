@@ -188,21 +188,47 @@ function Remove-Worktree {
 }
 function Post-Note([string]$Section, [string]$Line, [string]$Drop = "", [string]$Msg = "NOW: a session's report") {   # the watcher itself writes a report into NOW.md and pushes it (own checkout);
     if ($DryRun) { Say "WATCH: DRY: would post under $Section`: $Line"; return }
-    if (-not (Make-Worktree)) { Say "WATCH: could not make a checkout to post a note"; return }   # $Drop: a queue item to close in the same commit
-    Push-Location $script:WorkDir
-    try {
-        # the lines go on stdin (`-`): PowerShell 5.1 strips the double quotes inside a native program's argument
-        $Line | Role-Py note ($Section -replace '^## ', '') - 2>&1 | Add-Content -Path $Log -Encoding UTF8
-        if ($Drop) {
-            $Drop | Role-Py drop - 2>&1 | Add-Content -Path $Log -Encoding UTF8
-            if ($LASTEXITCODE -ne 0) { Say "WATCH: the item to close was not found in NOW.md (someone took it out already?): $(Short $Drop 90)" }
+    # $Drop: a queue item to close in the same commit.
+    # Each of five tries starts again from origin/main and writes the note (and the drop) afresh, so a
+    # push that loses a race, or someone's edit of the lines beside it, is tried again rather than lost.
+    # (2026-12-06: one pull --rebase met Claudia's renumbering of the queue, stopped on the conflict, and
+    # Vera's report and the closing of her item were lost without a word; the watcher then sat idle an
+    # hour on her line. The Mac's post_note in tools/watch.sh does the same.)
+    if (-not (Make-Worktree)) { Say "WATCH: could not make a checkout to post a note"; $ok = $false }
+    else {
+        $ok = $false
+        $wait = if ($env:OC_WATCH_NOTE_WAIT) { [int]$env:OC_WATCH_NOTE_WAIT } else { 7 }   # seconds; times the try's number
+        Push-Location $script:WorkDir
+        try {
+            for ($try = 1; $try -le 5 -and -not $ok; $try++) {
+                if ($try -gt 1) { Start-Sleep -Seconds (($try - 1) * $wait) }
+                git fetch -q origin 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                if ($LASTEXITCODE -ne 0) { continue }
+                git reset -q --hard origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                if ($LASTEXITCODE -ne 0) { continue }
+                # the lines go on stdin (`-`): PowerShell 5.1 strips the double quotes inside a native program's argument
+                $Line | Role-Py note ($Section -replace '^## ', '') - 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                if ($LASTEXITCODE -ne 0) { continue }
+                if ($Drop) {
+                    $Drop | Role-Py drop - 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                    if ($LASTEXITCODE -ne 0 -and $try -eq 1) { Say "WATCH: the item to close was not found in NOW.md (someone took it out already?): $(Short $Drop 90)" }
+                }
+                git add NOW.md 2>&1 | Out-Null
+                $Msg | git commit -q -F - 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                if ($LASTEXITCODE -ne 0) { continue }
+                git push -q origin HEAD:main 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                if ($LASTEXITCODE -eq 0) { $ok = $true; if ($try -gt 1) { Say "WATCH: a note went up at try $try of 5" } }
+            }
+        } finally { Pop-Location }
+        Remove-Worktree
+    }
+    if (-not $ok) {
+        Say "WATCH: STOP-NOTE: a note could not be pushed after 5 tries; it is lost unless a human posts it: under $Section`: $(Short $Line 200)$(if ($Drop) { " (and close: $(Short $Drop 90))" })"
+        if (-not $script:NoteFailing) {           # said in the other inbox by item 8's way, if it can be; never from inside its own failure
+            $script:NoteFailing = $true
+            try { Alert "a note could not be pushed after 5 tries and is lost (the log has it, STOP-NOTE): $(Short $Line 140)" } finally { $script:NoteFailing = $false }
         }
-        git add NOW.md 2>&1 | Out-Null
-        $Msg | git commit -q -F - 2>&1 | Out-Null
-        git push -q origin HEAD:main 2>&1 | Out-Null
-        if ($LASTEXITCODE -ne 0) { git pull --rebase -q origin main 2>&1 | Out-Null; git push -q origin HEAD:main 2>&1 | Out-Null }
-    } finally { Pop-Location }
-    Remove-Worktree
+    }
 }
 
 # One line under the other machine's inbox, with [ask] so that it wakes that machine; $Key: said once only

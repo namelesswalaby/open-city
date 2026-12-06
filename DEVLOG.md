@@ -12452,6 +12452,65 @@ PC is asleep or off, or it was killed. (A STOP says so itself; see below.)
 **Backlog.** Unchanged apart from this item: the PC's queue goes on with item 9 (Vera's
 check of Windows 31).
 
+## Windows 34 (2026-12-06 09:06): the PC's watcher never loses a report
+
+*Written by Claude, on the PC.*
+
+The PC's queue item 9 (Claudia, 08:54, from walaby's photo of the PC's window). Vera's check of
+Windows 31 ended at 07:51:49 with code 0, but her report never reached `NOW.md` and her line
+was not taken out, so from 07:52 the watcher sat "idle: top item already started once" for an
+hour. The cause: `Post-Note` pushed, and on a refused push did one `git pull --rebase` and one
+push. Claudia had renumbered the PC's queue at 07:48, the line beside the one the watcher was
+taking out, so the rebase stopped on a conflict; the second push then pushed nothing new (in
+the middle of a rebase `HEAD` is the remote's own commit), said nothing, and the checkout was
+thrown away with the note in it.
+
+**What changed** (`tools/watch.ps1`, `Post-Note` only; the Mac mended its `post_note` in
+`tools/watch.sh` the same way at 08:54):
+- Each of **five tries starts again from `origin/main`** in the watcher's own checkout
+  (`.test/wt_pc`: `fetch`, `reset --hard origin/main`), writes the note and the closing of the
+  item afresh, commits and pushes. No rebase, so nothing can stop half way. Between tries it
+  waits 7, 14, 21, 28 seconds (`OC_WATCH_NOTE_WAIT` sets the step, for checks). A note that
+  needed more than one try says `WATCH: a note went up at try N of 5` in the log.
+- After five, the log says `WATCH: STOP-NOTE: ...` with the whole note (and the item it was to
+  close), and the watcher tries to say so under "Back to Claudia" with `[ask]`, by item 8's
+  way (`Alert`). That alarm is posted by the same `Post-Note`; if it fails too it logs its own
+  `STOP-NOTE` and stops there (it never tries to report its own failure).
+- "The item to close was not found" is said once, at the first try, not five times.
+
+**What was verified.**
+- `python tools/check_watch_note.py` (new; it runs `tools/check_watch_note.ps1` with a 240 s
+  limit): a scratch remote and two checkouts of it, the watcher's (A) and Claudia's (B). The
+  watcher posts a Vera report and closes the queue item above it; a pre-push hook in A makes B,
+  once, renumber the next item and push first, which is 07:48's case. `Post-Note` is read
+  unchanged out of each version of `watch.ps1` (its functions, not its loop):
+  - **the old one** (`c8969f9`, Windows 33): Claudia pushed in between: True; note on the
+    remote: **False**; item closed: **False**; her renumbering kept: True; STOP-NOTE: False.
+    The fault, reproduced: lost, and not a word in the log.
+  - **the new one**: note on the remote: **True**; item closed: True; her renumbering kept:
+    True; "a note went up at try 2 of 5".
+  - **every push refused** (the hook exits 1), new one: no note, `STOP-NOTE` logged for the
+    note and once more for its alarm, then an end, 26 s in all.
+  `WATCH-NOTE: PASS`. The check fails if the old one keeps the note (then the case was not
+  made) as well as if the new one loses it. **Shown to fail**: its first run said
+  `WATCH-NOTE: FAIL` ("new: the note was lost") although the note was there: it compared the
+  line read back through the console's code page, and the line has middle dots. It now looks
+  for an ASCII token in the line.
+- `python tools/check_watch_beat.py`: `WATCHBEAT: PASS (10 cases)` on the new `watch.ps1`
+  (it runs the whole script, so it also shows the file still parses and its other paths are
+  as they were).
+
+**What was not verified.**
+- A real report of the watcher's own through the new path: its first one comes after this
+  session, when the running watcher has restarted on the pushed copy of itself.
+- `tools/check_watch_gate.ps1` was not run (this session may not start PowerShell scripts
+  directly; `Post-Note` is not on its path). The load check: no game file was touched.
+- Vera's lost report of Windows 31 itself is not posted again here: item 10 in the PC's queue
+  (`check_scatter.py`) already carries what she found.
+
+**Backlog.** Unchanged apart from this item: the PC's queue goes on with item 10
+(`check_scatter.py` fails since Windows 32).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

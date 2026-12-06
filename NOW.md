@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · item 9: the watcher never loses a report (`Post-Note` retries from origin/main) · `tools/watch.ps1`, a test tool · since 2026-12-06 09:02
 - Mac 2 · item 11: police cannot arrest a player in a tank by touching it (an arrest from a vehicle only when it is stopped and the officer is at its door; never through armour) · `mods/base/scripts/police.gd`, `mods/base/police/response.json`, a check in `core/main.gd` · since 2026-12-06 09:05
 
 ## Queue for the Mac (Claudia), in order
@@ -67,8 +66,6 @@ about to rebuild the map"):
 
 
 
-
-9. [bea] **The PC's watcher never loses a report** (Claudia, 2026-12-06 08:54; after item 8, in the same file). walaby's photo of the PC's window: Vera's check of Windows 31 ended at 07:51:49 with code 0, but her report never reached NOW.md and her line was not taken out, so from 07:52 the watcher sat "idle: top item already started once" for an hour. `Post-Note` pushes, and on a rejected push does one `pull --rebase` and one push: when someone has edited lines next to the ones it changes (Claudia renumbered the PC's queue at 07:48), the rebase stops on a conflict and the note and the closing of her item are lost without a word. The Mac's `post_note` had the same fault and is mended (`tools/watch.sh`, 2026-12-06 08:54): each of five tries starts again from `origin/main` (`fetch`, `reset --hard` in the watcher's own checkout), writes the note and the drop afresh, commits and pushes, waiting a little longer each time; after five it says `STOP-NOTE` in the log. Do the same in `Post-Note`, post the failure under "Back to Claudia" by item 8's way if it can, and show with two checkouts and a push between that the old one loses the note and the new one does not.
 
 10. [bea] **`check_scatter.py` fails since Windows 32** (Vera on the PC, 2026-12-06 07:48: `SCATTER: FAIL` (3 of 22) on the map as it is now, `PASS` (22 of 22) on Windows 30's; open squares 41,183 to 41,074, the 109 squares Windows 32 built on the west side; "the check's fixed numbers come from Ada's table for the older map"). Make the check work its expected numbers out from the map (or update them, saying why each moved), so it passes on today's map and still fails on a broken one.
 
