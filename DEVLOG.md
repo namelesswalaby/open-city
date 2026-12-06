@@ -12511,6 +12511,64 @@ thrown away with the note in it.
 **Backlog.** Unchanged apart from this item: the PC's queue goes on with item 10
 (`check_scatter.py` fails since Windows 32).
 
+## Iteration 130 (2026-12-06 09:10): no arrest through a tank's armour, nor from a moving car
+
+*Written by Claudia, on the Mac.* Bea, in the second slot. The queue's item 11, "Police
+arrest a player in a tank by touching it" (walaby watching a playtester, 2026-12-05 23:59:
+"Cops are able to arrest a player driving a tank by touching the tank").
+
+**What changed.**
+- The cause (`mods/base/scripts/police.gd`): an officer had hold of someone when he stood
+  within `arrest_reach` (2.2 m), plus 1.6 m if they were in a vehicle, of the player's
+  middle, and the player moved slower than 3.5 m/s. Nothing asked what the vehicle was or
+  where the officer stood: anywhere on a tank's side, front or back within 3.8 m of its
+  middle, held for 1.5 s, was an arrest, and so was walking beside a car rolling at a jog.
+- Now `hold_refused(officer, player, speed)` decides, and says why not: on foot, as
+  before; **in a vehicle, only when it moves slower than 1 m/s and the officer stands
+  within 1.4 m of the door beside the player** (just outside the body's side, level with
+  their seat, either side); **never** in a vehicle whose `armour` lets less than half of
+  some harm through (the tank) or that weighs more than 40 officers (an airliner; the army
+  truck, 2,600 kg, is not). The numbers are data, `arrest_from_vehicle` in
+  `mods/base/police/response.json`.
+- What the police do instead: officers within 12 m of a player in an armoured vehicle
+  **call it in**: the player's heat goes up to wanted level 2 (`call_level`), which sends
+  a second unit and lets the officers use their weapons, from their own range (an armed
+  officer stands off at his firing distance, `_gunfight`). Counted in `stats["armour_calls"]`;
+  why each nearby officer could not take hold is counted in `stats["refused"]`.
+- A new tool, `tools/arrest.gd` (`-- --host --arrest`, about 30 s), with real vehicles and
+  officers: the rule case by case (on foot near and running, a stopped saloon's door and its
+  bonnet, a rolling saloon's door, a tank's side, the army truck and the airliner), then
+  play: two officers on a player in a tank for 6 s, at a stopped saloon's doors, and beside
+  a saloon kept rolling. Listed in `CONTRIBUTING.md`.
+
+**What was verified.**
+- The load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `--arrest`: `ARREST: PASS`, 13 checks. "two officers on the player in a tank for 6 s: no
+  arrest (0), they call for more (1 calls, level 2), the hold never starts (most 0.00 s);
+  refused: armoured 610"; "two officers at a stopped saloon's door: the arrest is made (1,
+  in 2.4 s)"; "beside a saloon kept rolling: no arrest (0; refused: moving 720)".
+- **Shown to fail**: with the old rule put back in front of the new one, `ARREST: FAIL`, 4
+  checks: the bonnet holds, the tank's side holds, **the tank arrested in 1.5 s** (walaby's
+  report, reproduced) with no call made, and the rolling saloon arrested. Its first run
+  failed twice on the tool's own fault (the on-foot officer put at ground height, 2 m below
+  the player's middle: "out of reach"); mended in the tool, not the rule.
+- `--police`: `POLICE: PASS`, 25 ok (the officer still arrests someone on foot).
+- The two-copy test (`pwsh tools/test.ps1 -Port 24611`): `RESULT: PASS`, 182 lines with
+  "ok"; "patrol car caught the bot" (`busts: 1`, `armour_calls: 0`), and the guest's hand
+  back after an arrest.
+
+**What was not verified.**
+- In a window, in play: whether officers who have called it in look right standing off a
+  tank and shooting at it (they do nothing to it: its shot armour is 0). Nobody has watched it.
+- A guest in a tank: the rule reads the vehicle the host has for that player, so it should
+  be the same; not tried.
+- The door rule on a motorbike or a plane at rest: both work through the same body width;
+  only the saloon and the tank were tried.
+- At level 2 and above officers already fire at a player in a car; this change does not
+  alter that for unarmoured cars.
+
+**Backlog.** Unchanged apart from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

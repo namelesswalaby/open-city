@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - PC · item 10: check_scatter.py works its expected numbers out from the map · `tools/check_scatter.py` · since 2026-12-06 09:07
-- Mac 2 · item 11: police cannot arrest a player in a tank by touching it (an arrest from a vehicle only when it is stopped and the officer is at its door; never through armour) · `mods/base/scripts/police.gd`, `mods/base/police/response.json`, a check in `core/main.gd` · since 2026-12-06 09:05
 - Mac · item 6: fields, hedges and woods: the reader (Windows 28's design) · `core/city.gd`, the far sheet and map screen, a tool in `tools/` · since 2026-12-06 09:08
 
 ## Queue for the Mac (Claudia), in order

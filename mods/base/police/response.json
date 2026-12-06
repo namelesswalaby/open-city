@@ -9,6 +9,7 @@
     { "units": 5, "vehicle": "base:army_truck", "crew": 4, "npc": "base:soldier" }
   ],
   "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
+  "arrest_from_vehicle": { "stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 2 },
   "dismount_at": 14, "remount_beyond": 40, "bail_at": 0.4,
   "reinforce_every": 5, "arrive_from": 45, "arrive_within": 170, "clear_of": 15,
   "weapon": "base:pistol", "fire_range": 28, "fire_every": 1.1, "spread": 3.5, "damage": 0.6

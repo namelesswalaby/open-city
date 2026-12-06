@@ -30,6 +30,15 @@ extends Node
 ##     "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5
 ##                                    an officer on foot this close (metres) to someone moving slower
 ##                                    than this (m/s), for this long, has caught them
+##     "arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 2}
+##                                    someone in a vehicle is caught only when it moves slower than
+##                                    stopped_below (m/s) and the officer stands within door_reach
+##                                    of the door beside them; never in a vehicle whose "armour" lets
+##                                    less than armour_below of some harm through, or that weighs
+##                                    more than heavier_than officers: then the officers there call
+##                                    the heat up to call_level (more units, and they use their
+##                                    weapons, from their range). (walaby, 2026-12-05: a tank was
+##                                    arrested by an officer touching it.)
 ##     "dismount_at": 14              a vehicle this close to someone on foot stops and its crew get out
 ##     "remount_beyond": 40           the quarry this far from the vehicle: the crew near it get back in
 ##     "bail_at": 0.4                 a vehicle with less than this share of its health left is abandoned
@@ -54,11 +63,12 @@ const ON_THE_WAY := 25.0      # a unit that has not reached its quarry yet keeps
 var heat: Dictionary = {}          # peer id -> heat (host only)
 var units: Array = []              # [{node, target, row, crew_in, crew, stuck, reverse, idle, path, fire}]
 var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
-var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": []}
+var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": []}
 var response := {
 	"shoot_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
 	"level_at": [1, 2, 6, 14, 26], "heat_most": 30.0, "cool": 0.15,
 	"arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
+	"arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40.0, "call_level": 2},
 	"dismount_at": 14.0, "remount_beyond": 40.0, "bail_at": 0.4,
 	"reinforce_every": 5.0, "arrive_from": 45.0, "arrive_within": 170.0, "clear_of": 15.0,
 	"ladder": [{"units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer"}],
@@ -199,6 +209,7 @@ func _physics_process(delta: float) -> void:
 		_was_at[peer] = here
 		var in_sight := false
 		var held := false
+		var armoured_near := false
 		for u in units:
 			if u["target"] != peer:
 				continue
@@ -213,9 +224,21 @@ func _physics_process(delta: float) -> void:
 					continue
 				var off: Vector3 = o.global_position - here
 				in_sight = in_sight or off.length() < LOSE_RADIUS
-				var reach: float = float(response["arrest_reach"]) + (1.6 if p.in_car else 0.0)
-				if Vector2(off.x, off.z).length() <= reach and absf(off.y) < 2.0 and speed < float(response["arrest_speed"]):
+				var why := hold_refused(o, p, speed)
+				if why == "":
 					held = true
+				elif why == "armoured" and off.length() < 12.0:
+					armoured_near = true
+				if why != "" and why != "too far" and off.length() < 6.0:
+					stats["refused"][why] = int(stats["refused"].get(why, 0)) + 1
+		# Officers up against a vehicle they cannot take anybody out of: they call for more, and for guns.
+		if armoured_near:
+			var steps: Array = response["level_at"]
+			var call := clampi(int(response["arrest_from_vehicle"].get("call_level", 2)), 1, steps.size())
+			if float(heat[peer]) < float(steps[call - 1]):
+				heat[peer] = float(steps[call - 1])
+				_last_crime[peer] = _now()
+				stats["armour_calls"] += 1
 		if not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE:
 			heat[peer] = float(heat[peer]) - _drain_at(peer) * delta
 		# An officer who has hold of someone for long enough has caught them; let go, the hold wears off twice as fast.
@@ -232,6 +255,51 @@ func _physics_process(delta: float) -> void:
 		_manage_units(main, strength)
 		_share_levels()
 	_drive(main, delta)
+
+
+## Whether officer `o` can take hold of player `p` (moving at `speed`, as the host sees it):
+## "" if so, else why not ("out of reach", "too far", "too fast", "armoured", "moving",
+## "not at the door"). On foot: within arrest_reach and slower than arrest_speed. In a
+## vehicle: see "arrest_from_vehicle" above.
+func hold_refused(o: Node3D, p: Node3D, speed: float) -> String:
+	var off: Vector3 = o.global_position - p.global_position
+	if absf(off.y) >= 2.0:
+		return "out of reach"
+	if not p.in_car:
+		if Vector2(off.x, off.z).length() > float(response["arrest_reach"]):
+			return "too far"
+		return "too fast" if speed >= float(response["arrest_speed"]) else ""
+	var v = p.get("vehicle")
+	if v == null or not is_instance_valid(v) or off.length() > 12.0:
+		return "too far"
+	if armoured(v, o):
+		return "armoured"
+	if (v.linear_velocity as Vector3).length() >= float(response["arrest_from_vehicle"].get("stopped_below", 1.0)):
+		return "moving"
+	return "" if at_door(o, p, v) else "not at the door"
+
+
+## A vehicle nobody is taken out of from outside: armoured, or far heavier than the officer.
+func armoured(v: Node, o: Node) -> bool:
+	var rule: Dictionary = response["arrest_from_vehicle"]
+	var plate = v.get("armour")
+	if plate is Dictionary:
+		for kind in plate:
+			if float(plate[kind]) < float(rule.get("armour_below", 0.5)):
+				return true
+	var weight := float(o.get("mass")) if o.get("mass") != null else 70.0
+	return v.get("mass") != null and float(v.get("mass")) > weight * float(rule.get("heavier_than", 40.0))
+
+
+## The officer stands at the door beside `p`: just outside the body's side, level with where they sit.
+func at_door(o: Node3D, p: Node3D, v: Node3D) -> bool:
+	var size = v.get("body_size")
+	var half: float = (size as Vector3).x * 0.5 if size is Vector3 else 0.9
+	var mine: Vector3 = v.global_transform.affine_inverse() * o.global_position
+	var theirs: Vector3 = v.global_transform.affine_inverse() * p.global_position
+	var side := signf(mine.x) if absf(mine.x) > 0.01 else 1.0
+	var door := Vector2(side * (half + 0.45), theirs.z)
+	return Vector2(mine.x, mine.z).distance_to(door) <= float(response["arrest_from_vehicle"].get("door_reach", 1.4))
 
 
 ## On their feet and able to act.
