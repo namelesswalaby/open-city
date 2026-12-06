@@ -18067,6 +18067,9 @@ should start from it.
   people who drive: it would not by itself (the path becomes the same run, and cars drive runs
   the same way); lanes through a junction and lights by pairs of arms (Iteration 159, N10) are
   what help them. The editor path stays unqueued until he wants it for modders.
+  His answer, a minute later: "whatever we can do to make it easier for modders we should
+  do". So the scene of roads (Iteration 159, Part 3) is queued now (Mac item 35), and the rule
+  is in CLAUDE.md beside "Easy to mod".
 
 ## Questions for walaby
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that

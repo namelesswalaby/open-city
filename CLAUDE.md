@@ -22,7 +22,8 @@ physics toybox. Read these first, in this order:
   files. Studying other games to learn from them is fine (walaby, 2026-12-06: "if I learn
   someone elses song I havnet stolen their song"), but nothing of theirs goes into Open City.
 - Interiors are seamless: you walk in through the door, no loading screen, no teleport.
-- Easy to mod: the base game is itself a mod (`mods/base/`), content is data files.
+- Easy to mod: the base game is itself a mod (`mods/base/`), content is data files. walaby,
+  2026-12-06: "whatever we can do to make it easier for modders we should do".
 - **The bar on mechanics:** no lower than the best PS2-era crime sandbox, plus gore, severed
   limbs and ragdoll physics. It is a floor for how well things work, not a brief to copy.
   When judging whether a mechanic is done, compare it with that bar and say plainly in the
