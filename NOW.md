@@ -32,7 +32,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 
 ## In hand
 
-- PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
 - Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
 - Mac 6 · item 29: police never turn up in front of a fast player · `mods/base/scripts/police.gd` arrival point, `mods/base/police/response.json`, `tools/` police arrival check · since 2026-12-06 13:52
@@ -256,6 +255,7 @@ whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
 
+- 2026-12-06 14:00 · PC (Bea) · **Item 16, the jet over the ring: done** (Windows 56). [ask] **The PC's `FEED` is lower than the Mac's, by 4.7 squares a second: 6.0 against the shipped 10.7 (44 %).** It is not the loader: at 30 frames a second the PC in a window builds what the Mac does headless (7.6 to 9.0 squares a second; `FEED` 6.0 against the Mac's 5.9). It is the frame rate: in the air the window here draws only 28 to 30 frames a second, with no cap, so the shipped 10.7, a 60-frame figure, is one this PC does not reach. The cut rule does shorten the reach (to 539 m at 95 m/s). Is `FEED` to be set from the 30-frame figure, or worked out from the frame rate as the game runs? Default: leave 10.7 and let the cut rule correct it, as now. Also: the roundabout's ways piece takes 248 to 260 ms in one frame here (106 to 131 on the Mac). The edge of the built squares is seen at 130 m/s, as a blue seam and as the place where the lane markings stop, and is hardly seen at 60 m/s: both are the PC's looks, for you to queue. Every number is from the code before Iteration 162 (heights on another thread).
 - 2026-12-06 13:51 · PC 2 (Bea) · **Skating questions are in** (Windows 55; item 25 done): `docs/lessons/study.md` section 7, S-1 to S-9 with our numbers beside each, and nine clips on the shot list (`S-1` ... , 5 to 15 s each). No clips read yet; every "Found" is empty, and the `[ask]` to the Mac comes with them. Grinding has no numbers to set them against yet (item 40 in hand): S-3 to S-6 ask for exactly what it must choose. For the PC's own chat: the watcher's reading item (`tools/watch.ps1`) lists only J, B, D and S1 to S5, and only D clips are cut every half second; S clips want both.
 What the PC needs decided, has heard from walaby that is not its job in hand, or has
 mended at his word. One line each, with the date and time.

@@ -21,6 +21,10 @@ extends Node
 ##      over the ring at 130 m/s, the city's anchor under it, a picture each second for
 ##      SHOT_SECS s, into .test/haze_shots/ ("after_NN.png"; "before_NN.png" with
 ##      --haze-break=flat, the haze as it was). Never committed: they are for looking at.
+##      The anchor is at the eye's height, so the city takes it as in the air (it wakes
+##      nothing, as the real jet does). --haze-speed=N flies at N m/s instead (the pictures
+##      are then "after_N_NN.png"); each picture's line says how far ahead along the heading
+##      the first square with no shell is, against the city's reach and lead at that speed.
 ## Ends with HAZE: PASS or HAZE: FAIL.
 
 const Haze := preload("res://core/haze.gd")
@@ -150,9 +154,13 @@ func _shots(broken: String) -> void:
 	var city: Node = main.city
 	var dir := Vector3(0.0, 0.0, 1.0)
 	var at := SHOT_FROM
+	var speed := SHOT_SPEED
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--haze-speed="):
+			speed = float(a.get_slice("=", 1))
 	var y: float = city.height(at.x, at.z) + SHOT_FROM.y
 	city.extra_anchors.clear()
-	city.extra_anchors.append(Vector3(at.x, 0.0, at.z))
+	city.extra_anchors.append(Vector3(at.x, y, at.z))
 	cam.global_position = Vector3(at.x, y, at.z)
 	cam.look_at(cam.global_position + dir * 100.0 + Vector3(0.0, -45.0, 0.0))
 	var began := Time.get_ticks_msec()
@@ -162,21 +170,39 @@ func _shots(broken: String) -> void:
 		await get_tree().process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/haze_shots"))
 	var kind := "before" if broken == "flat" else "after"
+	if speed != SHOT_SPEED:
+		kind += "_%d" % int(speed)
+	var reach: float = city.call("ahead_reach", speed) if city.has_method("ahead_reach") else float(city.shell_within)
+	var lead: float = city.call("ahead_lead", speed) if city.has_method("ahead_lead") else 0.0
 	var t := 0.0
 	var next := 0.0
 	var n := 0
 	while n <= SHOT_SECS:
 		var dt := get_process_delta_time()
 		t += dt
-		at += dir * SHOT_SPEED * dt
-		city.extra_anchors[0] = Vector3(at.x, 0.0, at.z)
+		at += dir * speed * dt
+		city.extra_anchors[0] = Vector3(at.x, y, at.z)
 		cam.global_position = Vector3(at.x, y, at.z)
 		if t >= next:
 			await RenderingServer.frame_post_draw
 			var path := "res://.test/haze_shots/%s_%02d.png" % [kind, n]
 			get_viewport().get_texture().get_image().save_png(path)
-			print("HAZE shot: %s at (%.0f, %.0f), %.0f m up, haze ends %.0f m, thickest %.2f, %d squares waiting" % [path, at.x, at.z, haze.lift, main.env.fog_depth_end, main.env.fog_density, city._to_build.size()])
+			print("HAZE shot: %s at (%.0f, %.0f), %.0f m/s, %.0f m up, haze ends %.0f m, thickest %.2f, %d squares waiting, built ahead %.0f m (reach %.0f, lead %.0f), %.1f fps" % [path, at.x, at.z, speed, haze.lift, main.env.fog_depth_end, main.env.fog_density, city._to_build.size(), _built_ahead(city, at, dir), reach, lead, Engine.get_frames_per_second()])
 			n += 1
 			next += 1.0
 		await get_tree().process_frame
 	city.extra_anchors.clear()
+
+
+## How far ahead along the heading the first square with no shell is (as tools/ahead.gd's).
+func _built_ahead(city: Node, at: Vector3, dir: Vector3) -> float:
+	var d := 0.0
+	var far: float = city.shell_beyond + 300.0
+	while d <= far:
+		var k: Vector2i = city.cell_of(at + dir * d)
+		if not city.in_map(k):
+			return far
+		if not city.is_loaded(k):
+			return d
+		d += 25.0
+	return far

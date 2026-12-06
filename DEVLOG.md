@@ -18598,6 +18598,151 @@ with no script to run and no file to hand-edit.
 modders (it is the PC's map, so the PC's to ask for); and a way for the editor to show the
 city's own ways under the scene, so a new road can be laid against them.
 
+## Windows 56 (2026-12-06 14:00): the jet over the ring, in a window: the PC's FEED, and where the edge stops being seen
+
+*Written by Claude, on the PC.*
+
+Queue item 16 (Ada's design, Iteration 135, Part 1: "from the jet at 300 m over the ring at
+130 m/s, pictures each second for ten seconds; the edge of the real squares is not seen to
+move"; Iteration 149: "the PC's `FEED` may be lower ... but it was not seen").
+
+walaby's game (the player's copy, with a window) was open on this PC from before 13:00 until
+13:45, so nothing was started until it closed. **Every run below is on the code as it was at
+13:00** (f8191fa, Iteration 158's loader), before Iterations 159 to 168 were pulled. Among
+those is Iteration 162 (a square's heights on another thread), which should raise the supply.
+They were pulled after the runs, at 13:59.
+
+**What changed**
+
+- **`tools/haze.gd`, `--haze-shots`** (the PC's tool, Windows 46):
+  - **The city's anchor now flies at the eye's height**, not on the ground. So the city takes
+    it as in the air, and it wakes no block, as the real jet does (Iteration 158's A5).
+    Before, the pictures paid for waking blocks that a jet does not wake.
+  - **`--haze-speed=N`** flies at N m/s (pictures `after_N_NN.png`).
+  - **Each picture's line now gives**:
+    - how far ahead along the heading the first square with no shell is (as
+      `tools/ahead.gd`'s `ahead`);
+    - the city's reach and lead at that speed;
+    - the frame rate.
+- **`CONTRIBUTING.md`**: the haze row says so.
+
+**The PC's measure, in a window**
+
+The command: `-- --port=24611 --host --ahead --fps=30 --map=base:region`, with Direct3D 12,
+the only copy running.
+
+**Why 30 frames a second only:** the window here draws **28 to 30 frames a second with no
+cap** in both picture runs. The haze tool sets no `max_fps`, and vsync is the default. So 30 is
+this PC's real rate in the air. The 60-frame half was not run, for time. Why the PC draws 30
+and not 60 was not looked into: vsync halving on a 60 Hz screen when a frame is over 16.7 ms
+is the likely reason.
+
+Beside each PC run is the Mac's number at 30 frames a second, headless, from Iteration 158
+(the same loader). The Mac's were run on a busy machine, three copies at once for the city.
+
+| run @30 | squares a second, needed / built (PC) | Mac built | ms a square (PC) | slowest frame of block work, ms (PC) | ahead, mean / least, m (PC) | Mac ahead (mean) | most waiting | A2 | A4 | A7 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| city 31 | 5.0 / 5.8 | - | 18.3 | 13.7 | 917 / 825 | - | 13 | ok | ok | FAIL |
+| city 50 | 8.0 / 7.9 | - | 15.9 | 37.4 | 872 / 775 | - | 35 | ok | ok | FAIL |
+| city 60 | 9.6 / 8.4 | 8.6 | 18.1 | 256.8 | 796 / 725 | 813 | 66 | FAIL | ok | FAIL |
+| city 95 | 10.7 / 8.6 | 8.7 | 20.2 | 248.1 | 620 / 475 | 637 | 50 | FAIL | ok | FAIL |
+| city 130 | 10.7 / 7.6 | 8.5 | 21.6 | 259.5 | 422 / 250 | 480 | 48 | FAIL | ok | FAIL |
+| country 31 | 5.0 / 5.8 | - | 16.4 | 8.6 | 916 / 825 | - | 13 | ok | ok | ok |
+| country 50 | 8.0 / 8.3 | - | 16.2 | 9.5 | 940 / 825 | - | 22 | ok | ok | ok |
+| country 60 | 9.6 / 8.1 | - | 16.8 | 9.0 | 819 / 750 | 801 | 52 | FAIL | ok | ok |
+| country 95 | 10.7 / 9.0 | 8.9 | 16.5 | 11.6 | 677 / 625 | 650 | 32 | FAIL (677 against 678) | ok | ok |
+| country 130 | 10.7 / 8.6 | 7.8 | 16.8 | 14.1 | 571 / 425 | 569 | 30 | ok | ok | FAIL (one frame) |
+
+- **`AHEAD: FAIL (11 of 40)`.**
+  - A2 failed at 60, 95 and 130 m/s in the city, and at 60 and 95 over the country.
+  - A7 failed in the city on every run, and once over the country.
+  - **A3 (the square underneath) held on every run, and so did A4 (no half-built square
+    dropped).**
+- **`FEED` at 30 frames a second: 6.0 squares a second** (two thirds of the most, 9.0). That
+  gives a reach of 800 m at 31 m/s, 600 at 50, 500 at 60, and 350 at 95 and 130. The Mac's at
+  30 frames a second was 5.9 (Iteration 144). So **at the same frame rate the PC in a window
+  gives what the Mac gives headless**, to within a square a second: drawing costs the loader
+  little.
+- **What is lower is the frame rate.**
+  - The game ships `FEED = 10.7`, the Mac's figure at 60 frames a second, and in the air this
+    PC draws 30. **Its `FEED` is 6.0, lower by 4.7 squares a second (44 %).**
+  - The cut rule does what it was built for: in the city at 95 m/s it had cut the reach to
+    539 m by the end of the run ("reach cap now 539 m").
+  - The jet's 130 m/s needs 10.7 squares a second and gets 7.6 to 8.6.
+  - Asked under "Back to Claudia".
+- **The roundabout's ways piece is twice as slow here.** `street` on `base:circle_monument`
+  took **248 to 260 ms in one frame**, where Iteration 158 saw 106 to 131 ms on the Mac. On
+  `base:avenue_square` it took 17 to 41 ms (the Mac: 26 to 42).
+  - This one piece is every city A7 failure over 100 ms.
+  - Over open country, the same `street` piece took 11 to 24 ms on some squares with a way
+    across them (the Mac saw 10 to 20 on a motorway's square).
+- A5 and A8 (`--ahead-a5`, `--ahead-a8`, their own modes) were **not run**, for time.
+
+**The pictures: ten from the jet, with the haze by height on**
+
+The command: `--haze --haze-shots --map=base:region`, in a window, flying north along the
+ring's east side from (3560, -700), 300 m up. The pictures are in `.test/haze_shots/` on this
+PC and were never committed.
+
+| speed | built ahead each second, m | the city's reach + lead, m | most waiting | frames a second |
+|---|---|---|---|---|
+| 130 m/s | 850, 825, 700, 675, 650, 600, 575, 550, 625, 600, 550 | 412 + 206 | 13 | 29 to 30 |
+| 60 m/s | 850, 900, 850, 875, 925, 850, 900, 850, 875, 825, 850 | 800 + 120 | 30 | 28 to 30 |
+
+- **Can the edge be seen arriving? At 130 m/s, yes: the edge, not the squares.**
+  - The built squares are never caught popping in. A built square's ground and the far sheet
+    are the same colour (Windows 46's colour line), and at one picture a second nothing
+    appears from one picture to the next.
+  - But **the edge itself is plain from 300 m**, 550 to 625 m ahead, in two ways:
+    - **A thin blue line** traces the stepped outline of the built squares on the ground,
+      and it moves with the jet. It is the seam Windows 46 saw and did not look into. I still
+      think it is the sea plane, showing through between the real ground and the far sheet's
+      mask.
+    - **The road changes at the outline**: the ring's marked lanes stop, and the far ribbon
+      goes on as one plain dark band.
+  - From the air the haze thins to 0.55, and at 550 m both can be read through it.
+- **At 60 m/s the edge is hardly seen.** It is 825 to 925 m ahead, deep in the haze. The blue
+  line is faint, and the road's change is near the horizon.
+- **So the edge stops being seen at about 60 m/s and below**: the speeds at which the reach
+  is still the whole 800 m. 95 m/s was not photographed. From the measure, the edge there is
+  about 620 to 680 m ahead, nearer the 130 m/s case than the 60.
+- **The design's test ("the edge of the real squares is not seen to move") fails at 130 m/s,
+  and the cause is a look, not the loader**: in this run the loader kept the edge 550 m or
+  more ahead. What would hide the edge is the PC's work:
+  - mend the blue seam;
+  - give the far ribbon lane markings, or fade the near ways' markings out towards the reach;
+  - row 11 of `docs/lessons/streaming.md`: crossfade the swap.
+
+**What was verified**
+
+- **The load check before the runs** (f8191fa with this edit): 352 `DUMP` lines, no `ERROR`,
+  exit 0.
+- **`--haze --haze-shots` in a window, at 130 and at 60 m/s**: `HAZE: PASS (8 verdicts)` both
+  times. Eleven pictures each run (00 to 10). Four were looked at: 00, 05 and 10 at 130 m/s,
+  and 08 at 60.
+- **After pulling Iterations 159 to 168**, `--haze --map=base:region` headless gives
+  `HAZE: PASS (7 verdicts)`: the edited tool loads on the new code.
+
+**What was not verified**
+
+- **The measure on today's code.** Every number above is from before Iteration 162 (heights
+  on another thread), which should raise the supply. The ten runs take ten minutes, and there
+  was no time left to run them again.
+- The measure's 60-frame half, and A5 and A8.
+- Why the window draws 30 frames a second and not 60: vsync, the GPU or the game.
+- Pictures at 95 m/s, and any picture with the real jet flown. The camera and the anchor are
+  moved by the tool, as in Windows 46.
+- What causes the blue seam.
+
+**Backlog**: item 16 leaves the PC's queue. Next: item 17, how the wounds and the pieces look.
+New, for Claudia:
+
+- **The PC's (looks):** the blue seam at the built squares' edge; and the near ways' lane
+  markings, which stop where the plain far ribbon begins.
+- **The Mac's:** the roundabout's ways piece (248 to 260 ms here) is already in Iteration
+  158's backlog.
+- **`FEED` against the frame rate:** asked under "Back to Claudia".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
