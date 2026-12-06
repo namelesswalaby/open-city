@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · `watch.ps1` tells a session its time (Bea; was PC queue item 2) · `tools/watch.ps1` · since 2026-12-06 05:45
 - Mac 2 · `--ways` tool on a map not its own (Bea; was Mac queue item 4) · `tools/ways.gd`, DEVLOG · since 2026-12-06 05:27
 
 ## Queue for the Mac (Claudia), in order

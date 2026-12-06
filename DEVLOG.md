@@ -10741,6 +10741,26 @@ hairpin's look (does the arc's top stay on paving? the strips leave out a corner
 
 **Backlog**: the queues in `NOW.md`.
 
+## Windows 25 (2026-12-06 05:46): the PC's watcher tells a session its time
+
+Two Mac sessions ran out of their 90 minutes tonight and lost their claims' work until it
+was saved by hand; `tools/watch.sh` now tells a session its minutes (0f62be1). The same
+sentence is now in `tools/watch.ps1`'s queue prompt, word for word, with the role's
+`$minutes`: the session has that long in all and is stopped at the end, gives every tool
+run a time limit of a few minutes, and once two thirds of its time is gone starts nothing
+new, commits and pushes what is proven, and writes the rest into the DEVLOG. Nothing else
+in the watcher changed.
+
+**Verified:** a small check (not in the repository) takes the sentence out of `watch.sh`,
+swaps `$MINUTES` for `$minutes`, and finds it once in `watch.ps1`'s prompt line, with the
+line still ending `The item: $text"` and no backtick or extra quote in what was added:
+`PROMPT: PASS`; on the version before this change it prints `PROMPT: FAIL`.
+**Not verified:** a PowerShell parse of the file (this session could not call the parser),
+and a live queue session started with the new prompt; the watcher restarts itself on this
+push, so its next queue session is the test.
+
+**Backlog**: the queues in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
