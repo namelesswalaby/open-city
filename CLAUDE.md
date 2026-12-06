@@ -8,7 +8,9 @@ physics toybox. Read these first, in this order:
    a release", and "Backlog (in order)". The newest iteration entry sits just above
    "walaby's direction".
 2. `CONTRIBUTING.md`: where things are, the rules the code keeps, every test command.
-3. `CLAUDE.local.md`, if it exists: this machine's paths (Godot, Blender, the design doc)
+3. `NOW.md`: what each machine has in hand right now ("Claims" below). Read it before
+   starting anything.
+4. `CLAUDE.local.md`, if it exists: this machine's paths (Godot, Blender, the design doc)
    and the owner's working preferences. It is not in the repository.
 
 ## What the game is (settled by the owner)
@@ -98,6 +100,32 @@ He works on both machines through the day, so both write, each in its own lane:
   that it looks right.
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
+
+## Claims: one job, one machine (walaby's word, 2026-12-05, evening)
+
+Both machines spent an afternoon on launchers without knowing it. So:
+
+- **Claim a job before starting it.** `NOW.md` lists what is in hand. Before any job:
+  fetch, pull, read it. If the other machine's line covers the area you would change,
+  **stop and tell walaby**; do not start. Otherwise add your line (which machine, the
+  job, the files or area, since when), commit that alone ("NOW: ...") and push it, and
+  only then begin. Take the line out in the commit that finishes the job, or at once if
+  the job is dropped. A claim is for a job, not for each small fix inside it.
+- **A job in the other machine's lane: tell him and wait.** When walaby asks this machine
+  for something that the lanes above give to the other one, say so before doing
+  anything and wait for his word ("do it here"). The same when it is not clear whose it
+  is.
+- **Work that is in no lane is his to hand out.** A new kind of thing (a launcher, a
+  site, a server) is not started until he has said which machine owns it; then it is
+  written into the lanes above.
+- **Every chat on a machine is that machine.** A session or agent started on the PC is
+  the PC: the same lane, the same `NOW.md`. Whoever starts one tells it so.
+- **What one job needs from the other lane is asked for, not made**: a line under
+  "Asked of the other machine" in `NOW.md`. The small edits to shared files that the
+  lanes already allow (a hook in `core/main.gd`, a line in `project.godot`) need no
+  asking; keep them small, say so in the DEVLOG, push at once.
+- A line still there after its job has plainly been pushed, or a day old with nothing
+  pushed, is stale: say so to walaby; do not take another machine's line out yourself.
 
 ## Testing
 

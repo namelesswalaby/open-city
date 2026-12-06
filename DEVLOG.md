@@ -8341,6 +8341,21 @@ copy fetch 0 files, prepare for 3.3 s and start again, for nothing.
 - **Not verified:** `tools/updater_test.ps1` has no case for this yet; it was tried by
   hand as above.
 
+## Windows 7 (2026-12-05 19:47): claims: `NOW.md`, so two machines do not take the same job
+
+No code. Both machines made launchers this afternoon because a launcher was in neither
+lane, each was asked separately, and neither could see the other had begun.
+
+- **`NOW.md`** (new): what each machine has in hand, and what one asks of the other.
+- **`CLAUDE.md`, "Claims"**: claim before starting and push the claim first; a job in
+  the other machine's lane is told to walaby and waits for his word; work in no lane is
+  his to hand out; every chat on a machine is that machine; what a job needs from the
+  other lane is asked for in `NOW.md`, not made. `NOW.md` is third in the reading order.
+- `launcher.json`: `NOW.md` is left out of a player's copy, so a claim does not make
+  anyone's game fetch anything (Windows 6 keeps such a commit from restarting it).
+- **Not verified**: nothing here can be tested but by use. The first use is the Mac's
+  NPC overhaul.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8731,6 +8746,12 @@ copy fetch 0 files, prepare for 3.3 s and start again, for nothing.
   "we're prob gonna go with what you have". (**The rule is in `CLAUDE.md`, "Two
   machines"**: how players get the game is the PC's; the zip and the game's own updater
   are what is handed out; no Mac launcher work for now.)
+- 2026-12-05, about 19:40, **keeping the machines off each other's jobs**: "we need to
+  figure out some guidelines on how to keep the two machines from accidently finding
+  their way to the same job like what happened earlier with the launcher." Offered a
+  claims file and a rule for jobs in the other lane: "yes do the claims file, and tell me
+  and wait". (**`NOW.md`, and `CLAUDE.md`, "Claims".** The Mac's NPC overhaul is the
+  first job to be claimed under it.)
 
 ## Questions for walaby
 - **The hosts' voices** (2026-12-05, iteration 108). Claudia's is settled: Piper's
