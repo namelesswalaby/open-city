@@ -24822,6 +24822,79 @@ the host directly, not by the key.
 
 Backlog: unchanged; the queues in `NOW.md` hold the order.
 
+## Windows 79 (2026-12-06 18:49): the falls' ledges judged by their whole footprint, not their middle
+
+*Written by Claude, on the PC.*
+
+Item 36 of the PC's queue: Vera, checking Windows 75 (8bf21d6) at 18:43, "reading the code found a
+real fault in the new ledges in core/blocks/dress.gd". She ran no test, because walaby's game window
+was open. Her line in `NOW.md` is cut off before it names the fault, and this session could not
+read her full report: it is in the main checkout's watcher log, and this slot is only allowed to
+work in its own checkout. So the fault below is the one this session found by reading the same
+code. It is a real fault in the ledges, but **whether it is the one Vera meant is not known**.
+
+### The fault
+
+A ledge (`"slab": true` in the Dress node of `mods/base/blocks/mill_falls.tscn`) is a box 3 to 8 m
+wide and 2 to 5 m long, turned any way about the vertical. `_spots()` in `core/blocks/dress.gd`
+judged where it may go by **its middle point alone**: the middle had to be outside every `clear`
+rectangle (the bridge, the mill and its street, the falls' foam, the race, the open channel down
+the creek's middle) and `gap` metres from what was put before. A box that size reaches up to
+4.7 m from its middle (half of the 8 x 5 diagonal), so a ledge whose middle was just outside the
+open channel (|x| > 6) or just below the falls' foam (z > 6) could lie well inside it, as a solid
+box reaching 4 m down. Boulders, put after the ledges, kept only (6 + 3) / 2 = 4.5 m from a ledge's
+middle, so they could also stand inside one. The size was drawn later, in `_slabs()`, after the
+place was already chosen, so nothing could have checked the footprint.
+
+The `--millplace` check could not see it either: "nothing stands on the bridge, the mill's street,
+the falls' foot or the open channel" also tests only each thing's middle (its `feet`).
+
+### What changed
+
+- `core/blocks/dress.gd`: a slab's size and turn are now drawn in `_spots()`, before its place is
+  judged. Its four turned corners (`_footprint()`) must not touch any `clear` rectangle
+  (`_cleared_poly()`, `Geometry2D.intersect_polygons`). Later kinds keep away from its middle by
+  the slab's full diagonal, not by `gap`, so a boulder keeps 1.5 m or more from its edge. `_slabs()`
+  builds each slab at the size its spot chose, and names its solid box `Ledge<n>`. One script
+  variable, `footprint_check` (true; not saved in the scene), brings the old way back for the check.
+  The places and sizes of the ledges and boulders change from Windows 75's, since the random
+  numbers are drawn in a new order. The other kinds draw their own random numbers (each kind has
+  its own seed), but they keep away from what is put before them, so some of them move as well.
+- `tools/mill_place.gd`, new verdict: "the N ledges' whole footprints keep out of those places too".
+  For every `Ledge<n>` box in the dressing's solid body, its four corners in the set's frame are
+  cut with the tool's own rectangles (not the scene's `clear` list, which is looser by about 1 m
+  in places). It fails, saying how far the deepest reaches in, if any slab touches one, or if there
+  are fewer than 10. **`--millplace-ledgecentre`** sets `footprint_check` off and builds the
+  dressing again: the old fault, to show that the verdict can fail.
+
+### What was verified
+
+- Both scripts parse (`--headless --check-only -s`, no output, exit 0). The parse check itself was
+  shown to catch an error: a file with a broken line gave `Parse Error ... Expected expression`, exit 1.
+- That is all. **walaby's game window was open** for the whole session (`python tools/godot_running.py`:
+  1 copy with a window, from `.test/pack/`), so no copy of the game was started.
+
+### What was not verified (owed, first thing with no window open)
+
+- The load check (`-- --host --port=24611 --dump=8`: 352 `DUMP`, no `ERROR`).
+- `-- --host --port=24611 --millplace --map=base:region`: it should print `MILLPLACE: PASS`, with
+  the new verdict among them. Also unknown: whether 14 ledges still fit with their whole footprints
+  clear and kept apart. The check wants at least 10. If fewer fit, the `z` or `x` range in the
+  scene is to be widened, or `count` lowered, not the check.
+- `--millplace-ledgecentre`: it should fail the new verdict. Not certain, even with the old fault
+  back: with the new draw order, no ledge may happen to reach into a kept place. If it passes, the
+  made fault is to be made stronger (the ledges' middles put at the channel's edge).
+- `--millplace-shots`: how the falls look with the ledges moved. A look is judged on this PC.
+- Whether this is the fault Vera found. Her full report is in the watcher's log, which Claudia or
+  the PC's main slot can read.
+
+### Against the bar
+
+- The scenery's places were never the bar's point. A creek you can swim or boat down without
+  running into a rock you can't see the edge of is part of it.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. The tests above are owed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

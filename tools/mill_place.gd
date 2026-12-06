@@ -25,8 +25,10 @@ extends Node
 ##   - what grows and lies on the banks (Windows 75, core/blocks/dress.gd) is all there, stands
 ##     on the ground the city made (trees on the banks' top, reeds and rocks at the water's
 ##     edge, ledges solid at their tops below the falls, some dry), and keeps off the bridge,
-##     the mill's street, the falls' foot and the creek's open channel. --millplace-nodress takes
-##     it away and --millplace-dressoff lifts it 2 m, to see those checks fail.
+##     the mill's street, the falls' foot and the creek's open channel, each ledge with its whole
+##     turned footprint, not only its middle (item 36). --millplace-nodress takes it away and
+##     --millplace-dressoff lifts it 2 m, to see those checks fail; --millplace-ledgecentre puts
+##     the ledges again judged by their middles alone (the fault item 36 mended).
 ##   - the village round the mill (Windows 76, core/blocks/village.gd) is there (houses, the
 ##     store, the church, the street and the green), every building stands on the ground round
 ##     it, out of the water, solid, clear of the others, of the street, the bridge's road and
@@ -291,6 +293,9 @@ func _dress(set_node: Node3D) -> void:
 		dress = null
 	if dress != null and "--millplace-dressoff" in args:
 		dress.position.y += 2.0
+	if dress != null and "--millplace-ledgecentre" in args:
+		dress.footprint_check = false        # item 36's fault back: ledges judged by their middle alone
+		dress.build()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var body: StaticBody3D = dress.get_node_or_null("DressBody") as StaticBody3D if dress != null else null
@@ -365,6 +370,32 @@ func _dress(set_node: Node3D) -> void:
 				if f[0].x >= r[0] and f[0].x <= r[1] and f[0].z >= r[2] and f[0].z <= r[3]:
 					inside.append("%s in %s" % [n, r[4]])
 	_say(inside.is_empty(), "nothing stands on the bridge, the mill's street, the falls' foot or the open channel%s" % ("" if inside.is_empty() else ": " + ", ".join(inside.slice(0, 6))))
+	# A ledge is up to 8 x 5 m and turned any way, so its middle being clear says little: each
+	# slab's solid box, corner by corner in the set's frame, must keep out of the same places
+	# (item 36, Vera's finding on Windows 75).
+	var reach: Array = []
+	var slabs := 0
+	var worst_in := 0.0
+	for cs in (body.get_children() if body != null else []):
+		if not (cs is CollisionShape3D and str(cs.name).begins_with("Ledge") and cs.shape is BoxShape3D):
+			continue
+		slabs += 1
+		var sz: Vector3 = cs.shape.size
+		var poly := PackedVector2Array()
+		for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var p: Vector3 = dress.transform * cs.transform * Vector3(c.x * sz.x * 0.5, 0.0, c.y * sz.z * 0.5)
+			poly.append(Vector2(p.x, p.z))
+		for r in keep:
+			var rect := PackedVector2Array([Vector2(r[0], r[2]), Vector2(r[1], r[2]), Vector2(r[1], r[3]), Vector2(r[0], r[3])])
+			var cut: Array = Geometry2D.intersect_polygons(poly, rect)
+			if not cut.is_empty():
+				var deep := 0.0                  # how far the slab reaches in past the place's nearest edge
+				for q in cut[0]:
+					deep = maxf(deep, minf(minf(q.x - r[0], r[1] - q.x), minf(q.y - r[2], r[3] - q.y)))
+				worst_in = maxf(worst_in, deep)
+				reach.append("%s reaches %.2f m into %s" % [cs.name, deep, r[4]])
+	_say(slabs >= want["Ledges"] and reach.is_empty(), "the %d ledges' whole footprints keep out of those places too%s" % [slabs,
+		"" if reach.is_empty() else ": %d reach in, the deepest %.2f m (%s)" % [reach.size(), worst_in, ", ".join(reach.slice(0, 4))]])
 
 
 ## The village round the mill (Windows 76): feet, rects and rays in the set's frame. Rays down

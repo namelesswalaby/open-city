@@ -44,6 +44,11 @@ const BODY := "DressBody"
 
 static var _meshes := {}
 
+## A slab is put only where its whole turned footprint is clear, not its middle alone (item 36:
+## a ledge up to 8 x 5 m reached 4.7 m from its middle into the open channel and the falls' foam).
+## False brings the old fault back, for `--millplace-ledgecentre` to show its check can fail.
+var footprint_check := true
+
 
 func _ready() -> void:
 	build()
@@ -92,6 +97,8 @@ func _spots(k: Dictionary, banks: Node, rng: RandomNumberGenerator, taken: Array
 	var gap := float(k.get("gap", 3.0))
 	var zr: Array = k.get("z", [-100.0, 40.0])
 	var band: Array = k.get("band", [4.0, 20.0])
+	var slab := bool(k.get("slab", false))
+	var size: Array = k.get("size", [3.0, 8.0, 2.0, 5.0])
 	var out: Array = []
 	var tries := 0
 	while out.size() < count and tries < count * 60:
@@ -109,11 +116,21 @@ func _spots(k: Dictionary, banks: Node, rng: RandomNumberGenerator, taken: Array
 			west = side == "west" or (side == "both" and rng.randf() < 0.5)
 			d = rng.randf_range(float(band[0]), float(band[1]))
 			x = (tw - d) if west else (te + d)
+		var spot := {"turn": rng.randf() * TAU, "west": west, "d": d}
+		var keep := gap                          # how far later kinds keep off this one's middle
+		if slab:
+			# A slab's size and turn are drawn here, so its whole footprint is judged.
+			var wl := Vector2(rng.randf_range(float(size[0]), float(size[1])), rng.randf_range(float(size[2]), float(size[3])))
+			spot["size"] = wl
+			spot["corners"] = _footprint(x, z, wl, spot["turn"])
+			if footprint_check:
+				if _cleared_poly(spot["corners"]):
+					continue
+				keep = maxf(gap, wl.length())    # twice the half-diagonal: a boulder keeps off its edge
 		if _cleared(x, z) or _near(taken, x, z, gap):
 			continue
 		var ground: float = banks.height_at(x, z)
 		var water := pool if z < dam_z else creek
-		var spot := {"turn": rng.randf() * TAU, "west": west, "d": d}
 		match on:
 			"bank":
 				if ground < water + 1.0:
@@ -129,9 +146,30 @@ func _spots(k: Dictionary, banks: Node, rng: RandomNumberGenerator, taken: Array
 				var tr: Array = k.get("top", [0.1, 0.6])
 				spot["top"] = rng.randf_range(float(tr[0]), float(tr[1]))
 				spot["foot"] = Vector3(x, spot["top"], z)
-		taken.append([x, z, gap])
+		taken.append([x, z, keep])
 		out.append(spot)
 	return out
+
+
+## The four corners (x, z) of a w x l rectangle round (x, z), turned by `turn` about y as a
+## Basis(Vector3.UP, turn) turns it.
+static func _footprint(x: float, z: float, wl: Vector2, turn: float) -> PackedVector2Array:
+	var b := Basis(Vector3.UP, turn)
+	var out := PackedVector2Array()
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var p := b * Vector3(c.x * wl.x * 0.5, 0.0, c.y * wl.y * 0.5)
+		out.append(Vector2(x + p.x, z + p.z))
+	return out
+
+
+## True when a footprint touches any rectangle of `clear`.
+func _cleared_poly(poly: PackedVector2Array) -> bool:
+	for i in range(0, clear.size() - 3, 4):
+		var r := PackedVector2Array([Vector2(clear[i], clear[i + 2]), Vector2(clear[i + 1], clear[i + 2]),
+			Vector2(clear[i + 1], clear[i + 3]), Vector2(clear[i], clear[i + 3])])
+		if not Geometry2D.intersect_polygons(poly, r).is_empty():
+			return true
+	return false
 
 
 func _cleared(x: float, z: float) -> bool:
@@ -215,7 +253,6 @@ func _models(group: Node3D, body: StaticBody3D, spots: Array, k: Dictionary, rng
 
 ## Flat stone slabs (sandstone ledges): one draw, each solid, from its top down to "foot".
 func _slabs(group: Node3D, body: StaticBody3D, spots: Array, k: Dictionary, rng: RandomNumberGenerator) -> void:
-	var size: Array = k.get("size", [3.0, 8.0, 2.0, 5.0])
 	var foot := float(k.get("foot", -4.0))
 	var colours: Array = k.get("colours", [k.get("colour", "#b09a78")])
 	var mm := MultiMesh.new()
@@ -230,7 +267,8 @@ func _slabs(group: Node3D, body: StaticBody3D, spots: Array, k: Dictionary, rng:
 	mm.instance_count = spots.size()
 	for n in spots.size():
 		var top: float = spots[n]["top"]
-		var s := Vector3(rng.randf_range(float(size[0]), float(size[1])), top - foot, rng.randf_range(float(size[2]), float(size[3])))
+		var wl: Vector2 = spots[n]["size"]
+		var s := Vector3(wl.x, top - foot, wl.y)
 		var turn := Basis(Vector3.UP, spots[n]["turn"])
 		var at := Vector3(spots[n]["foot"].x, (top + foot) * 0.5, spots[n]["foot"].z)
 		mm.set_instance_transform(n, Transform3D(turn.scaled(s), at))
@@ -239,6 +277,7 @@ func _slabs(group: Node3D, body: StaticBody3D, spots: Array, k: Dictionary, rng:
 		var bs := BoxShape3D.new()
 		bs.size = s
 		cs.shape = bs
+		cs.name = "Ledge%d" % n                  # read by --millplace: each slab's whole footprint
 		cs.transform = Transform3D(turn, at)
 		body.add_child(cs)
 	var mmi := MultiMeshInstance3D.new()
