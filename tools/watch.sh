@@ -72,16 +72,21 @@ mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
   done
 }
 
-run_session() {   # model, prompt
-  C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
+run_session() {   # model, prompt -> 0 ran, 1 failed, 2 not logged in
+  OUT=$(mktemp)
   perl -e 'alarm shift; exec @ARGV' $(( ${OC_WATCH_MINUTES:-90} * 60 )) "$C" -p "$2" --model "$1" ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
     --permission-mode acceptEdits \
     --allowedTools ${OC_WATCH_TOOLS:-Read Edit Write "Bash(git:*)" "Bash(python3:*)" "Bash(perl:*)" "Bash(ps:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(/Applications/Godot.app/Contents/MacOS/Godot:*)"} \
-    >>"$LOG" 2>&1
-  log "WATCH: session ended with code $?"
+    >"$OUT" 2>&1
+  RC=$?
+  cat "$OUT" >> "$LOG"
+  log "WATCH: session ended with code $RC"
+  if grep -q 'Not logged in' "$OUT"; then rm -f "$OUT"; return 2; fi
+  rm -f "$OUT"; [ "$RC" = 0 ] && return 0 || return 1
 }
 
 step() {
+  C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
   git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
   R=$(look); KIND=${R%%|*}; TEXT=${R#*|}
 
@@ -99,6 +104,12 @@ step() {
       LIMIT=""; [ "$KIND" = busy ] && LIMIT=" Another session of yours has a job in hand in this folder: touch nothing but NOW.md, commit only NOW.md (git add NOW.md; git pull --rebase --autostash; git push), and do not start any other work."
       log "WATCH: answering $N line(s) of mail ($(printf '%s' "$LINES" | head -1 | cut -c1-90))"
       run_session sonnet "You are $WHO, started by tools/watch.sh because mail came into your inbox ('$INBOX' in NOW.md). Pull first. Answer it in one or two lines appended to the other machine's inbox ('$OTHER'), written '- YYYY-MM-DD HH:MM · <your name> · <answer>' with the time read from the clock. If your answer needs the other side to answer back, tag it [ask 2] (or [ask 3] if the line you are answering was [ask 2]); never write [ask 4], put it to walaby under 'Questions' instead; a plain thanks carries no tag. If the mail asks for a job, do not do it here: Claudia queues it in the right queue per CLAUDE.md, and the PC writes it back under Claudia's inbox. Commit and push NOW.md only.$LIMIT The mail: $LINES"
+      RS=$?
+      if [ "$RS" != 0 ]; then
+        printf '%s\n' "$MAIL" | cut -f1 | while read -r hh; do grep -vx "$hh" "$MAILSEEN" > "$MAILSEEN.t"; mv "$MAILSEEN.t" "$MAILSEEN"; done
+        [ "$RS" = 2 ] && { log "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login); mail will be delivered when the watcher is started again"; return 1; }
+        log "WATCH: the mail session failed; it will be tried again in ten minutes"; sleep 600
+      fi
     fi
     return 0
   fi
@@ -121,6 +132,12 @@ step() {
   echo "$ID" > "$STATE"
   log "WATCH: starting $WHO ($MODEL) on: ${TEXT:0:110}"
   run_session "$MODEL" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. The item: $TEXT"
+  RS=$?
+  if [ "$RS" != 0 ]; then
+    rm -f "$STATE"
+    [ "$RS" = 2 ] && { log "WATCH: STOP: the claude program is not logged in (run it once by hand and type /login), then start the watcher again"; return 1; }
+    log "WATCH: the session failed; it will be tried again in ten minutes"; sleep 600
+  fi
   return 0
 }
 
