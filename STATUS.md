@@ -1,4 +1,4 @@
-Written 2026-12-06 17:13 by `tools/manage.py` from `origin/main` (81254eb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:15 by `tools/manage.py` from `origin/main` (65dc7ea), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,16 +49,16 @@ Written 2026-12-06 17:13 by `tools/manage.py` from `origin/main` (81254eb), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 193 (2026-12-06 17: 05): the kept city, step 3: a square's building code · since 17:12
+- **Mac** · Vera · Check Iteration 194 (2026-12-06 17: 10): traffic goes round a wreck (pushed 17:12, 51bfab · since 17:15
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · no grass through a deck's end · since 16:57
-- **Mac 4** · Bea · the manager measures its own process, and lints the queue · since 17:07
+- **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · Count what gore, wrecks and a full street of traffic add to the solid bodies (the · since 17:03
 - **PC** · Bea · why the window draws 30 fps in the air, `--ahead` measured again · since 17:07
 - **PC 2** · Bea · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in ... · since 16:54
 
-**Next for the Mac:** [vera] Check Iteration 194 (2026-12-06 17: 10): traffic goes round a wreck (push · [vera] Check Iteration 193 (2026-12-06 17: 05): the kept city, step 3: a square' · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107
+**Next for the Mac:** [vera] Check Iteration 194 (2026-12-06 17: 10): traffic goes round a wreck (push · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
 
 **Next for the PC:** [vera] Check Windows 71 (2026-12-06 17: 07): the mill village, step 2: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
@@ -68,6 +68,10 @@ Written 2026-12-06 17:13 by `tools/manage.py` from `origin/main` (81254eb), the 
 
 - Nothing.
 
+## Needs Claudia
+
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 5, 6
+
 ## Needs attention
 
 - Nothing: no check went red at the last sweep.
@@ -76,16 +80,16 @@ Written 2026-12-06 17:13 by `tools/manage.py` from `origin/main` (81254eb), the 
 
 - Mac 2 · item 54: vehicles roll too easily · since 16:35
 - Mac 3 · item 28: no grass through a deck's end · since 16:57
-- Mac 4 · item 57: the manager measures its own process, and lints the queue · since 17:07
 - PC · item 27: why the window draws 30 fps in the air, `--ahead` measured ag · since 17:09
 - PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reachi · since 17:14
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 17:14 · Iteration 196 (2026-12-06 17:13): the manager measures its own process, and lints the queu · the Mac (builder, the sweep covers it)
 - 17:13 · Iteration 195 (2026-12-06 17:13): what gore, wrecks and a full street of traffic add to th · the Mac (builder, the sweep covers it)
 - 17:12 · Iteration 194 (2026-12-06 17:10): traffic goes round a wreck · the Mac (builder)
 - 17:10 · Windows 71 (2026-12-06 17:07): the mill village, step 2: the falls, the mill and the bridg · the PC (builder)
-- 17:05 · Iteration 193 (2026-12-06 17:05): the kept city, step 3: a square's building code moved ou · the Mac (builder)
+- 17:05 · Iteration 193 (2026-12-06 17:05): the kept city, step 3: a square's building code moved ou · the Mac (builder) · Vera: PASS
 - 16:56 · Iteration 192 (2026-12-06 16:54): a deck on a corner keeps its height · the Mac (builder) · Vera: PASS
 - 16:53 · Windows 70 (2026-12-06 16:53): the mill village, step 1: the falls over the dam, the water · the PC (builder) · Vera: PASS
 - 16:52 · Iteration 191 (2026-12-06 16:51): the roundabout's square built in pieces · the Mac (builder) · Vera: PASS
@@ -263,20 +267,51 @@ Written 2026-12-06 17:13 by `tools/manage.py` from `origin/main` (81254eb), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $262.99
+- Bea (opus, mac): $266.03
 - Bea (opus, pc): $151.00
 - Dot (sonnet, mac): $1.66
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $43.15
-- In all: $504.45, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $43.90
+- In all: $508.23, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 41.0% used (last reading 2026-12-06 17:12); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 29.8% ($504.45); rate 0.059% a dollar, measured from 120 readings.
+- Weekly, all models: about 42.0% used (last reading 2026-12-06 17:14); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 30.8% ($508.23); rate 0.059% a dollar, measured from 122 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:12", "rate": 0.059, "share": 11.32, "source": "measured from 120 readings", "spent": 29.75, "usd_today": 504.45, "week": 41.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:14", "rate": 0.059, "share": 11.32, "source": "measured from 122 readings", "spent": 30.75, "usd_today": 508.23, "week": 42.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+
+## Process (today since 00:00, measured to the newest commit, 17:14)
+
+- **Mac**: 44 min idle with an item it may take in the queue, of 449 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 400 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 415 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 18 min idle with an item it may take in the queue, of 427 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 7 min idle with an item it may take in the queue, of 427 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 203 min watched (longest 1 min, from 13:52)
+
+Items unclaimed over 10 minutes after they were queued: 156 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+
+- PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
+- PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
+- PC 13. A script walaby runs himself, for the study's five numbers (slot 2): queued 10:27, taken 11:17, 49 min unclaimed, **45 min of them next for a free slot**
+- PC 30. walaby cannot play: "1 of 97 files could not be written", and the game (slot 2): queued 14:34, taken 15:30, 55 min unclaimed, **29 min of them next for a free slot**
+- PC 13. A second slot on the PC (slot 2): queued 09:48, taken 10:13, 25 min unclaimed, **25 min of them next for a free slot**
+- PC 1. `watch.ps1` takes the roles and the usage log (slot 1): queued 00:51, taken 01:14, 23 min unclaimed, **22 min of them next for a free slot**
+- PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
+- PC 1. The city inside the ring: the design (slot 1): queued 01:51, taken 02:07, 16 min unclaimed, **16 min of them next for a free slot**
+- PC 16. Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers (slot 1): queued 16:27, taken 16:50, 23 min unclaimed, **16 min of them next for a free slot**
+- PC 15. The city QC in pictures, judged on the PC (slot 1): queued 11:56, taken 12:32, 35 min unclaimed, **15 min of them next for a free slot**
+
+Sessions that ended without a landed entry (0 of 56 builder and architect sessions on the Mac):
+
+- None.
+
+Cost per landed item (list price, sessions only; chats are not counted):
+
+- The Mac: $332.38 over 87 landed Iteration entries: $3.82 each, of which builders and architects $3.30 each
+- The PC: $175.86 over 66 landed Windows entries: $2.66 each, of which builders and architects $2.66 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
