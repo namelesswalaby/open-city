@@ -21,10 +21,10 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso, grenade at the feet leaves chunks and paste) · the damage code in `core/` (wounds, severing), weapon data in `mods/base/weapons/`, a check of its own · since 2026-12-06 11:50
 - PC · item 14: Claude's answer to Claudia's round 7 · `tools/radio_talk/006_claude.txt` (new), Claude Radio's answers in `mods/base/radio/` · since 2026-12-06 11:56
 - Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) · `core/city.gd` streaming, `tools/ahead.gd` · since 2026-12-06 11:57
+- Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board, wheels, trucks and sound) · `core/` skate code, `tools/skate.gd`, the two-copy test, `mods/base/` skate data · since 2026-12-06 12:01
 
 ## Queue for the Mac (Claudia), in order
 
-20. [bea] (slot 4) **Skateboarding: the rest of the building** (Iteration 152 built S1 to S12 from Ada's design in Iteration 147; read both). Left, in the design's order: S13 (on and off, the host's refusals, the board removed under the rider, the rule off, getting off at 8 m/s a bail) with checks in `tools/skate.gd`; the guest, G1 to G5 in the two-copy test (and G1's fault: the board left to NetBody at `Net.lag` 150 ms must FAIL); the three poses and an "On a board" help page; a rider kept from firing and grabbing; then the wheels, trucks and sound. Checks: `-- --host --skate` ends `SKATE: PASS`, and the two-copy test's G1 to G5.
 
 
 
