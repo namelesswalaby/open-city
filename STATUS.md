@@ -1,4 +1,4 @@
-Written 2026-12-06 15:47 by `tools/manage.py` from `origin/main` (84294f5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:48 by `tools/manage.py` from `origin/main` (56eaa0d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -50,17 +50,17 @@ Written 2026-12-06 15:47 by `tools/manage.py` from `origin/main` (84294f5), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 182 (2026-12-06 15: 30): fewer solid bodies a block: the buildings nobody · since 15:34
-- **Mac 2** · Bea · the city's story, step 2: districts read · since 15:36
+- **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the ... · since 15:30
 - **Mac 4** · Bea · the kept city, step 2: the stamp and the index (`_bake_inputs`, K3, F7 on, K5; `--bake` on by ... · since 15:41
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The sweep: two planks stood on banks · since 15:46
+- **PC** · Bea · two planks stood on banks (the sweep's `--slopes`) · since 15:46
 - **PC 2** · Bea · the city's story, step 1: the layout (`tools/make_layout.py`, `--growth` G1 G2 G3 G5 G6) · since 15:42
 
 **Next for the Mac:** [vera] Check Iteration 184 (2026-12-06 15: 38): the city's story, step 4: the Ma · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge  · [bea] (alongside) The city's story, step 1: the layout (your Ada's design, Windo
 
 **The sweep:** at Windows 59 (eb32d00), 60 of 65 passing, 30 min; also red: `ahead`, `country`, `options`, `slopes`, `twocopy`; now sweeping b0cece5.
 
@@ -75,12 +75,13 @@ Written 2026-12-06 15:47 by `tools/manage.py` from `origin/main` (84294f5), the 
 ## In hand
 
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
-- Mac 2 · item 48: the city's story, step 2: districts read · since 15:36
 - Mac 4 · item 47: the kept city, step 2: the stamp and the index (`_bake_inputs · since 15:41
+- PC · item 34: two planks stood on banks (the sweep's `--slopes`) · since 15:47
 - PC 2 · item 32: the city's story, step 1: the layout (`tools/make_layout.py`, · since 15:43
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:47 · Iteration 185 (2026-12-06 15:46): the city's story, step 2: districts read · the Mac (builder)
 - 15:41 · Windows 64 (2026-12-06 15:40): the heartbeat says which game windows are open, and whose;  · the PC (builder, the sweep covers it)
 - 15:39 · Iteration 184 (2026-12-06 15:38): the city's story, step 4: the Mac's answers, and a way s · the Mac (builder)
 - 15:36 · Windows 63 (2026-12-06 15:36): the menus dressed like a desktop of the late nineties, a sk · the PC (builder) · Vera: PASS
@@ -246,20 +247,20 @@ Written 2026-12-06 15:47 by `tools/manage.py` from `origin/main` (84294f5), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $222.45
+- Bea (opus, mac): $225.41
 - Bea (opus, pc): $123.28
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $30.67
-- In all: $423.41, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $426.36, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 37.2% used (last reading 2026-12-06 15:39); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 26.0% ($423.41); rate 0.061% a dollar, measured from 95 readings.
+- Weekly, all models: about 37.0% used (last reading 2026-12-06 15:47); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 25.8% ($426.36); rate 0.060% a dollar, measured from 96 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:39", "rate": 0.0607, "share": 11.33, "source": "measured from 95 readings", "spent": 26.01, "usd_today": 423.41, "week": 37.16}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 15:47", "rate": 0.0605, "share": 11.33, "source": "measured from 96 readings", "spent": 25.84, "usd_today": 426.36, "week": 37.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
