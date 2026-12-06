@@ -429,7 +429,7 @@ def plan_readings():
                 out.append((dt.datetime.strptime(r["time"][:16], NOW_FMT), float(r["weekly_all_pct"]), float(fab) if fab not in ("", None) else None))
             except (ValueError, KeyError):
                 pass
-    return sorted(out)
+    return sorted(out, key=lambda r: (r[0], r[1]))   # never by the Fable figure: two readings of a minute, one without it, broke the sort (2026-12-06 09:37)
 
 
 def reset_after(now):
