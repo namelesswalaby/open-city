@@ -143,6 +143,12 @@ static func triangles(mesh: Mesh) -> int:
 
 ## Copies of `mesh`, one at each Transform3D. `tints` (optional) gives each copy the colour
 ## its tinted corners take; without it they keep the model's own.
+## With the kept city on (core/baked.gd, --bake), each batch also keeps its copies' places as
+## its "places" metadata, laid out as MultiMesh.buffer is (12 numbers of the turn and place,
+## then 4 of the tint): a headless copy of Godot gives back no buffer to read them from.
+static var keep_places := false
+
+
 static func many(mesh: Mesh, xforms: Array, tints: Array = []) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -155,4 +161,14 @@ static func many(mesh: Mesh, xforms: Array, tints: Array = []) -> MultiMeshInsta
 		mm.set_instance_custom_data(i, (tints[i] as Color).srgb_to_linear() if i < tints.size() else own)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
+	if keep_places:
+		var buf := PackedFloat32Array()
+		buf.resize(xforms.size() * 16)
+		for i in xforms.size():
+			var t: Transform3D = xforms[i]
+			var c: Color = (tints[i] as Color).srgb_to_linear() if i < tints.size() else mesh.get_meta("tint", Color.WHITE)
+			var row := [t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y, t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z, c.r, c.g, c.b, c.a]
+			for j in 16:
+				buf[i * 16 + j] = row[j]
+		mmi.set_meta("places", buf)
 	return mmi

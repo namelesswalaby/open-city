@@ -88,6 +88,7 @@ const FarView := preload("res://core/far_view.gd")
 const Batch := preload("res://core/batch.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const BlockScene := preload("res://core/block_scene.gd")
+const Baked := preload("res://core/baked.gd")
 const Ways := preload("res://core/ways.gd")
 const StreetPiece := preload("res://core/street_piece.gd")
 const Land := preload("res://core/land.gd")
@@ -230,6 +231,8 @@ var stream := STREAM.duplicate() # STREAM with the map's "stream" over it (setup
 var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old with any tool: the lead, the reach and the budget by the second turned off (the loader as before item 8)
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
 var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
+var bake := false               # --bake (with any tool): a square's street kept in a file under user://baked/ and read from it the next time (core/baked.gd; step 1, no stamp yet); --bake=off, the default, reads and writes nothing
+var bake_stats := {"read": 0, "kept": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
 var heights_on_main := false     # --heights=main (with any tool): a square's heights worked out on the main thread in two pieces, as before item 23, to compare
 var fault_heights := false       # --heights-fault: a made fault, a heights job is handed its squares without the ways (tools/heights.gd must FAIL)
 var _est: Dictionary = {}        # what a piece of block work takes: "piece|block|ways" (and "piece" alone) -> [mean, recent slowest] in ms (_fits, A7)
@@ -294,6 +297,11 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	seabed = float(map.get("seabed", water_level - 6.0))
 	ahead_old = "--stream=old" in OS.get_cmdline_user_args()     # (with any tool: the loader as before item 8, to compare)
 	heights_on_main = "--heights=main" in OS.get_cmdline_user_args()
+	bake = "--bake" in OS.get_cmdline_user_args()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bake-dir="):
+			Baked.tag = a.get_slice("=", 1)
+	Batch.keep_places = bake
 	fault_heights = "--heights-fault" in OS.get_cmdline_user_args()
 	var own_stream: Dictionary = map.get("stream", {})
 	for key in own_stream:
@@ -2079,8 +2087,11 @@ func _build_step(k: Vector2i) -> bool:
 		"solid":
 			_build_ground_solid(k, root)
 		"street":
-			if ways != null:
+			if ways != null and not (bake and _street_from_file(k, root)):
+				var had := root.get_child_count()
 				ways.build(k, root)      # the plain strip of a way that lies here, and its deck made solid
+				if bake:
+					_keep_street(k, root, root.get_children().slice(had))
 		"street things":             # (a piece of its own since Iteration 158: with the ways, a motorway's square came to 10 to 20 ms in one frame)
 			_street_lamps(k, root)
 			_stand_street_things(k, root)
@@ -2132,6 +2143,41 @@ func _far_show(k: Vector2i, show: bool) -> void:
 			break
 	group[1].visible = whole
 	group[0].visible = not whole
+
+
+## The street piece's second way (core/baked.gd; the kept city, step 1): put back from the
+## square's file if it has one. No stamp yet, so --bake reads a file whatever has changed.
+func _street_from_file(k: Vector2i, root: Node3D) -> bool:
+	var a := Time.get_ticks_usec()
+	var data = Baked.load_file(Baked.path_of(self, k))
+	if data == null:
+		return false
+	Baked.put_street(self, k, data, root)
+	var ms := (Time.get_ticks_usec() - a) / 1000.0
+	bake_stats["read"] += 1
+	bake_stats["read_ms"] += ms
+	if ms > float(bake_stats["read_most"]):
+		bake_stats["read_most"] = ms
+		bake_stats["read_most_at"] = "%s %s" % [cell_at(k)["block_id"], k]
+	return true
+
+
+## Kept as built: the street piece just made, read off its nodes and written out.
+func _keep_street(k: Vector2i, root: Node3D, made: Array) -> void:
+	if made.is_empty():
+		return
+	var data = Baked.read_street(self, k, root, made)
+	if data is String:
+		bake_stats["refused"][data] = int(bake_stats["refused"].get(data, 0)) + 1
+		return
+	bake_stats["kept"] += 1
+	# On the main thread: written on a worker thread (the file holds the ways' mesh, which is also
+	# in the scene) Godot crashed when it quit, in every run that kept a square (Iteration 178).
+	var a := Time.get_ticks_usec()
+	Baked.save(data, Baked.path_of(self, k))
+	var ms := (Time.get_ticks_usec() - a) / 1000.0
+	bake_stats["keep_ms"] = float(bake_stats.get("keep_ms", 0.0)) + ms
+	bake_stats["keep_most"] = maxf(float(bake_stats.get("keep_most", 0.0)), ms)
 
 
 ## A block made as a scene: each thing in it that just stands there (a model, a mesh, a
@@ -3534,6 +3580,8 @@ func _exit_tree() -> void:
 	for k: Vector2i in _heights_jobs:
 		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
 	_heights_jobs.clear()
+	if bake:                             # (what --bake did this run: tools say it with --ahead --bake)
+		print("BAKE STREETS: %d read from their files in %.1f ms (slowest %.2f ms, %s); %d kept as built, written in %.1f ms (slowest %.2f ms); refused: %s" % [bake_stats["read"], bake_stats["read_ms"], bake_stats["read_most"], bake_stats["read_most_at"], bake_stats["kept"], float(bake_stats.get("keep_ms", 0.0)), float(bake_stats.get("keep_most", 0.0)), str(bake_stats["refused"])])
 
 
 ## Every finished job taken in (once a frame, from _work).

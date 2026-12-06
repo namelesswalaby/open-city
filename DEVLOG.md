@@ -20621,6 +20621,169 @@ this is the other half, item 44: a game that needs no port at all.
 - New, small: a load check whose host could not open its port should exit with a code that
   is not 0.
 
+## Iteration 179 (2026-12-06 15:22): the kept city, step 1: the measure (K0), and a square's street read from a file
+
+*Written by Claudia, on the Mac (Mac 4, Bea).* Queue item 45: sections 2, 3 and 9 (K0, K1, K2)
+and step 1 of section 10 of Ada's design (Iteration 175), and no more. walaby, 2026-12-06 14:09:
+"yeah man I mean if gta5 can do it we should be able to do it dont ya think".
+
+### What changed
+
+- **`tools/bake.gd`** (new), `-- --host --bake --map=base:region`. With the loader held, it
+  builds squares itself with the loader's own steps and measures (K0), then keeps and puts back
+  the street piece (K1, K2). `--bake-only=k0|k1`, `--bake-fault`.
+- **`core/baked.gd`** (new, no `class_name`): a square's file, `user://baked/<map>/<x>_<z>.res`,
+  with the street's part only. It is read off the nodes `ways.build` made (no change to
+  `core/ways.gd`) and put back as the same nodes. F1: no material, model or script inside; the
+  ways' material is named `ways`, a wire's `wire:<colour>`, a batch's model `street:<kind>` or
+  `lamp:<file>`, a breakable thing is a row with its key. F2: the ways' own mesh and the decks'
+  and kerbs' shapes are held, the batches' copies are rows. A node of a kind it does not know,
+  a material or model nobody can name, or a square with a broken thing on it is refused and
+  counted, and that square is built live. Written under another name and moved into place.
+- **`core/city.gd`** (small): the street piece's second way (`_street_from_file`), kept as
+  built (`_keep_street`, written on the main thread: see Exits below), `--bake` (off by default),
+  `--bake-dir=<name>` (a cache of its own, for a cold run without emptying the usual one), and a
+  `BAKE STREETS:` line when the city leaves with `--bake` on.
+- **`core/main.gd`**: the `--bake` switch (the tool, unless `--ahead` is given too).
+- **`core/batch.gd`** (small, not in the item's list of files): with `--bake` on, each batch
+  keeps its copies' places as metadata. Needed because a headless Godot gives back an empty
+  `MultiMesh.buffer`, so headless nothing could read a batch's places off the node.
+- `CONTRIBUTING.md`: the row for `--bake`.
+
+### K0: the numbers (the Mac, Iteration 175's section 8 beside them)
+
+Sixty-odd squares (12 motorway, 12 avenue, 10 scene blocks, 18 bare country, the roundabouts'
+4 to 6), each piece's nodes packed and saved compressed, read back by ResourceLoader's threads,
+then made (`instantiate`) and added on the main thread. The machine was busy: five to ten of
+the team's headless tests ran beside it through every run. Window = Metal, `win.txt` below.
+
+| | headless | in a window | target |
+|---|---|---|---|
+| main thread, a kept square, all pieces (motorway / country / avenue / scene) | 3.3 / 3.1 / 3.6 / 4.4 ms | 3.6 / 3.1 / 3.8 / 4.7 ms | 3 ms |
+| main thread, a roundabout square, all pieces | 5.3 ms (the headless sample built each twice: 10.7 halved) | 5.2 to 6.3 ms | 3 ms |
+| slowest slice (one piece) | 3.1 to 3.6 ms, always the ground | 3.3 to 3.8 ms, always the ground | 2 ms |
+| the roundabout's street piece: kept against built live | 1.7 ms (0.3 make + 1.4 add) against 268 ms | 1.8 ms against 261 ms | |
+| an avenue's street piece | 0.6 ms against 12.6 ms | 0.7 ms against 13.3 ms | |
+| a scene block's street piece | 0.9 ms against 31 ms | 1.0 ms against 31 ms | |
+| the ground (mesh and solid) | 0.2 make + 2.9 add, against 0.7 built live | 0.15 + 2.9 against 0.9 | |
+| size on disk, a square | 113 KB, of it the ground 67 to 103 KB, the street 14 to 40 KB | 112 KB | |
+| files out at once: 1 / 2 / 4, time a file | 5.1 / 2.8 / 1.3 ms | 7.4 / 3.8 / 3.2 ms | |
+| engine errors while files were out: 1 / 2 / 4 | 0 / 8 / 8 (the headless renderer's RIDs and shaders, as Iteration 170 saw for models) | **0 / 0 / 0** | 0 |
+
+What they say against the design:
+
+1. **The street, which is the whole of the city's A7, is cheap to put back**: 0.1 to 1.8 ms
+   on the main thread against 7 to 268 ms built live. The design's choice holds for it.
+2. **Section 2's question 3 has its answer: Jolt does its work when a solid enters the tree.**
+   The ground's piece (its mesh and its heightmap-like solid) costs 2.9 ms to add however it was
+   read, four times what it costs to build live (0.7 ms: the heights are already worked out on
+   a thread since Iteration 162, and building the shape is cheap; adding it is not). Every
+   square's slowest slice is that one, 3.1 to 3.8 ms against the 2 ms target, and it alone puts
+   a square over 3 ms. So the ground is **not** to be kept as nodes: F5 as written (heights
+   and a look kept, the mesh made on a thread) is right for the mesh, and the solid's 2.9 ms is
+   paid whichever way the square comes. That is the next thing to look at (a smaller shape, or
+   the solid added a frame after the mesh), not a reason to stop the bake.
+3. **Size: 113 KB a square, and 60 to 90 % of it is the ground's triangles.** At about 5,300
+   kept squares that is about 600 MB, over the 500 MB cap; without the ground (F5) it is about
+   20 to 40 KB a square, about 100 to 200 MB. F5 again.
+4. **F8: several files at once are safe in a window on Metal (0 errors at 2 and at 4), and not
+   headless.** So headless reads one at a time, as the design says; `STREAM.bake_jobs` can
+   start at 2, and 4 halves the time again on the Mac. Direct3D 12 is the PC's to measure.
+5. Not one of these numbers is bad for the design; two of them (2 and 3) say the ground is the
+   part to do differently, which F5 already plans.
+
+### K1, K2 and the made fault
+
+- **Headless**: `BAKE K1 same street: PASS (194 squares' street pieces put back from their
+  files the same as built live, 0 differ)`, `K2: PASS (kept 194, refused 0)`; 522 batches,
+  6,326 copies compared. The 194 are every listed square with a way and an even spread of 300
+  squares with ways (175 of those hold no street piece: a way's line crosses them but nothing
+  is drawn there).
+- **In a window**: PASS, 195 squares, 524 batches, 6,346 copies compared place by place as the
+  renderer holds them (which proves the places `core/batch.gd` writes are laid out as Godot's
+  buffer is).
+- **Made fault** (`--bake-fault`, one point of one kerb's shape moved 5 cm in its file):
+  `K1 same street: FAILED (193 the same, 1 differ: (-7, -9): node 17: /WayLamps/Kerb0
+  CollisionShape3D ...)`. The square and the node it moved, and no other.
+- **K1 failed twice on the way, and each was a real fault**: (1) the ways' mesh given back to
+  `add_surface_from_arrays` from its own arrays did not come back the same (Godot packs
+  normals, and they drift through a second packing), so the file holds the made mesh whole;
+  (2) the first PASS compared the batches' buffers, which are empty headless on both sides: a
+  hollow pass. Comparing place by place, and refusing a batch whose places cannot be read,
+  showed every street refused headless; hence the places kept in `core/batch.gd`. Also found:
+  Godot does not write a property equal to its default, so the file's form number read as the
+  newest on an old file and the start-up read old files. `form` now defaults to 0.
+
+### `--ahead --bake` through the city (headless, 60 frames a second)
+
+| run | A7's slowest frame, cold cache (ms) | its pieces | warm cache (ms) | its pieces |
+|---|---|---|---|---|
+| city 31 | 12.1 | street 12 (open country) | 12.2 | routes: reading shapes 11 |
+| city 50 | 37.4 | things 36 (base:school) | 23.1 | buildings 23 (base:shops) |
+| city 60 | 18.5 | street 18 (open country) | 12.0 | street things 12 (base:circle_green) |
+| city 95 | 121.2 | things 121 (base:police_station) | 12.5 | street things 12 (base:circle_green) |
+| city 130 | 12.7 | street things 13 (base:circle_green) | 18.1 | buildings 16 (base:terrace) |
+
+Cold: 275 streets read from the files K1 had written, 108 built and kept; warm (the same run
+again): **383 read, none built**, 2.1 ms a street on average, slowest read 9.0 ms (an open
+country square: the file is read on the main thread, F8's threads are a later step). With the
+roundabout's street read from its file, **no street piece is among the slowest frames any
+more** (Iterations 158 to 170: the roundabout's street, 106 to 395 ms, was the slowest frame of
+every city run). A7 still fails at every speed, by 0.0 to 11 ms warm: the street things of the
+roundabout (12 ms), the buildings of a block (16 to 23 ms), the routes (11 ms), and, cold, the
+waking of a block's things (36 and 121 ms), which the bake does not touch (section 6). The other
+15 verdicts of the 20 passed in both runs. A run of the same code without `--bake` was not made
+this session to set beside it; the comparison is with the earlier entries.
+
+Over open country (`--only=country`, cold for most of it: 316 read, 121 kept), A7 passed at
+31, 50, 95 and 130 m/s (slowest frames 6.2 to 10.3 ms, the ground's solid each time) and failed
+once at 60 (21.3 ms: the solid of an open-country square). 19 of 20 verdicts passed.
+
+A cold cache of its own (`--bake-dir`, the city, 20 s runs): 76 streets kept as built, written in
+1.0 ms each on the main thread (1.65 ms at most), and read back 137 times by the faster runs.
+
+### What was verified
+
+- The load check: 352 `DUMP` lines, no error, exit 0, before and after, and again after the
+  rebase on Iterations 177 and 178; K1 and K2 again after the rebase: PASS (194 squares).
+- K0 headless and in a window, K1 and K2 headless and in a window, the made fault, `--ahead
+  --bake` cold and warm in the city: the numbers above. Logs in `.test/oc45/` in slot 4's
+  checkout (not committed).
+- **Exits**: every run that kept squares on a worker thread crashed when Godot quit (signal 11
+  in a mutex, exit 134: five runs in five, the K0 runs before the tool held `--bake` off, the
+  first `--ahead --bake` and the country run), and no run that kept none did. An 8 s run of the
+  same route without `--bake` quit cleanly, with it crashed. (A first mend, waiting for the
+  tasks, was lost from the file before it ran, so it was never tried.) The file holds the ways'
+  mesh, which is also in the scene, and is now written on the main thread: the cold run above
+  kept 76 and quit cleanly (exit 0), as did every run after it.
+- A 20 s country run and the 20 s city run failed A4 (a clean edge) at 95 or 130 m/s, where
+  the 40 s runs passed it. Not looked into: it may be the shorter run, or Iteration 177's
+  reach, which the 20 s runs had after the rebase and the 40 s runs did not.
+
+### What was not verified
+
+- **K0 on Direct3D 12** (the PC's), and the window's numbers on a quiet machine.
+- **Whether the loader's ceiling sees a kept street as cheaper**: `_est` keys the street piece
+  by block and ways, and learns the kept times as it goes; the first kept square of a kind is
+  judged by its built-live time. Not measured.
+- The two-copy test and a guest with `--bake` (K6 is step 5's). `--bake` is off by default, so
+  nothing changes for a player or a guest without it.
+- **No stamp** (step 2): with `--bake`, a file is read whatever changed. The cache is on this
+  machine only, under `user://`.
+- `--ahead --bake` at 30 frames a second, and in a window. The 40 s city and country runs were
+  made before the rebase on Iteration 177 (the loader's measured supply); only the 20 s runs
+  after it.
+- The write on the main thread (1.0 ms a kept square, the first time only) is inside the
+  street piece's time and was not set against the ceiling.
+
+### Backlog
+
+Steps 2 to 7 of Iteration 175's section 10 are Claudia's to queue now that K0's numbers are in;
+K0 says the ground's solid (2.9 ms when added) is the piece the 3 ms and 2 ms targets turn on,
+so step 4's F5 should take the solid's hand-over first. Item 39 (the roundabout in pieces) is
+not needed for the street: kept, it is 1.7 ms. Its street things (12 ms) are the roundabout's
+slowest piece now.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

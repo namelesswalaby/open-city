@@ -367,6 +367,10 @@ func _ready() -> void:
 			var ahead_tool: Node = load("res://tools/ahead.gd").new()
 			add_child(ahead_tool)
 			ahead_tool.run(self)
+		elif arg == "--bake" and not "--ahead" in OS.get_cmdline_user_args():   # check: the kept city's measure (K0) and a square's street kept in a file (K1, K2) (tools/bake.gd; core/baked.gd; with --map=base:region), then quit
+			var bake_tool: Node = load("res://tools/bake.gd").new()
+			add_child(bake_tool)
+			bake_tool.run(self)
 		elif arg == "--heights":         # check: a square's heights worked out on another thread are the main thread's (tools/heights.gd; item 23; with --map=base:region), then quit
 			var heights_tool: Node = load("res://tools/heights.gd").new()
 			add_child(heights_tool)
