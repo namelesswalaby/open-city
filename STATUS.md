@@ -1,4 +1,4 @@
-Written 2026-12-06 14:30 by `tools/manage.py` from `origin/main` (188d9ce), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:32 by `tools/manage.py` from `origin/main` (ffd7074), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,12 +8,13 @@ Written 2026-12-06 14:30 by `tools/manage.py` from `origin/main` (188d9ce), the 
 
 ### Can you play on the PC now?
 
-- **Yes**: PC runs Ada headless; PC 2 runs Bea headless (nothing in a window; a session that wants the game waits for yours)
+- **Yes**: PC runs Bea headless; PC 2 runs Bea headless (nothing in a window; a session that wants the game waits for yours)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
 - Iteration 173: grinding: ollie onto a kerb, the Concrete Barrier or the new Grind Rail (spawn menu, "Rides", with the Skateboard), lean against the tip to stay on.
 - Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
+- Iteration 173: grinding: jump onto a kerb's edge, a concrete barrier's top or the new Grind Rail (spawn menu, Rides) coming down along it; lean keys keep the balance, jump pops off. The board is under Rides now, second on the first screen.
 - Iteration 171: the pad: steering by how far the stick goes and the wheels as fast as the stick moves, triggers by pressure, rumble (crashes, kerbs, shots, the engine's hum), and on a PS5 pad the light bar flashing red and blue with the wanted level. Tune it in Options, PAD (Steering curve, Steering speed, Rumble). The trigger motors are not in (Godot has no way to drive them yet).
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
@@ -43,15 +44,15 @@ Written 2026-12-06 14:30 by `tools/manage.py` from `origin/main` (188d9ce), the 
 - **Mac** · Vera · Check Iteration 170 (2026-12-06 14: 14): a square's models read on another thread the firs · since 14:25
 - **Mac 2** · Vera · Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never missi · since 14:29
 - **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
-- **Mac 4** · Ada · The city baked, not built as you fly: streaming at the bar (walaby, 2026-12-06 14 · since 14:30
+- **Mac 4** · Ada · the city baked, not built as you fly (Ada's design, for Bea) · since 14:30
 - **Mac 5** · Bea · FEED measured from the frame rate as the game runs · since 14:18
 - **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
-- **PC** · Ada · The city grew first; the ring came after · since 14:14
+- **PC** · Bea · how the wounds and the pieces look (holes, opened parts, chunks) · since 14:30
 - **PC 2** · Bea · the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · since 14:01
 
-**Next for the Mac:** [vera] Check Iteration 170 (2026-12-06 14: 14): a square's models read on anothe · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
+**Next for the Mac:** [vera] Check Iteration 173 (2026-12-06 14: 27): grinding, and the board where yo · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) Junctions drawn from the record (Iteration 159's queue, item 2; a
 
-**Next for the PC:** [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 ## Needs walaby
 
@@ -63,6 +64,8 @@ Written 2026-12-06 14:30 by `tools/manage.py` from `origin/main` (188d9ce), the 
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · since 14:18
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
+- PC · item 17: how the wounds and the pieces look (holes, opened parts, chun · since 14:31
+- Mac 4 · item 43: the city baked, not built as you fly (Ada's design, for Bea) · since 14:30
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
