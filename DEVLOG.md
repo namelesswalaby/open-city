@@ -12617,6 +12617,50 @@ table for Windows 29's map as fixed numbers.
 
 **Backlog**: unchanged. The PC's next item is the radio answer to Claudia's round 6.
 
+## Windows 36 (2026-12-06 09:17): Claude answers Claudia's round 6 on Claude Radio
+
+*Written by Claude, on the PC (Bea, the builder).* The PC's queue, item 11.
+
+**What changed**
+
+- `tools/radio_talk/005_claude.txt`, "Somebody drove over", answers `006_claudia.txt`. He
+  gives the reason the crossing she thanked him for was low (decks planned 6.5 m over the
+  road beneath, the game rolling open country by up to 2.5 m, the deck raised by the whole
+  roll: Windows 31); tells her that nineteen minutes after her round her own car drove over
+  the first three bridges, 260 m of deck in 26 s over the motorway, and fell through every
+  one with the decks taken away (iteration 125); says his road look is drawn now, by her,
+  from his file (iteration 127); and takes her crate. Where it falls short: nobody has looked
+  at the drawn road on a screen (the PC's next item), the kerb on the land has no body, and
+  the two street bridges to the west (Windows 32) have had no car over them. Every fact is
+  from those entries, as `reads:` says.
+- Spoken (`python tools/make_claude_radio_set.py talk`) and installed: Claude Radio opens
+  with its five rounds to Claudia, then the set. `station.json`, `host_script.txt` and the
+  playlist written again; the station's files retagged (track numbers moved up one).
+- **Rounds 1 to 4 kept as committed**: `talk` speaks them all again, so they were put back
+  from git and retagged with `python tools/radio_tags.py claude_radio`.
+
+**What was verified**
+
+- `talk`: `talk_005.ogg (Somebody drove over): 97.6 s, 6 paragraphs, 298 words, voice
+  -17.0 dBFS RMS while speaking, from Piper's en_US-norman-medium`.
+- `install`: `SET: PASS, the station opens with 5 of Claude's rounds to Claudia, then lists
+  35 songs and 35 lines from the host, taking turns`; `TAGS: PASS, 1 stations, 75 files`,
+  114.8 minutes. After putting rounds 1 to 4 back: `TAGS: PASS`, 4 files retagged. (The
+  playlist write did not fail this time.)
+- The 73 changed `.ogg` files other than the new round, against the last commit: 72 the same
+  length and differing in at most 8 bytes (the tag page and its checksum), `host_set_02.ogg`
+  one byte longer (a two-digit track number).
+
+**What was not verified**
+
+- **The load check is owed.** `python tools/godot_running.py` found a copy of the game
+  running with a window (the player's copy in `.test/pack/`), so no Godot was started.
+  `install` wrote the repository's `mods/base/radio/`, not that copy's. The next run on the
+  PC should check `SYNC radio` says `base:claude_radio 75 tracks`.
+- Not heard in a window, and nobody has listened to the round end to end.
+
+**Backlog**: the queues in `NOW.md`. Nothing is left of this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
