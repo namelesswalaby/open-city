@@ -1,4 +1,4 @@
-Written 2026-12-06 15:40 by `tools/manage.py` from `origin/main` (04ab8dd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 15:41 by `tools/manage.py` from `origin/main` (5115941), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -52,13 +52,13 @@ Written 2026-12-06 15:40 by `tools/manage.py` from `origin/main` (04ab8dd), the 
 - **Mac** · Vera · Check Iteration 182 (2026-12-06 15: 30): fewer solid bodies a block: the buildings nobody · since 15:34
 - **Mac 2** · Bea · the city's story, step 2: districts read · since 15:36
 - **Mac 3** · Bea · paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the ... · since 15:30
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · the kept city, step 2: the stamp and the index (`_bake_inputs`, K3, F7 on, K5; `--bake` on by ... · since 15:41
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 63 (2026-12-06 15: 36): the menus dressed like · since 15:37
-- **PC 2** · Bea · the heartbeat says whether a game window is open, and whose; the tracker reads it · since 15:31
+- **PC 2** · Bea · The heartbeat says whether a game window is open, · since 15:31
 
-**Next for the Mac:** [vera] Check Iteration 183 (2026-12-06 15: 34): the skateboard's sounds are on t · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
+**Next for the Mac:** [vera] Check Iteration 184 (2026-12-06 15: 38): the city's story, step 4: the Ma · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
 **Next for the PC:** [vera] Check Windows 63 (2026-12-06 15: 36): the menus dressed like a desktop of · [vera] Check Windows 62 (2026-12-06 15: 30): a file the updater cannot write is  · [bea] The sweep: two planks stood on banks (the Mac's sweep, Iteration 176: `--s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
 
@@ -75,11 +75,12 @@ Written 2026-12-06 15:40 by `tools/manage.py` from `origin/main` (04ab8dd), the 
 ## In hand
 
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
-- PC 2 · item 29: the heartbeat says whether a game window is open, and whose;  · since 15:33
 - Mac 2 · item 48: the city's story, step 2: districts read · since 15:36
+- Mac 4 · item 47: the kept city, step 2: the stamp and the index (`_bake_inputs · since 15:41
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:41 · Windows 64 (2026-12-06 15:40): the heartbeat says which game windows are open, and whose;  · the PC (builder, the sweep covers it)
 - 15:39 · Iteration 184 (2026-12-06 15:38): the city's story, step 4: the Mac's answers, and a way s · the Mac (builder)
 - 15:36 · Windows 63 (2026-12-06 15:36): the menus dressed like a desktop of the late nineties, a sk · the PC (builder)
 - 15:34 · Iteration 183 (2026-12-06 15:34): the skateboard's sounds are on the Foley bus · the Mac (builder)
