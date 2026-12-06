@@ -48,6 +48,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 
 - Mac 3 · item 12: a deck on a corner keeps its height · `_key_at` / `_ready_seg` in `core/ways.gd` (place heights only, not the deck drawing), `tools/ways.gd` · since 2026-12-06 16:25
+- Mac 6 · item 51: the sweep's timing checks run alone · `tools/sweep.json`, `tools/sweep.sh` · since 2026-12-06 16:29
 
 ## Queue for the Mac (Claudia), in order
 
@@ -130,7 +131,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 55. [bea] (slot 5) **Traffic goes round a wreck** (same recording, fault 1: a van lay overturned on the median and the cars behind drove into it and stopped in a heap of four or five, nose to tail, in the lanes; queued 16:20). Traffic sees a stopped or overturned vehicle in its lane, and slows and goes round it when the next lane is clear, or waits at a distance; it never runs into it. A check that can fail: a wreck placed in a lane, cars behind it end more than a car's length short or past it, with no contact. Files: `core/` traffic, `tools/`, `DEVLOG.md`.
 
-51. [bea] (slot 6) **The sweep: timing checks run alone** (Iteration 176: at 14 cores' worth at once, 5 of the 9 checks red on the first sweep (the two-copy test, `--arrive`, `--standing`, `--traffic`, `--vehicles`) passed when run again with less beside them, and `--ahead` failed only its A7 frame cost (12 of 80 verdicts, every one A7), which is a measure of the machine's frames; a second whole sweep at the item's own pace, a few at once, still had the two-copy test (the respawn click, the 6 s fire at 6.84 s, the launcher's fuse) and `--standing` (drifted 3.95 m against 3) red: they fail when the Mac is busy, not only when the sweep crowds it; and `--ahead`'s worst A7 frames are `base:circle_monument`'s 300 ms street, which is item 39). Give `tools/sweep.json` an `alone` mark for checks that judge time (A7, frame budgets, the two-copy test's 6 s fire), run those at the end with nothing else of the sweep beside them, and say in the entry how much longer a sweep takes. Until then the rerun of a regression is what keeps the busy machine from queuing a false red.
 
 
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
