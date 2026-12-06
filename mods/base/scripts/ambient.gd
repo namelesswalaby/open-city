@@ -29,7 +29,10 @@ extends Node
 const CORNER := 4.5             # metres per second through a junction
 const LINE_AT := 11.6           # a stop line is this far from the middle of its junction (painted by core/city.gd)
 const BOX := 9.5                # a car nearer the middle of a junction than this is in it
-const SLOWING := 2.2            # how hard a driver plans to slow, in metres a second each second
+const HAIRPIN_R := 6.0          # metres: the arc a car drives round a turning that doubles back (a way's 135-degree corner); its top touches the inside corner's kerb (5 was tried: the cars could not hold it)
+const HAIRPIN_WIDE := 0.6       # metres left of its lane's middle a car comes up to such a turning, swinging wide as a driver does (the arc's top then clears the inside corner's kerb)
+const HAIRPIN_LOOK := 6.0       # metres ahead along that arc it steers for
+const SLOWING := 2.2           # how hard a driver plans to slow, in metres a second each second
 const SLOW_FROM := 22.0         # by this far from the middle of a junction a car is down to cornering speed
 const WAIT_LIMIT := 9.0         # seconds at a stop line before going anyway (something has stopped in the junction)
 const GIVE_WAY_LIMIT := 25.0    # ...and at a give-way line, where the main road can be busy for a while
@@ -351,13 +354,20 @@ func _drive(main: Node, delta: float) -> void:
 			else:
 				target = from + dir * clampf(done + look, 7.0, span.length()) + _right(dir) * lane
 			_watch_way(city, c, v, way)
+		# A turning that doubles back is begun well before the junction, round an arc.
+		var hairpin: bool = c["next"] != c["a"] and dist < 45.0 and c["back"] <= 0.0 and _hairpin(city, c["a"], c["b"], c["next"])
+		var round_done := 0.0
+		if hairpin:
+			var arc: Array = _hairpin_target(city, c, v.global_position, aside)
+			target = arc[0]
+			round_done = arc[1]
 		var local: Vector3 = v.global_transform.affine_inverse() * Vector3(target.x, v.global_position.y, target.z)
 		# Out of the junction it was let across: the next car may go.
 		if c["in"] != null and c["a"] == c["in"] and done > _sizes(city, c["in"]).y + c["half"]:
 			if _crossing.has(c["in"]) and is_same(_crossing[c["in"]], c):
 				_crossing.erase(c["in"])
 			c["in"] = null
-		if dist < 9.0:                # at the junction: on to the road it chose on the way here, and choose the one after
+		if dist < 9.0 or round_done > 0.5:      # at the junction (or half round a turning that doubles back, which never comes that near its middle): on to the road it chose on the way here, and choose the one after
 			if c.get("through", false):       # it had the right of way and went straight on: how fast?
 				stats["through"] += 1
 				stats["through_slowest"] = minf(stats["through_slowest"], v.linear_velocity.length())
@@ -383,6 +393,21 @@ func _drive(main: Node, delta: float) -> void:
 		# the front of a queue tries to get round whatever is stopping it.
 		var thing: Object = _ahead(v, speed * c["gap"], city, c if on_way or city.is_way(c["b"], c["next"]) else {})
 		var queued: bool = thing != null and thing.get("autopilot") == true and not thing.wrecked and thing.global_basis.z.dot(v.global_basis.z) > 0.5
+		# The traffic car ahead in this lane of this stretch, by how far along the road it
+		# is, not by a look along this car's nose (which misses a car round a bend, or one
+		# that has stood at a line slightly askew): how much road there is to it.
+		var leader: Dictionary = {}
+		var room := INF
+		for o in cars:
+			if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]) or o["back"] > 0.0:
+				continue
+			var gap_to: float = ((o["node"].global_position - from) * Vector3(1, 0, 1)).dot(dir) - done - c["half"] - float(o["half"])
+			if gap_to > -1.0 and gap_to < room:
+				room = gap_to
+				leader = o
+		if not leader.is_empty() and room < 14.0 and leader["node"].linear_velocity.length() < 3.0:
+			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
+			thing = leader["node"] if thing == null else thing
 		# How fast for this road, this driver and this car; slowing in good time for the junction.
 		var cruise: float = city.road_speed(c["a"], c["b"]) * c["speed"]
 		var corner: float = CORNER * c["corner"]
@@ -473,6 +498,8 @@ func _drive(main: Node, delta: float) -> void:
 			want = minf(want, sqrt(next_speed * next_speed + 2.0 * SLOWING * maxf(0.0, dist - 6.0)))
 		if absf(angle) >= 0.3:
 			want = minf(want, corner)
+		if room < INF:                    # no faster than leaves room to stop 2.5 m behind the car ahead
+			want = minf(want, leader["node"].linear_velocity.length() + sqrt(2.0 * SLOWING * maxf(0.0, room - 2.5)))
 		if stop_for < INF and not c.get("stopping", false):
 			c["stop_from"] = "%.1f m from the line at %.1f m/s on %s" % [stop_for, speed, shows]
 		c["stopping"] = stop_for < INF
@@ -599,7 +626,14 @@ func _drive(main: Node, delta: float) -> void:
 						var its_turn := _heading(city, o["b"], onward)
 						turns_across = way_o.x * its_turn.y - way_o.y * its_turn.x <= 0
 					var pace: float = o["node"].linear_velocity.length()
-					if not turns_across and pace > 1.0 and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < bx + pace * GAP:
+					# ...on a square grid. Where the turning is shallow (off an avenue onto a street at
+					# 45 degrees), each crosses the other's lane in the middle: the nearer goes first.
+					if turns_across and (my_way.dot(next_way) > 0.5 or way_o.dot(_heading(city, o["b"], onward)) > 0.5):
+						var its_off: float = Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length()
+						var my_off: float = Vector2(v.global_position.x - junction.x, v.global_position.z - junction.z).length()
+						if its_off < my_off - 0.5 or (absf(its_off - my_off) <= 0.5 and o["node"].get_instance_id() < v.get_instance_id()):
+							crossing = true
+					elif not turns_across and pace > 1.0 and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < bx + pace * GAP:
 						crossing = true
 			for other in all_cars:
 				if other != v and is_instance_valid(other) and not passing.has(other) and Vector2(other.global_position.x - junction.x, other.global_position.z - junction.z).length() < bx and other.linear_velocity.length() > 0.5:
@@ -614,6 +648,8 @@ func _drive(main: Node, delta: float) -> void:
 					stats["across_waited"] += 1
 				if crossing and c["wait"] >= patience and c["wait"] - delta < patience:
 					stats["across_went_anyway"] += 1
+		if crossing and thing == null and c["wait"] < patience:
+			c["still"] = 0.0          # waiting for a gap to cross in is not being stuck: it goes when the gap comes, or its patience runs out (counted as stuck, it backed into the car queued behind it: the slip road off a town corner, region.json)
 		if (crossing or thing != null) and (c["wait"] < patience or queued) and c["dodge"] <= 0.0:
 			c["wait"] += delta        # wait for the road to clear, but not forever
 			if thing != null and not queued and c["wait"] >= HONK_AFTER and c["wait"] - delta < HONK_AFTER and randf() < 0.6 and bool(Rules.get_value("base:traffic_horns", true)):
@@ -678,14 +714,9 @@ func _new_driver(v: Node) -> Dictionary:
 ## is taken now and then, not by every other car). `city.roads` lists only the roads that
 ## may be driven out of b, so a one-way stretch is never chosen against its run.
 func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
-	var options: Array = city.roads.get(b, []).filter(func(n): return n != a)
+	var options: Array = _choices(city, a, b)
 	if options.is_empty():
 		return a
-	# Where a way is one of the roads, not a turning that doubles back (sharper than 120
-	# degrees: a ramp that leaves the other way is for the traffic going the other way).
-	var gentle: Array = options.filter(func(n): return not (city.is_way(a, b) or city.is_way(b, n)) or _heading(city, a, b).dot(_heading(city, b, n)) > -0.5)
-	if not gentle.is_empty():
-		options = gentle
 	var rank: int = city.road_rank(a, b)
 	var here = city.way_of(a, b)
 	var total := 0.0
@@ -703,6 +734,80 @@ func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
 		if roll <= 0.0:
 			return options[i]
 	return options[-1]
+
+
+## The roads a car coming from a into b may take on from b (tools/junction_traffic.gd asks
+## the same). Never back. Where a way is one of the roads, not a turning that doubles back
+## (sharper than 120 degrees: a ramp that leaves the other way is for the traffic going the
+## other way; and where an avenue meets a street at 45 degrees, the 135-degree turning
+## between them is too tight to make from its own lane) while there is another. Where every
+## way on doubles back (an avenue ending in a corner of the town, between the two edge
+## roads), the right-hand one only: it is driven on an arc inside the corner (_hairpin_target),
+## where the left-hand one would cross the oncoming lanes and swing out past the far kerb.
+func _choices(city: Node, a: Vector2i, b: Vector2i) -> Array:
+	var options: Array = city.roads.get(b, []).filter(func(n): return n != a)
+	var gentle: Array = options.filter(func(n): return not (city.is_way(a, b) or city.is_way(b, n)) or not _hairpin(city, a, b, n))
+	if not gentle.is_empty():
+		return gentle
+	var inside: Array = options.filter(func(n): return _turns_right(city, a, b, n))
+	return inside if not inside.is_empty() else options
+
+
+## Does going from a through b to n double back, sharper than 120 degrees?
+func _hairpin(city: Node, a: Vector2i, b: Vector2i, n: Vector2i) -> bool:
+	return n != a and _heading(city, a, b).dot(_heading(city, b, n)) <= -0.5
+
+
+## Is going from a through b to n a turn to the right (traffic keeps right; x east, y south)?
+func _turns_right(city: Node, a: Vector2i, b: Vector2i, n: Vector2i) -> bool:
+	var h1 := _heading(city, a, b)
+	var h2 := _heading(city, b, n)
+	return h1.x * h2.y - h1.y * h2.x > 0.0
+
+
+## Where a car steers for on a turning that doubles back (a way's 135-degree corner): along
+## its own lane to where an arc of HAIRPIN_R metres, touching its lane and the next road's,
+## begins (well before the junction's middle: from 9 m out, as on any other turning, it is
+## too late, and the car overshoots into the oncoming lane), round the arc, and on along the
+## next road's lane. Gives [target, how far round the arc (0 to 1, more once past it)].
+func _hairpin_target(city: Node, c: Dictionary, p: Vector3, aside: float) -> Array:
+	var j: Vector2 = city.corner_flat(c["b"])
+	var din := _heading(city, c["a"], c["b"])
+	var dout := _heading(city, c["b"], c["next"])
+	var rin := Vector2(-din.y, din.x)
+	var rout := Vector2(-dout.y, dout.x)
+	var li: float = _lane_off(city, c["a"], c["b"], c["lane"]) + aside - HAIRPIN_WIDE
+	var lo: float = _lane_off(city, c["b"], c["next"], c["lane"])
+	# Where the two lane lines cross: j + din s + rin li = j + dout t + rout lo.
+	var rhs: Vector2 = rout * lo - rin * li
+	var det := din.x * -dout.y - din.y * -dout.x
+	var s := (rhs.x * -dout.y - rhs.y * -dout.x) / det
+	var x: Vector2 = j + din * s + rin * li
+	var bend := acos(clampf(din.dot(dout), -1.0, 1.0))
+	var tang := HAIRPIN_R * tan(bend * 0.5)
+	var t1: Vector2 = x - din * tang
+	var t2: Vector2 = x + dout * tang
+	var sgn := 1.0 if din.x * dout.y - din.y * dout.x > 0.0 else -1.0
+	var mid: Vector2 = t1 + rin * HAIRPIN_R * sgn
+	var phi0 := (t1 - mid).angle()
+	var at := Vector2(p.x, p.z)
+	var before: float = (t1 - at).dot(din)
+	var gone := 0.0
+	if before <= 0.0:
+		gone = maxf(0.0, wrapf((at - mid).angle() - phi0, -PI, PI) * sgn)
+		if (at - t2).dot(dout) > 0.0:
+			gone = bend + (at - t2).dot(dout) / HAIRPIN_R
+	var look := HAIRPIN_LOOK
+	var goal: Vector2
+	if before > look:
+		goal = j + din * ((at - j).dot(din) + look) + rin * li      # (along the lane line)
+	else:
+		var u: float = gone + (look - maxf(0.0, before)) / HAIRPIN_R
+		if u < bend:
+			goal = mid + Vector2.from_angle(phi0 + sgn * u) * HAIRPIN_R
+		else:
+			goal = t2 + dout * (u - bend) * HAIRPIN_R
+	return [Vector3(goal.x, p.y, goal.y), gone / bend]
 
 
 ## Is a junction clear for the next car at its lines? Not while the last car let across
@@ -780,8 +885,15 @@ func _sizes(city: Node, j: Vector2i, from = null) -> Vector2:
 	if got == null:
 		var half: float = city.ways.half_width_at(j) if city.ways != null else 0.0
 		got = Vector2(LINE_AT, BOX) if half <= 0.0 else Vector2(maxf(LINE_AT, half + 2.5), maxf(BOX, half + 1.5))
-		if half > 0.0 and from != null and city.is_way(from, j):
+		# A street as well as a way: where an avenue crosses a corner of the squares, each street
+		# meets it at 45 degrees, and the avenue's lanes cross the street's mouth well past
+		# the streets' own line. The line stands where a car in its own lane (which may be the
+		# side nearer the other road) is clear of the other road's edge; and anything moving
+		# that near the middle counts as in the junction, so nobody is let go across a car
+		# that has just passed through it.
+		if half > 0.0 and from != null:
 			var back := _heading(city, j, from)
+			var mine: float = absf(_lane_off(city, from, j, 0))
 			for n: Vector2i in city.arms(j):
 				if n == from:
 					continue
@@ -789,7 +901,8 @@ func _sizes(city: Node, j: Vector2i, from = null) -> Vector2:
 				var other_half: float = float(w["width"]) * 0.5 if w != null else city.ROAD_HALF
 				var sine := absf(back.x * _heading(city, j, n).y - back.y * _heading(city, j, n).x)
 				if back.dot(_heading(city, j, n)) > 0.0 and sine > 0.05:      # (a road on the same side as mine, at less than a right angle)
-					got.x = maxf(got.x, minf(60.0, (other_half + 2.0) / sine))
+					got.x = maxf(got.x, minf(60.0, (other_half + 2.0 + mine) / sine))
+			got.y = maxf(got.y, got.x - 3.0)
 		_sizes_of[key] = got
 	return got
 

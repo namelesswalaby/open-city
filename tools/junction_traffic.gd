@@ -1,0 +1,454 @@
+extends Node
+## Development tool: traffic through the junctions of the city inside the ring (the PC's
+## region.json, Windows 15 to 17), driven by mods/base/scripts/ambient.gd.
+##     -- --host --junctions --map=base:region      (no window; about 160 s a junction, 10 junctions: half an hour)
+##     ... --junctions-all                           (every six-armed corner, not one an avenue)
+##     ... --junctions-only=six (avenue, highway, slip, "slip end", "slip start")   one kind
+##     ... --junctions-pick=0,2                      only these of each kind's junctions, by place
+## Keep a run short: one junction a run, several runs side by side, each with its own --port.
+## The kinds of junction the city has and the old town did not:
+##   six arms:    a street corner an avenue passes through (four streets and the avenue's
+##                two arms; the streets give way to it by rank);
+##   avenue end:  an avenue ending on a corner of the edge road (a main road);
+##   highway:     the old highway leaving from the north-west avenue's end, on the edge road;
+##   slip end:    the one-way slip off the north-south motorway ending on a corner of the
+##                edge road, with a street going on west;
+##   slip start:  the one-way slip onto the motorway starting from a corner of the edge road.
+## At each junction tried, the player is put beside it (off the roads, and held still) and
+## the traffic turned up. Every car that comes up to the junction from far enough out is
+## given the way out that its road has been tried least (straight on, left or right, each
+## only where the game itself would choose it), and followed until it is 30 m along that
+## road. A car fails if it takes another road, stands still for STUCK seconds, or is taken
+## out of the traffic. Watched over every car near the junction, every step:
+##   - meeting: two cars touching while either moves (from the bodies' own contacts);
+##   - lanes: away from the junction, a car's distance from the middle of its lane;
+##   - the road: inside the junction, a car's middle more than 0.5 m off every road's surface;
+##   - for ever: a car near the junction not moving for STUCK seconds.
+## One verdict for each kind of junction, and one for the whole run. Ends with
+## JUNCTIONS: PASS or JUNCTIONS: FAIL.
+
+const STUCK := 40.0              # seconds standing still that count as stopped for ever
+const LOOK := 90.0               # seconds of traffic at a junction at least...
+const LOOK_MOST := 150.0         # ...and at most, while a way through it has not been tried
+const FOLLOW_LIMIT := 75.0       # seconds a car given a way out may take to be 30 m along it
+const ONWARD := 30.0             # metres along the way out that count as through
+const NEAR := 30.0               # metres from a junction's middle that count as near it
+const LANE_FROM := 24.0          # lanes are measured this far from both ends of a stretch
+const LANE_OFF := 1.6            # metres from the middle of a lane that count as out of it
+const ROAD_OFF := 1.5            # metres a car's middle may be past the edge of every road's strip in a junction (the strips
+                                 # leave out the paved corner between two arms, which a turning car cuts across)
+const TRAFFIC := 16
+
+var main: Node
+var me: Node3D
+var city: Node
+var ambient: Node
+var failed: Array = []
+var said := 0
+var clock := 0.0
+var j: Vector2i                  # the junction being watched
+var watching := false
+var follow: Array = []           # [{c, from, to, kind, t0, through, why}]
+var given: Dictionary = {}       # car (instance id) -> true: already given a way out here
+var tried: Dictionary = {}       # "from>to" -> times tried at this junction
+var seen := {}                   # what was seen at this junction
+var _hooked: Dictionary = {}     # car node -> true: its contacts are counted
+var _still: Dictionary = {}      # car node -> seconds not moving near the junction
+
+
+func run(m: Node) -> void:
+	main = m
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	city = main.city
+	ambient = Hooks.get_node("base_ambient")
+	if main.map_id != "base:region":
+		print("JUNCTIONS: FAIL: this tool is for the city in region.json; run it with --map=base:region (it is on %s)" % main.map_id)
+		get_tree().quit(1)
+		return
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Engine.max_fps = 60
+	var began := Time.get_ticks_msec()
+	var by_name: Dictionary = {}
+	for way: Dictionary in city.ways.list:
+		by_name[way["name"]] = way
+
+	# Which junctions are tried, by kind.
+	var six_all: Array = []
+	for k: Vector2i in city.roads:
+		if city.arms(k).size() == 6:
+			six_all.append(k)
+	six_all.sort()
+	var six: Array = []
+	var all := OS.get_cmdline_user_args().has("--junctions-all")
+	var only := false
+	for name in ["avenue_north_east", "avenue_south_east", "avenue_south_west", "avenue_north_west"]:
+		var on_it: Array = by_name[name]["keys"].filter(func(k): return six_all.has(k))
+		if all:
+			for k in on_it:
+				if not six.has(k):
+					six.append(k)
+		elif not on_it.is_empty():
+			six.append(on_it[0] if name.ends_with("east") == name.begins_with("avenue_north") else on_it[-1])
+	var kinds := {
+		"six arms": six,
+		"avenue end": [by_name["avenue_north_east"]["keys"][-1], by_name["avenue_south_east"]["keys"][-1], by_name["avenue_south_west"]["keys"][-1]],
+		"highway": [by_name["old_highway"]["keys"][0]],
+		"slip end": [by_name["north_south_to_plat_1"]["keys"][-1]],
+		"slip start": [by_name["plat_to_north_south_1"]["keys"][0]],
+	}
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--junctions-only="):      # (one kind only, for a quicker look: --junctions-only=six, =avenue, =highway, =slip)
+			only = true
+			for kind: String in kinds.keys():
+				if not kind.begins_with(arg.get_slice("=", 1)):
+					kinds.erase(kind)
+		elif arg.begins_with("--junctions-pick="):    # (only these of each kind's junctions, by place in its list: =0,2; about 160 s each, so a long kind is split over runs side by side)
+			only = true
+			var picks: Array = Array(arg.get_slice("=", 1).split(",")).map(func(s): return int(s))
+			for kind: String in kinds.keys():
+				var keep: Array = []
+				for i in picks:
+					if i >= 0 and i < kinds[kind].size():
+						keep.append(kinds[kind][i])
+				kinds[kind] = keep
+			for kind: String in kinds.keys():
+				if kinds[kind].is_empty():
+					kinds.erase(kind)
+	print("JUNCTIONS map %s: %d junctions of six arms; tried: %s" % [main.map_id, six_all.size(), kinds])
+	if six_all.size() != 16:
+		failed.append("%d junctions of six arms, 16 expected (Windows 15)" % six_all.size())
+
+	var totals := {"meetings": 0, "lane_worst": 0.0, "lane_samples": 0, "off_road": 0, "off_worst": 0.0, "stuck": 0, "followed": 0, "through": 0}
+	for kind: String in kinds:
+		var got := {"followed": 0, "through": 0, "fails": [], "classes": {}, "minor": {}, "major": {}, "meetings": [], "lane_worst": 0.0, "lane_samples": 0, "lane_what": "",
+			"off_road": 0, "off_worst": 0.0, "off_what": "", "stuck": [], "slowest": 0.0, "lines": {}, "held_most": 0.0, "queued_most": 0.0}
+		for k: Vector2i in kinds[kind]:
+			await _watch(k, got)
+		var classes: Array = got["classes"].keys()
+		classes.sort()
+		var minor_ok: bool = got["minor"].is_empty() or (got["minor"].has("straight") or got["minor"].size() >= 2)
+		var turned: bool = got["classes"].has("left") or got["classes"].has("right")
+		var ok: bool = got["fails"].is_empty() and got["meetings"].is_empty() and got["stuck"].is_empty() and got["off_road"] == 0 \
+			and got["lane_worst"] < LANE_OFF and got["through"] >= 4 and turned and minor_ok and (kind == "slip start" or got["classes"].has("straight") or kind == "avenue end")
+		_verdict(kind, ok, "at %s: %d cars given a way out, %d through it (%s), the slowest %.0f s from being given it to %d m along; from a road that gives way: %s; from one with the right of way: %s; lines met: %s; longest stand at a line %.1f s, in a queue behind it %.1f s; %d times two cars touched%s; %d cars stood %d s near it%s; lanes: %d looks, at most %.2f m off%s; %d steps with a car's middle off the road (at most %.2f m%s)%s" % [
+			kinds[kind], got["followed"], got["through"], ", ".join(classes.map(func(n): return "%s %d" % [n, got["classes"][n]])), got["slowest"], int(ONWARD),
+			_said(got["minor"]), _said(got["major"]), got["lines"].keys(), got["held_most"], got["queued_most"], got["meetings"].size(), (": " + "; ".join(got["meetings"].slice(0, 4))) if not got["meetings"].is_empty() else "",
+			got["stuck"].size(), int(STUCK), (": " + "; ".join(got["stuck"].slice(0, 4))) if not got["stuck"].is_empty() else "",
+			got["lane_samples"], got["lane_worst"], (" (" + got["lane_what"] + ")") if got["lane_what"] != "" else "", got["off_road"], got["off_worst"], (", " + got["off_what"]) if got["off_what"] != "" else "",
+			("; FAILED: " + "; ".join(got["fails"].slice(0, 6))) if not got["fails"].is_empty() else ""])
+		for t in ["followed", "through", "lane_samples", "off_road"]:
+			totals[t] += got[t]
+		totals["meetings"] += got["meetings"].size()
+		totals["stuck"] += got["stuck"].size()
+		totals["lane_worst"] = maxf(totals["lane_worst"], got["lane_worst"])
+		totals["off_worst"] = maxf(totals["off_worst"], got["off_worst"])
+
+	_verdict("the whole run", (totals["followed"] >= 30 or only) and totals["through"] == totals["followed"] and totals["meetings"] == 0 and totals["stuck"] == 0,
+		"%d cars followed through %d junctions, %d through; %d meetings, %d stood for ever; %d lane looks (at most %.2f m off); %d steps off the road; ambient.gd: %d went at a line without its turn, %d gave up and were removed, %d backed up to go round" % [
+			totals["followed"], kinds.values().reduce(func(n, l): return n + l.size(), 0), totals["through"], totals["meetings"], totals["stuck"], totals["lane_samples"], totals["lane_worst"], totals["off_road"],
+			int(ambient.stats.get("went_anyway", 0)), int(ambient.stats.get("gave_up", 0)), int(ambient.stats.get("went_round", 0))])
+	print("JUNCTIONS took %.0f s (%.0f s of game time); ambient.gd sent %d cars" % [(Time.get_ticks_msec() - began) / 1000.0, clock, int(ambient.stats.get("cars_sent", 0))])
+	print("JUNCTIONS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
+	get_tree().quit()
+
+
+## Watch one junction: traffic round it, cars given their ways out and followed through.
+func _watch(k: Vector2i, got: Dictionary) -> void:
+	Rules.set_value("base:traffic", 0)
+	watching = false
+	await get_tree().create_timer(1.0).timeout
+	j = k
+	follow.clear()
+	given.clear()
+	tried.clear()
+	_still.clear()
+	seen = got
+	var arms_said: Array = []
+	for n: Vector2i in city.arms(j):
+		var w = city.way_of(j, n)
+		arms_said.append("%s %s%s line '%s'" % [w["name"] if w != null else ("main road" if city.road_rank(j, n) > 0 else "street"), _bearing(j, n),
+			"" if city.roads.get(n, []).has(j) else " (out only)" if city.roads.get(j, []).has(n) else "", city.line_at(n, j)])
+	print("JUNCTIONS at %s %s: %s" % [j, city.corner_flat(j).round(), "; ".join(arms_said)])
+	_put_me(_aside(j))
+	await _settled(40.0)
+	watching = true
+	Rules.set_value("base:traffic", TRAFFIC)
+	var t0 := clock
+	while clock - t0 < LOOK_MOST:
+		await get_tree().physics_frame
+		if clock - t0 > LOOK and _all_tried() and follow.filter(func(f): return f["why"] == "").is_empty():
+			break
+		if clock - t0 > LOOK_MOST - FOLLOW_LIMIT:
+			given[-1] = true      # (no new cars given a way out near the end: those followed have time to finish)
+	watching = false
+	for f: Dictionary in follow:
+		if f["why"] == "" and not f["through"]:
+			f["why"] = "still not through when the watch ended, %.0f s after" % (clock - f["t0"])
+			got["fails"].append(_who(f) + ": " + f["why"])
+	print("JUNCTIONS at %s: %s" % [j, ", ".join(tried.keys().map(func(t): return "%s x%d" % [t, tried[t]]))])
+
+
+## Every step at a junction: give cars their ways out, follow them, and look at everything near.
+func _physics_process(delta: float) -> void:
+	clock += delta
+	if not watching:
+		return
+	_hold_me()
+	var mid: Vector2 = city.corner_flat(j)
+	for c: Dictionary in ambient.cars:
+		var v: Node3D = c["node"]
+		if not is_instance_valid(v):
+			continue
+		var p := Vector2(v.global_position.x, v.global_position.z)
+		var near: bool = p.distance_to(mid) < NEAR + 30.0
+		if near and not _hooked.has(v):
+			_hooked[v] = true
+			v.body_entered.connect(_touched.bind(v))
+		# A car coming up to the junction from far enough out: its way out.
+		if c["b"] == j and not given.has(v.get_instance_id()) and not given.has(-1) and p.distance_to(mid) > 25.0:      # (25 m: a slip's last stretch is short; a car looks into its next road only in the last 10 m or so)
+			given[v.get_instance_id()] = true
+			var to := _least_tried(c["a"])
+			if to != Vector2i(-99999, -99999):
+				c["next"] = to
+				var key := "%s>%s" % [_bearing(j, c["a"]), _bearing(j, to)]
+				tried[key] = int(tried.get(key, 0)) + 1
+				follow.append({"c": c, "from": c["a"], "to": to, "kind": _turn(c["a"], j, to), "t0": clock, "through": false, "why": "", "held": 0.0, "queued": 0.0})
+				seen["followed"] += 1
+		# Lanes, away from the junctions at both ends of its stretch.
+		if c["dodge"] <= 0.0 and c["back"] <= 0.0 and v.linear_velocity.length() > 3.0 and (c["a"] == j or c["b"] == j):
+			var fa: Vector2 = city.corner_flat(c["a"])
+			var fb: Vector2 = city.corner_flat(c["b"])
+			var dn := (fb - fa).normalized()
+			var along := (p - fa).dot(dn)
+			if along > LANE_FROM and along < fa.distance_to(fb) - LANE_FROM:
+				var err := absf((p - fa).dot(Vector2(-dn.y, dn.x)) - ambient._lane_off(city, c["a"], c["b"], c["lane"]))
+				seen["lane_samples"] += 1
+				if err > seen["lane_worst"]:
+					seen["lane_worst"] = err
+					seen["lane_what"] = "a %s in lane %d from %s to %s at %s, %.0f m along, %.1f m/s" % [v.def_id, c["lane"], _bearing(j, c["a"]) if c["a"] != j else "here", _bearing(j, c["b"]) if c["b"] != j else "here", p.round(), along, v.linear_velocity.length()]
+		# Inside the junction, on a road's surface.
+		if p.distance_to(mid) < NEAR and c["back"] <= 0.0 and (c["a"] == j or c["b"] == j):      # (a car on a road that only passes near, a ramp, is not in it)
+			var off := INF
+			for n: Vector2i in city.arms(j):
+				var fn: Vector2 = city.corner_flat(n)
+				var to_n := (fn - mid)
+				var end: Vector2 = mid + to_n.normalized() * minf(to_n.length(), NEAR + 15.0)
+				var w = city.way_of(j, n)
+				var half: float = float(w["width"]) * 0.5 if w != null else city.ROAD_HALF
+				off = minf(off, _to_segment(p, mid, end) - half)
+			if off > ROAD_OFF:
+				seen["off_road"] += 1
+				if off > seen["off_worst"]:
+					seen["off_worst"] = off
+					seen["off_what"] = "a %s going from %s to %s, %.2f m past the edge at %s (%s)" % [v.def_id, _bearing(j, c["a"]) if c["a"] != j else "here", _bearing(j, c["b"]) if c["b"] != j else "here", off, p.round(), _doing(v)]
+		# Standing still near it.
+		if p.distance_to(mid) < NEAR + 20.0 and v.linear_velocity.length() < 0.5:
+			_still[v] = float(_still.get(v, 0.0)) + delta
+			if _still[v] >= STUCK and _still[v] - delta < STUCK:
+				seen["stuck"].append("a %s, %s, %.0f m from the middle; %s" % [v.def_id, _doing(v), p.distance_to(mid), _in_its_way(c)])
+		else:
+			_still.erase(v)
+	# The cars followed.
+	for f: Dictionary in follow:
+		if f["through"] or f["why"] != "":
+			continue
+		var c: Dictionary = f["c"]
+		if not is_instance_valid(c["node"]) or not ambient.cars.has(c):
+			f["why"] = "taken out of the traffic %.0f s after (from %s to %s)" % [clock - f["t0"], c.get("a"), c.get("b")]
+		elif c["b"] == j and c["a"] == f["from"]:
+			if c["next"] != f["to"]:
+				c["next"] = f["to"]           # (ambient.gd chooses again only at the junction before)
+			if c["line"] == "held":
+				f["held"] += delta
+				seen["held_most"] = maxf(seen["held_most"], f["held"])
+			elif c["node"].linear_velocity.length() < 0.5 and _queued_behind(c):
+				f["queued"] += delta
+				seen["queued_most"] = maxf(float(seen.get("queued_most", 0.0)), f["queued"])
+			var line: String = city.line_at(c["a"], j)
+			seen["lines"][line if line != "" else "none"] = true
+		elif c["a"] == j and c["b"] == f["to"]:
+			var fa: Vector2 = mid
+			var dn: Vector2 = (city.corner_flat(f["to"]) - fa).normalized()
+			var along := (Vector2(c["node"].global_position.x, c["node"].global_position.z) - fa).dot(dn)
+			if along > minf(ONWARD, fa.distance_to(city.corner_flat(f["to"])) - 12.0):      # (on a short stretch, a car is on to the next one 9 m before its end)
+				f["through"] = true
+				seen["through"] += 1
+				seen["slowest"] = maxf(seen["slowest"], clock - f["t0"])
+				seen["classes"][f["kind"]] = int(seen["classes"].get(f["kind"], 0)) + 1
+				var side: String = "minor" if city.line_at(f["from"], j) != "" else "major"
+				seen[side][f["kind"]] = int(seen[side].get(f["kind"], 0)) + 1
+		elif c["a"] == f["to"] and c.get("came") == j:
+			f["through"] = true               # (a stretch so short it was driven between two looks)
+			seen["through"] += 1
+			seen["slowest"] = maxf(seen["slowest"], clock - f["t0"])
+			seen["classes"][f["kind"]] = int(seen["classes"].get(f["kind"], 0)) + 1
+			var side2: String = "minor" if city.line_at(f["from"], j) != "" else "major"
+			seen[side2][f["kind"]] = int(seen[side2].get(f["kind"], 0)) + 1
+		elif c["a"] == j or (c["a"] != f["from"] and c["b"] != j):
+			f["why"] = "took another road: from %s it went to %s, not %s" % [_bearing(j, f["from"]), _bearing(j, c["b"]) if c["a"] == j else str(c["b"]), _bearing(j, f["to"])]
+		# (Time standing at its line, or in the queue behind the car at it, is waiting its turn, not
+		# being slow: a street's queue at a busy avenue waits up to GIVE_WAY_LIMIT a car.)
+		if f["why"] == "" and not f["through"] and clock - f["t0"] > FOLLOW_LIMIT + f["held"] + f["queued"]:
+			f["why"] = "not %d m along its way out %.0f s after it was given it, %.0f s of it held at its line and %.0f s queued behind (now %s, at %s; %s)" % [int(ONWARD), clock - f["t0"], f["held"], f["queued"], _doing(c["node"]), Vector2(c["node"].global_position.x, c["node"].global_position.z).round(), _in_its_way(c)]
+		if f["why"] != "":
+			seen["fails"].append(_who(f) + ": " + f["why"])
+
+
+## Is a traffic car standing behind another in its lane, within 15 m (a queue at a line)?
+func _queued_behind(c: Dictionary) -> bool:
+	var from: Vector2 = city.corner_flat(c["a"])
+	var dn: Vector2 = (city.corner_flat(c["b"]) - from).normalized()
+	var mine: float = (Vector2(c["node"].global_position.x, c["node"].global_position.z) - from).dot(dn)
+	for o: Dictionary in ambient.cars:
+		if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]):
+			continue
+		var ahead: float = (Vector2(o["node"].global_position.x, o["node"].global_position.z) - from).dot(dn) - mine
+		if ahead > 0.0 and ahead < 15.0:
+			return true
+	return false
+
+
+## Two traffic cars touching near the junction, either of them moving.
+func _touched(other: Node, v: Node3D) -> void:
+	if not watching or not is_instance_valid(v) or not other.is_in_group("vehicles") or v.get_instance_id() > other.get_instance_id():
+		return
+	var mid: Vector2 = city.corner_flat(j)
+	if Vector2(v.global_position.x, v.global_position.z).distance_to(mid) > NEAR + 30.0:
+		return
+	var closing: float = (v.linear_velocity - other.linear_velocity).length()
+	if closing < 1.0:
+		return      # (two cars resting against each other in a queue)
+	seen["meetings"].append("a %s (%s) and a %s (%s) at %s, closing at %.1f m/s, %.0f m from the middle" % [v.def_id, _doing(v), other.def_id, _doing(other), Vector2(v.global_position.x, v.global_position.z).round(), closing, Vector2(v.global_position.x, v.global_position.z).distance_to(mid)])
+
+
+## What stops a car: the thing ambient.gd sees ahead of it, and whether the junction ahead is free.
+func _in_its_way(c: Dictionary) -> String:
+	var v: Node3D = c["node"]
+	var thing: Object = ambient._ahead(v, maxf(v.linear_velocity.length(), 4.0) * c["gap"], city, c)
+	var said := "nothing ahead"
+	if thing != null:
+		said = "ahead: %s %s at %s, %.1f m off" % [thing.get("def_id") if thing.get("def_id") != null else thing.name, _doing(thing) if thing.is_in_group("vehicles") else "", Vector2(thing.global_position.x, thing.global_position.z).round(), thing.global_position.distance_to(v.global_position)]
+	var b: Vector2i = c["b"]
+	return "%s; junction %s free: %s; queue there %d" % [said, b, ambient._junction_free(b, v, get_tree().get_nodes_in_group("vehicles"), city, ambient._sizes(city, b, c["a"])), ambient._queues.get(b, []).size()]
+
+
+## What a traffic car near the junction is doing, for a report: where from and to, its line, its speed.
+func _doing(v: Node) -> String:
+	for c: Dictionary in ambient.cars:
+		if c["node"] == v:
+			var at := func(k): return "here" if k == j else _bearing(j, k) if city.corner_flat(k).distance_to(city.corner_flat(j)) < 200.0 else str(k)
+			return "%s>%s>%s, line '%s' %s, %.1f m/s, waited %.1f s, dodging %s, backing %s" % [at.call(c.get("came", c["a"])) if c["a"] == j else at.call(c["a"]), at.call(c["b"]), at.call(c["next"]),
+				city.line_at(c["a"], c["b"]), c.get("line", ""), v.linear_velocity.length(), c.get("wait", 0.0), c["dodge"] > 0.0, c["back"] > 0.0]
+	return "not traffic, %.1f m/s" % v.linear_velocity.length()
+
+
+## The way out of the junction least tried so far from this road, among those the game
+## itself would choose (ambient.gd's _choices).
+func _least_tried(from: Vector2i) -> Vector2i:
+	var best := Vector2i(-99999, -99999)
+	var least := 1 << 30
+	for n: Vector2i in ambient._choices(city, from, j):
+		var times: int = int(tried.get("%s>%s" % [_bearing(j, from), _bearing(j, n)], 0))
+		if times < least:
+			least = times
+			best = n
+	return best
+
+
+func _all_tried() -> bool:
+	for from: Vector2i in city.arms(j):
+		if not city.roads.get(from, []).has(j):
+			continue
+		for n: Vector2i in ambient._choices(city, from, j):
+			if not tried.has("%s>%s" % [_bearing(j, from), _bearing(j, n)]):
+				return false
+	return true
+
+
+## Straight on, left or right (traffic keeps right; x east, y south on the flat).
+func _turn(a: Vector2i, b: Vector2i, n: Vector2i) -> String:
+	if ambient._straight_on(city, a, b, n):
+		return "straight"
+	var h1: Vector2 = ambient._heading(city, a, b)
+	var h2: Vector2 = ambient._heading(city, b, n)
+	return "left" if h1.x * h2.y - h1.y * h2.x <= 0 else "right"
+
+
+## Which way from the junction another junction lies, as a compass point.
+func _bearing(from: Vector2i, to: Vector2i) -> String:
+	var d: Vector2 = city.corner_flat(to) - city.corner_flat(from)
+	var names := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
+	return names[int(round(atan2(d.y, d.x) / (PI / 4.0)) + 8) % 8]
+
+
+func _who(f: Dictionary) -> String:
+	return "at %s a car from %s to %s (%s)" % [j, _bearing(j, f["from"]), _bearing(j, f["to"]), f["kind"]]
+
+
+func _said(by: Dictionary) -> String:
+	if by.is_empty():
+		return "none"
+	return ", ".join(by.keys().map(func(n): return "%s %d" % [n, by[n]]))
+
+
+func _to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var d := b - a
+	var t := clampf((p - a).dot(d) / maxf(d.length_squared(), 0.001), 0.0, 1.0)
+	return p.distance_to(a + d * t)
+
+
+## A place off the roads beside a junction: along the middle of the widest gap between its
+## arms, far enough out to be 20 m from both roads' middle lines, at most 40 m out.
+func _aside(k: Vector2i) -> Vector3:
+	var mid: Vector2 = city.corner_flat(k)
+	var angles: Array = city.arms(k).map(func(n): return (city.corner_flat(n) - mid).angle())
+	angles.sort()
+	var best_gap := -1.0
+	var best_dir := 0.0
+	for i in angles.size():
+		var a: float = angles[i]
+		var b: float = angles[(i + 1) % angles.size()] + (TAU if i == angles.size() - 1 else 0.0)
+		if b - a > best_gap:
+			best_gap = b - a
+			best_dir = (a + b) * 0.5
+	var out := minf(40.0, 20.0 / maxf(sin(best_gap * 0.5), 0.3))
+	var p: Vector2 = mid + Vector2.from_angle(best_dir) * out
+	return Vector3(p.x, 0.0, p.y)
+
+
+var _stand := Vector3.INF
+
+func _put_me(at: Vector3) -> void:
+	_stand = Vector3(at.x, city.height(at.x, at.z) + 1.0, at.z)
+	me.global_position = _stand
+	if me.get("velocity") != null:
+		me.velocity = Vector3.ZERO
+
+
+## Held still where it was put (in a block's yard it might be pushed by a building, or roll into the road).
+func _hold_me() -> void:
+	if _stand != Vector3.INF and me.global_position.distance_to(_stand) > 1.5:
+		me.global_position = _stand
+		if me.get("velocity") != null:
+			me.velocity = Vector3.ZERO
+
+
+func _verdict(name: String, ok: bool, what: String) -> void:
+	said += 1
+	print("JUNCTIONS %s: %s. %s" % [name, "ok" if ok else "FAILED", what])
+	if not ok:
+		failed.append(name)
+
+
+## Wait until nothing is waiting to be built or brought to life (or `most` seconds have gone).
+func _settled(most: float) -> void:
+	var t := Time.get_ticks_msec()
+	await get_tree().create_timer(0.6).timeout
+	while (not city._to_build.is_empty() or not city._to_wake.is_empty()) and Time.get_ticks_msec() - t < most * 1000.0:
+		await get_tree().create_timer(0.25).timeout
+	await get_tree().create_timer(0.3).timeout

@@ -834,17 +834,30 @@ func signal_times() -> Array:
 	return [maxf(1.0, float(lights.get("green", 12.0))), maxf(0.5, float(lights.get("amber", 3.0))), maxf(0.0, float(lights.get("gap", 1.5)))]
 
 
+## How much the road from a matters where it comes into b, for who gives way there: its
+## rank, doubled, and one less where it is a one-way way that ends at b. A slip road that
+## ends on a corner of the town gives way to the road of its own rank it comes onto (and
+## still outranks the streets), as a car leaving a motorway does; a slip that starts at b
+## takes nobody's priority, since no traffic arrives along it.
+func _rank_into(a: Vector2i, b: Vector2i) -> int:
+	var r := road_rank(a, b) * 2
+	var w = way_of(a, b)
+	if w != null and w["one_way"] and w["keys"][-1] == b:
+		r -= 1
+	return r
+
+
 func _line_at(a: Vector2i, b: Vector2i) -> String:
 	if signals.has(b):
 		return "light"
 	var others: Array = arms(b)
 	if others.size() <= 2:
 		return ""
-	var mine := road_rank(a, b)
+	var mine := _rank_into(a, b)
 	var best := mine
 	var least := mine
 	for n in others:
-		var r := road_rank(n, b)
+		var r := _rank_into(n, b)
 		best = maxi(best, r)
 		least = mini(least, r)
 	if best > least:
@@ -856,10 +869,10 @@ func _right_of_way(a: Vector2i, b: Vector2i) -> bool:
 	var others: Array = arms(b)
 	if others.size() <= 2:
 		return true
-	var mine := road_rank(a, b)
+	var mine := _rank_into(a, b)
 	var beats := false
 	for n in others:
-		var r := road_rank(n, b)
+		var r := _rank_into(n, b)
 		if r > mine:
 			return false
 		if r < mine:

@@ -10631,6 +10631,116 @@ processes: the report tool set gives `ps`, which Windows has not, and `Get-Proce
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item.
 
+## Iteration 119 (2026-12-06 05:26): traffic through the new city's junctions
+
+Queue item 3 (Claudia, 04:34), finishing what Mac 2's first session left on
+`wip/junction-traffic` (b8d93d7) when its 90 minutes ran out. That session had written:
+`city.gd`'s `_rank_into` (a one-way slip that ends on a corner gives way to the road of its
+own rank it joins), and in `ambient.gd` a car keeping the road's length to the car ahead in
+its own lane, not only what it sees along its nose, and a junction's line moved back where an
+avenue crosses a street corner at 45 degrees. It also wrote the new tool `tools/junction_traffic.gd`
+(`-- --host --junctions --map=base:region`). The session was stopped because the tool takes
+about 160 s a junction, so the "six-arm run" was some ten minutes and it waited on it.
+
+**Runs made short.** `--junctions-pick=N` (and `--junctions-only=<kind>`, which now takes
+"slip end" and "slip start" on their own) runs one junction. Every run here was one or two
+junctions, several side by side on their own `--port`s, each under a 5-minute `alarm`.
+
+**What the first runs found, on b8d93d7 as it was.** The four six-arm junctions tried (one
+on each avenue), the north-east avenue's end, the highway corner and the slip end all
+passed. Three failed:
+
+- **The south-east and south-west avenues' ends** ((3, 1) and (-7, 1)): **12 and 4 times two
+  cars touched**, cars up to **7.1 and 8.2 m out of their lane**, 458 and 296 steps off
+  the road. Each avenue ends in a corner of the town, between the two edge roads, so every
+  way on doubles back by 135 degrees. A car turned only 9 m from the middle, as at any
+  junction, overshot and swung into the oncoming lane, where the edge road's traffic stood
+  at its give-way line.
+- **The one-way slip's start** ((3, -7)): a car waiting to turn left onto the slip, across
+  oncoming traffic, was counted as stuck after 5 s, backed up into the car queued behind it
+  (closing at 6.9 m/s) and went round, 7.1 m off the road. This corner's junction is large,
+  because the slip leaves at a shallow angle, so these waits are long.
+
+**The mends** (`mods/base/scripts/ambient.gd`):
+
+- **A turning that doubles back is driven round an arc** (`_hairpin_target`): along its lane
+  to where an arc of `HAIRPIN_R` = 6 m, touching its lane and the next road's, begins (some
+  20 m before the middle), round it, and on along the next road's lane. The car is put on
+  the next road once it is half way round. It comes up `HAIRPIN_WIDE` = 0.6 m left of its
+  lane's middle, as a driver swings wide: without that, the arc's top was 1.51 m past the
+  road strip at the inside corner, over the tool's 1.5 m, at the same place every run. A
+  5 m arc was tried: cars could not hold it (2.08 m out of lane after it).
+- **Where every way on doubles back, only the right-hand one** (`_choices`, which
+  `_pick_next` and the tool now share): the avenue's traffic turns into the edge road on its
+  right, on the inside of the corner. The left-hand one would cross both oncoming lanes and
+  swing out past the far kerb. The old rule (no doubling back where a way is one of the
+  roads, while there is another way) already kept the edge roads' traffic from turning up
+  the avenue there, so nothing turns into the avenue at those two corners. **Traffic leaves
+  the avenue there but never joins it**, as if there were a "no left turn" sign.
+- **Waiting for a gap to cross in is not being stuck**: no backing up while that wait lasts.
+  Its patience (`ACROSS_LIMIT`, 12 s) still ends it.
+- **Two cars turning across each other at a shallow angle**: off an avenue onto a street at
+  45 degrees, each counted the other's left turn as "no trouble", as it is on a square grid.
+  Here each crosses the other's lane in the middle (four touches at (2, 0) in one run). The
+  nearer one goes first now.
+
+**The tool** gives a car time it stands held at its line, or queued behind the car at it,
+on top of its 75 s (a busy avenue's street queue waits up to `GIVE_WAY_LIMIT` = 25 s a car:
+one run failed two cars that were moving through, 74 s after they were given their way, from
+queueing alone). Standing 40 s anywhere near the junction is still a failure, and so is
+driving slowly. A car off the road is reported with what it was doing. **This is a looser
+check than before, by the waits only.** `tools/way_traffic.gd`: with `--skip-lap`, "round
+the ring" says "not judged" instead of failing: in 40 s it could never pass.
+
+**Verified** (this Mac, beside the first slot's headless `--arrive` runs):
+
+- **Before** (b8d93d7 as it was): the failures above, from the same tool. **That is the check
+  failing when broken**: the arc, the right-hand-only rule and the wait for a gap taken out
+  are that code. `HAIRPIN_WIDE` was shown the same way: without it both avenue ends fail,
+  2 of 2 runs, on one step 1.51 m off the road.
+- **After, on the final code** (one junction a run, `JUNCTIONS: PASS` each):
+  - the six-arm junctions: (-6, -8) 14 cars followed, 14 through; (-1, -5) 14 of 14; (-3, -3)
+    14 of 14; (2, 0) 16 of 16 and, in a second run, 15 of 15. No touch, nobody standing
+    40 s, at most 0.53 m out of lane, nothing off the road. The streets give way to the
+    avenue (every street arm's line is `give_way`, the avenue's none). The longest stand at
+    a line was 25.0 s (`GIVE_WAY_LIMIT`), and the longest wait in a queue behind it 22.3 s;
+  - the avenue ends: (3, -9) 14 of 14; (3, 1) 13 of 13, twice; (-7, 1) 18 of 18 and 13 of 13.
+    No touch, at most 1.31 m out of lane (just past the hairpin), nothing off the road;
+  - the highway corner (-7, -9): 18 of 18. The slip end (3, -8): 13 of 13. The slip start
+    (3, -7): 15 of 15 and 16 of 16, nobody backed up;
+  - earlier runs of (2, 0) and (-3, -3), between the mends, failed on the shallow left turns
+    (above) and on the queue time (above), and led to those two changes.
+- `--traffic` PASS (the old town's junctions, lights and lines), twice. `--waytraffic`:
+  the full run, with its lap, passed "round the ring" (72 of 72 stretches, 277 s) and the three
+  before it. It was cut off by its 8-minute limit before its last four verdicts. `--waytraffic
+  --skip-lap` `PASS (7 verdicts)` on the final code: those four passed there, as did the ramp
+  verdicts.
+- Load check after the last game change: 352 `DUMP`, no `ERROR`.
+- Under load (eight runs at once beside the first slot's) three verdicts failed that pass
+  alone: the slip start's lanes (1.85 m), and the ramp ride in `--waytraffic --skip-lap`
+  (not on the ring within its old 40 s). The 5 m arc was tried in that same batch, so its
+  2.08 m may be partly the machine. Six runs at once (about load 4 on ten cores) passed.
+
+**Not verified:** every one of the sixteen six-arm junctions (four were tried, one an
+avenue, `--junctions-all` would be the long run); a whole `--junctions` run end to end in
+one go (about half an hour); any window run, or what a guest sees of these cars; the
+hairpin's look (does the arc's top stay on paving? the strips leave out a corner's fill).
+
+**Found, not mended:**
+
+- **A car keeps the lane it was born in.** On the avenues' two lanes each way, a car in the
+  inner lane turns right across the kerb lane, and one in the kerb lane left across the inner.
+  One touch at (2, 0) in one run of eleven: a sedan turning left to the east street and a van
+  turning right to the south one, both off the north-west avenue. Choosing a lane before a
+  turn is a job of its own.
+- **One sample of a car "101.7 m out of its lane"** at (2, 0): a car whose road said the
+  junction to the east street while it stood 105 m south, on the edge road. The tool
+  counted it (the verdict would fail on it); that run had failed on the touch above anyway.
+  Not seen in the other runs. Something moved a car without its road (the crowd's
+  re-placing of far cars?): not looked into.
+
+**Backlog**: the queues in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

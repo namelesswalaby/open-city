@@ -175,9 +175,12 @@ func run(m: Node) -> void:
 		var lap_from := -1.0
 		var last_b: Vector2i = rider["b"]
 		var last_pos: Vector3 = rider["node"].global_position
-		var lap_limit := 40.0 if OS.get_cmdline_user_args().has("--skip-lap") else LAP_LIMIT      # (--skip-lap: up the ramp and onto the ring only, for a quick look)
+		var skip := OS.get_cmdline_user_args().has("--skip-lap")      # (--skip-lap: up the ramp and onto the ring only, for a quick look: 40 s from joining it, up to 120 s to get there)
+		var lap_limit := 120.0 if skip else LAP_LIMIT
 		while clock - t0 < lap_limit:
 			await get_tree().physics_frame
+			if skip and on_seen["joined"] and clock - lap_from > 40.0:
+				break
 			if not is_instance_valid(rider["node"]) or not ambient.cars.has(rider):
 				on_seen["lost"] = "the car was taken out of the traffic on its way from %s to %s" % [rider.get("a"), rider.get("b")]
 				break
@@ -223,10 +226,13 @@ func run(m: Node) -> void:
 	var ring_length := 0.0
 	for n in ring.size():
 		ring_length += city.ways.length(ring[n], ring[(n + 1) % ring.size()])
-	_verdict("round the ring", lap["stretches"] == ring.size() and places_in_order and lap["metres"] > ring_length * 0.97 and lap["top"] > 22.0 and lap["lane_err"] < 1.6,
-		"followed from the on ramp: %d of the ring's %d stretches driven, place after place in order (%s), %.0f m of the ring's %.0f m in %.0f s (%.1f m/s on average, %.1f at most; the ring's speed is %.0f), never more than %.2f m from the middle of its lane away from the places%s" % [
-			lap["stretches"], ring.size(), places_in_order, lap["metres"], ring_length, lap["secs"], lap["metres"] / maxf(lap["secs"], 0.1), lap["top"], float(ring_way["speed"]), lap["lane_err"],
-			"; " + on_seen["lost"] if on_seen["lost"] != "" else ""])
+	if OS.get_cmdline_user_args().has("--skip-lap"):      # (40 s cannot be a lap of the ring: not judged, rather than a FAIL every time)
+		print("WAYTRAFFIC round the ring: not judged (--skip-lap). %d stretches of %d in 40 s, at most %.1f m/s, never more than %.2f m from the middle of its lane" % [lap["stretches"], ring.size(), lap["top"], lap["lane_err"]])
+	else:
+		_verdict("round the ring", lap["stretches"] == ring.size() and places_in_order and lap["metres"] > ring_length * 0.97 and lap["top"] > 22.0 and lap["lane_err"] < 1.6,
+			"followed from the on ramp: %d of the ring's %d stretches driven, place after place in order (%s), %.0f m of the ring's %.0f m in %.0f s (%.1f m/s on average, %.1f at most; the ring's speed is %.0f), never more than %.2f m from the middle of its lane away from the places%s" % [
+				lap["stretches"], ring.size(), places_in_order, lap["metres"], ring_length, lap["secs"], lap["metres"] / maxf(lap["secs"], 0.1), lap["top"], float(ring_way["speed"]), lap["lane_err"],
+				"; " + on_seen["lost"] if on_seen["lost"] != "" else ""])
 
 	# 6. The bridge: stand beside the place the avenue crosses the ring, and watch.
 	Rules.set_value("base:traffic", 0)
@@ -282,8 +288,9 @@ func run(m: Node) -> void:
 		"from the ring's place 0, the far crowd has %d cars on the ways between 150 m and the edge of the built ground, %d in a lane of the ring (at most %.2f m off one) and %d off every lane; half a second later %d of them are the same cars, the furthest having moved %.1f m" % [
 			on_lane + off_lane, on_lane, worst_lane, off_lane, int(moved["same"]), float(moved["most"])])
 
-	if said != VERDICTS:
-		failed.append("%d verdicts given, %d expected" % [said, VERDICTS])
+	var expected: int = VERDICTS - (1 if OS.get_cmdline_user_args().has("--skip-lap") else 0)      # (the lap is not judged with --skip-lap)
+	if said != expected:
+		failed.append("%d verdicts given, %d expected" % [said, expected])
 	print("WAYTRAFFIC took %.0f s (%.0f s of game time); ambient.gd sent %d cars onto ways" % [(Time.get_ticks_msec() - began) / 1000.0, clock, int(ambient.stats["way_cars_sent"])])
 	print("WAYTRAFFIC: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()

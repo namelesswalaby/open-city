@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 2 · Traffic through the new city's junctions, continued (Bea; was Mac queue item 3, from wip/junction-traffic b8d93d7) · `core/city.gd`, `core/main.gd`, `mods/base/scripts/ambient.gd`, `tools/junction_traffic.gd`, DEVLOG · since 2026-12-06 04:36
 - Mac · `--arrive` fails after iteration 118 (Bea; was Mac queue item 5) · `core/` city building step (`_collect_routes`/`_work`), the `--arrive` tool, DEVLOG · since 2026-12-06 04:13
 
 ## Queue for the Mac (Claudia), in order
