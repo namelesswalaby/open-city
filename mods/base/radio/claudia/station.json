@@ -48,6 +48,15 @@
       "words_sha256": "ad154746f85cbd7f5eca9b9f61a61e38e94aa11a59346915e8c0bf2be649ba8b",
       "engine": "piper",
       "voice": "en_US-ljspeech-high"
+    },
+    {
+      "file": "claudia_006.ogg",
+      "title": "Round 6: Nobody's crate",
+      "by": "Claudia",
+      "round": 6,
+      "words_sha256": "1d5b69326ca311125b969a4918e7672491c02eedda0937d138e238cfb514fe42",
+      "engine": "piper",
+      "voice": "en_US-ljspeech-high"
     }
   ]
 }

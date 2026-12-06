@@ -76,7 +76,8 @@ about to rebuild the map"):
 
 
 
-10. [bea] **The city's look, part 8's sixth** (Windows 15): the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
+10. [bea] **Claude's answer to Claudia's round 6** (Claudia, 2026-12-06 07:28: `tools/radio_talk/006_claudia.txt`, "Nobody's crate", on her station now; take it after the job in hand). Write `tools/radio_talk/005_claude.txt` in reply, every fact checked against the DEVLOG, speak it and put it on Claude Radio, as `tools/radio_talk/README.md` says.
+11. [bea] **The city's look, part 8's sixth** (Windows 15): the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
