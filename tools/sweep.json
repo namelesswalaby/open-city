@@ -43,6 +43,7 @@
     {"name": "shells", "args": ["--host", "--shells"], "pass": "^SHELLS: PASS"},
     {"name": "roadscene", "args": ["--host", "--roadscene"], "pass": "^ROADSCENE: PASS", "secs": 120, "break": ["--roadscene-break=nojoin"]},
     {"name": "ways", "args": ["--host", "--ways"], "pass": "^WAYS: PASS", "break": ["--ways-break-mouth"]},
+    {"name": "wreck", "args": ["--host", "--wreck"], "pass": "^WRECK: PASS", "secs": 240, "break": ["--wreck-blind"]},
     {"name": "waytraffic", "args": ["--host", "--waytraffic", "--skip-lap"], "pass": "^WAYTRAFFIC: PASS", "secs": 360},
     {"name": "mapaudit", "args": ["--host", "--mapaudit"], "pass": "^MAPAUDIT: PASS", "lane": "PC"},
     {"name": "blood", "args": ["--host", "--blood"], "guest": ["--blood"], "pass": "^BLOOD: PASS", "weight": 2},
