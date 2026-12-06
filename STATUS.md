@@ -1,4 +1,4 @@
-Written 2026-12-06 12:55 by `tools/manage.py` from `origin/main` (e9517f2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:58 by `tools/manage.py` from `origin/main` (e4d6f54), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -9,16 +9,17 @@ Written 2026-12-06 12:55 by `tools/manage.py` from `origin/main` (e9517f2), the 
 - **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac 5**: item 23: a square's heights worked out off the main thread (height caches made safe to share) (since 12:53)
 - **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 158 (2026-12-06 12: 50): the loader's last of Part 1: no square dropped ha (since 12:53)
-- **PC heartbeat** 12:51: running Bea (builder: opus, medium) on item 15 ([bea] **The city QC in pictures, judged on the PC** (walaby, 2026-12-0) since 12:31, 20 of 90 min
+- **PC heartbeat** 12:56: running Vera (verifier: opus, medium) on item 15 ([vera] **Check Windows 49 (2026-12-06 12: 49): the city QC in pictures) since 12:56
 - **PC 2 heartbeat** 12:53: running Vera (verifier: opus, medium) on item 1 ([vera] (alongside) **Check Windows 47 (2026-12-06 11: 48): out to the ) since 12:53
 
 **Next for the Mac:** [vera] Check Iteration 158 (2026-12-06 12: 50): the loader's last of Part 1: no  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) The junction surface: J2, the corner fill, J6, and why the lamps 
 
-**Next for the PC:** [vera] Check Windows 49 (2026-12-06 12: 49): the city QC in pictures: five bridg · [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen, 
+**Next for the PC:** [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [bea] Bridges with piers, and barriers with no notch (Windows 49, 12:49, "seen,  · [bea] (alongside) Study: read what the recordings give (the PC's watcher, 2026-1
 
 ## Needs walaby
 
-- Nothing.
+- A verifier's report: 2026-12-06 12:57 · Vera, verifier (opus, medium), on the PC 2 · **A TEST FAILED** VERDICT: FAIL: `check_scatter.py` passes on the map from before Windows 47 and fails on the map Windows 47 wrote. Th
+- A verifier's report: 2026-12-06 12:57 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** VERDICT: FAIL: not verified: walaby's game was open with a window on this PC (OpenCity.exe from `.test/pack/`, pid 370
 
 ## In hand
 
@@ -30,7 +31,7 @@ Written 2026-12-06 12:55 by `tools/manage.py` from `origin/main` (e9517f2), the 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 12:52 · Iteration 158 (2026-12-06 12:50): the loader's last of Part 1: no square dropped half buil · the Mac (builder)
-- 12:51 · Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of juncti · the PC (builder)
+- 12:51 · Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of juncti · the PC (builder) · **Vera: FAIL**
 - 12:47 · Iteration 157 (2026-12-06 12:46): skateboarding, the rest: on and off, the guest, the pose · the Mac (builder)
 - 12:46 · Iteration 156 (2026-12-06 12:46): Claude Radio's first story, "Nobody was driving" · the Mac (builder) · Vera: PASS
 - 12:42 · Iteration 155 (2026-12-06 12:41): one radio station: Claudia's 107.3 comes off the dial, a · the Mac (builder)
@@ -38,7 +39,7 @@ Written 2026-12-06 12:55 by `tools/manage.py` from `origin/main` (e9517f2), the 
 - 12:23 · Iteration 153 (2026-12-06 12:22): the junction cut: no kerb, pavement or line in another r · the Mac (builder) · Vera: PASS
 - 12:17 · Windows 48 (2026-12-06 12:16): Claude answers Claudia's round 7 on Claude Radio · the PC (builder, nothing to test)
 - 11:59 · Iteration 152 (2026-12-06 11:59): skateboarding: riding, the ollie, the kerb and the bail  · the Mac (builder) · Vera: PASS
-- 11:53 · Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the cresc · the PC (builder)
+- 11:53 · Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the cresc · the PC (builder) · **Vera: FAIL**
 - 11:49 · Iteration 151 (2026-12-06 11:48): dying and coming back: no throw carried over, back on a  · the Mac (builder) · Vera: PASS
 - 11:45 · Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median b · the Mac (builder) · Vera: PASS
 - 11:41 · Iteration 149 (2026-12-06 11:39): the reach, the lead, the budget, and no waking from the  · the Mac (architect)
