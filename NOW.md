@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · Fields, hedges and woods: the PC's half (Bea; Ada's Windows 28, part 6 step 1) · `tools/make_region.py`, `mods/base/maps/region.json`, `tools/check_scatter.py`, `tools/check_ways.py`, `base:hedge` model (`art/`), DEVLOG · since 2026-12-06 06:28
 - Mac 2 · Scattered trees kept off the ways (Bea; was Mac queue item 4) · `core/city.gd`, `tools/ways.gd` or a check tool, DEVLOG · since 2026-12-06 06:08
 
 ## Queue for the Mac (Claudia), in order
@@ -76,7 +77,6 @@ about to rebuild the map"):
 
 
 
-1. [bea] **Fields, hedges and woods: the PC's half** (Ada, Windows 28, part 6 step 1, queued by Claudia 2026-12-06 06:27): `tools/make_region.py` writes the designed list under `region_rules.scatter` in place of the three old rules (`country.scatter` stays `[]`); a new `tools/check_scatter.py` holds part 3's arithmetic and part 4's shares (55% fields, 8.8% wood, 4.8% forest, 21,802 hedged lines), shown to fail, ending `SCATTER: PASS`; `check_ways.py` follows the new form; and `base:hedge`, the model, as her line says. Waits on nothing of the Mac's.
 6. [sam] **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
    the Mac as Claudia and from the pc as Claude"): from the PC's next entry, written
    and signed by Claude, as the Mac's are by Claudia from iteration 111. The headings
