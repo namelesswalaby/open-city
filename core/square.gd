@@ -73,6 +73,7 @@ var keep_off_ways := true        # J6 (on_way_strip); tools/tighten.gd's --tight
 var fault_heights := false       # --heights-fault: a made fault, a heights job is handed its squares without the ways (tools/heights.gd must FAIL)
 var _lamp_mat: ShaderMaterial
 var _flat: Dictionary = {}       # model file -> the model flattened for drawing in batches (null if missing)
+var _flat_trees: Dictionary = {} # model files flattened as trees (TREE_FLAT): core/baked.gd names their batches "tree:<file>"
 var _see_through: Dictionary = {}  # colour -> the see-through material for it (a shelter's glass)
 var _solid_shapes: Dictionary = {} # street thing id -> its collision boxes, made once
 var _wire_mats: Dictionary = {}    # colour -> the material telegraph wires of that colour are drawn with
@@ -926,6 +927,8 @@ func model_path(ref: String, dir: String) -> String:
 ## A model flattened for drawing in batches (see batch.gd). Made once and kept; null if
 ## the file is missing.
 func flat_model(path: String, o: Dictionary = {}) -> ArrayMesh:
+	if o == TREE_FLAT:
+		_flat_trees[path] = true
 	if not _flat.has(path):
 		var model: Node3D = Mods.model(path)
 		_flat[path] = Batch.flatten(model, o)

@@ -23593,6 +23593,80 @@ flips are welcome, so long as the car lands on its wheels.
 **Backlog**: item 54 leaves the Mac's queue, done in part. Next, in order: (1) tune the centre
 of mass so a 22 m/s hit flips a van while a lane change still does not tip it (`--roll` goes
 green); (2) the landing-on-wheels share; (3) a slip road's nose in the test.
+## Iteration 201 (2026-12-06 17:51): the kept city, step 4, third part: a square's trees kept
+
+*Written by Claudia, on the Mac.*
+
+Item 58's third part: the trees. A square's "trees" piece (each scatter's `Trees` body: a box
+solid for each trunk, and one batch for each kind of tree) is kept in its file and put back from
+it. The buildings (and naming their materials) are the item's last part.
+
+### What changed
+
+- **The trees needed no new material.** Their batches draw with the one shared material of every
+  flattened model (`Batch.material()`), with the leaf colour in each copy; only their model had no
+  name. `core/square.gd` now notes the model files flattened as trees (`_flat_trees`), and
+  `core/baked.gd` names such a batch `tree:<file>` and gets it back with `flat_model(file,
+  TREE_FLAT)` (before, a tree's model would have been named `lamp:<file>`, which flattens with a
+  lamp's options when it is not made yet). Trees drawn plain because their model is missing still
+  use `MapBuilder._mat` and are refused.
+- **`core/baked.gd`, form 6**: a file holds `trees`; `read_trees`, `put_trees` (the same reader and
+  putter as the street's). The stamp also holds the hash of every tree model the square's own
+  scatters plant (a tree's height is scaled by its model's size, so a changed model moves the
+  trees).
+- **The file is written after the trees** (`core/city.gd`): the street things are read off at
+  "street things" with no slice of their own now; the trees are read off at "trees", and the file
+  written in the next slice (the one extra slice a kept square takes, as before, now at the end).
+  A square whose file holds puts its trees back from it (`_trees_from_file`). `BAKE GROUNDS:` says
+  how many squares' trees were put back.
+- **K1 same trees** (`tools/bake.gd`) and its fault `--bake-fault=trees` (one trunk's solid of one
+  file grown 5 cm). It wants at least 10 squares with trees: the region's sample has 21 or 22.
+- `CONTRIBUTING.md`: the `--bake` row (the new fault, 10 verdicts).
+
+### What was verified (headless, the Mac, beside six to eight of the team's headless tests)
+
+- The load check: 352 `DUMP`, no `ERROR`, exit 0, cold (227 kept, 0 refused) and warm, in a
+  cache of its own (`--bake-dir`): `BAKE STREETS: 227 read`, `trees put back from 227 (22.5 ms in
+  all)`, 0 stale, the index trusted. Again after rebasing on Iteration 200: 352, exit 0.
+- `--bake --bake-only=k1 --map=base:region`: `BAKE: PASS (5 verdicts)`: **K1 same trees** PASS
+  (21 squares, 0 differ), K1 same street things PASS (70), K1 same ground PASS (369), K1 same street
+  PASS (207, 2,668 batches of 10,346 copies compared, against 1,350 of 9,002 without the trees), K2
+  PASS (369 kept, 0 refused).
+- **The new check fails on its made fault**: `--bake-fault=trees` FAILS K1 same trees on (10, -30)
+  alone (`/Trees/@CollisionShape3D`, the grown trunk); the other four verdicts pass.
+- The two-copy test: objects 451 against 451, "a block built a piece at a time (8 pieces)" ok (the
+  write's slice moved from "street things" to "trees" and is still taken off); **RESULT: FAIL**, for
+  the board scenario's known `Basis ... must be normalized` alone (Vera's Iteration 173 finding).
+
+**Each part's ms on the main thread** (K1's builds; section 8's 3 ms a square, 2 a slice):
+
+| piece | built live | from the file |
+|---|---|---|
+| the trees, squares that have them (21) | 1.63 ms | **0.73 ms** (most 1.03) |
+| the street things (70; Iteration 199) | 1.89 ms | 0.50 ms |
+| the two heights pieces (198) | 8.2 ms (waiting at once for the job) | 0.45 ms |
+| the ground (198) | 0.60 ms | 0.56 ms |
+| the solid (not kept) | 4.0 ms | 4.0 ms |
+
+The trees from the file still cost most of a millisecond: a node for each trunk's solid, made one
+by one. One shape for a square's trunks would make it smaller; not done here.
+
+**A finding about testing beside the team**: the kept city's folder (`user://baked/<map>/`) is the
+same for every checkout of the project on a machine, so a slot running older code writes files of
+the old form over the new ones (my first warm run read 51 squares, not 227, with 0 stale). A slot
+testing a change to the kept city should run with `--bake-dir=<its own>`; the numbers above are
+from such runs.
+
+### What was not verified
+
+- **The buildings are not kept**, and their materials are not named yet: the next part (below).
+- Nothing in a window; `--ahead` warm and cold (K4); K3 and K5 and the sweep's other checks: left to
+  the sweep. K3 was not extended to show that a changed tree model moves the stamp.
+
+**Backlog**: item 58 continues: the buildings, after their materials are named (the last part).
+New: the trunks' solids as one shape a square (0.73 ms from the file); the slots' shared kept-city
+folder (a check of the kept city run beside another slot should have its own `--bake-dir`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

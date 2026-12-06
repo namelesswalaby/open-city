@@ -12,8 +12,10 @@ extends Resource
 ## breakable ones' bodies) too, read and put back by the same code as the street's. The file is
 ## read off as the square is built (the street at "street", its street things at "street
 ## things") and written once, in a slice of its own after the street things (city.gd,
-## _write_square). Not kept yet: the buildings and the trees (their materials, Look.mat, are
-## made new on each call, so nobody can name them: F1).
+## _write_square). Since Iteration 201, the trees' piece too (their batches' models are named
+## "tree:<file>"; trees drawn plain for a missing model are refused), and the file is written in
+## a slice of its own after the trees. Not kept yet: the buildings (their materials, Look.mat,
+## are made new on each call, so nobody can name them: F1).
 ##
 ## The rules it keeps (section 3):
 ## F1 named, not held: no material, model, mesh of a model, or script is inside the file.
@@ -47,7 +49,7 @@ extends Resource
 ## a square's stamp is taken from the index and not worked out. K3 (tools/bake.gd) holds that a
 ## change moves the stamp of every square whose street it changes.
 
-const FORM := 5                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things)
+const FORM := 6                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
 	"res://core/city.gd", "res://core/baked.gd", "res://core/batch.gd"]   # (city.gd until setup()'s shaping is out of it too: Iteration 193)
@@ -74,6 +76,8 @@ const Batch := preload("res://core/batch.gd")
 ## bodies), kept as the street's is: its nodes, and its rows ("street_pieces" of its own).
 @export var things: Array = []
 @export var things_rows: Dictionary = {}
+## The trees' piece (each scatter's "Trees" body: its trunks' solids and a batch a kind of tree).
+@export var trees: Array = []
 ## A square's file: the stamp it was built under. The index: the world's part.
 @export var stamp := ""
 ## The index only: the fingerprint of the files the map is built from, and each kept square's stamp.
@@ -273,6 +277,15 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 					way.get("one_way"), way.get("closed"), way.get("width"), _plain(look)]), found]
 			ways.append(_cache_way[wi][0])
 			models.merge(_cache_way[wi][1])
+	# The tree models the square's own scatters plant (their size places each tree: Iteration 201).
+	var own = city.cells.get(k)
+	if own == null and city.has_country:
+		own = city.cell_at(k)
+	if own != null:
+		for sc in own["block"].get("scatter", []):
+			if sc is Dictionary and str(sc.get("kind", "tree")) == "tree":
+				for kind: Dictionary in city.tree_kinds(k, sc):
+					models[str(kind["path"])] = true
 	var mk: Array = models.keys()
 	mk.sort()
 	var model_rows: Array = []
@@ -469,6 +482,8 @@ static func _mesh_name(city: Node, mesh: Mesh) -> String:
 			break
 	if path == "":
 		return ""
+	if city._flat_trees.has(path):
+		return "tree:%s" % path
 	for id: String in Mods.data("street"):
 		var def: Dictionary = Mods.data("street")[id]
 		if city.model_path(str(def.get("model", "")), Mods.dir_of(id.get_slice(":", 0))) == path:
@@ -479,6 +494,8 @@ static func _mesh_name(city: Node, mesh: Mesh) -> String:
 static func _mesh_of(city: Node, name: String) -> Mesh:
 	if name.begins_with("street:"):
 		return city.street_mesh(name.substr(7))
+	if name.begins_with("tree:"):
+		return city.flat_model(name.substr(5), city.TREE_FLAT)
 	if name.begins_with("lamp:"):
 		city.lamp_material()
 		var m: ArrayMesh = city.flat_model(name.substr(5), {"separate": ["lamp"]})
@@ -522,6 +539,20 @@ static func read_street(city: Node, k: Vector2i, root: Node3D, made: Array):
 	out.street = got[0]
 	out.street_rows = got[1]
 	return out
+
+
+## The trees' piece of square k read off its nodes into `out`: "" when kept, or why it cannot be.
+static func read_trees(city: Node, k: Vector2i, root: Node3D, made: Array, out) -> String:
+	var got = _read_nodes(city, k, root, made)
+	if got is String:
+		return got
+	out.trees = got[0]
+	return ""
+
+
+## Put a kept trees' piece back under `root`; returns the top nodes it added.
+static func put_trees(city: Node, k: Vector2i, data, root: Node3D) -> Array:
+	return _put_nodes(city, data.trees, {}, root)
 
 
 ## The street things' piece of square k read off its nodes into `out` (a square's file being
@@ -845,6 +876,7 @@ static func differ(a: Array, b: Array) -> String:
 
 ## The made faults of F5 (K1 same ground must fail): "heights", one height near the square's
 ## middle moved 5 cm up in the file; "ground", the lot's colour of its look changed.
+## "things" / "trees": one box solid of the street things' / the trees' piece grown 5 cm.
 static func make_part_fault(path: String, part: String) -> bool:
 	var got = load_file(path)
 	if got == null:
@@ -855,9 +887,9 @@ static func make_part_fault(path: String, part: String) -> bool:
 		got.heights = h
 	elif part == "ground" and got.ground.has("lot"):
 		got.ground["lot"] = Color(1, 0, 1)
-	elif part == "things":
+	elif part == "things" or part == "trees":
 		var hit := false
-		for rec: Dictionary in got.things:
+		for rec: Dictionary in (got.things if part == "things" else got.trees):
 			if rec.has("shape") and rec["shape"][0] == "box":
 				rec["shape"][1] += Vector3(0.05, 0.05, 0.05)
 				hit = true
