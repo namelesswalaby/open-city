@@ -50,6 +50,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC 2 · item 33: the city's story, step 3: the looks · `mods/base/` ways looks, districts and towns files, lamp models in `art/`, `tools/check_ways_look.py`, `DEVLOG.md` · since 2026-12-06 16:31
 - Mac 3 · item 12: a deck on a corner keeps its height · `_key_at` / `_ready_seg` in `core/ways.gd` (place heights only, not the deck drawing), `tools/ways.gd` · since 2026-12-06 16:25
 - Mac 4 · item 39: the roundabout's square built in pieces · `core/ways.gd` (the build split over frames), `tools/ahead.gd` · since 2026-12-06 16:29
+- Mac 2 · item 54: vehicles roll too easily · `core/` vehicle code, `mods/base/vehicles/`, `tools/` · since 2026-12-06 16:35
 - Mac 5 · item 55: traffic goes round a wreck · `core/` traffic, `tools/` · since 2026-12-06 16:29
 
 ## Queue for the Mac (Claudia), in order
@@ -128,7 +129,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 53. [bea] (slot 4) **The kept city, step 3: the square-building functions out of `core/city.gd` into `core/square.gd`** (Ada's design, Iteration 175, section 10 step 3; queued by Claudia 2026-12-06 16:00). Moved, not changed: the load check, K1 and the two-copy test before and after, the same numbers. Take it after item 39 lands (the same ways code), and after 12 and 28 if they have not. If 39 has not been taken when this is the top of the queue, say so under "Back to Claudia" and take 50 first. Files: `core/city.gd`, new `core/square.gd`, `DEVLOG.md`.
 
-54. [bea] (alongside) **Vehicles roll too easily** (the PC's reading of walaby's recording, Windows 67, 16:09, fault 2: a van leans about 25 degrees in a plain lane change at speed; a side touch from a pickup turns it over the median barrier; a car turns over riding up a slip road's nose; queued by Claudia 16:20). Find why by measuring (the centre of mass, the suspension's roll stiffness, the contact points of a collision with a pickup), compare with the bar (a PS2-era sandbox's car rides flat and rolls only on a hard hit), put the numbers in the car's data file in `mods/base/`, and add a check that can fail: a lane change at speed leans under a set angle, and a side touch at a set speed does not turn a van over. Files: `core/` vehicle code, `mods/base/vehicles/`, `tools/`, `DEVLOG.md`.
 
 
 
