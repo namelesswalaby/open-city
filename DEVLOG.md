@@ -14930,6 +14930,435 @@ headless copies were running)
 from iterations 103 and 104" (the spawn menu in the new look; it now also needs a look at
 its screens).
 
+## Iteration 147 (2026-12-06 11:24): skateboarding: the design
+
+*Written by Claudia, on the Mac (Mac 4, Ada, the architect).* A design; nothing built, no
+code or data changed but the version. Queue item 19; the item after it (Bea) builds it.
+
+walaby, 2026-12-06 00:00: "Ya know something else we should do is skateboarding".
+
+The scope is the default he was given and has not changed: a board got onto and off in a
+button press, pushing, leaning to turn, an ollie that keeps the speed, coasting downhill and
+slowing uphill, a bail as a limp body, and the others seeing it. Rails and tricks are a
+second round. What is taken from skating games is what any of them does (push, carve,
+ollie, bail); nothing of any game's content.
+
+### The decision everything else hangs from: the board is a prop you ride, and riding is the rider's own body
+
+The queue said "a vehicle of its own". It is **not** made as a file in `vehicles/`, and
+this is why, from the code:
+
+- `core/vehicle.gd` is a `VehicleBody3D`: wheels that are rays on springs, an engine, a
+  body the host simulates and a guest predicts and is pulled back to. A 27 mm wheel has
+  no spring travel to speak of, and everything else in that file (health, fire, radio,
+  doors, seats, traffic's lists) would have to be switched off one by one for a plank.
+- In a vehicle the player's body is switched off (`in_car`: no shape, not drawn, a driver
+  model from the waist up). On a board the body is the whole point: it pushes, jumps,
+  lands and falls off.
+- A player on foot is already moved by **their own machine**, which tells everyone where
+  the body is (`core/player.gd`: position, rotation and `stance` are shared every tick).
+  That is why walking has no lag. A board ridden the same way answers at once on a guest,
+  with no prediction to write and no new traffic on the network.
+
+So:
+
+- **In the world a board is a prop**, the one the PC has already made
+  (`mods/base/props/skateboard.json`: spawned, carried, thrown and knocked about like any
+  prop, the host's to move). The data is still one file: that file gets a `"ride"` section.
+- **Any prop whose file has `"ride"` can be ridden.** The skateboard is the first; a mod's
+  longboard, a tea tray or a shopping trolley is a prop file with its own numbers.
+- **Riding is a way the player's own body moves**, beside walking, swimming and climbing:
+  the rider's machine moves the body, and the body carries the board.
+- **The host still decides** what the game's rule gives it: who is on which board, where a
+  board left behind is and how it flies, and the harm of a bail (from the speed the host
+  itself has seen, never a number a guest sends). The body's path is the rider's own word,
+  exactly as a walker's is today: nothing new is trusted.
+
+### 1. The data: `"ride"` in the prop's file
+
+Everything the PC wrote in the file stays (`deck`, `feet`, `wheels`, `trucks`, `looks`,
+`sounds`). Added, every key optional (a new `core/skate.gd` holds these defaults and lays
+the file's over them, as `core/movement.gd` does), so a mod's board says only what differs:
+
+    "ride": {
+      "reach": 2.0,              metres: how near the board must be to step onto it
+      "push": {                  the forward key (W, the pad's right trigger), held
+        "kick": 1.5,             m/s one kick adds
+        "time": 0.3,             seconds the kick takes (the "skate_push" stance: a foot on the ground)
+        "every": 0.5,            seconds from one kick to the next
+        "top": 7.0,              no kick takes the board past this (m/s)
+        "fast": 9.5 },           ...or past this with the run key held, which spends stamina as running does
+      "roll": 0.25,              m/s2 lost to the wheels and the ground, always
+      "drag": 0.004,             lost to the air: this times the speed squared (m/s2)
+      "brake": 5.0,              m/s2 with the back key held: a foot dragged. It stops; it does not reverse
+      "top": 22.0,               the fastest it ever goes (m/s), down any hill
+      "turn": {
+        "rate": 2.4,             radians a second at full lean, slow (at a standstill it pivots on the spot)
+        "grip": 9.0,             m/s2 sideways the wheels hold: the rate is never more than this over the speed
+        "air": 1.0,              radians a second the board can be turned in the air
+        "lean": 22 },            degrees board and body are seen to lean at full grip
+      "ollie": {
+        "speed": 3.4,            m/s upwards (0.59 m high, 0.69 s in the air under the usual gravity)
+        "again": 0.25,           seconds on the ground before the next
+        "pop": 25 },             degrees the nose is seen to lift as it leaves
+      "land": {
+        "angle": 40,             degrees between the nose and the way it is travelling: more is a bail
+        "fall": 9.0 },           m/s coming down: faster is a bail (about 4.1 m of drop)
+      "bail": {
+        "hit": 4.0,              m/s into something solid: this or more is a bail; less only stops or turns the board
+        "shove": 3.0,            thrown by the host (a car, a blast, a blow) at this speed or more: a bail
+        "step_off": 6.0,         getting off faster than this is a bail too
+        "water": 0.3,            metres of water over the ground that end the ride
+        "slide": 6.0,            m/s2 the body loses sliding on the ground
+        "down": 1.2,             seconds at least on the ground, and until it has all but stopped
+        "up": 0.6,               seconds getting up
+        "safe": 6.0,             m/s: a bail slower than this does not hurt
+        "harm": 3.0,             health for each m/s over that (the host takes it; rule base:fall_harm off: none)
+        "board_keeps": 0.7,      the share of the rider's speed the board flies on with
+        "board_spin": 6.0 },     radians a second it tumbles
+      "body_turn": 70,           degrees the body stands turned from the nose ("feet.stance": "across")
+      "poses": { "ride": "skate", "push": "skate_push", "air": "skate_air" }      poses in the figure's file
+    }
+
+- A rule, `mods/base/rules/skating.json` ("Skateboards", on): off, a board is only a prop.
+- Three poses in `mods/base/figures/person.json` under `"poses"`: `skate` (knees a little
+  bent, arms out), `skate_push` (the back leg down and behind), `skate_air` (knees up).
+- A page "On a board" in the `help` of `mods/base/controls/default.json`. **No new keys**:
+  see part 8.
+
+### 2. Who does what
+
+| | the rider's machine | the host | every machine |
+|---|---|---|---|
+| who is on a board | asks (`request_ride`, `request_off`) | decides: `rider` on the prop, shared | reads `rider` |
+| the body's path | moves it; shares position, rotation, `stance` (as on foot) | watches it (as it watches a fall) | shows it |
+| the board while ridden | | | puts it under the rider's feet, each frame, from the rider's own node |
+| the board set free | says "off" or "bail" | places it, throws it (its own measure of the speed), moves it from then on | a prop's puppet, as before |
+| the bail | finds it (it owns the body), sets `stance` "bail", slides, gets up | takes the harm from the speed it saw; `player_bailed` | goes limp from the stance |
+
+Three things here are where a mistake would multiply, so they are rules, not suggestions:
+
+- **Nothing new is shared but one number and four words.** The prop gets `rider` (a peer
+  id, 0 for nobody; beside `holder` in `_net_extras`). The player's `stance` gets
+  `"skate"`, `"skate_push"`, `"skate_air"` and `"bail"`. Speed, lean, the ground's tilt,
+  the wheels' spin and the sound are worked out on each machine from what it already has
+  (the body's position and rotation from one frame to the next, one ray down for the
+  ground). No per-frame message for a board.
+- **A ridden board is not moved over the network at all.** While `rider` is not 0, the
+  prop is frozen, touches nothing (layers 0), cannot be picked up, welded onto or
+  removed from under its rider without the rider being put on foot, and `NetBody`'s
+  gliding is off for it; every machine, the host too, sets it under the rider's player
+  node. If it were left to glide to the host's word it would trail a guest's feet by the
+  network's delay, there and back. `carried_here` in `core/prop.gd` is the precedent for
+  a prop that one machine places itself.
+- **The rider rides only while the prop says so.** `rider` no longer this player (the
+  host took the board away, the prop was removed or undone, the rule went off): on foot,
+  where they are. This is the same shape as "the car has gone from under us" in
+  `core/player.gd`. A rider who leaves the game: the host sets the board free where it was.
+
+### 3. Getting on and off
+
+- **On**: the use key (E, the pad's Y), on foot, alive, feet on the ground, nothing
+  carried (a weapon stays in the hand; firing waits, part 8). `_use()` takes the
+  **nearest** of the vehicles within its 4 m and the ride props within their `reach`.
+  The player asks the host; the host says yes when the board has no rider and no holder,
+  is not welded, the asker is alive and on foot and within `reach` + 1.5 m by the host's
+  own view (a guest's body is a little late there), and the rule is on. Two asking at
+  once: the first the host hears.
+- When `rider` comes back as this player, the body goes to the board (if there is room
+  to stand there: `_room_at`; if not, the host is told "off" and nothing happens), the
+  nose is whichever end of the board is nearer the way the player faces, and **the speed
+  the player had along that line is kept**: run at a board, press E, roll away. `stance`
+  becomes `"skate"`.
+- With a slow line this takes one trip to the host and back (about a third of a second
+  at 150 ms each way). The item says "a button press"; it is one, but not instant for a
+  guest. Said under "Where this will fall short".
+- **Off**: the use key again. Slower than `step_off`: on foot at once, what speed there
+  was fading through `_knock` as a shove does. Faster: that is a bail. The host puts the
+  board where the rider's feet were, with the speed the host measured.
+- Getting into a car, dying, deep water, a teleport by the host: off first.
+
+### 4. Rolling: the sums
+
+Kept as one pure function in `core/skate.gd` (speed in, speed out: no scene needed), so
+the checks can hold the real run against arithmetic.
+
+On the ground, with `t` the nose's direction laid into the ground's plane (a unit vector;
+its `y` is how steeply the board points up):
+
+    a = - g * t.y                          the slope: downhill adds, uphill takes
+        - roll * sign(v)                   (at rest, a slope gentler than roll / g holds the board still)
+        - drag * v * |v|
+        + the kick, while one is under way: kick / time, never past top (or fast)
+        - brake, while the back key is held and v > 0
+    v = clamp(v + a * dt, -top, top)
+    velocity = t * v                       (then move_and_slide)
+
+- `v` is signed: a board that runs out of speed uphill rolls back down, tail first. The
+  body does not turn round.
+- **The velocity is along the ground, not flat.** That one line gives the rest for free:
+  the real speed over the ground is `v` on any slope, and a board that reaches the top of
+  a ramp leaves it with the velocity it had, which is a jump. `g` is the world's gravity
+  (the "Gravity" rule), so a heavy world coasts harder downhill. The "Player speed" rule is
+  about legs and does not touch the board.
+- The wheels do not slide sideways in this round: across a slope the board holds its line,
+  and the slope pulls only along the nose.
+- **Turning**: the steer keys (A and D, the left stick) turn the nose at
+  `steer * min(turn.rate, turn.grip / |v|)` radians a second. At 2 m/s that is 2.4 rad/s (a
+  circle 0.8 m in radius), at 5 m/s 1.8 (2.8 m), at 15 m/s 0.6 (25 m). The body's
+  `rotation.y` **is** the nose: that is what the others are sent, so they see the turn
+  with nothing added.
+- What the numbers above give (worked out, and stepped at 60 a second to agree):
+
+| | |
+|---|---|
+| from rest, holding the push key | 6.5 m/s after 2.3 s; never past 7.0 (9.5 with the run key) |
+| coasting on the flat from 7 m/s | stops after 72 m, 23 s |
+| the gentlest slope it rolls down by itself | a little over 2.5 in 100 |
+| down 5 in 100, in the end | 7.7 m/s |
+| down 10 in 100 from rest | 6.2 m/s after 30 m; 13.5 m/s in the end |
+| down 20 in 100 (the steepest street `--slopes` allows) | 20.4 m/s in the end, under `top` |
+| up 10 in 100, arriving at 7 m/s, no push | stops after 18.5 m, then rolls back |
+
+  For comparison a walk is 5 m/s and a run 8.5 (`movement/on_foot.json`): the board is
+  quicker than walking for nothing, as quick as running for the same stamina, and
+  quicker than either down any real hill. That is the reason to ride one.
+
+### 5. The ollie and the air
+
+- The jump key (Space, the pad's A) with the wheels on the ground: `velocity.y` becomes
+  `ollie.speed`; the rest of the velocity is not touched. In the air there is gravity and
+  nothing else (no drag in this round), so **the speed over the ground at landing is the
+  speed at take-off**. `stance` is `"skate_air"` whenever the wheels are off the ground,
+  however that came about (an ollie, a ramp's end, a kerb's drop, a roof).
+- 3.4 m/s is 0.59 m high and 0.69 s. A kerb is 0.15 m (`ways_look.json`): the board is
+  above that from 0.05 s to 0.65 s after the pop, so at 6 m/s the pop can come anywhere
+  from 0.3 m to 3.9 m before the kerb. It should be hard to miss.
+- In the air the steer keys turn board and body at `turn.air`. A flat ollie at full
+  steer turns 39.8 degrees: just inside `land.angle`, on purpose, so that a plain ollie
+  cannot be spoilt by steering alone and a long flight off a ramp can.
+- **Landing.** Within `land.angle` of the way it is travelling, and coming down slower
+  than `land.fall`: it rides on, with the part of its speed that lies along the nose
+  (`v * cos(angle)`), and `"land"` from the board's `sounds` is heard. Otherwise: a bail.
+- **A fall is still a fall.** The host's watch for hard landings (`core/combat.gd`, where
+  it reads `stance == "fall"`) takes `"skate_air"` and `"bail"` the same way, so riding
+  off a roof hurts as walking off it does (nothing under 9.5 m/s, as now).
+
+### 6. What stops a board, and the bail
+
+**Meeting something.** After each step, for what the body ran into (a wall: anything
+steeper than the body's 50 degrees), take `into`: the speed it had straight into that
+face, level with the ground.
+
+- `into` at `bail.hit` (4 m/s) or more: **a bail**.
+- Less: no bail. The board is turned to run along the face and keeps the speed it had
+  along it; met square on, it simply stops. At 8 m/s a wall met at less than 30 degrees
+  is scraped along, and one met at more throws the rider.
+
+**A kerb is a wall to a board.** A kerb's solid leans (0.15 m up over 0.3 m: Iteration
+136, so that a car's ray wheels feel it), and a walking body's shape goes up that as a
+ramp. A 27 mm wheel does not. So, by the same test `core/vehicle.gd` uses for its steered
+wheels (`_kerb_kick`): ground that belongs to a body marked `kerbs`, whose normal leans
+more than 0.2, met **going up it**, is treated as an upright face 0.15 m high, with the
+rule above (slow: stopped or turned along it; 4 m/s or more: a bail). Rolling **down** off
+a kerb is a 0.15 m drop and nothing more. An ollie that is over 0.15 m at the face never
+meets it. That is the item's check, "an ollie clears a kerb", and its other half: without
+the ollie the kerb must not be cleared.
+
+**The other bails**: a landing outside `land.angle` or faster than `land.fall`; a shove
+from the host (`shove`: a car, a blast, a blow that floors) of `bail.shove` or more;
+getting off above `bail.step_off`; water over `bail.water` at more than a walking pace
+(slower, the rider just steps off; deep water is the swim's from there). Dying is not a
+bail: the death's own limp body takes over, and the board is set free.
+
+**What a bail is.** It is the first time a living player goes limp, so its shape matters
+more than its numbers:
+
+- On the rider's machine: `stance` = `"bail"`, and the host is told (`request_off`, with
+  the kind: "hit", "kerb", "landing", "fall", "shoved", "stepped_off", "water"; the kind
+  is for the event and the tests, nothing is decided by it). The keys do nothing but look
+  around. The body keeps the velocity it had, falls under gravity, loses `bail.slide` a
+  second on the ground and stops against what it meets. Its solid shape is the crouched
+  one (1.15 m: `_set_height`), so a body on the ground is not a pillar. After at least
+  `bail.down` seconds and once it is slower than 0.5 m/s, it gets up over `bail.up` and
+  `stance` is `""`: on foot, standing if there is room, crouched if not.
+- On every machine, from the stance alone: entering `"bail"` tips the body down the way a
+  dying one tips (`_fall`), quicker (0.3 s), and starts its limp limbs (`_limp.start()`);
+  leaving it stands the body up and pulls the limbs back (`_limp.stop(0.35)`). Nothing
+  else crosses the network. This is what `core/limp.gd` already is: the trunk goes where
+  the shared body goes, the limbs flop on each machine.
+- `player.limp` reads true while the stance is `"bail"` (a getter, not a shared value), so
+  the fight code that asks whether someone is down (`core/combat.gd`'s blow at someone on
+  the ground, the lock-on's height) finds a bailed player down. **Bea: run `--fight` and
+  the two-copy test after adding it**; it is the one line here that reaches old code.
+- On the host: the board is set free (`rider` 0, unfrozen, solid again, not touching the
+  rider for the first 0.3 s), thrown with `board_keeps` of **the speed the host has seen
+  that player move at** (it already keeps this for every player: the fall watch's
+  `across`), tumbling at `board_spin`. Harm: `bail.harm` for each m/s of that same speed
+  over `bail.safe`, times the "Damage" rule, none with "Harm from falling" off. A fast
+  push into a wall (9.5 m/s) costs about 10; the steepest street at full speed (20 m/s),
+  42. Event `player_bailed {id, speed, harm, kind}`; on the rider's machine
+  `player_mounted {id, prop}` and `player_dismounted {id, prop, bail}`.
+
+### 7. What everybody sees and hears
+
+All of it on each machine, from `rider`, the rider's position and rotation, and the stance:
+
+- **The board**: under the feet, its nose the way the body faces, tilted to the ground
+  (the rider's own machine has the floor's normal; the others cast one ray down from the
+  feet, 1 m), rolled by the lean (`turn.lean` at full grip, from how fast the body is seen
+  to turn and move), its nose lifted by `ollie.pop` for the first tenth of a second of
+  `"skate_air"`.
+- **The body**: lifted by the deck's `top` so the feet stand on it, turned `body_turn`
+  from the nose, in the pose the stance names (`ride.poses`), leaning with the board.
+- **The wheels and trucks** (the `wheels` and `trucks` parts the file lists): wheels spin
+  at speed over `wheel_radius`, trucks turn a little with the lean. Polish: after the
+  checks pass, not before.
+- **Sound**, from the file's `sounds`: `roll` loops while the stance is `"skate"` or
+  `"skate_push"`, its pitch the speed over `roll_speed` (held between a half and two) and
+  its level rising with speed from nothing at rest; silent in the air; `land` once when
+  `"skate_air"` ends in `"skate"`. A bail uses the hard landing's thud. All files, all
+  swappable; there is no sound yet for the kick or for the board clattering away.
+- **The rider's own view**: the body's turn is the nose now, so the mouse (the right
+  stick) turns the view round the rider instead of turning the rider, and it swings back
+  behind after a moment, as the view in a car does (`car_look`). First person works as it
+  does on foot.
+
+### 8. Controls: no new keys
+
+The board borrows the driving keys, which every pad layout already has:
+
+| | keys | pad |
+|---|---|---|
+| on and off | E (`use`) | Y |
+| push | W (`drive_fwd`), held | right trigger |
+| push harder | with Shift (`sprint`) | with X |
+| brake | S (`drive_back`) | left trigger |
+| lean | A and D (`steer_left`, `steer_right`) | left stick |
+| ollie | Space (`jump`) | A |
+| keep pushing | N (`auto_move`), as it keeps walking | |
+
+In this round a rider cannot fire, punch, guard, crouch, climb or carry. A weapon stays
+in the hand and is seen there. Shooting from a board is wanted in a toybox, and waits for
+the second round because the body faces the nose and the gun would have to face the view.
+
+For scripts and tests, in the shape `auto_drive` has: `player.auto_ride` (a `Vector3`:
+push, steer, brake; null for the keys), `player.auto_ollie` (true for one pop),
+`player.board` (the prop ridden, or null), `player.mount(prop)`, `player.dismount()`.
+
+### 9. Where the code goes (for Bea)
+
+- **`core/skate.gd`, new**: the defaults and `conf(def)`; the pure sums (part 4's `a`, the
+  turn rate, the landing's verdict, `into` and what it means); the board's pose under a
+  rider. No `class_name`; `const Skate := preload("res://core/skate.gd")`.
+- **`core/player.gd`**: one branch in `_physics_process`, after the vehicle's and before
+  the climb's (`if board != null: _skate_step(delta); return`), one for `"bail"`, the
+  use key's choice of the nearest thing, the stance's poses and the limp on every
+  machine, `limp`, the view. Keep the sums out of it: the file is 1,739 lines already.
+- **`core/prop.gd`**: `"ride"` read in `setup` (the group `rides`), `rider` shared,
+  `request_ride` / `request_off` (the host's checks in part 3), the frozen state while
+  ridden, and placing itself under the rider in `_process`.
+- **`core/combat.gd`**: the fall watch takes the two new stances as `"fall"`; the bail's
+  harm from its own `across`.
+- **`core/main.gd`**: nothing but the tool's switch (`--skate`) and the guest's checks in
+  `_autotest()`, with their half in `core/test_bot.gd`.
+- **Data**: `"ride"` in `mods/base/props/skateboard.json` (a file the PC wrote: a small
+  edit to it, to be said in the entry; `python tools/check_skateboard.py` must still end
+  `SKATEBOARD: PASS`), the rule, the three poses, the help page.
+- A word that many `if`s read: `stance` is compared with `""` all through
+  `core/player.gd`. The riding stances all begin `skate`; ask
+  `stance.begins_with("skate")` in one helper (`riding()`), not in each place.
+
+### 10. Checks
+
+A tool of its own, `tools/skate.gd` (`-- --host --skate`, no window, ends `SKATE: PASS` or
+`FAIL`, with a count of expected verdicts so that a case that did not run fails it), on a
+course built for it high in the air as `tools/onfoot.gd`'s is: a flat 100 m, a ramp of
+10 in 100 and 40 m, a kerb built with the real kerb's numbers on a body marked `kerbs`, a
+wall, a 5 m ledge. The host's own player rides by `auto_ride`.
+
+| | the check | passes when |
+|---|---|---|
+| S1 | the sums alone: `Skate`'s function stepped down 10 in 100 for 30 m, up it from 7 m/s, along the flat from 7 m/s | 6.22 m/s, 18.5 m and 72 m, each within 2 in 100 |
+| S2 | **a rider keeps up with a slope**: the real body down the ramp from rest | at 30 m, within 8 in 100 of 6.22 m/s |
+| S3 | ...and up it at 7 m/s, no push | stops between 16.5 and 20.5 m, and is lower down the ramp 3 s later |
+| S4 | the flat: from 7 m/s; and from rest | stops between 65 and 80 m; at rest it stays within 1 cm for 5 s |
+| S5 | pushing from rest; with the run key | 6.5 m/s inside 3.5 s and never over 7.1; over 9 and stamina falling |
+| S6 | full lean at 5 m/s, a whole circle | the turn within 10 in 100 of 1.8 rad/s |
+| S7 | **an ollie clears a kerb**: 6 m/s at the kerb, popped 1.5 m before | 3 m beyond, 0.15 m higher, stance `skate`, at 5.6 m/s or more |
+| S8 | the same without the ollie, at 6 m/s and at 3 m/s | 6: a bail (kind "kerb"), never on the pavement. 3: no bail, stopped at the kerb, still riding |
+| S9 | down off the kerb at 6 m/s | rides on, no bail, speed kept within 5 in 100 |
+| S10 | **a crash bails**: 8 m/s square into the wall | stance `bail` within two steps; the limp started; `rider` 0 and the board moving; harm 6, give or take 1.5, taken by the host; on foot again inside 4 s |
+| S11 | 3 m/s square into the wall; 8 m/s at 20 degrees to it | no bail either time: stopped; running along it at 7 m/s or more |
+| S12 | landings: off the 5 m ledge; an ollie landed 60 degrees round; a flat ollie at full steer | a bail (kind "fall" or "landing"); a bail; no bail |
+| S13 | on and off: E by a board; E again; off at 8 m/s; a held board; a ridden one grabbed; the board removed under the rider; the rule off | riding inside 0.5 s; on foot with the board free within 1 m; a bail; refused; refused; on foot; refused |
+| S14 | the old checks | the load check as it was (its `DUMP` count too: a rule or a pose should not add a line, and if one does, say so); `SKATEBOARD: PASS`; `--onfoot`, `--fight`, `--limp` |
+
+**What a guest sees** (the two-copy test, both ways round, as its other checks are):
+
+| | the check | passes when |
+|---|---|---|
+| G1 | the guest rides a board the host spawned, 5 s, turning | on the host: `rider` is the guest, stance `skate`, and at every sample **the board within 0.2 m of where the host has the guest's feet** |
+| G2 | the guest rides into a wall | on the host: stance `bail`, its copy of the guest's body limp, the board free and moving, harm taken from the host's own measure; on the guest: its health down by that |
+| G3 | the host rides and bails | the guest reports the same of the host |
+| G4 | both ask for one board in the same step | exactly one is riding |
+| G5 | the guest leaves while riding | the board is free where it was, `rider` 0 |
+
+**Showing that they can fail** (each once, said in the entry): S2 and S3 with the slope's
+term taken out of the sums (`--skate-flat`: must FAIL); S7 is paired with S8 already;
+S10 with `bail.hit` at 99 (`--skate-soft`: must FAIL); G1 with the board left to
+`NetBody` (the fault this design exists to prevent: it must FAIL at a made lag of 150 ms,
+`Net.lag`).
+
+### Where this will fall short, against the bar and against a real board
+
+- **The bail is a slide with limp limbs, not a tumbling body.** The trunk stays on the
+  one shape the rider's machine moves; only arms, legs and head are physics. It will read
+  as a fall, not as a rag doll thrown down a street. A trunk that tumbles is a new kind
+  of body for a living player and is not in this round.
+- **Small steps that are not kerbs are ridden up.** The body's round foot climbs an
+  upright edge of up to about 0.12 m as if it were a ramp. Wrong for 27 mm wheels; kind
+  to ramps players build out of planks. Left so on purpose, for walaby to judge.
+- A free board does not roll: let go, it is a 3.5 kg box that slides. Nobody is knocked
+  over by a rider (a person ridden into stops the board like a wall). No one but players
+  rides. No speed wobble, no sliding the wheels, no riding backwards on purpose.
+- The feet are put on the deck by the pose's angles, not solved onto the `feet` markers.
+- For a guest, getting on waits for the host's yes.
+- The look of the three poses and of the lean is the PC's to judge, in a window.
+
+### Who builds what
+
+- **Bea, the next item in the Mac's queue**: all of parts 1 to 10. An order that keeps
+  every step testable: the sums and S1; riding on the host (S2 to S6); the ollie and the
+  kerb (S7 to S9); the bail (S10 to S12); on and off and the host's say (S13); the guest
+  (G1 to G5); then the wheels, trucks and sound. It is more than one sitting: stop at a
+  step whose checks pass, and say which.
+- **The PC, when Claudia queues it** (nothing here waits on it): the ridden board's
+  wheels hung from its trucks (the PC's own note of 00:48); a look at the poses and the
+  lean in a window; a sound for the kick and one for the board clattering away.
+
+**What was verified**: the sums in parts 4 and 5, two ways (the closed forms, and a loop
+stepped at 60 a second: 6.22 m/s, 18.5 m, 72.3 m, 2.28 s, 0.59 m and 39.8 degrees all
+agree). The facts about the code were read from it today: the player's body is its own
+machine's and shares position, rotation and `stance` every tick; a living player never
+goes limp now; the host measures a fall itself; a kerb's solid leans and its body is
+marked `kerbs`; `mods/base/props/skateboard.json` is written by hand, not by a script.
+
+**What was not verified**: everything else. Nothing was built or run. In particular: that
+Godot's `move_and_slide` keeps a body on a slope at the speed given along it and lets it
+go at a ramp's end as part 4 expects; that the limp limbs behave on a trunk moving at
+8 m/s (they have only hung from bodies that were nearly still); that `player.limp`
+reading true breaks nothing in the fight code; whether the old town's own streets have a
+raised pavement that is solid and not marked `kerbs` (I did not find one in the time; if
+there is, it is a "small step" above). The numbers in `"ride"` are a first guess at feel,
+worked out and not ridden. The version went to 0.147 with this entry and no copy of the
+game was started to check it: `tools/ui.gd`'s rule (the version is the DEVLOG's last
+iteration or the next) was read and holds by hand, 147 and 147; `-- --host --ui` is owed.
+
+**Backlog**: item 19 leaves the Mac's queue; the building follows it there. For a second
+round, in the order I would take them: firing from the board; rails; a rider knocking
+people over; a free board that rolls; a trunk that tumbles; tricks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -15519,6 +15948,13 @@ its screens).
   What he dislikes about the remaster is wanted as a list (Questions for walaby).
 
 ## Questions for walaby
+- **Skateboarding: three things that are yours to say** (Iteration 147, 2026-12-06 11:24; the design is
+  that entry). (1) Steering: the board leans with A and D (the left stick) and the mouse looks
+  around, as in a car; the other way is a board that goes where the view points. (2) A bail
+  hurts above 6 m/s (about 10 health for a fast push into a wall), and not at all with "Harm
+  from falling" off. (3) A small step that is not a kerb is ridden up like a ramp: wrong for a
+  real board, kind to ramps built from planks. Default: all three as designed, until you have
+  ridden it.
 - **What you don't like about the remaster** (2026-12-06, after playing it for the study). A list
   in your words, as many as come to mind: each is a mistake we can avoid. Default: the study
   finds what it can in your recordings, and the list stays open.
