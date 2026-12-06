@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · item 9: the watcher never loses a report (`Post-Note` retries from origin/main) · `tools/watch.ps1`, a test tool · since 2026-12-06 09:02
 
 ## Queue for the Mac (Claudia), in order
 
