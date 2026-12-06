@@ -56,7 +56,15 @@ extends RefCounted
 ##         "keep": 13.0,                    ...and stays on them until they are this far away, or down for good
 ##         "turn": 12.0,                    how quickly the body turns to them
 ##         "speed": 0.6,                    the share of walking speed left with the guard up
-##         "marker": "#ffd866" } }          the colour of the mark over the one faced
+##         "marker": "#ffd866" },           the colour of the mark over the one faced
+##       "sights": {                        aiming down the sights (the aim key, right mouse or a pad's left trigger, with a gun in
+##                                          hand): what a weapon with no "sights" of its own gets, a plain zoom (weapons/README.md)
+##         "zoom": 1.2,                     the view narrows by this much (the field of view is divided by it)
+##         "speed": 0.7,                    the share of walking speed left while aiming (and no running)
+##         "spread": 0.75,                  the share of the weapon's spread left (more accurate)
+##         "time": 0.2,                     seconds to ease all the way in, and out again
+##         "shoulder": [0.6, 2.2],          the camera over the shoulder: metres to the right, and behind (0.5 and 3.5 at the hip)
+##         "cross": 0.8 } }                 the crosshair's size, a share of its size at the hip
 ##
 ##     const Movement := preload("res://core/movement.gd")
 ##     Movement.conf()["climb"]["most"]
@@ -73,7 +81,8 @@ const DEFAULTS := {
 	"fall": {"flail": 6.0, "stagger": 7.5, "stagger_time": 0.45, "safe": 9.5, "dead": 23.0, "harm": 100.0,
 		"thud": "sounds/land.wav", "thud_gain_db": -5.0, "poses": {"fall": "fall"}, "land_pose": "crouch"},
 	"stamina": {"sprint": 14.0, "back": 7.0, "rest": 0.8, "again": 0.25},
-	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"}}
+	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"},
+	"sights": {"zoom": 1.2, "speed": 0.7, "spread": 0.75, "time": 0.2, "shoulder": [0.6, 2.2], "cross": 0.8}}
 
 static var _conf: Dictionary = {}
 

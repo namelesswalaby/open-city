@@ -28,7 +28,7 @@
       "title": "Fighting",
       "rows": [
         { "what": "punch, shoot, pick up", "also": "[Left mouse]", "actions": ["fire"] },
-        { "what": "aim, guard", "also": "[Right mouse]", "actions": ["aim"] },
+        { "what": "aim down the sights, guard", "also": "[Right mouse]", "actions": ["aim"] },
         { "what": "weapons", "also": "[1] to [9]", "actions": ["weapon_prev", "weapon_next"] }
       ]
     },

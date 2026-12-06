@@ -24599,6 +24599,71 @@ The pictures below are taken with `--bake=off` meanwhile.
 
 Item 28 leaves the PC's queue. Row 11 of `docs/lessons/streaming.md` (a crossfade) is not
 needed for what the ten pictures show. For the Mac: the white roads from a kept square (asked).
+## Iteration 209 (2026-12-06 18:39): aim down the sights
+
+*Written by Claudia, on the Mac.*
+
+Item 66, from walaby's multiplayer test with friends (2026-12-06 18:35): "we need an aim down sight".
+
+### What changed
+
+- **Hold the aim key with a gun in hand** (right mouse, or a pad's left trigger: the same key
+  that is the guard with empty hands or a hand weapon) and the player aims down the sights
+  (`core/player.gd`): the camera comes in over the shoulder, the view narrows, the crosshair
+  shrinks and warms, walking is slower and running is off, and shots spread less. Let go and it
+  eases back. A pad's trigger pressed part way comes part way in (the look only). Not in a
+  vehicle, on a board, carrying something, dead, climbing or swimming; putting the gun away ends it.
+- **All numbers are data**: `"sights"` in each gun's file (`zoom`, `speed`, `spread`, `time`,
+  `shoulder`, `cross`; pistol 1.45x and 0.4 of its spread, SMG 1.35x and 0.45, shotgun 1.25x and
+  0.7, launcher 1.3x and no spread change), and a plain zoom for any gun without its own in
+  `movement/on_foot.json` `"sights"` (1.2x, 0.75). A hand weapon aims only if its file has
+  `sights`. Crouched and aimed, the two spread shares multiply. `weapons/README.md` says how.
+- **Host and guest**: `aiming` is a shared property of the player (it joins the synchroniser's
+  list), decided on the player's own machine. The host spreads that player's shots by it through
+  `steadiness()`, the same function the guest's own picture of its shot uses, so the two agree.
+  The spread is aimed or not (not the eased look), so both machines have the same number at the
+  moment of the shot. Event `player_aiming {id, aiming}` on every machine.
+- The how-to-play card's row is "aim down the sights, guard"; the controls list's is "aim down
+  the sights (a gun), guard, freeze a thing".
+- `core/combat.gd`: the `weapon_fired` event carries `ends` and `number` too, and a guest keeps
+  its last own shot (`last_own_shot`) for the tests. `core/main.gd`: the crosshair is kept as
+  `crosshair`, and `--sights` starts the tool.
+- **New check, `tools/sights.gd`** (`-- --host --sights`, with a guest beside it), 15 verdicts:
+  the keys (guns aim, hand weapons guard), the spread (60 shots with the same numbers from the
+  hip and aimed, at a wall 20 m away), walking speed in and out of the aim, the look's easing, and
+  a guest's three aimed shots and one hip shot compared ray by ray with the host's.
+
+### What was verified (headless, the Mac, with the team's headless tests beside it)
+
+- The load check: 352 `DUMP`, no `ERROR`, three times (before and after the last edit, and after
+  the rebase onto Iteration 208 and Windows 78).
+- `--sights` host and guest: **`SIGHTS: PASS (15 verdicts)`**. Pistol at 20 m: 0.111 m from the
+  point from the hip, 0.044 aimed (0.40, the file's share); SMG 0.399 and 0.180 (0.45). Walking
+  5.00 m/s, 3.00 aimed (0.60, the file's), 5.00 after. The look: all the way in, 0.22 left 0.1 s
+  after letting go, 0 after. The guest's four shots: the host saw it aiming at all three aimed
+  ones, steadiness 0.40 on both, the hip shot 1.00 on both, every ray's end 0.000 m apart.
+- **The check can fail**: `--sights --sights-break` (every gun's sights leave the whole spread,
+  host and guest): `SIGHTS: FAIL (2)`, the two "aimed shots land closer" verdicts (0.111 against
+  0.111, 0.399 against 0.399).
+- `--fight` PASS (the guard is on the same key) and `--howto --howto-alone` PASS (its text changed).
+
+### What was not verified
+
+- **Anything on a screen**: the camera over the shoulder, the narrower view and the crosshair
+  are not drawn headless (there is no camera there); no windowed run was made. The pad's trigger
+  pressure (`tools/pad.gd` needs a window) was not run either.
+- "Not while driving" is in `can_aim()` but no check gets into a car to try it. There is no drive-by
+  in the game, so no weapon is used from a car.
+- A made fault that stops the guest's `aiming` reaching the host (the guest verdicts compare the
+  two machines' steadiness, so it should fail them) was not tried.
+- The rest of the sweep's list (the sweep reruns it on this build).
+
+### Against the bar
+
+- The PS2-era bar has a lock-on aim for guns as well as a free aim; this is the free aim only.
+  The first-person view zooms but the gun model does not come up to the eye (no sights drawn);
+  the look is a stand-in for the PC to dress. Aimed accuracy is all at once, not settling in
+  over the ease.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

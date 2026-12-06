@@ -68,6 +68,7 @@ var entity_spawner: MultiplayerSpawner
 var start_menu: Control
 var spawn_menu: Control
 var hud: Control
+var crosshair: Label           # the + in the middle; core/player.gd tightens it while aiming down the sights
 var status: Label
 var address: LineEdit
 var port_box: SpinBox
@@ -210,7 +211,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--districtlook":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--blood" or arg == "--howto" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--blood" or arg == "--sights" or arg == "--howto" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -323,6 +324,11 @@ func _ready() -> void:
 			var audit: Node = load("res://tools/map_audit.gd").new()
 			add_child(audit)
 			audit.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--sights":          # test, both halves (host and a guest): aiming down the sights (tools/sights.gd), then quit
+			var sights_tool: Node = load("res://tools/sights.gd").new()
+			sights_tool.name = "Sights"      # (the same path on both machines: the tool's calls between them go by it)
+			add_child(sights_tool)
+			sights_tool.run(self)
 		elif arg == "--blood":           # development tool, both halves (host and a guest): blood on the ground and a round through a car door (tools/blood.gd), then quit
 			var blood_tool: Node = load("res://tools/blood.gd").new()
 			add_child(blood_tool)
@@ -1082,6 +1088,7 @@ func _build_ui() -> void:
 	cross.set_anchors_preset(Control.PRESET_CENTER)
 	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(cross)
+	crosshair = cross
 	frame = MarginContainer.new()
 	frame.name = "Frame"
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)

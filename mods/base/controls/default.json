@@ -116,7 +116,7 @@
     ] },
     "hands": { "order": 20, "title": "Hands and weapons", "rows": [
       { "what": "punch, fire, pick up", "keys": "[Left mouse]", "pad": "{rt}", "actions": ["fire"] },
-      { "what": "guard, freeze a thing", "keys": "[Right mouse]", "pad": "{lt}", "actions": ["aim"] },
+      { "what": "aim down the sights (a gun), guard, freeze a thing", "keys": "[Right mouse]", "pad": "{lt}", "actions": ["aim"] },
       { "what": "push, pull a thing", "keys": "[Wheel]" },
       { "what": "bare hands", "keys": "[1]" },
       { "what": "weapons", "keys": "[2] to [9]", "pad": "{lb} {rb}", "actions": ["weapon_prev", "weapon_next"] }

@@ -59,6 +59,28 @@ the figure's business: `"aims"` in the figure file lists them (the two upper arm
 The gun in the hand is looks only. The host works out every shot from the shooter's
 chest towards the point their crosshair is on, whatever the model looks like.
 
+## Aiming down the sights
+
+Hold right mouse (a pad's left trigger) with a gun in hand and the camera comes in over the
+shoulder, the view narrows, the crosshair tightens, you walk slower (no running) and shots
+spread less; let go and it eases back. A trigger pressed part way comes part way in (the
+look only: a shot is aimed or not). `sights` says by how much:
+
+    "sights": { "zoom": 1.45, "speed": 0.6, "spread": 0.4, "time": 0.16, "shoulder": [0.55, 1.5], "cross": 0.55 }
+
+- `zoom`: the field of view is divided by this. `speed`: the share of walking speed left.
+  `spread`: the share of `spread` left (0.4 is two and a half times as tight). `time`:
+  seconds to ease in. `shoulder`: the camera, metres to the right and behind (0.5 and 3.5
+  at the hip). `cross`: the crosshair's size, a share of its size at the hip.
+- What a weapon leaves out comes from `"sights"` in `movement/on_foot.json`: a gun with no
+  `sights` of its own still aims, with a plain zoom. A `melee` weapon aims only if it has
+  `sights`; otherwise the same key is its guard.
+- Not in a vehicle, on a board, carrying something, climbing or swimming. Crouched and
+  aimed, the two shares multiply.
+- The player's own machine decides it is aiming and tells everyone (`player.aiming`); the
+  host spreads its shots by that, the same way the guest's own picture of the shot does.
+  `godot --headless --path . -- --host --sights` checks it (with a guest beside it).
+
 ## Hand weapons: moves, guard, cuts
 
 A weapon of `"kind": "melee"` can have moves; `core/combat.gd` lists every field at its top.

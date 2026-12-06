@@ -96,7 +96,7 @@ extends Node
 ##     combat.heal(peer)                       back to full health
 ##     combat.health_of(peer)                  works on every machine
 ## Anything with a  hurt(amount, by, info)  function can be damaged.
-## Events: weapon_fired {by, weapon, hits}, player_hurt {id, by, amount, health},
+## Events: weapon_fired {by, weapon, hits, from, move, ends (a gun's: where each ray ended), number}, player_hurt {id, by, amount, health},
 ## player_killed {id, by, weapon}, player_respawned {id}, player_run_over {id, by, vehicle, speed},
 ## npc_hurt, npc_killed, npc_scared, vehicle_wrecked.
 ## The player who is hurt is told so on their own machine, with where it came from, and sees
@@ -128,6 +128,7 @@ var struck := {"told": 0, "found": 0, "flinched": 0, "voiced": 0}    # hits this
 var last_struck: Dictionary = {}   # the last of them: {id, entity, amount, way, known, found, flinched, voiced}
 var _struck_due: Dictionary = {}   # host: a body hit this tick -> {node, amount, from, weight}
 var last_own_shown := 0            # when this machine last showed a shot of its own player's (ms), for the tests
+var last_own_shot := {}             # a guest's last shot of its own, as it showed it: {number, from, ends, steady} (for the tests)
 var _mine: Dictionary = {}         # guest: shots of its own it has already shown (their numbers), so the host's word of them is not shown twice
 var _later: Array = []             # testing a slow network (Net.lag): [when (ms), what to do]
 var shells: Array = []             # shells in the air, as this machine sees them: {weapon, at, vel, by, age, fuse, drop, exclude, node}. The host's are the ones that burst.
@@ -835,6 +836,7 @@ func _fire_here(weapon_id: String, aim: Vector3, number: int, move: String = "")
 			var hit: Dictionary = space.intersect_ray(q)
 			ends.append(hit.position if not hit.is_empty() else from + d * reach)
 	stats["own_at_once"] += 1
+	last_own_shot = {"number": number, "from": from, "ends": ends, "steady": p.steadiness()}
 	_show_shot(weapon_id, from, ends, multiplayer.get_unique_id(), move)
 	return true
 
@@ -998,7 +1000,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		get_tree().call_group("npcs", "hear_shot", from, noise, by)
 	if by != 0:
 		last_move[by] = move
-	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move})
+	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move, "ends": ends, "number": number})
 	_fired.rpc(weapon_id, from, ends, by, number, move)
 	return hits
 

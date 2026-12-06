@@ -29,6 +29,18 @@ extends CharacterBody3D
 ##     player.guard(true / false)   guard up or down          player.locked   who it faces, or null
 ##     player.last_strike           the pose of the last blow this player was seen to throw
 ## Event (the player's own machine): player_locked_on {id, target}.
+##
+## Aiming down the sights (the same key, right mouse or a pad's left trigger, with a gun in
+## hand, or anything whose file has "sights"): the camera comes in over the shoulder, the
+## view narrows, the crosshair tightens, walking is slower (no running) and shots spread
+## less. The numbers are the weapon's "sights", else "sights" in movement/on_foot.json (a
+## plain zoom). The player's own machine decides it is aiming; `aiming` is shared, so the
+## host spreads that player's shots the same way the guest's own picture of them does. A
+## pad's trigger pressed part way comes part way in (the look only; the spread is aimed or
+## not). Not in a vehicle, on a board, carrying something, dead, climbing or swimming.
+##     player.aiming            aiming now (shared)         player.sight   0..1: how far in the look is (every machine)
+##     player.sights_def()      the "sights" of what is in hand, or {} if it cannot be aimed
+## Event: player_aiming {id, aiming} on every machine.
 
 const Prop := preload("res://core/prop.gd")
 const Vehicle := preload("res://core/vehicle.gd")
@@ -58,6 +70,13 @@ var _swim_v := Vector2.ZERO    # how fast it is swimming over the ground (it eas
 var _drown_wait := 0.0
 var _lie := 0.0                # how far the body lies forward now, in radians (it eases into a swim and out)
 var locked: Node3D             # who this machine's own player has their guard up at, or null
+var aiming := false            # aiming down the sights (see the top of this file). Shared: the host spreads this player's shots by it.
+var sight := 0.0               # 0..1: how far in the aim's look is now, eased (every machine, from `aiming`)
+var _aim_key := false          # the aim key is held with something aimable in hand (this machine's own player)
+var _aim_depth := 1.0          # how far in to go: 1 for the mouse, the pad trigger's pressure (0.35..1) for a pad
+var _aim_shown := false        # (for the player_aiming event)
+var _base_fov := 75.0          # the camera's field of view at the hip
+var aim_test := -1.0           # tests: above 0 holds the aim key as if pressed (a pad's depth); 0 lets go; below 0 leaves it to the player
 var last_strike := ""          # the pose of the last blow this player was seen to throw on this machine
 var _guard_key := false        # the guard key is held
 var _lock_mark: Node3D         # the mark over the one faced (this machine's own player only)
@@ -210,7 +229,7 @@ func setup(id: int) -> void:
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var cfg := SceneReplicationConfig.new()
-	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance"]:
+	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance", ".:aiming"]:
 		var np := NodePath(p)
 		cfg.add_property(np)
 		cfg.property_set_spawn(np, true)
@@ -239,6 +258,7 @@ func _ready() -> void:
 	pivot.add_child(arm)
 	cam = Camera3D.new()
 	cam.far = 2500.0        # the far view (core/far_view.gd) reaches right across the map
+	_base_fov = cam.fov
 	arm.add_child(cam)
 	cam.make_current()
 	pivot.rotation.x = pitch
@@ -268,6 +288,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				_primary(event.pressed)
 			MOUSE_BUTTON_RIGHT:
+				_aim_depth = 1.0
 				_secondary(event.pressed)
 			MOUSE_BUTTON_WHEEL_UP:
 				hold_dist = minf(hold_dist + 0.4, 10.0)
@@ -332,6 +353,14 @@ func _physics_process(delta: float) -> void:
 		_under_ground_check(delta)
 	if is_local and _main != null:
 		_rumble_step(delta)
+	if is_local:
+		if aim_test >= 0.0:
+			_aim_key = aim_test > 0.0
+			_aim_depth = clampf(aim_test, 0.35, 1.0) if aim_test > 0.0 else _aim_depth
+		aiming = _aim_key and can_aim()
+	if aiming != _aim_shown:
+		_aim_shown = aiming
+		Hooks.emit("player_aiming", {"id": peer_id, "aiming": aiming})
 	var cut: Array = Net.shared.get("lost", {}).get(peer_id, [])
 	if cut != _lost_shown:
 		show_lost(cut)
@@ -651,10 +680,12 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor() and velocity.y < -float(fall["flail"]) and (stance == "" or stance == "crouch"):
 		stance = "fall"
 	var dir := (global_basis * Vector3(input.x, 0, input.y)).normalized() * minf(1.0, input.length())     # a stick part way: slower
-	var running: bool = _run_held() and not winded and stance != "crouch" and stance != "block"
+	var running: bool = _run_held() and not winded and stance != "crouch" and stance != "block" and not aiming
 	var pace: float = float(moves["crouch"]["speed"]) if stance == "crouch" else float(moves["sprint"] if running else moves["walk"])
 	if stance == "block":
 		pace *= float(moves["guard"]["speed"])
+	if aiming:                              # down the sights: slower, and no running (the weapon's "sights")
+		pace *= float(sights_def().get("speed", 1.0))
 	# Heavier than on Earth, legs carry less: at three times the weight, a little over half the pace.
 	var speed := pace * float(Rules.get_value("base:player_speed", 1.0)) * clampf(sqrt(9.8 / maxf(float(Rules.get_value("base:gravity", 9.8)), 9.8)), 0.4, 1.0)
 	_working = running and dir != Vector3.ZERO and is_on_floor()
@@ -990,7 +1021,57 @@ func shot_height() -> float:
 
 
 func steadiness() -> float:
-	return float(Movement.conf()["crouch"]["spread"]) if stance == "crouch" else 1.0
+	var steady: float = float(Movement.conf()["crouch"]["spread"]) if stance == "crouch" else 1.0
+	if aiming:              # down the sights: the share of the spread its "sights" leave (aimed or not, so both machines agree)
+		steady *= clampf(float(sights_def().get("spread", 1.0)), 0.0, 1.0)
+	return steady
+
+
+## The "sights" of what is in hand: the weapon's own laid over the plain zoom in
+## movement/on_foot.json. {} if it cannot be aimed (empty hands, or a hand weapon with no
+## "sights": the same key is its guard).
+func sights_def() -> Dictionary:
+	var combat = _main.get("combat") if _main else null
+	if combat == null or weapon == "":
+		return {}
+	var def: Dictionary = combat.weapons.get(weapon, {})
+	var own = def.get("sights")
+	if def.is_empty() or (not (own is Dictionary) and str(def.get("kind", "hitscan")) == "melee"):
+		return {}
+	var out: Dictionary = Movement.conf()["sights"].duplicate()
+	if own is Dictionary:
+		out.merge(own, true)
+	return out
+
+
+## Whether this player can aim down the sights now (see the top of this file).
+func can_aim() -> bool:
+	return vehicle == null and not in_car and board == null and not on_board() and held == null and not dead \
+		and (stance == "" or stance == "crouch" or stance == "land") and not sights_def().is_empty()
+
+
+## The aim's look, every frame: `sight` eases towards how far in it should be, and on this
+## machine's own player the camera comes over the shoulder, the view narrows and the
+## crosshair tightens by it.
+func _sight_step(delta: float) -> void:
+	var sd: Dictionary = sights_def()
+	var to: float = (_aim_depth if is_local else 1.0) if aiming else 0.0
+	sight = move_toward(sight, to, delta / maxf(0.02, float(sd.get("time", 0.2))))
+	if not is_local or cam == null:
+		return
+	var s := smoothstep(0.0, 1.0, sight)
+	var zoom: float = maxf(1.0, float(sd.get("zoom", 1.0))) if not sd.is_empty() else 1.0
+	cam.fov = _base_fov / lerpf(1.0, zoom, s)
+	if vehicle == null and not first_person and arm != null:
+		var at: Array = sd["shoulder"] if sd.get("shoulder") is Array and sd["shoulder"].size() >= 2 else [0.5, 3.5]
+		arm.spring_length = lerpf(3.5, float(at[1]), s)
+		arm.position.x = lerpf(0.5, float(at[0]), s)
+	var cross = _main.get("crosshair") if _main else null
+	if cross is Control:
+		var size: float = lerpf(1.0, float(sd.get("cross", 1.0)), s)
+		cross.pivot_offset = cross.size * 0.5
+		cross.scale = Vector2(size, size)
+		cross.modulate = Color(1, 1, 1).lerp(Color(1.0, 0.85, 0.55), s)
 
 
 ## Stamina: running and swimming fast spend it; anything else brings it back after a short
@@ -1141,6 +1222,7 @@ func _seat_view() -> void:
 func _process(delta: float) -> void:
 	if is_local and cam != null:
 		_pad_step(delta)
+	_sight_step(delta)
 	_seat_view()         # (every frame as well as every physics step, so the mouse is felt at once)
 
 
@@ -1191,7 +1273,12 @@ func _primary(pressed: bool) -> void:
 ## The right mouse button, or the pad's left trigger: freeze what is carried, or guard.
 func _secondary(pressed: bool) -> void:
 	if board != null or on_board():  # nor guard
+		_aim_key = false
 		return
+	if not sights_def().is_empty() and (held == null or not pressed):     # a gun in hand: the key aims down the sights
+		_aim_key = pressed
+		return
+	_aim_key = false
 	if pressed and held != null:
 		_release(true)
 	else:
@@ -1224,6 +1311,8 @@ func _pad_step(delta: float) -> void:
 		_pad_aim = aim
 		if not dead or not aim:
 			_secondary(aim)
+	if aim:                 # how hard the trigger is pressed sets how far in the aim goes
+		_aim_depth = clampf(Input.get_action_strength("aim"), 0.35, 1.0)
 	if open:
 		return
 	var turn := Controls.look_step(delta, Options.pad_look, Options.pad_dead)
@@ -1858,6 +1947,8 @@ func _select(slot: int) -> void:
 	_release(false)
 	_trigger = false
 	weapon = pick
+	if sights_def().is_empty():
+		_aim_key = false      # (to a hand weapon or empty hands: the key is the guard again, pressed afresh)
 
 
 ## Fire at whatever the crosshair is on. The host decides what is hit; this machine

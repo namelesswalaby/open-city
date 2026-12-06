@@ -1,3 +1,4 @@
 { "name": "SMG", "slot": 3, "kind": "hitscan", "damage": 12, "range": 60, "rate": 11, "spread": 1.8, "push": 60, "auto": true, "sound": "sounds/smg.wav", "size": [0.08, 0.2, 0.5], "color": "#3a3d35",
   "model": "models/smg.glb", "muzzle": [0, 0.09, 0.37], "pose": "aim_short", "kick": 0.5, "view": [0.2, -0.2, -0.58],
-  "wounds": { "severs": false, "pierce": 0.16, "keeps": 0.5 } }
+  "wounds": { "severs": false, "pierce": 0.16, "keeps": 0.5 },
+  "sights": { "zoom": 1.35, "speed": 0.6, "spread": 0.45, "time": 0.2, "shoulder": [0.55, 1.6], "cross": 0.6 } }
