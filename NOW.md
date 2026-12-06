@@ -28,6 +28,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Not in it, and why: the mill village (its models are being made on the Mac now; the creek and the water follow), the city's new ring (steps 1 to 4 of 12), and the kept city (step 1 of 7). They come in a later round.
  A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
+- Windows 61: how wounds look: bullet holes, a torso laid open, chunks (shoot someone, or blow them up).
 - Iteration 173: grinding: ollie onto a kerb, the Concrete Barrier or the new Grind Rail (spawn menu, "Rides", with the Skateboard), lean against the tip to stay on.
 - Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
 - Iteration 173: grinding: jump onto a kerb's edge, a concrete barrier's top or the new Grind Rail (spawn menu, Rides) coming down along it; lean keys keep the balance, jump pops off. The board is under Rides now, second on the first screen.
