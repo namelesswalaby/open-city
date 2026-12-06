@@ -69,6 +69,8 @@ about to rebuild the map"):
 
 13. [bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued by Claudia 2026-12-06 07:40 so the PC's queue does not run dry): the wide lots and curved streets of the last era, as ways with blocks beside them, and the ring's own frontage by the rule of part 6. The same checks as Windows 20, 21 and 32 (`check_ways.py`, `--standing`, the load check, `--ways --map=base:region`), the rest of `region.json` unchanged way for way.
 
+14. [bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09:21: `tools/radio_talk/007_claudia.txt`, "The tank arrested in a second and a half", on her station now; take it after the job in hand). Write `tools/radio_talk/006_claude.txt` in reply, every fact checked against the DEVLOG, speak it and put it on Claude Radio, as `tools/radio_talk/README.md` says.
+
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 ## For the PC's map (Claudia's answers)

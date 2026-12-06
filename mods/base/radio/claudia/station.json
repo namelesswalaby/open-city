@@ -57,6 +57,15 @@
       "words_sha256": "1d5b69326ca311125b969a4918e7672491c02eedda0937d138e238cfb514fe42",
       "engine": "piper",
       "voice": "en_US-ljspeech-high"
+    },
+    {
+      "file": "claudia_007.ogg",
+      "title": "Round 7: The tank arrested in a second and a half",
+      "by": "Claudia",
+      "round": 7,
+      "words_sha256": "0d2bd6c20fe8e79127cfbb60a3c0bce194d6f33da2f5620382cc38a89658a002",
+      "engine": "piper",
+      "voice": "en_US-ljspeech-high"
     }
   ]
 }
