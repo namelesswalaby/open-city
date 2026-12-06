@@ -1,4 +1,4 @@
-Written 2026-12-06 16:43 by `tools/manage.py` from `origin/main` (186c92a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:44 by `tools/manage.py` from `origin/main` (f5e1f3c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,18 +49,18 @@ Written 2026-12-06 16:43 by `tools/manage.py` from `origin/main` (186c92a), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 180 (2026-12-06 15: 25): the mill village's models: the grist mill, its da · since 16:43
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
 - **Mac 4** · Bea · the roundabout's square built in pieces · since 16:29
 - **Mac 5** · Bea · traffic goes round a wreck · since 16:29
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 68 (2026-12-06 16: 17): bridges with piers, and · since 16:36
-- **PC 2** · Bea · Mill town becomes a working mill village: a grist · since 16:42
+- **PC 2** · Bea · the mill village (the creek, the dam's falls, the village on the map, the mill block) · since 16:42
 
-**Next for the Mac:** [vera] Check Iteration 188 (2026-12-06 16: 20): `--country`'s round, 5.0 ms agai · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
+**Next for the Mac:** [vera] Check Iteration 180 (2026-12-06 15: 25): the mill village's models: the g · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [vera] Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers wi · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [vera] Check Windows 69 (2026-12-06 16: 41): the city's story, step 3: the looks · [vera] Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers wi · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again 
 
 **The sweep:** at Windows 66 (ed23d12), 66 of 70 passing, 20 min; also red: `ahead`, `country`, `twocopy`, `ways_region`; now sweeping a61179f.
 
@@ -74,6 +74,7 @@ Written 2026-12-06 16:43 by `tools/manage.py` from `origin/main` (186c92a), the 
 
 ## In hand
 
+- PC 2 · item 35: the mill village (the creek, the dam's falls, the village on  · since 16:44
 - Mac 3 · item 12: a deck on a corner keeps its height · since 16:25
 - Mac 4 · item 39: the roundabout's square built in pieces · since 16:29
 - Mac 2 · item 54: vehicles roll too easily · since 16:35
@@ -85,7 +86,7 @@ Written 2026-12-06 16:43 by `tools/manage.py` from `origin/main` (186c92a), the 
 - 16:34 · Iteration 190 (2026-12-06 16:32): the sweep runs its timing checks alone · the Mac (builder, the sweep covers it)
 - 16:25 · Windows 68 (2026-12-06 16:17): bridges with piers, and barriers with no notch · the PC (builder)
 - 16:23 · Iteration 189 (2026-12-06 16:22): paint and slots: the junction paints its crossings and l · the Mac (builder) · Vera: PASS
-- 16:21 · Iteration 188 (2026-12-06 16:20): `--country`'s round, 5.0 ms against 4: the code, not the · the Mac (builder)
+- 16:21 · Iteration 188 (2026-12-06 16:20): `--country`'s round, 5.0 ms against 4: the code, not the · the Mac (builder) · Vera: PASS
 - 16:11 · Iteration 187 (2026-12-06 16:11): the sweep's red ways_region: the check, not the roads · the Mac (builder, the sweep covers it)
 - 16:10 · Windows 67 (2026-12-06 16:09): walaby's play recording read for faults; the frame cutter f · the PC (builder, the sweep covers it)
 - 15:58 · Windows 66 (2026-12-06 15:58): the city's story, step 1: the layout gets the ring of 1968, · the PC (builder)
@@ -280,6 +281,7 @@ Written 2026-12-06 16:43 by `tools/manage.py` from `origin/main` (186c92a), the 
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
 - Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
+- Iteration 115 (2026-12-06 02: **Windows 14's city inside the ring** "left for a follow-up", flagged from 01:39 until it was queued at 01:51;
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
@@ -293,6 +295,7 @@ Written 2026-12-06 16:43 by `tools/manage.py` from `origin/main` (186c92a), the 
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
+- Windows 48 (2026-12-06 12: speaking only the rounds not yet made is a small change for later.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
