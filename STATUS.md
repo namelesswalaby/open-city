@@ -1,4 +1,4 @@
-Written 2026-12-06 16:53 by `tools/manage.py` from `origin/main` (8a5229d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:54 by `tools/manage.py` from `origin/main` (b4b1c85), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -52,15 +52,15 @@ Written 2026-12-06 16:53 by `tools/manage.py` from `origin/main` (8a5229d), the 
 - **Mac** · Vera · Check Iteration 166 (2026-12-06 13: 44): blood on the ground, and a round through a car do · since 16:52
 - **Mac 2** · Bea · vehicles roll too easily · since 16:35
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
-- **Mac 4** · Bea · The kept city, step 3: the square-building functions out of `core/city.gd` into ` · since 16:53
+- **Mac 4** · Bea · the kept city, step 3: the square-building functions out of `core/city.gd` into `core/square.gd` · since 16:53
 - **Mac 5** · Bea · traffic goes round a wreck · since 16:29
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Vera · Check Windows 69 (2026-12-06 16: 41): the city's story, step · since 16:51
-- **PC 2** · Bea · the mill village (the creek, the dam's falls, the village on the map, the mill block) · since 16:42
+- **PC 2** · Bea · Mill town becomes a working mill village: a grist · since 16:42
 
-**Next for the Mac:** [vera] Check Iteration 166 (2026-12-06 13: 44): blood on the ground, and a round · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
+**Next for the Mac:** [vera] Check Iteration 191 (2026-12-06 16: 51): the roundabout's square built in · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
-**Next for the PC:** [vera] Check Windows 69 (2026-12-06 16: 41): the city's story, step 3: the looks · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again  · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [vera] Check Windows 69 (2026-12-06 16: 41): the city's story, step 3: the looks · [vera] Check Windows 66 (2026-12-06 15: 58): the city's story, step 1: the layou · [bea] Why the window draws 30 frames a second in the air, and the measure again 
 
 **The sweep:** at Iteration 189 (a61179f), 68 of 70 passing, 26 min; also red: `ahead`, `twocopy`; flaky (failed once, passed again): `arrive`, `blood`; now sweeping 35a30f5.
 
@@ -74,13 +74,14 @@ Written 2026-12-06 16:53 by `tools/manage.py` from `origin/main` (8a5229d), the 
 
 ## In hand
 
-- PC 2 · item 35: the mill village (the creek, the dam's falls, the village on  · since 16:44
 - Mac 3 · item 12: a deck on a corner keeps its height · since 16:25
 - Mac 2 · item 54: vehicles roll too easily · since 16:35
+- Mac 4 · item 53: the kept city, step 3: the square-building functions out of ` · since 16:53
 - Mac 5 · item 55: traffic goes round a wreck · since 16:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 16:53 · Windows 70 (2026-12-06 16:53): the mill village, step 1: the falls over the dam, the water · the PC (builder)
 - 16:52 · Iteration 191 (2026-12-06 16:51): the roundabout's square built in pieces · the Mac (builder)
 - 16:41 · Windows 69 (2026-12-06 16:41): the city's story, step 3: the looks (setts, slabs, verges,  · the PC (builder)
 - 16:34 · Iteration 190 (2026-12-06 16:32): the sweep runs its timing checks alone · the Mac (builder, the sweep covers it)
@@ -258,19 +259,19 @@ Written 2026-12-06 16:53 by `tools/manage.py` from `origin/main` (8a5229d), the 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
 - Bea (opus, mac): $249.47
-- Bea (opus, pc): $142.42
+- Bea (opus, pc): $145.91
 - Dot (sonnet, mac): $1.53
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $40.71
-- In all: $479.77, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $483.26, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 40.0% used (last reading 2026-12-06 16:52); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 28.8% ($479.77); rate 0.060% a dollar, measured from 113 readings.
+- Weekly, all models: about 40.2% used (last reading 2026-12-06 16:52); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 29.0% ($483.26); rate 0.060% a dollar, measured from 113 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:52", "rate": 0.0597, "share": 11.32, "source": "measured from 113 readings", "spent": 28.79, "usd_today": 479.77, "week": 40.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:52", "rate": 0.0597, "share": 11.32, "source": "measured from 113 readings", "spent": 29.0, "usd_today": 483.26, "week": 40.21}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -280,13 +281,11 @@ Written 2026-12-06 16:53 by `tools/manage.py` from `origin/main` (8a5229d), the 
 - Windows 14 (2026-12-06 01: a bridge over the river to join the mill town more properly is for a later round.
 - Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
-- Iteration 115 (2026-12-06 02: **Windows 14's city inside the ring** "left for a follow-up", flagged from 01:39 until it was queued at 01:51;
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
 - Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
-- Windows 30 (2026-12-06 07: Windows 14 left it: "a bridge over the river to join the mill town more properly is for a later round".
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
@@ -294,7 +293,6 @@ Written 2026-12-06 16:53 by `tools/manage.py` from `origin/main` (8a5229d), the 
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
-- Windows 48 (2026-12-06 12: speaking only the rounds not yet made is a small change for later.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
