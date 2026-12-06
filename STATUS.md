@@ -1,14 +1,14 @@
-Written 2026-12-06 10:31 by `tools/manage.py` from `origin/main` (fc086d7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:34 by `tools/manage.py` from `origin/main` (9552d0f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
-- **Mac 2**: item 10: tank shells that sometimes do no damage (since 09:44)
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
 - **Mac 4**: item 14: a volume mixer tab in the options (since 10:28)
 - **PC**: item 13: the junction rule's map half (J7) (since 10:31)
 - **Mac**: Vera (verifier: opus, medium) on 4. [vera] Check Iteration 138 (2026-12-06 10:30): the far view gets the ways, again (queued by Claud (since 10:30)
+- **Mac 2**: idle, waiting for an item of its own in the queue
 - **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
 - **PC heartbeat** 10:30: running Bea (builder: opus, medium) on item 13 ([bea] **The junction rule's map half** (Ada's design, iteration 135, q) since 10:30
 
@@ -23,7 +23,6 @@ Written 2026-12-06 10:31 by `tools/manage.py` from `origin/main` (fc086d7), the 
 
 ## In hand
 
-- Mac 2 · item 10: tank shells that sometimes do no damage · since 09:44
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
 - Mac 4 · item 14: a volume mixer tab in the options · since 10:28
 - PC · item 13: the junction rule's map half (J7) · since 10:31
