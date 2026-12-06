@@ -320,7 +320,152 @@ apart_ways = [n for g in groups.values() if g is not biggest for n in g]
 check("every way can be reached from every other", len(groups) == 1, few(apart_ways) if apart_ways else "%d ways in one net" % len(biggest))
 sp = m.get("spawn", [0, 0, 0])
 near = min(math.hypot(p[0] - sp[0], p[1] - sp[2]) for w in ways for p in w["run"]) if ways else 1e9
-check("the spawn is by a way, above the land", near < 150.0 and land(sp[0], sp[2]) is not None and 0.0 <= sp[1] - land(sp[0], sp[2]) <= 3.0, "%.0f m from the nearest place" % near)
+check("the spawn is by a way, 0.5 to 3 m above the ground (its y is metres above the ground: the game adds the land's height)",
+      near < 150.0 and land(sp[0], sp[2]) is not None and 0.5 <= sp[1] <= 3.0, "%.0f m from the nearest place, %.1f m up" % (near, sp[1]))
+
+# --- the city's squares beside the ways (Windows 15, part 7) ---
+BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
+grid = m.get("grid", {}) or {}
+legend = m.get("legend", {}) or {}
+g_rows = [str(r) for r in grid.get("rows", [])]
+g_turns = [str(r) for r in grid.get("turns", [])]
+g0 = grid.get("origin", [0, 0])
+listed = {}                     # (i, j) -> letter
+for j, row in enumerate(g_rows):
+    for i, ch in enumerate(row):
+        if ch not in ". ":
+            listed[(g0[0] + i, g0[1] + j)] = ch
+bad_legend = sorted({ch for ch in listed.values() if ch not in legend})
+missing = [v for v in legend.values() if not any(os.path.exists(os.path.join(BLOCKS, str(v).split(":")[-1] + e)) for e in (".json", ".tscn"))]
+turns_ok = len(g_turns) == len(g_rows) and all(len(t) == len(r) and all(c in "0123" for c in t) for t, r in zip(g_turns, g_rows))
+check('every letter of the grid is in the legend, every legend block is a file in mods/base/blocks/, and "turns" has the grid\'s shape, digits 0 to 3',
+      not bad_legend and not missing and turns_ok, few(["letter " + c for c in bad_legend] + ["no file for " + v for v in missing] + ([] if turns_ok else ["turns"]))
+      if (bad_legend or missing or not turns_ok) else "%d squares listed, %d blocks" % (len(listed), len(legend)))
+
+def cpos(c):
+    return ((c[0] - 0.5) * CELL, (c[1] - 0.5) * CELL)
+
+streets = set()                 # sides between two neighbouring corners: (corner, corner), sorted
+for (i, j) in listed:
+    for a, b in (((i, j), (i + 1, j)), ((i, j + 1), (i + 1, j + 1)), ((i, j), (i, j + 1)), ((i + 1, j), (i + 1, j + 1))):
+        streets.add((a, b))
+for entry in m.get("main_roads", []):
+    run = entry.get("run", []) if isinstance(entry, dict) else entry
+    for n in range(len(run) - 1):
+        at, to = tuple(run[n]), tuple(run[n + 1])
+        while at != to:
+            nxt = (at[0] + (to[0] > at[0]) - (to[0] < at[0]), at[1] + (to[1] > at[1]) - (to[1] < at[1]))
+            streets.add(tuple(sorted((at, nxt))))
+            at = nxt
+street_corners = {c for st in streets for c in st}
+
+def seg_dist(p, a, b):
+    """How far p is from the piece of line a-b, and how far along it (0 to 1)."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    L = dx * dx + dz * dz
+    t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L))
+    return math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t), t
+
+street_near = {}                # 100 m square of the world -> streets near it
+for st in streets:
+    a, b = cpos(st[0]), cpos(st[1])
+    for i in range(int(math.floor(min(a[0], b[0]) / CELL)) - 1, int(math.floor(max(a[0], b[0]) / CELL)) + 1):
+        for j in range(int(math.floor(min(a[1], b[1]) / CELL)) - 1, int(math.floor(max(a[1], b[1]) / CELL)) + 1):
+            street_near.setdefault((i, j), []).append(st)
+
+def near_corner(p, most=1.0):
+    c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
+    return math.hypot(p[0] - cpos(c)[0], p[1] - cpos(c)[1]) <= most
+
+inside, along, met_off, crossed_off = [], [], [], []
+for wn, pn, a, b in segs:
+    w = ways[wn]
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    parts = max(1, int(math.ceil(length / 5.0)))
+    run_along = 0.0
+    for k in range(parts + 1):
+        x, z = a[0] + (b[0] - a[0]) * k / parts, a[1] + (b[1] - a[1]) * k / parts
+        sq = (int(round(x / CELL)), int(round(z / CELL)))
+        if sq in listed:
+            fx, fz = x - sq[0] * CELL, z - sq[1] * CELL
+            if CELL / 2 - max(abs(fx), abs(fz)) > 8.0:
+                inside.append("%s in square %s at (%.0f, %.0f)" % (w["name"], list(sq), x, z))
+        close = any(seg_dist((x, z), cpos(st[0]), cpos(st[1]))[0] < 2.0 for st in street_near.get((int(math.floor(x / CELL)), int(math.floor(z / CELL))), ()))
+        run_along = run_along + length / parts if close else 0.0
+        if run_along > 20.0:
+            along.append("%s at (%.0f, %.0f)" % (w["name"], x, z))
+            run_along = -1e9
+    for st in street_near.get((int(math.floor(a[0] / CELL)), int(math.floor(a[1] / CELL))), ()):
+        c0, c1 = cpos(st[0]), cpos(st[1])
+        d, _ = seg_dist(a, c0, c1)
+        if d < 9.0 and not near_corner(a):
+            met_off.append("%s place %d, %.1f m from a street" % (w["name"], pn, d))
+            break
+    seen_cross = set()
+    for i in range(int(math.floor(min(a[0], b[0]) / CELL)), int(math.floor(max(a[0], b[0]) / CELL)) + 1):
+        for j in range(int(math.floor(min(a[1], b[1]) / CELL)), int(math.floor(max(a[1], b[1]) / CELL)) + 1):
+            for st in street_near.get((i, j), ()):
+                if st in seen_cross:
+                    continue
+                seen_cross.add(st)
+                hit = None
+                c0, c1 = cpos(st[0]), cpos(st[1])
+                r, q = (b[0] - a[0], b[1] - a[1]), (c1[0] - c0[0], c1[1] - c0[1])
+                den = r[0] * q[1] - r[1] * q[0]
+                if abs(den) > 1e-9:
+                    wx, wz = c0[0] - a[0], c0[1] - a[1]
+                    t, u = (wx * q[1] - wz * q[0]) / den, (wx * r[1] - wz * r[0]) / den
+                    if 0 <= t <= 1 and 0 <= u <= 1:
+                        hit = (a[0] + r[0] * t, a[1] + r[1] * t)
+                if hit and not near_corner(hit):
+                    crossed_off.append("%s crosses the street %s-%s at (%.0f, %.0f)" % (w["name"], list(st[0]), list(st[1]), hit[0], hit[1]))
+# the last place of each open run
+for w in ways:
+    if not w.get("closed"):
+        p = w["run"][-1]
+        for st in street_near.get((int(math.floor(p[0] / CELL)), int(math.floor(p[1] / CELL))), ()):
+            d, _ = seg_dist(p, cpos(st[0]), cpos(st[1]))
+            if d < 9.0 and not near_corner(p):
+                met_off.append("%s's last place, %.1f m from a street" % (w["name"], d))
+                break
+check("no way's middle line goes inside a listed square (more than 8 m in from every side)", not inside, few(inside) if inside else "%d squares listed" % len(listed))
+check("no stretch of a way lies along a side of a listed square or a step of a main road", not along, few(along) if along else "%d sides of street" % len(streets))
+check("a way meets a street only at a corner: a place within 9 m of a street is within 1 m of a corner, and no stretch crosses a street anywhere else",
+      not met_off and not crossed_off, few(met_off + crossed_off))
+
+motor_segs = [(a, b) for wn, pn, a, b in segs if ways[wn]["kind"] == "motorway"]
+ramp_runs = [w for w in ways if w["kind"] == "ramp"]
+near_motor, near_ramp, low_corner, step_corner = [], [], [], []
+least_m, least_r = 1e9, 1e9
+for c in sorted(street_corners):
+    p = cpos(c)
+    dm = min([seg_dist(p, a, b)[0] for a, b in motor_segs] or [1e9])
+    least_m = min(least_m, dm)
+    if dm <= 120.0:
+        near_motor.append("corner %s, %.0f m" % (list(c), dm))
+    for w in ramp_runs:
+        if any(math.hypot(e[0] - p[0], e[1] - p[1]) <= 1.0 for e in (w["run"][0], w["run"][-1])):
+            continue
+        run = w["run"]
+        dr = min(seg_dist(p, run[n], run[n + 1])[0] for n in range(len(run) - 1))
+        least_r = min(least_r, dr)
+        if dr <= 20.0:
+            near_ramp.append("corner %s, %.0f m from %s" % (list(c), dr, w["name"]))
+    h = corner(c[0], c[1])
+    if h is None or h < WATER + 1.5:
+        low_corner.append("corner %s at %s" % (list(c), h))
+    for o in ((c[0] + 1, c[1]), (c[0], c[1] + 1)):
+        if o in street_corners and h is not None and corner(*o) is not None and abs(corner(*o) - h) > 10.0:
+            step_corner.append("corners %s and %s" % (list(c), list(o)))
+check("every corner of a listed square or a main road is more than 120 m from a motorway's middle line, and more than 20 m from a ramp that does not end on it",
+      not near_motor and not near_ramp, few(near_motor + near_ramp) if (near_motor or near_ramp) else "%d corners; the least %.0f m and %.0f m" % (len(street_corners), least_m, least_r))
+check("every such corner is 1.5 m or more above the water, and no two neighbours differ by more than 10 m", not low_corner and not step_corner, few(low_corner + step_corner))
+if listed:
+    sq = (int(round(sp[0] / CELL)), int(round(sp[2] / CELL)))
+    sides = [abs(sp[0] - (sq[0] - 0.5) * CELL), abs(sp[0] - (sq[0] + 0.5) * CELL), abs(sp[2] - (sq[1] - 0.5) * CELL), abs(sp[2] - (sq[1] + 0.5) * CELL)]
+    off_way = min(seg_dist((sp[0], sp[2]), a, b)[0] for wn, pn, a, b in segs)
+    check("the spawn is on a pavement: in a listed square, 7.7 to 10.4 m from one of its streets, and more than 15 m from every way",
+          sq in listed and 7.7 <= min(sides) <= 10.4 and off_way > 15.0, "square %s%s, %.1f m from its street, %.0f m from a way" % (list(sq), "" if sq in listed else " (not listed)", min(sides), off_way))
 
 for line in lines:
     print(line)

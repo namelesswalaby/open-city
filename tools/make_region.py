@@ -10,7 +10,8 @@ The game does not load this file yet; city.json stays the game's map.
 
 THE FILE (what is the same as city.json means the same):
 
-  "name", "spawn" [x, y, z] in metres (y is the land there plus 1), "cell_size" 100,
+  "name", "spawn" [x, y, z] in metres (y is metres ABOVE the ground there, as in city.json:
+      the game adds the land's height; writing the land's own height in it drops the player), "cell_size" 100,
   "water_level" 0, "seabed", "verge_color", "legend" {}, "grid" (no rows), "roads" [],
   "main_roads" [].
 
@@ -64,7 +65,7 @@ THE FILE (what is the same as city.json means the same):
       - The circle's middle line is 62 m from the centre, not 60, with 19 places: at 60 m
         no number of places is both 20 m apart and 20 degrees or less a bend with room to spare.
 """
-import json, math, os
+import json, math, os, random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = os.path.join(HERE, "..", "art", "map", "layout.json")
@@ -100,6 +101,34 @@ RISE_FLAT, RISE_RUN = 40.0, 140.0     # a bridge is level this far each side of 
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
+PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
+PLAT = {                    # the city inside the ring, tonight: 100 squares round the circle (DEVLOG, Windows 15)
+    "origin": [-7, -9],
+    "rows": [
+        ".TTSTTSTT.",
+        "T.TSMMST.J",
+        "TK.SMMS.TT",
+        "STS.OM.STS",
+        "TSMO..MMST",
+        "TSMM..OMST",
+        "DCS.MO.SAT",
+        "TT.SMMB.ET",
+        "G.TSPPST.I",
+        ".GITLTGIG.",
+    ],
+    "legend": {"T": "base:terrace", "S": "base:shops", "M": "base:offices", "O": "base:towers", "G": "base:warehouses",
+               "I": "base:works", "P": "base:park", "B": "base:block_one", "D": "base:depot", "C": "base:town_hall",
+               "K": "base:police_station", "A": "base:hospital", "E": "base:fire_station", "L": "base:school",
+               "J": "base:filling_station"},
+    "seed": 11,                                 # one draw of randrange(4) a listed square, rows north to south
+    "turns": {(-6, -7): 3, (-6, -3): 3, (1, -3): 1, (1, -2): 0, (-3, 0): 2, (2, -8): 3},     # K, C, A, E, L, J: set after the draws
+    "main_roads": [
+        {"run": [[-7, -9], [3, -9], [3, 1], [-7, 1], [-7, -9]], "speed": 12},       # the edge: the corner squares are not listed
+        {"run": [[-2, -9], [-2, -5]], "speed": 11}, {"run": [[-2, -3], [-2, 1]], "speed": 11},
+        {"run": [[-7, -4], [-3, -4]], "speed": 11}, {"run": [[-1, -4], [3, -4]], "speed": 11},
+    ],
+    "spawn": (-200.0, -559.0),                  # the south pavement of the offices at [-2, -6], looking across at the circle
+}
 SCATTER = {
     "seed": 5,
     "fields": {"share": 0.62, "size": 200, "below": 45, "clear_of_ways": 12, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"]},
@@ -284,6 +313,9 @@ def build():
     def in_lake(p, more=0.0):
         return ((p[0] - lake["at"][0]) / (lake["rx"] + more)) ** 2 + ((p[1] - lake["at"][1]) / (lake["rz"] + more)) ** 2 < 1.0
 
+    def snap_corner(v):
+        return (round(v / CELL + 0.5) - 0.5) * CELL
+
     # The rivers.
     rivers = {r["name"]: Curve(through([tuple(p) for p in r["run"]])) for r in lay["rivers"]}
     river_near = Near(max(VALLEY.values()))
@@ -340,7 +372,7 @@ def build():
         return CUT_DEPTH * smooth(cut_from, cut_from + CUT_LEAD, p[0]) * (1.0 - smooth(cut_to - CUT_LEAD, cut_to, p[0]))
 
     # The circle and its avenues. Traffic keeps right, so it goes round against the clock.
-    cx, cz = lay["circle"]["at"]
+    cx, cz = (snap_corner(v) for v in lay["circle"]["at"])      # on the nearest corner, [-2, -4]: the avenues are then exact diagonals of the squares
     places = 19
     radius = 62.0
     round_pts = [(round(cx + radius * math.cos(-2 * math.pi * n / places), 1), round(cz + radius * math.sin(-2 * math.pi * n / places), 1)) for n in range(places)]
@@ -361,12 +393,14 @@ def build():
         # the avenue ends on the corner of the 100 m squares nearest to where its diagonal ends
         end = ((round((cx + sx * reach) / CELL + 0.5) - 0.5) * CELL, (round((cz + sz * reach) / CELL + 0.5) - 0.5) * CELL)
         start = off_circle(end)
-        w = way("avenue_" + name, Curve(straight(start, end)), {"kind": "avenue", "lanes": 4, "speed": 14, "rank": 2}, 9)
+        corners = [(end[0] - sx * CELL * k, end[1] - sz * CELL * k) for k in range(PLAT_DIAGONAL - 1, -1, -1)]     # every place after the first on a corner: it meets the streets there
+        w = way("avenue_" + name, Curve([start] + corners), {"kind": "avenue", "lanes": 4, "speed": 14, "rank": 2}, 9)
         station(w, 0.0, start)
-        station(w, w["curve"].length, end)
+        for p in corners:
+            station(w, dist(start, corners[0]) + dist(corners[0], p), p)
         by_name[w["name"]] = w
     old = lay["old_highway"]
-    start = off_circle(old["run"][1])
+    start = by_name["avenue_north_west"]["curve"].p[-1]          # the old highway comes into town as the north-west avenue
     highway = way(old["name"], Curve(through([start] + [tuple(p) for p in old["run"][1:]])), {"kind": "country", "lanes": old["lanes"], "speed": old["speed"], "rank": 2}, 3)
     station(highway, 0.0, start)
     by_name[old["name"]] = highway
@@ -438,8 +472,6 @@ def build():
 
     # Each town gets a short cross of streets on the corner lines at its centre, and a link
     # to the nearest hard place of a country road so it joins the net.
-    def snap_corner(v):
-        return (round(v / CELL + 0.5) - 0.5) * CELL
     def would_be_land(p):
         """Land height at p from natural() plus the river-bed overlay on nearby corners."""
         fx, fz = p[0] / CELL + 0.5, p[1] / CELL + 0.5
@@ -771,8 +803,11 @@ def build():
     lost = [e["name"] for n, e in enumerate(out_ways) if find(("way", n)) != home]
     out_ways = [e for n, e in enumerate(out_ways) if e["name"] not in lost]
 
-    spawn_at = by_name["avenue_north_east"]["curve"].at(200.0)
-    spawn = [round(spawn_at[0], 1), round(land(spawn_at) + 1.0, 1), round(spawn_at[1], 1)]
+    spawn = [PLAT["spawn"][0], 1.0, PLAT["spawn"][1]]      # y is metres above the ground there: the game's city.ground() adds the land's height
+    rng = random.Random(PLAT["seed"])
+    turns = [[str(rng.randrange(4)) if ch != "." else "0" for ch in row] for row in PLAT["rows"]]
+    for (i, j), t in PLAT["turns"].items():
+        turns[j - PLAT["origin"][1]][i - PLAT["origin"][0]] = str(t)
     out_rivers = []
     for r in lay["rivers"]:
         c = rivers[r["name"]]
@@ -786,11 +821,13 @@ def build():
         "verge_color": "#5f6e48",
         "extent": [e_w, e_n, e_e, e_s],
         "country": {"name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48",
-                    "scatter": [{"kind": "tree", "count": 2, "area": [-42, -42, 42, 42], "gap": 20, "height": [6, 11], "seed": 7}]},
+                    "scatter": []},         # the trees come back when the city keeps them off ways (asked of the Mac)
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": SCATTER},
-        "legend": {},
-        "grid": {"origin": [0, 0], "rows": [], "turns": []},
-        "roads": [], "main_roads": [],
+        "street_mix": {"fill": 0.5},
+        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5},
+        "legend": {ch: PLAT["legend"][ch] for ch in sorted({c for row in PLAT["rows"] for c in row} - {"."})},
+        "grid": {"origin": PLAT["origin"], "rows": PLAT["rows"], "turns": ["".join(r) for r in turns]},
+        "roads": [], "main_roads": PLAT["main_roads"],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
         "rivers": out_rivers,
         "ways": out_ways,

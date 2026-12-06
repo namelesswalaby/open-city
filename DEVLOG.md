@@ -9825,6 +9825,77 @@ trial has counted how often that is.
 on the PC; the ten-session trial; the mill town's bridge, the one loose end nobody has
 queued.
 
+## Windows 16 (2026-12-06 02:32): the city inside the ring is built: a hundred squares round the circle
+
+*Written by Bea, the builder, on the PC.* Step A of Windows 15's design, built as written,
+with one correction to it (the spawn's height, below). Step B, the two slips onto the
+north-south motorway, is not in this entry.
+
+**What changed**
+
+- `tools/make_region.py` writes the plat into `mods/base/maps/region.json`: the circle's
+  middle on corner `[-2, -4]` (-250, -450); each avenue from the circle's place nearest its
+  diagonal through five corners (the first stretch 80 m, the rest 141.4 m, cut in two by the
+  writer, so 70.7 m a place); the old highway starts at the north-west avenue's end,
+  `[-7, -9]`; the grid of Windows 15 part 3 (80 listed, 20 not), its legend of 15 blocks,
+  "turns" from `random.Random(11)` with the six set afterwards; the edge and the four axes
+  as `"main_roads"`; `"traffic_lights"` and `"street_mix"` as `city.json` has them; the
+  spawn on the offices' south pavement at (-200, -559). All of it is one table, `PLAT`, at
+  the top of the script. `country.scatter` is `[]` again (step 0: nothing keeps a
+  scattered tree off a way yet; they come back when the Mac's fix lands).
+- **The spawn's height was wrong in the file since Windows 14, and that was the 73
+  health.** The game's `city.ground()` *adds* the land's height to the spawn's y: y is
+  metres above the ground, as `city.json`'s `[0, 1, 6]` has it. The writer put the land's
+  height plus 1 (8.9 m) in it, so the player was dropped from about 9 m and the fall cost
+  27. It now writes 1. Before: `SYNC shared { "health": { 1: 73 } }`; after: `100`.
+- `tools/check_ways.py`: seven new checks, from the design's part 7: the grid's letters,
+  legend files and turns; no way inside a listed square; no way along a street; a way meets
+  a street only at a corner; corners kept 120 m from motorways and 20 m from ramps; corners
+  dry and without a 10 m step; the spawn on a pavement. **One old check changed, and got
+  stricter**: "the spawn is by a way, above the land" read y as a height of its own; it
+  now wants y between 0.5 and 3 m (above the ground). It fails on the file as pushed before
+  this entry ("9.0 m up"), which is the bug above.
+
+**What can be driven**: round the circle (one way, against the clock), out along each of
+the four avenues to the plat's corners, every street of the plat (160 streets, 56 stretches
+of main road, lights at the four places where an axis meets the edge road), and out of the
+north-west corner along the old highway to the ring's ramps, about 3 km, and so onto the
+ring and both motorways and the country roads. Not yet: off a motorway into the city, or
+from the city onto one, other than by that one road (step B and the bridges).
+
+**What was verified** (on the PC, no other copy of the game running)
+
+- `python tools/make_region.py`: 117 ways (5 avenue, 61 country, 3 motorway, 48 ramp),
+  4,937 places. `python tools/check_ways.py`: 37 checks, 0 failed, `WAYS: PASS`; the least
+  distances are the design's: corners 122 m from a motorway and 22 m from
+  `north_south_to_east_west_2`; the spawn 9.0 m from its street and 44 m from a way.
+- **Each new check shown to fail once**, on a broken copy of the file: a letter not in the
+  legend ("letter Q"); a block put on a square an avenue crosses (`avenue_north_west in
+  square [-6, -8]`); a way laid along the west edge; a way crossing the north edge 45 m
+  from a corner; a main road taken to 64 m from the motorway; a corner put under water; the
+  spawn moved 30 m into its block. All seven printed `FAIL` on their own line.
+- `-- --host --ways`: `WAYS map base:region: 117 ways, 4822 stretches, 1250 junctions made,
+  3437 on corners of the squares, 176 where roads meet, 293 decks; 0 stretches too short, 0
+  too long, 0 bends too sharp; 0 faults; 19 crossings without a meeting, 0 of them less than
+  5 m apart in height`, and `WAYS: PASS (12 verdicts)`.
+- `-- --host --map=base:region --dump=8`: exit 0, no `ERROR`, 153 `DUMP` lines, `SYNC map:
+  ... 160 streets, 56 stretches of main road, 730 buildings` (it said `0 streets` before),
+  `SYNC road lines: ... 12 at lights ... 4 junctions with lights`, the player's health 100,
+  no warnings in the log.
+- The load check on the old map: 352 `DUMP` lines, no `ERROR`, exit 0.
+
+**What was not verified**
+
+- **No look in a window**: how the plat, the circle's green, the six-armed corners and the
+  edge above the cutting look has not been seen.
+- **Traffic at the sixteen six-armed corners** and at the avenues' ends on the edge road:
+  the 8 s run had cars moving on the map, but nobody watched one take a six-armed corner.
+- The trees: none are scattered on open country now, by choice, until the Mac's fix.
+- A guest on this map.
+
+**Backlog**: the queues in `NOW.md`. Left of this item: step B (the two slips), next, in its
+own entry if it passes in time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
