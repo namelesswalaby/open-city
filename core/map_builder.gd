@@ -14,6 +14,19 @@ const MAX_ROOM_LIGHTS := 12      # however big the room
 ## What you bump into: a building you walk into is its own body, named after it; the rest of
 ## a block's buildings share one body, "BuildingSolid" (see _fold).
 static func build_static(map: Dictionary, world: Node3D) -> void:
+	var job := build_begin(map, world)
+	while not build_more(job, 1 << 40):
+		pass
+
+
+## build_static over several frames (item 60: a block of bungalows was 12 to 13 ms in one, past
+## the frame's 12): build_begin makes the ground and the list; each build_more makes buildings
+## one after another until `usec` has gone (at least one; 0 or less: just one), and the last
+## call joins them into the one mesh. True once that is done. job["part_ms"] / job["part"] say
+## the slowest single part (a building, or the joining), job["longest_ms"] the longest call.
+static func build_begin(map: Dictionary, world: Node3D) -> Dictionary:
+	var job := {"world": world, "list": [], "next": 0, "all": BuildingDetail.sink(), "done": false,
+		"part_ms": 0.0, "part": "", "longest_ms": 0.0, "steps": 0}
 	if map.has("ground"):
 		var ground: Dictionary = map["ground"]
 		var g_size := _v3(ground.get("size"), Vector3(160, 1, 160))
@@ -23,12 +36,36 @@ static func build_static(map: Dictionary, world: Node3D) -> void:
 		_box(g_body, Vector3(0, -0.5, 0), Vector3(g_size.x, 1.0, g_size.z), _mat(ground.get("color", "#3a3a3d")), true)
 
 	# A block's "paint" (pavements, parking lines) is drawn by the ground itself; see core/city.gd.
-	var all := BuildingDetail.sink()
-	all["offered"] = map.get("facades", [])      # the facades this block's buildings choose among
+	job["all"]["offered"] = map.get("facades", [])      # the facades this block's buildings choose among
 	for b in map.get("buildings", []):
 		if not b.get("piece", false):      # (a piece of a block scene is its own building: see block_scene.gd)
-			_building(b, world, all)
-	BuildingDetail.finish(all, world)
+			job["list"].append(b)
+	return job
+
+
+static func build_more(job: Dictionary, usec: int) -> bool:
+	var began := Time.get_ticks_usec()
+	while not job["done"]:
+		var t := Time.get_ticks_usec()
+		var name := "joining"
+		var list: Array = job["list"]
+		if int(job["next"]) < list.size():
+			var b: Dictionary = list[int(job["next"])]
+			name = str(b.get("id", "building"))
+			_building(b, job["world"], job["all"])
+			job["next"] = int(job["next"]) + 1
+		else:
+			BuildingDetail.finish(job["all"], job["world"])
+			job["done"] = true
+		var ms := (Time.get_ticks_usec() - t) / 1000.0
+		if ms > float(job["part_ms"]):
+			job["part_ms"] = ms
+			job["part"] = name
+		if usec <= 0 or Time.get_ticks_usec() - began >= usec:
+			break
+	job["steps"] = int(job["steps"]) + 1
+	job["longest_ms"] = maxf(float(job["longest_ms"]), (Time.get_ticks_usec() - began) / 1000.0)
+	return job["done"]
 
 
 static func _building(b: Dictionary, world: Node3D, all: Dictionary) -> void:

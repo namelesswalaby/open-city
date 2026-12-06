@@ -288,6 +288,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	var pieces0: Dictionary = (city.stats.get("pieces", {}) as Dictionary).duplicate(true)
 	city.stats.erase("street_jobs")         # (item 39: each run's squares' ways on their own)
 	city.stats.erase("street_by_block")
+	city.stats.erase("buildings_jobs")
 	print("AHEAD %s: start with %d squares built (made at once in %d ms), ahead %.0f, to the side %.0f; reach %.0f, lead %.0f" % [
 		name, built0, settle_ms, _ahead(at, dir), _ahead(at, side), reach, lead])
 	var began := Time.get_ticks_msec()
@@ -408,6 +409,10 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 		print("AHEAD %s STREET: %d squares' ways; the longest share %.1f ms (%s, in %d frames; its slowest part %s, %.1f ms); the most frames %d (%s); the circle's square: %s" % [
 			name, int(sj[0]), float(sj[1]), sj[2], int(sj[3]), sj[6], float(sj[7]), int(sj[4]), sj[5],
 			("longest share %.1f ms, in %d frames; its slowest part %s, %.1f ms" % [float(circle[0]), int(circle[1]), circle[2], float(circle[3])]) if not circle.is_empty() else "not built"])
+	var bj: Array = city.stats.get("buildings_jobs", [])     # (item 60: a square's buildings made over several frames)
+	if not bj.is_empty():
+		print("AHEAD %s BUILDINGS: %d squares' buildings; the longest share %.1f ms (%s, in %d frames); the slowest part %s, %.1f ms (%s)" % [
+			name, int(bj[0]), float(bj[1]), bj[2], int(bj[3]), bj[4], float(bj[5]), bj[6]])
 	last_wakes = int(city.stats.get("wakes", 0)) - wakes0
 	last_under = under_missing + not_solid
 	print("AHEAD %s WAKES: %d blocks woken; frames of block work over 12 ms: %d of %d; reach cap now %.0f m; things slower than 5 ms to make, so far (count, slowest ms): %s" % [name, last_wakes, over12, frames, float(city.get("reach_cap")), str(city.stats.get("slow_spawns", {}))])

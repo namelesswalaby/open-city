@@ -120,7 +120,8 @@ const STREAM := {
 	"ceiling_ms": 12.0,    # a frame's block work begins no piece that would, by what it has lately taken on squares like this, take it past this (A7)...
 	"ceiling_margin": 1.0, # ...with this much to spare (1.15 cut the jet's supply at 30 frames a second by a sixth, Iteration 158)...
 	"street_slice_ms": 4.0, # a square's ways are drawn a part at a time, each frame's share begun while this much of it is left (item 39: the circle's square was 300 ms in one frame)
-	"ceiling_peak": 0.0,  # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
+	"buildings_slice_ms": 4.0, # a square's buildings are made a few at a time, each frame's share begun while this much of it is left (item 60: a block of bungalows was 12 to 13 ms in one frame)
+	"ceiling_peak": 0.0, # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
@@ -1306,8 +1307,8 @@ func _work_one(left: int = 0) -> bool:
 	for i in mini(_missing, _to_build.size()):
 		var k: Vector2i = _to_build[i]
 		if cell_at(k)["root"] == null:
-			if _heights_waiting(k) or _models_waiting(k):
-				continue                     # its heights (or its models) are being worked out on another thread: back next frame
+			if _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
+				continue                     # its heights (or its models, or its ground's points) are being worked out on another thread: back next frame
 			if not _fits(k, left):
 				return false
 			if _build_step(k):
@@ -1326,7 +1327,7 @@ func _work_one(left: int = 0) -> bool:
 		_wake_step(k)
 		return true
 	for k: Vector2i in _to_build:
-		if cell_at(k)["root"] != null or _heights_waiting(k) or _models_waiting(k):
+		if cell_at(k)["root"] != null or _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
 			continue
 		if not _fits(k, left):
 			return false
@@ -1334,6 +1335,16 @@ func _work_one(left: int = 0) -> bool:
 			_work_loads += 1
 		return true
 	return false
+
+
+## Square k's ground points, begun on another thread at "heights 2", not made yet (item 60: the
+## "ground" piece came straight after in the same frame and waited for them, 9 to 22 ms on a busy
+## machine). The loader goes on to another square and comes back next frame.
+func _ground_waiting(k: Vector2i) -> bool:
+	var cell: Dictionary = cell_at(k)
+	if not cell.has("building") or not cell["building"].has("ground_task"):
+		return false
+	return not WorkerThreadPool.is_task_completed(int(cell["building"]["ground_task"]))
 
 
 ## The name the next piece of waking this square goes under (_wake_step, _piece_took).
@@ -1520,9 +1531,31 @@ func _build_step(k: Vector2i) -> bool:
 						bake_stats["refused"][why] = int(bake_stats["refused"].get(why, 0)) + 1
 						b.erase("keep")
 		"buildings":
-			MapBuilder.build_static(_on_land(k), root)
-			_place_pieces(k, root)
-			_light_rooms(root, cell_at(k).get("lit", false))
+			# A block's buildings, a few a frame (item 60: a block of bungalows was 12 to 13 ms in
+			# one, past the frame's 12): the stage stays "buildings" until they are joined into their
+			# mesh and the scene's pieces are stood. Part of a frame's share is begun while
+			# buildings_slice_ms of it is left (--stream-buildings_slice_ms=1000: in one, as before).
+			var slice := int(float(stream.get("buildings_slice_ms", 4.0)) * 1000.0)
+			if ahead_old:
+				slice = 1 << 40
+			var full := slice
+			if not b.has("bld_job"):
+				b["bld_job"] = MapBuilder.build_begin(_on_land(k), root)
+				slice -= Time.get_ticks_usec() - began       # (the block stood on its land is part of this frame's share)
+			var bj: Dictionary = b["bld_job"]
+			if not bj["done"]:
+				more = not MapBuilder.build_more(bj, slice)
+			if not more:                 # a block scene's pieces: the scene made, then a piece a part (core/block_scene.gd)
+				if not b.has("pc_job"):
+					b["pc_job"] = BlockScene.pieces_begin(cell["block"])
+				var pj: Dictionary = b["pc_job"]
+				var left := full - (Time.get_ticks_usec() - began)
+				if not pj["done"] and (left <= 0 or not BlockScene.pieces_more(pj, left)):
+					more = true
+			if not more:
+				_stand_pieces(k, root, b["pc_job"]["out"])
+				_light_rooms(root, cell.get("lit", false))
+				_note_buildings_job(k, bj)
 		"trees":
 			if b.get("trees_keep", false):
 				_write_square(k, b)      # (a slice of its own: up to 5 ms to write; after the trees since Iteration 201)
@@ -1584,6 +1617,38 @@ func _far_show(k: Vector2i, show: bool) -> void:
 			break
 	group[1].visible = whole
 	group[0].visible = not whole
+
+
+## A block scene's pieces, made by BlockScene.pieces_more over frames, stood on the land where
+## the block puts them (as square.gd's _place_pieces does with BlockScene.pieces in one go).
+func _stand_pieces(k: Vector2i, root: Node3D, made_list: Array) -> void:
+	var cell: Dictionary = cell_at(k)
+	var o := origin(k)
+	for made in made_list:
+		var p: Array = made[0]["pos"]
+		var lift: float = 0.0 if cell["level"] else height(o.x + float(p[0]), o.z + float(p[2])) - o.y
+		var node: Node3D = made[1]
+		node.transform = Transform3D(made[0]["basis"], Vector3(p[0], float(p[1]) + lift, p[2]))
+		node.add_to_group("scene_pieces")
+		root.add_child(node, true)
+	stats["scene_pieces"] = int(stats.get("scene_pieces", 0)) + cell["block"].get("pieces", []).size()
+
+
+## A square's buildings made over several frames (item 60): stats["buildings_jobs"] = [squares,
+## the longest one frame's share in ms, where, in how many frames; the slowest single part, its ms, where].
+func _note_buildings_job(k: Vector2i, job: Dictionary) -> void:
+	var s: Array = stats.get("buildings_jobs", [0, 0.0, "", 0, "", 0.0, ""])
+	s[0] += 1
+	var where := "%s %s" % [cell_at(k)["block_id"], k]
+	if float(job["longest_ms"]) > float(s[1]):
+		s[1] = float(job["longest_ms"])
+		s[2] = where
+		s[3] = int(job["steps"])
+	if float(job["part_ms"]) > float(s[5]):
+		s[4] = str(job["part"])
+		s[5] = float(job["part_ms"])
+		s[6] = where
+	stats["buildings_jobs"] = s
 
 
 ## A square's ways built over several frames (item 39): stats["street_jobs"] = [squares, the
@@ -1762,6 +1827,12 @@ func _drop_build(k: Vector2i) -> void:
 	var cell: Dictionary = cell_at(k)
 	if cell["building"].has("ground_task"):          # (its ground's points still being made: let the task go)
 		WorkerThreadPool.wait_for_task_completion(int(cell["building"]["ground_task"]))
+	var pj: Dictionary = cell["building"].get("pc_job", {})       # (a block scene's pieces half made, item 60: not in the tree, so freed here)
+	if pj.get("top") != null:
+		(pj["top"] as Node).free()
+	for made in pj.get("out", []):
+		if (made[1] as Node).get_parent() == null:
+			(made[1] as Node).free()
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
 	_up.erase(k)

@@ -24355,6 +24355,101 @@ village's look asks for. The store walked into, if wanted; the town's centre mov
 bank; the village drawn in the far view. Of the Mac, if wanted: the village's street joined to the
 region's roads and known to `city.height()` (Windows 73's ask).
 
+## Iteration 207 (2026-12-06 18:29): a square's buildings made over several frames, and the ground no longer waited for
+
+*Written by Claudia, on the Mac.*
+
+Item 60, the stopgap until the kept city keeps the buildings (item 58): the sweep at 35a30f5 had
+`AHEAD: FAIL (14 of 120)`, 11 of them A7 cost (the bungalows' or houses' "buildings" piece at 12 to
+14 ms in one frame, against the frame's 12) and 3 of them A2/A4 at 30 frames a second.
+
+### What changed
+
+- **A square's buildings are made a few at a time** (`core/map_builder.gd`): `build_begin` makes
+  the ground and the list; each `build_more` makes buildings one after another until its share of
+  the frame has gone (at least one), and the last call joins them into the one mesh.
+  `build_static` is the two in a loop, so its other callers get what they got.
+- **A block scene's pieces likewise** (`core/block_scene.gd`): `pieces_begin` / `pieces_more`, the
+  scene made in one part, then one piece a part (the police station's was 14.5 ms in one frame in
+  the sweep, 27 ms on a busy machine). `pieces()` is the two in a loop, as before for its callers.
+- **The loader's "buildings" stage** (`core/city.gd`) stays on its square until both are done, a
+  share a frame, begun while `STREAM.buildings_slice_ms` (4 ms) of it is left; then the scene's
+  pieces are stood (`_stand_pieces`, the same as square.gd's `_place_pieces`, which I left alone for
+  slot 4) and the rooms lit. A square dropped half built frees a scene copy it was still taking
+  apart. `--stream-buildings_slice_ms=1000` puts back one frame for the lot.
+- **The ground is not waited for** (`core/city.gd`, `_ground_waiting`): since Iteration 198 a
+  square's ground points are made on another thread, begun at "heights 2" and taken at "ground";
+  "heights 2" costs nothing, so "ground" came in the same frame and waited for the whole job, 9 to 22
+  ms whenever the machine was busy (16 of run 1's 16 slow frames in the city, below). The loader now
+  passes over a square whose ground job is not finished, as it already did for its heights, and
+  comes back next frame. Found here; slot 4's Iteration 198 was the cause, not a fault in it.
+- `tools/ahead.gd`: one line more per run, `BUILDINGS:` (squares, the longest one frame's share of a
+  square's buildings, the slowest single part and where), for reading A7; no verdict changed.
+
+### What was verified (headless, the Mac, with five or six of the team's headless tests beside it, load 6 to 9)
+
+- The load check: 352 `DUMP`, no `ERROR`, exit 0, after each change (three times), and after the
+  rebase. `--blockscene` PASS (the houses' buildings now 4.2 + 4.1 + 0.8 ms in three frames);
+  `--mill` PASS.
+- **The check can fail**: `--only="city 1" --fps=60 --stream-buildings_slice_ms=1000` (buildings in
+  one frame, as before): `AHEAD: FAIL (1 of 6): city 130 @60 A7 cost`, 13.4 ms, five frames over 12,
+  each "buildings 10 to 11 (bungalows, houses)"; `BUILDINGS:` longest share 11.8 ms in 1 frame.
+  With the change the same run's longest share is 4.6 ms.
+- **`--ahead --map=base:region`, three runs** (worst frame of block work against the 12 ms):
+  - Run 1 (the buildings paced, the ground still waited for): `FAIL (15 of 114)`; the worst frame
+    58.9 ms ("solid 57", open country, country 50 @30; the sweep had the same, 62 ms, country 50
+    @60). No frame over 12 ms came from the buildings piece but one, a single house (house_n5,
+    21.7 ms for a part that is 0.7 ms everywhere else: a stall). The rest were the ground's wait.
+    The longest share of any square's buildings: 4.6 ms at 60 frames a second, 6.4 at 30.
+  - Run 2 (both changes): `FAIL (4 of 116)`; the worst frame **12.3 ms**. 16 of the 20 runs' A7
+    cost pass, all ten country runs among them (worst 11.2). Over: city 50 @60 12.0 ms (street
+    things 2 + the police station's buildings 10: its first share, which stands the block on its
+    land and makes one building, began after other work), city 95 @30 12.3 (two street shares in
+    one frame, circle_green 5 + 7), city 130 @30 12.3 (solid 4 + street 7, avenue_square).
+  - Run 3 (both changes): `FAIL (7 of 110)`; the worst frame **113.2 ms**, "heights 113" (country 95
+    @30: the heights piece is 0.2 to 0.5 ms everywhere else, a stall), then 61.8 ms, "buildings 62
+    (police_station)", at 35.4 s of city 50 @60, the same moment as run 2's 12.0 and the sweep's
+    14.5; the buildings' own shares that run were 4.6 ms at most, so the 62 ms is the block's first
+    share or its scene (standing it on its land, or the scene's file waited for from the other
+    thread, `_take`); not timed apart. Also over: city 95 @60 19.6 ("things: a few", the station
+    woken), country 50 @60 18.5 ("heights 17", a stall). 16 of 20 A7 cost pass; the slowest frame of
+    the buildings piece anywhere else 6.4 ms.
+- **Of the sweep's 14**: run 2 clears 11 (9 of its 11 A7 verdicts, and both A4s); 3 stay (city 50 @60 A7 cost, at 12.0; city 130 @30 A2 ahead and A7
+  cost, 12.3, a street share), and one new (city 95 @30 A7 cost, 12.3, two street shares). Run 3
+  clears 9; 5 stay (city 50 @60 A7, the police station's 62 ms; city 95 @60 A7, its things; city 95
+  @30 A4; city 130 @30 A2 and A4), plus two stalls. **A2 and A4 at 30 frames a second are not this
+  item**: they fail in the sweep, and in two of my three runs, with the reach cut to 350 to 400 m.
+- Not run again here: the rest of the sweep's list (the sweep reruns it on this build).
+
+### What was not verified
+
+- That the buildings look the same: the same functions draw them in the same order, but no picture
+  was compared. `--blockscene` checks the police station's pieces stand where they did.
+- The timings are from a machine with five or six other headless copies running (the sweep's are
+  from one running alone); the ground's wait shows most when the machine is busy.
+- With the kept city on (`--bake`): the buildings stage is not read from a file yet (item 58).
+
+### What is left against the bar (A7)
+
+- **The police station's first frame of buildings, 12 to 62 ms** (the item's aim, under 12 ms at
+  every speed, is not met there): its first share stands the block on its land (`_on_land`, a deep
+  copy of a block with 51 pieces and 115 things) and makes its scene's copy; one or the other, or
+  the scene's file read on the other thread not ready, is the cost. Next: time the parts apart, then
+  give each a frame of its own (or keep the block stood on its land, as the kept city will).
+
+- **The street piece and others begin after other work** when their average fits: the ceiling
+  judges a piece by its mean (`ceiling_peak` 0), and a piece whose calls are now mostly small (a
+  street share, the buildings' first share) slips in after 2 to 5 ms of other work and ends at 12.0
+  to 12.3. The next step: a piece's first share (the block stood on its land, the scene's copy) and
+  a street share begun only as a frame's first piece, or `ceiling_peak` tried again now that the
+  big pieces are cut.
+- **"solid" at 57 to 62 ms, once a run, on open country at 50 m/s**: one square's ground made solid
+  (`_build_ground_solid`, a concave shape of the whole square). Not this item; worth a look of its
+  own (which square, and whether it is the shape or a stall).
+- The 31 @60 street verdict of the sweep (17.7 ms, "stretch 0 of 5", 0.7 s into the first run of
+  the process) did not come back in three runs: it reads as a first-use cost of the process, not a
+  kind of square.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -25698,4 +25793,8 @@ its items are done when a block reaches them, or when a test fails.
     lamps at night, a rule to dial the haze.
 20. **Doors that open** on more buildings; more walk-in interiors.
 21. **Block building, the last big pieces:** a step of things with a car in it (up to
-    5.6 ms); the buildings piece is 7.6 ms at worst.
+    5.6 ms); the buildings piece is 7.6 ms at worst. **Iteration 207**: the buildings and a
+    block scene's pieces are made a share a frame (4 ms), and the ground's thread job is no longer
+    waited for. Left for A7: a piece begun after other work because its mean fits (12.0 to 12.3 ms:
+    the police station's first share, a street share), and "solid" at 57 to 62 ms once a run on
+    open country at 50 m/s.

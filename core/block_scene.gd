@@ -207,33 +207,57 @@ static func _within(n: Node3D, root: Node3D) -> Transform3D:
 ## A fresh copy of each piece of a block scene, taken out of the scene and wearing the
 ## game's look: [[its entry in "pieces", the node], ...]. The caller places and keeps them.
 static func pieces(block: Dictionary) -> Array:
-	var out: Array = []
-	if not block.has("scene") or block.get("pieces", []).is_empty():
-		return out
-	var path := str(block["scene"])
-	if _asked.has(path):
-		stats["waited"] += 1
-		_take(path)
-	if not _packed.has(path):            # kept: read() lets go of it, and loading it again from the disk each time a block is built cost a frame of hundreds of ms (Iteration 158, A7)
-		var began := Time.get_ticks_usec()
-		_packed[path] = load(path) as PackedScene
-		stats["main"] += 1
-		stats["main_ms"] += (Time.get_ticks_usec() - began) / 1000.0
-	var packed: PackedScene = _packed[path]
-	if packed == null:
-		return out
-	var top := packed.instantiate()
-	for entry in block["pieces"]:
-		var node := top.get_node_or_null(entry["path"]) as Node3D
-		if node == null:
-			continue
-		node.get_parent().remove_child(node)
-		node.owner = null
-		Look.convert(node, {}, true)
-		_mark_grinds(node)
-		out.append([entry, node])
-	top.free()
-	return out
+	var job := pieces_begin(block)
+	while not pieces_more(job, 1 << 40):
+		pass
+	return job["out"]
+
+
+## pieces() over several frames (item 60: the police station's pieces were 12 to 27 ms in one
+## frame): pieces_begin, then pieces_more until it is true, each call doing parts (the scene
+## made, then one piece a part) until `usec` has gone (at least one). job["out"] is the list.
+static func pieces_begin(block: Dictionary) -> Dictionary:
+	return {"block": block, "top": null, "next": 0, "out": [],
+		"done": not block.has("scene") or block.get("pieces", []).is_empty()}
+
+
+static func pieces_more(job: Dictionary, usec: int) -> bool:
+	var began := Time.get_ticks_usec()
+	while not job["done"]:
+		var block: Dictionary = job["block"]
+		if job["top"] == null:
+			var path := str(block["scene"])
+			if _asked.has(path):
+				stats["waited"] += 1
+				_take(path)
+			if not _packed.has(path):            # kept: read() lets go of it, and loading it again from the disk each time a block is built cost a frame of hundreds of ms (Iteration 158, A7)
+				var t := Time.get_ticks_usec()
+				_packed[path] = load(path) as PackedScene
+				stats["main"] += 1
+				stats["main_ms"] += (Time.get_ticks_usec() - t) / 1000.0
+			var packed: PackedScene = _packed[path]
+			if packed == null:
+				job["done"] = true
+				break
+			job["top"] = packed.instantiate()
+		else:
+			var list: Array = block["pieces"]
+			var entry: Dictionary = list[int(job["next"])]
+			job["next"] = int(job["next"]) + 1
+			var node := (job["top"] as Node).get_node_or_null(entry["path"]) as Node3D
+			if node != null:
+				node.get_parent().remove_child(node)
+				node.owner = null
+				Look.convert(node, {}, true)
+				_mark_grinds(node)
+				job["out"].append([entry, node])
+			if int(job["next"]) >= list.size():
+				(job["top"] as Node).free()
+				job["top"] = null
+				job["done"] = true
+		if usec <= 0 or Time.get_ticks_usec() - began >= usec:
+			break
+	return job["done"]
 
 
 ## A node given the metadata "grind" in the editor (an Array of polylines, each an Array of
