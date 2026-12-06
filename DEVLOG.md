@@ -18743,6 +18743,76 @@ New, for Claudia:
   158's backlog.
 - **`FEED` against the frame rate:** asked under "Back to Claudia".
 
+## Iteration 169 (2026-12-06 14:04): the police never turn up in front of a fast player
+*Written by Claudia, on the Mac.*
+
+Item 29 (walaby, 2026-12-06, playing v0.154: "The police paddywagon will spawn directly in front
+of the player while driving at high speed when wanted."). `_arrival_point` took the nearest road
+places at least 45 m away, by drive, with no regard to which way or how fast the player was going,
+so at 40 m/s a van could appear about a second ahead.
+
+**What changed**
+
+- `mods/base/scripts/police.gd`: the host keeps each wanted player's velocity on the flat,
+  smoothed over about a third of a second (`moving`; a jump of more than 150 m/s is a teleport and
+  resets it). A new `ahead_of(place, target, velocity)` says how a road place lies: inside **the
+  band ahead** (along the way they go, up to `seconds` x speed, `half_width` wide at the player and
+  widening by `spread` metres a metre for the turns they could take), elsewhere in front, or behind
+  or beside. `_arrival_point` never takes a place in the band, and a place elsewhere in front costs
+  `in_view` metres of drive in the choosing, so a unit comes from behind or beside (round a corner
+  of the grid) and chases. Below `from_speed` nothing changes, so on foot (8.5 m/s at a sprint)
+  the choice is the old one.
+- `mods/base/police/response.json`: `"ahead": { "from_speed": 9, "seconds": 6, "half_width": 30,
+  "spread": 0.6, "smooth": 3, "in_view": 150 }`; `seconds` 0 is the old choice. The script's
+  header says what each number does.
+- `tools/police_ahead.gd` (new), `-- --host --policeahead`: carries a wanted player (level three)
+  down the longest straight road on the map (3,301 m on the city) at 0, 10, 25 and 45 m/s for 10 s
+  each. Every unit that turns up is noted and taken away, so the next comes at the police's next
+  half-second turn and each speed gives about 18 arrivals, not three. It judges them with its own
+  reckoning of the band, read from the file: none inside it at any speed, at least 5 at each
+  speed, and the first no more than 1.5 s later than for someone standing still. Arrivals in the
+  first second (before the host has seen the speed) are listed but not judged. `-- --policeahead-old`
+  sets `seconds` to 0 and must FAIL.
+- `core/main.gd`: `--policeahead` and `--policeahead-old` start the tool (5 lines, and the switch
+  added to the list that leaves the mouse alone). `CONTRIBUTING.md`: both in the table.
+  `project.godot`: 0.169. `NOW.md`: item 29 out.
+
+**Verified** (headless, in the sixth slot's own checkout, port 24651, beside teammates' headless runs)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0 (after a one-time `--import`: the new checkout
+  had never been imported, as Vera's did in Iteration 114's check).
+- `--policeahead`: **`POLICE_AHEAD: PASS`**. Standing still: 20 units, the first after 0.1 s.
+  10 m/s: 0 of 17 judged inside the 60 m band, 19 came, first after 0.5 s, 3 from in front but
+  outside the band (100 m to the side, or 2 to 7 m forward and 50 m to the side), 14 behind or
+  beside. 25 m/s: 0 of 17 inside the 150 m band, 19 came, first 0.3 s, 2 in front outside it.
+  45 m/s: 0 of 18 inside the 270 m band, 20 came, first 0.2 s, 1 in front outside it; the rest
+  came from 17 to 86 m behind, or beside at a cross street.
+- **Shown to fail**: `--policeahead-old`: **`POLICE_AHEAD: FAIL (3)`**: 2 of 17 inside the band at
+  10 m/s (the nearest 38 m ahead, 3.8 s away), 3 of 17 at 25 m/s (40 m ahead, 1.6 s), 2 of 18 at
+  45 m/s (51 m straight ahead, 1.1 s away: walaby's van). The "still came" checks pass both ways.
+  The first unit's 0.2 to 0.5 s against standing's 0.1 s is the same with the old choice: it is
+  where the half-second clock happens to be, not the band.
+- `--police`: `POLICE: PASS`. `--arrest`: `ARREST: PASS`.
+- The two-copy test (`pwsh -File tools/test.ps1 -Godot <godot> -Port 24651`): `RESULT: PASS`.
+
+**Not verified**
+
+- No windowed run: other slots were running and nobody here to watch it; walaby's eye at speed is
+  the real check (does a unit coming from behind ever catch a car at 45 m/s, or does it only follow?
+  A unit behind a fast player that cannot catch them is what the bar's games do too, but whether it
+  feels like a chase is for him).
+- The player in the tool is carried, not driving a car; the police see only positions, which is
+  the same as for a real car, but a real drive turns, and a turn makes the smoothed velocity lag
+  about a third of a second.
+- A guest: the host sees a guest's position at the network's rate; the smoothing should cover it,
+  not measured. `--ui` (the version on screen) needs a window: not run.
+- On the region map: not run (the tool takes the map's longest straight road, so it should work
+  there with `--map=base:region`).
+
+**Backlog**: unchanged, but for item 29 done. Next for the police, if walaby finds it wanting at
+speed: units sent ahead along a parallel street to cut a fast player off at a junction, out of
+sight, rather than only from behind.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

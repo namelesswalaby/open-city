@@ -46,6 +46,18 @@ extends Node
 ##     "arrive_from": 45, "arrive_within": 170, "clear_of": 15
 ##                                    a unit turns up on a road at least and at most this far away,
 ##                                    and not within clear_of metres of any vehicle or wreck
+##     "ahead": {"from_speed": 9, "seconds": 6, "half_width": 30, "spread": 0.6, "smooth": 3, "in_view": 150}
+##                                    a quarry moving faster than from_speed (m/s; someone on foot, 8.5 at a sprint, is
+##                                    slower, and nothing changes for them) never has a unit turn up
+##                                    where they will be within `seconds` at their speed: a band ahead
+##                                    along the way they move, `seconds` x speed long, half_width
+##                                    wide at their end and widening by `spread` metres a metre (for
+##                                    the turns they could take). Anywhere else ahead of them (in front
+##                                    of their side-to-side line) costs `in_view` metres of drive in the
+##                                    choosing, so a unit comes from behind or beside, round a corner,
+##                                    and chases. Their speed is taken over about 1 / smooth seconds.
+##                                    (walaby, 2026-12-06: the van turned up right in front of him at
+##                                    speed.) seconds 0 is the old choice, with no regard to it.
 ##     "weapon", "fire_range", "fire_every", "spread", "damage"
 ##                                    shots from a moving vehicle, at someone who is in one
 ##
@@ -71,6 +83,7 @@ var response := {
 	"arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40.0, "call_level": 2},
 	"dismount_at": 14.0, "remount_beyond": 40.0, "bail_at": 0.4,
 	"reinforce_every": 5.0, "arrive_from": 45.0, "arrive_within": 170.0, "clear_of": 15.0,
+	"ahead": {"from_speed": 9.0, "seconds": 6.0, "half_width": 30.0, "spread": 0.6, "smooth": 3.0, "in_view": 150.0},
 	"ladder": [{"units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer"}],
 }
 var arrest: Dictionary = {}        # peer id -> seconds an officer has had hold of them (host only)
@@ -78,6 +91,7 @@ var _crime_at: Dictionary = {}
 var _last_crime: Dictionary = {}
 var _last_unit: Dictionary = {}    # peer id -> when a unit was last sent for them
 var _was_at: Dictionary = {}       # peer id -> where they were a step ago (their speed, as the host sees it)
+var moving: Dictionary = {}        # peer id -> their velocity on the flat, smoothed (as the host sees it; "ahead")
 var _sent: Dictionary = {}
 var _arrest_sent: Dictionary = {}
 var _tick := 0.0
@@ -93,7 +107,10 @@ func _ready() -> void:
 	var files: Dictionary = Mods.data("police")
 	for id in files:
 		response.merge(files[id], true)
-	Hooks.on("player_left", func(info): heat.erase(info.id))
+	Hooks.on("player_left", func(info):
+		heat.erase(info.id)
+		moving.erase(info.id)
+		_was_at.erase(info.id))
 	Hooks.on("player_killed", func(info): heat.erase(info.id))      # dying wipes the slate
 	Hooks.on("npc_killed", func(info):
 		var who = info.get("entity")
@@ -205,8 +222,15 @@ func _physics_process(delta: float) -> void:
 			arrest.erase(peer)
 			continue
 		var here: Vector3 = p.global_position
-		var speed: float = (here - (_was_at.get(peer, here) as Vector3)).length() / maxf(delta, 0.001)
+		var step: Vector3 = here - (_was_at.get(peer, here) as Vector3)
+		var speed: float = step.length() / maxf(delta, 0.001)
 		_was_at[peer] = here
+		var flat := Vector3(step.x, 0.0, step.z) / maxf(delta, 0.001)
+		if flat.length() > 150.0:         # (a teleport or a respawn, not a speed)
+			moving[peer] = Vector3.ZERO
+		else:
+			var smooth := float(response["ahead"].get("smooth", 3.0))
+			moving[peer] = (moving.get(peer, flat) as Vector3).lerp(flat, clampf(delta * smooth, 0.0, 1.0))
 		var in_sight := false
 		var held := false
 		var armoured_near := false
@@ -419,6 +443,26 @@ func _full_health(car: Node) -> float:
 	return maxf(1.0, float(Mods.defs.get(str(car.def_id), {}).get("health", 300.0)))
 
 
+## How a place lies ahead of a quarry at `target` moving at `vel` (on the flat), by "ahead"
+## in response.json: 2 inside the band where they will be within its seconds, 0.5 elsewhere
+## in front of them, 0 behind or beside them (or when they are slower than from_speed).
+## tools/police_ahead.gd judges arrivals by this band with its own reckoning.
+func ahead_of(place: Vector3, target: Vector3, vel: Vector3) -> float:
+	var a: Dictionary = response["ahead"]
+	var speed := Vector2(vel.x, vel.z).length()
+	if speed < float(a.get("from_speed", 9.0)) or float(a.get("seconds", 0.0)) <= 0.0:
+		return 0.0
+	var dir := Vector2(vel.x, vel.z) / speed
+	var off := Vector2(place.x - target.x, place.z - target.z)
+	var along := off.dot(dir)
+	if along <= 0.0:
+		return 0.0
+	var side := absf(off.cross(dir))
+	if along <= speed * float(a["seconds"]) and side <= float(a.get("half_width", 30.0)) + along * float(a.get("spread", 0.6)):
+		return 2.0
+	return 0.5 if along > side * 0.25 else 0.0     # (beside them, a little forward, is still beside)
+
+
 ## Where a unit turns up: on a road, a drive away, not on top of another vehicle or a
 ## wreck, and by choice not from the side others have come from. null if nowhere will do.
 func _arrival_point(main: Node, peer: int, target: Vector3):
@@ -432,12 +476,16 @@ func _arrival_point(main: Node, peer: int, target: Vector3):
 			var off: Vector3 = u["node"].global_position - target
 			bearings.append(atan2(off.x, off.z))
 	options.sort_custom(func(a, b): return a.distance_squared_to(target) < b.distance_squared_to(target))
+	var vel: Vector3 = moving.get(peer, Vector3.ZERO)
 	var best = null
 	var best_score := INF
 	var tried := 0
 	for o in options:
 		var d: float = o.distance_to(target)
 		if d < float(response["arrive_from"]):
+			continue
+		var ahead := ahead_of(o, target, vel)
+		if ahead > 1.0:                 # where they will be in a few seconds: never
 			continue
 		var blocked := false
 		for car in all_cars:
@@ -459,6 +507,8 @@ func _arrival_point(main: Node, peer: int, target: Vector3):
 		if route.size() < 2:
 			drive = d * 3.0
 		var score := drive + randf() * 40.0
+		if ahead > 0.0:
+			score += float(response["ahead"].get("in_view", 150.0))     # in front of them: only if nothing behind or beside will do
 		var way := atan2(o.x - target.x, o.z - target.z)
 		for b in bearings:
 			if absf(wrapf(way - float(b), -PI, PI)) < PI / 3.0:
