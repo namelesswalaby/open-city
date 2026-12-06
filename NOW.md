@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- PC · watch.ps1 closes Vera's item when it posts her report (Bea; was PC queue item 1) · `tools/watch.ps1`, `tools/watch_role.py` · since 2026-12-06 03:44
 - Mac · No crash window when a test quits (Bea; was Mac queue item 5) · `core/` quit path, the `--ui` check's headless guard, DEVLOG · since 2026-12-06 03:44
 - Mac 2 · Traffic through the new city's junctions (Bea; was Mac queue item 3, alongside) · `core/` traffic on ways, `tools/way_traffic.gd` or a tool of its own, DEVLOG · since 2026-12-06 03:03
 

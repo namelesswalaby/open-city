@@ -10422,6 +10422,49 @@ a time)
 west, out to the ring, the districts' own grids, and the look. The east side stops at x = 1450,
 short of the east river. The south side stops at z = 950, where the land runs down to the river.
 
+## Windows 22 (2026-12-06 03:47): the PC's watcher closes Vera's item when it posts her report
+
+Vera cannot edit, so after her check of Windows 17 her line stayed at the top of the PC's queue
+and the PC's watcher sat idle until Claudia took it out. The Mac's watcher already closed her
+item (`tools/watch.sh`, with `watch_role.py drop`); now the PC's does too.
+
+**What changed** (tools only; no game code or data)
+
+- `tools/watch.ps1`: `Post-Note` takes the queue item to close. For a verifier's session it
+  runs `watch_role.py drop` in the same checkout and the same "NOW: a session's report" commit
+  as her report; if the line is no longer there it says so in the watcher's log and goes on.
+  With `-DryRun`, a verifier's item is taken out of a copy of what was read, and the watcher
+  says "would post her report and close her item" or "FAIL: her item would not be closed".
+- `tools/watch_role.py`: `drop -` and `note <inbox> -` read the line from stdin, as UTF-8.
+  Windows PowerShell 5.1 strips the double quotes inside an argument it hands to a native
+  program, and queue lines carry them (`**Check "..."**`, `"kind"`): passed as an argument,
+  such a line would never be found. The PC's watcher now sends both its report and the item
+  that way, so a report with quotes in it also arrives as written. `watch.sh` is unchanged.
+- The selftest has one more check: a line with quotes, a `·` and a CRLF ending goes in on
+  stdin and its item comes out.
+
+**What was verified**
+
+- `python tools/watch_role.py selftest`: `WATCHROLE: PASS`. With the stdin reader broken
+  once (quotes taken out of what it read): `WATCHROLE: FAIL: drop - takes the line from stdin,
+  quotes and all`, so the check can fail. Put back: PASS.
+- On a fixture `NOW.md` (in `.test/`) with a Vera item carrying quotes, a `·` and one carried
+  line: `drop -` from stdin took out the item and its carried line and left the next item;
+  `note "Back to Claudia" -` added a report with quotes and `·` intact.
+
+**What was not verified**
+
+- **The watcher itself was not run, not even with `-DryRun`**: this session was not allowed to
+  start PowerShell scripts or to parse-check one. The new lines in `watch.ps1` were read, not
+  run. Owed: `powershell -File tools/watch.ps1 -DryRun -Fixture <a NOW.md with a [vera] item on
+  top of the PC's queue and nothing in hand>` should print the "would post her report and close
+  her item" line; and the next real Vera session on the PC should end with her item gone in the
+  same commit as her report.
+- The pipe from PowerShell to Python (UTF-8 through `$OutputEncoding`, set at the top of the
+  watcher) was exercised only from Git Bash, which sends UTF-8 anyway.
+
+**Backlog**: the queues in `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

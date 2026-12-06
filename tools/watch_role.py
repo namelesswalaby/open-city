@@ -4,6 +4,9 @@
   watch_role.py resolve "<queue line>"   one tab-separated line: role model effort minutes brief
   watch_role.py name <role>                its name (Bea for builder)
   watch_role.py tools <role>             the --allowedTools entries of the role, one a line
+  watch_role.py drop "<queue line>"      take that item (and its carried lines) out of NOW.md
+  watch_role.py note "<inbox>" "<line>"  append a line to an inbox section of NOW.md
+                                         (for either, `-` in place of the line reads it from stdin)
   watch_role.py digest <machine> <role> <model> <effort> <label>
                                          reads `claude -p --output-format json` on stdin; prints the
                                          session's text, then one line `STATUS: ok|login|error`;
@@ -130,6 +133,12 @@ def drop(item, path="NOW.md"):
     return False
 
 
+def arg_or_stdin(a):
+    """`-` reads the text from stdin as UTF-8: Windows PowerShell 5.1 strips the double quotes inside an
+    argument it hands to a native program, and queue lines and reports carry quotes."""
+    return sys.stdin.buffer.read().decode("utf-8-sig").strip("\r\n") if a == "-" else a
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "resolve":
@@ -143,9 +152,9 @@ def main(argv):
         print(text[:4000])
         print("STATUS: " + status)
     elif cmd == "drop":
-        sys.exit(0 if drop(argv[2]) else 1)
+        sys.exit(0 if drop(arg_or_stdin(argv[2])) else 1)
     elif cmd == "note":
-        note(argv[2], argv[3])
+        note(argv[2], arg_or_stdin(argv[3]))
     elif cmd == "selftest":
         bad = []
         def check(name, ok):
@@ -175,6 +184,11 @@ def main(argv):
         open(g, "w").write("## Queue\n\n1. [vera] check a\n   more of a\n2. [bea] b\n\n## Next\n")
         check("a verifier's item is taken out with its carried lines", drop("1. [vera] check a", g) and open(g).read() == "## Queue\n\n2. [bea] b\n\n## Next\n")
         check("an item not there is not found", not drop("9. nothing", g))
+        import subprocess
+        q = '0. [vera] **Check "Windows 21" · the 03: 40 one**'   # quotes and a non-ASCII mark, as real lines have
+        open(g, "w", encoding="utf-8").write("## Queue\n\n" + q + "\n\n1. [bea] b\n")
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), "drop", "-"], cwd=os.path.dirname(g), input=(q + "\r\n").encode("utf-8"))
+        check("drop - takes the line from stdin, quotes and all", r.returncode == 0 and open(g, encoding="utf-8").read() == "## Queue\n\n\n1. [bea] b\n")
         d = tempfile.mkdtemp(); f = os.path.join(d, "NOW.md")
         open(f, "w").write("# x\n\n## Back to Claudia\n\n- a\n\n## Next\n\n- b\n")
         note("Back to Claudia", "- new", f)

@@ -158,11 +158,16 @@ function Remove-Worktree {
     if ($script:WorkDir) { git worktree remove --force $script:WorkDir 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8 }
     $script:WorkDir = ""
 }
-function Post-Note([string]$Section, [string]$Line) {   # the watcher itself writes a report into NOW.md and pushes it (own checkout)
-    if (-not (Make-Worktree)) { Say "WATCH: could not make a checkout to post a note"; return }
+function Post-Note([string]$Section, [string]$Line, [string]$Drop = "") {   # the watcher itself writes a report into NOW.md and pushes it (own checkout);
+    if (-not (Make-Worktree)) { Say "WATCH: could not make a checkout to post a note"; return }   # $Drop: a queue item to close in the same commit
     Push-Location $script:WorkDir
     try {
-        Role-Py note ($Section -replace '^## ', '') $Line 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8
+        # the lines go on stdin (`-`): PowerShell 5.1 strips the double quotes inside a native program's argument
+        $Line | Role-Py note ($Section -replace '^## ', '') - 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8
+        if ($Drop) {
+            $Drop | Role-Py drop - 2>&1 | Add-Content -Path (Join-Path $RootDir $Log) -Encoding UTF8
+            if ($LASTEXITCODE -ne 0) { Say "WATCH: the item to close was not found in NOW.md (someone took it out already?): $(Short $Drop 90)" }
+        }
         git add NOW.md 2>&1 | Out-Null
         git commit -q -m "NOW: a session's report" 2>&1 | Out-Null
         git push -q origin HEAD:main 2>&1 | Out-Null
@@ -274,7 +279,21 @@ function Step {
     $gateCode = $LASTEXITCODE
     $gateWhy = (($gate | Where-Object { $_ }) | Select-Object -Last 1)
     if ($gateCode -eq 1) { Idle "WATCH: hold: $gateWhy (no try counted): $(Short $text 70)"; return $true }
-    if ($DryRun) { Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Label`: $(Short $text 110) ($gateWhy)"; return $true }
+    if ($DryRun) {
+        Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Label`: $(Short $text 110) ($gateWhy)"
+        if ($role -eq "verifier") {                 # try the close on a copy of what was read: the item must be found
+            $copy = Join-Path ([System.IO.Path]::GetTempPath()) "oc_watch_dry_$PID"
+            New-Item -ItemType Directory -Force $copy | Out-Null
+            [System.IO.File]::WriteAllText((Join-Path $copy "NOW.md"), ((Get-Now) -join "`n"), (New-Object System.Text.UTF8Encoding($false)))
+            Push-Location $copy
+            try { $text | Role-Py drop - | Out-Null; $found = ($LASTEXITCODE -eq 0) } finally { Pop-Location }
+            $left = @(Get-Content -Encoding UTF8 (Join-Path $copy "NOW.md") | Where-Object { $_.Trim() -eq $text.Trim() }).Count
+            Remove-Item $copy -Recurse -Force -ErrorAction SilentlyContinue
+            if ($found -and $left -eq 0) { Say "WATCH: DRY: would post her report and close her item (found, taken out of a copy)" }
+            else { Say "WATCH: DRY: FAIL: her item would not be closed (not found in NOW.md)" }
+        }
+        return $true
+    }
 
     if (-not $Fixture -and (git rev-parse HEAD) -ne (git rev-parse origin/main)) {
         git merge --ff-only origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
@@ -289,7 +308,7 @@ function Step {
         if ($role -eq "verifier") {
             $report = Short ((($script:Digest -split "`n") | Where-Object { $_ -notmatch '^STATUS:' }) -join " ") 1500
             $tag = ""; if ($rs -ne 0) { $tag = "**SESSION FAILED** " }; if ($report -match 'FAIL') { $tag = "**A TEST FAILED** " }
-            Post-Note $Other "- $stamp · $name, verifier ($model, $effort), on the $Label · ${tag}Report on: $(Short $text 70) · $report"
+            Post-Note $Other "- $stamp · $name, verifier ($model, $effort), on the $Label · ${tag}Report on: $(Short $text 70) · $report" $text   # she cannot edit: the watcher closes her item
         } else {
             $cost = ""
             if (Test-Path $Usage) { $cost = ((Get-Content $Usage | Select-Object -Last 1) -split ",")[5] }
