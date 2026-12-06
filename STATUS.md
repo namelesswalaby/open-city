@@ -1,4 +1,4 @@
-Written 2026-12-06 12:48 by `tools/manage.py` from `origin/main` (a80b4ca), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:49 by `tools/manage.py` from `origin/main` (f5654b5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -6,14 +6,14 @@ Written 2026-12-06 12:48 by `tools/manage.py` from `origin/main` (a80b4ca), the 
 
 - **Mac 5**: item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) (since 11:57)
 - **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
+- **Mac 2**: item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker ge (since 12:48)
 - **PC**: item 15: the city QC in pictures (five bridges, four junctions and the circle, in a window) (since 12:33)
+- **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
 - **Mac**: Vera (verifier: opus, medium) on 2. [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the number pad (pushed (since 12:39)
-- **Mac 2**: Ada (architect: fable, high) on 27. [ada] (alongside) One road network: a friend's suggestion, weighed (walaby, 2026-12-06, passing  (since 12:47)
-- **Mac 4**: Bea (builder: opus, high) on 21. [bea high] (slot 4) Traffic through a six-arm corner (moved to slot 4 by Claudia 12:47, since sl (since 12:48)
 - **PC heartbeat** 12:41: running Bea (builder: opus, medium) on item 15 ([bea] **The city QC in pictures, judged on the PC** (walaby, 2026-12-0) since 12:31, 10 of 90 min
 - **PC 2 heartbeat** 12:40: idle: nothing queued since 11:28
 
-**Next for the Mac:** [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction surface: J2, the corner fill, J6, and why the lamps  · [bea] (slot 3) Fewer solid bodies a block, before they run out again (walaby, 20
+**Next for the Mac:** [vera] Check Iteration 156 (2026-12-06 12: 46): Claude Radio's first story, "Nob · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction surface: J2, the corner fill, J6, and why the lamps 
 
 **Next for the PC:** [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid · [bea] Study: read what the recordings give (the PC's watcher, 2026-12-06 12:21, 
 
@@ -25,7 +25,9 @@ Written 2026-12-06 12:48 by `tools/manage.py` from `origin/main` (a80b4ca), the 
 
 - Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a  · since 11:57
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
+- Mac 2 · item 27: one road network, a design (the junction as a node, the squar · since 12:48
 - PC · item 15: the city QC in pictures (five bridges, four junctions and the · since 12:33
+- Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
