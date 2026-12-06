@@ -17,7 +17,7 @@
  "entities": [
   { "id": "base:crate", "pos": [ -6, 0.51, 8 ] },
   { "id": "base:barrel", "pos": [ -4.5, 0.5, 3 ] },
-  { "id": "base:plank", "pos": [ -9, 0.3, 11 ] }
+  { "id": "base:plank", "pos": [ -15.5, 0.3, 4 ], "yaw": 90 }
  ],
  "scatter": [
   { "kind": "tree", "count": 64, "area": [ -41, -41, 41, 41 ], "gap": 4.2, "height": [ 6, 12 ], "seed": 1, "clear": [ [ -8, 6, 13 ], [ -8, 30, 5 ] ], "leaves": [ "#3a6a3a", "#44733c" ], "models": [ { "model": "models/tree_pine.glb", "leaves": [ "#27503a", "#2f5a40", "#2a4f33" ] }, "models/tree_oak.glb", { "model": "models/tree_pine.glb", "leaves": [ "#2f5a40", "#27503a" ], "width": 1.15 } ] }

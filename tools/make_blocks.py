@@ -323,7 +323,7 @@ field = {
     "entities": [
         {"id": "base:barrel", "pos": [18, 0.5, 18]},
         {"id": "base:crate", "pos": [33, 0.55, 15]},
-        {"id": "base:plank", "pos": [20, 0.3, 14]},
+        {"id": "base:plank", "pos": [33.5, 0.3, 22], "yaw": 90},   # along the barn's east wall, on its level strip (out in the yard it lay on the bank: item 34)
     ],
     "scatter": [{"kind": "tree", "count": 7, "area": [-40, -40, 40, -34], "gap": 5, "height": [9, 13], "seed": 4,
                  "models": ["models/tree_poplar.glb"], "leaves": ["#4a7a40", "#527f3e", "#44733c"]}],      # a windbreak along the top edge
@@ -354,7 +354,7 @@ woods = {
     "entities": [
         {"id": "base:crate", "pos": [-6, 0.55, 8]},
         {"id": "base:barrel", "pos": [-4.5, 0.5, 3]},
-        {"id": "base:plank", "pos": [-9, 0.3, 11]},
+        {"id": "base:plank", "pos": [-15.5, 0.3, 4], "yaw": 90},  # along the hut's west wall, on its level strip (item 34)
     ],
     "scatter": [{"kind": "tree", "count": 64, "area": [-41, -41, 41, 41], "gap": 4.2, "height": [6, 12], "seed": 1,
                  "clear": [[-8, 6, 13], [-8, 30, 5]], "leaves": ["#3a6a3a", "#44733c"],

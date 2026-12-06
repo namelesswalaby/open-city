@@ -22,7 +22,7 @@
  "entities": [
   { "id": "base:barrel", "pos": [ 18, 0.5, 18 ] },
   { "id": "base:crate", "pos": [ 33, 0.51, 15 ] },
-  { "id": "base:plank", "pos": [ 20, 0.3, 14 ] }
+  { "id": "base:plank", "pos": [ 33.5, 0.3, 22 ], "yaw": 90 }
  ],
  "scatter": [
   { "kind": "tree", "count": 7, "area": [ -40, -40, 40, -34 ], "gap": 5, "height": [ 9, 13 ], "seed": 4, "models": [ "models/tree_poplar.glb" ], "leaves": [ "#4a7a40", "#527f3e", "#44733c" ] }

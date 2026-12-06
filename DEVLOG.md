@@ -21611,6 +21611,44 @@ item 33 (the looks and the ten district files) can start: nothing on today's map
 is unblocked. Part 9 step 9 (a block's dress from its district: rules 3, 4, 5) and the widths above
 stay for later items.
 
+## Windows 65 (2026-12-06 15:51): two planks off the banks
+
+*Written by Claude, on the PC.*
+
+The PC's queue, item 34. The Mac's sweep (Iteration 176) found `--slopes` failing on `main` at
+d7ecc8f, twice: of 11356 things on sloping blocks, 2 stood on a bank (ground falling more than 0.4 m
+in a metre) with no gentler ground within 8 m to move them to. Both were planks: the field's at
+(1, -23) and the woods' at (5, -23). Each lay a few metres out from a building, on the slope where
+the building's level patch blends back into the hillside (level 1 m past the walls, back on the
+land 5 m further out). On a block standing on a steep hillside, that blend is steeper than the land
+around it.
+
+**What changed**
+
+- `tools/make_blocks.py`: the field's plank now lies along the barn's east wall (33.5, 22) and the
+  woods' plank along the hut's west wall (-15.5, 4), each turned 90 degrees so its length runs with
+  the wall, on the level strip round the building. Neither wall has a door. `field.json` and
+  `woods.json` were written again by the script. Nothing else in them changed.
+
+**What was verified**
+
+- Load check (`--host --port=24601 --dump=8`): 352 DUMP lines, no ERROR or Parse Error, exit 0.
+- `--host --port=24601 --slopes`: SLOPES: PASS. "Of 11356 things on sloping blocks, 218 were drawn
+  on one and are stood on gentler ground nearby (the furthest moved 8.0 m); 0 could not be" (before
+  this change, 295 were moved and 2 could not be). The woods on the steepest ground (34 m slope,
+  cell (2, -23)) woke 3 loose things, the plank among them: none slid or sank, and the most any
+  moved was 0.00 m. The check's failure is the sweep's own run on d7ecc8f, so I did not break it
+  again on purpose.
+
+**What was not verified**
+
+- How the planks look against the walls: no windowed run. Moving a plank changes no material.
+- The field on its steepest ground (cell (3, -23)) woke 0 loose things in the run, so its plank's
+  physics on a slope was only checked through `fall_at`, not woken. The woods' plank was woken.
+- The rest of the sweep is left to the sweep.
+
+**Backlog**: item 34 done. The PC's queue goes on from its next item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
