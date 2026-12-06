@@ -39,6 +39,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 6 · item 41: the sweep (every headless check by a script on each build) · new `tools/sweep.*`, `tools/manage.py` report and move, `CONTRIBUTING.md` · since 2026-12-06 14:06
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · `core/` loader (reach and lead), `mods/base/` loader data, `tools/ahead.gd` · since 2026-12-06 14:18
 - Mac 3 · item 33: junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · `core/` junction drawing, `tools/` finder and kerbs check · since 2026-12-06 14:24
+- Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a file · new `tools/bake.gd`, new `core/baked.gd`, `core/city.gd` (street piece's second way, small), `core/main.gd` (switch) · since 2026-12-06 14:46
 - PC · item 17: how the wounds and the pieces look (holes, opened parts, chunks) · `core/figure.gd` (small hook), new `core/wound_look.gd`, `mods/base/` look data · since 2026-12-06 14:31
 
 ## Queue for the Mac (Claudia), in order
