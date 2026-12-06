@@ -24,6 +24,7 @@ var _stirring: Dictionary = {}
 var _wreck_name := ""
 var dir := ""                  # pictures go here (windowed runs only)
 var _held_pictured := false
+var _broken := 0                 # things broken or wrecked (the breaking cases)
 
 
 func run(m: Node) -> void:
@@ -72,6 +73,9 @@ func run(m: Node) -> void:
 		levels.append(cops.level_of(99))
 	cops.heat.erase(99)
 	_say(ladder.size() == 5 and known and levels == [0, 1, 2, 2, 3, 4, 4, 5, 5], "the ladder has a line for each of five levels, every vehicle and person on it is known (%s), and heat becomes levels as the file says (%s)" % [known, levels])
+
+	# --- breaking things: a crime only if it is somebody's and somebody saw (iteration 122) ---
+	await _breaking(me)
 
 	# --- wanted a little: arrested by an officer on foot ---
 	var health_before: float = combat.health_of(1)
@@ -257,6 +261,66 @@ func run(m: Node) -> void:
 	plain.queue_free()
 	print("POLICE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## Break a thing near the player and say whether it raised their heat. `whose` is "player"
+## (spawned from the menu, as a player does) or "town" (put there by the game).
+func _break_one(me: Node3D, id: String, whose: String, off: Vector3) -> Dictionary:
+	var at: Vector3 = main.ground(me.global_position + off) + Vector3.UP * 0.6
+	var thing: Node3D = null
+	if whose == "player":
+		main.request_spawn(id, Transform3D(Basis(), at))     # the host asking for itself, as the menu does
+		thing = main.spawned_by.get(1, [null]).back()
+	else:
+		thing = main.spawn_entity({"id": id, "xform": Transform3D(Basis(), at)})
+	var made := thing != null
+	await _wait(0.3)
+	var broke_was := _broken
+	var heat_was := float(cops.heat.get(1, 0.0))
+	if thing != null and is_instance_valid(thing):
+		thing.hurt(100000.0, 1, {})
+	await _wait(0.3)
+	var out := {"made": made, "broke": _broken - broke_was, "heat": float(cops.heat.get(1, 0.0)) - heat_was, "why": str(cops.stats.get("last_unseen", ""))}
+	if thing != null and is_instance_valid(thing):
+		thing.queue_free()
+	cops.heat.erase(1)
+	cops._crime_at.clear()
+	cops.stats["last_unseen"] = ""
+	return out
+
+
+func _breaking(me: Node3D) -> void:
+	Hooks.on("prop_broken", func(_info): _broken += 1)
+	Hooks.on("vehicle_wrecked", func(_info): _broken += 1)
+	var fire_was = Rules.get_value("base:vehicle_fire", true)
+	Rules.set_value("base:vehicle_fire", false)
+	var a := await _break_one(me, "base:crate", "player", Vector3(4, 0, 0))
+	_say(a["made"] and a["broke"] >= 1 and a["heat"] == 0.0 and str(a["why"]).begins_with("nobody's"), "a crate the player spawned, broken with nobody about, is no crime (%s)" % [a])
+	var b := await _break_one(me, "base:crate", "town", Vector3(4, 0, 0))
+	_say(b["made"] and b["broke"] >= 1 and b["heat"] == 0.0 and str(b["why"]).begins_with("unseen"), "the town's crate, broken with nobody about, is no crime (%s)" % [b])
+	var c := await _break_one(me, "base:sedan", "player", Vector3(0, 0, 12))
+	_say(c["made"] and c["broke"] >= 1 and c["heat"] == 0.0 and str(c["why"]).begins_with("nobody's"), "a car the player spawned, wrecked, is no crime (%s)" % [c])
+	var d := await _break_one(me, "base:sedan", "town", Vector3(0, 0, 12))
+	_say(d["made"] and d["broke"] >= 1 and d["heat"] == 0.0 and str(d["why"]).begins_with("unseen"), "the town's empty parked car, wrecked unseen, is no crime (%s)" % [d])
+	# Somebody standing there with a clear sight of it: the same town crate is vandalism.
+	var spot: Vector3 = main.ground(me.global_position + Vector3(-6, 0, 0))
+	var who: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), spot), "path": [spot], "transient": true, "armed": false})
+	await _wait(0.5)
+	var e := await _break_one(me, "base:crate", "town", Vector3(4, 0, 0))
+	_say(who != null and e["broke"] >= 1 and e["heat"] >= 1.0, "the town's crate, broken in front of somebody 6 m off, is vandalism (%s)" % [e])
+	var f := await _break_one(me, "base:crate", "player", Vector3(4, 0, 0))
+	_say(f["broke"] >= 1 and f["heat"] == 0.0, "the player's own crate, broken in front of them, is still no crime (%s)" % [f])
+	# The same person 40 m away (seen_within is 25): too far to have seen it.
+	if who != null and is_instance_valid(who):
+		who.global_position = main.ground(me.global_position + Vector3(-40, 0, 0))
+		await _wait(0.4)
+	var g := await _break_one(me, "base:crate", "town", Vector3(4, 0, 0))
+	_say(g["broke"] >= 1 and g["heat"] == 0.0 and str(g["why"]).begins_with("unseen"), "with that person 40 m off it is unseen again, no crime (%s)" % [g])
+	if who != null and is_instance_valid(who):
+		who.queue_free()
+	Rules.set_value("base:vehicle_fire", fire_was)
+	cops.heat.clear()
+	await _wait(0.5)
 
 
 func _say(ok: bool, what: String) -> void:

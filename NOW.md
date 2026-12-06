@@ -17,7 +17,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac 2 · Destruction must not start a wanted level by itself (Bea) · `mods/base/scripts/police.gd`, `mods/base/crimes/`, `core/main.gd` (spawn mark, checks), DEVLOG · since 2026-12-06 06:33
 
 - PC · A bridge over the river to the mill town (Bea) · `tools/make_map.py` (region map), `mods/base/maps/region.json`, DEVLOG · since 2026-12-06 06:40
 

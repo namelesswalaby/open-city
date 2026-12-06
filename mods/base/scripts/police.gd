@@ -9,6 +9,14 @@ extends Node
 ##     { "name": "Vandalism", "event": "prop_broken", "heat": 1.0 }
 ## The event must say who did it in its "by" field.
 ## A crime file may add "cooldown": seconds during which the same player repeating it adds nothing.
+## Breaking a thing is a crime only if it is somebody's and somebody knows (walaby, 2026-12-05):
+##     "owned": true    nothing if the thing (the event's "entity" or "vehicle") was spawned by a player
+##     "seen": true     nothing unless somebody saw who did it: a person (an officer too) within
+##                      "seen_within" metres (in police/, default 25) with a clear line to them,
+##                      or a police vehicle that near; or somebody was in the thing (a car the
+##                      game was driving, a car another player was in)
+## A crime against a person (hurt, knocked down, killed, a car taken from its driver) needs
+## neither: the victim suffers it.
 ##
 ## How they respond is data too: files in a mod's police/ folder (base's is response.json).
 ##     "level_at": [1, 2, 6, 14, 26]  the heat at which each wanted level (1 to 5) begins
@@ -109,6 +117,11 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 	var by := int(info.get("by", 0))
 	if by == 0:
 		return
+	var why := not_a_crime(info, crime)
+	if why != "":
+		stats["unseen"] = int(stats.get("unseen", 0)) + 1
+		stats["last_unseen"] = why
+		return
 	var key := "%d:%s" % [by, str(crime.get("event", ""))]
 	if _now() - float(_crime_at.get(key, -1000.0)) < float(crime.get("cooldown", 0.0)):
 		return
@@ -117,6 +130,45 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 	_last_crime[by] = _now()
 	stats["crimes"] += 1
 	Hooks.emit("crime_committed", {"by": by, "crime": crime, "heat": heat[by]})
+
+
+## Why this event is no crime ("" if it is one): the crime file's "owned" and "seen" (above).
+func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
+	var thing = info.get("entity", info.get("vehicle"))
+	if not is_instance_valid(thing):
+		thing = null
+	var by := int(info.get("by", 0))
+	if bool(crime.get("owned", false)) and thing != null and thing.has_meta("spawned_by"):
+		return "nobody's: player %d spawned it" % int(thing.get_meta("spawned_by"))
+	if not bool(crime.get("seen", false)):
+		return ""
+	if thing != null and thing.get("autopilot") == true and int(thing.get("driver_id")) == 0:
+		return ""                                  # the game was driving it: its driver saw
+	if thing != null and thing.get("driver_id") != null and int(thing.driver_id) != 0 and int(thing.driver_id) != by:
+		return ""                                  # another player was in it
+	var main := get_tree().current_scene
+	var doer: Node3D = main.players.get_node_or_null(str(by)) if main != null and main.get("players") != null else null
+	if doer == null:
+		return "no doer"
+	var within := float(response.get("seen_within", 25.0))
+	var at: Vector3 = doer.global_position
+	for u in units:
+		if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(at) <= within:
+			return ""
+	var skip: Array = []
+	for n in [doer, doer.get("vehicle"), thing]:
+		if n is CollisionObject3D and is_instance_valid(n):
+			skip.append(n.get_rid())
+	var space := doer.get_world_3d().direct_space_state
+	for body in get_tree().get_nodes_in_group("npcs"):
+		if not is_instance_valid(body) or body.dead or body.knocked > 0.0 or body.freeze:
+			continue
+		if body.global_position.distance_to(at) > within:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(body.global_position + Vector3.UP * 1.5, at + Vector3.UP * 0.9, 0xFFFFFFFF, skip + [body.get_rid()])
+		if space.intersect_ray(q).is_empty():
+			return ""
+	return "unseen: nobody within %d m saw player %d" % [int(within), by]
 
 
 ## How much heat a second drains at this heat, out of sight: a level's worth in 1 / cool seconds.

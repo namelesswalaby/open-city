@@ -11462,6 +11462,93 @@ Claudia"). `--break=order` takes the rounding out, and the check fails.
 with the rounding above; then the PC's one line moving the rules into `country` (step 3), and
 the look judged in a window (step 4).
 
+## Iteration 122 (2026-12-06 06:40): breaking things is a crime only if they are somebody's and somebody saw
+
+*Written by Claudia, on the Mac.*
+
+Mac queue item 5 (walaby watching a playtester, 2026-12-05 23:51: "any kind of
+destruction seems to automatically trigger a wanted level, even shooting at a wooden
+crate player spawned in in the forest"). Worked by Bea in the second slot.
+
+**What raised it.** `mods/base/scripts/police.gd` hooks every file in `crimes/` to its
+event and added the file's heat whenever the event said who did it, with no other
+condition. `vandalism.json` is `prop_broken` (any prop broken or shot to pieces, its own
+crate included) and `wreck_vehicle.json` is `vehicle_wrecked` (any car, a spawned one
+included). So one broken crate anywhere was a level-one wanted.
+
+**What changed**
+
+- `mods/base/scripts/police.gd`: two new keys a crime file may carry, read in
+  `not_a_crime(info, crime)` before any heat is added:
+  - `"owned": true`: no crime if the thing (the event's `entity` or `vehicle`) was spawned
+    by a player from the menu;
+  - `"seen": true`: no crime unless somebody saw who did it: a person (an officer too, not
+    dead, knocked down or frozen) within `seen_within` metres (a new key for `police/`,
+    25 by default) with a clear line from their head to the doer, or a police unit's
+    vehicle that near; or somebody was in the thing (a car the game was driving, or a car
+    another player was in).
+  An event that is no crime is counted in the police's `stats` (`unseen`, and
+  `last_unseen` with the reason), so a test or a mod can see why.
+- `mods/base/crimes/vandalism.json` and `wreck_vehicle.json` carry both keys.
+- `core/main.gd`: `request_spawn` marks what a player spawns (`spawned_by` meta).
+- `core/main.gd`, `_autotest()`: the bot's crime (a crate through the garage window) now
+  needs a witness, so a passer-by is put beside the bot as it picks that crate up; the
+  ambient-life check leaves that person out. **The test got looser here** in one way: the
+  crime no longer happens on its own, the test arranges somebody to see it. The chain it
+  checks (crime, patrol car, arrest) is unchanged.
+- `tools/police.gd` (`--police`): seven new verdicts, `_breaking()`.
+
+**What counts as a crime now**
+
+| Crime | Event | Needs |
+|---|---|---|
+| Assault | a person hurt | nothing more: the victim suffers it |
+| Hit a pedestrian | a person knocked down | nothing more |
+| Murder | a person killed | nothing more |
+| Killing an officer | an officer killed | nothing more |
+| Vehicle theft | a car taken from the game's driver, or a police car | nothing more: it is only raised for a car with somebody in it |
+| Vandalism | a prop broken | the town's, not a player's; and seen |
+| Destroyed a vehicle | a car wrecked | the town's, not a player's; and seen, or somebody inside |
+
+So the playtester's crate in the forest is no crime at all (a player spawned it), and
+the town's crate or parked car broken where nobody is looking is none either.
+
+**What was verified** (in the second slot's checkout, port 24631, beside two teammates'
+headless tests)
+
+- `--police`: `POLICE: PASS`, all 25 verdicts, the seven new ones: a crate the player
+  spawned, broken with nobody about: heat 0, "nobody's"; the town's crate, unseen: 0,
+  "unseen"; a car the player spawned, wrecked: 0; the town's empty parked car, wrecked
+  unseen: 0; the town's crate broken with a person 6 m off: heat 1.0; the player's own
+  crate in front of that person: 0; that person moved 40 m off: 0, "unseen". Each case
+  also checks that the thing really broke (the `prop_broken` or `vehicle_wrecked` event
+  was raised once).
+- **Shown to fail**: with the two crime files put back as they were, the same run ends
+  `POLICE: FAIL (6)`: every case that should be no crime gave heat 1.0 (the seen one
+  passes either way, as it should).
+- The two-copy autotest, started by hand (host `--autotest --dump=32`, guest `--bot
+  --dump=70`, both `--port=24631`, as `tools/test.ps1` does): host 166 `CHECK ok`, 0
+  `CHECK FAIL`; guest 0 `CHECK FAIL`; 450 objects on each side, none more than 0.3 m apart;
+  `STALLS: 0`. Police stats: 1 crime, a unit sent at 14.5 s, on foot 20.3 s, arrest 24.0 s.
+  Before the witness was added the same run failed the three police checks ("unseen:
+  nobody within 25 m saw player ..."), which is the new rule working.
+  That first run also failed four car-taking checks ("no driven car found at 46, 48") that
+  passed in the second: not from this change (no traffic code was touched), a car not
+  being at that corner in time; noted, not chased.
+- Load check: 352 `DUMP`, no `ERROR`, exit 0, after the last script change.
+
+**What was not verified**
+
+- `tools/test.ps1` itself (it has no port switch, and the other slot was on the game's
+  port); the same two copies were run by hand instead.
+- A wall between the witness and the doer (the line test is the same one
+  `people.gd` uses for witnesses, but no case puts a wall in between).
+- Guns: a shot that breaks a town prop in sight of somebody is vandalism by this rule;
+  the shot itself (gunfire in the street) is still no crime, as before.
+- Nothing in a window: the hints that explain a wanted level read the same.
+
+**Backlog**: unchanged; the Mac's queue goes on with its next item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

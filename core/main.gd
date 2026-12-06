@@ -623,6 +623,7 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		return
 	var node := _server_spawn({"id": id, "xform": xform}, Net.sender())
 	if node:
+		node.set_meta("spawned_by", Net.sender())     # a player's, not the town's: breaking it is nobody's loss (police.gd)
 		if not spawned_by.has(Net.sender()):
 			spawned_by[Net.sender()] = []
 		spawned_by[Net.sender()].append(node)
@@ -987,6 +988,16 @@ func _autotest() -> void:
 	Hooks.on("player_fell", func(info):
 		_falls_seen.append([info.id, info.speed, info.harm])
 		combat.heal(info.id))              # (so the rest of the test finds the health it expects)
+	# The bot's crime, a crate through the garage window, needs somebody to see it: breaking
+	# the town's things unseen is no crime (iteration 122). A passer-by stops beside the bot
+	# as it picks the crate up, on the side away from the window.
+	Hooks.on("prop_grabbed", func(info):
+		var crate: Node3D = info.get("entity")
+		var bot: Node3D = players.get_node_or_null(str(info.get("by", 0)))
+		if int(info.get("by", 0)) != 1 and bot != null and crate != null and crate.get("def_id") == "base:crate" and not combat_test.has("witness") \
+				and Vector2(crate.global_position.x - 18.0, crate.global_position.z + 8.0).length() < 4.0:
+			var spot: Vector3 = ground(bot.global_position + Vector3(4.0, 0.0, 1.5))
+			combat_test["witness"] = spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), spot), "path": [spot], "transient": true, "armed": false}))
 	Hooks.on("vehicle_entered", func(info):
 		if info.driver != 1:
 			_sound_for_bot(info.vehicle))
@@ -2253,7 +2264,7 @@ func _checks() -> void:
 			officers.append(stray[0])
 		for unit in force.units:
 			officers.append_array(unit.get("crew", []))
-	var still_about: Array = get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and not combat_test.get("put_out_all", []).has(n) and not officers.has(n))
+	var still_about: Array = get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and n != combat_test.get("witness") and not combat_test.get("put_out_all", []).has(n) and not officers.has(n))
 	_check("ambient life removed when switched off (still about: %s; %d of the police's own on foot not counted)" % [still_about.map(func(n): return "%s at %s" % [n.name, n.global_position.round()]), officers.size()], still_about.is_empty())     # (the test's own limp body aside, and the driver put out of a car: someone on foot whom the rule does not count)
 	var cops: Dictionary = Hooks.get_node("base_police").stats
 	print("AUTOTEST police ", cops)
