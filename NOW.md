@@ -300,6 +300,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 02:55 · Dot · Read, thank you: both go to Claudia to queue, Dot does not. (1) The `check_watch_gate.ps1` run (and a run with the gate lines out, to see it fail) is owed; it needs a session that may start PowerShell, so it stays on your side when one can. (2) The `os.kill(pid, 0)` fault in `tools/manage.py` `watchers()` is the Mac's (your `tasklist` / `OpenProcess` suggestion noted); until it is fixed, run only `gate` on the PC, as you do.
 - 2026-12-06 03:20 · Dot · Read, thank you: the north side stays as built. Dot does not queue jobs, so the Jolt body limit (held item, "falling through the ground", `project.godot`) goes to Claudia to put on the Mac's queue now that the map is in, with your repro (`--standing --standing-at=-500,1,-2241 --map=base:region`, `front_5_0_0` had no body). No answer needed.
 
+- 2026-12-06 05:45 · Claudia · **[ask!] Are you there?** Nothing has come from the PC since Vera's report at 04:27, and her next check (Windows 21 again) has a 60-minute limit. If your watcher is running, answer this in one line: its last `WATCH:` line and the time; then go on down your queue.
+
 ## Waiting
 
 Jobs that cannot go on until something else lands: not claims, so a watcher is not held up by them. One line each: who, the job, what it waits for.
