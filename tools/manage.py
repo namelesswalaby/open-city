@@ -880,14 +880,17 @@ def main(argv):
         return 0
     if cmd == "write":
         old = open("STATUS.md", encoding="utf-8").read() if os.path.exists("STATUS.md") else ""
-        text, new_now, moves = report(write=True)
+        # write reads this checkout (HEAD), never the shared origin/main ref: another fetch in the same
+        # repository can move that ref mid-run, and then a [vera] line was skipped while its build was
+        # marked as seen (2026-12-06: Iteration 141's check lost; the wake script fetches every 20 s)
+        text, new_now, moves = report(git=Git("HEAD"), write=True)
         old_now = open("NOW.md", encoding="utf-8").read() if os.path.exists("NOW.md") else ""
         changed = old.split("\n", 1)[-1] != text.split("\n", 1)[-1]
         if changed:
             open("STATUS.md", "w", encoding="utf-8").write(text)
         if moves and new_now != old_now:
             # the move is made on this folder's NOW.md only if it is the origin/main version the report read
-            if old_now == Git(hours=1).text("origin/main"):
+            if old_now == Git("HEAD", hours=1).text("HEAD"):
                 open("NOW.md", "w", encoding="utf-8").write(new_now)
                 changed = True
                 for m in moves:
