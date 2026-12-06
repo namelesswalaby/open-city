@@ -135,6 +135,15 @@ var max_steer := 0.5
 var in_throttle := 0.0
 var in_steer := 0.0
 var in_brake := 0.0
+var in_hand := 0.0                # the handbrake: 0 off, 1 pulled (locks the back wheels and lets them slide)
+## The handbrake, from the vehicle file's "handbrake" (false = it has none; aircraft and tanks have none):
+##   "handbrake": { "force": 30,     brake on each back wheel while it is pulled (enough to lock them)
+##                  "grip": 0.35,    share of the back tyres' grip left while it is pulled: the tail slides
+##                  "release": 1.6 } how fast that grip comes back once it is let go, in shares a
+##                                   second, so a slide carries on a moment after the button is up
+var handbrake := {}
+var hand_seen := 0.0              # how far the back wheels' grip is let go now (0 none, 1 all the handbrake gives)
+var _rear: Array = []             # the back wheels
 var in_pitch := 0.0               # aircraft: +1 pulls the nose up, -1 pushes it down
 var chase := 7.0                  # how far behind it the driver's camera sits ("chase_distance"; a wide aircraft wants more)
 
@@ -162,6 +171,7 @@ var fly: Dictionary = {}          # "flight" from the vehicle's file; empty for 
 var air_seen := Vector3.ZERO      # aircraft: the throttle, pitch and roll in use, in quarters. Set by the host, shared with everyone (so all see the propeller and the flaps move)
 var flight := {"airspeed": 0.0, "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}      # aircraft: the last step's sums, for the HUD and the tests
 var _want_pitch := 0.0            # guest: the pitch asked for
+var _want_hand := 0.0             # guest: the handbrake asked for
 var _air_parts: Dictionary = {}   # aircraft: part name -> [the part, how it sits at rest]
 var rotor_spin := 0.0             # a helicopter's rotor: 0 stopped, 1 at flying speed (this machine's own sum)
 var _prop_speed := 0.0
@@ -252,6 +262,10 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	mass = float(def.get("mass", 1100.0))
 	engine_power = float(def.get("engine_force", 3000.0))
 	brake_power = float(def.get("brake", 40.0))
+	if not (def.get("handbrake") is bool and not def["handbrake"]):
+		handbrake = {"force": 25.0, "grip": 0.45, "release": 1.6}
+		if def.get("handbrake") is Dictionary:
+			handbrake.merge(def["handbrake"], true)
 	max_steer = float(def.get("max_steer", 0.5))
 	health = float(def.get("health", 300.0))
 	full_health = health
@@ -388,6 +402,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			w.damping_compression = 3.5
 			w.damping_relaxation = 4.2
 			w.wheel_friction_slip = float(def.get("grip", 2.6))
+			w.set_meta("grip", w.wheel_friction_slip)
+			if end < 0.0:
+				_rear.append(w)
 			w.use_as_steering = end > 0.0
 			if end > 0.0:
 				_steered.append(w)
@@ -1125,6 +1142,7 @@ func _part_gone(part_name: String) -> void:
 	if w:                               # running on the bare hub: no drive, no grip, that corner sags
 		w.use_as_traction = false
 		w.wheel_friction_slip = 0.5
+		w.set_meta("grip", 0.5)
 		w.wheel_rest_length = 0.02
 		w.wheel_radius = maxf(0.14, w.wheel_radius * 0.5)
 
@@ -1263,6 +1281,8 @@ func _physics_process(delta: float) -> void:
 	if (driver_id == 0 and not autopilot) or wrecked or flooded:
 		engine_force = 0.0
 		brake = brake_power * 0.25
+		in_hand = 0.0
+		_hand(delta)
 		steering = move_toward(steering, 0.0, delta * 2.5)
 		_kerb_turn = 0.0                  # (nobody driving: no kerb's turn is kept for the next driver)
 		_kerb_given = 0.0
@@ -1273,6 +1293,7 @@ func _physics_process(delta: float) -> void:
 		return
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
+	_hand(delta)
 	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), delta * 2.5)
 	_kerb_kick(delta)
 	steer_seen = roundi(steering / maxf(max_steer, 0.01) * 8.0)
@@ -1793,22 +1814,24 @@ func request_exit() -> void:
 ## The driver's controls for this step. Call it every physics step while driving (the
 ## player does; a script driving for a player can). On the host it acts at once. On a
 ## guest it is numbered and sent to the host, and drives the guest's own copy meanwhile.
-func drive(throttle: float, steer: float, braking: float, pitch: float = 0.0) -> void:
+func drive(throttle: float, steer: float, braking: float, pitch: float = 0.0, hand: float = 0.0) -> void:
 	if multiplayer.is_server():
-		drive_input(throttle, steer, braking, 0, pitch)
+		drive_input(throttle, steer, braking, 0, pitch, hand)
 		return
+	_want_hand = clampf(hand, 0.0, 1.0)
 	_want = Vector3(clampf(throttle, -1.0, 1.0), clampf(steer, -1.0, 1.0), clampf(braking, 0.0, 1.0))
 	_want_pitch = clampf(pitch, -1.0, 1.0)
 	_want_fresh = true
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
-func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pitch: float = 0.0) -> void:
+func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pitch: float = 0.0, hand: float = 0.0) -> void:
 	if multiplayer.is_server() and Net.sender() == driver_id:
 		in_throttle = clampf(throttle, -1.0, 1.0)
 		in_steer = clampf(steer, -1.0, 1.0)
 		in_brake = clampf(braking, 0.0, 1.0)
 		in_pitch = clampf(pitch, -1.0, 1.0)
+		in_hand = clampf(hand, 0.0, 1.0)
 		_in_seq = seq
 
 
@@ -1828,10 +1851,10 @@ func _guest_step(delta: float) -> void:
 		_want_fresh = false
 		if mine:
 			_seq += 1
-			_outbox.append([now + Net.lag * 500.0, [_want.x, _want.y, _want.z, _seq, _want_pitch]])
+			_outbox.append([now + Net.lag * 500.0, [_want.x, _want.y, _want.z, _seq, _want_pitch, _want_hand]])
 	while not _outbox.is_empty() and _outbox[0][0] <= now:
 		var sent: Array = _outbox.pop_front()[1]
-		rpc_id(1, "drive_input", sent[0], sent[1], sent[2], sent[3], sent[4])
+		rpc_id(1, "drive_input", sent[0], sent[1], sent[2], sent[3], sent[4], sent[5])
 	if not predicting:
 		# Somebody else's car (or ours, the old way): the steering is what the host says it is.
 		steering = move_toward(steering, steer_seen / 8.0 * max_steer, delta * 2.5)
@@ -1849,8 +1872,10 @@ func _guest_step(delta: float) -> void:
 	in_throttle = _want.x
 	in_steer = _want.y
 	in_brake = _want.z
+	in_hand = _want_hand
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
+	_hand(delta)
 	steering = move_toward(steering - _kerb_given, in_steer * _steer_limit(), delta * 2.5)
 	_kerb_kick(delta)
 	if not bike.is_empty():
@@ -1950,6 +1975,26 @@ func _set_predicting(on: bool) -> void:
 		_excepted.clear()
 
 
+## Does it have one? (Not an aircraft or a tank: Space is their brakes.)
+func has_handbrake() -> bool:
+	return not handbrake.is_empty() and not _rear.is_empty() and fly.is_empty() and tank.is_empty()
+
+
+## The handbrake, every physics step after the foot brake is set (on the host, and on a guest
+## for the car it drives): the back wheels are braked and their tyres let go, so with the
+## wheel turned the tail swings out. The grip comes back over a moment once it is let go.
+func _hand(delta: float) -> void:
+	if not has_handbrake():
+		return
+	var want := clampf(in_hand, 0.0, 1.0)
+	hand_seen = want if want >= hand_seen else move_toward(hand_seen, want, float(handbrake["release"]) * delta)
+	var share := lerpf(1.0, float(handbrake["grip"]), hand_seen)
+	for w: VehicleWheel3D in _rear:
+		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * share
+		if want > 0.0:
+			w.brake = maxf(w.brake, want * float(handbrake["force"]))
+
+
 ## On a guest every other body is a puppet of the host's and cannot be pushed, so the
 ## guest's own car would stop dead against a pedestrian or a crate that the host's car
 ## knocks flying. It drives through those instead: people, other players, light props.
@@ -1974,6 +2019,7 @@ func clear_driver() -> void:
 	in_steer = 0.0
 	in_brake = 0.0
 	in_pitch = 0.0
+	in_hand = 0.0
 
 
 static func _v3(a, fallback: Vector3) -> Vector3:

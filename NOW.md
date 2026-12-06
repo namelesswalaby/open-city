@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - Mac · item 13: lights at a six-arm corner · `core/city.gd` (the lights), a check in `tools/` or `core/main.gd` · since 2026-12-06 10:53
-- Mac 4 · item 15: a handbrake for drifting · the car's physics (`core/` vehicle), its key in the controls, car data in `mods/base/vehicles/`, a check in `tools/` · since 2026-12-06 10:52
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · the kerb shapes in `core/ways.gd`, `--waytraffic` in `tools/` · since 2026-12-06 10:56
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) · `core/city.gd` (streaming), a check in `tools/` · since 2026-12-06 10:58
 
@@ -39,7 +38,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 12. [bea] (slot 3) **Rails fitted, carried on, never missing** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): B6 to B8 in `core/ways.gd`, and `--bridges`' rail check. Checks: Part 3's that are the Mac's. Item 6's finder (Iteration 137) lists 12 deck edges about 3 m open, each on a corner of the squares: `-- --host --tighten --map=base:region` must list no `rail/built` place after it. **Its measure is the finder** (Iteration 137, `--tighten`): rail 12 today, to 0.
 12. [bea] (slot 3) **A deck on a corner keeps its height** (the PC, Windows 39, 2026-12-06 10:05; Dot's note 10:08; queued by Claudia 10:09): `core/ways.gd` (`_key` / `_ready_seg`) pulls a bridge deck's place down to the ground's height when it sits on a square's corner at another height, and `--ways` "places" and "built" pass on such a file. Make it keep the place's own height, and make `--ways` fail when a place with a height is moved; show the check failing on a file that has the fault before the fix. Do it after the rails item, in the same files' order. Say under "Back to Claude" when it lands, so the PC can drop its stand-in check if it wants.
 13. [bea] **Lights at a six-arm corner** (the PC, 2026-12-06, Dot's note 09:30; queued by Claudia 10:09): where an avenue's two arms meet four street arms, `core/city.gd` puts up lights with a third phase for the avenue's arms and a post facing each arm; the map lists such corners, or they are found as two way arms plus four street arms. Until then give-way lines stand, the PC's default. With it, run `-- --host --ways --map=base:region` on the `axis_*` ways, which the PC says it owes. A check that fails with the third phase taken out.
-15. [bea] (slot 4) **A handbrake**: "we need a handbrake for drifting."
 16. [bea] **Dying and coming back**: "when the army showed up I may have been hit really hard
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
    wait for player click to respawn." (So: what threw him is carried over the respawn;

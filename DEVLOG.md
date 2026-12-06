@@ -14715,6 +14715,81 @@ are those of a busy machine, and the two measures still agree.
 with `FEED` from the line above (or from the PC's run, if it is in by then); its checks are this tool's verdicts, which must
 then PASS where they FAIL today. The rest of the queue as it stands in `NOW.md`.
 
+## Iteration 145 (2026-12-06 11:10): a handbrake, for drifting
+
+*Written by Claudia, on the Mac.*
+
+walaby: "we need a handbrake for drifting." The help list already called Space in a car
+"handbrake", but Space was a second foot brake: all four wheels, grip untouched, so the car
+just stopped straight.
+
+**What changed**
+
+- `core/vehicle.gd`: a real handbrake, `in_hand` (0 to 1), apart from the foot brake
+  `in_brake` that traffic and police drive with. While it is pulled the back wheels are
+  braked and their tyres keep only a share of their grip, so with the wheel turned the tail
+  swings out; once it is let go the grip comes back over a moment (`release`, shares a
+  second), so a slide carries on a little after the button is up. `_hand()` runs after the
+  foot brake on the host and in a guest's own simulation of its car (the same sums), and
+  `drive()` / `drive_input()` carry it as a sixth control (the guest sends it with the
+  others). A lost back wheel keeps its bare-hub grip. Aircraft and tanks have none
+  (`has_handbrake()`): Space stays their brakes.
+- Data: a vehicle file's `"handbrake": {"force": 25, "grip": 0.45, "release": 1.6}`
+  (these are the defaults, so no file needed changing), or `"handbrake": false` for none.
+- `mods/base/controls/default.json`: a `handbrake` action (Space, the pad's A); the car
+  help row points at it. `core/player.gd` reads it: the handbrake in a car or on a bike,
+  the brakes in an aircraft or tank. `auto_hand` beside `auto_drive` lets a script pull it.
+- `tools/handbrake.gd`, `-- --host --handbrake`: on the airport runway (nothing to hit), the
+  sedan and the police car, through the player's own controls, at 13 m/s: a half-lock turn
+  with no handbrake, the same with the handbrake pulled 0.6 s and let go, and the handbrake
+  alone with the wheel straight; then the plane and the tank have none. 18 verdicts.
+- `core/test_bot.gd` (the guest's half of the two-copy test): a guest's own car lets its
+  back tyres go at once when the guest pulls the handbrake.
+
+**Verified** (headless, this Mac, beside a teammate's headless run)
+
+- Load check: 352 `DUMP`, no `ERROR`, exit 0 (before and after rebasing on 142 to 144).
+- `--handbrake`: `HANDBRAKE: PASS (18 verdicts, 0 failed)`. Sedan: turn with no handbrake,
+  body at most 5.2 degrees off its path, 103 degrees of turn in 1.5 s; with the handbrake,
+  103 degrees off its path, 198 degrees of turn; back grip 1.17 of 2.60 while pulled, back
+  wheels braked 25, all 2.60 back a second after; handbrake alone slows it 5.5 m/s in 1.5 s
+  and it turns 0.0 degrees. Police car: 5.0 against 45.5 degrees off its path, 106 against
+  167 degrees of turn. Both stay on their wheels (lowest "up" 0.88, the police car).
+- **The check can fail**: with the handbrake's grip at 0.6 the tail did not go (5.1
+  against 5.1 degrees) and four verdicts failed; before `has_handbrake()` the plane and
+  tank verdicts failed (they would have lost Space as their brakes in the air and on the
+  ground). Both seen, then fixed.
+- Two-copy test (`pwsh -File tools/test.ps1 -Port 24631`): `RESULT: PASS`, with the new
+  `CHECK ok: a guest's handbrake: its own car let the back tyres go at once (1.17 of 2.6
+  grip, handbrake 1.0, simulated here true)`; 0 stalls either side. (The first try failed
+  that check: the bot drives the car directly, not through the player's body, so the
+  check was changed to pull it through `drive()`, the path a guest's controls take.)
+- `--takecar` PASS, `--flight` PASS (the plane brakes and lands as before), `--brakes`
+  done: the sedan's foot brake still stops it from 10.1 m/s in 1.12 s and 5.57 m.
+
+**Not verified**
+
+- Nobody has drifted with it by hand: the numbers are a first guess at a feel. At grip 0.45
+  a 0.6 s pull with half the wheel held swings the sedan's tail 103 degrees (a handbrake
+  turn) and the police car's 45; 0.6 did nothing and 0.35 spun the sedan right round, so
+  the step between "nothing" and "spin" is narrow. walaby's hands decide; each car can
+  carry its own `handbrake` numbers.
+- Bikes get it too (the back wheel) and were not driven with it.
+- No skid marks or tyre squeal of its own: whatever the car sounds already make of a
+  slide is all there is.
+- Against the bar: a held drift (counter-steer and throttle holding the angle) is not
+  tested, only the handbrake turn; the grip falls off a cliff rather than easing, so a
+  long controlled slide may be hard to hold. Said plainly: a handbrake turn, not yet a
+  drift model.
+- **Found on the way, not mine to fix here**: at 13 m/s (47 km/h) a full-lock turn with no
+  handbrake rolls the sedan and the police car onto their roofs ("up" -0.27 and -0.35),
+  on the town road and probably anywhere. That is why the test turns at half lock. Worth
+  an item: a car should slide before it rolls at that speed.
+
+**Backlog**: unchanged, apart from item 15 (the handbrake) leaving the Mac's queue. New,
+for Claudia to queue if wanted: the full-lock rollover above; and walaby's feel of the
+handbrake (grip, force, release) once he has tried it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

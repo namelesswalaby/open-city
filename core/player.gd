@@ -98,6 +98,7 @@ var _car_state_applied := false
 var weld_first := ""
 var auto_aim = null            # ...and aim a tank's gun: Vector2(turret to the left, gun up), radians from the hull
 var auto_drive = null          # a script can drive for this player: Vector3(throttle, steer, brake); null = the keyboard
+var auto_hand := 0.0          # with auto_drive: the handbrake (0 to 1)
 var car_look := 0.0            # how far the view is turned away from straight behind the car
 var _look_idle := 0.0
 var _main: Node
@@ -472,11 +473,17 @@ func _physics_process(delta: float) -> void:
 			var steer := 0.0
 			var braking := 0.0
 			var pitch := 0.0
+			var hand := 0.0
 			if not Net.ui_open:
 				# Keys W and S, or the pad's triggers (core/controls.gd); the left stick steers.
 				throttle = Input.get_axis("drive_back", "drive_fwd")
 				steer = Input.get_axis("steer_right", "steer_left")
-				braking = 1.0 if Input.is_action_pressed("jump") else 0.0
+				# Space, or the pad's A: the handbrake in a car or on a bike, the brakes in an aircraft or a tank.
+				var space := 1.0 if Input.is_action_pressed("handbrake") else 0.0
+				if not vehicle.has_handbrake():
+					braking = space
+				else:
+					hand = space
 				if not vehicle.fly.is_empty():
 					pitch = Input.get_axis("pitch_down", "pitch_up")
 			if auto_drive is Vector3:
@@ -488,7 +495,9 @@ func _physics_process(delta: float) -> void:
 				steer = auto_drive.y
 				braking = auto_drive.z
 				pitch = auto_drive.w
-			vehicle.drive(throttle, steer, braking, pitch)
+			if auto_drive != null:
+				hand = auto_hand
+			vehicle.drive(throttle, steer, braking, pitch, hand)
 			if not vehicle.tank.is_empty():
 				_tank_gun()
 			return

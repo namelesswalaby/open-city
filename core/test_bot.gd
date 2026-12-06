@@ -213,6 +213,14 @@ func run(m: Node) -> void:
 			" stopped (idle ", int(idle), "); its horn here at once (", horn_at_once, "), then from the host (", horn_told, "), and off (", horn_off, "); its car's crash, sent by the host (", crash,
 			"); and the engine of a car the host is driving (", their_voice.get("engine", "not heard"), ", ", int(their_voice.get("rpm", 0.0)), " rpm, worked out from how it moves here)")
 		await _each_frame(0.6, func(): car.drive(0.0, 0.0, 1.0))
+		# The handbrake: the guest's own simulation of its car lets the back tyres go at once,
+		# and the control goes to the host (tools/handbrake.gd tests what it does to the car).
+		await _each_frame(0.5, func(): car.drive(0.0, 0.0, 0.0, 0.0, 1.0))
+		var back: VehicleWheel3D = car._rear[0] if not car._rear.is_empty() else null
+		var hand_fine: bool = car.has_handbrake() and car.predicting and car.hand_seen == 1.0 and car._want_hand == 1.0 \
+			and back != null and back.wheel_friction_slip < float(back.get_meta("grip", 0.0)) * 0.99
+		print("CHECK ", "ok" if hand_fine else "FAIL", ": a guest's handbrake: its own car let the back tyres go at once (", snappedf(back.wheel_friction_slip if back else -1.0, 0.01), " of ",
+			snappedf(float(back.get_meta("grip", 0.0)) if back else -1.0, 0.01), " grip, handbrake ", car.hand_seen, ", simulated here ", car.predicting, ")")
 		car.rpc_id(1, "request_exit")
 		print("BOT drove the car to ", car.position, ", own body at ", main.local_player().position, ", health ", main.combat.health_of(me))
 
