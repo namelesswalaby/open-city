@@ -8557,6 +8557,16 @@ back to the list under "The bar".
   `launcher/OpenCityLauncher.exe`.)
 - 2026-12-05, evening, **smaller updates**: asked whether the launcher should fetch
   only the files that changed next, "Yes go ahead". (Done, iteration 109.)
+- 2026-12-05, 19:13, **enough launcher**: "somehow you and the PC got stuck working on
+  launchers so finish your work then push so we can get on the same page". (**The Mac's
+  launcher work is finished and pushed with iteration 109, and it starts no more of it
+  unless asked.** After that push, both launchers took a real copy from 0.108 to 0.109
+  from GitHub: 6 files, 666 KB, every file of the commit on disk as git names it; one of
+  the two ran the script exactly as GitHub serves it, the way the `.exe` runs it, under
+  PowerShell 7. Left for the PC, and nothing else: pull before touching `launcher/`,
+  start the script once on Windows, and build the `.exe` again so the copy inside it is
+  this script. If the PC has changes of its own to `launcher/OpenCity.bat` that are not
+  pushed, that is the one clash to stop and ask about.)
 
 ## Questions for walaby
 - **The hosts' voices** (2026-12-05, iteration 108). Claudia's is settled: Piper's
