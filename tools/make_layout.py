@@ -200,6 +200,389 @@ def ring_crossings(run):
     return sum(1 for a, b in zip(sides, sides[1:]) if a != b)
 
 
+# ---------------------------------------------------------------------------------------
+# The city's story, step 1 (DEVLOG, Windows 57, Parts 1, 2 and 9): the ring the city got
+# in 1968, drawn round the city that was there then, and what the story puts on the map
+# before it. Nothing here is read by tools/make_region.py yet: "ring" above (the ellipse)
+# is still the ring the map is built with, until the ring is remade there (Part 9, step 5).
+# The years are the lore's (mods/base/lore/city.json, "roads"); the --growth checks in
+# tools/check_ways.py read what is written here.
+
+BUILT = {"old_highway": 1795, "farm_road": 1799, "lake_road": 1802, "quarry_road": 1808,
+         "avenues": 1831, "country": 1850, "boulevard": 1921, "north_south": 1956, "east_west": 1961}
+RING_BUILT = [1968, 1979]     # begun, and closed as a loop
+for _m in MOTORWAYS:
+    _m["built"] = BUILT[_m["name"]]
+OLD_HIGHWAY["built"] = BUILT["old_highway"]
+CIRCLE["built"] = BUILT["avenues"]
+
+
+def plat_corners():
+    """The plat's four corners, where the town roads left it over the ditches: the bars."""
+    c, h = CORE["at"], CORE["across"] / 2
+    return {"north_west": [c[0] - h, c[1] - h], "north_east": [c[0] + h, c[1] - h],
+            "south_east": [c[0] + h, c[1] + h], "south_west": [c[0] - h, c[1] + h]}
+
+
+def _ellipse_arc(a0, a1, step=5):
+    return [[round(RING["rx"] * math.cos(math.radians(a)), 1), round(RING["rz"] * math.sin(math.radians(a)), 1)]
+            for a in range(a0, a1 + 1, step)]
+
+
+# Part 2's table: the line goes round in this order (clockwise on a map with north at the
+# top). Each stretch: its places, how it is built ("level") and its height above the land
+# in metres, and the lore's place id where it has one. The places are fitted, each within
+# 200 m of the table's: the east junction's place 58 m out; the levee's first place 180 m
+# out of the table's (which is 35 m from the Sedge, where 100 to 200 m was asked), and one
+# more place on it at (1300, 1450), because the table's straight from there to (800, 1580)
+# crosses the Sedge twice; the levee's west end 70 m south, to keep 100 m off the water;
+# the cut's kink 150 m out round the college; and the west side 150 to 200 m out of the
+# table's, so that the race oval is inside.
+RING_STRETCHES = [
+    {"name": "north_arc", "level": "land", "height": [0.0, 1.0], "places": _ellipse_arc(-135, -60),
+     "table": [[-2490.0, -2400.0], [1760.0, -2945.0]]},
+    {"name": "north_east", "level": "bank", "height": [2.0, 3.0], "places": [[2450.0, -1100.0]],
+     "table": [[2450.0, -1100.0]]},
+    {"name": "the_cut", "place": "ring_trench", "level": "trench", "height": [-6.0, -6.0],
+     "places": [[2625.0, -800.0], [2500.0, -500.0]], "table": [[2500.0, -500.0]]},
+    {"name": "east_junction", "level": "rise", "height": [-6.0, 4.0], "places": [[2400.0, 80.0]],
+     "table": [[2350.0, 50.0]]},
+    {"name": "the_levee", "level": "levee", "height": [4.0, 5.0], "places": [[1850.0, 1050.0], [1300.0, 1450.0], [800.0, 1620.0], [-500.0, 1420.0]],
+     "table": [[1700.0, 950.0], [800.0, 1580.0], [-500.0, 1350.0]]},
+    {"name": "the_trestle", "place": "ring_viaduct", "level": "viaduct", "height": [9.0, 10.0], "places": [[-1700.0, 950.0]],
+     "table": [[-1700.0, 950.0]]},
+    {"name": "west", "level": "bank", "height": [2.0, 3.0], "places": [[-2550.0, 300.0], [-2600.0, -800.0], [-2600.0, -1400.0]],
+     "table": [[-2400.0, 300.0], [-2400.0, -1400.0]]},
+]
+RING_TURN_RADIUS = 600.0     # the bends between the table's places, at most this radius
+
+
+def _fillet(points, radius=RING_TURN_RADIUS, step_deg=8.0, longest=100.0):
+    """A closed run through `points` with each corner rounded by an arc: places at most
+    `longest` apart on the straights, and at most `step_deg` of turn on the arcs."""
+    n = len(points)
+    pieces = []
+    for i in range(n):
+        a, b, c = points[i - 1], points[i], points[(i + 1) % n]
+        u = (a[0] - b[0], a[1] - b[1])
+        v = (c[0] - b[0], c[1] - b[1])
+        lu, lv = math.hypot(*u), math.hypot(*v)
+        u, v = (u[0] / lu, u[1] / lu), (v[0] / lv, v[1] / lv)
+        turn = math.pi - math.acos(max(-1.0, min(1.0, u[0] * v[0] + u[1] * v[1])))
+        if turn < 1e-3:
+            pieces.append([b])
+            continue
+        t = min(radius * math.tan(turn / 2), 0.45 * min(lu, lv))
+        r = t / math.tan(turn / 2)
+        p0 = (b[0] + u[0] * t, b[1] + u[1] * t)
+        bis = (u[0] + v[0], u[1] + v[1])
+        lb = math.hypot(*bis)
+        centre = (b[0] + bis[0] / lb * r / math.cos(turn / 2), b[1] + bis[1] / lb * r / math.cos(turn / 2))
+        a0 = math.atan2(p0[1] - centre[1], p0[0] - centre[0])
+        p1 = (b[0] + v[0] * t, b[1] + v[1] * t)
+        a1 = math.atan2(p1[1] - centre[1], p1[0] - centre[0])
+        sweep = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        k = max(1, int(math.ceil(abs(math.degrees(sweep)) / step_deg)))
+        pieces.append([(centre[0] + r * math.cos(a0 + sweep * j / k), centre[1] + r * math.sin(a0 + sweep * j / k)) for j in range(k + 1)])
+    run = []
+    for i, piece in enumerate(pieces):
+        nxt = pieces[(i + 1) % n][0]
+        run += piece
+        last = piece[-1]
+        gap = math.hypot(nxt[0] - last[0], nxt[1] - last[1])
+        k = int(math.ceil(gap / longest))
+        run += [(last[0] + (nxt[0] - last[0]) * j / k, last[1] + (nxt[1] - last[1]) * j / k) for j in range(1, k)]
+    out = []
+    for p in run:
+        q = [round(p[0], 1), round(p[1], 1)]
+        if not out or math.hypot(q[0] - out[-1][0], q[1] - out[-1][1]) >= 20.0:
+            out.append(q)
+    if math.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) < 20.0:
+        out.pop()
+    return out + [out[0]]
+
+
+def run_along(run):
+    """How far along a run each of its places is."""
+    out = [0.0]
+    for a, b in zip(run, run[1:]):
+        out.append(out[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    return out
+
+
+def along_of(p, run):
+    """How far along `run` the place on it nearest to `p` is."""
+    best, at, s = 1e18, 0.0, 0.0
+    for a, b in zip(run, run[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        n = dx * dx + dz * dz
+        t = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / n))
+        d = math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t)
+        if d < best:
+            best, at = d, s + math.sqrt(n) * t
+        s += math.sqrt(n)
+    return at
+
+
+def point_along(run, s):
+    """The place `s` metres along a run, and the run's heading there (a unit vector)."""
+    acc = 0.0
+    for a, b in zip(run, run[1:]):
+        L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+        if acc + L_ >= s and L_ > 0:
+            t = (s - acc) / L_
+            return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_)
+        acc += L_
+    a, b = run[-2], run[-1]
+    L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+    return list(b), ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_)
+
+
+def crossings(run_a, run_b):
+    """Where two runs cross: a list of places."""
+    out = []
+    for a0, a1 in zip(run_a, run_a[1:]):
+        for b0, b1 in zip(run_b, run_b[1:]):
+            d = (a1[0] - a0[0]) * (b1[1] - b0[1]) - (a1[1] - a0[1]) * (b1[0] - b0[0])
+            if abs(d) < 1e-9:
+                continue
+            t = ((b0[0] - a0[0]) * (b1[1] - b0[1]) - (b0[1] - a0[1]) * (b1[0] - b0[0])) / d
+            u = ((b0[0] - a0[0]) * (a1[1] - a0[1]) - (b0[1] - a0[1]) * (a1[0] - a0[0])) / d
+            if 0 <= t < 1 and 0 <= u < 1:
+                out.append([round(a0[0] + (a1[0] - a0[0]) * t, 1), round(a0[1] + (a1[1] - a0[1]) * t, 1)])
+    return out
+
+
+def inside(p, poly):
+    """Whether a place is inside a closed run."""
+    c = False
+    for a, b in zip(poly, poly[1:]):
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            c = not c
+    return c
+
+
+RING_CONTROL = [p for s in RING_STRETCHES for p in s["places"]]
+RING_LINE_RUN = _fillet(RING_CONTROL)
+
+# The three town roads that are not the old highway, older than everything but it: each
+# leaves the plat at a corner (its bar) and runs to its town along the metro line's way.
+# The farm road crosses the Wend at once (the bar is on its east bank), keeps to the west
+# bank, passes under the trestle and goes wide of the airport.
+_PC = plat_corners()
+RADIALS = [
+    {"name": "lake_road", "built": BUILT["lake_road"], "lanes": 2, "speed": 22, "bar": "north_east", "to": "lake_town",
+     "run": [_PC["north_east"], town_at("lake_town")]},
+    {"name": "quarry_road", "built": BUILT["quarry_road"], "lanes": 2, "speed": 22, "bar": "south_east", "to": "quarry_town",
+     "run": [_PC["south_east"], town_at("quarry_town")]},
+    {"name": "farm_road", "built": BUILT["farm_road"], "lanes": 2, "speed": 22, "bar": "south_west", "to": "farm_town",
+     "run": [_PC["south_west"], [-1100.0, 400.0], [-1300.0, 1300.0], town_at("farm_town")]},
+]
+for _r in RADIALS:
+    _r["era"] = "towns"
+
+# Ditch Walk: the north ditch filled after the flood, a wide street with two rows of trees
+# on the plat's north edge, from bar to bar.
+BOULEVARD = {"name": "boulevard", "built": BUILT["boulevard"], "era": "works", "lanes": 4, "median": 6.0, "pavement": 6.0,
+             "trees": 2, "run": [_PC["north_west"], _PC["north_east"]]}
+
+
+def _ring_line():
+    run = RING_LINE_RUN
+    along = run_along(run)
+    total = along[-1]
+    stretches = []
+    for i, s in enumerate(RING_STRETCHES):
+        # A stretch's places run to its end; it begins where the one before it ends. The
+        # run begins at the north arc's first place, and the last stretch closes the loop.
+        a = along_of(RING_STRETCHES[i - 1]["places"][-1], run) if i else 0.0
+        b = along_of(s["places"][-1], run) if i + 1 < len(RING_STRETCHES) else total
+        e = {"name": s["name"], "level": s["level"], "height": s["height"], "from": round(a, 1), "to": round(b, 1)}
+        if "place" in s:
+            e["place"] = s["place"]
+        stretches.append(e)
+    # The junctions: every road older than the ring that crosses it, but the farm road,
+    # which passes under the trestle (the poor side has no junction, rule 8).
+    roads = MOTORWAYS + [OLD_HIGHWAY] + RADIALS
+    junctions, passes = [], []
+    for road in roads:
+        for p in crossings(run, road["run"]):
+            e = {"road": road["name"], "at": p, "along": round(along_of(p, run), 1)}
+            (passes if road["name"] == "farm_road" else junctions).append(e)
+    for e in passes:
+        e["how"] = "under"
+    junctions.sort(key=lambda e: e["along"])
+    # The stub: a slip road off the trestle's middle, to the right of the way round (over
+    # the docks, inside), that climbs for 180 m and ends at a barrier in the air.
+    tr = [s for s in stretches if s["level"] == "viaduct"][0]
+    p0, d = point_along(run, (tr["from"] + tr["to"]) / 2)
+    right = (-d[1], d[0])
+    h0 = tr["height"][1]
+    stub = []
+    for k in range(5):
+        s = 45.0 * k
+        off = 14.0 + 0.0011 * s * s           # it leaves the edge of the deck and draws away
+        stub.append([round(p0[0] + d[0] * s + right[0] * off, 1), round(p0[1] + d[1] * s + right[1] * off, 1), round(h0 + 1.5 * k / 4, 2)])
+    ramps = [{"name": "ring_stub", "place": "ring_stub", "from": "ring_line", "ends": "air", "barrier": True, "run": stub}]
+    return {"name": "ring_line", "built": RING_BUILT, "lanes": 6, "speed": 31, "places": RING_CONTROL,
+            "turn_radius": RING_TURN_RADIUS, "run": run, "length": round(total, 1), "stretches": stretches,
+            "junctions": [{"road": e["road"], "at": e["at"]} for e in junctions], "crossings": junctions + passes, "ramps": ramps}
+
+
+RING_LINE = _ring_line()
+
+
+def _on_road(name, metres):
+    run = ([r for r in RADIALS if r["name"] == name] or [dict(OLD_HIGHWAY, run=[_PC["north_west"]] + OLD_HIGHWAY["run"][1:])])[0]["run"]
+    p, d = point_along(run, metres)
+    return [round(p[0] - d[1] * 60.0, 1), round(p[1] + d[0] * 60.0, 1)]     # 60 m off the road, to its right
+
+
+# Three villages older than the city, swallowed by it, each a green on its town road
+# (rule 12; the lore's "villages", with its ids). Sallet is just outside the ring.
+VILLAGES = [
+    {"name": "pennow", "on": "lake_road", "swallowed": 1934, "at": _on_road("lake_road", 1700.0), "inside_ring": True},
+    {"name": "coldacre", "on": "old_highway", "swallowed": 1958, "at": _on_road("old_highway", 1900.0), "inside_ring": True},
+    {"name": "sallet", "on": "quarry_road", "swallowed": 1972, "at": _on_road("quarry_road", 2200.0), "inside_ring": False},
+]
+
+# The two old edges of the city (rule 10): how far from the circle it was built by 1905
+# and by 1950, by bearing (degrees from east, towards the south), further out along the
+# town roads (rule 13: it grew along them first). Between two bearings the reach is
+# drawn straight. The fringe belts lie on them: what needed cheap land at the edge of its day.
+EDGES = [
+    {"year": 1905, "reach": {-180: 1350, -135: 1650, -90: 1450, -45: 1650, 0: 1400, 45: 1500, 90: 1150, 135: 1400}},
+    {"year": 1950, "reach": {-180: 2100, -135: 2600, -90: 2500, -45: 2600, 0: 2400, 45: 2100, 90: 1550, 135: 1750}},
+]
+
+
+def edge_reach(edge, bearing):
+    keys = sorted(edge["reach"])
+    b = (bearing + 180.0) % 360.0 - 180.0
+    for k0, k1 in zip(keys, keys[1:] + [keys[0] + 360]):
+        if k0 <= b <= k1:
+            r1 = edge["reach"].get(k1, edge["reach"][keys[0]])
+            return edge["reach"][k0] + (r1 - edge["reach"][k0]) * (b - k0) / (k1 - k0)
+    return edge["reach"][keys[0]]
+
+
+def edge_run(edge, step=5):
+    c = CIRCLE["at"]
+    run = []
+    for b in range(-180, 180, step):
+        r = edge_reach(edge, b)
+        run.append([round(c[0] + r * math.cos(math.radians(b)), 1), round(c[1] + r * math.sin(math.radians(b)), 1)])
+    return run + [run[0]]
+
+
+def on_edge(year, bearing):
+    edge = [e for e in EDGES if e["year"] == year][0]
+    r = edge_reach(edge, bearing)
+    c = CIRCLE["at"]
+    return [round(c[0] + r * math.cos(math.radians(bearing)), 1), round(c[1] + r * math.sin(math.radians(bearing)), 1)]
+
+
+# The fringe belts' sites: where each went. Those already on the map are named by their
+# place or district ("is"); the rest are new sites, on the edge itself.
+FRINGE = [
+    {"name": "infirmary", "belt": 1905, "is": "old_hospital"},
+    {"name": "gaol", "belt": 1905, "is": "prison"},
+    {"name": "cemetery", "belt": 1905, "at": on_edge(1905, 100)},
+    {"name": "barracks", "belt": 1905, "at": on_edge(1905, -20)},
+    {"name": "rail_yard", "belt": 1905, "at": on_edge(1905, 150)},
+    {"name": "gasworks", "belt": 1905, "at": on_edge(1905, 125)},
+    {"name": "park", "belt": 1905, "at": on_edge(1905, -160)},
+    {"name": "college", "belt": 1950, "is": "college"},
+    {"name": "stadium", "belt": 1950, "is": "stadium"},
+    {"name": "race_oval", "belt": 1950, "is": "race_oval"},
+    {"name": "allotments", "belt": 1950, "at": on_edge(1950, 80)},
+    {"name": "water_works", "belt": 1950, "at": on_edge(1950, -110)},
+]
+for _f in FRINGE:
+    if "is" in _f:
+        _f["at"] = ([p["at"] for p in PLACES if p["name"] == _f["is"] and "at" in p] or [d["at"] for d in DISTRICTS if d["name"] == _f["is"]])[0]
+
+
+def story_checks(check):
+    """Step 1's own checks: that the data says what Part 2 asked, before --growth judges it."""
+    run = RING_LINE["run"]
+    for s in RING_STRETCHES:
+        for p in s["table"]:
+            check("the new ring line passes within 200 m of Part 2's place %s (%s)" % (p, s["name"]), to_run(p, run) <= 200, round(to_run(p, run)))
+    gaps = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(run, run[1:])]
+    turns = []
+    for a, b, c in zip(run[-2:-1] + run[:-1], run, run[1:]):
+        h0, h1 = math.atan2(b[1] - a[1], b[0] - a[0]), math.atan2(c[1] - b[1], c[0] - b[0])
+        turns.append(abs(math.degrees((h1 - h0 + math.pi) % (2 * math.pi) - math.pi)))
+    check("the new ring line's places are 20 to 100 m apart and it bends at most 20 degrees at a place",
+          20.0 <= min(gaps) and max(gaps) <= 100.5 and max(turns) <= 20.0, [round(min(gaps)), round(max(gaps)), round(max(turns), 1)])
+    region = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "base", "maps", "region.json")
+    if os.path.exists(region):
+        g = json.load(open(region, encoding="utf-8"))["grid"]
+        out = ["%s" % [(g["origin"][0] + i) * 100, (g["origin"][1] + j) * 100] for j, row in enumerate(g["rows"]) for i, ch in enumerate(row)
+               if ch != "." and not inside([(g["origin"][0] + i) * 100.0, (g["origin"][1] + j) * 100.0], run)]
+        built = sum(1 for row in g["rows"] for ch in row if ch != ".")
+        check("every built square of region.json (%d) is inside the new ring line (Part 3: no block moves)" % built, not out, out[:4])
+    for d in DISTRICTS:
+        check("district %s is inside the new ring line" % d["name"], inside(d["at"], run), round(to_run(d["at"], run)))
+    for place in PLACES:
+        if "at" not in place or place.get("outside") or place["name"] == "dam":
+            continue
+        if place["name"] == "general_hospital":
+            check("general_hospital is beside the new ring line, for the ambulances (within 600 m)", to_run(place["at"], run) < 600, round(to_run(place["at"], run)))
+        else:
+            check("%s is inside the new ring line" % place["name"], inside(place["at"], run), round(to_run(place["at"], run)))
+    want = {"main": 2, "east": 1, "outflow": 0}
+    for river in RIVERS:
+        x = crossings(run, river["run"])
+        check("the new ring line crosses the %s river %d times" % (river["name"], want[river["name"]]), len(x) == want[river["name"]], x)
+        dry = [p for p in run if to_run(p, river["run"]) < river["width"] / 2 + 40 and all(math.hypot(p[0] - q[0], p[1] - q[1]) > 250 for q in x)]
+        check("away from its bridges the new ring line keeps 40 m or more off the %s river's water" % river["name"], not dry, dry[:3])
+    for road in MOTORWAYS + [OLD_HIGHWAY] + RADIALS:
+        want_x = 2 if road in MOTORWAYS else 1
+        x = crossings(run, road["run"])
+        check("the %s crosses the new ring line %d times" % (road["name"], want_x), len(x) == want_x, x)
+    for r in RADIALS:
+        check("%s stays clear of the airport (900 m) and the reservoir" % r["name"],
+              to_run(AIRPORT["at"], r["run"]) > 900 and not any(math.hypot((p[0] - LAKES[0]["at"][0]) / LAKES[0]["rx"], (p[1] - LAKES[0]["at"][1]) / LAKES[0]["rz"]) < 1.1
+                                                             for a, b in zip(r["run"], r["run"][1:]) for p in [[a[0] + (b[0] - a[0]) * k / 50, a[1] + (b[1] - a[1]) * k / 50] for k in range(51)]),
+              round(to_run(AIRPORT["at"], r["run"])))
+    farm = [r for r in RADIALS if r["name"] == "farm_road"][0]
+    x = crossings(farm["run"], RIVERS[0]["run"])
+    wet = [p for a, b in zip(farm["run"], farm["run"][1:]) for p in [[a[0] + (b[0] - a[0]) * k / 40, a[1] + (b[1] - a[1]) * k / 40] for k in range(41)]
+           if to_run(p, RIVERS[0]["run"]) < 60 and all(math.hypot(p[0] - q[0], p[1] - q[1]) > 150 for q in x)]
+    check("the farm road crosses the Wend once, at its bar, and keeps off the water after", len(x) == 1 and not wet, [x, wet[:2]])
+    for v in VILLAGES:
+        road = ([r for r in RADIALS if r["name"] == v["on"]] or [OLD_HIGHWAY])[0]
+        wet = min(to_run(v["at"], r["run"]) - r["width"] / 2 for r in RIVERS)
+        check("village %s is within 150 m of %s, %s the new ring line, on dry ground" % (v["name"], v["on"], "inside" if v["inside_ring"] else "outside"),
+              to_run(v["at"], road["run"]) <= 150 and inside(v["at"], run) == v["inside_ring"] and wet > 100, [round(to_run(v["at"], road["run"])), round(wet)])
+    c = CIRCLE["at"]
+    for e in EDGES:
+        er = edge_run(e)
+        check("the %d edge is inside the new ring line, 150 m or more from it" % e["year"], all(inside(p, run) and to_run(p, run) >= 150 for p in er),
+              round(min(to_run(p, run) for p in er)))
+    check("the 1905 edge lies 250 m or more inside the 1950 edge, at every bearing",
+          all(edge_reach(EDGES[1], b) - edge_reach(EDGES[0], b) >= 250 for b in range(-180, 180)), min(edge_reach(EDGES[1], b) - edge_reach(EDGES[0], b) for b in range(-180, 180)))
+    for f in FRINGE:
+        e = [x for x in EDGES if x["year"] == f["belt"]][0]
+        d = to_run(f["at"], edge_run(e, 1))
+        wet = min(to_run(f["at"], r["run"]) - r["width"] / 2 for r in RIVERS)
+        check("fringe site %s is within 200 m of the %d edge, inside the ring, on dry ground" % (f["name"], f["belt"]),
+              d <= 200 and inside(f["at"], run) and wet > 100, [round(d), round(wet)])
+    lore = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "base", "lore", "city.json")
+    if os.path.exists(lore):
+        lo = json.load(open(lore, encoding="utf-8"))
+        years = {r["way"]: r["built"] for r in lo["roads"]}
+        mine = {r["name"]: r["built"] for r in MOTORWAYS + [OLD_HIGHWAY] + RADIALS + [RING_LINE]}
+        check("every road's built year is the lore's", all(mine.get(k) == v for k, v in years.items() if k != "ring") and years.get("ring") == RING_BUILT,
+              {k: [v, mine.get(k)] for k, v in years.items() if mine.get(k if k != "ring" else "ring_line") != v})
+        ids = set(s.get("place") for s in RING_LINE["stretches"]) | set(r["place"] for r in RING_LINE["ramps"]) | set(p["name"] for p in PLACES)
+        check("every landmark of the lore has its place in the layout", all(l["place"] in ids for l in lo["landmarks"]),
+              [l["place"] for l in lo["landmarks"] if l["place"] not in ids])
+        check("the lore's villages are the layout's, on the same roads", sorted((v["id"], v["on"]) for v in lo["villages"]) == sorted((v["name"], v["on"]) for v in VILLAGES), "")
+
+
 def checks():
     out = []
 
@@ -302,6 +685,7 @@ def checks():
     check("the canal leaves the main river above the plat and comes back to it below", to_run(canal[0], RIVERS[0]["run"]) < 80 and to_run(canal[-1], RIVERS[0]["run"]) < 80
           and canal[0][1] < c[1] - half and canal[-1][1] > c[1] + half, [round(to_run(canal[0], RIVERS[0]["run"])), round(to_run(canal[-1], RIVERS[0]["run"]))])
     check("the mill town is on the main river", to_run(TOWNS[0]["at"], RIVERS[0]["run"]) < 400, round(to_run(TOWNS[0]["at"], RIVERS[0]["run"])))
+    story_checks(check)
     return out
 
 
@@ -309,11 +693,16 @@ def layout():
     return {
         "about": "The new map's layout in metres (x east, z south). Written by tools/make_layout.py: change that, not this.",
         "edge": EDGE, "sight": SIGHT,
-        "ring": dict(RING, run=ring_run()),
+        "ring": dict(RING, run=ring_run(), built=RING_BUILT),
         "motorways": MOTORWAYS, "rivers": RIVERS, "lakes": LAKES, "circle": CIRCLE,
         "districts": DISTRICTS, "towns": TOWNS, "airport": AIRPORT, "country_grid": COUNTRY_GRID,
         "metro": METRO, "old_highway": OLD_HIGHWAY,
         "eras": ERAS, "core": CORE, "places": PLACES, "levees": LEVEES,
+        "country_built": BUILT["country"],
+        "plat_corners": plat_corners(),
+        "ring_line": RING_LINE, "radials": RADIALS, "boulevard": BOULEVARD, "villages": VILLAGES,
+        "edges": [dict(e, reach={str(k): v for k, v in e["reach"].items()}, run=edge_run(e)) for e in EDGES],
+        "fringe": FRINGE,
     }
 
 
@@ -385,8 +774,8 @@ def svg_city():
         return '<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" %s/>' % (" ".join(xy(p) for p in run), colour, width, extra)
 
     size = 7800 * s
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" font-family="sans-serif" font-size="26">' % (size, size + 100),
-           '<rect width="%d" height="%d" fill="#EAF3DE"/>' % (size, size + 100),
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" font-family="sans-serif" font-size="26">' % (size, size + 140),
+           '<rect width="%d" height="%d" fill="#EAF3DE"/>' % (size, size + 140),
            '<polygon points="%s" fill="#F1EFE8"/>' % " ".join(xy(p) for p in ring_run())]
     c = CIRCLE["at"]
     cx, cy = [float(v) for v in xy(c).split(",")]
@@ -408,9 +797,37 @@ def svg_city():
     out.append(line(OLD_HIGHWAY["run"], "#B5764F", 7))
     for metro in METRO:
         out.append(line(metro["run"], "#A144A8", 7))
-    out.append(line(ring_run(), "#D85A30", 10))
+    out.append(line(ring_run(), "#D85A30", 10, 'stroke-opacity="0.35"'))
     for road in MOTORWAYS:
         out.append(line(road["run"], "#D85A30", 10))
+    # The city's story, step 1: the old edges, the town roads, Ditch Walk, the 1968 ring
+    # (its levels by colour), the stub, the junctions, the villages and the fringe sites.
+    for e in EDGES:
+        out.append(line(edge_run(e), "#888780", 3, 'stroke-dasharray="%s"' % ("6 10" if e["year"] == 1905 else "22 10")))
+    for r in RADIALS:
+        out.append(line(r["run"], "#B5764F", 7))
+    out.append(line(BOULEVARD["run"], "#3B6D11", 12))
+    level_colour = {"land": "#993C1D", "bank": "#C0582E", "trench": "#2C2C2A", "rise": "#7A4A3A", "levee": "#6E5A9E", "viaduct": "#1F6FB5"}
+    run = RING_LINE["run"]
+    along = run_along(run)
+    for st in RING_LINE["stretches"]:
+        idx = [i for i, s in enumerate(along) if st["from"] - 1 <= s <= st["to"] + 1]
+        part = run[max(0, idx[0] - 1):idx[-1] + 2]      # one place either side: the stretches meet
+        out.append(line(part, level_colour[st["level"]], 16))
+    out.append(line(RING_LINE["ramps"][0]["run"], "#1F6FB5", 9))
+    for j in RING_LINE["junctions"]:
+        x, y = [float(v) for v in xy(j["at"]).split(",")]
+        out.append('<circle cx="%.1f" cy="%.1f" r="22" fill="none" stroke="#2C2C2A" stroke-width="5"/>' % (x, y))
+    for v in VILLAGES:
+        x, y = [float(v_) for v_ in xy(v["at"]).split(",")]
+        out.append('<circle cx="%.1f" cy="%.1f" r="14" fill="#3B6D11"/>' % (x, y))
+        out.append('<text x="%.1f" y="%.1f" fill="#3B6D11">%s</text>' % (x + 18, y - 10, v["name"]))
+    for f in FRINGE:
+        if "is" in f:
+            continue
+        x, y = [float(v) for v in xy(f["at"]).split(",")]
+        out.append('<rect x="%.1f" y="%.1f" width="16" height="16" fill="#888780"/>' % (x - 8, y - 8))
+        out.append('<text x="%.1f" y="%.1f" fill="#5F5E5A">%s</text>' % (x + 14, y + 8, f["name"].replace("_", " ")))
     for d in DISTRICTS:
         x, y = [float(v) for v in xy(d["at"]).split(",")]
         out.append('<text x="%.1f" y="%.1f" text-anchor="middle" fill="#5F5E5A" font-style="italic" transform="rotate(%.0f %.1f %.1f)">%s</text>' % (
@@ -424,6 +841,7 @@ def svg_city():
     out.append('<text x="20" y="%d" fill="#2C2C2A">The city inside the ring. Darkest: the plat (to %d). Then what the railway years added (to %d), the streetcar years (to %d), the motorway years.</text>' % (
         size + 40, ERAS[1]["years"][1], ERAS[2]["years"][1], ERAS[4]["years"][1]))
     out.append('<text x="20" y="%d" fill="#2C2C2A">Tilted names: that district\'s streets are turned that much from the compass. Brown: the old highway. Purple: the metro. Pale blue: the canal.</text>' % (size + 80))
+    out.append('<text x="20" y="%d" fill="#2C2C2A">Faint orange: today\'s ring. Thick: the ring of 1968 (red on the land or a bank, black in the cut, violet on the levee, blue on the trestle, with the stub); circles: its junctions. Grey dashes: the edges of 1905 and 1950. Green: Ditch Walk and the villages.</text>' % (size + 120))
     out.append("</svg>")
     return "\n".join(out) + "\n"
 

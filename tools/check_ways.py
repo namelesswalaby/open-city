@@ -3,11 +3,223 @@ land and water under them. Reads only the file: nothing of tools/make_region.py.
 
 Run:  python tools/check_ways.py [mods/base/maps/region.json]
 Ends with "WAYS: PASS" or "WAYS: FAIL" (and exits 1).
+
+      python tools/check_ways.py --growth [--break=G1|G2|G3|G5|G6] [--layout=art/map/layout.json]
+The city's story (DEVLOG, Windows 57, Part 8): the ring is the late road round a city that
+grew first. Ends with its own verdict, "GROWTH: PASS" or "GROWTH: FAIL", so that WAYS stays
+green while the map is remade a step at a time. Step 1 (Windows 65) judges the layout's new
+ring line (`ring_line` in art/map/layout.json), because the map file does not have it yet;
+when the ring is remade in region.json (step 5), these lines read the map and join WAYS.
+`--break=` spoils the one thing its line guards, in memory, to show that the line can fail.
 """
 import json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+
+
+G1_VARY = 0.15
+
+
+def growth():
+    """G1, G2, G3, G5 and G6 of Windows 57's Part 8, on the layout. Returns the exit code."""
+    lpath = ([a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--layout=")]
+             or [os.path.join(HERE, "..", "art", "map", "layout.json")])[0]
+    lay = json.load(open(lpath, encoding="utf-8"))
+    breaks = set(a.split("=", 1)[1].upper() for a in sys.argv[1:] if a.startswith("--break="))
+    ring = lay["ring_line"]
+    out, bad = [], []
+
+    def check(what, ok, detail=""):
+        out.append("%s  %s%s" % ("ok  " if ok else "FAIL", what, (": " + str(detail)) if detail != "" else ""))
+        if not ok:
+            bad.append(what)
+
+    def seg_t(p, a, b):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        n = dx * dx + dz * dz
+        t = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / n))
+        return t, math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t), math.sqrt(n)
+
+    def to_run(p, run):
+        return min(seg_t(p, a, b)[1] for a, b in zip(run, run[1:]))
+
+    def along(p, run):
+        best, at, s = 1e18, 0.0, 0.0
+        for a, b in zip(run, run[1:]):
+            t, d, n = seg_t(p, a, b)
+            if d < best:
+                best, at = d, s + n * t
+            s += n
+        return at
+
+    def length(run):
+        return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(run, run[1:]))
+
+    def cross(ra, rb):
+        found = []
+        for a0, a1 in zip(ra, ra[1:]):
+            for b0, b1 in zip(rb, rb[1:]):
+                d = (a1[0] - a0[0]) * (b1[1] - b0[1]) - (a1[1] - a0[1]) * (b1[0] - b0[0])
+                if abs(d) < 1e-9:
+                    continue
+                t = ((b0[0] - a0[0]) * (b1[1] - b0[1]) - (b0[1] - a0[1]) * (b1[0] - b0[0])) / d
+                u = ((b0[0] - a0[0]) * (a1[1] - a0[1]) - (b0[1] - a0[1]) * (a1[0] - a0[0])) / d
+                if 0 <= t < 1 and 0 <= u < 1:
+                    found.append([a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t])
+        return found
+
+    def resample(run, step):
+        pts, s, total = [], 0.0, length(run)
+        while s < total:
+            acc = 0.0
+            for a, b in zip(run, run[1:]):
+                n = math.hypot(b[0] - a[0], b[1] - a[1])
+                if acc + n >= s and n > 0:
+                    t = (s - acc) / n
+                    pts.append([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+                    break
+                acc += n
+            s += step
+        return pts
+
+    # Every way in the layout, by name.
+    ways = {"ring": lay["ring"], "ring_line": ring, "old_highway": lay["old_highway"], "boulevard": lay["boulevard"],
+            "avenues": lay["circle"]}
+    for k in ("motorways", "radials"):
+        for w in lay[k]:
+            ways[w["name"]] = w
+    if "G1" in breaks:     # today's ring: an ellipse
+        ring = dict(ring, run=lay["ring"]["run"])
+    if "G2" in breaks:     # a motorway younger than the ring that meets it
+        ways["east_west"] = dict(ways["east_west"], built=1975)
+    if "G3" in breaks:     # two junctions taken away
+        ring = dict(ring, junctions=ring["junctions"][:-2])
+    if "G5" in breaks:     # the stub without its barrier
+        ring = dict(ring, ramps=[dict(r, barrier=False) for r in ring["ramps"]])
+    if "G6" in breaks:     # the lake road leaving 400 m from its bar
+        ways["lake_road"] = dict(ways["lake_road"], run=[[ways["lake_road"]["run"][0][0] + 400.0, ways["lake_road"]["run"][0][1]]] + ways["lake_road"]["run"][1:])
+    run = ring["run"]
+
+    # G1: not a circle. Its distance from its own middle (the middle of its area) varies by
+    # at least 0.15 of the mean, and somewhere it turns 25 degrees or more within 300 m.
+    # Windows 57 asked 0.25, from 0.295 measured on a polygon of 24 sharp places; the line
+    # drawn smooth through Part 2's places measures 0.179 this way, today's ellipse 0.036.
+    # So 0.15: four times today's, and looser than asked (Windows 65 says so).
+    pts = resample(run, 25.0)
+    area = cx = cz = 0.0
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        k = a[0] * b[1] - b[0] * a[1]
+        area += k
+        cx += (a[0] + b[0]) * k
+        cz += (a[1] + b[1]) * k
+    cx, cz = cx / (3 * area), cz / (3 * area)
+    ds = [math.hypot(p[0] - cx, p[1] - cz) for p in pts]
+    vary = (max(ds) - min(ds)) / (sum(ds) / len(ds))
+    heads = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in zip(pts, pts[1:] + pts[:1])]
+    turns = [math.degrees((h1 - h0 + math.pi) % (2 * math.pi) - math.pi) for h0, h1 in zip(heads, heads[1:] + heads[:1])]
+    win = 12     # 12 steps of 25 m: 300 m
+    most = max(abs(sum(turns[(i + j) % len(turns)] for j in range(win))) for i in range(len(turns)))
+    check("G1 not a circle: the ring's distance from its middle varies by %.2f of the mean or more," % G1_VARY + " and it turns 25 degrees or more within 300 m somewhere",
+          vary >= G1_VARY and most >= 25.0, "varies by %.3f, turns %.1f degrees within 300 m" % (vary, most))
+
+    # G2: junctions on older roads. Every way has a built year; each ring junction's other
+    # road is older than the ring.
+    def year(w):
+        b = w.get("built")
+        b = b[0] if isinstance(b, list) and b else b
+        return b if isinstance(b, int) else None
+    unyeared = sorted(n for n, w in ways.items() if year(w) is None) + ([] if isinstance(lay.get("country_built"), int) else ["the country roads"])
+    ry = year(ring)
+    young = ["%s (%s)" % (j["road"], year(ways[j["road"]]) if j["road"] in ways else "no such way") for j in ring["junctions"]
+             if j["road"] not in ways or year(ways[j["road"]]) is None or ry is None or year(ways[j["road"]]) >= ry]
+    check("G2 junctions on older roads: every way has a built year, and every road the ring meets at a junction is older than it (%s)" % ry,
+          not unyeared and not young, "; ".join(["no year: " + ", ".join(unyeared)] * bool(unyeared) + ["not older: " + ", ".join(young)] * bool(young)))
+
+    # G3: junctions apart. Six to nine; no two closer than 1,200 m along the ring. Every road
+    # that crosses the ring is a junction or is said to pass over or under it.
+    # A crossing is a junction when the ring's list names that road within 50 m of it.
+    total = length(run)
+    passing = [c for c in ring.get("crossings", []) if c.get("how") in ("over", "under")]
+
+    def listed(n, p, among):
+        return any(j["road"] == n and math.hypot(j["at"][0] - p[0], j["at"][1] - p[1]) <= 50.0 for j in among)
+    at, loose = [], []
+    for n, w in ways.items():
+        if n in ("ring", "ring_line") or "run" not in w:
+            continue
+        for p in cross(run, w["run"]):
+            if listed(n, p, ring["junctions"]):
+                at.append((along(p, run), n))
+            elif not listed(n, p, passing):
+                loose.append(n)
+    at.sort()
+    gaps = [((at[(i + 1) % len(at)][0] - at[i][0]) % total, at[i][1], at[(i + 1) % len(at)][1]) for i in range(len(at))] if len(at) > 1 else []
+    near = min(gaps) if gaps else (0.0, "", "")
+    check("G3 junctions apart: six to nine junctions, none within 1,200 m of the next along the ring, and no road crosses it unsaid",
+          6 <= len(at) <= 9 and near[0] >= 1200.0 and not loose,
+          "%d junctions, the nearest two %.0f m apart (%s, %s)%s" % (len(at), near[0], near[1], near[2], ("; crossing with no junction: " + ", ".join(sorted(set(loose)))) if loose else ""))
+
+    # G5: one stub. Exactly one ramp off the ring ends in the air: on a deck (the ring's
+    # viaduct where it leaves, every place of it 6 m up or more), with a barrier.
+    airs = [r for r in ring.get("ramps", []) if r.get("ends") == "air"]
+    why = []
+    if len(airs) != 1:
+        why.append("%d ramps end in the air" % len(airs))
+    for r in airs:
+        p0 = r["run"][0]
+        s = along(p0, run)
+        on = [st["level"] for st in ring.get("stretches", []) if st["from"] <= s <= st["to"]]
+        if r.get("barrier") is not True:
+            why.append("%s has no barrier" % r["name"])
+        if any(len(p) != 3 or p[2] < 6.0 for p in r["run"]):
+            why.append("%s has a place under 6 m" % r["name"])
+        if to_run(p0, run) > 30.0 or "viaduct" not in on:
+            why.append("%s does not leave the ring's viaduct (%.0f m off, on %s)" % (r["name"], to_run(p0, run), on))
+        if not 150.0 <= length(r["run"]) <= 200.0:
+            why.append("%s is %.0f m long" % (r["name"], length(r["run"])))
+    check("G5 one stub: exactly one ramp off the ring ends in the air, leaving its viaduct, every place 6 m up or more, 150 to 200 m long, with a barrier",
+          not why, "; ".join(why) if why else "%s, %.0f m, %.1f to %.1f m up" % (airs[0]["name"], length(airs[0]["run"]), airs[0]["run"][0][2], airs[0]["run"][-1][2]))
+
+    # G6: radials. Four ways run from within 150 m of the plat's four corners to within 350 m
+    # of the edge of four towns (a town is "across" wide; Windows 57 said 300 m, and the old
+    # highway, which Part 3 keeps as it is, passes the mill town's edge at 329 m).
+    corners = lay["plat_corners"]
+    towns = lay["towns"]
+    reach = {}
+    for n, w in ways.items():
+        if n in ("ring", "ring_line") or "run" not in w:
+            continue
+        cs = [c for c, p in corners.items() if to_run(p, w["run"]) <= 150.0]
+        ts = [t["name"] for t in towns if to_run(t["at"], w["run"]) - t["across"] / 2 <= 350.0]
+        if cs and ts:
+            reach[n] = (cs, ts)
+    import itertools
+    match = None
+    for names in itertools.permutations(sorted(reach), min(4, len(reach))):
+        for cs in itertools.product(*[reach[n][0] for n in names]):
+            for ts in itertools.product(*[reach[n][1] for n in names]):
+                if len(set(cs)) == 4 and len(set(ts)) == 4:
+                    match = list(zip(names, cs, ts))
+                    break
+            if match:
+                break
+        if match:
+            break
+    check("G6 radials: four ways, each from within 150 m of a different corner of the plat to within 350 m of a different town",
+          match is not None, ", ".join("%s: %s to %s" % m for m in match) if match else "the ways that reach a corner and a town: %s" % {n: v for n, v in reach.items()})
+
+    for line in out:
+        print(line)
+    print("GROWTH: %s (%d lines, %d failed; %s; read %s)" % ("FAIL" if bad else "PASS", len(out), len(bad),
+          ("broken: " + ", ".join(sorted(breaks))) if breaks else "nothing broken", os.path.relpath(lpath, os.path.join(HERE, "..")).replace("\\", "/")))
+    return 1 if bad else 0
+
+
+if "--growth" in sys.argv:
+    sys.exit(growth())
+
+_args = [a for a in sys.argv[1:] if not a.startswith("--")]
+path = _args[0] if _args else os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 m = json.load(open(path, encoding="utf-8"))
 CELL = float(m.get("cell_size", 100))
 WATER = float(m.get("water_level", 0))

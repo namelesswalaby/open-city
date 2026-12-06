@@ -21782,6 +21782,98 @@ Item 47 done. Step 3 (the square's code out of `core/city.gd`) is next in Ada's 
 changes only the queue or the reach stops re-baking every square. The stamp's 1 ms (above) is worth
 a look in step 3 or 5.
 
+## Windows 66 (2026-12-06 15:58): the city's story, step 1: the layout gets the ring of 1968, the town roads and the old edges
+
+*Written by Claude, on the PC (PC 2, Bea).*
+
+The PC's queue, item 32: Windows 57's Part 9, step 1. `tools/make_layout.py` now writes into
+`art/map/layout.json` what the story puts on the map before the ring is remade, and
+`tools/check_ways.py --growth` judges it. **No block moves, and the game's map is unchanged**:
+`tools/make_region.py` reads none of the new keys (run on the new layout, it wrote a
+`region.json` identical to the committed one), and the ring it builds is still today's ellipse.
+
+**What changed**
+
+- `tools/make_layout.py`, new keys in `layout.json`:
+  - `ring_line`: the ring of 1968, fitted to Part 2's table (every one of its 11 places within
+    200 m), its corners rounded at up to 600 m radius: **16.4 km round** (Ada measured 15.8 on
+    her polygon), 209 places 20 to 100 m apart, no bend over 20 degrees at a place. Its seven
+    `stretches` say how it is built: the north arc on the land (today's line, 4.7 km), banks,
+    **the cut** (0.65 km, 6 m down, `ring_trench`), the rise to the east junction, **the levee**
+    (3.6 km, 4 to 5 m, outside the Sedge), **the trestle** (1.29 km, 9 to 10 m, `ring_viaduct`),
+    the west bank. **Seven junctions**, each found where a road crosses the line: the old highway,
+    the Spine twice, Lake Road, the Cutting twice, Quarry Road; 1,305 to 3,547 m apart. The farm
+    road crosses under the trestle with no junction. **The stub** (`ring_stub`): a 184 m slip road
+    off the trestle's middle, over the docks, climbing from 10 to 11.5 m to a barrier.
+  - `radials`: Lake Road, Quarry Road and the farm road (Drove Road), each from its bar (a plat
+    corner) to its town. The farm road crosses the Wend at once (its bar is on the east bank) and
+    keeps 1,018 m off the airport.
+  - `boulevard` (Ditch Walk, 1921, four lanes, a 6 m median, two rows of trees) on the plat's north
+    edge; `villages` (the lore's Pennow, Coldacre and Sallet, each 60 m off its road; Sallet just
+    outside the ring); `edges` (1905 and 1950, a reach by bearing, out further along the town roads);
+    `fringe`: 12 sites on them, 5 of them places already on the map (the infirmary, the gaol, the
+    college, the stadium, the race oval) and 7 new (cemetery, barracks, rail yard, gasworks, park,
+    allotments, water works); `plat_corners`; and a `built` year on every road (the lore's: old
+    highway 1795 to the Cutting 1961, the ring [1968, 1979]; the avenues 1831, the country roads 1850).
+  - 66 new checks (138 in all, 72 before; `LAYOUT: PASS`): Part 2's places, no built square of
+    `region.json` outside the line (all 755 inside), every district and place inside it (the general
+    hospital beside it, 600 m), the line crossing the Wend twice and the Sedge once and keeping 40 m
+    off their water elsewhere, each motorway crossing it twice and each town road once, the villages,
+    edges and fringe sites where the design puts them, and the years and landmark ids the lore's.
+  - `layout_city.svg` draws all of it: the 1968 line coloured by how it is built, its junctions, the
+    stub, the edges, the town roads, Ditch Walk, the villages and the new fringe sites.
+- `tools/check_ways.py --growth`: G1, G2, G3, G5 and G6 of Part 8, ending `GROWTH: PASS` or `FAIL`,
+  with `--break=G1` (the ring an ellipse again), `G2` (the Cutting built in 1975), `G3` (two
+  junctions dropped), `G5` (the stub's barrier taken off), `G6` (Lake Road leaving 400 m from its
+  bar). Without the switch the tool is as it was. For now the lines read the layout, since the map
+  file has no new ring until step 5.
+- `tools/sweep.json`: `layout` and `growth` added (two lines, the Mac's file, lane PC).
+
+**Two numbers differ from the design** (looser, both said here and under "Back to Claudia"):
+
+- **G1 asks 0.15, not 0.25.** Ada's 0.295 was measured on a polygon of 24 sharp places. The line
+  drawn smooth through her own places, measured from the middle of its area, varies by **0.179**;
+  today's ellipse by 0.036. 0.15 is four times today's and fails it. Its second half (a turn of 25
+  degrees within 300 m) is as asked: 51.4 degrees.
+- **G6 measures to 350 m from a town's edge**, not 300 m. The old highway, which Part 3 keeps as it
+  is, passes the mill town's middle at 629 m, so its edge (600 m across) at 329 m.
+
+**What was verified**
+
+- `python tools/make_layout.py`: `LAYOUT: PASS (138 checks, 0 failed)`.
+- `python tools/check_ways.py --growth`: `GROWTH: PASS (5 lines, 0 failed)`: G1 0.179 and 51.4
+  degrees; G2 the seven junctions' roads 1795 to 1961, older than 1968; G3 seven, nearest 1,305 m
+  (the Cutting's east junction and Quarry Road); G5 the stub, 184 m, 10.0 to 11.5 m up; G6 the four
+  roads from four corners to four towns.
+- **Each line shown to fail**, one break at a time: G1 (0.036, 5.9 degrees; G5 failed with it,
+  because the stub no longer leaves a viaduct of the ellipse), G2 (the Cutting 1975), G3 (5
+  junctions, and the two motorway crossings with none), G5 (no barrier), G6 (no four).
+  **G3's break first passed**: it matched junctions by road name, and the Spine and the Cutting each
+  meet the ring twice, so dropping one of each changed nothing. A junction is now matched by its
+  road and its place (within 50 m), and the break fails as it should.
+- `python tools/check_ways.py` (no switch): `WAYS: PASS`, 51 checks, as before.
+- `python tools/make_region.py` on the new layout: `region.json` unchanged (`git status` clean).
+- The picture, `layout_city.svg`, looked at (drawn to a PNG with Godot's SVG reader in the
+  scratchpad): the line hugs the 1950 edge, the levee runs outside the Sedge, the trestle crosses
+  the Wend south of the Meet.
+
+**What was not verified**
+
+- **The load check was not run**: nothing the game loads changed (two tools, a layout file only
+  `tools/make_region.py` reads, the sweep's list).
+- `python tools/sweep.py selftest` fails on this PC before it reaches the list (`os.path.relpath`
+  between the scratchpad's drive and the checkout's): a Windows fault of the Mac's tool, not of the
+  two lines added; the Mac's sweep runs it.
+- Whether a six-lane way can be built along the line (ramps, the trench's walls, the trestle's
+  piers) is step 5's. The stretches' heights are the design's numbers, not yet on any ground.
+- The three new town roads cross the 1,600 m country grid, rivers and the metro at angles nobody has
+  drawn a junction for (Part 7); nothing here builds them.
+- G4 (level follows age) waits for districts on the map (step 2, landed as Iteration 185) and the
+  ring in it (step 5); G7 to G16 are `tools/check_scatter.py`'s, for the fill.
+
+**Backlog**: item 32 done. Part 9's step 3 (the PC's: the look form's new fields and the nine
+looks) is Claudia's to queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

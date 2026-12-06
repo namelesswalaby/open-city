@@ -73,6 +73,8 @@
     {"name": "sweep_selftest", "cmd": ["python3", "tools/sweep.py", "selftest"], "pass": "^SWEEP: PASS", "secs": 60},
     {"name": "radio_stories", "cmd": ["python3", "tools/make_story.py", "check"], "pass": "^RADIO_STORY: PASS", "secs": 120},
     {"name": "launcher_zip", "cmd": ["python3", "tools/launcher_zip.py", "--check"], "pass": "^LAUNCHERZIP: PASS", "secs": 60, "lane": "PC"},
+    {"name": "layout", "cmd": ["python3", "tools/make_layout.py", "--check"], "pass": "^LAYOUT: PASS", "secs": 60, "lane": "PC"},
+    {"name": "growth", "cmd": ["python3", "tools/check_ways.py", "--growth"], "pass": "^GROWTH: PASS", "secs": 60, "lane": "PC"},
 
     {"name": "junctions", "off": "about 160 s for each kind and pick, run one at a time by hand (CONTRIBUTING.md); a sweep of every one is longer than a build lasts", "args": ["--host", "--junctions", "--map=base:region"], "pass": "^JUNCTIONS: PASS"},
     {"name": "ground", "off": "a probe, not a check (tools/ground.gd's own words)", "args": ["--host", "--ground"], "pass": "^GROUND: PASS"},
