@@ -27,6 +27,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+0. [vera] **Check Iteration 154 (2026-12-06 12: 23): damage by weapon: a pistol goes through or lodges, a shotgun ...** (pushed 12:28, 1faa64b; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
+
 0. [vera] **Check Iteration 153 (2026-12-06 12: 22): the junction cut: no kerb, pavement or line in another road's ...** (pushed 12:23, 9704745; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 

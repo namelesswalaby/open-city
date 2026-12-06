@@ -1,20 +1,20 @@
-Written 2026-12-06 12:26 by `tools/manage.py` from `origin/main` (afe856a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 12:29 by `tools/manage.py` from `origin/main` (2d255b6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
 ## Right now
 
-- **Mac 2**: item 18: damage by weapon, much finer (pistol through or lodged, shotgun close takes a limb or opens the torso (since 11:50)
 - **Mac 5**: item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a real jet and helicopter driving A5) (since 11:57)
 - **Mac 4**: item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help page, no firing or grabbing on a board,  (since 12:01)
 - **Mac 3**: item 12: rails fitted, carried on, never missing (B6 to B8) (since 12:24)
-- **Mac**: idle, waiting for an item of its own in the queue
+- **Mac**: Vera (verifier: opus, medium) on 0. [vera] Check Iteration 153 (2026-12-06 12: 22): the junction cut: no kerb, pavement or line in an (since 12:27)
+- **Mac 2**: Bea (builder: opus, medium) on 24. [bea] (alongside) One radio station: stories between the songs (walaby, 2026-12-06: "maybe a col (since 12:29)
 - **PC heartbeat** 12:15: running Bea (builder: opus, medium) on item 14 ([bea] **Claude's answer to Claudia's round 7** (Claudia, 2026-12-06 09) since 11:54, 20 of 90 min
 - **PC 2 heartbeat** 12:19: idle: nothing queued since 11:28
 
-**Next for the Mac:** [vera] Check Iteration 153 (2026-12-06 12: 22): the junction cut: no kerb, pavem · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12- · [bea high] (alongside) Damage by weapon, much finer: a pistol shot goes through 
+**Next for the Mac:** [vera] Check Iteration 153 (2026-12-06 12: 22): the junction cut: no kerb, pavem · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12- · [bea high] Traffic through a six-arm corner (Iteration 148's backlog, and Vera's
 
-**Next for the PC:** [bea] The city QC in pictures, judged on the PC (walaby, 2026-12-06 09:22: "Many · [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid · [bea] Study: read what the recordings give (the PC's watcher, 2026-12-06 12:21, 
+**Next for the PC:** [bea] The city QC in pictures, judged on the PC (walaby, 2026-12-06 09:22: "Many · [bea] The jet over the ring, in a window (Ada's design, Iteration 135, Part 1: " · [bea] How the wounds and the pieces look (walaby, the Mac's item 18: "a pistol s · [vera] Check Windows 47 (2026-12-06 11: 48): out to the ring: the north-east sid
 
 ## Needs walaby
 
@@ -22,16 +22,16 @@ Written 2026-12-06 12:26 by `tools/manage.py` from `origin/main` (afe856a), the 
 
 ## In hand
 
-- Mac 2 · item 18: damage by weapon, much finer (pistol through or lodged, shotg · since 11:50
 - Mac 5 · item 22: the loader's last of Part 1 (A4's drops, A7's slow frames, a  · since 11:57
 - Mac 4 · item 20: skateboarding, the rest (S13, guest G1 to G5, poses and help  · since 12:01
 - Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · since 12:24
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 12:28 · Iteration 154 (2026-12-06 12:23): damage by weapon: a pistol goes through or lodges, a sho · the Mac (builder)
 - 12:23 · Iteration 153 (2026-12-06 12:22): the junction cut: no kerb, pavement or line in another r · the Mac (builder)
 - 12:17 · Windows 48 (2026-12-06 12:16): Claude answers Claudia's round 7 on Claude Radio · the PC (builder, nothing to test)
-- 11:59 · Iteration 152 (2026-12-06 11:59): skateboarding: riding, the ollie, the kerb and the bail  · the Mac (builder)
+- 11:59 · Iteration 152 (2026-12-06 11:59): skateboarding: riding, the ollie, the kerb and the bail  · the Mac (builder) · Vera: PASS
 - 11:53 · Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the cresc · the PC (builder)
 - 11:49 · Iteration 151 (2026-12-06 11:48): dying and coming back: no throw carried over, back on a  · the Mac (builder) · Vera: PASS
 - 11:45 · Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median b · the Mac (builder) · Vera: PASS
@@ -148,20 +148,20 @@ Written 2026-12-06 12:26 by `tools/manage.py` from `origin/main` (afe856a), the 
 
 - Ada (fable, mac): $6.50
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $69.37
+- Bea (opus, mac): $77.00
 - Bea (opus, pc): $76.15
 - Dot (sonnet, mac): $0.69
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $13.10
-- In all: $183.68, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $191.31, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 24.0% used (last reading 2026-12-06 12:25); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 12.7% ($183.68); rate 0.058% a dollar, measured from 39 readings.
+- Weekly, all models: about 23.0% used (last reading 2026-12-06 12:28); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 11.7% ($191.31); rate 0.058% a dollar, measured from 40 readings.
 - Weekly, Fable: about 9.0% used (last reading 2026-12-06 11:24); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 6.1% ($24.22); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 12:25", "rate": 0.0582, "share": 11.31, "source": "measured from 39 readings", "spent": 12.7, "usd_today": 183.68, "week": 24.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 12:28", "rate": 0.0579, "share": 11.31, "source": "measured from 40 readings", "spent": 11.67, "usd_today": 191.31, "week": 23.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
