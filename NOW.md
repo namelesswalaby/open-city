@@ -70,6 +70,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+0. [vera] **Check Iteration 180 (2026-12-06 15: 25): the mill village's models: the grist mill, its dam and the ...** (pushed 15:26, ab90ad5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ab90ad5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 0. [vera] **Check Iteration 179 (2026-12-06 15: 22): the kept city, step 1: the measure (K0), and a square's street ...** (pushed 15:22, 5d8bcd2; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5d8bcd2`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
