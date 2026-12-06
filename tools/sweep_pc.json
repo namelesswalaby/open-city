@@ -16,6 +16,7 @@
     {"name": "fresh", "script": "tools/fresh.ps1", "args": ["-Port", "{port}"], "pass": "^RESULT: PASS", "seconds": 1800, "window": true}
   ],
   "pictures": {
+    "resolution": "1280x720",
     "pixel_delta": 24,
     "report_share": 0.02,
     "triggers": ["^art/", "^mods/base/blocks/", "^mods/base/maps/", "^mods/base/models/", "^mods/base/looks/", "^mods/base/ways", "\\.gdshader$", "\\.tres$", "^core/(haze|sky|weather|land|ways|street_piece|block_scene|blocks/)", "^tools/make_", "^tools/shots\\.gd$"],

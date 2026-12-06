@@ -20390,6 +20390,38 @@ with no shell, in metres; "wanted" is 0.9 x (reach + lead).
 - New: `base:circle_monument`'s `street` piece takes about 300 ms in one frame (A7). The ways'
   owner should cut it into pieces as Iteration 158 did for the street things.
 - `supply_share` to be tuned against the PC's window run.
+## Windows 59 (2026-12-06 15:07): the sweep's pictures at one size
+
+*Written by Claude, on the PC.*
+
+Windows 58's first whole sweep (9382ac9) ended at 14:58 and pushed its line to `sweep/pc`: "3 of 6
+passing; red: flight_lag150, updater, fresh; pictures: 15 of 30 shots changed; 32.6 min". The
+pictures were held 16 minutes until the open window closed, then taken. **Its 15 changed shots
+were a fault of the sweep, not of the game.** In that run the game's window came up at four sizes,
+from 1280 x 720 to 1917 x 1297, and a shot of another size read as "all changed".
+
+**What changed**
+
+- **`tools/sweep_pc.json`**: a new key, `"resolution": "1280x720"`. **`tools/sweep_pc.ps1`**
+  starts each picture run with Godot's `--resolution`, so every build's shots are the same size.
+- **`tools/picdiff.gd`**: a new shot of another size (a window resized by hand) is scaled to the
+  old one's size and its line says `resized`, so it no longer reads as all changed. It is still
+  rougher: a window of another shape shows another view. Scaled, the 15 shots read 5% to 42%
+  changed, all marked `resized`.
+
+**What was verified**
+
+- A sweep of the `qc` set at e8ec237 (Iteration 176): all 30 shots are 1280 x 720. Against the
+  1280 x 720 shots of Iteration 171: **0 of 30 changed**.
+- `-SelfTest`: `SWEEPPC: PASS` (4 verdicts).
+
+**What was not verified**
+
+- Whether the window can still be resized by hand during a run, as it was in this one, though
+  `--resolution` was not given then.
+- The other parts listed under Windows 58's "not verified": they still stand.
+
+**Backlog**: unchanged from Windows 58.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and

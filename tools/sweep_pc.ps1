@@ -115,7 +115,10 @@ function Take-Pictures($s, [string]$run) {
     if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
     New-Item -ItemType Directory -Force $dst | Out-Null
     $log = Join-Path $pics "$run\$($s.name).log"
-    $a = @('--path', "`"$wt`"", '--', "--port=$($cfg.port)") + @($s.args) + @("--out=$outName")
+    # A fixed size (the data's "resolution"), so that every build's shots can be laid one on another.
+    $a = @('--path', "`"$wt`"")
+    if ($cfg.pictures.resolution) { $a += @('--resolution', $cfg.pictures.resolution) }
+    $a += @('--', "--port=$($cfg.port)") + @($s.args) + @("--out=$outName")
     $t = Get-Date
     $p = Start-Process $Godot -ArgumentList $a -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru
     try { $p.PriorityClass = 'BelowNormal' } catch {}
