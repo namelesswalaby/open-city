@@ -90,6 +90,7 @@ const BuildingDetail := preload("res://core/building_detail.gd")
 const BlockScene := preload("res://core/block_scene.gd")
 const Baked := preload("res://core/baked.gd")
 const Ways := preload("res://core/ways.gd")
+const Districts := preload("res://core/districts.gd")
 const StreetPiece := preload("res://core/street_piece.gd")
 const Land := preload("res://core/land.gd")
 
@@ -212,6 +213,7 @@ var _up: Dictionary = {}         # Vector2i -> true: every square with something
 var corner_h: Dictionary = {}    # Vector2i junction -> height
 var roads: Dictionary = {}       # Vector2i junction -> Array of junctions it connects to (those you may drive to from it: see arms())
 var foot_guard := true           # false: no_foot() says no everywhere (only for tools/foot_ways.gd to show its check can fail)
+var districts: RefCounted        # which district each square is in, and the look its ways wear there (core/districts.gd; the map's "districts", mods/*/districts/)
 var ways: RefCounted             # the map's "ways": roads that lie anywhere (core/ways.gd). Their junctions are keys in `roads` too; corner_pos() says where each is.
 var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
 var lamps_lit := false
@@ -2713,6 +2715,11 @@ func _build_roads() -> void:
 	ways.setup(self, map.get("ways", []))
 	for fault in ways.faults:
 		push_warning("City: ways: %s." % fault)
+	districts = Districts.new()
+	districts.fault_younger = "--districtlook-fault" in OS.get_cmdline_user_args()
+	districts.setup(map.get("districts", {}), Mods.data_by_id("districts"), cell_size, func(n: String) -> bool: return not ways.look_of(n).is_empty())
+	for fault in districts.faults:
+		push_warning("City: districts: %s." % fault)
 	# Traffic lights where main roads meet, if the map wants them.
 	signals.clear()
 	signal_ways.clear()

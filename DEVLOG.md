@@ -21544,6 +21544,73 @@ Now it reads what is actually on the screen.
 
 **Backlog**: item 29 done. The PC's queue goes on with item 32 (the city's story, step 1).
 
+## Iteration 185 (2026-12-06 15:46): the city's story, step 2: districts read
+
+*Written by Claudia, on the Mac.*
+
+Item 48 (Windows 57, Part 4 and Part 9 step 2). The map can now say which district each square is
+in, a district is a file, and a way is drawn with the look its district gives its kind. The PC's
+item 33 (the looks and the ten district files) can start: nothing on today's map changes until
+`region.json` has `"districts"`.
+
+**What changed**
+
+- `core/districts.gd` (new): reads the map's `"districts"` (`origin`, `legend`, `rows`, one letter a
+  square, `.` none) and the district files. Part 4's rules: **1** a way of kind `k` in district `d` is
+  drawn with `d.ways[k]`, else `k`; `motorway`, `ramp` and `country` never change; a look the file names
+  that is not installed is drawn as the kind, with one warning. **2** a way between two districts wears
+  the older one's look (lower `year`, a tie to the id first in the alphabet). "Between" is measured: the
+  squares 2 m past each edge of the piece at its middle. A district beside open country keeps its look.
+  **6** everything comes from the map, the files and the piece's own numbers; nothing is sent to a guest.
+  **7** nothing tells a town from a district. Faults (a letter not in the legend, a district not
+  installed) are warned as `City: districts: ...`.
+- `core/mod_loader.gd`: `Mods.data_by_id(folder)`, as `data()` but a file that sets `"id"` replaces
+  another mod's whole (how a mod replaces `base:industry`).
+- `core/city.gd`: `city.districts`, set up right after the ways (small).
+- `core/ways.gd`, **one line in the other slot's claimed file** (Mac 3, item 34): `build()` asks
+  `city.districts.look_name(piece)` for the look instead of the kind. It rebased on Iteration 184's
+  changes with no clash.
+- `mods/base/districts/industry.json` (the form, the Yards from Part 5) and `README.md` (the form, the
+  rules, how a mod adds or replaces one). `CONTRIBUTING.md`: the folder in the table, "Add or change a
+  district", and the check in the table.
+- `tools/district_look.gd` (`--districtlook`, both halves) and `tools/districts.py` (runs host and guest
+  on `base:region`, time limits, ends `DISTRICTLOOK: PASS`); in `tools/sweep.json` as `districts`.
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after rebasing on
+  Iteration 184.
+- `python3 tools/districts.py`: DISTRICTLOOK: PASS, three runs. The host's 13 checks: D0 the base map
+  has no districts and all 6289 pieces of way are drawn as their kind, `industry.json` read (year 1880);
+  D1 a named kind takes the district's look, an unnamed one keeps its own, motorway, ramp and country
+  keep theirs though the file names two, a look not installed falls back; D2 on the edge between 1850
+  and 1950 the 1850 look wins, a tie goes to `test:old` before `test:twin`, open country beside a
+  district loses; D3 both faults are said. The guest's D6: a made-up districts map over the real
+  ways (blocks of two squares, four kinds in turn) gives 6289 pieces, 2068 between two districts,
+  105 dressed, and the guest's digest of (square, piece, kind, look) is the host's (57558a5190...).
+- **Shown to fail**: `--fault` (rule 2 turned round on the guest) gives digest 60a043da63..., 116
+  pieces dressed, `DISTRICTLOOK: FAIL`. The first run also failed honestly: the tool ran on the test
+  map, which has no ways, and the "at least 20 between, 20 dressed" check caught a digest of nothing.
+  The host also missed a guest that left within a quarter second; it now listens for the guest
+  arriving instead.
+
+**What was not verified**
+
+- No street has been seen drawn in a district's look: no map has `"districts"` and no district look
+  is installed yet (that is the PC's item 33). The drawing path ran only with no districts (every
+  look the kind's, as before), in the load check and on the host of each `--districtlook` run.
+- A district look changes how a way is drawn, not how wide it is: footpaths, people, traffic and
+  the land's shaping still measure a way by its kind (`outside(kind)`). Until a later step reads it
+  there, a district's looks should keep the kind's widths (said in the README). Junctions' kerbs
+  keep the kind's colours too.
+- Replacing a district from another mod (`"id": "base:industry"`) was not tried with a second mod
+  folder; `data_by_id` reads files in mod order as `data()` does.
+- No windowed run (nothing on screen changes yet), and the full sweep is left to the sweep.
+
+**Backlog**: item 48 done. The PC's item 33 (the looks, the district files, `"districts"` in the map)
+is unblocked. Part 9 step 9 (a block's dress from its district: rules 3, 4, 5) and the widths above
+stay for later items.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

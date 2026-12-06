@@ -623,7 +623,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 	for rec: Dictionary in _junctions_in.get(k, []):
 		_draw_junction(rec, mesh, kerb_shapes, off, plain)
 	for p: Dictionary in pieces:
-		var look := look_of(str(p["kind"]))
+		var look := look_of(city.districts.look_name(p) if city.districts != null else str(p["kind"]))   # (its district may dress it: core/districts.gd)
 		var line: PackedVector3Array = p["line"]
 		var across: PackedVector3Array = p["across"]
 		var lanes_half: float = float(p["width"]) * 0.5

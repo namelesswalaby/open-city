@@ -203,7 +203,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet":
+		elif arg == "--skatenet" or arg == "--districtlook":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--blood" or arg == "--woundlook" or arg == "--mill":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -570,6 +570,10 @@ func _ready() -> void:
 			var skate_net: Node = load("res://tools/skate_net.gd").new()
 			add_child(skate_net)
 			skate_net.run(self)
+		elif arg == "--districtlook":    # check, both halves (host and guest) of tools/districts.py: districts read, and both name the same look for every piece of way (tools/district_look.gd; core/districts.gd)
+			var district_look: Node = load("res://tools/district_look.gd").new()
+			add_child(district_look)
+			district_look.run(self)
 		elif arg == "--takecar":         # development tool: take moving traffic cars and cars with blocked doors from their drivers, then quit
 			var thief: Node = load("res://tools/takecar.gd").new()
 			add_child(thief)

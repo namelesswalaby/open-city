@@ -1,0 +1,32 @@
+# Districts
+
+A district is a file here: `<name>.json`, its id `base:<name>` (in another mod, `<mod>:<name>`).
+The map says which squares are in which district, in its `"districts"`, shaped like its `"grid"`:
+
+    "districts": { "origin": [-12, -8],
+                   "legend": { "a": "base:downtown", "b": "base:industry" },
+                   "rows": [ "..aab..", ".aabb.." ] }
+
+One letter a square; `.` is no district (open country). A town is a district too, with a file
+like any other.
+
+## What the game reads (from Iteration 185; `core/districts.gd`)
+
+- `"year"`: when it was built. A way between two districts wears the older one's look (the lower
+  year; a tie goes to the id first in the alphabet).
+- `"ways"`: kind -> look. A way of kind `street` in this district is drawn with the look named
+  here (a look is a name in `mods/*/ways/*.json`), or as `street` when the district names none,
+  or names one that is not installed. `motorway`, `ramp` and `country` never take a district's look.
+- For now a district's look changes how a way is drawn, not how wide it is: footpaths, people and
+  traffic still measure a way by its kind's look. Keep a district's looks as wide as the kind's.
+
+The rest of the form (`era`, `wear`, `lamp`, `street_things`, `facades`, `colors`, `floors`,
+`trees`, `use`) is DEVLOG Windows 57, Part 4 (b); the game reads it as Part 9's later steps land.
+
+## In a mod
+
+- A new file adds a district: `mods/mine/districts/old_harbour.json` is `mine:old_harbour`.
+- A file that sets `"id": "base:industry"` replaces that district whole.
+- Every machine in a game works the looks out from the same files and map; nothing is sent.
+
+The check: `python3 tools/districts.py` (host and guest name the same look for every piece of way).

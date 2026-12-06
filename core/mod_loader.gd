@@ -216,6 +216,19 @@ func data(folder: String) -> Dictionary:
 	return _data_cache[folder]
 
 
+## As data(), but a file may set "id" to replace another mod's file whole (a later mod wins,
+## as with spawnable things): mods/<mod>/districts/ is read this way. "id" is kept in the copy.
+func data_by_id(folder: String) -> Dictionary:
+	var out: Dictionary = {}
+	var files := data(folder)
+	for key: String in files:          # (in mod order: data() reads base first)
+		var d: Dictionary = files[key].duplicate()
+		var id := str(d.get("id", key))
+		d["id"] = id
+		out[id] = d
+	return out
+
+
 ## The folder a mod was loaded from, or "" if there is no such mod.
 func dir_of(mod_id: String) -> String:
 	for m in mods:

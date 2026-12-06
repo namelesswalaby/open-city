@@ -73,6 +73,7 @@ folder documents the file format in the comment at its top:
 | `modes/` | a game mode | `core/modes.gd` |
 | `radio/` | a radio station: a folder of audio and a `station.json` | `core/radio.gd` |
 | `car_sounds/` | an engine's voice | `core/car_sound.gd` |
+| `districts/` | a district of the city (a town is one too): when it was built, and the look each kind of way wears in it. The map's `"districts"` says which squares are in which; `mods/base/districts/README.md` has the form | `core/districts.gd` |
 | `facades/`, `street/` | wall styles for buildings; street furniture | `core/building_detail.gd`, `core/city.gd` |
 | `hud/` | settings for things drawn on the screen | `core/flight_view.gd` and the other `*_view.gd` |
 | `crimes/`, `police/`, `drivers/` | what counts as a crime, how the police answer, how traffic drives | `core/main.gd` |
@@ -216,6 +217,16 @@ Copy the nearest existing file in `mods/base/props/`, `vehicles/` or `weapons/`,
 change the numbers. It appears in the Q spawn menu the next time the game starts. Nothing
 else needs registering.
 
+### Add or change a district
+
+A district is a file: `mods/<mod>/districts/<name>.json` (`mods/base/districts/industry.json`
+is one, and `README.md` beside it has the form). Its `"year"` and its `"ways"` (kind -> look) are
+read today: a way of that kind in its squares is drawn with that look, a way between two
+districts with the older one's, and `motorway`, `ramp` and `country` never change. A new file adds
+a district; a file that sets `"id": "base:industry"` replaces that one whole. Which squares it
+covers is the map's `"districts"`, a picture one letter a square like its `"grid"`. Check it with
+`python3 tools/districts.py`.
+
 ### Add or change a model
 
 Models are built by Python scripts that run Blender with no window; nothing here is
@@ -297,6 +308,7 @@ if yours is not where the scripts expect.
 | A player's copy, and its updater | `powershell -File tools/pack.ps1 -Zip` makes `.test/pack/OpenCity-windows.zip` (needs Godot's official program: see the top of the script); `powershell -File tools/updater_test.ps1` tries `core/updater.gd` end to end against a stand-in for GitHub, about four minutes, ends `UPDATER: PASS` |
 | A guest flying | `powershell -File tools/flight.ps1 -Lag 150` | `RESULT: PASS` |
 | The PC's sweep: the Windows-only checks and the pictures, on each build, by script | `powershell -File tools/sweep_pc.ps1` in the main folder, left running (Windows; what it runs is `tools/sweep_pc.json`: each check one at a time at low priority on port 24691, in `.test/wt_sweep_pc`, never while a copy of the game with a window is open; the fixed shots taken again on the graphics card when a build changes what they show and once a night, each compared with the last build's by `tools/picdiff.gd`). `-Once` sweeps the newest build and stops; `-Only a,b`, `-NoPictures`, `-Pictures`; `-Break <name>` breaks that check or picture set on purpose; `-SelfTest` checks the comparison and the verdicts on made-up pictures, in seconds. `pair.ps1`, `flight.ps1` and `fresh.ps1` take `-Port N` | `SWEEPPC: PASS` for `-SelfTest`. A sweep writes `.test/sweep_pc/<commit>.json`, `.test/pictures/report.txt` (the shots that changed, with a diff picture each), and one line on the branch `sweep/pc`: `git log -1 --format=%s origin/sweep/pc` |
+| Districts read: the look each piece of way wears from its district, the same on host and guest (Iteration 185) | `python3 tools/districts.py [--port=N]` (both halves of `--districtlook` on `base:region`: the rules on made-up pieces, then a made-up districts map over the real ways, whose (square, piece, kind, look) digest the guest must match); `--fault` turns rule 2 round on the guest and must end FAIL | `DISTRICTLOOK: PASS` |
 | A DEVLOG heading's time is the clock's | `python3 tools/heading_time.py check origin/main..HEAD` (the push guard runs it too; `selftest` ends `HEADING_TIME: PASS`, `OC_HEADING_BREAK=1` shows it fails) | `HEADING: clean` |
 | Nothing private in a push | `python3 tools/privacy.py check origin/main..HEAD` (the push guard, `tools/hooks/pre-push`, runs it on every push once `git config core.hooksPath tools/hooks` is set; `selftest` ends `PRIVACY: PASS`, `OC_PRIVACY_BREAK=1` shows it fails) | `PRIVACY: clean` |
 | The PC watcher tells every session the privacy rule, and flags a verifier on her verdict alone | `powershell -File tools/check_watch_privacy.ps1` (`OC_WATCH_PRIVACY_BREAK=1` shows it fails) | `WATCH_PRIVACY: PASS` |

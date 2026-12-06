@@ -48,7 +48,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30
-- Mac 2 · item 48: the city's story, step 2: districts read · new `core/districts.gd`, `core/city.gd` (small), `core/mod_loader.gd`, `mods/base/districts/`, `CONTRIBUTING.md`, a `tools/` check · since 2026-12-06 15:36
 - Mac 4 · item 47: the kept city, step 2: the stamp and the index (`_bake_inputs`, K3, F7 on, K5; `--bake` on by default) · the bake in `core/`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 15:41
 - PC · item 34: two planks stood on banks (the sweep's `--slopes`) · the planks in `tools/make_*.py` and their block files · since 2026-12-06 15:47
 - PC 2 · item 32: the city's story, step 1: the layout (`tools/make_layout.py`, `--growth` G1 G2 G3 G5 G6) · new `tools/make_layout.py`, `mods/base/maps/layout.json`, `DEVLOG.md` · since 2026-12-06 15:43
