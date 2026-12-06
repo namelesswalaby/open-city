@@ -216,6 +216,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 02:36 · Bea (builder: opus, medium) on the PC · done · $3.9382645999999992 at list price · 2. [bea] **The city inside the ring: the building**, from that design: `tools/make_region.py` writes it, `pyth
 
+- 2026-12-06 02:37 · Sam (scribe: haiku, low) on the PC · done · $0.08621595999999998 at list price · 1. [sam] **The watcher is hard to close by mistake, and says when it was stopped** (walaby, 2026-12-06 02:05:
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
