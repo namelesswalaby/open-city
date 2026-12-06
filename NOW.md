@@ -34,7 +34,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
 - Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
 - Mac 4 · item 40: grinding, and the board easy to find in the spawn menu · `core/` skateboard and spawn menu, `mods/base/` board and grind data, `tools/` skate check · since 2026-12-06 13:45
-- Mac 2 · item 35: roads drawn in Godot's editor, a scene of roads · `core/` ways reading a roads scene and its editor script, `tools/` roadscene check, `CONTRIBUTING.md` · since 2026-12-06 13:47
 - Mac 6 · item 29: police never turn up in front of a fast player · `mods/base/scripts/police.gd` arrival point, `mods/base/police/response.json`, `tools/` police arrival check · since 2026-12-06 13:52
 - Mac 3 · item 32: the junction's record (Ada's design, Iteration 159, Part 1) · new `core/junctions.gd`, new `tools/junction_shape.gd`, a `--jshape` hook in `core/main.gd` · since 2026-12-06 13:54
 

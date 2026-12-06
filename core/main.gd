@@ -89,6 +89,8 @@ func _ready() -> void:
 				map = Mods.maps[map_id]
 			else:
 				push_error("Map %s not found: the game's own is used." % arg.get_slice("=", 1))
+		elif arg == "--roadscene":             # the road scene check runs on a map of its own with a scene of roads (tools/road_scene.gd)
+			map = load("res://tools/road_scene.gd").made_map(map)
 		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
 			map = load("res://tools/country.gd").made_map(map)
 		elif arg == "--waytraffic" or (arg == "--ways" and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map="))):
@@ -327,6 +329,10 @@ func _ready() -> void:
 			var country_tool: Node = load("res://tools/country.gd").new()
 			add_child(country_tool)
 			country_tool.run(self)
+		elif arg == "--roadscene":       # check: roads drawn in Godot's editor, a scene of roads (tools/road_scene.gd), then quit
+			var road_scene_tool: Node = load("res://tools/road_scene.gd").new()
+			add_child(road_scene_tool)
+			road_scene_tool.run(self)
 		elif arg == "--ways":            # development tool: roads that lie anywhere, a map's "ways" (tools/ways.gd), then quit
 			var ways_tool: Node = load("res://tools/ways.gd").new()
 			add_child(ways_tool)

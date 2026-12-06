@@ -1,3 +1,4 @@
+@tool       # (only so that Godot's editor may run its static drawing code for a road scene: core/roads/road.gd)
 extends RefCounted
 ## Ways: roads that can lie anywhere on the map, not only along the sides of its squares.
 ##
@@ -462,11 +463,42 @@ func _across(id: int, t: float) -> Vector3:
 		other = edges.get(city._road_key(keys[n], keys[n + 1]), -1)
 	if other < 0 or other == id or seg_way[other] != seg_way[id]:
 		return own
-	var both := own + _right(other)
+	return mitre(own, _right(other))
+
+
+## Across a place where a way carries on from one stretch (its right is `own`) to the next
+## (`other`): half way between the two, long enough that the strip keeps its width. The
+## editor's drawing of a road scene uses it too (core/roads/road.gd).
+static func mitre(own: Vector3, other: Vector3) -> Vector3:
+	var both := own + other
 	if both.length() < 0.2:
 		return own                   # (it doubles back on itself)
 	both = both.normalized()
 	return both / maxf(0.5, both.dot(own))
+
+
+## The plain strip's edges along a run of places, flat ([left, right] for each place), as
+## the game draws a way: square to each stretch, mitred where it carries on.
+static func flat_strip(run: PackedVector3Array, half: float, closed: bool) -> Array:
+	var out: Array = []
+	var n := run.size()
+	var rights: Array = []
+	for i in n - 1:
+		var d := run[i + 1] - run[i]
+		rights.append(Vector3(-d.z, 0.0, d.x).normalized())
+	if closed and n > 2:
+		var d := run[0] - run[n - 1]
+		rights.append(Vector3(-d.z, 0.0, d.x).normalized())
+	for i in n:
+		var across: Vector3
+		if i == 0:
+			across = mitre(rights[0], rights[-1]) if closed and n > 2 else rights[0]
+		elif i >= rights.size():
+			across = rights[i - 1]
+		else:
+			across = mitre(rights[i], rights[i - 1])
+		out.append([run[i] - across * half, run[i] + across * half])
+	return out
 
 
 func _right(id: int) -> Vector3:

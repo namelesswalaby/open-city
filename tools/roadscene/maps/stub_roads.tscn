@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/roads/road.gd" id="1_road"]
+
+[sub_resource type="Curve3D" id="Curve3D_straight"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -2600, 0, -2000, 0, 0, 0, 0, 0, 0, -2000, 0, -2000),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_bend"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 110.46, 0, 0, -2100, 0, -2000, 0, 0, -110.46, 0, 0, 0, -1900, 0, -1800),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_spur"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -2330, 0, -2000, 0, 0, 0, 0, 0, 0, -2330, 25, -2300),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="stub_roads" type="Node3D"]
+
+[node name="straight" type="Path3D" parent="."]
+curve = SubResource("Curve3D_straight")
+script = ExtResource("1_road")
+kind = "avenue"
+lanes = 4
+median = 2.0
+speed = 14.0
+rank = 2
+
+[node name="East" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
+
+[node name="bend" type="Path3D" parent="East"]
+curve = SubResource("Curve3D_bend")
+script = ExtResource("1_road")
+kind = "country"
+speed = 20.0
+
+[node name="spur" type="Path3D" parent="."]
+curve = SubResource("Curve3D_spur")
+script = ExtResource("1_road")
+kind = "ramp"
+lanes = 1
+speed = 16.0
+one_way = true
+title = "spur ramp"

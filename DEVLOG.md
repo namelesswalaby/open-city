@@ -18510,6 +18510,94 @@ are what is mended, by (2). Whether the view should be narrower is walaby's to s
 lamps and posts 0, and turn on `--tighten-junctions`. Item 21's "street things in a way's lanes at
 a cut block corner" (Iteration 165's backlog) is covered by J6: 5 before, 0 now.
 
+## Iteration 168 (2026-12-06 13:56): roads drawn in Godot's editor, a scene of roads
+*Written by Claudia, on the Mac.*
+
+Item 35 (Ada's design, Iteration 159, Part 3; walaby, 2026-12-06: "whatever we can do to make it
+easier for modders we should do"). A modder can now draw a road as a curve in Godot's editor,
+with no script to run and no file to hand-edit.
+
+**What changed**
+
+- `core/roads/road.gd` (new, `@tool`, on a `Path3D`): one road. Its inspector carries `kind`,
+  `lanes`, `median`, `speed`, `rank`, `one_way`, `closed` and `title`. In the editor it draws the
+  plain strip, flat, from the places the game will take off the curve (white dots), and a yellow
+  ring where it shares a place with another road. The strip's edges come from `core/ways.gd`'s own
+  rule: its mitre is now a static `Ways.mitre()`, used by `_across()` as before and by a new static
+  `Ways.flat_strip()`. Nothing drawn there is saved or used by the game.
+- `core/road_scene.gd` (new): reads `mods/<mod>/maps/<map>_roads.tscn` into ways in a map file's
+  form, and `merge()` adds them to the map's `"ways"`. It goes to the same mod's map of that name,
+  or else to every installed map of that name, so a mod can add roads to the base city. A curve
+  becomes a run like this: every point the map maker put is a place. Any spot within a metre of
+  another road's point is a place too: that is how a junction is made, with no point needed on
+  the road it meets. Between those, a place where the heading has turned 20 degrees, or where
+  150 m have gone; a long straight is shared out in even stretches, so 300 m makes two of 150, not
+  150 and 149 and 1. No place is nearer than 20 m to the one before or after. A place at height 0
+  is `[x, z]` (on the land); any other height is `[x, z, y]` (a deck). Nothing is written back.
+- `core/mod_loader.gd`: after the mods are read, `RoadScene.merge(maps, mods)` (3 lines), and a
+  `Mods: roads scene:` line for each scene found. No installed map has a roads scene yet, so the
+  game is unchanged.
+- `core/ways.gd`: `@tool` on its first line, so the editor may run its static drawing code. The
+  only other change is the mitre moved out (above); the made faults' switches are untouched.
+- `core/main.gd`: `--roadscene` (the map, and the run), 6 lines.
+- `tools/road_scene.gd` and `tools/roadscene/maps/stub_roads.tscn` (new): the check, below.
+- `CONTRIBUTING.md`: "Add a road in Godot's editor", five steps for a modder, and the check in
+  the table. `project.godot`: 0.168. `NOW.md`: item 35 out.
+
+**Verified**
+
+- `-- --host --roadscene --port=24611`: **`ROADSCENE: PASS (11 verdicts)`**, run three times (once
+  after the rebase on Iteration 167). The stub map is the ways tool's own map, with its ways taken
+  out. Its roads scene is found by `merge()` in a stand-in mod folder, the same way the mod loader
+  finds one. It holds a straight avenue of 600 m with two points; a country road bending 90
+  degrees from the avenue's end, in a folder moved 100 m east; and a one-way ramp leaving the
+  middle of the avenue at a spot with no avenue point, climbing to 25 m. Found: 3 roads with
+  their inspector settings, no faults. Every place lies 0.00 m off its curve. The avenue's places
+  are at x -2600, -2465, -2330 (the ramp), -2220, -2110, -2000. Stretches run 33.9 to 149.8 m. The
+  bend has 6 places, bent at most 20.1 degrees at one (the ways' own count: 0 short, 0 long, 0
+  sharp, at their 0.5 tolerance). The ramp's first place is the avenue's, with 3 arms; the bend
+  carries on from the avenue's end with 2. The ramp's far end has 25.00 m given, and no place of
+  the avenue or the bend has a height. Each road's drawing is [places, shared, surfaces]:
+  avenue [6, 2, 3], bend [6, 1, 3], ramp [4, 1, 3].
+- **Each part shown to fail**: `--roadscene-break=nojoin` fails "straight", "junction" (the
+  ramp's place is not the avenue's, 1 arm) and "drawn" (the avenue's drawing has 1 shared place,
+  the ramp's 0). `=far` (places up to 400 m) fails "straight" and "spacing" (300 m stretches, 3
+  long). `=sharp` (60 degrees) fails "bends" (4 places, 30.0 degrees, 2 sharp). `=flat` fails
+  "heights". The first try at `nojoin` **passed**: the ramp met the avenue at -2300, where the
+  even 150 m stretches put a place anyway. The ramp was moved to -2330 so that the check guards
+  the join. The first run also failed "straight" for real: places at -2151, -2075, -2000, the
+  limit's half-metre step leaving a 149 m stretch and a short one. That was mended by the even
+  sharing out above.
+- **In the editor**: Godot started `--headless --editor` on this checkout with the stub scene
+  open. With a print added for the run (then taken out), each road's drawing ran and reported
+  straight 6 places and 2 shared, bend 6 and 1, spur 4 and 1: the same as the game reads. No error
+  in the editor's log.
+- `--ways --port=24613`: `WAYS: PASS (16 verdicts)`, before and after the rebase (base:region
+  read: 133 ways, 4953 stretches, 0 faults, as before the mitre moved).
+- The load check (`--dump=8 --port=24611`, after the rebase): 352 `DUMP` lines, 0 `ERROR`, exit 0.
+
+**Not verified**
+
+- Nobody has drawn a road by hand in the editor with a window. The editor's drawing was run
+  headless, so it is known to run and count right, not to look right. Whether the strip and the
+  rings are easy to see, and whether redrawing on every curve change keeps up on a big scene (it
+  reads every road in the scene again each time), are unknown.
+- No mod in the repository has a roads scene, so a game with one has not been played, hosted
+  or joined. A guest reads the same files, so it gets the same ways; the mod check's fingerprint
+  includes the `.tscn`. The two-copy test was not run.
+- A place where a curve's own points bend sharply, or two of its points lie nearer than 20 m,
+  is the map maker's choice: it is kept, and the ways' report counts it as sharp or short.
+- `--waytraffic`, `--tighten` and `--kerbs`: not run. Their code paths are unchanged except
+  `_across()`, which now calls `mitre()`; `--ways`' "the pieces" verdict (across-vectors at most
+  0.0014 off a length of 1) covers it.
+- Against the PS2-era bar: those games' roads were made in the studio's own tools, not by
+  players. Here a modder can draw one in the same editor the blocks are made in. Whether that is
+  easy enough is walaby's and a modder's to say.
+
+**Backlog**: item 35 done. Next, if wanted: a roads scene for the base map, as an example for
+modders (it is the PC's map, so the PC's to ask for); and a way for the editor to show the
+city's own ways under the scene, so a new road can be laid against them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -4,6 +4,7 @@ extends Node
 ## everything that can be spawned. The base game is just the mod called "base".
 
 const KINDS := {"props": "prop", "vehicles": "vehicle", "npcs": "npc"}
+const RoadScene := preload("res://core/road_scene.gd")
 
 var mods: Array = []          # [{id, name, version, dir}]
 var defs: Dictionary = {}     # "mod:name" -> Dictionary of stats
@@ -55,6 +56,9 @@ func reload() -> void:
 			names.push_front("base")
 		for folder in names:
 			_load_mod(root.path_join(folder))
+	# Roads drawn in Godot's editor: each mod's maps/<map>_roads.tscn joins that map's "ways".
+	for line in RoadScene.merge(maps, mods):
+		print("Mods: roads scene: %s" % line)
 	print("Mods: %d loaded, %d spawnable things, %d maps, from %s" % [mods.size(), defs.size(), maps.size(), ", ".join(found)])
 
 
