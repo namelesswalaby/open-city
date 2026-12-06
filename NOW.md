@@ -21,6 +21,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 2 · item 27: one road network, a design (the junction as a node, the squares' streets as ways, what a map maker gets) · `DEVLOG.md` only, no code · since 2026-12-06 12:48
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
+- PC 2 · item 14: study, read what the recordings give (the Found column) · `docs/lessons/study.md`, `DEVLOG.md` · since 2026-12-06 12:59
 
 ## Queue for the Mac (Claudia), in order
 
