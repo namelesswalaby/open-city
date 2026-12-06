@@ -28,6 +28,10 @@ extends Node
 ##    and solid, and its ground's look must be the same, number for number, as built live.
 ##    Faults: --bake-fault=heights (one height moved 5 cm in one file), --bake-fault=ground (one
 ##    colour of one file's look changed); either must FAIL it.
+## K1 same street things (the kept city step 4, the rows). The same squares' street things
+##    piece (lamps, street furniture, wires, lights, the breakable ones' bodies) as the loader
+##    puts it back from the file, against the same built live. Fault: --bake-fault=things (one
+##    box solid of one file's street things grown 5 cm).
 ## Ends BAKE: PASS (n verdicts) or BAKE: FAIL (n of m): <which>.
 
 const Baked := preload("res://core/baked.gd")
@@ -64,7 +68,7 @@ func run(m: Node) -> void:
 			fault = true
 		elif a == "--bake-fault=k3":
 			Baked.fault_k3 = true
-		elif a == "--bake-fault=heights" or a == "--bake-fault=ground":
+		elif a == "--bake-fault=heights" or a == "--bake-fault=ground" or a == "--bake-fault=things":
 			part_fault = a.get_slice("=", 1)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
@@ -363,9 +367,12 @@ func _k1() -> void:
 	var empty := 0
 	var round_ms: Array = [0, 0.0, 0.0]    # roundabout street read: [n, ms, most]
 	var part_faulted := false
-	var live_ms: Array = [0.0, 0.0, 0.0]    # built live: the ground piece, the two heights pieces, the solid (ms in all)
+	var live_ms: Array = [0.0, 0.0, 0.0, 0.0]    # built live: the ground piece, the two heights pieces, the solid, the street things (ms in all)
 	var builds := 0
 	var grounds: Array = [0]
+	var things_n := 0
+	var things_differ: Array = []
+	var things_ms: Array = [0.0, 0.0]      # the street things put back by the loader from a file: ms in all, most
 	var ground_differ: Array = []
 	var ground_unread: Array = []
 	var ground_ms: Array = [0.0, 0.0, 0.0]  # the ground piece built from a file: ms in all, most; the heights pieces in all
@@ -376,7 +383,11 @@ func _k1() -> void:
 		builds += 1
 		var root: Node3D = city.cell_at(k)["root"]
 		var street: Array = []
+		var things: Array = []
 		for b: Array in built:
+			if b[0] == "street things":
+				things.append_array(b[2])
+				live_ms[3] += float(b[1]) if not b[2].is_empty() else 0.0
 			if b[0] == "ground":
 				live_ms[0] += float(b[1])
 			elif b[0].begins_with("heights"):
@@ -384,8 +395,8 @@ func _k1() -> void:
 			elif b[0] == "solid":
 				live_ms[2] += float(b[1])
 			if b[0] == "street":
-				street.append_array(b[2])      # (every step's: a street built over several frames adds nodes on more than its last; until Iteration 197 only the last was kept here)
-		var data = city._read_square(k, root, street)
+				street.append_array(b[2])      # (every step's: a street built over several frames adds nodes on more than its last; until Iteration 198 only the last was kept here)
+		var data = city._read_square(k, root, street, things)
 		if data is String:
 			refused[data] = int(refused.get(data, 0)) + 1
 			city._unload(k)
@@ -409,7 +420,7 @@ func _k1() -> void:
 			continue
 		kept += 1
 		var live_sig := Baked.signature(street) if not street.is_empty() else []
-		var g := _ground_again(k, root)
+		var g := _ground_again(k, root, things)
 		grounds[0] += 1
 		if g[0] != "":
 			ground_differ.append("%s: %s" % [k, g[0]])
@@ -418,6 +429,12 @@ func _k1() -> void:
 		ground_ms[0] += float(g[2])
 		ground_ms[1] = maxf(float(ground_ms[1]), float(g[2]))
 		ground_ms[2] += float(g[3])
+		things_ms[0] += float(g[5])
+		things_ms[1] = maxf(float(things_ms[1]), float(g[5]))
+		if not things.is_empty():
+			things_n += 1
+		if g[6] != "":
+			things_differ.append("%s: %s" % [k, g[6]])
 		root = city.cell_at(k)["root"]
 		if street.is_empty():
 			empty += 1
@@ -445,20 +462,25 @@ func _k1() -> void:
 	print("BAKE K1 ground: %d squares built again from their files; the main thread's ground piece %.2f ms on average (most %.2f), the two heights pieces %.2f ms; built live (%d): the ground piece %.2f ms, the heights pieces %.2f ms, the solid %.2f ms" % [grounds[0], ground_ms[0] / maxi(1, grounds[0]), ground_ms[1], ground_ms[2] / maxi(1, grounds[0]), builds, live_ms[0] / maxi(1, builds), live_ms[1] / maxi(1, builds), live_ms[2] / maxi(1, builds)])
 	_verdict("K1 same ground", grounds[0] >= 100 and ground_differ.is_empty() and ground_unread.is_empty(),
 		"%d squares' heights, ground points, normals, solid and look put back from their files the same as built live, %d differ%s; %d did not take their heights from the file%s" % [grounds[0] - ground_differ.size(), ground_differ.size(), (": " + "; ".join(ground_differ.slice(0, 4))) if not ground_differ.is_empty() else "", ground_unread.size(), (" " + str(ground_unread.slice(0, 4))) if not ground_unread.is_empty() else ""])
+	print("BAKE K1 street things: %d squares with street things; the main thread's piece from the file %.2f ms on average for those (most %.2f), built live %.2f ms" % [things_n, things_ms[0] / maxi(1, things_n), things_ms[1], live_ms[3] / maxi(1, things_n)])
+	_verdict("K1 same street things", things_n >= 50 and things_differ.is_empty(),
+		"%d squares' lamps, street furniture, wires, lights and breakable pieces put back from their files the same as built live, %d differ%s" % [things_n - things_differ.size(), things_differ.size(), (": " + "; ".join(things_differ.slice(0, 4))) if not things_differ.is_empty() else ""])
 	_verdict("K1 same street", compared >= 100 and differ.is_empty(),
 		"%d squares' street pieces put back from their files the same as built live, %d differ%s" % [compared - differ.size(), differ.size(), (": " + "; ".join(differ.slice(0, 4))) if not differ.is_empty() else ""])
 	var why: Array = []
 	for r in refused:
 		why.append("%s: %d" % [r, refused[r]])
 	_verdict("K2 how much is kept", refused.is_empty() and kept >= 100,
-		"squares kept %d (street, heights and the ground's look), refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
+		"squares kept %d (street, heights, the ground's look and street things), refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
 
 
 ## Square k (just built live, under `root`) taken down and built again by the loader with the
 ## kept city on and its heights forgotten. Returns [where it differs or "", heights taken from
-## the file, the ground piece's ms, the heights pieces' ms, the street's top nodes as put back].
-func _ground_again(k: Vector2i, root: Node3D) -> Array:
+## the file, the ground piece's ms, the heights pieces' ms, the street's top nodes as put back,
+## the street things piece's ms, where the street things differ or ""].
+func _ground_again(k: Vector2i, root: Node3D, things: Array) -> Array:
 	var live := _ground_sig(k, root)
+	var live_things := Baked.signature(things)
 	var had := root.get_child_count()
 	var had_names := _names(root)
 	city._unload(k)
@@ -473,6 +495,8 @@ func _ground_again(k: Vector2i, root: Node3D) -> Array:
 	var ground_ms := 0.0
 	var heights_ms := 0.0
 	var street: Array = []
+	var back_things: Array = []
+	var things_ms := 0.0
 	for b: Array in built:
 		if b[0] == "ground":
 			ground_ms += float(b[1])
@@ -480,7 +504,11 @@ func _ground_again(k: Vector2i, root: Node3D) -> Array:
 			heights_ms += float(b[1])
 		elif b[0] == "street":
 			street.append_array(b[2])
+		elif b[0] == "street things":
+			things_ms += float(b[1])
+			back_things.append_array(b[2])
 	var back := _ground_sig(k, city.cell_at(k)["root"])
+	var td := Baked.differ(live_things, Baked.signature(back_things))
 	var d := ""
 	var names := ["heights", "the ground's points and normals", "the ground's solid", "the ground's look"]
 	for i in live.size():
@@ -496,7 +524,7 @@ func _ground_again(k: Vector2i, root: Node3D) -> Array:
 			else:
 				now.erase(n)
 		d = "%d nodes built live, %d put back (only live: %s; only put back: %s)" % [had, city.cell_at(k)["root"].get_child_count(), str(gone.slice(0, 3)), str(now.slice(0, 3))]
-	return [d, took, ground_ms, heights_ms, street]
+	return [d, took, ground_ms, heights_ms, street, things_ms, td]
 
 
 func _names(root: Node) -> Array:

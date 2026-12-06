@@ -2056,7 +2056,7 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 				cs.transform = xf.orthonormalized() * Transform3D(Basis(), pair[1])     # (a rail fitted to its stretch is drawn shrunk: its solid keeps its size and overlaps the next)
 				body.add_child(cs)
 	# Things that can be broken (a wooden fence): a body each, so a shot or a car finds which.
-	var pieces: Dictionary = {}           # key -> [the batch, the copy's number, its body]
+	var pieces: Dictionary = root.get_meta("street_pieces", {})   # key -> [the batch, the copy's number, its body] (added to: until Iteration 199 the square's own street things replaced the ways' list)
 	for b in breakable:
 		var copies: Node = body.get_node_or_null(NodePath(str(b[1]).get_slice(":", 1)))
 		if copies == null or not _solid_shapes.has(b[1]):

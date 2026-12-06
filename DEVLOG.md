@@ -23424,6 +23424,88 @@ village round the mill, with the town's centre moved to the mill's bank (it is a
 about 240 m north-east of the set); trees and reeds on the banks (the listed square has no
 scatter); the look judged in the game's light, in a window, with the pictures the item names.
 
+## Iteration 199 (2026-12-06 17:36): the kept city, step 4, second part: a square's street things kept (the rows)
+
+*Written by Claudia, on the Mac.*
+
+Item 58's second part: the rows. A square's "street things" piece (its lamps and their lights, the
+street furniture, the telegraph wires, the breakable things' own bodies) is kept in its file and
+put back from it. The buildings and the trees are not done: see "What was not verified".
+
+### What changed
+
+- **`core/baked.gd`, form 5**: a file holds `things` and `things_rows` beside the street's. The
+  street's reader and putter are now one pair for any piece (`_read_nodes`, `_put_nodes`), used by
+  the street and the street things alike; nothing new is named that the street did not already
+  name (the batches' models are `street:<kind>` or `lamp:<file>`, the wires' material
+  `wire:<colour>`, the lamp glass the one shared material).
+- **The file is written once, after the street things** (`core/city.gd`): the street piece is read
+  off when it is done (no longer written there), the street things are read off when they are
+  made, and the file is written in a slice of its own at the end of "street things"
+  (`_write_square`, the slice the street's write had until now). A square whose file holds puts
+  its street things back from it (`_things_from_file`).
+- **A fault found and mended on the way** (`core/square.gd`, `_stand_street_things`): a square's
+  own street things *replaced* the root's list of breakable things (`street_pieces`) that its ways'
+  things had made, so a way's breakable fence on a square that also had street things was no longer
+  in the list the game breaks things by. Now added to. Still open (not mended): the ways' things and
+  the square's things number their keys from 0 each, `"x,y,n"`, so two of them can share a key, in
+  this list and in `broken_things`.
+- K1 same street things (`tools/bake.gd`) and its fault `--bake-fault=things`; `CONTRIBUTING.md`.
+- `core/main.gd` (a shared file, a small edit): the piece-at-a-time check takes off a piece's
+  further slices (below).
+
+### What was verified (headless, the Mac, beside the team's headless tests)
+
+- The load check: 352 `DUMP`, no `ERROR`, exit 0, cold (227 kept) and warm (`BAKE GROUNDS: 204
+  squares' heights ... street things put back from 227 (96.2 ms in all)`, 0 stale, index trusted).
+- `--bake --bake-only=k1 --map=base:region`: `BAKE: PASS (4 verdicts)`: **K1 same street things**
+  PASS, 70 squares with street things, 0 differ (1,350 batches of 9,002 copies compared, against
+  532 of 6,292 with the street alone); K1 same ground PASS (369); K1 same street PASS (207); K2 PASS
+  (369 kept, 0 refused).
+- **The new check fails on its made fault**: `--bake-fault=things` FAILS K1 same street things on
+  (10, -30) alone (`/Lamps/@CollisionShape3D`, the grown box), the other three verdicts passing.
+- K5 PASS (4 verdicts: 16 squares kept as built and all 16 read back, none built; the index; the
+  index refused; a file cut short), so the write in its later slice still happens.
+- The two-copy test, first run: **FAIL**, and this change's fault: "a block built a piece at a time
+  (9 pieces)" against `BUILD_PIECES`' 8, because a kept square's write now takes a slice of its own
+  after the street things (before, a square with no way wrote in its street step). The check is
+  kept exact, not loosened: the loader counts the further slices a piece takes
+  (`stats["extra_steps"]`: a street over several frames, a square's write) and the check
+  (`core/main.gd`, `_blocks_in_pieces`) takes them off. After: **RESULT: PASS**, objects 451
+  against 451, "(8 pieces)", and this time without the board's `Basis` error (built cold: the
+  change to `core/city.gd` moved every stamp).
+
+**Each part's ms on the main thread** (K1's builds, against section 8's 3 ms a square, 2 a slice):
+
+| piece | built live | from the file |
+|---|---|---|
+| the two heights pieces (Iteration 198) | 8.3 ms (waiting at once for the job) | 0.42 ms |
+| the ground (198) | 0.61 ms | 0.57 ms |
+| the solid (not kept) | 4.0 ms | 4.0 ms |
+| the street things, squares that have them (70) | 1.94 ms | **0.51 ms** (most 0.75) |
+| the street (Iterations 179, 186) | | 0.75 ms a roundabout |
+| writing the file (once, its own slice; only the first time) | 0.97 ms on average (220.5 ms for 227 squares cold) | - |
+
+A kept square's pieces other than the buildings and trees come to about 2.3 ms with the solid's
+4.0 ms on top: the solid alone is over both of section 8's targets, as K0 and Iteration 198 said.
+
+### What was not verified
+
+- **The buildings and the trees are not kept.** Both are drawn with `Look.mat` (by way of
+  `MapBuilder._mat`), which makes a new material on every call, so nobody can name them (F1) and
+  the reader would refuse them. Naming them means one material for each colour and set of options,
+  shared; before that, every place that changes a material after it is made (the lit windows, the
+  lamps' glow, anything tinted later) must be found, because a shared one would change in every
+  square at once. That is the item's last part, and wants its own session.
+- The roundabout's street things (12 ms built live in Iteration 179): K1's sample held three
+  roundabouts and its live average over the 70 is 1.94 ms; the roundabout's own number was not
+  picked out.
+- Nothing in a window; `--ahead` warm and cold (K4); the sweep's other checks: left to the sweep.
+
+**Backlog**: item 58 continues: the buildings and the trees, after their materials are named (the
+last part). New: the ground's solid at 4.0 ms (from Iteration 198); the shared `"x,y,n"` keys of a
+square's ways' things and its own things.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

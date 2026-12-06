@@ -8,6 +8,12 @@ extends Resource
 ## given to the ground's material, and the ground's points are made from the heights on another
 ## thread (square.gd, _ground_job). The ground's solid is not kept (K0: adding it costs the same
 ## however it was made). A listed square with no way is kept too, for its heights and look.
+## Since Iteration 199, the street things' piece (lamps, street furniture, wires, lights, the
+## breakable ones' bodies) too, read and put back by the same code as the street's. The file is
+## read off as the square is built (the street at "street", its street things at "street
+## things") and written once, in a slice of its own after the street things (city.gd,
+## _write_square). Not kept yet: the buildings and the trees (their materials, Look.mat, are
+## made new on each call, so nobody can name them: F1).
 ##
 ## The rules it keeps (section 3):
 ## F1 named, not held: no material, model, mesh of a model, or script is inside the file.
@@ -41,7 +47,7 @@ extends Resource
 ## a square's stamp is taken from the index and not worked out. K3 (tools/bake.gd) holds that a
 ## change moves the stamp of every square whose street it changes.
 
-const FORM := 4                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone)
+const FORM := 5                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
 	"res://core/city.gd", "res://core/baked.gd", "res://core/batch.gd"]   # (city.gd until setup()'s shaping is out of it too: Iteration 193)
@@ -64,6 +70,10 @@ const Batch := preload("res://core/batch.gd")
 ## _ground_look). The ground's mesh is made from the heights on another thread; its solid as today.
 @export var heights := PackedFloat32Array()
 @export var ground: Dictionary = {}
+## The street things' piece (lamps, street furniture, their wires and lights, the breakable ones'
+## bodies), kept as the street's is: its nodes, and its rows ("street_pieces" of its own).
+@export var things: Array = []
+@export var things_rows: Dictionary = {}
 ## A square's file: the stamp it was built under. The index: the world's part.
 @export var stamp := ""
 ## The index only: the fingerprint of the files the map is built from, and each kept square's stamp.
@@ -503,14 +513,38 @@ static func read_ground(city: Node, root: Node3D):
 ## Read the street piece of square k off the nodes it built (`made`, children of `root`).
 ## Returns the file to write, or a String saying why the piece is refused.
 static func read_street(city: Node, k: Vector2i, root: Node3D, made: Array):
+	var out = load("res://core/baked.gd").new()
+	out.form = FORM
+	out.square = k
+	var got = _read_nodes(city, k, root, made)
+	if got is String:
+		return got
+	out.street = got[0]
+	out.street_rows = got[1]
+	return out
+
+
+## The street things' piece of square k read off its nodes into `out` (a square's file being
+## made): "" when kept, or why it cannot be.
+static func read_things(city: Node, k: Vector2i, root: Node3D, made: Array, out) -> String:
+	var got = _read_nodes(city, k, root, made)
+	if got is String:
+		return got
+	out.things = got[0]
+	out.things_rows = got[1]
+	return ""
+
+
+## A piece's nodes (`made`, children of `root`), parents first, and its rows: [records, rows],
+## or a String saying why the piece is refused.
+static func _read_nodes(city: Node, k: Vector2i, root: Node3D, made: Array):
 	var prefix := "%d,%d," % [k.x, k.y]
 	for key: String in city.broken_things:
 		if key.begins_with(prefix):
 			return "a thing on it is broken"          # (kept as built would keep it gone in the next game)
-	var out = load("res://core/baked.gd").new()
-	out.form = FORM
-	out.square = k
-	var index: Dictionary = {}         # node -> its place in out.street
+	var recs: Array = []
+	var rows: Dictionary = {}
+	var index: Dictionary = {}         # node -> its place in recs
 	var stack: Array = []
 	for n: Node in made:
 		stack.append([n, -1])
@@ -523,8 +557,8 @@ static func read_street(city: Node, k: Vector2i, root: Node3D, made: Array):
 		if rec is String:
 			return rec
 		rec["parent"] = parent
-		index[n] = out.street.size()
-		out.street.append(rec)
+		index[n] = recs.size()
+		recs.append(rec)
 		var kids: Array = []
 		for ch in n.get_children():
 			kids.append([ch, index[n]])
@@ -534,8 +568,8 @@ static func read_street(city: Node, k: Vector2i, root: Node3D, made: Array):
 	for key: String in pieces:
 		var e: Array = pieces[key]
 		if index.has(e[0]) and index.has(e[2]):
-			out.street_rows[key] = [index[e[0]], int(e[1]), index[e[2]]]
-	return out
+			rows[key] = [index[e[0]], int(e[1]), index[e[2]]]
+	return [recs, rows]
 
 
 ## One node as a record, or a String: why it cannot be kept.
@@ -639,9 +673,18 @@ static func load_file(path: String):
 
 ## Put a kept street back under `root`; returns the top nodes it added (the piece's `made`).
 static func put_street(city: Node, k: Vector2i, data, root: Node3D) -> Array:
+	return _put_nodes(city, data.street, data.street_rows, root)
+
+
+## Put a kept street things' piece back under `root`; returns the top nodes it added.
+static func put_things(city: Node, k: Vector2i, data, root: Node3D) -> Array:
+	return _put_nodes(city, data.things, data.things_rows, root)
+
+
+static func _put_nodes(city: Node, recs: Array, rows: Dictionary, root: Node3D) -> Array:
 	var nodes: Array = []
 	var top: Array = []
-	for rec: Dictionary in data.street:
+	for rec: Dictionary in recs:
 		var n: Node = _make(city, rec)
 		nodes.append(n)
 		var parent: int = int(rec["parent"])
@@ -650,10 +693,10 @@ static func put_street(city: Node, k: Vector2i, data, root: Node3D) -> Array:
 			top.append(n)
 		else:
 			nodes[parent].add_child(n)
-	if not data.street_rows.is_empty():
-		var pieces: Dictionary = {}
-		for key: String in data.street_rows:
-			var e: Array = data.street_rows[key]
+	if not rows.is_empty():
+		var pieces: Dictionary = root.get_meta("street_pieces", {})     # (added to: the street's and the street things' share it)
+		for key: String in rows:
+			var e: Array = rows[key]
 			pieces[key] = [nodes[int(e[0])], int(e[1]), nodes[int(e[2])]]
 		root.set_meta("street_pieces", pieces)
 	return top
@@ -812,6 +855,15 @@ static func make_part_fault(path: String, part: String) -> bool:
 		got.heights = h
 	elif part == "ground" and got.ground.has("lot"):
 		got.ground["lot"] = Color(1, 0, 1)
+	elif part == "things":
+		var hit := false
+		for rec: Dictionary in got.things:
+			if rec.has("shape") and rec["shape"][0] == "box":
+				rec["shape"][1] += Vector3(0.05, 0.05, 0.05)
+				hit = true
+				break
+		if not hit:
+			return false
 	else:
 		return false
 	save(got, path)

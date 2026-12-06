@@ -3377,6 +3377,7 @@ func _blocks_in_pieces() -> Dictionary:
 	var k: Vector2i = spare[0]
 	var cell: Dictionary = city.cells[k]
 	var loads: int = city.stats["loads"]
+	var extra := int(city.stats.get("extra_steps", 0))
 	# Built in pieces.
 	var done: bool = city._build_step(k)
 	out["hidden"] = not done and cell["root"] == null and cell.has("building") and not cell["building"]["root"].visible and city.far[k].visible
@@ -3384,7 +3385,7 @@ func _blocks_in_pieces() -> Dictionary:
 	while not done and pieces < 50:
 		done = city._build_step(k)
 		pieces += 1
-	out["pieces"] = pieces
+	out["pieces"] = pieces - (int(city.stats.get("extra_steps", 0)) - extra)    # (the steps that were a piece's further slices are not pieces: Iteration 199)
 	var root: Node3D = cell["root"]
 	out["whole"] = root != null and root.visible and not cell.has("building") and city.stats["loads"] == loads + 1 and not city.far[k].visible
 	var solid: Node = root.get_node_or_null("Ground/CollisionShape3D") if root else null
