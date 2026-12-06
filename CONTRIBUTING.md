@@ -320,8 +320,10 @@ it would do, `--once` looks once; a `[role]` or `[role effort]` tag on a queue i
 The manager, `tools/manage.py` (Mo, a script; no tokens): `python3 tools/manage.py` prints the report
 from `origin/main`, the watch logs and the cost logs (claims and what is wrong with them, what landed,
 what failed or stalled, cost today, the plan's budget, loose ends in the DEVLOG, and what needs walaby);
-`write` puts it in `STATUS.md` (the Mac's first watcher slot does this after every session and every 30
-minutes, and pushes it; nobody else writes that file) and queues a `[vera]` check of a build that has
+`write` puts it in `STATUS.md` (`tools/mo.sh` does this on every push to origin/main, looked at each
+minute, and every 10 minutes, in a terminal of its own on the Mac: `caffeinate -i tools/mo.sh`; while it
+is not running, the Mac's first watcher slot does it between sessions; nobody else writes that file;
+walaby reads it on GitHub as his tracker) and queues a `[vera]` check of a build that has
 landed; `gate <role|queue line>` exits 1 to hold a session when today's share of the plan is spent
 (`[bea!]` items, mail and the verifier always go; the figures are `tools/roles.json`, "budget");
 `history 24` replays a day of `NOW.md`; `selftest` ends `MANAGE: PASS`, and `OC_MANAGE_BREAK=<rule>`

@@ -119,6 +119,7 @@ MANAGE_AT=0
 manage() {   # Mo: STATUS.md (and a [vera] line for a landed build), written and pushed by the Mac's first slot only
   [ "$MACHINE" = mac ] && [ "$SLOT" = 1 ] && [ "$DRY" = 0 ] || return 0
   MANAGE_AT=$(date +%s)
+  kill -0 "$(cat .test/mo.lock/pid 2>/dev/null)" 2>/dev/null && return 0   # tools/mo.sh runs the manager on its own loop
   mkwt || { log "WATCH: could not make a checkout for the manager"; return 0; }
   MO=$(cd "$WORKDIR" && python3 "$ROOTDIR/tools/manage.py" write 2>&1)
   if printf '%s\n' "$MO" | grep -q '^MANAGE: changed'; then
