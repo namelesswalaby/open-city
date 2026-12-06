@@ -1,0 +1,87 @@
+{
+  "_about": "The history of the base map's city, as data. Nothing in the game reads this yet (DEVLOG, Windows 57, says what will: district names on the map and on signs, the radio's stories, places' descriptions). Every name is made up for Open City; none is a real city's or any game's. Ids (\"plat\", \"ring\", \"mill_town\") are the ones the map's files already use (art/map/layout.json, mods/base/maps/region.json); names are for people. A mod's lore/<file>.json with the same file name replaces this whole; another file name adds a map's lore. The form is in README.md beside this file; city.md is the same story as a page to read.",
+  "map": "base:region",
+  "now": 1986,
+  "city": {
+    "name": "Fenmoot",
+    "people_say": "the Moot",
+    "founded": 1831,
+    "story": "A capital drawn on a drained marsh where two rivers meet, because the four older towns could not agree which of them should have it. It grew along its roads, filled the fields between them, flooded once, and only then needed a road round itself."
+  },
+  "waters": [
+    { "id": "main", "name": "the Wend", "story": "The big river, north-west to south. The railway, the mills and the docks took its low bank; nobody rich has lived beside it since." },
+    { "id": "east", "name": "the Sedge", "story": "The smaller river, in from the east hills. Its levee, raised after the High Water, is the straightest clear line in the city, which is why the ring road runs along it." },
+    { "id": "confluence", "name": "the Meet", "story": "Where the Sedge joins the Wend, south of the Plat. The pumping station stands on the point. The lowest ground in the city, and the last to be built on." },
+    { "id": "canal", "name": "the Canal Walk", "story": "The west ditch of the Plat, the only one of the four still holding water." },
+    { "id": "reservoir", "name": "Damhead Water", "story": "Made by the dam of the Works years, in the hills above the Sedge." }
+  ],
+  "eras": [
+    { "id": "towns", "name": "The Four Towns", "years": [1795, 1830], "story": "Four towns on the high ground and the roads between them. The roads cross in the marsh at the Meet, where nobody builds; a ferry and an inn are all there is." },
+    { "id": "plat", "name": "The Plat", "years": [1831, 1855], "story": "The state's surveyors drain a square kilometre of the flat with four ditches and draw a capital on it: a circle, four avenues to the corners, a compass grid. Each road to a town leaves over a plank bridge at a corner, where a toll bar stands: the four Bars." },
+    { "id": "rail", "name": "The Railway Years", "years": [1856, 1905], "story": "The railway comes in along the Wend's bank and takes the South Ditch for its cutting. Mills, docks and workers' rows follow it. Beyond the ditches each field is sold and laid out by its owner, so no two grids line up. Building runs out along the four town roads first; the fields between are still farmed." },
+    { "id": "works", "name": "The Works", "years": [1906, 1925], "story": "The High Water of 1906 stands a metre deep in the Plat for nine days. Afterwards: levees down both rivers, the pumping station at the Meet, the dam in the hills. With pumps the ditches are no longer needed: the North Ditch is filled and planted as Ditch Walk. The city grows no wider; the hospital, the cemetery, the barracks and the yards take the cheap land at its edge." },
+    { "id": "streetcar", "name": "The Car Lines", "years": [1926, 1950], "story": "Electric cars run out along the town roads, and small houses follow each line: Northcar, Lowside, College Hill. The wedges between the lines begin to fill from the roads inwards. Three villages on the roads are swallowed whole and keep their greens." },
+    { "id": "motorway", "name": "The Motorway Years", "years": [1951, 1985], "story": "Two motorways are cut through the middle: the Spine down the filled East Ditch, the Cutting along the old railway. They fill at once, with lorries that only want to be past the city. So the Collar is built round it (1968 to 1979), where the built edge had by then reached: on banks through the fields of the north, in a cut past the college, along the Sedge levee, and on a long trestle over the Meet and the docks, where the money ran out. The last wedges fill with estates, and offices gather where the Lake Road meets the Collar." }
+  ],
+  "roads": [
+    { "way": "old_highway", "name": "the Old Highway", "built": 1795, "to": "mill_town", "gate": "highway_bar", "story": "The first road, north-west to Tolvermill, beside the Wend. Left to its motels when the motorways came." },
+    { "way": "lake_road", "name": "Lake Road", "built": 1802, "to": "lake_town", "gate": "lake_bar", "story": "North-east to Damhead. The favoured side: upwind, upstream, rising ground. The city's money went out along it." },
+    { "way": "quarry_road", "name": "Quarry Road", "built": 1808, "to": "quarry_town", "gate": "quarry_bar", "story": "South-east to Stanehollow; stone for the Plat came in along it, and its ruts are why it is the widest of the four." },
+    { "way": "farm_road", "name": "Drove Road", "built": 1799, "to": "farm_town", "gate": "farm_bar", "story": "South-west to Oxgate, the cattle road. It crosses the lowest ground and floods; the airport was put beside it because the land was flat and cheap." },
+    { "way": "north_south", "name": "the Spine", "built": 1956, "story": "The north-south motorway. Through the middle it runs on the line of the East Ditch, which is why the Plat stops dead at its east side." },
+    { "way": "east_west", "name": "the Cutting", "built": 1961, "story": "The east-west motorway, sunk in the railway's cutting, which was the South Ditch before that. The line has not been crossed on the level since 1856." },
+    { "way": "ring", "name": "the Collar", "built": [1968, 1979], "story": "The ring. People live 'inside the Collar' or 'out past it'.", "why_it_bends": [
+        "North and north-east it swings widest: the city had grown furthest there, and the fields beyond were bought cheaply and early.",
+        "East it kinks out round the college's playing fields, which the college would not sell, and drops into the College Cut through streets that were already built.",
+        "South-east it rides the Sedge levee: the Works had cleared that line sixty years before.",
+        "South-west it comes in tight and goes up on the Long Trestle, over the Wend below the Meet and over the docks: the ground is too wet to dig and was too built to clear.",
+        "West it flattens against the Oval, which was there first.",
+        "Above the docks a slip road rises from the trestle and ends in the air: the Stub, the start of a docks motorway that was never paid for." ] }
+  ],
+  "gates": [
+    { "id": "highway_bar", "name": "Highway Bar", "corner": "north-west", "story": "Toll bar on the Old Highway's ditch bridge. Now a junction with a pub that keeps the name." },
+    { "id": "lake_bar", "name": "Lake Bar", "corner": "north-east", "story": "Where Lake Road left the Plat. The Spine's slip roads stand on it." },
+    { "id": "quarry_bar", "name": "Quarry Bar", "corner": "south-east", "story": "The stone carts' way in. Lost under the meeting of the two motorways; the name is on the junction's signs." },
+    { "id": "farm_bar", "name": "Drovers' Bar", "corner": "south-west", "story": "Where cattle were counted in. The depot was built beside it." }
+  ],
+  "ditches": [
+    { "side": "north", "name": "Ditch Walk", "now": "a boulevard with two rows of trees, lined with the public buildings of the Works years" },
+    { "side": "east", "name": "East Ditch", "now": "under the Spine" },
+    { "side": "south", "name": "South Ditch", "now": "the railway's cutting, then the Cutting" },
+    { "side": "west", "name": "the Canal Walk", "now": "still water, and a path" }
+  ],
+  "districts": [
+    { "id": "downtown", "name": "the Circle", "era": "plat", "in": "the Plat", "built_by": "the state's surveyors", "story": "The east half of the Plat, the square inside the ditches: the circle, the avenues, stone fronts. Office towers went up round the circle in the motorway years, a new block among old ones." },
+    { "id": "capitol", "name": "Statehouse Quarter", "era": "plat", "in": "the Plat", "built_by": "the state", "story": "The west half of the Plat: the town hall, the courts, police headquarters. Nothing here has been allowed to change." },
+    { "id": "industry", "name": "the Yards", "era": "rail", "built_by": "the railway company and the mill owners", "story": "Both banks of the Wend below the depot: docks, mills, sidings, rows for the hands. Half the mills are empty now, and the Long Trestle stands over the docks. The poor side." },
+    { "id": "east_side", "name": "Eastfield", "era": "rail", "built_by": "a dozen landowners, a field at a time", "story": "Terraces and corner shops on grids that do not meet. One corner was cleared in the 1970s for towers." },
+    { "id": "north_side", "name": "Northcar", "era": "streetcar", "built_by": "the car company's land office", "story": "Small houses up the north line, a row of shops at every old stop." },
+    { "id": "college", "name": "College Hill", "era": "streetcar", "built_by": "the college and the villa builders round it", "story": "Brick halls, big trees, playing fields the Collar had to go round." },
+    { "id": "south_side", "name": "Lowside", "era": "streetcar", "built_by": "speculative builders, cheaply", "story": "Bungalows on ground that floods, shut in between the Cutting and the Sedge levee. The Collar was put on the levee in 1977, and its bank took the last view of the river." },
+    { "id": "race_oval", "name": "the Oval", "era": "streetcar", "built_by": "a racing club", "story": "The race oval, the fairground and the allotments, on the west edge." },
+    { "id": "north_west", "name": "Wendbank", "era": "motorway", "built_by": "the city's housing office", "story": "The last wedge to fill: slab blocks and estates between the Old Highway and Northcar, with the cemetery and the river meadows left green." },
+    { "id": "north_east", "name": "Lakegate", "era": "motorway", "built_by": "developers", "story": "Wide lots, curved streets, car parks; glass offices and a mall where Lake Road meets the Collar." }
+  ],
+  "villages": [
+    { "id": "pennow", "name": "Pennow", "on": "lake_road", "swallowed": 1934, "inside_ring": true, "story": "A green, a chapel and six old houses in the middle of Northcar's edge." },
+    { "id": "coldacre", "name": "Coldacre", "on": "old_highway", "swallowed": 1958, "inside_ring": true, "story": "The ferry village on the Wend. Wendbank's blocks stand round its green." },
+    { "id": "sallet", "name": "Sallet", "on": "quarry_road", "swallowed": 1972, "inside_ring": false, "story": "Just outside the Collar; the junction took its name and half its fields." }
+  ],
+  "towns": [
+    { "id": "mill_town", "name": "Tolvermill", "on": "old_highway", "built_by": "one mill owner, all at once", "story": "A company town: every row the same brick, the mill and its chimney at the bottom, the owner's hall at the top. The mill shut; half the rows are boarded." },
+    { "id": "lake_town", "name": "Damhead", "on": "lake_road", "built_by": "the dam's builders, then hoteliers", "story": "A work camp that became a resort when the car line reached it: white boards, verandas, a promenade on Damhead Water." },
+    { "id": "quarry_town", "name": "Stanehollow", "on": "quarry_road", "built_by": "quarrymen, from their own stone", "story": "Grey stone everything, walls instead of hedges, dust on the road. The dirt track is in a worked-out pit." },
+    { "id": "farm_town", "name": "Oxgate", "on": "farm_road", "built_by": "farmers and dealers", "story": "A market street wide enough to turn a herd in, a silo, a sale yard. Pick-ups outnumber cars." }
+  ],
+  "landmarks": [
+    { "place": "depot", "name": "Drovers' Bar Depot", "era": "rail", "story": "The railway's station, outside the ditch by the cattle road, as stations were." },
+    { "place": "pumping_station", "name": "the Meet Pumps", "era": "works", "story": "Built after the High Water. The mark of 1906 is cut in its wall." },
+    { "place": "old_hospital", "name": "the Old Infirmary", "era": "rail", "story": "Put outside the South Ditch, on the cheap side, when that was the edge." },
+    { "place": "prison", "name": "North Gaol", "era": "rail", "story": "At the edge of 1880; Northcar grew round it." },
+    { "place": "stadium", "name": "Car Line Ground", "era": "streetcar", "story": "At the end of the north line, in what was a field." },
+    { "place": "general_hospital", "name": "Sedge General", "era": "motorway", "story": "Built beside the Collar, for the ambulances." },
+    { "place": "ring_stub", "name": "the Stub", "era": "motorway", "story": "A slip road that ends in the air above the docks." },
+    { "place": "ring_viaduct", "name": "the Long Trestle", "era": "motorway", "story": "The Collar's long kilometre on legs, from the levee to the west bank. A market, scrap dealers and parked lorries live under it." },
+    { "place": "ring_trench", "name": "the College Cut", "era": "motorway", "story": "Where the Collar goes below the streets; three bridges cross it and every other street stops at a fence." }
+  ]
+}

@@ -19285,6 +19285,321 @@ block edges that should grind (rails by roads and on bridges, benches, planters,
 ramp's coping: the PC's models, each a `"grind"` key); a Grind Rail model; grind kinds by how
 the board meets the edge; a check of "the board's look" that does not hang on one frame.
 
+## Windows 57 (2026-12-06 14:29): the city grew first and the ring came after: the story, the ring's line and levels, a look for every district, and the lore
+
+*Written by Claude, on the PC (Ada).*
+
+The PC's queue, item 22 (walaby: "cities that have ring roads ... are never built with them in the
+beginning ... right now we have a few neighborhoods inside of the ring and then these big swaths of
+space between the two"; "I dont think there would be one look for the whole city"; "Yes, as lore
+too"; "our ring road is also on the surface when most are elevated"). A design: no map file, no
+generator and no script is changed. The one thing built is the lore, as data. The rules are
+`docs/lessons/ring_roads.md`'s fifteen ("rule 4" below is its rule 4).
+
+### Part 0. Today's map, measured
+
+- **The ring is the mistake the research names.** It is an ellipse (3,520 by 3,400 m), 21.7 km
+  round, drawn before anything inside it. Its distance from its own middle varies by 5%
+  ((max - min) / mean = 0.053). All of it lies on the land or on low decks.
+- **20.9% of the land inside it is built**: 755 squares of 3,610 (135 more are water). Rule 4 asks
+  for 80 to 90%. In six bands from the Plat's edge out to the ring the built share is 34, 46, 30,
+  19, 11 and 4%.
+- **The roads to the towns are not on the map.** The layout's story has electric lines "out along
+  the old roads to the towns", but only the old highway (north-west) is a road. The other three
+  towns hang off a 1,600 m grid of country roads.
+- **The story is already half written** in `art/map/layout.json` (`eras`): towns, plat, rail, works,
+  streetcar, motorway. This design keeps its ids and years and adds what the research asks for.
+
+### Part 1. The story, and what each step puts on the map
+
+The city had no wall. It had **ditches**: the plat was a square of marsh dried by four of them.
+They do a wall's work in the story, and three of the four are on the map already under other names.
+
+| Step (era, years) | What happened | What it puts on the map |
+|---|---|---|
+| 1. The four towns (1795 to 1830) | Four towns, and roads between them that cross in the marsh. | **Four radials**, older than everything: the old highway (there), and three new ways along the metro lines' runs to the lake, quarry and farm towns. The towns sit on them (rule 15). |
+| 2. The plat (1831 to 1855) | A capital drawn on a drained square. Each town road leaves over a ditch bridge at a corner: the four **bars** (the gates). | Kept as it is: the circle, four avenues, the compass grid. The bars are the plat's four corners, where the avenues already end. |
+| 3. Rail (1856 to 1905) | The railway takes the south ditch. Mills and docks on the Wend; fields sold one at a time. | Growth **along the four radials first** (rule 13): two to three squares deep, out to about 1.5 km. The fields between stay open in this step's story, and fill later. |
+| 4. The works (1906 to 1925) | The flood; levees, pumps, the dam. No growth. | **The first fringe belt** (rule 10) on the 1905 edge, at 1.3 to 1.7 km: infirmary, cemetery, barracks, gaol, rail yard, gasworks, a park. **The boulevard** (rule 2): the north ditch filled, as a wide tree-lined street on the plat's north edge. The levees. |
+| 5. The car lines (1926 to 1950) | Small houses follow the lines; the wedges fill from the roads inwards. | **The wedges between the radials filled** out to about 2.4 km. **Three village cores** kept on the radials (rule 12), each a green and a few old squares inside newer ones. **The second fringe belt** on the 1950 edge: college, stadium, race oval, allotments, a water works. |
+| 6. The motorways (1951 to 1985) | Two motorways through the middle, on the east and south ditch lines. Then the ring, 1968 to 1979, where the edge had reached. | **The ring, remade** (Part 2). The last wedge (north-west) filled with estates. **One cluster** of offices and a mall at the Lake Road junction, **warehouses** at the west junction by the airport road (rule 9). **The poor side** south-west (rule 11): docks, sewage works, landfill, scrap, and no junction. |
+| 7. Beyond the ring (to 1986) | Houses still run out along the old roads. | **Strips one to two squares deep** along each radial for 1 to 1.5 km past the ring; farmland in the wedges (rule 13). Motels on the old highway. |
+
+Three things on today's map get their reason from this, and move not at all: the north-south
+motorway runs down the plat's east edge (the east ditch), the east-west one is sunk along its south
+edge (the south ditch, then the railway's cutting), and the canal is its west edge.
+
+### Part 2. The ring's line, and where it rises and sinks
+
+**The line hugs the city that was there in 1968.** Measured, as a polygon of 24 places against
+today's squares: **15.8 km round** (today 21.7), 1,832 land squares inside (today 3,610), of which
+743 are built today: **40.6%**. Its distance from its own middle varies by 30% (0.295), and from the
+circle it runs from 1.85 km (south) to 3.17 km (north). Reaching 80% takes about **720 more
+squares**; on today's line it would take 2,130. Two wider lines were measured too (17.8 km: 1,120
+more; 16.2 km: 880 more). The line is the default in "Questions for walaby". The polygon that
+was measured ran 200 to 250 m inside the table's west side and left 12 built squares out; the
+table's west places take them in, so its own numbers will be a little larger.
+
+The places below are for `tools/make_layout.py` to fit, each within 200 m, under Part 8's checks.
+x east, z south, metres.
+
+| Stretch | From, to | Length | The ground in 1968 | How it is built (rule 6) | What crosses it |
+|---|---|---|---|---|---|
+| North arc | today's line, from about (-2490, -2400) round to (1760, -2945) | 5.5 km | fields | **Kept as it is**: on the land, low banks. | Today's river bridge, and the old highway's and the north-south motorway's junctions, unchanged. The north side's main road goes over on a bridge. |
+| North-east | (1760, -2945) to (2450, -1100) | 2.0 km | fields, then lots | On a bank, 2 to 3 m. | **Lake Road junction**, with the office and mall cluster. |
+| The cut | (2450, -1100) to (2500, -500) | 0.7 km | built streets by the college | **A trench**, 6 m deep, walled. It kinks out 150 m round the college's fields. | Three street bridges. Every other street ends at a fence. |
+| East junction | (2500, -500) to (2350, 50) | 0.6 km | river bank | Climbs from the trench to the levee. | **The east-west motorway's junction**, beside its river bridge. |
+| The levee | (2350, 50) by (1700, 950) and (800, 1580) to (-500, 1350) | 3.3 km | the Works' levee, clear since 1925 | **On the levee's top**, 4 to 5 m above the flood land, 100 to 200 m outside the east river (rule 7). | **Quarry Road junction**; **the north-south motorway's south junction**. One underpass for the south side's main road. |
+| The trestle | (-500, 1350) to (-1700, 950) | 1.3 km | the river, docks, sidings | **A viaduct**, 9 to 10 m up, on piers. | Under it: the main river below the meeting, the dock streets, the farm road, yards. **The stub**: one slip road, 150 to 200 m, that climbs off it and ends at a barrier in the air. |
+| West | (-1700, 950) by (-2400, 300) to (-2400, -1400) | 2.6 km | fields west of the yards | On a bank. Straight for 600 m along the race oval's fence (rule 7's flat side). | **The east-west motorway's west junction**, with the warehouses. |
+
+- **Seven junctions, every one on a road older than the ring**, 2.3 km apart on average. The farm
+  road, on the poor side, has none: it passes under the trestle, and the stub is the junction that
+  was never finished (rule 8, kept to a stub so that the ring stays a closed loop to drive).
+- **0.7 km in a trench, 1.3 km on a viaduct, 3.3 km on a levee, the rest on banks**: about an
+  eighth elevated or sunk. Real rings through dense cities have more (the research: one is half
+  viaduct). Ours passes built land on only a quarter of its length, because it was built late and
+  at the edge. That is the honest reading of rule 6 for this city, and walaby may want more: it is
+  the second question.
+- **Not in this plan**: a covered trench or a tunnel. The form has no roof over a way.
+
+### Part 3. What is kept, and what moves
+
+- **Kept, untouched**: the plat and all its ways (the circle, four avenues, four axes); the four
+  city bridges; both motorways; the old highway; the canal; the rivers and the reservoir; the four
+  towns and their links; the 1,600 m country grid; every district's squares (all 755 lie inside
+  the new line or within 250 m of it; the west side moves out by that much to take them in); a
+  quarter of the ring, with one river bridge and two junctions.
+- **Moves**: three quarters of the ring's line, and with it the ring's ramps to the east-west
+  motorway (both ends), its south junction with the north-south one, and its east river bridge.
+  Windows 47's frontage lots that lie on the north-east arc stay; those east of (1760, -2945) are
+  then outside the ring, and become the Lake Road's strip (step 7).
+- **New**: three radial ways (about 9.5 km each, two lanes); the boulevard; about 720 squares
+  inside the ring, of which up to a quarter may be green or yard (cemetery, park, allotments,
+  sidings: cheap to build and to hold); about 60 squares of strips beyond it; three village cores.
+- **The far view, the haze pictures and the jet's route** (Windows 46 and 56) were made against
+  today's ring and will have to be taken again.
+
+### Part 4. Districts as data: the form
+
+This is the part many systems will read, so it is fixed here.
+
+**(a) The map says which district a square is in.** `region.json` gets `"districts"`, shaped like
+`"grid"`: `{"origin": [i, j], "legend": {"a": "base:downtown", "b": "base:industry", ...}, "rows":
+["..aab..", ...]}`. One letter a square; `.` is no district (open country, drawn as today). A
+district's edge runs along streets. A single square may be its own district: that is how a village
+core, a cleared corner or a new block among old ones is said. Written by the PC's generator.
+
+**(b) A district is a file**, `mods/base/districts/<id>.json`; a mod replaces one whole or adds one:
+
+    { "era": "rail", "year": 1880, "wear": 0.7,
+      "ways": { "street": "street_setts", "main_street": "main_street_setts" },
+      "lamp": { "model": "base:lamp_bracket", "every": 40, "sides": 1 },
+      "street_things": { "base:telegraph_pole": 3, "base:bin": 1 },
+      "facades": ["base:brick", "base:warehouse", "base:sheet"],
+      "colors": { "walls": ["#6b3a2e", "#5a3428"], "roofs": ["#3b3b40"] },
+      "floors": [2, 4],
+      "trees": { "street": 0.0, "plots": 0.0, "kind": "none" },
+      "use": { "homes": 0.4, "jobs": 0.6 } }
+
+**(c) The rules for reading it** (the Mac's, where a street or a block is built):
+
+1. **A way's look**: a strip of kind `k` in a square of district `d` is drawn with the look named by
+   `d.ways[k]`, or with `k` itself when `d` has no entry. So Windows 52's `street` and `main_street`
+   stay the default and become the first of several. `motorway`, `ramp` and `country` never take a
+   district's look.
+2. **A street between two districts wears the older one's look** (the lower `year`; a tie goes to
+   the id first in the alphabet). The street was there first.
+3. **A block's facades**: a building chooses among the facades that both its block and its district
+   offer. If they share none, the block's own win (a landmark keeps its face). The same for colours.
+   A scene block's building keeps what the scene gives it unless it is marked to take the district's.
+4. **`floors`** bounds the height of buildings a data block generates. It never changes a scene.
+5. **`wear`** (0 to 1) is one number for age: darker joints and walls (up to 15%), a share of
+   boarded windows, broken paving patches, lamps missing. What each amount looks like is the PC's.
+6. **Every machine chooses the same**: the district comes from the map and the choice from the
+   square's and the building's numbers, as facades are chosen today. Nothing new is sent to a guest.
+7. **A town is a district**, with a file like any other.
+
+**(d) What the look form needs that it lacks** (Windows 52 found two of these): a pattern for the
+road and for the pavement (`plain`, `setts`, `slabs`, with a size and a strength, the same words as
+a facade's `pattern`), a `verge` (width, colour) between kerb and pavement, a kerb `profile`
+(`square`, `rolled`, `rough`), and `rails` (two steel lines in a dock street).
+
+### Part 5. A look for every district and every town
+
+Ids are the layout's. Names in brackets are the lore's. Street widths are between lots.
+
+| District | Built by, when | Streets and kerbs | Lamps and street things | Buildings | Trees and plots | What later times did |
+|---|---|---|---|---|---|---|
+| `downtown`, `capitol` (the Plat) | the state's surveyors, 1831 to 1855 | `street_plat`: 22 m as today; asphalt with sett patches in side streets; granite kerb 0.18 m high, 0.4 wide; flagstone pavement in big slabs | cast-iron posts 5 m with a globe, every 25 m, both sides; benches, post boxes; no poles, no wires | stone and render, 3 to 5 floors, a cornice line, tall windows; cream, buff, grey. `capitol`: stone only, columns | planes on the avenues only; no front plots | glass towers of 10 to 20 floors on the squares round the circle (there today); `capitol` untouched; wear 0.2 |
+| the boulevard (Ditch Walk) | the city, 1920s | `boulevard`: four lanes, a 6 m median with two rows of trees, 6 m pavements | the Plat's posts, doubled | public buildings of the Works years: stone below, brick above, 3 to 4 floors | the tree rows | none |
+| `industry` (the Yards) | the railway company and mill owners, 1856 to 1905 | `street_setts`: two lanes and no parking strip (16 m); setts, rails in the dock streets; kerb worn to 0.08; pavement 2 m, patched; grid turned 24 degrees | lamps on brackets off wooden poles, every 40 m, one side; wires; bollards | brick mills of 3 to 5 floors, chimneys, sheet sheds; rows of 2-floor terraces in dark red and brown brick | none; waste lots | half the mills boarded; 1960s sheet sheds; scrap yards and a market under the trestle; wear 0.8 |
+| `east_side` (Eastfield) | a dozen landowners, 1856 to 1905 | `street_narrow`: 18 m, asphalt, stone kerb 0.15, pavement 2.5 m; grids turned 7 degrees that do not meet | half iron posts, half 1950s concrete columns | brick and board terraces of 2 to 3 floors, corner shops; red, ochre, painted boards | back yards, few trees | one corner of about 9 squares cleared in the 1970s for slab towers (its own district); wear 0.5 |
+| `north_side` (Northcar) | the car company's land office, 1926 to 1950 | `street_verge`: concrete slabs with tar joints every 6 m; kerb 0.12; a 1.5 m grass verge, then a 2 m pavement | concrete columns 7 m, every 35 m, alternate sides; shelters at the old stops | houses of 1 to 2 floors, render and boards, pastel; a row of brick shops every 400 m up the main road | a tree a lot; hedged front plots | bungalows in the gaps; the main road widened; wear 0.3 |
+| `college` (College Hill) | the college and villa builders, 1926 to 1950 | `street_verge` with stone kerbs and 3 m verges | iron railings; the Plat's posts near the halls | brick-and-stone halls of 3 to 4 floors; villas of 2 | big limes; gardens; playing fields | the cut took two streets; one 1960s concrete block among the halls; wear 0.2 |
+| `south_side` (Lowside) | cheap speculative builders, 1926 to 1950 | `street_plain`: asphalt, no verge, kerb 0.10 and crumbling, pavement on one side in places | lamps on wooden poles; wires | board and plank bungalows, 1 floor, tin roofs, some raised on blocks after floods; pale, peeling | few trees; fences, sheds | empty lots; the levee road's bank along its south edge; wear 0.6 |
+| `race_oval` (the Oval) | a racing club, 1930s | gravel lanes, no kerbs | few lamps; fences, ticket huts | a board grandstand, sheds, allotment huts | hedges, allotments | a fairground on the car park |
+| `north_west` (Wendbank), new | the city's housing office, 1951 to 1985 | `street_estate`: wide asphalt, rolled concrete kerb, pavements both sides, dead ends, service roads | steel columns 10 m, every 50 m; shelters, bins | slab blocks of 8 to 14 floors, 3-floor walk-ups, estate houses; grey concrete, one panel colour a block | grass round the blocks; young trees; a cemetery and river meadows kept green | a village green in the middle of it; wear 0.5 |
+| `north_east` (Lakegate), Windows 47's lots | developers, 1951 to 1985 | `street_wide`: curved, asphalt, rolled kerb 0.10, pavement on one side or none | steel columns 12 m, every 60 m; car-park masts; signs on poles | 1-floor retail sheds; glass offices of 6 to 12 floors at the junction; bungalows | shrubs in car-park islands; lawns | one lot in ten still bare earth; wear 0.1 |
+| `out_roads`, new (the strips past the ring) | anyone, 1930 to 1986 | the country road, with a pavement on one side | poles and wires | houses one lot deep; motels, filling stations and car dealers on the old highway | hedges; fields behind | |
+| `mill_town` (Tolvermill) | one mill owner, all at once, 1840 to 1870 | `street_setts` on the main street and the rows' lanes; stone kerb | iron lamp brackets on the house walls | rows of 2 floors, every one the same brick and slate; the mill, 5 floors, a 40 m chimney; the owner's stone hall on the hill; a chapel | none in the rows; the hall's park | the mill shut; half the rows boarded; wear 0.8 |
+| `lake_town` (Damhead) | the dam's builders, then hoteliers, 1910 to 1940 | gravel and tar; a timber boardwalk along the water | strings of lamps on short white posts | white boards with blue or green trim, verandas, 1 to 3 floors; one hotel of 4; boat sheds | pines; gardens | one 1970s block of concrete holiday flats; wear 0.2 |
+| `quarry_town` (Stanehollow) | quarrymen, from their own stone | stone chips, dusty; kerbs of rough block; dry-stone walls for hedges | lamps only at the cross | grey stone cottages of 1 to 2 floors, stone roofs; a crusher at the pit | hardly a tree | corrugated sheds; the dirt track in a worked-out pit; wear 0.5 |
+| `farm_town` (Oxgate) | farmers and dealers | `market_street`: 30 m wide with a cobbled middle; high kerbs | lamp standards down the middle; troughs, field gates | brick below and boards above, 2 floors, wide yard gates; a silo; a sale yard with pens | a chestnut on the green | a 1960s filling station and a co-op shed; wear 0.3 |
+
+Looks to make (the PC's): `street_plat`, `street_setts`, `street_narrow`, `street_verge`,
+`street_plain`, `street_estate`, `street_wide`, `boulevard`, `market_street`, and a `main_street_*`
+where a district has main roads. Lamp models (Blender): iron globe, pole bracket, wall bracket,
+concrete column, steel 10 m, steel 12 m, lamp string.
+
+### Part 6. The lore
+
+`mods/base/lore/city.json` is the story as data, `city.md` the same as a page, `README.md` the form.
+It names the city (**Fenmoot**), the rivers (the Wend, the Sedge, and the Meet where they join),
+the six eras, seven roads with their years (the ring is **the Collar**, with six lines of
+`why_it_bends`), the four bars, the four ditches and what each is now, ten districts, three
+swallowed villages, the four towns, and nine landmarks. Its ids are the layout's. Every name was
+made up here. **Nothing reads it yet.** What can, later, each an item in Part 9: the district's
+name on the map and on the screen as you cross into it; names on signs at junctions and at a
+district's edge; the radio's stories (a standing source beside the DEVLOG); a place's description
+when you look at it on the map.
+
+### Part 7. What it costs the Mac's systems
+
+- **Bodies.** By my count a disc of 800 m holds 197 squares, and today's densest place has 148
+  built in it (near square 12, -16). At 80 to 90% built that is 160 to 180 **everywhere** inside
+  the ring: 10 to 20% more at the worst place, and the worst place becomes the usual one. At 31.3
+  bodies a block that is about 5,600 a player. `--bodies` built 684 blocks for three players, 228
+  each, more than my 197: its disc is wider or counted otherwise, which is the Mac's to say. The
+  Mac's item 25 (fewer bodies a block) should land before the fill.
+- **The loader.** Squares to build a second are about 2 x reach x speed x built share / 10,000.
+  The jet at 130 m/s over land 85% built, with 800 m of reach: **17.7 a second**, against a supply
+  of 6.0 to 10.7 (Windows 56). Over today's ring land, at 21%, the same sum gives 4.4. A car at
+  31 m/s asks 4.2. So the filled city cannot be fed to the jet by today's loader: the Mac's item 43
+  (the city baked) is needed before the fill reaches the ring, not after.
+- **Traffic.** Three diagonal ways cross the 1,600 m grid about a dozen times each, at 30 to 60
+  degrees: skew four-arm meetings for the junction record (items 32 to 34). Seven ring junctions,
+  about 28 ramps, five of them new places.
+- **Decks.** New: the trestle (13 to 18 stretches), the stub (3), a flyover or two at each of five
+  new junctions (about 20), four street bridges. About 40 to 45, against 293 today; the ring's own
+  65 raised places of today go with its old line, so the total may fall. Each is a slab, rails
+  (Iteration 160) and piers (the PC's item 18).
+- **Asked of the Mac** (under "Back to Claudia"): (1) how a way is sunk in a trench narrower than
+  the 100 m heights, with walls, as the east-west motorway's `sunken` stretch is; (2) whether a
+  square under a deck can hold a block, for the market and yards under the trestle (default: plain
+  yard squares, things kept clear of the piers); (3) whether police come from the one station (then
+  three more station squares are placed); (4) whether people and cars are capped a player, so that
+  more streets cost nothing.
+- **People, stage two** (held for the new map) can read a district's `use`.
+
+### Part 8. Checks that can fail
+
+All behind one switch, `--growth`, in the two tools, with a verdict line of their own
+(`GROWTH: PASS` or `FAIL`), so that `WAYS:` and `SCATTER:` stay green while the map is remade a step
+at a time. Each map step says which lines it turns green; when all are, they join the main verdict.
+Every line gets a `--break=`. Today's value is given where it was measured.
+
+In `tools/check_ways.py` (the ring):
+- **G1 not a circle**: the ring's distance from its own middle varies by at least 0.25 of the mean
+  (today 0.053: fails; the line above 0.295), and somewhere it turns 25 degrees or more within 300 m.
+- **G2 junctions on older roads**: every way has a `built` year; each ring junction's other road is
+  older than the ring.
+- **G3 junctions apart**: no two closer than 1,200 m along the ring; six to nine in all. (The
+  research's rule is 1.6 km in a real town; ours is scaled, and the number is mine.)
+- **G4 level follows age**: where the ring passes squares whose district is older than the ring, it
+  is a deck at least 6 m up or a cut at least 4 m down; where they are younger, it lies on the land
+  or a bank. At least one stretch of each kind.
+- **G5 one stub**: exactly one ramp off the ring ends in the air, on a deck, with a barrier.
+- **G6 radials**: four ways run from within 150 m of the plat's corners to within 300 m of a town.
+
+In `tools/check_scatter.py` (the land):
+- **G7 the built share**: at least 80% of the land squares inside the ring are built (today 20.9%).
+- **G8 no empty band**: in six bands from the plat's edge to the ring, measured along each bearing
+  from the circle, none under 65% (today 34, 46, 30, 19, 11, 4; inside the new line 35, 49, 56, 44,
+  34, 18).
+- **G9 not filled with grass**: parks, cemeteries, fields and yards are at most 25% of G7's count.
+- **G10 age steps down outwards**: the mean `year` of the districts in each band never falls going
+  out; single-square districts (villages) are left out.
+- **G11 density steps down**: the share of tall or terraced blocks in each band never rises going out.
+- **G12 fringe belts**: within 200 m of each old edge (1905 and 1950, given in the layout) at least
+  six fringe squares, in at least three quarters of the compass.
+- **G13 one poor side**: 60% or more of the industry and utility squares lie between south and
+  west of the circle, and fewer squares are built beyond the ring there than to the north-east.
+- **G14 a few clusters**: one to three ring junctions have six or more office or retail squares
+  within 300 m; the others have at most two.
+- **G15 village cores**: three to five, each within 150 m of a radial and ringed by a later district.
+- **G16 beyond the ring**: of the squares built within 1.5 km outside it, 80% lie within 250 m of a
+  radial.
+
+### Part 9. The items, in order, each with its machine
+
+For Claudia to queue. Each is one pushed step that leaves the game playable.
+
+1. **PC**: the layout. `tools/make_layout.py`: the ring's new line from Part 2's places, `built`
+   years, three radials, the boulevard, village and fringe sites, the two old edges. The `--growth`
+   switch with G1, G2, G3, G5, G6, each shown to fail. No block moves.
+2. **Mac**: districts read. `"districts"` in the map and `mods/base/districts/`, Part 4's rules 1,
+   2, 6 and 7, with a check that host and guest name the same look for the same strip.
+3. **PC**: the look form's four new fields and the nine looks; lamp models; the ten district files
+   and four town files; `check_ways_look.py` extended; pictures of each look on one street.
+4. **Mac**: answers to Part 7's four questions; the trench, if it needs code.
+5. **PC**: the ring remade in `region.json`: levels, seven junctions, the trestle, the stub, the cut,
+   the bridges. G4. The `qc_` pictures again. Then the **Mac** reruns `--ways`, `--bridges`,
+   `--waytraffic` and `--bodies` on it.
+6. **Mac**: items 25 and 43 landed (they are queued already) before step 7b.
+7. **PC**: the fill, three pushes: (a) radial strips, fringe belts and the boulevard inside 1.7 km;
+   (b) the wedges out to the ring, the poor side, the clusters, the villages; (c) strips beyond the
+   ring. G7 to G16 turn green across them, G7 last.
+8. **PC**: the blocks the fill needs, as scenes, one item each: cemetery, allotments, sidings,
+   gasworks, sewage works, landfill, barracks, market under the trestle, mall, car dealer, motel,
+   slab block, mill with chimney, college hall.
+9. **Mac**: a block's dress from its district (Part 4's rules 3, 4, 5), with `core/block_scene.gd`.
+10. **PC**: the four towns' characters: blocks, looks and files.
+11. **Mac**: lore read (`lore` as mod data); the district's name on the map and on entering it.
+    Then **PC**: signs that carry lore's names. Then the radio may use lore (the Mac's).
+12. **PC**: the far view, the haze pictures and the jet's route taken again on the new ring.
+
+### Against the bar
+
+The best cities of the bar read as lived in because districts differ at a glance, old roads
+bend for reasons, and the fast road is an afterthought you can see was cut through. Today's map
+falls short on all three: one look for every street, a ring that is a drawn ellipse round a
+fifth-built disc, and no road to three of its four towns. This design names what closes each gap.
+It builds none of it, and its city is its own: no real city's plan and no game's map is followed.
+
+**What changed**
+
+- New: `mods/base/lore/city.json`, `city.md`, `README.md`. Read by nothing.
+- `DEVLOG.md`: this entry and three questions for walaby. `NOW.md`: item 22 out, asks to Claudia.
+
+**What was verified**
+
+- The lore file parses; its era ids equal the layout's six in order; every district's era is one of
+  them; its town ids equal the layout's four. Three district ids (`north_west`, `north_east`,
+  `out_roads` in Part 5) and three landmark places (`ring_stub`, `ring_viaduct`, `ring_trench`) are
+  not in the layout yet: item 1 adds them.
+- Part 0's and Part 2's numbers were counted from `region.json` by a script in the scratchpad (not
+  kept): squares inside a polygon, rivers taken out by their widths, built squares from `grid`.
+- The mod loader reads a data folder only when it is asked for by name (`data(folder)` in `core/mod_loader.gd`, its `.json` files only), and nothing asks for `lore`. **The load check was not run**: a copy of the game with a window was open (PC 2's sweep), so by the rule nothing was started. It is owed.
+
+**What was not verified**
+
+- **The line was never drawn**, only measured as 24 places. Whether a 6-lane way can follow it
+  within the form's 20 degrees a place, clear the oval and the college, and fit seven junctions
+  1,200 m apart is for item 1 to show. The lengths in Part 2 are from those places.
+- **Every cost in Part 7 is a sum, not a run.** The 800 m reach is assumed; `--bodies` and
+  `--ahead` were not run.
+- Whether the trench, a block under a deck, or a skew junction can be built today was not read
+  from the code: they are asked of the Mac.
+- Part 4's rule 3 was written without reading `core/block_scene.gd` through; item 9 must check it
+  against how a scene's buildings take a facade.
+- No name was searched for on the web (a watcher's session may not). They are made-up compounds;
+  if one turns out to be a real place of note, it is one line of data to change.
+- No picture. Nothing here can be seen yet.
+
+**Backlog**: item 22 is done. The twelve items of Part 9 are for Claudia to queue; nothing is
+added to the PC's queue by this entry.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -19953,6 +20268,19 @@ the board meets the edge; a check of "the board's look" that does not hang on on
   main thread as you fly.
 
 ## Questions for walaby
+- **The ring's size, and how much of it is raised** (Windows 57, 2026-12-06 14:29; the design is that entry).
+  (1) The ring is pulled in to hug the city: 15.8 km round instead of 21.7, and about 720 new
+  squares fill the land inside it to 80% built (today 20.9%). Keeping today's ring would take
+  about 2,130 new squares, nearly three times today's whole city. (2) About an eighth of it is
+  raised or sunk: a 1.3 km viaduct over the docks, a 0.7 km trench by the college, and 3.3 km on
+  a levee; the rest is on banks, because this ring was built late, at the city's edge. You said
+  "most are elevated": more of it can go on legs if you want that. Default: the hugging line,
+  and the levels as designed, judged in pictures when the ring is remade.
+- **The city's names** (Windows 57, 2026-12-06 14:29). The city is Fenmoot, the ring "the Collar", the rivers
+  the Wend and the Sedge, the towns Tolvermill, Damhead, Stanehollow and Oxgate, and the story
+  ends in 1986. All of it is in `mods/base/lore/city.json` (the page to read is `city.md` beside
+  it), and nothing in the game reads it yet. Default: the names stay until you change them; each
+  is one line of data.
 - **Real kerbs on every street in town** (Iteration 159, 2026-12-06 13:00; the design is that
   entry). Today only the avenues have a kerb with a height (0.15 m: a car at speed rides up
   it, a slow one is turned away); the town's streets have a painted one. When the streets
