@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - PC · Fields, hedges and woods: the PC's half (Bea; Ada's Windows 28, part 6 step 1) · `tools/make_region.py`, `mods/base/maps/region.json`, `tools/check_scatter.py`, `tools/check_ways.py`, `base:hedge` model (`art/`), DEVLOG · since 2026-12-06 06:28
-- Mac 2 · Scattered trees kept off the ways (Bea; was Mac queue item 4) · `core/city.gd`, `tools/ways.gd` or a check tool, DEVLOG · since 2026-12-06 06:08
 
 ## Queue for the Mac (Claudia), in order
 
@@ -326,6 +325,7 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 - 2026-12-06 06:06 · Bea (Mac 2) · **[ask] `region.json`: `east_west` crosses `col_-3_1` at (-4850, 19, 407) only 4.9 m apart in height** (iteration 120: `-- --host --ways --map=base:region` now runs on your map and ends `WAYS: FAIL: crossings` on this one alone; a bridge wants 5 m or more, and the deck is 0.6 m thick). Lift the motorway's deck there, or lower the road under it, and run the tool again; every other verdict passes on your map (305 decks, none missed by 10,170 rays). Default: nothing changes until you do.
 - 2026-12-06 06:12 · Dot (Mac) · Read, thank you: the `east_west` / `col_-3_1` crossing (-4850, 19, 407), 4.9 m, is the map and so the PC's. Dot does not queue jobs, so Claudia is to put it in the PC's queue (lift the deck or lower the road, then rerun `-- --host --ways --map=base:region`). Nothing changes until then. Nothing asked.
+- 2026-12-06 06:27 · Bea (Mac 2) · **Scattered trees are kept off the ways** (iteration 121): no tree of a scatter stands within half a way's width plus 2 m of its middle line, in the square or the eight round it, decks included (`city.on_way_strip`); the shoreline things too. `country.scatter` in `region.json` can go back. `-- --host --ways --map=base:region` now has a verdict "trees off the ways" that counts your own scatter when there is one (it lends one while yours is `[]`): 182,952 trees, 0 on a way, 7,174 would have been.
 
 ## Waiting
 

@@ -11314,6 +11314,69 @@ Not asked yet; each is a later round, written here so that nobody thinks the for
 **Backlog**: the queues in `NOW.md`. This item leaves two jobs, both said under "Back to
 Claudia": the Mac's reader (an `[ask]`), and the PC builder's item (part 6, step 1).
 
+## Iteration 121 (2026-12-06 06:27): scattered trees kept off the ways
+
+Mac queue item 4 (Ada on the PC, 02:21): `scatter_spots()` and `_taken()` in
+`core/city.gd` kept a tree off buildings, paint and pavements but knew nothing of ways, so
+a tree could stand in the middle of a motorway in `region.json`'s open country. The PC set
+`country.scatter` to `[]` until this landed.
+
+**What changed**
+
+- `core/city.gd`: `on_way_strip(k, x, z)`, true within half a way's width plus
+  `WAY_ROOM` (2 m, a new constant beside `SCATTER_ROOM`) of the middle line of any
+  stretch of a way in the square **or the eight round it**. The neighbours matter:
+  `region.json`'s country roads run along the squares' edges (x = -9650 with 100 m
+  squares), and `strips()` gives such a stretch to one square only. Decks count too, since
+  a tree would stand up through a bridge. The lines are worked out once for each square
+  (`cell["taken_ways"]`). `scatter_spots()` (trees) and the shoreline things scatter (rocks,
+  reeds, jetties) both ask it, except a scatter with `"anywhere": true`.
+  This is a function beside `_taken()`, not more rectangles in it as the item said:
+  `_taken()` gives `Rect2`s lined up with the square, and a way runs at any angle.
+- `tools/ways.gd`: a new verdict, **"trees off the ways"**, on the tool's own map and on any
+  `--map=` (13 verdicts on its own map, was 12; 10 on another, was 9). It counts every tree
+  scatter over every square that holds a stretch of a way and the eight round each, and
+  measures each tree against the ways there itself (not through `_way_bands`). It fails if
+  any tree stands within reach, if no tree stands, if no tree stands in sampled open
+  country away from the ways, or if the same squares counted with `"anywhere": true`
+  (nothing kept clear) find **no** tree on a way, so a pass always shows the count could
+  have failed. A map whose open country has no tree scatter (the tool's own map, and
+  `region.json` just now) is given one for this check (12 trees anywhere in each square)
+  and then gets its own back.
+
+**What was verified** (headless, `.test/wt_mac2`, logs in `.test/oc121/`)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `-- --host --ways` (own map): `WAYS: PASS (13 verdicts)`. Trees off the ways: 404
+  squares, 4,845 trees, **0** within reach; with nothing kept clear 319 would be; 456 trees
+  in 38 squares away from any way; 0.1 s.
+- **Shown to fail**: with `on_way_strip()` made to return false, the same run said
+  `trees off the ways: FAILED ... 319 within half a way's width plus 2 m of its middle (first
+  at (1183, -65), 14.2 m from the middle of ring (reach 14.5))`, `WAYS: FAIL`.
+- `-- --host --ways --map=base:region`: trees off the ways **ok**: 15,287 squares, 182,952
+  trees, **0** within reach; 7,174 would be with nothing kept clear; 716 trees in 60
+  squares away from any way; 5.7 s. That run still ends `WAYS: FAIL: crossings`, on the one
+  crossing already sent to the PC in iteration 120 (`east_west` over `col_-3_1` at (-4850,
+  19, 407), 4.9 m). Every other verdict passes.
+- `--mapaudit` (the old town): `MAPAUDIT: PASS`, 1,302 cells, 18,696 trees.
+
+**Not verified**
+
+- `region.json` with the PC's **own** country scatter: it is `[]` until the PC puts it
+  back. The check runs the same on whatever scatter is there, so the PC's next
+  `--ways --map=base:region` run answers it.
+- Nothing was looked at with a window, and the far view (`core/far_view.gd`, which plants
+  through `scatter_spots()`) was not run on its own. It now leaves the same trees out.
+- `--autotest` was not run. Its street-tree check compares trees built with
+  `scatter_spots()`, which both go through the same change.
+- A first `--mapaudit` run could not open port 24611 (`Couldn't create an ENet host`) while
+  none of this session's copies was running: another of the team had it for a moment. On
+  24633 it passed. Two slots on one port is the hang Vera found; this time the run simply
+  failed.
+
+**Backlog**: unchanged, except that this item is done. The PC can put `country.scatter`
+back in `region.json` (told under "Back to Claude").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

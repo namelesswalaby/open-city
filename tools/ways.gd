@@ -10,17 +10,17 @@ extends Node
 ## along, that what is built is where the form says (the ground under the strip, the deck
 ## of the bridge solid by itself), that the pieces handed to whatever draws roads add up
 ## to the whole road, that the one crossing without a meeting is found, and that the map
-## draws them. Last it reads the ways of every installed map that has any, and says what
+## draws them, and that no scattered tree stands on or beside a way. Last it reads the ways of every installed map that has any, and says what
 ## it finds in them. It ends with WAYS: PASS or WAYS: FAIL.
 ##
 ## On another map:   -- --host --ways --map=base:region
 ## Three verdicts are about the made map's own roads and are skipped, with a line saying
-## why (the route, on_road, on the deck). The other nine are asked of whatever ways the map
+## why (the route, on_road, on the deck). The other ten are asked of whatever ways the map
 ## has: read without a fault, every place where the map gave it, one-way stretches kept
 ## to, the land under every stretch level across, the pieces adding up, every crossing
 ## without a meeting at least 5 m apart in height (a bridge), every deck solid along its
 ## length and the ground under the strip near the start where the form says, the map
-## drawing every stretch, and every installed map read.
+## drawing every stretch, no scattered tree on or beside a way, and every installed map read.
 
 const Ways := preload("res://core/ways.gd")
 
@@ -31,9 +31,9 @@ const RING_PLACES := 72
 const DIAG := Vector2(0.70710678, 0.70710678)
 const CORNER := Vector2(250.0, 250.0)      # the town's south-east corner, a corner of the squares: [3, 3]
 const BRIDGE_UP := 9.0       # the avenue's deck is this far above the land where it crosses the ring
-const VERDICTS := 12
+const VERDICTS := 13
 const OWN_NAME := "Ways (the ways tool's own map)"
-const ANY_VERDICTS := 9      # on a map not its own (see _any_map)
+const ANY_VERDICTS := 10     # on a map not its own (see _any_map)
 const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
 
 
@@ -377,7 +377,10 @@ func run(m: Node) -> void:
 	_verdict("the map", is_road and is_not and lane_drawn and int(view.stats.get("ways", 0)) == ways.seg.size(),
 		"%d stretches of ways drawn (%d read); the avenue is the main roads' colour on its line and not 60 m to the side; the country road is the streets' colour" % [int(view.stats.get("ways", 0)) if view != null else -1, ways.seg.size()])
 
-	# 12. Every installed map that has ways: read, and what is found said.
+	# 12. Scattered trees stand clear of the ways.
+	_trees_off_ways(ways)
+
+	# 13. Every installed map that has ways: read, and what is found said.
 	_installed_maps()
 	_finish(VERDICTS)
 
@@ -656,9 +659,102 @@ func _any_map(ways: RefCounted) -> void:
 	_skip("on_road", "It stands 30 m beside the made avenue, 250 m along it, and expects that avenue back.")
 	_skip("on the deck", "It puts a crate and the player on the made avenue's bridge over the made ring; the decks of this map are checked by rays in \"built\".")
 
-	# 9. Every installed map that has ways.
+	# 9. Scattered trees stand clear of the ways.
+	_trees_off_ways(ways)
+
+	# 10. Every installed map that has ways.
 	_installed_maps()
 	_finish(ANY_VERDICTS)
+
+
+## No tree of a scatter stands within half a way's width plus city.WAY_ROOM of its middle
+## line (core/city.gd, on_way_strip), counted over every square that holds a stretch and
+## the eight round each; and trees still stand, both in those squares and in open country
+## away from any way. The map's open country is given TEST_SCATTER for this when its own
+## "scatter" is empty (the made map's is, and region.json's may be), and the same squares
+## are counted with "anywhere": true, which keeps nothing clear, to show that the count
+## can find a tree on a way: there must be some.
+const TEST_SCATTER := {"kind": "tree", "count": 12, "area": [-50, -50, 50, 50], "gap": 4, "height": [5, 9], "seed": 7}
+
+func _trees_off_ways(ways: RefCounted) -> void:
+	var started := Time.get_ticks_msec()
+	var own: Array = city.country.get("scatter", []) if city.has_country else []
+	var lent: bool = city.has_country and not own.any(func(e): return e is Dictionary and str(e.get("kind", "tree")) == "tree")
+	if lent:
+		city.country["scatter"] = own + [TEST_SCATTER]
+	var near: Dictionary = {}
+	for k: Vector2i in ways.in_cell:
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				near[k + Vector2i(dx, dz)] = true
+	var bands := func(k: Vector2i) -> Array:       # worked out here, not with city._way_bands
+		var out: Array = []
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
+					var line: PackedVector3Array = st["line"]
+					out.append([Vector2(line[0].x, line[0].z), Vector2(line[1].x, line[1].z), float(st["width"]) * 0.5 + city.WAY_ROOM, st["name"]])
+		return out
+	var trees := 0
+	var on_way := 0
+	var unguarded := 0
+	var squares := 0
+	var worst := ""
+	for k: Vector2i in near:
+		var cell = city.cell_at(k)
+		if cell == null:
+			continue
+		var here: Array = []
+		var got := false
+		for s in cell["block"].get("scatter", []):
+			if not s is Dictionary or str(s.get("kind", "tree")) != "tree":
+				continue
+			if not got:
+				here = bands.call(k)
+				got = true
+				squares += 1
+			var o: Vector3 = city.origin(k)
+			var loose: Dictionary = s.duplicate()
+			loose["anywhere"] = true
+			for pass_ in 2:
+				for spot in city.scatter_spots(k, s if pass_ == 0 else loose):
+					var p := Vector2(o.x + spot[0].x, o.z + spot[0].z)
+					if pass_ == 0:
+						trees += 1
+					for b: Array in here:
+						var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, b[0], b[1]))
+						if d < b[2] - 0.001:
+							if pass_ == 1:
+								unguarded += 1
+							else:
+								on_way += 1
+								if worst == "":
+									worst = "first at %s, %.1f m from the middle of %s (reach %.1f)" % [p.round(), d, b[3], b[2]]
+							break
+	# Away from every way: open country squares with no stretch within a square of them.
+	var away := 0
+	var away_squares := 0
+	if city.has_country:
+		var r := 0
+		for k: Vector2i in near:
+			r = maxi(r, maxi(absi(k.x), absi(k.y)))
+		for i in range(-r, r + 1, 7):
+			for j in range(-r, r + 1, 7):
+				var k := Vector2i(i, j)
+				if near.has(k) or city.cells.has(k) or away_squares >= 60:
+					continue
+				var cell = city.cell_at(k)
+				if cell == null:
+					continue
+				away_squares += 1
+				for s in cell["block"].get("scatter", []):
+					if s is Dictionary and str(s.get("kind", "tree")) == "tree":
+						away += city.scatter_spots(k, s).size()
+	if lent:
+		city.country["scatter"] = own
+	_verdict("trees off the ways", squares > 0 and on_way == 0 and unguarded > 0 and trees > 0 and away > 0,
+		"%s; %d squares on or by a way with a tree scatter, %d trees in them, %d within half a way's width plus %.0f m of its middle%s; with nothing kept clear %d would be (the count can find them); %d trees in %d squares of open country away from any way; %.1f s" % [
+			"the map's open country lent a scatter for this" if lent else "the map's own scatter", squares, trees, on_way, city.WAY_ROOM, (" (" + worst + ")") if worst != "" else "", unguarded, away, away_squares, (Time.get_ticks_msec() - started) / 1000.0])
 
 
 ## Enough of a city for core/ways.gd to read a map's ways without building the map:

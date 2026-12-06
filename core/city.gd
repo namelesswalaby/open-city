@@ -121,6 +121,7 @@ const STOP_LINE_AT := 11.6       # a stop line is this far from the middle of it
 const KERB_LINE := 0.65          # things on the kerb line stand this far in from the kerb...
 const BACK_LINE := 3.45          # ...and things on the back line this far, against the lot
 const SCATTER_ROOM := 0.7        # a scattered tree stands at least this far from a building's wall (half that from a fence or a hedge)
+const WAY_ROOM := 2.0           # ...and at least this far past the edge of a way's strip (half its width from its middle line)
 const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kept clear of them
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
@@ -2014,6 +2015,8 @@ func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 			if r.has_point(Vector2(x, z)):
 				ok = false
 				break
+		if ok and not s.get("anywhere", false) and on_way_strip(k, x, z):
+			ok = false
 		var y := height(o.x + x, o.z + z)
 		if ok and y > water_of(k) + 0.3:
 			spots.append([Vector3(x, y - o.y, z), rng.randf_range(tall[0], tall[1]), rng.randf() * TAU])
@@ -2076,6 +2079,36 @@ func _taken(k: Vector2i) -> Array:
 			2: out.append(Rect2(-far, -far, far * 2.0, far - edge))
 			3: out.append(Rect2(-far, edge, far * 2.0, far - edge))
 	cell["taken"] = out
+	return out
+
+
+## Is a place (from the cell's middle) on or beside a way (see core/ways.gd), so that a
+## scatter plants nothing there? "Beside" is within half the way's width plus WAY_ROOM of
+## its middle line, decks included (a tree would stand up through the bridge). The ways
+## of the eight squares round this one count too: a way often runs along a square's edge,
+## and a scatter's "area" can reach past it. Worked out once for each cell.
+func on_way_strip(k: Vector2i, x: float, z: float) -> bool:
+	var p := Vector2(x, z)
+	for band: Array in _way_bands(k):
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, band[0], band[1])) < band[2]:
+			return true
+	return false
+
+
+## The middle lines of the ways near a cell, from its middle, as [a, b, reach] (see on_way_strip).
+func _way_bands(k: Vector2i) -> Array:
+	var cell: Dictionary = cell_at(k)
+	if cell.has("taken_ways"):
+		return cell["taken_ways"]
+	var out: Array = []
+	if ways != null:
+		var mid := Vector2(k.x * cell_size, k.y * cell_size)
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
+					var line: PackedVector3Array = st["line"]
+					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, float(st["width"]) * 0.5 + WAY_ROOM])
+	cell["taken_ways"] = out
 	return out
 
 
@@ -2995,6 +3028,8 @@ func _scattered_things(k: Vector2i) -> Array:
 				if r.has_point(Vector2(x, z)):
 					ok = false
 					break
+			if ok and not s.get("anywhere", false) and on_way_strip(k, x, z):
+				ok = false
 			for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:      # the junctions at the cell's corners
 				if roads.has(k + corner) and maxf(absf(x - (corner.x - 0.5) * cell_size), absf(z - (corner.y - 0.5) * cell_size)) < ROAD_HALF + 3.0:
 					ok = false
