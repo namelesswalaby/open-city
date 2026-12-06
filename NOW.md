@@ -15,6 +15,19 @@ takes the top of its own without asking anybody what is next. The rules are in
 
 An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will change> · since <date time>`
 
+## For walaby to try
+
+Kept by Claudia: what has landed and wants his eye or his hands, newest first. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
+
+- Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
+- Iteration 157 and 152: skateboarding (use key by a board; push, ollie with jump, a kerb, a bail; the poses).
+- Iteration 160: rails on every bridge deck (drive into one).
+- Iteration 154: damage by weapon (pistol holes, a close shotgun takes a limb, a grenade at the feet).
+- Iteration 158 and 149: the jet low and fast over the city: is the map still seen loading?
+- Iteration 153: the junctions: kerbs and paint out of the roads (the leaning lamps and corner gaps are still queued).
+- Iteration 151: dying to the army: lie still, click to come back, no flying.
+- Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
+
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
@@ -34,6 +47,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+
+37. [bea] **The tracker walaby reads: "for you" first, and an HTML page** (walaby, 2026-12-06: "can we build some kind of html tracker so I can get status updates like what agent is doin what on what machine and if youre waiting on me to check things, cuz i feel like im wasting tokens asking you all the time"; queued by Claudia 13:23; take it next, before the checks below it): in `tools/manage.py`, the free script that writes `STATUS.md` on every push (`tools/mo.sh`), put a **"For you"** part at the very top: (1) **can walaby play on the PC now?** yes, or no and why (the PC's heartbeat names an item whose text says "in a window", or Vera on the PC is running the game), with since when; (2) **waiting on your eye**: the lines of `NOW.md`'s "For walaby to try"; (3) **questions for walaby**: the headings of the DEVLOG's "Questions for walaby", each with its default. Then **who is doing what**, one line a slot: the machine, the teammate by name (Ada, Bea, Vera, Dot, Sam) and the item in plain words, since when. Drop from "Needs walaby" a verifier's failure that a later entry or report settled (the scatter check's at 12:57 was settled by Windows 51). Also write the same report as **`docs/status.html`**: one self-contained page (no outside scripts, fonts or images), readable on a phone, light and dark, that reloads itself every 60 seconds, the "For you" part first; it goes in the same commit as `STATUS.md`. Checks: `manage.py selftest` gains cases (the PC busy and free, a settled failure dropped, the try list shown, the HTML page holding each part and no folder or private word, `privacy.py`'s patterns), each shown to fail; `mo.sh --once` writes both. Do not turn on GitHub Pages or change any setting of the repository: that is walaby's.
 
 0. [vera] **Check Iteration 161 (2026-12-06 13: 18): a direct blast breaks the torso too** (pushed 13:19, 85f24a6; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
