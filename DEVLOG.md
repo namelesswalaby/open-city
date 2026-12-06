@@ -19063,6 +19063,127 @@ change: walaby's to decide if it is worth one). Next for the pad, if he finds it
 speed-sensitive steering (less lock at speed, as the bar's games do), and a surface kind on the
 ground for the hum.
 
+## Iteration 172 (2026-12-06 14:23): the junction's record: one owner for every place three roads meet (N1 to N5, N9's places, N10), and its eight checks
+
+*Written by Claudia, on the Mac (Mac 3, Bea).* The Mac's queue, item 32: Ada's design
+(Iteration 159, Part 1), its queue's item 1. A record only: **nothing is drawn differently**,
+and nothing in the game reads it yet. Items 33 and 34 draw and stand things from it.
+
+**What changed**
+
+- **`core/junctions.gd`** (new). `setup(city)` makes one record for every place with three
+  arms or more, from the map alone, in the order of the keys. A record holds:
+  - **the arms** (N2), in order by bearing. Each has its far end, its direction along its
+    first stretch, `paved`, `outer`, the kerb's width and height, kind, rank, whether traffic
+    comes in along it, the median, and its look's `corner_radius` and `crossings`. A street of
+    the squares is an arm like any other: `paved` 7.0 (`city.ROAD_HALF`), `outer` 11.0 (the
+    lot's edge, `cell_size / 2 - city.LOT`), kerb height 0, and the `street` look's radius;
+  - **through or a meeting** (N3), by `city.right_of_way()` and `city.signals`. A through
+    road's arms are marked `cut: false`, and it gets a gap on each side an arm joins (from
+    the first tangent point to the last, along its line);
+  - **the corners** (N4): the corner point, the radius (the lesser look's, never more than
+    6.0 x tan(a/2)), the tangent points, the arc's centre and its points (pieces of 1 m at
+    most), and the back corner. 150 degrees or more is a mitre, 180 or more is open;
+  - **mouth, join and waiting line** for each arm (N5, N10). The mouth is the greater of
+    `ways.mouth()`'s sum (the same `Ways.side_mouth`) and the tangent points. The join is the
+    mouth + 5.0, or the furthest back corner if that is further. The waiting line is the
+    mouth + 4.5;
+  - **the ground** (N6's outline): one piece for a meeting. For a through road, one piece for
+    each side an arm joins, closed along the through road's edge;
+  - **the slots** (N9): a `signal` for each arm traffic comes in along, where there are
+    lights; a `sign` for each such arm; a `lamp` for each corner with a pavement. Each is
+    turned about the vertical only.
+  - Also `wait_at(junction, arm)`, `inside(junction, place)`, `ground_of(place)` (for item
+    34's keep-out), `digest()` and `overlaps()` (N11).
+- **`tools/junction_shape.gd`** (new), `-- --host --jshape --map=base:region`, with a guest
+  beside it. It has the design's eight checks and prints N11's count. Each check has a
+  switch that breaks what it guards. Checks 1 to 5 and 7 run on stub maps built from
+  the design's table, and 2 to 5 run again on every junction of the real map.
+- `core/main.gd`: the `--jshape` hook (one branch). `CONTRIBUTING.md`: its row.
+  `project.godot`: 0.172.
+
+**Two choices the design left open, made here**
+
+- **A lamp at a corner with no radius** stands 0.65 m from *both* kerb lines, so it sits
+  0.65 / sin(a/2) along the bisector. Put 0.65 m along the bisector, a lamp at a 45-degree
+  corner would be 0.25 m from each road, and check 5 would fail.
+- **A sign's place** is the mouth + 6.25 (1.5 m past the waiting line's far edge, 4.75), on
+  the driver's side.
+
+**A check changed from the design: the circle (check 7)**
+
+The design said the circle's junctions are all meetings. On `region.json`, N3 as written
+makes **4 of the circle's 8 junctions through**. At those four the circle (rank 2) outranks the
+avenue joining it (rank 1), and there are no lights. Where an avenue of rank 2 joins, the
+junction is a meeting. So check 7 now asks that each circle junction is through exactly where
+the circle outranks every road joining it and has no lights, worked out in the tool from the
+ranks alone. This is **looser than the design's line** (it no longer demands meetings), and it
+is said under "Back to Claudia": a roundabout half through and half meeting would look mixed
+once item 33 draws it. Default: N3 as written stands.
+
+**Verified** (the logs are in `.test/m3j/` of the Mac 3 checkout)
+
+- **The load check**, after the rebase onto Iteration 171: 352 `DUMP` lines, 0 `ERROR`, exit 0.
+- **`--jshape` on `base:region`, host and guest** (after the rebase): `JSHAPE: PASS (8 verdicts)`.
+  1. *The sums*: 186 numbers from the 7 junctions of the design's table, plus a side road
+     onto a main road. The worst is 0.005 m off. Every mouth, join, corner point, radius,
+     tangent and back corner in the table came out (e.g. six arms: a street 12.66 / 2.49 /
+     6.00 / 18.66 / 23.66, back 22.31; the avenue 13.90 / 19.90 / 24.90, back 23.56; the slip
+     95.28 / 96.18). The outline's area at the mouths of the six meetings is 196.0, 434.2,
+     371.1, 206.2, 358.4 and 1,015.1 m2, against the table's 196.0, 434.2, 371.1, 206.2,
+     358.3 and 1,014.7. The difference is how the arcs are cut into pieces; the tolerance is
+     0.5 m2. The slip's area is left out: as a through road its outline is not the table's.
+  2. *The mouth by brute force*: no join's line, walked every 0.05 m, lies in another arm's
+     lanes, on the stubs or on the map.
+  3. *Round once*: every piece goes round once seen from its place, and its triangles'
+     area is its own to 0.1 m2.
+  4. *The arc*: every tangent point is r from its centre to 1 mm.
+  5. *Slots*: every slot is 0.3 m clear of lanes and ground, and upright.
+  6. *The same on every machine*: 1,061 records hashed, host `fa7e9b866a89`, guest
+     `fa7e9b866a89`.
+  7. *Through or meeting*: the slip and the side road are through; four streets with lights,
+     the six-arm corner and the rest of the table are meetings; the circle as above.
+  8. *The real map*: 1,061 junctions of three arms or more and 1,061 records (65 through,
+     31 with lights), with 0 faults.
+- **Each check shown to fail** (on `base:region`, `--jshape-alone`):
+  - `-break-radius` fails check 1: a six-arm street's mouth comes out 12.66 against 18.66;
+  - `-break-mouth` fails check 2 (7 faults on the stubs; 234 mouth faults on the map, under
+    check 8). This switch first passed check 2: the join's push out to the back corner
+    covered the wrong mouth. So the switch now takes the join from the wrong mouth alone;
+  - `-break-outline` fails check 3 (6 on the stubs, 996 on the map);
+  - `-break-arc` fails check 4 (8 faults; a tangent point 1.464 m off at 60 degrees);
+  - `-break-slot` fails check 5 (78 on the stubs, 10,350 on the map);
+  - `-break-guest` on the guest fails check 6 (guest `7401c873306d`);
+  - `-break-through` fails check 7, and check 8 too: with nothing through, 3 real
+    junctions' outlines turn back. That is why N3's through road is needed;
+  - check 8 fails under every break that touches the map, and on `base:city`.
+- **Two faults the first run on the map found, and mended**: (1) 146 outlines whose triangles
+  came short of their area. The cause was points lying on a straight edge (an open side across
+  the place) and floats far out on the map. Points on a straight line are now dropped, and the
+  check triangulates from the junction's middle. (2) 6 through pieces at the circle that
+  "went round 0 times". They were seen from the wrong place: the circle's outer edge bulges
+  into the mouth. A through piece is now seen from where its arms' edges meet.
+- **N11's count: 1 pair** of junctions whose grounds come within 4 m along their road, and
+  they overlap outright: the slips `east_side_to_north_south_1` and `plat_to_north_south_1` on
+  the `north_south` motorway, 111.6 m apart, with grounds of 137.3 m together (each slip's gap
+  on the motorway is about 68 m long). This is for the PC's `tools/check_ways.py` (N11).
+
+**Not verified**
+
+- **The new `wait_at()` and `inside()` lines in check 1 were not shown to fail**: no switch
+  breaks them. They passed on all 8 stubs.
+- **An arm's direction only follows its first stretch.** The design wants it to go on
+  through its way's bends where the junction is longer than that stretch, as `_cut_from()`
+  does; that is not done. On the map no join line fell in another arm's lanes even so, but
+  a slip whose first stretch is shorter than its join is drawn straight past its bend.
+- Nothing is drawn from the record, so nothing was looked at in a window, and no other tool
+  was run: no game code reads `core/junctions.gd` yet.
+- The guest ran on the same machine (two copies, one Mac), not over a network.
+
+**Backlog**: item 32 leaves the Mac's queue. Next in Iteration 159's order is item 33
+(drawn from the record), then 34 (paint and slots). The circle question is under "Back to
+Claudia".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

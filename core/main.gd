@@ -369,6 +369,11 @@ func _ready() -> void:
 			var bridge_tool: Node = load("res://tools/bridges.gd").new()
 			add_child(bridge_tool)
 			bridge_tool.run(self)
+		elif arg == "--jshape":          # check, both halves (host and a guest): the junction's record (tools/junction_shape.gd; core/junctions.gd; Ada's design, Iteration 159, Part 1; with --map=base:region), then quit
+			var jshape_tool: Node = load("res://tools/junction_shape.gd").new()
+			jshape_tool.name = "JShapeTool"          # (the guest's hash comes to the host's node of the same name)
+			add_child(jshape_tool)
+			jshape_tool.run(self)
 		elif arg == "--kerbs":           # development tool: a car at a kerb, fast and slow, and what kerbs cost a square (tools/kerbs.gd; with --map=base:region), then quit
 			var kerb_tool: Node = load("res://tools/kerbs.gd").new()
 			add_child(kerb_tool)
