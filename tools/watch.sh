@@ -31,6 +31,8 @@
 # Every session's cost and tokens go to .test/usage.csv (tools/watch_role.py), and every finished
 # queue session posts one line under "Back to Claudia", so Claudia sees each machine's work from git.
 # It updates itself: when a pull brings a new tools/watch.sh, it restarts on it between sessions.
+# A third slot (OC_SLOT=3, walaby 2026-12-06: the budget is off while the city is checked) takes only
+# items marked "(slot 3)", on port 24621, in .test/wt_<machine>3; it is otherwise the second slot.
 # A second slot (OC_SLOT=2) runs beside the first: it takes only queue items marked "(alongside)",
 # which the first slot leaves, works in a checkout of its own (.test/wt_<machine>2) and claims as
 # "<Machine> 2". Claudia marks an item alongside when its files do not meet what is in hand.
@@ -69,7 +71,7 @@ find_claude() {
 look() {
   NOW=$(git show origin/main:NOW.md 2>/dev/null) || { echo "none|no NOW.md"; return; }
   BUSY=$(printf '%s\n' "$NOW" | awk -v c="- $CLAIM " '/^## /{s=($0=="## In hand")} s && (index($0,c "·")==1 || index($0,c "(")==1) {print; exit}')
-  TOP=$(printf '%s\n' "$NOW" | awk -v q="## $QUEUE" -v slot="$SLOT" 'index($0,q)==1{s=1;next} /^## /{s=0} s && /^[0-9]+\. /{a=index($0,"(alongside)")>0; if ((slot==1 && !a) || (slot!=1 && a)) {print; exit}}')
+  TOP=$(printf '%s\n' "$NOW" | awk -v q="## $QUEUE" -v slot="$SLOT" 'index($0,q)==1{s=1;next} /^## /{s=0} s && /^[0-9]+\. /{a=index($0,"(alongside)")>0; t=index($0,"(slot 3)")>0; if ((slot==1 && !a && !t) || (slot==2 && a) || (slot==3 && t)) {print; exit}}')
   if [ -n "$BUSY" ]; then echo "busy|${BUSY:0:90}"; return; fi
   if [ -z "$TOP" ]; then echo "empty|nothing queued"; return; fi
   echo "work|$TOP"
@@ -214,7 +216,8 @@ step() {
     git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
   BESIDE=""
-  [ "$SLOT" != 1 ] && BESIDE=" You are the second slot: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $CLAIM · '. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=24611 (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
+  PORT=$((24601 + 10 * (SLOT - 1)))   # slot 2: 24611, slot 3: 24621
+  [ "$SLOT" != 1 ] && BESIDE=" You are the second slot: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $CLAIM · '. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=$PORT (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
   IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
   echo "$ID" > "$STATE"
   NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
