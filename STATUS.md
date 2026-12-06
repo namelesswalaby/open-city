@@ -1,17 +1,47 @@
-Written 2026-12-06 13:36 by `tools/manage.py` from `origin/main` (f26f381), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 13:37 by `tools/manage.py` from `origin/main` (0e1b063), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+
+**On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
 # Status
 
-## Right now
+## For you
 
-- **PC**: item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 13:00)
-- **Mac 4**: item 21: traffic through a six-arm corner (cars through, no stands) (since 12:48)
-- **Mac 2**: item 26: blood on the ground, and a round through a car door (since 13:20)
-- **Mac 3**: item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` (since 13:20)
-- **Mac**: item 37: the tracker walaby reads ("For you" first, and `docs/status.html`) (since 13:25)
-- **Mac 5**: item 38: a thing's model read on another thread the first time (since 13:35)
-- **PC heartbeat** 13:28: running Bea (builder: opus, medium) on item 16 ([bea] **The jet over the ring, in a window** (Ada's design, Iteration ) since 12:58, 30 of 90 min
-- **PC 2 heartbeat** 13:28: running Bea (builder: opus, medium) on item 23 ([bea] (alongside) **The launcher as a zip in the repository, one link ) since 13:28
+### Can you play on the PC now?
+
+- **No**: PC is running Bea on item 16, the jet over the ring, in a window (A1 to A8, ten pictures with the haze) (since 12:58)
+
+### Waiting on your eye (`NOW.md`, "For walaby to try")
+
+- Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
+- Iteration 157 and 152: skateboarding (use key by a board; push, ollie with jump, a kerb, a bail; the poses).
+- Iteration 160: rails on every bridge deck (drive into one).
+- Iteration 154: damage by weapon (pistol holes, a close shotgun takes a limb, a grenade at the feet).
+- Iteration 158 and 149: the jet low and fast over the city: is the map still seen loading?
+- Iteration 153: the junctions: kerbs and paint out of the roads (the leaning lamps and corner gaps are still queued).
+- Iteration 151: dying to the army: lie still, click to come back, no flying.
+- Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
+
+### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
+
+- **Real kerbs on every street in town**. Default: yes, measured behind a switch first, and turned on when the PC has judged it in a window.
+- **Roads drawn in Godot's editor**. Default: queued last, after the junctions and the streets; say if you want it sooner or not at all.
+- **Skateboarding: three things that are yours to say**. Default: all three as designed, until you have ridden it.
+- **What you don't like about the remaster**. Default: the study finds what it can in your recordings, and the list stays open.
+- **Clear air from the air**. Default: yes, made on the PC after the far view has the roads, and judged by you there.
+- **How high the launcher lobs**. Default: 15.
+- **Hands after a fight**. Default: as it is, the 3 s in `stays_up` in `mods/base/weapons/fists.json`.
+- **The city inside the ring changes two things in your layout**. Default: as designed.
+- And 45 older ones in the DEVLOG.
+
+## Who is doing what
+
+- **Mac** · Bea · The tracker walaby reads: "for you" first, and an HTML page (walaby, 2026-12-06: "can we b · since 13:25
+- **Mac 2** · Bea · blood on the ground, and a round through a car door · since 13:20
+- **Mac 3** · Bea · why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · since 13:20
+- **Mac 4** · Bea · traffic through a six-arm corner (cars through, no stands) · since 12:48
+- **Mac 5** · Bea · a thing's model read on another thread the first time · since 13:35
+- **PC** · Bea · the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · since 12:58
+- **PC 2** · Bea · The launcher as a zip in the repository, one link · since 13:28
 
 **Next for the Mac:** [vera] Check Iteration 160 (2026-12-06 13: 08): rails fitted, carried on, never  · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea high] (slot 3) The junction's record (Ada's design, Iteration 159, Part 1, 
 
@@ -19,7 +49,7 @@ Written 2026-12-06 13:36 by `tools/manage.py` from `origin/main` (f26f381), the 
 
 ## Needs walaby
 
-- A verifier's report: 2026-12-06 12:57 · Vera, verifier (opus, medium), on the PC 2 · **A TEST FAILED** VERDICT: FAIL: `check_scatter.py` passes on the map from before Windows 47 and fails on the map Windows 47 wrote. Th
+- Nothing.
 
 ## In hand
 
@@ -27,11 +57,11 @@ Written 2026-12-06 13:36 by `tools/manage.py` from `origin/main` (f26f381), the 
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · since 12:48
 - Mac 2 · item 26: blood on the ground, and a round through a car door · since 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6),  · since 13:20
-- Mac · item 37: the tracker walaby reads ("For you" first, and `docs/status.h · since 13:25
 - Mac 5 · item 38: a thing's model read on another thread the first time · since 13:35
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:37 · Iteration 163 (2026-12-06 13:36): the tracker walaby reads: "For you" first, and a page fo · the Mac (builder)
 - 13:33 · Windows 53 (2026-12-06 13:33): the launcher as a zip in the repository, one link to send · the PC (builder)
 - 13:31 · Iteration 162 (2026-12-06 13:29): a square's heights worked out on another thread · the Mac (builder)
 - 13:27 · Windows 52 (2026-12-06 13:26): the street and main_street looks, ready and switched off · the PC (builder)
