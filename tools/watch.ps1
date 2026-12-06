@@ -316,6 +316,11 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     if ($tools | Where-Object { $_ -like "Bash(*godot*" }) { $tools += "Bash(*godot.windows.opt.tools.64.exe*)" }
     $tmp = Join-Path $env:TEMP ("oc_watch_{0}" -f [guid]::NewGuid().ToString("N").Substring(0, 8))
     $inFile = "$tmp.in"; $outFile = "$tmp.out"
+    # No session ever hosts on the game's own port (Net.PORT, 24565): walaby plays on this PC, and at 14:30 on
+    # 2026-12-06 his game could not host ("Could not host on port ...") while a session's test held it (item 30).
+    # Every slot has a port of its own (slot 1: 24601, slot 2: 24611 ...), and a mail session one beside it.
+    $sp = $Port; if ($Label -eq "mail") { $sp = $Port + 5 }
+    $Prompt = $Prompt + " Never host or join on the game's own port (24565, Net.PORT in core/net.gd): walaby may be playing on this PC and needs it. Give every Godot run of yours that hosts or joins --port=$sp (after --, like the other switches), and every tool that takes a port (-Port in tools/*.ps1) the same; a run that would host on 24565 is not started."
     $Prompt = $Prompt + " " + $PrivacyRule + " (On this PC: Python is 'python', not 'python3'; Godot is " + $env:OC_GODOT + "; the shell is Git Bash; to see whether a copy of Godot is running, and whose, run: python tools/godot_running.py)"
     [System.IO.File]::WriteAllText($inFile, $Prompt, (New-Object System.Text.UTF8Encoding($false)))
     $budget = if ($env:OC_WATCH_BUDGET) { " --max-budget-usd $($env:OC_WATCH_BUDGET)" } else { "" }

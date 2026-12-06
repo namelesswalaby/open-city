@@ -20996,6 +20996,121 @@ ways stop at its joins and it draws what lies between, from Iteration 172's reco
 **Backlog**: item 33 leaves the Mac's queue, short of the three things above, which are under
 "Back to Claudia" for queueing. Next in Iteration 159's order is item 34 (paint and slots).
 
+## Windows 62 (2026-12-06 15:30): a file the updater cannot write is named, kept, and put in place at the next start; no session hosts on the game's port
+
+*Written by Claude, on the PC.*
+
+Queue item 30. walaby, 14:34: "ok it keeps saying 1/97 couldnt be written and therefore it
+cant host a game but we need to make a single player thing anyway". There were two faults.
+Single player is Iteration 178's, on the Mac.
+
+**What changed**
+
+- **The updater (`core/updater.gd`), when Windows will not let it write a file.**
+  - Before: Windows refuses to overwrite a file that another program holds open without
+    sharing it. The updater then said "1 of the 97 new files could not be written" and never
+    said which file. It left the copy marked at the old commit with the other 96 files already
+    new. So every start fetched the same 97 files and failed on the same one.
+  - Now each file is put in place by `_place`, which tries in this order:
+    - writes it again a moment later (a virus scanner's look at a file passes);
+    - clears a read-only mark;
+    - moves the old file aside, which Windows allows for some files in use (a running
+      program's own file) even when it refuses to overwrite them. The old file is deleted at
+      once, or at the next start.
+  - What still cannot be written:
+    - is named in `update.log` with Godot's error ("could not write tools/ahead.gd now:
+      Godot's error 12 (Can't open file) ...");
+    - stays in `update/`, listed in `update/pending.json`.
+  - The copy is marked as the new commit and restarts as before. **At the next start the
+    waiting file is put in place before the game loads anything else.** If it held a model,
+    picture or sound, Godot imports it first.
+  - If the file still cannot be written, the title says which file it is ("... from the last
+    update could not be written: another program has it open. Close it and start the game
+    again"). The copy asks GitHub for nothing newer until the file is written.
+  - `update.log` now records what the player was told after each verdict, not just the verdict.
+- **`project.godot`: the updater is now the first autoload, not the last.** Its header always
+  said it loads before the game's own scripts; the mod loader used to run before it. Now a
+  waiting file is in place before `Mods` reads any file. Nothing refers to the autoloads'
+  order (searched `core/` and `tools/`). This is a small edit to a shared file.
+- **New `tools/updater_held.py`, the test for this** (Windows only). It runs in Python because
+  a builder session's tools on this PC do not include PowerShell. It:
+  - makes a player's copy of a commit (`git archive`, less `launcher.json`'s `leave_out`, with
+    this checkout's import cache) and tells the copy it is an older commit;
+  - deletes one script, spoils the version number, adds a player's mod, spoils one changed
+    file, and holds that file open with no sharing (`CreateFileW`, share 0);
+  - starts the copy as a double-click does, against `tools/updater_server.py`;
+  - lets go once the copy has tried to write the held file.
+  - `--keep-hold` never lets go. `--new <commit>` copies an older commit, so an older updater
+    can be shown failing.
+  - It ends `UPDATER_HELD: PASS` or `FAIL`.
+- **`tools/updater_test.ps1` has the same case**, as its seventh verdict (`-Only held` runs
+  only that one). It no longer counts a teammate's headless test as a copy being played.
+- **The port (`tools/watch.ps1`).** Every session the PC's watcher starts is now told: never
+  host or join on the game's own port (24565). It must pass `--port=` with its slot's port
+  (slot 1: 24601, slot 2: 24611, a mail session its slot's + 5), and give every tool that
+  takes `-Port` the same. Before this, only slot 2 and up were told, so slot 1's sessions ran
+  on 24565.
+
+**What held the port at about 14:30 (part a): found from the history, not the logs.**
+- This session's tools reach only its own checkout, so the main folder's logs from items 17
+  and 26 were not read.
+- What git shows: until Windows 58 (6a8a5fc, pushed 14:40), `tools/pair.ps1`,
+  `tools/fresh.ps1` and `tools/flight.ps1` had no `-Port`.
+  - `pair.ps1` hosts with `--host` on the game's own port and opens its guest in a **window**.
+  - `fresh.ps1` starts a host in a **window**.
+- Item 26 (Windows 58, the PC's sweep, which runs both) was being built and tested on slot 1
+  from 14:01 to 14:40. That fits "a test's window" at 14:30 and a port that was taken.
+- Item 17 (slot 1, from 14:31) may also have run `tools/test.ps1`, which uses the game's port
+  when given no `-Port`.
+- The sweep has used 24691 since 14:40.
+
+**Part (b), what Windows refused, is not known for walaby's copy either.**
+- His `update.log` was written by the old updater, which never named the file. The next time
+  it happens, his `update.log` will name it.
+- The three causes the mend covers:
+  - a second copy of the game. A restart can come while the last update's import is still
+    running, since the updater waits for it only 300 s;
+  - a virus scanner;
+  - a read-only file.
+- Godot itself opens files with sharing on, so the game alone should not block its own update.
+
+**What was verified**
+
+- **The test fails on the old updater.** `python tools/updater_held.py --new <the commit
+  without the mend>` gave `UPDATER_HELD: FAIL (3)`. The log says only "failed (have 589d63d,
+  newest 7facdc1)": no file named, one start, the copy left marked at the old commit and the
+  held file not written. That is walaby's fault, reproduced.
+- **With the mend:** `UPDATER_HELD: PASS` on both runs after the last change.
+  - 12 of 13 files put in place, `tools/ahead.gd` named and held. Restart.
+  - At the second start: "put in place at this start: tools/ahead.gd", then newest.
+  - Afterwards the copy is the repository's (held file, deleted script, version 0.177, mark),
+    the player's mod is still there and `update/` is gone. 21 to 22 s.
+- **`--keep-hold`: `UPDATER_HELD: PASS`.** The second start says "still could not write
+  tools/ahead.gd". The title shows "tools/ahead.gd from the last update could not be written
+  ...", and the copy asks GitHub for nothing newer.
+- The test needed one fix of its own. At first it chose `core/updater.gd` as the file to spoil
+  and hold, so the updater itself could not load. It now leaves that file alone, and so does
+  the `.ps1` case.
+- Load check, `-- --host --dump=8 --port=24611`: exit 0, 352 `DUMP` lines, no `ERROR`, run
+  before and after the last change.
+
+**What was not verified**
+
+- **`tools/updater_test.ps1` was not run** (PowerShell is not among this session's tools),
+  neither its new held case nor its other five cases with the autoload moved. **`tools/watch.ps1`
+  was not parse-checked either**, for the same reason; both edits were re-read by hand. The
+  watcher restarts itself on a pushed new version of its script, so a mistake there would stop
+  it: the PC's slot 1 or walaby should run `powershell -File tools/updater_test.ps1` and watch
+  the watcher's next start.
+- The aside move (a file that can be renamed but not overwritten) was never exercised: the
+  test's hold allows no renaming. The same goes for the read-only path and for the import at
+  start after a waiting model, picture or sound.
+- An aside file that cannot be deleted at the next start is lost track of if that start then
+  fetches a newer version (`update/` is cleared). It is a stray file, not a broken copy.
+- walaby's own copy: he has not started it with this version yet.
+
+**Backlog**: unchanged, apart from item 30 leaving the PC's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

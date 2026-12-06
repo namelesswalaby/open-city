@@ -9,14 +9,18 @@
 #   - a commit GitHub does not know: the whole zip instead
 #   - a fetch that fails half way: nothing is changed
 #   - no network: it says so and stays as it is
+#   - a file held open by another program (Windows will not overwrite it): the rest is put in
+#     place, that one is kept and written at the next start, before anything loads, and the
+#     log names it (walaby, 2026-12-06: "it keeps saying 1/97 couldnt be written", item 30)
 # Needs python, Godot's own program (see tools/pack.ps1), no copy of the game running, and
 # the work committed (the copy is made from the last commit). About four minutes.
 # Ends UPDATER: PASS or FAIL.
-# Usage:  powershell -File tools/updater_test.ps1 [-Old HEAD~2] [-Keep]
+# Usage:  powershell -File tools/updater_test.ps1 [-Old HEAD~2] [-Keep] [-Port 8766] [-Only held]
 param(
     [string]$Old = "HEAD~2",     # the older commit the copy is told it is
     [int]$Port = 8766,
-    [switch]$Keep                # use the copy in .test/updater/OpenCity from the last run, if it is of this commit
+    [switch]$Keep,               # use the copy in .test/updater/OpenCity from the last run, if it is of this commit
+    [string]$Only = ""           # "held": only the case of a file held open (otherwise every case runs)
 )
 $proj = Split-Path -Parent $PSScriptRoot
 $T = Join-Path $proj ".test\updater"
@@ -24,7 +28,7 @@ $game = Join-Path $T "OpenCity"
 $exe = Join-Path $game "OpenCity.exe"
 $failed = 0; $said = 0; $case = 0
 function Say($ok, $what) { $script:said++; if (-not $ok) { $script:failed++ }; "UPDATER " + $(if ($ok) { "ok" } else { "FAIL" }) + ": $what" }
-function Copies { @(Get-CimInstance Win32_Process -Filter "Name like 'godot%' or Name like 'OpenCity%'" | Where-Object { $_.CommandLine -notmatch '--editor(\s|$)' }).Count }
+function Copies { @(Get-CimInstance Win32_Process -Filter "Name like 'godot%' or Name like 'OpenCity%'" | Where-Object { $_.CommandLine -notmatch '--editor(\s|$)' -and $_.CommandLine -notmatch '--headless' }).Count }    # (a teammate's headless test is not a game being played)
 if ((Copies) -ne 0) { "UPDATER: NOT RUN, a copy of the game is running"; exit 2 }
 if (@(& git -C $proj status --porcelain --untracked-files=no).Count -ne 0) { "UPDATER: NOT RUN, there is work not committed (the copy is made from the last commit)"; exit 2 }
 $new = (& git -C $proj rev-parse HEAD).Trim()
@@ -62,7 +66,7 @@ function Spoil($mark) {
 }
 # Starts the copy as a double-click does and waits until it has said how the update went
 # and stopped (OC_UPDATE_QUIT). What it wrote in update.log, and how long it took.
-function Play($api, $seconds) {
+function Play($api, $seconds, $during = $null) {
     $log = Join-Path $game "update.log"
     Remove-Item $log -Force -ErrorAction SilentlyContinue
     $env:OC_API = $api
@@ -72,6 +76,7 @@ function Play($api, $seconds) {
     while (((Get-Date) - $began).TotalSeconds -lt $seconds) {
         Start-Sleep -Milliseconds 500
         $lines = @(Get-Content $log -ErrorAction SilentlyContinue)
+        if ($during) { & $during $lines }
         if ($lines | Where-Object { $_ -like '*stopping, as the test asked*' }) { break }
     }
     $took = ((Get-Date) - $began).TotalSeconds
@@ -95,6 +100,7 @@ function Whole {
     return @{ ok = ($same -and $v -and $mark -and $mod -and $clean); says = "the deleted script ($lost, without which the game does not load) is back and the same as the repository's: $same, the version number is $version again: $v, marked as the newest commit: $mark, the player's own mod is still there: $mod, nothing left lying about: $clean" }
 }
 
+if ($Only -ne "held") {
 # --- files one by one ---
 Spoil $oldSha
 $r = Play $here 300
@@ -126,7 +132,37 @@ $r = Play "http://127.0.0.1:9/api" 120
 $untouched = ((Get-Content -Raw $markFile) -match $oldSha) -and ((Get-Content -Raw (Join-Path $game "project.godot")) -match 'config/version="0.001"')
 Say ($r.starts -eq 1 -and $r.text -match 'offline \(have' -and $untouched) ("with no network it says GitHub could not be reached and stays as it is ({0}), in {1:n0} s" -f $untouched, $r.took)
 
+}
+
+# --- a file held open by another program ---
+# This script opens one of the changed files with no sharing at all, as a second copy of the game
+# or a virus scanner may, until the copy has tried to write it; then lets go. Before item 30 the
+# copy said "1 of the N new files could not be written", named none, and stayed at the old commit.
+Spoil $oldSha
+$held = @(& git -C $proj diff --name-only $oldSha $new | Where-Object { $_ -ne $lost -and $_ -ne 'project.godot' -and $_ -ne 'core/updater.gd' -and $_ -match '\.(gd|json)$' -and (Test-Path (Join-Path $game ($_ -replace '/', [char]92))) }) | Select-Object -First 1
+if (-not $held) { Say $false "no file that changed between $Old and the last commit is in the copy to hold open: pass an older -Old" }
+else {
+    $heldHere = Join-Path $game ($held -replace '/', [char]92)
+    Set-Content $heldHere "spoiled" -Encoding ascii -NoNewline          # (so that the test sees it written, not only left as it was)
+    $script:grip = [System.IO.File]::Open($heldHere, 'Open', 'ReadWrite', 'None')
+    $script:wasHeld = $false
+    $letGo = {
+        param($l)
+        if ($script:grip -and ($l | Where-Object { $_ -like '*held for the next start*' -or $_ -like '*could not be written*' -or $_ -like '*failed (have*' })) {
+            $script:wasHeld = $true; $script:grip.Close(); $script:grip = $null
+        }
+    }
+    $r = Play $here 300 $letGo
+    if ($script:grip) { $script:grip.Close(); $script:grip = $null }
+    $w = Whole
+    $same = (Get-FileHash $heldHere).Hash -eq (Get-FileHash (Join-Path $proj $held)).Hash
+    $named = ($r.text -match ('could not write ' + [regex]::Escape($held) + ' now')) -and ($r.text -match ('put in place at this start: ' + [regex]::Escape($held)))
+    $n = 0; if ($r.text -match 'put in place: (\d+) files') { $n = [int]$Matches[1] }
+    Say ($script:wasHeld -and $named -and $same -and $r.starts -eq 2 -and $r.text -match 'newest \(have' -and $w.ok) ("with $held held open by another program (no sharing) while the copy updated: it put {0} files in place, and named the one it could not write and kept it for the next start, where it was written before anything loaded: {1}; it is the repository's: {2}; {3} starts (2 wanted), newest at the end; {4}; in {5:n0} s" -f $n, $named, $same, $r.starts, $w.says, $r.took)
+}
+
 if (-not $server.HasExited) { $server.Kill() }      # (the stand-in server, started here)
-if ($said -ne 6) { "UPDATER FAIL: $said verdicts, 6 expected"; $failed++ }
+$want = 7; if ($Only -eq "held") { $want = 2 }
+if ($said -ne $want) { "UPDATER FAIL: $said verdicts, $want expected"; $failed++ }
 if ($failed -eq 0) { "UPDATER: PASS"; exit 0 }
 "UPDATER: FAIL ($failed)"; exit 1

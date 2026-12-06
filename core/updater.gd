@@ -25,6 +25,7 @@ signal settled(how: String)
 
 const REPO := "namelesswalaby/open-city"
 const PAGE := 300            # GitHub's comparison names this many files at the most
+const PENDING := "pending.json"   # in update/: what the last update could not write, for the next start
 
 var state := "off"           # off, asking, newest, offline, fetching, preparing, restarting, failed
 var said := ""               # the last line for the player
@@ -45,6 +46,7 @@ var _cancelled := false
 var _curl := false           # ask through Windows' curl, since Godot could not make the secure connection
 var _newest_version := ""
 var _leave_out: Array = []
+var _held: Array = []        # files the last update could not write, and still cannot
 
 
 ## The game's folder, if this copy was put there for a player; else "".
@@ -56,6 +58,11 @@ static func installed_at() -> String:
 
 
 func _ready() -> void:
+	# First, on any start, before the game's other scripts load: what the last update could not write.
+	var here := installed_at()
+	if here != "" and FileAccess.file_exists(here.path_join("update").path_join(PENDING)):
+		_dir = here
+		_finish_pending()
 	if DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
 		return
 	_dir = installed_at()
@@ -78,6 +85,9 @@ func _ready() -> void:
 	if conf is Dictionary and conf.get("leave_out") is Array:
 		_leave_out = conf["leave_out"]
 	_log("started: process %d, version %s, commit %s" % [OS.get_process_id(), _version(), have.left(7)])
+	if not _held.is_empty():      # (asking for a newer one would throw away what is waiting in update/)
+		_end("failed", "%s from the last update could not be written: another program has it open. Close it and start the game again" % _held[0])
+		return
 	_run()
 
 
@@ -157,16 +167,23 @@ func _run() -> void:
 		if FileAccess.file_exists(_dir.path_join(path)):
 			DirAccess.remove_absolute(_dir.path_join(path))
 	var placed := 0
+	var held: Array = []         # paths that could not be written now: kept in update/, put in place at the next start
+	var aside: Array = []
 	for path: String in changed:
-		DirAccess.make_dir_recursive_absolute(_dir.path_join(path).get_base_dir())
-		if DirAccess.copy_absolute(_stage(path), _dir.path_join(path)) == OK:
+		var why := _place(path, aside)
+		if why == "":
 			placed += 1
-	_remove_tree(_stage(""))
-	if placed != changed.size():
-		_hide_panel()
-		_end("failed", "%d of the %d new files could not be written; start the game again to try once more" % [changed.size() - placed, changed.size()])
-		return
+			DirAccess.remove_absolute(_stage(path))
+		else:
+			held.append(path)
+			_log("could not write %s now: %s; it is kept in update/ and put in place at the next start, before anything loads" % [path, why])
+	if held.is_empty() and aside.is_empty():
+		_remove_tree(_stage(""))
+	else:
+		_write(_stage(PENDING), JSON.stringify({"commit": newest, "files": held, "aside": aside}, "  ") + "\n")
 	_mark_as(newest)
+	if not held.is_empty():
+		_log("held for the next start: %d of the %d new files (%s)" % [held.size(), changed.size(), ", ".join(held)])
 	_log("put in place: %d files, %d taken away, %s, now commit %s" % [placed, gone.size(), "from the whole zip" if whole else "one by one", newest.left(7)])
 	# Godot looks at what changed (models, sounds, pictures), in a process of its own.
 	_tell("preparing", "Getting the newer version ready ...")
@@ -183,6 +200,78 @@ func _run() -> void:
 	OS.set_restart_on_exit(true, PackedStringArray(["--path", _dir]))
 	settled.emit("restarting")
 	get_tree().quit()
+
+
+## Puts one fetched file in place. "" when it is written, else why not (said in update.log, with the path).
+## Windows will not overwrite a file another program has open without letting others write
+## (a second copy of the game, a virus scanner looking at it, a player in an editor); a file
+## marked read-only is refused too. So: it tries again a moment later; clears read-only; and
+## moves the old file aside, which Windows allows for a file in use by a running program even
+## where it refuses to overwrite it (the old one is deleted at the next start, in `aside`).
+func _place(path: String, aside: Array) -> String:
+	var to := _dir.path_join(path)
+	var from := _stage(path)
+	DirAccess.make_dir_recursive_absolute(to.get_base_dir())
+	if DirAccess.dir_exists_absolute(to):
+		return "a folder of that name is in the way"
+	var err := OK
+	for attempt in 4:
+		err = DirAccess.copy_absolute(from, to)
+		if err == OK:
+			return ""
+		if not FileAccess.file_exists(from):
+			return "the fetched file is missing from update/"
+		if FileAccess.file_exists(to) and FileAccess.get_read_only_attribute(to):
+			FileAccess.set_read_only_attribute(to, false)
+			continue
+		if attempt == 1 and FileAccess.file_exists(to):
+			var old := "%s.old_%d" % [path, OS.get_process_id()]
+			if DirAccess.rename_absolute(to, _dir.path_join(old)) == OK:
+				if DirAccess.copy_absolute(from, to) == OK:
+					if DirAccess.remove_absolute(_dir.path_join(old)) != OK:
+						aside.append(old)
+					return ""
+				DirAccess.remove_absolute(to)
+				DirAccess.rename_absolute(_dir.path_join(old), to)
+		OS.delay_msec(250 * (attempt + 1))
+	return "Godot's error %d (%s) on writing it: another program has it open (a second copy of the game? a virus scanner?) or it may not be written" % [err, error_string(err)]
+
+
+## At a start, before the game loads anything: what the last update could not write.
+## `_held` is left with what still cannot be written.
+func _finish_pending() -> void:
+	var told = JSON.parse_string(_read(_stage(PENDING)))
+	if not told is Dictionary:
+		_remove_tree(_stage(""))
+		return
+	var put: Array = []
+	var aside: Array = []
+	for a in told.get("aside", []):
+		var old := _dir.path_join(str(a))
+		if FileAccess.file_exists(old) and DirAccess.remove_absolute(old) != OK:
+			aside.append(str(a))
+	for p in told.get("files", []):
+		var path := str(p)
+		if not _ours(path) or not FileAccess.file_exists(_stage(path)):
+			continue
+		var why := _place(path, aside)
+		if why == "":
+			put.append(path)
+			DirAccess.remove_absolute(_stage(path))
+			_log("put in place at this start: %s (held by the last update)" % path)
+		else:
+			_held.append(path)
+			_log("still could not write %s: %s" % [path, why])
+	if _held.is_empty() and aside.is_empty():
+		_remove_tree(_stage(""))
+	else:
+		_write(_stage(PENDING), JSON.stringify({"commit": told.get("commit", ""), "files": _held, "aside": aside}, "  ") + "\n")
+	# A model, a picture or a sound needs Godot to look at it before the game can load it.
+	var plain := ["gd", "json", "tscn", "tres", "cfg", "godot", "md", "txt", "uid", "py", "ps1", "sh"]
+	if put.any(func(q: String) -> bool: return not plain.has(q.get_extension())):
+		var began := Time.get_ticks_msec()
+		OS.execute(OS.get_executable_path(), PackedStringArray(["--headless", "--path", _dir, "--import"]))
+		_log("prepared what was put in place in %.1f s" % ((Time.get_ticks_msec() - began) / 1000.0))
 
 
 func _mark_as(commit: String) -> void:
@@ -346,7 +435,7 @@ static func _version() -> String:
 
 func _end(how: String, line: String) -> void:
 	_tell(how, line)
-	_log("%s (have %s, newest %s)" % [how, have.left(7), newest.left(7) if newest != "" else "unknown"])
+	_log("%s (have %s, newest %s): %s" % [how, have.left(7), newest.left(7) if newest != "" else "unknown", line])      # (what the player was told, too)
 	settled.emit(how)
 	if OS.get_environment("OC_UPDATE_QUIT") != "":       # (a test: say how it went and stop)
 		_log("stopping, as the test asked")

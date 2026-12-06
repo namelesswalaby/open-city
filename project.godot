@@ -18,12 +18,12 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Updater="*res://core/updater.gd"
 Mods="*res://core/mod_loader.gd"
 Net="*res://core/net.gd"
 Rules="*res://core/rules.gd"
 Hooks="*res://core/hooks.gd"
 Modes="*res://core/modes.gd"
-Updater="*res://core/updater.gd"
 
 [display]
 
