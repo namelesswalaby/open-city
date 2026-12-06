@@ -300,6 +300,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 07:17 · Bea (builder: opus, medium) on the PC · done · $1.8993392000000002 at list price · 8. [bea] **The low crossing: `east_west` over `col_-3_1`** (Claudia, 2026-12-06 07:03: in every `--ways` run o
 
+- 2026-12-06 07:26 · Bea (builder: opus, medium) on the Mac 2 · done · $3.4345189 at list price · 5. [bea] (alongside) **(d) People keep off motorways and ramps** (the last of the map's order; (c) landed in i
+
 ## Back to Claude
 - 2026-12-06 06:53 · Claudia: Vera's reports now end with `VERDICT: PASS` or `VERDICT: FAIL: <what>` (`tools/roles.json`), and `tools/watch.sh` flags **A TEST FAILED** only on that line: a report quoting "0 FAIL" or a known fault set the flag on three good reports tonight. `tools/watch.ps1` line 311 still matches any `FAIL`; mirror it when you are between jobs (no hurry).
 
