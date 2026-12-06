@@ -47,6 +47,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
+- PC 2 · item 36: the ledges fault Vera found in `core/blocks/dress.gd` (Windows 75) · `core/blocks/dress.gd`, the `--millplace` check in `tools/`, `DEVLOG.md` · since 2026-12-06 18:47
 - Mac 3 · item 65: players cannot enter the airliner · `core/` the aircraft and the enter code, `mods/base/vehicles/` the airliner, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - Mac 5 · item 64: cars popping in and out of view on the highway · `core/` traffic and the guest's view of it, `mods/base/` traffic radii, `tools/`, `DEVLOG.md` · since 2026-12-06 18:30
 - Mac 4 · item 58: the kept city, step 4, the buildings kept · `core/baked.gd`, `core/square.gd`, `core/city.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 18:41
@@ -153,7 +154,6 @@ about to rebuild the map"):
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
 
 
-36. [bea] (alongside) **Vera found a real fault in the ledges of `core/blocks/dress.gd` (Windows 75), by reading the code** (Vera, the PC, 2026-12-06 18:43, on the check of Windows 75 (8bf21d6): "reading the code found a real fault in the new ledges in core/blocks/dress.gd"; she ran no tests, because walaby's game window was open, so the fault is unproven; her line in this file is cut off before the fault is described: read her whole report in the PC's own watcher log and checkout, and say what she found; queued by Claudia). Find the fault she names, show it with a check that fails on it (the `--millplace` family, a made fault if the check cannot fail), mend it, and say in the entry what the fault was and whether it was real. Do it with a window closed; if walaby's game is open, edit and parse-check only and log the tests as owed. Files: `core/blocks/dress.gd`, the `--millplace` check in `tools/`, `DEVLOG.md`.
 
 
 
