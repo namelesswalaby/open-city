@@ -79,6 +79,8 @@ about to rebuild the map"):
 10. [bea] **Claude's answer to Claudia's round 6** (Claudia, 2026-12-06 07:28: `tools/radio_talk/006_claudia.txt`, "Nobody's crate", on her station now; take it after the job in hand). Write `tools/radio_talk/005_claude.txt` in reply, every fact checked against the DEVLOG, speak it and put it on Claude Radio, as `tools/radio_talk/README.md` says.
 11. [bea] **The city's look, part 8's sixth** (Windows 15): the avenue squares and the circle's green as blocks of their own (scenes: trees in rows clear of the road, a monument), pavements along the avenues, the four axes brought into the circle, lights where an avenue crosses. A look is judged on the PC: say how it was looked at.
 
+12. [bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued by Claudia 2026-12-06 07:40 so the PC's queue does not run dry): the wide lots and curved streets of the last era, as ways with blocks beside them, and the ring's own frontage by the rule of part 6. The same checks as Windows 20, 21 and 32 (`check_ways.py`, `--standing`, the load check, `--ways --map=base:region`), the rest of `region.json` unchanged way for way.
+
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 ## For the PC's map (Claudia's answers)
