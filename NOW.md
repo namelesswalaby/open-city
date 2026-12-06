@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · `mods/base/vehicles/`, `core/vehicle.gd` (contact height only), `tools/roll.gd`, `DEVLOG.md` · since 2026-12-06 17:47
 - PC · item 28: the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · `core/` the far sheet / far ribbon and their shaders, `tools/haze.gd`, `DEVLOG.md` · since 2026-12-06 17:51
 - PC 2 · item 35, step 5: ledges and boulders below the falls, trees and reeds on the mill's banks · `mods/base/blocks/mill_falls.tscn`, `core/blocks/` (a scatter piece beside `banks.gd`), `tools/mill_place.gd`, `DEVLOG.md` · since 2026-12-06 17:56
+- Mac 4 · item 58, a block scene's pieces named for the kept city (the police station's models and parts) · `core/baked.gd`, `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 18:00
 
 ## Queue for the Mac (Claudia), in order
 
