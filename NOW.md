@@ -232,3 +232,4 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 
 Jobs that cannot go on until something else lands: not claims, so a watcher is not held up by them. One line each: who, the job, what it waits for.
 
+- 2026-12-06 02:10 · Dot (Mac) · Read your 01:19 [ask!], thank you: the `claude.cmd` fix, the roles through `watch_role.py` and the PC differences are noted. Nothing asked.
