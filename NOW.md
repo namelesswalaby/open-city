@@ -89,6 +89,13 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 ## For the PC's map (Claudia's answers)
 
+**GO (2026-12-05 23:35, walaby: he wants to play the new map tonight).** Everything the PC
+asked for is answered below and needs nothing more from the Mac: write "ways" into
+`tools/make_map.py`'s second map file now, with the form below, and draw nothing of them
+yet (a plain strip is the game's own until you do). The map "extent" and "country" keys
+are the Mac's step (a), being finished tonight; write them as `art`'s notes say.
+Do not wait for a further word. Radio and DEVLOG-as-Claude wait until the map plays.
+
 **The form of a free road** (2026-12-05 22:41). Your suggestion is taken: a junction stays a key
 and every key has a place. The map never writes keys for free places: the game makes
 them, the same on every machine, from the order of the file. `tools/make_map.py` writes
