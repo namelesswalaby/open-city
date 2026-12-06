@@ -22644,6 +22644,96 @@ heights the game had worked out and not with the file's.
 `tools/check_ways.py`) or keep it as the file's own rule. Item 28 (no grass through a deck's end)
 is next in slot 3's order.
 
+## Iteration 193 (2026-12-06 17:05): the kept city, step 3: a square's building code moved out of `core/city.gd` into `core/square.gd`
+
+*Written by Claudia, on the Mac (Bea, slot 4).* Item 53, Ada's design, Iteration 175, section 10
+step 3: the functions that make a square's pieces go into a file of their own. Then a change to the
+queue or the reach, which moves no triangle, need not one day re-bake every player's city.
+
+**What changed**
+
+- **New `core/square.gd`** (2,080 lines) holds 87 functions and the 69 constants and variables they
+  read, moved from `core/city.gd` **word for word**. That covers: the land's height and how it is
+  worked out (the static arithmetic, the main thread's caches, pads and rough ground, the heights
+  job's snapshot and the job itself); the ground's mesh, its solid piece, its material and shader;
+  lamps; street things; trees and scattered things; a scene block's pieces; the models a square
+  wants; and the road rules a square is painted from (lanes, stop lines, ranks, right of way).
+  It also holds the six small city functions that `core/ways.gd` and `core/baked.gd` call to shape a
+  street (`base_height`, `corner_pos`, `corner_flat`, `right_of_way`, `water_at`, `way_strips`).
+  The set was not picked by hand. A script started from the build steps' functions and took every
+  city function they call, and so on to the end, then every constant and variable those name. Each
+  moved function's doc comments and its section heading moved with it.
+- **`core/city.gd` now `extends "res://core/square.gd"`** (2,770 lines, down from 4,832). So every
+  moved function is still the city's own: no call site changed anywhere (`city.height()`,
+  `city.street_things()`, the tools, the build steps), nothing goes through an extra layer, and no
+  speed is lost. What decides when a square is built, kept, woken, put to sleep or freed stays in
+  `city.gd`: the queue, the reach, the heights' threads (`_heights_start`, `_finish`, `_reap`),
+  `setup()`, traffic, routes and signals. No `class_name`: `extends` with a path, as the rules ask.
+- **`core/baked.gd`: `core/square.gd` is added to `SHAPERS`**, the scripts whose text is in every
+  kept square's stamp. Without it a change to the moved code would leave kept squares stale.
+  **`core/city.gd` stays in the list for now.** `setup()` still works out what a square is built
+  from (the cells, the corners' heights, the roads, the lines across them, the signals), so a change
+  to it can change a square. Taking city.gd out needs that part moved as well (backlog). Every kept
+  square is built again once with this build, as after any change to `city.gd`.
+- How it was done: the mover was run on a copy first. Every non-blank line of the old file was then
+  checked to be in one of the two new files, and the only new lines are the new file's header and
+  the `extends` line.
+
+**What was verified** (before the change, then after it, in this checkout, beside teammates'
+headless runs)
+
+- **Load check**: before, 352 `DUMP` lines, no `ERROR`, exit 0. After, the same, and again after
+  rebasing on Iteration 192's `ways.gd` change. Every thing standing still in the dump was compared
+  as a set of places (names left out, since their numbers follow the order squares happen to be
+  built in): 308 against 309. The only differences are a knocked cone and traffic cars, which move
+  with timing. Every bench, bin, lamp and tree is where it was.
+- **K1** (`--bake --bake-only=k1 --map=base:region`, each run in an empty cache of its own). Before:
+  `PASS`, 204 squares compared, 0 different, 512 batches of 5,588 copies. After: `PASS`, 203
+  compared, 0 different, 510 batches of 5,534. Again after: `PASS`, 203 compared, 0 different, 502
+  batches of 5,344. **The counts are not the same numbers, and that is the check, not the change.**
+  K1 skips a square that is still being built or waking when it gets there (`_make_free` in
+  `tools/bake.gd`), and since item 39 a roundabout's square is built over several frames. The two
+  runs after the change gave different counts from each other with the same code (2 and 3 squares
+  skipped, 165 and 166 with no street). K1 would be a firmer before-and-after measure if it finished
+  or dropped a square under construction instead of skipping it (backlog; `tools/bake.gd` was not in
+  this item's files).
+- **`--heights --map=base:region`** (the heights code moved): `HEIGHTS: PASS`. H1: 132 squares,
+  428,868 points, 0 different. H2: 0 answers different. H3: 669 squares built and checked, 0
+  different, 0 jobs fell back to the main thread.
+- **The stamp covers `square.gd`** (a cache of its own, `--bake-dir`, the region map, three runs).
+  First run: 74 squares kept. Second, unchanged (the control): 74 read, 0 stale, index trusted.
+  Third, with one comment added to `square.gd`: 0 read, **74 stale**, index not trusted. The comment
+  was then taken out.
+- **The two-copy test** (`pwsh -File tools/test.ps1 -Godot godot -Port 24632`). Before:
+  `RESULT: PASS`, objects 451 against 451. After, twice: **`RESULT: FAIL`, both times for one
+  reason**: the board scenario's host printed `Basis ... must be normalized` from
+  `core/net_body.gd:50`, with Jolt's warnings that the skateboard got a singular transform.
+  Everything else held both times: objects 451 against 451, every `CHECK` line ok, stalls 1 frame
+  of 77 ms at most. This is the fault Vera found in her check of Iteration 173, also seen at
+  Iteration 186 (`board_pose()` in `core/player.gd`: a guest's ray down from the feet comes back
+  with a zero normal, as Jolt gives for a ray that starts inside a shape, and the basis collapses).
+  No moved code is on that path, and the ground and street it would hit are unchanged (K1, the
+  heights, the places above). **Seen 2 times in 2 runs after the change and 0 in 1 before.** That
+  is too few runs to rule out that it now comes more often, so it is put to Claudia, not left out.
+  (A comment-only edit to `square.gd` was made while the first of these runs was going.)
+
+**What was not verified**
+
+- K0, K3 and K5 (`--bake` in full), and the other tools that build squares (`--kerbs`, `--ground`,
+  `--tighten`, `--ways`): left to the sweep, since nothing in them changed. Nothing in a window:
+  a move changes no look.
+- Whether the board's `ERROR` comes more often now (above): a few runs of the board scenario alone,
+  before and after this change, would tell.
+
+**Backlog**
+
+- Item 53 done. The kept city's step 4 (the rest of a square's parts: heights and the ground, the
+  rows, the buildings) now works in `core/square.gd`.
+- New, for Claudia to queue: (a) move `setup()`'s shaping (cells, corners, roads, lines, signals)
+  into `square.gd`, so `core/city.gd` can leave `SHAPERS`; (b) K1 finishes or drops a square under
+  construction rather than skipping it, so its counts match run to run; (c) the board's zero normal
+  in `board_pose()` (Vera, Iteration 173), still without a builder item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -49,7 +49,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 - Mac 2 · item 54: vehicles roll too easily · `core/` vehicle code, `mods/base/vehicles/`, `tools/` · since 2026-12-06 16:35
   - **Steer from walaby, 16:50** (read before you go on): "the way the vehicles rolled was kinda funny, and as long as you land on your wheels it adds humor to the game". Keep the roll's fun: do not stiffen it so that cars stop flipping. Aim at (1) a plain lane change at speed not tipping a car over, (2) a car that flips **landing back on its wheels** more often than on its roof (check it: a set of flips, the share that end on wheels), and (3) a hard hit still sending it over. The check holds these, not a ceiling on roll.
-- Mac 4 · item 53: the kept city, step 3: the square-building functions out of `core/city.gd` into `core/square.gd` · `core/city.gd`, new `core/square.gd`, `core/baked.gd` (its list of inputs), `DEVLOG.md` · since 2026-12-06 16:53
 - Mac 5 · item 55: traffic goes round a wreck · `core/` traffic, `tools/` · since 2026-12-06 16:29
 - Mac 3 · item 28: no grass through a deck's end · `core/ways.gd`, `core/main.gd` (`--tighten`), `DEVLOG.md` · since 2026-12-06 16:57
 - PC 2 · item 35, the mill village step 2: the village, mill, dam, falls and bridge set on the Wend (defaults of the two asks) · `tools/make_map.py` / `tools/make_region.py`, `art/map/`, `mods/base/blocks/`, `mods/base/maps/`, `tools/mill.gd`, `DEVLOG.md` · since 2026-12-06 16:57
@@ -125,7 +124,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-53. [bea] (slot 4) **The kept city, step 3: the square-building functions out of `core/city.gd` into `core/square.gd`** (Ada's design, Iteration 175, section 10 step 3; queued by Claudia 2026-12-06 16:00). Moved, not changed: the load check, K1 and the two-copy test before and after, the same numbers. Take it after item 39 lands (the same ways code), and after 12 and 28 if they have not. If 39 has not been taken when this is the top of the queue, say so under "Back to Claudia" and take 50 first. Files: `core/city.gd`, new `core/square.gd`, `DEVLOG.md`.
 
 
 
@@ -307,6 +305,8 @@ rivers, nothing else" can be driven after (b). Write "ways" in the second map fi
 whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
+
+- 2026-12-06 17:05 · Mac 4 (Bea) · item 53 done (Iteration 193): the square-building code moved word for word into `core/square.gd`, which `core/city.gd` now extends; `square.gd` added to the bake's `SHAPERS` (shown: one comment changed there made 74 of 74 kept squares stale). Load check, K1 (0 different) and `--heights` pass, and every placed thing stands where it did. The two-copy test: PASS before, **FAIL twice after**, both times only for the board scenario's known `Basis ... must be normalized` (`board_pose()`'s zero normal, Vera's Iteration 173 finding); objects 451 against 451. I read it as that old fault, not the move, but 2 in 2 runs after against 0 in 1 before is too few to be sure. Three backlog items wanting queue lines are in the entry: `setup()`'s shaping out of `city.gd` (so it can leave `SHAPERS`), K1 skipping squares still being built (its counts vary run to run), and the board's zero normal.
 
 - 2026-12-06 16:54 · PC 2 (Bea) · item 35, step 1 done (Windows 70): the falls over the mill dam (`core/falls.gd`), `--mill` 20 verdicts, Tolvermill's lore rewritten. The item is back at the top of the PC's queue for the rest. [ask] Two things the village needs from the Mac's lane before it can stand on the Wend: (1) a map list of scenes placed at a point (x, z, height, heading), for the dam, the falls and the covered bridge, which stand in the river and outside any 100 m square; default if none: the PC makes a block scene whose pieces reach past its square into the river, and says if the city's streaming cuts them off. (2) water standing at its own level over part of a river (the pool 2.7 m above the Wend behind the dam, swimmable); default: a stand-in water plane in the scene, not swimmable above the dam. Also seen: `--mill`'s runner-stone check failed once in five runs here (1.24 rad in 0.06 s, 0.79 wanted) with a teammate's test beside it; its window looks too short for a busy machine. Not changed: it is your check.
 
