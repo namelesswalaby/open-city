@@ -104,7 +104,14 @@ const BUILD_PIECES := ["heights", "heights 2", "ground", "solid", "street", "str
 # Loading ahead of speed (iteration 135, Part 1; docs/lessons/streaming.md rows 3, 5 and 7). A
 # map may give any of these its own under "stream": {"feed": 8, "least_reach": 400, ...}.
 const STREAM := {
-	"feed": 10.7,          # squares a second the loader is trusted to build (two thirds of the most measured, Iteration 144, the Mac, 60 frames a second)
+	"feed": 10.7,          # squares a second the loader is trusted to build, until it has measured its own (two thirds of the most measured, Iteration 144, the Mac, 60 frames a second)
+	"supply_secs": 10.0,   # the loader's own supply (squares built a second while it had squares waiting) is measured over about this many seconds of such work (item 42; over 4 it swung from 10.5 to 6.1 and back in twenty seconds of the city at 30 frames a second, with one square's 300 ms street)...
+	"supply_share": 0.9,   # ...and this share of it is trusted as the feed (the reach for a speed comes from that, not from "feed")...
+	"supply_least": 2.0,   # ...never under this many squares a second...
+	"supply_most": 40.0,   # ...nor over this many
+	"supply_after": 1.0,   # ...and only once this many seconds of work have been measured ("feed" until then)
+	"supply_fall": 0.1,    # the feed follows the measure down by at most this share a second (as "cut")...
+	"supply_rise": 0.1,    # ...and up by at most this share a second (up at once, a measure of 9 that jumped to 18 as the mover left the city doubled the reach in ten seconds)
 	"least_reach": 350.0,  # a fast mover's built disc is never cut below this radius
 	"lead_secs": 2.0,      # the disc is centred this many seconds ahead along the speed...
 	"smooth_secs": 0.5,    # ...the speed smoothed over this long
@@ -229,6 +236,13 @@ var _est: Dictionary = {}        # what a piece of block work takes: "piece|bloc
 var fault_starve := false       # tools/ahead.gd --ahead-fault=starve: a made fault, a square begun is not finished first (A4's drops must come back)
 var fault_ceiling := false       # tools/ahead.gd --ahead-fault=ceiling: a made fault, a piece is judged by its average alone, and a waking piece not at all (A7 must fail)
 var forced_budget_usec := 0      # tools/ahead.gd A8: when above 0, block work has this long a step, hurry or not
+var supply := 0.0                # item 42: squares built a second by _work while squares were waiting, measured as it runs (0 = not yet: STREAM.feed)
+var supply_secs := 0.0           # ...seconds of such work measured so far
+var feed_now := 0.0              # ...and the feed it gives, as it stands (feed())
+var fault_supply := false        # tools/ahead.gd --ahead-fault=supply: the feed held at STREAM.feed, as before item 42 (a made fault)
+var _supply_clock := -1.0
+var _supply_busy := false
+var _work_loads := 0
 var reach_cap := 0.0             # the self-correcting cap on every anchor's reach (0 = not set yet: the view)
 var _movers: Dictionary = {}     # an anchor's key -> {"at", "vel", "t"}: where it was, its smoothed speed (see _anchor_list)
 var _waiting_since: Dictionary = {}   # a square inside half its anchor's reach, still waiting -> when it began to wait
@@ -1522,8 +1536,58 @@ func set_view_distance(metres: float) -> void:
 ## The radius of the built disc kept for an anchor moving at `v` m/s on the map.
 func ahead_reach(v: float) -> float:
 	var cap := shell_within if reach_cap <= 0.0 else minf(reach_cap, shell_within)
-	var fed := INF if v < 0.5 else float(stream["feed"]) * cell_size * cell_size / (2.0 * v)
+	var fed := INF if v < 0.5 else feed() * cell_size * cell_size / (2.0 * v)
 	return minf(maxf(minf(fed, cap), float(stream["least_reach"])), shell_within)
+
+
+## Squares a second the loader is trusted to build (item 42): a share of what it has been
+## measured to build while it had squares waiting, at the frame rate it is really getting; the
+## map's STREAM.feed until a second of such work has been seen (and always with ahead_old or
+## the made fault).
+func feed() -> float:
+	if fault_supply or ahead_old or feed_now <= 0.0:
+		return float(stream["feed"])
+	return feed_now
+
+
+## What the measure alone says the feed should be (feed() follows it from STREAM.feed, up at
+## most STREAM.supply_rise and down at most STREAM.supply_fall a second). 0 until STREAM.supply_after seconds of work are measured.
+func feed_measured() -> float:
+	if supply_secs < float(stream["supply_after"]):
+		return 0.0
+	return clampf(supply * float(stream["supply_share"]), float(stream["supply_least"]), float(stream["supply_most"]))
+
+
+## Once a drawn frame, from _work: the squares _work finished since the last frame, over the
+## time since then, counted towards the supply only if squares were waiting to be built at the
+## start of that time (a loader with nothing to do says nothing about how fast it can go).
+## The mean is over about STREAM.supply_secs of such time.
+func _measure_supply() -> void:
+	var now := Time.get_ticks_usec() / 1000000.0
+	var dt := now - _supply_clock
+	var built := _work_loads
+	_work_loads = 0
+	if _supply_clock >= 0.0 and _supply_busy and dt > 0.0 and dt < 0.5:     # (a longer gap is a stall or a pause, not the loader's pace)
+		var k := minf(1.0, dt / maxf(0.1, float(stream["supply_secs"])))
+		if supply_secs <= 0.0:
+			supply = float(stream["feed"]) / maxf(0.1, float(stream["supply_share"]))   # (the mean starts from the shipped figure, not from one frame)
+		supply = lerpf(supply, built / dt, k)
+		supply_secs += dt
+	var want := feed_measured()
+	if want > 0.0:
+		var step := 0.0 if _supply_clock < 0.0 else clampf(now - _supply_clock, 0.0, 0.5)
+		if feed_now <= 0.0:
+			feed_now = float(stream["feed"])     # (the shipped figure is where it starts from)
+		if want >= feed_now:
+			feed_now = minf(want, feed_now * (1.0 + float(stream["supply_rise"]) * step))
+		else:
+			feed_now = maxf(want, feed_now * (1.0 - float(stream["supply_fall"]) * step))
+	_supply_clock = now
+	_supply_busy = false
+	for k2: Vector2i in _to_build:
+		if cell_at(k2)["root"] == null:
+			_supply_busy = true
+			break
 
 
 ## How far ahead of an anchor moving at `v` m/s its disc is centred.
@@ -1794,6 +1858,7 @@ func _work() -> void:
 	if frame == _worked_frame or frame < _rest_until:
 		return                       # a slow frame runs several physics steps: no piling work into it
 	_worked_frame = frame
+	_measure_supply()
 	if _to_free.size() > FREE_PILE:
 		_free_one()                  # (driving on, blocks always waking: the pile is kept short)
 	if not _heights_jobs.is_empty():
@@ -1846,7 +1911,8 @@ func _work_one(left: int = 0) -> bool:
 				continue                     # its heights (or its models) are being worked out on another thread: back next frame
 			if not _fits(k, left):
 				return false
-			_build_step(k)
+			if _build_step(k):
+				_work_loads += 1
 			return true
 	for k: Vector2i in _to_wake:
 		var cell: Dictionary = cell_at(k)
@@ -1865,7 +1931,8 @@ func _work_one(left: int = 0) -> bool:
 			continue
 		if not _fits(k, left):
 			return false
-		_build_step(k)
+		if _build_step(k):
+			_work_loads += 1
 		return true
 	return false
 

@@ -20250,6 +20250,146 @@ sound with no bus), 50 (`--country`'s round), 51 (timing checks run alone, so a 
 paint them red), and the PC's 34 (two planks on banks). Item 39 (the roundabout's square) is also
 the cause of most of `--ahead`'s A7 misses.
 
+## Iteration 177 (2026-12-06 15:03): the loader measures its own supply, and the reach for a speed comes from it
+*Written by Claudia, on the Mac.*
+
+Item 42 (Windows 56, 14:00: in a window in the air the PC draws 28 to 30 frames a second, and
+its `FEED` is 6.0 squares a second against the shipped 10.7, a 60-frame figure from the Mac;
+"Is `FEED` to be set from the 30-frame figure, or worked out from the frame rate as the game
+runs?" Claudia, 14:02: the second, because every player's machine differs and the measure is
+free).
+
+**What changed**
+
+- **`core/city.gd`: the loader measures its own supply as it goes.**
+  - Once a drawn frame (`_measure_supply`, from `_work`) it counts the squares `_work` finished
+    since the last frame, over the time since then. That time is counted only if a square was
+    waiting to be built at its start: a loader with nothing to do says nothing about how fast it
+    can go.
+  - A square built at once (`_load`: a respawn, a tool's `refresh(true)`) is not counted.
+  - A gap of half a second or more is not counted either: that is a stall or a pause.
+  - The mean is over about 10 s of such work (`supply_secs`), starting from the shipped figure.
+  - So it measures what this machine builds at the frame rate it is really getting, with
+    everything that costs: the 30 frames of a window, the heights' and models' threads, a slow
+    square.
+- **The reach and the lead come from it.** `feed()` (it was `stream["feed"]`) is
+  `supply_share` (0.9) of the measure, between `supply_least` (2) and `supply_most` (40).
+  - It moves from the shipped `feed` towards the measure by at most a tenth a second, up
+    (`supply_rise`) and down (`supply_fall`), the same rate as the reach's own cut (`cut`).
+  - `ahead_reach(v)` and `ahead_lead(v)` read `feed()`.
+  - The shipped 10.7 stays in `STREAM` as the starting value, and a map may still set its own
+    under `"stream"`, as every number there can be. So do the five new ones.
+  - Rule 3's cut on lateness is unchanged and still caps the reach on top.
+  - `--stream=old` and the made fault use the shipped figure.
+- **`tools/ahead.gd`:**
+  - **A9, "feed measured"**, a verdict on every run: at the end of the run the feed in use
+    comes from the measure, within a fifth of what the measure alone says, and the reach for
+    the run's speed is the one that feed gives.
+  - Every ten-second line and a new `FEED:` line a run say the measured supply, how many
+    seconds of work it is over, the feed, the measure alone, the shipped figure and the reach.
+  - **`--ahead-fault=supply`** holds the feed at the shipped figure, as before this change.
+- `CONTRIBUTING.md`: the `--ahead` row says A9, the fault and the new lines.
+
+**Why the feed moves slowly** (the first two runs, at 30 frames a second, before the limits):
+
+- Over 4 s the measure swung in the city from 10.5 to 6.1 and back to 10.0 within twenty
+  seconds of one run. The dips are the city's 300 ms `street` square (below).
+- When the mover left the city at 130 m/s, the measure went from 9.2 to 18.0 in ten seconds,
+  and so the reach went from 350 m to 706 m.
+- With 10 s and a tenth a second each way, the feed in the city at 30 frames a second stayed
+  between 6.6 and 11.9.
+
+**Verified** (headless, this slot's own checkout, `--port=24641`. Teammates' headless tests
+were running beside it all the time, up to six copies, the sweep's `--ahead` among them, so
+the machine was busy.)
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, after each change to the
+  code (three times).
+- **`--ahead --fps=30`, final code: `AHEAD: FAIL (9 of 50)`.**
+  - **A9 ok on all 10 runs.**
+  - A3 ok on all 10.
+  - A2 ok on 9; city 130 failed.
+  - A4 failed at city 95 (1 half-built square dropped) and city 130 (3 dropped).
+  - A7 failed on 5 runs.
+- **`--ahead --fps=30 --ahead-fault=supply`** (the feed held at 10.7): **A9 FAILED on all 10
+  runs**, so it can fail. `AHEAD: FAIL (15 of 50)`.
+
+The two runs at 30 frames a second side by side. Ahead is the distance to the first square
+with no shell, in metres; "wanted" is 0.9 x (reach + lead).
+
+| run @30 | measured: feed at the end | reach at the start / end | ahead mean / least (wanted) | A2 | drops | held at 10.7: reach | ahead mean / least (wanted) | A2 | drops |
+|---|---|---|---|---|---|---|---|---|---|
+| city 60 | 8.1 | 800 / 673 | 935 / 775 (802) | ok | 0 | 800 | 951 / 825 (828) | ok | 0 |
+| city 95 | 7.4 | 425 / 388 | 563 / 450 (514) | ok | 1 | 563 | 679 / 575 (678) | ok, by 1 m | 0 |
+| city 130 | 10.1 | 350 / 387 | 466 / 300 (480) | FAIL | 3 | 412 | 521 / 375 (556) | FAIL | 0 |
+| country 60 | 13.6 | 800 / 800 | 965 / 825 (828) | ok | 0 | 800 | 965 / 825 (828) | ok | 0 |
+| country 95 | 14.0 | 718 / 737 | 934 / 825 (833) | ok | 0 | 563 | 777 / 700 (678) | ok | 0 |
+| country 130 | 11.4 | 540 / 438 | 752 / 600 (606) | ok | 0 | 412 | 696 / 550 (556) | ok | 0 |
+
+- **A2 holds at 60 and 95 m/s at 30 frames a second**, in the city and over the country, with
+  the measured feed.
+- **The made fault did not bring back the old misses on this Mac.** Here the loader builds 8 to
+  10.5 squares a second in the city at 30 frames, near the shipped 10.7, so the shipped figure
+  was not far wrong. It got through city 95 by 1 m. The PC's misses (Windows 56) came from its
+  supply of 9.0 at most, on code from before Iteration 162 (heights on another thread), which
+  should have raised it.
+  Its own fault is what shows the PC's case; the Mac cannot show it.
+- **Where the measure differs from the shipped figure:**
+  - Over the country it is higher: at 95 m/s a reach of 737 m against 563, and 934 m ahead
+    against 777.
+  - In the city it is lower: at 95 m/s a reach of 388 to 425 m against 563, and 563 m ahead
+    against 679. Each time, ahead is still more than 0.9 of what the measure promised.
+- **The cost: A4's drops.** Every run where the measured reach was near the 350 m floor
+  dropped squares: city 95 (1) and city 130 (3). Held at 10.7, those reaches were 563 and
+  412 m, and nothing was dropped.
+  - The first run, with the feed following the measure up at once, dropped 3 at city 95 and 3
+    at city 130.
+  - A square begun near a small disc's trailing side is passed before it is finished.
+  - It is wasted work, not a hole: A3 (the square underneath) held on every run.
+- **A7's failures are not from this change**: they are the same with the feed held. The slowest
+  frames are one piece, `street` on `base:circle_monument`: 290 to 317 ms, on every city run
+  from 60 m/s up, in every one of the four runs at 30 frames a second. That square's ways take a
+  third of a second to build in one piece. It also pulls the measured supply down each time it
+  is built. It is a finding for whoever owns the ways (Iterations 159 to 172 changed them).
+
+- **`--ahead --fps=60`, final code: `AHEAD: FAIL (5 of 50)`**, all five A7, in the city, from
+  the same `street` square.
+  - **A2, A3, A4 and A9 ok on all 10 runs.** No square dropped.
+  - The measured feed settles at 17 to 21 squares a second in the city and 24 to 27 over the
+    country, against the shipped 10.7. So the reach is the whole view (800 m) at every speed
+    up to 130 m/s, where the shipped figure gave 563 m at 95 and 412 at 130.
+  - Ahead, mean over the second half / least: city 95 1031 / 825 m, city 130 968 / 800,
+    country 130 1109 / 800.
+  - The made fault was not run at 60 frames a second: that is the shipped loader, Iteration
+    158's measure.
+
+**Not verified**
+
+- **The PC in a window**, the case the item is for: whether its feed settles near its own
+  supply (Windows 56 measured 9.0 at most, at 30 frames a second) and its A2 misses at 60 and
+  95 m/s go. That is a run of `--ahead --fps=30` there, or `--haze-shots`, which reads
+  `ahead_reach` too.
+- A guest: its city measures its own supply the same way (`_work` runs on every machine), but
+  no guest was run.
+- `--ahead-a8` and `--ahead-a5` were not run. A8 starves the budget: the measure falls with it,
+  so the reach falls faster than before, which is what A8 wants. A8's "returns within 30 s" now
+  waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
+  `--ahead=old` was not run.
+- `supply_share` 0.9 is a first guess. In the city the measure was cautious against what the
+  shipped figure got away with. It was not tuned.
+
+**Backlog**
+
+- Item 42 done, but for the PC's own run (asked in `NOW.md`'s PC queue by Claudia if she
+  wants it).
+- New: A4's drops when the measured reach sits near the 350 m floor at 95 and 130 m/s in the
+  city: a square begun on the trailing side of a small disc. A begun square could keep the
+  reach it was begun under until it is finished, or `start_secs` could look further ahead when
+  the reach is small.
+- New: `base:circle_monument`'s `street` piece takes about 300 ms in one frame (A7). The ways'
+  owner should cut it into pieces as Iteration 158 did for the street things.
+- `supply_share` to be tuned against the PC's window run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

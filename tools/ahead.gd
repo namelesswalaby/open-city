@@ -14,6 +14,8 @@ extends Node
 ##                            far squares first (a made fault: A4's second half must FAIL)
 ##             --ahead-fault=wake|nowake  the city's air height put at 100 km or at 5 m (made
 ##                            faults: A5's first or second verdict must FAIL)
+##             --ahead-fault=supply  the city's feed held at STREAM.feed, as before item 42 (a made
+##                            fault: A9 must FAIL, and at 30 frames a second A2's old misses come back)
 ##             --ahead-a8     only A8: the budget forced to 0.5 ms a frame, then given back
 ##             --ahead-a5     only A5: high in the air wakes nothing, low down wakes
 ##
@@ -42,6 +44,10 @@ extends Node
 ##      ceiling as Iteration 149 left it (a piece judged by its average alone, waking unjudged).
 ##   A8 the reach corrects itself: with the budget forced to 0.5 ms a frame the reach falls to
 ##      the least (350 m) while A3 holds; with the budget back it returns within 30 s.
+##   A9 the feed is measured (item 42): at the end of a run the city's feed is its own measured
+##      supply (squares built a second while squares waited, over the last few seconds, at the
+##      frame rate it really got), times STREAM.supply_share, not the shipped STREAM.feed; and the
+##      reach for the run's speed is the one that feed gives. Every line says the measured figure.
 ## Ends AHEAD: PASS (n verdicts) or AHEAD: FAIL (n): <which>. Also prints FEED: two thirds of
 ## the most squares a second the loader gave at each frame rate, and the reach that gives.
 
@@ -63,6 +69,7 @@ var failed: Array = []
 var best_rate := {}                 # fps -> the most squares a second seen
 var forced_reach := 0.0            # --ahead-reach=N: the verdicts judge against this reach, not the city's (to show A2 and A4 can fail)
 var fault_far := false              # --ahead-fault=far
+var fault_supply := false           # --ahead-fault=supply
 var fault_starve := false           # --ahead-fault=starve: a square begun is not finished first (A4's drops must come back)
 var fault_ceiling := false          # --ahead-fault=ceiling: the frame's ceiling as Iteration 149 left it (A7 must fail)
 var fault_air := 0.0                # --ahead-fault=wake|nowake: the city's air height put wrong
@@ -87,6 +94,8 @@ func run(m: Node) -> void:
 			forced_reach = float(a.substr(14))
 		elif a == "--ahead-fault=far":
 			fault_far = true
+		elif a == "--ahead-fault=supply":
+			fault_supply = true
 		elif a == "--ahead-fault=starve":
 			fault_starve = true
 		elif a == "--ahead-fault=ceiling":
@@ -112,6 +121,8 @@ func run(m: Node) -> void:
 		city.stream[key] = stream_set[key]
 	if fault_starve:
 		city.set("fault_starve", true)
+	if fault_supply:
+		city.set("fault_supply", true)
 	if fault_ceiling:
 		city.set("fault_ceiling", true)
 	if fault_air > 0.0:
@@ -351,7 +362,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 		built_before = built_now
 		if gone >= next_say:
 			next_say += 10.0
-			print("AHEAD %s: %4.0f s, %5.0f m gone: ahead %4.0f m, to the side %4.0f m, %d built, %d waiting" % [name, gone, speed * gone, a, _ahead(at, side), city.loaded_count(), city._to_build.size()])
+			print("AHEAD %s: %4.0f s, %5.0f m gone: ahead %4.0f m, to the side %4.0f m, %d built, %d waiting; %s" % [name, gone, speed * gone, a, _ahead(at, side), city.loaded_count(), city._to_build.size(), _feed_said(speed)])
 	slowest_work = maxf(slowest_work, work_this_frame)
 	var wall := (Time.get_ticks_msec() - began) / 1000.0
 	var loads: int = int(city.stats.get("loads", 0)) - loads0
@@ -371,6 +382,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	print("AHEAD %s RESULT: %.0f m/s for %.0f s (%.1f s by the clock, %d drawn frames, %.0f a second): needs %.1f squares a second, built %d = %.1f a second; %.2f ms of block work a square, %.2f ms a frame, slowest frame of block work %.1f ms; ahead %.0f m on average over the second half, least %.0f m; most waiting %d" % [
 		name, speed, gone, wall, frames, frames / maxf(0.001, wall), need, loads, rate, ms / maxf(1.0, loads), ms / maxf(1.0, frames), slowest_work, mean_late, least, most_waiting])
 	print("AHEAD %s PIECES:%s" % [name, by_piece])
+	print("AHEAD %s FEED: %s" % [name, _feed_said(speed)])
 	last_wakes = int(city.stats.get("wakes", 0)) - wakes0
 	last_under = under_missing + not_solid
 	print("AHEAD %s WAKES: %d blocks woken; frames of block work over 12 ms: %d of %d; reach cap now %.0f m; things slower than 5 ms to make, so far (count, slowest ms): %s" % [name, last_wakes, over12, frames, float(city.get("reach_cap")), str(city.stats.get("slow_spawns", {}))])
@@ -386,6 +398,17 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	_verdict("%s A4 clean edge" % name, drops == 0 and edge_faults == 0,
 		"%d half-built squares dropped; %d frames built a square beyond the reach with one missing inside three quarters of it%s" % [
 			drops, edge_faults, (" (first " + edge_first + ")") if edge_first != "" else ""])
+	# A9: the feed is the city's own measure (within a fifth of what the measure alone says: the feed
+	# follows it down at most STREAM.supply_fall a second), not the shipped constant, and the reach
+	# for this speed is the one that feed gives.
+	var measured: bool = city.has_method("feed_measured") and float(city.feed_measured()) > 0.0 and not city.fault_supply
+	var want_feed: float = float(city.feed_measured()) if city.has_method("feed_measured") else -1.0
+	var feed_now: float = float(city.call("feed")) if city.has_method("feed") else float(city.stream["feed"])
+	var cap_now: float = city.shell_within if city.reach_cap <= 0.0 else minf(city.reach_cap, city.shell_within)
+	var reach_from := minf(maxf(minf(feed_now * city.cell_size * city.cell_size / (2.0 * speed), cap_now), float(city.stream["least_reach"])), city.shell_within)
+	_verdict("%s A9 feed measured" % name, measured and absf(feed_now - float(city.feed_now)) < 0.01 and absf(feed_now - want_feed) <= 0.2 * want_feed and absf(float(city.ahead_reach(speed)) - reach_from) < 0.5,
+		"%s; the feed in use %.2f, %s, against %.2f from the measure alone (within a fifth wanted); reach %.0f m against %.0f m from that feed" % [
+			_feed_said(speed), feed_now, "the shipped constant (a made fault)" if city.fault_supply else ("measured" if measured else "NOT measured yet"), want_feed, float(city.ahead_reach(speed)), reach_from])
 	_verdict("%s A7 cost" % name, slowest_work <= 12.0,
 		"slowest frame of block work %.1f ms (12 or under); %d of %d frames over 12 ms; the slowest was: %s" % [slowest_work, over12, frames, slowest_what])
 	city.extra_anchors.clear()
@@ -395,6 +418,16 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 
 
 var last_wakes := 0
+
+
+## The city's feed as it stands: the measured supply, the feed it gives (or the shipped one), and
+## the reach that makes at this speed.
+func _feed_said(speed: float) -> String:
+	if not city.has_method("feed"):
+		return "feed %.1f (shipped; the city measures none)" % float(city.stream["feed"])
+	return "measured supply %.1f squares a second over %.0f s of work, feed %.1f (the measure alone %.1f; shipped %.1f%s), reach at %.0f m/s %.0f m" % [
+		float(city.supply), float(city.supply_secs), float(city.call("feed")), float(city.feed_measured()), float(city.stream["feed"]),
+		", held there: a made fault" if city.fault_supply else "", speed, float(city.ahead_reach(speed))]
 var last_under := 0
 var slowest_what := ""              # the pieces of block work in a run's slowest frame, as city.frame_log has them ("piece ms, ...")
 
