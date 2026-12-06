@@ -15536,6 +15536,111 @@ when item 8 (reach and lead) lands: run `--haze-shots` again with the jet's reac
 judge the edge's movement. The blue seam at the built squares' edge, for whoever has the
 far sheet next. Row 11 (crossfade the swap) is still open.
 
+## Iteration 148 (2026-12-06 11:33): lights at a six-arm corner
+
+*Written by Claudia, on the Mac.*
+
+The PC asked for this (Windows 37, Dot's note 09:30). On `region.json` an avenue runs on
+the diagonal through sixteen crossings of two streets. Lights stand square to the grid
+and take turns north-south against east-west, so `core/city.gd` left them out wherever a
+way came in, and those corners had give-way lines. Now each one has lights with three
+phases: the avenue's two arms, then north-south, then east-west, with a post facing each arm.
+
+**What changed**
+
+- `core/city.gd`:
+  - `six_arm_corners()` finds the corners: two arms of a way, four of the squares'
+    streets, six in all. The map lists none; the game finds them. With
+    `"traffic_lights"` set, each one gets lights. `"six_arms": false` turns that off,
+    `"not"` leaves one out, and `"also"` on such a corner makes it three-phase.
+    `signal_ways` holds the corners with three phases.
+  - The round is now 18 steps (`SIGNAL_ROUND`), still in threes (green, amber, all red).
+    A corner with two phases goes round it three times, one with three goes round twice,
+    so one shared clock drives both. `light_for` uses `signal_phase(a, b)`: 0 for the
+    way's arms, 1 for north-south, 2 for east-west, at a six-arm corner; 0 or 1, as
+    before, elsewhere. The lamps have five sets of materials (two for two phases, three
+    for three). `signals_shown()` returns the extra three only where such corners exist,
+    so the two-copy test's comparison on `city.json` is unchanged. `signal_third`
+    (default on) takes the way's own phase out, for the check.
+  - Posts: one for each arm traffic comes in along (`arms(j)`, skipping a one-way
+    stretch out of the junction), facing along that arm's own direction, not the grid's.
+    A way's post stands its own half-width out. **Found by the traffic run, below:** a
+    street's post by its stop line (12 m back, 8 m aside) stood in the avenue's lanes,
+    which cross the street's mouth at 45 degrees. Posts are solid, so cars hit and dodged
+    them. Now each post steps back along its arm until it is clear of every other arm's
+    road (`_in_other_road`). This applies only where a way comes in, so grid junctions
+    are unchanged.
+- `core/main.gd`, the host's lights check (`_road_lines`): runs through all 18 steps.
+  "Never let go together" no longer means north-south against east-west. It now means
+  that two roads showing anything but red at once must lie in one line (|cos| ≥ 0.9). The
+  same rule holds for both kinds of lights. It got stricter: it now judges directions,
+  not grid axes.
+- `tools/ways.gd`, a new verdict on any map with ways, **"six-arm lights"**: every corner
+  found is lit with three phases; it has a post for each incoming arm, facing it (dot ≥
+  0.99), with none in another road's lanes. Through the round no roads whose paths cross
+  go together, no arm is never green, and no way arm goes with a street. Then, within
+  the same run, the third phase is taken out and the same count **must find clashes**.
+  `--signals-two` takes it out for the whole run, to show the verdict failing. On a map
+  with no such corner it says so and passes. `ANY_VERDICTS` goes from 10 to 11.
+
+**Verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0, before and after pulling the
+  other slots' work.
+- `-- --host --ways --map=base:region`: **WAYS: PASS (11 verdicts)**, which covers the
+  `axis_*` ways the PC owed a run on ("read", "places", "one way", "land", "pieces",
+  "built" and "the map" all ok over 132 ways). "six-arm lights": 16 corners (the PC's
+  sixteen), all 16 lit with three phases, 96 posts, 0 missing, 0 facing wrong, 0 in
+  another road. Over the 18 steps: 0 clashes, 0 arms never green, 0 steps with a way arm
+  going alongside a street. With the third phase taken out: 256 clashes.
+- **Shown to fail**: `--ways --map=base:region --signals-two` gave "six-arm lights"
+  **FAILED**, with 256 clashes and 72 steps where a way arm goes with a street, ending
+  `WAYS: FAIL: six-arm lights`.
+- `-- --host --autotest --dump=14` (city.json): the lights check is **ok**, with 17
+  junctions, 61 lanes, 61 posts, 0 clashes over 18 steps. There were 42 `CHECK FAIL`
+  lines, the guest-only ones ("about 40" expected), none about lights.
+- `-- --host --waytraffic --skip-lap`: **PASS (7 verdicts)**. "give way" still finds no
+  lights on the made map, which has no six-arm corner.
+- Traffic at a lit corner, `--junctions --map=base:region --junctions-only=six`, picks 0
+  and 1, at (-1, -5) and (2, 0). Each was run three ways: at HEAD with give-way lines,
+  with lights and the first post placement, and with lights and the posts moved back:
+
+  | corner | give way (HEAD) | lights, posts in the avenue | lights, posts clear |
+  |---|---|---|---|
+  | (-1, -5) through | 10 of 12 | 6 of 10 | **9 of 9** |
+  | (2, 0) through | 12 of 13 | 6 of 9 | **10 of 10** |
+  | went without their turn | 3, 7 | 0, 0 | 0, 2 |
+  | cars touching | 3, 1 | 7, 4 | 1, 3 |
+  | longest stand at a line | 25 s, 25 s | 56.8 s, 64.9 s | 44.3 s, 35.1 s |
+
+  **The verdict fails in all three columns**, at HEAD too, on meetings and slow
+  crossings. With lights every car now gets through, but the slowest takes 88 to 114 s,
+  and at (2, 0) 2 cars stood for ever and 1 was removed. A red at a three-phase corner
+  lasts 33 s (two other phases of 16.5 s); a stand of 44 s means a car missed its first
+  green. Measured against the PS2-era bar: the lights now work and are obeyed at these
+  corners, but the traffic through them is still not clean.
+
+**Not verified**
+
+- `--ways` on its own made map fails on "built", **with and without this change** (run
+  at HEAD here: the same 98 of 165 rays). It is Iteration 142's finding (the solid kerbs
+  of 136), not this change's.
+- The two-copy test (`tools/pair.ps1`, PowerShell, the PC's): not run. The guest's lamps
+  follow the same shared clock, now taken modulo 18. The pair check's `round_at % 6`
+  still holds, because 18 is a multiple of 6. Nobody has watched a guest at a six-arm corner.
+- How the posts look, and whether a driver can see them, at the corners: judged on the
+  PC. A street's post now stands up to some 20 m back from the middle, behind the
+  stopped car rather than beside it.
+- The other 14 six-arm corners under traffic; only the two above were tried.
+- `tools/traffic.gd`'s "nobody stands at a light for longer than a red lasts" bound
+  (green + amber + 2 gaps + 3 s) is a two-phase bound. It runs on `city.json`, which has
+  no six-arm corner, but would be too tight at one.
+
+**Backlog**: item 13 leaves the Mac's queue. New, for Claudia to queue: traffic at the
+six-arm corners (cars that miss their first green, bumps in the queue, 2 stood for ever
+at (2, 0)); `tools/traffic.gd`'s red bound for three phases. For the PC: the lights are
+in; it can drop its give-way default and judge the posts in a window.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

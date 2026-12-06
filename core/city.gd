@@ -49,6 +49,9 @@ extends Node3D
 ##                  roles "lamp_red", "lamp_amber" and "lamp_green" are lit one at a time
 ##   also, not      junctions to add (any with three or more ways in) or leave out
 ##   main_roads     false: only the junctions listed under "also"
+##   six_arms       false: no lights at the corners where a way's two arms meet four street
+##                  arms (six_arm_corners); otherwise they have three phases: the way's arms,
+##                  then north-south, then east-west, with a post facing each arm
 ## North-south traffic and east-west traffic take turns. The host counts the time and
 ## tells everyone each change, so every machine shows the same colours (see light_for()).
 ##
@@ -214,9 +217,12 @@ var _segments: Array = []
 var _ranks: Dictionary = {}      # a stretch of road (see _road_key) -> {"rank", "speed"}, for the map's main roads
 var signal_posts: Array = []     # every traffic light post: [junction, the junction its road comes from, where it stands (y 0), the way its traffic is going]
 var signals: Dictionary = {}     # a junction with traffic lights -> true if east-west goes first there (so not every light in town changes as one)
-var signal_step := 0             # where the lights are in their round: 0 green one way, 1 amber, 2 all red, 3 green the other way, 4 amber, 5 all red. The host counts; everyone is told.
+var signal_ways: Dictionary = {} # a junction with lights where a way crosses the squares' streets (two way arms, four street arms) -> true: it has three phases, the way's arms, then north-south, then east-west
+var signal_step := 0             # where the lights are in their round, 0 to SIGNAL_ROUND - 1, in threes (green, amber, all red): a junction of two phases goes round it three times (0 green one way, 3 the other), one of three twice (0 the way's arms, 3 north-south, 6 east-west). The host counts; everyone is told.
+var signal_third := true         # a six-arm corner's way arms have a phase of their own (the --ways check turns it off once, to show that it fails)
 var _signal_time := 0.0
-var _signal_mats: Array = []     # the lamps' materials: [[red, amber, green] for the way that goes first, [the same for the other way]]
+var _signal_mats: Array = []     # the lamps' materials, [red, amber, green] for each set: 0 the way that goes first, 1 the other way (two phases); 2 the way's arms, 3 north-south, 4 east-west (a six-arm corner)
+const SIGNAL_ROUND := 18         # steps in the lights' whole round: three each for green, amber and all red, for six (two phases) and nine (three) at once
 var _signal_root: Node3D
 var _lines: Dictionary = {}      # a lane into a junction (Vector4i: from x, y, into x, y) -> [what is painted across it, has it the right of way]
 var _noise: FastNoiseLite
@@ -343,7 +349,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 
 func _on_shared(key: String, value) -> void:
 	if key == "signals":
-		signal_step = posmod(int(value), 6)
+		signal_step = posmod(int(value), SIGNAL_ROUND)
 		_show_signals()
 	elif key == "broken_things" and value is Dictionary:
 		for k: String in value:
@@ -359,7 +365,7 @@ func _physics_process(delta: float) -> void:
 		_signal_time += delta
 		if _signal_time >= float(signal_times()[signal_step % 3]):
 			_signal_time = 0.0
-			Net.share("signals", (signal_step + 1) % 6)
+			Net.share("signals", (signal_step + 1) % SIGNAL_ROUND)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.25
@@ -1062,12 +1068,70 @@ func _lane(a: Vector2i, b: Vector2i) -> Array:
 
 ## What the traffic light shows to traffic running from junction a into junction b:
 ## "green", "amber" or "red"; "" if there are no lights at b. `step` is for asking about
-## another moment in the round (0 to 5) than now.
+## another moment in the round (0 to SIGNAL_ROUND - 1) than now.
 func light_for(a: Vector2i, b: Vector2i, step: int = -1) -> String:
 	if not signals.has(b):
 		return ""
-	var at: int = (signal_step if step < 0 else step) + (0 if (a.x == b.x) != signals[b] else 3)      # (a.x == b.x: running north-south)
-	return ["green", "amber", "red", "red", "red", "red"][at % 6]
+	var phase := signal_phase(a, b)
+	var phases := 3 if signal_ways.has(b) else 2
+	var at := posmod((signal_step if step < 0 else step) - phase * 3, phases * 3)
+	return "green" if at == 0 else ("amber" if at == 1 else "red")
+
+
+## Which turn of the lights at b is the road from a's: 0 or 1 at a junction of two phases
+## (0 the way that goes first there); at a six-arm corner 0 for the way's arms, 1 for the
+## streets that run north-south, 2 for those that run east-west.
+func signal_phase(a: Vector2i, b: Vector2i) -> int:
+	var north_south := a.x == b.x
+	if signal_ways.has(b):
+		if is_way(a, b):
+			if signal_third:
+				return 0
+			var d := corner_pos(b) - corner_pos(a)
+			north_south = absf(d.z) >= absf(d.x)         # (without the third phase: the way's arm goes with the streets it is nearest in line with)
+		return 1 if north_south else 2
+	return 0 if north_south != signals[b] else 1
+
+
+## Junctions where a way crosses the squares' streets: exactly two arms of a way (its
+## two directions through) and four of streets. They get lights of three phases.
+func six_arm_corners() -> Array:
+	var out: Array = []
+	for j: Vector2i in roads:
+		if j.y == Ways.ROW:
+			continue
+		var on_way := 0
+		var streets := 0
+		for n: Vector2i in arms(j):
+			if is_way(n, j):
+				on_way += 1
+			elif n.y != Ways.ROW and (n - j).length_squared() == 1:
+				streets += 1
+		if on_way == 2 and streets == 4 and arms(j).size() == 6:
+			out.append(j)
+	return out
+
+
+# Does a spot (y ignored) lie on the road of any arm of junction j but `own`, out from j's
+# middle, within its half width and a metre? (Only where a way comes in: the squares'
+# streets meet square, and their posts stand clear of each other already.)
+func _in_other_road(j: Vector2i, own: Vector2i, spot: Vector3) -> bool:
+	if not arms(j).any(func(m): return is_way(j, m)):
+		return false
+	var mid := Vector2(corner_pos(j).x, corner_pos(j).z)
+	var p := Vector2(spot.x, spot.z) - mid
+	for m: Vector2i in arms(j):
+		if m == own:
+			continue
+		var along := Vector2(corner_pos(m).x, corner_pos(m).z) - mid
+		var reach := along.length()
+		var dir := along / maxf(reach, 0.001)
+		var t := clampf(p.dot(dir), 0.0, reach)
+		var w = way_of(j, m)
+		var half: float = float(w["width"]) * 0.5 if w != null else ROAD_HALF
+		if p.distance_to(dir * t) < half + 1.0:
+			return true
+	return false
 
 
 ## How long each part of the lights' round lasts, in seconds: [green, amber, all red].
@@ -2212,6 +2276,7 @@ func _build_roads() -> void:
 		push_warning("City: ways: %s." % fault)
 	# Traffic lights where main roads meet, if the map wants them.
 	signals.clear()
+	signal_ways.clear()
 	var lights = map.get("traffic_lights")
 	if lights is Dictionary:
 		if lights.get("main_roads", true):
@@ -2224,19 +2289,39 @@ func _build_roads() -> void:
 						main_arms = -99          # (lights stand square to the grid and show by north-south or east-west: none where a way comes in. There traffic gives way by rank: line_at says "give_way" to the lesser road)
 				if main_arms >= 3:
 					signals[j] = posmod(j.x + j.y, 2) == 1
+		var six: Array = six_arm_corners()
+		if lights.get("six_arms", true):          # (a six-arm corner: lights of three phases, the way's arms first)
+			for j: Vector2i in six:
+				signals[j] = false
+				signal_ways[j] = true
 		for at in lights.get("also", []):
 			var j := Vector2i(int(at[0]), int(at[1]))
-			if roads.get(j, []).size() >= 3:
+			if six.has(j):
+				signals[j] = false
+				signal_ways[j] = true
+			elif roads.get(j, []).size() >= 3:
 				signals[j] = posmod(j.x + j.y, 2) == 1
 		for at in lights.get("not", []):
 			signals.erase(Vector2i(int(at[0]), int(at[1])))
+			signal_ways.erase(Vector2i(int(at[0]), int(at[1])))
 	# Where each light stands: beside the stop line, on the driver's own side of the road.
 	signal_posts.clear()
 	for j: Vector2i in signals:
 		var mid := corner_pos(j) * Vector3(1, 0, 1)
-		for n: Vector2i in roads[j]:
-			var going := Vector3(j.x - n.x, 0.0, j.y - n.y).normalized()
-			signal_posts.append([j, n, mid - going * (STOP_LINE_AT + 0.4) + going.cross(Vector3.UP) * (ROAD_HALF + 1.0), going])
+		for n: Vector2i in arms(j):
+			if not roads.get(n, []).has(j):
+				continue                         # (a one-way stretch out of j: no traffic comes in along it)
+			var going := ((corner_pos(j) - corner_pos(n)) * Vector3(1, 0, 1)).normalized()
+			var back := STOP_LINE_AT + 0.4
+			var aside := ROAD_HALF + 1.0
+			var w = way_of(n, j)
+			if w != null:                        # (a way: its own width)
+				aside = float(w["width"]) * 0.5 + 1.0
+			var spot := mid - going * back + going.cross(Vector3.UP) * aside
+			while back < 60.0 and _in_other_road(j, n, spot):
+				back += 1.0                      # (where a way crosses, a post by the stop line would stand in its lanes: back along the arm until it is clear)
+				spot = mid - going * back + going.cross(Vector3.UP) * aside
+			signal_posts.append([j, n, spot, going])
 	_segments.clear()
 	_lines.clear()
 
@@ -3777,7 +3862,7 @@ func _stand_signals() -> void:
 	if is_instance_valid(_signal_root):
 		_signal_root.queue_free()
 	_signal_root = null
-	_signal_mats = [[null, null, null], [null, null, null]]
+	_signal_mats = [[null, null, null], [null, null, null], [null, null, null], [null, null, null], [null, null, null]]
 	if signals.is_empty():
 		return
 	var lights: Dictionary = map["traffic_lights"]
@@ -3800,7 +3885,7 @@ func _stand_signals() -> void:
 			var at: Vector3 = one[2]
 			at.y = surface(at.x, at.z)
 			var shared := Look.convert(model, {}, true)
-			var group := 0 if (n.x == j.x) != signals[j] else 1
+			var group := signal_phase(n, j) + (2 if signal_ways.has(j) else 0)
 			var meshes: Array = model.find_children("*", "MeshInstance3D", true, false)
 			if model is MeshInstance3D:
 				meshes.append(model)
@@ -3829,11 +3914,12 @@ func _stand_signals() -> void:
 
 
 ## What the lamps are showing on this machine, for the tests: one of "green", "amber",
-## "red" for each of the two sets of lights (the roads that go first, then the others);
-## "" for a set with no lamp lit, or more than one.
+## "red" for each of the two sets of lights (the roads that go first, then the others),
+## and, if there are six-arm corners, for each of their three (the way's arms,
+## north-south, east-west); "" for a set with no lamp lit, or more than one.
 func signals_shown() -> Array:
 	var out: Array = []
-	for group in _signal_mats.size():
+	for group in (_signal_mats.size() if not signal_ways.is_empty() else 2):
 		var lit: Array = []
 		for which in 3:
 			if _signal_mats[group][which] != null and Look.is_glowing(_signal_mats[group][which]):
@@ -3845,7 +3931,7 @@ func signals_shown() -> Array:
 ## Light the right lamp on every traffic light for where the round has got to.
 func _show_signals() -> void:
 	for group in _signal_mats.size():
-		var at: int = (signal_step + group * 3) % 6
+		var at: int = posmod(signal_step - group * 3, 6) if group < 2 else posmod(signal_step - (group - 2) * 3, 9)
 		var lit: int = 2 if at == 0 else (1 if at == 1 else 0)       # green, amber, or red
 		for which in 3:
 			if _signal_mats[group][which] != null:

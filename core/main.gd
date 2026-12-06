@@ -1527,17 +1527,19 @@ func _autotest() -> void:
 func _road_lines() -> Dictionary:
 	var out := {"main": 0, "stop": 0, "give_way": 0, "light": 0, "clear": 0, "bends": 0, "bend_lines": 0, "main_blocked": 0, "side_free": 0, "mixed": 0, "print": 0,
 		"signals": city.signals.size(), "signal_clash": 0, "signal_never": 0, "signal_posts": get_tree().get_nodes_in_group("traffic_lights").size()}
-	for j in city.signals:               # traffic lights: through all six steps, the two ways are never let go together, and each gets its turn
-		var arms_here: Array = city.roads[j]
+	for j in city.signals:               # traffic lights: through the whole round, no two roads whose paths cross are let go together, and each gets its turn
+		var arms_here: Array = city.roads[j].filter(func(n): return city.roads.get(n, []).has(j)) + city.ways.into.get(j, [])      # (every road traffic comes in along)
 		var went: Dictionary = {}
-		for step in 6:
-			var going: Dictionary = {}
+		for step in city.SIGNAL_ROUND:
+			var going: Array = []
 			for n in arms_here:
 				if city.light_for(n, j, step) != "red":
-					going[n.x == j.x] = true
+					going.append(((city.corner_pos(j) - city.corner_pos(n)) * Vector3(1, 0, 1)).normalized())
 					went[n] = true
-			if going.size() > 1:
-				out["signal_clash"] += 1
+			for p in going.size():               # (let go together, two roads must lie in one line: straight on from each other, or the same way)
+				for q in range(p + 1, going.size()):
+					if absf(going[p].dot(going[q])) < 0.9:
+						out["signal_clash"] += 1
 		if went.size() != arms_here.size():
 			out["signal_never"] += 1
 	for seg in city.road_segments():

@@ -20,7 +20,8 @@ extends Node
 ## to, the land under every stretch level across, the pieces adding up, every crossing
 ## without a meeting at least 5 m apart in height (a bridge), every deck solid along its
 ## length and the ground under the strip near the start where the form says, the map
-## drawing every stretch, no scattered tree on or beside a way, and every installed map read.
+## drawing every stretch, no scattered tree on or beside a way, lights of three phases at
+## every six-arm corner (a way through a crossing of two streets), and every installed map read.
 
 const Ways := preload("res://core/ways.gd")
 
@@ -33,7 +34,7 @@ const CORNER := Vector2(250.0, 250.0)      # the town's south-east corner, a cor
 const BRIDGE_UP := 9.0       # the avenue's deck is this far above the land where it crosses the ring
 const VERDICTS := 14
 const OWN_NAME := "Ways (the ways tool's own map)"
-const ANY_VERDICTS := 10     # on a map not its own (see _any_map)
+const ANY_VERDICTS := 11     # on a map not its own (see _any_map)
 const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
 const DECK_GROUP := 600.0    # on another map, decks within this of a group's first are built and looked at together ("built")
 const DECK_WAIT := 60.0      # seconds a group's squares may take to be built
@@ -142,6 +143,8 @@ static func made_ways() -> Array:
 
 func run(m: Node) -> void:
 	main = m
+	if OS.get_cmdline_user_args().has("--signals-two"):
+		main.city.signal_third = false        # (the six-arm corners' third phase taken out, to show "six-arm lights" failing)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -714,9 +717,105 @@ func _any_map(ways: RefCounted) -> void:
 	# 9. Scattered trees stand clear of the ways.
 	_trees_off_ways(ways)
 
-	# 10. Every installed map that has ways.
+	# 10. Lights at the six-arm corners (a way through a crossing of two streets).
+	_six_arm_lights()
+
+	# 11. Every installed map that has ways.
 	_installed_maps()
 	_finish(ANY_VERDICTS)
+
+
+## Every corner where a way's two arms meet four street arms has lights of three phases
+## (core/city.gd, six_arm_corners and signal_phase): a post for each arm traffic comes in
+## along, facing it; through the whole round no two roads whose paths cross are let go
+## together, no way's arm goes with a street's, and every arm gets its green. Then the
+## way's own phase is taken out (city.signal_third), its arms going with the streets they
+## are nearest in line with, and the same count must find clashes: the check can fail.
+## `--signals-two` takes it out for the whole run, to show this verdict failing.
+func _six_arm_lights() -> void:
+	var corners: Array = city.six_arm_corners()
+	if corners.is_empty():
+		_verdict("six-arm lights", true, "no corner here where a way's two arms meet four street arms")
+		return
+	var named: Dictionary = {}
+	for light in get_tree().get_nodes_in_group("traffic_lights"):
+		named[str(light.name)] = light
+	var lit := 0
+	var posts := 0
+	var facing_wrong: Array = []
+	var no_post: Array = []
+	var in_road: Array = []
+	for j: Vector2i in corners:
+		if not city.signals.has(j) or not city.signal_ways.has(j):
+			continue
+		lit += 1
+		for n: Vector2i in _arms_in(j):
+			var light = named.get("Light %d %d from %d %d" % [j.x, j.y, n.x, n.y])
+			if light == null:
+				no_post.append("%s from %s" % [j, n])
+				continue
+			posts += 1
+			var going: Vector3 = ((city.corner_pos(j) - city.corner_pos(n)) * Vector3(1, 0, 1)).normalized()
+			var faces: Vector3 = -light.global_transform.basis.z
+			if Vector3(faces.x, 0, faces.z).normalized().dot(going) < 0.99:
+				facing_wrong.append("%s from %s" % [j, n])
+			if city._in_other_road(j, n, light.global_position):
+				in_road.append("%s from %s" % [j, n])
+	var third_was: bool = city.signal_third
+	city.signal_third = true
+	var shown := _six_arm_round(corners)
+	city.signal_third = false
+	var without := _six_arm_round(corners)
+	city.signal_third = third_was
+	if not third_was:
+		shown = without
+	var some: Array = []
+	for f in [no_post, facing_wrong, in_road]:
+		some.append((" (" + ", ".join(f.slice(0, 4)) + ")") if not f.is_empty() else "")
+	_verdict("six-arm lights", lit == corners.size() and no_post.is_empty() and facing_wrong.is_empty() and in_road.is_empty()
+			and shown["clash"] == 0 and shown["never"] == 0 and shown["way_with_street"] == 0 and without["clash"] > 0,
+		"%d six-arm corners (first %s), %d with lights of three phases; %d posts, %d missing%s, %d not facing their arm%s, %d standing in another road's lanes%s; through the round of %d steps (green %s s, amber %s s, all red %s s): %d times roads whose paths cross go together, %d arms never green, %d steps a way's arm goes with a street's; with the way's own phase taken out, %d clashes (must be more than 0)%s" % [
+			corners.size(), corners[0], lit, posts, no_post.size(), some[0], facing_wrong.size(), some[1], in_road.size(), some[2],
+			city.SIGNAL_ROUND, city.signal_times()[0], city.signal_times()[1], city.signal_times()[2],
+			shown["clash"], shown["never"], shown["way_with_street"], without["clash"],
+			"" if third_was else "; THE THIRD PHASE IS OFF FOR THIS RUN (--signals-two)"])
+
+
+## Every road into j that traffic comes in along (one-way stretches out of j are left out).
+func _arms_in(j: Vector2i) -> Array:
+	return city.arms(j).filter(func(n): return city.roads.get(n, []).has(j))
+
+
+## Through every step of the lights' round at these corners: how often two roads whose
+## paths cross show anything but red together, how many arms are never let go, and at
+## how many steps a way's arm goes with a street's.
+func _six_arm_round(corners: Array) -> Dictionary:
+	var out := {"clash": 0, "never": 0, "way_with_street": 0}
+	for j: Vector2i in corners:
+		if not city.signals.has(j):
+			continue
+		var arms_in := _arms_in(j)
+		var went: Dictionary = {}
+		for step in city.SIGNAL_ROUND:
+			var going: Array = []
+			var way_go := false
+			var street_go := false
+			for n: Vector2i in arms_in:
+				if city.light_for(n, j, step) != "red":
+					going.append(((city.corner_pos(j) - city.corner_pos(n)) * Vector3(1, 0, 1)).normalized())
+					went[n] = true
+					if city.is_way(n, j):
+						way_go = true
+					else:
+						street_go = true
+			for p in going.size():
+				for q in range(p + 1, going.size()):
+					if absf(going[p].dot(going[q])) < 0.9:
+						out["clash"] += 1
+			if way_go and street_go:
+				out["way_with_street"] += 1
+		out["never"] += arms_in.size() - went.size()
+	return out
 
 
 ## No tree of a scatter stands within half a way's width plus city.WAY_ROOM of its middle
