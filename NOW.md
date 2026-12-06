@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- Mac 2 · On the tank the right trigger fires instead of driving (queue item 9) · core/ vehicle controls, mods/base/ controls data, a check · since 2026-12-06 08:49
 
 ## Queue for the Mac (Claudia), in order
 
