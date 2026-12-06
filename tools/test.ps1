@@ -1,13 +1,15 @@
 # Runs a host and a second player with no windows, drives the built-in autotest,
 # and checks that both copies agree on where every object ended up.
 # Usage:  powershell -File tools/test.ps1
+#         pwsh -File tools/test.ps1 -Godot godot -Port 24611      on the Mac, beside another test run
 #         powershell -File tools/test.ps1 -Game .test\build\OpenCity\OpenCity.exe    the same, on a build (tools/build.ps1)
 param(
     [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
     [string]$Game = "",          # a built game to test in place of the project run by Godot
     [double]$Tolerance = 0.3,
     [int]$HostSeconds = 32,      # the host writes its lists after this long, or when its script has finished if that is later
-    [int]$ClientSeconds = 70     # the guest writes its lists when the host says; this is only for a host that never does
+    [int]$ClientSeconds = 70,    # the guest writes its lists when the host says; this is only for a host that never does
+    [int]$Port = 0               # host and join on this port, not the game's own (a second test run beside another)
 )
 . (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
@@ -18,6 +20,7 @@ Get-ChildItem $out -File -ErrorAction SilentlyContinue | Remove-Item -Force -Err
 # How a copy is started: Godot running this project, or a built game, which needs no project.
 $start = @('--headless','--path',$proj,'--')
 if ($Game) { $Godot = (Resolve-Path $Game).Path; $start = @('--headless','--') }
+if ($Port -gt 0) { $start += @("--port=$Port") }
 
 $h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds")) `
     -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru @hide

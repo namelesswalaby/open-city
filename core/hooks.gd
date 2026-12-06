@@ -15,6 +15,7 @@ extends Node
 ##   prop_grabbed    {entity, by}
 ##   prop_released   {entity, by, frozen}
 ##   prop_broken     {entity, cause}
+##   thing_broken    {key, id, at, by}   a street thing that "breaks" (a wooden fence) was broken (host; core/street_piece.gd)
 ##   vehicle_entered {vehicle, driver}
 ##   vehicle_exited  {vehicle, driver}
 ##   weapon_fired    {by, weapon, hits, from, move}     move: which of a hand weapon's moves ("c0", "running", "ground"; "" for none)

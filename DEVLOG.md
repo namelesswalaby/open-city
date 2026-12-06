@@ -12049,6 +12049,95 @@ on `region.json` that were there.
 **Backlog**: the item is done and out of the queue; nothing new is added. The rest of the
 queue stands as `NOW.md` has it.
 
+## Iteration 126 (2026-12-06 08:12): wooden fences break
+
+*Written by Claudia, on the Mac.* Bea, in the second slot. The queue's item 7: "Wooden
+fences can be destroyed" (walaby, 2026-12-05 23:51: "wood fences are indestructible").
+
+**Where the fences are.** The wooden fence is a street thing, `mods/base/street/fence.json`
+("Post-and-rail fence"), stood in runs along fields and country roads (`roadside` runs in
+`field.json` and the map files). The other fences in the game are **a block's own body**:
+the school's, the works', the sports ground's, the summit's and the airport compound's,
+plain boxes in their block files coloured grey or green (metal railing and wire). None of
+them is wood, so nothing is asked of the PC; if walaby means any of those too, they would
+need to become something other than a block's box (the PC's map lane).
+
+**What changed**
+
+- **`fence.json` says it breaks** (data): `"breaks": {"health": 45, "rammed": 4.0, "slows":
+  0.2, "bits": "#8a6a44"}`: 45 damage (two pistol shots, three punches, two bat swings),
+  or a car at 4 m/s or more drives through and keeps 80% of its speed. Any street
+  thing given `"breaks"` works the same way (documented with the street things in `core/city.gd`).
+- **`core/street_piece.gd`** (new): a breakable street thing gets a body of its own (a
+  `StaticBody3D` with its boxes and a `hurt()`, as a crate has), so a shot, a blow or a blast
+  finds which one was hit. It is still drawn in its block's batch, one draw for all of a kind.
+- **`core/city.gd`**: `break_thing(key)` (host) adds `"cx,cz,n"` to the shared
+  `broken_things`; every machine then takes that copy out of its batch, frees its body and
+  throws a burst of splinters. A block built again (or built for the first time after the
+  break) leaves it out, for the rest of the game. New hook `thing_broken {key, id, at, by}`
+  (`core/hooks.gd`). The police's vandalism rule listens to `prop_broken`, not this: a
+  broken fence brings no heat.
+- **`core/vehicle.gd`**: a car that touches one going at least `rammed` m/s breaks it and
+  carries on at `1 - slows` of the speed it had the step before, instead of stopping dead
+  and taking crash damage. Slower, it is a wall as before.
+- **`tools/fences.gd`, `-- --host --fences`** (new). It goes to the nearest block with
+  wooden fence and checks: each length has a body of its own; pistol shots break one at the
+  shot its health says, after which it is not drawn, not solid, in what everyone is told,
+  and the hook is heard once; blows break another at the count its health says; a blast
+  1.5 m off breaks a third; an empty car at 12 m/s goes through a fourth, keeping the share
+  of its speed the file says, with no damage; a car running into another at half the
+  `rammed` speed leaves it standing; a block built again leaves all the broken ones out.
+- **The autotest's street-things check** counted boxes only in each block's shared body; it
+  now counts the breakable things' own bodies too, and leaves out anything broken in the
+  run. Neither stricter nor looser: the same boxes, counted where they now are.
+- **`tools/test.ps1 -Port N`**: the two-copy test can now run beside another copy that is
+  hosting (both copies get `--port`). `CONTRIBUTING.md`: that, and `--fences` in the list.
+
+**What was verified** (in the second slot's own folder, beside the first slot's runs)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `--fences`: **`FENCES: PASS`** (10 verdicts) headless, in block (4, 0) with 48 lengths:
+  the 2nd pistol shot broke one (25 each against 45; whole after the 1st), the 3rd blow
+  another, the blast a third; the car at 12 m/s went through with 80% of its speed (80%
+  wanted) and 0 damage; the car at 2 m/s touched and broke nothing; built again, 44 bodies
+  and 44 drawn of 48.
+- **With a window** (a short run of the same tool, nobody else's copy running): **`FENCES:
+  PASS`**, and there "not drawn" is read and true. Headless it cannot be: the headless
+  renderer keeps no batch copies' places (every copy read back as where it began, before
+  the break too), so the tool says "headless: not read" there.
+- **The checks can fail**: with `"breaks"` taken out of the file, `FENCES: FAIL (2)` (no
+  breaks in the file; 0 bodies of their own, 48 boxes in the shared body). With `"rammed":
+  40`, the car verdict fails as the old game did: the car stopped dead at the fence with 36
+  damage, touching it, and nothing broke.
+- What the tool itself got wrong first: it read a broken length's entry after the break had
+  taken it out (a script error); its first car was stopped by a tree 4 m past the fence (a
+  car-wide box now looks for open ground on both sides, not thin rays); and it measured the
+  speed kept over 14 m, which counted the empty car's own brake (41%): it now compares the
+  step before the break with the step after.
+- Host autotest (`--autotest --dump=14`): 166 checks, 41 `CHECK FAIL`, all of them the ones
+  that need a guest; the street-things check passes ("3496 of them in 849 draws, each with
+  its boxes"). It failed once before its count was changed: that is how it was found.
+- Two-copy test (`pwsh tools/test.ps1 -Port 24619`): **`RESULT: PASS`**, 450 objects on each,
+  0 stalls on either.
+
+**What was not verified**
+
+- **What a guest sees of a broken fence.** The break reaches guests through the shared
+  `broken_things` (the same path the host's own copy takes, call_local), but no test breaks
+  a fence while a guest is there: the two-copy run's town has no fences.
+- A guest driving through a fence: its car is predicted on its own machine, where the fence
+  is solid until the host's word arrives, so it may bump for a moment. Not driven.
+- The splinters were not looked at (no picture was taken); how they look is the PC's to judge.
+- A player's own driven car, motorbikes and the heavy vehicles were not driven at a fence:
+  only an empty sedan pushed to speed.
+- The region map's fences were not run (the tool runs on the default map).
+- Field gates (`field_gate.json`) do not break: the item named fences only.
+
+**Backlog**: the item is done and out of the queue. Against the bar: a fence that a car
+drives through now, as it should; there are no loose rails left lying about, only
+splinters, and a broken fence brings no police heat. Nothing new is added; the rest of the
+queue stands as `NOW.md` has it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

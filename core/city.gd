@@ -85,6 +85,7 @@ const Batch := preload("res://core/batch.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const BlockScene := preload("res://core/block_scene.gd")
 const Ways := preload("res://core/ways.gd")
+const StreetPiece := preload("res://core/street_piece.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
 const LIVE_WITHIN := 110.0       # a block this close to a player is brought to life
@@ -202,6 +203,8 @@ var _flat: Dictionary = {}       # model file -> the model flattened for drawing
 var _see_through: Dictionary = {}  # colour -> the see-through material for it (a shelter's glass)
 var _solid_shapes: Dictionary = {} # street thing id -> its collision boxes, made once
 var _wire_mats: Dictionary = {}    # colour -> the material telegraph wires of that colour are drawn with
+var broken_things: Dictionary = {} # "cx,cz,n" -> true: street things broken this game (the host's word, shared; see break_thing)
+var _splinter_mats: Dictionary = {}  # colour -> the material a broken thing's splinters are drawn with
 var _ground_shader: Shader
 var _ground_indices := PackedInt32Array()
 var _segments: Array = []
@@ -224,6 +227,7 @@ var far_groups: Dictionary = {}  # a group of cells (FarView.group_of) -> [the n
 func setup(m: Node, map_def: Dictionary) -> void:
 	main = m
 	map = map_def
+	broken_things = (Net.shared.get("broken_things", {}) as Dictionary).duplicate()
 	cell_size = float(map.get("cell_size", 100.0))
 	water_level = float(map.get("water_level", 0.0))
 	seabed = float(map.get("seabed", water_level - 6.0))
@@ -332,6 +336,11 @@ func _on_shared(key: String, value) -> void:
 	if key == "signals":
 		signal_step = posmod(int(value), 6)
 		_show_signals()
+	elif key == "broken_things" and value is Dictionary:
+		for k: String in value:
+			if not broken_things.has(k):
+				broken_things[k] = true
+				_take_out(k)
 
 
 func _physics_process(delta: float) -> void:
@@ -2935,7 +2944,9 @@ func _stand_lamps(body: Node3D, spots: Array, path: String, label: String) -> vo
 ##                             the box's middle; left out, the box stands on the ground at the thing's foot)
 ##       "tinted": ["bin"], "tints": ["#2f5a41", "#4a4f55"],            roles each copy colours its own
 ##                             way, and the colours it picks from
-##       "see_through": {"glass": "#8fb4c870"} }                        roles drawn see-through
+##       "see_through": {"glass": "#8fb4c870"},                         roles drawn see-through
+##       "breaks": {"health": 45, "rammed": 4.0} }                      it can be broken: by damage, or a
+##                             car this fast; then it is gone for the game (core/street_piece.gd)
 ## A block places its own: "street_things": [["base:bench", x, z, turn], ...] (turn in degrees;
 ## 0 looks south, +Z). Round every block with a pavement the map's "street_mix" stands a
 ## scatter of them, the same on every machine:
@@ -3259,10 +3270,17 @@ func _stand_street_things(k: Vector2i, root: Node3D) -> void:
 		return
 	var kinds: Dictionary = Mods.data("street")
 	var by_kind: Dictionary = {}          # id -> [[where], [colour]]
-	for t in things:
+	var breakable: Array = []             # [key, id, its copy's number in the batch, where]
+	for n in things.size():
+		var t: Dictionary = things[n]
+		var key := "%d,%d,%d" % [k.x, k.y, n]
+		if broken_things.has(key):
+			continue                     # broken earlier this game
 		if not by_kind.has(t["id"]):
 			by_kind[t["id"]] = [[], []]
 		by_kind[t["id"]][0].append(t["xform"])
+		if kinds[t["id"]].has("breaks"):
+			breakable.append([key, t["id"], by_kind[t["id"]][0].size() - 1, t["xform"]])
 		var tints: Array = kinds[t["id"]].get("tints", [])
 		if not tints.is_empty():
 			by_kind[t["id"]][1].append(Color.from_string(str(tints[int(t["tint"]) % tints.size()]), Color.GRAY))
@@ -3286,12 +3304,38 @@ func _stand_street_things(k: Vector2i, root: Node3D) -> void:
 				var pos: Array = s.get("pos", [0, float(size[1]) * 0.5, 0])
 				made.append([box, Vector3(pos[0], pos[1], pos[2])])
 			_solid_shapes[id] = made
+		if def.has("breaks"):
+			continue                         # each has a body of its own, below
 		for xf: Transform3D in by_kind[id][0]:
 			for pair in _solid_shapes[id]:
 				var cs := CollisionShape3D.new()
 				cs.shape = pair[0]
 				cs.transform = xf * Transform3D(Basis(), pair[1])
 				body.add_child(cs)
+	# Things that can be broken (a wooden fence): a body each, so a shot or a car finds which.
+	var pieces: Dictionary = {}           # key -> [the batch, the copy's number, its body]
+	for b in breakable:
+		var copies: Node = body.get_node_or_null(NodePath(str(b[1]).get_slice(":", 1)))
+		if copies == null or not _solid_shapes.has(b[1]):
+			continue
+		var piece := StaticBody3D.new()
+		piece.set_script(StreetPiece)
+		piece.name = "Piece_%s" % str(b[0]).replace(",", "_")
+		piece.key = b[0]
+		piece.thing_id = b[1]
+		piece.city = self
+		piece.health = float(kinds[b[1]]["breaks"].get("health", 40.0))
+		var size: Array = (kinds[b[1]].get("solid", [{}])[0] as Dictionary).get("size", [1, 1, 1])
+		piece.body_size = Vector3(size[0], size[1], size[2])
+		piece.transform = b[3]
+		for pair in _solid_shapes[b[1]]:
+			var cs := CollisionShape3D.new()
+			cs.shape = pair[0]
+			cs.position = pair[1]
+			piece.add_child(cs)
+		root.add_child(piece)
+		pieces[b[0]] = [copies, b[2], piece]
+	root.set_meta("street_pieces", pieces)
 	# Wires, from each pole to the next: lines, hanging a little, all of a block's in one draw.
 	var lines := PackedVector3Array()
 	var wire_color := "#1b1c1e"
@@ -3320,6 +3364,81 @@ func _stand_street_things(k: Vector2i, root: Node3D) -> void:
 		wires.material_override = _wire_mats[wire_color]
 		wires.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(wires)
+
+
+## Host: a breakable street thing (see core/street_piece.gd) has been broken. Everyone is
+## told; each machine takes it out of its block (_take_out), and it stays gone this game.
+func break_thing(key: String, by: int = 0) -> void:
+	if not multiplayer.is_server() or broken_things.has(key):
+		return
+	var all := broken_things.duplicate()
+	all[key] = true
+	var at := Vector3.ZERO
+	var id := ""
+	var piece = _piece_of(key)
+	if piece != null:
+		at = (piece[2] as Node3D).global_position
+		id = piece[2].thing_id
+	stats["things_broken"] = int(stats.get("things_broken", 0)) + 1
+	Net.share("broken_things", all)
+	Hooks.emit("thing_broken", {"key": key, "id": id, "at": at, "by": by})
+
+
+## A breakable thing's entry in its block, if the block is built here: [batch, copy, body].
+func _piece_of(key: String):
+	var parts := key.split(",")
+	if parts.size() != 3:
+		return null
+	var cell = cell_at(Vector2i(int(parts[0]), int(parts[1])))
+	if cell == null:
+		return null
+	var root: Node = cell["root"] if cell["root"] != null else (cell["building"]["root"] if cell.has("building") else null)
+	if root == null or not root.has_meta("street_pieces"):
+		return null
+	var piece = root.get_meta("street_pieces").get(key)
+	return piece if piece != null and is_instance_valid(piece[2]) else null
+
+
+## Every machine: take a broken thing out of its block (if built here), in a burst of splinters.
+func _take_out(key: String) -> void:
+	var piece = _piece_of(key)
+	if piece == null:
+		return                           # not built here: it is left out when it is
+	var body: Node3D = piece[2]
+	var spec: Dictionary = Mods.data("street").get(body.thing_id, {}).get("breaks", {})
+	var mm: MultiMesh = (piece[0] as MultiMeshInstance3D).multimesh
+	mm.set_instance_transform(int(piece[1]), Transform3D(Basis().scaled(Vector3.ZERO), body.position))
+	if body.is_inside_tree() and body.is_visible_in_tree():
+		_splinters(body.global_transform * Vector3(0, body.body_size.y * 0.5, 0), body.body_size, str(spec.get("bits", "#8a6a44")))
+	body.get_parent().get_meta("street_pieces").erase(key)
+	body.queue_free()
+
+
+func _splinters(at: Vector3, size: Vector3, colour: String) -> void:
+	if not _splinter_mats.has(colour):
+		_splinter_mats[colour] = Look.mat(colour, {})
+	var bits := CPUParticles3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.5, 0.06, 0.08)
+	box.material = _splinter_mats[colour]
+	bits.mesh = box
+	bits.one_shot = true
+	bits.explosiveness = 1.0
+	bits.amount = 14
+	bits.lifetime = 1.6
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	bits.emission_box_extents = size * 0.5
+	bits.direction = Vector3.UP
+	bits.spread = 70.0
+	bits.initial_velocity_min = 2.0
+	bits.initial_velocity_max = 5.0
+	bits.angular_velocity_min = -360.0
+	bits.angular_velocity_max = 360.0
+	bits.gravity = Vector3(0, -9.8, 0)
+	add_child(bits)
+	bits.global_position = at
+	bits.emitting = true
+	get_tree().create_timer(bits.lifetime + 0.5).timeout.connect(bits.queue_free)
 
 
 const SIGNAL_LAMPS := [["lamp_red", "#ff2a1a"], ["lamp_amber", "#ffb21a"], ["lamp_green", "#2aff6a"]]

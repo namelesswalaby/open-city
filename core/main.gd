@@ -181,7 +181,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -322,6 +322,10 @@ func _ready() -> void:
 			var cardamage: Node = load("res://tools/cardamage.gd").new()
 			add_child(cardamage)
 			cardamage.run(self)
+		elif arg == "--fences":          # development tool: wooden fences break under shots, blows, a blast and a fast car (tools/fences.gd), then quit
+			var fences: Node = load("res://tools/fences.gd").new()
+			add_child(fences)
+			fences.run(self)
 		elif arg == "--windows":         # development tool: building windows break when shot or caught in a blast (tools/windows.gd), then quit
 			var panes: Node = load("res://tools/windows.gd").new()
 			add_child(panes)
@@ -3079,12 +3083,13 @@ func _pavement_things() -> Dictionary:
 		var things: Array = city.street_things(k)
 		var o: Vector3 = city.origin(k)
 		var hand_placed: int = (city.cells[k]["block"].get("street_things", []) as Array).size()
-		out["expected"] += things.size()
 		for i in things.size():
 			var xf: Transform3D = things[i]["xform"]
 			var def: Dictionary = kinds[things[i]["id"]]
 			out["kinds"][things[i]["id"]] = int(out["kinds"].get(things[i]["id"], 0)) + 1
-			out["boxes_expected"] += (def.get("solid", []) as Array).size()
+			if not city.broken_things.has("%d,%d,%d" % [k.x, k.y, i]):      # (a wooden fence broken in this run is gone)
+				out["expected"] += 1
+				out["boxes_expected"] += (def.get("solid", []) as Array).size()
 			if not def.get("afloat", false):     # (a jetty stands at the water's height, not the ground's)
 				out["off_ground"] = maxf(out["off_ground"], absf(o.y + xf.origin.y - city.height(o.x + xf.origin.x, o.z + xf.origin.z)))
 			for j in range(i + 1, things.size()):
@@ -3104,6 +3109,10 @@ func _pavement_things() -> Dictionary:
 		if body == null:
 			continue
 		out["cells"] += 1
+		for piece in (city.cells[k]["root"].get_meta("street_pieces", {}) as Dictionary).values():      # a breakable thing has a body of its own
+			for c in piece[2].get_children():
+				if c is CollisionShape3D:
+					out["boxes"] += 1
 		for c in body.get_children():
 			if c is CollisionShape3D:
 				out["boxes"] += 1

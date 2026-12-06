@@ -181,6 +181,7 @@ var _wear: Dictionary = {}        # damage taken per part (host only)
 var _wheels: Dictionary = {}      # part name -> its VehicleWheel3D
 var _steered: Array = []          # the wheels that steer
 var _last_vel := Vector3.ZERO
+var stats_rammed := 0             # wooden fences this car has driven through (host; the tests read it)
 var _last_dv := 0.0
 var _bumped := 0                  # physics frames since something touched the body
 var _bumped_by := 0
@@ -485,6 +486,14 @@ func _ready() -> void:
 
 
 func _on_touched(other: Node) -> void:
+	# A wooden fence (core/street_piece.gd) breaks under a car going fast enough, and the
+	# car goes on through with most of the speed it had the step before.
+	if other.has_method("rammed") and other.rammed(_last_vel, driver_id):
+		var keep := 1.0 - float(Mods.data("street").get(other.thing_id, {}).get("breaks", {}).get("slows", 0.2))
+		linear_velocity = _last_vel * keep
+		_last_vel = linear_velocity
+		stats_rammed += 1
+		return
 	_bumped = 3
 	var their_driver = other.get("driver_id")
 	_bumped_by = int(their_driver) if their_driver else 0
