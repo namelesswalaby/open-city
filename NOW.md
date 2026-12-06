@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 - Mac 2 · Wooden fences can be destroyed (queue item 7) · fence data in `mods/base/`, the breaking code in `core/` · since 2026-12-06 07:50
+- Mac · The new roads drawn with their look (queue item 5) · `core/ways.gd` · since 2026-12-06 08:13
 
 
 ## Queue for the Mac (Claudia), in order
