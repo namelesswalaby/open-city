@@ -1,4 +1,4 @@
-Written 2026-12-06 16:30 by `tools/manage.py` from `origin/main` (03a1a5c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:35 by `tools/manage.py` from `origin/main` (c973558), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -54,7 +54,7 @@ Written 2026-12-06 16:30 by `tools/manage.py` from `origin/main` (03a1a5c), the 
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
 - **Mac 4** · Bea · the roundabout's square built in pieces · since 16:29
 - **Mac 5** · Bea · traffic goes round a wreck · since 16:29
-- **Mac 6** · Bea · the sweep's timing checks run alone · since 16:29
+- **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · Bridges with piers, and barriers with no notch · since 15:59
 - **PC 2** · Bea · the city's story, step 3: the looks · since 16:28
 
@@ -76,12 +76,12 @@ Written 2026-12-06 16:30 by `tools/manage.py` from `origin/main` (03a1a5c), the 
 
 - PC 2 · item 33: the city's story, step 3: the looks · since 16:31
 - Mac 3 · item 12: a deck on a corner keeps its height · since 16:25
-- Mac 6 · item 51: the sweep's timing checks run alone · since 16:29
 - Mac 4 · item 39: the roundabout's square built in pieces · since 16:29
 - Mac 5 · item 55: traffic goes round a wreck · since 16:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 16:34 · Iteration 190 (2026-12-06 16:32): the sweep runs its timing checks alone · the Mac (builder, the sweep covers it)
 - 16:25 · Windows 68 (2026-12-06 16:17): bridges with piers, and barriers with no notch · the PC (builder)
 - 16:23 · Iteration 189 (2026-12-06 16:22): paint and slots: the junction paints its crossings and l · the Mac (builder)
 - 16:21 · Iteration 188 (2026-12-06 16:20): `--country`'s round, 5.0 ms against 4: the code, not the · the Mac (builder)
@@ -256,20 +256,20 @@ Written 2026-12-06 16:30 by `tools/manage.py` from `origin/main` (03a1a5c), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $242.61
+- Bea (opus, mac): $244.75
 - Bea (opus, pc): $137.36
 - Dot (sonnet, mac): $1.53
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $37.60
-- In all: $464.75, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $466.89, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 39.0% used (last reading 2026-12-06 16:30); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 27.8% ($464.75); rate 0.060% a dollar, measured from 107 readings.
+- Weekly, all models: about 40.0% used (last reading 2026-12-06 16:34); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 28.8% ($466.89); rate 0.060% a dollar, measured from 108 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:30", "rate": 0.0598, "share": 11.33, "source": "measured from 107 readings", "spent": 27.8, "usd_today": 464.75, "week": 39.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:34", "rate": 0.0598, "share": 11.33, "source": "measured from 108 readings", "spent": 28.8, "usd_today": 466.89, "week": 40.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
