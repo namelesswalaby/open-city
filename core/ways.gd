@@ -114,6 +114,8 @@ var join_short := 0.1 if _made("short") else 0.0   # (every stretch drawn this m
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
 var _junctions_in: Dictionary = {}   # square -> the drawn records whose place lies in it
 var _clip_from: Dictionary = {}      # a stretch (city._road_key) past an arm's first one -> [the key it is taken from, metres]: where the junction's ground reaches on into it
+var corner_keeps_height := not _made("cornerpull")   # item 12: a place with a height is a corner of the squares only if the corner is at that height (--tighten-make=cornerpull: taken as the corner whatever its height, as before, for --ways' "places" to fail)
+const HEIGHT_JOIN := 0.05            # ...this near it (the tolerance two runs' heights for one place already have)
 var cut_into_land := not OS.get_cmdline_user_args().has("--trench-break=deck")     # a cut's stretches lie in the land (tools/trench.gd's made fault makes them decks again)
 var cut_walls := not OS.get_cmdline_user_args().has("--trench-break=walls")        # a cut has its walls (tools/trench.gd's made fault leaves them out)
 var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
@@ -152,7 +154,7 @@ func setup(c: Node, defs) -> void:
 			if not p is Array or p.size() < 2:
 				faults.append("%s: a place that is not [x, z] or [x, z, y]" % w["name"])
 				continue
-			var key := _key_at(float(p[0]), float(p[1]), found)
+			var key := _key_at(float(p[0]), float(p[1]), found, float(p[2]) if p.size() >= 3 else NAN)
 			if p.size() >= 3 and key.y == ROW:
 				if not given.has(key):
 					given[key] = float(p[2])
@@ -216,11 +218,15 @@ func setup(c: Node, defs) -> void:
 
 
 # A place's key: the corner of the squares it sits on, a made key that is already there, or a new one.
-func _key_at(x: float, z: float, found: Dictionary) -> Vector2i:
+# A place with a height of its own (h) is the corner only if the corner is at that height:
+# a deck passing over a corner is not the street down there, and keeps its height (item 12;
+# before, it was the corner and came down to the land, Windows 39).
+func _key_at(x: float, z: float, found: Dictionary, h: float = NAN) -> Vector2i:
 	var cs: float = city.cell_size
 	var corner := Vector2i(roundi(x / cs + 0.5), roundi(z / cs + 0.5))
 	if Vector2(x - (corner.x - 0.5) * cs, z - (corner.y - 0.5) * cs).length() <= JOIN:
-		return corner
+		if is_nan(h) or not corner_keeps_height or absf(h - city.corner_height(corner)) <= HEIGHT_JOIN:
+			return corner
 	var at := Vector2i(floori(x), floori(z))
 	for j in range(-1, 2):
 		for i in range(-1, 2):

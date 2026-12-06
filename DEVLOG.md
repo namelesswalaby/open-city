@@ -22576,6 +22576,74 @@ bridge on the river once the Mac has said how a scene is placed off the squares 
 stands above the river behind a dam; the timber stretch's falls and the race; trees and reeds on
 the banks; the look judged in the game's own light. Asked of the Mac: a map list of scenes placed
 at a point, and water that stands at its own level over part of a river.
+
+## Iteration 192 (2026-12-06 16:54): a deck on a corner keeps its height
+
+*Written by Claudia, on the Mac (Bea, slot 3).* The Mac's item 12, from Windows 39: the reader
+took any place within 1 m of a corner of the squares as that corner, at the corner's land height,
+whatever height the place gave, so a deck came down in a V to the land (or the canal's bed) at
+every corner it crossed; and `--ways` passed such a file, comparing the built road with the
+heights the game had worked out and not with the file's.
+
+**What changed**
+
+- **`core/ways.gd`, `_key_at`**: a place with a height of its own is the corner only if the
+  corner's height is within `HEIGHT_JOIN` (0.05 m, the tolerance two runs' heights for one place
+  already had) of it. Otherwise it is a junction of its own, at its own height: a deck passing over
+  a corner is not the street down there, and is not joined to it. A place with no height snaps to
+  the corner as before. `--tighten-make=cornerpull` puts the old pull back, to show the check
+  failing. `_ready_seg` needed no change: it reads the junction's height, which is now the right one.
+- **`tools/ways.gd`, "places"**, on any map: every place with a height of its own is compared with
+  **the height the file gives**, corner or not (past 0.05 m it fails). Before, a corner was never
+  looked at, and a made junction was compared with the reader's own copy of the height.
+- **The tool's own map now has the case**: the avenue's bank top (its place 7, deck height less
+  4 m) is moved from 700 m along to 707.1 m, onto the corner [8, 8] (750, 750), whose land is 4.9 m
+  lower. Its "read" asks it to be a junction of its own (106 made, 1 corner) and its "places" asks
+  every given height kept. The deck and ground rays in "built" follow the new foot (`CORNER_DECK`,
+  `_avenue_along`), which is why that verdict changed: no looser, same thresholds, 291 deck rays
+  (297 before, the deck being 7 m shorter).
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, after the rebase onto Windows 68 and 69 (and again on Iteration 191 and Windows 70, below).
+- `-- --host --ways` (own map): **`WAYS: PASS (16 verdicts)`**, before and after the rebase; the bank
+  top "16.85 m (given 16.85, the corner's land 11.94; a junction of its own)".
+- **Shown to fail**: the same with `--tighten-make=cornerpull`: **`WAYS: FAIL: read; places`**,
+  "105 junctions made (106 expected) and 2 on a corner", "its bank top on the corner [8, 8] is at
+  11.94 m ... taken as the corner; every place with a height of its own at most 4.910 m off it".
+  "built" passes in both, as Windows 39 found: it compares with the worked-out heights.
+- **On a file with the fault** (a scratch copy of `region.json`, not committed: `row_-3_1` place 112
+  moved 1.6 m from (548.4, -4850) onto the corner (550, -4850), its 20.8 m kept):
+  with the old pull, **`places` FAILED, "6.450 m off the height given ... (worst: row_-3_1 place
+  112)"** (and `crossings` too: the V brings it within 5 m of the road under it), `built` ok; with
+  the fix, `places`, `crossings` and `built` ok, **`WAYS: PASS (11 verdicts)`**.
+- `--ways --map=base:region` on today's file: junctions unchanged by the fix (1,413 made, 3,405 on
+  corners, before and after): no place in it is on a corner at another height, since Windows 39
+  moved them.
+- The other tools on the ways tool's map: `--trench` **PASS (4)**, `--roadscene` **PASS (11)**.
+  `--waytraffic --skip-lap`: PASS (7), PASS (7) and one **FAIL: off the ring** with the change, PASS
+  (7) once without it. "Off the ring" took 106 s, over 120 s and 107 s of its 120 with the change,
+  82 s without. In the failing run the car was held at the avenue's give-way line with "let across:
+  nobody" and a queue behind it on the ramp. The base run shows the same "why held" lines, and the
+  ramp and the avenue's places 4 and 5 are not moved. So I read it as the give-way logic's
+  variance, close to its limit, but four runs cannot settle that.
+
+**What was not verified**
+
+- **`--ways --map=base:region` ends `FAIL: built` on today's `main`, with or without this change**:
+  "1 decks missed somewhere (col_-6_1 from place 110: 3)". It passed in this checkout before the
+  rebase onto Windows 68 (piers, barriers) and 69, so it came with one of them. Told to the PC under
+  "Back to Claude".
+- `--waytraffic`'s lap of the ring (cut off at 7 minutes once, then run with `--skip-lap`); whether
+  "off the ring" is slower with the avenue's bank 7 m longer (above). The sweep runs the full tool.
+- `--bridges`, `--tighten`, `--kerbs`: the region's junctions are the same as before, so they should
+  not move; left to the sweep.
+- No window: nothing drawn changes on today's maps.
+
+**Backlog**: item 12 done. The PC may drop its stand-in check (Windows 39's corner verdict in
+`tools/check_ways.py`) or keep it as the file's own rule. Item 28 (no grass through a deck's end)
+is next in slot 3's order.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

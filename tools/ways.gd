@@ -36,6 +36,7 @@ const VERDICTS := 16
 const OWN_NAME := "Ways (the ways tool's own map)"
 const ANY_VERDICTS := 11     # on a map not its own (see _any_map)
 const CLEAR := 5.0           # a crossing without a meeting must be at least this far apart in height
+const CORNER_DECK := 707.1068     # the avenue's bank top, this far along it, is on the corner [8, 8] (item 12)
 const DECK_GROUP := 600.0    # on another map, decks within this of a group's first are built and looked at together ("built")
 const DECK_WAIT := 60.0      # seconds a group's squares may take to be built
 
@@ -112,7 +113,9 @@ static func made_ways() -> Array:
 		avenue.append(_xz(avenue_place(n * 100.0)))
 	var over := avenue_place(846.0)
 	var top := snappedf(land_at(over.x, over.y) + BRIDGE_UP, 0.01)
-	for step in [[700.0, 4.0], [800.0, 0.0], [900.0, 0.0], [1000.0, 4.0]]:
+	# (The bank's top is on the corner of the squares [8, 8], at (750, 750), 707.1 m along:
+	# a place with a height on a corner at another height keeps its own, item 12.)
+	for step in [[CORNER_DECK, 4.0], [800.0, 0.0], [900.0, 0.0], [1000.0, 4.0]]:
 		var p := avenue_place(step[0])
 		avenue.append([snappedf(p.x, 0.01), snappedf(p.y, 0.01), top - step[1]])
 	for n in range(11, 16):
@@ -188,8 +191,13 @@ func run(m: Node) -> void:
 		worst_height = maxf(worst_height, absf(p.y - city.base_height(p.x, p.z)))
 	var deck_top: float = city.corner_pos(avenue_keys[8]).y
 	var over := avenue_place(846.0)
-	_verdict("places", worst_place < 0.011 and worst_height < 0.001 and absf(deck_top - snappedf(land_at(over.x, over.y) + BRIDGE_UP, 0.01)) < 0.001 and city.corner_pos(Vector2i(3, 3)).distance_to(Vector3(250.0, city.corner_height(Vector2i(3, 3)), 250.0)) < 0.001,
-		"the ring's 72 junctions are at most %.3f m from the places given and %.3f m off the land; the avenue's deck is at %.2f m, as given; the corner [3, 3] is where it always was" % [worst_place, worst_height, deck_top])
+	var given_off := _given_off(main.map.get("ways", []), by_name)
+	var bank_top: Vector3 = city.corner_pos(avenue_keys[7])
+	var on_corner_kept: bool = avenue_keys[7].y == Ways.ROW and absf(bank_top.y - (deck_top - 4.0)) < 0.001 and absf(city.corner_height(Vector2i(8, 8)) - bank_top.y) > 1.0
+	_verdict("places", worst_place < 0.011 and worst_height < 0.001 and absf(deck_top - snappedf(land_at(over.x, over.y) + BRIDGE_UP, 0.01)) < 0.001 and city.corner_pos(Vector2i(3, 3)).distance_to(Vector3(250.0, city.corner_height(Vector2i(3, 3)), 250.0)) < 0.001
+			and on_corner_kept and float(given_off[0]) <= Ways.HEIGHT_JOIN + 0.001,
+		"the ring's 72 junctions are at most %.3f m from the places given and %.3f m off the land; the avenue's deck is at %.2f m, as given; its bank top on the corner [8, 8] is at %.2f m (given %.2f, the corner's land %.2f; %s); every place with a height of its own at most %.3f m off it (%s); the corner [3, 3] is where it always was" % [
+			worst_place, worst_height, deck_top, bank_top.y, deck_top - 4.0, city.corner_height(Vector2i(8, 8)), "a junction of its own" if avenue_keys[7].y == Ways.ROW else "taken as the corner", float(given_off[0]), given_off[1]])
 
 	# 3. One way: the ramps are driven in the order of their places only.
 	var one_way := true
@@ -319,12 +327,12 @@ func run(m: Node) -> void:
 	var deck_rays := 0
 	var deck_missed := 0
 	var deck_off := 0.0
-	var a8: Vector3 = city.corner_pos(avenue_keys[7])        # 700 m along: the foot of the deck
+	var a8: Vector3 = city.corner_pos(avenue_keys[7])        # CORNER_DECK (707 m) along: the foot of the deck
 	var a10: Vector3 = city.corner_pos(avenue_keys[10])      # 1,000 m along: its other foot
 	var along := 2.0
-	while along < 298.0:
+	while along < 1000.0 - CORNER_DECK - 2.0:
 		for off in [-7.5, 0.0, 7.5]:
-			var p2: Vector2 = avenue_place(700.0 + along) + Vector2(DIAG.y, -DIAG.x) * off
+			var p2: Vector2 = avenue_place(CORNER_DECK + along) + Vector2(DIAG.y, -DIAG.x) * off
 			var want := _deck_height(along, a8.y, deck_top, a10.y)
 			var hit := _ray_from(p2.x, p2.y, want + 3.0, want - 3.0)
 			deck_rays += 1
@@ -345,7 +353,7 @@ func run(m: Node) -> void:
 			var s := 400.0 + n * 5.0
 			var p3: Vector2 = avenue_place(s) + Vector2(DIAG.y, -DIAG.x) * off
 			var stretch := int(s / 100.0)
-			var want2: float = lerpf(city.corner_pos(avenue_keys[stretch]).y, city.corner_pos(avenue_keys[stretch + 1]).y, s / 100.0 - stretch)
+			var want2: float = lerpf(city.corner_pos(avenue_keys[stretch]).y, city.corner_pos(avenue_keys[stretch + 1]).y, (s - _avenue_along(stretch)) / (_avenue_along(stretch + 1) - _avenue_along(stretch)))
 			var hit2 := _ray_from(p3.x, p3.y, want2 + 30.0, want2 - 30.0)
 			ground_rays += 1
 			if hit2.is_empty() or str(hit2["collider"].name) != "Ground":
@@ -524,6 +532,24 @@ func _finish(expected: int) -> void:
 	get_tree().quit()
 
 
+## How far the worst place with a height of its own is from that height, as built: [metres, where].
+func _given_off(defs, by_name: Dictionary) -> Array:
+	var worst := 0.0
+	var where := "none"
+	for d in (defs if defs is Array else []):
+		if not d is Dictionary or not d.get("run") is Array or not by_name.has(str(d.get("name", ""))):
+			continue
+		var keys: Array = by_name[str(d["name"])]["keys"]
+		for i in mini(d["run"].size(), keys.size()):
+			var p = d["run"][i]
+			if p is Array and p.size() >= 3:
+				var off := absf(city.corner_pos(keys[i]).y - float(p[2]))
+				if off > worst:
+					worst = off
+					where = "%s place %d" % [d["name"], i]
+	return [worst, where]
+
+
 func _skip(name: String, why: String) -> void:
 	print("WAYS %s: skipped. %s" % [name, why])
 
@@ -568,7 +594,9 @@ func _any_map(ways: RefCounted) -> void:
 			var off := Vector2(at.x, at.z).distance_to(Vector2(float(p[0]), float(p[1])))
 			var high := 0.0
 			off = maxf(0.0, off - Ways.JOIN)     # (a place within Ways.JOIN of a corner of the squares or of another run's place is that junction)
-			if key.y == Ways.ROW:        # (a corner of the squares is at the squares' own height)
+			if p.size() >= 3:            # a place with a height of its own is at it, corner or not (item 12: within Ways.HEIGHT_JOIN, as two runs' heights may differ)
+				high = maxf(0.0, absf(at.y - float(p[2])) - Ways.HEIGHT_JOIN)
+			elif key.y == Ways.ROW:      # (a corner of the squares is at the squares' own height)
 				high = absf(at.y - (float(ways.given[key]) if ways.given.has(key) else city.base_height(at.x, at.z)))
 			places += 1
 			if off > worst_place or high > worst_height:
@@ -576,8 +604,8 @@ func _any_map(ways: RefCounted) -> void:
 			worst_place = maxf(worst_place, off)
 			worst_height = maxf(worst_height, high)
 	_verdict("places", places > 0 and unmatched == 0 and worst_place < 0.011 and worst_height < 0.001,
-		"%d places: at most %.3f m further than %.0f m (where places are one junction) from where the map put them, and %.3f m off the height given or the land's (worst: %s); %d runs not matched to a way" % [
-			places, worst_place, Ways.JOIN, worst_height, worst_where if worst_where != "" else "none", unmatched])
+		"%d places: at most %.3f m further than %.0f m (where places are one junction) from where the map put them, and %.3f m off the height given (past %.2f m) or the land's (worst: %s); %d runs not matched to a way" % [
+			places, worst_place, Ways.JOIN, worst_height, Ways.HEIGHT_JOIN, worst_where if worst_where != "" else "none", unmatched])
 
 	# 3. One way: every one-way stretch can be driven forwards and not back.
 	var one_way_stretches := 0
@@ -1308,12 +1336,20 @@ func _beside_another(ways: RefCounted, id: int, p: Vector2) -> bool:
 
 # How high the avenue's deck is, this far along from its foot at 700 m: climbing for
 # 100 m, level for 100 m over the ring, and down for 100 m.
+## The avenue's deck's height this far past its foot (CORNER_DECK along): up to the top at
+## 800 m, level to 900 m, down to the far foot at 1,000 m.
 func _deck_height(along: float, foot: float, top: float, far_foot: float) -> float:
-	if along < 100.0:
-		return lerpf(foot, top, along / 100.0)
-	if along < 200.0:
+	var up := 800.0 - CORNER_DECK
+	if along < up:
+		return lerpf(foot, top, along / up)
+	if along < up + 100.0:
 		return top
-	return lerpf(top, far_foot, (along - 200.0) / 100.0)
+	return lerpf(top, far_foot, (along - up - 100.0) / 100.0)
+
+
+## How far along the avenue its place n is (every 100 m, but the bank top on the corner).
+static func _avenue_along(n: int) -> float:
+	return CORNER_DECK if n == 7 else n * 100.0
 
 
 # The junctions a way by road passes, from its points (its first and last are places on a road, not junctions).
