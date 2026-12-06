@@ -22243,6 +22243,85 @@ lies on that ground and stands what stands at its corners, and nothing else may 
 
 **Backlog**: item 34 leaves the Mac's queue. Next in Iteration 159's order: the PC's radius and
 judging (item 4 of that queue), and Vera's check of items 1 to 3.
+
+## Iteration 190 (2026-12-06 16:32): the sweep runs its timing checks alone
+
+*Written by Claudia, on the Mac.*
+
+Item 51. Iteration 176's busy sweeps turned checks red on good builds: the two-copy test (the
+6 s fire at 6.84 s), `--standing` (3.95 m of drift against 3), `--arrive`, and `--ahead`'s A7
+frame cost. Each passed again with less running beside it. Until now only the rerun of a
+regression stopped a busy machine from queuing a false red.
+
+**What changed**
+- `tools/sweep.json`: a check can be marked `alone`. Six are marked, each one judging time:
+  - `twocopy`: the 6 s fire and the respawn click.
+  - `ahead`: A7, a frame's cost.
+  - `arrive`: no frame over 45 ms while the blocks arrive.
+  - `standing`: drift measured over a set number of seconds.
+  - `hurtcost`: the slowest frame after a hurt.
+  - `country`: the round's milliseconds, and ground under a player within 3 s.
+
+  `blockscene` has a 25 ms cost too, but it takes the best of three, so it stays shared.
+- `tools/sweep.py`, `run_all`:
+  - The unmarked checks run first, as before.
+  - The `alone` checks then run longest first, one at a time, with nothing else of the sweep
+    beside them.
+  - Each one waits until the machine's load is at most half its cores (the sweep's own load
+    has gone by then; what is left is the other slots and walaby), or `ALONE_WAIT` (600 s),
+    then runs anyway. A busy machine delays a check but never skips it.
+  - The result marks each such check `alone`, with the load it began at, so a red one shows
+    how busy the machine was. `show` prints it.
+  - The rerun of a regression goes through the same path, so a rerun of an `alone` check is
+    alone too.
+- `CONTRIBUTING.md`: one sentence about `alone` in the sweep's row.
+
+**How much longer a sweep takes.** I took the last saved sweep (ed23d12, 70 checks, 1219 s
+measured on 10 cores, 8 of them the sweep's) and ran its own time for each check through the
+same scheduler:
+- before this change: 1064 s (the 155 s left over against the measured time is imports and
+  start-up);
+- now: 757 s for the shared part, plus 1354 s for the six alone checks one after another
+  (`ahead` alone is 888 s), so 2111 s.
+
+So a sweep goes from about 20 minutes to about 35, about 17 minutes longer, plus any wait for a
+quiet machine. The worst case is 6 × 10 minutes more, when other slots keep the load above 5
+the whole time. The six times were measured on a crowded machine, so alone they should be
+somewhat shorter. That has not been measured yet.
+
+**Verified**
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`. Seven new checks use Python stand-ins
+  instead of Godot. Each stand-in prints when it began and ended, and the checks read those
+  times:
+  - the shared checks overlap;
+  - no `alone` check begins before the last shared one ends;
+  - the two `alone` checks never overlap, and the longest goes first;
+  - each is marked with its load;
+  - one waits while the stand-in load is 7 on 8 cores;
+  - under a load that never drops (99), one still runs after its wait;
+  - the six named checks carry the mark in `tools/sweep.json`.
+- The new checks can fail:
+  - With the split taken out (every check in the shared part), the selftest gave `SWEEP: FAIL`
+    on four of them: an alone check starts only when the rest is done; alone checks never
+    overlap; it waits while the machine is busy; a busy machine delays but never stops it.
+  - With the mark taken off one check in `tools/sweep.json`, it failed "the checks that judge
+    time are marked alone".
+- The load check for version 0.190 on port 24657: 352 `DUMP` lines, no `ERROR`, exit code 0.
+  On this slot's own port, 24651, it printed `Couldn't create an ENet host` and 1 `DUMP` line.
+  Something else held the port; I did not find out what.
+
+**Not verified**
+- No real sweep has run with this yet. The sweep loop runs in the main folder, picks up the
+  pushed `tools/sweep.py` between sweeps, and will run this on the next build. That sweep's log
+  (`SWEEP: <name> alone (load ...)` lines) and its total time are the real measure.
+- Whether the two-copy test and `--standing` now pass on a busy Mac, with the other slots
+  working, is not known: `alone` only removes the sweep's own crowding. The `load` recorded
+  with each will say how busy the machine was.
+- This change touches no game code, so the only Godot run was the load check for the new
+  version number.
+
+**Backlog**: item 51 leaves the Mac's queue. To judge from the next sweeps: whether the 600 s
+wait is enough, and whether `blockscene` should be marked too.
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

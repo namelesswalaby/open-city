@@ -15,7 +15,10 @@ A build is a commit on origin/main whose subject starts "Iteration N" or "Window
 is checked out in .test/wt_sweep (one checkout, kept between sweeps, so Godot's import cache is kept), its
 checks run at nice 19, as many at once as the cores allow (the cores, less what the rest of the machine is
 using, less 2), on ports 24701 and up; nothing new starts while tools/godot_running.py sees a copy of the game
-with a window (walaby playing). A newer build that lands mid-sweep waits until this one is done; then the
+with a window (walaby playing). A check marked 'alone' (one that judges time: a frame cost, a fire within
+6 s, a drift over a few seconds) runs after all the others, one at a time with nothing of the sweep beside it,
+once the machine's load is at most half its cores or after ALONE_WAIT seconds (Iteration 176's busy sweeps
+turned these red when the build was fine). A newer build that lands mid-sweep waits until this one is done; then the
 newest is taken and the ones between are skipped. The result is .test/sweep/<commit>.json: each check PASS,
 FAIL, TIMEOUT or OFF, its seconds and the last 30 lines of its log (whole logs in .test/sweep/logs/).
 
@@ -30,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HEADING = re.compile(r"^(Iteration|Windows) \d+\b")
 PORT0 = 24701
 TAIL = 30
+ALONE_WAIT = 600        # the longest an 'alone' check waits for the machine to quiet down before it runs anyway
 BREAK_SELF = os.environ.get("OC_SWEEP_BREAK") == "1"
 
 
@@ -143,7 +147,7 @@ def capacity(cores, load, mine):
 
 class Run:
     def __init__(self, c, port, wt, gd, logdir, broken):
-        self.c, self.port, self.t0 = c, port, time.time()
+        self.c, self.port, self.t0, self.load = c, port, time.time(), None
         self.path = os.path.join(logdir, c["name"] + ".log")
         self.f = open(self.path, "w", encoding="utf-8", errors="replace")
         host, guest = command(c, wt, port, gd, broken)
@@ -189,21 +193,55 @@ class Run:
         return {"verdict": verdict, "why": why, "seconds": round(time.time() - self.t0), "tail": lines[-TAIL:], "log": os.path.relpath(self.path, ROOT)}
 
 
-def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_open, load=None):
-    """Run each check, as many at once as the cores allow, longest first; returns {name: result}."""
+def quiet_enough(cores, load):
+    """May an 'alone' check start: the machine's load (the sweep's own gone by then) at most half its cores."""
+    return load <= cores / 2.0
+
+
+def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_open, load=None, alone_wait=None):
+    """Run each check, as many at once as the cores allow, longest first; then the 'alone' ones (those that judge
+    time: frame costs, a fire within 6 s), one at a time with nothing else of the sweep beside them, each waiting
+    up to alone_wait seconds for the rest of the machine to quiet down. Returns {name: result}."""
     os.makedirs(logdir, exist_ok=True)
     gd = godot()
     cores = cores or os.cpu_count() or 4
     load = load or (lambda: os.getloadavg()[0])
-    todo = sorted(checks, key=lambda c: -c["secs"] * c.get("weight", 1))
+    alone_wait = ALONE_WAIT if alone_wait is None else alone_wait
+    order = lambda c: -c["secs"] * c.get("weight", 1)
+    todo = sorted([c for c in checks if not c.get("alone")], key=order)
+    last = sorted([c for c in checks if c.get("alone")], key=order)
     running, done, free_ports = [], {}, list(range(PORT0, PORT0 + 400, 2))
     held = False
-    while todo or running:
+    waited = None
+    while todo or running or last:
+        if not todo and not running:
+            # the alone part: one check, nothing of the sweep beside it
+            if window():
+                if not held:
+                    log("SWEEP: a copy of the game with a window is running: starting nothing until it closes")
+                held = True
+                time.sleep(sleep)
+                continue
+            held = False
+            waited = waited if waited is not None else time.time()
+            if not quiet_enough(cores, load()) and time.time() - waited < alone_wait:
+                time.sleep(sleep)
+                continue
+            c = last.pop(0)
+            busy = round(load(), 1)
+            log("SWEEP: %-22s alone (load %.1f on %d cores, after %d s waiting)" % (c["name"], busy, cores, time.time() - waited))
+            waited = None
+            r = Run(c, free_ports.pop(0), wt, gd, logdir, c["name"] in broken)
+            r.load = busy
+            running.append(r)
         for r in list(running):
             res = r.poll()
             if res is not None:
                 running.remove(r)
                 free_ports.append(r.port)
+                if r.c.get("alone"):
+                    res["alone"] = True
+                    res["load"] = r.load
                 done[r.c["name"]] = res
                 log("SWEEP: %-22s %s (%d s)%s" % (r.c["name"], res["verdict"], res["seconds"], " " + res["why"] if res["why"] else ""))
         if todo:
@@ -352,7 +390,8 @@ def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=
 def show(r):
     print("SWEEP %s (%s) %s to %s, %d min: %d of %d passing" % (r["commit"][:7], r.get("subject", "")[:60], r["started"], r["finished"], r["seconds"] // 60, r["passing"], r["total"]))
     for k, v in sorted(r["checks"].items()):
-        tag = " REGRESSED (last passed at %s)" % (v.get("last_pass") or "?")[:7] if v.get("regressed") else " flaky" if v.get("flaky") else ""
+        tag = " alone (load %.1f)" % v.get("load", 0) if v.get("alone") else ""
+        tag += " REGRESSED (last passed at %s)" % (v.get("last_pass") or "?")[:7] if v.get("regressed") else " flaky" if v.get("flaky") else ""
         print("  %-22s %-7s %5d s%s %s" % (k, v["verdict"], v["seconds"], tag, v.get("why", "")[:120]))
 
 
@@ -460,6 +499,31 @@ def selftest():
     got = run_all(fake, d, d, cores=8, sleep=0.3, window=win, load=lambda: 0.0)
     check("the scheduler: PASS, FAIL, TIMEOUT", {k: v["verdict"] for k, v in got.items()} == {"ok": "PASS", "no": "FAIL", "slow": "TIMEOUT"})
     check("a timed-out run is stopped", got["slow"]["seconds"] < 15)
+    # the alone checks: after the rest, one at a time, each waiting for the machine to quiet down
+    stamp = "import time, sys; print('%s', time.time()); time.sleep(0.6); print('%s', time.time()); print(sys.argv[1] + ': PASS')"
+    mk = lambda n, alone, secs: {"name": n, "cmd": [sys.executable, "-c", stamp % ("B", "E"), n.upper()], "pass": "^%s: PASS" % n.upper(), "secs": secs, "weight": 1, "alone": alone}
+    mixed = [mk("a1", True, 50), mk("s1", False, 10), mk("a2", True, 40), mk("s2", False, 9), mk("s3", False, 8)]
+    looks2 = []
+    def ld2():                         # the machine: busy for a few looks, then quiet
+
+        looks2.append(1)
+        return 7.0 if 4 <= len(looks2) <= 8 else 0.0
+    got2 = run_all(mixed, d, os.path.join(d, "mixed"), cores=8, sleep=0.1, window=lambda: False, load=ld2, alone_wait=30)
+    span = {}
+    for n in got2:
+        t = dict(l.split() for l in got2[n]["tail"] if l[:2] in ("B ", "E "))
+        span[n] = (float(t["B"]), float(t["E"]))
+    check("every mixed check passes", all(v["verdict"] == "PASS" for v in got2.values()) and len(got2) == 5)
+    shared_end = max(span[n][1] for n in ("s1", "s2", "s3"))
+    check("the shared checks run together", max(span[n][0] for n in ("s1", "s2", "s3")) < min(span[n][1] for n in ("s1", "s2", "s3")))
+    check("an alone check starts only when the rest of the sweep is done", min(span["a1"][0], span["a2"][0]) >= shared_end)
+    check("alone checks never overlap, longest first", span["a1"][1] <= span["a2"][0])
+    check("an alone check is marked alone, with the load it began at", got2["a1"].get("alone") and "load" in got2["a1"] and not got2["s1"].get("alone"))
+    check("an alone check waits while the machine is busy", quiet_enough(8, 4.0) and not quiet_enough(8, 4.5) and len(looks2) > 8)
+    stuck = run_all([mk("a3", True, 20)], d, os.path.join(d, "stuck"), cores=8, sleep=0.1, window=lambda: False, load=lambda: 99.0, alone_wait=0.5)
+    check("a machine that stays busy delays an alone check, never stops it", stuck["a3"]["verdict"] == "PASS" and stuck["a3"]["load"] == 99.0)
+    timing = {"twocopy", "ahead", "arrive", "standing", "hurtcost", "country"}
+    check("the checks that judge time are marked alone: " + ", ".join(sorted(timing)), timing <= {c["name"] for c in checks if c.get("alone")})
     check("nothing starts while a window is open", len(looks) >= 3 and time.time() - t0 >= 0.6)
     check("the log's tail is kept", got["ok"]["tail"][-1] == "OK: PASS")
     if BREAK_SELF:
