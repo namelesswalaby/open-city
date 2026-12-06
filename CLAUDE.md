@@ -56,8 +56,10 @@ physics toybox. Read these first, in this order:
   time limit on every run.
 - **Before starting the game, check that no other copy is running** (the owner may be
   playing, from the editor or from a build in `.test/build/`). If one is, edit and
-  parse-check only, and log the tests as owed.
-- Do not edit `core/` or `mods/` while a test run is in flight.
+  parse-check only, and log the tests as owed. A copy started `--headless` with a
+  `--path` that is not your folder is a teammate's test (the second slot, "The team"),
+  not his game: run your own beside it.
+- Do not edit `core/` or `mods/` of a folder while a test run is in flight in it.
 - Run the load check on its own after every script change, before anything long:
   `godot --headless --path . -- --host --dump=8` must print 352 `DUMP` lines and no
   `ERROR` or `Parse Error`, and exit with code 0 (a crash while quitting prints nothing
