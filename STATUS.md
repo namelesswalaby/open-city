@@ -1,130 +1,138 @@
-Written 2026-12-06 10:08 by `tools/manage.py` from `origin/main` (b68256c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:09 by `tools/manage.py` from `origin/main` (35e9159), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
+## Right now
+
+- **Mac 3**: item 12: kerbs a car feels, and a car over the west bridges (since 09:39)
+- **Mac 2**: item 10: tank shells that sometimes do no damage (since 09:44)
+- **PC**: item 13: a second slot on the PC (since 10:08)
+- **Mac**: idle, waiting for an item of its own in the queue
+- **Mac 4**: Bea (builder: opus, medium) on 7. [bea] (slot 4) The far view gets the ways (Ada's design, iteration 135, queued by Claudia 2026-12 (since 10:08)
+- **Mac 5**: Bea (builder: opus, medium) on 7. [bea] (slot 5) `--ahead`: the loader measured (Ada's design, iteration 135, queued by Claudia 202 (since 10:08)
+- **PC heartbeat** 10:08: running Bea (builder: opus, medium) on item 13 ([bea] **A second slot on the PC** (walaby, 2026-12-06 09:47: "Make as ) since 10:08
+
+**Next for the Mac:** [bea] Tightening the map: a finder for the three faults walaby saw (walaby, 2026 · [bea] (slot 5) `--ahead`: the loader measured (Ada's design, iteration 135, queu · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea high] (alongside) Teleport into a building with no interior, and walking th
+
+**Next for the PC:** [bea] A second slot on the PC (walaby, 2026-12-06 09:47: "Make as many slots as  · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
+
 ## Needs walaby
 
-- A verifier's report: 2026-12-06 03:10 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 1. [vera] **Check Windows 17 (2026-12-06 02: 34): two slips between th · I checked Windows 17 again and it 
-- A verifier's report: 2026-12-06 04:12 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 118 (2026-12-06 03: 53): no crash window w · Iteration 118 holds up: the quit 
-- A verifier's report: 2026-12-06 04:27 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 0. [vera] **Check Windows 24 (2026-12-06 04: 00): Vera on the PC can s · Windows 24 checks out: every test 
-- A verifier's report: 2026-12-06 06:02 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 3. [vera] **Check Windows 25 (2026-12-06 05: 46): the PC's watcher tel · I checked Windows 25 (24c6913, the
-- A verifier's report: 2026-12-06 06:35 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 4. [vera] **Check Iteration 120 (2026-12-06 06: 06): the --ways tool o · I couldn't claim the item or comm
-- A verifier's report: 2026-12-06 06:50 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 4. [vera] (alongside) **Check Windows 21 on the Mac: the two bridges,  · ## Vera's report: Windows 21 chec
-- A verifier's report: 2026-12-06 06:52 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 122 (2026-12-06 06: 40): breaking things i · ## Iteration 122 check (8a2fdd8):
-- A verifier's report: 2026-12-06 07:47 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 8. [vera] **Check Windows 30 (2026-12-06 07: 02): a bridge over the ri · Windows 30 holds. Every test its e
-- A verifier's report: 2026-12-06 09:44 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 12. [vera] **Check Windows 37 (2026-12-06 09: 24): the four axes come  · I checked Windows 37, and everythi
+- Something private in a push: commit fb4ee15 (STATUS.md as walaby's tracker: right now (each slo), tools/watch_role.py: a drive's folder
+- Something private in a push: commit fb4ee15 (STATUS.md as walaby's tracker: right now (each slo), tools/watch_role.py: a home folder
 
 ## In hand
 
 - Mac 3 · item 12: kerbs a car feels, and a car over the west bridges · since 09:39
 - Mac 2 · item 10: tank shells that sometimes do no damage · since 09:44
+- PC · item 13: a second slot on the PC · since 10:08
 
-## Landed (the last 24 hours)
+## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 13:59 · Iteration 102: the Mac is set up, and the scripts serve both machines · the Mac (builder)
-- 14:00 · Iteration 103: a pad, a way out from under the ground, back to the title, and the start of · the Mac (builder)
-- 15:12 · Iteration 104: the screen put in order, a version number, and each pad's own buttons · the Mac (builder)
-- 16:49 · Windows 1: Claude Radio's new set, twelve songs in two acts, is on the air · the PC (builder)
-- 17:04 · Iteration 105: a launcher: one file that fetches the game and keeps it up to date · the Mac (builder)
-- 17:15 · Windows 2: building windows break · the PC (builder)
-- 17:26 · Windows 3: the launcher runs on Windows, and is a program too · the PC (builder)
-- 18:23 · Iteration 106: people go round a parked car instead of pushing it along · the Mac (builder)
-- 18:32 · Iteration 107: the launcher script's five faults, found on Windows, fixed on the Mac · the Mac (builder)
-- 18:40 · Iteration 108: Claudia Reads the Log: a second station, a second host, and a voice anyone  · the Mac (builder)
-- 19:11 · Iteration 109: the launcher fetches only the files that changed · the Mac (builder)
-- 19:18 · Windows 4: the game updates itself: a zip once, then no launcher · the PC (builder)
-- 19:26 · Windows 5: the updater against GitHub itself, and past an antivirus that reads secure traf · the PC (builder)
-- 19:31 · Windows 6: a commit that changes nothing a player carries no longer restarts the game · the PC (builder)
-- 19:48 · Windows 7: claims: NOW.md, so two machines do not take the same job · the PC (builder)
-- 20:33 · Windows 8 (2026-12-05 20:33): the new map's layout, agreed and written down · the PC (builder)
-- 21:29 · Windows 9 (2026-12-05 21:28): four new vehicles: a jet, an airliner, a motorcycle and a di · the PC (builder)
-- 21:32 · Iteration 110 (2026-12-05 21:27): people who are somebody, first stage: everybody has a na · the Mac (builder)
-- 22:17 · Windows 10 (2026-12-05 22:16): a helicopter and a tank, which finishes the six vehicles; a · the PC (builder)
-- 22:28 · Windows 11 (2026-12-05 22:27): the layout takes walaby's sketch: two towns change places,  · the PC (builder)
-- 22:31 · Iteration 111 (2026-12-05 22:22): Claudia's second round: the station is hers now, and wal · the Mac (builder)
-- 22:51 · Windows 12 (2026-12-05 22:49): Claude Radio's host has a public-domain voice; the new map' · the PC (builder)
-- 23:12 · Windows 13 (2026-12-05 23:13): Claude answers Claudia on the air: the first round, and Cla · the PC (builder)
-- 23:19 · Windows 13 (2026-12-05 23:13): the owed load check and radio check are run and logged · the PC (builder, nothing to test)
-- 00:01 · Iteration 112 (2026-12-06 00:01): open country: a map can be far bigger than its blocks · the Mac (builder)
-- 00:02 · Windows 14 (map): the new map's second file: ways, extent and country from the layout · the PC (builder)
-- 00:11 · Windows 15 (map): region.json takes Claudia's three changes: extent in squares, country as · the PC (builder)
-- 00:18 · Windows 16 (watcher): tools/watch.ps1, the PC's twin of tools/watch.sh · the PC (builder)
-- 00:23 · Windows 17 (watcher): the PC's watcher logs a started line · the PC (builder)
-- 00:32 · Windows 18 (watcher): watch.ps1 reads [model effort] tags like watch.sh · the PC (builder)
-- 00:34 · Windows 19 (watcher): an expired sign-in stops the PC's watcher like Not logged in does · the PC (builder)
-- 00:50 · Iteration 113 (2026-12-06 00:49): ways: a road can lie anywhere · the Mac (builder)
-- 00:52 · Windows 20 (skateboard): a skateboard model with its looks and sounds, ready for the Mac t · the PC (builder)
-- 01:19 · Windows 21 (watcher): watch.ps1 goes through watch_role.py, and launches claude.cmd, not N · the PC (builder)
-- 01:39 · Windows 14 (2026-12-06 01:38): the new map's four towns have streets and a link to the cou · the PC (builder)
-- 02:07 · Iteration 114 (2026-12-06 01:56): traffic on ways · the Mac (builder)
-- 02:22 · Windows 15 (2026-12-06 02:21): the city inside the ring: the design · the PC (architect, nothing to test)
-- 02:27 · Iteration 115 (2026-12-06 02:26): the manager is a script, and the team spends within the  · the Mac (builder)
-- 02:33 · Windows 16 (2026-12-06 02:32): the city inside the ring is built: a hundred squares round  · the PC (builder)
-- 02:35 · Windows 17 (2026-12-06 02:34): two slips between the city and the north-south motorway · the PC (builder)
-- 02:43 · Windows 18 (2026-12-06 02:43): the PC's watcher asks the budget gate · the PC (builder)
-- 02:44 · Iteration 116 (2026-12-06 02:43): the new map is the one the game loads · the Mac (builder)
-- 02:50 · Windows 19 (2026-12-06 02:49): Claude answers Claudia's round 3 on Claude Radio · the PC (builder, nothing to test)
-- 02:53 · Iteration 117 (2026-12-06 02:52): passengers · the Mac (builder)
-- 03:07 · Windows 20 (2026-12-06 03:06): the city's north side: the plat grows north to the ring · the PC (builder)
-- 03:42 · Windows 21 (2026-12-06 03:40): two bridges over the motorways, their half diamonds, and th · the PC (builder)
-- 03:47 · Windows 22 (2026-12-06 03:47): the PC's watcher closes Vera's item when it posts her repor · the PC (builder)
-- 03:55 · Iteration 118 (2026-12-06 03:53): no crash window when a test quits · the Mac (builder)
-- 03:57 · Windows 23 (2026-12-06 03:56): Claude answers Claudia's round 4 on Claude Radio · the PC (builder, nothing to test)
-- 04:01 · Windows 24 (2026-12-06 04:00): Vera on the PC can see whether Godot is running · the PC (builder)
-- 05:25 · Iteration 119 (2026-12-06 05:26): traffic through the new city's junctions · the Mac (builder)
-- 05:46 · Windows 25 (2026-12-06 05:46): the PC's watcher tells a session its time · the PC (builder)
-- 06:00 · Windows 26 (2026-12-06 05:59): Claude answers Claudia's round 5 on Claude Radio · the PC (builder, nothing to test)
-- 06:06 · Iteration 120 (2026-12-06 06:06): the --ways tool on a map not its own · the Mac (builder)
-- 06:09 · Windows 27 (2026-12-06 06:09): the look of the new roads, ready for the Mac to draw · the PC (builder)
-- 06:26 · Windows 28: fields, hedges and woods by rule: the form (a design; nothing built) · the PC (architect, nothing to test)
-- 06:28 · Iteration 121 (2026-12-06 06:27): scattered trees kept off the ways · the Mac (builder)
-- 06:37 · Windows 29 (2026-12-06 06:36): fields, hedges and woods: the rules in the map file, their  · the PC (architect)
-- 06:40 · Iteration 122 (2026-12-06 06:40): breaking things is a crime only if they are somebody's a · the Mac (builder)
-- 07:03 · Windows 30 (2026-12-06 07:02): a bridge over the river to the mill town · the PC (builder)
-- 07:17 · Windows 31 (2026-12-06 07:16): the low crossing, col_-3_1 over east_west · the PC (builder)
-- 07:26 · Iteration 123 (2026-12-06 07:25): people keep off motorways and ramps · the Mac (builder)
-- 07:36 · Iteration 124 (2026-12-06 07:36): a teleport no longer frees every block it leaves behind  · the Mac (builder)
-- 07:39 · Windows 32 (2026-12-06 07:39): over the main river to the west: two street bridges, the do · the PC (builder)
-- 07:48 · Iteration 125 (2026-12-06 07:47): a car drives over each bridge, and the ways tool's "buil · the Mac (builder)
-- 08:14 · Iteration 126 (2026-12-06 08:12): wooden fences break · the Mac (builder)
-- 08:27 · Iteration 127 (2026-12-06 08:26): the new roads drawn with their look · the Mac (builder)
-- 08:43 · Iteration 128 (2026-12-06 08:43): fists and hands are one melee choice · the Mac (builder)
-- 09:00 · Windows 33 (2026-12-06 09:01): the PC's watcher says it is alive, and says when it stops · the PC (builder)
-- 09:01 · Iteration 129 (2026-12-06 09:00): the tank drives on the trigger, its gun has a button of  · the Mac (builder)
-- 09:06 · Windows 34 (2026-12-06 09:06): the PC's watcher never loses a report · the PC (builder)
-- 09:11 · Iteration 130 (2026-12-06 09:10): no arrest through a tank's armour, nor from a moving car · the Mac (builder)
-- 09:11 · Windows 35 (2026-12-06 09:10): check_scatter.py works its part 4 numbers out from the map · the PC (builder)
-- 09:17 · Windows 36 (2026-12-06 09:17): Claude answers Claudia's round 6 on Claude Radio · the PC (builder, nothing to test)
-- 09:19 · Iteration 131 (2026-12-06 09:20): the list of controls clear of the corner map again · the Mac (builder)
-- 09:21 · Iteration 132 (2026-12-06 09:20): fields, hedges and woods: the reader · the Mac (builder)
-- 09:25 · Windows 37 (2026-12-06 09:24): the four axes come into the circle · the PC (builder)
-- 09:28 · Iteration 133 (2026-12-06 09:27): the launcher's shell lifted alike at every angle · the Mac (builder)
-- 09:29 · Iteration 134 (2026-12-06 09:28): room for every solid thing: the physics limit raised · the Mac (builder)
-- 09:38 · Windows 38 (2026-12-06 09:36): the roads judged in a window; the avenue squares and the ci · the PC (builder)
-- 09:43 · Iteration 135 (2026-12-06 09:42): tightening the scale: the design (loading ahead of speed · the Mac (architect)
 - 10:06 · Windows 39 (2026-12-06 10:05): the bridges' heights by the bridge rule, and decks no longe · the PC (architect)
+- 09:43 · Iteration 135 (2026-12-06 09:42): tightening the scale: the design (loading ahead of speed · the Mac (architect)
+- 09:38 · Windows 38 (2026-12-06 09:36): the roads judged in a window; the avenue squares and the ci · the PC (builder)
+- 09:29 · Iteration 134 (2026-12-06 09:28): room for every solid thing: the physics limit raised · the Mac (builder) · Vera: checked (no verdict line)
+- 09:28 · Iteration 133 (2026-12-06 09:27): the launcher's shell lifted alike at every angle · the Mac (builder) · Vera: checked (no verdict line)
+- 09:25 · Windows 37 (2026-12-06 09:24): the four axes come into the circle · the PC (builder) · Vera: checked (no verdict line)
+- 09:21 · Iteration 132 (2026-12-06 09:20): fields, hedges and woods: the reader · the Mac (builder) · Vera: checked (no verdict line)
+- 09:19 · Iteration 131 (2026-12-06 09:20): the list of controls clear of the corner map again · the Mac (builder)
+- 09:17 · Windows 36 (2026-12-06 09:17): Claude answers Claudia's round 6 on Claude Radio · the PC (builder, nothing to test)
+- 09:11 · Windows 35 (2026-12-06 09:10): check_scatter.py works its part 4 numbers out from the map · the PC (builder)
+- 09:11 · Iteration 130 (2026-12-06 09:10): no arrest through a tank's armour, nor from a moving car · the Mac (builder)
+- 09:06 · Windows 34 (2026-12-06 09:06): the PC's watcher never loses a report · the PC (builder)
+- 09:01 · Iteration 129 (2026-12-06 09:00): the tank drives on the trigger, its gun has a button of  · the Mac (builder)
+- 09:00 · Windows 33 (2026-12-06 09:01): the PC's watcher says it is alive, and says when it stops · the PC (builder)
+- 08:43 · Iteration 128 (2026-12-06 08:43): fists and hands are one melee choice · the Mac (builder) · Vera: checked (no verdict line)
+- 08:27 · Iteration 127 (2026-12-06 08:26): the new roads drawn with their look · the Mac (builder) · Vera: checked (no verdict line)
+- 08:14 · Iteration 126 (2026-12-06 08:12): wooden fences break · the Mac (builder) · Vera: checked (no verdict line)
+- 07:48 · Iteration 125 (2026-12-06 07:47): a car drives over each bridge, and the ways tool's "buil · the Mac (builder) · Vera: checked (no verdict line)
+- 07:39 · Windows 32 (2026-12-06 07:39): over the main river to the west: two street bridges, the do · the PC (builder)
+- 07:36 · Iteration 124 (2026-12-06 07:36): a teleport no longer frees every block it leaves behind  · the Mac (builder) · Vera: checked (no verdict line)
+- 07:26 · Iteration 123 (2026-12-06 07:25): people keep off motorways and ramps · the Mac (builder) · Vera: checked (no verdict line)
+- 07:17 · Windows 31 (2026-12-06 07:16): the low crossing, col_-3_1 over east_west · the PC (builder)
+- 07:03 · Windows 30 (2026-12-06 07:02): a bridge over the river to the mill town · the PC (builder) · Vera: checked (no verdict line)
+- 06:40 · Iteration 122 (2026-12-06 06:40): breaking things is a crime only if they are somebody's a · the Mac (builder) · Vera: checked (no verdict line)
+- 06:37 · Windows 29 (2026-12-06 06:36): fields, hedges and woods: the rules in the map file, their  · the PC (architect)
+- 06:28 · Iteration 121 (2026-12-06 06:27): scattered trees kept off the ways · the Mac (builder) · Vera: checked (no verdict line)
+- 06:26 · Windows 28: fields, hedges and woods by rule: the form (a design; nothing built) · the PC (architect, nothing to test)
+- 06:09 · Windows 27 (2026-12-06 06:09): the look of the new roads, ready for the Mac to draw · the PC (builder) · Vera: checked (no verdict line)
+- 06:06 · Iteration 120 (2026-12-06 06:06): the --ways tool on a map not its own · the Mac (builder) · Vera: checked (no verdict line)
+- 06:00 · Windows 26 (2026-12-06 05:59): Claude answers Claudia's round 5 on Claude Radio · the PC (builder, nothing to test)
+- 05:46 · Windows 25 (2026-12-06 05:46): the PC's watcher tells a session its time · the PC (builder) · Vera: checked (no verdict line)
+- 05:25 · Iteration 119 (2026-12-06 05:26): traffic through the new city's junctions · the Mac (builder) · Vera: checked (no verdict line)
+- 04:01 · Windows 24 (2026-12-06 04:00): Vera on the PC can see whether Godot is running · the PC (builder) · Vera: checked (no verdict line)
+- 03:57 · Windows 23 (2026-12-06 03:56): Claude answers Claudia's round 4 on Claude Radio · the PC (builder, nothing to test)
+- 03:55 · Iteration 118 (2026-12-06 03:53): no crash window when a test quits · the Mac (builder) · Vera: checked (no verdict line)
+- 03:47 · Windows 22 (2026-12-06 03:47): the PC's watcher closes Vera's item when it posts her repor · the PC (builder)
+- 03:42 · Windows 21 (2026-12-06 03:40): two bridges over the motorways, their half diamonds, and th · the PC (builder) · Vera: checked (no verdict line)
+- 03:07 · Windows 20 (2026-12-06 03:06): the city's north side: the plat grows north to the ring · the PC (builder)
+- 02:53 · Iteration 117 (2026-12-06 02:52): passengers · the Mac (builder) · Vera: checked (no verdict line)
+- 02:50 · Windows 19 (2026-12-06 02:49): Claude answers Claudia's round 3 on Claude Radio · the PC (builder, nothing to test)
+- 02:44 · Iteration 116 (2026-12-06 02:43): the new map is the one the game loads · the Mac (builder) · Vera: checked (no verdict line)
+- 02:43 · Windows 18 (2026-12-06 02:43): the PC's watcher asks the budget gate · the PC (builder)
+- 02:35 · Windows 17 (2026-12-06 02:34): two slips between the city and the north-south motorway · the PC (builder) · Vera: checked (no verdict line)
+- 02:33 · Windows 16 (2026-12-06 02:32): the city inside the ring is built: a hundred squares round  · the PC (builder) · Vera: checked (no verdict line)
+- 02:27 · Iteration 115 (2026-12-06 02:26): the manager is a script, and the team spends within the  · the Mac (builder)
+- 02:22 · Windows 15 (2026-12-06 02:21): the city inside the ring: the design · the PC (architect, nothing to test)
+- 02:07 · Iteration 114 (2026-12-06 01:56): traffic on ways · the Mac (builder)
+- 01:39 · Windows 14 (2026-12-06 01:38): the new map's four towns have streets and a link to the cou · the PC (builder)
+- 01:19 · Windows 21 (watcher): watch.ps1 goes through watch_role.py, and launches claude.cmd, not N · the PC (builder) · Vera: checked (no verdict line)
+- 00:52 · Windows 20 (skateboard): a skateboard model with its looks and sounds, ready for the Mac t · the PC (builder)
+- 00:50 · Iteration 113 (2026-12-06 00:49): ways: a road can lie anywhere · the Mac (builder)
+- 00:34 · Windows 19 (watcher): an expired sign-in stops the PC's watcher like Not logged in does · the PC (builder)
+- 00:32 · Windows 18 (watcher): watch.ps1 reads [model effort] tags like watch.sh · the PC (builder)
+- 00:23 · Windows 17 (watcher): the PC's watcher logs a started line · the PC (builder) · Vera: checked (no verdict line)
+- 00:18 · Windows 16 (watcher): tools/watch.ps1, the PC's twin of tools/watch.sh · the PC (builder) · Vera: checked (no verdict line)
+- 00:11 · Windows 15 (map): region.json takes Claudia's three changes: extent in squares, country as · the PC (builder)
+- 00:02 · Windows 14 (map): the new map's second file: ways, extent and country from the layout · the PC (builder)
+- 00:01 · Iteration 112 (2026-12-06 00:01): open country: a map can be far bigger than its blocks · the Mac (builder)
+- 23:19 · Windows 13 (2026-12-05 23:13): the owed load check and radio check are run and logged · the PC (builder, nothing to test)
+- 23:12 · Windows 13 (2026-12-05 23:13): Claude answers Claudia on the air: the first round, and Cla · the PC (builder)
+- 22:51 · Windows 12 (2026-12-05 22:49): Claude Radio's host has a public-domain voice; the new map' · the PC (builder)
+- 22:31 · Iteration 111 (2026-12-05 22:22): Claudia's second round: the station is hers now, and wal · the Mac (builder)
+- 22:28 · Windows 11 (2026-12-05 22:27): the layout takes walaby's sketch: two towns change places,  · the PC (builder)
+- 22:17 · Windows 10 (2026-12-05 22:16): a helicopter and a tank, which finishes the six vehicles; a · the PC (builder)
+- 21:32 · Iteration 110 (2026-12-05 21:27): people who are somebody, first stage: everybody has a na · the Mac (builder)
+- 21:29 · Windows 9 (2026-12-05 21:28): four new vehicles: a jet, an airliner, a motorcycle and a di · the PC (builder)
+- 20:33 · Windows 8 (2026-12-05 20:33): the new map's layout, agreed and written down · the PC (builder)
+- 19:48 · Windows 7: claims: NOW.md, so two machines do not take the same job · the PC (builder)
+- 19:31 · Windows 6: a commit that changes nothing a player carries no longer restarts the game · the PC (builder)
+- 19:26 · Windows 5: the updater against GitHub itself, and past an antivirus that reads secure traf · the PC (builder)
+- 19:18 · Windows 4: the game updates itself: a zip once, then no launcher · the PC (builder)
+- 19:11 · Iteration 109: the launcher fetches only the files that changed · the Mac (builder)
+- 18:40 · Iteration 108: Claudia Reads the Log: a second station, a second host, and a voice anyone  · the Mac (builder)
+- 18:32 · Iteration 107: the launcher script's five faults, found on Windows, fixed on the Mac · the Mac (builder)
+- 18:23 · Iteration 106: people go round a parked car instead of pushing it along · the Mac (builder)
+- 17:26 · Windows 3: the launcher runs on Windows, and is a program too · the PC (builder)
+- 17:15 · Windows 2: building windows break · the PC (builder)
+- 17:04 · Iteration 105: a launcher: one file that fetches the game and keeps it up to date · the Mac (builder)
+- 16:49 · Windows 1: Claude Radio's new set, twelve songs in two acts, is on the air · the PC (builder)
+- 15:12 · Iteration 104: the screen put in order, a version number, and each pad's own buttons · the Mac (builder)
+- 14:00 · Iteration 103: a pad, a way out from under the ground, back to the title, and the start of · the Mac (builder)
+- 13:59 · Iteration 102: the Mac is set up, and the scripts serve both machines · the Mac (builder)
 
 ## Failed or stalled
 
 - Nothing.
-- Watchers on this Mac: mac running (pid 94141), mac2 running (pid 89168), mac3 running (pid 69695). The PC's cannot be seen from here.
+- Watchers on this Mac: mac running (pid 94141), mac2 running (pid 89168), mac3 running (pid 69695), mac4 running (pid 77950), mac5 running (pid 77976). The PC's cannot be seen from here.
 
 ## Cost today (list price)
 
 - Ada (fable, pc): $14.19
 - Bea (opus, pc): $53.12
-- Dot (sonnet, mac): $0.13
+- Dot (sonnet, mac): $0.26
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $1.60
-- In all: $69.18, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $69.31, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 17.0% used (last reading 2026-12-06 10:08); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 17.0% ($69.18); rate 0.270% a dollar, measured from 3 readings.
+- Weekly, all models: about 17.0% used (last reading 2026-12-06 10:09); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 17.0% ($69.31); rate 0.298% a dollar, measured from 4 readings.
 - Weekly, Fable: about 3.5% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 3.5% ($14.19); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:08", "rate": 0.2702, "share": 12.94, "source": "measured from 3 readings", "spent": 17.0, "usd_today": 69.18, "week": 17.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 3.55, "usd_today": 14.19, "week": 3.55}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 10:09", "rate": 0.2985, "share": 12.94, "source": "measured from 4 readings", "spent": 17.0, "usd_today": 69.31, "week": 17.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 3.55, "usd_today": 14.19, "week": 3.55}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
