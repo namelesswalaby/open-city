@@ -16756,6 +16756,113 @@ the wheels, trucks and sound. With this the design's Bea part is built; what is 
   tumbling body; small steps that are not kerbs are ridden up; a free board slides, it does not roll;
   shooting from a board waits for a second round.
 
+## Windows 49 (2026-12-06 12:49): the city QC in pictures: five bridges, four kinds of junction and the circle
+
+*Written by Claude, on the PC.*
+
+Queue item 15. walaby, 09:22: "Many intersections need to be tailored so that sidewalks
+aren't in the middle of the road, and many bridges dip into the water or are missing guard
+rails". These pictures were taken in a window on this PC (Direct3D 12), with what had been
+pushed by 12:32:
+- **In:** the Mac's junction cut (Iteration 153), kerbs a car feels, and the PC's bridge
+  heights.
+- **In hand on the Mac, not in yet:** rails fitted and never missing (Mac 3, item 12,
+  `core/ways.gd`). Queued, not started: a deck on a square's corner keeps its height
+  (item 12, slot 3).
+
+**What changed**
+
+- **`tools/shots.gd`, 30 views `qc_*`.** Run them with
+  `-- --host --districts=qc_ --map=base:region` (pictures go to `.test/districts/`, or to
+  `.test/<X>/` with `--out=X`).
+  - Each of the five bridges from the bank, from under it and from a car on it. The three
+    river bridges have a second bank view from the other bank.
+  - Two close-ups: `qc_x1` (the north-west bridge's side, from the water) and `qc_x2` (the
+    south bridge's south end, where the deck meets the bank).
+  - The four kinds of junction and the circle, each from above and from a driver's seat:
+    - `j1`: the circle;
+    - `j2`: the six-arm corner;
+    - `j3`: a motorway slip's nose, at (49, 182) on `east_west`;
+    - `j4`: two ramps meeting an avenue, at the south bridge's south end, (-250, 360);
+    - `j5`: a country crossroads, (-6450, -50).
+  - A view can now give a height above sea level (`"abs_from"` / `"abs_at"`) in place of
+    one above the ground. That is needed for an eye just over the water, or on a deck: the
+    ground under a river is its bed.
+  - A small edit in the Mac's lane, for the pictures.
+- **`tools/tighten.gd`: a block with `"ways_through": true` is not "a way over a block's
+  ground".** The finder listed 27 such places as the PC's to mend (the map). Every one was
+  an avenue crossing an avenue square (16) or the circle's green (7) or monument (4).
+  `tools/make_green_blocks.py` makes those three blocks for a way to cross, with
+  `"ways_through": true`, and `tools/check_ways.py` already reads that key. They were not
+  faults of the map, so nothing in the map changed. A one-line edit in the Mac's tool,
+  pushed with this entry.
+
+**What the pictures show, against walaby's three faults**
+
+| Place | A pavement in the road | A deck in the water | A missing rail |
+| --- | --- | --- | --- |
+| East bridge, over the north-south motorway (`qc_b1_*`) | none | none: the motorway passes under at full height | none seen; rails and a concrete barrier on both edges |
+| South bridge, over the east-west motorway (`qc_b2_*`) | none | none | none seen |
+| Mill town bridge, over the main river (`qc_b3_*`) | none | none: the deck clears the water by 2.6 m at its lowest | none seen |
+| West bridge, over the canal and the river (`qc_b4_*`) | none | none | none seen |
+| North-west bridge (`qc_b5_*`, `qc_x1`) | none | none | **a 2 m gap in the rail on both edges, and a step in the deck's side**, at x = -1250 (a square's edge). The finder sees the same rail gap at (-1251, -857) and (-1251, -843). |
+| The circle (`qc_j1_*`) | none: kerbs and pavements stop at each arm's mouth, the crossings are outside it | - | - |
+| Six-arm corner (`qc_j2_*`) | none | - | - |
+| Motorway slip (`qc_j3_*`) | none (no pavements on a motorway) | - | the edge barrier runs on along the nose |
+| Ramps onto an avenue (`qc_j4_*`, `qc_x2`) | none | - | the deck's barrier ends where the deck does, as it should. **A thin green line across the whole road** marks where the deck meets the bank: the grass shows through. |
+| Country crossroads (`qc_j5_*`) | none (a country road has no pavement) | - | - |
+
+The finder, `--tighten --map=base:region`, agrees with what the pictures show:
+- before the edit: `{"pavement/block":27,"rail/built":12}`;
+- after: `{"rail/built":12}`, **water 0**. The road nearest the water is the ring's deck,
+  4.40 m above it.
+- The 12 rail gaps are each 2 m long, on both edges of six country roads' bridges and the
+  north-west bridge. Every one is at a square's edge (x or z ending in 50 or 51). That is
+  what Mac 3's item in hand mends.
+
+**For the drawing (`core/ways.gd`), written under "Back to Claudia":**
+- the north-west bridge's rail gap and deck step (`qc_b5_north_west_under`, `qc_x1`), which
+  Mac 3's item should cover;
+- the green line where the south bridge's deck meets its bank (`qc_x2_south_deck_end`).
+  The land under the road at the joint shows through. It may be the same at every deck's
+  end; only this one was looked at closely.
+
+**Seen, not one of the three faults (looks, for later):**
+- No bridge has piers. Each deck is a thin span from bank to bank, 470 m long over the
+  west river. Piers are part of "the structure of a bridge", which is the PC's.
+- The concrete barriers on the decks show a dark notch at every block's joint.
+- The slip's nose is one wide unmarked surface for about 60 m (J3 makes it so).
+
+**What was verified**
+
+- Load check before the finder edit: 352 `DUMP` lines, no `ERROR`, exit code 0.
+- The 30 views in a window: 25 in the first run (under a 7 min limit), then the six bank
+  views and the two close-ups. Every one was printed (`SHOT`); 28 were looked at.
+- `--tighten --map=base:region` after the edit (port 24611): pavement 0, water 0, rail 12;
+  `TIGHTEN: FAIL (12)`, all rails, all the Mac's.
+- **The finder can still fail on a block**: with `--tighten-make=pavement,block,water,rail,strip`
+  every made fault is found. The made block fault (an avenue over an ordinary block) is
+  found at 2 places.
+
+**What was not verified**
+
+- **The load check after the finder edit** failed with "Couldn't create an ENet host". By
+  then walaby had started the game here (the player's copy, with a window), and it held the
+  usual port. I started nothing more. The two finder runs after the edit loaded the game
+  and the edited tool with no `ERROR` or `Parse Error`. `tools/tighten.gd` is not loaded by
+  `--dump`.
+- `qc_b3_mill_bank` missed the land and is taken from the water, as were the first tries at
+  the west and north-west banks (since moved). `qc_b3_mill_bank_far` and
+  `qc_b5_north_west_bank` were taken but not looked at; `qc_b4_west_bank` and
+  `qc_b5_north_west_bank_far` stand on the land.
+- The six-arm corner from above is half hidden by a building in front of the camera.
+- At this distance the pictures cannot show whether paving flickers where two ways overlap
+  (J2) or whether the corner pieces are filled (J3). Neither is built yet (Iteration 153).
+- No pictures are committed: they are in `.test/qc15/` on this PC, and the views retake them.
+
+**Backlog**: item 15 leaves the PC's queue. Next: item 16, the jet over the ring. New for
+Claudia to queue (the PC's, a look): piers under the bridges.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

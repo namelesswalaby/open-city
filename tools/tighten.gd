@@ -262,6 +262,8 @@ func _on_block(p: Vector2) -> String:
 	var k := Vector2i(roundi(p.x / city.cell_size), roundi(p.y / city.cell_size))
 	if not city.cells.has(k):
 		return ""
+	if city.cells[k]["block"].get("ways_through", false):      # a block made for a way to cross (the avenue squares, the circle's greens: tools/make_green_blocks.py), as tools/check_ways.py reads it
+		return ""
 	var inner: float = city.cell_size * 0.5 - city.ROAD_HALF
 	if absf(p.x - k.x * city.cell_size) < inner and absf(p.y - k.y * city.cell_size) < inner:
 		return "block %s %s" % [city.cells[k]["block_id"], k]

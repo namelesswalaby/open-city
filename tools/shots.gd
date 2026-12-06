@@ -240,6 +240,39 @@ const DISTRICTS := [
 	{"name": "junc_07_country_meeting_above", "from": [7895, 40, -4795], "at": [7950, 0, -4850], "settle": 5.0},
 	{"name": "junc_08_lake_link_from_street_end", "from": [7600, 35, -5200], "at": [7665, 0, -5235], "settle": 5.0},
 	{"name": "junc_09_mill_centre_above", "from": [-6195, 45, -6820], "at": [-6250, 0, -6900], "settle": 5.0},
+	# The city QC in pictures (queue item 15, Windows 48): each of the five bridges from the bank, from under it and from a car on it,
+	# and the four kinds of junction and the circle from above and from a driver's seat.  -- --host --districts=qc_ --map=base:region
+	# "abs_from" / "abs_at": that height is above sea level, not above the ground (a deck's height, or an eye over the water).
+	{"name": "qc_b1_east_bank", "from": [362, 1.8, -392], "at": [414, 13.0, -450], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b1_east_under", "from": [407, 1.4, -510], "at": [414, 4.0, -400], "settle": 5.0},
+	{"name": "qc_b1_east_car", "from": [295, 9.9, -448.25], "at": [414, 16.0, -448.25], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b2_south_bank", "from": [-196, 1.8, 140], "at": [-250, 8.0, 200], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b2_south_under", "from": [-312, 1.4, 201], "at": [-200, 4.0, 195], "settle": 5.0},
+	{"name": "qc_b2_south_car", "from": [-251.75, 8.6, 85], "at": [-251.75, 9.6, 200], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b3_mill_bank", "from": [-6566, 1.8, -6706], "at": [-6570, 3.5, -6798], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b3_mill_bank_far", "from": [-6479, 1.8, -6816], "at": [-6570, 3.5, -6798], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b3_mill_under", "from": [-6540, 1.2, -6835], "at": [-6600, 3.0, -6785], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b3_mill_car", "from": [-6420, 4.6, -6834.5], "at": [-6560, 6.1, -6801], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b4_west_bank", "from": [-1121, 1.8, -370], "at": [-1076, 3.5, -450], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b4_west_bank_far", "from": [-989, 1.8, -419], "at": [-1076, 3.5, -450], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b4_west_under", "from": [-1060, 1.2, -415], "at": [-1092, 3.0, -456], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b4_west_car", "from": [-790, 4.5, -451.75], "at": [-1076, 6.1, -451.75], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b5_north_west_bank", "from": [-1280, 1.8, -767], "at": [-1241, 3.5, -850], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b5_north_west_bank_far", "from": [-1153, 1.8, -824], "at": [-1241, 3.5, -850], "abs_at": true, "settle": 5.0},
+	{"name": "qc_b5_north_west_under", "from": [-1225, 1.2, -815], "at": [-1257, 3.0, -856], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_b5_north_west_car", "from": [-800, 4.5, -851.75], "at": [-1241, 6.1, -851.75], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_x1_north_west_deck_side", "from": [-1110, 1.2, -822], "at": [-1300, 3.2, -847], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_x2_south_deck_end", "from": [-247, 10.0, 300], "at": [-251, 7.0, 322], "abs_from": true, "abs_at": true, "settle": 5.0},
+	{"name": "qc_j1_circle_above", "from": [-160, 60, -360], "at": [-250, 0, -450], "settle": 5.0},
+	{"name": "qc_j1_circle_driver", "from": [-128, 1.4, -452], "at": [-200, 1, -452], "settle": 5.0},
+	{"name": "qc_j2_six_arm_above", "from": [-115, 32, -515], "at": [-150, 0, -550], "settle": 5.0},
+	{"name": "qc_j2_six_arm_driver", "from": [-112, 1.4, -592], "at": [-150, 1, -550], "settle": 5.0},
+	{"name": "qc_j3_slip_above", "from": [100, 40, 140], "at": [49, 0, 182], "settle": 5.0},
+	{"name": "qc_j3_slip_driver", "from": [-30, 1.4, 186], "at": [49, 1, 182], "settle": 5.0},
+	{"name": "qc_j4_ramp_end_above", "from": [-200, 40, 410], "at": [-250, 0, 360], "settle": 5.0},
+	{"name": "qc_j4_ramp_end_driver", "from": [-251.75, 8.7, 300], "at": [-251.75, 1, 380], "abs_from": true, "settle": 5.0},
+	{"name": "qc_j5_country_cross_above", "from": [-6400, 40, -100], "at": [-6450, 0, -50], "settle": 5.0},
+	{"name": "qc_j5_country_cross_driver", "from": [-6530, 1.4, -48.25], "at": [-6450, 1, -48.25], "settle": 5.0},
 	{"name": "roads_12_avenue_night", "from": [-178, 1.8, -518], "at": [-50, 2, -650], "hour": 22.0},
 	{"name": "roads_13_motorway_night", "from": [445, 7, -1000], "at": [418, 0, -700], "hour": 22.0, "settle": 4.0},
 ]
@@ -274,12 +307,13 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 			var own: Camera3D = me.find_children("*", "Camera3D", true, false)[0]
 			own.current = true
 		else:
-			var from: Vector3 = main.ground(_v3(view["from"]))      # heights in the list are above the ground
+			var from: Vector3 = _v3(view["from"]) if view.get("abs_from", false) else main.ground(_v3(view["from"]))      # heights in the list are above the ground, unless "abs_from"
 			# Blocks load around players, not cameras, so the player comes along (hidden).
 			me.visible = false
 			me.position = main.ground(Vector3(from.x, 1.0, from.z))
 			me.velocity = Vector3.ZERO
-			cam.look_at_from_position(from, main.ground(_v3(view["at"])), Vector3.UP)
+			var at: Vector3 = _v3(view["at"]) if view.get("abs_at", false) else main.ground(_v3(view["at"]))
+			cam.look_at_from_position(from, at, Vector3.UP)
 			cam.current = true
 		main.city.refresh()
 		await _wait(float(view.get("settle", 2.5)))      # let blocks load and traffic turn up
