@@ -1,4 +1,4 @@
-Written 2026-12-06 11:18 by `tools/manage.py` from `origin/main` (0305ca6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:19 by `tools/manage.py` from `origin/main` (58ab7b4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -10,12 +10,13 @@ Written 2026-12-06 11:18 by `tools/manage.py` from `origin/main` (0305ca6), the 
 - **Mac 4**: item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) (since 11:12)
 - **PC**: item 13: haze by height (Ada's Part 1, 4) (since 11:13)
 - **Mac 2**: item 17: the spawn menu worked from the number pad (since 11:20)
+- **PC 2**: item 13: recordings into contact sheets (since 11:19)
 - **PC heartbeat** 11:11: running Bea (builder: opus, medium) on item 13 ([bea] **Haze by height** (Ada's design, iteration 135, queued by Claud) since 11:11
-- **PC 2 heartbeat** 11:11: running Bea (builder: opus, medium) on item 13 ([bea] (alongside) **A script walaby runs himself, for the study's five) since 11:11
+- **PC 2 heartbeat** 11:18: running Bea (builder: opus, medium) on item 13 ([bea] (alongside) **Recordings into contact sheets, for the study's lo) since 11:18
 
 **Next for the Mac:** [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for dri · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
-**Next for the PC:** [bea] (alongside) Recordings into contact sheets, for the study's looking questi · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
+**Next for the PC:** [bea] Out to the ring, part 8's fourth (Ada's Windows 15; queued by Claudia 2026 · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
 ## Needs walaby
 
@@ -29,6 +30,7 @@ Written 2026-12-06 11:18 by `tools/manage.py` from `origin/main` (0305ca6), the 
 - Mac 4 · item 19: skateboarding, the design (Ada; written into the DEVLOG, no c · since 11:12
 - PC · item 13: haze by height (Ada's Part 1, 4) · since 11:13
 - Mac 2 · item 17: the spawn menu worked from the number pad · since 11:20
+- PC 2 · item 13: recordings into contact sheets · since 11:19
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
