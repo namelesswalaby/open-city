@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
   - **Steer from walaby, 16:50** (read before you go on): "the way the vehicles rolled was kinda funny, and as long as you land on your wheels it adds humor to the game". Keep the roll's fun: do not stiffen it so that cars stop flipping. Aim at (1) a plain lane change at speed not tipping a car over, (2) a car that flips **landing back on its wheels** more often than on its roof (check it: a set of flips, the share that end on wheels), and (3) a hard hit still sending it over. The check holds these, not a ceiling on roll.
 - Mac 5 · item 59: the sweep's shove failure (a parked car shoved in one trial) · `core/person.gd`, `tools/` the `--shove` check, `DEVLOG.md` · since 2026-12-06 17:17
 - Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over frames · `core/city.gd` / `core/square.gd` (the buildings piece's pacing only), `DEVLOG.md` · since 2026-12-06 17:35
+- Mac 4 · item 58 (third part): the materials nobody can name, named, then the trees kept · `core/baked.gd`, `core/square.gd`, `core/look.gd`/`core/map_builder.gd` (material naming only), `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 17:42
 - PC 2 · item 35: the mill village, step 4 (the Wend's banks meeting the falls set) · `tools/make_map.py`, `mods/base/maps/`, `mods/base/blocks/mill_falls.tscn`, `tools/` the mill checks, `DEVLOG.md` · since 2026-12-06 17:40
 
 ## Queue for the Mac (Claudia), in order
