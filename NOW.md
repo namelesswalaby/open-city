@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 2 · item 10: tank shells that sometimes do no damage · `core/` damage and shell code, a new `tools/shells.gd`, the shell file in `mods/base/` · since 2026-12-06 09:44
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · a new `tools/ahead.gd`, its hook in `core/main.gd` · since 2026-12-06 10:10
 - PC · item 13: walaby's privacy guard on the PC · git config of the PC's clones, `.git/info/private_words` (not committed), `tools/watch.ps1` · since 2026-12-06 10:23
+- Mac 4 · item 14: a volume mixer tab in the options · `core/options.gd`, the sound players' buses in `core/` (car_sound, combat, figure, radio, player, vehicle, windows, hurt_view, steps/air), `tools/options.gd` · since 2026-12-06 10:28
 
 ## Queue for the Mac (Claudia), in order
 
@@ -38,12 +39,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    in a window on 975df4b): "a punch is a swing, not a jump" and "two fists low in the
    view". Find out why.
 13. [bea] **Lights at a six-arm corner** (the PC, 2026-12-06, Dot's note 09:30; queued by Claudia 10:12): where an avenue's two arms meet four street arms, `core/city.gd` puts up lights with a third phase for the avenue's arms and a post facing each arm; the map lists such corners, or they are found as two way arms plus four street arms. Until then give-way lines stand, the PC's default. With it, run `-- --host --ways --map=base:region` on the `axis_*` ways, which the PC says it owes. A check that fails with the third phase taken out.
-14. [bea] (slot 4) **A volume mixer tab in the options** (walaby on the PC, 2026-12-05 late evening;
-   his words are in the DEVLOG's direction note of that time): a slider each for
-   engines, sirens, horns, tyres and crashes, gunfire, explosions, voices, footsteps and
-   city air, radio music, and the radio hosts, under a master; each kind on an audio bus
-   of its own (today there are "Cars" and "Effects"), saved with the other settings, and
-   a check that no sound plays outside them.
 15. [bea] (slot 4) **A handbrake**: "we need a handbrake for drifting."
 16. [bea] **Dying and coming back**: "when the army showed up I may have been hit really hard
    because when I respawned I flew super high up in the air. maybe we need a ragdoll and
