@@ -1,4 +1,4 @@
-Written 2026-12-06 11:10 by `tools/manage.py` from `origin/main` (7d2a1e5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:11 by `tools/manage.py` from `origin/main` (14da987), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,13 +7,13 @@ Written 2026-12-06 11:10 by `tools/manage.py` from `origin/main` (7d2a1e5), the 
 - **Mac**: item 13: lights at a six-arm corner (since 10:53)
 - **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
 - **Mac 5**: item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) (since 10:58)
-- **Mac 2**: idle, waiting for an item of its own in the queue
-- **Mac 4**: idle, waiting for an item of its own in the queue
+- **Mac 4**: item 19: skateboarding, the design (Ada; written into the DEVLOG, no code) (since 11:12)
+- **Mac 2**: Vera (verifier: opus, medium) on 4. [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader measured (queued b (since 11:10)
 - **PC heartbeat** 11:03: running Vera (verifier: opus, medium) on item 12 ([vera] **Check Windows 43 (2026-12-06 10: 51): the junction rule's map) since 10:53, 10 of 60 min
 
-**Next for the Mac:** [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader m · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
+**Next for the Mac:** [vera] Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting (pushe · [vera] (alongside) Check Iteration 144 (2026-12-06 10:56): --ahead: the loader m · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada'
 
-**Next for the PC:** [vera] Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7),  · [bea] (alongside) A script walaby runs himself, for the study's five numbers (wa · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
+**Next for the PC:** [bea] (alongside) A script walaby runs himself, for the study's five numbers (wa · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
 ## Needs walaby
 
@@ -25,6 +25,7 @@ Written 2026-12-06 11:10 by `tools/manage.py` from `origin/main` (7d2a1e5), the 
 - Mac · item 13: lights at a six-arm corner · since 10:53
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's · since 10:58
+- Mac 4 · item 19: skateboarding, the design (Ada; written into the DEVLOG, no c · since 11:12
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -32,7 +33,7 @@ Written 2026-12-06 11:10 by `tools/manage.py` from `origin/main` (7d2a1e5), the 
 - 10:56 · Iteration 144 (2026-12-06 10:56): --ahead: the loader measured · the Mac (builder)
 - 10:55 · Iteration 143 (2026-12-06 10:55): a teleport into a building with no way in puts you outsi · the Mac (builder)
 - 10:53 · Iteration 142 (2026-12-06 10:52): ways drawn in their look's colours · the Mac (builder) · Vera: checked (no verdict line)
-- 10:51 · Windows 43 (2026-12-06 10:51): the junction rule's map half (J7), and crossings in the loo · the PC (builder)
+- 10:51 · Windows 43 (2026-12-06 10:51): the junction rule's map half (J7), and crossings in the loo · the PC (builder) · Vera: checked (no verdict line)
 - 10:49 · Iteration 141 (2026-12-06 10:48): a volume mixer tab in the options · the Mac (builder) · Vera: PASS
 - 10:41 · Iteration 140 (2026-12-06 10:40): the two fists checks that failed on the PC counted frame · the Mac (builder) · Vera: PASS
 - 10:34 · Iteration 139 (2026-12-06 10:34): tank shells that did no damage: the blast lost count · the Mac (builder) · Vera: PASS
