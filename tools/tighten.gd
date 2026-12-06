@@ -4,7 +4,7 @@ extends Node
 ## the middle of the road, and many bridges dip into the water or are missing guard rails").
 ##     -- --host --tighten --map=base:region          (no window; a few minutes)
 ##     -- --host --tighten                             the game's own map (city.json)
-##     ... --tighten-make=pavement,block,water,rail,strip   made faults, each must be found (below)
+##     ... --tighten-make=pavement,block,water,rail,strip,unfit,uncarried   made faults, each must be found (below)
 ##     ... --tighten-way=NAME                           each piece of one way: is it a deck, the rails near it
 ## Every square a way's middle line crosses has its ways built as the game builds them
 ## (core/ways.gd build(), into a node of this tool's own, freed again), and each piece is
@@ -14,9 +14,11 @@ extends Node
 ##      lanes lie on a block's ground (its pavement or lot: inside the square, less the street);
 ##   2. water: anywhere water lies within REACH of a way's edge (a deck, its approach, the
 ##      land between), its road top less than FREEBOARD above that water;
-##   3. rails: a deck edge with no rail: the kind's look gives none for decks on both edges,
-##      or it gives one and none was built there (none within RAIL_NEAR of the edge, where
-##      the edge does not meet another way).
+##   3. rails (the bridge rule, B6 to B8): an edge of a deck, or of an approach to one that
+##      core/ways.gd approach() names (B7), with no rail body RAIL_HIGH m high or more within
+##      RAIL_NEAR of it, where the edge does not meet another way. A deck's kind whose look
+##      gives it no rail is railed by the map's "rail" (B8); with the fitting off
+##      (--tighten-make=unfit, core/ways.gd fit_rails) it is listed as the look's.
 ## Faults are gathered into places (a run of samples of one fault on one way within JOIN m),
 ## each listed with where it is, the way's name and the other's (a way, a street, a block).
 ## Counts by kind and by district (the block's id, or "country:<land>" in open country).
@@ -28,7 +30,8 @@ const STEP := 2.0                # metres between samples along a piece
 const FREEBOARD := 1.5           # a road's top must be this far above water lying near it
 const REACH := 6.0               # water this far past a way's outer edge counts as near it
 const SAME_HEIGHT := 3.0         # two surfaces this close in height meet (closer is a fault)
-const RAIL_NEAR := 2.5           # a rail piece this near a deck edge's sample counts
+const RAIL_NEAR := 2.5           # a rail piece this near a deck edge's sample counts...
+const RAIL_HIGH := 0.9           # ...if its body's top is this far above the road or more (B6)
 const JOIN := 20.0               # samples of one fault this near each other are one place
 const END_SKIP := 1.0            # a deck edge's first and last metre are not looked at
 
@@ -43,6 +46,9 @@ var pieces_seen := 0
 var samples := 0
 var kerb_points := 0             # corners and middles of drawn kerb and pavement pieces looked at
 var line_points := 0             # ends and middles of drawn dashes of paint looked at
+var _rails_of: Dictionary = {}   # square -> the rails built in it (the middles of their bodies' tops)
+var _pieces_of: Dictionary = {}  # square -> its pieces of ways (W.strips)
+var made_bare_seen := false      # the made bare deck (--tighten-make=rail) was sampled
 var lowest: Dictionary = {}      # way -> [its road top's least height above water lying near it, where, on a deck]
 
 
@@ -58,6 +64,10 @@ func run(m: Node) -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--tighten-make="):
 			made = Array(arg.get_slice("=", 1).split(","))
+	if made.has("uncarried") and W != null:
+		W.carry_rails = false            # B7 off: no rail carries on along an approach, and the approaches must be found bare
+	if made.has("unfit") and W != null:
+		W.fit_rails = false              # the bridge rule's fitting off (B6 to B8): the rails as they were, and must be found missing
 	if OS.get_cmdline_user_args().has("--tighten-uncut") and W != null:
 		W.cut_junctions = false          # the junction cut off: the kerbs run on through the junctions, and must be found
 	var began := Time.get_ticks_msec()
@@ -71,6 +81,24 @@ func run(m: Node) -> void:
 		_square(k)
 		squares += 1
 		if squares % 40 == 0:
+			await get_tree().process_frame
+	# Then each square's pieces, against the rails of its own square and the eight round it: a
+	# rail piece stands in the square its middle is in, so near a square's edge the one that
+	# covers it may be the next square's (Iteration 154: read square by square, every fitted
+	# deck showed a gap at each square's edge).
+	var n := 0
+	for k: Vector2i in keys:
+		if not _pieces_of.has(k):
+			continue
+		var near := PackedVector3Array()
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				near.append_array(_rails_of.get(k + Vector2i(dx, dz), PackedVector3Array()))
+		for p: Dictionary in _pieces_of[k]:
+			pieces_seen += 1
+			_piece(p, near)
+		n += 1
+		if n % 200 == 0:
 			await get_tree().process_frame
 	_report(began)
 
@@ -103,17 +131,17 @@ func _square(k: Vector2i) -> void:
 				_add("pavement", str(d["what"]), str(d["name"]), hit, Vector2(q.x, q.z), 0.0)
 	W.drawn.clear()
 	# Rails as built: their solid shapes (a multimesh keeps no copies' places in a run with
-	# no window, so the shapes are what can be read). A rail's shape is a box 4 m long.
+	# no window, so the shapes are what can be read). A rail's shape is a box 4 m long; a
+	# rail's place here is the middle of its box's top.
 	var rails := PackedVector3Array()
 	for body: Node in root.find_children("WayThings", "", true, false):
 		for cs: Node in body.get_children():
 			if cs is CollisionShape3D and cs.shape is BoxShape3D and absf(cs.shape.size.x - 4.0) < 0.01:
 				if made.has("strip") and absf(cs.shape.size.y - 1.2) < 0.01:
 					continue             # (--tighten-make=strip: every parapet, 1.2 m high, taken away)
-				rails.append((root.transform * body.transform * cs.transform).origin)
-	for p: Dictionary in list:
-		pieces_seen += 1
-		_piece(p, rails)
+				rails.append((root.transform * body.transform * cs.transform).origin + Vector3.UP * cs.shape.size.y * 0.5)
+	_rails_of[k] = rails
+	_pieces_of[k] = list
 	root.free()
 
 
@@ -133,6 +161,12 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 	var length := Vector2(line[0].x, line[0].z).distance_to(Vector2(line[1].x, line[1].z))
 	var n_steps := maxi(1, ceili(length / STEP))
 	var rail_given := _rail_given(look)
+	var stretch_len: float = W.flat(p["ends"][0]).distance_to(W.flat(p["ends"][1]))
+	var span: Vector2 = Vector2(0.0, stretch_len) if deck else W.approach(own)     # B6 a deck, B7 its approach
+	if not W.fit_rails and not deck:
+		span = Vector2.ZERO              # (the approaches are the fitting's: without it only decks are asked)
+	if deck and p["kind"] == "made_bare":
+		made_bare_seen = true
 	if OS.get_cmdline_user_args().has("--tighten-way=" + name):
 		var e0 := line[0].lerp(line[1], 0.5) + across[0] * outer
 		var best := INF
@@ -142,7 +176,7 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 				best = Vector2(r.x, r.z).distance_to(Vector2(e0.x, e0.z))
 				best_r = r
 		print("TIGHTEN way %s piece %s deck %s rails in square %d, right edge mid %s, nearest rail %.1f m at %s" % [name, p["ends"], deck, rails.size(), e0.round(), best, best_r.round()])
-	if deck and not rail_given and length > 2.0 * END_SKIP:
+	if deck and not rail_given and not W.fit_rails and length > 2.0 * END_SKIP:
 		var mid0 := line[0].lerp(line[1], 0.5)
 		_add("rail", "look", name, "its kind '%s' is given no rail for decks on both edges" % p["kind"], Vector2(mid0.x, mid0.z), 0.0)
 	for n in n_steps + 1:
@@ -177,13 +211,14 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 				lowest[name] = [top - wl, flat, deck]
 			if wet and top < wl + FREEBOARD:
 				_add("water", "deck" if deck else "land", name, "%.2f m above the water (%s)" % [top - wl, "deck" if deck else "on the land"], flat, top - wl)
-		# 3. rails along both edges of a deck, where its look gives them.
-		if deck and rail_given and t * length > END_SKIP and t * length < length - END_SKIP:
+		# 3. rails along both edges of a deck and of its approaches (B6 to B8).
+		var along: float = lerpf(float(p["t"][0]), float(p["t"][1]), t) * stretch_len
+		if (rail_given or W.fit_rails) and along > span.x + END_SKIP and along < span.y - END_SKIP:
 			for s: float in [-1.0, 1.0]:
 				var e := mid + side * outer * s
 				var seen := false
 				for r: Vector3 in rails:
-					if Vector2(r.x, r.z).distance_squared_to(Vector2(e.x, e.z)) < RAIL_NEAR * RAIL_NEAR and absf(r.y - top) < SAME_HEIGHT:
+					if Vector2(r.x, r.z).distance_squared_to(Vector2(e.x, e.z)) < RAIL_NEAR * RAIL_NEAR and r.y - top >= RAIL_HIGH and r.y - top < SAME_HEIGHT + 1.2:
 						seen = true
 						break
 				if not seen and not W._on_another(own, Vector3(e.x, top, e.z)):
@@ -194,7 +229,7 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 						if dd < near:
 							near = dd
 							dy = r.y - top
-					_add("rail", "built", name, "no rail built on its %s edge (the nearest %.1f m away, its middle %.1f m above the road)" % ["left" if s < 0.0 else "right", near, dy], Vector2(e.x, e.z), 0.0)
+					_add("rail", "built" if deck else "approach", name, "no rail built on its %s edge%s (the nearest %.1f m away, its top %.1f m above the road)" % ["left" if s < 0.0 else "right", "" if deck else " of the approach", near, dy], Vector2(e.x, e.z), 0.0)
 
 
 ## Does the look give a rail along both edges of a deck?
@@ -305,7 +340,8 @@ static func whose(place: Dictionary) -> String:
 		"pavement/block": return "PC (the map: a way over a block's ground)"
 		"water/deck", "water/land": return "PC (the map: the way's heights)"
 		"rail/look": return "PC (the look: ways_look.json gives the kind no deck rail)"
-		"rail/built": return "Mac (core/ways.gd: the look gives a rail and none was built)"
+		"rail/built": return "Mac (core/ways.gd: no rail 0.9 m high was built on a deck's edge, B6 and B8)"
+		"rail/approach": return "Mac (core/ways.gd: the rail does not carry on along the approach, B7)"
 	return "?"
 
 
@@ -329,6 +365,14 @@ func _report(began: int) -> void:
 	print("TIGHTEN looked at %d squares, %d pieces, %d samples, %d drawn kerb points and %d drawn line points of %d ways in %.0f s" % [squares, pieces_seen, samples, kerb_points, line_points, W.list.size(), (Time.get_ticks_msec() - began) / 1000.0])
 	print("TIGHTEN by kind: %s" % JSON.stringify({"pavement": by_kind.get("pavement", 0), "water": by_kind.get("water", 0), "rail": by_kind.get("rail", 0)}))
 	print("TIGHTEN by kind and part: %s" % JSON.stringify(by_sub))
+	var carried: Array = []
+	for id in W._approaches:
+		var sp: Vector2 = W._approaches[id]
+		if sp.y > sp.x:
+			carried.append(sp.y - sp.x)
+	carried.sort()
+	if not carried.is_empty():
+		print("TIGHTEN rails carried off the deck (B7): %d approaches, %.0f to %.0f m, half of them %.0f m or less" % [carried.size(), carried[0], carried[-1], carried[carried.size() / 2]])
 	var low_ways: Array = lowest.keys()
 	low_ways.sort_custom(func(a, b): return lowest[a][0] < lowest[b][0])
 	for w: String in low_ways.slice(0, 8):
@@ -346,9 +390,20 @@ func _report(began: int) -> void:
 			"block": want = func(pl): return pl["kind"] == "pavement" and pl["sub"] == "block" and str(pl["way"]).begins_with("made_x")
 			"water": want = func(pl): return pl["kind"] == "water" and pl["way"] == made_water_way(main.map)
 			"rail": want = func(pl): return pl["kind"] == "rail" and pl["sub"] == "look" and pl["way"] == "made_bare_deck"
+			"uncarried": want = func(pl): return pl["kind"] == "rail" and pl["sub"] == "approach"
+			"unfit": want = func(pl): return pl["kind"] == "rail" and pl["sub"] == "built" and not str(pl["way"]).begins_with("made_")
 			"strip": want = func(pl): return pl["kind"] == "rail" and pl["sub"] == "built"
 			_: want = func(_pl): return false
 		var n := places.filter(want).size()
+		if what == "rail" and W.fit_rails:
+			# B8: a deck of a kind no look gives a rail is railed by the map's "rail", so the
+			# made bare deck must be built, sampled, and found with no rail missing.
+			var bare := places.filter(func(pl): return pl["kind"] == "rail" and pl["way"] == "made_bare_deck").size()
+			var ok := made_bare_seen and bare == 0
+			print("TIGHTEN made rail: %s (the bare kind's deck %s, %d rail places on it; B8 rails it)" % ["railed" if ok else "MISSED", "seen" if made_bare_seen else "NOT SEEN", bare])
+			if not ok:
+				missed += 1
+			continue
 		print("TIGHTEN made %s: %s (%d places)" % [what, "found" if n > 0 else "MISSED", n])
 		if n == 0:
 			missed += 1

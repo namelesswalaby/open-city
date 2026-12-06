@@ -4001,7 +4001,7 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 			for pair in _solid_shapes[id]:
 				var cs := CollisionShape3D.new()
 				cs.shape = pair[0]
-				cs.transform = xf * Transform3D(Basis(), pair[1])
+				cs.transform = xf.orthonormalized() * Transform3D(Basis(), pair[1])     # (a rail fitted to its stretch is drawn shrunk: its solid keeps its size and overlaps the next)
 				body.add_child(cs)
 	# Things that can be broken (a wooden fence): a body each, so a shot or a car finds which.
 	var pieces: Dictionary = {}           # key -> [the batch, the copy's number, its body]

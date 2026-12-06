@@ -74,7 +74,11 @@ var kerb_clear := true               # no kerb shape where it would stand on ano
 var cut_junctions := true            # Ada's J1: a kerb or pavement is cut where it would lie in another road's carriageway (--tighten-uncut turns it off to show the finder fails)
 var keep_drawn := false              # build() keeps what it drew that is not carriageway in `drawn` (tools/tighten.gd reads it)
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
+var fit_rails := true                # the bridge rule, B6 to B8: rails fitted, carried on, never missing (--tighten-make=unfit turns it off to show the finder fails)
+var carry_rails := true              # B7: a deck's rail carries on along its approaches (--tighten-make=uncarried turns it off to show the finder fails)
+var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
+const APPROACH_MIN := 8.0           # a deck's rail carries on at least this far off the deck (the bridge rule, B7)
 const CUT_STEP := 1.0                # a kerb is looked at this often along its piece for the cut...
 const CUT_TRUE := 0.25               # ...and the cut found to this
 const DROP := 1.5                    # a kerb cut short comes down to the road over this (J4)
@@ -604,10 +608,18 @@ func build(k: Vector2i, root: Node3D) -> void:
 			cs.shape = shape
 			decks.add_child(cs)
 		# Things along it: street things (barriers, parapets, posts) and lamps.
-		for spec in look.get("pieces", []):
-			if spec is Dictionary and Mods.data("street").has(str(spec.get("id", ""))):
-				for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off):
+		for spec in rail_specs(look) if fit_rails else look.get("pieces", []):
+			if not (spec is Dictionary and Mods.data("street").has(str(spec.get("id", "")))):
+				continue
+			if fit_rails and is_rail(spec):
+				# The bridge rule, B6 and B7: a deck's rails fitted end to end over the whole
+				# stretch, and carried on along an approach off the deck.
+				var rail_span := Vector2(0.0, stretch_len) if deck else Vector2.ZERO if not carry_rails else approach(edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
+				for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
 					things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
+				continue
+			for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off):
+				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
 		for spec in look.get("lamps", []):
 			if not spec is Dictionary:
 				continue
@@ -757,6 +769,141 @@ func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: fl
 			out.append(Transform3D(basis, pos))
 			d += every
 	return out
+
+
+## Is this "pieces" entry a deck's rail (the bridge rule, B6)? One along the outer edge on
+## decks, both sides.
+static func is_rail(spec: Dictionary) -> bool:
+	return str(spec.get("on", "both")) == "deck" and str(spec.get("where", "edge")) == "edge" and str(spec.get("sides", "both")) == "both"
+
+
+## A kind's "pieces", with the map's rail added if its look gives none for a deck's edge, or
+## there is no look (the bridge rule, B8: a mod's new kind gets a railed bridge without
+## knowing the rule). The map's "rail" names it; the engine's default is base:parapet.
+func rail_specs(look: Dictionary) -> Array:
+	var specs: Array = look.get("pieces", []) if look.get("pieces") is Array else []
+	for spec in specs:
+		if spec is Dictionary and is_rail(spec) and Mods.data("street").has(str(spec.get("id", ""))):
+			return specs
+	var id := str(city.map.get("rail", "base:parapet"))
+	var def = Mods.data("street").get(id)
+	if not def is Dictionary:
+		return specs
+	var every := 4.0
+	var solid: Array = def.get("solid", []) if def.get("solid") is Array else []
+	if not solid.is_empty() and solid[0] is Dictionary and solid[0].get("size") is Array:
+		every = maxf(0.5, float(solid[0]["size"][0]))
+	var out := specs.duplicate()
+	out.append({"id": id, "every": every, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both"})
+	return out
+
+
+# The bridge rule, B6: one rail entry's pieces over the part `span` (metres along the stretch)
+# of the stretch this piece is cut from: n = ceil(length / every) of them, each shrunk along
+# the road to length / n (never by more than an eighth: a shorter span has them overlap) and
+# laid end to end, so no gap is left along a stretch, at its ends or at a square's edge. A
+# square builds the pieces whose middles are on its own part. Where another road meets the
+# deck at its height a piece is left out (_on_another), as _along does.
+func _fitted(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, outer: float, off: Vector3, span: Vector2) -> Array:
+	var out: Array = []
+	if span.y - span.x < 0.05:
+		return out
+	var every := maxf(0.5, float(spec.get("every", 4.0)))
+	var n := maxi(1, ceili((span.y - span.x) / every - 0.001))
+	var step := (span.y - span.x) / n
+	var squeeze := clampf(step / every, 0.875, 1.0)
+	var reach := outer + float(spec.get("back", 0.0))
+	var d0: float = st[0][2]
+	var d1: float = st[st.size() - 1][2]
+	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+	var turn := deg_to_rad(float(spec.get("turn", 0.0)))
+	for i in n:
+		var d := span.x + (i + 0.5) * step
+		if d < d0 or d >= d1:
+			continue
+		var at := _station(st, d)
+		var mid: Vector3 = at[0]
+		var side: Vector3 = at[1]
+		for s: float in [-1.0, 1.0]:
+			var pos := mid + side * reach * s
+			pos.y = mid.y + (kerb_h if kerb_w > 0.0 and reach > paved else 0.0)
+			if _on_another(own, pos + off):
+				continue
+			var face := (-side * s).normalized()
+			if face.length() < 0.5:
+				face = Vector3.BACK
+			var basis := Basis(Vector3.UP.cross(face).normalized() * squeeze, Vector3.UP, face).rotated(Vector3.UP, turn)
+			out.append(Transform3D(basis, pos))
+	return out
+
+
+## The bridge rule, B7: the part of a stretch on the land (metres along it, as Vector2(from,
+## to)) over which a deck's rail carries on from a deck stretch of the same way at one of its
+## ends: from that end for as long as the ground 3 m outside the road's outer edge is more
+## than a metre below the road, or water is within 5 m of the edge, and 8 m at the least; no
+## further than the stretch. An empty span (to <= from) for a deck, or a stretch that meets
+## no deck of its own way.
+func approach(id: int) -> Vector2:
+	if id < 0 or seg[id][7] > 0.5:
+		return Vector2.ZERO
+	if _approaches.has(id):
+		return _approaches[id]
+	var s := _ready_seg(id)
+	var a := Vector2(s[0], s[1])
+	var b := Vector2(s[2], s[3])
+	var length := a.distance_to(b)
+	var w: Dictionary = list[seg_way[id]]
+	var out := Vector2.ZERO
+	var reach: float = float(w["width"]) * 0.5 + outside(str(w["kind"]))
+	for end in 2:
+		var other := _next_of_way(id, end)
+		if other < 0 or seg[other][7] < 0.5:
+			continue
+		var right := Vector2(-(b.y - a.y), b.x - a.x).normalized()
+		var go := APPROACH_MIN
+		var x := 0.0
+		while x < length:
+			var t := x / length if end == 0 else 1.0 - x / length
+			var m := a.lerp(b, t)
+			var l := m - right * reach
+			var r := m + right * reach
+			var road := maxf(city.height(m.x, m.y), maxf(city.height(l.x, l.y), city.height(r.x, r.y))) + LIFT
+			var open := false
+			for side: float in [-1.0, 1.0]:
+				var q := m + right * side * (reach + 3.0)
+				if city.height(q.x, q.y) < road - 1.0:
+					open = true
+				for far: float in [1.0, 3.0, 5.0]:
+					var e := m + right * side * (reach + far)
+					if city.height(e.x, e.y) < city.water_at(e.x, e.y):
+						open = true
+			if open:
+				go = maxf(go, x + 1.0)
+			elif x >= go:
+				break
+			x += 1.0
+		go = minf(go, length)
+		if out.y > out.x:
+			out = Vector2(0.0, length)       # (a stretch between two decks: railed all along)
+		else:
+			out = Vector2(0.0, go) if end == 0 else Vector2(length - go, length)
+	_approaches[id] = out
+	return out
+
+
+# The stretch of the same way on the other side of one end (0: the first place, 1: the
+# second) of a stretch, or -1.
+func _next_of_way(id: int, end: int) -> int:
+	var w: Dictionary = list[seg_way[id]]
+	var keys: Array = w["keys"]
+	var steps := keys.size() - 1
+	var n: int = seg_at[id] - 1 if end == 0 else seg_at[id] + 1
+	if w["closed"]:
+		n = posmod(n, steps)
+	if n < 0 or n >= steps:
+		return -1
+	var other: int = edges.get(city._road_key(keys[n], keys[n + 1]), -1)
+	return other if other != id and other >= 0 and seg_way[other] == seg_way[id] else -1
 
 
 # Whether a place lies on another way's paving or pavement, within 3 m of its height: any

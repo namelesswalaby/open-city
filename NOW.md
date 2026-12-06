@@ -18,7 +18,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
-- Mac 3 · item 12: rails fitted, carried on, never missing (B6 to B8) · `core/ways.gd`, `tools/bridges.gd` rail check · since 2026-12-06 12:24
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
 - Mac 2 · item 30: a direct blast breaks the torso too · `core/` wounds and figure, `mods/base/` gore data, `--wounds` · since 2026-12-06 13:06

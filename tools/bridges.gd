@@ -6,6 +6,14 @@ extends Node
 ##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
 ##     ... --bridges-no-deck                           every deck's solid body taken away as
 ##                                                     its square is built: it must FAIL
+##     ... --bridges-no-rails                          every built square's WayThings (the rails'
+##                                                     bodies) taken away: the rail check must FAIL
+##     ... --bridges-rails-only                        the rail check alone, no drive over
+##     ... --bridges-crash-say                         every step of every crash printed
+## And the rails (the bridge rule, B6, Iteration 135 Part 3): on each bridge a car with nobody
+## in it is sent at CRASH_SPEED m/s into the rail at CRASH_ANGLE degrees, at the middle of
+## the deck and RAIL_END m from each end, on both sides (six crashes): it must stay on the
+## deck, never LOW m under its top, for CRASH_WATCH seconds.
 ## For each bridge a traffic car is put on the road before its deck, given the bridge's
 ## next stretch at every junction, and followed (the player is held 25 m above and beside
 ## it, so the traffic round it lives on and nothing of the player's touches a road). It
@@ -29,6 +37,11 @@ const LANE_FROM := 12.0          # lanes are looked at this far from both ends o
 const UNDER_LIMIT := 90.0        # seconds to watch the way underneath at most, after the car is over
 const UNDER_NEAR := 30.0         # metres from the crossing that count as under the deck
 const STUCK := 20.0              # seconds standing still near the crossing that count as stuck
+const CRASH_SPEED := 20.0        # m/s into the rail
+const CRASH_ANGLE := 30.0        # degrees off the road's line
+const CRASH_RUN := 9.0           # metres the car runs before the rail
+const CRASH_WATCH := 3.0         # seconds watched after it is sent
+const RAIL_END := 2.0            # metres from each end of the deck for the end crashes
 const TRAFFIC := 12
 const UNDER_TRAFFIC := 20         # the crowd while the way underneath is watched
 
@@ -40,6 +53,9 @@ var failed: Array = []
 var said := 0
 var clock := 0.0
 var no_deck := false
+var no_rails := false
+var rails_only := false
+var _stripped_rails := 0
 var _hold := Vector3.INF         # where the player is held (in the air)
 var _car: Dictionary = {}        # the traffic car being followed
 var _stripped := 0               # deck bodies taken away (--bridges-no-deck)
@@ -57,6 +73,8 @@ func run(m: Node) -> void:
 		get_tree().quit(1)
 		return
 	no_deck = OS.get_cmdline_user_args().has("--bridges-no-deck")
+	no_rails = OS.get_cmdline_user_args().has("--bridges-no-rails")
+	rails_only = OS.get_cmdline_user_args().has("--bridges-rails-only")
 	if OS.get_cmdline_user_args().has("--bridges-no-kerbs"):
 		city.ways.kerb_solid = false      # (kerbs built with no shapes from here on: to tell whether a kerb stops the car)
 	Rules.set_value("base:police", 0)
@@ -76,7 +94,9 @@ func run(m: Node) -> void:
 		if not by_name.has(name):
 			_verdict(name, false, "no way of that name on the map")
 			continue
-		await _bridge(by_name[name])
+		if not rails_only:
+			await _bridge(by_name[name])
+		await _rails(by_name[name])
 	print("BRIDGES took %.0f s (%.0f s of game time)%s" % [(Time.get_ticks_msec() - began) / 1000.0, clock, "; --bridges-no-deck: %d deck bodies taken away" % _stripped if no_deck else ""])
 	print("BRIDGES: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()
@@ -232,6 +252,118 @@ func _bridge(way: Dictionary) -> void:
 		ambient.cars.erase(car)
 		car["node"].queue_free()
 	_car = {}
+
+
+## The bridge rule's rail check: six crashes into the rail of one bridge's deck.
+func _rails(way: Dictionary) -> void:
+	Rules.set_value("base:traffic", 0)
+	var keys: Array = way["keys"]
+	var decks: Array = []
+	var total := 0.0
+	for i in keys.size() - 1:
+		if city.ways.is_deck(keys[i], keys[i + 1]):
+			decks.append(i)
+			total += city.ways.length(keys[i], keys[i + 1])
+	if decks.is_empty():
+		_verdict(way["name"] + " rails", false, "the way has no deck stretch")
+		return
+	# Places along the whole deck: RAIL_END from its start (the car driven back towards the
+	# start, so it runs on the deck), the middle, and RAIL_END from its end.
+	var where: Array = [[RAIL_END, -1.0, "start"], [total * 0.5, 1.0, "middle"], [total - RAIL_END, 1.0, "end"]]
+	var half: float = float(way["width"]) * 0.5 + city.ways.outside(str(way["kind"]))
+	var kept: Array = []
+	var bad := 0
+	for w in where:
+		for side: float in [-1.0, 1.0]:
+			# (A car stopped short of the rail by something on the deck, a lamp on an avenue's
+			# pavement, has tested nothing: it is tried again 5 m on, towards the deck's middle.)
+			var r: Array = []
+			for tries in 3:
+				var dd: float = float(w[0]) + 5.0 * tries * (1.0 if float(w[0]) < total * 0.75 else -1.0)
+				r = await _crash(keys, decks, dd, float(w[1]), side, half)
+				if r[2]:
+					break
+			kept.append("%s %s: %s" % [w[2], "left" if side < 0.0 else "right", r[1]])
+			if not r[0]:
+				bad += 1
+	_verdict(way["name"] + " rails", bad == 0, "%d of 6 crashes at %.0f m/s and %.0f degrees into the rail stayed on the deck (%.0f m of deck%s): %s" % [6 - bad, CRASH_SPEED, CRASH_ANGLE, total, "; --bridges-no-rails: %d bodies of ways' things taken away" % _stripped_rails if no_rails else "", "; ".join(kept)])
+
+
+## One crash: [stayed on, what was seen, reached the rail]. Stayed on: it reached the rail,
+## its middle never crossed the deck's outer edge, and it was never LOW m under the deck's top.
+func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float, half: float) -> Array:
+	var d := at_d
+	var a: Vector2i = keys[decks[0]]
+	var b: Vector2i = keys[decks[0] + 1]
+	for i in decks:
+		a = keys[i]
+		b = keys[i + 1]
+		var l: float = city.ways.length(a, b)
+		if d <= l or i == decks[-1]:
+			break
+		d -= l
+	var fa: Vector2 = city.ways.flat(a)
+	var fb: Vector2 = city.ways.flat(b)
+	var dn := (fb - fa).normalized()
+	var right := Vector2(-dn.y, dn.x)
+	var hit := fa + dn * d + right * side * half          # the rail's line, at the place
+	var go := (dn * heading).rotated(deg_to_rad(CRASH_ANGLE))
+	if (go.dot(right) > 0.0) != (side > 0.0):
+		go = (dn * heading).rotated(-deg_to_rad(CRASH_ANGLE))
+	var start := hit - go * CRASH_RUN
+	_hold_at(Vector3(hit.x, 0.0, hit.y) + Vector3(right.x, 0.0, right.y) * -side * 25.0)
+	await _settled(40.0)
+	if no_rails:
+		_strip_rails()
+	var y0: float = city.ways.height_on(a, b, start.x, start.y)
+	var dir3 := Vector3(go.x, 0.0, go.y)
+	var node: Node = main.spawn_entity({"id": "base:sedan" if Mods.defs.has("base:sedan") else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-dir3, Vector3.UP), Vector3(start.x, y0 + 0.6, start.y)), "color": "#3070c0", "transient": true})
+	if node == null:
+		return [false, "no car could be put down", true]
+	node.autopilot = true            # (driven by this tool, not the traffic: an empty car brakes)
+	await get_tree().physics_frame
+	node.linear_velocity = dir3 * CRASH_SPEED
+	var t0 := clock
+	var low := INF
+	var out := -INF                  # how far past the rail's line it got, at most
+	var at_rail := -1.0              # its speed as its middle came within 3 m of the rail's line (its front corner about to touch)
+	var where_low := Vector3.ZERO
+	while clock - t0 < CRASH_WATCH:
+		await get_tree().physics_frame
+		if not is_instance_valid(node):
+			return [false, "the car was taken away", true]
+		var v: Node3D = node
+		node.in_steer = 0.0
+		node.in_brake = 0.0
+		node.in_throttle = 0.5 if at_rail < 0.0 else 0.0      # (held at speed up to the rail, then let go)
+		var p := Vector2(v.global_position.x, v.global_position.z)
+		var past := (p - fa).dot(right) * side - half
+		out = maxf(out, past)
+		if at_rail < 0.0 and past > -3.0:
+			at_rail = v.linear_velocity.length()
+		var top: float = city.ways.height_on(a, b, p.x, p.y)
+		if OS.get_cmdline_user_args().has("--bridges-crash-say"):
+			print("BRIDGES crash t %.2f at %s v %s past %.2f above %.2f freeze %s sleep %s" % [clock - t0, v.global_position, node.linear_velocity, past, v.global_position.y - top, node.freeze, node.sleeping])
+		if v.global_position.y - top < low:
+			low = v.global_position.y - top
+			where_low = v.global_position
+	var reached := at_rail >= 0.0
+	var ok := reached and low > -LOW and out < 0.0
+	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % ["stayed on" if ok else ("NEVER REACHED THE RAIL" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
+	node.queue_free()
+	return [ok, "%s (at %.0f m along the deck)" % [said_it, at_d], reached]
+
+
+## --bridges-no-rails: every built square's ways' things (the rails, barriers and kerbs) taken away.
+func _strip_rails() -> void:
+	for k: Vector2i in city.cells.keys() + city._open.keys():
+		var cell = city._have(k)
+		if cell == null or cell["root"] == null:
+			continue
+		for d: Node in cell["root"].find_children("WayThings", "", true, false):
+			d.get_parent().remove_child(d)
+			d.queue_free()
+			_stripped_rails += 1
 
 
 ## The traffic on the way underneath, near the crossing: cars that pass at speed, and any standing still.

@@ -17444,6 +17444,111 @@ a lane (B-4). For the loader (the Mac's): S3's split of a near reach for detail 
 it is the strongest number this study has given; whoever designs the next step of item 8's `reach`
 should start from it.
 
+## Iteration 160 (2026-12-06 13:08): rails fitted, carried on, never missing (the bridge rule, B6 to B8)
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+walaby, 09:23: "many bridges dip into the water or are missing guard rails". The heights are
+the PC's (Windows 39); this is the rails' half, Ada's B6 to B8 (Iteration 135, Part 3), in
+`core/ways.gd`, with `--bridges`' rail check and the finder's rail count made to cover them.
+
+**What changed**
+
+- `core/ways.gd`:
+  - **B6, fitted.** A deck's rail entry (a "pieces" entry `on: deck`, `where: edge`, both
+    sides: `is_rail()`) is no longer stood every 4 m from the stretch's start, stopping short
+    of its end. `_fitted()` lays `n = ceil(length / every)` pieces over the whole stretch, each
+    shrunk along the road to `length / n` (at most by an eighth; a span shorter than that has
+    them overlap), end to end; each square builds the ones whose middles are on its part. The
+    only gap left is where another road meets the deck at its height (`_on_another`, as before).
+  - **B7, carried on.** `approach(id)`: a stretch on the land with a deck of its own way at one
+    end carries the rail on from that end for as long as the ground 3 m outside the road's
+    outer edge is more than a metre below the road, or water lies within 5 m of the edge, and
+    8 m at the least; no further than the stretch (a stretch between two decks is railed all
+    along). Worked out once per stretch, so every square agrees. The rail stands on the road's
+    own height there, not the ground's.
+  - **B8, never missing.** `rail_specs()`: a kind whose look gives no deck rail, or that has no
+    look at all, gets the map's `"rail"` (the engine's default `base:parapet`), its length read
+    from the piece's solid.
+  - `fit_rails` and `carry_rails` switches, for the tools to show their checks fail.
+- `core/city.gd`: a street thing's solid boxes are put down with its transform's scale taken
+  out (`orthonormalized()`): a fitted rail is drawn shrunk, but its box keeps its 4 m and
+  overlaps the next by up to half a metre, so the solid has no gap either.
+- `tools/tighten.gd` (`--tighten`), the rail count:
+  - **Read across squares.** Each square's rails are gathered first, and each piece is then
+    checked against the rails of its own square and the eight round it. Read square by square,
+    a rail stood in the next square (it stands where its middle is) was not seen, and every
+    fitted deck showed a gap at each square's edge; the old 1 m skip at both ends of every
+    piece hid this, and with it real gaps. The skip is now at the ends of the deck or approach only.
+  - Asks **B7**: the edges of every approach `approach()` names (`rail/approach`), and **B6's
+    0.9 m**: a rail counts only if its body's top is 0.9 m or more above the road.
+  - **B8** is asked of every deck: a deck whose look gives no rail must still have one built.
+    `rail/look` is listed only with the fitting off.
+  - Made faults: `--tighten-make=unfit` (the fitting off: the rails as they were) and
+    `uncarried` (B7 off); `rail` (the made deck of a kind no look lists) now passes when that
+    deck is **railed** by B8. A summary line: how many approaches are railed, and how far.
+- `tools/bridges.gd` (`--bridges`), **the rail check** (Part 3): on each of the five bridges a
+  car with nobody in it, held at speed by the tool, is sent at 20 m/s into the rail at 30
+  degrees, 2 m from the deck's start (driven back towards it, so it runs on the deck), at its
+  middle and 2 m from its end, both sides: six crashes a bridge. It passes if the car reached
+  the rail, its middle never crossed the deck's outer edge, and it was never 1.5 m under the
+  deck's top, over 3 s. A car stopped short by something on the deck is tried again 5 m on (a
+  lamp on `north_west_bridge`'s pavement stopped one in the first runs). `--bridges-no-rails`
+  takes every built square's ways' things away; `--bridges-rails-only` skips the drive;
+  `--bridges-crash-say` prints each step of each crash.
+
+**Verified** (on this Mac, headless, beside the other slots' tests)
+
+- **The measure, the finder** (`--tighten --map=base:region`): **rail 12 before, 0 after**.
+  Before: `TIGHTEN: FAIL (39) pavement 27, water 0, rail 12`, the twelve `rail/built` places on
+  the squares' corners listed in Iteration 137. After: `TIGHTEN: FAIL (27) pavement 27, water
+  0, rail 0`, the same with the decks' approaches asked as well; 76 approaches railed.
+  The 27 left are `pavement/block`, the PC's (ways over the avenue squares' and the circle's
+  ground). 33 s; 7,861 squares, 240,693 samples.
+- **The 12, read honestly.** Traced on `col_-3_1`: the stretch ends about 2 m past the square's
+  edge at z = 450, so the piece in square 86 is 2 m long and no 4 m rail had its middle there; the
+  last one in square 128 ended short of it. With the corrected finder and the fitting off
+  (`--tighten-make=unfit`), **4** real deck gaps are found (on `col_-3_1` and `row_5_2`); the
+  other 8 of the old 12 were rails in the next square that the old finder could not see.
+- **Each rail count fails on its made fault**: `unfit` **found (4 places)**; `uncarried`
+  **found (433 places)** of `rail/approach` on 34 ways; `rail` with the fitting off **found (1)**
+  (`rail/look`, the bare deck), and with it on **railed** (the bare kind's deck seen, 0 rail
+  places on it); `strip` (every parapet's body taken away) found 5,967. `pavement`, `block`,
+  `water` still found (2, 2, 3 places).
+- **`--bridges`, whole**: **BRIDGES: PASS (10 verdicts)**, 444 s: the five drives as before, and
+  the five rail checks, **30 of 30 crashes stayed on**: each reached the rail at 19.7 m/s, and the
+  car's middle got no nearer the outer edge than 2.1 to 2.4 m (its front corner hits first);
+  never more than 0.13 m under the deck's top. Run again rails only: 30 of 30.
+- **It fails with the rails taken away**: `--bridges-rails-only --bridges-no-rails`:
+  **BRIDGES: FAIL**, all five, **29 of 30 crashes went over** (the middle ones 6.2 to 7.6 m under
+  the deck's top, into the water or onto the motorway below; the end ones off onto the bank, up
+  to 20 m past the edge). The one that stayed was `west_bridge`'s end, right.
+  Before the verdict asked that the car reach the rail and stay inside the edge, the end crashes
+  with no rails "stayed on" (the bank at the deck's end is within 1.5 m of its height); it was made
+  stricter for that.
+- `--ways`: **WAYS: PASS (15 verdicts)**; load check: **352 `DUMP`, no `ERROR`, exit 0**.
+- `--waytraffic`: **partial**. Its first four verdicts (give way, off the ring, on the ring, round the ring) were all ok, then my own 500 s limit stopped it before its last verdicts and its `WAYTRAFFIC:` line (exit 142, from the limit; no `STALL` or `LINK` lines). Owed in full.
+
+**Not verified**
+
+- **No look was judged.** The fitted rails are drawn shrunk by up to an eighth; whether that
+  shows, and how the joins look at a bend (the outer edge of a bend still leaves a wedge as wide
+  as the bend's angle times the reach), is the PC's to see (item 15 in its queue).
+- **B7's length is the least, everywhere**: all 76 approaches are railed 8 m and no further.
+  The ground 3 m outside the outer edge lies inside the band the road levels (`LEVEL`, 3 m), so
+  it is never a metre below the road there; and with the abutments 10 m back from the water
+  (B3), water is never within 5 m of an approach's edge. Measured further out, the rule
+  would carry on further; that is Ada's to say, and was not changed.
+- The crashes are with a sedan only, and with nobody in it (held at speed by the tool). A heavy
+  vehicle (the truck, the tank) into a rail was not tried.
+- The car stops dead on the rail (from 19.7 m/s to almost nothing in 0.3 s); a real guard rail
+  would turn it along. How a car meets a rail is not in this item.
+- No guest was run: rails are built the same on every machine from the map, and nothing new is
+  sent, but it was not watched from a guest.
+- The two-copy test and `--traffic` were not run, and `--waytraffic` only in part (above).
+
+**Backlog**: the queues in `NOW.md`. The next of slot 3's: "A deck on a corner keeps its height".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
