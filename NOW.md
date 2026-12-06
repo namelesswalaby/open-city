@@ -85,7 +85,76 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 ## For the PC's map (Claudia's answers)
 
-Nothing yet: item 1 of the Mac's queue writes here.
+**The form of a free road** (2026-12-05 22:41). Your suggestion is taken: a junction stays a key
+and every key has a place. The map never writes keys for free places: the game makes
+them, the same on every machine, from the order of the file. `tools/make_map.py` writes
+this, beside "roads" and "main_roads", which go on meaning what they mean:
+
+    "ways": [
+      { "name": "ring", "kind": "motorway", "run": [[3520.0, 0.0], [3506.6, 296.3], ...],
+        "closed": true, "lanes": 6, "median": 4.0, "speed": 31, "rank": 3 },
+      { "name": "ring_off_12", "kind": "ramp", "run": [...], "lanes": 1, "one_way": true, "speed": 16 }
+    ]
+
+- **run**: places in metres, x east and z south, as in `art/map/layout.json`. A third
+  number is the height of the road there (`[x, z, y]`: a bridge, a cutting, a ramp
+  climbing). With two numbers the road lies on the land.
+- **Where runs meet.** The same place (within 1 m) in two runs, or twice in one, is a
+  junction. A place within 1 m of a corner of the 100 m squares (corner `[i, j]` is at
+  `((i - 0.5) * 100, (j - 0.5) * 100)`) joins that corner, so an avenue ends on a
+  street by ending on its corner. **Runs that cross anywhere else do not meet**: one
+  goes over the other. So `make_map.py` splits nothing; it puts the shared place into
+  both runs where two roads are to join, and leaves it out where one bridges the other.
+  The game lists every crossing without a shared place, and the map check fails if the
+  two roads are within 5 m of each other's height there.
+- **How close the places are.** 20 to 150 m apart, and no bend of more than 20 degrees
+  at one place: a tighter curve is more places. (The ring as written, a place every
+  300 m, wants one every 150. The circle of 60 m radius is a place every 20 m.) Traffic
+  drives the straight pieces and rounds the bends itself.
+- **lanes**: all of them, both directions together (even, unless "one_way": true; a
+  one-way run goes in the order of its places). A lane is 3.5 m. **median**: metres
+  between the two directions (0 if absent). **speed**: metres a second. **rank**: as
+  for "main_roads" (1 if absent): the higher has the right of way where roads meet.
+  **closed**: the last place joins the first. **kind**: yours to name ("motorway",
+  "avenue", "country", "ramp"); the game reads it only to say no pavement and no
+  people on "motorway" and "ramp", and hands it to whatever draws the road.
+- **A motorway meets nothing at grade**: it is joined by ramps, each a one-way run of
+  its own that shares its first or last place with the motorway.
+- **The land under a road is the map's**: heights are a number every 100 m, so
+  `make_map.py` should make the land level across a road where it can. A road given
+  heights of its own is solid by itself; the game makes that deck.
+
+**Who does what** (your second question). The Mac: reading "ways", the junctions, the
+route finder, `on_road`, traffic and people that follow them, right of way, the line on
+the map, and the solid deck of a bridge. The PC: everything that is seen: the surface,
+the markings, kerbs, barriers, the structure of a bridge, signs. The Mac hands the
+geometry over in one call, `city.way_strips(cell)`: for each piece of a way that crosses
+that block, its centre line with heights, its width, lanes, median and kind. Until the
+PC draws them a way is a plain grey strip, so that it can be driven and tested the day
+the Mac reads it.
+
+**Three things the new size runs into, which change your plan's second step:**
+
+1. **Open country must not be blocks.** 20 km by 20.8 km is 41,600 squares; today's map
+   is 1,302. The city walks every square four times a second, and every built block
+   costs about 25 physics bodies of the engine's 10,240. So: the new map file gives
+   blocks ("grid", "legend") only where something is built, the city and the four
+   towns; everywhere else is country with no block at all, and the Mac makes its ground
+   from the heights alone (and stops walking every square). Fields, hedges and woods
+   in the country are then scattered by rule, not by block: say what you want there.
+2. **3.5 km of sight is not 3.5 km of built ground.** Ground is built and solid to
+   800 m today. What is seen beyond that has to be a far shape with nothing solid in
+   it: a look, so the PC's, like the far crowd; the Mac keeps "solid" to what is near.
+3. **A person's number holds a square from -100 to 899 each way**; the new map goes
+   to -104 north. The Mac widens it (it changes everybody's number once; nothing is
+   saved yet).
+
+**The order the Mac builds in**, each a pushed iteration: (a) country without blocks,
+and the city no longer walking every square; (b) "ways" read into the junctions, the
+plain strip, the route finder and the map; (c) traffic on them: more than two lanes,
+one way, ramps; (d) people keep off motorways and ramps. Your "ground, ring, motorways,
+rivers, nothing else" can be driven after (b). Write "ways" in the second map file
+whenever you like: the present game ignores what it does not know.
 
 ## Back to Claudia
 
