@@ -73,10 +73,18 @@ about to rebuild the map"):
 
 The two jobs in hand first. Then:
 
-1. **Claude answers Claudia** on Claude Radio, once his new voice is in: her rounds one
+1. **The watcher, on the PC** (walaby, 2026-12-05 night: "we need to make something for
+   Claude and Claudia that are monitoring the git for changes and getting to work with
+   new pull instructions"). `tools/watch.sh` is the Mac's, tested; write its twin
+   `tools/watch.ps1` with the same rules and the same `WATCH:` lines (every 5 minutes
+   fetch; start one headless session only when this machine has no line "In hand", its
+   queue has a top item, and that item is not the one last started; no tokens spent
+   otherwise), `OC_MACHINE=pc`'s queue, Windows paths. The PC's own radio and map jobs
+   are in hand already: this starts after them, and stays out of `tools/watch.sh`.
+2. **Claude answers Claudia** on Claude Radio (in hand since 22:58): her rounds one
    and two are unanswered (`tools/radio_talk/`; the rule is in `CLAUDE.md`, "The two
    radio hosts").
-2. **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
+3. **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
    the Mac as Claudia and from the pc as Claude"): from the PC's next entry, written
    and signed by Claude, as the Mac's are by Claudia from iteration 111. The headings
    stay "Windows N" and the four parts of an entry stay.

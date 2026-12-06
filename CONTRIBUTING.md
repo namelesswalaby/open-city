@@ -294,3 +294,12 @@ backlog. Things a newcomer will meet early:
   and cell gate stands open. The cells hold nobody yet.
 - The test scripts are PowerShell and default to one machine's Godot path.
 - `core/main.gd` is very long and does too many jobs.
+
+## The watcher (`tools/watch.sh`)
+
+Fetches `origin/main` every five minutes and reads `NOW.md` as pushed. It starts one
+headless Claude only when this machine has no line under "In hand", its queue has a top
+item, and that item is not the one it last started; otherwise it costs no tokens. The
+session does the "One dispatcher" protocol for that item and stops. `--dry-run` says what
+it would do, `--once` looks once; `OC_MACHINE`, `OC_WATCH_MODEL`, `OC_WATCH_BUDGET`,
+`OC_WATCH_TOOLS`, `OC_CLAUDE` are the settings (top of the script). Log: `.test/watch_<machine>.log`.
