@@ -95,9 +95,21 @@ mkwt() { WT="$ROOTDIR/.test/wt_$MACHINE${SFX:+${SFX}n}"; git worktree remove --f
   git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1 && WORKDIR="$WT" || { WORKDIR=""; return 1; }; }
 rmwt() { [ -n "$WT" ] && git worktree remove --force "$WT" >>"$LOG" 2>&1; WORKDIR=""; }
 post_note() {   # inbox, line[, a queue item to close]: the watcher writes a report into NOW.md and pushes it (own checkout)
+  # Each try starts again from origin/main and writes the note afresh, so a push that loses a race,
+  # or a rebase that meets someone's edit of the same lines, is tried again rather than lost
+  # (2026-12-06: the PC lost Vera's report that way and then sat idle an hour on her line).
   mkwt || { log "WATCH: could not make a checkout to post a note"; return 1; }
-  ( cd "$WORKDIR" && python3 "$ROOTDIR/tools/watch_role.py" note "$1" "$2" && { [ -z "$3" ] || python3 "$ROOTDIR/tools/watch_role.py" drop "$3" || true; } && git add NOW.md && git commit -q -m "NOW: a session's report" \
-    && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1
+  local try ok=0
+  for try in 1 2 3 4 5; do
+    if ( cd "$WORKDIR" && git fetch -q origin && git reset -q --hard origin/main \
+         && python3 "$ROOTDIR/tools/watch_role.py" note "$1" "$2" \
+         && { [ -z "$3" ] || python3 "$ROOTDIR/tools/watch_role.py" drop "$3" || true; } \
+         && git add NOW.md && git commit -q -m "NOW: a session's report" && git push -q origin HEAD:main ) >>"$LOG" 2>&1; then
+      ok=1; break
+    fi
+    sleep $((try * 7))
+  done
+  [ "$ok" = 1 ] || log "WATCH: STOP-NOTE: a report could not be pushed after 5 tries; it is lost unless a human posts it: ${2:0:200}"
   rmwt
 }
 
