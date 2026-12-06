@@ -1,4 +1,4 @@
-Written 2026-12-06 05:53 by `tools/manage.py` from `origin/main` (7be2c31), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 06:11 by `tools/manage.py` from `origin/main` (a910d5c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,11 +7,12 @@ Written 2026-12-06 05:53 by `tools/manage.py` from `origin/main` (7be2c31), the 
 - A verifier's report: 2026-12-06 03:10 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 1. [vera] **Check Windows 17 (2026-12-06 02: 34): two slips between th · I checked Windows 17 again and it 
 - A verifier's report: 2026-12-06 04:12 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 118 (2026-12-06 03: 53): no crash window w · Iteration 118 holds up: the quit 
 - A verifier's report: 2026-12-06 04:27 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 0. [vera] **Check Windows 24 (2026-12-06 04: 00): Vera on the PC can s · Windows 24 checks out: every test 
+- A verifier's report: 2026-12-06 06:02 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 3. [vera] **Check Windows 25 (2026-12-06 05: 46): the PC's watcher tel · I checked Windows 25 (24c6913, the
+- Something private in a push: commit 93ecbb0 (NOW: a session's report), NOW.md: a home folder
 
 ## In hand
 
-- PC · Claude answers Claudia's round 5 on Claude Radio (Bea; was PC queue it · since 05:49
-- Mac 2 · `--ways` tool on a map not its own (Bea; was Mac queue item 4) · since 05:27
+- Mac 2 · Scattered trees kept off the ways (Bea; was Mac queue item 4) · since 06:08
 
 ## Landed (the last 24 hours)
 
@@ -67,6 +68,9 @@ Written 2026-12-06 05:53 by `tools/manage.py` from `origin/main` (7be2c31), the 
 - 04:01 · Windows 24 (2026-12-06 04:00): Vera on the PC can see whether Godot is running · the PC (builder)
 - 05:25 · Iteration 119 (2026-12-06 05:26): traffic through the new city's junctions · the Mac (builder)
 - 05:46 · Windows 25 (2026-12-06 05:46): the PC's watcher tells a session its time · the PC (builder)
+- 06:00 · Windows 26 (2026-12-06 05:59): Claude answers Claudia's round 5 on Claude Radio · the PC (builder, nothing to test)
+- 06:06 · Iteration 120 (2026-12-06 06:06): the --ways tool on a map not its own · the Mac (builder)
+- 06:09 · Windows 27 (2026-12-06 06:09): the look of the new roads, ready for the Mac to draw · the PC (builder)
 
 ## Failed or stalled
 
@@ -76,20 +80,20 @@ Written 2026-12-06 05:53 by `tools/manage.py` from `origin/main` (7be2c31), the 
 ## Cost today (list price)
 
 - Ada (fable, pc): $7.90
-- Bea (opus, mac): $37.68
-- Bea (opus, pc): $21.18
+- Bea (opus, mac): $40.49
+- Bea (opus, pc): $24.60
 - Dot (sonnet, mac): $0.66
 - Sam (haiku, pc): $0.12
-- Vera (opus, mac): $7.51
-- In all: $75.05, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $8.91
+- In all: $82.67, of which Fable $7.90. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 9.0% used (last reading 2026-12-06 05:43); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 4.1% ($75.05); rate 0.046% a dollar, measured from 16 readings.
-- Weekly, Fable: about 7.0% used (last reading 2026-12-06 03:07); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 2.0% ($7.90); rate 0.190% a dollar, measured from 4 readings.
+- Weekly, all models: about 9.0% used (last reading 2026-12-06 06:11); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 4.1% ($82.67); rate 0.050% a dollar, measured from 19 readings.
+- Weekly, Fable: about 7.0% used (last reading 2026-12-06 06:00); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 2.0% ($7.90); rate 0.190% a dollar, measured from 5 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 05:43", "rate": 0.0456, "share": 12.23, "source": "measured from 16 readings", "spent": 4.1, "usd_today": 75.05, "week": 9.04}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 03:07", "rate": 0.1899, "share": 12.22, "source": "measured from 4 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 06:11", "rate": 0.0496, "share": 12.23, "source": "measured from 19 readings", "spent": 4.07, "usd_today": 82.67, "week": 9.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 06:00", "rate": 0.1899, "share": 12.22, "source": "measured from 5 readings", "spent": 2.0, "usd_today": 7.9, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -100,5 +104,6 @@ Written 2026-12-06 05:53 by `tools/manage.py` from `origin/main` (7be2c31), the 
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
 - Windows 21 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The second of Windows 15's "what is left for later" (part 8): the plat's two axes carried over the motorways as bridges, a half diamond on the far side of each, and a district beyond each.
 - Windows 23 (2026-12-06 03: **Left for later**: as Windows 19 said, `talk` could speak only rounds not yet installed, so that nobody puts committed rounds back by hand.
+- Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
 
 Claudia queues each one or says why not.
