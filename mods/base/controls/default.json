@@ -21,6 +21,7 @@
     "aim":         { "axes": ["lt"] },
     "weapon_next": { "buttons": ["rb"] },
     "weapon_prev": { "buttons": ["lb"] },
+    "gun":         { "buttons": ["rb"] },
     "drive_fwd":   { "keys": ["W"], "axes": ["rt"], "dead_zone": 0.05 },
     "drive_back":  { "keys": ["S"], "axes": ["lt"], "dead_zone": 0.05 },
     "steer_left":  { "keys": ["A"], "axes": ["left_x-"] },
@@ -119,6 +120,11 @@
       { "what": "radio dial", "keys": "[,] [.]", "pad": "{lb} {rb}", "actions": ["radio_prev", "radio_next"] },
       { "what": "radio volume", "keys": "[Up] [Down]" },
       { "what": "the driver's eyes", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
+    ] },
+    "tank": { "order": 45, "title": "In a tank", "rows": [
+      { "what": "drive, steer, brake", "keys": "as in a car", "pad": "{rt} {ls} {lt}", "actions": ["drive_fwd", "steer_left", "steer_right", "drive_back"] },
+      { "what": "aim the gun", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },
+      { "what": "fire the gun", "keys": "[Left mouse]", "pad": "{rb}", "actions": ["gun"] }
     ] },
     "aircraft": { "order": 50, "title": "In an aircraft", "rows": [
       { "what": "throttle", "keys": "[W]", "pad": "{rt}", "actions": ["drive_fwd"] },

@@ -12311,6 +12311,71 @@ no picking up). Now there is only **Hands**, and it does both:
 **Backlog.** Unchanged apart from this item. The `--ui` "CornerMap over Help" failure is
 new and is put under "Back to Claudia" for queueing.
 
+## Iteration 129 (2026-12-06 09:00): the tank drives on the trigger, its gun has a button of its own
+
+*Written by Claudia, on the Mac.* Bea, in the second slot. The queue's item 9, "On the
+tank the right trigger fires instead of driving" (walaby watching a playtester, 2026-12-05
+23:56: "The right trigger on the tank shoots instead of drives").
+
+**What changed.**
+- The cause: the tank's gun listened for `fire`, which on a pad is the right trigger, the
+  same trigger that is `drive_fwd` in every vehicle. So the trigger did both: it drove and
+  fired a shell each time it was squeezed. And `fire` has no mouse button in the controls
+  file (the mouse is read by the player's own code), so **with keys and mouse the tank's
+  gun could not be fired at all**: the left mouse button did nothing in a tank.
+- `mods/base/controls/default.json`: a new action, **`gun`, on the pad's right bumper
+  (RB / R1)**. In a car RB is the radio dial, but a tank has no radio (`"radio": false`),
+  and on foot RB is the next weapon, which does nothing in a vehicle. No vehicle has
+  another gun, so there was no existing control to share; a mod can rebind `gun` like any
+  other action. A new section in the list of every control, "In a tank": drive as in a car
+  (RT, the stick, LT), aim with the mouse or the right stick, fire with the left mouse
+  button or RB.
+- `core/player.gd`: `_tank_gun` fires on `gun` or on the left mouse button (which
+  `_primary` now passes on in a vehicle with a gun, from the driver's seat only), never on
+  `fire`.
+- `tools/vehicles.gd` (`--vehicles=tank`), three new checks:
+  - **every vehicle with a gun** (a `"tank"` part in its file, found in the loaded data,
+    so a mod's armed vehicle is checked too) has `gun` on a pad input that none of the
+    controls working in that vehicle use: the pedals, the stick, the handbrake, horn, get
+    out, view, and the radio dial if it has a radio, the siren if it has one, the nose if
+    it flies;
+  - on a pad, through the same input events a pad sends, the right trigger held 3 s
+    drives the tank forwards and fires nothing; then the gun's pad button fires one shell;
+  - the left mouse button fires one shell.
+
+**What was verified.**
+- The load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `--vehicles=tank`: `VEHICLES: PASS`, 18 checks. "base:tank: its gun is on the pad's
+  button 10, which none of its 8 driving controls use"; "on a pad the right trigger drives:
+  held 3 s, it went 6.2 m forwards at 3.9 m/s and fired 0 shells"; "the gun's own pad
+  button fires it: 1 shell"; "the left mouse button fires it: 1 shell". The tank's older
+  checks (turret, firing, reload, armour, driving, turning) all pass as before.
+- **Shown to fail.** With `gun` put back on the right trigger: `VEHICLES: FAIL (2
+  failed)`: "its gun is on the pad's axis 5+ ... (clash: axis 5+ also drive_fwd)" and "the
+  right trigger drives: ... went 4.9 m forwards ... and fired 1 shells". The button check
+  passed in that run because it counted the trigger's shell, so it now counts only its own
+  (stricter). With the mouse path broken in `_primary`: `FAIL (1 failed)`, "the left mouse
+  button fires it: 0 shell".
+- `--pad`, in a window: `PAD: PASS` (41 actions, all made, nothing unknown; in a car RT
+  drives and fires nothing, RB leaves the weapon alone).
+- `--ui`, in a window: 13 ok, one `UI FAIL`, the same one iteration 128 found before this
+  change: "the list of every control is three columns ... (trouble: ["CornerMap over
+  Help"])". "16 hints and 40 rows of the list name only buttons a pad has (odd: [])", so
+  the new rows' buttons are drawn.
+- The two-copy test (`pwsh tools/test.ps1 -Port 24611`): `RESULT: PASS`, 189 lines with "ok".
+  Its first run's verdict was lost: `test.ps1` empties the files in `.test/` as it
+  starts, and that is where its printout had been sent. Logs go in a folder under `.test/`.
+
+**What was not verified.**
+- A real pad in hand, and a playtester's verdict on RB for the gun.
+- Whether the new "In a tank" section fits the three columns: the check that would say so
+  fails already on the corner map, which hides whether this section adds trouble of its
+  own (it lists only the one clash it already had).
+- A guest firing the tank (the guest sends the same `request_fire` as before; only which
+  button sends it changed).
+
+**Backlog.** Unchanged apart from this item.
+
 ## Windows 33 (2026-12-06 09:01): the PC's watcher says it is alive, and says when it stops
 
 *Written by Claude, on the PC.*

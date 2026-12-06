@@ -12,6 +12,10 @@ extends Node
 ##                   down when knocked over and come up again when someone gets on
 ##   helicopter      sits on its skids, climbs, hovers hands off, flies forwards and
 ##                   holds its height, turns, stops by itself, and lands without harm
+##   tank            turns its turret, fires and reloads, has armour, drives and turns on
+##                   the spot; on a pad the right trigger drives it and does not fire, the
+##                   gun's own button fires; and every vehicle with a gun has its gun on a
+##                   pad input that none of its driving controls use
 
 const RUNWAY_Z := -400.0          # the runway's centre line (it runs east-west)
 const RUNWAY_WEST := 1262.0
@@ -335,6 +339,7 @@ func _helicopter() -> void:
 
 
 func _tank() -> void:
+	_gun_controls()
 	if not await _board():
 		return
 	me.auto_drive = Vector3.ZERO
@@ -383,6 +388,7 @@ func _tank() -> void:
 	_check("fires again once loaded, and a shell into the sky bursts nowhere", craft.fire_gun(craft.driver_id) and craft.shots == 2 and not bool(craft.last_shot["hit"]) and combat.blasts["count"] == bursts + 1)
 	if target != null and is_instance_valid(target):
 		main.rpc_id(1, "request_remove", str(target.name))
+	await _pad_drive()
 	# Armour: bullets do nothing, a burst half.
 	health = craft.health
 	combat.damage(craft, 100.0, 0, {"at": craft.global_position + Vector3.UP})
@@ -481,6 +487,97 @@ func _shot(file: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(dir.path_join("%s_%s.png" % [_name, file]))
+
+
+## Every vehicle with a gun (a "tank" part in its file), checked against the pad: the gun
+## ("gun" in the controls) has a pad input of its own, and none of the controls that work
+## in that vehicle (the pedals, the stick, the handbrake, the horn, getting out, the view,
+## the radio dial if it has a radio, the siren if it has one, the nose if it flies) share it.
+func _gun_controls() -> void:
+	var gun := _pad_inputs("gun")
+	var armed := 0
+	for id in Mods.defs:
+		var def = Mods.defs[id]
+		if not (def is Dictionary and def.get("tank") is Dictionary and not (def["tank"] as Dictionary).is_empty()):
+			continue
+		armed += 1
+		var acts := ["drive_fwd", "drive_back", "steer_left", "steer_right", "jump", "horn", "use", "view"]
+		if def.get("radio", true) != false:
+			acts += ["radio_next", "radio_prev"]
+		if def.has("siren"):
+			acts.append("siren")
+		if def.has("flight"):
+			acts += ["pitch_up", "pitch_down"]
+		var clash: Array = []
+		for a in acts:
+			for e in _pad_inputs(a):
+				if gun.has(e):
+					clash.append("%s also %s" % [e, a])
+		_check("%s: its gun is on the pad's %s, which none of its %d driving controls use%s" % [id, ", ".join(gun) if not gun.is_empty() else "nothing", acts.size(), "" if clash.is_empty() else " (clash: %s)" % ", ".join(clash)],
+			not gun.is_empty() and clash.is_empty())
+	_check("there is a vehicle with a gun to check (%d)" % armed, armed > 0)
+
+
+## The pad inputs an action is bound to, by name: "button 10", "axis 5+".
+func _pad_inputs(action: String) -> Array:
+	var out: Array = []
+	if not InputMap.has_action(action):
+		return out
+	for e in InputMap.action_get_events(action):
+		if e is InputEventJoypadButton:
+			out.append("button %d" % e.button_index)
+		elif e is InputEventJoypadMotion:
+			out.append("axis %d%s" % [e.axis, "+" if e.axis_value > 0.0 else "-"])
+	return out
+
+
+## The tank on a pad, through the same input events a pad sends: the right trigger held
+## for 3 s drives it forwards and fires nothing; the gun's button then fires it once.
+func _pad_drive() -> void:
+	await _wait(float(craft.tank.get("reload", 2.5)) + 0.2)
+	me.auto_aim = Vector2(0.0, 0.3)
+	me.auto_drive = null
+	var shots: int = craft.shots
+	var at: Vector3 = craft.global_position
+	var rt := InputEventJoypadMotion.new()
+	rt.axis = JOY_AXIS_TRIGGER_RIGHT
+	rt.axis_value = 1.0
+	Input.parse_input_event(rt)
+	await _wait(3.0)
+	var ahead: float = craft.linear_velocity.dot(craft.global_basis.z)
+	var went: float = (craft.global_position - at).dot(craft.global_basis.z)
+	rt = rt.duplicate()
+	rt.axis_value = 0.0
+	Input.parse_input_event(rt)
+	_check("on a pad the right trigger drives: held 3 s, it went %.1f m forwards at %.1f m/s and fired %d shells" % [went, ahead, craft.shots - shots],
+		craft.shots == shots and ahead > 1.0 and went > 1.0)
+	me.auto_drive = Vector3(0.0, 0.0, 1.0)
+	await _wait(float(craft.tank.get("reload", 2.5)) + 0.2)
+	shots = craft.shots
+	var button := InputEventJoypadButton.new()      # (the gun's first pad button, from the controls file)
+	button.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	for e in InputMap.action_get_events("gun") if InputMap.has_action("gun") else []:
+		if e is InputEventJoypadButton:
+			button.button_index = e.button_index
+			break
+	button.pressed = true
+	Input.parse_input_event(button)
+	for i in 4:
+		await get_tree().physics_frame
+	button = button.duplicate()
+	button.pressed = false
+	Input.parse_input_event(button)
+	await _wait(0.5)
+	_check("the gun's own pad button fires it: %d shell" % (craft.shots - shots), craft.shots == shots + 1)
+	await _wait(float(craft.tank.get("reload", 2.5)) + 0.2)
+	shots = craft.shots
+	me._primary(true)              # (what the left mouse button calls)
+	for i in 4:
+		await get_tree().physics_frame
+	me._primary(false)
+	await _wait(0.5)
+	_check("the left mouse button fires it: %d shell" % (craft.shots - shots), craft.shots == shots + 1)
+	await _wait(float(craft.tank.get("reload", 2.5)) + 0.2)
 
 
 func _check(what: String, ok: bool) -> void:

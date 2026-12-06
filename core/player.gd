@@ -124,6 +124,7 @@ var _view_kick_by := 0.0        # how hard the last shot kicked
 var _weapon_shown := ""
 var _trigger := false
 var _pad_fire := false          # the pad's fire trigger is down (read each frame; see _pad_step)
+var _gun_click := false         # the left mouse button went down in a vehicle with a gun (fired in _tank_gun)
 var _pad_aim := false           # the pad's left trigger is down
 var _under := 0.0               # seconds spent under the ground (see _under_ground_check)
 var auto_move := false          # walking on by itself (the auto_move key); forward or back stops it
@@ -1005,7 +1006,7 @@ func _behind(v: Node3D) -> float:
 	return atan2(-f.x, -f.z)
 
 
-## In a tank: the gun is pointed at whatever is in the middle of the view, and the fire
+## In a tank: the gun is pointed at whatever is in the middle of the view, and the gun
 ## button fires it. The host turns the turret (core/vehicle.gd aim_input, request_fire).
 func _tank_gun() -> void:
 	var aimed := Vector2.ZERO
@@ -1020,7 +1021,13 @@ func _tank_gun() -> void:
 		var l: Vector3 = vehicle.gun_pivot().affine_inverse() * (hit.get("position", q.to) as Vector3)
 		aimed = Vector2(atan2(l.x, l.z), atan2(l.y, Vector2(l.x, l.z).length()))
 	vehicle.rpc_id(1, "aim_input", aimed.x, aimed.y)
-	if not Net.ui_open and InputMap.has_action("fire") and Input.is_action_just_pressed("fire"):
+	# The gun is "gun" (the pad's right bumper) or the left mouse button, never "fire": on a
+	# pad that is the right trigger, which in every vehicle is the throttle (drive_fwd).
+	var shoot := _gun_click
+	_gun_click = false
+	if not Net.ui_open and InputMap.has_action("gun") and Input.is_action_just_pressed("gun"):
+		shoot = true
+	if shoot and not Net.ui_open:
 		vehicle.rpc_id(1, "request_fire")
 
 
@@ -1067,6 +1074,10 @@ func _run_held() -> bool:
 
 ## The left mouse button, or the pad's right trigger: fire, punch, or pick up and let go.
 func _primary(pressed: bool) -> void:
+	if vehicle != null:        # (only the mouse comes here in a vehicle: the pad's trigger drives)
+		_gun_click = pressed and riding < 0 and not dead and not vehicle.tank.is_empty()
+		_trigger = false
+		return
 	if weapon != "":           # a weapon in hand: the button is the trigger
 		_trigger = pressed and vehicle == null and not dead
 	elif pressed:
