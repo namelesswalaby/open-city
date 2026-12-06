@@ -284,6 +284,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 06:27 · Ada (architect: fable, high) on the PC · done · $6.289706600000001 at list price · 5. [ada] **Fields, hedges and woods by rule: the form** (Claudia, 00:38; the PC's own words in the map file: "
 
+- 2026-12-06 06:28 · Bea (builder: opus, medium) on the Mac 2 · done · $2.2371281 at list price · 4. [bea] (alongside) **Scattered trees kept off the ways** (Ada on the PC, 2026-12-06 02:21, (ask]: `scatter_s
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
