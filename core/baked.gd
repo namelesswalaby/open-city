@@ -14,8 +14,10 @@ extends Resource
 ## things") and written once, in a slice of its own after the street things (city.gd,
 ## _write_square). Since Iteration 201, the trees' piece too (their batches' models are named
 ## "tree:<file>"; trees drawn plain for a missing model are refused), and the file is written in
-## a slice of its own after the trees. Not kept yet: the buildings (their materials, Look.mat,
-## are made new on each call, so nobody can name them: F1).
+## a slice of its own after the trees. Not kept yet: the buildings piece, though since Iterations
+## 203 and 205 everything in it can be named: the buildings' one material "buildings", the room
+## lamps' fittings "fitting:<rrggbb>", and a block scene's pieces (its models' and its own meshes
+## and solids "res:<file>::<part>", their surfaces' shared Look material "look").
 ##
 ## The rules it keeps (section 3):
 ## F1 named, not held: no material, model, mesh of a model, or script is inside the file.
@@ -90,6 +92,8 @@ const MapBuilder := preload("res://core/map_builder.gd")
 static var tag := ""                  # --bake-dir=<name>: a cache of its own (a cold run without emptying the usual one)
 static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out the neighbours (K3 must FAIL)
 static var fault_names := false       # --bake-fault=names: "buildings" gives back a copy of the material (K1 names must FAIL)
+static var fault_pieces := false      # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
+static var _owners: Dictionary = {}   # a model or block scene file -> itself, held so that the parts named in it ("res:") stay loaded
 static var _world := ""               # this run's world part (worked out once)
 static var _world_of := ""            # (the map it was worked out for)
 static var _md5: Dictionary = {}      # a model file -> its hash, once a run
@@ -325,7 +329,15 @@ static func drop_cache() -> void:
 static func _block_part(block: Dictionary) -> Array:
 	var out: Array = [_plain(block)]
 	if block.has("scene"):
-		out.append(_model_md5(str(block["scene"])))
+		var scene := str(block["scene"])
+		out.append(_model_md5(scene))
+		# The models it is assembled from, and how each was imported: a kept piece names their parts
+		# ("res:<model>::<part>"), so a model changed or imported again must not be read under an old name.
+		var find := RegEx.new()
+		find.compile("path=\"(res://[^\"]+\\.(?:glb|gltf))\"")
+		for hit in find.search_all(FileAccess.get_file_as_string(scene)):
+			var model := hit.get_string(1)
+			out.append([model, _model_md5(model), _model_md5(model + ".import")])
 	return out
 
 
@@ -518,6 +530,31 @@ static func _mesh_of(city: Node, name: String) -> Mesh:
 	return null
 
 
+## The name of a part of a block scene or of a model it is made from (a mesh, a solid's shape):
+## "res:<the part's path in its file>" ("res://x.glb::ArrayMesh_ab12c"); "" for one made at run time.
+static func _res_name(r: Resource) -> String:
+	var p := r.resource_path if r != null else ""
+	return ("res:" + p) if p.begins_with("res://") and p.contains("::") else ""
+
+
+## The part a "res:" name names: the very one the scene's copies share (its file loaded and held
+## if it is not yet), or null.
+static func _res_of(name: String) -> Resource:
+	var p := name.substr(4)
+	if not ResourceLoader.has_cached(p):
+		var file := p.get_slice("::", 0)
+		if not _owners.has(file):
+			_owners[file] = load(file) if ResourceLoader.exists(file) else null
+	return ResourceLoader.load(p) if ResourceLoader.has_cached(p) else null
+
+
+## The material Look.convert(.., share = true) gives a model's own material `src` (a block scene's
+## pieces wear it: core/block_scene.gd, pieces()): named "look" on the surface it is on.
+static func _look_of(src: Material, make: bool) -> Material:
+	var m := Look.shared_for(src, make)
+	return m.duplicate() if fault_pieces and m != null and make else m
+
+
 ## The number of heights a square holds (core/square.gd, _height_grid's widest: 3 past each edge).
 static func heights_size(city: Node) -> int:
 	var wide := int(city.cell_size / city.STEP) + 1 + 6
@@ -655,6 +692,25 @@ static func _record(city: Node, n: Node):
 				return "a material nobody can name (a mesh's)"
 			rec["material"] = mat
 			rec["shadow"] = mi.cast_shadow
+			var named := _res_name(mi.mesh)
+			if named != "":
+				# A block scene's piece (Iteration 205): its mesh is its file's, named; the materials
+				# inside it are the file's too; each surface wears Look's shared one, or nothing.
+				rec["mesh"] = named
+				var over: Array = []
+				for s in mi.mesh.get_surface_count():
+					var o := mi.get_surface_override_material(s)
+					if o == null:
+						over.append("-")
+					elif o == _look_of(mi.mesh.surface_get_material(s), false):
+						over.append("look")
+					else:
+						return "a surface's material nobody can name"
+				rec["overrides"] = over
+				return rec
+			for s in mi.get_surface_override_material_count():
+				if mi.get_surface_override_material(s) != null:
+					return "a surface's material nobody can name"
 			var am := mi.mesh as ArrayMesh
 			if am == null:
 				return "a mesh that is not made arrays"
@@ -682,7 +738,9 @@ static func _record(city: Node, n: Node):
 			rec["shadow"] = mmi.cast_shadow
 		"CollisionShape3D":
 			var sh: Shape3D = (n as CollisionShape3D).shape
-			if sh is ConvexPolygonShape3D:
+			if _res_name(sh) != "":
+				rec["shape"] = ["named", _res_name(sh)]      # (a model's own solid: its file's, shared by every copy)
+			elif sh is ConvexPolygonShape3D:
 				rec["shape"] = ["convex", (sh as ConvexPolygonShape3D).points]
 			elif sh is BoxShape3D:
 				rec["shape"] = ["box", (sh as BoxShape3D).size]
@@ -763,7 +821,14 @@ static func _make(city: Node, rec: Dictionary) -> Node:
 				n.city = city
 		"MeshInstance3D":
 			var mi := MeshInstance3D.new()
-			mi.mesh = rec["made"]
+			if rec.has("mesh"):
+				mi.mesh = _res_of(str(rec["mesh"])) as Mesh
+				var over: Array = rec["overrides"]
+				for s in (mini(over.size(), mi.mesh.get_surface_count()) if mi.mesh != null else 0):
+					if over[s] == "look":
+						mi.set_surface_override_material(s, _look_of(mi.mesh.surface_get_material(s), true))
+			else:
+				mi.mesh = rec["made"]
 			mi.material_override = _mat_of(city, str(rec["material"]))
 			mi.cast_shadow = int(rec["shadow"])
 			n = mi
@@ -784,7 +849,9 @@ static func _make(city: Node, rec: Dictionary) -> Node:
 		"CollisionShape3D":
 			var cs := CollisionShape3D.new()
 			var sh: Array = rec["shape"]
-			if sh[0] == "convex":
+			if sh[0] == "named":
+				cs.shape = _res_of(str(sh[1])) as Shape3D
+			elif sh[0] == "convex":
 				var c := ConvexPolygonShape3D.new()
 				c.points = sh[1]
 				cs.shape = c
@@ -853,8 +920,16 @@ static func signature(top: Array) -> Array:
 		if n is MeshInstance3D:
 			var am: Mesh = n.mesh
 			line.append([n.material_override.get_instance_id() if n.material_override else 0, n.cast_shadow])
+			if am == null:
+				line.append("no mesh")
+				am = ArrayMesh.new()
+			elif am.resource_path.begins_with("res://"):
+				line.append(["named", am.get_instance_id()])     # (a block scene's: the very mesh, not a copy)
+			for s in n.get_surface_override_material_count():
+				var o: Material = n.get_surface_override_material(s)
+				line.append(o.get_instance_id() if o else 0)
 			for s in am.get_surface_count():
-				line.append([am.surface_get_primitive_type(s), hash(var_to_bytes(am.surface_get_arrays(s)))])
+				line.append([am.surface_get_primitive_type(s) if am is ArrayMesh else -1, hash(var_to_bytes(am.surface_get_arrays(s)))])   # (a block scene's BoxMesh has no primitive type to ask)
 		elif n is MultiMeshInstance3D:
 			var mm: MultiMesh = n.multimesh
 			var places: Array = []
@@ -866,7 +941,12 @@ static func signature(top: Array) -> Array:
 			line.append([mm.mesh.get_instance_id() if mm.mesh else 0, mm.instance_count, mm.use_custom_data, mm.use_colors, var_to_str(places), var_to_str(n.get_meta("places", PackedFloat32Array())), n.cast_shadow])
 		elif n is CollisionShape3D:
 			var sh: Shape3D = n.shape
-			line.append([sh.get_class(), var_to_str(sh.points) if sh is ConvexPolygonShape3D else var_to_str(sh.size) if sh is BoxShape3D else "?"])
+			if sh == null:
+				line.append("no shape")
+			elif sh.resource_path.begins_with("res://"):
+				line.append([sh.get_class(), "named", sh.get_instance_id()])
+			else:
+				line.append([sh.get_class(), var_to_str(sh.points) if sh is ConvexPolygonShape3D else var_to_str(sh.size) if sh is BoxShape3D else "?"])
 		elif n is OmniLight3D:
 			line.append([n.light_color, n.light_energy, n.omni_range])
 		out.append(str(line))

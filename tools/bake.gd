@@ -39,6 +39,12 @@ extends Node
 ##    can name, named and got back, is the very same object (the buildings' one material and the
 ##    room lamps' fittings among them, ahead of the buildings being kept). Fault:
 ##    --bake-fault=names (the buildings' material got back as a copy).
+## K1 same scene pieces (Iteration 205). A block scene's pieces in a square's buildings piece (the
+##    police station's models, the monument's parts) read off, written to a file, read back and put
+##    back, against the live ones: their meshes and solids named "res:<file>::<part>", each surface's
+##    shared Look material "look" (K1 names holds both). Fault: --bake-fault=pieces ("look" got back
+##    as a copy: fails this and K1 names). It also prints every node a refused buildings piece holds
+##    that could not be read, and why.
 ## Ends BAKE: PASS (n verdicts) or BAKE: FAIL (n of m): <which>.
 
 const Baked := preload("res://core/baked.gd")
@@ -77,6 +83,8 @@ func run(m: Node) -> void:
 			Baked.fault_k3 = true
 		elif a == "--bake-fault=names":
 			Baked.fault_names = true
+		elif a == "--bake-fault=pieces":
+			Baked.fault_pieces = true
 		elif a == "--bake-fault=heights" or a == "--bake-fault=ground" or a == "--bake-fault=things" or a == "--bake-fault=trees":
 			part_fault = a.get_slice("=", 1)
 	while not main.in_game or main.local_player() == null:
@@ -385,6 +393,10 @@ func _k1() -> void:
 	var trees_n := 0
 	var names: Dictionary = {}             # name -> [times named, times got back as another object]
 	var buildings_why: Dictionary = {}     # why a square's buildings piece would be refused -> squares (not a verdict yet)
+	var every_why: Dictionary = {}         # in the refused buildings pieces: every node's reason ("<class> <name>: why") -> times
+	var scene_n := 0                       # squares with a block scene's pieces (their round trip through a file: _scene_round)
+	var scene_differ: Array = []
+	var scene_ms: Array = [0.0, 0.0]       # the pieces put back from the file: ms in all, most
 	var trees_differ: Array = []
 	var trees_ms: Array = [0.0, 0.0, 0.0]  # the trees put back by the loader from a file: ms in all, most; built live, ms in all
 	var ground_differ: Array = []
@@ -405,6 +417,15 @@ func _k1() -> void:
 				var why_b = Baked._read_nodes(city, k, root, b[2]) if not b[2].is_empty() else "none"
 				var wb: String = why_b if why_b is String else "would be kept"
 				buildings_why[wb] = int(buildings_why.get(wb, 0)) + 1
+				if why_b is String:
+					_every_why(b[2], every_why)
+				var sp := _scene_round(k, root, b[2])
+				if sp[0] != "none":
+					scene_n += 1
+					scene_ms[0] += float(sp[1])
+					scene_ms[1] = maxf(float(scene_ms[1]), float(sp[1]))
+					if sp[0] != "":
+						scene_differ.append("%s: %s" % [k, sp[0]])
 			if b[0] == "trees":
 				trees.append_array(b[2])
 				trees_ms[2] += float(b[1]) if not b[2].is_empty() else 0.0
@@ -504,6 +525,9 @@ func _k1() -> void:
 	_verdict("K1 names", names.has("buildings") and names.has("ways") and wrong.is_empty(),
 		"%d materials and models named across %d names, every one got back as the same object%s" % [named, names.size(), (": not so for " + ", ".join(wrong.slice(0, 4))) if not wrong.is_empty() else ""])
 	print("BAKE K1 buildings (not kept yet; what would refuse them): %s" % str(buildings_why))
+	print("BAKE K1 buildings, every node refused: %s" % str(every_why))
+	_verdict("K1 same scene pieces", scene_n >= 1 and scene_differ.is_empty(),
+		"%d squares' block scene pieces read, written, read back and put back the same as built live, %d differ%s; put back in %.2f ms on average (most %.2f)" % [scene_n - scene_differ.size(), scene_differ.size(), (": " + "; ".join(scene_differ.slice(0, 4))) if not scene_differ.is_empty() else "", float(scene_ms[0]) / maxi(1, scene_n), scene_ms[1]])
 	print("BAKE K1 trees: %d squares with trees; the main thread's piece from the file %.2f ms on average for those (most %.2f), built live %.2f ms" % [trees_n, trees_ms[0] / maxi(1, trees_n), trees_ms[1], trees_ms[2] / maxi(1, trees_n)])
 	_verdict("K1 same trees", trees_n >= 10 and trees_differ.is_empty(),
 		"%d squares' trees (trunks' solids and batches) put back from their files the same as built live, %d differ%s" % [trees_n - trees_differ.size(), trees_differ.size(), (": " + "; ".join(trees_differ.slice(0, 4))) if not trees_differ.is_empty() else ""])
@@ -516,6 +540,51 @@ func _k1() -> void:
 		"squares kept %d (street, heights, the ground's look, street things and trees), refused %d%s" % [kept, _sum(refused), (" (" + ", ".join(why) + ")") if not why.is_empty() else ""])
 
 
+## A block scene's pieces in square k's buildings piece (`added`; the nodes in "scene_pieces")
+## read off, written to a file of their own, read back and put back beside the live ones:
+## [where the two differ, "" if nowhere, or "none" if the square has none; ms putting back].
+## (The buildings piece is not kept by the loader yet: this holds the reader to its pieces now.)
+func _scene_round(k: Vector2i, root: Node3D, added: Array) -> Array:
+	var tops: Array = []
+	for n: Node in added:
+		if n.is_in_group("scene_pieces"):
+			tops.append(n)
+	if tops.is_empty():
+		return ["none", 0.0]
+	var got = Baked._read_nodes(city, k, root, tops)
+	if got is String:
+		return ["refused: " + got, 0.0]
+	var data = Baked.new()
+	data.form = Baked.FORM
+	data.square = k
+	data.trees = got[0]                    # (a file's trees list carries any piece's records)
+	var path := Baked.dir_of(city).path_join("scene_%d_%d.res" % [k.x, k.y])
+	if Baked.save(data, path) != OK:
+		return ["could not be written", 0.0]
+	var back = Baked.load_file(path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if back == null:
+		return ["could not be read", 0.0]
+	var holder := Node3D.new()
+	var a := Time.get_ticks_usec()
+	var put: Array = Baked._put_nodes(city, back.trees, {}, holder)
+	var ms := _ms(a)
+	var d := Baked.differ(Baked.signature(tops), Baked.signature(put))
+	holder.free()
+	return [d, ms]
+
+
+## Every node of a refused piece that the kept city could not record, and why (the first refusal
+## hides the rest: this lists them all), counted by "<class> <name>: why" (a name's digits dropped).
+func _every_why(top: Array, out: Dictionary) -> void:
+	for t in top:
+		for n in [t] + (t as Node).find_children("*", "", true, false):
+			var rec = Baked._record(city, n)
+			if rec is String:
+				var key := "%s %s: %s" % [n.get_class(), str(n.name).rstrip("0123456789"), rec]
+				out[key] = int(out.get(key, 0)) + 1
+
+
 ## Every material and batch model in a piece's nodes that the kept city can name: the name
 ## given back (Baked._mat_of / _mesh_of) must be the very object it was read off (F1: a file
 ## holds names, and a name that came back as a copy would be a material of its own a square).
@@ -524,7 +593,18 @@ func _names_back(top: Array, names: Dictionary) -> void:
 		for n in [t] + (t as Node).find_children("*", "", true, false):
 			var got = null
 			var name := ""
-			if n is MeshInstance3D and n.material_override != null:
+			if n is MeshInstance3D and Baked._res_name(n.mesh) != "":
+				# A block scene's piece: its mesh by its file's name, and each surface's Look material.
+				for s in n.mesh.get_surface_count():
+					var o: Material = n.get_surface_override_material(s)
+					if o != null:
+						_named(names, "look", Baked._look_of(n.mesh.surface_get_material(s), true) == o)
+				name = Baked._res_name(n.mesh)
+				got = Baked._res_of(name) == n.mesh
+			elif n is CollisionShape3D and Baked._res_name(n.shape) != "":
+				name = Baked._res_name(n.shape)
+				got = Baked._res_of(name) == n.shape
+			elif n is MeshInstance3D and n.material_override != null:
 				name = Baked._mat_name(city, n.material_override)
 				if name != "":
 					got = Baked._mat_of(city, name) == n.material_override
@@ -534,11 +614,14 @@ func _names_back(top: Array, names: Dictionary) -> void:
 					got = Baked._mesh_of(city, name) == n.multimesh.mesh
 			if got == null:
 				continue
-			var kind := name.get_slice(":", 0)
-			var e: Array = names.get(kind, [0, 0])
-			e[0] += 1
-			e[1] += 0 if got else 1
-			names[kind] = e
+			_named(names, name.get_slice(":", 0), got)
+
+
+func _named(names: Dictionary, kind: String, same: bool) -> void:
+	var e: Array = names.get(kind, [0, 0])
+	e[0] += 1
+	e[1] += 0 if same else 1
+	names[kind] = e
 
 
 ## Square k (just built live, under `root`) taken down and built again by the loader with the

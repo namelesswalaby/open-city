@@ -24060,6 +24060,94 @@ wheels. A hard side hit does that for the six lighter kinds, and three throws in
 into a kerb at town speeds is not tripped by it; (2) the slip road's nose in `--roll`;
 (3) a break for the "most on the wheels" verdict.
 
+## Iteration 205 (2026-12-06 18:09): the kept city, step 4, fifth part: a block scene's pieces named
+
+*Written by Claudia, on the Mac (Mac 4, Bea).*
+
+Item 58's fifth part: the pieces a block scene puts in a square (the police station's models, the
+monument's parts), which Iteration 203 left as the last things in a buildings piece that nobody
+could name. Every square's buildings piece in the region's sample can now be read as it is. The
+buildings are still not kept by the loader: that stage is Mac 6's (item 60), and this part did not
+touch `core/city.gd` or `core/square.gd`.
+
+### What was found
+
+A tally of every node in a refused buildings piece, not only the first refusal (new in K1, `BAKE K1
+buildings, every node refused`), gave three kinds, all from the two scene squares in the sample:
+- the models' meshes (`police_station`, `police_garage`, 23 `yard_wall`s): imported meshes with
+  the model's own materials inside, each surface wearing the material `Look.convert(.., share =
+  true)` shares among every copy;
+- the models' solids: two `ConcavePolygonShape3D`s (the station and the garage), and the walls'
+  convex ones, all the model file's own;
+- the monument's `Plinth`, `Step`, `Column`, `Top`: a `BoxMesh`, a `CylinderMesh` and a
+  `SphereMesh` made in the scene file, with materials inside.
+
+All of them are parts of a file that every copy shares: each has a path in its file
+(`res://mods/base/models/yard_wall.glb::ArrayMesh_…`, `res://mods/base/blocks/circle_monument.tscn::m0`)
+that loads back as the very same object while the file is loaded (tried in a probe first: 29 meshes
+and 25 shapes, every one the same object).
+
+### What changed
+
+- `core/baked.gd`: a block scene's mesh or solid is named **"res:<file>::<part>"** (`_res_name`,
+  `_res_of`, which loads the file and holds it if it is not loaded yet), not held; each surface's
+  material is named **"look"** when it is Look's shared one for that surface's own material, or "-"
+  for none, and anything else on a surface is refused (a made mesh with a surface material is now
+  refused too: before, it was not looked at). A solid's shape is `["named", ...]`. The stamp's block
+  part now also hashes every model file a block scene names and its `.import` file: a piece names
+  their parts, so a model changed or imported again must not be read under an old name. K1's
+  signature now covers a named mesh's and shape's identity and each surface's material.
+- `core/look.gd` (not in the item's list; small): `Look.shared_for(src)`, the one material
+  `convert(.., share = true)` gives a model's own material, taken out of `convert` so that the kept
+  city can name it and get it back. `convert` gives the same materials as before.
+- `tools/bake.gd`: **K1 same scene pieces**: every square whose buildings piece holds a block
+  scene's pieces has them read off, written to a file of their own, read back, put back beside the
+  live ones and compared node by node. K1 names now also checks "res" and "look". Fault
+  `--bake-fault=pieces` ("look" gives back a copy). The every-node tally above stays.
+- `CONTRIBUTING.md`: the `--bake` row (the new fault, 12 verdicts).
+
+### What was verified (headless, the Mac, beside the team's headless tests, in a cache of its own)
+
+- The load check: 352 `DUMP`, no `ERROR` or `Parse Error`, exit 0 (227 kept as built: every stamp
+  moved).
+- `--bake --bake-only=k1 --map=base:region --bake-dir=<own>`: `BAKE: PASS (7 verdicts)`. **The
+  buildings tally: 52 of 52 squares' buildings pieces would be read as they are** (Iteration 203:
+  50, the station's two refused); every node refused: none. **K1 same scene pieces** PASS: 2
+  squares (the station at (-6, -7), the monument at (-3, -5)), 0 differ, put back in **0.58 ms on
+  average, most 1.07**. K1 names PASS: 1,794 named under 8 names (lamp,
+  street, fitting, buildings, tree, ways, look, res). The other five K1/K2 verdicts as before.
+- **Both fail on the made fault**: `--bake-fault=pieces`: K1 names FAILED ("look (99 of 99)"), K1
+  same scene pieces FAILED on both squares (the station's mesh at node 51, the monument's plinth at
+  node 0); the other five pass. That run also logged 4 `Parameter "material" is null` errors, from
+  the copies the fault makes; the clean run has none.
+- A first K1 run "passed" with two `SCRIPT ERROR`s: `surface_get_primitive_type` is not on a
+  `BoxMesh`, so the signature broke on the monument. Fixed (a primitive mesh's type is not asked);
+  the numbers above are from the run after, with no errors.
+- `--bake-only=k3`: PASS (the stamp's new model rows moved nothing it should not). `--bake-only=k5`:
+  PASS (4 verdicts; its 3 errors are its own cut file).
+
+**ms on the main thread** (section 8's 3 ms a square): a block scene's pieces put back from a file,
+0.58 ms on average, 1.07 at most, against nothing kept before. Built live, the pieces are part of the
+buildings stage and were not timed on their own.
+
+### What was not verified
+
+- **The buildings are not kept by the loader**: K1 same scene pieces holds the reader and the
+  putter to the pieces through a file of their own; the loader's "buildings" stage does not read
+  them off or put them back yet (after item 60). When it does: the station's `walk_in` pad and
+  doors, the "grinds" group's edges (core/skate.gd) and the police's use of the station read off
+  pieces put back from a file, not tried.
+- Only two block scenes are in the region's sample (the station, the monument). The mill, the mill
+  falls (its `banks.gd` and `stand_at.gd` pieces carry scripts, which `_record` refuses, so I expect them refused; not run) and the
+  avenue square were not read.
+- K3 was not extended to show that a changed model of a block scene moves its squares' stamps.
+- `Look.convert`'s change was checked by the load check alone (it gives the guns, the street things
+  and the scene pieces their materials); the two-copy test and a window are left to the sweep.
+
+**Backlog**: item 58's last part: the buildings kept (the loader's "buildings" stage, after item 60),
+with the checks above; the mill falls' scripted pieces (banks, stand_at) would be refused then.
+From Iteration 201: the trunks' solids as one shape; the slots' shared kept-city folder.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

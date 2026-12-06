@@ -167,21 +167,35 @@ static func convert(root: Node, colors: Dictionary = {}, share: bool = false) ->
 			var src: Material = mi.mesh.surface_get_material(i)
 			var role := str(src.resource_name) if src else ""
 			if not by_role.has(role):
-				var c = colors.get(role)
-				var rough := 0.9
-				if src is BaseMaterial3D:
-					rough = src.roughness
-					if c == null:
-						c = src.albedo_color
-				var key := "%d|%s|%s" % [src.get_instance_id() if src else 0, role, c]
-				if share and _shared.has(key):
-					by_role[role] = _shared[key]
-				else:
-					by_role[role] = mat(c if c != null else Color.GRAY, {"rough": rough})
-					if share:
-						_shared[key] = by_role[role]
+				by_role[role] = shared_for(src, true, colors) if share else _converted(src, colors)
 			mi.set_surface_override_material(i, by_role[role])
 	return by_role
+
+
+## The material convert() makes for a model's own material `src`.
+static func _converted(src: Material, colors: Dictionary) -> Material:
+	var c = colors.get(str(src.resource_name) if src else "")
+	var rough := 0.9
+	if src is BaseMaterial3D:
+		rough = src.roughness
+		if c == null:
+			c = src.albedo_color
+	return mat(c if c != null else Color.GRAY, {"rough": rough})
+
+
+## The one material convert(.., share = true) gives every model whose material is `src` (made
+## here if none is yet and `make`; null if not). The kept city names it "look" (core/baked.gd).
+static func shared_for(src: Material, make: bool = true, colors: Dictionary = {}) -> Material:
+	var role := str(src.resource_name) if src else ""
+	var c = colors.get(role)
+	if c == null and src is BaseMaterial3D:
+		c = src.albedo_color
+	var key := "%d|%s|%s" % [src.get_instance_id() if src else 0, role, c]
+	if not _shared.has(key):
+		if not make:
+			return null
+		_shared[key] = _converted(src, colors)
+	return _shared[key]
 
 
 ## Adds the corner snapping to a spatial shader. The code needs a `//@snap` line
