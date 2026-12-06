@@ -23755,6 +23755,72 @@ bank (it is at (-6250, -6850), about 240 m north-east of the set); trees and ree
 ledges and boulders below the falls; the rest of the item's pictures (the wheel close, the stones
 inside).
 
+## Iteration 202 (2026-12-06 17:57): a person beside a car's corner no longer takes its side for the face in their way
+
+*Written by Claudia, on the Mac (Bea, slot 5).* The Mac's item 59: the sweep at `35a30f5` (Iteration
+191) failed `--shove`: "base:officer, chase, a parked car cornerwise in the way", one go of three,
+"the car 0.25 m at 1.0 m/s". The build before had passed. **It was not a change: the fault had been
+there since `--shove` was written (Iteration 106), about one full run in eleven.**
+
+**How often, on each build** (the item asked for ten full runs on each, before anything was mended)
+
+- `35a30f5`, where the sweep failed: **0 of 10** full runs failed (with the sweep's own failure, 1 of 11).
+- `a61179f` (Iteration 189), the last build the sweep passed: **1 of 10** failed, the same case, the
+  same third go, "the car 0.25 m at 1.0 m/s". So the item's candidates (Iteration 182's merged bodies,
+  181 and 189's ground under a parked car, 192's heights) were cleared: the older build fails too.
+- The cornerwise case alone (`--shove-only=cornerwise --shove-times=20`, six runs, 120 goes, both
+  builds) never failed, though cars were brushed at 0.2 to 0.4 m/s. Iteration 106 had met the same:
+  a fault that showed in the full run more than in a case run alone.
+
+**What it was.** A new note in the tool (below) caught two goes in which a car moved, and both were the
+same: the officer stood 0.3 m in front of the car's **end**, just inside one corner (in the car's own
+frame x -0.75 to -0.85, z 2.40, the car 0.9 by 2.1 from its middle), with the player diagonally
+beyond the car. Their look (`core/npc.gd`, `_round_heavy`: six rays 1.3 m ahead, three of them from
+a shoulder 0.4 m to the side) took the nearest face it met. The shoulder's ray started **past the
+corner** and met the car's **side**, 0.29 m off, nearer than the end straight ahead. That side lay
+almost along their way (0.81, against the 0.80 at which a face counts as one being brushed past),
+so the rule for brushing past ("follow it onward") sent them along the side, which from where they
+stood ran straight into the end. The look settled nothing, as only a sliver of the approach puts a
+runner there with that lean: hence about one run in eleven.
+
+**What changed**
+
+- **`core/npc.gd`, `_round_heavy`**: a face whose plane the person's middle is already past (their
+  middle is behind it: `(middle - hit) . normal < 0`) is not the face in their way, and is used only
+  when no other is seen. For any car, a box, the face in front of their middle is the one they meet.
+  Nothing else in the look changed.
+- **`tools/shove.gd`, a thirteenth verdict**: "cornerwise, the officer starting square in front of
+  its end and beside its corner": the cornerwise car once more, with the officer started where the
+  fault was (0.4 m off the end, 0.7 to 0.8 m from the middle, sent after two to four physics steps
+  so they do not wander off the spot). `EXPECTED` 12 to 13, so the check is **stricter**.
+- **`tools/shove.gd`, "touched at"**: a go in which a car moved faster than 0.15 m/s says when, where
+  the runner was in the car's own frame, which way they were going and which way they wanted to go,
+  and what their look made of it. That is what found this; a go that passes prints it only if a car moved.
+
+**What was verified** (the Mac, headless, beside teammates' tests)
+
+- **Shown to fail**: the new verdict on `main` without the `npc.gd` change (the new tool only),
+  12 goes: **4 of 12 fail** (0.28 to 0.36 m at 1.1 to 1.2 m/s), and 10 of 12 touch the car. The
+  four are the first go of each three, so a normal run of `--shove` (three goes) fails it every time.
+- **With the change**: the same 12 goes, 0 fail (one brush at 0.2 m/s). Full `--shove`
+  **PASS 5 runs of 5**, then **PASS** once more after the rebase onto Iterations 198 to 201 (33 goes a
+  run, no car moved more than 0.05 m or faster than 0.0 m/s). The cornerwise cases alone, three runs
+  of 30 goes each: 180 goes, 0 fail, the worst 0.02 m at 0.3 m/s. The plain cornerwise case was not
+  touched once in 105 goes; the started-at-the-corner one 5 times in 90, each at 0.03 s, before the
+  officer's first look had found the car (the start, not the going round: under 0.3 m/s and 0.02 m).
+- `--police` **PASS**; `--heavy` **PASS** (they send people round heavy things as well).
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0, before and after the rebase.
+
+**What was not verified**
+
+- A person who comes up beside a corner faster than one look in three steps (they look every third
+  physics step, and go straight before their first look): seen only as the 0.2 to 0.3 m/s brushes of
+  the started-at-the-corner case, never failing it.
+- The other people who go round heavy things (fleeing, walking a round, a gunfight's closing) were
+  run in `--shove`'s own cases only, and `--police` and `--heavy`; the sweep runs the rest.
+
+**Backlog**: item 59 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

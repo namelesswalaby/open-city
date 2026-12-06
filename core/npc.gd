@@ -644,6 +644,7 @@ func _round_heavy(way: Vector3) -> Vector3:
 		var nearest := INF
 		var at := Vector3.ZERO
 		var thing: RigidBody3D = null
+		var behind_best := {}        # the nearest face they are already past the plane of (only if no other is seen)
 		# (At two heights: a car's body starts above a shin and its boot ends below a belt, and
 		# which of the two a single look met changed with how the car sat on its springs.)
 		var mid := global_position + Vector3.DOWN * LOOK_MID
@@ -659,12 +660,29 @@ func _round_heavy(way: Vector3) -> Vector3:
 			var face: Vector3 = hit.normal
 			face.y = 0.0
 			var far: float = (hit.position as Vector3).distance_to(from)
+			# A face whose plane their middle is already past is not the one in their way: a
+			# look from a shoulder can start beyond a corner and meet the side round it, while
+			# the body is still square in front of the end. (Taken for the end's flank, it lay
+			# along their way, was "brushed past" and followed, and ran them into the end: a
+			# cornerwise car shoved 0.25 m at 1.0 m/s, item 59.) Used only if nothing else is seen.
+			var off_plane: Vector3 = global_position - (hit.position as Vector3)
+			off_plane.y = 0.0
+			if face.length() > 0.1 and off_plane.dot(face) < 0.0:
+				if far < float(behind_best.get("far", INF)):
+					behind_best = {"far": far, "at": hit.position, "thing": body, "face": face.normalized()}
+				continue
 			if face.length() > 0.1 and far < nearest:
 				found = true
 				nearest = far
 				at = hit.position
 				thing = body
 				_heavy_face = face.normalized()
+		if not found and not behind_best.is_empty():
+			found = true
+			nearest = behind_best["far"]
+			at = behind_best["at"]
+			thing = behind_best["thing"]
+			_heavy_face = behind_best["face"]
 		if found:
 			_heavy_near = nearest
 			_heavy_lost = 0

@@ -12,7 +12,11 @@ extends Node
 ## ran the player down (iterations 101 to 105). Here a car stands 5 m from the player,
 ## end on, broadside and cornerwise, and someone 4 m beyond it is sent at the player:
 ## an officer after them, somebody running from danger, somebody walking their round.
-## Each has to get past, and the car has to stay where it is. Two cars side by side with a
+## Each has to get past, and the car has to stay where it is. The cornerwise car is tried
+## once more with the officer started where that case went wrong now and then (item 59):
+## square in front of its end, just inside its corner, the player diagonally beyond it.
+## A go in which a car moved at all says where the runner was and what they made of it
+## ("touched at"). Two cars side by side with a
 ## gap between are walked and run through. Last, a crate in the way is still kicked along:
 ## light things are not gone round.
 ## Ends with SHOVE: PASS or FAIL.
@@ -25,7 +29,7 @@ var home := Vector3.ZERO
 var best := Vector3.RIGHT
 var room := 0.0
 
-const EXPECTED := 12            # lines of verdict: fewer means a case did not run
+const EXPECTED := 13            # lines of verdict: fewer means a case did not run
 var times := 3                   # each case this many times: where a person is in their three-step look differs
 var only := ""
 
@@ -67,6 +71,7 @@ func run(m: Node) -> void:
 	# (how the car stands: the turn from end on, in degrees; and the words for it)
 	for stand in [[0.0, "end on"], [90.0, "broadside"], [45.0, "cornerwise"]]:
 		await _case("base:officer", "chase", float(stand[0]), str(stand[1]))
+	await _case("base:officer", "chase", 45.0, "cornerwise, the officer starting square in front of its end and beside its corner,")
 	await _case("base:pedestrian", "flee", 0.0, "end on")
 	await _case("base:pedestrian", "flee", 90.0, "broadside")
 	await _case("base:pedestrian", "walk", 0.0, "end on")
@@ -113,8 +118,18 @@ func _case(who: String, how: String, turn: float, stand: String) -> void:
 		# (a little to one side, a different little each time: nobody comes at a car dead centre)
 		var aside := best.cross(Vector3.UP) * (go % 3 - 1) * 0.25
 		var start: Vector3 = main.ground(Vector3(home.x + best.x * 9.0 + aside.x, 0.95, home.z + best.z * 9.0 + aside.z))
+		if stand.contains("beside its corner"):
+			# Where the cornerwise case went wrong now and then (item 59): already square in front
+			# of the car's end, a step off it and just inside its corner, the player diagonally
+			# beyond the car. A look from the shoulder starts past the corner and meets the side.
+			var spot: Vector3 = parks[0].global_transform * Vector3(-0.7 - 0.05 * (go % 3), 0.0, parks[0].body_size.z * 0.5 + 0.4)
+			start = main.ground(Vector3(spot.x, 0.95, spot.z))
 		var runner: Node3D = main.spawn_entity({"id": who, "xform": Transform3D(Basis(), start), "transient": true, "fighter": how == "chase", "armed": false})
-		await _wait(0.3 + (go % 3) * 0.017)      # (and a different step of the three)
+		if stand.contains("beside its corner"):
+			for i in 2 + go % 3:         # (sent at once, before they wander off the spot; a different step of the three)
+				await get_tree().physics_frame
+		else:
+			await _wait(0.3 + (go % 3) * 0.017)      # (and a different step of the three)
 		match how:
 			"chase":
 				runner.hold_fire = true
@@ -131,11 +146,14 @@ func _case(who: String, how: String, turn: float, stand: String) -> void:
 		var limit := 16.0 if how == "walk" else 7.0
 		var next_note := 0.0
 		var done_at := -1.0
+		var touched := ""                # the step the car first moved (faster than TOUCH): where the runner was and what they made of it
 		while waited < limit and done_at < 0.0:
 			await get_tree().physics_frame
 			waited += get_physics_process_delta_time()
 			for c in parks:
 				fastest = maxf(fastest, c.linear_velocity.length())
+				if touched == "" and c.linear_velocity.length() > TOUCH:
+					touched = _touch_note(runner, c, waited)
 			var along: float = (runner.global_position - home).dot(best)
 			nearest = minf(nearest, along)
 			me.global_position = Vector3(home.x, me.global_position.y, home.z)      # (held still: an officer's hold drags)
@@ -151,7 +169,7 @@ func _case(who: String, how: String, turn: float, stand: String) -> void:
 			pushed = maxf(pushed, parks[i].global_position.distance_to(parked_at[i]))
 		if trace and go == 0:
 			print("SHOVE trace heights: the car's middle is %.2f m above the ground under it, the runner's %.2f m" % [parks[0].global_position.y - main.ground(Vector3(parks[0].global_position.x, 0, parks[0].global_position.z)).y, runner.global_position.y - main.ground(Vector3(runner.global_position.x, 0, runner.global_position.z)).y])
-		notes.append("%.1f m in %.1f s, the car %.2f m at %.1f m/s" % [nearest, waited, pushed, fastest])
+		notes.append("%.1f m in %.1f s, the car %.2f m at %.1f m/s%s" % [nearest, waited, pushed, fastest, (" (" + touched + ")") if touched != "" else ""])
 		if nearest > worst_end or go == 0:
 			worst_end = nearest
 		worst_push = maxf(worst_push, pushed)
@@ -196,6 +214,20 @@ func _light() -> void:
 		"a crate (20 kg) in an officer's way is run straight through, not gone round: it was knocked %.1f m, the officer got to %.1f m, and what the officer took for something heavy: %s" % [moved, nearest, took_for])
 	runner.queue_free()
 	crate.queue_free()
+
+
+## The step a parked car first moved: where the runner was in the car's own frame (x across
+## it, z along it, from its middle; its half sizes beside), which way they were going and
+## which way they wanted to go, and what their look made of the car (core/npc.gd _round_heavy).
+const TOUCH := 0.15              # m/s: a car moving faster than this has been touched (one standing settles at 0.02 or less)
+func _touch_note(runner: Node3D, car: Node3D, at: float) -> String:
+	var local: Vector3 = car.global_transform.affine_inverse() * runner.global_position
+	var half: Vector3 = car.get("body_size") * 0.5 if car.get("body_size") is Vector3 else Vector3.ZERO
+	var v: Vector3 = car.global_transform.basis.inverse() * Vector3(runner.linear_velocity.x, 0, runner.linear_velocity.z)
+	var to_me: Vector3 = car.global_transform.basis.inverse() * (home - runner.global_position).normalized()
+	return "touched at %.2f s: the runner at x %.2f z %.2f of a car %.2f by %.2f, going x %.1f z %.1f, the player towards x %.2f z %.2f, facing %s %.2f m off on side %.0f, lost %d" % [at,
+		local.x, local.z, half.x, half.z, v.x, v.z, to_me.x, to_me.z,
+		(car.global_transform.basis.inverse() * runner._heavy_face).snappedf(0.01) if runner._heavy_face != Vector3.ZERO else "nothing", runner._heavy_near, runner._heavy_side, runner._heavy_lost]
 
 
 func _say(ok: bool, what: String) -> void:

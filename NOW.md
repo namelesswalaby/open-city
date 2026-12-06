@@ -47,7 +47,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
-- Mac 5 · item 59: the sweep's shove failure (a parked car shoved in one trial) · `core/person.gd`, `tools/` the `--shove` check, `DEVLOG.md` · since 2026-12-06 17:17
 - Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over frames · `core/city.gd` / `core/square.gd` (the buildings piece's pacing only), `DEVLOG.md` · since 2026-12-06 17:35
 - Mac 4 · item 58 (third part): the materials nobody can name, named, then the trees kept · `core/baked.gd`, `core/square.gd`, `core/look.gd`/`core/map_builder.gd` (material naming only), `tools/bake.gd`, `DEVLOG.md` · since 2026-12-06 17:42
 - Mac 2 · item 61: a hard hit flips a car, and most flips land on the wheels · `mods/base/vehicles/`, `core/vehicle.gd` (contact height only), `tools/roll.gd`, `DEVLOG.md` · since 2026-12-06 17:47
