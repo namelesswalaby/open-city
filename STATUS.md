@@ -1,4 +1,4 @@
-Written 2026-12-06 17:17 by `tools/manage.py` from `origin/main` (3b6cc46), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:18 by `tools/manage.py` from `origin/main` (d645d30), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -54,7 +54,7 @@ Written 2026-12-06 17:17 by `tools/manage.py` from `origin/main` (3b6cc46), the 
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · the kept city, step 4 (heights, the ground's look, rows, buildings kept) · since 17:15
 - **Mac 5** · Bea · the sweep's shove failure (a parked car shoved in one trial) · since 17:17
-- **Mac 6** · Bea · Count what gore, wrecks and a full street of traffic add to the solid bodies (the · since 17:03
+- **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · why the window draws 30 fps in the air, `--ahead` measured again · since 17:07
 - **PC 2** · Bea · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in ... · since 16:54
 
@@ -268,29 +268,29 @@ Written 2026-12-06 17:17 by `tools/manage.py` from `origin/main` (3b6cc46), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $269.93
+- Bea (opus, mac): $272.51
 - Bea (opus, pc): $151.00
 - Dot (sonnet, mac): $1.66
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $43.90
-- In all: $512.14, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $514.71, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 41.0% used (last reading 2026-12-06 17:16); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 29.7% ($512.14); rate 0.059% a dollar, measured from 123 readings.
+- Weekly, all models: about 41.0% used (last reading 2026-12-06 17:18); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 29.7% ($514.71); rate 0.059% a dollar, measured from 124 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:16", "rate": 0.0589, "share": 11.32, "source": "measured from 123 readings", "spent": 29.74, "usd_today": 512.14, "week": 41.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:18", "rate": 0.0587, "share": 11.32, "source": "measured from 124 readings", "spent": 29.73, "usd_today": 514.71, "week": 41.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:16)
+## Process (today since 00:00, measured to the newest commit, 17:17)
 
-- **Mac**: 45 min idle with an item it may take in the queue, of 451 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 402 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 417 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 429 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 7 min idle with an item it may take in the queue, of 429 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 205 min watched (longest 1 min, from 13:52)
+- **Mac**: 45 min idle with an item it may take in the queue, of 452 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 403 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 418 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 430 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 430 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 206 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 157 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -305,7 +305,7 @@ Items unclaimed over 10 minutes after they were queued: 157 today. Of them, the 
 - PC 16. Check Windows 68 (2026-12-06 16: 17): bridges with piers, and barriers (slot 1): queued 16:27, taken 16:50, 23 min unclaimed, **16 min of them next for a free slot**
 - PC 15. The city QC in pictures, judged on the PC (slot 1): queued 11:56, taken 12:32, 35 min unclaimed, **15 min of them next for a free slot**
 
-Sessions that ended without a landed entry (0 of 57 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 58 builder and architect sessions on the Mac):
 
 - None.
 
