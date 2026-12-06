@@ -25,23 +25,30 @@ rows), `roads` and `main_roads` (empty), `heights`, `waters`.
 - **`waters`**: the reservoir, as in `city.json`: `{ "name", "level": 30, "cells": [[x, z], ...] }`.
   Cell `[x, z]` is the square whose middle is `(x * 100, z * 100)`. Its bed is at 18, the
   corners round it at 34 or more; the dam is that rim where the outflow leaves.
-- **`extent`**: `{ "x": [-10000, 10000], "z": [-10400, 10400] }`: the map's edge in metres,
-  west and east, north and south.
-- **`country`**: what the ground is where there is no block.
+- **`extent`**: `[-100, -104, 99, 103]`: the map's edge in squares (west, north, east, south;
+  both ends counted), the form `core/city.gd` reads. Square `k` spans `(k - 0.5) * 100` to
+  `(k + 0.5) * 100` m, so this is -10,050 to 9,950 m east-west and -10,450 to 10,350 m
+  north-south. Every place of a way is inside it: a run that would leave it stops at its last
+  place inside (two did, the north-south motorway's south end and the east-west motorway's
+  east end, by up to 117 m).
+- **`country`**: what the ground is where there is no block, written out as
+  `tools/country.gd` makes it: `{ "name": "Open country", "rough": 2.5, "ground_color":
+  "#5f6e48", "verge_color": "#5f6e48", "scatter": [] }`. `rough` is how many metres the ground
+  rolls from the `heights`. `scatter` stays `[]`: the city reads that key as a list of trees.
+- **`region_rules`**: nothing reads it. What the PC wants on open ground, by rule and not by
+  block, until the rules have a form:
 
-      { "ground": "heights", "base_height": 8.0, "color": "#5f6e48", "grid": 1600,
+      { "grid": 1600, "base_height": 8.0,
         "scatter": { "seed": 5,
           "fields": { "share": 0.62, "size": 200, "below": 45, "clear_of_ways": 12, "colors": [...] },
           "hedges": { "share": 0.5, "height": 1.6, "below": 45, "clear_of_ways": 8 },
           "woods":  { "share": 0.16, "above": 3, "tree_every": 9, "patch": 300, "clear_of_ways": 15 } } }
 
-  `ground: "heights"` says the land is the `heights` corners and nothing else.
-  `base_height` is the plain's height: what a corner that is not listed would be. `grid` is
-  how far apart the country roads are (they are in `ways`). `scatter` is what stands on
-  open ground by rule: `share` is how much of the open ground (0 to 1), `above` and `below`
-  the heights of land it keeps to, `clear_of_ways` the metres it keeps from a way; fields
-  are `size` metres square, hedges run along their edges, a wood is about `patch` metres
-  across with a tree every `tree_every`. Nothing reads `scatter` yet: it is a first say.
+  `grid` is how far apart the country roads are (they are in `ways`); `base_height` is the
+  plain's height. `share` is how much of the open ground (0 to 1), `above` and `below` the
+  heights of land a rule keeps to, `clear_of_ways` the metres it keeps from a way; fields are
+  `size` metres square, hedges run along their edges, a wood is about `patch` metres across
+  with a tree every `tree_every`.
 - **`rivers`**: `{ "name", "width", "run" }`: each river's middle line and its true width,
   for banks and bridges. In the ground a river is wider than that, because the corners are
   100 m apart.

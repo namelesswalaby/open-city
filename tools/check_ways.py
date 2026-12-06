@@ -45,17 +45,25 @@ def land(x, z):
         return None
     return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
 
-ext = m.get("extent", {})
-shaped = isinstance(ext, dict) and all(isinstance(ext.get(k), list) and len(ext[k]) == 2 and ext[k][0] < ext[k][1] for k in ("x", "z"))
-check('"extent" gives the map\'s edge as {"x": [west, east], "z": [north, south]}', shaped, json.dumps(ext))
-if not shaped:
-    ext = {"x": [-1e9, 1e9], "z": [-1e9, 1e9]}
+ext = m.get("extent")
+shaped = isinstance(ext, list) and len(ext) == 4 and all(isinstance(v, int) for v in ext) and ext[0] < ext[2] and ext[1] < ext[3]
+check('"extent" gives the edge of the map in squares, both ends counted: [west, north, east, south]', shaped, json.dumps(ext))
+if shaped:
+    box = {"x": [(ext[0] - 0.5) * 100, (ext[2] + 0.5) * 100], "z": [(ext[1] - 0.5) * 100, (ext[3] + 0.5) * 100]}
+else:
+    box = {"x": [-1e9, 1e9], "z": [-1e9, 1e9]}
+ext = box
 covered = all(land(x, z) is not None for x in ext["x"] for z in ext["z"]) if shaped else False
 check("the heights cover the whole extent", covered, "%d rows of %d from corner %s" % (len(rows), len(rows[0]), first))
 country = m.get("country", {})
-check('"country" says what open ground is: "ground": "heights", a "base_height", a "scatter" of fields, hedges and woods',
-      isinstance(country, dict) and country.get("ground") == "heights" and isinstance(country.get("base_height"), (int, float))
-      and all(isinstance(country.get("scatter", {}).get(k), dict) for k in ("fields", "hedges", "woods")), ", ".join(sorted(country)) if isinstance(country, dict) else "")
+check('"country" is a block written out, as tools/country.gd makes it: a name, "rough", "ground_color", "verge_color" and "scatter": []',
+      isinstance(country, dict) and isinstance(country.get("name"), str) and isinstance(country.get("rough"), (int, float))
+      and all(isinstance(country.get(k), str) and country[k].startswith("#") for k in ("ground_color", "verge_color"))
+      and country.get("scatter") == [], ", ".join(sorted(country)) if isinstance(country, dict) else "")
+rules = m.get("region_rules", {})
+check('"region_rules" holds the rules of the PC (nothing reads them): "grid", "base_height", and a "scatter" of fields, hedges and woods',
+      isinstance(rules, dict) and isinstance(rules.get("base_height"), (int, float)) and isinstance(rules.get("grid"), int)
+      and all(isinstance(rules.get("scatter", {}).get(k), dict) for k in ("fields", "hedges", "woods")), ", ".join(sorted(rules)) if isinstance(rules, dict) else "")
 low = min(min(r) for r in rows)
 check("no corner is as low as the seabed (there is no sea)", low > float(m.get("seabed", WATER - 6)), "lowest %g" % low)
 wet_corners = sum(h < WATER for r in rows for h in r)

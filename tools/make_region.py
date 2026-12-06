@@ -23,21 +23,24 @@ THE FILE (what is the same as city.json means the same):
   "waters": [ { "name", "level", "cells": [[x, z], ...] } ]   as in city.json: the reservoir,
       standing above water_level. Cell [x, z] is the square whose middle is (x * 100, z * 100).
 
-  "extent": { "x": [west, east], "z": [north, south] }   the map's edge, in metres. Nothing
-      is built, and nobody is meant to go, beyond it.
+  "extent": [west, north, east, south]   the map's edge in SQUARES, both ends counted (the form
+      core/city.gd reads): square k spans (k - 0.5) * 100 to (k + 0.5) * 100 m, so
+      [-100, -104, 99, 103] reaches -10,050 to 9,950 m east-west and -10,450 to 10,350 m
+      north-south. Nothing is built, and nobody is meant to go, beyond it. Every place of a
+      way is inside it (a run that would leave it stops at its last place inside).
 
-  "country": what the ground is where there is no block.
-      { "ground": "heights",        the land is the "heights" corners and nothing else
-        "base_height": 8.0,         the height of the plain: what to take for a corner that is not listed
-        "color": "#5f6e48",         the colour of open ground (the same as "verge_color")
-        "grid": 1600,               a country road every this many metres (they are in "ways")
-        "scatter": { ... } }        what stands on open ground, by rule and not by block. A first
-                                    say; nothing reads it yet. Every rule: "share" (how much of the
-                                    open ground, 0 to 1), "above" / "below" (only where the land is
-                                    between these heights), "clear_of_ways" (metres kept from a way).
-                                    "fields": "size" metres square, "colors"; "hedges": along the
-                                    fields' edges, "height"; "woods": "tree_every" metres, "patch"
-                                    (how big a wood is, in metres); "seed" makes it the same everywhere.
+  "country": what the ground is where there is no block, in the form tools/country.gd makes
+      ("made_map"): { "name": "Open country", "rough": 2.5 (metres the ground rolls from the
+      heights), "ground_color": "#5f6e48", "verge_color": "#5f6e48", "scatter": [] }.
+      "scatter" is the list of trees and the like that core/city.gd reads, and stays [] until
+      the rules below have a form.
+  "region_rules": { "grid": 1600, "base_height": 8.0, "scatter": {...} }   nothing reads it: what the
+      PC wants on open ground, by rule and not by block. "grid": a country road every this
+      many metres (they are in "ways"); "base_height": the plain's height. The scatter rules:
+      "share" (how much of the open ground, 0 to 1), "above" / "below" (only where the land is
+      between these heights), "clear_of_ways" (metres kept from a way); "fields": "size" metres
+      square, "colors"; "hedges": along the fields' edges, "height"; "woods": "tree_every" metres,
+      "patch" (how big a wood is, in metres); "seed" makes it the same everywhere.
 
   "rivers": [ { "name", "width", "run": [[x, z], ...] } ]   the rivers' middles and true widths,
       for whoever draws banks and bridges. The water itself is in "heights": the corners
@@ -269,6 +272,8 @@ def build():
     west, north, east, south = lay["edge"]
     i_lo, i_hi = int(round(west / CELL)), int(round(east / CELL)) + 1          # corners: half a square beyond the edge each way
     j_lo, j_hi = int(round(north / CELL)), int(round(south / CELL)) + 1
+    e_w, e_n, e_e, e_s = i_lo, j_lo, i_hi - 2, j_hi - 2                        # the extent in squares, both ends counted: [-100, -104, 99, 103]
+    box = ((e_w - 0.5) * CELL, (e_n - 0.5) * CELL, (e_e + 0.5) * CELL, (e_s + 0.5) * CELL)    # the same in metres: west, north, east, south
     ring_rx, ring_rz = lay["ring"]["rx"], lay["ring"]["rz"]
     lake = lay["lakes"][0]
     grid = lay["country_grid"]
@@ -650,6 +655,12 @@ def build():
             p = p if p is not None else c.at(s)
             y = deck_height(w, s % c.length if c.closed else s)
             places.append([round(p[0], 1), round(p[1], 1)] + ([round(y, 1)] if y is not None else []))
+        if not c.closed:        # a run that would leave the extent stops at its last place inside it
+            def inside(q): return box[0] <= q[0] <= box[2] and box[1] <= q[1] <= box[3]
+            while places and not inside(places[-1]):
+                places.pop()
+            while places and not inside(places[0]):
+                places.pop(0)
         entry = {"name": w["name"], "kind": w["props"]["kind"], "run": places}
         for key in ("closed", "lanes", "median", "speed", "rank", "one_way"):
             if key in w["props"]:
@@ -683,8 +694,9 @@ def build():
         "spawn": spawn,
         "cell_size": int(CELL), "water_level": int(WATER), "seabed": int(SEABED),
         "verge_color": "#5f6e48",
-        "extent": {"x": [west, east], "z": [north, south]},
-        "country": {"ground": "heights", "base_height": PLAIN, "color": "#5f6e48", "grid": int(grid), "scatter": SCATTER},
+        "extent": [e_w, e_n, e_e, e_s],
+        "country": {"name": "Open country", "rough": 2.5, "ground_color": "#5f6e48", "verge_color": "#5f6e48", "scatter": []},
+        "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": SCATTER},
         "legend": {},
         "grid": {"origin": [0, 0], "rows": [], "turns": []},
         "roads": [], "main_roads": [],
@@ -731,7 +743,8 @@ def picture(m):
     """The roads and the water, drawn (only if this folder has a .test to put it in)."""
     if not os.path.isdir(os.path.dirname(PICTURE)):
         return
-    (x0, x1), (z0, z1) = m["extent"]["x"], m["extent"]["z"]
+    e = m["extent"]
+    x0, z0, x1, z1 = (e[0] - 0.5) * 100, (e[1] - 0.5) * 100, (e[2] + 0.5) * 100, (e[3] + 0.5) * 100
     k = 0.1
     look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5)}
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % ((x1 - x0) * k, (z1 - z0) * k, (x1 - x0) * k, (z1 - z0) * k),
