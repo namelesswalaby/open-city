@@ -479,6 +479,31 @@ for c in sorted(street_corners):
 check("every corner of a listed square or a main road is more than 120 m from a motorway's middle line, and more than 20 m from a ramp that does not end on it",
       not near_motor and not near_ramp, few(near_motor + near_ramp) if (near_motor or near_ramp) else "%d corners; the least %.0f m and %.0f m" % (len(street_corners), least_m, least_r))
 check("every such corner is 1.5 m or more above the water, and no two neighbours differ by more than 10 m", not low_corner and not step_corner, few(low_corner + step_corner))
+# Every street can be driven to (Windows 20, the north side): the streets and the ways are one
+# net, joined where a way's place is on a corner. A district whose streets touch neither the
+# rest nor a way would be built and never reached by road.
+s_group = {}
+def s_find(k):
+    while s_group.setdefault(k, k) != k:
+        s_group[k] = s_group[s_group[k]]
+        k = s_group[k]
+    return k
+for a, b in streets:
+    s_group[s_find(("c",) + a)] = s_find(("c",) + b)
+for w in ways:
+    for p in w["run"]:
+        if near_corner(p):
+            c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
+            s_group[s_find(("c",) + c)] = s_find(("w", w["name"]))
+    for p in w["run"]:
+        s_group[s_find(("p", round(p[0], 1), round(p[1], 1)))] = s_find(("w", w["name"]))
+if streets:
+    names_now = [w["name"] for w in ways]
+    home = s_find(("w", "circle" if "circle" in names_now else names_now[0]))
+    cut_off = sorted(c for c in street_corners if s_find(("c",) + c) != home)
+    check("every street corner can be reached by road: the streets and the ways are one net", not cut_off,
+          few(["corner %s" % list(c) for c in cut_off]) if cut_off else "%d corners" % len(street_corners))
+
 if listed:
     sq = (int(round(sp[0] / CELL)), int(round(sp[2] / CELL)))
     sides = [abs(sp[0] - (sq[0] - 0.5) * CELL), abs(sp[0] - (sq[0] + 0.5) * CELL), abs(sp[2] - (sq[1] - 0.5) * CELL), abs(sp[2] - (sq[1] + 0.5) * CELL)]

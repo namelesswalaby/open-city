@@ -10206,6 +10206,88 @@ in `.test/wt_mac2`; no window opened, no copy of walaby's running)
 
 **Backlog**: the queues in `NOW.md`. Nothing is left of this item but the guest's run above.
 
+## Windows 20 (2026-12-06 03:06): the city's north side: the plat grows north to the ring
+
+*Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later"
+(part 8): the plat grows north to the ring where no motorway and no river is in the way.
+
+**What changed**
+
+- `tools/make_region.py`: a second table, `NORTH`, beside `PLAT`. It adds **220 squares,
+  `[-7..2, -31..-10]`**: the plat's ten columns carried north 2.2 km, from the street across
+  from the plat's north row up to corner line j = -31 (z = -3150). That is the last corner line
+  more than 120 m from the ring's middle line (168 m at x = -750; one more row would be 70 m).
+  The north-south motorway is 180 m or more east of the east edge (x = 250). The old highway
+  leaves the plat's north-west corner going west, so it is 51 m or more off every new corner
+  and crosses nothing. The land is flat there (8.0 to 9.5 m). The blocks are all ones that
+  exist already: 88 houses, 42 bungalows, 20 estates, 26 shops, 20 terraces, 4 schools (two
+  pairs, each facing the north axis), 8 park, 4 sports ground, 4 village green, 3 retail and
+  1 filling station (facing the axis). Terraces and shops come first, by the plat, and houses,
+  bungalows and estates go out to the ring. Three main roads: the north side's edge (from
+  `[-7, -9]` up to `[-7, -31]`, across to `[3, -31]` and down to `[3, -9]`, joined to the
+  plat's edge road), the plat's north axis carried on (`[-2, -9]` to `[-2, -31]`), and a cross
+  road at j = -20.
+- The grid is one rectangle, the north side's rows above the plat's, origin `[-7, -31]`.
+  **Each part draws its turns from its own seed** (the north side 12, the plat 11 as before),
+  so no plat block has turned.
+- `tools/check_ways.py`: **one new check**, "every street corner can be reached by road: the
+  streets and the ways are one net". Streets join their corners, and a way joins every corner
+  it has a place on. Any street corner not joined to the circle fails. Before this, a district
+  could be built with nothing leading to it, and every check would still pass.
+
+**What can be driven**: everything Windows 16 and 17 could, plus every street of the north
+side: 536 streets now (160 before) and 142 stretches of main road (56 before). Out of the
+plat by its north edge road, the north axis runs 2.2 km straight from the circle's green to
+the ring's foot. The two edge roads run up the sides, and the cross road runs halfway. There
+are lights at 8 junctions, where main roads meet with no way coming in. **The north side has
+no way of its own to the ring or a motorway**: it is reached only through the plat, and
+from there by the old highway or the slips. There is no ramp from its north edge onto the ring,
+since a slip off the ring would want its own design.
+
+**What was verified** (on the PC; the player's copy from `.test/pack` was open at first, so
+nothing was started until it had closed, 277 s later; every run headless, one at a time)
+
+- `python tools/make_region.py`: 119 ways, 4,970 places. **The ways are byte for byte as
+  before**: only "grid", "legend" and "main_roads" differ from the file as pushed.
+- `python tools/check_ways.py`: **38 checks, 0 failed, `WAYS: PASS`**: 300 squares listed and
+  21 blocks; 362 street corners, the nearest 122 m from a motorway and 22 m from a ramp (both
+  the plat's, unchanged); all 362 in one net.
+- **The new check was shown to fail** on two broken copies. In the first, the row above the
+  plat was unlisted and the north side's edge, axis and cross road were taken out:
+  `FAIL every street corner can be reached by road ...: corner [-7, -31]; corner [-7, -30]; ...
+  (and 227 more)`, and only that check failed. In the second, a main road was put east of the
+  motorway with nothing leading to it: it fails, naming the three corners.
+- `-- --host --ways`: `WAYS map base:region: 119 ways, 4853 stretches, 1279 junctions made,
+  3439 on corners ... 0 faults; 19 crossings without a meeting, 0 of them less than 5 m apart`,
+  and `WAYS: PASS (12 verdicts)`, exit 0.
+- `-- --host --map=base:region --dump=8`: exit 0, no `ERROR`, 153 `DUMP` lines, `SYNC map:
+  ... 536 streets, 142 stretches of main road, 3157 buildings` (730 before), `8 junctions with
+  lights`, health 100.
+- `-- --host --standing --map=base:region`: **`STANDING: PASS`**, health 100 to 100, 0 hurts,
+  drifted 1.38 m.
+- The same with `--standing-at=-500,1,-2241`, on a house block's pavement in the middle of the
+  north side: **`STANDING: PASS`**, 100 to 100, 0 hurts, drifted 0.94 m. **But that run printed
+  one `ERROR`: `Failed to create underlying Jolt Physics body for 'front_5_0_0' ... Maximum number
+  of bodies is currently set to 10240.`** This is the held "falling through the ground" bug
+  (the engine runs out of physics bodies), now reached by **one player standing still** in the
+  middle of a district that is all houses: one building front had no body, so it could be
+  walked through. It did not happen at the spawn. The cure is the one line in `project.godot`
+  that is held on the Mac's list "until the new map is in". The new map is in, so it is asked
+  for under "Back to Claudia". Not changed here.
+- The load check on the old map: 352 `DUMP` lines, 0 `ERROR`, exit 0.
+
+**What was not verified**
+
+- **No look in a window**: how 220 squares of houses look, and the ring's foot from the north edge.
+- No car was driven up the north axis. The 8 s run had cars on the map, but nobody followed
+  one into the north side.
+- How many bodies a north-side square costs, and how far over the limit a busy moment goes
+  (traffic, people, a fight): the one failed body above is the only number.
+- A guest on this map.
+
+**Backlog**: the queues in `NOW.md`. The PC's next item is the two bridges over the motorways
+and their half diamonds. For the Mac, asked: the body limit (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

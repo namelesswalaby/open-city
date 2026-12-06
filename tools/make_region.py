@@ -130,6 +130,49 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
     "spawn": (-200.0, -559.0),
     "slips": {"off_z": -1200.0, "off_corner": [3, -8], "on_z": -450.0, "on_corner": [3, -7]},     # where each leaves or joins the motorway, and its corner                  # the south pavement of the offices at [-2, -6], looking across at the circle
 }
+NORTH = {                   # the north side: the plat grown north to the ring (Windows 15, part 8, first; DEVLOG, Windows 20)
+    # Squares [-7..2, -31..-10], the plat's ten columns carried north. Its last corner line,
+    # j = -31 (z = -3150), is the last one more than 120 m from the ring's middle line
+    # (168 m at x = -750); the north-south motorway is 178 m or more east of its east edge
+    # (x = 250) and the old highway leaves the plat's north-west corner westwards, so
+    # nothing crosses it. Rows north to south, the plat's letters and these: H houses,
+    # U bungalows, Y estate, Z sports ground, Q village green, R retail.
+    "origin": [-7, -31],
+    "rows": [
+        "UUHHPPHHUU",       # j = -31, along the ring
+        "UYHHPPHHYU",
+        "HYHUHHUHYH",
+        "HHUUZZUUHH",
+        "UHHULLUHHU",       # j = -27: a school either side of the north axis
+        "HHYHHHHYHH",
+        "HUYHSJHYUH",       # j = -25: a filling station on the north axis
+        "UUHHSSHHUU",
+        "YYHUQQUHYY",       # j = -23: the village green
+        "HHUUQQUUHH",
+        "HHYHSSHYHH",
+        "UHHUSRUHHU",       # j = -20: shops on the cross road
+        "HHUULLUUHH",       # j = -19: the second pair of schools
+        "HYHHPPHHYH",
+        "HYHUPPUHYH",
+        "UHHHZZHHHU",
+        "HHUYHHYUHH",
+        "TTHHSSHHTT",       # j = -14: terraces and shops, the plat's edge coming north
+        "TSHHSSHHST",
+        "TTSTSSTSTT",
+        "STTSRRSTTS",
+        "TSTSSSSTST",       # j = -10, across the street from the plat's north row
+    ],
+    "legend": {"H": "base:houses", "U": "base:bungalows", "Y": "base:estate", "Z": "base:sports_ground",
+               "Q": "base:village_green", "R": "base:retail"},
+    "seed": 12,                                 # its own draws, so the plat's turns do not move
+    "turns": {(-2, -25): 1,                     # the filling station faces the north axis (its west side); turns as the plat's: 1 west, 3 east
+              (-3, -27): 3, (-2, -27): 1, (-3, -19): 3, (-2, -19): 1},     # each school faces the axis between the pair
+    "main_roads": [
+        {"run": [[-7, -9], [-7, -31], [3, -31], [3, -9]], "speed": 12},        # its edge, joined to the plat's
+        {"run": [[-2, -9], [-2, -31]], "speed": 11},                           # the north axis: the plat's carried on
+        {"run": [[-7, -20], [3, -20]], "speed": 11},                           # the cross road
+    ],
+}
 SCATTER = {
     "seed": 5,
     "fields": {"share": 0.62, "size": 200, "below": 45, "clear_of_ways": 12, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"]},
@@ -829,10 +872,18 @@ def build():
     out_ways = [e for n, e in enumerate(out_ways) if e["name"] not in lost]
 
     spawn = [PLAT["spawn"][0], 1.0, PLAT["spawn"][1]]      # y is metres above the ground there: the game's city.ground() adds the land's height
-    rng = random.Random(PLAT["seed"])
-    turns = [[str(rng.randrange(4)) if ch != "." else "0" for ch in row] for row in PLAT["rows"]]
-    for (i, j), t in PLAT["turns"].items():
-        turns[j - PLAT["origin"][1]][i - PLAT["origin"][0]] = str(t)
+    # The grid is the north side's rows above the plat's: the same ten columns, one rectangle.
+    assert NORTH["origin"][0] == PLAT["origin"][0] and NORTH["origin"][1] + len(NORTH["rows"]) == PLAT["origin"][1]
+    g_origin = NORTH["origin"]
+    g_rows = NORTH["rows"] + PLAT["rows"]
+    turns = []
+    for part in (NORTH, PLAT):          # each part draws from its own seed, so adding one moves nothing in the other
+        rng = random.Random(part["seed"])
+        turns += [[str(rng.randrange(4)) if ch != "." else "0" for ch in row] for row in part["rows"]]
+    for part in (NORTH, PLAT):
+        for (i, j), t in part["turns"].items():
+            turns[j - g_origin[1]][i - g_origin[0]] = str(t)
+    legend = dict(PLAT["legend"], **NORTH["legend"])
     out_rivers = []
     for r in lay["rivers"]:
         c = rivers[r["name"]]
@@ -850,9 +901,9 @@ def build():
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": SCATTER},
         "street_mix": {"fill": 0.5},
         "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5},
-        "legend": {ch: PLAT["legend"][ch] for ch in sorted({c for row in PLAT["rows"] for c in row} - {"."})},
-        "grid": {"origin": PLAT["origin"], "rows": PLAT["rows"], "turns": ["".join(r) for r in turns]},
-        "roads": [], "main_roads": PLAT["main_roads"],
+        "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
+        "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
+        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
         "rivers": out_rivers,
         "ways": out_ways,
