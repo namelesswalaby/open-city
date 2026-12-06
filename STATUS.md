@@ -1,4 +1,4 @@
-Written 2026-12-06 09:30 by `tools/manage.py` from `origin/main` (5f94974), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 09:46 by `tools/manage.py` from `origin/main` (0257d83), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -12,11 +12,18 @@ Written 2026-12-06 09:30 by `tools/manage.py` from `origin/main` (5f94974), the 
 - A verifier's report: 2026-12-06 06:50 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 4. [vera] (alongside) **Check Windows 21 on the Mac: the two bridges,  · ## Vera's report: Windows 21 chec
 - A verifier's report: 2026-12-06 06:52 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 122 (2026-12-06 06: 40): breaking things i · ## Iteration 122 check (8a2fdd8):
 - A verifier's report: 2026-12-06 07:47 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 8. [vera] **Check Windows 30 (2026-12-06 07: 02): a bridge over the ri · Windows 30 holds. Every test its e
+- A verifier's report: 2026-12-06 09:44 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 12. [vera] **Check Windows 37 (2026-12-06 09: 24): the four axes come  · I checked Windows 37, and everythi
+- Something private in a push: commit 93ecbb0 (NOW: a session's report), NOW.md: a home folder
+- Something private in a push: commit 59dede2 (NOW: a session's report), NOW.md: a home folder
+- Something private in a push: commit ac409de (NOW: a session's report), NOW.md: a drive's folder
+- Something private in a push: commit 1016323 (NOW: a session's report), NOW.md: a drive's folder
+- Something private in a push: commit 6171f5a (NOW: Ada's tightening design queued across the fou), NOW.md: a drive's folder
 
 ## In hand
 
-- PC · item 12: the city's look, part 8's sixth: judge the roads, the avenue  · since 09:20
-- Mac 2 · item 7 (Ada): tightening the scale, the design: loading ahead of speed · since 09:30
+- PC · item 13: the bridges' heights, by Ada's bridge rule (B1 to B5), the co · since 09:46
+- Mac 3 · item 12: kerbs a car feels, and a car over the west bridges · since 09:39
+- Mac 2 · item 10: tank shells that sometimes do no damage · since 09:44
 
 ## Landed (the last 24 hours)
 
@@ -99,29 +106,29 @@ Written 2026-12-06 09:30 by `tools/manage.py` from `origin/main` (5f94974), the 
 - 09:25 · Windows 37 (2026-12-06 09:24): the four axes come into the circle · the PC (builder)
 - 09:28 · Iteration 133 (2026-12-06 09:27): the launcher's shell lifted alike at every angle · the Mac (builder)
 - 09:29 · Iteration 134 (2026-12-06 09:28): room for every solid thing: the physics limit raised · the Mac (builder)
+- 09:38 · Windows 38 (2026-12-06 09:36): the roads judged in a window; the avenue squares and the ci · the PC (builder)
+- 09:43 · Iteration 135 (2026-12-06 09:42): tightening the scale: the design (loading ahead of speed · the Mac (architect)
 
 ## Failed or stalled
 
-- Stopped: mac, 02:28: the claude program is not logged in (run it once by hand and type /login), then start the watcher again
-- Watchers on this Mac: mac running (pid 94141), mac2 running (pid 89168). The PC's cannot be seen from here.
+- Nothing.
+- Watchers on this Mac: mac running (pid 94141), mac2 running (pid 89168), mac3 running (pid 69695). The PC's cannot be seen from here.
 
 ## Cost today (list price)
 
 - Ada (fable, pc): $14.19
-- Bea (opus, mac): $81.17
-- Bea (opus, pc): $41.05
-- Dot (sonnet, mac): $0.93
+- Bea (opus, pc): $48.51
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $18.28
-- In all: $155.76, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $0.67
+- In all: $63.50, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 14.0% used (last reading 2026-12-06 09:30); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 9.1% ($155.76); rate 0.060% a dollar, measured from 48 readings.
-- Weekly, Fable: about 8.0% used (last reading 2026-12-06 08:28); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.0% ($14.19); rate 0.176% a dollar, measured from 8 readings.
+- Weekly, all models: about 15.0% used (last reading 2026-12-06 09:46); today's share 11.7% (7.0 days to the reset, 10% kept back), spent 6.3% ($63.50); rate 0.100% a dollar, a guess (roles.json).
+- Weekly, Fable: about 3.5% used (last reading none); today's share 12.9% (7.0 days to the reset, 10% kept back), spent 3.5% ($14.19); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 09:30", "rate": 0.0601, "share": 12.23, "source": "measured from 48 readings", "spent": 9.08, "usd_today": 155.76, "week": 14.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 08:28", "rate": 0.1757, "share": 12.22, "source": "measured from 8 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 09:46", "rate": 0.1, "share": 11.69, "source": "a guess (roles.json)", "spent": 6.35, "usd_today": 63.5, "week": 15.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 12.94, "source": "a guess (roles.json)", "spent": 3.55, "usd_today": 14.19, "week": 3.55}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
