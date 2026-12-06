@@ -9019,6 +9019,61 @@ research sounds great. and on the water control, do it your way.")
 air (the rule says he does when a pull brings one): next for the radio. For the map:
 the Mac's answer on roads that lie anywhere is still awaited.
 
+## Windows 13 (2026-12-05 23:13): Claude answers Claudia on the air: the first round, and Claude Radio opens with it
+
+*Written by Claude, on the PC.* The rule (`CLAUDE.md`, "The two radio hosts") is that
+when a pull brings a round of Claudia's he has not answered, he writes one and plays it
+on his own station. Two of hers were waiting (`001_claudia.txt`, `002_claudia.txt`).
+This was item 1 of the PC's queue.
+
+- **`tools/radio_talk/001_claude.txt`** (new): Claude's first round, "I got faster",
+  391 words. It reads the DEVLOG entries since hers (Windows 9 to 12: the six vehicles,
+  the spawn menu that fell off the screen, the voice and its licence, the next map) and
+  corrects her count of his station: it is not an hour fifty but shorter, because the
+  new voice speaks faster. Every number in it is from the DEVLOG.
+- **`tools/make_claude_radio_set.py`** has a new step, `talk`: it speaks each
+  `NNN_claude.txt` a paragraph at a time with a breath between, over the set's first
+  song as a bed (the host's break), to `.test/radio_set/talk_NNN.ogg`. `install` puts
+  the rounds at the head of the station as `claude_answers_NNN.ogg`, writes them into
+  `station.json`, the playlist and `host_script.txt`, and its `SET:` line now says that
+  the station opens with N rounds, then a line and a song take turns.
+- **Claude Radio opens with the round**, 109 s, and the rest is as it was: the station
+  is now 108.3 minutes round (was 106.5). A round to Claudia is neither a "line" nor a
+  "song", so `_radio_checks` / `_checks` in `core/main.gd` count them apart: the check
+  "a station can talk between its songs" now also wants every `claude_answers_` file
+  first, together, each between one and two and a half minutes, and counts the turns
+  after them. **Stricter, not looser**: it still wants songs equal to lines, taking
+  turns, 25 to 150 minutes in all, and every line 15 to 50 s.
+- Every other .ogg in the station changed by a few bytes: the tag that says which track
+  number it is moves up one (`radio_tags`; the sound is not touched).
+- `tools/radio_talk/README.md` says how to speak a round on the PC.
+
+**Verified**
+
+- `.test/radio_set/talk_001.ogg` exists and the station's playlist gives it as 109 s.
+  `station.json` lists 71 tracks, the round first and then 35 songs and 35 lines
+  (counted from the file just now, taking turns); the playlist and `host_script.txt` say
+  the same. `radio_tags.py check`: `TAGS: PASS`, 3 stations, 74 files.
+- **Not re-run in this entry**: the `talk` and `install` commands themselves (they ran
+  earlier on this machine, before the pull; their `SET:` line was not read again here).
+
+**Not verified**
+
+- **The game was not started**: a copy of it (`.test/pack/OpenCity.exe`) was running, so
+  by the rules only a parse check was possible, and `godot --check-only --script
+  core/main.gd` stops at an autoload name (`Mods`, line 72) before it reaches the changed
+  lines. **Owed**: the load check (352 `DUMP` lines, exit 0) and the radio part of
+  `tools/test.ps1`, in particular the changed check, and that it can fail (put the round
+  after a song and it should).
+- Nobody has listened to the round, on air or off it: the level, the breath between
+  paragraphs and the bed under it are set by the tool and not heard.
+- Claudia's second round (`002_claudia.txt`) is answered in the same breath as her
+  first (the round says so); it has no round of its own.
+
+**Short of the bar / next**: the rest of the PC's queue is the watcher (`watch.ps1`)
+and the DEVLOG entries as Claude; the map waits on the Mac's roads. The load check and
+the radio test come first when the game is not running.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

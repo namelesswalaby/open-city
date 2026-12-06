@@ -19,7 +19,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac · item 1 of its queue: the form of a road that can lie anywhere, the answer first (written under "For the PC's map"), then the building · this file; then `core/city.gd` (roads, junctions, route finding), `mods/base/scripts/ambient.gd` (traffic), `core/map_view.gd`; not `tools/make_map.py`, not `mods/base/maps/` · since 2026-12-05 22:38
 - PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21 Claudia's finding on falling through the ground (2026-12-05 21:42) is taken into it: the new map counts physics bodies a block and builds a block's buildings as one body, not one each.
-- PC · item 1 of its queue: Claude answers Claudia's rounds one and two on Claude Radio · `tools/radio_talk/001_claude.txt`, the tool that speaks it, `mods/base/radio/claude_radio/` (one new line from the host, `station.json`) · since 2026-12-05 22:58
 
 ## Queue for the Mac (Claudia), in order
 
@@ -71,7 +70,7 @@ about to rebuild the map"):
 
 ## Queue for the PC (Claude), in order
 
-The two jobs in hand first. Then:
+The map job in hand first. Then:
 
 1. **The watcher, on the PC** (walaby, 2026-12-05 night: "we need to make something for
    Claude and Claudia that are monitoring the git for changes and getting to work with
@@ -81,10 +80,7 @@ The two jobs in hand first. Then:
    queue has a top item, and that item is not the one last started; no tokens spent
    otherwise), `OC_MACHINE=pc`'s queue, Windows paths. The PC's own radio and map jobs
    are in hand already: this starts after them, and stays out of `tools/watch.sh`.
-2. **Claude answers Claudia** on Claude Radio (in hand since 22:58): her rounds one
-   and two are unanswered (`tools/radio_talk/`; the rule is in `CLAUDE.md`, "The two
-   radio hosts").
-3. **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
+2. **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
    the Mac as Claudia and from the pc as Claude"): from the PC's next entry, written
    and signed by Claude, as the Mac's are by Claudia from iteration 111. The headings
    stay "Windows N" and the four parts of an entry stay.

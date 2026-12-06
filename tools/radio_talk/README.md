@@ -55,6 +55,13 @@ Claudia (on the Mac):
     python3 tools/make_claudia.py check      CLAUDIA: PASS or FAIL
     python3 tools/make_claudia.py voices     the same line in each free voice, to choose from (.test/claudia/voices/)
 
+Claude (on the PC; the tool runs itself inside Blender, as his music does):
+
+    python tools/make_claude_radio_set.py talk       speak his rounds into .test/radio_set/talk_NNN.ogg
+    python tools/make_claude_radio_set.py install    put them at the head of Claude Radio (claude_answers_NNN.ogg) and write its list; SET: PASS or FAIL
+
+His voice, its licence and how it is made a robot's are in `claude.json`, in this folder.
+
 A recording wins over the computer's voice: put `001.wav` (the whole round, dry, 16 or 24
 bit PCM) in `tools/radio_voice/claudia/` and run the tool for that round.
 

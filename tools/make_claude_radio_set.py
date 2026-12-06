@@ -42,6 +42,7 @@ Run:  python tools/make_claude_radio_set.py              render everything to .t
       python tools/make_claude_radio_set.py host         only the host's lines
       python tools/make_claude_radio_set.py music        only the music
       python tools/make_claude_radio_set.py lint         check the tunes against the chords, the lengths and the top notes; makes no sound
+      python tools/make_claude_radio_set.py talk         only Claude's rounds to Claudia (tools/radio_talk/NNN_claude.txt), to .test/radio_set/talk_NNN.ogg
       python tools/make_claude_radio_set.py install      copy what is in .test/radio_set/ into the station and write station.json
 """
 import copy, json, os, shutil, sys
@@ -345,10 +346,46 @@ def numbered():
     return out
 
 
+TALK = os.path.join(R.ROOT, "tools", "radio_talk")
+
+
+def rounds():
+    """Claude's rounds in tools/radio_talk/ (NNN_claude.txt, his answers to Claudia), in order: (number, title, the paragraphs)."""
+    out = []
+    for name in sorted(os.listdir(TALK)):
+        if name.endswith("_claude.txt") and name[:3].isdigit():
+            with open(os.path.join(TALK, name), encoding="utf-8") as f:
+                head, _, body = f.read().partition("\n---\n")
+            title = [l.split(":", 1)[1].strip() for l in head.splitlines() if l.startswith("title:")]
+            out.append((int(name[:3]), title[0] if title else "", [p.strip().replace("\n", " ") for p in body.split("\n\n") if p.strip()]))
+    return out
+
+
+def talk():
+    """Inside Blender: speak Claude's rounds, a paragraph at a time with a breath between, over the bed of the set's first song."""
+    np = C.np
+    for number, title, paragraphs in rounds():
+        parts, source = [], ""
+        for k, words in enumerate(paragraphs):
+            voice, source = C.say(words, "talk_%03d_%02d.wav" % (number, k + 1))
+            if voice is None:
+                print("RADIO talk %03d: NOT MADE (%s)" % (number, source))
+                return
+            loud = np.abs(voice) > np.abs(voice).max() * 0.02
+            parts += [voice[int(np.argmax(loud)):len(voice) - int(np.argmax(loud[::-1]))], np.zeros(int(R.RATE * 0.55))]
+        x, said = C.host_break(np.concatenate(parts[:-1]), SONGS[0])
+        R.save_ogg(x, os.path.join(DRAFT, "talk_%03d.ogg" % number), 96)
+        print("RADIO talk_%03d.ogg (%s): %.1f s, %d paragraphs, %d words, voice %.1f dBFS RMS while speaking, from %s" % (
+            number, title, x.shape[1] / R.RATE, len(paragraphs), sum(len(p.split()) for p in paragraphs), C.db(said), source))
+
+
 def render():
     """Inside Blender: the songs and their lines as the third edition's tool renders them, and the line that brings the set round."""
-    T.main()
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "talk" in wanted:
+        talk()
+        return
+    T.main()
     names = [a for a in wanted if a not in ("host", "music")]
     if "music" not in wanted and (not names or "host_round" in names):
         voice, source = C.say(ROUND, "set_host_round.wav")
@@ -364,7 +401,8 @@ def render():
 def station_tracks():
     """What the station plays, in order, as (file in the station's folder, the draft file it is copied from or None, title, by)."""
     order = numbered()
-    out = [("host_round.ogg", order[-1][0] + ".ogg", "Claude, between songs", "Claude Radio")]
+    out = [("claude_answers_%03d.ogg" % number, "talk_%03d.ogg" % number, "Claude answers Claudia: %s" % title, "Claude Radio") for number, title, _ in rounds()]
+    out.append(("host_round.ogg", order[-1][0] + ".ogg", "Claude, between songs", "Claude Radio"))
     for i, song in enumerate(SONGS):
         out.append((song["file"] + ".ogg", order[2 * i][0] + ".ogg", song["title"], "Claude"))
         out.append(("host_set_%02d.ogg" % (i + 1), order[2 * i + 1][0] + ".ogg", "Claude, between songs", "Claude Radio"))
@@ -406,6 +444,8 @@ def write_station():
                 "To use your own voice: record a line dry (16 or 24 bit PCM) to tools/radio_voice/claude_radio/ under the name given here in brackets, then run\n"
                 "python tools/make_claude_radio_set.py host  and  install  (the set's lines), or  python tools/make_claude_radio.py host  (the first edition's).\n"
                 "The words are in tools/make_claude_radio_set.py, tools/make_claude_radio_4.py and tools/make_claude_radio.py (HOST).\n")
+        for number, title, paragraphs in rounds():
+            f.write("\nclaude_answers_%03d.ogg (Claude answers Claudia: %s) [talk_%03d_01.wav, one a paragraph]\n%s\n" % (number, title, number, "\n".join(paragraphs)))
         f.write("\nhost_round.ogg (before %s) [set_host_round.wav]\n%s\n" % (SONGS[0]["title"], ROUND))
         for i, song in enumerate(SONGS):
             f.write("\nhost_set_%02d.ogg (after %s) [set_edition_host_%02d.wav]\n%s\n" % (i + 1, song["title"], i + 1, HOST[i]))
@@ -414,10 +454,15 @@ def write_station():
             f.write("\nhost_%02d.ogg (before %s) [host_%02d.wav]\n%s\n" % (i + 1, song["title"], i + 1, C.HOST[i]))
     import radio_tags
     radio_tags.main([C.FOLDER])
-    songs = sum(1 for n, _, _, _ in tracks if not n.startswith("host_"))
-    turns = all(n.startswith("host_") == (i % 2 == 0) for i, (n, _, _, _) in enumerate(tracks))
-    ok = turns and songs * 2 == len(tracks)
-    print("SET: %s, the station lists %d songs and %d lines from the host, %s" % ("PASS" if ok else "FAIL", songs, len(tracks) - songs, "taking turns" if turns else "NOT taking turns"))
+    # Claude's rounds to Claudia come first, one after another; after them a line and a song take turns, as before.
+    answers = sum(1 for n, _, _, _ in tracks if n.startswith("claude_answers_"))
+    front = all(n.startswith("claude_answers_") for n, _, _, _ in tracks[:answers])
+    rest = tracks[answers:]
+    songs = sum(1 for n, _, _, _ in rest if not n.startswith("host_"))
+    turns = all(n.startswith("host_") == (i % 2 == 0) for i, (n, _, _, _) in enumerate(rest))
+    ok = front and turns and songs * 2 == len(rest)
+    print("SET: %s, the station opens with %d of Claude's rounds to Claudia, then lists %d songs and %d lines from the host, %s" % (
+        "PASS" if ok else "FAIL", answers, songs, len(rest) - songs, "taking turns" if turns and front else "NOT taking turns"))
     return 0 if ok else 1
 
 
