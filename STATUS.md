@@ -1,4 +1,4 @@
-Written 2026-12-06 16:05 by `tools/manage.py` from `origin/main` (59badeb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:11 by `tools/manage.py` from `origin/main` (37fbfec), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -56,7 +56,7 @@ Written 2026-12-06 16:05 by `tools/manage.py` from `origin/main` (59badeb), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · bridges with piers, barriers with no notch · since 15:59
-- **PC 2** · Bea · read walaby's play recording for faults · since 15:59
+- **PC 2** · Bea · Read walaby's play recording for faults · since 15:59
 
 **Next for the Mac:** [vera] Check Iteration 183 (2026-12-06 15: 34): the skateboard's sounds are on t · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
@@ -75,13 +75,13 @@ Written 2026-12-06 16:05 by `tools/manage.py` from `origin/main` (59badeb), the 
 ## In hand
 
 - PC · item 18: bridges with piers, barriers with no notch · since 16:00
-- PC 2 · item 36: read walaby's play recording for faults · since 16:01
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways · since 15:30
 - Mac 4 · item 50: the sweep, `--country`'s round at 5.0 ms against its 4 ms: th · since 15:58
 - Mac · item 0: the sweep, `ways_region` red at b0cece5: find why and mend it, · since 16:04
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 16:10 · Windows 67 (2026-12-06 16:09): walaby's play recording read for faults; the frame cutter f · the PC (builder, the sweep covers it)
 - 15:58 · Windows 66 (2026-12-06 15:58): the city's story, step 1: the layout gets the ring of 1968, · the PC (builder)
 - 15:56 · Iteration 186 (2026-12-06 15:55): the kept city, step 2: the stamp and the index, and the  · the Mac (builder) · Vera: PASS
 - 15:52 · Windows 65 (2026-12-06 15:51): two planks off the banks · the PC (builder) · Vera: PASS
@@ -252,19 +252,19 @@ Written 2026-12-06 16:05 by `tools/manage.py` from `origin/main` (59badeb), the 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
 - Bea (opus, mac): $229.91
-- Bea (opus, pc): $129.78
+- Bea (opus, pc): $132.98
 - Dot (sonnet, mac): $1.37
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $35.47
-- In all: $442.17, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $445.36, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 39.0% used (last reading 2026-12-06 16:03); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 27.8% ($442.17); rate 0.060% a dollar, measured from 101 readings.
+- Weekly, all models: about 39.2% used (last reading 2026-12-06 16:03); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 28.0% ($445.36); rate 0.060% a dollar, measured from 101 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:03", "rate": 0.0603, "share": 11.33, "source": "measured from 101 readings", "spent": 27.83, "usd_today": 442.17, "week": 39.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:03", "rate": 0.0603, "share": 11.33, "source": "measured from 101 readings", "spent": 28.02, "usd_today": 445.36, "week": 39.19}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
@@ -288,6 +288,7 @@ Written 2026-12-06 16:05 by `tools/manage.py` from `origin/main` (59badeb), the 
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
+- Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
