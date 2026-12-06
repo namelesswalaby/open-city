@@ -22905,6 +22905,70 @@ traffic does not either. Where it still falls short: it waits for a clear strip 
 a time, with no edging out or squeezing past, so a wreck on a busy two-way street makes a slow
 queue; and it does not yet react to a wreck that lies at a junction.
 
+## Iteration 195 (2026-12-06 17:13): what gore, wrecks and a full street of traffic add to the solid bodies
+*Written by Claudia, on the Mac.*
+
+**What it was.** The Mac's item 56, from backlog item -10 (walaby's falling through the ground):
+`--bodies` counted the blocks' bodies with three players apart, but not what comes and goes on top
+of them. The engine holds at most 65,536 bodies; past that, whatever is built next holds nothing up.
+
+**What changed** (`tools/bodies.gd` only; `core/main.gd` needed no new switch):
+- With the blocks built, `--bodies` now puts everything on top of them at once, and samples the
+  bodies in the tree every half second:
+  - **a full street of traffic**: the traffic rule at its most (40) and pedestrians at theirs (150).
+    Both are totals for the whole game, not for each player, so three players apart do not triple them.
+  - **a pile of wrecks**: twenty road vehicles of seven kinds dropped in a heap on a floor of the
+    test's own, 80 m above the host. About six in ten of their parts are knocked off, and every
+    other one is set burning, so it bursts.
+  - **a minute of gore** at the other end of that floor: a grenade every two seconds, thirty people.
+    One is blown apart (within the grenade's `pulps_within`), the next torn at 2.6 m (limbs off),
+    in turn. That gives limbs, torso chunks, paste and limp bodies.
+- `BODIES traffic`, `BODIES wrecks`, `BODIES gore` and `BODIES load` say what each source holds,
+  at the moment of the most bodies and at its own most.
+- **A new verdict**: it fails if the most bodies at any moment pass a fifth of the limit
+  (`LOAD_SHARE`, 13,107), or if the engine refuses a body under the load.
+  `--bodies-share=<fraction>` moves the line, and was used to show the verdict failing.
+  `--bodies-blocks` skips the load, as before.
+
+**What was verified** (`-- --port=24651 --host --map=base:region --bodies`, headless, beside eleven
+teammates' tests):
+- **BODIES: PASS**, exit 0. The blocks are as in iteration 182: 684 blocks, 4,009 bodies, 3,430 of them in
+  blocks, 5.0 a block, none refused.
+- Traffic: 33 cars and 150 people after 34 s, **183 bodies**, one each. 33 cars, not 40: the
+  80 m spacing keeps quiet roads quiet. The tree grew only 143, because the default 10 cars and
+  30 people were already there.
+- Wrecks: 20 vehicles, 189 parts knocked off, 14 burning.
+- Gore: 30 people, 30 grenades. The most gore bodies at once was **239**, since loose pieces go
+  after 25 s (`debris_time`) and corpses after 20 s.
+- **At the most (29.4 s in): 4,638 in all, 7.1% of the limit** = 3,430 in blocks + traffic 186 +
+  wrecks 244 + gore 238 + 540 else (players, roads and land, the floor, props).
+  - Each at its own most: traffic 210, wrecks 244, gore 239.
+  - The worst is **wrecks, about 49 blocks' worth**.
+  - All three together add about 670. That leaves some 8,470 bodies of room under the fifth.
+- **Shown failing**: the same run with `--bodies-share=0.02` gave `BODIES: FAIL (4643 bodies at
+  once under traffic, wrecks and gore is past 2% of the limit (1310); the worst source is wrecks
+  (247 at its most))`. It still exits 0 on a FAIL, as `--bodies` always has: the sweep reads the
+  `BODIES:` line.
+- Load check: 352 `DUMP` lines, no errors, exit 0.
+
+**The verdict on the number: it is not bad.** Gore, wrecks and a full street together are about a
+fifth of what the blocks hold, and the total sits at 7%. Nothing needs a cap now. The worst
+source, if one ever grows, is the wrecks' loose parts: each knocked-off panel is a body for 40 s
+(`debris_time` in the vehicle figures). What would cap it is a most-at-once for loose pieces,
+oldest first, as blood pools have (`most` in `gore/blood.json`). Gore is capped already by its
+25 s life, and traffic by its rules.
+
+**Not verified**:
+- Five players apart with the load (`--five`).
+- `--bodies-blocks` was not run (it only skips the new part).
+- A heavier hour than this (a firefight across many wrecks at once). The count scales with what is
+  loose inside 25–40 s, not with how long play goes on.
+- A guest's own world, which is still not counted.
+
+**Backlog**: item 56 done. Backlog -10 now leaves only a guest's own world. Against the bar: the bodies
+are no longer what limits how much wreckage and gore can lie about at once. Loose pieces still vanish
+after 25–40 s, and that comes from their timers, not from a shortage of room.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -24000,7 +24064,9 @@ its items are done when a block reaches them, or when a test fails.
    three players apart (13,545 bodies, 21%) and five apart (16,863, 26%) and fails on a
    refused body, a block with none, or within a fifth of the limit. **Fewer bodies a
    block (iteration 182)**: 3,998 bodies three apart (6%), 5,333 five apart (8%), and a
-   verdict over 8 a block. Left: counting what gore, wrecks and a full street of traffic add; a guest's own
+   verdict over 8 a block. **What comes and goes on top is counted (iteration 195)**: a full
+   street of traffic, twenty wrecks and a minute of grenades at once add some 670 at their
+   most, 4,638 in all (7.1%), with a verdict past a fifth. Left: a guest's own
    world (it builds only round itself, so it is far under). **Passengers** in a second
    seat: asked for the same night; whose job is his to say.
 
