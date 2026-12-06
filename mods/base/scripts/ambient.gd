@@ -147,6 +147,17 @@ func _keep_population(main: Node) -> void:
 		walkers.pop_back()["node"].queue_free()
 	var loops: Array = city.pavement_loops()
 	var kinds := _ids("npc")
+	# Who walks here: the people of these streets (people.gd), each one somebody. First
+	# anybody with something against a player whose street this is: they are back on it.
+	var people: Node = Hooks.get_node_or_null("base_people")
+	if people != null and walkers.size() < want_walkers and not loops.is_empty() and not kinds.is_empty():
+		for pair in people.due():
+			if walkers.size() >= want_walkers:
+				break
+			var theirs: Array = loops.filter(func(l): return city.cell_of(l[0]) == pair[1])
+			for attempt in (8 if not theirs.is_empty() else 0):
+				if _put_walker(main, city, theirs.pick_random(), anchors, kinds, WALKER_NEAR, people, int(pair[0])):
+					break
 	# A few at a time, more when the streets are far short of the rule (after a fast drive,
 	# or when the rule has just been turned up), so the number is reached in seconds.
 	var short := want_walkers - walkers.size()
@@ -158,24 +169,8 @@ func _keep_population(main: Node) -> void:
 	stats["walkers_wanted"] = want_walkers
 	for one in batch:
 		for attempt in 8:
-			var route: Array = loops.pick_random().duplicate()
-			if randf() < 0.5:
-				route.reverse()
-			# Each walker keeps its own line on the pavement so they do not share one track.
-			var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
-			route = route.map(func(p): return p + lane)
-			var k := randi() % route.size()
-			var next := (k + 1) % route.size()
-			var at: Vector3 = city.ground(Vector3(1, 0, 1) * route[k].lerp(route[next], randf())) + Vector3.UP * 0.95
-			var d_walker := _nearest(at, anchors)
-			if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
-				continue
-			if near_limit >= WALKER_NEAR:
-				stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
-			var node: Node = main.spawn_entity({"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true})
-			if node:
-				walkers.append({"node": node, "from": at, "age": 0.0})
-			break
+			if _put_walker(main, city, loops.pick_random(), anchors, kinds, near_limit, people, 0):
+				break
 
 	# --- cars ---
 	cars = cars.filter(func(c): return is_instance_valid(c["node"]))
@@ -248,6 +243,41 @@ func _keep_population(main: Node) -> void:
 	stats["walker_avg_speed"] = total / maxf(1.0, walkers.size())
 	for c in cars:
 		stats["car_moved"] = maxf(stats["car_moved"], c["node"].global_position.distance_to(c["from"]))
+
+
+## Put one walker somewhere on `loop`, no nearer a player than `near_limit`. `who`: the
+## person it is to be (somebody coming back to their street), or 0 for whoever belongs on
+## this pavement (people.gd says who; with nobody to be had, a stranger). False if the
+## place tried would not do.
+func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Array, near_limit: float, people: Node, who: int) -> bool:
+	var route: Array = loop.duplicate()
+	if randf() < 0.5:
+		route.reverse()
+	# Each walker keeps its own line on the pavement so they do not share one track.
+	var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
+	route = route.map(func(p): return p + lane)
+	var k := randi() % route.size()
+	var next := (k + 1) % route.size()
+	var at: Vector3 = city.ground(Vector3(1, 0, 1) * route[k].lerp(route[next], randf())) + Vector3.UP * 0.95
+	var d_walker := _nearest(at, anchors)
+	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
+		return false
+	if near_limit >= WALKER_NEAR:
+		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
+	var data := {"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}
+	if people != null:
+		if who == 0:
+			who = int(people.who_for(city.cell_of(at)))
+		if who > 0:
+			# (The same person is the same kind of person each time they are seen.)
+			data["id"] = kinds[who % kinds.size()]
+			data.merge(people.spawn_data(who))
+	var node: Node = main.spawn_entity(data)
+	if node:
+		walkers.append({"node": node, "from": at, "age": 0.0})
+		if people != null:
+			people.went_out(who, node)
+	return true
 
 
 func _drive(main: Node, delta: float) -> void:

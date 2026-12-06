@@ -62,6 +62,7 @@ var scared := 0.0             # seconds left running away
 var _danger := Vector3.ZERO
 var _haven = null             # while frightened: a place to make for first (see make_for); null when there is none
 var figure: Node3D            # the modelled body, if the data file names one ("figure": "base:person")
+var person := 0               # this person's number: everything about them comes from it (their looks here; their name and the rest in core/people.gd). The same on every machine.
 var lost := ""                # parts that have been cut off, comma separated. Set by the host, shared with everyone.
 var bleed := 0.0              # health lost per second (host only)
 var cut := 0.0                # ...and from a cut, which stops (a weapon that "bleeds"): the rate, and
@@ -113,6 +114,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	# who was seen at the wheel. data "colors": {role: "#rrggbb"} fixes single colours: a uniform.)
 	var at: Vector3 = data.get("xform", Transform3D.IDENTITY).origin
 	var pick := int(data["pick"]) if data.has("pick") else absi(int(at.x * 7.0 + at.z * 13.0))
+	person = pick
+	lost = str(data.get("lost", ""))       # (somebody who comes back to their street still lacks what they lost: mods/base/scripts/people.gd)
 	if not data.has("color") and def.get("colors", []).size() > 0:
 		data = data.duplicate()
 		data["color"] = def["colors"][pick % def["colors"].size()]

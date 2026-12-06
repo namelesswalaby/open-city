@@ -254,6 +254,12 @@ func run(m: Node) -> void:
 	if barrel:
 		main.combat.pull_trigger("base:pistol", barrel.global_position)
 		await _wait(0.6)
+	# Who was that? The driver this guest threw out of a car, asked of the host now;
+	# the answer is read at the end.
+	var folk: Node = Hooks.get_node_or_null("base_people")
+	var asked_of: Variant = put_out.get("person")
+	if folk != null and asked_of != null and is_instance_valid(asked_of):
+		folk.ask_about.rpc_id(1, asked_of.get_path())
 	var other: Node3D = main.players.get_node_or_null("1")
 	for i in 2:
 		main.combat.pull_trigger("base:pistol", other.global_position + Vector3.UP * 1.0)
@@ -276,6 +282,17 @@ func run(m: Node) -> void:
 		print("CHECK ", "ok" if taken_fine else "FAIL", ": a guest takes a car the game is driving (at the wheel after ", snappedf(put_out["took"], 0.01), " s, seen there ", put_out["at_wheel"],
 			") and sees its driver on the road: wearing ", wears, " where the driver wore ", put_out["wore"], ", limp ", put_out["limp"], " ", snappedf(put_out["landed"], 0.1),
 			" m from the car, and later up (", got_up, ") and ", snappedf(ran, 0.1), " m away")
+	# The card the host sent back: the name is the one this machine works out for itself
+	# from the driver's number, and what this guest did to them is on it as its own doing.
+	if folk == null or asked_of == null or not is_instance_valid(asked_of):
+		print("CHECK FAIL: a guest asks who somebody is (nobody to ask about)")
+	else:
+		var card: Dictionary = folk.answers.get(str(asked_of.get_path()), {})
+		var own_name: String = folk.name_of(int(asked_of.person))
+		var mine: String = str(folk.words["deeds"]["put_out"]).replace("{by}", str(folk.words["you"]))
+		var card_fine: bool = own_name.contains(" ") and card.get("name") == own_name and card.get("lines", []).has(mine)
+		print("CHECK ", "ok" if card_fine else "FAIL", ": a guest asks the host who somebody is: the driver it threw out is ", card.get("name", "(no answer)"),
+			", the name this machine works out from their number (", own_name, "), and the card says what this guest did as its own doing (", card.get("lines", []), ")")
 	print("BOT done")
 
 

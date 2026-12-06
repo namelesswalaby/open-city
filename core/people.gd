@@ -1,0 +1,251 @@
+extends RefCounted
+## People who are somebody: a person worked out from a number.
+##
+## Everybody on foot already has a number ("pick" in their spawn data, core/npc.gd): their
+## looks, build, nerve and temper all come from it, the same on every machine. This gives
+## the number a meaning. A number from FIRST upwards is a RESIDENT: it says which block
+## they live in, which of that block's places is theirs, and which person has had that
+## place (the first, or a stranger who moved in after them). From it, and from the data
+## files in a mod's people/ folder, come their name, the people they live with, what they
+## do with their day and where. Nothing is stored and nobody is worked out until asked
+## for, so the whole city has a census without anything being simulated.
+##
+##     const People := preload("res://core/people.gd")
+##     People.learn_map(city.cells)                  once a game, before anything else
+##     var who := People.number(Vector2i(3, -2), 4)  the fifth person of that block
+##     People.describe(who)    {who, resident, first, last, name, job, hours, home, work,
+##                              household, home_kind, work_kind}
+##     People.place(who, 13.5)                       the block they are in at half past one
+##     People.everyone()                             every resident's number (the census)
+##
+## Any other number is still a person with a name (a driver put out of a car, an officer),
+## but with no address: describe() gives a name, and the job its caller passes in.
+##
+## The data (mods/base/people/; each file's "about" says more):
+##     names.json   "first", "last": lists of names
+##     homes.json   "homes": how many people live in a block of each kind; "household"
+##     jobs.json    "jobs": name, the kinds of block it is done at, its share, its hours
+## The script mod mods/base/scripts/people.gd is what uses this in a game: who is put on
+## which street, who is remembered, and what a player is told about them.
+
+const Figure := preload("res://core/figure.gd")
+
+const FIRST := 1_000_000_000      # numbers from here up are residents
+const MOST_IN_A_BLOCK := 99       # a block's places are numbered 0 to 98
+
+static var first_names: Array = []
+static var last_names: Array = []
+static var homes: Dictionary = {}          # block id -> how many live in one
+static var household: Array = [1, 4]
+static var jobs: Array = []
+static var reach := 6
+static var _job_total := 0
+static var _kind_of: Dictionary = {}       # cell -> block id
+static var _by_kind: Dictionary = {}       # block id -> its cells, in order
+static var _home_cells: Array = []         # cells somebody lives in, in order
+static var _households: Dictionary = {}    # cell -> for each place, which household it is in
+static var _known: Dictionary = {}         # who -> what describe() worked out
+
+
+## Read the data files and take in the map: `cells` is Vector2i -> {block_id, ...}
+## (core/city.gd's `cells`). Everything worked out before is forgotten.
+static func learn_map(cells: Dictionary) -> void:
+	first_names = []
+	last_names = []
+	homes = {}
+	household = [1, 4]
+	jobs = []
+	reach = 6
+	var by_name: Dictionary = {}
+	for file in Mods.data("people").values():
+		first_names.append_array(file.get("first", []))
+		last_names.append_array(file.get("last", []))
+		for kind in file.get("homes", {}):
+			homes[str(kind)] = clampi(int(file["homes"][kind]), 0, MOST_IN_A_BLOCK)
+		if file.get("household") is Array and file["household"].size() >= 2:
+			household = [maxi(1, int(file["household"][0])), maxi(1, int(file["household"][1]))]
+		reach = int(file.get("reach", reach))
+		for job in file.get("jobs", []):
+			if job is Dictionary and job.has("name"):
+				if by_name.has(str(job["name"])):
+					jobs[by_name[str(job["name"])]] = job
+				else:
+					by_name[str(job["name"])] = jobs.size()
+					jobs.append(job)
+	if first_names.is_empty():
+		first_names = ["Somebody"]
+	if last_names.is_empty():
+		last_names = ["Nobody"]
+	_job_total = 0
+	for job in jobs:
+		_job_total += maxi(0, int(job.get("share", 1)))
+	_kind_of = {}
+	_by_kind = {}
+	_home_cells = []
+	_households = {}
+	_known = {}
+	var keys: Array = cells.keys()
+	keys.sort_custom(func(a: Vector2i, b: Vector2i): return a.x < b.x or (a.x == b.x and a.y < b.y))
+	for k: Vector2i in keys:
+		var kind := str(cells[k].get("block_id", ""))
+		_kind_of[k] = kind
+		if not _by_kind.has(kind):
+			_by_kind[kind] = []
+		_by_kind[kind].append(k)
+		if int(homes.get(kind, 0)) > 0:
+			_home_cells.append(k)
+
+
+## A block's own number: every block of a map of up to 200 by 200 has a different one.
+static func cell_number(cell: Vector2i) -> int:
+	return (cell.x + 100) * 1000 + (cell.y + 100)
+
+
+## The number of the person who has place `slot` in the block at `cell`. `gen` 0 is the
+## first to have it; whoever moves in after them is 1, and so on.
+static func number(cell: Vector2i, slot: int, gen: int = 0) -> int:
+	return FIRST + (gen * 1_000_000 + cell_number(cell)) * 100 + slot
+
+
+## The other way: {cell, slot, gen} for a resident's number, {} for anybody else's.
+static func parts(who: int) -> Dictionary:
+	if who < FIRST:
+		return {}
+	var rest := who - FIRST
+	var slot := rest % 100
+	@warning_ignore("integer_division")
+	rest = rest / 100
+	var block := rest % 1_000_000
+	@warning_ignore("integer_division")
+	return {"cell": Vector2i(block / 1000 - 100, block % 1000 - 100), "slot": slot, "gen": rest / 1_000_000}
+
+
+## A place's own number, whoever has it: for keeping count of who has had it.
+static func place_key(cell: Vector2i, slot: int) -> int:
+	return cell_number(cell) * 100 + slot
+
+
+## How many people live in the block at `cell`.
+static func residents_of(cell: Vector2i) -> int:
+	return int(homes.get(str(_kind_of.get(cell, "")), 0))
+
+
+## Every block somebody lives in.
+static func home_cells() -> Array:
+	return _home_cells
+
+
+## The whole census: every resident's number. `gens` (place_key -> gen) says which places
+## a stranger has moved into; a place not in it has its first person.
+static func everyone(gens: Dictionary = {}) -> Array:
+	var out: Array = []
+	for cell: Vector2i in _home_cells:
+		for slot in residents_of(cell):
+			out.append(number(cell, slot, int(gens.get(place_key(cell, slot), 0))))
+	return out
+
+
+## Which household each of a block's places belongs to: the block is filled address by
+## address, each with between household[0] and household[1] people in it.
+static func _households_of(cell: Vector2i) -> Array:
+	if not _households.has(cell):
+		var out: Array = []
+		var want := residents_of(cell)
+		var address := 0
+		var span := maxi(1, int(household[1]) - int(household[0]) + 1)
+		while out.size() < want:
+			var size := int(household[0]) + Figure.number_for(cell_number(cell) * 131 + address, "household") % span
+			for i in size:
+				if out.size() < want:
+					out.append(address)
+			address += 1
+		_households[cell] = out
+	return _households[cell]
+
+
+## Everything about one person. `job` is used for somebody with no address (an officer's
+## file says what they are); a resident's comes from the jobs.
+static func describe(who: int, job: String = "") -> Dictionary:
+	if _known.has(who):
+		return _known[who]
+	if first_names.is_empty():
+		learn_map({})                    # (asked before any map was taken in: a name, but nobody has an address yet)
+	var out := {"who": who, "resident": false, "job": job, "hours": [0, 0], "household": -1, "home_kind": "", "work_kind": ""}
+	out["first"] = str(first_names[Figure.number_for(who, "first name") % first_names.size()])
+	var p := parts(who)
+	if p.is_empty() or int(p["slot"]) >= residents_of(p["cell"]):
+		out["last"] = str(last_names[Figure.number_for(who, "last name") % last_names.size()])
+		out["name"] = "%s %s" % [out["first"], out["last"]]
+		return out                       # (not kept: the job is the caller's)
+	var cell: Vector2i = p["cell"]
+	out["resident"] = true
+	out["home"] = cell
+	out["work"] = cell
+	out["home_kind"] = str(_kind_of.get(cell, ""))
+	out["work_kind"] = out["home_kind"]
+	out["household"] = int(_households_of(cell)[int(p["slot"])])
+	out["last"] = str(last_names[Figure.number_for(cell_number(cell) * 977 + int(out["household"]), "last name") % last_names.size()])
+	out["name"] = "%s %s" % [out["first"], out["last"]]
+	if _job_total > 0:
+		var roll := Figure.number_for(who, "job") % _job_total
+		for j in jobs:
+			roll -= maxi(0, int(j.get("share", 1)))
+			if roll < 0:
+				out["job"] = str(j["name"])
+				if j.get("hours") is Array and j["hours"].size() >= 2:
+					out["hours"] = [float(j["hours"][0]), float(j["hours"][1])]
+				var at: Variant = _workplace(who, cell, j.get("at", []))
+				if at != null:
+					out["work"] = at
+					out["work_kind"] = str(_kind_of.get(at, ""))
+				break
+	_known[who] = out
+	return out
+
+
+## One block of the kinds in `kinds` for this person: one of those within `reach` blocks
+## of home, or the nearest anywhere if there is none so near. null if the map has none.
+static func _workplace(who: int, home: Vector2i, kinds: Array) -> Variant:
+	var near: Array = []
+	var nearest: Variant = null
+	var nearest_d := 1 << 30
+	for kind in kinds:
+		for c: Vector2i in _by_kind.get(str(kind), []):
+			var d := maxi(absi(c.x - home.x), absi(c.y - home.y))
+			if d <= reach:
+				near.append(c)
+			if d < nearest_d:
+				nearest_d = d
+				nearest = c
+	if near.is_empty():
+		return nearest
+	return near[Figure.number_for(who, "workplace") % near.size()]
+
+
+## Is `hour` (0 to 24) inside hours [from, until]? A pair that runs past midnight is a
+## night shift. The same hour twice is never.
+static func in_hours(hours: Array, hour: float) -> bool:
+	var a := float(hours[0])
+	var b := float(hours[1])
+	if a < b:
+		return hour >= a and hour < b
+	return a > b and (hour >= a or hour < b)
+
+
+## The block a resident is in at `hour`: where they spend their day during their hours,
+## home otherwise. (Vector2i; for somebody with no address, null.)
+static func place(who: int, hour: float) -> Variant:
+	var d := describe(who)
+	if not d["resident"]:
+		return null
+	return d["work"] if in_hours(d["hours"], hour) else d["home"]
+
+
+## One number for the whole census: two machines that work out the same people, with the
+## same names, jobs and places, get the same one.
+static func fingerprint() -> int:
+	var parts_list: PackedStringArray = []
+	for who in everyone():
+		var d := describe(who)
+		parts_list.append("%d %s %s %s %s" % [who, d["name"], d["job"], d["home"], d["work"]])
+	return hash("\n".join(parts_list))

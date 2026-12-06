@@ -17,6 +17,7 @@ const CarSound := preload("res://core/car_sound.gd")
 const MapView := preload("res://core/map_view.gd")
 const HurtView := preload("res://core/hurt_view.gd")
 const WaterView := preload("res://core/water_view.gd")
+const PersonCard := preload("res://core/person_card.gd")
 const StaminaView := preload("res://core/stamina_view.gd")
 const FlightView := preload("res://core/flight_view.gd")
 const Movement := preload("res://core/movement.gd")
@@ -42,6 +43,7 @@ var map_view: MapView            # the corner map and the whole map on M; see co
 var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
 var water_view: WaterView        # the view and the sound under water, and the breath bar; see core/water_view.gd
+var person_card: PersonCard      # who somebody is, while a button is held; see core/person_card.gd
 var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
 var _car_bursts: Array = []        # ...and every burst that no weapon made (a car's)
 var _shell_bursts: Array = []      # two-copy test: every burst a weapon made (the "explosion" event's own words)
@@ -124,6 +126,8 @@ func _ready() -> void:
 	stamina_view.setup(self)
 	water_view = WaterView.new()
 	water_view.setup(self)
+	person_card = PersonCard.new()
+	person_card.setup(self)
 	flight_view = FlightView.new()
 	flight_view.setup(self)
 	_build_rules_panel()
@@ -163,7 +167,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--ui" or arg.begins_with("--title"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -250,6 +254,10 @@ func _ready() -> void:
 			var cost_tool: Node = load("res://tools/hurtcost.gd").new()
 			add_child(cost_tool)
 			cost_tool.run(self)
+		elif arg == "--folk":            # development tool: people who are somebody (tools/folk.gd): who they are, who is remembered, who comes back; then quit
+			var folk: Node = load("res://tools/folk.gd").new()
+			add_child(folk)
+			folk.run(self)
 		elif arg == "--temper":          # development tool: people's nerve and temper (tools/temper.gd), then quit
 			var temper_tool: Node = load("res://tools/temper.gd").new()
 			add_child(temper_tool)
@@ -1563,6 +1571,8 @@ func _dump() -> void:
 	print("SYNC car sounds: " + car_sound.sync_line())
 	print("SYNC aircraft: " + _aircraft_seen())
 	print("SYNC map: " + map_view.sync_line())
+	if Hooks.has_node("base_people"):
+		print("SYNC people: " + Hooks.get_node("base_people").sync_line())
 	var far_seen: Dictionary = far_crowd.census(Vector3(38, 0, 38), 100000.0, [Vector3(38, 0, 38)], [30, 10, true])
 	print("SYNC far crowd: at 100000 s on the clock, %d people and %d cars in the distance, fingerprint %d" % [far_seen["people"], far_seen["cars"], far_seen["fingerprint"]])
 	print("SYNC block scenes: " + city.scene_sync_line([Vector2i(0, 1)]))      # the police station beside the middle of town, which both copies stand near
@@ -2640,6 +2650,20 @@ func _checks() -> void:
 	_check("a guest standing at the driver's door takes a driven car, and the driver lands there unhurt and is not flung: put out by player %s, %.1f m from the car on the driver's side, never faster than %.1f m/s or higher than %.1f m, health %s" % [
 			bpo.get("by", "?"), bpo.get("from_car", -1.0), bpo.get("top_speed", -1.0), bpo.get("top_height", -1.0), bpo.get("health", "?")],
 		int(bpo.get("by", 1)) == int(combat_test.get("bot_id", -2)) and bpo["from_car"] < 2.6 and bpo["side"] > 0.8 and bpo["top_speed"] < 6.0 and bpo["top_height"] < 2.2 and not bpo["dead"] and bpo["health"] >= 99.0)
+	# People who are somebody (mods/base/scripts/people.gd): what was done to that driver is
+	# written down with who did it, and reads differently to the one who did it and to the host.
+	var folk: Node = Hooks.get_node_or_null("base_people")
+	var thrown_by_guest: Array = []
+	var remembered := 0
+	if folk != null:
+		remembered = folk.cast.size()
+		for who in folk.cast:
+			for deed in folk.cast[who]["deeds"]:
+				if deed["what"] == "put_out" and int(deed["by"]) > 1:
+					thrown_by_guest.append([str(folk.cast[who]["name"]), folk.line_for(deed, int(deed["by"])), folk.line_for(deed, 1), deed["seen"]])
+	_check("what is done to somebody is remembered with who did it: %d people remembered by the end of the test; the driver a guest threw out (%s) has it down as \"%s\" to that guest and \"%s\" to the host; seen by players %s" % [
+			remembered, thrown_by_guest[0][0] if not thrown_by_guest.is_empty() else "nobody", thrown_by_guest[0][1] if not thrown_by_guest.is_empty() else "", thrown_by_guest[0][2] if not thrown_by_guest.is_empty() else "", thrown_by_guest[0][3] if not thrown_by_guest.is_empty() else []],
+		not thrown_by_guest.is_empty() and thrown_by_guest[0][1] == "Thrown out of a car by you." and thrown_by_guest[0][2] == "Thrown out of a car by another player." and remembered >= 3)
 	var tw: Dictionary = combat_test.get("turner_wheel", {})
 	var sweep: Dictionary = combat_test.get("turner_sweep", {})
 	_check("the steering wheel turns with the steering and the driver's hands stay on it: a car at full left lock has its wheel turned %.0f degrees, the top of the rim %.2f m to the left, shared as %s of 8 steps; from lock to lock (%d positions) the wrists are never more than %.4f m off the hands, the upper arms %.4f m off their length, with %.3f m of reach to spare; the driver's eyes are at %s" % [

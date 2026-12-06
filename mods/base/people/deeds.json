@@ -1,0 +1,34 @@
+{
+  "about": "The words for what is remembered of people (mods/base/scripts/people.gd), and how much is kept. 'deeds': one line for each kind of deed; {by} is whoever did it or had it done to them ('you', 'other' or 'something' below), {part} what was lost ('parts'), {crime} the crime's own name. 'grudge': how much each deed done to somebody sets them against the player who did it (a deed not listed sets them against nobody). 'cast_most': how many people are remembered at once. 'deeds_kept': how many deeds are kept for one person. 'card_lines': how many of them a card shows.",
+  "deeds": {
+    "hurt": "Hurt by {by}.",
+    "run_down": "Run down by {by}.",
+    "lost": "Lost {part} to {by}.",
+    "killed": "Killed by {by}.",
+    "died": "Died.",
+    "ran": "Ran from danger.",
+    "went_for": "Went for {by}.",
+    "drew": "Drew a gun on {by}.",
+    "hit": "Hit {by}.",
+    "shot_at": "Shot at {by}.",
+    "put_out": "Thrown out of a car by {by}.",
+    "saw": "Saw {by}: {crime}.",
+    "knew_ran": "Knew {by} again, and ran.",
+    "knew_fought": "Knew {by} again, and came on."
+  },
+  "you": "you",
+  "other": "another player",
+  "something": "something",
+  "parts": {
+    "head": "their head",
+    "upper_arm_l": "the left arm", "upper_arm_r": "the right arm",
+    "forearm_l": "the left hand", "forearm_r": "the right hand",
+    "thigh_l": "the left leg", "thigh_r": "the right leg",
+    "shin_l": "the left foot", "shin_r": "the right foot"
+  },
+  "grudge": { "hurt": 1.0, "run_down": 1.0, "lost": 3.0, "put_out": 1.0 },
+  "dead": "Dead.",
+  "cast_most": 300,
+  "deeds_kept": 12,
+  "card_lines": 5
+}

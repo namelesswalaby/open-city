@@ -63,6 +63,7 @@ folder documents the file format in the comment at its top:
 | `vehicles/` | a car, van or aircraft (an aircraft is a vehicle with a `"flight"` section; `"burn"` says how it burns and bursts when wrecked) | `core/vehicle.gd` |
 | `props/` | a loose physics object | `core/prop.gd` |
 | `npcs/` | a kind of pedestrian | `core/npc.gd` |
+| `people/` | who lives in the city: names, how many live in a block of each kind, jobs with their hours and places, and every line a person's card can say | `core/people.gd`, `mods/base/scripts/people.gd` |
 | `hints/` | one control taught at a time: when, in what order, how often | `core/hints.gd` |
 | `controls/` | every key and pad button, the right stick's speed and dead zone, what each kind of pad (Xbox, PlayStation) calls its buttons and how they are drawn, and the list of every control that F1 shows | `core/controls.gd` |
 | `figures/` | how a model's parts are coloured, swung and broken off | `core/figure.gd` |
@@ -220,6 +221,7 @@ if yours is not where the scripts expect.
 | Does it load? | `godot --headless --path . -- --host --dump=8` | no `ERROR` or `Parse Error` lines, and an exit code of 0 (a crash while quitting comes after everything it prints) |
 | Do host and guest agree? | `powershell -File tools/test.ps1` | `RESULT: PASS` (two copies, no windows, a scripted run, then every object's position compared) |
 | The same, several times | `powershell -File tools/test_many.ps1 -Runs 8` | `PASSED 8 of 8` (for a check that fails only now and then: each run's logs are kept in `.test/runs/`) |
+| People who are somebody | `godot --path . -- --host --folk` (needs a window; about two minutes) | `FOLK: PASS`, 17 verdicts; a picture of the card in `.test/folk/` |
 | Does a guest see what the host does? | `powershell -File tools/pair.ps1` | `WATCH: PASS` (the guest's window is photographed and measured; pictures in `.test/watch/`) |
 | Keyboard and mouse | `godot --path . -- --host --playtest` | `PLAYTEST: PASS` |
 | One part of it alone (ten seconds) | `godot --path . -- --host --playtest --only=fists` (or `--only=police`, a minute) | `PLAYTEST (fists only): PASS` |

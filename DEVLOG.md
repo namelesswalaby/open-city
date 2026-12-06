@@ -8410,6 +8410,219 @@ has changed**, and the present map is still the map.
 Still owed by this PC from before: the first-person face fix is edited and untested
 (walaby's game was open); its line stays in `NOW.md`.
 
+## Iteration 110 (2026-12-05 21:27): people who are somebody, first stage: everybody has a name, a home and a job, and the ones you wrong remember
+
+The first of the three stages walaby settled (quoted under his direction, 2026-12-05,
+evening). Until now a person on the pavement was nobody: made when a player came near,
+gone when the player left, and a different nobody next time. Now each of them is one of
+2,396 people who live in the city's 213 home blocks. Who they are comes from a number,
+so nothing is stored and nobody is worked out while no player is near; the few that
+something happened to are remembered, and those come back.
+
+**What changed**
+
+- **A person is a number** (`core/people.gd`, new). Everybody on foot already had a
+  number that their looks, build, nerve and temper come from. A number from a thousand
+  million upwards is now a resident: it says which block they live in, which of that
+  block's places is theirs, and whether they are the first to have it or a stranger who
+  moved in later. From it come a name, a household (one to four people who share a
+  surname), a job with its hours, and a block of the right kind to do it at, within six
+  blocks of home where there is one. `People.place(who, hour)` is where they are by the
+  clock: at work in their hours, at home otherwise. That is all of stage two's
+  timetable; nothing walks by it yet.
+- **The data** (`mods/base/people/`, new): `names.json` (128 first names, 112 surnames),
+  `homes.json` (how many live in a block of each kind: 3 on a farm, 36 in the towers),
+  `jobs.json` (36 jobs: the kinds of block each is done at, its share, its hours),
+  `deeds.json` (every line a card can say, the names of body parts, what is held
+  against a player and how much, and how many people are remembered). A mod adds names,
+  jobs or lines by adding a file.
+- **Residents walk the pavements** (`mods/base/scripts/ambient.gd`). When a walker is
+  put on a block's pavement, the people script is asked who: first somebody whose home
+  or day's place that block is at this hour, then anybody of the block, then a
+  neighbour. Nobody is on the street twice and the dead are not on it at all. The kind
+  of body (the file in `mods/base/npcs/`) comes from the number too, so the same person
+  is the same build each time.
+- **The cast** (`mods/base/scripts/people.gd`, new, an ordinary script mod): the host
+  keeps a record of everybody something happened to, written from events the game
+  already raises: hurt, run down, a limb lost, killed, frightened, went for somebody,
+  drew a weapon, hit, shot at, thrown out of a car, saw a crime. Each deed has who did
+  it and **which players were there to see it** (whoever did it, and anyone within 45 m
+  with nothing in the way). At most 300 are kept; the ones with nothing held against
+  anybody are forgotten first, the wronged and the dead last. It is plain numbers, words
+  and lists, with `to_data()` and `from_data()`: it is ready for the day the game saves
+  (walaby: "we are not yet saving but we will soon"). Nothing writes it to a file yet.
+- **They come back.** Somebody a player hurt, ran down, maimed or threw out of a car
+  holds it against that player. When a player is next near their street they are put
+  back on it before anybody else, with the same face and with what they lost still lost
+  (a healed stump: they do not bleed again). When they see the player it is held
+  against (within 14 m, in sight), the ones who hit back go for them and the rest run;
+  either is on their card afterwards. Somebody who lost a leg stays at home.
+- **The dead stay dead, and a stranger moves in** (walaby: "Blocks should refil once
+  heat dies down"). A dead resident's place stands empty while the player who killed
+  them is wanted and while any player is within 160 m of the block. After that somebody
+  new has it: a new number, so a new name and face, and no memory of anything.
+- **The card, on a button** (walaby: "On a button"; "Only what you have seen that person
+  do."). `core/person_card.gd`, new: while **I** is held (on a pad, a click of the left
+  stick), the person in the middle of the view has a small card beside the crosshair:
+  name, job, and up to five things this player was there for, newest first ("Hurt by
+  you.", "Lost the left hand to you.", "Knew you again, and ran."). With the control let
+  go there is nothing on the screen. Nothing of their nerve or temper is ever printed.
+  The card is the host's answer to a question, so a guest gets its own: what the guest
+  did reads "by you" to the guest and "by another player" to the host, and what a player
+  was not there for is not on that player's card at all. On foot only.
+- **The pad.** The left stick's click was a second button for running (with X); running
+  keeps X, and the click is now "who is that". In a car the click is still the horn.
+  The controls help has the new row. (`mods/base/controls/default.json`.)
+- Small edits outside the files named in the claim, said here as the rules ask: the tool
+  is `tools/folk.gd` (`--folk`), not `tools/people.gd`, because `--people` and a census
+  tool already existed; the card is its own file, not in `core/ui.gd`; the control is in
+  the controls data, not `core/controls.gd`; `core/npc.gd` got one variable (`person`)
+  and two lines; `core/test_bot.gd` got the guest's question; `mods/base/npcs/` was not
+  touched. `core/player.gd` (the PC's, in hand) was read and not changed.
+- The version is 0.110.
+
+**What was verified**
+
+- `-- --host --folk` (new, needs a window): **`FOLK: PASS`, 17 verdicts, eight runs
+  in a row** after its last change (33 runs in all; see below for the ones that failed). It counts its verdicts and fails if a part did not
+  run. With numbers from one run:
+  - the census: 2,396 people in 213 blocks, taken in 45 ms as the game begins; worked
+    out again from nothing, every one is the same person;
+  - households of 1 to 4 share a name; 18 of 2,396 have a namesake in their own block;
+  - all 36 jobs are held, in the shares the data gives (the one farthest out by 31%),
+    nobody's day is at the wrong kind of block, 577 have more than six blocks to go;
+  - by the clock: at 03:00, 2,333 of 2,396 are at home; at 13:00, 2,086 are out; a
+    night shift runs past midnight;
+  - a blow is written down with who did it and who saw it; a fright ninety metres off is
+    written, seen by nobody, and is not on the player's card; somebody nothing happened
+    to is not remembered; no card has a word of character on it;
+  - the card is up only while the control is held, shows the one looked at, is on the
+    screen (136 by 74 at 612, 350 of 1280 by 720) and over no other part of the
+    overlay; looking at the sky puts it away;
+  - the control has one key and one pad button and nothing else on foot uses either;
+  - a street fills in 4 s with 13 people, all residents, nobody twice;
+  - four are wronged (one hit, one loses a forearm, one a thigh, one is killed), a fifth
+    left alone is not remembered;
+  - the dead one's place is not taken with a player near (heat 3.0) nor with the player
+    gone and still wanted (heat 1.7); the heat dies down by the police's own rules in
+    11 s and 0.1 s later a stranger with another name has it; of 800 people drawn for
+    that block (400 at 03:00, 400 at an hour the stranger is at home) the dead one is
+    never one and the stranger is 55 to 96 of them;
+  - back after 18 s away: the two who can walk are on their own street again within the
+    half second it takes to look, the same face, the second still without the forearm,
+    and the card says so; the one who lost a leg and the dead one are not;
+  - known again: within 0.2 s the one who was hit runs, or comes on, by their nature,
+    and it is on their card; somebody never touched stands four metres from the player
+    for 3 s and does neither;
+  - 450 more people frightened leaves 300 remembered, all four of the wronged among them;
+  - written out as 64,693 characters of JSON and read back: the same cast, the same
+    stranger, the same people due back, the same lines;
+  - cost: choosing who walks a pavement 15 millionths of a second; finding who is due
+    back, with 300 remembered, 98 millionths, twice a second.
+- **The checks were shown to fail.** With nobody ever due back: 3 verdicts fail (back,
+  known again, the save's list of who is due). With everybody taken to have seen
+  everything and a place refilled whatever the heat: 3 fail (what is written down, the
+  card, the stranger). With names drawn by chance and returners made whole: 2 fail (the
+  same person twice, back with what they lost). The files were put back and compared
+  byte for byte.
+- **What the tool's failing runs found, and what was wrong each time.** Five things, and
+  in every one the game was right and the tool's idea of it was wrong:
+  (1) The card stayed up when the tool looked at the sky: the tool set the player's
+  pitch and the camera did not follow.
+  (2) One run in two failed "back": the tool had picked somebody whose own street was
+  150 m from where it stood, so they were back on a street nobody was near. It now picks
+  two whose street is in reach.
+  (3) The heat step depended on how long the street took to empty; the tool now puts
+  the heat back to 2.0 once and lets the police's rules take it down.
+  (4) **One run in seventeen failed one check, and I lost its log**: the loop that ran
+  the tool twice wrote the second run over the first. That is the mistake the rules here
+  warn against, so every run after it kept its own log. Twelve more runs passed. It
+  showed again, in "known again", once the tool picked the untouched one as the one
+  farthest from the wronged, which makes it likelier (so the lost failure was probably
+  this, and cannot be shown to be): the tool walked the player 130 m off to stand beside
+  the untouched one,
+  which put the wronged one more than 150 m from every player, and anybody that far off
+  is taken off the street. The tool now goes back and lets them be put on their street
+  again, as the game would for anybody (seen twice in the last eight runs, both passed).
+  A freed body compares equal to nothing in GDScript, which hid this for one more run.
+  (5) One run failed "a stranger moves in": the stranger was a hospital porter on
+  nights, rightly at work at 03:00 and so never drawn for his home street then. The tool
+  now draws at an hour when the stranger is at home as well.
+  A picture of the card is written by each run (`.test/folk/card.png`, not in the
+  repository).
+- **The two-copy test: `RESULT: PASS`, 166 of the host's checks and 16 of the guest's,
+  no frame over 60 ms on either copy.** Three additions, all about what a guest sees:
+  - `SYNC people`: both copies give the same census (2,396 residents of 213 blocks, the
+    same fingerprint) and the same name for everybody on foot, each worked out on its own
+    machine from the number that came with the person;
+  - the guest's bot asks the host who the driver it threw out of a car is: the card's
+    name is the one the guest works out itself, and the card says "Thrown out of a car by
+    you.";
+  - the host checks the same deed reads "by another player" to the host.
+  **It found two faults in the new code on the way**, both mine. The first run failed
+  with a script error: a driver was thrown out before any pavement had been filled, so a
+  deed was written before the census was taken, and nobody could be named. The second
+  run passed the new checks and failed an old one ("the taker is at the wheel"): the
+  census, 45 ms, was now being taken at that first deed, which stopped a frame in the
+  middle of the car being taken (the `STALL` line said so: 64 ms, during
+  `driver_put_out` and `person_remembered`). The census is now taken as the game begins,
+  on every machine. Third run: pass, no stalled frame. No old check was changed.
+- The load check after every script change: 352 `DUMP` lines, exit 0.
+- Rerun, because they touch people, the police, taking cars, the controls or the cost of
+  hurting somebody: `--temper`, `--shove`, `--police`, `--limp`, `--fight`, `--takecar`,
+  `--onfoot`, `--traffic` (no window) and `--ui` (a window): all `PASS`, no script
+  errors. `--hurtcost`: `PASS` (each blow now also asks who saw it: the calls 0.08 to
+  0.44 ms on average, the slowest frame after one 19.3 ms at worst). `--arrive`: `PASS`
+  (40 ms for the player's own arrival, 25 ms for somebody else's).
+- **After the PC's "Windows 9" came in** (pushed a minute after this entry was written;
+  it changes `core/main.gd` too, and only the DEVLOG clashed): on the two together, the
+  load check, the two-copy test (`RESULT: PASS`, 166 and 16 checks, no stalled frame),
+  `--ui` and `--folk` all pass.
+
+**Not verified**
+
+- **Nobody has played it.** The card has been measured, not looked at by walaby; whether
+  it reads well, is the right size, and sits in the right place is his to say (and how
+  it looks is the PC's lane).
+- A real pad: the click of the left stick is bound and checked as a binding; nobody has
+  pressed one.
+- A guest's own card on the guest's screen was checked as data (the answer arrives and
+  is right), not photographed. `pair.ps1` (two windows) was not run.
+- A long sitting: the cast at its cap for an hour, many strangers moved in, two players
+  wronging the same person. The cap and the move-in are each tried once.
+- Saving: `to_data` and `from_data` go through JSON and back in the tool; no file is
+  written and nothing loads one.
+- `--crowd` (the far crowd) was not rerun: nothing it draws was changed.
+- Windows.
+
+**Where it falls short of the bar, and of the plan**
+
+- **Nobody goes anywhere yet.** A resident walks round the block they were put on, as
+  before; the clock only decides who is put where. Going to work across a road is stage
+  two.
+- **Only people on foot are residents.** Drivers, and the police and army, have a name
+  from their number but no address and no job on their card; a driver thrown out is a
+  stranger passing through, and is not due back anywhere.
+- **Coming back is healed.** Somebody hurt comes back at full health; only lost limbs
+  last. Somebody who lost a leg never comes out again: they need somewhere to sit
+  (stage three).
+- **A grudge is never dropped** and nothing a player can do makes it up. A person goes
+  for the player or runs; nobody calls the police on sight, tells a neighbour, or
+  refuses to serve.
+- **Households do nothing together**: a shared surname and a shared block is all.
+- Where the police rule is off, nobody is ever wanted, so a dead resident's place is
+  taken as soon as no player is near.
+- **An address is a block of the 100 m grid.** The new map the PC is laying out (Windows
+  8) has roads that lie anywhere; as long as its blocks still stand in numbered cells
+  the census works on it unchanged (it reads only which kind of block is where). If
+  blocks stop being cells, an address needs another form: to be settled with the road
+  form asked of the Mac in `NOW.md`.
+
+**Next** (the backlog has it): walaby's eye on the card; then, unless he says otherwise,
+the two things his playtest asked of the Mac (a handbrake; dying and coming back), the
+form of a free road for the new map, and stage two on top of that, since people who
+walk to work have to cross whatever a road turns out to be.
+
 ## Windows 9 (2026-12-05 21:28): four new vehicles: a jet, an airliner, a motorcycle and a dirt bike
 
 walaby asked for new vehicles, "tank, helicopter, airliner, jet, dirtbike, motorcycle. do
@@ -8474,6 +8687,7 @@ four are in the spawn menu. None is placed on the map or driven by traffic yet.
 crash, wheelie and stoppie on the stick, and can be shot from. Here the rider stays on
 whatever happens, there is no wheelie control and no shooting from the saddle. Its big
 jets are scenery you can steal; here the airliner flies but carries nobody but the pilot.
+
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
@@ -8913,6 +9127,19 @@ jets are scenery you can steal; here the airliner flies but carries nobody but t
   the Mac's job now**, claimed in `NOW.md`.)
 
 ## Questions for walaby
+- **People who are somebody** (iteration 110). Six things were decided in the building;
+  each stays as built if you say nothing. (1) **The pad's button** for "who is that" is
+  a click of the left stick. That click used to be a second button for running; running
+  is now X alone (the click is still the horn in a car). (2) The key is **I**. (3) The
+  card of **somebody you have seen do nothing** shows their name and job and no more.
+  (4) **What you have seen is yours alone**: another player's card of the same person
+  has only what that player was there for. (5) "Refill" was read as **strangers**: the
+  dead stay dead and new people take their places, not the same people back. (6)
+  **Somebody who lost a leg stays at home** and is not seen again until there are places
+  to sit (stage three). Also: is the card the right size and in the right place
+  (beside the crosshair)? And **what next**: the default is the handbrake and dying and
+  coming back (your playtest), then the form of a free road for the new map, then
+  people walking to work.
 - **The new map's names** (Windows 8). The city, its two rivers, the districts and the
   four towns have no names yet. Default if you say nothing: the PC proposes a list, all
   our own, for you to strike through, before anything with a name on it is built.
@@ -9207,6 +9434,18 @@ air vehicles. What a first public release also needs, none of it started:
 ## Backlog (in order)
 **From 2026-12-03 21:21 the blocks under "The bar" above come first.** What follows is the older list;
 its items are done when a block reaches them, or when a test fails.
+
+-9. **People who are somebody** (walaby's plan, 2026-12-05). **Stage one is made
+   (iteration 110)**: 2,396 residents worked out from numbers, the remembered cast, coming
+   back, strangers moving in, the card on a button; `--folk` checks it. Owed from it: his
+   eye on the card and a real pad's stick click; a job on the card of an officer or a
+   driver; the cast written to a file when the game has saves; `pair.ps1`. **Stage two**:
+   people walk from home to work and back by the clock, which needs them to cross roads,
+   so it waits for the form of a free road (asked of the Mac in `NOW.md` for the new
+   map). **Stage three**: places to be in a block, marked in its scene (the PC places
+   them). Also asked of the Mac in `NOW.md` and not yet claimed: **a handbrake**, and
+   **dying and coming back** (a ragdoll, a click to come back, and the throw that was
+   carried over a respawn).
 
 -8. **A launcher for walaby's testers** (asked for 2026-12-05). **Its first version is
    made (iteration 105)**: `launcher/OpenCity.bat` and `launcher/OpenCity.command` fetch

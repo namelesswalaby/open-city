@@ -34,6 +34,9 @@ extends Node
 ##   driver_put_out  {vehicle, driver, by}  a player took a car the game was driving; driver is the person now on the road
 ##   vehicle_crash_heard {vehicle, strength, sound}   a crash sound was played: strength in m/s, sound 0 = the lightest (every machine)
 ##   npc_angry {entity, at}        someone a player punched is going after them (host); npc_struck {entity, at, hits} each blow they throw
+##   person_remembered {who}       somebody something happened to has a record now (host; mods/base/scripts/people.gd)
+##   person_moved_in {who, cell, slot, after}   a stranger has a dead resident's place (host)
+##   person_card {path, card}      the host's answer to "who is that" has arrived (the machine that asked; core/person_card.gd)
 ##   waypoint_set {pos} / waypoint_cleared {reached}   the local player's waypoint on the map (this machine only)
 ##   hurt_felt {amount, from, known, quiet, side}      this machine's own player was hurt (this machine only; see core/hurt_view.gd)
 ##   player_stance {id, stance}    a player's stance changed: "climb", "vault", "swim", "dive", "crouch", "fall", "land", or "" = back on foot, as seen on this machine (every machine)

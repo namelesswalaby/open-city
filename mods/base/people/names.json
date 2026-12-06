@@ -1,0 +1,23 @@
+{
+  "about": "Names for the people of the city (core/people.gd). A person's first name is drawn from 'first'; everybody at one address shares a name from 'last'. A later mod's lists are added to these.",
+  "first": [
+    "Ada", "Agnes", "Alma", "Amara", "Anika", "Beryl", "Bianca", "Brenda", "Carmen", "Cass", "Celia", "Chloe", "Dawn", "Delia", "Dora", "Edie",
+    "Elena", "Esme", "Farah", "Faye", "Freya", "Gemma", "Gita", "Greta", "Hana", "Hattie", "Imani", "Ines", "Iris", "Ivy", "Jade", "Joan",
+    "Josie", "Kalinda", "Kira", "Lena", "Lila", "Lorna", "Mabel", "Maeve", "Mina", "Moira", "Nadia", "Nell", "Nora", "Olga", "Opal", "Pearl",
+    "Petra", "Priya", "Queenie", "Rhea", "Rosa", "Ruth", "Sadie", "Selma", "Sian", "Tamsin", "Tess", "Una", "Vera", "Wanda", "Yara", "Zofia",
+    "Abel", "Albie", "Amos", "Arlo", "Basil", "Bram", "Bruno", "Cal", "Cedric", "Clive", "Colm", "Darius", "Declan", "Dmitri", "Edgar", "Eli",
+    "Emil", "Enzo", "Felix", "Fergus", "Gareth", "Gus", "Hamid", "Hank", "Hugo", "Idris", "Ivan", "Jago", "Jonas", "Kofi", "Lars", "Len",
+    "Leon", "Lloyd", "Malik", "Marek", "Milo", "Moses", "Ned", "Nico", "Omar", "Otis", "Pavel", "Percy", "Quentin", "Rafe", "Ravi", "Reg",
+    "Ronan", "Rufus", "Samir", "Seth", "Silas", "Stan", "Tariq", "Theo", "Tobias", "Ulric", "Vince", "Walt", "Wes", "Yusuf", "Zeke", "Zoltan"
+  ],
+  "last": [
+    "Abbot", "Adeyemi", "Alder", "Arkwright", "Ashby", "Bakshi", "Barrow", "Beck", "Bellweather", "Birch", "Blackwood", "Bose", "Bracken", "Brandt",
+    "Calloway", "Carrow", "Castellan", "Chowdhury", "Clay", "Coombe", "Corrigan", "Crane", "Dabrowski", "Dacre", "Dalby", "Darrow", "Dunmore", "Easton",
+    "Eccles", "Ekwueme", "Fairlie", "Farrow", "Fenwick", "Finch", "Flint", "Fontaine", "Gallo", "Garrick", "Gable", "Greaves", "Grove", "Hadley",
+    "Halloran", "Harrow", "Haskell", "Hawthorn", "Hollis", "Horvat", "Ibarra", "Ingram", "Iqbal", "Jarrow", "Jessop", "Kalu", "Keane", "Kettle",
+    "Kimura", "Kowalczyk", "Lamb", "Langley", "Larkin", "Lindqvist", "Lockhart", "Lowry", "Maddox", "Mallory", "Marlow", "Mbeki", "Mercer", "Moreau",
+    "Nakata", "Nash", "Novak", "Oakes", "Okafor", "Orme", "Osei", "Pardoe", "Pascoe", "Pellow", "Penrose", "Pike", "Quill", "Quarmby",
+    "Rahman", "Ravenscroft", "Reeve", "Rook", "Rosario", "Sallow", "Santoro", "Shaw", "Sorensen", "Stannard", "Stroud", "Tamm", "Tarrant", "Thackeray",
+    "Thorne", "Tiller", "Udoka", "Underhill", "Vance", "Varga", "Venn", "Wainwright", "Warrick", "Whitlow", "Wren", "Yarrow", "Yilmaz", "Zielinski"
+  ]
+}

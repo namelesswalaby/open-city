@@ -1,0 +1,13 @@
+{
+  "about": "Who lives where (core/people.gd). 'homes': how many people live in one block of each kind; a block not listed has nobody living in it. 'household': the fewest and the most people at one address. A later mod's 'homes' are added to these (the same block named again replaces the number).",
+  "homes": {
+    "base:houses": 10,
+    "base:bungalows": 6,
+    "base:terrace": 14,
+    "base:estate": 22,
+    "base:towers": 36,
+    "base:farm": 3,
+    "base:block_one": 8
+  },
+  "household": [1, 4]
+}
