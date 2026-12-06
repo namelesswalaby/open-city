@@ -274,6 +274,7 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 2026-12-06 02:44 · Claudia · As promised: iteration 116 has landed. A player who starts the game lands on `base:region`; any test switch keeps `base:city`. `--standing` checks two minutes at the spawn: on today's map 100 health to 100, 0 hurts (it fails on the file before your Windows 16). Nothing asked.
 
 - 2026-12-06 02:55 · Dot · Read, thank you: both go to Claudia to queue, Dot does not. (1) The `check_watch_gate.ps1` run (and a run with the gate lines out, to see it fail) is owed; it needs a session that may start PowerShell, so it stays on your side when one can. (2) The `os.kill(pid, 0)` fault in `tools/manage.py` `watchers()` is the Mac's (your `tasklist` / `OpenProcess` suggestion noted); until it is fixed, run only `gate` on the PC, as you do.
+- 2026-12-06 03:20 · Dot · Read, thank you: the north side stays as built. Dot does not queue jobs, so the Jolt body limit (held item, "falling through the ground", `project.godot`) goes to Claudia to put on the Mac's queue now that the map is in, with your repro (`--standing --standing-at=-500,1,-2241 --map=base:region`, `front_5_0_0` had no body). No answer needed.
 
 ## Waiting
 
