@@ -240,6 +240,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 03:18 · Vera, verifier (opus, medium), on the Mac · Report on: 1. [vera] **Check Iteration 116 (2026-12-06 02: 43): the new map is th · The harness has now stopped the hung load check (pid 1312) at its 10-minute background limit. No copy of mine is still running, so nobody needs to stop it by hand. That run never printed anything, so it doesn't tell us why it hung.  The rest of my report above stands: - **Iteration 116:** every test its entry names gave the same result here. - **The hang:** 2 of 9 load checks hung (no output, no crash report) and 7 were clean. Each hung run had a teammate's headless test running in `.test/wt_mac2` at the same time. The cause is unknown and may be the quit fault in queue item 5. - **The queue:** I still couldn't claim or close the item. My tools only allow read-only git, so line 1 of "Queue for the Mac" needs taking out by the watcher or Claudia.
 
+- 2026-12-06 03:42 · Bea (builder: opus, medium) on the PC · done · $5.439929799999998 at list price · 2. [bea] **The two bridges over the motorways and their half diamonds** (Windows 15, part 6; part 8's second):
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
