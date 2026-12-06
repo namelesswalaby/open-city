@@ -11846,6 +11846,127 @@ Godot's running for the `--arrive` runs, which were each alone)
 
 **Backlog**: unchanged; the Mac's queue goes on with its next item.
 
+## Windows 32 (2026-12-06 07:39): over the main river to the west: two street bridges, the docks, the canal and the levees
+
+*Written by Claude, on the PC.* Bea, the builder. This is the third item of Windows 15's
+"what is left for later" (part 8): "over the main river to the west: street bridges, the
+depot and the docks on the bank, the canal, the levees". Part 8 gave no design beyond that
+line, so the builder chose one, set out below. The rest of part 8 is waiting.
+
+**What changed** (in `tools/make_region.py` and the file it writes, plus one check changed and
+two added in `tools/check_ways.py`)
+
+- **The west side**, table `WEST`: 109 squares, `[-22..-13, -12..0]`, on the far bank of the
+  main river. The river runs from the north-west to the south-east here, so the east edge
+  steps back with it. No corner of a listed square is nearer than 180 m to the river's middle.
+  This is the rail era's district:
+  - **docks** (`base:docks`, a quay pad) along the bank, 11 squares, all facing the water
+    (turn 3, east). `"face_river": "X"` sets their turns after the random draws, so the draws
+    do not move;
+  - warehouses and works behind the docks;
+  - **a depot**, the rail yard, at `[-17, -7]`. The plat's own depot by the river stays where
+    Windows 16 put it, at `[-7, -3]`;
+  - shops, terraces, houses and bungalows out to the west, a school facing the axis, and a park.
+  Two main roads: the plat's west axis carried on, `[-13, -4]` to `[-22, -4]`, and a cross
+  road at i = -18. Its own seed is 15, so no other part's turns move. Its south row is 220 m
+  from the east-west motorway, and the ring is about 1.5 km away.
+- **Two street bridges**, `west_bridge` (z = -450, from the plat's west axis at `[-7, -4]` to
+  `[-13, -4]`, 600 m) and `north_west_bridge` (z = -850, `[-7, -8]` to `[-14, -8]`, 700 m,
+  south of where the old highway leaves). Each is a way of kind `avenue`, with 2 lanes,
+  speed 11 and rank 2, like the east and south bridges. Each runs along a line of corners
+  from a street corner to a street corner. The generator's own deck rule makes every water
+  span a deck. For these two the deck starts 20 m before the water instead of 40 (`lead`),
+  because the canal lies 100 m from the corner each one starts on. Their decks are 2.0 to
+  2.2 m above the water, as low as the mill town's (2.8 m).
+- **The canal** (`CANAL`), where the layout's "places" put it: "a walk beside still water,
+  down the west side of the plat". It is a line of 13 corners lowered to a bed of -1 m. It
+  runs 100 m west of the plat's edge road (x = -850) from the river at z = 50 north to
+  z = -950, then west along that line to the river. So it is open at both ends. It is
+  shallow (1 m) so that the water begins 78 m from the edge road's corners. At -4 m the
+  water would begin 55 m out, and the west bridge's deck would start on its own junction
+  (the generator's assert caught it). It goes into the file as `"canals"` (form in
+  `art/map/README.md`) for whoever draws its banks.
+- **The levees** (`LEVEE`): inside the ring, along the main river where the city stands
+  (z from -1350 to 50, both banks), the corners 75 to 175 m from the river's middle are
+  raised to 5 m. That is about 3 m above the land behind them. Some corners are left alone:
+  a corner a block or a main road stands on, one a motorway levelled, and one on a street
+  bridge's line (there the bridge lands on the bank; on the levee's crest it met the land
+  under its own deck end, and `check_ways.py` said so). That leaves 28 corners raised. The
+  levee is open where the canal meets the river.
+- **`check_ways.py`**:
+  - **New:** "the canal is water all along its corners, unbroken, and open to a river at both
+    ends".
+  - **New:** "levees stand beside the main river where the city meets it: 20 or more corners
+    75 to 175 m from its middle are 4.5 m or higher".
+  - **Changed, and looser:** "every way can be reached from every other" now counts a way
+    joined through the streets, as well as by shared places. The street bridges meet nothing
+    but street corners. When the map has streets, the check is made with the street net
+    (`... by ways or through the streets`). With none, it is the old one. The generator's
+    "leave out what nothing leads to" counts the street bridges as joined for the same
+    reason. It would otherwise have dropped them.
+
+**What can be driven**: over either bridge from the plat's west edge, along the west axis to
+the far edge of the west side, and down every street there. **The west side has no way of its
+own to a motorway or the ring**: it is reached only through the plat. That is short of the bar
+(a district by a river with two bridges and no road out the far side), and is said here.
+
+**What was verified** (on the PC, with no other copy of the game running, which was checked
+before every run; every run headless, one at a time)
+
+- `python tools/make_region.py`: 128 ways (two more: 9 avenues), 5,080 places, 28 levee
+  corners. Against the file as pushed, **no way that was there has changed**. What differs:
+  the two new ways, "grid" (526 squares listed, 109 more; 22 blocks, docks the new one),
+  "main_roads", "canals", and 37 corners of "heights" (the levees and the canal).
+- `python tools/check_ways.py`: **42 checks, 0 failed, `WAYS: PASS`**, with `128 ways in one net
+  (not all by ways alone)`.
+- **Each new check was shown to fail**, on broken copies:
+  - **both bridges taken out**: `FAIL every street corner can be reached by road ...: corner
+    [-22, -12]; ... (and 129 more)`. The west side is reached only over the bridges;
+  - **one canal corner set to 3 m**: `FAIL the canal is water all along ...: corner [-8, -5]
+    at 3.0`;
+  - **the heights as before** (no levees, no canal): the canal check fails on 13 corners, the
+    levee check on `0 corners`, and "a deck is never under the land" fails at the bridges'
+    ends.
+- The load check on the default map: **352 `DUMP` lines, 0 `ERROR`, exit 0**.
+- `-- --host --map=base:region --dump=8`: exit 0, 0 `ERROR`, 153 `DUMP` lines. `SYNC map: ...
+  1055 of shore, 927 streets, 257 stretches of main road, 5170 buildings`. Windows 21 had
+  708 streets and 4,267 buildings. Shore went from 1,037 (Iteration 113's run) to 1,055, which
+  is the canal's banks. Health 100.
+- `-- --host --ways --map=base:region`: `WAYS map base:region: 128 ways, 4954 stretches, 1361
+  junctions made, 3457 on corners of the squares, 184 where roads meet, 338 decks; 0 stretches
+  too short, 0 too long, 0 bends too sharp; 0 faults; 21 crossings without a meeting, 0 of
+  them less than 5 m apart in height`. But **`WAYS: FAIL: built`**: `103 decks missed
+  somewhere`, all of them on the **ring** (places 5 to 7 and 19 to 21). This is the tool's
+  known fault from Windows 30: it anchors every deck at once across 20 km before the squares
+  are built. It is in the Mac's queue (item 5, alongside). **None of the missed decks is one
+  of the new bridges'.**
+- `--standing --map=base:region --rule=base:pedestrians=0`:
+  - **on a west side pavement**, `--standing-at=-1900,1,-559`: `STANDING: PASS`, ground
+    7.35 m, health 100 to 100, 0 hurts, drifted 0.00 m;
+  - **on `west_bridge`'s deck over the river**, `--standing-at=-1083,8,-452`, dropped from
+    8 m above the river bed: `STANDING: PASS`, standing at 2.0 m on the deck with the bed at
+    -4, 100 to 100, drifted 0.00 m. A first try at `y = 1` put the player in the water under
+    the deck (`stance swim`, at -1.3 m). The tool puts you that far above `city.ground()`,
+    which is the river bed. That run proved nothing about the deck, and it is not counted.
+
+**What was not verified**
+
+- **No look in a window**: the canal's banks in the plat's open squares, the levees, the docks
+  facing the water, and the low bridges. All of these are judged on this PC and were not looked
+  at.
+- No car drove over either bridge. The game's route finder was not asked to use them.
+- How the game's country roll (`rough` 2.5 m) acts on the levees and the canal's banks. They
+  are open country, and it may soften a 3 m levee.
+- The bodies a docks square costs, and whether the west side added to the body limit's
+  trouble (none of these runs printed a Jolt error).
+- The layout's docks are at (-818, 1022), by where the rivers meet. That is south of the
+  east-west motorway, on ground the map has not built yet. Here they are on the west bank
+  across from the plat, and the layout's place is still open.
+
+**Backlog**: the queues in `NOW.md`. Left of Windows 15's part 8: out to the ring, the
+districts' own grids, and the look (the PC's next item). Also left: a way out of the west side
+to the ring or a motorway, and the docks by the confluence.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

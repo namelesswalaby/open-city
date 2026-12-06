@@ -48,6 +48,10 @@ THE FILE (what is the same as city.json means the same):
       within RIVER_REACH of a river's middle are RIVER_BED, so a river is wider in the ground
       than its "width" (the corners are 100 m apart).
 
+  "canals": [ { "name", "bed", "run": [[x, z], ...] } ]   a canal's corners, each lowered to "bed" in
+      "heights", open to a river at both ends (CANAL). The levees (LEVEE) are raised corners in
+      "heights", with no key of their own.
+
   "ways": the roads, in the form of NOW.md, "For the PC's map":
       { "name", "kind": "motorway" | "avenue" | "country" | "ramp",
         "run": [[x, z] or [x, z, y], ...], "closed", "lanes", "median", "speed", "rank", "one_way" }
@@ -211,6 +215,59 @@ SOUTH = {                   # the south side, over the south bridge (DEVLOG, Win
         {"run": [[-6, 7], [3, 7]], "speed": 11},                                 # a cross road
     ],
 }
+WEST = {                    # over the main river to the west (Windows 15, part 8, third; DEVLOG, Windows 32)
+    # Squares [-22..-13, -12..0], west of the main river and short of its bank: every corner of a
+    # listed square is 180 m or more from the river's middle (the levees stand nearer, LEVEE), and
+    # the east edge steps back with the river, which runs from the north-west to the south-east.
+    # The rail era's district: X docks along the bank, facing the water (3, east), warehouses and
+    # works behind them, a depot (the rail yard) at [-17, -7], then shops, terraces and houses out
+    # to the west. Its south row's corners are 220 m from the east-west motorway; the ring is
+    # 1.5 km off. Reached over the two street bridges (WEST_BRIDGES); nothing else leads to it.
+    "origin": [-22, -12],
+    "rows": [
+        "TTHGGX....",       # j = -12
+        "TTHGIX....",
+        "HTTGIGX...",
+        "HTSGIGX...",
+        "HTSSGIGX..",       # j = -8: the north bridge comes in at [-14, -8]
+        "HHTSGDGX..",       # j = -7: the depot
+        "UHTSSGIGX.",
+        "UHTSSGGGX.",
+        "UHTSLSGGG.",       # j = -4: south of the axis; the south bridge comes in at [-13, -4]
+        "UHTTSSGIGX",
+        "PHHTSSGIGX",
+        "PHHTTSGGIG",
+        "UHHTTSGIGG",       # j = 0
+    ],
+    "legend": {"T": "base:terrace", "H": "base:houses", "U": "base:bungalows", "S": "base:shops", "G": "base:warehouses",
+               "I": "base:works", "D": "base:depot", "X": "base:docks", "L": "base:school", "P": "base:park"},
+    "seed": 15,
+    "turns": {(-18, -4): 2},                    # the school faces the axis; the docks face the river (below)
+    "face_river": "X",
+    "main_roads": [
+        {"run": [[-13, -4], [-22, -4]], "speed": 11},        # the plat's west axis carried on over the south bridge
+        {"run": [[-18, -12], [-18, 1]], "speed": 11},        # a cross road
+    ],
+}
+# The two street bridges over the main river (and over the canal, CANAL), each a way of its own
+# along a line of corners from the plat's west edge to the west side's first corner. The deck
+# rule makes each water span a bridge (40 m of deck past the water each end), as for the mill
+# town's; the river and the canal are two spans with the levee between them.
+WEST_BRIDGES = [
+    {"name": "west_bridge", "from": [-7, -4], "to": [-13, -4]},         # the plat's west axis, z = -450
+    {"name": "north_west_bridge", "from": [-7, -8], "to": [-14, -8]},   # z = -850, south of the old highway
+]
+# The canal (layout "places": "a walk beside still water, down the west side of the plat"): a line
+# of corners lowered to "bed", 100 m west of the plat's edge road, from the river at its south end
+# up to z = -950 and back west to the river along it. Its bed is shallow (still water, 1 m) so
+# that the water starts 78 m from the edge road's corners and the street bridges' decks begin
+# clear of their junctions there (the deck rule wants 20 m).
+CANAL = {"name": "canal", "bed": -1.0, "corners": [[-8, j] for j in range(0, -10, -1)] + [[-9, -9], [-10, -9], [-11, -9]]}
+# The levees: inside the ring, along the main river where the city stands (z from -1350 to 50), the
+# corners just beyond its bed ("reach" from its middle) are raised to "height", unless a block or
+# a main road stands on that corner or a motorway levelled it. Where the canal meets the river the
+# canal wins: the levee is open there.
+LEVEE = {"river": "main", "height": 5.0, "reach": 175.0, "z": [-1350.0, 50.0]}
 NORTH = {                   # the north side: the plat grown north to the ring (Windows 15, part 8, first; DEVLOG, Windows 20)
     # Squares [-7..2, -31..-10], the plat's ten columns carried north. Its last corner line,
     # j = -31 (z = -3150), is the last one more than 120 m from the ring's middle line
@@ -760,6 +817,21 @@ def build():
         station(w, 0.0, pts[0])
         station(w, c.length, pts[-1])
 
+    # The street bridges over the main river to the west side (WEST_BRIDGES): each from a corner
+    # of the plat's edge road to a corner of the west side's streets, where the game joins it.
+    street_bridges = set()
+    for spec in WEST_BRIDGES:
+        A = ((spec["from"][0] - 0.5) * CELL, (spec["from"][1] - 0.5) * CELL)
+        B = ((spec["to"][0] - 0.5) * CELL, (spec["to"][1] - 0.5) * CELL)
+        pts = straight(A, B, CELL)
+        c = Curve(pts)
+        w = way(spec["name"], c, {"kind": "avenue", "lanes": 2, "speed": 11, "rank": 2}, 4,
+                soft=[c.s[n] for n in range(1, len(pts) - 1)])
+        station(w, 0.0, A)
+        station(w, c.length, B)
+        w["lead"] = 20.0        # its deck starts 20 m before the water, not 40: the canal is 100 m from the corner it starts on
+        street_bridges.add(spec["name"])
+
     # Where they cross.
     curves = {w["name"]: w["curve"] for w in ways if w["level"] < 9}
     ramps = []
@@ -947,6 +1019,35 @@ def build():
     for k in H:
         if river_near.nearest(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL))[0] <= RIVER_REACH:
             H[k] = RIVER_BED
+    # The levees (LEVEE), then the canal (CANAL), which is open to the river through them.
+    held = set()
+    for part in (NORTH, PLAT, EAST, SOUTH, WEST):
+        for dj, row in enumerate(part["rows"]):
+            for di, ch in enumerate(row):
+                if ch != ".":
+                    i, j = part["origin"][0] + di, part["origin"][1] + dj
+                    held |= {(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)}
+        for r in part["main_roads"]:
+            for a, b in zip(r["run"], r["run"][1:]):
+                for t in range(int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1):
+                    held.add((a[0] + t * (b[0] > a[0]) - t * (b[0] < a[0]), a[1] + t * (b[1] > a[1]) - t * (b[1] < a[1])))
+    on_bridges = set()          # a street bridge's line keeps the land as it was: its deck lands there, not on a levee
+    for spec in WEST_BRIDGES:
+        j = spec["from"][1]
+        for i in range(min(spec["from"][0], spec["to"][0]), max(spec["from"][0], spec["to"][0]) + 1):
+            on_bridges.add((i, j))
+    levees = []
+    for k in H:
+        p = ((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)
+        if k in held or k in levelled or k in on_bridges or not (LEVEE["z"][0] <= p[1] <= LEVEE["z"][1]) or not in_ring(p):
+            continue
+        d, name = river_near.nearest(p)
+        if name == LEVEE["river"] and RIVER_REACH < d <= LEVEE["reach"]:
+            H[k] = max(H[k], LEVEE["height"])
+            levees.append(k)
+    for k in CANAL["corners"]:
+        assert tuple(k) not in held, ("the canal under a block or a main road", k)
+        H[tuple(k)] = CANAL["bed"]
     # The reservoir: its bed, and the rim that holds it (the dam is the rim where the outflow leaves).
     wet_cells = [(x, z) for z in range(j_lo, j_hi) for x in range(i_lo, i_hi) if in_lake((x * CELL, z * CELL))]
     wet = set(wet_cells)
@@ -990,7 +1091,7 @@ def build():
             if under and began is None:
                 began = s
             if not under and began is not None:
-                spans.append([began - 40.0, s + 40.0, []])
+                spans.append([began - w.get("lead", 40.0), s + w.get("lead", 40.0), []])
                 began = None
             s += 5.0
         assert began is None, "%s ends in water" % w["name"]
@@ -1122,12 +1223,15 @@ def build():
         for p in e["run"]:
             group[find(("at", p[0], p[1]))] = find(("way", n))
     home = find(("way", [e["name"] for e in out_ways].index("circle")))
+    for n, e in enumerate(out_ways):        # a street bridge ends on street corners: the streets are one net with the circle
+        if e["name"] in street_bridges:
+            group[find(("way", n))] = home
     lost = [e["name"] for n, e in enumerate(out_ways) if find(("way", n)) != home]
     out_ways = [e for n, e in enumerate(out_ways) if e["name"] not in lost]
 
     spawn = [PLAT["spawn"][0], 1.0, PLAT["spawn"][1]]      # y is metres above the ground there: the game's city.ground() adds the land's height
     # The grid is one rectangle round all the parts, "." where none is listed.
-    parts_ = (NORTH, PLAT, EAST, SOUTH)
+    parts_ = (NORTH, PLAT, EAST, SOUTH, WEST)
     gi0 = min(p["origin"][0] for p in parts_)
     gj0 = min(p["origin"][1] for p in parts_)
     gi1 = max(p["origin"][0] + len(p["rows"][0]) for p in parts_)
@@ -1147,6 +1251,10 @@ def build():
                     turns[gj][gi] = str(rng.randrange(4))
         for (i, j), t in part["turns"].items():
             turns[j - gj0][i - gi0] = str(t)
+        for dj, row in enumerate(part["rows"]):     # set after the draws, so they do not move
+            for di, ch in enumerate(row):
+                if ch == part.get("face_river"):
+                    turns[part["origin"][1] + dj - gj0][part["origin"][0] + di - gi0] = "3"
         for ch, block in part["legend"].items():
             assert legend.setdefault(ch, block) == block, ("one letter, two blocks", ch)
     g_rows = ["".join(r) for r in grid_]
@@ -1169,12 +1277,13 @@ def build():
         "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
-        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"],
+        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
         "rivers": out_rivers,
+        "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
-    }, {"lost": lost, "joined": said}
+    }, {"lost": lost, "joined": said, "levees": len(levees)}
 
 
 def write():
@@ -1206,6 +1315,7 @@ def write():
         print("joined to a motorway: " + "; ".join(notes["joined"]))
     if notes["lost"]:
         print("left out, nothing leads to them: " + ", ".join(notes["lost"]))
+    print("levee corners raised: %d" % notes["levees"])
     picture(m)
 
 

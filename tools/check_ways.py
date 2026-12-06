@@ -353,7 +353,9 @@ for wn in range(len(ways)):
     groups.setdefault(find(wn), []).append(ways[wn]["name"])
 biggest = max(groups.values(), key=len) if groups else []
 apart_ways = [n for g in groups.values() if g is not biggest for n in g]
-check("every way can be reached from every other", len(groups) == 1, few(apart_ways) if apart_ways else "%d ways in one net" % len(biggest))
+# A way that ends on street corners (a street bridge, Windows 32) is reached through the streets:
+# with streets on the map this check is made below, once the streets are known.
+ways_alone = (len(groups) == 1, few(apart_ways) if apart_ways else "%d ways in one net" % len(biggest))
 
 # A town on a river's bank is joined over it (DEVLOG, Windows 30): a town is the ways named
 # "<town>_street_..."; its centre is the place they share. If a river's middle passes within
@@ -532,6 +534,30 @@ for c in sorted(street_corners):
 check("every corner of a listed square or a main road is more than 120 m from a motorway's middle line, and more than 20 m from a ramp that does not end on it",
       not near_motor and not near_ramp, few(near_motor + near_ramp) if (near_motor or near_ramp) else "%d corners; the least %.0f m and %.0f m" % (len(street_corners), least_m, least_r))
 check("every such corner is 1.5 m or more above the water, and no two neighbours differ by more than 10 m", not low_corner and not step_corner, few(low_corner + step_corner))
+# The canal and the levees (Windows 32, over the main river to the west). A canal is a line of
+# corners under the water, open to a river at both ends; the levees are corners raised beside
+# the main river where the city stands, so the bank there is higher than the land behind it.
+for cn in m.get("canals", []):
+    cs = [(round(x / CELL + 0.5), round(z / CELL + 0.5)) for x, z in cn["run"]]
+    dry_c = ["corner %s at %s" % (list(c), corner(*c)) for c in cs if corner(*c) is None or corner(*c) >= WATER]
+    def opens(c):
+        return any(corner(c[0] + di, c[1] + dj) is not None and corner(c[0] + di, c[1] + dj) <= -3.0
+                   for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    shut = [("its %s end, corner %s" % (end, list(c))) for end, c in (("first", cs[0]), ("last", cs[-1])) if not opens(c)]
+    gaps = ["corners %s and %s" % (list(a_), list(b_)) for a_, b_ in zip(cs, cs[1:]) if abs(a_[0] - b_[0]) + abs(a_[1] - b_[1]) != 1]
+    check("the %s is water all along its corners, unbroken, and open to a river at both ends" % cn["name"], not dry_c and not shut and not gaps,
+          few(dry_c + shut + gaps) if (dry_c or shut or gaps) else "%d corners, %g m deep" % (len(cs), -min(corner(*c) for c in cs)))
+main_r = [r for r in m.get("rivers", []) if r["name"] == "main"]
+if m.get("canals") and main_r:
+    run = main_r[0]["run"]
+    high = 0
+    for (i, j) in [(i, j) for i in range(-20, 0) for j in range(-14, 1)]:
+        p = cpos((i, j))
+        d = min(seg_dist(p, run[n], run[n + 1])[0] for n in range(len(run) - 1))
+        if 75.0 < d <= 175.0 and corner(i, j) is not None and corner(i, j) >= 4.5:
+            high += 1
+    check("levees stand beside the main river where the city meets it: 20 or more corners 75 to 175 m from its middle are 4.5 m or higher",
+          high >= 20, "%d corners" % high)
 # Every street can be driven to (Windows 20, the north side): the streets and the ways are one
 # net, joined where a way's place is on a corner. A district whose streets touch neither the
 # rest nor a way would be built and never reached by road.
@@ -550,10 +576,15 @@ for w in ways:
             s_group[s_find(("c",) + c)] = s_find(("w", w["name"]))
     for p in w["run"]:
         s_group[s_find(("p", round(p[0], 1), round(p[1], 1)))] = s_find(("w", w["name"]))
-if streets:
+if not streets:
+    check("every way can be reached from every other", *ways_alone)
+else:
     names_now = [w["name"] for w in ways]
     home = s_find(("w", "circle" if "circle" in names_now else names_now[0]))
     cut_off = sorted(c for c in street_corners if s_find(("c",) + c) != home)
+    apart_ways = [w["name"] for w in ways if s_find(("w", w["name"])) != home]
+    check("every way can be reached from every other, by ways or through the streets", not apart_ways,
+          few(apart_ways) if apart_ways else "%d ways in one net (%s by ways alone)" % (len(ways), "all" if ways_alone[0] else "not all"))
     check("every street corner can be reached by road: the streets and the ways are one net", not cut_off,
           few(["corner %s" % list(c) for c in cut_off]) if cut_off else "%d corners" % len(street_corners))
 

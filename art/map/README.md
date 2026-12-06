@@ -58,6 +58,10 @@ rows), `roads` and `main_roads` (empty), `heights`, `waters`.
 - **`rivers`**: `{ "name", "width", "run" }`: each river's middle line and its true width,
   for banks and bridges. In the ground a river is wider than that, because the corners are
   100 m apart.
+- **`canals`**: `{ "name", "bed", "run" }`: a canal's corners in order (metres, on the corners
+  of the squares), each lowered to `bed` in `heights`, open to a river at both ends. Nothing
+  reads it but `tools/check_ways.py`; the water itself is in `heights`, as a river's is.
+  The levees beside the main river are in `heights` too (corners raised to 5 m), with no key.
 - **`ways`**: the roads, in the form of `NOW.md`, "For the PC's map".
   - A run mixes places of two numbers (on the land) and of three (a bridge). The first
     and last place of a stretch of three carry the land's own height.
