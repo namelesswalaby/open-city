@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 4 · item 45: the kept city step 1, K0 measure and the street piece from a file · new `tools/bake.gd`, new `core/baked.gd`, `core/city.gd` (street piece's second way, small), `core/main.gd` (switch) · since 2026-12-06 14:46
 - Mac 2 · item 25: fewer solid bodies a block (static solid things merged per block) · `core/` block building (kerbs, rails, posts), `tools/` bodies check · since 2026-12-06 14:49
 - Mac 6 · item 52: the mill village's models (mill, dam, covered bridge) from walaby's reference photographs · new `art/mill.py`, `art/mill_dam.py`, `art/covered_bridge.py`, their models in `mods/base/models/`, new `mods/base/blocks/mill.tscn` and scenes, a `tools/` mill check · since 2026-12-06 15:07
+- PC · item 31: the main menu dressed like a late-nineties desktop (a Theme from a data file) · new `mods/base/ui/`, new `core/menu_theme.gd`, the menu code in `core/main.gd` and `core/options.gd` (small), a `tools/` check; `core/updater.gd`'s colours only once PC 2's item 30 is in · since 2026-12-06 15:17
 - PC 2 · item 30: walaby cannot play ("1 of 97 files could not be written", the host's port) · `core/updater.gd`, `tools/watch.ps1`, `tools/updater_test.ps1` · since 2026-12-06 15:11
 
 ## Queue for the Mac (Claudia), in order
