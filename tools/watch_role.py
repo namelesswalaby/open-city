@@ -97,7 +97,8 @@ def digest(machine, role, model, effort, label, raw, test_dir=None):
     else:
         # no JSON: a session killed by the time limit, or not signed in. It still gets its row.
         _row(path, [time.strftime("%F %T"), machine, role, model, effort, "", "", "", "", "", "", "", "nojson", label[:60]], HEADER)
-    if any(t in raw for t in ("Not logged in", "OAuth access token has expired", "Failed to authenticate", "Please run /login")):
+    # a sign-in failure is a session that did not finish: a finished one may mention these words in its report
+    if status != "ok" and any(t in raw for t in ("Not logged in", "OAuth access token has expired", "Failed to authenticate", "Please run /login")):
         status = "login"
     return text, status
 
@@ -146,6 +147,8 @@ def main(argv):
         td = tempfile.mkdtemp()   # the checks' rows go here, not into the real cost log
         check("an expired sign-in is seen", digest("t", "builder", "opus", "medium", "", "Failed to authenticate. API Error: 401 OAuth access token has expired", td)[1] == "login")
         check("login is seen", digest("t", "builder", "opus", "medium", "", "Not logged in · Please run /login", td)[1] == "login")
+        said = json.dumps({"type": "result", "result": "the watcher stops on 'Not logged in' and 'Please run /login'", "total_cost_usd": 1.0})
+        check("a finished session that only mentions signing in is ok", digest("t", "builder", "opus", "medium", "", said, td)[1] == "ok")
         check("the ! of an urgent tag is taken", resolve("1. [ada!] x")[0] == "architect" and resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
         one = json.dumps({"type": "result", "result": "hi", "total_cost_usd": 0.1})
         check("one JSON object still reads", digest("t", "builder", "opus", "medium", "", one, td)[:2] == ("hi", "ok"))
