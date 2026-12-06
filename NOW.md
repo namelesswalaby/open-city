@@ -53,6 +53,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 55: traffic goes round a wreck · `core/` traffic, `tools/` · since 2026-12-06 16:29
 - Mac 3 · item 28: no grass through a deck's end · `core/ways.gd`, `core/main.gd` (`--tighten`), `DEVLOG.md` · since 2026-12-06 16:57
 - PC 2 · item 35, the mill village step 2: the village, mill, dam, falls and bridge set on the Wend (defaults of the two asks) · `tools/make_map.py` / `tools/make_region.py`, `art/map/`, `mods/base/blocks/`, `mods/base/maps/`, `tools/mill.gd`, `DEVLOG.md` · since 2026-12-06 16:57
+- Mac 6 · item 56: count what gore, wrecks and a full street of traffic add to the solid bodies · `tools/` (`--bodies`), `core/main.gd`, `DEVLOG.md` · since 2026-12-06 17:03
 
 ## Queue for the Mac (Claudia), in order
 
@@ -88,7 +89,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-56. [bea] (slot 6) **Count what gore, wrecks and a full street of traffic add to the solid bodies** (the DEVLOG backlog, item -10: "Left: counting what gore, wrecks and a full street of traffic add"; walaby's falling through the ground; queued by Claudia 2026-12-06 16:45 for a free slot). Extend `--bodies` so the north side is counted with a full street of traffic, a pile of wrecks (twenty cars knocked about), and a minute of gore (limbs, chunks, blood), three players apart; say the count against the 65,536 limit and what a block holds, and add a verdict that fails past a fifth of it, shown failing once. If the number is bad, say which source is the worst and what would cap it. Files: `tools/` (the `--bodies` check), `core/main.gd` if it needs a switch, `DEVLOG.md`.
 
 0. [vera] **Check Iteration 192 (2026-12-06 16: 54): a deck on a corner keeps its height** (pushed 16:56, 6f690e1; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6f690e1`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
