@@ -13588,6 +13588,57 @@ touched here.
 height, out to the ring, Claude's answer to round 7. Piers under the decks are for Claudia to
 queue if walaby wants them.
 
+## Windows 40 (2026-12-06 10:13): a second slot on the PC
+
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-06 09:47: "Make as many slots as you need, you're the manager." The PC's
+watcher now has the Mac's slots.
+
+**What changed.**
+- `tools/watch.ps1` reads `$env:OC_SLOT` (default 1), with the same rule as `tools/watch.sh`:
+  slot 1 takes the top item that has no `(alongside)` or `(slot N)` mark; slot 2 takes only the
+  first `(alongside)` item; slot N≥3 only `(slot N)`. A slot other than 1 claims as "PC 2",
+  works in `.test/wt_pc2` (kept between sessions, brought to `origin/main` before each one,
+  and the watcher stops and asks if it cannot be), writes its notes from `.test/wt_pc2n`, keeps
+  its own state, log, tries, alerts and lock (`watch_pc2.*`), beats `heartbeat/pc2`, answers no
+  mail, and puts in its session's brief the Mac's "beside" paragraph with `--port=24611`
+  (24601+10·(N−1)). Its reports say "on the PC 2".
+- **Slot 1 was blind to slot 2's claim**: it took any "In hand" line starting `- PC ` as its own,
+  so a "- PC 2 · ..." line would have kept it idle. Now `- PC ·` is slot 1's and `- PC 2 ·` slot 2's.
+- **Slot 2 never moves the main folder**, where slot 1's builder may have edits open: it does not
+  fast-forward it, and it restarts on a new `watch.ps1` once the main folder's copy has changed
+  (slot 1's pull). On the Mac, slot 2 would fast-forward the shared folder; not changed there.
+- `tools/watch_pc.cmd 2` starts slot 2 in its own minimized window (`tools\watch_pc.cmd` alone is
+  slot 1, as before).
+- New check `tools/check_watch_slot.ps1` (`watch.ps1 -DryRun -Fixture` with `OC_SLOT` 1, 2, 3, a
+  state folder and a STATUS.md of its own): ends `WATCHSLOT: PASS (14 cases)` or `FAIL`.
+
+**Verified.**
+- `WATCHSLOT: PASS (14 cases)`: slot 1 leaves an alongside item at the top and takes the plain
+  one under it; slot 2 takes the alongside item at the top or further down and nothing when there
+  is none; slot 1 takes nothing when every item is marked; slot 3 takes `(slot 3)`; each slot's
+  own claim makes it busy and the other's does not; only slot 1 answers mail; slot 2's heartbeat
+  says "PC 2".
+- Shown to fail: with slot 1's filter not looking for `(alongside)`, 3 of 14 fail; with the old
+  claim match (`- PC ` for both), 1 of 14 ("slot 2's claim does not make slot 1 busy").
+- The other watcher checks after the change: `WATCHBEAT: PASS (10 cases)`, `WATCH-NOTE: PASS`.
+  `WATCHGATE` fails 1 of 4 ("a builder item on a spent share holds"), **and fails the same on the
+  unchanged script**: `tools/manage.py gate` says go to everything while the daily share is off
+  (walaby, 09:33, "Let's ignore the budget while we're doing QC on the city"). The check, not the
+  watcher, is out of date for that; left for whoever turns the share back on, or for the Mac to
+  make the check set its own share.
+
+**Not verified.**
+- A real slot-2 session: nothing marked `(alongside)` was in the PC's queue, and a real run
+  starts a paid session. The worktree's creation and refresh, and the restart on a new script,
+  have run in no test; the dry run stops before them.
+- `tools/watch_pc.cmd 2` was not started (it would start a watcher that keeps running).
+- The cost in a session's report is the last line of `.test/usage.csv`: with two slots finishing
+  close together, one report could quote the other's cost.
+
+**Backlog.** The rest of the PC's queue in `NOW.md`. Claudia can now mark PC items `(alongside)`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

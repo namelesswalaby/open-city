@@ -41,6 +41,15 @@
 #                                       else the desktop app's copy). Never the bare npm shim or
 #                                       claude.ps1: cmd.exe hands those to Notepad.
 #   $env:OC_GODOT                       the PC's Godot, for the roles' tool sets (set here if unset)
+#   $env:OC_SLOT=2                      a second slot beside the first (walaby, 2026-12-06: "Make as many
+#                                       slots as you need"), as tools/watch.sh has it: it takes only queue
+#                                       items marked "(alongside)", which the first leaves; slot N>=3 takes
+#                                       only "(slot N)". It claims as "PC 2", works in .test/wt_pc2, gives
+#                                       every Godot run that hosts or joins --port=24611 (24601+10*(N-1)),
+#                                       answers no mail, keeps its own state and log (watch_pc2.*) and beats
+#                                       heartbeat/pc2. It never moves the main folder (the first slot's
+#                                       builder works there): it restarts on a new watch.ps1 once the first
+#                                       slot has pulled it. Start it: tools\watch_pc.cmd 2
 #
 # Heartbeat: every OC_WATCH_BEAT seconds (600), idle or in a session, it pushes an empty commit (the
 # empty tree, no files) to the branch heartbeat/<machine> (never main, never forced) whose message
@@ -78,6 +87,11 @@ switch ($Machine) {
     "pc"  { $Label = "PC";  $Queue = "Queue for the PC";  $Who = "the PC (Claude)";   $Inbox = "## Back to Claude";   $Other = "## Back to Claudia" }
     default { Write-Output "WATCH: FAIL: OC_MACHINE must be mac or pc"; exit 1 }
 }
+$Slot = 1
+if ($env:OC_SLOT) { if ($env:OC_SLOT -match '^[1-9][0-9]?$') { $Slot = [int]$env:OC_SLOT } else { Write-Output "WATCH: FAIL: OC_SLOT must be a number from 1"; exit 1 } }
+$Claim = $Label; $Sfx = ""
+if ($Slot -ne 1) { $Claim = "$Label $Slot"; $Sfx = "$Slot"; $Who = "$Who, slot $Slot" }
+$Port = 24601 + 10 * ($Slot - 1)                # slot 2: 24611, slot 3: 24621 ...
 if ($DryRun) { $Once = $true }
 $Interval = if ($env:OC_WATCH_INTERVAL) { [int]$env:OC_WATCH_INTERVAL } else { 30 }
 $RetryWait = if ($env:OC_WATCH_RETRY_WAIT) { [int]$env:OC_WATCH_RETRY_WAIT } else { 600 }
@@ -86,9 +100,9 @@ if (-not $env:OC_GODOT) { $env:OC_GODOT = "G:\Steam\steamapps\common\Godot Engin
 $Dir = if ($env:OC_WATCH_DIR) { $env:OC_WATCH_DIR } else { Join-Path $RootDir ".test" }
 New-Item -ItemType Directory -Force $Dir | Out-Null
 $Dir = (Resolve-Path $Dir).Path
-$State = Join-Path $Dir "watch_$Machine.state"; $Log = Join-Path $Dir "watch_$Machine.log"; $Lock = Join-Path $Dir "watch_$Machine.lock"
-$MailSeen = Join-Path $Dir "watch_$Machine.mail"; $Tries = Join-Path $Dir "watch_$Machine.tries"; $Usage = ".test/usage.csv"
-$Alerts = Join-Path $Dir "watch_$Machine.alerts"
+$State = Join-Path $Dir "watch_$Machine$Sfx.state"; $Log = Join-Path $Dir "watch_$Machine$Sfx.log"; $Lock = Join-Path $Dir "watch_$Machine$Sfx.lock"
+$MailSeen = Join-Path $Dir "watch_$Machine.mail"; $Tries = Join-Path $Dir "watch_$Machine$Sfx.tries"; $Usage = ".test/usage.csv"
+$Alerts = Join-Path $Dir "watch_$Machine$Sfx.alerts"
 $BeatEvery = if ($env:OC_WATCH_BEAT) { [int]$env:OC_WATCH_BEAT } else { 600 }
 $Sim = if ($DryRun -and $Fixture -and $env:OC_WATCH_SIMULATE) { $env:OC_WATCH_SIMULATE.ToLower() } else { "" }
 $EmptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"   # git's empty tree: a heartbeat carries no files
@@ -147,10 +161,15 @@ function Look {
     $now = Get-Now
     if ($null -eq $now) { return @("none", "no NOW.md") }
     $busy = $null; $top = $null; $sec = ""
+    $mine = "^- " + [regex]::Escape($Claim) + " "; $other = "^- " + [regex]::Escape($Claim) + " [0-9]"   # "- PC · ..." is slot 1's, "- PC 2 · ..." slot 2's
     foreach ($l in $now) {
         if ($l.StartsWith("## ")) { $sec = $l.TrimEnd(); continue }
-        if ($null -eq $busy -and $sec -eq "## In hand" -and $l.StartsWith("- $Label ")) { $busy = $l }
-        if ($null -eq $top -and $sec.StartsWith("## $Queue") -and $l -match '^[0-9]+\. ') { $top = $l }
+        if ($null -eq $busy -and $sec -eq "## In hand" -and $l -match $mine -and $l -notmatch $other) { $busy = $l }
+        if ($null -eq $top -and $sec.StartsWith("## $Queue") -and $l -match '^[0-9]+\. ') {
+            # which slot takes it, as tools/watch.sh: slot 1 what is unmarked, slot 2 "(alongside)", slot N "(slot N)"
+            $along = $l.Contains("(alongside)"); $marked = $l -match '\(slot [0-9]+\)'
+            if (($Slot -eq 1 -and -not $along -and -not $marked) -or ($Slot -eq 2 -and $along) -or ($Slot -ge 3 -and $l.Contains("(slot $Slot)"))) { $top = $l }
+        }
     }
     if ($busy) { return @("busy", (Short $busy 90)) }
     if (-not $top) { return @("empty", "nothing queued") }
@@ -158,6 +177,7 @@ function Look {
 }
 
 function Get-NewMail {                          # new [ask] lines of this machine's inbox: @{Hash; Line}
+    if ($Slot -ne 1) { return @() }             # only the first slot answers mail
     $now = Get-Now
     if ($null -eq $now) { return @() }
     $seen = if (Test-Path $MailSeen) { @(Get-Content $MailSeen) } else { @() }
@@ -174,7 +194,7 @@ function Get-NewMail {                          # new [ask] lines of this machin
 
 # A mail or report session never works in the folder a builder is using: it gets its own checkout.
 function Make-Worktree {
-    $wt = Join-Path $RootDir ".test/wt_$Machine"
+    $wt = Join-Path $RootDir ".test/wt_$Machine$(if ($Sfx) { "${Sfx}n" })"    # slot 2's notes: wt_pc2n, never its builder's wt_pc2
     git worktree remove --force $wt 2>&1 | Out-Null
     if (Test-Path $wt) { Remove-Item $wt -Recurse -Force -ErrorAction SilentlyContinue }
     git worktree prune 2>&1 | Out-Null
@@ -246,7 +266,7 @@ function Stop-Say([string]$why) {               # every STOP: in the log, in the
 }
 
 function Push-Beat([string]$msg) {              # an empty commit on heartbeat/<machine>, on top of the last one: never main, never forced
-    $branch = "heartbeat/$Machine"
+    $branch = "heartbeat/$Machine$Sfx"
     for ($i = 0; $i -lt 2; $i++) {
         git fetch -q origin "+refs/heads/${branch}:refs/remotes/origin/$branch" 2>&1 | Out-Null   # fails harmlessly before the first beat
         $parent = (git rev-parse -q --verify "refs/remotes/origin/$branch" 2>$null)
@@ -262,7 +282,7 @@ function Push-Beat([string]$msg) {              # an empty commit on heartbeat/<
 function Beat([switch]$Now, [string]$Extra = "") {
     if (-not $Now -and ((Get-Date) - $script:LastBeat).TotalSeconds -lt $BeatEvery) { return }
     $script:LastBeat = Get-Date
-    $msg = "$($script:Label) heartbeat $(Get-Date -Format 'yyyy-MM-dd HH:mm'): $($script:Doing) since $($script:DoingSince.ToString('HH:mm'))$Extra"
+    $msg = "$($script:Claim) heartbeat $(Get-Date -Format 'yyyy-MM-dd HH:mm'): $($script:Doing) since $($script:DoingSince.ToString('HH:mm'))$Extra"
     if ($DryRun) { Say "WATCH: DRY: heartbeat: $msg"; return }
     Push-Beat $msg
 }
@@ -336,7 +356,11 @@ function Step {
         git fetch -q origin main 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) { Say "WATCH: fetch failed, will try again"; return $true }
         $newest = (git rev-parse -q origin/main:tools/watch.ps1 2>$null)
-        if ($newest -and $newest -ne $SelfHash -and -not $DryRun) {
+        if ($Slot -ne 1) {
+            # a second slot never moves the main folder (the first slot's builder may be at work in it):
+            # it restarts once the main folder's copy has changed, which the first slot's pull does
+            if (-not $DryRun -and (git hash-object tools/watch.ps1) -ne $SelfHash) { Say "WATCH: the main folder has a new tools/watch.ps1; restarting on it"; return "restart" }
+        } elseif ($newest -and $newest -ne $SelfHash -and -not $DryRun) {
             if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { git merge --ff-only -q origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8 }
             if ((git hash-object tools/watch.ps1) -eq $newest) { Say "WATCH: a pull brought a new tools/watch.ps1; restarting on it"; return "restart" }
             Idle "WATCH: a new tools/watch.ps1 is on origin but this folder cannot fast-forward to it yet; carrying on with this one"
@@ -375,7 +399,7 @@ function Step {
     }
 
     switch ($kind) {
-        "busy"  { Idle "WATCH: idle: $Label has a claim in hand: $text"; return $true }
+        "busy"  { Idle "WATCH: idle: $Claim has a claim in hand: $text"; return $true }
         { $_ -in "empty", "none" } { Idle "WATCH: idle: $text"; return $true }
     }
     $id = Hash12 $text
@@ -394,7 +418,7 @@ function Step {
     if ($gateCode -eq 1) { Idle "WATCH: hold: $gateWhy (no try counted): $(Short $text 70)"; return $true }
     if ($DryRun -and -not $Sim) {
         Set-Doing "dry run: would start $name on $(Short $text 70)"
-        Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Label`: $(Short $text 110) ($gateWhy)"
+        Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Claim`: $(Short $text 110) ($gateWhy)"
         if ($role -eq "verifier") {                 # try the close on a copy of what was read: the item must be found
             $copy = Join-Path ([System.IO.Path]::GetTempPath()) "oc_watch_dry_$PID"
             New-Item -ItemType Directory -Force $copy | Out-Null
@@ -409,30 +433,52 @@ function Step {
         return $true
     }
 
-    if (-not $Fixture -and (git rev-parse HEAD) -ne (git rev-parse origin/main)) {
+    $beside = ""
+    if ($Slot -ne 1) {
+        # its own checkout, kept between sessions (as tools/watch.sh): brought to origin/main before each
+        $wt = Join-Path $RootDir ".test/wt_$Machine$Sfx"
+        if (-not $Fixture) {
+            if (Test-Path $wt) {
+                Push-Location $wt
+                try {
+                    git fetch -q origin main 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                    $okf = ($LASTEXITCODE -eq 0)
+                    if ($okf) { git checkout -q --detach origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8; $okf = ($LASTEXITCODE -eq 0) }
+                } finally { Pop-Location }
+                if (-not $okf) { Stop-Say "the checkout $wt cannot go to origin/main (work left in it?); a human looks"; return $false }
+            } else {
+                git worktree prune 2>&1 | Out-Null
+                git worktree add -q --detach $wt origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
+                if ($LASTEXITCODE -ne 0) { Say "WATCH: could not make $wt; will try again"; return $true }
+            }
+            $script:WorkDir = $wt
+        }
+        $beside = " You are slot $Slot on this machine: another of the team is working at the same time in the main folder. Your claim line in 'In hand' starts '- $Claim · '. You work in your own checkout ($wt): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=$Port (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your Windows number is the next free one when you commit; if git pull --rebase brings a Windows entry of the same number, take the next number. Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
+    } elseif (-not $Fixture -and (git rev-parse HEAD) -ne (git rev-parse origin/main)) {
         git merge --ff-only origin/main 2>&1 | Add-Content -Path $Log -Encoding UTF8
         if ($LASTEXITCODE -ne 0) { Stop-Say "cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return $false }
     }
     Set-Content -Path $State -Value $id
-    Say "WATCH: starting $name ($role`: $model, $effort) on $Label`: $(Short $text 110)"
+    Say "WATCH: starting $name ($role`: $model, $effort) on $Claim`: $(Short $text 110)"
     $num = if ($text -match '^([0-9]+)\. ') { "item $($Matches[1])" } else { "the top item" }
     Set-Doing "running $name ($role`: $model, $effort) on $num ($(Short ($text -replace '^[0-9]+\. ', '') 70))"
     Beat -Now
-    $prompt = "You are $Who, started by tools/watch.ps1 because the top of your queue in NOW.md has an item and you have nothing in hand. $brief Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $minutes minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry. The item: $text"
+    $prompt = "You are $Who, started by tools/watch.ps1 because the top of your queue in NOW.md has an item and you have nothing in hand. $brief Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $minutes minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$beside The item: $text"
     $rs = Run-Session $role $model $effort $minutes (Short $text 60) $prompt $claude
+    $script:WorkDir = ""                        # slot 2's checkout stays for the next session; it is not removed
     if (-not $Fixture) {
         $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
         if ($role -eq "verifier") {
             $report = Short ((($script:Digest -split "`n") | Where-Object { $_ -notmatch '^STATUS:' }) -join " ") 1500
             $tag = ""; if ($rs -ne 0) { $tag = "**SESSION FAILED** " }; if ($report -match 'FAIL') { $tag = "**A TEST FAILED** " }
-            Post-Note $Other "- $stamp · $name, verifier ($model, $effort), on the $Label · ${tag}Report on: $(Short $text 70) · $report" $text   # she cannot edit: the watcher closes her item
+            Post-Note $Other "- $stamp · $name, verifier ($model, $effort), on the $Claim ·${tag}Report on: $(Short $text 70) · $report" $text   # she cannot edit: the watcher closes her item
         } else {
             $cost = ""
             if (Test-Path $Usage) { $cost = ((Get-Content $Usage | Select-Object -Last 1) -split ",")[5] }
             $costText = if ($cost) { "`$$cost at list price" } else { "cost unknown" }
             $word = if ($rs -eq 0) { "done" } else { "**FAILED** (try $((Get-Tries $id) + 1))" }
             $safe = (Short $text 110) -replace '\[ask', '(ask'      # a report never wakes anybody
-            Post-Note $Other "- $stamp · $name ($role`: $model, $effort) on the $Label · $word · $costText · $safe"
+            Post-Note $Other "- $stamp · $name ($role`: $model, $effort) on the $Claim · $word · $costText · $safe"
         }
     }
     if ($rs -ne 0) {
@@ -470,7 +516,7 @@ if (-not $DryRun -and -not $Fixture -and (Test-Path $Log)) {
     $tail = @(Get-Content -Path $Log -Tail 1 -Encoding UTF8)
     if ($tail.Count -gt 0 -and $tail[0] -notmatch '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} WATCH: (stopped cleanly|STOP:|a pull brought a new)') { $LastLine = [string]$tail[0] }
 }
-Say "WATCH: started (pid $PID, $Machine, every $Interval s)"    # once a start: tells a restart from a repeated idle line
+Say "WATCH: started (pid $PID, $Machine, slot $Slot, every $Interval s)"    # once a start: tells a restart from a repeated idle line
 if ($LastLine -match '^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}):\d{2} ' -and -not $DryRun -and -not $Fixture) {
     # one line in the inbox, so that Claudia knows how long the PC was not running; no tag, so it wakes nobody
     $lastAt = [datetime]::ParseExact($Matches[1], "yyyy-MM-dd HH:mm", $null)
