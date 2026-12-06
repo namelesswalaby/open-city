@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac · item 13: lights at a six-arm corner · `core/city.gd` (the lights), a check in `tools/` or `core/main.gd` · since 2026-12-06 10:53
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · the kerb shapes in `core/ways.gd`, `--waytraffic` in `tools/` · since 2026-12-06 10:56
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) · `core/city.gd` (streaming), a check in `tools/` · since 2026-12-06 10:58
+- Mac 4 · item 20: skateboarding, the building · `core/skate.gd` (new), `mods/base/props/skateboard.json` (a `"ride"` section), a hook in `core/main.gd` / `core/player.gd`, `--skate` · since 2026-12-06 11:26
 - PC · item 13: haze by height (Ada's Part 1, 4) · the fog/haze in `core/far_view.gd` or `core/main.gd`'s environment, a check in `tools/` · since 2026-12-06 11:13
 - PC 2 · item 13: recordings into contact sheets · `.test/study/` (not committed), `tools/watch.ps1` (cutting new clips), the shot list in `docs/lessons/study.md` · since 2026-12-06 11:19
 
@@ -50,7 +51,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
    it goes into the PC's queue when this is reached.)
-20. [bea] (slot 4) **Skateboarding: the building**, from the design in the DEVLOG (Iteration 147, "skateboarding: the design": read all of it first). The board is the prop `mods/base/props/skateboard.json` with a `"ride"` section, not a file in `vehicles/`; riding is the rider's own body (`core/skate.gd`, new), the host says who is on which board and takes a bail's harm. Build in the design's order and stop at a step whose checks pass, saying which: the sums (S1), riding (S2 to S6), the ollie and the kerb (S7 to S9), the bail (S10 to S12), on and off (S13), the guest (G1 to G5), then wheels, trucks and sound. Checks: `-- --host --skate` ends `SKATE: PASS` (a rider keeps up with a slope, an ollie clears a kerb and without it does not, a crash bails), and the two-copy test's G1 to G5.
 
 Held, at walaby's word, until the new map is in ("we can wait on that because we're
 about to rebuild the map"):
