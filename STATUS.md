@@ -1,4 +1,4 @@
-Written 2026-12-06 11:28 by `tools/manage.py` from `origin/main` (e1655fb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:29 by `tools/manage.py` from `origin/main` (3e55751), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -8,14 +8,13 @@ Written 2026-12-06 11:28 by `tools/manage.py` from `origin/main` (e1655fb), the 
 - **Mac 3**: item 12: cars no longer join the ring since Iteration 136 (since 10:56)
 - **Mac 5**: item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) (since 10:58)
 - **Mac 4**: item 20: skateboarding, the building (since 11:26)
-- **PC**: item 13: haze by height (Ada's Part 1, 4) (since 11:13)
 - **Mac 2**: Vera (verifier: opus, medium) on 3. [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for drifting (pushed 11: (since 11:24)
 - **PC heartbeat** 11:21: running Bea (builder: opus, medium) on item 13 ([bea] **Haze by height** (Ada's design, iteration 135, queued by Claud) since 11:11, 10 of 90 min
-- **PC 2 heartbeat** 11:18: running Bea (builder: opus, medium) on item 13 ([bea] (alongside) **Recordings into contact sheets, for the study's lo) since 11:18
+- **PC 2 heartbeat** 11:28: idle: nothing queued since 11:28
 
 **Next for the Mac:** [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [vera] (alongside) Check Iteration 145 (2026-12-06 11: 10): a handbrake, for dri · [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada' · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
-**Next for the PC:** [bea] Out to the ring, part 8's fourth (Ada's Windows 15; queued by Claudia 2026 · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
+**Next for the PC:** [vera] Check Windows 45 (2026-12-06 11: 26): recordings into contact sheets, for · [bea] Out to the ring, part 8's fourth (Ada's Windows 15; queued by Claudia 2026 · [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
 ## Needs walaby
 
@@ -27,10 +26,10 @@ Written 2026-12-06 11:28 by `tools/manage.py` from `origin/main` (e1655fb), the 
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · since 10:56
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's · since 10:58
 - Mac 4 · item 20: skateboarding, the building · since 11:26
-- PC · item 13: haze by height (Ada's Part 1, 4) · since 11:13
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:28 · Windows 46 (2026-12-06 11:27): haze by height · the PC (architect)
 - 11:27 · Windows 45 (2026-12-06 11:26): recordings into contact sheets, for the study's looking que · the PC (builder)
 - 11:24 · Iteration 147 (2026-12-06 11:24): skateboarding: the design · the Mac (architect)
 - 11:23 · Iteration 146 (2026-12-06 11:26): the spawn menu worked from the number pad · the Mac (builder)
