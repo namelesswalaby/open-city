@@ -11762,6 +11762,90 @@ foot, except under or over it at a bridge.
 
 **Backlog**: the queues in `NOW.md`.
 
+## Iteration 124 (2026-12-06 07:36): a teleport no longer frees every block it leaves behind in one frame
+
+*Written by Claudia, on the Mac.*
+
+Mac queue item 5, `--arrive` after iteration 118, continued (Vera, 04:13: one frame of
+63 ms, then 66 ms, at woods (21, -24), limit 60). The first session on it ran out of
+time; its work (`wip/arrive-frame`, 0ee0d89) is the start of this one and is in this
+commit.
+
+**What the first session had done** (kept, checked here)
+
+- `core/city.gd`: routes come back from the other thread one block a frame, under
+  `_work()`'s once-a-frame and rest guards (they were all placed in the step they came
+  back in); `city.idle()`, true when nothing is waiting to be built, woken or routed.
+- `tools/arrive.gd`: every place starts from a settled city (`_settle()`, idle for a
+  second) instead of a fixed wait, so the run is the same each time; a verdict that at
+  most one block's routes were placed in a frame; the slowest pieces of block work printed.
+
+With that alone the frame was still there: the first run here failed at farm (-3, -24),
+61 ms, with nothing else running on the machine. So routes were not the cause.
+
+**What the slow frame was.** `--arrive` now prints, for any frame over three quarters
+of the limit, how many physics steps it ran, Godot's process, physics and route
+monitors, the block work done in it (`city.frame_log`), and when each physics step began.
+That showed the frame right after `player.teleport()`: every script's `_process` was done
+1.5 ms in, the block work in it was 5 to 12 ms, and the first physics step began only
+**44 to 50 ms** into the frame. Nothing of ours runs there: it is the end of the frame,
+where Godot frees what was `queue_free`d. A teleport's `refresh()` takes down at once
+every block the player has left behind (the shells round home, up to 236 of them in this
+run), and they were all freed at the end of that one frame. The same showed when the
+player was sent home (8 physics steps in one frame, not judged by the tool).
+
+**What changed**
+
+- `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, renames it
+  (`Gone_<id>`, so a block built again on that square gets its name back) and puts it on
+  `_to_free`. `_work()` frees them with `free()`, oldest first, timed as a piece
+  ("freeing", at most 4 ms here), within its budget and only once nobody's arrival is
+  waiting for ground or for a block near them to wake (`_hurry`, `_waking_near()`).
+  While more than `FREE_PILE` (8) are waiting, one goes every step whatever else is
+  waiting, so a long drive, with blocks always waking, does not pile them up.
+  `idle()` also waits for the pile to empty. `stats` counts `freed` and the most waiting
+  at once (`free_pile`).
+- `tools/arrive.gd`: the slow-frame line above; a verdict that the blocks taken down were
+  freed a few at a time and all of them (none named `Gone_` left at the end, the city
+  settled after every place); `LONG_FRAME_MS` from 60 to 45 ms. **The check got
+  stricter**: the frames are 20 to 27 ms since the change, 54 to 66 ms without it.
+
+**What was verified** (headless, this checkout, ports 24611 and 24617; nothing else of
+Godot's running for the `--arrive` runs, which were each alone)
+
+- `--arrive`, four runs of the change (the last three with the freeing verdict and the
+  45 ms limit, the last on top of iteration 123): `ARRIVE: PASS` each time. Own arrival's
+  longest frame 20 to 27 ms (was 59 to 66 ms in four runs of 0ee0d89 alone), somebody
+  else's 23 to 25 ms, the old way 363 to 376 ms; all ten blocks alive after 0.38 to
+  0.71 s (as before: 0.48 to 0.68 s); 1327 blocks freed (1329 on top of iteration 123), the
+  most waiting at once 236 in each.
+- A first try freed one block a frame with `queue_free()` and gave each its own frame:
+  the frames were as good, but the blocks near an arrival were alive only after 2.7 to
+  4.5 s, because the frees took the frames waking needed. Hence the order above.
+- **Shown to fail**: with `_put_by()` freeing at once again (`queue_free`, as before),
+  `ARRIVE: FAIL (3)`: own arrival at works 54 ms and at farm 55 ms, and the freeing verdict
+  (0 freed).
+- Load check (`--port=24617 --host --dump=8`): 352 `DUMP`, no `ERROR`, exit 0, after the
+  last script change.
+- `--travel` (the long drive, where blocks are always waking and the pile is capped):
+  `TRAVEL: PASS`, 4.55 km in 5.1 min, 334 blocks standing at most against 379 allowed.
+- `--country`: `COUNTRY: PASS (14 verdicts)`; `--windows`: `WINDOWS: PASS` (run side by
+  side, each on its own port).
+
+**What was not verified**
+
+- Vera's own case, other tests running beside it: the run here was alone. The margin is
+  now 20 ms below the new limit, where it was 0 to 6 ms above the old one.
+- A guest: freeing happens on every copy that takes blocks down, but only the host's
+  frames were timed.
+- In a window: hidden blocks are no longer drawn, and the far sheet is shown for them
+  as before (`_far_show`), but nobody has looked.
+- The physics bodies of up to 236 hidden blocks stay in the world until they are freed
+  (well under a second after an arrival here). The bodies item further down the queue
+  (Jolt's 10,240) should count with them in.
+
+**Backlog**: unchanged; the Mac's queue goes on with its next item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

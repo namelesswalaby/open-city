@@ -190,6 +190,12 @@ var _missing := 0                # how many cells at the head of _to_build are c
 var extra_anchors: Array = []
 var _worked_frame := -1
 var _rest_until := 0             # no block work before this frame
+const FREE_PILE := 8              # more blocks than this waiting to be freed: one goes each step, whatever else is waiting
+var _to_free: Array = []          # blocks taken down, hidden, waiting to be freed a few at a time: [root, cell] (see _put_by)
+var frame_log: Array = []         # the pieces of block work done in the newest frame that did any, "name ms" (tools/arrive.gd prints them for a slow frame)
+var frame_logged := -1            # ...and that frame
+var _routes_frame := -1           # the frame a block's routes were last placed in, and how many were placed in it
+var _routes_in_frame := 0
 var _baking: Array = []          # blocks whose routes are being worked out on another thread: [mesh, cell, its waking, root id] (see _collect_routes)
 var _lamp_mat: ShaderMaterial
 var _flat: Dictionary = {}       # model file -> the model flattened for drawing in batches (null if missing)
@@ -1244,16 +1250,40 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 ## has gone; a big piece is the only one that step. So a drive never pays for a whole
 ## block in one frame.
 func _work() -> void:
-	_collect_routes()
 	var frame := Engine.get_process_frames()
 	if frame == _worked_frame or frame < _rest_until:
 		return                       # a slow frame runs several physics steps: no piling work into it
 	_worked_frame = frame
+	if _to_free.size() > FREE_PILE:
+		_free_one()                  # (driving on, blocks always waking: the pile is kept short)
+	if _collect_routes():
+		return                       # placing a block's routes is the frame's one big piece
 	var began := Time.get_ticks_usec()
 	var budget := HURRY_BUDGET_USEC if _hurry else WORK_BUDGET_USEC
 	while Time.get_ticks_usec() - began < budget:
 		if not _work_one():
 			break
+	while not _to_free.is_empty() and Time.get_ticks_usec() - began < budget and not _hurry and not _waking_near():
+		_free_one()                  # blocks left behind go once somebody's arrival has had what it needs
+
+
+## Frees the oldest block taken down (see _put_by).
+func _free_one() -> void:
+	var gone: Array = _to_free.pop_front()
+	if is_instance_valid(gone[0]):
+		var began := Time.get_ticks_usec()
+		(gone[0] as Node).free()
+		_piece_took("freeing", gone[1], began)
+		stats["freed"] = int(stats.get("freed", 0)) + 1
+
+
+## A block near somebody is still to be brought to life (see _work_one).
+func _waking_near() -> bool:
+	for k: Vector2i in _to_wake:
+		var cell: Dictionary = cell_at(k)
+		if cell["root"] != null and not cell["live"]:
+			return true
+	return false
 
 
 func _work_one() -> bool:
@@ -1292,6 +1322,11 @@ func _piece_took(piece: String, k: Vector2i, began: int) -> float:
 		p[3] = "%s %s" % [cell_at(k)["block_id"], k]
 	all[piece] = p
 	stats["pieces"] = all
+	var frame := Engine.get_process_frames()
+	if frame != frame_logged:
+		frame_logged = frame
+		frame_log = []
+	frame_log.append("%s %.0f" % [piece, ms])
 	return ms
 
 
@@ -1485,7 +1520,7 @@ func _unload(k: Vector2i) -> void:
 		_sleep(k)
 	elif cell.has("waking"):
 		_cancel_wake(k)
-	cell["root"].queue_free()
+	_put_by(cell["root"], k)
 	cell["root"] = null
 	cell["lit"] = false
 	_up.erase(k)
@@ -1493,6 +1528,16 @@ func _unload(k: Vector2i) -> void:
 	stats["unloads"] += 1
 	_note_job("took down %s" % k)
 	Hooks.emit("cell_unloaded", {"cell": k})
+
+
+## A block taken down is hidden at once and freed later, a few at a time within _work()'s
+## budget: freeing all the blocks a teleport leaves behind at the end of one frame made that
+## frame 45 ms longer (63 ms and more; tools/arrive.gd).
+func _put_by(root: Node3D, k: Vector2i) -> void:
+	root.visible = false
+	root.name = "Gone_%d" % root.get_instance_id()     # (a block built again here takes its name back)
+	_to_free.append([root, k])
+	stats["free_pile"] = maxi(int(stats.get("free_pile", 0)), _to_free.size())
 
 
 ## Host only: everyone has left this block. Put its things away; the shell stays.
@@ -1589,15 +1634,29 @@ func _wake_step(k: Vector2i) -> void:
 		_woke(k, float(w["ms"]), "routes %.1f, things %.1f ms" % [float(w["routes_ms"]), float(w["ms"]) - float(w["routes_ms"])])
 
 
-## Blocks whose routes have come back from the other thread are carried on with (on the
-## main thread, each physics step).
-func _collect_routes() -> void:
-	if _baking.is_empty():
-		return
-	var done: Array = _baking.filter(func(b: Array) -> bool: return not NavigationServer3D.is_baking_navigation_mesh(b[0]))
-	for b: Array in done:
-		_baking.erase(b)
-		_routes_ready(b[1], b[2], b[3], b[0])
+## A block whose routes have come back from the other thread is carried on with, on the
+## main thread: one a frame, under _work()'s once-a-frame and rest guards (several placed
+## in one step made a frame of 60 ms and more when a player arrived in woods). True if
+## one was placed.
+func _collect_routes() -> bool:
+	for b: Array in _baking:
+		if not NavigationServer3D.is_baking_navigation_mesh(b[0]):
+			_baking.erase(b)
+			return _routes_ready(b[1], b[2], b[3], b[0])
+	return false
+
+
+## Nothing waiting: every block that is wanted is built, every one that should be alive is,
+## and no routes are being worked out. (tools/arrive.gd starts each place from this.)
+func idle() -> bool:
+	for k: Vector2i in _to_build:
+		if cell_at(k)["root"] == null:
+			return false
+	for k: Vector2i in _to_wake:
+		var cell: Dictionary = cell_at(k)
+		if cell["root"] != null and not cell["live"]:
+			return false
+	return _baking.is_empty() and _to_free.is_empty()
 
 
 ## How many blocks' routes are still being worked out on another thread.
@@ -1606,17 +1665,22 @@ func bakes_in_flight() -> int:
 
 
 ## The routes for a block have been worked out (see _wake_step).
-func _routes_ready(k: Vector2i, w: Dictionary, root_id: int, mesh: NavigationMesh) -> void:
+func _routes_ready(k: Vector2i, w: Dictionary, root_id: int, mesh: NavigationMesh) -> bool:
 	var cell: Dictionary = cell_at(k)
 	var root := instance_from_id(root_id) as Node3D
 	if root == null or root.is_queued_for_deletion() or not is_same(cell.get("waking"), w) or int(w["stage"]) != ROUTES_PENDING:
-		return                           # the block was put away, or brought to life at once, in the meantime
+		return false                     # the block was put away, or brought to life at once, in the meantime
 	var began := Time.get_ticks_usec()
 	_place_routes(root, mesh)
 	w["stage"] = THINGS
 	w["ms"] += _piece_took("routes: placing", k, began)
 	w["routes_ms"] = w["ms"]
 	_rest_until = Engine.get_process_frames() + 2     # the route-finder takes the new piece in next step: leave that frame alone
+	var frame := Engine.get_process_frames()
+	_routes_in_frame = _routes_in_frame + 1 if frame == _routes_frame else 1
+	_routes_frame = frame
+	stats["routes_a_frame"] = maxi(int(stats.get("routes_a_frame", 0)), _routes_in_frame)    # (tools/arrive.gd holds it to one)
+	return true
 
 
 ## What comes out when a block is brought to life: its things as the map has them the first

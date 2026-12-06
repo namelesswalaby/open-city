@@ -12,7 +12,7 @@ extends Node
 ## Prints one ARRIVE line per check and ends with ARRIVE: PASS or FAIL.
 
 const KINDS := ["towers", "offices", "shops", "houses", "terrace", "estate", "works", "hangars", "woods", "farm"]
-const LONG_FRAME_MS := 60.0     # no frame may be longer than this while the blocks arrive
+const LONG_FRAME_MS := 45.0     # no frame may be longer than this while the blocks arrive (60 until iteration 119; the frames are 20 to 33 ms here since)
 const READY_WITHIN := 8.0       # seconds: everything near built and alive by then
 
 var main: Node
@@ -27,7 +27,8 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	me = main.local_player()
 	city = main.city
-	await _wait(3.0)
+	var settled := await _settle()
+	_say(settled >= 0.0, "the city round the start had nothing left to build or wake after %.1f s (each place starts from that, so the places tried, and the city when each is tried, are the same each run)" % settled)
 	var home: Vector3 = me.global_position
 	var places := _places(home)
 	_say(places.size() >= 6, "found %d far places to arrive at: %s" % [places.size(), ", ".join(places.map(func(p): return "%s %s" % [p[0], p[1]]))])
@@ -40,6 +41,7 @@ func run(m: Node) -> void:
 	var worst := {"own": 0.0, "other": 0.0, "old": 0.0}
 	var slowest_ready := 0.0
 	var n := 0
+	var settled_all := true
 	for place in places:
 		var way: String = ["own", "old", "other"][n % 3]
 		n += 1
@@ -75,8 +77,18 @@ func run(m: Node) -> void:
 		# Home again, and wait for the far place to be put away, so the next one starts from nothing.
 		me.teleport(home)
 		await _watch(home, false)
-		await _wait(1.0)
+		settled_all = settled_all and await _settle() >= 0.0
 	_say(float(worst["old"]) > 2.0 * maxf(float(worst["own"]), float(worst["other"])), "the longest stop: %.0f ms the old way; %.0f ms for the player's own arrival and %.0f ms for somebody else's, a piece at a time" % [worst["old"], worst["own"], worst["other"]])
+	var routes_a_frame := int(city.stats.get("routes_a_frame", 0))
+	_say(routes_a_frame == 1, "the routes of at most one block were placed in a frame (most in one frame: %d; more than one is what made a frame of 63 ms in woods after iteration 118)" % routes_a_frame)
+	var gone := 0
+	for c in main.world.get_children():
+		gone += 1 if str(c.name).begins_with("Gone_") else 0
+	_say(settled_all and gone == 0 and int(city.stats.get("freed", 0)) > 0, "the blocks taken down were freed a few at a time, and all of them: %d freed, the most waiting at once %d, %d left at the end, the city settled after every place: %s (freed all at the end of one frame, the blocks a teleport leaves behind made a frame of 63 ms)" % [int(city.stats.get("freed", 0)), int(city.stats.get("free_pile", 0)), gone, settled_all])
+	var pieces: Dictionary = city.stats.get("pieces", {})
+	var slow: Array = pieces.keys()
+	slow.sort_custom(func(a, b): return float(pieces[a][2]) > float(pieces[b][2]))
+	print("ARRIVE the slowest pieces of block work: %s" % ", ".join(slow.slice(0, 6).map(func(n): return "%s %.0f ms (%s)" % [n, float(pieces[n][2]), pieces[n][3]])))
 	print("ARRIVE the slowest arrival was all there after %.2f s; the city hurried %d times" % [slowest_ready, int(city.stats.get("hurries", 0))])
 	print("ARRIVE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
@@ -135,15 +147,27 @@ func _watch(at: Vector3, own: bool) -> Dictionary:
 	var began := Time.get_ticks_usec()
 	var last := began
 	var after := 0.0
+	var steps_at := Engine.get_physics_frames()
+	var marks: Array = []
+	var mark := func() -> void: marks.append(Time.get_ticks_usec())
+	get_tree().physics_frame.connect(mark)
 	while true:
+		marks.clear()
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		var ms := (now - last) / 1000.0
 		last = now
+		var steps := Engine.get_physics_frames() - steps_at
+		steps_at = Engine.get_physics_frames()
 		var t := (now - began) / 1000000.0
 		r["longest"] = maxf(float(r["longest"]), ms)
 		if ms > LONG_FRAME_MS:
 			r["long"] += 1
+		if ms > LONG_FRAME_MS * 0.75:
+			print("ARRIVE a frame of %.0f ms at %.2f s, %d physics steps in it: the last step's process %.1f ms, physics %.1f ms, routes %.1f ms (Godot's monitors); block work in it: %s" % [ms, t, steps,
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0, ", ".join(city.frame_log) if city.frame_logged == Engine.get_process_frames() else "none"])
+			print("ARRIVE   its physics steps began at (ms into the frame): %s" % ", ".join(marks.map(func(m): return "%.1f" % ((m - (now - ms * 1000.0)) / 1000.0))))
 		if own:
 			r["sank"] = minf(float(r["sank"]), me.global_position.y - (at.y - 1.0))      # (they were put a metre above the ground)
 		if float(r["solid"]) < 0.0 and city.solid_at(at):
@@ -166,11 +190,25 @@ func _watch(at: Vector3, own: bool) -> Dictionary:
 				r["built"] = t
 			r["alive"] = t
 			break
+	get_tree().physics_frame.disconnect(mark)
 	return r
 
 
-func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+## Waits until the city has had nothing to do for a second (city.idle()), so what happens
+## next does not depend on how fast this machine got there. The seconds it took, or -1 if
+## it never settled within 30.
+func _settle() -> float:
+	var began := Time.get_ticks_msec()
+	var quiet_since := -1
+	while Time.get_ticks_msec() - began < 30000:
+		await get_tree().process_frame
+		if not city.idle():
+			quiet_since = -1
+		elif quiet_since < 0:
+			quiet_since = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - quiet_since > 1000:
+			return (Time.get_ticks_msec() - began) / 1000.0
+	return -1.0
 
 
 func _say(ok: bool, what: String) -> void:

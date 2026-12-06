@@ -19,7 +19,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - PC · Over the main river to the west (Bea, Windows 15 part 8 third: street bridges, depot and docks, canal, levees) · `tools/make_region.py`, `mods/base/maps/region.json`, `tools/check_ways.py`, DEVLOG · since 2026-12-06 07:19
 
-- Mac · `--arrive` after iteration 118, continued (Bea) · `core/city.gd`, `tools/arrive.gd`, DEVLOG · since 2026-12-06 06:54
 
 - Mac 2 · A car drives over each motorway bridge, and the ways tool's "built" verdict on a big map (Bea) · `tools/junction_traffic.gd` or a new `tools/bridge_drive.gd`, `tools/ways.gd`, DEVLOG · since 2026-12-06 07:28
 
