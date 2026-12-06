@@ -1,4 +1,4 @@
-Written 2026-12-06 17:35 by `tools/manage.py` from `origin/main` (2f1b125), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 17:36 by `tools/manage.py` from `origin/main` (1b12714), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 17:35 by `tools/manage.py` from `origin/main` (2f1b125), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 27, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 33, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 35, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -54,13 +54,13 @@ Written 2026-12-06 17:35 by `tools/manage.py` from `origin/main` (2f1b125), the 
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · the kept city, step 4 (heights, the ground's look, rows, buildings kept) · since 17:15
 - **Mac 5** · Bea · the sweep's shove failure (a parked car shoved in one trial) · since 17:17
-- **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · Why the window draws 30 frames a second in the air, and the me · since 17:07
+- **Mac 6** · Bea · --ahead's A7, the buildings piece of a square paced over frames · since 17:35
+- **PC** · Vera · Check Windows 72 (2026-12-06 17: 34): why the window draws 30 · since 17:35
 - **PC 2** · Bea · item 35, step 3: the mill set placed on the Wend (a block scene reaching into the river, a stand-in ... · since 16:54
 
-**Next for the Mac:** [bea] (slot 6) `--ahead`'s A7: the bungalows' buildings piece takes 12 to 13 ms  · [vera] Check Iteration 198 (2026-12-06 17: 31): the kept city, step 4, first par · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
+**Next for the Mac:** [vera] Check Iteration 198 (2026-12-06 17: 31): the kept city, step 4, first par · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with 
 
-**Next for the PC:** [vera] Check Windows 71 (2026-12-06 17: 07): the mill village, step 2: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
+**Next for the PC:** [vera] Check Windows 72 (2026-12-06 17: 34): why the window draws 30 frames a se · [vera] Check Windows 71 (2026-12-06 17: 07): the mill village, step 2: the falls · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check, · [bea] The edge of the built squares, unseen from the jet (Windows 56: "the edge 
 
 **The sweep:** at Iteration 189 (a61179f), 68 of 70 passing, 26 min; also red: `ahead`, `twocopy`; flaky (failed once, passed again): `arrive`, `blood`; now sweeping 35a30f5.
 
@@ -70,7 +70,7 @@ Written 2026-12-06 17:35 by `tools/manage.py` from `origin/main` (2f1b125), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 5
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 5, 6
 
 ## Needs attention
 
@@ -82,6 +82,7 @@ Written 2026-12-06 17:35 by `tools/manage.py` from `origin/main` (2f1b125), the 
 - PC 2 · item 35, step 3: the mill set placed on the Wend (a block scene reachi · since 17:14
 - Mac 4 · item 58: the kept city, step 4 (heights, the ground's look, rows, buil · since 17:15
 - Mac 5 · item 59: the sweep's shove failure (a parked car shoved in one trial) · since 17:17
+- Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over fram · since 17:35
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -283,14 +284,14 @@ Written 2026-12-06 17:35 by `tools/manage.py` from `origin/main` (2f1b125), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 17:32", "rate": 0.0587, "share": 11.32, "source": "measured from 127 readings", "spent": 31.93, "usd_today": 520.24, "week": 43.2}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:34)
+## Process (today since 00:00, measured to the newest commit, 17:35)
 
-- **Mac**: 48 min idle with an item it may take in the queue, of 469 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 420 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 435 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 19 min idle with an item it may take in the queue, of 447 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 447 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 223 min watched (longest 1 min, from 13:52)
+- **Mac**: 48 min idle with an item it may take in the queue, of 470 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 421 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 436 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 19 min idle with an item it may take in the queue, of 448 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 448 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 224 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 160 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -335,6 +336,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
+- Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
