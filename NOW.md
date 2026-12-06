@@ -47,6 +47,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
+- PC 2 · item 33: the city's story, step 3: the looks · `mods/base/` ways looks, districts and towns files, lamp models in `art/`, `tools/check_ways_look.py`, `DEVLOG.md` · since 2026-12-06 16:31
 - Mac 3 · item 12: a deck on a corner keeps its height · `_key_at` / `_ready_seg` in `core/ways.gd` (place heights only, not the deck drawing), `tools/ways.gd` · since 2026-12-06 16:25
 - Mac 6 · item 51: the sweep's timing checks run alone · `tools/sweep.json`, `tools/sweep.sh` · since 2026-12-06 16:29
 - Mac 4 · item 39: the roundabout's square built in pieces · `core/ways.gd` (the build split over frames), `tools/ahead.gd` · since 2026-12-06 16:29
