@@ -1,4 +1,4 @@
-Written 2026-12-06 16:29 by `tools/manage.py` from `origin/main` (2df2130), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 16:30 by `tools/manage.py` from `origin/main` (03a1a5c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,14 +49,14 @@ Written 2026-12-06 16:29 by `tools/manage.py` from `origin/main` (2df2130), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 181 (2026-12-06 15: 27): junctions drawn from the record: one owner for ea · since 16:15
+- **Mac** · Vera · Check Iteration 189 (2026-12-06 16: 22): paint and slots: the junction paints its crossing · since 16:30
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · a deck on a corner keeps its height · since 16:25
-- **Mac 4** · Bea · The roundabout's square built in pieces (Iterations 158 and 162: "`ways.build` on · since 16:29
-- **Mac 5** · Bea · Traffic goes round a wreck (same recording, fault 1: a van lay overturned on the · since 16:29
-- **Mac 6** · Bea · The sweep: timing checks run alone (Iteration 176: at 14 cores' worth at once, 5 · since 16:28
+- **Mac 4** · Bea · the roundabout's square built in pieces · since 16:29
+- **Mac 5** · Bea · traffic goes round a wreck · since 16:29
+- **Mac 6** · Bea · the sweep's timing checks run alone · since 16:29
 - **PC** · Bea · Bridges with piers, and barriers with no notch · since 15:59
-- **PC 2** · Bea · The city's story, step 3: the looks · since 16:28
+- **PC 2** · Bea · the city's story, step 3: the looks · since 16:28
 
 **Next for the Mac:** [vera] Check Iteration 189 (2026-12-06 16: 22): paint and slots: the junction pa · [vera] Check Iteration 155 (2026-12-06 12: 41): one radio station: Claudia's 107 · [vera] Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with  · [bea] (slot 3) A deck on a corner keeps its height (the PC, Windows 39, 2026-12-
 
@@ -74,7 +74,11 @@ Written 2026-12-06 16:29 by `tools/manage.py` from `origin/main` (2df2130), the 
 
 ## In hand
 
+- PC 2 · item 33: the city's story, step 3: the looks · since 16:31
 - Mac 3 · item 12: a deck on a corner keeps its height · since 16:25
+- Mac 6 · item 51: the sweep's timing checks run alone · since 16:29
+- Mac 4 · item 39: the roundabout's square built in pieces · since 16:29
+- Mac 5 · item 55: traffic goes round a wreck · since 16:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -93,7 +97,7 @@ Written 2026-12-06 16:29 by `tools/manage.py` from `origin/main` (2df2130), the 
 - 15:34 · Iteration 183 (2026-12-06 15:34): the skateboard's sounds are on the Foley bus · the Mac (builder) · Vera: PASS
 - 15:32 · Iteration 182 (2026-12-06 15:30): fewer solid bodies a block: the buildings nobody walks i · the Mac (builder) · Vera: PASS
 - 15:30 · Windows 62 (2026-12-06 15:30): a file the updater cannot write is named, kept, and put in  · the PC (builder) · Vera: PASS
-- 15:29 · Iteration 181 (2026-12-06 15:27): junctions drawn from the record: one owner for each piec · the Mac (builder)
+- 15:29 · Iteration 181 (2026-12-06 15:27): junctions drawn from the record: one owner for each piec · the Mac (builder) · Vera: PASS
 - 15:26 · Iteration 180 (2026-12-06 15:25): the mill village's models: the grist mill, its dam and t · the Mac (builder)
 - 15:22 · Iteration 179 (2026-12-06 15:22): the kept city, step 1: the measure (K0), and a square's  · the Mac (builder) · Vera: PASS
 - 15:14 · Iteration 178 (2026-12-06 15:13): single player: play alone, with no network and no port · the Mac (builder) · Vera: PASS
@@ -256,16 +260,16 @@ Written 2026-12-06 16:29 by `tools/manage.py` from `origin/main` (2df2130), the 
 - Bea (opus, pc): $137.36
 - Dot (sonnet, mac): $1.53
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $36.10
-- In all: $463.25, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $37.60
+- In all: $464.75, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 37.3% used (last reading 2026-12-06 16:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 26.1% ($463.25); rate 0.060% a dollar, measured from 106 readings.
+- Weekly, all models: about 39.0% used (last reading 2026-12-06 16:30); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 27.8% ($464.75); rate 0.060% a dollar, measured from 107 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:24", "rate": 0.0599, "share": 11.33, "source": "measured from 106 readings", "spent": 26.07, "usd_today": 463.25, "week": 37.26}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 16:30", "rate": 0.0598, "share": 11.33, "source": "measured from 107 readings", "spent": 27.8, "usd_today": 464.75, "week": 39.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
