@@ -28,6 +28,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 
 
+4. [vera] (alongside) **Check Iteration 144 (2026-12-06 10:56): --ahead: the loader measured** (queued by Claudia; the manager took Bea's note naming the PC's Vera for a check, mended in `tools/manage.py`): the load check alone first; `--ahead` once headless on the jet and one car at 60 frames a second (not the whole eighteen minutes), with `--ahead-reach` to show A2 failing; say whether FEED comes out near 10.7 again and what else was running.
+
 2. [vera] **Check Iteration 143 (2026-12-06 10: 55): a teleport into a building with no way in puts you outside it** (pushed 10:55, 5bf389c; put here by the manager, `tools/manage.py`, because every build is followed by a check): every test its entry names, run again in your own checkout, with the numbers; the load check; and what the change could have touched. Say what was not run.
 
 

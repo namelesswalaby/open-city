@@ -247,7 +247,9 @@ def has_verifier(text, subj):
     key = re.match(r"(Iteration|Windows) (\d+)", subj)
     pat = re.compile(r"\b" + key.group(1) + r" " + key.group(2) + r"\b", re.I)
     for l in text.splitlines():
-        if pat.search(l) and re.search(r"\[(vera|verifier)\]|verifier|Vera", l):
+        # only a [vera] item (queued or in hand) or one of her reports counts: a note that merely names
+        # Vera ("the PC's Vera can run it", 2026-12-06, Iteration 144) had kept the check from being queued
+        if pat.search(l) and re.search(r"\[(vera|verifier)[\] ]|Report on: .{0,40}Check", l):
             return True
     return False
 
@@ -783,6 +785,9 @@ def selftest():
     diff = "+++ b/DEVLOG.md\n+see someone@" + "mailbox.com\n+++ b/tools/x.py\n+ok noreply@anthropic.com and 123+x@users.noreply.github.com\n"
     pv = private_in(diff, ["Zebedee"])
     check("a mail address in a push is flagged, and not the no-reply ones", pv == [("DEVLOG.md", "a mail address")])
+    check("a note naming Vera is not a check", not has_verifier("- 10:52 · Bea: Iteration 144 is in: the PC's Vera can run it", "Iteration 144 (x): y"))
+    check("a [vera] item is a check", has_verifier("4. [vera] **Check Iteration 144 (x): y**", "Iteration 144 (x): y"))
+    check("her report is a check", has_verifier("- 11:01 · Vera, verifier · VERDICT: PASS · Report on: 3. [vera] **Check Iteration 144 (x", "Iteration 144 (x): y"))
     check("a private word is flagged", private_in("+++ b/a.md\n+hello zebedee\n", ["Zebedee"]) == [("a.md", "a private word (<git dir>/info/private_words)")])
     # the budget
     now = dt.datetime(2026, 12, 6, 2, 0)
