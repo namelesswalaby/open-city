@@ -682,8 +682,9 @@ func request_teleport(x: float, z: float) -> void:
 	var p: Node = players.get_node_or_null(str(who))
 	if p == null or combat.is_dead(who):
 		return
-	var to: Vector3 = ground(Vector3(x, 0.0, z))
-	to.y = maxf(to.y, float(city.water_at(x, z))) + 1.0     # onto the land, or onto the water where there is none
+	var spot: Vector2 = city.free_spot(x, z)                 # never inside a building with no way in (its walls would not hold them)
+	var to: Vector3 = ground(Vector3(spot.x, 0.0, spot.y))
+	to.y = maxf(to.y, float(city.water_at(spot.x, spot.y))) + 1.0     # onto the land, or onto the water where there is none
 	p.teleport.rpc_id(who, to)
 	Hooks.emit("player_teleported", {"id": who, "to": to})
 

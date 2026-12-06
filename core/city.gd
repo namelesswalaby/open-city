@@ -879,6 +879,76 @@ func solid_at(pos: Vector3) -> bool:
 	return b != null and int(b["stage"]) > BUILD_PIECES.find("solid")
 
 
+## The buildings near a place that are solid all through, as rectangles in the world
+## (x, z), each grown by `room`: every building in the blocks' data with no way in (not
+## "enterable", not a scene's piece marked "walk_in") that stands on the ground (a canopy,
+## more than 3 m up, leaves the ground under it free: the rule _taken() keeps). Read from
+## the data, so a block that is not built yet has them too. The square the place is in and
+## those `reach` squares round it.
+func solid_rects(x: float, z: float, room: float = 0.0, reach: int = 1) -> Array:
+	var out: Array = []
+	var k0 := cell_of(Vector3(x, 0.0, z))
+	for dx in range(-reach, reach + 1):
+		for dz in range(-reach, reach + 1):
+			var k := k0 + Vector2i(dx, dz)
+			var cell = cells.get(k)          # (open country has no buildings)
+			if cell == null:
+				continue
+			for b in cell["block"].get("buildings", []):
+				if b.get("enterable", false) or b.get("walk_in", false):
+					continue
+				var p: Array = b.get("pos", [0, 0, 0])
+				if float(p[1]) > 3.0:
+					continue
+				var size: Array = b.get("size", [10, 4, 10])
+				out.append(Rect2(k.x * cell_size + float(p[0]) - float(size[0]) * 0.5, k.y * cell_size + float(p[2]) - float(size[2]) * 0.5, size[0], size[2]).grow(room))
+	return out
+
+
+## How far a player is put from a solid building's wall by free_spot(): the body is 0.35 m
+## round, and a little more keeps them off the wall's face.
+const STAND_ROOM := 0.8
+## How far free_spot() looks before it gives up and leaves the place as it was.
+const STAND_LOOK := 60.0
+
+## The nearest place to (x, z) where a player can be put down: on the ground, outside every
+## solid building (solid_rects), STAND_ROOM clear of its walls. The place itself when it is
+## free. A body put down inside a solid building stands on the ground in there and walks
+## out through its wall (Jolt pushes nothing out of a box it starts in, and the box's sides
+## stop only what comes from outside), so the map's teleport asks this first
+## (core/main.gd, request_teleport).
+func free_spot(x: float, z: float) -> Vector2:
+	var q := Vector2(x, z)
+	var rects := solid_rects(x, z, STAND_ROOM, 1 + ceili(STAND_LOOK / cell_size))
+	var inside := func(p: Vector2) -> bool:
+		for r: Rect2 in rects:
+			if r.has_point(p):
+				return true
+		return false
+	if not inside.call(q):
+		return q
+	# First the nearest way out of each building the place is in, straight out through its
+	# nearest walls; then rings round the place, a metre apart.
+	var tries: Array = []
+	for r: Rect2 in rects:
+		if r.has_point(q):
+			tries.append(Vector2(r.position.x - 0.05, q.y))
+			tries.append(Vector2(r.end.x + 0.05, q.y))
+			tries.append(Vector2(q.x, r.position.y - 0.05))
+			tries.append(Vector2(q.x, r.end.y + 0.05))
+	tries.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(q) < b.distance_squared_to(q))
+	for t: Vector2 in tries:
+		if t.distance_to(q) <= STAND_LOOK and not inside.call(t):
+			return t
+	for ring in range(1, int(STAND_LOOK) + 1):
+		var n := maxi(8, ceili(TAU * ring))
+		for i in n:
+			var t := q + Vector2.from_angle(TAU * i / n) * ring
+			if not inside.call(t):
+				return t
+	return q
+
+
 func loaded_count() -> int:
 	var n := 0
 	for k in _up:

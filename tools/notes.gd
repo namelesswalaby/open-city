@@ -121,6 +121,54 @@ func run(m: Node) -> void:
 	main.request_teleport(home.x, home.z)
 	await _wait(0.5)
 
+	# --- teleport into a building with no way in (walaby, 2026-12-05: "teleport allows you to
+	# teleport inside of buildings with no interior, however player was able to walk thru
+	# the wall outside"): the host puts them outside it, by its nearest wall, and the wall
+	# holds when they walk at it. ---
+	var solid = null                  # [middle in the world, size, which]
+	var beyond: float = city.shell_beyond + 20.0      # past where blocks are kept built
+	var nearest := 1e9
+	for k in city.cells:
+		var cell: Dictionary = city.cells[k]
+		for b in cell["block"].get("buildings", []):
+			var s: Array = b.get("size", [10, 4, 10])
+			if b.get("enterable", false) or b.get("walk_in", false) or float(b["pos"][1]) > 1.0 or float(s[0]) < 12.0 or float(s[2]) < 12.0:
+				continue
+			var mid: Vector3 = city.origin(k) + Vector3(b["pos"][0], 0, b["pos"][2])
+			var d := mid.distance_to(home)
+			if d > beyond and Vector2(mid.x - there.x, mid.z - there.z).length() > beyond and d < nearest:
+				nearest = d
+				solid = [mid, s, "%s of %s" % [b.get("id", "?"), cell["block_id"]]]
+	_say(solid != null, "there is a building with no way in, 12 m across or more, over %.0f m from here and from the last teleport (so its block is not built when asked) (%s)" % [beyond, solid])
+	if solid != null:
+		var mid: Vector3 = solid[0]
+		var size: Array = solid[1]
+		var walls := Rect2(mid.x - float(size[0]) * 0.5, mid.z - float(size[2]) * 0.5, size[0], size[2])
+		var built: bool = city.solid_at(mid)
+		main.request_teleport(mid.x, mid.z)
+		await _wait(1.5)
+		var at := Vector2(me.global_position.x, me.global_position.z)
+		var by_wall := minf(float(size[0]), float(size[2])) * 0.5 + 2.0
+		var stands: float = me.global_position.y - float(city.height(at.x, at.y))
+		_say(not walls.grow(0.3).has_point(at) and not built and at.distance_to(Vector2(mid.x, mid.z)) <= by_wall and me.is_on_floor() and absf(stands) < 1.5,
+			"asked to be put in the middle of %s (%.0f by %.0f m, its block %s), the player is put outside it by its nearest wall: %.1f m from the middle (at most %.1f), %.2f m outside its walls, on the ground (%s, %.2f m above it)" % [solid[2], size[0], size[2], "built" if built else "not built yet", at.distance_to(Vector2(mid.x, mid.z)), by_wall, _outside(walls, at), me.is_on_floor(), stands])
+		# The wall holds from outside: walk straight at the middle for two seconds.
+		var face := Vector3(mid.x - at.x, 0.0, mid.z - at.y).normalized()
+		me.rotation.y = atan2(-face.x, -face.z)
+		Input.action_press("move_fwd")
+		var deepest := 1e9
+		for i in 20:
+			await _wait(0.1)
+			deepest = minf(deepest, _outside(walls, Vector2(me.global_position.x, me.global_position.z)))
+		Input.action_release("move_fwd")
+		var walked := Vector2(me.global_position.x, me.global_position.z).distance_to(at)
+		_say(deepest > 0.1, "walking at its wall for two seconds the player stays outside it: at the least %.2f m out (moved %.1f m)" % [deepest, walked])
+		var open := Vector2(home.x, home.z)
+		_say(city.free_spot(open.x, open.y).distance_to(open) < 0.01 or city.solid_rects(open.x, open.y, city.STAND_ROOM).any(func(r: Rect2) -> bool: return r.has_point(open)),
+			"a place outside every building is left as it is: %s asked, %s given" % [open, city.free_spot(open.x, open.y)])
+		main.request_teleport(home.x, home.z)
+		await _wait(0.5)
+
 	# --- the clock ---
 	Rules.set_value("base:time_of_day", 13.0)
 	await _wait(2.2)
@@ -226,6 +274,15 @@ func _say(ok: bool, what: String) -> void:
 	print("NOTES %s: %s" % ["ok" if ok else "FAIL", what])
 	if not ok:
 		failed += 1
+
+
+## How far a point is outside a rectangle (below 0: that far inside it).
+func _outside(r: Rect2, p: Vector2) -> float:
+	var dx := maxf(r.position.x - p.x, p.x - r.end.x)
+	var dz := maxf(r.position.y - p.y, p.y - r.end.y)
+	if dx <= 0.0 and dz <= 0.0:
+		return maxf(dx, dz)
+	return Vector2(maxf(dx, 0.0), maxf(dz, 0.0)).length()
 
 
 func _wait(seconds: float) -> void:

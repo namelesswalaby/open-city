@@ -14480,6 +14480,75 @@ linear, while the file's colours are sRGB, as a colour picker gives them.
 **Backlog**: unchanged, apart from item 12 (way colours) leaving the Mac's queue. New:
 `--ways` "built" since Iteration 136 (above).
 
+## Iteration 143 (2026-12-06 10:55): a teleport into a building with no way in puts you outside it
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-05 23:51: "teleport allows you to teleport inside of buildings with no
+interior, however player was able to walk thru the wall outside".
+
+**Why the wall did not stop him.** The map's teleport (`core/main.gd`,
+`request_teleport`) put the player on the ground at the very point asked for, whatever
+stood there. A far block is not built yet when asked: the player waits for its ground
+(the "solid" piece) and stands on it, and the building's solid box comes a few pieces
+later, round the player. A body that starts inside a box is not pushed out of it by Jolt,
+and a box's sides stop only what comes at them from outside. So the player stood on the
+ground inside the building and walked out through its wall as if it were not there.
+Measured before the fix: teleported into the middle of the hospital's wing (18 by 20 m),
+the player stood on the ground inside and walked 11 m out through its south wall in under
+2 s; into the docks' shed (26 by 48 m, its block not built when asked), 13 m inside its
+walls, and walked 10.3 m inside it in 2 s. From outside the same walls hold (below). So it
+is not the block's model or body, and nothing is asked of the PC.
+
+**What changed**
+
+- `core/city.gd`: `solid_rects(x, z, room, reach)`, the buildings near a place that are
+  solid all through (no way in: not "enterable", not a scene piece marked "walk_in"; on
+  the ground: a canopy more than 3 m up leaves the ground under it free, the rule
+  `_taken()` already keeps), read from the blocks' data, so a block not built yet has
+  them too. And `free_spot(x, z)`: the place itself when it is clear of all of them, or the
+  nearest place `STAND_ROOM` (0.8 m) outside: first straight out through the nearest wall
+  of each building the place is in, then rings a metre apart out to `STAND_LOOK` (60 m).
+- `core/main.gd`, `request_teleport`: the host puts the player at `free_spot()` of the
+  place asked for. A guest's teleport goes through the same host code. A building with a
+  way in (an "enterable" one, the police station) still takes you inside: it has a floor
+  and a door.
+- `tools/notes.gd`, in the teleport part: a building with no way in, 12 m across or more,
+  past `shell_beyond` from the player and from the last teleport (so its block is not
+  built when asked), is asked for at its middle. Three new verdicts: the player is put
+  outside its walls by its nearest wall, on the ground; walking straight at the wall for
+  two seconds the player stays outside it; a place clear of every building is left as it
+  is.
+
+**Verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0.
+- `-- --host --notes`: **PASS**, every verdict. The building found was the docks' shed at
+  (778, 512), 870 m out, its block "not built yet" when asked. The player was put 13.8 m
+  from its middle (at most 15.0), 0.85 m outside its walls, on the floor, 0.00 m above the
+  ground. Walking at the wall for 2 s they came no closer than 0.35 m, the body's radius
+  (moved 0.5 m). The 190 m teleport onto open ground still lands where asked (0.0 m off).
+- **Shown to fail**: with `request_teleport` put back to the asked place, `--notes`
+  FAILED (4). The player was 12.98 m inside the shed's walls and walked 10.3 m inside it;
+  "stays outside" -12.96 m. Two later verdicts failed with it ("lifted 2" and "lifted 3"):
+  the stuck player set off the game's lift out of the ground, which those verdicts count.
+  While the check still found a block that was already built (the first two tries, 150 and
+  400 m out, inside the 800 m view distance), the fault showed the same way (5.9 m inside).
+
+**Not verified**
+
+- A guest asking for a teleport: not run with two copies. It is the same host function,
+  and the guest is only moved by `teleport.rpc_id`, as before.
+- Other things a teleport can drop you into: a hole between a deck and its ground, water
+  that is deep (you swim, as before), a building's thin walls when it has a way in, and a
+  scene piece under 3 m across, which is not listed as a building. Not looked at.
+- Respawns and arrests put players at fixed spots (`core/combat.gd`,
+  `mods/base/scripts/police.gd`), not through `free_spot()`. Those spots are the map's own.
+- A player who is already inside a solid building another way (a building built round a
+  player who is standing there) is not put out of it. Only the teleport is mended.
+
+**Backlog**: unchanged, apart from this item (12, the teleport) leaving the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
