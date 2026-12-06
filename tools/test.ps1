@@ -81,9 +81,9 @@ if (-not $h2.HasExited) { $h2.Kill() }; if (-not $c2.HasExited) { $c2.Kill() }
 $mm = Get-Content (Join-Path $out "client2.log") | Where-Object { $_ -like 'MODCHECK*' }
 if (-not $mm -or $mm -notlike '*missing=`["example"`]*') { $problems += "mismatch scenario: expected a missing-mod report, got [$mm]" }
 
-# Third, a board (tools/skate_net.gd, G1 to G5): the guest, on a 150 ms line, rides a board the
+# Third, a board (tools/skate_net.gd, G1 to G6): the guest, on a 150 ms line, rides a board the
 # host spawned, rides into a wall, watches the host bail, asks for a board with the host at once,
-# and leaves the game while riding. Each copy prints its own CHECK lines; the host ends SKATENET.
+# grinds a rail, and leaves the game while riding. Each copy prints its own CHECK lines; the host ends SKATENET.
 $h3 = Start-Process $Godot -ArgumentList ($start + @('--host','--skatenet')) -RedirectStandardOutput (Join-Path $out "host3.log") -RedirectStandardError (Join-Path $out "host3.err") -PassThru @hide
 Start-Sleep -Seconds 2
 $c3 = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--skatenet','--lag=150')) -RedirectStandardOutput (Join-Path $out "client3.log") -RedirectStandardError (Join-Path $out "client3.err") -PassThru @hide
@@ -92,7 +92,7 @@ if (-not $h3.HasExited) { $h3.Kill() }; if (-not $c3.HasExited) { $c3.Kill() }
 $board = @(Get-Content (Join-Path $out "host3.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'CHECK *' }) + @(Get-Content (Join-Path $out "client3.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'CHECK *' })
 $checks += $board
 $failed = $checks | Where-Object { $_ -like 'CHECK FAIL*' }
-if ($board.Count -ne 10) { $problems += "board scenario: $($board.Count) CHECK lines, 10 expected (5 from each copy)" }
+if ($board.Count -ne 12) { $problems += "board scenario: $($board.Count) CHECK lines, 12 expected (6 from each copy: G1 to G6, the grind since Iteration 173)" }
 if (-not (Select-String -Path (Join-Path $out "host3.log") -Pattern '^SKATENET: PASS' -Quiet)) { $problems += "board scenario: the host did not end SKATENET: PASS" }
 foreach ($f in 'host3.err','client3.err','host3.log','client3.log') {
     $errs += Get-Content "$out\$f" -ErrorAction SilentlyContinue | Where-Object { $_ -match 'ERROR|SCRIPT ERROR|Parse Error' } | ForEach-Object { "[$f] $_" }

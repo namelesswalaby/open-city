@@ -47,7 +47,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
-- Mac 2 · item 25: fewer solid bodies a block (static solid things merged per block) · `core/` block building (kerbs, rails, posts), `tools/` bodies check · since 2026-12-06 14:49
 - PC · item 31: the main menu dressed like a late-nineties desktop (a Theme from a data file) · new `mods/base/ui/`, new `core/menu_theme.gd`, the menu code in `core/main.gd` and `core/options.gd` (small), a `tools/` check; `core/updater.gd`'s colours only once PC 2's item 30 is in · since 2026-12-06 15:17
 - Mac 4 · item 46: the city's story, step 4: the Mac's answers to Windows 57 Part 7 (a sunk way's trench, a block under a deck, police, caps) · `core/ways.gd` if the trench needs it, `DEVLOG.md`, `NOW.md` · since 2026-12-06 15:23
 - Mac 3 · item 34: paint and slots (N8, N9): crossings and waiting lines on ways, lights and lamps from slots, the keep-out, ground() on a pavement top · `core/junctions.gd`, `core/ways.gd`, junction drawing, `tools/` junctions check · since 2026-12-06 15:30

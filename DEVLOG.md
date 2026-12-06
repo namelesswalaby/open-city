@@ -21111,6 +21111,107 @@ Single player is Iteration 178's, on the Mac.
 
 **Backlog**: unchanged, apart from item 30 leaving the PC's queue.
 
+## Iteration 182 (2026-12-06 15:30): fewer solid bodies a block: the buildings nobody walks into share one
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-06, on last night's game: "I fell thru the ground while driving and then so
+did the rest of the npcs and their cars" (the engine's body limit, raised in Iteration 134).
+Queue item 25: at 2d255b6 the same blocks had grown from 19.8 to 31.3 bodies each in three hours.
+
+**What it was.** `--bodies` now names what the blocks' bodies are (a new line, `BODIES kinds`,
+grouped by class and name without digits). Before this change, three players apart, 684
+blocks: **20,810 bodies in blocks, 30.4 a block**, and the top of the list was
+`hedge` 4,590, `side` 2,268, `front` 1,404 + 918, `washing sheet` 1,089, `washing post` 810,
+`washing line` 405, `house` 864, `garage` 810, `bungalow` 378. Every one of those is a
+"building" of a block file (`houses.json`, `bungalows.json` and the like), and each was a
+`StaticBody3D` of its own. The hedges are so many because `city.gd` (`_on_land`) cuts a long
+low building into `FENCE_PIECE` lengths so it follows the ground, and each piece became a body.
+Not kerbs, rails or the cut: the kerbs and the ways' decks sit in the `Street`, `WayThings` and
+`Ground` bodies, one or two a block. The cutting into pieces is as old as the game, and
+`houses.json` did not change today, so the growth is most likely more housing blocks within
+reach of the three players on the region map (the PC's map work since Iteration 134: Windows
+37 to 47 changed `region.json`). That is a reading, not measured: Iteration 134 kept no
+breakdown to compare with, which is why `BODIES kinds` now prints one.
+
+**What changed**
+
+- `core/map_builder.gd`: a building nobody walks into (not `enterable`) is built off the tree
+  and **folded** (`_fold`) into one `StaticBody3D` a block, `BuildingSolid`: its collision
+  boxes move into that body with their transforms composed (`body.transform * shape.transform`),
+  so every box stays exactly where it was and a car or a person meets the same walls. The
+  building stays in the tree as a plain `Node3D` with its own name, place, metadata (`facade`,
+  `detail`) and what it draws, plus a new meta `shapes` (how many boxes it gave). Anything that
+  finds a building by its id still finds it. Buildings you walk into keep a body of their own
+  (their rooms, lamps and doorway checks look them up), and so do a block scene's pieces.
+  Since a folded building is never put in the tree as a body, the engine never makes a body
+  for it at all (no making and freeing).
+- `core/main.gd` (the building check in `_checks`): "hollow" (a building with nothing solid)
+  now counts the `shapes` meta as well as shapes under the node.
+- `tools/bodies.gd`: the `BODIES kinds` line; a verdict that **fails if the built blocks average
+  more than `MOST_A_BLOCK` = 8.0 bodies** (the after-count is 5.0, three apart, and 3.8, five
+  apart); and `--five` (or `OC_ANCHORS=five`) for five players apart at fixed places.
+
+**What was verified** (headless, in the second slot's checkout, ports 24611 to 24614)
+
+| `--bodies --map=base:region` | blocks | bodies | of 65,536 | in blocks, a block | verdict |
+|---|---|---|---|---|---|
+| before, three apart | 684 | 21,398 | 33% | 20,810, 30.4 | PASS (no verdict yet) |
+| after, three apart | 684 | 3,998 | 6% | 3,419, 5.0 | PASS |
+| before, five apart | 1,167 | 27,126 | 41% | 26,190, 22.4 | **FAIL** (22.4 over 8.0) |
+| after, five apart | 1,166 | 5,333 | 8% | 4,397, 3.8 | PASS |
+
+After, the biggest kinds are `Trees` 975, `Ground` 684, `Lamps` 437, `Street` 437,
+`BuildingSolid` 416, then the enterable buildings (`shop_n` 54, `shop_s` 54, `diner` 43...).
+No body refused by the engine, no built block without a body, in all four runs.
+
+- **The new verdict fails where it should**: the before run, five apart, was made with the
+  new `tools/bodies.gd` and the old `core/map_builder.gd` put back for the run: `BODIES: FAIL (a
+  built block has 22.4 bodies on average, over the 8.0 allowed ...)`.
+- Load check (`--host --dump=8`): 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--kerbs --map=base:region`: `KERBS: PASS`.
+- `--bridges --map=base:region`: `BRIDGES: PASS (10 verdicts)` (every deck driven, every rail
+  crash stayed on; the first run was stopped by my own four-minute limit with nothing failed,
+  the second given ten minutes).
+- `--ways --map=base:region`: `WAYS: PASS (11 verdicts)`.
+- `--traffic`: `TRAFFIC: PASS`.
+- `--ground`: `GROUND: PASS` (207 s, 0 things under the ground).
+- **Two-copy test** (`pwsh -File tools/test.ps1 -Godot godot -Port 24614`): `RESULT: FAIL`, both
+  times, and neither time for the fold. Objects 451 against 451, stalls 0 and 0 frames over
+  60 ms; every `CHECK` line ok. What failed:
+  1. **The board scenario's count was stale**: Iteration 173 added G6 (the grind) on each copy,
+     so it prints 12 `CHECK` lines (all ok), but `tools/test.ps1` still wanted 10. **Mended
+     here** (12, six from each copy). It got neither looser nor stricter: the count now matches
+     what the scenario prints.
+  2. **The host's `ERROR` while the guest grinds** (`Basis ... must be normalized`, with Jolt
+     warnings about the skateboard's singular transform): the fault Vera found in her check of
+     Iteration 173 (14:54, `board_pose()` and a zero normal). Not this change's; it still wants
+     a builder item.
+- `--waytraffic`: **1 FAIL in 3 runs, then 2 PASS (8 verdicts each)**. The failure was "off the
+  ring": the sedan held at the avenue's give-way line for 11.3 s and went, then was not seen on
+  the avenue within the verdict's 120 s (no "lost" note). In the two passes it got there in
+  97 s and 81 s, so the 120 s window is close on this machine with three other headless runs
+  going. This is the sometimes-failure Vera has reported since Iteration 119 (2 in 3 runs at
+  Iteration 160), which no item owns. The fold moves no box, so I read it as that old
+  failure, not this change's. That is a reading: no run with the old builder was made to compare.
+
+**What was not verified**
+
+- None of `--kerbs`, `--bridges`, `--ways`, `--traffic`, `--waytraffic` or `--ground` was broken
+  on purpose for this change: they guard the roads and the ground, which the fold does not
+  touch; they were run to show nothing a car meets moved.
+- The building check's changed "hollow" count (in `_checks`, run by the two-copy test, all
+  `CHECK` lines ok) was not broken on purpose to show that it fails.
+- Nothing played with a window: how it feels to drive into a hedge or a house is the same
+  geometry, but nobody has driven into one since.
+- A guest's own world builds the same way (the same `map_builder.gd`), but its body count was
+  not measured.
+- What gore, wrecks and a full street of traffic add on top is still not counted.
+
+**Backlog**: item -10's "fewer bodies a block" is done (above, and under "Questions for
+walaby"). Next on bodies, if it is wanted: `Trees` (1 to 2 a block), `Lamps` and `Street`
+could join `BuildingSolid` too, for about 2 a block more; not needed at 6% of the limit.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -21875,9 +21976,9 @@ Single player is Iteration 178's, on the Mac.
   "Claudia Reads the Log", which is no longer all she does. Default: the name stays
   until you give her another.
 - **Falling through the ground** (2026-12-05, night). **The limit is raised (iteration
-  134)** to 65,536 bodies and `--bodies` checks it. Still open: fewer bodies a block
-  (one body for a block's buildings). Default: it waits, since five players apart use
-  26% of the new limit.
+  134)** to 65,536 bodies and `--bodies` checks it. **Fewer bodies a block: done
+  (iteration 182)**, the buildings nobody walks into share one body a block; 5.0 bodies a
+  block where there were 30.4, and `--bodies` fails over 8. Nothing left to decide here.
 - **The DEVLOG written by the two hosts** ("Maybe we should have the devlog write
   entries from the Mac as Claudia and from the pc as Claude"). Not done yet: it changes
   how both machines write, and the heading "Iteration N" is what the version on the
@@ -22200,8 +22301,9 @@ its items are done when a block reaches them, or when a test fails.
    2026-12-05, night). **Mended (iteration 134)**: the limit is raised to 65,536 in
    `project.godot`; `-- --host --map=base:region --bodies` builds the north side with
    three players apart (13,545 bodies, 21%) and five apart (16,863, 26%) and fails on a
-   refused body, a block with none, or within a fifth of the limit. Left: fewer bodies a
-   block; counting what gore, wrecks and a full street of traffic add; a guest's own
+   refused body, a block with none, or within a fifth of the limit. **Fewer bodies a
+   block (iteration 182)**: 3,998 bodies three apart (6%), 5,333 five apart (8%), and a
+   verdict over 8 a block. Left: counting what gore, wrecks and a full street of traffic add; a guest's own
    world (it builds only round itself, so it is far under). **Passengers** in a second
    seat: asked for the same night; whose job is his to say.
 

@@ -11,7 +11,8 @@ const MAX_ROOM_LIGHTS := 12      # however big the room
 
 ## Builds everything that never moves. Runs on every player's machine.
 ## All the buildings become one mesh with one material, "Buildings" (see building_detail.gd);
-## what you bump into is still each building's own body, named after the building.
+## What you bump into: a building you walk into is its own body, named after it; the rest of
+## a block's buildings share one body, "BuildingSolid" (see _fold).
 static func build_static(map: Dictionary, world: Node3D) -> void:
 	if map.has("ground"):
 		var ground: Dictionary = map["ground"]
@@ -35,7 +36,9 @@ static func _building(b: Dictionary, world: Node3D, all: Dictionary) -> void:
 	var body := StaticBody3D.new()
 	body.name = str(b.get("id", "building"))
 	body.position = _v3(b.get("pos"), Vector3.ZERO)
-	world.add_child(body)
+	if b.get("enterable", false):
+		world.add_child(body)
+	# (one you cannot walk into is built off the tree and folded into the block's one body: _fold)
 	all["at"] = body.position
 	all["body"] = body
 	var wall := Color.from_string(str(b.get("color", "#9a8f7d")), Color.GRAY)
@@ -52,6 +55,7 @@ static func _building(b: Dictionary, world: Node3D, all: Dictionary) -> void:
 		if b.get("footing", true):
 			BuildingDetail.box(all, Vector3(0, -1.0, 0), Vector3(size.x, 2.0, size.z), wall.darkened(0.35), true)
 		BuildingDetail.add(b, body, size, all)      # roof, door, trim: see building_detail.gd
+		_fold(body, world, all)
 		return
 
 	all["outer"] = Vector3(size.x * 0.5, 0.0, size.z * 0.5)
@@ -85,6 +89,40 @@ static func _building(b: Dictionary, world: Node3D, all: Dictionary) -> void:
 	BuildingDetail.box(all, Vector3(0, 0.02, 0), Vector3(size.x - WALL * 2, 0.01, size.z - WALL * 2), Color.from_string(str(b.get("floor_color", "#6f6a60")), Color.GRAY), false)
 	_room_lights(b, body, size)
 	BuildingDetail.add(b, body, size, all)
+
+
+## Fewer bodies (Iteration 182): every building of a block that nobody walks into (a house,
+## a garage, each piece of a hedge or a washing line) puts its solid boxes into one body of
+## the block's, "BuildingSolid", instead of being a body of its own. The physics engine holds
+## a fixed number of bodies (tools/bodies.gd), and a block of houses had come to 30 of them;
+## shapes in one body cost nothing of that. The boxes keep their places exactly, so a car or a
+## person meets the same walls. The building stays in the tree as a plain Node3D with its own
+## name, place and metadata (what it draws, the "facade" it wears, and "shapes": how many
+## boxes it gave the block's body), so whatever finds a building by its id still finds it.
+static func _fold(body: StaticBody3D, world: Node3D, all: Dictionary) -> void:
+	var solid: StaticBody3D = all.get("solid")
+	if solid == null or solid.get_parent() != world:
+		solid = StaticBody3D.new()
+		solid.name = "BuildingSolid"
+		world.add_child(solid)
+		all["solid"] = solid
+	var stand := Node3D.new()
+	stand.name = body.name
+	stand.transform = body.transform
+	for key in body.get_meta_list():
+		stand.set_meta(key, body.get_meta(key))
+	var shapes := 0
+	for c in body.get_children():
+		body.remove_child(c)
+		if c is CollisionShape3D:
+			c.transform = body.transform * c.transform
+			solid.add_child(c)
+			shapes += 1
+		else:
+			stand.add_child(c)
+	stand.set_meta("shapes", shapes)
+	body.free()
+	world.add_child(stand)
 
 
 ## Walls inside a building, which make its one room into several. In a building's data:

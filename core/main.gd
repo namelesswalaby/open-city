@@ -3543,7 +3543,8 @@ func _building_detail() -> Dictionary:
 			# Each building keeps a body of its own to walk into, with nothing of its own to draw.
 			out["bodies"] += 1
 			out["own_meshes"] += body.find_children("*", "MeshInstance3D", true, false).size()
-			if body.find_children("*", "CollisionShape3D", true, false).is_empty():
+			# (one nobody walks into gave its boxes to the block's one body, and counts them in "shapes": map_builder.gd _fold)
+			if body.find_children("*", "CollisionShape3D", true, false).is_empty() and int(body.get_meta("shapes", 0)) == 0:
 				out["hollow"] += 1
 			var has: bool = body.get_meta("detail", false)
 			if Detail.wanted(b, size):
