@@ -23185,6 +23185,168 @@ at for section 8 (a smaller shape, or the solid a frame after the mesh), not par
 **Backlog**: item 58 continues (the rows, then the buildings, and the materials nobody can name).
 New: the ground's solid at 4.1 ms is the one piece over section 8's slice; a queue line for it.
 
+## Windows 72 (2026-12-06 17:34): why the window draws 30 frames a second in the air: the screen runs at 30 Hz
+
+*Written by Claude, on the PC.*
+
+Queue item 27 (Windows 56: "Why the window draws 30 frames a second and not 60: vsync, the GPU
+or the game" was not looked into).
+
+**The answer: the screen.** Godot reads this PC's screen as **30 Hz**. With vsync on (the
+default) the window draws exactly 30.0 frames a second, everywhere. With vsync off it draws
+**449 frames a second over the ring and 164 over the middle of the city**, 300 m up. A frame
+takes 2.2 ms and 6.1 ms, and the GPU's share of that is 1.5 ms and 2.9 ms. So it is not vsync
+halving a frame that runs just over 16.7 ms, not the GPU and not the game: the screen asks for
+30 frames, and the game draws them with nearly the whole 33 ms to spare. Windows 56's "28 to
+30 frames a second" is this. What sets the screen to 30 Hz (a display setting, a TV, a cable
+that cannot carry more at that size) was not looked into: Godot's
+`DisplayServer.screen_get_refresh_rate()` says 30.0, and Windows' own setting was not read.
+Nothing in the game needed mending.
+
+**What changed**
+
+- **`tools/frames.gd`, `--frames`** (new; the PC's tool). In a window, a camera of its own 300 m
+  up over the ring's east side (where Windows 56's pictures were taken) and over the middle of
+  the city, with the city's anchor under it. When nothing waits to be built it measures four
+  seconds at a time:
+  - with vsync on and with vsync off;
+  - then, with vsync off, one thing taken away at a time: the sun's shadows, the haze, the far
+    view, the built squares, MSAA;
+  - then the jet's flight over the ring (130 m/s), with vsync on and off.
+  Each line gives frames a second, the mean and slowest frame, the GPU's and the CPU's time to
+  draw the view (`RenderingServer`'s measure), objects, draw calls and primitives. It ends with
+  `FRAMES: PASS (screen | vsync | gpu | cpu)`, naming what sets the rate.
+  - **Shown to fail**: `--frames-fault=nogpu` leaves the GPU's measure off, and it prints
+    `FRAMES: FAIL: ring vsync on: no GPU time read`.
+  - The verdict's first version only knew "vsync", "gpu" and "cpu", and called a 30 Hz screen
+    "cpu": it now says "screen" when vsync on gives the screen's own rate and vsync off gives
+    half again as much or more.
+- **`tools/ahead.gd`** (the Mac's tool, a small change): **in a window, vsync is off while the
+  runs set the frame rate**, and set back afterwards. Without this, `--fps=60` on this PC's
+  screen would have drawn 30. Headless runs are as before.
+- **`core/main.gd`**: the `--frames` hook, one branch beside `--haze`.
+- **`CONTRIBUTING.md`**: a row for `--frames`.
+
+**The measure, 300 m up** (`-- --port=24601 --host --frames --map=base:region`, Direct3D 12, an
+RTX 3060, a 1152 x 648 window, MSAA 2x, the second of two runs; the first gave the same within a
+few per cent)
+
+| 300 m up | frames a second | frame, ms | GPU, ms | CPU draw, ms | draw calls | primitives |
+|---|---|---|---|---|---|---|
+| ring, vsync on | 30.0 | 33.4 | 4.63 | 0.55 | 279 | 663k |
+| ring, vsync off | 448.9 | 2.2 | 1.52 | 0.51 | 276 | 662k |
+| ring, no shadows | 575.6 | 1.7 | 1.36 | 0.36 | 273 | 662k |
+| ring, no haze | 523.9 | 1.9 | 1.50 | 0.42 | 279 | 663k |
+| ring, no far view | 530.9 | 1.9 | 1.49 | 0.41 | 283 | 570k |
+| ring, no MSAA | 597.6 | 1.7 | 0.89 | 0.44 | 278 | 663k |
+| ring, flying 130 m/s, vsync on | 30.0 | 33.3 (slowest 65.7) | 3.46 | 0.84 | 280 | 641k |
+| ring, flying 130 m/s, vsync off | 353.1 | 2.8 (slowest 13.4) | 1.51 | 0.47 | 211 | 635k |
+| middle, vsync on | 30.0 | 33.3 | 5.81 | 4.22 | 4,256 | 2,655k |
+| middle, vsync off | 163.9 | 6.1 | 2.90 | 3.57 | 4,256 | 2,655k |
+| middle, no shadows | 176.7 | 5.7 | 2.74 | 3.29 | 4,252 | 2,655k |
+| middle, no far view | 170.7 | 5.9 | 2.75 | 3.42 | 4,135 | 2,473k |
+| middle, no MSAA | 174.2 | 5.7 | 2.07 | 3.34 | 4,256 | 2,655k |
+
+- **Nothing taken away moves a frame by more than half a millisecond.** MSAA is the biggest
+  single cost on the GPU (0.6 to 0.8 ms of 1.5 to 2.9). It is not worth changing for this.
+- **Over the middle of the city the cost is the CPU's, in draw calls**: 4,256 a frame, 3.6 ms to
+  draw the view, more than the GPU's 2.9. At 60 Hz that still leaves 10 ms. On a 144 Hz screen
+  (6.9 ms) it would be the first thing to run out. Most of those calls are not the far view:
+  taking it away saves only 121.
+- **Two lines in the table measure less than they say**:
+  - "No built squares" hid only the city's 6 direct children that were not the far view, and
+    objects in view fell only from 4,489 to 4,473. The squares' meshes sit somewhere else in
+    the tree, so that row does not measure them. (It is left in the tool, and named for what it
+    hides.)
+  - Godot's process-time monitor reads 27 ms a frame at 449 frames a second, which cannot be
+    right. No verdict rests on it, and the tool says so.
+- With vsync on, the GPU's time is longer (4.6 against 1.5 ms over the ring). That fits the GPU
+  clocking down when it has 30 ms to fill, not more work.
+
+**`--ahead` again, in a window, on today's `main`** (Iteration 198's loader; `-- --port=24601
+--host --ahead --map=base:region`, both halves; vsync off, so the frame rate is the cap's; the
+only window, beside one teammate's headless test)
+
+| run | squares a second, needed / built | ms a square | slowest frame of block work, ms | ahead, mean / least, m | A2 | A4 | A7 |
+|---|---|---|---|---|---|---|---|
+| city 31 @60 | 5.0 / 5.8 | 11.1 | 19.2 | 919 / 850 | ok | ok | FAIL |
+| city 50 @60 | 8.0 / 9.4 | 10.9 | 15.7 | 951 / 850 | ok | ok | FAIL |
+| city 60 @60 | 9.6 / 11.0 | 9.9 | 14.3 | 969 / 825 | ok | ok | FAIL |
+| city 95 @60 | 15.2 / 16.1 | 12.2 | 18.8 | 1009 / 825 | ok | ok | FAIL |
+| city 130 @60 | 15.9 / 19.0 | 10.7 | 14.9 | 919 / 800 | ok | ok | FAIL |
+| country 31 @60 | 5.0 / 5.8 | 6.0 | 9.3 | 920 / 850 | ok | ok | ok |
+| country 50 @60 | 8.0 / 9.4 | 5.8 | 11.4 | 952 / 850 | ok | ok | ok |
+| country 60 @60 | 9.6 / 11.3 | 5.7 | 8.9 | 967 / 825 | ok | ok | ok |
+| country 95 @60 | 15.2 / 16.3 | 5.8 | 6.2 | 1032 / 825 | ok | ok | ok |
+| country 130 @60 | 20.8 / 18.9 | 5.8 | 11.1 | 1109 / 800 | ok | ok | ok |
+| city 31 @30 | 5.0 / 5.8 | 9.9 | 29.1 | 920 / 850 | ok | ok | FAIL |
+| city 50 @30 | 8.0 / 9.3 | 9.6 | 14.0 | 945 / 825 | ok | ok | FAIL |
+| city 60 @30 | 9.6 / 9.9 | 10.2 | 14.1 | 936 / 825 | ok | ok | FAIL |
+| city 95 @30 | 8.9 / 7.6 | 12.7 | 13.8 | 555 / 450 | ok | ok | FAIL |
+| city 130 @30 | 9.1 / 9.1 | 12.4 | 14.4 | 479 / 350 | FAIL | FAIL | FAIL |
+| country 31 @30 | 5.0 / 5.8 | 5.7 | 7.9 | 918 / 850 | ok | ok | ok |
+| country 50 @30 | 8.0 / 9.4 | 5.7 | 8.1 | 948 / 825 | ok | ok | ok |
+| country 60 @30 | 9.6 / 10.9 | 5.7 | 26.5 | 965 / 825 | ok | ok | FAIL |
+| country 95 @30 | 13.0 / 13.2 | 5.7 | 5.9 | 863 / 800 | ok | ok | ok |
+| country 130 @30 | 12.5 / 11.5 | 6.0 | 9.4 | 703 / 525 | ok | ok | ok |
+
+The FEED lines, as printed:
+
+    AHEAD FEED at 60 frames a second: 12.7 squares a second (two thirds of the most, 19.0); reach = 31 m/s 800 m, 50 m/s 800 m, 60 m/s 800 m, 95 m/s 668 m, 130 m/s 488 m,
+    AHEAD FEED at 30 frames a second: 8.8 squares a second (two thirds of the most, 13.2); reach = 31 m/s 800 m, 50 m/s 800 m, 60 m/s 735 m, 95 m/s 465 m, 130 m/s 350 m,
+    AHEAD: FAIL (13 of 110): city 31 @60 A7 cost; city 50 @60 A7 cost; city 60 @60 A7 cost; city 95 @60 A7 cost; city 130 @60 A7 cost; city 31 @30 A7 cost; city 50 @30 A7 cost; city 60 @30 A7 cost; city 95 @30 A7 cost; city 130 @30 A2 ahead; city 130 @30 A4 clean edge; city 130 @30 A7 cost; country 60 @30 A7 cost
+
+- **At 30 frames a second the PC's `FEED` is 8.8 squares a second, against 6.0 in Windows 56**
+  (up by half, after Iteration 162's heights on another thread and what followed). **At 60 it is
+  12.7, the first PC figure at 60, above the shipped 10.7.**
+- **A2 failed once in 20 runs, against 5 of 10 in Windows 56**: in the city at 130 m/s at 30
+  frames a second, the least was 350 m, against 390 m (3 s of travel). The mean there rose from
+  422 to 479 m, and over the country at 130 from 571 to 703 m.
+- **A4 failed for the first time on this PC**: in the city at 130 m/s at 30 frames a second, 4
+  half-built squares were dropped. Windows 56 dropped none.
+- **A7 (no frame's block work over 12 ms) failed in every city run** (13.8 to 29.1 ms), and once
+  over the country.
+  - The slowest frames were buildings, 14 to 19 ms, on `base:bungalows` and `base:houses`; a
+    country street, 19 ms; and twice the ground, 29 ms on `base:shops` and 26 ms on open
+    country, each a single frame.
+  - The roundabout's 250 ms frames of Windows 56 are gone (Iteration 191 builds its square in
+    pieces).
+  - These are the loader's, so they go back to Claudia, not mended here.
+- In a window at 30 frames a second, the window draws 30 while flying, and the slowest frame was
+  65.7 ms (the 130 m/s flight, vsync on). That is two refreshes missed while squares were built.
+
+**What was verified**
+
+- Load check after the changes: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--frames`, twice in a window: both runs gave the same picture. The second, with the
+  "screen" verdict, gave `FRAMES: PASS (screen)`. `--frames-fault=nogpu` gave `FRAMES: FAIL`.
+- `--ahead`, both halves, in a window: the table above. Every run drew its cap (2,398 to 2,401
+  frames in 40 s at 60; 1,199 to 1,202 at 30), so vsync off did its job.
+
+**What was not verified**
+
+- What sets the screen to 30 Hz, and whether walaby's own screen on this PC (the one he plays
+  on) is the same one Godot read. Windows' display settings were not read.
+- A frame at 60 or 144 Hz with vsync on: there is no such screen here.
+- What the built squares cost to draw (the row that should say so hides too little, above).
+- `--ahead` headless on this PC, and its `--ahead-a5` and `--ahead-a8` modes: not run (no change
+  touches them; the vsync change is for a window only).
+
+**Backlog**
+
+- Item 27 done: the 30 frames a second is the screen's 30 Hz, not the game.
+- **For walaby** (under "Back to Claudia"): this PC's screen runs at 30 Hz. In Windows' display
+  settings (Display, Advanced display, refresh rate), a 60 Hz or higher mode, if the screen has
+  one, doubles what he sees in every game, ours included.
+- New, for Claudia (the loader's, not the PC's):
+  - (a) A7 fails in every city run here: buildings (bungalows, houses) at 14 to 19 ms in one
+    frame, and the ground at 26 to 29 ms, once each.
+  - (b) A4's first drop on the PC (city 130 at 30 frames a second, 4 squares).
+  - (c) The shipped `FEED` could rise to the PC's 12.7 at 60.
+- New for the PC: `--frames`'s "no built squares" row should hide the squares' own meshes, so
+  that the cost of drawing the city is measured; and the 4,256 draw calls over the middle are
+  worth a look before a 144 Hz screen matters.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

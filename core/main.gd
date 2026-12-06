@@ -411,6 +411,10 @@ func _ready() -> void:
 			var haze_tool: Node = load("res://tools/haze.gd").new()
 			add_child(haze_tool)
 			haze_tool.run(self)
+		elif arg == "--frames":          # development tool: what makes a frame long 300 m up, vsync on and off (tools/frames.gd; in a window), then quit
+			var frames_tool: Node = load("res://tools/frames.gd").new()
+			add_child(frames_tool)
+			frames_tool.run(self)
 		elif arg == "--farways":         # check: the far view has the ways (tools/far_ways.gd; with --map=base:region; Ada's A6), then quit
 			var far_ways_tool: Node = load("res://tools/far_ways.gd").new()
 			add_child(far_ways_tool)

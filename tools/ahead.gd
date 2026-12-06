@@ -170,6 +170,12 @@ func run(m: Node) -> void:
 	elif mode == "a5":
 		await _a5()
 		rates = []
+	# In a window vsync would pace the frames by the screen, not by --fps (Windows 72: the PC's
+	# screen runs at 30 Hz, so its "60" half drew 30): off while the runs set the rate.
+	var vsync := DisplayServer.window_get_vsync_mode()
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		print("AHEAD in a window: vsync off for the runs (the screen %.0f Hz)" % DisplayServer.screen_get_refresh_rate())
 	for fps: int in rates:
 		Engine.max_fps = fps
 		for line: Array in LINES:
@@ -179,6 +185,8 @@ func run(m: Node) -> void:
 					continue
 				await _one(name, line[1], line[2], v, fps)
 	Engine.max_fps = 0
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(vsync)
 	for fps in best_rate:
 		var feed: float = float(best_rate[fps]) * 2.0 / 3.0
 		var radii := ""
