@@ -13553,6 +13553,15 @@ that difference is not shown to be real).
   ahead along the way you move, speed held to what streaming can feed). Techniques only:
   nothing of any game's own content.
 
+- 2026-12-06 (09:33 by the clock), **the budget, while the city is checked**: asked whether
+  the new day meant we were under budget (the limit is weekly, from 22:59 on the 5th to
+  22:59 on the 12th; the manager's daily share is our own pacing, and today's was nearly
+  spent), he said: "Let's ignore the budget while we're doing QC on the city". So the
+  daily share is off: `"off"` in `tools/roles.json`'s budget, which `tools/manage.py gate`
+  reads (`MANAGE: PASS`, a new case shown to fail without the switch). The weekly limit
+  itself still stops everything at 100% (extra usage is off). Take the key out to turn the
+  share back on when the city's checking is done.
+
 ## Questions for walaby
 - **How high the launcher lobs** (Iteration 133, 2026-12-06 09:27). The shell is lifted
   above the crosshair's line by what it needs to land on the point, up to 15 degrees

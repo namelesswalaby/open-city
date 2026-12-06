@@ -500,6 +500,8 @@ def gate(line, status_text, today):
     """(exit code, one line). line: a role, a queue line, or 'mail'."""
     if on("gate_urgent") and re.search(r"\[[A-Za-z]+!(?: [A-Za-z]+)?\]|\[[A-Za-z]+ [A-Za-z]+!\]", line):
         return 0, "BUDGET: go, walaby's urgent item (its tag ends in !)"
+    if BUDGET.get("off"):   # walaby's word turns the daily share off; the weekly limit itself still stops everything at 100%
+        return 0, "BUDGET: go, the daily share is off: %s" % BUDGET["off"]
     role, model = (line, CFG["roles"][line]["model"]) if line in CFG["roles"] else watch_role.resolve(line)[:2]
     if line == "mail":
         role = "dispatcher"
@@ -739,12 +741,16 @@ def selftest():
 
     def status(a_spent, a_share, f_spent, f_share, day="2026-12-06"):
         return "<!-- budget %s -->" % json.dumps({"day": day, "all": {"spent": a_spent, "share": a_share}, "fable": {"spent": f_spent, "share": f_share}})
+    BUDGET.pop("off", None)   # the checks below are of the gate itself, whatever roles.json says today
     check("the gate goes with share left", gate("1. [bea] x", status(3.1, 13.8, 0, 5), "2026-12-06")[0] == 0)
     check("the gate holds on a spent share", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 1)
     check("walaby's ! item goes on a spent share", gate("1. [bea!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0 and gate("1. [bea high!] x", status(14.0, 13.8, 0, 5), "2026-12-06")[0] == 0)
     check("Fable is held while Opus goes", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 1 and gate("1. [bea] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0)
     check("mail and the verifier always go", gate("mail", status(99, 1, 99, 1), "2026-12-06")[0] == 0 and gate("1. [vera] x", status(99, 1, 99, 1), "2026-12-06")[0] == 0)
     check("a figure from another day does not hold anybody", gate("1. [bea] x", status(99, 1, 99, 1, "2026-12-05"), "2026-12-06")[0] == 0)
+    BUDGET["off"] = "test"
+    check("the gate goes on a spent share while walaby has it off", gate("1. [bea] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06") == (0, "BUDGET: go, the daily share is off: test") and gate("1. [ada] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0)
+    del BUDGET["off"]
     check("the hold line says why", gate("1. [ada] x", status(3.0, 13.8, 6.0, 5.0), "2026-12-06")[1].startswith("BUDGET: hold, Fable's share for today is spent"))
     check("resolve takes the !", watch_role.resolve("1. [ada!] x")[0] == "architect" and watch_role.resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
     # landed: a heading commit that took a builder's claim out queues one [vera] line; an architect's does not
