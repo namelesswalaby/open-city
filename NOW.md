@@ -39,6 +39,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, by script) · new `tools/sweep_pc.ps1`, `tools/sweep_pc.json`, `CONTRIBUTING.md` · since 2026-12-06 14:05
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · `core/` loader (reach and lead), `mods/base/` loader data, `tools/ahead.gd` · since 2026-12-06 14:18
 - PC · item 22 (Ada): the city grew first, the ring came after: the design, the districts' looks, the lore · `DEVLOG.md`, new `mods/base/lore/`, a page in `docs/`; no `core/`, no map file, no generator · since 2026-12-06 14:16
+- Mac 3 · item 33: junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · `core/` junction drawing, `tools/` finder and kerbs check · since 2026-12-06 14:24
 
 ## Queue for the Mac (Claudia), in order
 
