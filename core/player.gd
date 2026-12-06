@@ -145,6 +145,7 @@ var _board_asked := 0           # when it was asked for (ms)
 var auto_ride = null            # a script can ride for this player: Vector3(push, steer, brake); null = the keys
 var auto_ollie := false         # ...and pop one ollie (true for one step)
 var auto_fast := false          # ...with the run key held
+var _riding_board := false      # on a board (board may read null once the board is freed)
 var skate_v := 0.0              # the speed along the nose (m/s; below 0 rolling tail first). Its own machine's.
 var skate_stats := {"rides": 0, "ollies": 0, "landed": 0, "met": 0}      # for the tests
 var _kick_t := 0.0              # seconds left of the kick under way
@@ -561,7 +562,7 @@ func _physics_process(delta: float) -> void:
 			_begin_ride(pending_board)
 		elif Time.get_ticks_msec() - _board_asked > 1500 + int(Net.lag * 1000.0):
 			pending_board = null                 # the host said no
-	if board != null:
+	if board != null or _riding_board:     # (a freed board reads as null: _riding_board remembers we were on one)
 		if not is_instance_valid(board) or board.rider != peer_id or dead:
 			_end_ride("")                        # on foot where we are (the host took it, it was removed, we died)
 		else:
@@ -1155,6 +1156,9 @@ func _run_held() -> bool:
 
 ## The left mouse button, or the pad's right trigger: fire, punch, or pick up and let go.
 func _primary(pressed: bool) -> void:
+	if board != null or on_board():  # a rider cannot fire, punch or grab in this round (Iteration 147, part 8)
+		_trigger = false
+		return
 	if vehicle != null:        # (only the mouse comes here in a vehicle: the pad's trigger drives)
 		_gun_click = pressed and riding < 0 and not dead and not vehicle.tank.is_empty()
 		_trigger = false
@@ -1172,6 +1176,8 @@ func _primary(pressed: bool) -> void:
 
 ## The right mouse button, or the pad's left trigger: freeze what is carried, or guard.
 func _secondary(pressed: bool) -> void:
+	if board != null or on_board():  # nor guard
+		return
 	if pressed and held != null:
 		_release(true)
 	else:
@@ -1252,7 +1258,7 @@ func _aim() -> Dictionary:
 
 ## Pick up the loose thing the crosshair is on. False if there is nothing there to pick up.
 func _try_grab() -> bool:
-	if vehicle != null or held != null or dead:
+	if vehicle != null or board != null or held != null or dead:
 		return false
 	var hit := _aim()
 	if hit and hit.collider is Prop and hit.collider.is_in_group("grabbable") and hit.collider.can_pick_up():
@@ -1266,7 +1272,7 @@ func _try_grab() -> bool:
 ## Empty hands and nothing to pick up: a punch. What a punch is comes from the weapon
 ## file marked "bare_hands" (base:fists), so a mod can change it.
 func _punch() -> void:
-	if vehicle != null or held != null or dead or _main == null:
+	if vehicle != null or board != null or held != null or dead or _main == null:
 		return
 	var bare: String = _main.combat.bare
 	if bare != "":
@@ -1360,7 +1366,10 @@ func dismount() -> void:
 
 func _begin_ride(b: Node3D) -> void:
 	board = b
+	_riding_board = true
 	pending_board = null
+	_trigger = false                 # a rider does not fire (part 8)
+	guard(false)
 	# The nose is whichever end of the board is nearer the way the player faces; the speed
 	# the player had along that line is kept (run at a board, press the key, roll away).
 	var face := -global_basis.z
@@ -1391,6 +1400,7 @@ func _begin_ride(b: Node3D) -> void:
 func _end_ride(kind: String) -> void:
 	var b := board
 	board = null
+	_riding_board = false
 	if kind != "" and is_instance_valid(b):
 		b._ask("request_off", [kind])
 	_knock = Vector3(velocity.x, 0.0, velocity.z)
@@ -1534,6 +1544,7 @@ func _skate_meet(c: Dictionary, before: Vector3, was_at: Vector3) -> bool:
 func _skate_bail(kind: String) -> void:
 	var b := board
 	board = null
+	_riding_board = false
 	_bail_conf = b.ride["bail"] if is_instance_valid(b) else {}
 	skate_stats["bails"] = int(skate_stats.get("bails", 0)) + 1
 	skate_stats["last_bail"] = kind

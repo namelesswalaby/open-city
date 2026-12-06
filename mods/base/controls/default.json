@@ -133,6 +133,13 @@
       { "what": "radio volume", "keys": "[Up] [Down]" },
       { "what": "the driver's eyes", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
     ] },
+    "board": { "order": 42, "title": "On a board", "rows": [
+      { "what": "get on, get off (fast: you fall)", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
+      { "what": "push (with run: harder)", "keys": "[W]", "pad": "{rt}", "actions": ["drive_fwd"] },
+      { "what": "brake", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
+      { "what": "lean", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
+      { "what": "ollie", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] }
+    ] },
     "tank": { "order": 45, "title": "In a tank", "rows": [
       { "what": "drive, steer, brake", "keys": "as in a car", "pad": "{rt} {ls} {lt}", "actions": ["drive_fwd", "steer_left", "steer_right", "drive_back"] },
       { "what": "aim the gun", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },

@@ -504,7 +504,11 @@ func request_drown() -> void:
 ## got it there: a body moved by hand (a respawn, a mod) has not fallen. A landing harder
 ## than "safe" costs health, in proportion up to "dead" (movement/on_foot.json, "fall").
 ## Water, a caught ledge and a car seat are soft. Rule base:fall_harm.
+var _watch_clock := 0.0          # seconds of the game's own time the fall watch has run (a run with no window is faster than the clock)
+
+
 func _watch_falls(delta: float) -> void:
+	_watch_clock += delta
 	var fall: Dictionary = Movement.conf()["fall"]
 	var on: bool = bool(Rules.get_value("base:fall_harm", true))
 	for p in main.players.get_children():
@@ -520,6 +524,10 @@ func _watch_falls(delta: float) -> void:
 			flat.pop_front()
 		var across: float = Vector2(p.global_position.x - flat[0].x, p.global_position.z - flat[0].z).length() / (maxf(1.0, flat.size() - 1.0) * delta)
 		st["across"] = across           # (speed_seen: what a running blow is judged by)
+		var lately: Array = st.get_or_add("lately", [])
+		lately.append([_watch_clock, across])
+		while not lately.is_empty() and _watch_clock - float(lately[0][0]) > 0.35:      # a third of a second of the game's time (speed_peak: what a bail is judged by)
+			lately.pop_front()
 		if soft:
 			st["ys"] = [y]
 			st["v"] = 0.0
@@ -718,6 +726,17 @@ func _unaware(target: Node, from: Vector3, conf: Dictionary) -> bool:
 ## How fast the host has seen a player moving over the ground, in metres a second.
 func speed_seen(peer: int) -> float:
 	return float(_fall_of.get(peer, {}).get("across", 0.0))
+
+
+## The fastest the host has seen this player move over the last third of a second. A bail
+## is judged by this: a guest's word that it has bailed comes a trip late, and by then the
+## body has stopped against what threw it (two-copy test, a 150 ms line: 4.9 m/s seen of 7.8).
+func speed_peak(peer: int) -> float:
+	var most := speed_seen(peer)
+	for v in _fall_of.get(peer, {}).get("lately", []):
+		if _watch_clock - float(v[0]) <= 0.35:
+			most = maxf(most, float(v[1]))
+	return most
 
 
 @rpc("any_peer", "call_local", "reliable")

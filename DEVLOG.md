@@ -16649,6 +16649,113 @@ but it is told by way of the PC's screen, and the radio says nothing of walaby's
 
 **Backlog**: unchanged, apart from item 26 leaving the Mac's queue.
 
+## Iteration 157 (2026-12-06 12:46): skateboarding, the rest: on and off, the guest, the poses, the wheels and the sound
+
+*Written by Claudia, on the Mac (Mac 4, Bea, the builder).* Queue item 20, the rest of Ada's
+design in Iteration 147 after Iteration 152's S1 to S12: on and off with the host's say (S13), a
+rider kept from firing and grabbing, the guest (G1 to G5), the three poses and a help page, then
+the wheels, trucks and sound. With this the design's Bea part is built; what is left is the PC's.
+
+### What changed
+
+- **`core/prop.gd`**: the host refuses a grab of a ridden board (`grab_begin`), and puts the rider
+  on foot when the rule "Skateboards" goes off. A ridden board is put under its rider's feet in
+  each drawn frame as well as in the physics step: another machine's rider is moved when its word
+  arrives, which can be after the board's step. **The board's look and sound**, on every machine
+  from how it moves and its rider's stance, nothing over the network: the wheels (the file's
+  `wheels`) spin at the speed over `wheel_radius`, the trucks turn and the deck rolls with the
+  lean (`turn.lean` at full grip), `roll` loops while the rider's stance is `skate` or
+  `skate_push`, its pitch the speed over `roll_speed` (a half to two) and its level rising with
+  speed, silent in the air, and `land` plays once when `skate_air` ends. `look_stats` for the
+  tests.
+- **`core/player.gd`**: a rider cannot fire, punch, grab or guard (`_primary`, `_secondary`,
+  `_try_grab`, `_punch`), and the trigger is let go on getting on. A board removed from under its
+  rider now puts the rider on foot: a freed board reads as null in GDScript, so the check that
+  looked for it never ran and the rider stayed in the `skate` stance (S13 found it);
+  `_riding_board` remembers.
+- **`core/combat.gd`**: `speed_peak(peer)`, the fastest the host has seen a player move over the
+  last third of a second of the game's own time. A bail's harm and the board's throw are judged
+  by it (getting off slowly still uses `speed_seen`). Found by G2: on a 150 ms line the guest's
+  word that it bailed came after its body had stopped at the wall, so the host saw 4.9 m/s of a
+  7.8 m/s crash and took no harm. The window is counted in the game's time, not the clock's: a
+  run with no window goes faster than the clock.
+- **`core/net_body.gd`**: while a board is ridden, a guest keeps its NetBody's last place up to
+  date. Without this, a board set free on a guest with lag glided back towards where it had been
+  before the ride (G3 saw it move at 1205 m/s).
+- **`core/net.gd`**: `Net.board_glides`, for tests only (`--skate-netbody`): a ridden board left
+  to NetBody on a guest, the fault G1 exists to catch.
+- **`core/main.gd`**: the `--skatenet` switch, on its own line beside Iteration 154's `--wounds`.
+- **Data**: three poses in `mods/base/figures/person.json` (`skate`: knees a little bent, arms
+  out; `skate_push`: the back leg down and behind; `skate_air`: knees up), angles judged from
+  the existing `crouch` and `fall` poses. An "On a board" page in the help of
+  `mods/base/controls/default.json` (five rows; no new keys).
+- **`tools/skate.gd`**: S13 (8 verdicts), the poses and help page (1), the look and sound (2): 32
+  verdicts now, 21 before. S10 starts 6 m from the wall instead of 2.8 m, and S13's step-off waits
+  0.5 s after the rider is placed: the tool's own move of the rider would otherwise fall inside the
+  host's third of a second and count as speed. **Looser** in one sense (a longer run-up) and
+  **stricter** in another: S10's harm is now the host's peak.
+- **`tools/skate_net.gd`, new**, and **a third scenario in `tools/test.ps1`**: host and guest both
+  run it (`--skatenet`), the guest on a 150 ms line (`--lag=150`). The host leads step by step with
+  a shared value; each copy prints its own CHECK lines (5 each, 10 expected or the test fails);
+  errors in its logs fail the test. It is a scenario of its own rather than steps in the bot's long
+  script, so the timing of the 187 checks already there is left alone.
+
+### What was verified
+
+- `-- --host --skate`: **SKATE: PASS**, 32 verdicts, on the code after rebasing onto Iterations
+  153 and 154. S13: the use key by a board, riding after 0.02 s; again at rest, on foot with the
+  board 0.00 m away; off at 8.5 m/s, a bail "stepped_off"; a held board refused; a ridden board
+  grabbed refused, still riding; with a pistol in hand the trigger stays off and empty hands grab
+  nothing; the board removed, on foot; the rule off, put on foot and the next ask refused. S10 now:
+  harm 6.2 from 8.1 m/s seen. The look: 4 wheels and 2 trucks found, the wheels turned 207 rad over
+  5.60 m (207 worked out), the roll at pitch 1.35 (1.35 wanted), the deck leaning 17.5 degrees in a
+  full turn; in an ollie the roll silent in the air, the landing heard once, rolling again after.
+- **The two-copy test** (`pwsh -File tools/test.ps1 -Godot <Godot> -Port 24631`): **RESULT: PASS**,
+  197 CHECK lines, all 10 board checks among them. On the guest, at 150 ms: on the board 0.11 s
+  after asking; the board at most 0.000 m from its own feet over 728 drawn frames of riding and
+  turning; its health down 8 for the host's 8.4 (health reaches a guest in whole points,
+  `combat._share` rounds up: the check allows 1); the host's bail seen, its body limp, the board
+  free and moving at 2.9 m/s. On the host: the board at most 0.000 m from the guest's feet over 652
+  drawn frames; the guest's bail, limp, the board free at 2.4 m/s, harm 8.4 from 8.8 m/s seen; both
+  asking at once, 2 asks, 1 refused, the guest riding; the guest leaving while riding, the board
+  free 0.00 m from where the guest was last seen.
+- **The checks can fail**, each shown once: G1 with the board left to NetBody at 150 ms
+  (`--skate-netbody --lag=150` on the guest) **FAILS** on the guest, 1.275 m (the host's half
+  passes, as it should: the fault is the guest's drawing). With the grab refusal, the rule-off and
+  the rider's trigger guard taken out together, S13 failed exactly those three. The board removed
+  under the rider failed before its fix. G3's jump bound (under 25 m/s) was added after the 1205 m/s
+  run that it would have failed; it was not run again with the NetBody fault put back.
+- After a last rebase onto Iteration 155 (it changed `core/main.gd`; Iteration 156, radio only, came after and was not tested with): the load check and the two-copy
+  test again, both passing as above (the two-copy run listed a few long frames it did not cause: other
+  slots were testing on this machine).
+- Old checks: the load check after the rebase, 352 `DUMP` lines, exit 0, no `ERROR` (the new poses
+  and help page add no line); `SKATEBOARD: PASS`; before the rebase, `ONFOOT: PASS`, `FIGHT: PASS`,
+  `LIMP: PASS`.
+
+### What was not verified
+
+- **No window.** The three poses, the lean of the deck and of the trucks, the wheels' spin axis (it
+  is the wheel's own x, assumed to be its axle) and the help page's layout were not seen. `-- --host
+  --ui` (which checks the help fits in three columns) needs a window and was not run: a sixth page of
+  five rows may not fit.
+- The roll and land sounds were checked to start, stop and follow the speed (the players' state), not
+  heard.
+- `--onfoot`, `--fight` and `--limp` were not run again after the rebases onto 153, 154 and 155 (the load
+  check, `--skate` and the two-copy test were; `--skate` not after 155, which touched no skate code).
+- `speed_peak` overstates a guest's speed a little: the guest went into the wall at 8.3 m/s and the
+  host saw a peak of 8.8 (packets arriving bunched). The harm is 1.5 more than it would be. A real
+  network was not tried, only `Net.lag`, which delays the guest's requests but not its position.
+- The fault switches `--skate-flat` and `--skate-soft` (Iteration 152) were not run again.
+
+### Backlog
+
+- Item 20 is done. The design's other part is the PC's, for Claudia to queue: the look of the three
+  poses and of the lean, in a window; the wheels hung from the trucks (the PC's note of 00:48); a
+  sound for the kick and one for the board clattering away.
+- From Ada's "where this will fall short", still so: the bail is a slide with limp limbs, not a
+  tumbling body; small steps that are not kerbs are ridden up; a free board slides, it does not roll;
+  shooting from a board waits for a second round.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

@@ -41,6 +41,19 @@ var deck_top := 0.09               # a board: how far its deck stands above the 
 var ride_half := 0.07              # a board: how far its middle is above the ground it stands on
 var _ridden_shown := false
 var board_stats := {"asked": 0, "refused": 0, "freed": 0}     # for the tests
+# A board's look and sound, worked out on every machine from how it moves and its rider's
+# stance (Iteration 147, part 7): nothing of it crosses the network.
+var look_stats := {"wheels": 0, "trucks": 0, "spin": 0.0, "speed": 0.0, "lean": 0.0, "rolling": false, "pitch": 0.0, "lands": 0}      # for the tests
+var _wheels: Array = []                # [node, its rest basis]
+var _trucks: Array = []
+var _look_at := Vector3.ZERO           # where it was last drawn
+var _look_yaw := 0.0
+var _look_v := 0.0                     # its speed along the nose, smoothed (m/s)
+var _look_turn := 0.0                  # how fast it turns (rad/s), smoothed
+var _lean := 0.0                       # radians it is rolled by the lean
+var _rider_stance := ""
+var _roll: AudioStreamPlayer3D
+var _land: AudioStreamPlayer3D
 
 
 func setup(def: Dictionary, data: Dictionary) -> void:
@@ -128,6 +141,26 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	ride = Skate.conf(def)
 	if not ride.is_empty():
 		add_to_group("rides")
+		for part in def.get("wheels", []):
+			var w := find_child(str(part), true, false) as Node3D
+			if w:
+				_wheels.append([w, w.basis])
+		for part in def.get("trucks", []):
+			var tr := find_child(str(part), true, false) as Node3D
+			if tr:
+				_trucks.append([tr, tr.basis])
+		look_stats["wheels"] = _wheels.size()
+		look_stats["trucks"] = _trucks.size()
+		var sounds: Dictionary = def.get("sounds", {})
+		var dir := str(def.get("mod_dir", ""))
+		if sounds.has("roll"):
+			_roll = _player(Mods.sound(dir.path_join(str(sounds["roll"]))), float(sounds.get("roll_gain_db", 0.0)))
+			if _roll.stream is AudioStreamOggVorbis:
+				(_roll.stream as AudioStreamOggVorbis).loop = true
+			elif _roll.stream is AudioStreamWAV:
+				(_roll.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		if sounds.has("land"):
+			_land = _player(Mods.sound(dir.path_join(str(sounds["land"]))), float(sounds.get("land_gain_db", 0.0)))
 		deck_top = float(def.get("deck", {}).get("top", deck_top))
 		for c in get_children():
 			if c is CollisionShape3D and c.shape is BoxShape3D:
@@ -292,6 +325,9 @@ func _nearest(to: Vector3, among: Array) -> float:
 func grab_begin() -> void:
 	if not multiplayer.is_server() or holder != 0 or not is_in_group("grabbable"):
 		return
+	if rider != 0:                        # a ridden board is not taken from under its rider
+		board_stats["refused"] += 1
+		return
 	holder = Net.sender()
 	Hooks.emit("prop_grabbed", {"entity": self, "by": holder})
 	grab_target = global_position
@@ -353,12 +389,104 @@ func _board_step() -> void:
 			if multiplayer.is_server():
 				freeze = false
 				sleeping = false
+	if ridden and multiplayer.is_server() and not bool(Rules.get_value("base:skating", true)):
+		take_rider_off()                        # the rule went off: a board is only a prop
+		return
 	if ridden:
 		var who := rider_node()
 		if who != null and who.has_method("board_pose"):
-			global_transform = who.board_pose()
+			_under_rider(who)
 		elif who == null and multiplayer.is_server():
 			_free_board(Vector3.ZERO, "gone")       # the rider has left the game: set free where it was
+
+
+## Put a ridden board under its rider's feet. Called in the physics step and again in each
+## drawn frame: another machine's rider is moved when its word arrives, which may be after
+## this board's physics step, and a board drawn a step behind trails the feet by that step.
+func _under_rider(who: Node3D) -> void:
+	if not (Net.board_glides and not multiplayer.is_server()):      # (the fault G1 catches: left to NetBody)
+		var pose: Transform3D = who.board_pose()
+		pose.basis = pose.basis * Basis(Vector3.BACK, _lean)       # (rolled about its own nose by the lean)
+		global_transform = pose
+
+
+func _process(delta: float) -> void:
+	if ride.is_empty():
+		return
+	if rider != 0 and _ridden_shown:
+		var who := rider_node()
+		if who != null and who.has_method("board_pose"):
+			_under_rider(who)
+	_board_look(delta)
+
+
+## Every machine, every drawn frame: the wheels spin at the speed over their radius, the
+## trucks turn and the deck rolls with the lean, the roll is heard while it rolls under a
+## rider, and the landing once when a rider comes down.
+func _board_look(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var nose := global_basis.z
+	var moved := global_position - _look_at
+	var v := moved.dot(nose) / delta if moved.length() < 5.0 else 0.0      # (a jump is not a speed)
+	var yaw := atan2(nose.x, nose.z)
+	var turn := wrapf(yaw - _look_yaw, -PI, PI) / delta if moved.length() < 5.0 else 0.0
+	_look_at = global_position
+	_look_yaw = yaw
+	var k := 1.0 - exp(-12.0 * delta)
+	_look_v = lerpf(_look_v, v, k)
+	_look_turn = lerpf(_look_turn, turn, k)
+	look_stats["speed"] = _look_v
+	var r := float(Mods.defs.get(def_id, {}).get("wheel_radius", 0.027)) if def_id != "" else 0.027
+	var spin := v * delta / maxf(r, 0.005)
+	look_stats["spin"] = float(look_stats["spin"]) + spin
+	for w in _wheels:
+		if is_instance_valid(w[0]):
+			w[0].basis = (w[1] as Basis) * Basis(Vector3.RIGHT, fmod(float(look_stats["spin"]), TAU))
+	# The lean: how hard it is turning against what the wheels hold (turn.grip), at most turn.lean.
+	var who := rider_node()
+	var riding_it := who != null and rider != 0
+	var grip := float(ride["turn"]["grip"])
+	var want := 0.0
+	if riding_it:
+		want = clampf(_look_v * _look_turn / grip, -1.0, 1.0) * deg_to_rad(float(ride["turn"]["lean"]))
+	_lean = lerpf(_lean, want, k)
+	look_stats["lean"] = _lean
+	for i in _trucks.size():
+		var tr: Array = _trucks[i]
+		if is_instance_valid(tr[0]):
+			tr[0].basis = (tr[1] as Basis) * Basis(Vector3.UP, _lean * 0.5 * (1.0 if i == 0 else -1.0))
+	# The sound, from the rider's stance (shared) and the speed seen here.
+	var stance: String = str(who.get("stance")) if riding_it else ""
+	var rolling := riding_it and (stance == "skate" or stance == "skate_push") and absf(_look_v) > 0.2
+	look_stats["rolling"] = rolling
+	if _roll != null and _roll.stream != null:
+		var rs := float(Mods.defs.get(def_id, {}).get("sounds", {}).get("roll_speed", 4.0)) if def_id != "" else 4.0
+		var f := absf(_look_v) / rs
+		_roll.pitch_scale = clampf(f, 0.5, 2.0)
+		_roll.volume_db = float(_roll.get_meta("gain_db", 0.0)) + linear_to_db(clampf(f, 0.001, 1.0))
+		look_stats["pitch"] = _roll.pitch_scale
+		if rolling and not _roll.playing:
+			_roll.play()
+		elif not rolling and _roll.playing:
+			_roll.stop()
+	if _rider_stance == "skate_air" and (stance == "skate" or stance == "skate_push"):
+		look_stats["lands"] = int(look_stats["lands"]) + 1
+		if _land != null and _land.stream != null:
+			_land.play()
+	_rider_stance = stance
+	if not riding_it and absf(_lean) < 0.001:
+		_lean = 0.0
+
+
+func _player(stream: AudioStream, gain_db: float) -> AudioStreamPlayer3D:
+	var pl := AudioStreamPlayer3D.new()
+	pl.stream = stream
+	pl.volume_db = gain_db
+	pl.set_meta("gain_db", gain_db)
+	pl.unit_size = 4.0
+	add_child(pl)
+	return pl
 
 
 ## A player asks to ride this. The host says yes when nobody rides or holds it, it is not
@@ -405,7 +533,7 @@ func request_off(kind: String) -> void:
 	var speed := 0.0
 	var combat = get_tree().current_scene.get("combat")
 	if who != null:
-		speed = combat.speed_seen(rider) if combat != null else 0.0
+		speed = (combat.speed_seen(rider) if kind == "off" else combat.speed_peak(rider)) if combat != null else 0.0
 		seen = -who.global_basis.z * speed
 	var fly := seen * float(ride["bail"]["board_keeps"])
 	if kind == "hit" or kind == "kerb":

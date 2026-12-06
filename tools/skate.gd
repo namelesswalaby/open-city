@@ -7,10 +7,11 @@ extends Node
 ## `auto_ride`. Prints one SKATE line per check, a count of the verdicts (a check that did
 ## not run fails the tool), and ends with SKATE: PASS or FAIL.
 ## Built so far: S1 (the sums), S2 to S6 (riding on the host), S7 to S9 (the ollie and the
-## kerb), S10 to S12 (the bail). On and off (S13) and the guest (G1 to G5) are the design's
-## later steps.
+## kerb), S10 to S12 (the bail), S13 (on and off, and the host's say). The guest's half
+## (G1 to G5) is in the two-copy test (core/test_bot.gd and _autotest() in core/main.gd).
 
 const Skate := preload("res://core/skate.gd")
+const Controls := preload("res://core/controls.gd")
 
 const FLOOR := 120.0           # how high the course floor is
 const AT := Vector3(300.0, 0.0, -300.0)
@@ -19,7 +20,7 @@ const RAMP := 44.0             # ...and this long, along its face
 const RAMP_X := 20.0
 const KERB_X := 40.0
 const WALL_X := 80.0
-const EXPECTED := 21         # verdicts this run should give
+const EXPECTED := 32         # verdicts this run should give
 
 var main: Node
 var me: Node3D
@@ -40,6 +41,21 @@ func run(m: Node) -> void:
 	_say(not c.is_empty(), "the skateboard's file has a \"ride\" section (%d keys after the defaults)" % c.size())
 	if c.is_empty():
 		return _end()
+	# The poses the board names are on the players' figure, and the help has a page for it
+	# whose keys are real actions.
+	var fig_poses: Dictionary = me.figure.def.get("poses", {}) if me.figure != null else {}
+	var missing: Array = []
+	for k in ["ride", "push", "air"]:
+		if not fig_poses.has(str(c["poses"][k])):
+			missing.append(str(c["poses"][k]))
+	var page: Dictionary = Controls.help.get("board", {})
+	var no_action: Array = []
+	for row in page.get("rows", []):
+		for a in row.get("actions", []):
+			if not InputMap.has_action(a):
+				no_action.append(a)
+	_say(missing.is_empty() and page.get("rows", []).size() >= 5 and no_action.is_empty(),
+		"the poses %s on the figure (missing %s); the help's \"%s\" page, %d rows, actions it names that do not exist %s" % [c["poses"].values(), missing, page.get("title", "(none)"), page.get("rows", []).size(), no_action])
 
 	# S1: the sums alone, stepped at 60 a second.
 	var g := 9.8
@@ -184,8 +200,137 @@ func run(m: Node) -> void:
 	me.auto_ride = Vector3.ZERO
 	await _ollie_and_kerb()
 	await _bails(c)
+	await _on_off()
+	await _look_and_sound()
 	me.auto_ride = null
 	_end()
+
+
+## The board's look and sound (part 7): the wheels spin at the speed over their radius, the
+## deck leans into a turn, the roll is heard at a pitch that follows the speed and not in the
+## air, the landing once.
+func _look_and_sound() -> void:
+	await _remount()
+	await _place(-60.0, 90.0, 0.0, 6.0)
+	await _wait(0.5)
+	var spin0: float = board.look_stats["spin"]
+	var from: Vector3 = me.global_position
+	await _wait(1.0)
+	var went: float = from.distance_to(me.global_position)
+	var spun: float = float(board.look_stats["spin"]) - spin0
+	var r := 0.027
+	var rs := 4.0
+	var want_pitch := clampf(me.skate_v / rs, 0.5, 2.0)
+	var pitch: float = board.look_stats["pitch"]
+	var rolling: bool = board.look_stats["rolling"] and board._roll != null and board._roll.playing
+	me.auto_ride = Vector3(0, 1, 0)
+	await _wait(0.6)
+	var lean: float = rad_to_deg(float(board.look_stats["lean"]))
+	me.auto_ride = Vector3.ZERO
+	_say(int(board.look_stats["wheels"]) == 4 and int(board.look_stats["trucks"]) == 2 and absf(spun - went / r) <= went / r * 0.1 and rolling and absf(pitch - want_pitch) < 0.1 and absf(lean) > 5.0,
+		"the board's look: %d wheels and %d trucks found, the wheels turned %.0f rad over %.2f m (%.0f, within 1 in 10), the roll heard %s at pitch %.2f (%.2f), leaning %.1f degrees in a full turn (over 5)" % [board.look_stats["wheels"], board.look_stats["trucks"], spun, went, went / r, rolling, pitch, want_pitch, lean])
+	await _place(-60.0, 60.0, 0.0, 5.0)
+	await _wait(0.3)
+	var lands: int = board.look_stats["lands"]
+	me.auto_ollie = true
+	var silent_in_air := true
+	var aired := false
+	var t := 0.0
+	while t < 2.0 and not (aired and me.stance == "skate"):
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if me.stance == "skate_air":
+			aired = true
+			await get_tree().process_frame
+			silent_in_air = silent_in_air and not board._roll.playing
+	await _wait(0.2)
+	_say(aired and silent_in_air and int(board.look_stats["lands"]) == lands + 1 and board._roll.playing,
+		"the board's sound in an ollie: in the air %s, the roll silent there %s, the landing heard once (%d), rolling again after %s" % [aired, silent_in_air, int(board.look_stats["lands"]) - lands, board._roll.playing])
+
+
+## S13: on and off by the use key, and the host's say: a held board, a ridden one grabbed,
+## the board removed under the rider, the rule off; and a rider does not fire or grab.
+func _on_off() -> void:
+	# The use key by a board: riding inside 0.5 s.
+	await _place(-40.0, 60.0, 0.0, 0.0)
+	await _wait(0.3)                           # (the host's measure of speed is a sixth of a second of steps: let the move by _place leave it)
+	me._use()                                  # off (slowly) first: S12 left us riding
+	await _until(func(): return me.board == null and me.stance == "", 1.0)
+	await _wait(0.3)
+	board.linear_velocity = Vector3.ZERO
+	board.angular_velocity = Vector3.ZERO
+	board.global_transform = Transform3D(Basis.IDENTITY, me.global_position + Vector3(0, 0.1, -0.8))
+	await _wait(0.2)
+	var t0 := Time.get_ticks_msec()
+	me._use()
+	await _until(func(): return me.board != null, 1.0)
+	var took := (Time.get_ticks_msec() - t0) / 1000.0
+	_say(me.board != null and me.on_board() and took <= 0.5, "S13 the use key by a board: riding %s after %.2f s (0.5 at most)" % [me.board != null, took])
+	# The use key again, standing still: on foot, the board free within 1 m.
+	me.skate_v = 0.0
+	me.velocity = Vector3.ZERO
+	await _wait(0.3)
+	me._use()
+	await _wait(0.3)
+	var off_d: float = Vector2(board.global_position.x - me.global_position.x, board.global_position.z - me.global_position.z).length()
+	_say(me.board == null and me.stance == "" and board.rider == 0 and off_d <= 1.0, "S13 the use key again: on foot (stance '%s'), the board free (rider %d), %.2f m away (1 at most)" % [me.stance, board.rider, off_d])
+	# Off at 8 m/s: a bail.
+	await _remount()
+	var bails: int = me.skate_stats.get("bails", 0)
+	await _place(-60.0, 60.0, 0.0, 8.5)
+	await _wait(0.5)
+	me._use()
+	await get_tree().physics_frame
+	_say(me.skate_stats.get("bails", 0) == bails + 1 and me.skate_stats.get("last_bail", "") == "stepped_off" and me.stance == "bail",
+		"S13 off at 8 m/s: a bail of kind '%s', stance '%s'" % [me.skate_stats.get("last_bail", ""), me.stance])
+	await _until(func(): return me.stance == "", 4.0)
+	# A held board: refused.
+	board.linear_velocity = Vector3.ZERO
+	board.global_transform = Transform3D(Basis.IDENTITY, me.global_position + Vector3(0, 0.1, -0.6))
+	await _wait(0.2)
+	board.holder = 77
+	var refused: int = board.board_stats["refused"]
+	me.mount(board)
+	await _wait(0.4)
+	_say(me.board == null and board.rider == 0 and board.board_stats["refused"] == refused + 1, "S13 a board someone holds: refused (%d), riding %s" % [board.board_stats["refused"] - refused, me.board != null])
+	board.holder = 0
+	me.pending_board = null
+	# A ridden board grabbed: refused, still riding. And the rider's own button does nothing.
+	await _remount()
+	refused = board.board_stats["refused"]
+	board.grab_begin()
+	await get_tree().physics_frame
+	_say(board.holder == 0 and me.board == board and board.board_stats["refused"] == refused + 1, "S13 a ridden board grabbed: refused (%d), holder %d, still riding %s" % [board.board_stats["refused"] - refused, board.holder, me.board == board])
+	var order: Array = main.combat.order
+	var weapon_was: String = me.weapon
+	var gun: String = order[0] if not order.is_empty() else ""
+	me.weapon = gun
+	me._primary(true)
+	var fired: bool = me._trigger
+	me._primary(false)
+	me.weapon = ""
+	me._primary(true)
+	var grabbed: bool = me.held != null
+	me._primary(false)
+	me.weapon = weapon_was
+	_say(gun != "" and not fired and not grabbed and me.board == board, "S13 a rider cannot fire ('%s' in hand: trigger %s) or grab (holding %s)" % [gun, fired, grabbed])
+	# The board removed under the rider: on foot.
+	board.queue_free()
+	await _wait(0.2)
+	_say(me.board == null and me.stance == "", "S13 the board removed under the rider: on foot (riding %s, stance '%s')" % [me.board != null, me.stance])
+	board = main.spawn_entity({"id": "base:skateboard", "xform": Transform3D(Basis.IDENTITY, me.global_position + Vector3(0, 0.1, -0.6))})
+	await _wait(0.4)
+	await _remount()
+	# The rule off: the rider is put on foot, and asking again is refused.
+	Rules.set_value("base:skating", false)
+	await _wait(0.3)
+	var put_off: bool = me.board == null and board.rider == 0
+	refused = board.board_stats["refused"]
+	me.mount(board)
+	await _wait(0.4)
+	_say(put_off and me.board == null and board.board_stats["refused"] == refused + 1, "S13 the rule off: put on foot %s; asking again refused (%d)" % [put_off, board.board_stats["refused"] - refused])
+	Rules.set_value("base:skating", true)
+	me.pending_board = null
 
 
 ## S7 to S9: an ollie clears a kerb, and without it the kerb is not cleared; down off a kerb rides on.
@@ -259,7 +404,7 @@ func _bails(c: Dictionary) -> void:
 	# S10: 8 m/s square into the wall.
 	var health_was: float = float(main.combat.health.get(1, 0.0))
 	var bails: int = me.skate_stats.get("bails", 0)
-	await _place(WALL_X, 7.2, 0.0, 8.0)
+	await _place(WALL_X, 4.0, 0.0, 8.2)          # (6 m out: the host judges a bail by the fastest it saw in the last third of a second, and the move here is not riding)
 	var t := 0.0
 	while t < 2.0 and me.stance != "bail":
 		await get_tree().physics_frame

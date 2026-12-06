@@ -193,6 +193,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
+		elif arg == "--skatenet":
+			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing"):
@@ -499,6 +501,10 @@ func _ready() -> void:
 			var skate_tool: Node = load("res://tools/skate.gd").new()
 			add_child(skate_tool)
 			skate_tool.run(self)
+		elif arg == "--skatenet":        # development tool, both halves (host and guest) of tools/test.ps1's board scenario: what a guest sees of a board
+			var skate_net: Node = load("res://tools/skate_net.gd").new()
+			add_child(skate_net)
+			skate_net.run(self)
 		elif arg == "--takecar":         # development tool: take moving traffic cars and cars with blocked doors from their drivers, then quit
 			var thief: Node = load("res://tools/takecar.gd").new()
 			add_child(thief)

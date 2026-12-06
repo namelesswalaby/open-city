@@ -17,7 +17,7 @@ $out = Join-Path $proj ".test"
 New-Item -ItemType Directory -Force $out | Out-Null
 # Only this test's own files: .test also holds the watchers' logs and state, the cost and plan
 # readings and the manager's state, which this line once deleted with everything else (2026-12-06 09:45).
-foreach ($f in @('host.log','host.err','client.log','client.err','host2.log','host2.err','client2.log','client2.err')) {
+foreach ($f in @('host.log','host.err','client.log','client.err','host2.log','host2.err','client2.log','client2.err','host3.log','host3.err','client3.log','client3.err')) {
     Remove-Item (Join-Path $out $f) -Force -ErrorAction SilentlyContinue
 }
 
@@ -80,6 +80,23 @@ $h2.WaitForExit(30000) | Out-Null; $c2.WaitForExit(10000) | Out-Null
 if (-not $h2.HasExited) { $h2.Kill() }; if (-not $c2.HasExited) { $c2.Kill() }
 $mm = Get-Content (Join-Path $out "client2.log") | Where-Object { $_ -like 'MODCHECK*' }
 if (-not $mm -or $mm -notlike '*missing=`["example"`]*') { $problems += "mismatch scenario: expected a missing-mod report, got [$mm]" }
+
+# Third, a board (tools/skate_net.gd, G1 to G5): the guest, on a 150 ms line, rides a board the
+# host spawned, rides into a wall, watches the host bail, asks for a board with the host at once,
+# and leaves the game while riding. Each copy prints its own CHECK lines; the host ends SKATENET.
+$h3 = Start-Process $Godot -ArgumentList ($start + @('--host','--skatenet')) -RedirectStandardOutput (Join-Path $out "host3.log") -RedirectStandardError (Join-Path $out "host3.err") -PassThru @hide
+Start-Sleep -Seconds 2
+$c3 = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--skatenet','--lag=150')) -RedirectStandardOutput (Join-Path $out "client3.log") -RedirectStandardError (Join-Path $out "client3.err") -PassThru @hide
+$h3.WaitForExit(120000) | Out-Null; $c3.WaitForExit(10000) | Out-Null
+if (-not $h3.HasExited) { $h3.Kill() }; if (-not $c3.HasExited) { $c3.Kill() }
+$board = @(Get-Content (Join-Path $out "host3.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'CHECK *' }) + @(Get-Content (Join-Path $out "client3.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'CHECK *' })
+$checks += $board
+$failed = $checks | Where-Object { $_ -like 'CHECK FAIL*' }
+if ($board.Count -ne 10) { $problems += "board scenario: $($board.Count) CHECK lines, 10 expected (5 from each copy)" }
+if (-not (Select-String -Path (Join-Path $out "host3.log") -Pattern '^SKATENET: PASS' -Quiet)) { $problems += "board scenario: the host did not end SKATENET: PASS" }
+foreach ($f in 'host3.err','client3.err','host3.log','client3.log') {
+    $errs += Get-Content "$out\$f" -ErrorAction SilentlyContinue | Where-Object { $_ -match 'ERROR|SCRIPT ERROR|Parse Error' } | ForEach-Object { "[$f] $_" }
+}
 
 Get-Content "$out\host.log" | Where-Object { $_ -like 'AUTOTEST*' -or $_ -like 'Mods:*' }
 $checks

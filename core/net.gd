@@ -20,6 +20,7 @@ var predict := true
 ## guest sends about its driving leaves half of this late, and what the host says about
 ## vehicles and other bodies is believed half of this late. (--lag=MILLISECONDS)
 var lag := 0.0
+var board_glides := false       # testing only (tools/skate_net.gd --skate-netbody): a ridden board left to NetBody on a guest, the fault G1 must catch
 ## The network library is told never to throw the frequent updates away (see
 ## _keep_every_update). False = left as the library comes. (--throttle on the command line.)
 var every_update := true
