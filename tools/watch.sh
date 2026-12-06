@@ -1,7 +1,7 @@
 #!/bin/bash
 # The watcher: costs no tokens until there is work.
 #
-# Every OC_WATCH_INTERVAL seconds (300) it fetches origin/main, reads NOW.md as the other
+# Every OC_WATCH_INTERVAL seconds (30) it fetches origin/main, reads NOW.md as the other
 # machine pushed it, and starts ONE headless Claude only when all three hold:
 #   1. this machine has no line under "## In hand" (an open session has already claimed work,
 #      so the watcher never starts a second one over it);
@@ -30,7 +30,7 @@ case "$MACHINE" in
   pc)  LABEL="PC";  QUEUE="Queue for the PC";  WHO="the PC (Claude)" ;;
   *) echo "WATCH: FAIL: OC_MACHINE must be mac or pc"; exit 1 ;;
 esac
-ONCE=0; DRY=0; INTERVAL=${OC_WATCH_INTERVAL:-300}
+ONCE=0; DRY=0; INTERVAL=${OC_WATCH_INTERVAL:-30}
 for a in "$@"; do
   case "$a" in --once) ONCE=1 ;; --dry-run) DRY=1; ONCE=1 ;; esac
 done
@@ -38,6 +38,8 @@ done
 mkdir -p .test
 STATE=".test/watch_$MACHINE.state"; LOG=".test/watch_$MACHINE.log"; LOCK=".test/watch_$MACHINE.lock"
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
+LAST=""
+idle() { [ "$1" = "$LAST" ] || { LAST="$1"; log "$1"; }; }   # the same idle line is said once, not every tick
 
 find_claude() {
   if [ -n "$OC_CLAUDE" ]; then echo "$OC_CLAUDE"; return; fi
@@ -59,12 +61,12 @@ step() {
   git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
   R=$(look); KIND=${R%%|*}; TEXT=${R#*|}
   case "$KIND" in
-    busy)  log "WATCH: idle: $LABEL has a claim in hand: ${TEXT}"; return 0 ;;
-    empty|none) log "WATCH: idle: $TEXT"; return 0 ;;
+    busy)  idle "WATCH: idle: $LABEL has a claim in hand: ${TEXT}"; return 0 ;;
+    empty|none) idle "WATCH: idle: $TEXT"; return 0 ;;
   esac
   ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
   if [ -f "$STATE" ] && [ "$(cat "$STATE")" = "$ID" ]; then
-    log "WATCH: idle: top item already started once and is still on the queue (look at $LOG): ${TEXT:0:90}"; return 0
+    idle "WATCH: idle: top item already started once and is still on the queue (look at $LOG): ${TEXT:0:90}"; return 0
   fi
   if [ "$DRY" = 1 ]; then log "WATCH: DRY: would start $WHO on: ${TEXT:0:110}"; return 0; fi
 
