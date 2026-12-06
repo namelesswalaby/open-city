@@ -17,6 +17,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+- PC · item 13: the bridges' heights, by Ada's bridge rule (B1 to B5), the country road's deck piece · `tools/make_region.py`, `tools/check_ways.py`, `mods/base/maps/region.json`, `ways_look.json` and the street pieces · since 2026-12-06 09:46
 - Mac 3 · item 12: kerbs a car feels, and a car over the west bridges · `core/ways.gd`, `tools/bridges.gd` · since 2026-12-06 09:39
 - Mac 2 · item 10: tank shells that sometimes do no damage · `core/` damage and shell code, a new `tools/shells.gd`, the shell file in `mods/base/` · since 2026-12-06 09:44
 
@@ -75,7 +76,6 @@ about to rebuild the map"):
 
 
 
-13. [bea] **The bridges' heights, by Ada's bridge rule** (walaby, 2026-12-06 09:23: "many bridges dip into the water or are missing guard rails"; (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names)): B1 to B5 in `tools/make_region.py`, their checks in `tools/check_ways.py` (each shown to fail), and a deck piece of 0.9 m for the country road in the looks; judged in a window from the bank, from under and from a car. The rails themselves are drawn by the Mac (B6 to B8, queued there).
 13. [bea] **The junction rule's map half** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): J7's checks in `tools/check_ways.py` (two arms at a place less than 30 degrees apart refused, unless one is a ramp, and the rest J7 gives the map), and `crossings` in `ways_look.json`; judged in a window at the four kinds of junction and the circle.
 13. [bea] **Haze by height** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): Part 1, 4; after the Mac's far view has the ways (it will say so under "Back to Claude"); judged in a window from the jet over the ring. Default from walaby's questions: from 200 m up the haze opens to three times the view.
 13. [bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued by Claudia 2026-12-06 07:40 so the PC's queue does not run dry): the wide lots and curved streets of the last era, as ways with blocks beside them, and the ring's own frontage by the rule of part 6. The same checks as Windows 20, 21 and 32 (`check_ways.py`, `--standing`, the load check, `--ways --map=base:region`), the rest of `region.json` unchanged way for way.
