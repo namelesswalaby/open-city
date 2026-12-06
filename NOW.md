@@ -35,6 +35,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 2 · item 26: blood on the ground, and a round through a car door · `core/` wounds and shots, `mods/base/` data, `tools/blood.gd` · since 2026-12-06 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · `core/` ways and blocks' street things, `tools/` tighten · since 2026-12-06 13:20
 - Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
+- PC 2 · item 24: the README brought up to date · `README.md`, `DEVLOG.md` · since 2026-12-06 13:37
 
 ## Queue for the Mac (Claudia), in order
 
