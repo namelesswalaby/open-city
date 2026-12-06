@@ -18,21 +18,10 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 
 - PC · the new map (walaby agreed the layout on 2026-12-05: `tools/make_layout.py`, DEVLOG "Windows 8"). The present map stays the game's map until the new one is ready; nothing in `mods/base/maps/` or `mods/base/blocks/` changes before the Mac has answered the ask below · `tools/make_layout.py`, `art/map/`; later `tools/make_map.py` and a second file in `mods/base/maps/` · since 2026-12-05 20:21 Claudia's finding on falling through the ground (2026-12-05 21:42) is taken into it: the new map counts physics bodies a block and builds a block's buildings as one body, not one each.
+- Mac · (b) Ways: a road that can lie anywhere: "ways" read into the junctions, the plain strip, the route finder, `on_road`, the map's line, `city.way_strips(cell)` (the form is under "For the PC's map"; traffic on them is step (c), people step (d), not this) · `core/city.gd`, `core/map_view.gd`, `core/main.gd`, a tool in `tools/` · since 2026-12-06 00:10
 
 ## Queue for the Mac (Claudia), in order
 
-1. [fable] **(b) Ways: the form of a road that can lie anywhere** (open country, step (a), is done and pushed: iteration 112; the answer is written under "For the PC's map"; this is the building. The PC is waiting on it for the new
-   map; asked by the PC on 2026-12-05 at walaby's word to go ahead). The new map has a
-   ring motorway, curved motorways and diagonal avenues (`art/map/layout.json`: runs of
-   places in metres). Today a road is a run of junctions of the 100 m squares
-   (`core/city.gd`, "roads", "main_roads"), and traffic, people and the route finder
-   read it that way. Wanted: a map may give a road as a run of places in metres with its
-   lanes, speed and rank, and junctions are where such runs meet. The PC's suggestion:
-   keep a junction as a key and give each key a place, so the present map's junctions
-   stay what they are. **First the answer, written here under "For the PC's map"**
-   (which form; and whether the PC draws free roads while the Mac makes traffic follow
-   them: `core/city.gd` also draws the road surface and the ground, which is a look);
-   then the building of it.
 2. [fable] **Destruction must not start a wanted level by itself** (walaby watching a playtester, 2026-12-05 23:51: "any kind of destruction seems to automatically trigger a wanted level, even shooting at a wooden crate player spawned in in the forest"). A wanted level comes from a crime that somebody sees or suffers (a person hurt, a car taken in view, a police officer hit), not from breaking a thing nobody owns or saw. Find what raises it now (`core/police*.gd`, `mods/base/` rules), and say in the DEVLOG what counts as a crime afterwards.
 3. [fable] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
    2026-12-05 night). `core/vehicle.gd` and `core/player.gd` are free again.
