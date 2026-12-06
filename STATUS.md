@@ -1,4 +1,4 @@
-Written 2026-12-06 11:41 by `tools/manage.py` from `origin/main` (9574344), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:42 by `tools/manage.py` from `origin/main` (0148d27), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -9,8 +9,8 @@ Written 2026-12-06 11:41 by `tools/manage.py` from `origin/main` (9574344), the 
 - **Mac 2**: item 16: dying and coming back ("when I respawned I flew super high up in the air. maybe we need a ragdoll and (since 11:40)
 - **PC**: item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) (since 11:33)
 - **Mac**: Vera (verifier: opus, medium) on 1. [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (pushed 11:34, 7ee5508 (since 11:36)
-- **Mac 5**: Bea (builder: opus, medium) on 8. [bea] (slot 5) The reach, the lead, the budget, and no waking from the air (Ada's design, iterati (since 10:57)
-- **PC heartbeat** 11:32: running Bea (builder: opus, medium) on item 13 ([bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued b) since 11:31
+- **Mac 5**: idle, waiting for an item of its own in the queue
+- **PC heartbeat** 11:42: running Bea (builder: opus, medium) on item 13 ([bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued b) since 11:31, 10 of 90 min
 - **PC 2 heartbeat** 11:38: idle: nothing queued since 11:28
 
 **Next for the Mac:** [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (push · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia  · [bea high] (alongside) Damage by weapon, much finer: a pistol shot goes through 
@@ -143,20 +143,20 @@ Written 2026-12-06 11:41 by `tools/manage.py` from `origin/main` (9574344), the 
 
 - Ada (fable, mac): $6.50
 - Ada (fable, pc): $17.73
-- Bea (opus, mac): $40.91
+- Bea (opus, mac): $46.99
 - Bea (opus, pc): $69.89
 - Dot (sonnet, mac): $0.69
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $10.13
-- In all: $145.98, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $152.06, of which Fable $24.22. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 21.0% used (last reading 2026-12-06 11:38); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 9.8% ($145.98); rate 0.060% a dollar, measured from 30 readings.
+- Weekly, all models: about 20.0% used (last reading 2026-12-06 11:41); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 8.6% ($152.06); rate 0.057% a dollar, measured from 31 readings.
 - Weekly, Fable: about 9.0% used (last reading 2026-12-06 11:24); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 6.1% ($24.22); rate 0.250% a dollar, a guess (roles.json).
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:38", "rate": 0.0598, "share": 11.33, "source": "measured from 30 readings", "spent": 9.8, "usd_today": 145.98, "week": 21.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 11:41", "rate": 0.057, "share": 11.3, "source": "measured from 31 readings", "spent": 8.62, "usd_today": 152.06, "week": 20.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 11:24", "rate": 0.25, "share": 12.51, "source": "a guess (roles.json)", "spent": 6.06, "usd_today": 24.22, "week": 9.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
