@@ -11,6 +11,7 @@ A line: `- <Mac | PC> · <the job> · <the files or area it will change> · sinc
 ## In hand
 
 - Mac · people with identity, first stage (walaby's plan of 2026-12-05: a person worked out from a number, residents of blocks, the remembered cast, the card on a button) · `core/npc.gd`, `mods/base/scripts/ambient.gd`, `mods/base/npcs/`, new `core/people.gd`, `mods/base/people/` and `tools/people.gd`; the card in `core/ui.gd` and its control in `core/controls.gd`; a switch and spawn data in `core/main.gd`. Not `core/player.gd` · since 2026-12-05 20:03
+- PC · planning the new map with walaby (a city inside a ring road, country and small towns round it; it replaces the present map). **Planning only: no map or block file is changed until he has approved a layout, and the Mac's people stage is told first** · nothing yet; later `tools/make_map.py`, `mods/base/maps/`, `mods/base/blocks/` · since 2026-12-05 20:21
 - PC · in first person, the player's own face stays over the view after getting out of a car (walaby's playtest, 2026-12-05; his word to do it here) · `core/player.gd`, only the part that shows and hides the player's own body · since 2026-12-05 19:56
 
 ## Asked of the other machine

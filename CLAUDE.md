@@ -88,6 +88,11 @@ He works on both machines through the day, so both write, each in its own lane:
     sent, until he says to take them out: antivirus programs flag them.
   - **No Mac launcher work for now**: nobody is testing on a Mac.
     `launcher/OpenCity.command` stays as it is.
+- **The map is the Windows PC's** (walaby's word, 2026-12-05, night: "lets get the map
+  work here"): where the roads, rivers, districts and towns are, the blocks and how they
+  look, `tools/make_map.py` and the other `tools/make_*.py` that write map and block
+  files. The systems that read the map (traffic, people, police, navigation) stay the
+  Mac's; when the map needs one of them changed, it is asked for in `NOW.md`.
 - **Stay in your lane's files.** When a change needs a file from the other lane, keep it
   small, say so in the DEVLOG entry, and push it at once.
 - **Before each commit, fetch.** If the other machine has pushed, `git pull --rebase`.

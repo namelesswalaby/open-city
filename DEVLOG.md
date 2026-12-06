@@ -8752,6 +8752,15 @@ lane, each was asked separately, and neither could see the other had begun.
   claims file and a rule for jobs in the other lane: "yes do the claims file, and tell me
   and wait". (**`NOW.md`, and `CLAUDE.md`, "Claims".** The Mac's NPC overhaul is the
   first job to be claimed under it.)
+- 2026-12-05, about 20:15, **a new map**: "we're getting compliments on the map but its
+  pretty much a grid. wondering if we can start working on that city with the ring road
+  and the rural towns around it? maybe mirror something like indianapolis or lansing?"
+  Asked whose job the map is, which of the two, and whether to keep the present town:
+  "lets get the map work here, do a blend, and replace what we have ... lets plan it out
+  while we wait for the mac to finish." (**The map is the PC's: `CLAUDE.md`, "Two
+  machines".** A blend of the two cities' shapes with names of our own, at the game's
+  scale; it replaces the present map. Planning first: nothing is built until he approves
+  a layout.)
 - 2026-12-05, evening, **a pause, and people who are somebody**. "Just pause development
   until further notice"; then, talking it through while paused: "I wonder if there is a
   way to achieve that feeling of rimworld style NPCs in our toy box as it's supposed to
