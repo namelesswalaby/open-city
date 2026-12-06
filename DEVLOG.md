@@ -17600,6 +17600,75 @@ counts break with each map step" fault that the comment above it already warns o
 
 **Backlog**: unchanged, except that item 19 is done.
 
+## Iteration 161 (2026-12-06 13:18): a direct blast breaks the torso too
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+walaby, playing v0.154: "The torso seems to stay intact during a direct explosion." He was
+right, and the reason is simple. When a burst blows someone apart (`pulp()` in
+`core/figure.gd`), it takes off every part that has a `health` number in the figure file.
+The torso and the hips have none: the hips are the root of the figure and the torso hangs
+from them. So they were only marked "opened" (a spray of stand-in blood) and stayed on as one
+whole piece, with the limbs and head flying off around them. Nothing ever made the trunk
+eligible to come off.
+
+**What changed**
+
+- `core/figure.gd`: **`break_part()`**. A part with `"breaks": { "chunks": N }` in the figure
+  file comes off as N loose chunks: slices across its longest side, flung out from the burst at
+  the blast's `fling` speed. The part goes into `cuts` and `lost` like a severed limb, and it is
+  listed in `broken`; `chunks_made` counts the chunks this machine made. `pulp()` now breaks every
+  such part after the limbs are off, the deepest first (the torso before the hips it hangs from;
+  the first try broke the hips first and took the torso along whole). `set_lost()` breaks a
+  trunk part rather than cutting it off whole, so a guest gets chunks whichever message comes
+  first: the wound or the shared list of lost parts.
+- `mods/base/figures/person.json`: torso `"breaks": { "chunks": 4 }`, hips `"breaks": { "chunks": 3 }`.
+- `core/combat.gd` and `mods/base/weapons/grenade_launcher.json`: a blast's new
+  **`"opens_within": 2.0`**. A person this close, but not close enough to be blown apart
+  (`pulps_within`, 1.2 m), has the trunk laid open if the burst's harm to them reaches each
+  part's `opens.at` (torso 55, hips 70), wherever on the body it landed. Without this, a blast
+  1.5 m in front of someone took a thigh off and left the torso untouched: the burst lands where
+  its ray meets the body's capsule, at about hip height, and the nearest small part there is a
+  thigh. A tank shell or a car's burst takes the grenade's numbers (`_blast_of`), so it breaks
+  the trunk too. The "whole" message (a full heal) also clears `broken`.
+- The chunks are plain slices of the part's box, in its own material. **How they look is the
+  PC's** (its item 17, "How the wounds and the pieces look"): `broken` and `chunks_made` on the
+  figure are there for the art to use.
+
+**What was verified**
+
+- `--wounds`: `WOUNDS: PASS`, 14 verdicts, with 5 new ones. A grenade 0 m and 1 m from someone:
+  the torso is in 4 pieces (4 due, from the figure file), off the figure, 11 parts off. 1.6 m in
+  front of the chest: the torso is opened, not broken (a thigh came off). 3 m: the torso is whole.
+  The verdicts read `pulps_within`, `opens_within` and the chunk count from the data. Someone
+  blown apart now leaves 16 loose pieces (9 limbs, 4 torso chunks, 3 hip chunks), where it left 9.
+- **Shown to fail with the old rule:** the new `--wounds` run on the old code: `WOUNDS: FAIL (2)`
+  ("0 m ... opened (0 due), on the figure true", the same at 1 m; 3 m passed). The 1.6 m verdict
+  failed with the first version of `opens_within` (the opening went only to the part the burst
+  landed on): "whole, lost 'thigh_l', torso wear 0".
+- The two-copy test (`pwsh -File tools/test.ps1 -Port 24611`): `RESULT: PASS`. A new host check,
+  "a grenade at the feet breaks the torso and hips into chunks", is ok. A new `SYNC broken` line is
+  the same on both machines, `pedestrian8=torso:4,hips:3`: so the guest made its own 4 torso
+  chunks and 3 hip chunks. The first run of it failed two launcher checks: the test's burst was
+  counted as the guest's launcher shell (both checks count every burst seen). The test's
+  pedestrian is now blown apart through `damage()` with the details a burst gives, and nothing
+  else fails.
+- `--limp`: `LIMP: PASS`. The load check: 352 `DUMP` lines, no `ERROR`, exit code 0.
+
+**What was not verified**
+
+- Not seen in a window. The chunks' look, and how they land and roll, are untested. (A look is
+  judged on the PC.)
+- The `SYNC broken` comparison was not shown to fail on its own: no guest was made to skip the
+  chunks. A guest that broke the trunk out of sight would print `torso:0` and differ from the host.
+- A player blown apart was not run on a guest: only a pedestrian. A player's lost parts reach a
+  guest through `show_lost` and then `set_lost`, which breaks a trunk part; that path was not run.
+- The tank shell and a car's burst were not fired at a person here. They take the grenade's
+  numbers by reading the code, not by a run.
+
+**Backlog**: unchanged, except that item 30 is done. Item 26 (blood on the ground, a round through
+a car door) is next in the wounds' files.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

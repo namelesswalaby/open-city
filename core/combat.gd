@@ -74,8 +74,13 @@ extends Node
 ##                "pulps_within": 1.2, "tears_within": 3.5, "fling": 10
 ##                        a person whose body (feet to head) is this close to the burst is blown
 ##                        apart: every part that can come off does, flung at about "fling" m/s,
-##                        and the trunk is laid open. Further than "tears_within", nothing comes
-##                        off: they are only hurt and thrown.
+##                        the trunk is laid open, and each part the figure file lets break
+##                        ("breaks", the torso and hips) breaks into chunks. Further than
+##                        "tears_within", nothing comes off: they are only hurt and thrown.
+##                "opens_within": 2
+##                        closer than this (and not blown apart), each part of the trunk with
+##                        "opens" in the figure file (the torso, the hips) is laid open if the
+##                        burst's harm to that body reaches the part's "opens" "at"
 ##                        (explode() also takes "skip": a body the burst leaves alone.)
 ##   bare_hands  true on one weapon: it is what a player with nothing in their hands does on
 ##            left mouse when there is nothing to pick up there (a punch). The first one in
@@ -374,6 +379,15 @@ func hit_body(body: Node, fig: Node, wear: Dictionary, amount: float, info: Dict
 	if r["opened"] != "":
 		fig.open_part(r["opened"])
 		_wound(body, r["opened"], "opened", info["at"], weapon_id)
+	# A burst close by (its "opens_within") lays the trunk open, wherever on the body it landed.
+	if bool(info.get("opens_trunk", false)) and can_sever:
+		for part_name in fig.def.get("parts", {}):
+			var opens = fig.def["parts"][part_name].get("opens")
+			if opens is Dictionary and fig.parts.has(part_name) and not fig.opened.has(part_name) and amount >= float(opens.get("at", 60.0)):
+				fig.open_part(part_name)
+				_wound(body, part_name, "opened", info["at"], weapon_id)
+				r["fatal"] = r["fatal"] or bool(opens.get("fatal", false))
+				r["bleed"] = float(r["bleed"]) + float(opens.get("bleed", 0.0))
 	var w = info.get("wound")
 	if w is Dictionary and str(w.get("part", "")) != "" and r["severed"] != str(w["part"]):
 		_wound(body, str(w["part"]), "in" if bool(w["through"]) else "lodged", w["in"], weapon_id)
@@ -970,6 +984,8 @@ func _wounded(peer: int, entity: String, part: String, kind: String, at: Vector3
 	if kind == "whole":
 		fig.opened.clear()
 		fig.wounds.clear()
+		fig.broken.clear()
+		fig.chunks_made.clear()
 		fig.pulped = false
 		return
 	wounds_seen += 1
@@ -1253,6 +1269,8 @@ func explode(at: Vector3, conf: Dictionary = {}, by: int = 0, weapon_id: String 
 				details["fling"] = float(b.get("fling", 9.0))
 			elif near > float(b.get("tears_within", INF)):
 				details["sever"] = false
+			if near <= float(b.get("opens_within", 0.0)):
+				details["opens_trunk"] = true
 		damage(body, harm * share, by, details)
 		if not is_instance_valid(body) or not body.is_inside_tree():
 			continue

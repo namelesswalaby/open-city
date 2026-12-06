@@ -143,6 +143,42 @@ func run(m: Node) -> void:
 	combat.explode(off_one.figure.global_position + Vector3(5.0, 0.3, 0), {}, 0, "base:grenade_launcher")
 	await get_tree().physics_frame
 	_say(off_one.lost == "" and not off_one.figure.pulped and off_one.health < 400.0, "a grenade 5 m away hurts (%.0f) and takes nothing off: lost '%s'" % [400.0 - off_one.health, off_one.lost])
+	# --- the trunk in a direct blast (walaby, v0.154: "The torso seems to stay intact during a
+	# direct explosion"): a grenade 0, 1 and 3 m from someone. Within the blast's "pulps_within"
+	# the torso breaks into the figure file's "breaks" chunks; past "opens_within" it stays whole ---
+	var bl: Dictionary = combat.weapons["base:grenade_launcher"]["blast"]
+	var pulps_within := float(bl.get("pulps_within", 0.0))
+	var opens_within := float(bl.get("opens_within", 0.0))
+	var torso_spec: Dictionary = feet_one.figure.def.get("parts", {}).get("torso", {})
+	var chunks_due := int(torso_spec.get("breaks", {}).get("chunks", 0)) if torso_spec.get("breaks") is Dictionary else 0
+	print("WOUNDS the grenade's pulps_within %.1f m, opens_within %.1f m; the torso breaks into %d chunks" % [pulps_within, opens_within, chunks_due])
+	var col := 0
+	# (and one in front of the chest, between the two, which lays the torso open: from the side
+	# the arm takes it, and comes off)
+	for d in [0.0, 1.0, (pulps_within + opens_within) * 0.5, 3.0]:
+		var one_more := await _person(Vector3(-20 - col * 10, 0, 20))
+		col += 1
+		one_more.health = 400.0
+		var debris_was: Array = get_tree().get_nodes_in_group("debris")
+		var between: bool = d > pulps_within and d <= opens_within
+		combat.explode(one_more.figure.global_position + (Vector3(0, 1.2, -d) if between else Vector3(d, 0.1, 0)), {}, 0, "base:grenade_launcher")
+		await get_tree().physics_frame
+		var torso_chunks := 0
+		for p in get_tree().get_nodes_in_group("debris"):
+			if not debris_was.has(p) and str(p.get_meta("chunk_of", "")) == "torso":
+				torso_chunks += 1
+		var fig = one_more.figure
+		var broken: Array = fig.get("broken") if fig.get("broken") is Array else []
+		var torso_on: bool = fig.parts.has("torso")
+		var opened: bool = fig.opened.has("torso")
+		var state := "in %d pieces" % torso_chunks if broken.has("torso") else ("opened" if opened else ("whole" if torso_on else "gone"))
+		if d <= pulps_within:
+			_say(broken.has("torso") and not torso_on and chunks_due >= 2 and torso_chunks == chunks_due,
+				"a grenade %.0f m from someone breaks the torso into chunks: %s (%d due), on the figure %s, %d parts off" % [d, state, chunks_due, torso_on, Array(one_more.lost.split(",", false)).size()])
+		elif d > opens_within:
+			_say(torso_on and not opened and broken.is_empty(), "a grenade %.0f m from someone leaves the torso whole: %s, %d parts off" % [d, state, Array(one_more.lost.split(",", false)).size()])
+		else:
+			_say(torso_on and opened and broken.is_empty(), "a grenade %.1f m from someone's chest lays the torso open: %s, lost '%s', torso wear %.0f" % [d, state, one_more.lost, one_more._wear.get("torso", 0.0)])
 	# --- every wound was told to this machine's own figures, as it is to every machine ---
 	var made: int = 0
 	for k in ["in", "out", "lodged", "opened", "pulped"]:

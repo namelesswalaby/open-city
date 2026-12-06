@@ -394,6 +394,8 @@ var lost: Array = []             # every part that is gone, including what hung 
 var cuts: Array = []             # just the parts that were cut
 var opened: Array = []           # parts laid open, still on (open_part)
 var pulped := false              # blown apart (pulp)
+var broken: Array = []           # parts broken into chunks (break_part): the trunk of someone blown apart
+var chunks_made: Dictionary = {} # part -> the chunks this machine made of it (0 for a part broken out of sight)
 
 
 ## The part nearest a point in the world (where a shot landed), or "" if none are left.
@@ -517,7 +519,8 @@ func add_wound(part_name: String, at_world: Vector3, kind: String) -> bool:
 
 
 ## Blown apart (a grenade at the feet): every part that can come off comes off, flung out
-## from `from` at about `speed` m/s, and every part that can be opened is: chunks and paste.
+## from `from` at about `speed` m/s, every part that can be opened is, and every part with
+## "breaks" in the figure file (the trunk) then breaks into chunks: chunks and paste.
 ## Returns how many parts came off. (How it looks: the art's, the PC's.)
 func pulp(from: Vector3, speed: float = 9.0, quiet: bool = false) -> int:
 	pulped = true
@@ -535,7 +538,99 @@ func pulp(from: Vector3, speed: float = 9.0, quiet: bool = false) -> int:
 				var out: Vector3 = piece.global_position - from
 				out = (out.normalized() if out.length() > 0.05 else Vector3.UP) + Vector3.UP * 0.6
 				piece.linear_velocity = out.normalized() * speed * randf_range(0.6, 1.2)
+	# The trunk last, the child before its parent (the torso hangs from the hips), so that each
+	# breaks on its own and nothing is left standing. (walaby, v0.154: "The torso seems to stay
+	# intact during a direct explosion": it had no "health", so nothing ever took it off.)
+	var trunk: Array = names.filter(func(p): return def["parts"][p].get("breaks") is Dictionary and parts.has(p))
+	trunk.sort_custom(func(a, b): return _depth(parts[a]) > _depth(parts[b]))
+	for part_name in trunk:
+		if parts.has(part_name):
+			break_part(str(part_name), from, speed, quiet)
+			n += 1
 	return n
+
+
+## How many nodes a part hangs below (the deepest breaks first).
+func _depth(n: Node) -> int:
+	var d := 0
+	while n != null and n != self:
+		n = n.get_parent()
+		d += 1
+	return d
+
+
+## Break a part into loose chunks, flung out from `from` at about `speed` m/s. The figure
+## file says how many: "torso": { "breaks": { "chunks": 4 } }. A part without "breaks" does
+## not break. Whatever still hangs from it goes with it (in a pulp nothing does by then).
+## It counts as cut (in `cuts` and `lost`, so it is not put back by set_lost) and is listed
+## in `broken`. Seen on this machine only, like every loose piece. Returns the chunks made
+## (0 when quiet, or out of the tree: the part just goes).
+## The chunks are plain slices of the part's box in its own colour: how they really look is
+## the art's (the PC's).
+func break_part(part_name: String, from: Vector3, speed: float = 9.0, quiet: bool = false) -> int:
+	var spec = def.get("parts", {}).get(part_name, {}).get("breaks")
+	var part: Node3D = parts.get(part_name)
+	if not (spec is Dictionary) or part == null:
+		return 0
+	var n := maxi(1, int(spec.get("chunks", 3)))
+	var joint := part.global_transform if is_inside_tree() else Transform3D.IDENTITY
+	var box := _box_of(part)
+	var grown := joint.basis.get_scale()
+	var mat: Material = null
+	var mi := part as MeshInstance3D
+	if mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0:
+		mat = mi.get_active_material(0)
+	broken.append(part_name)
+	sever(part_name, true)             # (off the figure, with whatever hangs from it, no piece of its own)
+	if quiet or not is_inside_tree() or n <= 0:
+		return 0
+	# Slices across its longest side.
+	var size := box.size * grown
+	var axis := 0
+	for i in 3:
+		if size[i] > size[axis]:
+			axis = i
+	var slice := size
+	slice[axis] = size[axis] / float(n)
+	slice = slice.max(Vector3(0.05, 0.05, 0.05))
+	var look := mat
+	if look == null:
+		var plain := StandardMaterial3D.new()
+		plain.albedo_color = Color(str(def.get("blood", "#8a0a0a")) if str(def.get("blood", "")) != "" else "#8a0a0a")
+		look = plain
+	var made := 0
+	var rot := joint.basis.orthonormalized()
+	for k in n:
+		var local := box.get_center() * grown
+		local[axis] = box.position[axis] * grown[axis] + slice[axis] * (float(k) + 0.5)
+		var piece := RigidBody3D.new()
+		piece.name = "Chunk"
+		piece.mass = float(def.get("debris_mass", 4.0))
+		piece.collision_layer = 0          # nothing bumps into it...
+		piece.collision_mask = 1           # ...but it lands on the ground and cars shove it
+		var shape := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = slice
+		shape.shape = bs
+		piece.add_child(shape)
+		var look_mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = slice
+		look_mi.mesh = bm
+		look_mi.material_override = look
+		piece.add_child(look_mi)
+		piece.set_meta("chunk_of", part_name)
+		get_tree().current_scene.add_child(piece)
+		piece.global_transform = Transform3D(rot, joint.origin + rot * local)
+		var out: Vector3 = piece.global_position - from
+		out = (out.normalized() if out.length() > 0.05 else Vector3.UP) + Vector3.UP * 0.6
+		piece.linear_velocity = out.normalized() * speed * randf_range(0.6, 1.2) + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1))
+		piece.angular_velocity = Vector3(randf_range(-8, 8), randf_range(-8, 8), randf_range(-8, 8))
+		piece.add_to_group("debris")
+		get_tree().create_timer(float(def.get("debris_time", 25.0))).timeout.connect(piece.queue_free)
+		made += 1
+	chunks_made[part_name] = made
+	return made
 
 
 ## Make the figure match a list of cut parts. New cuts come off as loose pieces with
@@ -547,7 +642,10 @@ func set_lost(names: Array, quiet: bool = false) -> bool:
 			return false
 	for part_name in names:
 		if not cuts.has(part_name):
-			sever(str(part_name), quiet)
+			if def.get("parts", {}).get(part_name, {}).get("breaks") is Dictionary:
+				break_part(str(part_name), global_position + Vector3.UP * 0.2 if is_inside_tree() else Vector3.ZERO, 9.0, quiet)      # (a trunk only ever comes off in pieces)
+			else:
+				sever(str(part_name), quiet)
 	return true
 
 

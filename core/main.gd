@@ -1381,6 +1381,18 @@ func _autotest() -> void:
 	combat_test["limp_body"] = faller
 	headless_one.queue_free()
 	legs.queue_free()
+	# One more is blown apart by a grenade at their feet and left lying: the torso and hips
+	# break into chunks on every machine ("SYNC broken"; walaby, v0.154: "The torso seems to
+	# stay intact during a direct explosion"). Through damage() with the details a burst gives
+	# (combat.explode), not a burst itself: the guest's launcher check counts every burst it sees.
+	var blown: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), limb_at + Vector3(-12, 0, 6)), "path": [limb_at + Vector3(-12, 0, 6.2)], "transient": true})
+	blown.corpse_time = 600.0
+	await get_tree().create_timer(0.3).timeout
+	var burst_at: Vector3 = blown.figure.global_position + Vector3(0.3, 0.1, 0)
+	combat.damage(blown, 200.0, 0, {"weapon": "base:grenade_launcher", "at": burst_at, "dir": Vector3.UP, "from": burst_at, "floors": true, "blast": true, "pulp": burst_at, "fling": 10.0})
+	combat_test["blown"] = blown
+	combat_test["blown_apart"] = blown.dead and blown.figure.broken.has("torso") and blown.figure.broken.has("hips") and not blown.figure.parts.has("torso") \
+		and int(blown.figure.chunks_made.get("torso", 0)) == int(blown.figure.def["parts"]["torso"]["breaks"]["chunks"])
 	# Cars in parts. Shots take panels off; a hard crash takes off whatever met the wall.
 	var car_at: Vector3 = ground(Vector3(52, 0.5, 44))
 	var banger: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), car_at)})
@@ -1847,6 +1859,14 @@ func _dump() -> void:
 			limp_ones.append("%s=%d" % [e.name, e._limp.bodies.size()])
 	limp_ones.sort()
 	print("SYNC limp ", " ".join(limp_ones))
+	# Whose trunk is broken, and the chunks this machine made of it itself (each machine makes its own).
+	var broken_ones: Array = []
+	for e in entities.get_children():
+		var bf = e.get("figure")
+		if bf != null and is_instance_valid(bf) and bf.get("broken") is Array and not bf.broken.is_empty():
+			broken_ones.append("%s=%s" % [e.name, ",".join(bf.broken.map(func(p): return "%s:%d" % [p, int(bf.chunks_made.get(p, 0))]))])
+	broken_ones.sort()
+	print("SYNC broken ", " ".join(broken_ones))
 	# Who has their fists up, how many blows each has thrown, and the pose their body is in.
 	var fists_up: Array = []
 	for e in entities.get_children():
@@ -2491,7 +2511,7 @@ func _checks() -> void:
 			officers.append(stray[0])
 		for unit in force.units:
 			officers.append_array(unit.get("crew", []))
-	var still_about: Array = get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and n != combat_test.get("witness") and not combat_test.get("put_out_all", []).has(n) and not officers.has(n))
+	var still_about: Array = get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and n != combat_test.get("blown") and n != combat_test.get("witness") and not combat_test.get("put_out_all", []).has(n) and not officers.has(n))
 	_check("ambient life removed when switched off (still about: %s; %d of the police's own on foot not counted)" % [still_about.map(func(n): return "%s at %s" % [n.name, n.global_position.round()]), officers.size()], still_about.is_empty())     # (the test's own limp body aside, and the driver put out of a car: someone on foot whom the rule does not count)
 	var cops: Dictionary = Hooks.get_node("base_police").stats
 	print("AUTOTEST police ", cops)
@@ -3059,6 +3079,7 @@ func _checks() -> void:
 	_check("losing a leg fells a pedestrian for good and they bleed", combat_test.get("leg_loss_fells_and_bleeds", false))
 	_check("a pedestrian that is down is limp: every limb it still has hangs loose", combat_test.get("fallen_is_limp", false))
 	_check("a cut limb leaves a capped stump", combat_test.get("stump_capped", false))
+	_check("a grenade at the feet breaks the torso and hips into chunks (the guest's, in SYNC broken)", combat_test.get("blown_apart", false))
 	var people := _people_differ()
 	print("AUTOTEST people ", people)
 	_check("people differ: %d hair styles, heights %.2f to %.2f, widths %.2f to %.2f over 200 of them" % [people["styles"], people["shortest"], people["tallest"], people["slightest"], people["broadest"]], people["styles"] >= 6 and people["rarest"] >= 4 and people["shortest"] < 0.95 and people["tallest"] > 1.05 and people["slightest"] < 0.94 and people["broadest"] > 1.12 and people["bearded"] > 15 and people["bearded"] < 80)

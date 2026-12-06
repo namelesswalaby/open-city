@@ -20,7 +20,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - PC · item 16: the jet over the ring, in a window (A1 to A8, ten pictures with the haze) · `DEVLOG.md`, pictures in `.test/` only · since 2026-12-06 13:00
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
-- Mac 2 · item 30: a direct blast breaks the torso too · `core/` wounds and figure, `mods/base/` gore data, `--wounds` · since 2026-12-06 13:06
 
 ## Queue for the Mac (Claudia), in order
 
