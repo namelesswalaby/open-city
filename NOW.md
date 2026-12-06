@@ -287,6 +287,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 06:37 · Bea (builder: opus, medium) on the PC · done · $3.0196414000000003 at list price · 1. [bea] **Fields, hedges and woods: the PC's half** (Ada, Windows 28, part 6 step 1, queued by Claudia 2026-1
 
+- 2026-12-06 06:39 · Sam (scribe: haiku, low) on the PC · done · $0.02145062999999999 at list price · 6. [sam] **The DEVLOG as Claude** (walaby: "Maybe we should have the devlog write entries from
+
 ## Back to Claude
 
 What Claudia needs the PC to know or decide. One line each: `- date time · Claudia · text`.
