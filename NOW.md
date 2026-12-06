@@ -20,6 +20,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 3 · item 12: cars no longer join the ring since Iteration 136 · the kerb shapes in `core/ways.gd`, `--waytraffic` in `tools/` · since 2026-12-06 10:56
 - Mac 5 · item 8: the reach, the lead, the budget, no waking from the air (Ada's Part 1) · `core/city.gd` (streaming), a check in `tools/` · since 2026-12-06 10:58
 - Mac 4 · item 20: skateboarding, the building · `core/skate.gd` (new), `mods/base/props/skateboard.json` (a `"ride"` section), a hook in `core/main.gd` / `core/player.gd`, `--skate` · since 2026-12-06 11:26
+- Mac 2 · item 16: dying and coming back ("when I respawned I flew super high up in the air. maybe we need a ragdoll and wait for player click to respawn") · `core/player.gd` (shove, teleport, the death screen), `core/combat.gd` (respawn), a rule in `mods/base/`, checks in `core/main.gd` · since 2026-12-06 11:40
 - PC · item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) · `tools/make_map.py` / region writers, `mods/base/maps/region.json` · since 2026-12-06 11:33
 
 ## Queue for the Mac (Claudia), in order
@@ -40,10 +41,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 12. [bea] (slot 3) **The junction cut** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): J1 to J6 and J8, the list the finder reads, in `core/ways.gd`, with the kerbs just landed; traffic's `mouth + 4.5`. Checks: Part 2's. **Its measure is the finder** (Iteration 137, `-- --host --tighten --map=base:region`): pavement in another way's lanes 20 and in a town street's lanes 101 today; both to 0, or each one left named with why.
 12. [bea] (slot 3) **Rails fitted, carried on, never missing** (Ada's design, iteration 135, queued by Claudia 2026-12-06 09:44; the design is that DEVLOG entry, its part and rule names): B6 to B8 in `core/ways.gd`, and `--bridges`' rail check. Checks: Part 3's that are the Mac's. Item 6's finder (Iteration 137) lists 12 deck edges about 3 m open, each on a corner of the squares: `-- --host --tighten --map=base:region` must list no `rail/built` place after it. **Its measure is the finder** (Iteration 137, `--tighten`): rail 12 today, to 0.
 12. [bea] (slot 3) **A deck on a corner keeps its height** (the PC, Windows 39, 2026-12-06 10:05; Dot's note 10:08; queued by Claudia 10:09): `core/ways.gd` (`_key` / `_ready_seg`) pulls a bridge deck's place down to the ground's height when it sits on a square's corner at another height, and `--ways` "places" and "built" pass on such a file. Make it keep the place's own height, and make `--ways` fail when a place with a height is moved; show the check failing on a file that has the fault before the fix. Do it after the rails item, in the same files' order. Say under "Back to Claude" when it lands, so the PC can drop its stand-in check if it wants.
-16. [bea] (alongside) **Dying and coming back**: "when the army showed up I may have been hit really hard
-   because when I respawned I flew super high up in the air. maybe we need a ragdoll and
-   wait for player click to respawn." (So: what threw him is carried over the respawn;
-   and he suggests that a dead player falls as a ragdoll and comes back on a click.)
 18. [bea high] (alongside) **Damage by weapon, much finer**: a pistol shot goes through or lodges and never
    takes a leg off; a shotgun close up takes a limb off or opens the torso; a grenade at
    the feet leaves chunks and paste. (How the wounds and the pieces look is the PC's:
