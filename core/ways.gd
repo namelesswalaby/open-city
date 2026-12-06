@@ -72,6 +72,7 @@ var kerb_gap := true                 # no kerb shapes near where ways or streets
 var kerb_solid := true               # kerbs and pavements are solid (tools/kerbs.gd turns it off to show its checks fail)
 var kerb_clear := true               # no kerb shape where it would stand on another way's paving (tools/way_traffic.gd turns it off to show its check fails)
 var cut_junctions := true            # Ada's J1: a kerb or pavement is cut where it would lie in another road's carriageway (--tighten-uncut turns it off to show the finder fails)
+var things_clear := not OS.get_cmdline_user_args().has("--things-in-roads")      # no lamp or street thing along a way where it would stand in a street's or another way's carriageway (where an avenue crosses a corner of the squares, its lamps stood in the streets' lanes and stopped the cars turning there; --things-in-roads puts them back, for tools/junction_traffic.gd to fail on)
 var keep_drawn := false              # build() keeps what it drew that is not carriageway in `drawn` (tools/tighten.gd reads it)
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
 var fit_rails := true                # the bridge rule, B6 to B8: rails fitted, carried on, never missing (--tighten-make=unfit turns it off to show the finder fails)
@@ -79,6 +80,7 @@ var carry_rails := true              # B7: a deck's rail carries on along its ap
 var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
 const APPROACH_MIN := 8.0           # a deck's rail carries on at least this far off the deck (the bridge rule, B7)
+const THING_CLEAR := 1.0             # a lamp or street thing along a way stands at least this far from another road's carriageway
 const CUT_STEP := 1.0                # a kerb is looked at this often along its piece for the cut...
 const CUT_TRUE := 0.25               # ...and the cut found to this
 const DROP := 1.5                    # a kerb cut short comes down to the road over this (J4)
@@ -561,11 +563,11 @@ func build(k: Vector2i, root: Node3D) -> void:
 		var m1 := minf(d1, span.y)
 		if median > 0.0 and look.has("median_color") and m1 > m0:
 			_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), m0, m1)
+		var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+		var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
 		if not kerb.is_empty():
 			var kerb_col := Color.from_string(str(kerb.get("color", "#a19e95")), Color.GRAY)
 			var walk_col := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
-			var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
-			var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
 			for s: float in [-1.0, 1.0]:
 				# J1, J4: the kerb and pavement in runs, each cut where it would lie in another
 				# road's carriageway, and brought down to the road over DROP at a cut.
@@ -637,7 +639,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 				for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
 					things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
 				continue
-			for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off):
+			for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
 				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
 		for spec in look.get("lamps", []):
 			if not spec is Dictionary:
@@ -645,7 +647,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 			var key := "%s|%s" % [spec.get("model", ""), spec.get("lights", [])]
 			if not lamps.has(key):
 				lamps[key] = [str(spec.get("model", "")), spec.get("lights", []), []]
-			lamps[key][2].append_array(_along(p, spec, st, paved, kerb_w, kerb_h, outer, off))
+			lamps[key][2].append_array(_along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near))
 	if not mesh["v"].is_empty():
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
@@ -729,7 +731,10 @@ static func paint_lines(p: Dictionary, paint: Dictionary) -> Array:
 # Where things of one "pieces" or "lamps" entry stand on this piece, as transforms under the
 # square's node: every "every" metres along the stretch (a joined one in the middle of each
 # span, so the next square's carries on), on the sides it names, front to the road.
-func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, outer: float, off: Vector3) -> Array:
+## With `near` (_carriageways_near), nothing stands in another road's carriageway, nor within
+## THING_CLEAR of it: where an avenue crosses a corner of the squares, the streets' lanes run
+## through its pavement, and a lamp there stood in the way of every car turning into them.
+func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, outer: float, off: Vector3, near: Dictionary = {}) -> Array:
 	var out: Array = []
 	var on := str(spec.get("on", "both"))
 	if on == "land" and p["deck"] or on == "deck" and not p["deck"]:
@@ -781,6 +786,9 @@ func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: fl
 			if _on_another(own, pos + off):
 				d += every
 				continue                 # (where another road meets or crosses it at this height, it is left out)
+			if where != "median" and things_clear and not near.is_empty() and _near_carriageway(near, pos + off, side):
+				d += every
+				continue                 # (nor where a street of the squares runs through its pavement)
 			var face := (-side * s).normalized()
 			if face.length() < 0.5:
 				face = Vector3.BACK
@@ -945,6 +953,27 @@ func _on_another(own: int, at: Vector3) -> bool:
 				var w: Dictionary = list[seg_way[id]]
 				if Vector2(at.x, at.z).distance_to(a + ab * t) < float(w["width"]) * 0.5 + outside(str(w["kind"])) + 0.3 and absf(lerpf(s[4], s[5], t) - at.y) < 3.0:
 					return true
+	return false
+
+
+## Whether a thing standing at `at` (in the world) would be on a way's paving or within
+## THING_CLEAR of it: a block's street lamp at the corner an avenue cuts across stood in its lanes.
+func thing_on_paving(at: Vector3) -> bool:
+	if not things_clear:
+		return false
+	for o: Vector3 in [Vector3.ZERO, Vector3(THING_CLEAR, 0, 0), Vector3(-THING_CLEAR, 0, 0), Vector3(0, 0, THING_CLEAR), Vector3(0, 0, -THING_CLEAR)]:
+		if on_paving_of_another(-1, at + o):
+			return true
+	return false
+
+
+# Whether a thing at `at` would stand in one of these carriageways or within THING_CLEAR of
+# one: the place itself, and THING_CLEAR either way across the road and along it.
+func _near_carriageway(near: Dictionary, at: Vector3, side: Vector3) -> bool:
+	var along := side.cross(Vector3.UP).normalized()
+	for o: Vector3 in [Vector3.ZERO, side * THING_CLEAR, -side * THING_CLEAR, along * THING_CLEAR, -along * THING_CLEAR]:
+		if in_carriageway(near, at + o):
+			return true
 	return false
 
 

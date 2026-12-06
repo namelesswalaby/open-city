@@ -39,6 +39,7 @@ const GIVE_WAY_LIMIT := 25.0    # ...and at a give-way line, where the main road
 const GAP := 3.5                # seconds: a car at a line does not pull out in front of traffic this near that will not stop
 const AMBER_STOP := 3.0         # on amber a driver stops if slowing this hard (metres a second each second) is enough; otherwise carries on
 const ACROSS_LIMIT := 12.0      # seconds a car turning across oncoming traffic waits for a gap before edging out anyway
+const STRANDED_MOST := 9.0      # seconds from its light leaving green that a car left in the junction is waited for by the next green (amber 3 s and all red 1.5 s, then some 4 s of the green)
 const STAY_ON := 3.0            # on a main road, carrying straight on is this many times likelier than each turning
 const DRIVER := {"speed": [1.0, 1.0], "corner": 1.0, "stop": "full", "pause": [0.5, 1.0], "gap": 1.0}     # when no mod has any drivers
 const CAR_NEAR := 45.0          # cars appear at least this far from every player...
@@ -67,6 +68,7 @@ var stats := {"honks": 0, "walker_moved": 0.0, "car_moved": 0.0, "walkers_seen":
 var _at_lights: Dictionary = {}  # cars (nodes) standing at a red light, or in the queue behind one: they are not stuck
 var _queues: Dictionary = {}    # junction -> the cars standing at its stop lines, first come first
 var _crossing: Dictionary = {}  # junction -> the car that has been let across and is still in it
+var stranded_wait := not OS.get_cmdline_user_args().has("--lights-no-stranded")      # a car let go by a green light waits for one the last phase left in the junction (--lights-no-stranded turns it off, for tools/junction_traffic.gd to fail on)
 var median_barriers := true     # no left turn across a median with a barrier (_choices; tools/way_traffic.gd turns it off to show its check fails)
 var _timer := 0.0
 var _warmup := 1.0
@@ -430,6 +432,7 @@ func _drive(main: Node, delta: float) -> void:
 		var shows := ""
 		if kind == "light":
 			shows = city.light_for(c["a"], c["b"])
+			c["stranded"] = float(c.get("stranded", 0.0)) + delta if c.get("over", false) and shows != "green" else 0.0      # (over its line, its light no longer green: how long it has been left in the junction)
 			var nose: float = dist - sizes.x - c["half"]
 			if c["line"] == "held":
 				c["held"] += delta
@@ -642,6 +645,19 @@ func _drive(main: Node, delta: float) -> void:
 			for other in all_cars:
 				if other != v and is_instance_valid(other) and not passing.has(other) and Vector2(other.global_position.x - junction.x, other.global_position.z - junction.z).length() < bx and other.linear_velocity.length() > 0.5:
 					crossing = true
+			# Let go by a green light: not while a car the last phase let over its line is still in
+			# the junction, standing there to turn across its oncoming lane. Where an avenue crosses a
+			# corner of the squares the junction is 30 m across, more than the all-red gap clears, and
+			# such a car set off on its red, once its oncoming traffic had stopped, into the cars let go
+			# across it (Iteration 162). Only for STRANDED_MOST seconds from its light leaving green (the
+			# amber and the all-red, and a few seconds of the new green): one that cannot go (the queue
+			# on the road it is going into reaching back into the junction) held the green's whole
+			# queue through round after round.
+			if shows == "green" and stranded_wait:
+				for o in cars:
+					if not is_same(o, c) and o["b"] == c["b"] and o.get("over", false) and float(o.get("stranded", 0.0)) < STRANDED_MOST and is_instance_valid(o["node"]) and city.light_for(o["a"], o["b"]) != "green" \
+							and Vector2(o["node"].global_position.x - junction.x, o["node"].global_position.z - junction.z).length() < bx + 4.0:
+						crossing = true
 			if across:
 				patience = ACROSS_LIMIT
 				if not c.get("across_seen", false):

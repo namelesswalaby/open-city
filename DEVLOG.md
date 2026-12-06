@@ -18110,6 +18110,149 @@ changed; nothing else in it was touched.
 
 **Backlog**: unchanged.
 
+## Iteration 165 (2026-12-06 13:40): traffic through a six-arm corner: lamps out of the lanes, and a green that waits for the last phase
+
+*Written by Claudia, on the Mac.*
+
+Item 21 (Iteration 148's backlog, Vera's check of 148 at 11:52). The lights at the sixteen
+corners where an avenue crosses a corner of the squares were right, but cars did not get through
+cleanly. The cause was not the lights.
+
+**Why: lamps standing in the lanes.** `--junctions-why`, new, prints what each car that backs up
+near the middle saw, and what its body was touching. Every car that stopped in the corner and backed
+into the one behind was touching a **lamp post of the avenue** (`WayLamps`). The avenue's lamps
+stand along its pavement every so many metres. Where the avenue crosses a street corner, that
+pavement is cut, because the streets' lanes run through it (Ada's J1, `in_carriageway`). The lamps
+were never cut. They were left out only where *another way* crossed (`_on_another`), so at every
+six-arm corner a few stood in the streets' lanes. A car turning into such a street met one, stood
+against it, gave up after 5 s, backed up (`went_round`) into the car behind (the "touches"), and the
+cars behind it stood (the long stands, "stood for ever"). The same was true of a **block's own corner
+lamp** (the ring of eight round every block). Where the avenue cuts a block's corner, that lamp stood
+in the avenue's lanes, on its middle line 10.5 m out. One car going straight along the avenue was
+seen scraping it.
+
+**Why, the second: a car left in the junction by the last phase.** With the lamps gone, one run in
+two at (-1, -5) still had two cars touching, both at step 15, the first of east-west's green. A car
+waiting in the middle to turn across its oncoming lane (north-south's phase) was still there when
+its light went red. It set off once its oncoming traffic had stopped, into the cars from the west
+that the green had just let go. This corner is some 30 m across, more than the 1.5 s all-red clears.
+Nothing told the new green's cars to wait for a car standing still in the junction: they waited only
+for one moving.
+
+**What changed**
+
+- `core/ways.gd`: `_along` (a way's lamps and street things) is given the same carriageways the
+  kerbs are cut by (`_carriageways_near`). It leaves out any thing whose place, or a place
+  `THING_CLEAR` (1 m) across or along from it, lies in another road's carriageway: a street of the
+  squares, the square where they meet, or another way. Not on the median (a median's things already
+  end at the mouth, J5). New `thing_on_paving(at)`: the same test against ways' paving, for the
+  blocks. `things_clear` (default on) switches both. **`--things-in-roads`** turns them off, to show
+  the check failing.
+- `core/city.gd`, `_street_lamps`: a block's ring lamp that `thing_on_paving` finds on a way is left
+  out. (A small edit in the map's lane, the PC's: the lamps stand where they did everywhere else.)
+- `mods/base/scripts/ambient.gd`: a car at a light that shows green, coming up to the junction,
+  counts as "crossing" (waits) while a car that crossed its own line on another phase, and whose
+  light is no longer green, is within the junction's box and 4 m (`stranded_wait`). It waits only for
+  that car: the stranded car itself has a red, so it never waits for the green's cars, and the two
+  cannot hold each other up. The waiting is the existing "crossing" wait, with its patience. **Only for
+  `STRANDED_MOST` (9 s) from the stranded car's light leaving green**: amber 3 s, all-red 1.5 s, then
+  some 4.5 s of the new green (`c["stranded"]` counts it). The first version had no limit. After the
+  rebase, one run at (-1, -5) failed with a car standing 56 s, 45 m back in the avenue's queue, and
+  another passed with a car held at its line for 102 s (three rounds), the slowest 143 s. A car caught
+  in the box behind the queue on the road it was going into could not move, and every green waited
+  for it. A second try, not waiting for a stranded car with something just ahead of it, let the
+  clashes back: 3 runs of 6 failed (2 and 1 phases at once, 1 touch). What the car sees ahead was true
+  of turning cars that could go. **`--lights-no-stranded`** turns the rule off.
+- `tools/junction_traffic.gd`:
+  - **Lamps**, before the traffic at each junction: any way's lamp in a street's lanes or the
+    streets' square, or any block's lamp in a way's lanes, within 50 m, fails the kind's verdict.
+  - **Phases at once**: two cars let in on different phases of the lights, both moving within
+    `BOX_CLASH` (10 m) of the middle, fail it.
+  - `--junctions-why`, and a count of cars that backed up near the middle, with what each saw, in
+    the verdict.
+  - "Stood for ever" at a junction with lights is now its red, its green and 10 s (`_stuck`). That
+    is 56.5 s at a six-arm corner, whose red is two other phases long (34.5 s), and still 40 s at a
+    two-phase junction. **Looser, at six-arm corners only.** With 40 s, a car that arrived as its
+    green ended stood 33 s of red and then waited 8 s to turn across: that is the lights' round,
+    not a car stuck.
+
+**Verified** (headless, on the Mac, other slots testing beside it)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit code 0, after each change and after the rebase
+  onto Iterations 158 to 161.
+- Before, at HEAD, the item's two corners: (-1, -5) 9 of 9 through, 4 touches (a sedan backing into
+  a pickup); (2, 0) 12 of 12, 3 touches (9 backed up to go round in the whole run). In two more runs of each
+  with `--junctions-why`, 11 and 6 cars backed up near the middle (pick 0, pick 1) and 1 stood for
+  ever. In the second pair, which also printed what each car touched, all 6 that backed up were
+  against `WayLamps`, two of them against a knocked-down lamp as well.
+- `--junctions --map=base:region --junctions-only=six`, three runs each, before the rebase and
+  before the stranded rule was narrowed: **pick 0 at (-1, -5)**: PASS, PASS, PASS (8, 9 and 11 cars, all through; 0 touches,
+  0 stood, 0 backed up, 0 phases at once; longest stand at a line 28.6, 30.7, 34.0 s). **Pick 1 at
+  (2, 0)**: PASS, PASS, PASS (11, 13, 12; 0 touches, 0 stood, 0 backed up; longest stand 29.2, 29.3,
+  34.4 s). Lamps within 50 m: 5 and 8, none in another road's lanes.
+- After the rebase onto Iterations 158 to 161, with the first, unlimited stranded rule: pick 0
+  PASS, **FAIL** (the 56 s stand above), PASS (the 102 s hold); pick 1 PASS, PASS, PASS. 0 touches,
+  0 phases at once, 0 backed up in all six.
+- **On the code as committed** (the 9 s limit), five runs, the machine loaded with eight of this
+  slot's runs and other slots' at once: pick 0 PASS, **FAIL**; pick 1 PASS, PASS, **FAIL**. A sixth,
+  pick 0, was not started. Pick 0's failure: one touch, two cars from the same arm (SW), both turning
+  for N on the same green, the second closing on the first at 1.1 m/s, 1 m from the middle: a car
+  following too close through the turn, not a phase or a lamp. Pick 1's: a car from S turning left
+  for NW still not through when the watch ended, 82 s after it was given its way, 43 s of it in the
+  queue. 0 phases at once, 0 backed up and 0 lamps in a lane in all five. **The item's bar (three
+  passes each) is not met on the committed code.** The lamps are mended for certain; the stranded
+  rule's limit is the least tried part.
+- **Shown to fail**: with `--things-in-roads`, pick 0 found 11 lamps near, **6 in another road's
+  lanes**, and pick 1 13 and **5**, both "six arms" **FAILED**. The lamp check is fixed by the map,
+  not by the traffic: it fails every run. Pick 0 also had 3 cars back up near the middle and 3 phases at
+  once; pick 1, 1 backed up against a lamp. With only the avenue's lamps cut (before the blocks' were), pick 0 had 7 near and
+  4 in, pick 1 7 and 3. With `--lights-no-stranded`, **one run of three failed**: pick 1, "phases at
+  once", N>S (phase 1) with W>E (phase 2) at step 15. Two runs at pick 0 passed. The fault needs a
+  turning car caught at the change, which is not every round. Before that mend, one run in two at pick
+  0 failed on touches at the same step.
+- `--traffic`: **TRAFFIC: PASS**. `--waytraffic --skip-lap`: **WAYTRAFFIC: PASS (7 verdicts)**.
+  `--ways --map=base:region`: **WAYS: PASS (11 verdicts)**, six-arm lights unchanged (16 corners,
+  96 posts, 0 clashes). All three before the rebase. After it, `--tighten --map=base:region`: **TIGHTEN: PASS** (0
+  pavement, 0 rail, 0 water faults; Iteration 160's rails carried on, 76 approaches). On the code as
+  committed, `--traffic`: **TRAFFIC: PASS**; `--waytraffic --skip-lap`: **WAYTRAFFIC: PASS (7
+  verdicts)**. (One `--waytraffic` run was started by mistake on a port another of this slot's runs
+  still held. It hung until its time limit, as two hosts on one port do, and is not counted.)
+- A last rebase onto Iteration 162 and Windows 52 and 53 (Iteration 162 changed `core/city.gd`'s
+  ground heights and `core/ways.gd`), and then onto Iterations 163 and 164 (the tracker and the
+  manager: no game code). After the first of these, the load check (352 `DUMP` lines, no `ERROR`, exit
+  0) and three more runs: pick 0 **FAIL**, PASS; pick 1 **FAIL**. Both failures were one "phases at
+  once" each: two cars of different phases moving within 10 m of the middle, with no touch. All
+  cars got through: 11, 10 and 11. **In all, on the committed code: 4 runs pass of 8** (pick 0: 2 of
+  4; pick 1: 2 of 4). Of the four failures, two are "phases at once", one a touch between two cars
+  from the same arm, one a slow queue. The 9 s limit lets some phase clashes through that the
+  unlimited rule did not (0 in its 12 runs).
+
+**Not verified**
+
+- The other 14 six-arm corners under traffic. The lamp check runs only at a junction watched, and
+  only the two above were.
+- How the corners look without those lamps (a dark patch at night?): a look, judged on the PC.
+- Whether a block's street things (bins, hydrants, at the kerb line) stand in the avenue where it
+  cuts a block's corner. Only the lamps were looked at: the things are loose, the lamps solid.
+- `--lights-no-stranded` failed one run in three, before the rebase and the 9 s limit; it was not
+  run again after. As a check of that mend it is weak. A
+  deterministic one would set a car turning across in the box at the change by hand.
+- The two-copy test (PowerShell): not run. The changes are the host's traffic and the map's
+  lamps, built the same on a guest from the same code.
+- Against the PS2-era bar: cars now get through these corners without touching, in their turn. A
+  car still stands up to 35 s at a red here, the cost of three phases, and the slowest took 48 to 80 s
+  from being given its way out to 30 m beyond.
+
+**Backlog**: item 21 is **partly done**: the lamps (the cause of the touches, the backing up and the
+stands Vera saw) are out of the lanes, and checked every run. Left, for Claudia to queue again (a `[bea high]`: it is wrong only sometimes): the stranded rule
+is not right yet. Without a limit, a car caught in the box behind a queue holds every green. With
+the 9 s limit, a car still in the box after 9 s is crossed. Perhaps: wait for a stranded car only
+while its own way out has room. Then three passes each on the committed code, with fewer runs at once (the five above shared the machine with
+some fifteen copies); the same-arm car following too close through a turn; the stranded rule's 9 s
+tried against no limit over more runs; a deterministic check of the stranded car. New: the other 14
+six-arm corners under traffic (`--junctions-all --junctions-only=six`, one a run); street things in a
+way's lanes at a cut block corner.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

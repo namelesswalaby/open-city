@@ -3684,6 +3684,8 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	if block.get("pavement_ring", true):
 		var r := cell_size * 0.5 - ROAD_HALF - 0.4
 		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
+			if ways != null and ways.thing_on_paving(Vector3(o.x + p.x * r, height(o.x + p.x * r, o.z + p.y * r), o.z + p.y * r)):
+				continue                     # (where a way cuts the block's corner, as an avenue does through a corner of the squares, not in its lanes)
 			street.append(Transform3D(Basis(Vector3.UP, atan2(p.x, p.y)), Vector3(p.x * r, height(o.x + p.x * r, o.z + p.y * r) - o.y, p.y * r)))
 	for p in block.get("lamps", []):
 		lot.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2])) if p.size() > 2 else 0.0), Vector3(p[0], height(o.x + p[0], o.z + p[1]) - o.y, p[1])))

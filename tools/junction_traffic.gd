@@ -5,6 +5,9 @@ extends Node
 ##     ... --junctions-all                           (every six-armed corner, not one an avenue)
 ##     ... --junctions-only=six (avenue, highway, slip, "slip end", "slip start")   one kind
 ##     ... --junctions-pick=0,2                      only these of each kind's junctions, by place
+##     ... --junctions-why                           print each car that backs up near the middle (what it saw and touched) and each meeting
+##     ... --things-in-roads                         a way's lamps stand in the streets' lanes again (core/ways.gd): "six arms" must FAIL
+##     ... --lights-no-stranded                      a car let go by a green no longer waits for one the last phase left in the junction (ambient.gd)
 ## Keep a run short: one junction a run, several runs side by side, each with its own --port.
 ## The kinds of junction the city has and the old town did not:
 ##   six arms:    a street corner an avenue passes through (four streets and the avenue's
@@ -24,10 +27,15 @@ extends Node
 ##   - lanes: away from the junction, a car's distance from the middle of its lane;
 ##   - the road: inside the junction, a car's middle more than 0.5 m off every road's surface;
 ##   - for ever: a car near the junction not moving for STUCK seconds.
+##   - phases at once: at a junction with lights, two cars let in on different phases both moving
+##     within BOX_CLASH m of its middle (a car the last phase left there, and one let go across it);
+## And once at each junction, before the traffic: no lamp of a way stands in the lanes of a street
+## that comes into it, or in the square where the streets meet.
 ## One verdict for each kind of junction, and one for the whole run. Ends with
 ## JUNCTIONS: PASS or JUNCTIONS: FAIL.
 
-const STUCK := 40.0              # seconds standing still that count as stopped for ever
+const STUCK := 40.0              # seconds standing still that count as stopped for ever...
+var _stuck := STUCK              # ...or, at a junction with lights, its red, its green and 10 s (a six-arm corner's red is two other phases long: 34.5 s)
 const LOOK := 90.0               # seconds of traffic at a junction at least...
 const LOOK_MOST := 150.0         # ...and at most, while a way through it has not been tried
 const FOLLOW_LIMIT := 75.0       # seconds a car given a way out may take to be 30 m along it
@@ -54,6 +62,11 @@ var tried: Dictionary = {}       # "from>to" -> times tried at this junction
 var seen := {}                   # what was seen at this junction
 var _hooked: Dictionary = {}     # car node -> true: its contacts are counted
 var _still: Dictionary = {}      # car node -> seconds not moving near the junction
+var _last_why: Dictionary = {}   # car node -> what stood in its way, the last step it stood near the middle
+var _backing: Dictionary = {}    # car node -> true: backing up (counted once a time)
+var _clashed: Dictionary = {}    # (id, id) -> true: two cars of different phases moving in the middle at once, counted once
+const BOX_CLASH := 10.0          # metres from the middle of a junction with lights inside which cars let in on two phases may not both be moving
+var _why := OS.get_cmdline_user_args().has("--junctions-why")      # print each time a car near the middle backs up, and what it had seen
 
 
 func run(m: Node) -> void:
@@ -134,13 +147,19 @@ func run(m: Node) -> void:
 		var minor_ok: bool = got["minor"].is_empty() or (got["minor"].has("straight") or got["minor"].size() >= 2)
 		var turned: bool = got["classes"].has("left") or got["classes"].has("right")
 		var ok: bool = got["fails"].is_empty() and got["meetings"].is_empty() and got["stuck"].is_empty() and got["off_road"] == 0 \
-			and got["lane_worst"] < LANE_OFF and got["through"] >= 4 and turned and minor_ok and (kind == "slip start" or got["classes"].has("straight") or kind == "avenue end")
+			and got["lane_worst"] < LANE_OFF and got["through"] >= 4 and turned and minor_ok and (kind == "slip start" or got["classes"].has("straight") or kind == "avenue end") \
+			and got.get("lamps_in", []).is_empty() and got.get("clashes", []).is_empty()
 		_verdict(kind, ok, "at %s: %d cars given a way out, %d through it (%s), the slowest %.0f s from being given it to %d m along; from a road that gives way: %s; from one with the right of way: %s; lines met: %s; longest stand at a line %.1f s, in a queue behind it %.1f s; %d times two cars touched%s; %d cars stood %d s near it%s; lanes: %d looks, at most %.2f m off%s; %d steps with a car's middle off the road (at most %.2f m%s)%s" % [
 			kinds[kind], got["followed"], got["through"], ", ".join(classes.map(func(n): return "%s %d" % [n, got["classes"][n]])), got["slowest"], int(ONWARD),
 			_said(got["minor"]), _said(got["major"]), got["lines"].keys(), got["held_most"], got["queued_most"], got["meetings"].size(), (": " + "; ".join(got["meetings"].slice(0, 4))) if not got["meetings"].is_empty() else "",
-			got["stuck"].size(), int(STUCK), (": " + "; ".join(got["stuck"].slice(0, 4))) if not got["stuck"].is_empty() else "",
+			got["stuck"].size(), int(_stuck), (": " + "; ".join(got["stuck"].slice(0, 4))) if not got["stuck"].is_empty() else "",
 			got["lane_samples"], got["lane_worst"], (" (" + got["lane_what"] + ")") if got["lane_what"] != "" else "", got["off_road"], got["off_worst"], (", " + got["off_what"]) if got["off_what"] != "" else "",
-			("; FAILED: " + "; ".join(got["fails"].slice(0, 6))) if not got["fails"].is_empty() else ""])
+			("; FAILED: " + "; ".join(got["fails"].slice(0, 6))) if not got["fails"].is_empty() else ""]
+			+ "; %d times two cars let in on different phases of the lights were moving within %d m of the middle at once%s" % [got.get("clashes", []).size(), int(BOX_CLASH),
+				(": " + "; ".join(got["clashes"].slice(0, 4))) if not got.get("clashes", []).is_empty() else ""]
+			+ "; lamps: %d near, %d in another road's lanes%s; %d cars backed up near the middle%s" % [int(got.get("lamps_looked", 0)), got.get("lamps_in", []).size(),
+				(" (" + "; ".join(got["lamps_in"].slice(0, 4)) + ")") if not got.get("lamps_in", []).is_empty() else "", got.get("backed", []).size(),
+				(": " + " | ".join(got["backed"].slice(0, 3))) if not got.get("backed", []).is_empty() else ""])
 		for t in ["followed", "through", "lane_samples", "off_road"]:
 			totals[t] += got[t]
 		totals["meetings"] += got["meetings"].size()
@@ -176,6 +195,12 @@ func _watch(k: Vector2i, got: Dictionary) -> void:
 	print("JUNCTIONS at %s %s: %s" % [j, city.corner_flat(j).round(), "; ".join(arms_said)])
 	_put_me(_aside(j))
 	await _settled(40.0)
+	_lamps_in_lanes(got)
+	_stuck = STUCK
+	if city.signals.has(j):
+		var times: Array = city.signal_times()
+		var phases := 3 if city.signal_ways.has(j) else 2
+		_stuck = maxf(STUCK, (phases - 1) * (float(times[0]) + float(times[1]) + float(times[2])) + float(times[2]) + float(times[0]) + 10.0)
 	watching = true
 	Rules.set_value("base:traffic", TRAFFIC)
 	var t0 := clock
@@ -200,11 +225,16 @@ func _physics_process(delta: float) -> void:
 		return
 	_hold_me()
 	var mid: Vector2 = city.corner_flat(j)
+	var in_box: Array = []          # [phase of the lights it came in on, car] for each car moving in the middle of a junction with lights
 	for c: Dictionary in ambient.cars:
 		var v: Node3D = c["node"]
 		if not is_instance_valid(v):
 			continue
 		var p := Vector2(v.global_position.x, v.global_position.z)
+		if city.signals.has(j) and p.distance_to(mid) < BOX_CLASH and v.linear_velocity.length() > 1.0:
+			var came_from = c["a"] if c["b"] == j else (c.get("came") if c["a"] == j else null)
+			if came_from != null and came_from != j:
+				in_box.append([city.signal_phase(came_from, j), v, "%s>%s" % [_bearing(j, came_from), _bearing(j, c["next"] if c["b"] == j else c["b"])]])
 		var near: bool = p.distance_to(mid) < NEAR + 30.0
 		if near and not _hooked.has(v):
 			_hooked[v] = true
@@ -246,13 +276,38 @@ func _physics_process(delta: float) -> void:
 				if off > seen["off_worst"]:
 					seen["off_worst"] = off
 					seen["off_what"] = "a %s going from %s to %s, %.2f m past the edge at %s (%s)" % [v.def_id, _bearing(j, c["a"]) if c["a"] != j else "here", _bearing(j, c["b"]) if c["b"] != j else "here", off, p.round(), _doing(v)]
+		# Why a car near the middle stopped: what it saw the step before it began to back up.
+		if p.distance_to(mid) < NEAR:
+			if c["back"] <= 0.0 and v.linear_velocity.length() < 0.5:
+				var against: Array = []
+				if v is RigidBody3D and v.contact_monitor:
+					for b: Node in v.get_colliding_bodies():
+						against.append("%s%s at %s" % [b.name, (" (" + str(b.get_parent().name) + ")") if b.get_parent() != null else "", Vector2(b.global_position.x, b.global_position.z).round()] if b is Node3D else str(b))
+				_last_why[v] = "%s at %s, %.0f m from the middle, facing %s, lights step %d; %s; touching %s" % [_doing(v), p.round(), p.distance_to(mid), Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized().snapped(Vector2(0.01, 0.01)), city.signal_step, _in_its_way(c), against]
+			elif c["back"] > 0.0 and not _backing.has(v):
+				_backing[v] = true
+				seen["backed"] = seen.get("backed", []) + [_last_why.get(v, _doing(v))]
+				if _why:
+					print("JUNCTIONS backed up: ", _last_why.get(v, _doing(v)))
+			if c["back"] <= 0.0:
+				_backing.erase(v)
 		# Standing still near it.
 		if p.distance_to(mid) < NEAR + 20.0 and v.linear_velocity.length() < 0.5:
 			_still[v] = float(_still.get(v, 0.0)) + delta
-			if _still[v] >= STUCK and _still[v] - delta < STUCK:
+			if _still[v] >= _stuck and _still[v] - delta < _stuck:
 				seen["stuck"].append("a %s, %s, %.0f m from the middle; %s" % [v.def_id, _doing(v), p.distance_to(mid), _in_its_way(c)])
 		else:
 			_still.erase(v)
+	# Two cars let in on different phases of the lights, both moving in the middle at once.
+	for x in in_box.size():
+		for y in range(x + 1, in_box.size()):
+			if in_box[x][0] != in_box[y][0]:
+				var key := Vector2i(mini(in_box[x][1].get_instance_id(), in_box[y][1].get_instance_id()), maxi(in_box[x][1].get_instance_id(), in_box[y][1].get_instance_id()))
+				if not _clashed.has(key):
+					_clashed[key] = true
+					seen["clashes"] = seen.get("clashes", []) + ["%s (phase %d) and %s (phase %d) at lights step %d" % [in_box[x][2], in_box[x][0], in_box[y][2], in_box[y][0], city.signal_step]]
+					if _why:
+						print("JUNCTIONS phases at once: ", seen["clashes"][-1])
 	# The cars followed.
 	for f: Dictionary in follow:
 		if f["through"] or f["why"] != "":
@@ -299,6 +354,43 @@ func _physics_process(delta: float) -> void:
 			seen["fails"].append(_who(f) + ": " + f["why"])
 
 
+## A way's lamps standing in the lanes of a street that comes into the junction, or in the
+## square where the streets meet (core/ways.gd, things_clear): every car turning into that
+## street met one, stood against it, and backed into the car behind (Iteration 162).
+func _lamps_in_lanes(got: Dictionary) -> void:
+	var mid: Vector2 = city.corner_flat(j)
+	var lanes: Array = []                 # [from, to] of each street's middle line, out from the middle
+	for n: Vector2i in city.arms(j):
+		if city.way_of(j, n) == null:
+			lanes.append([mid, mid + (city.corner_flat(n) - mid).normalized() * (NEAR + 20.0)])
+	var way_lanes: Array = []             # [from, to, half width] of each way's arm
+	for n: Vector2i in city.arms(j):
+		var w = city.way_of(j, n)
+		if w != null:
+			way_lanes.append([mid, mid + (city.corner_flat(n) - mid).normalized() * (NEAR + 20.0), float(w["width"]) * 0.5])
+	var looked := 0
+	for body: Node in get_tree().root.find_children("WayLamps", "StaticBody3D", true, false) + get_tree().root.find_children("Lamps", "StaticBody3D", true, false):
+		for cs: Node in body.get_children():
+			if not cs is CollisionShape3D:
+				continue
+			var at := Vector2((cs as Node3D).global_position.x, (cs as Node3D).global_position.z)
+			if at.distance_to(mid) > NEAR + 20.0:
+				continue
+			looked += 1
+			var inside := false
+			if body.name == "WayLamps":       # a way's lamp, in a street's lanes or the square where they meet
+				inside = absf(at.x - mid.x) < city.ROAD_HALF and absf(at.y - mid.y) < city.ROAD_HALF and not lanes.is_empty()
+				for l: Array in lanes:
+					inside = inside or _to_segment(at, l[0], l[1]) < city.ROAD_HALF
+			else:                             # a block's street lamp, in a way's lanes
+				for l: Array in way_lanes:
+					inside = inside or _to_segment(at, l[0], l[1]) < float(l[2])
+			if inside:
+				got["lamps_in"] = got.get("lamps_in", []) + ["%s %s, %.1f m from the middle" % ["a way's lamp" if body.name == "WayLamps" else "a block's lamp", at.round(), at.distance_to(mid)]]
+	got["lamps_looked"] = int(got.get("lamps_looked", 0)) + looked
+	print("JUNCTIONS at %s: %d lamps (a way's and the blocks') within %d m, %d in another road's lanes" % [j, looked, int(NEAR + 20.0), got.get("lamps_in", []).size()])
+
+
 ## Is a traffic car standing behind another in its lane, within 15 m (a queue at a line)?
 func _queued_behind(c: Dictionary) -> bool:
 	var from: Vector2 = city.corner_flat(c["a"])
@@ -324,6 +416,8 @@ func _touched(other: Node, v: Node3D) -> void:
 	if closing < 1.0:
 		return      # (two cars resting against each other in a queue)
 	seen["meetings"].append("a %s (%s) and a %s (%s) at %s, closing at %.1f m/s, %.0f m from the middle" % [v.def_id, _doing(v), other.def_id, _doing(other), Vector2(v.global_position.x, v.global_position.z).round(), closing, Vector2(v.global_position.x, v.global_position.z).distance_to(mid)])
+	if _why:
+		print("JUNCTIONS touched (lights step %d): %s" % [city.signal_step, seen["meetings"][-1]])
 
 
 ## What stops a car: the thing ambient.gd sees ahead of it, and whether the junction ahead is free.
