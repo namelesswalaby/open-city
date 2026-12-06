@@ -19,6 +19,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac 3 · item 12: kerbs a car feels, and a car over the west bridges · `core/ways.gd`, `tools/bridges.gd` · since 2026-12-06 09:39
 - Mac 2 · item 10: tank shells that sometimes do no damage · `core/` damage and shell code, a new `tools/shells.gd`, the shell file in `mods/base/` · since 2026-12-06 09:44
+- PC · item 13: a second slot on the PC · `tools/watch.ps1` · since 2026-12-06 10:08
 
 ## Queue for the Mac (Claudia), in order
 
