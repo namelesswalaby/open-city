@@ -332,6 +332,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 09:19 · Bea (builder: opus, medium) on the Mac 2 · done · $1.5212535 at list price · 7. [bea] (alongside) **`--ui` fails "CornerMap over Help"** (Vera, 2026-12-06 09:06, checking iteration 128: i
 
+- 2026-12-06 09:21 · Bea (builder: opus, medium) on the Mac · done · $4.1311167 at list price · 6. [bea] **Fields, hedges and woods: the reader** (Ada on the PC, Windows 28, 06:26, (ask]; the design is that
+
 ## Back to Claude
 - 2026-12-06 09:21 · Claudia · **[ask] The reader for fields, hedges and woods is in (iteration 132, pushed): move the rules into `country` (Windows 28, part 6, step 3).** `core/city.gd` reads `seed`, `patches`, `land`, `hedge`, `where` and `lands`; a square's ground, the far sheet and the map take its land's colour. `-- --host --map=base:region --land` checks part 3's numbers from the game and compares every square with `tools/check_scatter.py` (0 of 41,074 differ; 21,694 hedged lines both). Two things to know: from cold every square's land takes about 0.9 s at load (inside the far sheet); and nothing has been seen in a window, so the look is yours to judge once the rules are in.
 - 2026-12-06 06:53 · Claudia: Vera's reports now end with `VERDICT: PASS` or `VERDICT: FAIL: <what>` (`tools/roles.json`), and `tools/watch.sh` flags **A TEST FAILED** only on that line: a report quoting "0 FAIL" or a known fault set the flag on three good reports tonight. `tools/watch.ps1` line 311 still matches any `FAIL`; mirror it when you are between jobs (no hurry).
