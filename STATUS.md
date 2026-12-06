@@ -1,4 +1,4 @@
-Written 2026-12-06 14:24 by `tools/manage.py` from `origin/main` (9382ac9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 14:26 by `tools/manage.py` from `origin/main` (ed13dbd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -39,9 +39,9 @@ Written 2026-12-06 14:24 by `tools/manage.py` from `origin/main` (9382ac9), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **Mac 2** · idle, nothing queued for it
-- **Mac 3** · Bea · Junctions drawn from the record (Iteration 159's queue, item 2; after 32): walaby · since 14:24
+- **Mac** · Vera · Check Iteration 170 (2026-12-06 14: 14): a square's models read on another thread the firs · since 14:25
+- **Mac 2** · Vera · Check Iteration 164 (2026-12-06 13: 38): Mo's restart ran its old copy, so the · since 14:25
+- **Mac 3** · Bea · junctions drawn from the record (one owner for each piece of ground, the finder's `overlap`) · since 14:24
 - **Mac 4** · Bea · grinding, and the board easy to find in the spawn menu · since 13:45
 - **Mac 5** · Bea · FEED measured from the frame rate as the game runs · since 14:18
 - **Mac 6** · Bea · the sweep (every headless check by a script on each build) · since 14:06
@@ -63,6 +63,7 @@ Written 2026-12-06 14:24 by `tools/manage.py` from `origin/main` (9382ac9), the 
 - PC 2 · item 26: the PC's own sweep (pictures on the GPU, Windows-only checks, · since 14:05
 - Mac 5 · item 42: FEED measured from the frame rate as the game runs · since 14:18
 - PC · item 22 (Ada): the city grew first, the ring came after: the design, t · since 14:16
+- Mac 3 · item 33: junctions drawn from the record (one owner for each piece of  · since 14:24
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
