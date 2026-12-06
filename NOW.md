@@ -48,6 +48,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 
 - PC · item 18: bridges with piers, barriers with no notch · the deck drawing in `core/ways.gd` (piers, barriers), `mods/base/ways_look.json`, a pier check in `tools/` · since 2026-12-06 16:00
+- Mac 3 · item 12: a deck on a corner keeps its height · `_key_at` / `_ready_seg` in `core/ways.gd` (place heights only, not the deck drawing), `tools/ways.gd` · since 2026-12-06 16:25
 
 ## Queue for the Mac (Claudia), in order
 
