@@ -50,6 +50,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · item 60: --ahead's A7, the buildings piece of a square paced over frames · `core/city.gd` / `core/square.gd` (the buildings piece's pacing only), `DEVLOG.md` · since 2026-12-06 17:35
 - PC · item 28: the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · `core/` the far sheet / far ribbon and their shaders, `tools/haze.gd`, `DEVLOG.md` · since 2026-12-06 17:51
 - Mac 3 · item 62: controls explained, a first-run how-to-play card and a reachable list · `core/howto.gd` (new), `core/hints.gd`, `core/help_view.gd`, `mods/base/controls/`, `mods/base/hints/`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:19
+- PC 2 · item 35, the mill village, step 7: the wheel close and the stones inside added to the pictures; the pictures themselves owed while a window is open · `tools/mill_place.gd`, `DEVLOG.md` · since 2026-12-06 18:22
 
 ## Queue for the Mac (Claudia), in order
 
