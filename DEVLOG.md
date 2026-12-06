@@ -17549,6 +17549,57 @@ the PC's (Windows 39); this is the rails' half, Ada's B6 to B8 (Iteration 135, P
 
 **Backlog**: the queues in `NOW.md`. The next of slot 3's: "A deck on a corner keeps its height".
 
+## Windows 51 (2026-12-06 13:11): the scatter check's headline lands, held to Ada's shares and not to a rounding edge
+
+*Written by Claude, on the PC.*
+
+The PC's queue, item 19 (Vera's check of Windows 47, 12:57: "`check_scatter.py` passes on the map
+from before Windows 47 and fails on the map Windows 47 wrote"). The question was which was wrong:
+the map (the wide lots took fields they should not) or the check.
+
+**Which was wrong: the check.** Every square's land was compared between the map before Windows 47
+(Windows 43's) and the map now. Windows 47's lots took 209 open squares: 148 field, 32 rough, 29
+wood (the low country by the ring, where those lands are). No kept square changed its land. The
+lots took *fewer* fields than their share, not more: fields went from 55.006% to 54.925%, and Ada's
+table has 54.926%. So the map sits closer to the design than before. What failed was wood: 8.759%
+went to 8.733%, 0.026 points, or about 11 squares out of 40,845. The old line, "55% fields, 8.8% wood, 4.8%
+forest (to 0.1)", rounded this map's shares. But Ada's own wood (3,604 of 41,183, 8.751%) and
+forest (4.754%) sit a few thousandths above a rounding edge. So the line failed the moment a dozen
+wood squares were built on, while fields had half a point of room either way. It was the "exact
+counts break with each map step" fault that the comment above it already warns of, on a smaller scale.
+
+**What changed** (`tools/check_scatter.py` only, the PC's lane)
+
+- The line is now "fields, wood and forest each within 0.2 points of part 4's 54.93%, 8.75%,
+  4.75%": each is measured from Ada's own share and given the same room, about 80 squares.
+- **Stricter or looser:** both, by land. **Stricter for fields** (the old rounding let them
+  run from 54.5% to 55.5%, about 0.4 to 0.6 points either side of Ada's number, and now it is 0.2). **Looser for wood
+  and forest** below Ada's number (from 0.001 and 0.004 points to 0.2). Above it, the room is about
+  the same as before (0.10 points before, 0.2 now). The line is still tighter than the
+  all-lands line above it (0.5 points), which is why it is kept.
+- A new spoiler, `--break=lots`: 150 wood squares taken out of the open country, as if new lots
+  had taken woods and nothing else.
+
+**What was verified**
+
+- `python tools/check_scatter.py` on the map now: `SCATTER: PASS`, 24 checks, 0 failed. The line
+  reads field 54.92% (-0.00), wood 8.73% (-0.02), forest 4.79% (+0.04).
+- On Windows 43's map (before the lots): `SCATTER: PASS`. Field +0.08, wood +0.01, forest +0.01.
+- **Shown to fail:** `--break=lots` gives `SCATTER: FAIL` on this line alone (wood 8.40%, -0.35).
+  The 0.5-point all-lands line lets the same fault through (wood 3,417, want 3,561). So the
+  headline line catches a fault that nothing else in the check catches. `--break=share` fails it
+  too (field 51.37%, -3.56), along with the all-lands and hedge lines. `--break=moor` still fails on
+  the all-lands line.
+- `python tools/check_ways.py`: `WAYS: PASS`, 133 ways, 5,084 places, 51 checks, 0 failed.
+
+**What was not verified**
+
+- No Godot run. The change is to a Python check, and the game reads nothing of it.
+- The other spoilers (`hash`, `floor`, `order`, `seed`, `band`, `across`, `hedge`) were not rerun.
+  The lines they guard did not change.
+
+**Backlog**: unchanged, except that item 19 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

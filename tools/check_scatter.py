@@ -9,7 +9,7 @@ the move of part 6, step 3); until then from "region_rules"."scatter", where
 tools/make_region.py keeps them, written exactly as they will stand in "country".
 
 Run:  python tools/check_scatter.py [mods/base/maps/region.json] [--break=NAME] [--show]
-      --break=hash | floor | order | seed | band | share | across | moor | hedge  spoil one thing, to see the check fail
+      --break=hash | floor | order | seed | band | share | across | moor | hedge | lots  spoil one thing, to see the check fail
       --show   also print a piece of the land as letters (as in Windows 28, part 4)
 Ends with "SCATTER: PASS" or "SCATTER: FAIL" (and exits 1).
 """
@@ -284,10 +284,13 @@ for j in range(ext[1], ext[3] + 1):
     for i in range(ext[0], ext[2] + 1):
         if is_open(i, j):
             lands[(i, j)] = land(i, j)
+if BREAK == "lots":   # 150 wood squares built on, as if new lots took woods and nothing else
+    for k in [k for k, v in sorted(lands.items()) if v[0] == "wood"][:150]:
+        del lands[k]
 count = {}
 for v in lands.values():
     count[v[0]] = count.get(v[0], 0) + 1
-big = sum(1 for v in lands.values() if v[0] == "field" and v[1][0] == "joined")
+big =sum(1 for v in lands.values() if v[0] == "field" and v[1][0] == "joined")
 total = len(lands)
 area = (ext[2] - ext[0] + 1) * (ext[3] - ext[1] + 1)
 
@@ -316,8 +319,19 @@ big_pct, ada_big_pct = 100.0 * big / max(1, count.get("field", 0)), 100.0 * ADA_
 check("400 m fields are part 4's share of the fields, %.1f%% within 1 point" % ada_big_pct, abs(big_pct - ada_big_pct) <= 1.0,
       "%d of %d fields, %.1f%%" % (big, count.get("field", 0), big_pct))
 pct = lambda k: 100.0 * count.get(k, 0) / max(1, total)
-check("55% fields, 8.8% wood, 4.8% forest (to 0.1)", round(pct("field")) == 55 and round(pct("wood"), 1) == 8.8 and round(pct("forest"), 1) == 4.8,
-      "%.1f%% fields, %.1f%% wood, %.1f%% forest" % (pct("field"), pct("wood"), pct("forest")))
+# Part 4's headline lands are held closer than the rest. Until Windows 51 this line read
+# "55% fields, 8.8% wood, 4.8% forest (to 0.1)" and rounded this map's shares: but Ada's own
+# wood (3,604 of 41,183 = 8.751%) and forest (4.754%) sit a few thousandths above a rounding
+# edge, so a dozen wood squares built on failed it (Windows 47's lots took 29 wood of 209:
+# 8.733%), while fields had half a point of room either way. Each is now held to HEAD points
+# of Ada's own share, the same room for all three: about 80 squares, a tenth of what the
+# lightest broken rule moves (--break=moor, 1.9 points), and less than --break=lots (wood
+# built on as if lots took only woods: 0.36 points, inside the 0.5 of the line above).
+HEAD = 0.2
+head = {k: 100.0 * ADA[k] / ADA_OPEN for k in ("field", "wood", "forest")}
+check("fields, wood and forest each within %.1f points of part 4's %s" % (HEAD, ", ".join("%.2f%%" % head[k] for k in head)),
+      all(abs(pct(k) - head[k]) <= HEAD for k in head),
+      ", ".join("%s %.2f%% (%+.2f)" % (k, pct(k), pct(k) - head[k]) for k in head))
 
 hedged = between = 0
 if HEDGES:

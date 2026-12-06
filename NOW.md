@@ -21,7 +21,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - Mac 4 · item 21: traffic through a six-arm corner (cars through, no stands) · `core/` traffic at junctions, `tools/junction_traffic.gd` · since 2026-12-06 12:48
 - Mac 5 · item 23: a square's heights worked out off the main thread (height caches made safe to share) · `core/` ground heights and square streaming, `tools/ahead.gd` · since 2026-12-06 12:53
 - Mac 2 · item 30: a direct blast breaks the torso too · `core/` wounds and figure, `mods/base/` gore data, `--wounds` · since 2026-12-06 13:06
-- PC 2 · item 19: `check_scatter.py` fails on Windows 47's map (map or check, mend that one) · `tools/check_scatter.py` or `tools/make_region.py` and `region.json` · since 2026-12-06 13:07
 
 ## Queue for the Mac (Claudia), in order
 
