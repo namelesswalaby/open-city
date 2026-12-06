@@ -1,0 +1,761 @@
+"""Writes mods/base/maps/region.json: the new map, 20 km by 20.8 km, from art/map/layout.json.
+
+Run:  python tools/make_map.py     (writes city.json as before, then this file)
+ or:  python tools/make_region.py  (this file alone)
+Check: python tools/check_ways.py  (ends "WAYS: PASS" or "WAYS: FAIL")
+
+This is the first stage that can be driven: the ground, the rivers and the reservoir as
+water, and the roads. No blocks ("grid" is empty): they come where something is built.
+The game does not load this file yet; city.json stays the game's map.
+
+THE FILE (what is the same as city.json means the same):
+
+  "name", "spawn" [x, y, z] in metres (y is the land there plus 1), "cell_size" 100,
+  "water_level" 0, "seabed", "verge_color", "legend" {}, "grid" (no rows), "roads" [],
+  "main_roads" [].
+
+  "heights": { "origin": [i, j], "rows": [[...], ...] }   as in city.json: one number for
+      every corner of the 100 m squares, rows north to south, each west to east. Corner
+      [i, j] is at ((i - 0.5) * 100, (j - 0.5) * 100) metres. The rows cover the whole
+      extent and half a square beyond it. A river is corners below "water_level"; there is
+      no sea, and no corner is as low as "seabed".
+
+  "waters": [ { "name", "level", "cells": [[x, z], ...] } ]   as in city.json: the reservoir,
+      standing above water_level. Cell [x, z] is the square whose middle is (x * 100, z * 100).
+
+  "extent": { "x": [west, east], "z": [north, south] }   the map's edge, in metres. Nothing
+      is built, and nobody is meant to go, beyond it.
+
+  "country": what the ground is where there is no block.
+      { "ground": "heights",        the land is the "heights" corners and nothing else
+        "base_height": 8.0,         the height of the plain: what to take for a corner that is not listed
+        "color": "#5f6e48",         the colour of open ground (the same as "verge_color")
+        "grid": 1600,               a country road every this many metres (they are in "ways")
+        "scatter": { ... } }        what stands on open ground, by rule and not by block. A first
+                                    say; nothing reads it yet. Every rule: "share" (how much of the
+                                    open ground, 0 to 1), "above" / "below" (only where the land is
+                                    between these heights), "clear_of_ways" (metres kept from a way).
+                                    "fields": "size" metres square, "colors"; "hedges": along the
+                                    fields' edges, "height"; "woods": "tree_every" metres, "patch"
+                                    (how big a wood is, in metres); "seed" makes it the same everywhere.
+
+  "rivers": [ { "name", "width", "run": [[x, z], ...] } ]   the rivers' middles and true widths,
+      for whoever draws banks and bridges. The water itself is in "heights": the corners
+      within RIVER_REACH of a river's middle are RIVER_BED, so a river is wider in the ground
+      than its "width" (the corners are 100 m apart).
+
+  "ways": the roads, in the form of NOW.md, "For the PC's map":
+      { "name", "kind": "motorway" | "avenue" | "country" | "ramp",
+        "run": [[x, z] or [x, z, y], ...], "closed", "lanes", "median", "speed", "rank", "one_way" }
+      - A run mixes places of two numbers (the road lies on the land) and of three (its own
+        height: a bridge). The first and last place of a stretch of three carry the land's
+        own height, so the deck starts and ends on the ground.
+      - Where two runs are to join, the same place (to 0.1 m) is in both. Where they cross
+        without one, the upper has heights there, 6.5 m above the lower.
+      - A motorway is joined only by ramps. Traffic keeps right, so a ramp leaves to the
+        right of the way it comes from and joins from the right: one ramp in each quarter
+        of a crossing, each a right turn.
+      - The east-west motorway's cutting is in the land (the corners beside it are lowered),
+        not in the road: it has no heights of its own there.
+      - The country roads lie on the lines of the corners, so a block can stand beside one.
+      - The circle's middle line is 62 m from the centre, not 60, with 19 places: at 60 m
+        no number of places is both 20 m apart and 20 degrees or less a bend with room to spare.
+"""
+import json, math, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LAYOUT = os.path.join(HERE, "..", "art", "map", "layout.json")
+OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
+
+CELL = 100.0
+WATER = 0.0
+SEABED = -6.0
+PLAIN = 8.0                 # the height of the flat the city stands on
+BANK = 2.0                  # the land beside a river
+RIVER_BED = -4.0
+RIVER_REACH = 75.0          # corners this near a river's middle are its bed
+VALLEY = {"main": 900.0, "east": 1100.0, "outflow": 1000.0}     # how far from a river the land has come back up
+CUT_DEPTH = 6.0             # the east-west motorway's cutting
+CUT_LEAD = 300.0            # metres over which it goes down into it and comes up
+LEVEL_REACH = 120.0         # corners this near a motorway take the land's height on it: the land is level across it
+RESERVOIR = {"level": 30.0, "bed": 18.0, "rim": 34.0}
+HILLS = [                   # (x, z, height, width): the high ground the towns stand on
+    (6500.0, -7000.0, 85.0, 2300.0),      # the hills the reservoir lies in
+    (9000.0, -5800.0, 35.0, 1500.0),      # above the lake town
+    (8200.0, 5900.0, 60.0, 1900.0),       # the quarry hills
+    (-7300.0, 7600.0, 22.0, 2600.0),      # the farm town's rise
+    (-5200.0, -8200.0, 38.0, 2200.0),     # above the mill town
+    (-8800.0, -2500.0, 30.0, 2000.0),
+    (1500.0, 8800.0, 26.0, 2200.0),
+    (2500.0, -8800.0, 34.0, 2000.0),
+]
+STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
+DECK_STEP = 45.0            # ...and this far on a bridge
+CLEAR = 6.5                 # a bridge's deck is this far above the road under it (5 is the least allowed)
+RISE_FLAT, RISE_RUN = 40.0, 140.0     # a bridge is level this far each side of the crossing, then comes down over this far
+MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
+RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
+DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
+SCATTER = {
+    "seed": 5,
+    "fields": {"share": 0.62, "size": 200, "below": 45, "clear_of_ways": 12, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"]},
+    "hedges": {"share": 0.5, "height": 1.6, "below": 45, "clear_of_ways": 8},
+    "woods": {"share": 0.16, "above": 3, "tree_every": 9, "patch": 300, "clear_of_ways": 15},
+}
+
+
+# --- geometry ----------------------------------------------------------------------------
+
+def sub(a, b): return (a[0] - b[0], a[1] - b[1])
+def add(a, b): return (a[0] + b[0], a[1] + b[1])
+def mul(a, k): return (a[0] * k, a[1] * k)
+def dot(a, b): return a[0] * b[0] + a[1] * b[1]
+def dist(a, b): return math.hypot(a[0] - b[0], a[1] - b[1])
+def unit(a):
+    n = math.hypot(a[0], a[1])
+    return (a[0] / n, a[1] / n)
+def right_of(d):
+    """The right-hand side of somebody going along d (x east, z south, seen from above)."""
+    return (-d[1], d[0])
+def turned(d, angle):
+    """d turned to the right by angle."""
+    r = right_of(d)
+    return (d[0] * math.cos(angle) + r[0] * math.sin(angle), d[1] * math.cos(angle) + r[1] * math.sin(angle))
+def smooth(a, b, v):
+    t = min(1.0, max(0.0, (v - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+class Curve:
+    """A line of points, asked by how far along it (metres)."""
+    def __init__(self, pts, closed=False):
+        self.closed = closed
+        self.p = list(pts) + ([pts[0]] if closed else [])
+        self.s = [0.0]
+        for n in range(1, len(self.p)):
+            self.s.append(self.s[-1] + dist(self.p[n - 1], self.p[n]))
+        self.length = self.s[-1]
+
+    def _seg(self, s):
+        if self.closed:
+            s %= self.length
+        s = min(self.length, max(0.0, s))
+        lo, hi = 0, len(self.s) - 2
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if self.s[mid] <= s:
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo, s
+
+    def at(self, s):
+        n, s = self._seg(s)
+        t = (s - self.s[n]) / max(1e-9, self.s[n + 1] - self.s[n])
+        return add(self.p[n], mul(sub(self.p[n + 1], self.p[n]), t))
+
+    def tan(self, s):
+        n, s = self._seg(s)
+        return unit(sub(self.p[n + 1], self.p[n]))
+
+
+def through(points, step=10.0):
+    """A smooth line through the points (Catmull-Rom), a point every step or so."""
+    out = []
+    for n in range(len(points) - 1):
+        p0, p1, p2, p3 = points[max(0, n - 1)], points[n], points[n + 1], points[min(len(points) - 1, n + 2)]
+        parts = max(1, int(math.ceil(dist(p1, p2) / step)))
+        for k in range(parts):
+            t = k / parts
+            out.append(tuple(0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t
+                                    + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t ** 3) for c in (0, 1)))
+    out.append(tuple(points[-1]))
+    return out
+
+
+def straight(a, b, step=10.0):
+    parts = max(1, int(round(dist(a, b) / step)))
+    return [add(a, mul(sub(b, a), k / parts)) for k in range(parts + 1)]
+
+
+def bend(p0, t0, p3, t3, step=5.0):
+    """A curve from p0, setting off along t0, to p3, arriving along t3."""
+    k = 0.39 * dist(p0, p3)
+    p1, p2 = add(p0, mul(t0, k)), sub(p3, mul(t3, k))
+    parts = max(8, int(dist(p0, p3) * 1.3 / step))
+    out = []
+    for n in range(parts + 1):
+        t = n / parts
+        u = 1 - t
+        out.append(tuple(u ** 3 * p0[c] + 3 * u * u * t * p1[c] + 3 * u * t * t * p2[c] + t ** 3 * p3[c] for c in (0, 1)))
+    return out
+
+
+def meet(a0, a1, b0, b1):
+    """Where two pieces of line cross: (how far along the first, 0 to 1; the same for the second), or None."""
+    r, q = sub(a1, a0), sub(b1, b0)
+    den = r[0] * q[1] - r[1] * q[0]
+    if abs(den) < 1e-12:
+        return None
+    w = sub(b0, a0)
+    t = (w[0] * q[1] - w[1] * q[0]) / den
+    u = (w[0] * r[1] - w[1] * r[0]) / den
+    if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9:
+        return t, u
+    return None
+
+
+def crossings(curves):
+    """Every place where two of the curves cross: [(name, how far along, name, how far along, where)]."""
+    box = 200.0
+    cells = {}
+    for name, c in curves.items():
+        for n in range(len(c.p) - 1):
+            a, b = c.p[n], c.p[n + 1]
+            for i in range(int(math.floor(min(a[0], b[0]) / box)), int(math.floor(max(a[0], b[0]) / box)) + 1):
+                for j in range(int(math.floor(min(a[1], b[1]) / box)), int(math.floor(max(a[1], b[1]) / box)) + 1):
+                    cells.setdefault((i, j), []).append((name, n))
+    found = []
+    seen = set()
+    for members in cells.values():
+        for x in range(len(members)):
+            for y in range(x + 1, len(members)):
+                (na, ia), (nb, ib) = members[x], members[y]
+                if na == nb:
+                    continue
+                if na > nb:
+                    na, ia, nb, ib = nb, ib, na, ia
+                if (na, ia, nb, ib) in seen:
+                    continue
+                seen.add((na, ia, nb, ib))
+                ca, cb = curves[na], curves[nb]
+                hit = meet(ca.p[ia], ca.p[ia + 1], cb.p[ib], cb.p[ib + 1])
+                if hit:
+                    sa = ca.s[ia] + hit[0] * (ca.s[ia + 1] - ca.s[ia])
+                    sb = cb.s[ib] + hit[1] * (cb.s[ib + 1] - cb.s[ib])
+                    if not any(f[0] == na and f[2] == nb and abs(f[1] - sa) < 2.0 and abs(f[3] - sb) < 2.0 for f in found):
+                        found.append((na, sa, nb, sb, ca.at(sa)))
+    found.sort(key=lambda f: (f[0], f[2], f[1]))
+    return found
+
+
+class Near:
+    """Points, found again by where they are: how far is the nearest (if within reach)."""
+    def __init__(self, reach):
+        self.reach = reach
+        self.cells = {}
+
+    def put(self, p, what=None):
+        self.cells.setdefault((int(math.floor(p[0] / self.reach)), int(math.floor(p[1] / self.reach))), []).append((p, what))
+
+    def nearest(self, p):
+        """(distance, what) of the nearest point, or (reach, None)."""
+        i, j = int(math.floor(p[0] / self.reach)), int(math.floor(p[1] / self.reach))
+        best, what = self.reach, None
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                for q, w in self.cells.get((i + di, j + dj), ()):
+                    d = math.hypot(q[0] - p[0], q[1] - p[1])
+                    if d < best:
+                        best, what = d, w
+        return best, what
+
+
+# --- the map ------------------------------------------------------------------------------
+
+def build():
+    lay = json.load(open(LAYOUT, encoding="utf-8"))
+    west, north, east, south = lay["edge"]
+    i_lo, i_hi = int(round(west / CELL)), int(round(east / CELL)) + 1          # corners: half a square beyond the edge each way
+    j_lo, j_hi = int(round(north / CELL)), int(round(south / CELL)) + 1
+    ring_rx, ring_rz = lay["ring"]["rx"], lay["ring"]["rz"]
+    lake = lay["lakes"][0]
+    grid = lay["country_grid"]
+
+    def in_ring(p, more=0.0):
+        return (p[0] / (ring_rx + more)) ** 2 + (p[1] / (ring_rz + more)) ** 2 < 1.0
+
+    def in_lake(p, more=0.0):
+        return ((p[0] - lake["at"][0]) / (lake["rx"] + more)) ** 2 + ((p[1] - lake["at"][1]) / (lake["rz"] + more)) ** 2 < 1.0
+
+    # The rivers.
+    rivers = {r["name"]: Curve(through([tuple(p) for p in r["run"]])) for r in lay["rivers"]}
+    river_near = Near(max(VALLEY.values()))
+    for name, c in rivers.items():
+        s = 0.0
+        while s <= c.length:
+            river_near.put(c.at(s), name)
+            s += 10.0
+
+    def natural(p):
+        """The land before roads and water have their say."""
+        x, z = p
+        out = (math.hypot(x / ring_rx, z / ring_rz) - 1.0) / 0.6
+        roll = smooth(0.0, 1.0, out)                 # the flat inside the ring; rolling country beyond it
+        h = PLAIN + roll * (2.2 * math.sin(x / 830.0 + 1.3) * math.cos(z / 1110.0 - 0.4) + 1.6 * math.sin((x + z) / 1700.0) + 2.0)
+        for hx, hz, top, wide in HILLS:
+            h += top * math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (2 * wide * wide))
+        d, name = river_near.nearest(p)
+        if name is not None and h > BANK:
+            h = BANK + (h - BANK) * smooth(RIVER_REACH, VALLEY[name], d)
+        return h
+
+    # The roads' middle lines.
+    ways = []           # in the order they are written
+
+    def way(name, curve, props, level, soft=()):
+        w = {"name": name, "curve": curve, "props": dict(props), "level": level, "hard": {}, "soft": list(soft), "decks": [], "over": [], "under": []}
+        ways.append(w)
+        return w
+
+    def station(w, s, p=None):
+        if w["curve"].closed:
+            s %= w["curve"].length
+        for have in w["hard"]:
+            if abs(have - s) < 0.5:
+                return w["hard"][have]
+        p = p if p is not None else w["curve"].at(s)
+        p = (round(p[0], 1), round(p[1], 1))
+        w["hard"][s] = p
+        return p
+
+    # (the ring starts in its south-east, away from every crossing)
+    ring = way("ring", Curve([(ring_rx * math.cos(math.radians(45 + 360 * n / 2400.0)), ring_rz * math.sin(math.radians(45 + 360 * n / 2400.0))) for n in range(2400)], True),
+               dict(MOTORWAY, closed=True), 2)
+    by_name = {"ring": ring}
+    for m in lay["motorways"]:
+        w = way(m["name"], Curve(through([tuple(p) for p in m["run"]])), dict(MOTORWAY, lanes=m["lanes"], speed=m["speed"]), 0 if "sunken" in m else 1)
+        by_name[m["name"]] = w
+    sunken = [m for m in lay["motorways"] if "sunken" in m][0]
+    cut_from, cut_to = sunken["sunken"]
+
+    def cut(p):
+        """How far the cutting goes down at a place on the sunken motorway."""
+        return CUT_DEPTH * smooth(cut_from, cut_from + CUT_LEAD, p[0]) * (1.0 - smooth(cut_to - CUT_LEAD, cut_to, p[0]))
+
+    # The circle and its avenues. Traffic keeps right, so it goes round against the clock.
+    cx, cz = lay["circle"]["at"]
+    places = 19
+    radius = 62.0
+    round_pts = [(round(cx + radius * math.cos(-2 * math.pi * n / places), 1), round(cz + radius * math.sin(-2 * math.pi * n / places), 1)) for n in range(places)]
+    circle = way("circle", Curve(round_pts, True), {"kind": "avenue", "closed": True, "lanes": 2, "one_way": True, "speed": 8, "rank": 2}, 9)
+    for n in range(places):
+        station(circle, circle["curve"].s[n], round_pts[n])
+    taken = set()
+
+    def off_circle(towards):
+        want = math.atan2(towards[1] - cz, towards[0] - cx)
+        order = sorted(range(places), key=lambda n: abs((math.atan2(round_pts[n][1] - cz, round_pts[n][0] - cx) - want + math.pi) % (2 * math.pi) - math.pi))
+        n = [n for n in order if n not in taken][0]
+        taken.add(n)
+        return round_pts[n]
+
+    reach = lay["circle"]["avenues"] * math.sqrt(0.5)
+    for name, sx, sz in (("north_east", 1, -1), ("south_east", 1, 1), ("south_west", -1, 1), ("north_west", -1, -1)):
+        # the avenue ends on the corner of the 100 m squares nearest to where its diagonal ends
+        end = ((round((cx + sx * reach) / CELL + 0.5) - 0.5) * CELL, (round((cz + sz * reach) / CELL + 0.5) - 0.5) * CELL)
+        start = off_circle(end)
+        w = way("avenue_" + name, Curve(straight(start, end)), {"kind": "avenue", "lanes": 4, "speed": 14, "rank": 2}, 9)
+        station(w, 0.0, start)
+        station(w, w["curve"].length, end)
+        by_name[w["name"]] = w
+    old = lay["old_highway"]
+    start = off_circle(old["run"][1])
+    highway = way(old["name"], Curve(through([start] + [tuple(p) for p in old["run"][1:]])), {"kind": "country", "lanes": old["lanes"], "speed": old["speed"], "rank": 2}, 3)
+    station(highway, 0.0, start)
+    by_name[old["name"]] = highway
+
+    # The country roads: a line every 1600 m each way, on the corners' lines, where there is room for one.
+    motor_near = Near(250.0)
+    for name in [m["name"] for m in lay["motorways"]]:
+        c = by_name[name]["curve"]
+        s = 0.0
+        while s <= c.length:
+            motor_near.put(c.at(s), name)
+            s += 25.0
+    span = int(min(-west, east) // grid)
+    nodes = {(a, b): (a * grid - CELL / 2, b * grid - CELL / 2) for a in range(-span, span + 1) for b in range(-span, span + 1)}
+
+    def room(a, b):
+        """Is there room for a country road from a to b? Not through the ring, the reservoir or the airport, not along a motorway or a river."""
+        line = straight(a, b, 20.0)
+        wet = 0
+        for p in line:
+            if in_ring(p, 300.0) or in_lake(p, 250.0) or dist(p, lay["airport"]["at"]) < 900.0:
+                return False
+            if river_near.nearest(p)[0] < 110.0:
+                wet += 1
+        if wet * 20.0 > 450.0:
+            return False
+        if any(river_near.nearest(p)[0] < 200.0 for p in line[:9] + line[-9:]):
+            return False                         # a crossroads is not put on a bridge
+        along = [p for p in line if motor_near.nearest(p)[0] < 250.0]
+        if along:
+            for m in lay["motorways"]:
+                c = by_name[m["name"]]["curve"]
+                for n in range(len(c.p) - 1):
+                    if abs(c.p[n][0] - a[0]) > 2500 and abs(c.p[n][1] - a[1]) > 2500:
+                        continue
+                    hit = meet(a, b, c.p[n], c.p[n + 1])
+                    if hit:
+                        t = unit(sub(c.p[n + 1], c.p[n]))
+                        if abs(dot(t, unit(sub(b, a)))) < math.cos(math.radians(45.0)) and 300.0 < hit[0] * dist(a, b) < dist(a, b) - 300.0:
+                            return True          # it crosses the motorway squarely enough for a bridge, and clear of its crossroads
+            return False
+        return True
+
+    country = []
+    for across in (True, False):
+        for line_n in range(-span, span + 1):
+            chain = []
+            parts = 0
+            for step_n in range(-span, span + 1):
+                here = (step_n, line_n) if across else (line_n, step_n)
+                after = (step_n + 1, line_n) if across else (line_n, step_n + 1)
+                ok = after in nodes and room(nodes[here], nodes[after])
+                if not chain and ok:
+                    chain = [here]
+                if chain and ok:
+                    chain.append(after)
+                if chain and not ok:
+                    parts += 1
+                    a, b = nodes[chain[0]], nodes[chain[-1]]
+                    pts = straight(a, b, CELL)
+                    c = Curve(pts)
+                    w = way("%s_%d_%d" % ("row" if across else "col", line_n, parts), c, {"kind": "country", "lanes": 2, "speed": 20, "rank": 1}, 4,
+                            soft=[c.s[n] for n in range(len(pts))])
+                    w["line"] = line_n
+                    for node in chain:
+                        station(w, dist(a, nodes[node]), nodes[node])
+                    country.append(w)
+                    chain = []
+
+    # Where they cross.
+    curves = {w["name"]: w["curve"] for w in ways if w["level"] < 9}
+    ramps = []
+    said = []
+
+    def dry(pts):
+        return all(river_near.nearest(p)[0] > 200.0 and not in_lake(p, 300.0) for p in pts)
+
+    def interchange(upper, su, lower, sl, d_upper, d_lower, speed, must):
+        """Four ramps, one in each quarter of a crossing, each a right turn."""
+        arms = [(upper, su, 1, d_upper), (upper, su, -1, d_upper), (lower, sl, 1, d_lower), (lower, sl, -1, d_lower)]
+        made = []
+        for a, sa, side_a, da in arms:
+            for b, sb, side_b, db in arms:
+                if a is b:
+                    continue
+                going = mul(a["curve"].tan(sa), -side_a)                # towards the crossing, along a
+                if dot(mul(b["curve"].tan(sb), side_b), right_of(going)) <= 0:
+                    continue                                            # that would be a left turn
+                s0, s3 = sa + side_a * da, sb + side_b * db
+                if not a["curve"].closed and not (0 < s0 < a["curve"].length) or not b["curve"].closed and not (0 < s3 < b["curve"].length):
+                    assert not must, (a["name"], b["name"])
+                    return False
+                p0, p3 = a["curve"].at(s0), b["curve"].at(s3)
+                t0 = turned(mul(a["curve"].tan(s0), -side_a), RAMP_LEAVES)
+                t3 = turned(mul(b["curve"].tan(s3), side_b), -RAMP_LEAVES)
+                pts = bend(p0, t0, p3, t3)
+                if not dry(pts):
+                    assert not must, "a ramp from %s to %s would stand in water" % (a["name"], b["name"])
+                    return False
+                made.append((a, s0, b, s3, pts))
+        assert len(made) == 4, len(made)
+        for a, s0, b, s3, pts in made:
+            first, last = station(a, s0), station(b, s3)
+            c = Curve([first] + pts[1:-1] + [last])
+            n = 1 + sum(r["name"].startswith("%s_to_%s_" % (a["name"], b["name"])) for r in ramps)
+            r = way("%s_to_%s_%d" % (a["name"], b["name"], n), c, {"kind": "ramp", "lanes": 1, "one_way": True, "speed": speed, "rank": 1}, 9)
+            station(r, 0.0, first)
+            station(r, c.length, last)
+            ramps.append(r)
+        return True
+
+    for na, sa, nb, sb, where in crossings(curves):
+        a, b = [w for w in ways if w["name"] == na][0], [w for w in ways if w["name"] == nb][0]
+        kinds = (a["props"]["kind"], b["props"]["kind"])
+        if kinds == ("country", "country"):
+            p = station(a, sa, where)                   # they join: the same place in both
+            station(b, sb, p)
+            continue
+        upper, su, lower, sl = (a, sa, b, sb) if a["level"] > b["level"] else (b, sb, a, sa)
+        assert upper["level"] != lower["level"], (na, nb)
+        upper["over"].append((su, lower, sl))
+        lower["under"].append(sl)
+        if upper["props"]["kind"] == "motorway":
+            interchange(upper, su, lower, sl, 350.0, 350.0, 20, True)
+        elif upper is highway:
+            interchange(upper, su, lower, sl, 240.0, 300.0, 16, True)
+        elif abs(upper.get("line", 0)) in DIAMONDS:
+            if interchange(upper, su, lower, sl, 240.0, 350.0, 16, False):
+                said.append("%s joins %s" % (upper["name"], lower["name"]))
+
+    # The land: a height at every corner.
+    H = {}
+    for j in range(j_lo, j_hi + 1):
+        for i in range(i_lo, i_hi + 1):
+            H[(i, j)] = natural(((i - 0.5) * CELL, (j - 0.5) * CELL))
+    # Level across every motorway (and down, for the cutting). A narrow road is left on the
+    # land as it lies: levelling it would cut a step into every slope it runs along, and the
+    # roads that cross it would have to climb that step.
+    levelled = {}
+    for w in ways:
+        if w["props"]["kind"] != "motorway":
+            continue
+        mine = {}
+        c = w["curve"]
+        s = 0.0
+        while s <= c.length:
+            p = c.at(s)
+            target = natural(p)
+            if w["name"] == sunken["name"]:
+                target = min(target, max(BANK, target - cut(p)))
+            i0, j0 = int(math.floor(p[0] / CELL + 0.5)), int(math.floor(p[1] / CELL + 0.5))
+            for di in (-1, 0, 1, 2):
+                for dj in (-1, 0, 1, 2):
+                    k = (i0 + di, j0 + dj)
+                    d = math.hypot((k[0] - 0.5) * CELL - p[0], (k[1] - 0.5) * CELL - p[1])
+                    if d <= LEVEL_REACH and k in H and (k not in mine or d < mine[k][0]):
+                        mine[k] = (d, target)
+            s += 10.0
+        for k, (d, target) in mine.items():
+            levelled[k] = min(levelled.get(k, 1e9), target)
+    H.update(levelled)
+    # The rivers' beds.
+    for k in H:
+        if river_near.nearest(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL))[0] <= RIVER_REACH:
+            H[k] = RIVER_BED
+    # The reservoir: its bed, and the rim that holds it (the dam is the rim where the outflow leaves).
+    wet_cells = [(x, z) for z in range(j_lo, j_hi) for x in range(i_lo, i_hi) if in_lake((x * CELL, z * CELL))]
+    wet = set(wet_cells)
+    for k in H:
+        around = sum((k[0] + dx, k[1] + dz) in wet for dx in (-1, 0) for dz in (-1, 0))
+        if around == 4:
+            H[k] = RESERVOIR["bed"]
+        elif around:
+            H[k] = max(H[k], RESERVOIR["rim"])
+    for k in H:
+        H[k] = round(H[k], 1)
+        assert H[k] > SEABED
+
+    def land(p):
+        fx, fz = p[0] / CELL + 0.5, p[1] / CELL + 0.5
+        i, j = int(math.floor(fx)), int(math.floor(fz))
+        tx, tz = fx - i, fz - j
+        a, b, c, d = H[(i, j)], H[(i + 1, j)], H[(i, j + 1)], H[(i + 1, j + 1)]
+        return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
+
+    # Bridges: over water, and over the roads below.
+    def deck_height(w, s):
+        """The height of w's own deck at s, or None where it lies on the land."""
+        for a, b, la, lb, rises in w["decks"]:
+            if a - 1e-6 <= s <= b + 1e-6:
+                base = la + (lb - la) * (s - a) / (b - a)
+                up = max([0.0] + [r * min(1.0, max(0.0, 1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN)) for s0, r in rises])
+                return max(base + up, land(w["curve"].at(s)), WATER + BANK)
+        return None
+
+    def height(w, s):
+        y = deck_height(w, s)
+        return y if y is not None else land(w["curve"].at(s))
+
+    for w in sorted(ways, key=lambda w: w["level"]):
+        c = w["curve"]
+        spans = []
+        s, began = 0.0, None
+        while s <= c.length:
+            under = land(c.at(s)) < WATER + 1.0
+            if under and began is None:
+                began = s
+            if not under and began is not None:
+                spans.append([began - 40.0, s + 40.0, []])
+                began = None
+            s += 5.0
+        assert began is None, "%s ends in water" % w["name"]
+        for su, lower, sl in w["over"]:
+            ends = []
+            for side in (-1, 1):                 # it starts and ends on ground that has not been lowered for the road below (a cutting's side)
+                e = su + side * (RISE_FLAT + RISE_RUN)
+                while abs(e - su) < 320.0 and land(c.at(e)) < natural(c.at(e)) - 1.0:
+                    e += side * 20.0
+                ends.append(e)
+            spans.append([ends[0], ends[1], [(su, lower, sl)]])
+        spans.sort()
+        joined = []
+        for sp in spans:
+            if joined and sp[0] < joined[-1][1] + 60.0:
+                joined[-1][1] = max(joined[-1][1], sp[1])
+                joined[-1][2] += sp[2]
+            else:
+                joined.append(sp)
+        for a, b, over in joined:
+            assert a > 0 and b < c.length, "%s: a bridge at its end (%.0f to %.0f of %.0f)" % (w["name"], a, b, c.length)
+            la, lb = land(c.at(a)), land(c.at(b))
+            rises = []
+            for su, lower, sl in over:
+                base = la + (lb - la) * (su - a) / (b - a)
+                rises.append((su, max(0.0, height(lower, sl) + CLEAR - base)))
+                station(w, su)
+            for have in w["hard"]:
+                assert not (a - 20.0 < have < b + 20.0) or any(abs(have - su) < 0.5 for su, _, _ in over), "%s: a junction at %.0f is on the bridge from %.0f to %.0f" % (w["name"], have, a, b)
+            w["decks"].append((a, b, la, lb, rises))
+            station(w, a)
+            station(w, b)
+
+    # The places of each run.
+    out_ways = []
+    for w in ways:
+        c = w["curve"]
+        hard = sorted(w["hard"])
+        if not c.closed:
+            for end in (0.0, c.length):
+                if not any(abs(h - end) < 0.5 for h in hard):
+                    station(w, end)
+            hard = sorted(w["hard"])
+        marks = [(s, w["hard"][s]) for s in hard]
+        for s in w["soft"]:
+            if all(abs(s - h) >= 25.0 for h in hard):
+                marks.append((s, None))
+        marks.sort()
+        if c.closed:
+            marks.append((marks[0][0] + c.length, marks[0][1]))
+        run = []
+        for n in range(len(marks) - 1):
+            (s0, p0), (s1, _) = marks[n], marks[n + 1]
+            gap = s1 - s0
+            assert gap >= 20.0, "%s: two places %.1f m apart at %.0f" % (w["name"], gap, s0)
+            on_deck = deck_height(w, (s0 + s1) / 2 % c.length if c.closed else (s0 + s1) / 2) is not None
+            most = DECK_STEP if on_deck else (STEP if not w["soft"] else 125.0)
+            parts = max(1, int(math.ceil(gap / most - 1e-9)))
+            if w["props"]["kind"] == "ramp":     # a ramp's curve is tight: places near enough that no bend is more than 15 degrees
+                while True:
+                    pts = [c.at(s0 + gap * k / parts) for k in range(parts + 1)]
+                    turn = max([0.0] + [abs((math.atan2(pts[k + 1][1] - pts[k][1], pts[k + 1][0] - pts[k][0]) - math.atan2(pts[k][1] - pts[k - 1][1], pts[k][0] - pts[k - 1][0]) + math.pi) % (2 * math.pi) - math.pi) for k in range(1, parts)])
+                    if math.degrees(turn) <= 15.0:
+                        break
+                    parts += 1
+                    assert gap / parts >= 22.0, "%s: too tight a curve" % w["name"]
+            # no place of the lower road at a crossing: the two would be taken to join there
+            while any(abs(s0 + gap * k / parts - u) < 15.0 for k in range(1, parts) for u in w["under"]):
+                parts += 1
+            for k in range(parts):
+                s = s0 + gap * k / parts
+                run.append((s, p0 if k == 0 else None))
+        if not c.closed:
+            run.append(marks[-1])
+        places = []
+        for s, p in run:
+            p = p if p is not None else c.at(s)
+            y = deck_height(w, s % c.length if c.closed else s)
+            places.append([round(p[0], 1), round(p[1], 1)] + ([round(y, 1)] if y is not None else []))
+        entry = {"name": w["name"], "kind": w["props"]["kind"], "run": places}
+        for key in ("closed", "lanes", "median", "speed", "rank", "one_way"):
+            if key in w["props"]:
+                entry[key] = w["props"][key]
+        out_ways.append(entry)
+
+    # Leave out whatever cannot be reached from the circle.
+    group = {}
+    def find(k):
+        while group.setdefault(k, k) != k:
+            group[k] = group[group[k]]
+            k = group[k]
+        return k
+    for n, e in enumerate(out_ways):
+        for p in e["run"]:
+            group[find(("at", p[0], p[1]))] = find(("way", n))
+    home = find(("way", [e["name"] for e in out_ways].index("circle")))
+    lost = [e["name"] for n, e in enumerate(out_ways) if find(("way", n)) != home]
+    out_ways = [e for n, e in enumerate(out_ways) if e["name"] not in lost]
+
+    spawn_at = by_name["avenue_north_east"]["curve"].at(200.0)
+    spawn = [round(spawn_at[0], 1), round(land(spawn_at) + 1.0, 1), round(spawn_at[1], 1)]
+    out_rivers = []
+    for r in lay["rivers"]:
+        c = rivers[r["name"]]
+        parts = int(math.ceil(c.length / STEP))
+        out_rivers.append({"name": r["name"], "width": r["width"], "run": [[round(v, 1) for v in c.at(c.length * n / parts)] for n in range(parts + 1)]})
+    rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
+    return {
+        "name": "Open City: the new map",
+        "spawn": spawn,
+        "cell_size": int(CELL), "water_level": int(WATER), "seabed": int(SEABED),
+        "verge_color": "#5f6e48",
+        "extent": {"x": [west, east], "z": [north, south]},
+        "country": {"ground": "heights", "base_height": PLAIN, "color": "#5f6e48", "grid": int(grid), "scatter": SCATTER},
+        "legend": {},
+        "grid": {"origin": [0, 0], "rows": [], "turns": []},
+        "roads": [], "main_roads": [],
+        "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
+        "rivers": out_rivers,
+        "ways": out_ways,
+        "heights": {"origin": [i_lo, j_lo], "rows": rows},
+    }, {"lost": lost, "joined": said}
+
+
+def write():
+    m, notes = build()
+    one = lambda v: json.dumps(v, separators=(",", ":"))
+    lines = ["{"]
+    for key, v in m.items():
+        if key in ("ways", "rivers"):
+            lines.append("%s:[" % json.dumps(key))
+            lines += ["%s%s" % (one(e), "," if n < len(v) - 1 else "") for n, e in enumerate(v)]
+            lines.append("],")
+        elif key == "heights":
+            lines.append('"heights":{"origin":%s,"rows":[' % one(v["origin"]))
+            lines += ["[%s]%s" % (",".join("%g" % h for h in row), "," if n < len(v["rows"]) - 1 else "") for n, row in enumerate(v["rows"])]
+            lines.append("]}")
+        else:
+            lines.append("%s:%s," % (json.dumps(key), one(v)))
+    lines.append("}")
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    json.load(open(OUT, encoding="utf-8"))
+    kinds = {}
+    for e in m["ways"]:
+        kinds[e["kind"]] = kinds.get(e["kind"], 0) + 1
+    print("region.json: %d ways (%s), %d places, %d heights, %d bytes" % (
+        len(m["ways"]), ", ".join("%d %s" % (n, k) for k, n in sorted(kinds.items())), sum(len(e["run"]) for e in m["ways"]),
+        sum(len(r) for r in m["heights"]["rows"]), os.path.getsize(OUT)))
+    if notes["joined"]:
+        print("joined to a motorway: " + "; ".join(notes["joined"]))
+    if notes["lost"]:
+        print("left out, nothing leads to them: " + ", ".join(notes["lost"]))
+    picture(m)
+
+
+def picture(m):
+    """The roads and the water, drawn (only if this folder has a .test to put it in)."""
+    if not os.path.isdir(os.path.dirname(PICTURE)):
+        return
+    (x0, x1), (z0, z1) = m["extent"]["x"], m["extent"]["z"]
+    k = 0.1
+    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5)}
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % ((x1 - x0) * k, (z1 - z0) * k, (x1 - x0) * k, (z1 - z0) * k),
+           '<rect width="100%" height="100%" fill="#dfe3cf"/>']
+    first = m["heights"]["origin"]
+    for j, row in enumerate(m["heights"]["rows"]):
+        for i, h in enumerate(row):
+            if h < m["water_level"] or h > 30:
+                x, z = (first[0] + i - 0.5) * 100, (first[1] + j - 0.5) * 100
+                out.append('<rect x="%.0f" y="%.0f" width="10" height="10" fill="%s"/>' % ((x - 50 - x0) * k, (z - 50 - z0) * k, "#4f86b8" if h < m["water_level"] else "#c3c8a8"))
+    for w in m["waters"]:
+        for x, z in w["cells"]:
+            out.append('<rect x="%.0f" y="%.0f" width="10" height="10" fill="#4f86b8"/>' % ((x * 100 - 50 - x0) * k, (z * 100 - 50 - z0) * k))
+    for e in m["ways"]:
+        colour, wide = look[e["kind"]]
+        pts = e["run"] + ([e["run"][0]] if e.get("closed") else [])
+        out.append('<polyline fill="none" stroke="%s" stroke-width="%s" points="%s"/>' % (colour, wide, " ".join("%.1f,%.1f" % ((p[0] - x0) * k, (p[1] - z0) * k) for p in pts)))
+        for p in e["run"]:
+            if len(p) == 3:
+                out.append('<circle cx="%.1f" cy="%.1f" r="1.2" fill="#ffffff" stroke="%s" stroke-width="0.5"/>' % ((p[0] - x0) * k, (p[1] - z0) * k, colour))
+    out.append("</svg>")
+    with open(PICTURE, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
+
+
+if __name__ == "__main__":
+    write()

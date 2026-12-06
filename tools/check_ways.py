@@ -1,0 +1,319 @@
+"""Checks the "ways" of a map file against the rules of NOW.md, "For the PC's map", and the
+land and water under them. Reads only the file: nothing of tools/make_region.py.
+
+Run:  python tools/check_ways.py [mods/base/maps/region.json]
+Ends with "WAYS: PASS" or "WAYS: FAIL" (and exits 1).
+"""
+import json, math, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+m = json.load(open(path, encoding="utf-8"))
+CELL = float(m.get("cell_size", 100))
+WATER = float(m.get("water_level", 0))
+KINDS = ("motorway", "avenue", "country", "ramp")
+LANE = 3.5
+failed = []
+lines = []
+
+
+def check(what, ok, detail=""):
+    lines.append("%s  %s%s" % ("ok  " if ok else "FAIL", what, (": " + detail) if detail else ""))
+    if not ok:
+        failed.append(what)
+
+
+def few(items, most=4):
+    items = list(items)
+    return "; ".join(items[:most]) + (" (and %d more)" % (len(items) - most) if len(items) > most else "")
+
+
+# --- the land ---
+first = m["heights"]["origin"]
+rows = m["heights"]["rows"]
+
+def corner(i, j):
+    r, c = j - first[1], i - first[0]
+    return rows[r][c] if 0 <= r < len(rows) and 0 <= c < len(rows[r]) else None
+
+def land(x, z):
+    fx, fz = x / CELL + 0.5, z / CELL + 0.5
+    i, j = int(math.floor(fx)), int(math.floor(fz))
+    tx, tz = fx - i, fz - j
+    a, b, c, d = corner(i, j), corner(i + 1, j), corner(i, j + 1), corner(i + 1, j + 1)
+    if None in (a, b, c, d):
+        return None
+    return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
+
+ext = m.get("extent", {})
+shaped = isinstance(ext, dict) and all(isinstance(ext.get(k), list) and len(ext[k]) == 2 and ext[k][0] < ext[k][1] for k in ("x", "z"))
+check('"extent" gives the map\'s edge as {"x": [west, east], "z": [north, south]}', shaped, json.dumps(ext))
+if not shaped:
+    ext = {"x": [-1e9, 1e9], "z": [-1e9, 1e9]}
+covered = all(land(x, z) is not None for x in ext["x"] for z in ext["z"]) if shaped else False
+check("the heights cover the whole extent", covered, "%d rows of %d from corner %s" % (len(rows), len(rows[0]), first))
+country = m.get("country", {})
+check('"country" says what open ground is: "ground": "heights", a "base_height", a "scatter" of fields, hedges and woods',
+      isinstance(country, dict) and country.get("ground") == "heights" and isinstance(country.get("base_height"), (int, float))
+      and all(isinstance(country.get("scatter", {}).get(k), dict) for k in ("fields", "hedges", "woods")), ", ".join(sorted(country)) if isinstance(country, dict) else "")
+low = min(min(r) for r in rows)
+check("no corner is as low as the seabed (there is no sea)", low > float(m.get("seabed", WATER - 6)), "lowest %g" % low)
+wet_corners = sum(h < WATER for r in rows for h in r)
+check("the rivers are water: corners below the water level", wet_corners > 500, "%d corners" % wet_corners)
+for r in m.get("rivers", []):
+    held = {(c[0], c[1]) for w in m.get("waters", []) for c in w["cells"]}          # (a river may start in standing water: at a dam)
+    dry = [p for p in r["run"] if (land(p[0], p[1]) or 0) >= WATER and (int(round(p[0] / CELL)), int(round(p[1] / CELL))) not in held]
+    check("the river %s is under water all along its middle" % r["name"], len(dry) <= 1, "%d of %d places dry%s" % (len(dry), len(r["run"]), (", first " + str(dry[0])) if dry else ""))
+for w in m.get("waters", []):
+    cells = {(c[0], c[1]) for c in w["cells"]}
+    leaks, shallow = [], 0
+    for (x, z) in cells:
+        for i in (x, x + 1):
+            for j in (z, z + 1):
+                around = sum((i + dx, j + dz) in cells for dx in (-1, 0) for dz in (-1, 0))
+                if around < 4 and corner(i, j) <= w["level"]:
+                    leaks.append("(%d, %d) %g" % (i, j, corner(i, j)))
+                if around == 4 and corner(i, j) < w["level"]:
+                    shallow += 1
+    check("%s (level %g, %d cells) is held in: every corner on its edge stands above it" % (w["name"], w["level"], len(cells)), not leaks and shallow > 0, few(leaks))
+
+# --- the ways, each on its own ---
+ways = m.get("ways", [])
+names = [w.get("name") for w in ways]
+check("there are ways, each with a name of its own", len(ways) > 0 and len(set(names)) == len(names) and all(names), "%d" % len(ways))
+by_kind = {}
+for w in ways:
+    by_kind[w.get("kind")] = by_kind.get(w.get("kind"), 0) + 1
+check("every kind is one of %s" % ", ".join(KINDS), all(k in KINDS for k in by_kind), ", ".join("%d %s" % (n, k) for k, n in sorted(by_kind.items(), key=str)))
+bad_place, outside, apart, bends, lanes_bad = [], [], [], [], []
+shortest, longest, sharpest = 1e9, 0.0, 0.0
+count = 0
+for w in ways:
+    run = w.get("run", [])
+    if len(run) < 2 or any(not isinstance(p, list) or len(p) not in (2, 3) or not all(isinstance(v, (int, float)) for v in p) for p in run):
+        bad_place.append(w["name"])
+        continue
+    count += len(run)
+    for p in run:
+        if not (ext["x"][0] <= p[0] <= ext["x"][1] and ext["z"][0] <= p[1] <= ext["z"][1]):
+            outside.append("%s %s" % (w["name"], p))
+    loop = run + ([run[0], run[1]] if w.get("closed") else [])
+    for n in range(len(loop) - 1 - (1 if w.get("closed") else 0)):
+        d = math.hypot(loop[n + 1][0] - loop[n][0], loop[n + 1][1] - loop[n][1])
+        shortest, longest = min(shortest, d), max(longest, d)
+        if d < 20.0 or d > 150.0:
+            apart.append("%s place %d: %.1f m" % (w["name"], n, d))
+    for n in range(1, len(loop) - 1):
+        a, b, c = loop[n - 1], loop[n], loop[n + 1]
+        turn = abs((math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi) % (2 * math.pi) - math.pi)
+        sharpest = max(sharpest, math.degrees(turn))
+        if math.degrees(turn) > 20.0:
+            bends.append("%s place %d: %.1f degrees" % (w["name"], n % len(run), math.degrees(turn)))
+    lanes = w.get("lanes")
+    if not isinstance(lanes, int) or lanes < 1 or (lanes % 2 and not w.get("one_way")):
+        lanes_bad.append("%s: %s lanes" % (w["name"], lanes))
+check("every run is places of two or three numbers", not bad_place, few(bad_place))
+check("every place is inside the extent", not outside, few(outside))
+check("places are 20 to 150 m apart", not apart, few(apart) if apart else "%d places, %.1f to %.1f m" % (count, shortest, longest))
+check("no bend of more than 20 degrees at one place", not bends, few(bends) if bends else "sharpest %.1f" % sharpest)
+check("lanes are even unless the way is one-way", not lanes_bad, few(lanes_bad))
+ways = [w for w in ways if w["name"] not in bad_place]
+
+
+def place_height(p):
+    return p[2] if len(p) == 3 else land(p[0], p[1])
+
+def half_width(w):
+    return (w.get("lanes", 2) * LANE + w.get("median", 0.0)) / 2
+
+# --- where runs meet ---
+spots = {}          # a place, to 2 m -> [(way number, place number)]
+for wn, w in enumerate(ways):
+    for pn, p in enumerate(w["run"]):
+        spots.setdefault((int(math.floor(p[0] / 2.0)), int(math.floor(p[1] / 2.0))), []).append((wn, pn))
+joins = {}          # (way, place) -> the others' (way, place) there
+near_miss = []
+for (i, j), here in spots.items():
+    for di in (0, 1, -1):
+        for dj in (0, 1, -1):
+            for a in here:
+                for b in spots.get((i + di, j + dj), ()):
+                    if a >= b:
+                        continue
+                    pa, pb = ways[a[0]]["run"][a[1]], ways[b[0]]["run"][b[1]]
+                    d = math.hypot(pa[0] - pb[0], pa[1] - pb[1])
+                    if d <= 1.0:
+                        joins.setdefault(a, []).append(b)
+                        joins.setdefault(b, []).append(a)
+                    elif d < 5.0:
+                        near_miss.append("%s place %d and %s place %d: %.1f m" % (ways[a[0]]["name"], a[1], ways[b[0]]["name"], b[1], d))
+check("no two places are nearly the same (1 to 5 m apart): a join is a join", not near_miss, few(near_miss))
+steps, wrong_motor, wrong_ramp = [], [], []
+for (wn, pn), others in joins.items():
+    w = ways[wn]
+    for (on, opn) in others:
+        o = ways[on]
+        if (wn, pn) < (on, opn):
+            ya, yb = place_height(w["run"][pn]), place_height(o["run"][opn])
+            if abs(ya - yb) > 0.5:
+                steps.append("%s and %s at %s: %.1f and %.1f m" % (w["name"], o["name"], w["run"][pn][:2], ya, yb))
+        if w["kind"] == "motorway" and not (o["kind"] == "ramp" and opn in (0, len(o["run"]) - 1)):
+            wrong_motor.append("%s meets %s at %s" % (w["name"], o["name"], w["run"][pn][:2]))
+ramps = [(wn, w) for wn, w in enumerate(ways) if w["kind"] == "ramp"]
+for wn, w in ramps:
+    ends = [joins.get((wn, 0), []), joins.get((wn, len(w["run"]) - 1), [])]
+    inner = [pn for pn in range(1, len(w["run"]) - 1) if (wn, pn) in joins]
+    if not all(ends) or inner or not w.get("one_way") or not any(ways[on]["kind"] == "motorway" for e in ends for on, _ in e):
+        wrong_ramp.append(w["name"])
+check("where two runs share a place they are at the same height there", not steps, few(steps) if steps else "%d shared places" % (len(joins) // 2 if joins else 0))
+check("a motorway meets nothing at grade: only the first or last place of a ramp", not wrong_motor, few(wrong_motor))
+check("every ramp is one-way, shares its first and its last place and no other, and one of them with a motorway", not wrong_ramp and len(ramps) > 0, few(wrong_ramp) if wrong_ramp else "%d ramps" % len(ramps))
+on_corner = 0
+for w in ways:
+    for p in w["run"]:
+        if math.hypot(p[0] - ((round(p[0] / CELL + 0.5) - 0.5) * CELL), p[1] - ((round(p[1] / CELL + 0.5) - 0.5) * CELL)) <= 1.0:
+            on_corner += 1
+off = []
+for w in ways:
+    if w["kind"] == "avenue" and not w.get("closed"):
+        p = w["run"][-1]
+        d = math.hypot(p[0] - ((round(p[0] / CELL + 0.5) - 0.5) * CELL), p[1] - ((round(p[1] / CELL + 0.5) - 0.5) * CELL))
+        if d > 1.0:
+            off.append("%s ends %.1f m from a corner" % (w["name"], d))
+    if w["kind"] == "country" and w["name"].startswith(("row_", "col_")):
+        for p in (w["run"][0], w["run"][-1]):
+            d = math.hypot(p[0] - ((round(p[0] / CELL + 0.5) - 0.5) * CELL), p[1] - ((round(p[1] / CELL + 0.5) - 0.5) * CELL))
+            if d > 1.0:
+                off.append("%s ends %.1f m from a corner" % (w["name"], d))
+check("where a way is to join the 100 m squares it ends within 1 m of a corner (the avenues' far ends, the country roads' ends)", not off, few(off) if off else "%d places of all runs are on corners" % on_corner)
+
+# --- where runs cross ---
+BOX = 200.0
+cells = {}
+segs = []
+for wn, w in enumerate(ways):
+    run = w["run"]
+    for pn in range(len(run) - (0 if w.get("closed") else 1)):
+        a, b = run[pn], run[(pn + 1) % len(run)]
+        segs.append((wn, pn, a, b))
+        for i in range(int(math.floor(min(a[0], b[0]) / BOX)), int(math.floor(max(a[0], b[0]) / BOX)) + 1):
+            for j in range(int(math.floor(min(a[1], b[1]) / BOX)), int(math.floor(max(a[1], b[1]) / BOX)) + 1):
+                cells.setdefault((i, j), []).append(len(segs) - 1)
+
+def seg_height(a, b, t):
+    if len(a) == 2 and len(b) == 2:
+        return land(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    return place_height(a) + (place_height(b) - place_height(a)) * t
+
+bridges, too_close = 0, []
+least = 1e9
+seen = set()
+for members in cells.values():
+    for x in range(len(members)):
+        for y in range(x + 1, len(members)):
+            sa, sb = members[x], members[y]
+            if (sa, sb) in seen:
+                continue
+            seen.add((sa, sb))
+            wa, pa, a0, a1 = segs[sa]
+            wb, pb, b0, b1 = segs[sb]
+            na, nb = len(ways[wa]["run"]), len(ways[wb]["run"])
+            if wa == wb and (abs(pa - pb) <= 1 or (ways[wa].get("closed") and abs(pa - pb) == na - 1)):
+                continue
+            r, q = (a1[0] - a0[0], a1[1] - a0[1]), (b1[0] - b0[0], b1[1] - b0[1])
+            den = r[0] * q[1] - r[1] * q[0]
+            if abs(den) < 1e-9:
+                continue
+            wx, wz = b0[0] - a0[0], b0[1] - a0[1]
+            t, u = (wx * q[1] - wz * q[0]) / den, (wx * r[1] - wz * r[0]) / den
+            if not (0 <= t <= 1 and 0 <= u <= 1):
+                continue
+            at = (a0[0] + r[0] * t, a0[1] + r[1] * t)
+            # the two meet here properly if a place they share is within 1 m
+            shared = False
+            for (w1, p1, w2, n2) in ((wa, pa, wb, nb), (wa, (pa + 1) % na, wb, nb)):
+                for (ow, op) in joins.get((w1, p1), ()):
+                    if ow == wb and op in (pb, (pb + 1) % nb):
+                        pp = ways[w1]["run"][p1]
+                        if math.hypot(pp[0] - at[0], pp[1] - at[1]) <= 1.5:
+                            shared = True
+            if shared:
+                continue
+            bridges += 1
+            gap = abs(seg_height(a0, a1, t) - seg_height(b0, b1, u))
+            least = min(least, gap)
+            if gap < 5.0:
+                too_close.append("%s and %s at (%.0f, %.0f): %.1f m apart in height" % (ways[wa]["name"], ways[wb]["name"], at[0], at[1], gap))
+check("runs that cross without a shared place are 5 m or more apart in height there (one bridges the other)", not too_close,
+      few(too_close) if too_close else "%d bridges, the least %.1f m" % (bridges, least if bridges else 0))
+
+# --- the land and the water under them ---
+in_water, sunk, low_deck, steep, tilted = [], [], [], [], []
+worst_tilt, worst_grade, deck_places, over_water = 0.0, 0.0, 0, 0
+held = {(c[0], c[1]): w["level"] for w in m.get("waters", []) for c in w["cells"]}
+for wn, pn, a, b in segs:
+    w = ways[wn]
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    parts = max(1, int(length / 10.0))
+    on_land = len(a) == 2 and len(b) == 2
+    grade = abs(place_height(a) - place_height(b)) / length
+    worst_grade = max(worst_grade, grade)
+    if grade > 0.10:
+        steep.append("%s place %d: 1 in %.0f" % (w["name"], pn, 1 / grade))
+    for k in range(parts + 1):
+        t = k / parts
+        x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        ground = land(x, z)
+        water = held.get((int(round(x / CELL)), int(round(z / CELL))), WATER)
+        if on_land:
+            if ground < water + 0.5:
+                in_water.append("%s at (%.0f, %.0f): the land is %.1f" % (w["name"], x, z, ground))
+        else:
+            y = seg_height(a, b, t)
+            if ground < water:
+                over_water += 1
+                if y < water + 1.5:
+                    low_deck.append("%s at (%.0f, %.0f): the deck is %.1f" % (w["name"], x, z, y))
+            if y < ground - 0.75:
+                sunk.append("%s at (%.0f, %.0f): the deck is %.1f, the land %.1f" % (w["name"], x, z, y, ground))
+    if on_land:
+        nx, nz = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
+        hw = half_width(w)
+        for t in (0.0, 0.5):
+            x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            tilt = abs(land(x + nx * hw, z + nz * hw) - land(x - nx * hw, z - nz * hw))
+            worst_tilt = max(worst_tilt, tilt)
+            if tilt > 1.5:
+                tilted.append("%s at (%.0f, %.0f): %.1f m across its %.1f m" % (w["name"], x, z, tilt, 2 * hw))
+    deck_places += len(a) == 3
+check("a way on the land is on dry land (0.5 m or more above the water)", not in_water, few(in_water))
+check("a bridge over water is 1.5 m or more above it", not low_deck and over_water > 0, few(low_deck) if low_deck else "%d samples over water" % over_water)
+check("a deck is never under the land", not sunk, few(sunk) if sunk else "%d places with a height of their own" % deck_places)
+check("no way is steeper than 1 in 10 from place to place", not steep, few(steep) if steep else "steepest 1 in %.0f" % (1 / max(worst_grade, 1e-9)))
+check("the land is level across a way: no more than 1.5 m from edge to edge", not tilted, few(tilted) if tilted else "worst %.2f m" % worst_tilt)
+
+# --- can it be driven? ---
+group = {}
+def find(k):
+    while group.setdefault(k, k) != k:
+        group[k] = group[group[k]]
+        k = group[k]
+    return k
+for (wn, pn), others in joins.items():
+    for on, _ in others:
+        group[find(wn)] = find(on)
+groups = {}
+for wn in range(len(ways)):
+    groups.setdefault(find(wn), []).append(ways[wn]["name"])
+biggest = max(groups.values(), key=len) if groups else []
+apart_ways = [n for g in groups.values() if g is not biggest for n in g]
+check("every way can be reached from every other", len(groups) == 1, few(apart_ways) if apart_ways else "%d ways in one net" % len(biggest))
+sp = m.get("spawn", [0, 0, 0])
+near = min(math.hypot(p[0] - sp[0], p[1] - sp[2]) for w in ways for p in w["run"]) if ways else 1e9
+check("the spawn is by a way, above the land", near < 150.0 and land(sp[0], sp[2]) is not None and 0.0 <= sp[1] - land(sp[0], sp[2]) <= 3.0, "%.0f m from the nearest place" % near)
+
+for line in lines:
+    print(line)
+print("%s: %d ways, %d places, %d checks, %d failed" % (os.path.basename(path), len(ways), count, len(lines), len(failed)))
+print("WAYS: %s" % ("PASS" if not failed else "FAIL"))
+sys.exit(1 if failed else 0)

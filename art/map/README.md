@@ -1,0 +1,60 @@
+# The new map's files
+
+`layout.json` (and the two pictures) is the layout walaby agreed: where the ring, the
+motorways, the rivers, the towns and the districts are, in metres, x east and z south.
+`python tools/make_layout.py` writes it.
+
+`mods/base/maps/region.json` is the map made from it, written by `tools/make_region.py`
+(`python tools/make_map.py` writes `city.json` as before and then this file) and checked by
+`python tools/check_ways.py`, which ends `WAYS: PASS` or `WAYS: FAIL`. The game does not
+load it yet: `city.json` is still the game's map. This is its first stage: the ground, the
+rivers and the reservoir, and the roads. No blocks.
+
+## What is in region.json
+
+What `city.json` also has means what it means there: `name`, `spawn` (`[x, y, z]` in
+metres), `cell_size`, `water_level`, `seabed`, `verge_color`, `legend` (empty), `grid` (no
+rows), `roads` and `main_roads` (empty), `heights`, `waters`.
+
+- **`heights`**: `{ "origin": [-100, -104], "rows": [...] }`, 210 rows of 202: one number
+  for every corner of the 100 m squares, rows north to south, each west to east. Corner
+  `[i, j]` is at `((i - 0.5) * 100, (j - 0.5) * 100)`. They cover the extent and half a
+  square beyond it. There is no sea: no corner is as low as `seabed`. A river is corners
+  below `water_level` (the corners within 75 m of its middle are at -4, and the land comes
+  back up over about a kilometre).
+- **`waters`**: the reservoir, as in `city.json`: `{ "name", "level": 30, "cells": [[x, z], ...] }`.
+  Cell `[x, z]` is the square whose middle is `(x * 100, z * 100)`. Its bed is at 18, the
+  corners round it at 34 or more; the dam is that rim where the outflow leaves.
+- **`extent`**: `{ "x": [-10000, 10000], "z": [-10400, 10400] }`: the map's edge in metres,
+  west and east, north and south.
+- **`country`**: what the ground is where there is no block.
+
+      { "ground": "heights", "base_height": 8.0, "color": "#5f6e48", "grid": 1600,
+        "scatter": { "seed": 5,
+          "fields": { "share": 0.62, "size": 200, "below": 45, "clear_of_ways": 12, "colors": [...] },
+          "hedges": { "share": 0.5, "height": 1.6, "below": 45, "clear_of_ways": 8 },
+          "woods":  { "share": 0.16, "above": 3, "tree_every": 9, "patch": 300, "clear_of_ways": 15 } } }
+
+  `ground: "heights"` says the land is the `heights` corners and nothing else.
+  `base_height` is the plain's height: what a corner that is not listed would be. `grid` is
+  how far apart the country roads are (they are in `ways`). `scatter` is what stands on
+  open ground by rule: `share` is how much of the open ground (0 to 1), `above` and `below`
+  the heights of land it keeps to, `clear_of_ways` the metres it keeps from a way; fields
+  are `size` metres square, hedges run along their edges, a wood is about `patch` metres
+  across with a tree every `tree_every`. Nothing reads `scatter` yet: it is a first say.
+- **`rivers`**: `{ "name", "width", "run" }`: each river's middle line and its true width,
+  for banks and bridges. In the ground a river is wider than that, because the corners are
+  100 m apart.
+- **`ways`**: the roads, in the form of `NOW.md`, "For the PC's map".
+  - A run mixes places of two numbers (on the land) and of three (a bridge). The first
+    and last place of a stretch of three carry the land's own height.
+  - Runs that join have the same place (to 0.1 m) in both. Runs that cross without one:
+    the upper has heights there, 6.5 m above the lower.
+  - Traffic keeps right: a ramp leaves to the right and joins from the right, one ramp in
+    each quarter of a crossing, each a right turn. `x_to_y_n` goes from x to y.
+  - The east-west motorway's cutting (x from -1200 to 1600, as the layout says) is in the
+    land, 6 m down, not in the road.
+  - The country roads (`row_*`, `col_*`) lie on the corners' lines, a place on every corner.
+  - The circle's middle line is 62 m out, not 60, with 19 places going against the clock:
+    at 60 m nothing is both 20 m apart and under 20 degrees a bend with room to spare.
+  - The avenues end on corners: (250, -950), (250, 50), (-750, 50), (-750, -950).

@@ -505,3 +505,8 @@ print("cells:", sum(len(g) for g in GRID), "land:", sum(ch != "~" for g in GRID 
       "highest: %g m" % max(max(row) for row in rows))
 for row in rows:
     print(" ".join("%5s" % ("%g" % v) for v in row))
+
+# The new map (art/map/layout.json: 20 km by 20.8 km) is a second file beside this one,
+# mods/base/maps/region.json, written by tools/make_region.py. Nothing above knows of it.
+import make_region
+make_region.write()
