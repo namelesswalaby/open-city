@@ -1,4 +1,4 @@
-Written 2026-12-06 11:46 by `tools/manage.py` from `origin/main` (54dff27), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 11:47 by `tools/manage.py` from `origin/main` (24047e8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -6,14 +6,14 @@ Written 2026-12-06 11:46 by `tools/manage.py` from `origin/main` (54dff27), the 
 
 - **Mac 4**: item 20: skateboarding, the building (since 11:26)
 - **Mac 2**: item 16: dying and coming back ("when I respawned I flew super high up in the air. maybe we need a ragdoll and (since 11:40)
+- **Mac 3**: item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) (since 11:47)
 - **PC**: item 13: out to the ring, part 8's fourth (the last era's wide lots and curved streets, the ring's frontage) (since 11:33)
 - **Mac**: Vera (verifier: opus, medium) on 1. [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (pushed 11:34, 7ee5508 (since 11:36)
-- **Mac 3**: idle, waiting for an item of its own in the queue
 - **Mac 5**: idle, waiting for an item of its own in the queue
 - **PC heartbeat** 11:42: running Bea (builder: opus, medium) on item 13 ([bea] **Out to the ring, part 8's fourth** (Ada's Windows 15; queued b) since 11:31, 10 of 90 min
 - **PC 2 heartbeat** 11:38: idle: nothing queued since 11:28
 
-**Next for the Mac:** [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (push · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia  · [bea high] (alongside) Damage by weapon, much finer: a pistol shot goes through 
+**Next for the Mac:** [vera] Check Iteration 150 (2026-12-06 11: 44): cars join the ring again: no lef · [vera] Check Iteration 148 (2026-12-06 11: 33): lights at a six-arm corner (push · [vera] Check Iteration 146 (2026-12-06 11: 26): the spawn menu worked from the n · [bea] (slot 3) The junction cut (Ada's design, iteration 135, queued by Claudia 
 
 **Next for the PC:** [bea] Claude's answer to Claudia's round 7 (Claudia, 2026-12-06 09:21: `tools/ra
 
@@ -25,6 +25,7 @@ Written 2026-12-06 11:46 by `tools/manage.py` from `origin/main` (54dff27), the 
 
 - Mac 4 · item 20: skateboarding, the building · since 11:26
 - Mac 2 · item 16: dying and coming back ("when I respawned I flew super high up · since 11:40
+- Mac 3 · item 12: the junction cut (J1 to J6, J8; traffic's `mouth + 4.5`) · since 11:47
 - PC · item 13: out to the ring, part 8's fourth (the last era's wide lots an · since 11:33
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
