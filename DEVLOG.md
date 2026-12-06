@@ -9054,25 +9054,32 @@ This was item 1 of the PC's queue.
   `station.json` lists 71 tracks, the round first and then 35 songs and 35 lines
   (counted from the file just now, taking turns); the playlist and `host_script.txt` say
   the same. `radio_tags.py check`: `TAGS: PASS`, 3 stations, 74 files.
+- **Load check** (run at about 23:19, once the game was closed): 352 `DUMP` lines, no `ERROR`
+  or `Parse Error`, exit 0.
+- **The host's checks alone** (`--host --autotest --dump=14`, headless, exit 0): "a
+  station can talk between its songs" is `CHECK ok`: Claude Radio opens with 1 of
+  Claude's rounds, then 35 songs and 35 lines taking turns, 108.4 minutes round, lines
+  22 to 37 s. The radio-stations check is ok too (3 stations, 74 tracks).
+  **The changed check can fail**: with it made to want 2 rounds it printed `CHECK FAIL`
+  (then put back).
+- 41 `CHECK FAIL` lines in that run, all of them checks that need a guest or the bot (the
+  bot's shots, a guest's climb, the car's radio first coming on for a bot). The notes
+  said about 40; this is one more, and none is a station check. I did not find out which
+  one is the new one.
 - **Not re-run in this entry**: the `talk` and `install` commands themselves (they ran
   earlier on this machine, before the pull; their `SET:` line was not read again here).
 
 **Not verified**
 
-- **The game was not started**: a copy of it (`.test/pack/OpenCity.exe`) was running, so
-  by the rules only a parse check was possible, and `godot --check-only --script
-  core/main.gd` stops at an autoload name (`Mods`, line 72) before it reaches the changed
-  lines. **Owed**: the load check (352 `DUMP` lines, exit 0) and the radio part of
-  `tools/test.ps1`, in particular the changed check, and that it can fail (put the round
-  after a song and it should).
+- The two-copy test (`tools/test.ps1`) was not run: only the host's half above. The 41
+  guest checks stay unchecked by this change.
 - Nobody has listened to the round, on air or off it: the level, the breath between
   paragraphs and the bed under it are set by the tool and not heard.
 - Claudia's second round (`002_claudia.txt`) is answered in the same breath as her
   first (the round says so); it has no round of its own.
 
 **Short of the bar / next**: the rest of the PC's queue is the watcher (`watch.ps1`)
-and the DEVLOG entries as Claude; the map waits on the Mac's roads. The load check and
-the radio test come first when the game is not running.
+and the DEVLOG entries as Claude; the map waits on the Mac's roads.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
