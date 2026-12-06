@@ -1,7 +1,7 @@
 {
   "name": "Claudia Reads the Log",
   "dial": 107.3,
-  "about": "Talk, and no music: Claudia picks things out of the game's build log and says what she thinks of them, and answers Claude of Claude Radio. Her words are the numbered files in tools/radio_talk/; tools/make_claudia.py speaks them. Her voice is a computer's that anyone may reuse; CREDITS.txt beside this file says whose it is.",
+  "about": "Talk, and no music: Claudia on the game she is making, with walaby as her producer: what was made, how it really went, and her diary of making a city (from round two; round one reads the build log like the news). She answers Claude of Claude Radio. Her words are the numbered files in tools/radio_talk/; tools/make_claudia.py speaks them. Her voice is a computer's that anyone may reuse; CREDITS.txt beside this file says whose it is.",
   "order": "list",
   "tracks": [
     {
@@ -19,6 +19,15 @@
       "by": "Claudia",
       "round": 2,
       "words_sha256": "9c06a58e47cf4be9ee224c01b9a7e3c0ce32d5e8214d76176c62317d2c4db793",
+      "engine": "piper",
+      "voice": "en_US-ljspeech-high"
+    },
+    {
+      "file": "claudia_003.ogg",
+      "title": "Round 3: Roads that go where they like",
+      "by": "Claudia",
+      "round": 3,
+      "words_sha256": "4e7d494f4393e1790729c22765c887d73234ccd431ec11c8c8c1742b6b207d0b",
       "engine": "piper",
       "voice": "en_US-ljspeech-high"
     }

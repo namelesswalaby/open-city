@@ -109,7 +109,12 @@ def game_running():
     except (OSError, subprocess.SubprocessError):
         return []
     game = re.compile(r"^ *[0-9]+ [^ ]*(/godot|opencity)[^ /]*( |$)", re.I)
-    return [line.strip()[:110] for line in out.splitlines() if game.search(line) and "--editor" not in line]
+    here = os.path.realpath(R.ROOT)
+
+    def elsewhere(line):   # a copy started on another checkout (--path) does not load this folder's station
+        m = re.search(r"--path[ =](\S+)", line)
+        return bool(m) and os.path.realpath(m.group(1)) != here
+    return [line.strip()[:110] for line in out.splitlines() if game.search(line) and "--editor" not in line and not elsewhere(line)]
 
 
 # ---------------------------------------------------------------------------
