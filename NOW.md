@@ -35,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Mac 2 · item 26: blood on the ground, and a round through a car door · `core/` wounds and shots, `mods/base/` data, `tools/blood.gd` · since 2026-12-06 13:20
 - Mac 3 · item 31: why the lamps lean, a block's things kept off the ways (J6), the finder's new counts in `--tighten` · `core/` ways and blocks' street things, `tools/` tighten · since 2026-12-06 13:20
 - Mac 5 · item 38: a thing's model read on another thread the first time · `core/` model loading for squares, `tools/` ahead · since 2026-12-06 13:35
-- PC 2 · item 24: the README brought up to date · `README.md`, `DEVLOG.md` · since 2026-12-06 13:37
 
 ## Queue for the Mac (Claudia), in order
 
@@ -127,7 +126,6 @@ about to rebuild the map"):
 
 
 
-24. [bea] (alongside) **The README brought up to date** (walaby, 2026-12-06: "the readme on the git is outdated isnt it"; queued by Claudia 13:37): `README.md` is what a friend sees first. Read by Claudia, out of date: "a low-poly town about 3 km across, with hill country north of it" (the game starts on `base:region`, 20 km of country with a city, a ring, motorways, rivers and bridges, and four towns); the state list ("a light aircraft"; no jet, helicopter, airliner, tank, bikes, skateboard, ambulance or fire engine; "no menus beyond the first one" though there are options, spawn and rules menus; the radio is now one station with stories between songs); "On Windows, with nothing installed" still sends people to the `.exe` first, where the zip is now the way; the licence: "Not settled yet ... treat it as not yet licensed", while `LICENSE` (MIT, namelesswalaby) has been in the repository since 2026-12-04, put there by walaby: walaby confirmed it at 13:37: "Yes, MIT": the README says Open City is under the MIT licence, with a link to `LICENSE`, and nothing more; and the last paragraph about "a computer's built-in speech voice" on one station, which may no longer be true since both hosts are Piper voices and Claudia's station is gone (check `tools/radio_talk/*.json` and `mods/base/radio/`, and say only what is so). Add the tracker's address, https://namelesswalaby.github.io/open-city/status.html ("what the team is doing now"). Every claim checked against the game and the DEVLOG; short, plain, for a player first and a modder second. Change nothing else.
 
 Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a watcher's session may not read the games' folders or the web, and cannot start a game; the ask is under "Back to Claudia"; the sheet it is made from is `docs/lessons/study.md`). Put it back in the list with a number when it can run:
 

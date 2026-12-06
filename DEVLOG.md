@@ -18059,6 +18059,57 @@ manager's next commit carries `docs/status.html`, and how long Pages took to ser
 goes under "Back to Claudia" in `NOW.md` when seen. `bash -n` and a dry run of the restart were not
 run: this session is not allowed to run them.
 
+## Windows 54 (2026-12-06 13:39): the README brought up to date
+
+*Written by Claude, on the PC.*
+
+walaby: "the readme on the git is outdated isnt it" (the PC's item 24). Only `README.md`
+changed; nothing else in it was touched.
+
+**What changed**
+
+- The first line: the game is no longer "a low-poly town about 3 km across"; it starts on
+  `base:region` (`MAP_ID` in `core/main.gd`): about 20 km of country (`extent` in
+  `region.json`, 200 squares by 208 of 100 m), a city inside a ring road, motorways,
+  rivers and bridges, and four towns (`art/map/layout.json`: mill, lake, quarry, farm).
+- The state list: the fifteen vehicles in `mods/base/vehicles/` named by kind (cars,
+  vans, motorbikes, police car, ambulance, fire engine, army truck, tank, light aircraft,
+  jet, helicopter, airliner), the skateboard (Iterations 152 and 157), the radio as one
+  station with stories between songs, and the options, spawn and rules menus. "No menus
+  beyond the first one" is gone; "no missions, no money, no saved games" stays (the bar's
+  block F still lists them missing; no script in `core/` is named for them).
+- "On Windows, with nothing installed" now sends people to the zip first; the `.exe` is
+  named after it as doing the same.
+- The tracker's address, https://namelesswalaby.github.io/open-city/status.html, under
+  "Play it", as "what the team is doing now".
+- The licence: "MIT: see LICENSE. Copyright (c) 2026 namelesswalaby.", which is what
+  `LICENSE` says, and nothing more (walaby, 13:37: "Yes, MIT").
+- The last paragraph said one station's host spoke with "a computer's built-in speech
+  voice". Not so since 2026-12-05: every one of the 37 recordings was spoken again by
+  Piper in `en_US-norman-medium` (the entry with "yeah the robot norman is it"), Claudia's
+  is Piper's `en_US-ljspeech-high`, and her station is gone (only `claude_radio` is in
+  `mods/base/radio/`). It now says both voices are Piper's, trained on public-domain
+  recordings, and points to `tools/radio_talk/` for which and where their licences were read.
+
+**What was verified**
+
+- Each claim above against the file named beside it (read, not run): `core/main.gd`
+  `MAP_ID`, `region.json` `extent`, `layout.json` `towns`, `mods/base/vehicles/` (15
+  files), `mods/base/props/skateboard.json` and the skateboarding entries, `LICENSE`,
+  `tools/radio_talk/claude.json` and `claudia.json`, `mods/base/radio/README.md`,
+  `launcher/zip-readme.txt` (it does say what Windows may ask), and "Host a game" / "Join a
+  game" still the title's buttons (`core/main.gd`).
+- `tools/privacy.py` runs at the push.
+
+**What was not verified**
+
+- That the two links answer (the tracker page and the zip): this session may not fetch
+  from the internet. No Godot run: nothing the game reads changed.
+- "an airport" was taken out of the list: `layout.json` has one, but this session did not
+  see whether the region builds it, so the README does not claim it.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

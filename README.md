@@ -1,7 +1,8 @@
 # Open City
 
-An open-source, open-world crime sandbox: a low-poly town about 3 km across, with hill
-country north of it, to drive, fly, fight and mess about in, alone or with friends, built so that everything in it can be
+An open-source, open-world crime sandbox: about 20 km of low-poly country, with a city
+inside a ring road, motorways, rivers and bridges, and four small towns, to drive, fly,
+fight and mess about in, alone or with friends, built so that everything in it can be
 changed. Made with Godot 4.7.
 
 **Play it** (Windows): download
@@ -9,15 +10,20 @@ changed. Made with Godot 4.7.
 extract it into a folder of its own and double-click `OpenCity.bat`. It fetches the game
 and keeps it up to date; the read-me inside says what Windows may ask the first time.
 
+**What the team is doing now:** https://namelesswalaby.github.io/open-city/status.html
+
 It is a sandbox, not a simulation, and not a remake of any existing game. Every model,
 sound and piece of music in it was made for it, most of them by scripts that are in this
 repository; nothing comes from an asset pack or from another game.
 
-**State: early and unfinished.** There is a town with districts, civic buildings and an
-airport, uplands with a reservoir, a dam and a mast on the summit, rooms you walk into without a loading screen, cars, a van and a light aircraft,
+**State: early and unfinished.** There is the country and its city, rooms you walk into
+without a loading screen, cars, vans, motorbikes, a police car, an ambulance, a fire engine,
+an army truck, a tank, a light aircraft, a jet, a helicopter and an airliner, a skateboard,
 pedestrians, traffic, police, fighting, weapons, bodies and vehicles that come apart, a car
-radio, and host-and-join network play. There are no missions, no money, no saved games and
-no menus beyond the first one. `DEVLOG.md` ends with a plain list of what is missing.
+radio (one station of the game's own music, with short stories of how the game was made
+between the songs), menus for options, spawning things and the rules of the world, and
+host-and-join network play. There are no missions, no money and no saved games.
+`DEVLOG.md` ends with a plain list of what is missing.
 
 ## Run it
 
@@ -25,13 +31,13 @@ no menus beyond the first one. `DEVLOG.md` ends with a plain list of what is mis
 2. Open this folder as a project and press F5.
 3. Choose "Host a game". A second copy can "Join a game" at the host's address (port 24565).
 
-**On Windows, with nothing installed:** download
-[launcher/OpenCityLauncher.exe](launcher/OpenCityLauncher.exe), put it in a folder of its
-own and start it. It fetches the game and the Godot engine into `OpenCityFiles` beside
-itself, and each time it is started it fetches the newest version before starting the
-game. It is not signed, so Windows warns the first time ("Windows protected your PC":
-More info, Run anyway). [launcher/OpenCity.bat](launcher/OpenCity.bat) is the same
-launcher as plain text you can read first, and `launcher/OpenCity.command` is the Mac's.
+**On Windows, with nothing installed:** use the zip under "Play it" above. The
+[launcher/OpenCity.bat](launcher/OpenCity.bat) in it is plain text you can read first: it
+fetches the game and the Godot engine into `OpenCityFiles` beside itself, and each time it
+is started it fetches the newest version before starting the game. It is not signed, so
+Windows may warn the first time; the read-me in the zip says what to press.
+[launcher/OpenCityLauncher.exe](launcher/OpenCityLauncher.exe) does the same as a program,
+and `launcher/OpenCity.command` is the Mac's.
 
 There is no other download yet. `powershell -File tools/build.ps1` makes a Windows build that
 runs without Godot (see [CONTRIBUTING.md](CONTRIBUTING.md)); it has only been run on the
@@ -64,9 +70,8 @@ prop is one small JSON file. `mods/example/` is a complete mod in three files.
 
 ## Licence
 
-Not settled yet. The intent is that everything here can be freely used, changed and passed
-on. Until a licence file is added to this repository, treat it as not yet licensed.
+MIT: see [LICENSE](LICENSE). Copyright (c) 2026 namelesswalaby.
 
-One thing is known to need replacing before a public release: the radio host's spoken lines
-on one station were made with a computer's built-in speech voice, whose terms have not
-been checked.
+The radio's two voices are made by Piper, a speech program, in voices trained on
+public-domain recordings; [tools/radio_talk/](tools/radio_talk/) says which, and where
+their licences were read (`README.md` for Claudia's, `claude.json` for Claude's).
