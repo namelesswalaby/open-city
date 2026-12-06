@@ -9609,6 +9609,8 @@ and the DEVLOG entries as Claude; the map waits on the Mac's roads.
   in in the forest"). Six items, queued for the Mac in `NOW.md` (passengers and
   fists-and-hands were already queued and move up, since he says "still"); where the
   walk-through belongs to a block's own walls it goes to the PC.
+  And at 23:56: "The right trigger on the tank shoots instead of drives" (a seventh, queued
+  with them).
 
 ## Questions for walaby
 - **The order of the Mac's queue** (`NOW.md`, 2026-12-05 late night). Claudia ordered
