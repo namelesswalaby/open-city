@@ -59,7 +59,7 @@ folder documents the file format in the comment at its top:
 | Folder in a mod | What a file is | Read by (format documented there) |
 |---|---|---|
 | `blocks/` | one 100 m block of town: buildings, paint, street things, things to spawn | `core/city.gd`, `core/map_builder.gd`, `core/building_detail.gd` |
-| `maps/` | which block stands in which cell, the height of the land, the roads, any water standing above the sea | `core/city.gd` |
+| `maps/` | which block stands in which cell, the height of the land, the roads (along the squares, or anywhere: "ways"), any water standing above the sea | `core/city.gd`, `core/ways.gd` |
 | `vehicles/` | a car, van or aircraft (an aircraft is a vehicle with a `"flight"` section; `"burn"` says how it burns and bursts when wrecked) | `core/vehicle.gd` |
 | `props/` | a loose physics object | `core/prop.gd` |
 | `npcs/` | a kind of pedestrian | `core/npc.gd` |
@@ -228,7 +228,7 @@ if yours is not where the scripts expect.
 | The host's checks alone, no guest (under a minute) | `godot --headless --path . -- --host --autotest --dump=14` | no `ERROR` line, and it ends by itself. About 40 `CHECK FAIL` lines are expected here: they are the checks that need a guest, and only the two-copy test above can pass them |
 | People and cars in the distance | `godot --path . -- --host --crowd --far-only` | `CROWD: PASS`, pictures in `.test/crowd/` |
 | The map's details | `godot --headless --path . -- --host --mapaudit` (after changing a block or the map; `--mapaudit=farm` lists every case in one block) | `MAPAUDIT: PASS`: nothing stands inside a wall, in a doorway or on something else |
-| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --shove --cardamage --carfire --windows --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene`; `--pad`, `--ui` and `-- --title` need a window, so leave out `--headless`; `--title` is run without `--host`) | `FLIGHT: PASS` and so on |
+| One system | `godot --headless --path . -- --host --flight` (also `--slopes --traffic --takecar --fight --onfoot --footing --swim --limp --notes --police --shove --cardamage --carfire --windows --heavy --temper --hurtcost --options --hints --arrive --uplands --blockscene --country --ways`; `--pad`, `--ui` and `-- --title` need a window, so leave out `--headless`; `--title` is run without `--host`) | `FLIGHT: PASS` and so on |
 | Claudia's station | `python3 tools/make_claudia.py check` (a Mac; her tool's header says how a round is spoken) | `CLAUDIA: PASS` |
 | The launchers (`launcher/`) | `tools/launcher_test.sh` (a Mac with `pwsh`; fetches nothing from outside, about five minutes; `OC_LAUNCHERS=/some/folder` tries the pair of launchers in that folder, to show a check fails against an older or a broken pair) | `LAUNCHER: PASS`, 22 verdicts, and exit code 0 |
 | The launcher as a Windows program | `powershell -File tools/build_launcher.ps1` (Windows; makes `launcher/OpenCityLauncher.exe` again and starts it with nothing to fetch) | `RESULT: PASS`. Run it and commit the `.exe` when `launcher/OpenCity.bat` or `launcher/OpenCityLauncher.cs` changes. The program asks the repository for the newest `OpenCity.bat` at each start, so a change to the script reaches players without a new `.exe`; the copy inside it is only for a first start with no network |

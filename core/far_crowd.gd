@@ -185,6 +185,8 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 	if _car_fill > 0.0:
 		var far := minf(CAR_TO, float(city.shell_within))
 		for seg in city.road_segments_near([eye], far + size * 0.5):
+			if city.is_way(seg[0], seg[1]):
+				continue             # (no traffic on a way yet: see ambient.gd)
 			var a: Vector2i = seg[0]
 			var b: Vector2i = seg[1]
 			if b < a:

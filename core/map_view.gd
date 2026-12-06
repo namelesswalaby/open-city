@@ -226,6 +226,14 @@ func _paint() -> void:
 	for pass_n in 2:
 		for seg in city.road_segments():
 			var rank: int = city.road_rank(seg[0], seg[1])
+			var way = city.way_of(seg[0], seg[1])
+			if way != null:
+				# A way lies anywhere, so it is drawn as a line of its own width, the ones that
+				# matter (rank 2 and up) in the main roads' colour and after the rest.
+				if (int(way["rank"]) > 1) == (pass_n == 1):
+					_stroke(city.corner_flat(seg[0]), city.corner_flat(seg[1]), maxf(float(way["width"]) * 0.5, 0.5 / per_metre), main_road if int(way["rank"]) > 1 else road)
+					stats["ways"] = int(stats.get("ways", 0)) + 1
+				continue
 			if (rank > 0) != (pass_n == 1):
 				continue
 			var a: Vector3 = city.corner_pos(seg[0])
@@ -264,6 +272,14 @@ func _fill(x0: float, z0: float, x1: float, z1: float, c: Color) -> void:
 	var r := Rect2i(a, b - a).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
 	if r.size.x > 0 and r.size.y > 0:
 		image.fill_rect(r, c)
+
+
+# A line from one place to another, this wide each side of it.
+func _stroke(a: Vector2, b: Vector2, half: float, c: Color) -> void:
+	var steps := maxi(1, ceili(a.distance_to(b) / maxf(half, 0.5 / per_metre)))
+	for n in steps + 1:
+		var p := a.lerp(b, float(n) / steps)
+		_fill(p.x - half, p.y - half, p.x + half, p.y + half, c)
 
 
 ## Where a place in the world is on the picture, in pixels.

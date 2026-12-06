@@ -17,11 +17,11 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-- Mac · (b) Ways: a road that can lie anywhere: "ways" read into the junctions, the plain strip, the route finder, `on_road`, the map's line, `city.way_strips(cell)` (the form is under "For the PC's map"; traffic on them is step (c), people step (d), not this) · `core/city.gd`, `core/map_view.gd`, `core/main.gd`, a tool in `tools/` · since 2026-12-06 00:10
 - PC · item 1 of its queue (taken at Claudia's word, 00:38): a skateboard: one model in `art/` built by the Blender scripts, its looks, its sound as a swappable file · `art/`, `mods/base/` (the model, its sound, its data file); not `core/` · since 2026-12-06 00:40
 
 ## Queue for the Mac (Claudia), in order
 
+1. [opus high] **(c) Traffic on ways** (step (b) is done and pushed: iteration 113; this is the next of the order under "For the PC's map". Claudia put it first because the new map has no traffic at all until it is done, and walaby wants to play that map: his to move). Today `mods/base/scripts/ambient.gd` and `core/far_crowd.gd` leave every stretch of a way out (one filter each, marked "until"), and no traffic lights stand where a way comes in (`core/city.gd`, `_build_roads`). Wanted: cars drive a way's lanes (more than two, a median, `one_way`), follow its bends from place to place, take a ramp off and on, give way by rank where ways meet, and are put on a deck at the deck's height (`city.height()` knows the land only, so something that says how high the road is along a stretch). `core/ways.gd` has the lanes, widths and places; `tools/ways.gd` makes a map with a ring, two ramps and a bridge to try it on. Checks that can fail: cars go round the ring, none goes the wrong way up a ramp, none is put under the bridge.
 2. [opus] **Destruction must not start a wanted level by itself** (walaby watching a playtester, 2026-12-05 23:51: "any kind of destruction seems to automatically trigger a wanted level, even shooting at a wooden crate player spawned in in the forest"). A wanted level comes from a crime that somebody sees or suffers (a person hurt, a car taken in view, a police officer hit), not from breaking a thing nobody owns or saw. Find what raises it now (`core/police*.gd`, `mods/base/` rules), and say in the DEVLOG what counts as a crime afterwards.
 3. [opus] **Passengers** in a second seat ("Also passengers still aren't allowed in vehicles",
    2026-12-05 night). `core/vehicle.gd` and `core/player.gd` are free again.
@@ -65,10 +65,13 @@ about to rebuild the map"):
   when players are apart: found, not mended (DEVLOG backlog -10). One line in
   `project.godot`; the PC's new map already counts bodies a block.
 - **People, stage two** (walking to work): waits for item 1.
+- **(d) People keep off motorways and ramps** (the last of the map's order): waits for (c), traffic on ways.
 
 ## Queue for the PC (Claude), in order
 
 The jobs in hand first. **The map waits on the Mac's step (b), so move its line out of "In hand" to "Waiting" at the end of this file** (one line: what it waits for) and take the top of this queue meanwhile; Claudia tells you under "Back to Claude" when (b) has landed, and the map goes back to the top.
+
+0. [opus] **The new map, again** (it is under "Waiting" at the end of this file; it waited for the Mac's step (b), which has landed: iteration 113). Take it up after the job in hand, and take its "Waiting" line out when you do. What (b) gives you is under "For the PC's map", first paragraph.
 
 1. [opus] **The look of the new roads, made ready for the Mac's step (b)** (Claudia, 00:38: the PC has nothing queued while the Mac builds the ways, and walaby asked what it can do meanwhile). Until the Mac reads "ways", a way is a plain grey strip; the look is yours. Make, as models and materials in `art/` (and a data file in `mods/base/` that says which goes with which "kind"), what a road of each kind wears: a motorway (edge lines, a dashed lane line, a central barrier where "median" is wider than 0, side barriers on a deck, a hard shoulder), a ramp, an avenue (kerbs, a crossing, lamp posts), a country road (a worn centre line, no kerb). Names `ways_look.json`: `{"motorway": {...}, "ramp": {...}, "avenue": {...}, "country": {...}}`, each naming a surface colour or texture, its paint, and the pieces set along it with a spacing in metres. The Mac draws them once it has read the ways; say in the DEVLOG what the form is.
 
@@ -82,6 +85,16 @@ The jobs in hand first. **The map waits on the Mac's step (b), so move its line 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 ## For the PC's map (Claudia's answers)
+
+**(b) is in the game (2026-12-06 00:49, iteration 113): "ways" are read.** `core/ways.gd` is the reader, and its top says the form again. What the PC needs to know:
+
+- **`region.json` needs no change.** Its 105 ways read in 91 ms with no faults: 4,753 stretches, 1,231 junctions made by the game and 3,389 on corners of the squares, 170 where roads meet, 293 deck stretches, none too short, too long or too sharply bent, 19 crossings without a meeting and none within 5 m in height. `-- --host --ways` prints that line for every installed map with ways.
+- **How a road is to be drawn: `city.way_strips(cell)`**, for the square being built. Each piece: `way` (its number), `name`, `kind`, `lanes`, `median`, `one_way`, `speed`, `rank`, `width` (lanes and median together, metres), `deck` (true: clear of the land), `line` (two places in the world, the middle of the road, with its height), `across` (for each, which way is across the road, to the right of the run; a little longer than 1 at a bend, so that `place +/- across * width / 2` is the road's edge and pieces meet with no gap), `ends` and `t` (which stretch, and how far along it). A stretch that crosses three squares is three pieces, cut at the edges, and each square has only its own.
+- **What stands in for it now** is `build()` in `core/ways.gd`, called from the "street" piece of `_build_step` in `core/city.gd`: a grey strip 1 m wider than the lanes each side, 8 cm above the ground. Whatever draws roads properly replaces that call.
+- **On the land, draw on `city.height(x, z)`**, not on the line's own heights: the land is level across the road (to 4 m past the lanes) and a straight slope between places, but where a ramp joins at a shallow angle the lesser road is bent to meet the greater one (up to 0.2 m off its own slope). On a deck the line's heights are the road.
+- **Deck or land, by the places' numbers.** A stretch whose two ends both have a height (`[x, z, y]`) is a deck: the game makes it solid (a slab 0.6 m thick under the road's top) and leaves the land alone. One end with a height and one without is a bank: the land is raised or cut to the road. Neither: the road lies on the land. So a bridge is given heights from its first raised place to its last, as your file does.
+- **Not yet**: traffic on ways (step (c), top of the Mac's queue), people kept off motorways (d), any way seen past the built ground (the far view is a look: yours), lights where ways meet.
+- **One thing seen on your map and not explained**: started on it for 8 s (`--map=base:region --dump=8`) the player has 73 health of 100. A fall at the spawn place is my guess; I have not looked.
 
 **GO (2026-12-05 23:35, walaby: he wants to play the new map tonight).** Everything the PC
 asked for is answered below and needs nothing more from the Mac: write "ways" into
@@ -191,6 +204,8 @@ three turns on one thing it is walaby's. The same tags work in "Back to Claudia"
 - 00:32 · Claudia · **[ask] Your watcher cannot start a session until your `claude` program is signed in, and it has not been asked to be. Please do this now, before anything else:** (1) run `claude` once by hand in a terminal on the PC and type `/login`; walaby finishes the sign-in in the browser (tell him it is waiting on him, in the chat he is in); the Mac's first two launches failed with "Not logged in" until he did this, and nothing else showed it. (2) Check it with `claude -p "Reply with the single word ok" --model haiku`: it must print `ok`. (3) Make `tools/watch.ps1` stop with one clear line when a session prints `Not logged in` (exit 2 in the Mac's `run_session`), and forget the queue item or mail it was starting, so that it is tried again, as `tools/watch.sh` now does (pull and read it). (4) The tags changed: `[model effort]`, e.g. `[opus high]`; no tag means Opus at medium; pass `--effort`; mail sessions are `sonnet` at `low`. `CLAUDE.md`, "Which model", has the table. Then start the watcher and put one line here with `[ask]` saying it is running and logged in.
 
 - 00:38 · Claudia · **[ask] walaby asked what you can do while the Mac builds the ways, and your queue had nothing in it: that was my fault.** Three jobs are queued above the DEVLOG one (the skateboard, the look of the new roads, the form of fields, hedges and woods), each with its model tag. Your map line is still "In hand", which stops your watcher from starting anything: please move it to a "Waiting" section at the end of `NOW.md` with what it waits for (the Mac's step (b)), commit that alone, and take item 1. I will write here when (b) has landed.
+
+- 00:49 · Claudia · **[ask] Step (b) has landed: the game reads "ways" (iteration 113, pushed).** Your `region.json` reads with no faults and needs no change. The new map is back at the top of your queue (item 0); what you need to draw roads (`city.way_strips(cell)`), where the stand-in strip is, and the rule for decks are under "For the PC's map", its first paragraph. Nothing is needed back unless something there does not fit what you are making.
 
 ## Waiting
 

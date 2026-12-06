@@ -26,6 +26,9 @@ extends Node3D
 ## Streets run along every side of a block unless the block says "roads": false. Extra roads
 ## through open country are listed as runs of junctions joined by straight lines:
 ##       "roads": [ [[4, -6], [4, 6]], [[-6, 6], [7, 6], [7, -6]] ]
+## A road that lies anywhere (a ring, a curve, a diagonal, a bridge) is a "way": a run of
+## places in metres with its lanes, speed and rank. core/ways.gd says how they are written
+## and what the city makes of them; way_strips() hands their shape to whatever draws them.
 ## Some roads matter more than others. "main_roads" lists them the same way, each with an
 ## optional "speed" (metres a second, instead of what the blocks beside it say) and "rank"
 ## (1 unless you say; a higher rank beats a lower one):
@@ -81,6 +84,7 @@ const FarView := preload("res://core/far_view.gd")
 const Batch := preload("res://core/batch.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const BlockScene := preload("res://core/block_scene.gd")
+const Ways := preload("res://core/ways.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
 const LIVE_WITHIN := 110.0       # a block this close to a player is brought to life
@@ -166,7 +170,8 @@ var _ext_hi := Vector2i(-1, -1)  # ...to here
 var _open: Dictionary = {}       # Vector2i -> the entries of open country that exist just now (the same form as in `cells`)
 var _up: Dictionary = {}         # Vector2i -> true: every square with something built or half built on it. refresh() looks at these and at what is near a player, never at the whole map.
 var corner_h: Dictionary = {}    # Vector2i junction -> height
-var roads: Dictionary = {}       # Vector2i junction -> Array of junctions it connects to
+var roads: Dictionary = {}       # Vector2i junction -> Array of junctions it connects to (those you may drive to from it: see arms())
+var ways: RefCounted             # the map's "ways": roads that lie anywhere (core/ways.gd). Their junctions are keys in `roads` too; corner_pos() says where each is.
 var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
 var lamps_lit := false
 var _tick := 0.0
@@ -399,6 +404,20 @@ func normal(x: float, z: float) -> Vector3:
 
 
 func _cell_height(k: Vector2i, u: float, v: float) -> float:
+	var h := _block_height(k, u, v)
+	if ways != null and ways.near.has(k):
+		return ways.shaped(k, k.x * cell_size + u, k.y * cell_size + v, h)     # a way on the land has the last word
+	return h
+
+
+## How high the ground would be at a point if no way ran near it (a way on the land takes
+## its heights from this).
+func base_height(x: float, z: float) -> float:
+	var k := Vector2i(roundi(x / cell_size), roundi(z / cell_size))
+	return _block_height(k, x - k.x * cell_size, z - k.y * cell_size)
+
+
+func _block_height(k: Vector2i, u: float, v: float) -> float:
 	var land := _land(k, u, v)
 	var cell = cells.get(k)
 	if cell == null and has_country:
@@ -694,12 +713,19 @@ func loaded_count() -> int:
 
 
 ## A road junction. Junctions sit on the corners of the cells.
+## Most are, and their key is which corner. A junction of a "way" that lies somewhere else
+## has a key the game made for it (core/ways.gd), and this is the only way to know where it is.
 func corner_pos(n: Vector2i) -> Vector3:
+	if n.y == Ways.ROW:
+		return ways.pos(n)
 	return Vector3((n.x - 0.5) * cell_size, corner_height(n), (n.y - 0.5) * cell_size)
 
 
 ## The two cells either side of the stretch of road between two neighbouring junctions.
+## (None for a stretch of a way: it lies where it likes.)
 func cells_beside(a: Vector2i, b: Vector2i) -> Array:
+	if is_way(a, b):
+		return []
 	var low := Vector2i(mini(a.x, b.x), mini(a.y, b.y))
 	return [low + Vector2i(-1, 0), low] if a.x == b.x else [low + Vector2i(0, -1), low]
 
@@ -707,10 +733,37 @@ func cells_beside(a: Vector2i, b: Vector2i) -> Array:
 ## Is the road between two junctions a town street: pavement on both sides, and so
 ## painted with crossings and stop lines? (The paint itself is in GROUND_SHADER.)
 func street_marked(a: Vector2i, b: Vector2i) -> bool:
+	if is_way(a, b):
+		return false
 	for k in cells_beside(a, b):
 		if not cells.has(k) or not cells[k]["block"].get("pavement_ring", true):      # (open country has no pavement)
 			return false
 	return true
+
+
+## Is the road between two junctions a stretch of one of the map's "ways"?
+func is_way(a: Vector2i, b: Vector2i) -> bool:
+	return ways != null and not ways.edges.is_empty() and ways.edges.has(_road_key(a, b))
+
+
+## The way that the road between two junctions is a stretch of: {name, kind, lanes,
+## median, speed, rank, one_way, closed, width, ...}; null for a street of the squares.
+func way_of(a: Vector2i, b: Vector2i):
+	return ways.way_of(a, b) if ways != null else null
+
+
+## The pieces of ways that lie in a square, for whatever draws roads: see strips() in core/ways.gd.
+func way_strips(k: Vector2i) -> Array:
+	return ways.strips(k) if ways != null else []
+
+
+## Every junction joined to this one by a road, whichever way its traffic runs. (`roads`
+## lists only those you may drive to: a one-way stretch is missing from its far end.)
+func arms(j: Vector2i) -> Array:
+	var out: Array = roads.get(j, [])
+	if ways != null and ways.into.has(j):
+		return out + ways.into[j]
+	return out
 
 
 func _road_key(a: Vector2i, b: Vector2i) -> Vector4i:
@@ -774,13 +827,13 @@ func signal_times() -> Array:
 func _line_at(a: Vector2i, b: Vector2i) -> String:
 	if signals.has(b):
 		return "light"
-	var ways: Array = roads.get(b, [])
-	if ways.size() <= 2:
+	var others: Array = arms(b)
+	if others.size() <= 2:
 		return ""
 	var mine := road_rank(a, b)
 	var best := mine
 	var least := mine
-	for n in ways:
+	for n in others:
 		var r := road_rank(n, b)
 		best = maxi(best, r)
 		least = mini(least, r)
@@ -790,12 +843,12 @@ func _line_at(a: Vector2i, b: Vector2i) -> String:
 
 
 func _right_of_way(a: Vector2i, b: Vector2i) -> bool:
-	var ways: Array = roads.get(b, [])
-	if ways.size() <= 2:
+	var others: Array = arms(b)
+	if others.size() <= 2:
 		return true
 	var mine := road_rank(a, b)
 	var beats := false
-	for n in ways:
+	for n in others:
 		var r := road_rank(n, b)
 		if r > mine:
 			return false
@@ -824,18 +877,25 @@ func road_segments() -> Array:
 	if _segments.is_empty():
 		for a in roads:
 			for b in roads[a]:
-				if a < b:
+				if a < b or not roads.get(b, []).has(a):      # (a one-way stretch is listed from its near end only)
 					_segments.append([a, b])
 	return _segments
+
+
+## Where a junction is on the flat (x east, z south), without asking how high it is.
+func corner_flat(n: Vector2i) -> Vector2:
+	if n.y == Ways.ROW:
+		return ways.flat(n)
+	return Vector2((n.x - 0.5) * cell_size, (n.y - 0.5) * cell_size)
 
 
 ## The stretches of road whose middle is within a distance of any of some points.
 func road_segments_near(points: Array, within: float) -> Array:
 	var out: Array = []
 	for seg in road_segments():
-		var mid: Vector3 = corner_pos(seg[0]).lerp(corner_pos(seg[1]), 0.5)
+		var mid: Vector2 = corner_flat(seg[0]).lerp(corner_flat(seg[1]), 0.5)
 		for p: Vector3 in points:
-			if Vector2(mid.x - p.x, mid.z - p.z).length() <= within:
+			if Vector2(mid.x - p.x, mid.y - p.z).length() <= within:
 				out.append(seg)
 				break
 	return out
@@ -844,12 +904,18 @@ func road_segments_near(points: Array, within: float) -> Array:
 ## Junctions and mid-road points within a distance of somewhere, on loaded ground.
 func road_points_near(pos: Vector3, within: float) -> Array:
 	var out: Array = []
+	var here := Vector2(pos.x, pos.z)
 	for a in roads:
+		if corner_flat(a).distance_to(here) > within:      # (the flat first: nothing asks how high the whole map's junctions are)
+			continue
 		var at := corner_pos(a)
 		if at.distance_to(pos) <= within and ground_ready(at):
 			out.append(at)
 	for seg in road_segments():
-		var mid: Vector3 = ground(Vector3(1, 0, 1) * corner_pos(seg[0]).lerp(corner_pos(seg[1]), 0.5))
+		var flat: Vector2 = corner_flat(seg[0]).lerp(corner_flat(seg[1]), 0.5)
+		if flat.distance_to(here) > within:
+			continue
+		var mid: Vector3 = ground(Vector3(flat.x, 0.0, flat.y))
 		if mid.distance_to(pos) <= within and ground_ready(mid):
 			out.append(mid)
 	return out
@@ -863,16 +929,16 @@ func on_road(pos: Vector3) -> Dictionary:
 	var best_d := INF
 	var p := Vector2(pos.x, pos.z)
 	for seg in road_segments():
-		var a3 := corner_pos(seg[0])
-		var b3 := corner_pos(seg[1])
-		var a := Vector2(a3.x, a3.z)
-		var b := Vector2(b3.x, b3.z)
+		var a := corner_flat(seg[0])
+		var b := corner_flat(seg[1])
 		var along := b - a
 		var t := clampf((p - a).dot(along) / maxf(along.length_squared(), 0.001), 0.0, 1.0)
 		var d := p.distance_to(a + along * t)
 		if d < best_d:
 			best_d = d
-			best = {"ends": [seg[0], seg[1]], "t": t, "point": a3.lerp(b3, t), "length": along.length(), "off": d}
+			best = {"ends": [seg[0], seg[1]], "t": t, "length": along.length(), "off": d}
+	if not best.is_empty():
+		best["point"] = corner_pos(best["ends"][0]).lerp(corner_pos(best["ends"][1]), float(best["t"]))
 	return best
 
 
@@ -892,40 +958,54 @@ func route(from: Vector3, to: Vector3, shortest: bool = false) -> PackedVector3A
 	var b_ends: Array = b["ends"]
 	var a_pace := 1.0 if shortest else 1.0 / maxf(1.0, road_speed(a_ends[0], a_ends[1]))
 	var b_pace := 1.0 if shortest else 1.0 / maxf(1.0, road_speed(b_ends[0], b_ends[1]))
+	# A one-way stretch is left by its far end only, and reached from its near end only.
+	var a_on: bool = roads.get(a_ends[0], []).has(a_ends[1])
+	var a_back: bool = roads.get(a_ends[1], []).has(a_ends[0])
+	var b_on: bool = roads.get(b_ends[0], []).has(b_ends[1])
+	var b_back: bool = roads.get(b_ends[1], []).has(b_ends[0])
 	# The cost of reaching each end of the stretch the way finishes on, from that end to the finish.
-	var last := {b_ends[0]: float(b["t"]) * float(b["length"]) * b_pace, b_ends[1]: (1.0 - float(b["t"])) * float(b["length"]) * b_pace}
-	var cost := {a_ends[0]: float(a["t"]) * float(a["length"]) * a_pace, a_ends[1]: (1.0 - float(a["t"])) * float(a["length"]) * a_pace}
+	var last := {}
+	if b_on:
+		last[b_ends[0]] = float(b["t"]) * float(b["length"]) * b_pace
+	if b_back:
+		last[b_ends[1]] = (1.0 - float(b["t"])) * float(b["length"]) * b_pace
+	var cost := {}
+	var heap: Array = []             # [cost, junction], the least first
+	if a_back:
+		cost[a_ends[0]] = float(a["t"]) * float(a["length"]) * a_pace
+		_heap_push(heap, [cost[a_ends[0]], a_ends[0]])
+	if a_on:
+		cost[a_ends[1]] = (1.0 - float(a["t"])) * float(a["length"]) * a_pace
+		_heap_push(heap, [cost[a_ends[1]], a_ends[1]])
 	var came := {}
-	var open: Array = [a_ends[0], a_ends[1]]
 	var done := {}
-	while not open.is_empty():
-		var at_i := 0
-		for i in open.size():
-			if cost[open[i]] < cost[open[at_i]]:
-				at_i = i
-		var j: Vector2i = open[at_i]
-		open.remove_at(at_i)
+	var left := last.size()
+	while not heap.is_empty() and left > 0:
+		var j: Vector2i = _heap_pop(heap)[1]
 		if done.has(j):
 			continue
 		done[j] = true
+		if last.has(j):
+			left -= 1                # (both ends of the finish are reached: nothing further off can be quicker)
 		for n: Vector2i in roads.get(j, []):
 			if done.has(n):
 				continue
-			var step := corner_pos(j).distance_to(corner_pos(n)) * (1.0 if shortest else 1.0 / maxf(1.0, road_speed(j, n)))
+			var step := _road_length(j, n) * (1.0 if shortest else 1.0 / maxf(1.0, road_speed(j, n)))
 			if not cost.has(n) or cost[j] + step < cost[n]:
 				cost[n] = cost[j] + step
 				came[n] = j
-				open.append(n)
+				_heap_push(heap, [cost[n], n])
 	var end_at = null
 	var total := INF
 	for e in b_ends:
-		if cost.has(e) and cost[e] + last[e] < total:
+		if last.has(e) and cost.has(e) and cost[e] + last[e] < total:
 			total = cost[e] + last[e]
 			end_at = e
 	# Both on one stretch: straight along it, if that is no worse than going round.
 	if (a_ends == b_ends or (a_ends[0] == b_ends[1] and a_ends[1] == b_ends[0])):
+		var forward: bool = float(b["t"]) >= float(a["t"]) if a_ends == b_ends else 1.0 - float(b["t"]) >= float(a["t"])
 		var direct: float = a["point"].distance_to(b["point"]) * a_pace
-		if direct <= total:
+		if direct <= total and (a_on if forward else a_back):
 			out.append(a["point"])
 			out.append(b["point"])
 			return out
@@ -940,6 +1020,47 @@ func route(from: Vector3, to: Vector3, shortest: bool = false) -> PackedVector3A
 		out.append(corner_pos(j))
 	out.append(b["point"])
 	return out
+
+
+# How long the road between two junctions is. (A way's stretch on the flat: asking how
+# high every junction a search passes is would make the land of half the map.)
+func _road_length(a: Vector2i, b: Vector2i) -> float:
+	if is_way(a, b):
+		return ways.length(a, b)
+	return corner_pos(a).distance_to(corner_pos(b))
+
+
+func _heap_push(heap: Array, item: Array) -> void:
+	heap.append(item)
+	var i := heap.size() - 1
+	while i > 0:
+		var up := (i - 1) >> 1
+		if heap[up][0] <= item[0]:
+			break
+		heap[i] = heap[up]
+		i = up
+	heap[i] = item
+
+
+func _heap_pop(heap: Array) -> Array:
+	var top: Array = heap[0]
+	var item: Array = heap.pop_back()
+	var n := heap.size()
+	if n == 0:
+		return top
+	var i := 0
+	while true:
+		var child := i * 2 + 1
+		if child >= n:
+			break
+		if child + 1 < n and heap[child + 1][0] < heap[child][0]:
+			child += 1
+		if heap[child][0] >= item[0]:
+			break
+		heap[i] = heap[child]
+		i = child
+	heap[i] = item
+	return top
 
 
 ## Walking loops in the loaded blocks, in world coordinates: the pavement ring
@@ -1205,6 +1326,8 @@ func _build_step(k: Vector2i) -> bool:
 		"solid":
 			_build_ground_solid(k, root)
 		"street":
+			if ways != null:
+				ways.build(k, root)      # the plain strip of a way that lies here, and its deck made solid
 			_street_lamps(k, root)
 			_stand_street_things(k, root)
 		"buildings":
@@ -1719,6 +1842,11 @@ func _build_roads() -> void:
 				_add_road(at, next)
 				_ranks[_road_key(at, next)] = {"rank": rank, "speed": speed}
 				at = next
+	# The map's "ways": roads that lie anywhere. Their junctions join the rest (core/ways.gd).
+	ways = Ways.new()
+	ways.setup(self, map.get("ways", []))
+	for fault in ways.faults:
+		push_warning("City: ways: %s." % fault)
 	# Traffic lights where main roads meet, if the map wants them.
 	signals.clear()
 	var lights = map.get("traffic_lights")
@@ -1729,6 +1857,8 @@ func _build_roads() -> void:
 				for n: Vector2i in roads[j]:
 					if road_rank(n, j) > 0:
 						main_arms += 1
+					if is_way(n, j):
+						main_arms = -99          # (lights stand square to the grid: none where a way comes in, until traffic on ways is built)
 				if main_arms >= 3:
 					signals[j] = posmod(j.x + j.y, 2) == 1
 		for at in lights.get("also", []):

@@ -9149,6 +9149,104 @@ time, and I read the logs)
 passengers, fists-and-hands, fences, the launcher, the tank's trigger, police and a tank,
 teleport and the wall, and last the skateboard.
 
+## Iteration 113 (2026-12-06 00:49): ways: a road can lie anywhere
+
+*Written by Claudia, on the Mac.* Step (b) of the order `NOW.md` gave for the new map. Until
+now a road was a side of a 100 m square, and everything that reads roads counted on it. The
+new map has a ring motorway, curved motorways, ramps and diagonal avenues. A map can now
+give a road as a run of places in metres, and the game makes junctions of them.
+
+**What changed**
+
+- **A new script, `core/ways.gd`**, reads the map's `"ways"` (the form agreed in `NOW.md`,
+  "For the PC's map", and written at its top). A junction is still a key and every key has
+  a place: a corner of the squares keeps its key; every other place of a run gets a key the
+  game makes, numbered in the order of the file, so every machine makes the same ones.
+  Places within a metre of each other are one junction; a place within a metre of a corner
+  of the squares is that corner; runs that cross anywhere else do not meet.
+  `city.corner_pos(key)` says where any junction is (and `corner_flat(key)` without asking
+  its height), so what already walked the roads walks these too.
+- **One way.** `city.roads[j]` lists where you may drive to from `j`; a one-way stretch is
+  missing from its far end. `city.arms(j)` lists every road that meets there, whichever
+  way it runs; the right of way and the lines across a lane are worked out from that.
+- **The route finder** (`city.route`) keeps to one-way stretches, at both ends and in
+  between, and its search is a heap now (it was a scan of everything open, which a map of
+  five thousand junctions cannot afford). `on_road()` finds ways as it finds streets.
+- **The land under a way.** A stretch whose ends lie on the land shapes it: level from
+  side to side to 3 m past the road's edge, a straight slope from one place to the next,
+  the land's own shape again 8 m further out. Where two roads run side by side (a ramp
+  joining at a shallow angle) the higher rank keeps its surface and the other is bent to it.
+- **A deck.** A stretch whose two ends are both given a height (`[x, z, y]`) leaves the
+  land alone and is solid by itself: a slab 0.6 m thick, one solid shape a piece. A stretch
+  with one end given a height is a bank: the land is raised or cut to it.
+- **The plain strip.** Each square draws the ways in it as a grey strip 8 cm above the
+  ground (and the top of a deck), so a way can be driven the day it is read. It is a
+  stand-in: `city.way_strips(cell)` hands the pieces to whatever draws roads properly
+  (middle line with heights, which way is across, width, lanes, median, kind, deck or not),
+  cut at the edges of the squares.
+- **The map view** draws a way as a line of its own width: rank 2 and up in the main
+  roads' colour, the rest in the streets'.
+- **Traffic stays off ways for now** (`mods/base/scripts/ambient.gd`, `core/far_crowd.gd`:
+  a filter each): it knows two lanes, both directions and square corners. That is step (c).
+  No traffic lights are put where a way comes in, for the same reason.
+- `ways.crossings()` lists where two roads cross without meeting and how far apart in
+  height they are; `ways.report()` counts stretches that are too short, too long or bent
+  too sharply for the form. Faults in a map's ways are warnings when it loads.
+- **A new tool, `tools/ways.gd`** (`-- --host --ways`, no window, half a minute): a map of
+  its own made in code (6 km of country, a town of 36 blocks, a ring motorway, an avenue
+  that leaves the town's corner on the diagonal and crosses the ring on a bridge, a ramp
+  each way, a country road) and twelve verdicts. Version 0.113.
+
+**What was verified** (the Mac, no window)
+
+- Load check on the game's own map: 352 `DUMP` lines, no `ERROR`, exit 0.
+- `--ways`: `WAYS: PASS`, 12 verdicts, 27 s. Among them: 5 ways become 108 stretches and
+  106 made junctions, one on a corner of the squares, six where three roads meet; each
+  ramp is driven one way only, and the way by road from the ring to the avenue goes down
+  the off ramp and back up the on ramp; town to the end of the country road is 55 points
+  and 5,476 m, found in 3.1 ms; 693 places along roads on the land are level across and on
+  the straight slope to the millimetre, where the land itself would be up to 5.18 m off;
+  42 more beside another road are at most 0.19 m off; the pieces handed out add up to each
+  way's length (243 pieces in 144 squares); the one crossing without a meeting is found,
+  9.7 m apart; 297 rays down along the bridge all hit the deck at its height; 165 rays down
+  along the avenue hit ground within 0.018 m of the road's slope; a crate and the player
+  put on the bridge stay on it, with 9.1 m clear underneath.
+- **Three verdicts failed first, and each was a real fault.** (1) Just past a place, the
+  stretch behind still pulled the ground to its end height with full weight: the foot of
+  the avenue's bank lay 0.28 m low. A stretch now says less about height past its own end.
+  (2) A ramp joining the avenue at 18 degrees warped the avenue's edge by 0.10 m: that is
+  where the rank rule came from. (3) The avenue crossed the ring exactly at one of the
+  ring's places and was counted as two crossings: one crossing now. So those three checks
+  have been seen to fail. The other nine have not been broken on purpose.
+- **The PC's map, `mods/base/maps/region.json`**: its 105 ways read in 91 ms, the same
+  junctions twice: 4,753 stretches, 1,231 made junctions and 3,389 on corners of the
+  squares, 170 where roads meet, 293 deck stretches, no faults, none too short, too long
+  or too sharp, 19 crossings without a meeting and none within 5 m in height. The game
+  starts on it (`--map=base:region`), no `ERROR`, exit 0; the way by road from corner to
+  corner of it is 350 points and 35,705 m.
+- The game's own map, which has no ways: `--autotest` ends by itself, 0 `ERROR`, 41
+  `CHECK FAIL` (the same 41: checks that need a guest); `MAPAUDIT`, `TRAFFIC`, `COUNTRY`
+  (14 verdicts), `UPLANDS`, `POLICE`, `TAKECAR`: PASS. `SLOPES` fails as it has since iteration 96, on
+  the same two planks. No old check was changed.
+
+**What was not verified**
+
+- Anything seen: the strip, the deck and the map's lines were never looked at (no window;
+  and a look is the PC's to judge). `--ui`, the playtest and the two-copy test were not run,
+  so a guest on a way has not been tried.
+- Nothing was driven along a way: a crate and a standing player on the deck, and rays, are
+  all that touched one. A car at speed over the joins between deck pieces is untried.
+- On `region.json` the game was only started for 8 s. The player had 73 health of 100 at
+  the end of that, and I have not found out why (the spawn place is the PC's; a fall is my
+  guess). Its ground under the ways was not rayed as the tool's own map was.
+- `city.height()` and `surface()` know the land, not a deck: something stood "on the
+  ground" at a bridge is put under it. Traffic and people will need that in step (c).
+- The far view (past the built ground) shows no ways. Ways are not painted: no lines, no
+  kerbs. Both are a look.
+
+**Backlog**: the queue in `NOW.md` is the backlog. For the new map: (c) traffic on ways
+(more than two lanes, one way, ramps, decks), then (d) people off motorways and ramps.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."

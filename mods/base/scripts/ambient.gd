@@ -181,7 +181,7 @@ func _keep_population(main: Node) -> void:
 	var want_cars := int(Rules.get_value("base:traffic", 0))
 	while cars.size() > want_cars:
 		cars.pop_back()["node"].queue_free()
-	var segments: Array = city.road_segments_near(anchors, CAR_FAR + city.cell_size * 0.5)
+	var segments: Array = city.road_segments_near(anchors, CAR_FAR + city.cell_size * 0.5).filter(func(s): return not city.is_way(s[0], s[1]))      # (traffic keeps to the streets of the squares until it has learnt a way's lanes, one-ways and bends)
 	var car_kinds := _ids("vehicle")
 	want_cars = mini(want_cars, int(segments.size() * city.cell_size / CAR_SPACING))
 	stats["cars_wanted"] = want_cars          # the rule, or what the roads nearby have room for
@@ -619,7 +619,7 @@ func _new_driver(v: Node) -> Dictionary:
 ## back the way it came, unless that is the only way. On a main road, carrying straight on
 ## along it is likelier than turning off.
 func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
-	var options: Array = city.roads.get(b, []).filter(func(n): return n != a)
+	var options: Array = city.roads.get(b, []).filter(func(n): return n != a and not city.is_way(b, n))
 	if options.is_empty():
 		return a
 	var rank: int = city.road_rank(a, b)
