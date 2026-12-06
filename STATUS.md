@@ -1,4 +1,4 @@
-Written 2026-12-06 10:45 by `tools/manage.py` from `origin/main` (cc261f3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 10:46 by `tools/manage.py` from `origin/main` (3c875c5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -7,8 +7,8 @@ Written 2026-12-06 10:45 by `tools/manage.py` from `origin/main` (cc261f3), the 
 - **Mac 5**: item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) (since 10:10)
 - **Mac 4**: item 14: a volume mixer tab in the options (since 10:28)
 - **PC**: item 13: the junction rule's map half (J7) (since 10:31)
+- **Mac 2**: item 12: teleport into a building with no interior, and its outside wall (since 10:46)
 - **Mac**: Vera (verifier: opus, medium) on 3. [vera] Check Iteration 140 (2026-12-06 10: 40): the two fists checks that failed on the PC counte (since 10:42)
-- **Mac 2**: idle, waiting for an item of its own in the queue
 - **Mac 3**: Vera (verifier: opus, medium) on 12. [vera] (slot 3) Check Iteration 136 (2026-12-06 10:17): kerbs a car feels, and a car over the we (since 10:21)
 - **PC heartbeat** 10:40: running Bea (builder: opus, medium) on item 13 ([bea] **The junction rule's map half** (Ada's design, iteration 135, q) since 10:30, 10 of 90 min
 
@@ -26,6 +26,7 @@ Written 2026-12-06 10:45 by `tools/manage.py` from `origin/main` (cc261f3), the 
 - Mac 5 · item 7: `--ahead`, the loader measured (A1, verdicts A2 to A4) · since 10:10
 - Mac 4 · item 14: a volume mixer tab in the options · since 10:28
 - PC · item 13: the junction rule's map half (J7) · since 10:31
+- Mac 2 · item 12: teleport into a building with no interior, and its outside wa · since 10:46
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
