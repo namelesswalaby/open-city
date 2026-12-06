@@ -145,6 +145,10 @@ or edit the file and leave the script alone from then on.
 | everything at the airport (`air_*`, `hangars`, `apron`, `taxiway*`, `runway*`, `airfield`) | `python tools/make_airport.py` |
 | the uplands: `moor`, `crags`, `forestry`, `summit`, `viewpoint`, `reservoir*`, `dam_*` | `python tools/make_uplands.py` |
 
+The vehicles that are not cars (jet, airliner, motorcycle, dirt bike) have a tool of
+their own: `godot --headless --path . -- --host --vehicles` (or `--vehicles=jet,dirtbike`;
+in a window it saves pictures to `.test/vehicles/`), ending `VEHICLES: PASS` or `FAIL`.
+
 The new map (a ring road, country and towns; DEVLOG "Windows 8") is planned in
 `tools/make_layout.py`: `python tools/make_layout.py` checks the layout (`LAYOUT: PASS`)
 and writes `art/map/layout.json` and a picture beside it. The game does not read it yet.

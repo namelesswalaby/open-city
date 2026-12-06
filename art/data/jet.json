@@ -1,0 +1,158 @@
+{
+  "model": "jet",
+  "file": "mods/base/models/jet.glb",
+  "bytes": 41028,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.53,
+  "triangles": 492,
+  "size_m": [
+    9.954,
+    13.106,
+    3.645
+  ],
+  "roles": [
+    "dark",
+    "dial",
+    "glass",
+    "headlight",
+    "hub",
+    "interior",
+    "metal",
+    "paint",
+    "seat",
+    "stripe",
+    "taillight",
+    "tyre"
+  ],
+  "notes": "Jet fighter: one seat, swept wings, tricycle gear. Wings, tailplanes (one part, all-moving), rudder and wheels are separate parts.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "stripe",
+        "paint",
+        "metal",
+        "dark",
+        "glass",
+        "headlight",
+        "taillight",
+        "seat",
+        "interior",
+        "dial"
+      ]
+    },
+    {
+      "name": "rudder",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        5.95,
+        2.65
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "paint",
+        "stripe"
+      ]
+    },
+    {
+      "name": "elevator",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        5.4,
+        1.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.6,
+        1.2,
+        1.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "paint",
+        "stripe"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.6,
+        1.2,
+        1.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "paint",
+        "stripe"
+      ]
+    },
+    {
+      "name": "wheel_n",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -3.7,
+        0.22
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        1.3,
+        1.1,
+        0.26
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -1.3,
+        1.1,
+        0.26
+      ],
+      "lean_deg": 0.0,
+      "triangles": 44,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    }
+  ]
+}

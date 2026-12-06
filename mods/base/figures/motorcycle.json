@@ -1,0 +1,42 @@
+{
+  "name": "Motorcycle",
+  "model": "models/motorcycle.glb",
+  "blood": "",
+  "debris_time": 40,
+  "debris_mass": 6,
+  "crash": {
+    "front": [
+      "fork"
+    ],
+    "back": [],
+    "left": [],
+    "right": []
+  },
+  "wheels": {
+    "wheel_f": [
+      1,
+      1
+    ],
+    "wheel_r": [
+      1,
+      -1
+    ]
+  },
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "fork": {
+      "scale": 0.6,
+      "health": 140
+    },
+    "wheel_f": {
+      "scale": 0.4,
+      "health": 90
+    },
+    "wheel_r": {
+      "scale": 0.4,
+      "health": 90
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "name": "Jet fighter",
+  "model": "models/jet.glb",
+  "blood": "",
+  "debris_time": 40,
+  "debris_mass": 30,
+  "crash": {
+    "front": [
+      "wheel_n"
+    ],
+    "back": [
+      "rudder",
+      "elevator"
+    ],
+    "left": [
+      "wing_l",
+      "wheel_l"
+    ],
+    "right": [
+      "wing_r",
+      "wheel_r"
+    ]
+  },
+  "wheels": {
+    "wheel_n": [
+      1,
+      1
+    ],
+    "wheel_l": [
+      1,
+      -1
+    ],
+    "wheel_r": [
+      -1,
+      -1
+    ]
+  },
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "wing_l": {
+      "scale": 0.8,
+      "health": 160
+    },
+    "wing_r": {
+      "scale": 0.8,
+      "health": 160
+    },
+    "elevator": {
+      "scale": 0.5,
+      "health": 90
+    },
+    "rudder": {
+      "scale": 0.4,
+      "health": 60
+    },
+    "wheel_n": {
+      "scale": 0.3,
+      "health": 90
+    },
+    "wheel_l": {
+      "scale": 0.3,
+      "health": 110
+    },
+    "wheel_r": {
+      "scale": 0.3,
+      "health": 110
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "model": "dirtbike",
+  "file": "mods/base/models/dirtbike.glb",
+  "bytes": 34888,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.02,
+  "triangles": 472,
+  "size_m": [
+    0.81,
+    2.185,
+    1.225
+  ],
+  "roles": [
+    "chrome",
+    "dark",
+    "headlight",
+    "hub",
+    "metal",
+    "paint",
+    "seat",
+    "taillight",
+    "tyre"
+  ],
+  "notes": "Dirt bike: tall, thin, long forks, a high front mudguard. Same parts as the motorcycle.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 216,
+      "roles": [
+        "metal",
+        "chrome",
+        "dark",
+        "paint",
+        "seat",
+        "taillight"
+      ]
+    },
+    {
+      "name": "fork",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.44,
+        1.1
+      ],
+      "lean_deg": -26.0,
+      "triangles": 120,
+      "roles": [
+        "metal",
+        "chrome",
+        "dark",
+        "paint",
+        "headlight"
+      ]
+    },
+    {
+      "name": "wheel_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.8,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 68,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        0.68,
+        0.32
+      ],
+      "lean_deg": 0.0,
+      "triangles": 68,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    }
+  ]
+}

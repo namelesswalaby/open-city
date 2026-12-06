@@ -8410,6 +8410,71 @@ has changed**, and the present map is still the map.
 Still owed by this PC from before: the first-person face fix is edited and untested
 (walaby's game was open); its line stays in `NOW.md`.
 
+## Windows 9 (2026-12-05 21:28): four new vehicles: a jet, an airliner, a motorcycle and a dirt bike
+
+walaby asked for new vehicles, "tank, helicopter, airliner, jet, dirtbike, motorcycle. do
+the whole job here", so this PC did the models and what makes them work (vehicle logic is
+the Mac's lane otherwise). These four are in; the helicopter and the tank are next. All
+four are in the spawn menu. None is placed on the map or driven by traffic yet.
+
+**What changed**
+
+- **Jet fighter** (`art/jet.py`, `mods/base/vehicles/jet.json`): one seat, swept wings,
+  stalls at 45 m/s, 130 m/s flat out. **Airliner** (`art/airliner.py`, `airliner.json`): a
+  22 m twin-jet, 30 t, stalls at 40 m/s. Both fly on the light aircraft's sums.
+- **Motorcycle and dirt bike** (`art/bikes.py`, `motorcycle.json`, `dirtbike.json`) and a
+  **whole rider** (`art/rider.py`): a car hides its driver below the waist, a bike hides
+  nothing, so the rider has legs, boots and a helmet, and holds the bars as a driver
+  holds a wheel. The forks and bars are a part that turns with the steering.
+- `core/vehicle.gd` (the Mac's file; all four additions are settings no existing vehicle
+  uses):
+  - `"bike"`: two wheels on the centre line. Ridden, it leans as far as the turn asks for,
+    and the steering is held to what its furthest lean can balance at that speed, so a
+    fast bike turns by leaning. Standing, it is held up as if on its stand; knocked past
+    57 degrees it lies there until someone gets on.
+  - `"flight"."engines"`: the parts that are engines. Each one lost takes its share of
+    the thrust, and the nose is pulled towards the gap.
+  - `"suspension_max_force"`: the engine's limit of 6,000 N a wheel carries 2.4 t on four
+    wheels; anything heavier sat on its belly.
+  - `"body_at"`: how high the body's collision box is. At a car's sill height a long
+    aircraft's box hit the runway before the nose could lift.
+- `core/main.gd` (the Mac's file): five lines, the switch `--vehicles`.
+- `tools/vehicles.gd`, new: `-- --host --vehicles` (or `--vehicles=jet,dirtbike`) puts
+  each through what it is for and ends `VEHICLES: PASS` or `FAIL`.
+
+**Verified**
+
+- `-- --host --vehicles`, in a window at 1280x720: `VEHICLES: PASS`, 31 checks, with
+  pictures in `.test/vehicles/` (looked at: the bike leaning with its rider, the jet on
+  the runway, the airliner climbing out).
+  - Jet: wheels off after 299 m of the 976 m runway at 54 m/s, climbs at 27 m/s, flies
+    hands off, turns as a clean 30-degree turn should.
+  - Airliner: off after 577 m at 58 m/s, climbs at 12 m/s; with one engine shot off it
+    flies on at 81 m/s (88 before), not wrecked.
+  - Motorcycle: 44 m/s after 7 s, leans 34 degrees and goes 35 degrees round in 2.5 s,
+    stops from that in 73 m. Dirt bike: 30 m/s, 47 degrees round, stops in 22 m.
+  - Both bikes: the rider's arms reach the bars from lock to lock with 0.105 m to spare;
+    stand alone; knocked over they stay down (128 and 132 degrees); ridden, they come up.
+- The checks can fail, and did while this was built: the take-off check failed until the
+  collision box was raised (the airliner ran off the end of the runway); the bikes'
+  turning check failed (1 degree round) while the lean code was writing a stale copy of
+  the spin back and the front wheel had left the road; the knock-over check failed until
+  "fallen" was made to stick.
+- Load check: 352 `DUMP` lines, no errors, exit 0. `tools/test.ps1`: `RESULT: PASS`.
+
+**Not verified**
+
+- **A guest riding or flying any of them.** The code runs the same sums on a guest's own
+  machine as for cars and the light aircraft, but no guest has been in one.
+- Nobody has ridden or flown them by hand. Landing either aircraft was not tested.
+- How they sound: the jets use the propeller aircraft's engine and the bikes a car's,
+  pitched up. Stand-ins.
+
+**Against the bar** (the best PS2-era crime sandbox): its bikes throw the rider off in a
+crash, wheelie and stoppie on the stick, and can be shot from. Here the rider stays on
+whatever happens, there is no wheelie control and no shooting from the saddle. Its big
+jets are scenery you can steal; here the airliner flies but carries nobody but the pilot.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - "keep it up, try if you can to find ways to increase the detail while staying low poly and
   expand the playable area so you can do more tests with driving and population."
@@ -8820,6 +8885,10 @@ Still owed by this PC from before: the first-person face fix is edited and untes
   decides that more than size, and that pushing the towns out is cheap: "farmland costs
   almost nothing, do it that way". Shown the second sketch, 20 km across: "yeah thats the
   layout, go ahead". (**Windows 8; `tools/make_layout.py` holds it and checks it.**)
+- 2026-12-05, about 20:40, **new vehicles**: "can we work on some new vehicles while
+  we're waiting? air and land, like a tank and some new planes". Told that the models
+  are this PC's and making them work is the Mac's: "tank, helicopter, airliner, jet,
+  dirtbike, motorcycle. do the whole job here." (**Windows 9 has the first four.**)
 - 2026-12-05, evening, **a pause, and people who are somebody**. "Just pause development
   until further notice"; then, talking it through while paused: "I wonder if there is a
   way to achieve that feeling of rimworld style NPCs in our toy box as it's supposed to

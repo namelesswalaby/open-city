@@ -1,0 +1,87 @@
+{
+  "name": "Motorcycle",
+  "color": "#7a1f1f",
+  "no_ambient": true,
+  "mass": 230,
+  "engine_force": 1000,
+  "brake": 9,
+  "max_steer": 0.5,
+  "grip": 3.0,
+  "health": 160,
+  "burn": {
+    "time": 5,
+    "blast": {
+      "radius": 5,
+      "damage": 350
+    },
+    "hop": 2.0
+  },
+  "body": [
+    0.3,
+    0.5,
+    1.5
+  ],
+  "body_at": 0.35,
+  "cabin": [
+    0.26,
+    0.2,
+    0.6
+  ],
+  "cabin_at": -0.2,
+  "wheel_radius": 0.31,
+  "track": 0,
+  "front_track": 0,
+  "front_z": 0.76,
+  "rear_z": -0.7,
+  "wheel_y": 0.45999999999999996,
+  "suspension_stiffness": 45,
+  "headlight_range": 30,
+  "radio": false,
+  "sounds": "base:car",
+  "sound_pitch": 1.45,
+  "horn_pitch": 1.5,
+  "chase_distance": 4.5,
+  "figure": "base:motorcycle",
+  "crash_from": 3.0,
+  "crash_damage": 14,
+  "shot_through": 1.0,
+  "wade": 0.5,
+  "driver": {
+    "model": "models/rider.glb",
+    "seat": [
+      0,
+      0.92,
+      -0.15
+    ],
+    "looks": "base:pedestrian",
+    "wheel_turn": 22
+  },
+  "bike": {
+    "lean": 0.6,
+    "upright": [
+      9,
+      25,
+      6
+    ],
+    "fall": 1.0,
+    "inertia": [
+      0.35,
+      0.35,
+      2.0
+    ]
+  },
+  "solid": [
+    {
+      "size": [
+        0.74,
+        0.06,
+        0.06
+      ],
+      "pos": [
+        0,
+        1.07,
+        0.36
+      ]
+    }
+  ]
+}

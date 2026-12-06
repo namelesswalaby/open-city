@@ -1,0 +1,81 @@
+{
+  "name": "Airliner",
+  "model": "models/airliner.glb",
+  "blood": "",
+  "debris_time": 40,
+  "debris_mass": 120,
+  "crash": {
+    "front": [
+      "wheel_n"
+    ],
+    "back": [
+      "rudder",
+      "elevator"
+    ],
+    "left": [
+      "engine_l",
+      "wing_l",
+      "wheel_l"
+    ],
+    "right": [
+      "engine_r",
+      "wing_r",
+      "wheel_r"
+    ]
+  },
+  "wheels": {
+    "wheel_n": [
+      1,
+      1
+    ],
+    "wheel_l": [
+      1,
+      -1
+    ],
+    "wheel_r": [
+      -1,
+      -1
+    ]
+  },
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "wing_l": {
+      "scale": 0.8,
+      "health": 320
+    },
+    "wing_r": {
+      "scale": 0.8,
+      "health": 320
+    },
+    "engine_l": {
+      "scale": 0.6,
+      "health": 180
+    },
+    "engine_r": {
+      "scale": 0.6,
+      "health": 180
+    },
+    "elevator": {
+      "scale": 0.5,
+      "health": 120
+    },
+    "rudder": {
+      "scale": 0.5,
+      "health": 120
+    },
+    "wheel_n": {
+      "scale": 0.4,
+      "health": 160
+    },
+    "wheel_l": {
+      "scale": 0.4,
+      "health": 220
+    },
+    "wheel_r": {
+      "scale": 0.4,
+      "health": 220
+    }
+  }
+}

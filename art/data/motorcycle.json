@@ -1,0 +1,95 @@
+{
+  "model": "motorcycle",
+  "file": "mods/base/models/motorcycle.glb",
+  "bytes": 35604,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.13,
+  "triangles": 496,
+  "size_m": [
+    0.73,
+    2.08,
+    1.093
+  ],
+  "roles": [
+    "chrome",
+    "dark",
+    "headlight",
+    "hub",
+    "metal",
+    "paint",
+    "seat",
+    "taillight",
+    "tyre"
+  ],
+  "notes": "Road motorcycle. The fork (with the handlebars and front mudguard) is a part that turns about its own up axis; both wheels are parts.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 240,
+      "roles": [
+        "metal",
+        "chrome",
+        "dark",
+        "paint",
+        "seat",
+        "taillight"
+      ]
+    },
+    {
+      "name": "fork",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.44,
+        0.95
+      ],
+      "lean_deg": -26.0,
+      "triangles": 120,
+      "roles": [
+        "metal",
+        "chrome",
+        "dark",
+        "headlight",
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.76,
+        0.31
+      ],
+      "lean_deg": 0.0,
+      "triangles": 68,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    },
+    {
+      "name": "wheel_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        0.7,
+        0.31
+      ],
+      "lean_deg": 0.0,
+      "triangles": 68,
+      "roles": [
+        "tyre",
+        "hub"
+      ]
+    }
+  ]
+}

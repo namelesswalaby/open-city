@@ -1,0 +1,22 @@
+{
+  "name": "Jet",
+  "engine": "sounds/aero_engine.wav",
+  "engine_rpm": 2000,
+  "idle_rpm": 750,
+  "redline_rpm": 2700,
+  "revs": "throttle",
+  "gears": [
+    60
+  ],
+  "engine_gain_db": -1,
+  "engine_reach": 40.0,
+  "skid": "",
+  "horn": "",
+  "crash": [
+    "sounds/crash_1.wav",
+    "sounds/crash_2.wav",
+    "sounds/crash_3.wav"
+  ],
+  "crash_heavy": 14,
+  "crash_gain_db": 0
+}

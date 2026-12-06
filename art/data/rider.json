@@ -1,0 +1,156 @@
+{
+  "model": "rider",
+  "file": "mods/base/models/rider.glb",
+  "bytes": 24000,
+  "blender": "5.3.0",
+  "built": "2026-12-05",
+  "build_seconds": 0.13,
+  "triangles": 264,
+  "size_m": [
+    0.816,
+    0.657,
+    1.185
+  ],
+  "roles": [
+    "hair",
+    "shirt",
+    "shoes",
+    "skin",
+    "trousers",
+    "visor"
+  ],
+  "notes": "A whole seated rider for a motorbike: body with legs, head in a helmet (zero at the eyes), an unseen 'wheel' the hands hang from (the handlebars' turning point), and two-piece arms. Zero is the seat point; faces -Y (the game's +Z).",
+  "parts": [
+    {
+      "name": "body",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "trousers",
+        "shirt",
+        "skin",
+        "shoes"
+      ]
+    },
+    {
+      "name": "head",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        -0.2,
+        0.46
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "skin",
+        "hair",
+        "visor"
+      ]
+    },
+    {
+      "name": "wheel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        -0.52,
+        0.16
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "hand_l",
+      "hangs_from": "wheel",
+      "joint_m": [
+        0.31,
+        -0.49,
+        0.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "upper_l",
+      "hangs_from": null,
+      "joint_m": [
+        0.245,
+        -0.11,
+        0.26
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    },
+    {
+      "name": "fore_l",
+      "hangs_from": null,
+      "joint_m": [
+        0.35,
+        -0.26,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    },
+    {
+      "name": "hand_r",
+      "hangs_from": "wheel",
+      "joint_m": [
+        -0.31,
+        -0.49,
+        0.18
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "upper_r",
+      "hangs_from": null,
+      "joint_m": [
+        -0.245,
+        -0.11,
+        0.26
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    },
+    {
+      "name": "fore_r",
+      "hangs_from": null,
+      "joint_m": [
+        -0.35,
+        -0.26,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "shirt"
+      ]
+    }
+  ]
+}

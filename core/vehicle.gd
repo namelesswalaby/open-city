@@ -119,6 +119,11 @@ var chase := 7.0                  # how far behind it the driver's camera sits (
 
 # An aircraft is a vehicle whose file has "flight" (see _fly). Everything else here is the same
 # for it: wheels, a driver, damage, sound, who moves it.
+var bike: Dictionary = {}         # "bike" from the vehicle's file (see _balance); empty for something with more than two wheels
+var _fork: Node3D                 # a bike's forks and handlebars (the model's "fork" part): they turn with the steering
+var _fork_rest := Basis()
+var _down := false                # a bike with nobody on it has been knocked over: it lies there until someone gets on
+var _base := 2.6                  # metres between the axles
 var fly: Dictionary = {}          # "flight" from the vehicle's file; empty for something that does not fly
 var air_seen := Vector3.ZERO      # aircraft: the throttle, pitch and roll in use, in quarters. Set by the host, shared with everyone (so all see the propeller and the flaps move)
 var flight := {"airspeed": 0.0, "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}      # aircraft: the last step's sums, for the HUD and the tests
@@ -229,6 +234,10 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		angular_damp = 0.0
 
+	bike = def.get("bike", {})
+	if not bike.is_empty():
+		center_of_mass = Vector3(0, 0.45, 0)
+		inertia = _v3(bike.get("inertia"), Vector3(0.35, 0.35, 0.12)) * mass      # given, because _balance's sums count on it
 	crash_from = float(def.get("crash_from", 3.5))
 	crash_damage = float(def.get("crash_damage", 12.0))
 	sound_set = str(def.get("sounds", ""))
@@ -254,9 +263,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	else:
 		figure.free()
 		figure = null
-	_add_box(body_size, Vector3(0, 0.25 + body_size.y * 0.5, 0), color, true, figure == null)
+	# "body_at": how high the underside of the body box is (0.25, a car's sill). An aircraft's
+	# belly is higher than that, and a box that long and that low stops it lifting its nose.
+	var body_at := float(def.get("body_at", 0.25))
+	_add_box(body_size, Vector3(0, body_at + body_size.y * 0.5, 0), color, true, figure == null)
 	# "cabin_at": how far forward of the middle the cabin sits (a pickup's is well forward).
-	_add_box(cabin_size, Vector3(0, 0.25 + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
+	_add_box(cabin_size, Vector3(0, body_at + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
 	# "solid": more boxes to bump into, for shapes two boxes cannot make (the walls of a load bed):
 	# [{"size": [x, y, z], "pos": [x, y, z]}], measured like the model, front towards +Z.
 	for extra in def.get("solid", []):
@@ -303,6 +315,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var front_half_track := float(def.get("front_track", half_track * 2.0)) * 0.5
 	var front_z := float(def.get("front_z", half_base))
 	var rear_z := float(def.get("rear_z", -half_base))
+	_base = front_z - rear_z
 	for side in [-1.0, 1.0]:
 		for end in [-1.0, 1.0]:
 			var w := VehicleWheel3D.new()
@@ -311,6 +324,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			w.wheel_rest_length = 0.15
 			w.suspension_travel = 0.2
 			w.suspension_stiffness = float(def.get("suspension_stiffness", 45.0))
+			if def.has("suspension_max_force"):      # newtons one wheel's spring can push with (the engine's own limit is 6,000: four of those carry 2.4 t, and anything heavier sits on its belly)
+				w.suspension_max_force = float(def["suspension_max_force"])
 			w.damping_compression = 3.5
 			w.damping_relaxation = 4.2
 			w.wheel_friction_slip = float(def.get("grip", 2.6))
@@ -344,6 +359,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				w.add_child(tyre)
 			add_child(w)
 
+	if figure and figure.parts.has("fork"):
+		_fork = figure.parts["fork"]
+		_fork_rest = _fork.basis
 	if figure and not fly.is_empty():
 		for part_name in ["propeller", "elevator", "rudder", "aileron_l", "aileron_r"]:
 			if figure.parts.has(part_name):
@@ -466,6 +484,8 @@ func _process(_delta: float) -> void:
 				w.basis = Basis(Vector3.UP, off) * w.basis
 	if not _air_parts.is_empty():
 		_show_air(_delta)
+	if is_instance_valid(_fork):
+		_fork.basis = _fork_rest * Basis(Vector3.UP, steering)
 	if not _lamps.is_empty() and (siren or not _lamps[0].visible or not _lamps[-1].visible):
 		var beat := int(Time.get_ticks_msec() / 220)
 		for i in _lamps.size():
@@ -1023,6 +1043,8 @@ func _physics_process(delta: float) -> void:
 			_bumped = 0
 			_crash(dv)
 	_last_dv = dv.length()
+	if not bike.is_empty():
+		_balance()
 	# Water: deeper than it can wade and the engine drowns, for good. The water drags at it either way.
 	if _age % 6 == 0:
 		var city = get_tree().current_scene.get("city")
@@ -1061,7 +1083,7 @@ func _physics_process(delta: float) -> void:
 		return
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
-	steering = move_toward(steering, in_steer * max_steer, delta * 2.5)
+	steering = move_toward(steering, in_steer * _steer_limit(), delta * 2.5)
 	steer_seen = roundi(steering / maxf(max_steer, 0.01) * 8.0)
 	if not fly.is_empty():
 		# An aircraft's wheels are not driven: the propeller pulls it. Throttle back is the wheel brakes.
@@ -1088,7 +1110,9 @@ func _physics_process(delta: float) -> void:
 ##                                      for each: how hard the control turns it (rad/s2), how
 ##                                      hard the tail (for roll, the wing) puts it straight,
 ##                                      and how much turning is damped
-##               "center_of_mass": [0, 0.9, 0.1], "inertia": [2.0, 3.0, 1.5] }
+##               "center_of_mass": [0, 0.9, 0.1], "inertia": [2.0, 3.0, 1.5],
+##               "engines": ["engine_l", "engine_r"] }   parts of the model, left to right:
+##                                      lose one and its share of the thrust goes with it
 ## Controls: throttle (0..1), pitch (+1 pulls the nose up), roll (+1 rolls left, and steers
 ## the nose wheel left on the ground; the rudder follows it). With hands off it flies level
 ## at about twice its stall speed, levels its wings, and points into the air it moves through,
@@ -1108,8 +1132,20 @@ func _fly(throttle: float, pitch: float, roll: float) -> void:
 	var wing_l := not has_lost("wing_l")
 	var wing_r := not has_lost("wing_r")
 	var wings := (0.5 if wing_l else 0.0) + (0.5 if wing_r else 0.0)
+	# "engines": the parts that are its engines (an airliner's two). Each one lost takes its
+	# share of the pull with it, and the one that is left pulls the nose round towards the gap.
+	var engines: Array = fly.get("engines", [])
+	var pull := 1.0
+	var skew := 0.0                 # more than 0: the left one is gone, so the nose swings left
+	if not engines.is_empty():
+		pull = 0.0
+		for i in engines.size():
+			if not has_lost(str(engines[i])):
+				pull += 1.0 / engines.size()
+			elif engines.size() > 1:
+				skew += 1.0 - 2.0 * i / (engines.size() - 1.0)
 	if throttle > 0.0 and not wrecked and not flooded and not has_lost("propeller"):
-		apply_central_force(fwd * throttle * thrust * float(Rules.get_value("base:vehicle_power", 1.0)) * clampf(1.0 - 0.6 * vf / top, 0.2, 1.0))
+		apply_central_force(fwd * throttle * pull * thrust * float(Rules.get_value("base:vehicle_power", 1.0)) * clampf(1.0 - 0.6 * vf / top, 0.2, 1.0))
 	# How the air meets it: from below the nose (aoa) and from its left (slip).
 	var aoa := 0.0
 	var slip := 0.0
@@ -1151,6 +1187,8 @@ func _fly(throttle: float, pitch: float, roll: float) -> void:
 	acc.z = -roll * float(r[0]) * a - w.z * float(r[2]) * a
 	if absf(roll) < 0.05:
 		acc.z -= left.y * float(r[1]) * a         # hands off: the wings come level
+	if skew != 0.0 and pull > 0.0:
+		acc.y += skew * throttle * 0.35
 	if stalled:
 		acc.x += 1.5 * a                          # the nose drops
 	if not wing_l:
@@ -1159,6 +1197,53 @@ func _fly(throttle: float, pitch: float, roll: float) -> void:
 		acc.z += 3.0 * a * a
 	apply_torque(b * (acc * inertia))
 	flight = {"airspeed": vf, "aoa": aoa, "slip": slip, "lift": lift, "stalled": stalled}
+
+
+## Two wheels. A bike's wheels are on its centre line, so nothing but this holds it up.
+## Ridden, it leans as far as the turn it is making asks for (the lean at which a real
+## bike would balance: the sideways pull of the turn against its weight), and the steering
+## is held to what "lean" allows at the speed it is going, so that a fast bike turns by
+## leaning and hardly moves its bars. Standing with nobody on, it is held upright as if on
+## its stand, but only gently: knocked further over than "fall", it is left lying until
+## someone gets on. A wreck falls over.
+##   "bike": { "lean": 0.6,          radians: the furthest it leans
+##             "upright": [9, 25, 6],  ridden: how fast it goes to its lean (per second);
+##                                   standing: how hard it is pulled upright, and the damping
+##             "fall": 1.0,          radians over at which a riderless one stays down
+##             "inertia": [0.35, 0.35, 2.0] }   about its length it is made heavy to turn: the tyres'
+##                                   sideways grip acts at the road, and would only roll a light one over
+func _balance() -> void:
+	var b := global_basis.orthonormalized()
+	var roll := atan2(b.x.y, b.y.y)                  # more than 0: its left side is up
+	var manned := driver_id != 0 or autopilot
+	if manned:
+		_down = false
+	elif absf(roll) > float(bike.get("fall", 1.0)):
+		_down = true
+	if wrecked or _down:
+		return
+	var hold: Array = bike.get("upright", [9.0, 25.0, 6.0])
+	# (Through the physics engine's own state, as in _agree_with_host: the node's copy of
+	# the spin is from before the wheels pushed this step, and writing it back threw the
+	# suspension's work away, so the nose crept up until the front wheel left the road.)
+	var live := PhysicsServer3D.body_get_direct_state(get_rid())
+	var w := b.inverse() * live.angular_velocity
+	if not manned:
+		apply_torque(b.z * (-float(hold[1]) * clampf(roll, -1.2, 1.2) - float(hold[2]) * w.z) * inertia.z)
+		return
+	var v := linear_velocity.dot(b.z)
+	var most := float(bike.get("lean", 0.6))
+	var want := -clampf(atan(v * v * tan(steering) / (_base * 9.8)), -most, most)
+	live.angular_velocity += b.z * (clampf((want - roll) * float(hold[0]), -6.0, 6.0) - w.z)
+
+
+## The most the front wheel may be turned just now. A car: its lock. A bike: no more than
+## makes the turn its furthest lean can balance, so the faster it goes the less the bars move.
+func _steer_limit() -> float:
+	if bike.is_empty():
+		return max_steer
+	var v := linear_velocity.dot(global_basis.z)
+	return minf(max_steer, atan(_base * 9.8 * tan(float(bike.get("lean", 0.6))) / maxf(v * v, 1.0)))
 
 
 ## Has this part come off? (See `lost`.)
@@ -1318,7 +1403,9 @@ func _guest_step(delta: float) -> void:
 	in_brake = _want.z
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
-	steering = move_toward(steering, in_steer * max_steer, delta * 2.5)
+	steering = move_toward(steering, in_steer * _steer_limit(), delta * 2.5)
+	if not bike.is_empty():
+		_balance()
 	if not fly.is_empty():
 		in_pitch = _want_pitch
 		engine_force = 0.0

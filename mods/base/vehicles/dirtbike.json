@@ -1,0 +1,87 @@
+{
+  "name": "Dirt Bike",
+  "color": "#d6a21c",
+  "no_ambient": true,
+  "mass": 120,
+  "engine_force": 360,
+  "brake": 9,
+  "max_steer": 0.5,
+  "grip": 3.4,
+  "health": 160,
+  "burn": {
+    "time": 5,
+    "blast": {
+      "radius": 5,
+      "damage": 350
+    },
+    "hop": 2.0
+  },
+  "body": [
+    0.3,
+    0.5,
+    1.5
+  ],
+  "body_at": 0.35,
+  "cabin": [
+    0.26,
+    0.2,
+    0.6
+  ],
+  "cabin_at": -0.2,
+  "wheel_radius": 0.33,
+  "track": 0,
+  "front_track": 0,
+  "front_z": 0.8,
+  "rear_z": -0.68,
+  "wheel_y": 0.48,
+  "suspension_stiffness": 30,
+  "headlight_range": 30,
+  "radio": false,
+  "sounds": "base:car",
+  "sound_pitch": 1.9,
+  "horn_pitch": 1.5,
+  "chase_distance": 4.5,
+  "figure": "base:dirtbike",
+  "crash_from": 3.0,
+  "crash_damage": 14,
+  "shot_through": 1.0,
+  "wade": 0.5,
+  "driver": {
+    "model": "models/rider.glb",
+    "seat": [
+      0,
+      1.06,
+      -0.15
+    ],
+    "looks": "base:pedestrian",
+    "wheel_turn": 22
+  },
+  "bike": {
+    "lean": 0.6,
+    "upright": [
+      9,
+      25,
+      6
+    ],
+    "fall": 1.0,
+    "inertia": [
+      0.35,
+      0.35,
+      2.0
+    ]
+  },
+  "solid": [
+    {
+      "size": [
+        0.74,
+        0.06,
+        0.06
+      ],
+      "pos": [
+        0,
+        1.22,
+        0.36
+      ]
+    }
+  ]
+}
