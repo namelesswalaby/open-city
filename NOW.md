@@ -19,7 +19,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 Kept by Claudia: what has landed and wants his eye or his hands, newest first. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
-- Windows 56: the PC is free again (the jet item is done), so the torso, the damage and the rest below can be played there.
 - Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
 - Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
 - Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
@@ -27,7 +26,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first. A
 - Iteration 160: rails on every bridge deck (drive into one).
 - Iteration 154: damage by weapon (pistol holes, a close shotgun takes a limb, a grenade at the feet).
 - Iteration 158 and 149: the jet low and fast over the city: is the map still seen loading?
-- Iteration 153: the junctions: kerbs and paint out of the roads (the leaning lamps and corner gaps are still queued).
+- Iteration 153 and 167: the junctions: kerbs, paint, lamps and street things out of the roads (the junction drawn as one piece, with one owner for each piece of ground, is items 32 to 34).
 - Iteration 151: dying to the army: lie still, click to come back, no flying.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 

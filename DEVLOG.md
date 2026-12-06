@@ -19523,11 +19523,6 @@ sight, rather than only from behind.
   exact diagonals and meet the streets at corners; and the old highway no longer crosses
   the plat into the circle: it comes into town as the north-west avenue, so the circle
   has four roads, not five. Default: as designed. Say otherwise and the map follows.
-- **The order of the Mac's queue** (`NOW.md`, 2026-12-05 late night). Claudia ordered
-  it: the form of a free road first, because the PC's map is waiting on it; then the
-  two playtest checks that fail on the PC; then the volume mixer, passengers, the
-  handbrake, dying and coming back, one melee choice, the spawn menu from the number
-  pad, and finer damage by weapon. Say a different order and it is changed.
 - **What is the metro in play?** (2026-12-05, night; it is on his sketch as three
   lines.) Default: track and stations are built with the map, the PC's; a train that
   runs on it and can be ridden is asked of Claudia after the roads. (His word since, on its
