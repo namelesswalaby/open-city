@@ -1,4 +1,4 @@
-Written 2026-12-06 18:17 by `tools/manage.py` from `origin/main` (a08185c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 18:18 by `tools/manage.py` from `origin/main` (d4ba207), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -51,14 +51,14 @@ Written 2026-12-06 18:17 by `tools/manage.py` from `origin/main` (a08185c), the 
 
 - **Mac** · Vera · Check Iteration 205 (2026-12-06 18: 09): the kept city, step 4, fifth part: a block scene · since 18:17
 - **Mac 2** · idle, nothing queued for it
-- **Mac 3** · idle, nothing queued for it
+- **Mac 3** · Bea · Controls explained: a first-run card, and a reachable list (walaby, 2026-12-06 18 · since 18:18
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · --ahead's A7, the buildings piece of a square paced over frames · since 17:35
 - **PC** · Bea · the edge of the built squares unseen from the jet (the blue seam, the far ribbon's lanes) · since 17:49
 - **PC 2** · Bea · item 35, the mill village, step 6: the village round the mill (houses, store, church, green on the ... · since 16:54
 
-**Next for the Mac:** [vera] Check Iteration 205 (2026-12-06 18: 09): the kept city, step 4, fifth par · [vera] Check Iteration 204 (2026-12-06 18: 08): a hard hit flips a car, and most · [vera] Check Iteration 201 (2026-12-06 17: 51): the kept city, step 4, third par · [bea] (slot 4) The kept city, step 4: the rest of a square's parts (Ada's design
+**Next for the Mac:** [bea] (slot 3) Controls explained: a first-run card, and a reachable list (walab · [vera] Check Iteration 205 (2026-12-06 18: 09): the kept city, step 4, fifth par · [vera] Check Iteration 204 (2026-12-06 18: 08): a hard hit flips a car, and most · [vera] Check Iteration 201 (2026-12-06 17: 51): the kept city, step 4, third par
 
 **Next for the PC:** [vera] Check Windows 75 (2026-12-06 18: 04): the mill village, step 5: trees, re · [vera] Check Windows 74 (2026-12-06 17: 53): the mill village, step 4: banks tha · [bea] (alongside) (Step 1 done in Windows 70: the falls over the dam, its check,
 
@@ -70,7 +70,7 @@ Written 2026-12-06 18:17 by `tools/manage.py` from `origin/main` (a08185c), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 5, 6
 
 ## Needs attention
 
@@ -292,14 +292,14 @@ Written 2026-12-06 18:17 by `tools/manage.py` from `origin/main` (a08185c), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 18:16", "rate": 0.0578, "share": 11.31, "source": "measured from 142 readings", "spent": 33.67, "usd_today": 566.62, "week": 45.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:16)
+## Process (today since 00:00, measured to the newest commit, 18:17)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 511 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 462 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 477 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 24 min idle with an item it may take in the queue, of 489 min watched (longest 8 min, from 16:22)
-- **Mac 5**: 8 min idle with an item it may take in the queue, of 489 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 265 min watched (longest 1 min, from 13:52)
+- **Mac**: 50 min idle with an item it may take in the queue, of 512 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 463 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 478 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 25 min idle with an item it may take in the queue, of 490 min watched (longest 8 min, from 16:22)
+- **Mac 5**: 8 min idle with an item it may take in the queue, of 490 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 266 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 165 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -344,7 +344,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
-- Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
