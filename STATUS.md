@@ -1,4 +1,4 @@
-Written 2026-12-06 08:27 by `tools/manage.py` from `origin/main` (73753ae), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 08:42 by `tools/manage.py` from `origin/main` (a75cb30), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # Status
 
@@ -12,7 +12,6 @@ Written 2026-12-06 08:27 by `tools/manage.py` from `origin/main` (73753ae), the 
 - A verifier's report: 2026-12-06 06:50 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 4. [vera] (alongside) **Check Windows 21 on the Mac: the two bridges,  · ## Vera's report: Windows 21 chec
 - A verifier's report: 2026-12-06 06:52 · Vera, verifier (opus, medium), on the Mac · **A TEST FAILED** Report on: 3. [vera] **Check Iteration 122 (2026-12-06 06: 40): breaking things i · ## Iteration 122 check (8a2fdd8):
 - A verifier's report: 2026-12-06 07:47 · Vera, verifier (opus, medium), on the PC · **A TEST FAILED** Report on: 8. [vera] **Check Windows 30 (2026-12-06 07: 02): a bridge over the ri · Windows 30 holds. Every test its e
-- Something private in a push: commit 1016323 (NOW: a session's report), NOW.md: a drive's folder
 
 ## In hand
 
@@ -100,16 +99,16 @@ Written 2026-12-06 08:27 by `tools/manage.py` from `origin/main` (73753ae), the 
 - Bea (opus, pc): $36.54
 - Dot (sonnet, mac): $0.93
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $15.52
-- In all: $130.40, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $16.41
+- In all: $131.29, of which Fable $14.19. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 12.0% used (last reading 2026-12-06 08:27); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 7.1% ($130.40); rate 0.059% a dollar, measured from 37 readings.
-- Weekly, Fable: about 8.0% used (last reading 2026-12-06 07:28); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.0% ($14.19); rate 0.177% a dollar, measured from 7 readings.
+- Weekly, all models: about 13.0% used (last reading 2026-12-06 08:42); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 8.1% ($131.29); rate 0.060% a dollar, measured from 39 readings.
+- Weekly, Fable: about 8.0% used (last reading 2026-12-06 08:28); today's share 12.2% (7.0 days to the reset, 10% kept back), spent 3.0% ($14.19); rate 0.176% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 08:27", "rate": 0.0595, "share": 12.23, "source": "measured from 37 readings", "spent": 7.08, "usd_today": 130.4, "week": 12.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 07:28", "rate": 0.177, "share": 12.22, "source": "measured from 7 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 08:42", "rate": 0.0604, "share": 12.23, "source": "measured from 39 readings", "spent": 8.08, "usd_today": 131.29, "week": 13.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 08:28", "rate": 0.1757, "share": 12.22, "source": "measured from 8 readings", "spent": 3.0, "usd_today": 14.19, "week": 8.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
