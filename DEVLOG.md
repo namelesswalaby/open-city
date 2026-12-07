@@ -36399,6 +36399,124 @@ All runs were in slot 6's own checkout, headless, on ports 24651 to 24665, besid
   bar that they are targets not yet met. A check that is always red tells nobody when something new breaks.
 - `CONTRIBUTING.md`: name the 12 tools and checks `check_contributing.py` lists, so that check can go green.
 
+## Windows 101 (2026-12-07 02:05): Stanehollow, step 3: the stone rows, on their seven squares
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's queue, item 51 (Ada's design, Windows 84, Part 3 and Part 5 item 3; queued by Claudia 21:10).
+`stone_row` is one scene, on seven squares round the town's cross: `[70, 54]`, `[73, 54]`, `[73, 55]`,
+`[71, 53]`, `[72, 53]`, `[71, 56]` and `[72, 56]`. Each square is turned to face its street. All seven
+are on the map now.
+
+### What changed
+
+- **`art/stone_row.py`** (new; `python art/build.py stone_row`) builds three models in
+  `mods/base/models/`. They use the pub's grey stone and slate.
+  - `stone_cottage_open`: a copy of the pub's `stone_cottage` (6 x 6.5 m) that you can walk into.
+    Its front door stands open, folded back inside the wall. It has one kitchen-living room with a
+    board floor and a beamed ceiling at 2.6 m, a black range with a brass rail in the east gable's
+    chimney breast, a table and two stools. The back door to the yard is shut. 1,104 triangles.
+  - `stone_privy`: the shed at the bottom of a back yard. It is a coal house and a privy under one
+    lean-to slate roof, 2.4 x 1.6 m, with two plank doors, both shut. 180 triangles.
+  - `washing_line`: two posts 5 m apart with a line at 2 m. On the line hang two sheets, a blue and
+    a red shirt and a yellow towel. The posts are solid; the washing is not. 204 triangles.
+- **`tools/make_stone_row.py`** (new) writes `mods/base/blocks/stone_row.tscn`. In the block's own
+  metres the street runs past the north side, and a turn on the map brings that side round to the
+  real street.
+  - **Two rows of six cottages**, fronts at z -34, with a ginnel 2 m wide between the rows. The rows
+    are eleven `stone_cottage` and one `stone_cottage_open` (the west row's third).
+  - **Walled back yards**: 26 dry-stone wall pieces. Each row has a back wall at z -17.5 with a
+    field gateway in it. Side walls split each row into three yards, one for each pair of
+    cottages. The ginnel side is left open.
+  - **A shed for each cottage** against its yard's side walls, and **a washing line in each
+    pair's yard**.
+  - A warm light in the open cottage. A bench, a crate and a barrel, as data.
+  - `"pavement_ring": false, "roads": false`: no streets of its own, so the town stays a cross and
+    a ring. No lamp ("lamps only at the cross").
+- **`tools/make_region.py`**: a town's plan can now give `"turns"`, and `town_cells()` writes each
+  as the cell's `"turn"` (`core/city.gd` has read `turn` on a cell for a long time). Stanehollow's
+  turns: `[70, 54]` and `[73, 54]` 2 (they face Quarry Road and Pit Lane, south of them),
+  `[73, 55]` 0 (Pit Lane, north of it), `[71, 53]` and `[71, 56]` 1 (Chapel Street and Long Row,
+  east of them), `[72, 53]` and `[72, 56]` 3 (west of them). The only change to `region.json` is
+  seven entries added to `cells`. This file is in PC 2's item 66 too. That item landed (Windows
+  100) before this one, and the map was written again from the merged script after the rebase.
+- **A new check, `tools/stone_row.gd`**: `-- --host --stonerow` ends `ROW: PASS`. The switch is in
+  `core/main.gd`, two small edits in the Mac's lane, said here as the lanes ask.
+  - R1: the buildings are the twelve cottages (not the sheds or the lines), the third is walk-in,
+    there is no ring, there are no streets of its own and no lamp, and the things are installed.
+    **The map holds it on all seven squares, each turned so that the middle of the side the
+    cottages front lies on one of the town's two streets**. With `--map=base:region`, the city as
+    loaded has the seven squares with those turns.
+  - R2: the eleven shut fronts. The open door. The open cottage's front either side of the door,
+    and its back door shut. Its ceiling, the range's face and the table's top. Every shed's front,
+    every wall piece, and both gateways open.
+  - R3: a person walks from the street through the open door to the table, and is stopped at a
+    shut cottage's door. A person walks down the ginnel, round the back wall and in through the
+    gateway to the washing.
+  - Breaks: `--row-fat`, `--row-nowalls`, `--row-turn` (reads every square as unturned).
+    `--row-shots` (needs a window) saves pictures to `.test/stone_row/`.
+  - In the sweep as `stone_row` (`--map=base:region`, break `--row-turn`).
+
+### Verified (PC, port 24601)
+
+- **Load check**, `--headless -- --host --dump=8`, after `--import` of the three models: **382
+  `DUMP` lines**, no `ERROR` or `Parse Error`, exit 0.
+  - Run again after the rebase onto Iterations 288 to 293 and Windows 100. The first run had
+    `ERROR`s: Windows 100's new `quarry_platform` and `quarry_shelter` were not imported in this
+    folder yet (the import cache). After `--import`: 382 lines, no error, exit 0.
+- `--stonerow`: **`ROW: PASS`**, 18 verdicts. With `--map=base:region` (also after the rebase), **19**:
+  - The shut fronts: 55 of 55 places solid.
+  - Inside the open cottage: the ceiling at 2.60 m, the range's face at x -23.78 (-23.78 wanted),
+    the table's top at 0.80 m.
+  - The sheds: 12 of 12. The walls: 76 of 76 places. Both gateways open.
+  - The person reached the table at (-21.08, -31.76), feet at 0.00 m. At a shut door they stopped
+    at z -34.16. The ginnel walker reached the yard at (-19.04, -21.71).
+- Shown to fail:
+  - `--row-fat`: **`ROW: FAIL (3)`**. Blocked at the open door (z -34.87), at the shut door, and
+    in the ginnel (z -33.91).
+  - `--row-nowalls`: **`ROW: FAIL (3)`**. 0 wall pieces, 0 places, 0 gateways.
+  - `--row-turn`: **`ROW: FAIL (1)`**. Six of the seven squares "face no street" (only `[73, 55]`,
+    turn 0, still does).
+- `python tools/check_town.py`: T1 lists **6** squares without their block (13 before: the seven
+  stone rows are gone from the list). T2 and T3 are ok.
+- `--tighten --map=base:region`: `TIGHTEN: FAIL (2)`. Both faults are `pavement/block` at the old pit
+  track, (5958, 4625) and (5970, 4627): `old_pit_track` (Windows 93), 1.5 km from Stanehollow,
+  and not touched here. `overlap` 0. `kerb_end` 6, counted and not failed. One of the six is now
+  named against `base:stone_row`: the junction at (7043, 5443), where Back Walls meets Quarry Road
+  beside `[70, 54]`, "its kerb ends 0.07 m over the road". The same end on the other side,
+  (7043, 5457), is named against open country.
+- Pictures, taken in a window and looked at (`docs/pictures/windows101/`):
+  - On the tool's own patch: `row_01_from_the_street`, `row_02_along_the_row`,
+    `row_03_in_the_open_cottage`, `row_04_a_back_yard`, `row_05_from_the_air`.
+  - **On the map itself** (`--shots --map=base:region --views=`): `map_01_quarry_road`,
+    `map_02_chapel_street`, `map_04_the_town_from_the_air`.
+  - The rows read as long grey terraces of doors and sash windows under one slate roof, with a
+    chimney to each house. The open door shows the lit room.
+  - On the map, both sides of Chapel Street face it, and so does `[70, 54]` on Quarry Road. From
+    the air, every arm of the cross has its rows turned to it.
+  - In the yard, the gateway frames the washing between the sheds.
+  - Two teammates' headless tests (port 24611, `--home` host and guest) were running while the
+    pictures were taken; no copy had a window.
+
+### Not verified
+
+- **Rows sit back from the flags.** On the map, the flags are a few metres wide and the cottages'
+  fronts stand 16 m from the street's middle, so a strip of bare ground lies between the flags and
+  the doors. A terrace usually opens straight onto its pavement. Not judged here, and not changed:
+  the fronts are where the town's other blocks put theirs (z -34).
+- `--ways` and `--waytraffic` with the rows in. People and cars in the town's streets with the rows
+  standing there. The sweep runs `ways` on the map as pushed.
+- Whether the props settle where they are put (the check does not spawn them).
+- A guest. The night look. The far view and the map screen with seven more blocks (the sweep runs
+  `farways` and the map screen).
+- The rest of the sweep's list (the sweep reruns it).
+
+### Backlog
+
+Item 51 is done. `python tools/check_town.py` lists **6** squares without their block in T1: the
+chapel (item 53, `[72, 54]`), `stone_farm` (`[70, 55]`) and `walled_field` on the four corners
+(item 55). The `"turns"` in a town's plan is ready for any of them that has to face a street.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

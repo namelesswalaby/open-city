@@ -160,6 +160,9 @@ TOWN_PLANS = {
             "74,53": "base:quarry_crusher", "74,54": "base:quarry_gate", "74,55": "base:quarry_yard",     # the pit's top, outside the plan's squares (no letter)
             "75,53": "base:quarry_bench", "77,53": "base:quarry_crane", "76,55": "base:quarry_slip", "78,56": "base:quarry_leap",   # inside the rim (item 59)
         },
+        # A block's quarter turns on its square (each takes its north side to the east): stone_row fronts the street past
+        # its north side, so each of its squares is turned to bring that side round to its street (item 51).
+        "turns": {"70,54": 2, "73,54": 2, "73,55": 0, "71,53": 1, "72,53": 3, "71,56": 1, "72,56": 3},
     },
 }
 HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"}]
@@ -2268,7 +2271,10 @@ def town_cells():
         for key, block in sorted(plan["blocks"].items(), key=lambda kv: tuple(int(n) for n in kv[0].split(",")[::-1])):
             mod, name = block.split(":", 1)
             if mod == "base" and os.path.exists(os.path.join(HERE, "..", "mods", "base", "blocks", name + ".tscn")):
-                out.append({"at": [int(n) for n in key.split(",")], "block": block})
+                cell = {"at": [int(n) for n in key.split(",")], "block": block}
+                if plan.get("turns", {}).get(key, 0):
+                    cell["turn"] = plan["turns"][key]
+                out.append(cell)
     return out
 
 

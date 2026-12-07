@@ -1,0 +1,72 @@
+{
+  "model": "washing_line",
+  "file": "mods/base/models/washing_line.glb",
+  "bytes": 15676,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 204,
+  "size_m": [
+    5.1,
+    0.6,
+    2.2
+  ],
+  "roles": [
+    "beam",
+    "boards",
+    "brass",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "plank",
+    "post",
+    "range",
+    "sheet",
+    "shirt_blue",
+    "shirt_red",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "table",
+    "towel"
+  ],
+  "notes": "A washing line: two posts 5 m apart, a line at 2 m with sheets, shirts and a towel on it (the washing not solid, the posts solid). Zero on the ground at the middle, the line along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "washing_line",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "post",
+        "line",
+        "sheet",
+        "shirt_blue",
+        "shirt_red",
+        "towel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "post"
+      ]
+    }
+  ]
+}

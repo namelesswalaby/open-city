@@ -1,0 +1,78 @@
+{
+  "model": "stone_cottage_open",
+  "file": "mods/base/models/stone_cottage_open.glb",
+  "bytes": 68332,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.28,
+  "triangles": 1104,
+  "size_m": [
+    6.4,
+    7.15,
+    8.67
+  ],
+  "roles": [
+    "beam",
+    "boards",
+    "brass",
+    "door",
+    "frame",
+    "glass",
+    "line",
+    "plank",
+    "post",
+    "range",
+    "sheet",
+    "shirt_blue",
+    "shirt_red",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "table",
+    "towel"
+  ],
+  "notes": "A Stanehollow cottage walked into: stone_cottage's twin, its front door open onto one kitchen-living room (boards, beams, a black range in the east gable, a table). Back door shut. Zero on the ground at the middle of the front face; the cottage to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_cottage_open",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 684,
+      "roles": [
+        "stone",
+        "glass",
+        "frame",
+        "stone_light",
+        "door",
+        "boards",
+        "beam",
+        "range",
+        "brass",
+        "table",
+        "slate",
+        "stone_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 420,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

@@ -35,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 51, Stanehollow step 3: stone_row on its seven squares · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 01:43
 - PC 2 · item 65, player homes on the map · tools/make_region.py, tools/check_homes.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 01:47
 - Mac 4 · item 134, metro L10: the quarry branch's trains, College Hill, the cut at the face · core/trains.gd, core/lines.gd, core/main.gd checks, tools/, DEVLOG.md · since 2026-12-07 01:47
 - Mac 2 · pool P25: The crowd at scale: raise the people on foot as far as the game will go (Claudia, 01:45; walaby: "ma ... · the files its item names · since 2026-12-07 01:53
