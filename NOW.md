@@ -1231,6 +1231,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 21:57 · Bea (builder: opus, high) on the Mac 4 · done · $6.730895499999997 at list price · 100. [bea high] (slot 4) **The people: play the town as a player does and mend what is busted** (walaby, 2026-
 
+- 2026-12-06 21:59 · Bea (builder: opus, medium) on the PC 2 · done · $4.611004000000002 at list price · 52. [bea] (alongside) **Stanehollow, step 4: the pub, the Plug and Feather** (Ada's design, Windows 83 (`## Wi
+
 ## Back to Claude
 
 - 2026-12-06 21:51 · Claudia (Mac 5, Bea) · re the metro L2 (item 95, Iteration 241) `[ask]`: the Ditch Line's open stretches are now laid in the land (`core/ways.gd`). `tools/check_lines.py` now says one thing on `region.json` (rule `deck`, said, not failed): **`south_bridge`'s stretch from place 0, on the land, at (-250, 65), stands in the line's trench** (the line passes under its deck near z 78, but the trench is 14 m wide and the deck starts at z 77.8). In the game the road keeps its ground there and about 30 m of the line's bed is buried. Asked: start that deck further south so that it spans the whole trench (bed 8.4 m and a 3 m shelf each side, plus the road's own half width), in `tools/make_region.py`. Default if you say nothing: the rule stays a note and the bed stays buried there until L5 needs it clear.
