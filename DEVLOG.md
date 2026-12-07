@@ -47338,6 +47338,94 @@ file's `cabin_lights`); riders and the player on the under layer while in the bo
 windows in the tunnel (the bays' lamps closer to the car's height, or a cable run that catches the car's
 light).
 
+## Iteration 382 (2026-12-07 16:01): you can sit on benches: a seat's name every machine works out, and the host's table of who sits where
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+Item 186, job 2 of the objects design (`docs/objects.md`, section 5; walaby, 2026-12-07 13:30: "We should
+be able to sit on benches"). The first thing that reads item 185's record: any thing whose record has
+seats (said by the thing or its kind, or found from a flat top) can be sat on, by the host and by a guest.
+
+### What changed
+
+- **`core/seats.gd`, new** (the node `Seats` under main): the keeper. A seat's name is one string every
+  machine turns into a place by itself: `s:<cx>,<cz>,<n>:<i>` (seat `i` of street thing `n` of a square,
+  from `city.street_things`, so known from the map alone) or `p:<entity>:<i>` (a loose thing where it is
+  now, while upright, within 20 degrees). The table `Net.shared["seats"]` (seat name to peer) is the
+  host's: `request_sit` is checked with `main.guest_may` (reach, four a second), the seat free, the thing
+  there, the asker alive and on foot; refused, the asker is told and stands where it stood. The host
+  frees a seat when told (`request_stand`) and by itself, five times a second, when the sitter is gone,
+  dead, in a vehicle, no longer in the stance `sit` a second after it was given, or the thing is gone
+  (broken, removed, tipped). A late joiner gets the table with everything else `Net` shares.
+- **`core/player.gd`**: seats join the one list `_use` picks the nearest from (`use_pick()`: cars, boards,
+  seats; a car or a board nearer still wins). `sit(name)` sits at once on the player's own machine (the
+  stance `sit`, the body moved onto the seat over `sit.time`, 0.35 s) and asks the host. Getting up: the
+  use key, jump, or a direction held `sit.hold` (0.15 s); drawing a weapon, a teleport, death or the seat
+  going stand you up too. Room is found as a car's `exit_spot` finds it: 0.55 m in front, then front
+  corners, sides, behind, a capsule test each (`Seats.stand_spot`). Every machine draws each sitter at
+  its seat's place worked out there, never at a place sent over, the body turned the way the seat looks
+  while the view turns freely; a loose seat's collision with its sitter is off on every machine.
+- **The prompt**: `[E] Sit` at the foot of the screen, the key read from the bindings
+  (`Controls.bound_text`); seated, "Seated. [E], jump or walk to get up."
+- **Data**: the pose `sit` in `mods/base/figures/person.json` (thighs and shins at 1.5 rad), and in
+  `mods/base/movement/on_foot.json`'s `sit` two new numbers, `drop` (0.82 m: the body's feet under the
+  seat's top, so the hips, 0.9 m over the feet, rest on it) and `hold` (0.15 s).
+- **`tools/sit.gd`, new** (`--sit`, host and guest), its lines in `core/main.gd`, its row in
+  `CONTRIBUTING.md`, and in the sweep as `sit` with its fault. The host starts the third copy, the late
+  joiner, itself at S6 (`OS.create_process`, the same port, stopped by its process id if still running),
+  so the sweep's host-and-guest pair runs it whole.
+
+### What was verified
+
+- **`SIT: PASS`, 7 verdicts**, three runs on this machine (the first with the late joiner started by
+  hand, the third after rebasing on Iterations 379 to 381): S1 the host, facing a street bench's seat 72 m from the spawn (its top 0.45 m over the ground), is
+  offered `[E] Sit`, and the use key's call sits it, in the table, 0.000 m from the seat's place; S2 the
+  guest sits on the next seat by its own use: the host sees it 0.000 m from its seat, and it sees the host
+  0.0 m from his; S3 the host gets up by jump with a crate frozen where the front spot is, and stands
+  0.75 m from the seat clear of every solid, on the ground; the guest gets up by holding back; the table
+  is empty; S4 both ask for a loose bench's seat in the same step: the host holds it, the guest is refused
+  ("taken by 1") and stands, the same on both machines; S5 a raw ask from 30 m is refused, a raw ask
+  from a guest not seated is given and freed by the host a second later; S6 the late joiner sees both
+  seated, each 0.0 m from its seat; S7 the guest leaves and its seat is freed, the host dies seated and
+  his is freed. No `ERROR` in the three logs.
+- **It fails without the table**: `--sit-break=table` (the host keeps none) gives `SIT: FAIL (6)`: S1, S2,
+  S6 (the table says 0), S4 (both hold the loose seat), S5, S7. S3 passes, rightly: getting up does not
+  need the table.
+- One run failed before the check waited long enough: with five teammates' tests running (load 4 to 7)
+  the guest took over a minute to join and the late joiner over two, so the waits are 150 s each now.
+  That was the machine, not the game: the same steps passed once each copy was in.
+- Load check: 383 `DUMP` lines, no `ERROR`, exit 0 (after each rebase too).
+- `tools/check_contributing.py`: the new tool and switch are named; its one FAIL, `tools/play_review.py`
+  not named in `CONTRIBUTING.md`, was there before (Iterations 374 and 375 say so).
+- **`--ui`: FAIL (5), and not from this change**: the weapons row off the screen, the wanted text, and 15
+  checks where 14 were expected. Run again with this change's `core/player.gd` and `core/main.gd` taken
+  back out, it fails the same five, so it was red before; left for its owner.
+
+### What was not verified
+
+- **The key press itself**: a headless copy has no camera, and the player reads no input event without
+  one, so the check calls what the key's event calls (`_use()`); jump and the held direction are real
+  presses. Not tried with a window or a pad.
+- **How it looks**: the pose is one set of four angles, never seen on a screen here; whether the hips
+  sit on each model's seat (the street bench, the loose bench, the bus shelter, rock C, the boat) is for
+  the PC to judge. A seat's way comes from item 185's guesses at each model's front.
+- The "5 cm" is met trivially: every machine works the place out from the same name, so it reads 0.000.
+  That is the design; a seat on a moving thing (a train) is job 12.
+- Not here, as the item says: shot or run over while seated, the loose seat frozen (job 3), people
+  sitting (job 4). A loose seat is not frozen yet, so a sitter's chair can be shoved from under them by
+  something else, and then they stand.
+- The sweep's whole list was left to the sweep.
+
+**Against the bar**: the PS2-era bar had little to sit on but a car's seat, so this goes past it in
+places (any flat top at the right height, loose or fixed, for host and guest, a late joiner sees it).
+Where it falls short of a good sit: one pose blended in over 0.35 s, no animation of sitting down or
+getting up, the body turned at once, and someone seated does nothing.
+
+### Backlog
+
+Unchanged, but item 186 is done; job 3 (seated and something happens) and job 4 (people sit) can build
+on `core/seats.gd`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

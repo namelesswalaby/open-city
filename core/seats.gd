@@ -1,0 +1,384 @@
+extends Node
+## Sitting, for a player (docs/objects.md, section 5; item 186, job 2 of the objects design). One
+## node, "Seats" under main, the same path on every machine for its RPCs.
+##
+## The seats themselves are worked out by core/kinds.gd from the files (said by a thing or its kind,
+## or found from a flat top). This node is the keeper: the shared table of who sits where,
+## Net.shared["seats"] (seat name -> the sitter's peer id), and the host's checks.
+##
+## A seat's name is one string every machine turns into a place by itself (section 5, "A seat's name"):
+##   s:<cx>,<cz>,<n>:<i>   seat i of street thing n of square (cx, cz) (city.street_things: known from
+##                         the map alone, even for a square not built)
+##   p:<entity>:<i>        seat i of a loose thing (an entity under main.entities), where it is now
+## Every machine draws each sitter at its seat's place worked out here, never at a place sent over.
+##
+## The player's own machine sits them at once (core/player.gd sit()) and asks the host
+## (request_sit). The host checks (reach and pace with main.guest_may, the seat free, its thing there
+## and upright, the asker on foot and alive), writes the table and shares it; refused, the asker
+## stands up where they were. The host frees a seat when told (request_stand), and by itself when
+## the sitter dies, leaves, gets into a vehicle, is no longer seated, or the thing is gone: a seat is
+## never left taken by nobody. A late joiner gets the table with everything else Net shares.
+
+const Kinds := preload("res://core/kinds.gd")
+const Controls := preload("res://core/controls.gd")
+const LOOK_EVERY := 0.2              # seconds between the host's looks at who sits
+const GRACE := 1.0                   # seconds after a seat is given before the sitter must be seen seated
+const FACE := 55.0                   # degrees: a seat is offered only if the body faces it (as talking)
+const UPRIGHT := 20.0                # degrees: a loose thing offers seats only this near upright
+const STILL := 0.3                   # m/s: ...and this still
+
+var main: Node
+var taken: Dictionary = {}           # host: seat name -> peer
+var given_at: Dictionary = {}        # host: seat name -> msec it was given
+var granted := 0                     # host: seats given (for the checks)
+var refused := 0                     # host: asks refused (for the checks)
+var no_table := false                # tools/sit.gd --sit-break=table: no table kept (the check must FAIL)
+var offered := ""                    # this machine: the seat the prompt offers now, "" for none
+var _look_in := 0.0
+var _offer_in := 0.0
+var _published: Dictionary = {}
+var _cells: Dictionary = {}          # square -> its street things (from the map: they never change)
+var _prompt: Label
+
+
+func setup(m: Node) -> void:
+	main = m
+	var layer := CanvasLayer.new()
+	layer.layer = 4
+	add_child(layer)
+	_prompt = Label.new()
+	_prompt.name = "SeatPrompt"
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt.position.y -= 150
+	_prompt.add_theme_font_size_override("font_size", 20)
+	_prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	_prompt.add_theme_constant_override("outline_size", 6)
+	_prompt.hide()
+	layer.add_child(_prompt)
+
+
+## The person's numbers ("sit" in movement/on_foot.json).
+static func conf() -> Dictionary:
+	var c := Kinds.sit_conf()
+	for k in [["reach", 1.6], ["time", 0.35], ["pose", "sit"], ["drop", 0.82], ["hold", 0.15]]:
+		if not c.has(k[0]):
+			c[k[0]] = k[1]
+	return c
+
+
+# --- a seat's place, on every machine ---
+
+## The seat's place in the world: origin at the middle of the seat's top, -Z the way the sitter
+## looks (for a seat that says no way, the thing's own -Z). null when there is no such seat (the
+## thing broken, gone, tipped over, or the name is nonsense).
+func place(seat: String) -> Variant:
+	var first := seat.find(":")
+	var last := seat.rfind(":")
+	if first != 1 or last <= first + 1 or main == null:
+		return null
+	var mid := seat.substr(2, last - 2)
+	var i := int(seat.substr(last + 1))
+	var xf: Transform3D
+	var rec: Dictionary
+	if seat.begins_with("s:"):
+		var p := mid.split(",")
+		if p.size() != 3 or main.city == null:
+			return null
+		var k := Vector2i(int(p[0]), int(p[1]))
+		var n := int(p[2])
+		var things := _things(k)
+		if n < 0 or n >= things.size() or main.city.broken_things.has("%d,%d,%d" % [k.x, k.y, n]):
+			return null
+		var t: Dictionary = things[n]
+		rec = Kinds.of("street/" + str(t["id"]))
+		xf = Transform3D(Basis(), main.city.origin(k)) * (t["xform"] as Transform3D)
+	elif seat.begins_with("p:"):
+		var e := main.entities.get_node_or_null(NodePath(mid)) as Node3D if main.entities != null and not mid.contains("/") else null
+		if e == null or e.is_queued_for_deletion() or str(e.get("def_id")) == "" or not upright(e):
+			return null
+		rec = Kinds.of("props/" + str(e.get("def_id")))
+		xf = e.global_transform.orthonormalized()
+	else:
+		return null
+	var seats: Array = rec.get("seats", [])
+	if i < 0 or i >= seats.size():
+		return null
+	var s: Dictionary = seats[i]
+	var pos: Array = s["pos"]
+	var at: Vector3 = xf * Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+	var look: Vector3 = xf.basis * (Basis(Vector3.UP, float(s.get("yaw", 0.0))) * Vector3.FORWARD)
+	look.y = 0.0
+	if look.length() < 0.01:
+		look = Vector3.FORWARD
+	return Transform3D(Basis.looking_at(look.normalized(), Vector3.UP), at)
+
+
+## Where a sitter's body (its feet, the player's origin) is put for a seat: under the seat's top by
+## "drop", so the hips (0.9 over the feet when standing) rest on it.
+func body_at(seat: String) -> Variant:
+	var xf = place(seat)
+	if xf == null:
+		return null
+	return (xf as Transform3D).origin - Vector3.UP * float(conf()["drop"])
+
+
+static func upright(e: Node3D) -> bool:
+	return e.global_basis.y.normalized().dot(Vector3.UP) >= cos(deg_to_rad(UPRIGHT))
+
+
+func _things(k: Vector2i) -> Array:
+	if not _cells.has(k):
+		_cells[k] = main.city.street_things(k)
+	return _cells[k]
+
+
+## The seat a player sits on by the table ("" for none), on any machine.
+static func seat_of(peer: int) -> String:
+	var t: Dictionary = Net.shared.get("seats", {})
+	for s in t:
+		if int(t[s]) == peer:
+			return str(s)
+	return ""
+
+
+## Who sits on a seat by the table (0 for nobody).
+static func sitter(seat: String) -> int:
+	return int((Net.shared.get("seats", {}) as Dictionary).get(seat, 0))
+
+
+## Every seat within `reach` of `at` (flat distance): [[name, place], ...]. Loose things only while
+## upright and still.
+func near(at: Vector3, reach: float) -> Array:
+	var out: Array = []
+	if main == null or main.city == null:
+		return out
+	var k0: Vector2i = main.city.cell_of(at)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var k := k0 + Vector2i(dx, dz)
+			if not main.city.in_map(k):
+				continue
+			var o: Vector3 = main.city.origin(k)
+			var things := _things(k)
+			for n in things.size():
+				var t: Dictionary = things[n]
+				var foot: Vector3 = o + (t["xform"] as Transform3D).origin
+				if Vector2(foot.x - at.x, foot.z - at.z).length() > reach + 3.0:
+					continue
+				var count: int = (Kinds.of("street/" + str(t["id"])).get("seats", []) as Array).size()
+				for i in count:
+					_add_near(out, "s:%d,%d,%d:%d" % [k.x, k.y, n, i], at, reach)
+	if main.entities != null:
+		for e in main.entities.get_children():
+			if not e is RigidBody3D or str(e.get("def_id")) == "":
+				continue
+			if Vector2(e.global_position.x - at.x, e.global_position.z - at.z).length() > reach + 2.5:
+				continue
+			if (e as RigidBody3D).linear_velocity.length() > STILL:
+				continue
+			var count: int = (Kinds.of("props/" + str(e.get("def_id"))).get("seats", []) as Array).size()
+			for i in count:
+				_add_near(out, "p:%s:%d" % [e.name, i], at, reach)
+	return out
+
+
+func _add_near(out: Array, seat: String, at: Vector3, reach: float) -> void:
+	var xf = place(seat)
+	if xf == null:
+		return
+	var p: Vector3 = (xf as Transform3D).origin
+	if Vector2(p.x - at.x, p.z - at.z).length() <= reach and absf(p.y - at.y - 0.45) < 1.0:
+		out.append([seat, xf])
+
+
+## The seat this body would sit on now: the nearest free one in reach that it faces. [name, distance]
+## or ["", INF].
+func offer_for(body: Node3D) -> Array:
+	var c := conf()
+	var face := -body.global_basis.z
+	face.y = 0.0
+	face = face.normalized()
+	var best := ""
+	var best_d := INF
+	for row in near(body.global_position, float(c["reach"])):
+		var p: Vector3 = (row[1] as Transform3D).origin
+		var to := Vector3(p.x - body.global_position.x, 0, p.z - body.global_position.z)
+		var d := to.length()
+		if d > 0.15 and rad_to_deg(face.angle_to(to.normalized())) > FACE:
+			continue
+		var who := sitter(row[0])
+		if who != 0 and who != body.get("peer_id"):
+			continue
+		if d < best_d:
+			best = row[0]
+			best_d = d
+	return [best, best_d]
+
+
+## Where someone getting up from a seat stands: 0.5 m in front of it, else to a side, else behind,
+## else on top (the test core/player.gd exit_spot makes for a car), never under the ground there.
+func stand_spot(seat: String, body: CharacterBody3D) -> Vector3:
+	var xf = place(seat)
+	if xf == null:
+		return body.global_position
+	var x := xf as Transform3D
+	var ahead := -x.basis.z
+	var side := x.basis.x
+	var base := x.origin
+	var offs: Array = [ahead * 0.55, ahead * 0.55 + side * 0.6, ahead * 0.55 - side * 0.6, side * 0.75, -side * 0.75, -ahead * 0.75, ahead * 1.1]
+	var space := body.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	var exclude: Array = [body.get_rid()]
+	var e = _thing(seat)
+	if e is CollisionObject3D:
+		exclude.append(e.get_rid())
+	q.exclude = exclude
+	var first := Vector3.INF
+	for off: Vector3 in offs:
+		var p: Vector3 = base + off
+		p.y = float(main.city.stand_on(p)) + 0.05 if main.city != null else base.y - 0.45
+		if first == Vector3.INF:
+			first = p
+		q.transform = Transform3D(Basis(), p + Vector3.UP * 0.9)
+		if space.intersect_shape(q, 1).is_empty():
+			return p
+	return base + Vector3.UP * 0.3 if first == Vector3.INF else first + Vector3.UP * 0.3
+
+
+## The loose thing a seat is on, or null (a street thing has no node of its own).
+func _thing(seat: String) -> Node:
+	if not seat.begins_with("p:") or main.entities == null:
+		return null
+	return main.entities.get_node_or_null(NodePath(seat.substr(2, seat.rfind(":") - 2)))
+
+
+# --- the host ---
+
+## A player asks to sit. The host's own player calls it directly.
+@rpc("any_peer", "call_remote", "reliable")
+func request_sit(seat: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var who := Net.sender()
+	if who == 0:
+		who = multiplayer.get_unique_id()
+	var why := _may_sit(who, seat)
+	if why != "":
+		refused += 1
+		print("SIT refused %d %s: %s" % [who, seat, why])
+		if who == multiplayer.get_unique_id():
+			refused_here(seat)
+		else:
+			refused_here.rpc_id(who, seat)
+		return
+	granted += 1
+	if no_table:
+		return
+	for s in taken.keys():
+		if int(taken[s]) == who:
+			taken.erase(s)
+	taken[seat] = who
+	given_at[seat] = Time.get_ticks_msec()
+	_publish()
+
+
+func _may_sit(who: int, seat: String) -> String:
+	if seat.length() > 160:
+		return "a name too long"
+	var xf = place(seat)
+	if xf == null:
+		return "no such seat"
+	if not main.guest_may(who, (xf as Transform3D).origin, float(conf()["reach"]) + 1.5, "sit", 4):
+		return "out of reach, or asked too often"
+	if not no_table and taken.has(seat) and int(taken[seat]) != who:
+		return "taken by %d" % int(taken[seat])
+	var body: Node3D = main.players.get_node_or_null(str(who))
+	if body == null or main.combat.is_dead(who) or body.get("vehicle") != null:
+		return "not on foot"
+	return ""
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_stand() -> void:
+	if not multiplayer.is_server():
+		return
+	var who := Net.sender()
+	if who == 0:
+		who = multiplayer.get_unique_id()
+	for s in taken.keys():
+		if int(taken[s]) == who:
+			taken.erase(s)
+	_publish()
+
+
+## The asker's machine: the host said no (someone was first). Stand up where we were.
+@rpc("authority", "call_remote", "reliable")
+func refused_here(seat: String) -> void:
+	var me: Node = main.local_player() if main != null else null
+	if me != null and str(me.get("seat")) == seat:
+		me.unseat(false, false)
+
+
+func _process(delta: float) -> void:
+	if main == null:
+		return
+	if multiplayer.multiplayer_peer != null and multiplayer.is_server() and main.in_game:
+		_look_in -= delta
+		if _look_in <= 0.0:
+			_look_in = LOOK_EVERY
+			_look()
+	_offer_prompt(delta)
+
+
+## Host: free every seat whose sitter is gone, dead, in a vehicle, no longer seated, or whose thing is.
+func _look() -> void:
+	var now := Time.get_ticks_msec()
+	for s in taken.keys():
+		var who := int(taken[s])
+		var body: Node3D = main.players.get_node_or_null(str(who))
+		var gone: bool = body == null or main.combat.is_dead(who) or body.get("vehicle") != null or place(s) == null
+		if not gone and now - int(given_at.get(s, 0)) > int(GRACE * 1000.0) and str(body.get("stance")) != "sit":
+			gone = true
+		if gone:
+			taken.erase(s)
+			given_at.erase(s)
+	_publish()
+
+
+func _publish() -> void:
+	if taken != _published:
+		_published = taken.duplicate()
+		Net.share("seats", taken.duplicate())
+
+
+# --- the offer, on every machine for its own player ---
+
+func _offer_prompt(delta: float) -> void:
+	var me: Node3D = main.local_player() if main.in_game else null
+	if me == null or Net.ui_open:
+		_prompt.hide()
+		offered = ""
+		return
+	var key: String = Controls.bound_text("use", "keys").get_slice(" / ", 0)
+	if str(me.get("seat")) != "":
+		_prompt.text = "Seated. [%s], jump or walk to get up." % key
+		_prompt.show()
+		return
+	_offer_in -= delta
+	if _offer_in <= 0.0:
+		_offer_in = 0.1
+		offered = ""
+		if me.has_method("can_sit") and me.can_sit():
+			var pick: Array = me.use_pick()
+			if pick[0] == "seat":
+				offered = str(pick[1])
+	if offered == "":
+		_prompt.hide()
+		return
+	_prompt.text = "[%s] Sit" % key
+	_prompt.show()

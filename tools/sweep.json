@@ -171,6 +171,7 @@
     {"name": "homedoor", "args": ["--host", "--homedoor"], "guest": ["--homedoor", "--player-secret=homedoor-guest"], "pass": "^HOMEDOOR: PASS", "weight": 2, "secs": 180, "break": ["--homedoor-break=putout", "--homedoor-break=truce"]},
     {"name": "shophours", "args": ["--host", "--shophours"], "guest": ["--shophours"], "pass": "^SHOPHOURS: PASS", "weight": 2, "secs": 180, "break": ["--shophours-break=hostonly", "--shophours-break=trap"]},
     {"name": "wardrobe", "args": ["--host", "--wardrobe"], "guest": ["--wardrobe", "--player-secret=wardrobe-guest", "--look-file=wardrobe-guest"], "pass": "^WARDROBE: PASS", "weight": 2, "secs": 180, "break": ["--wardrobe-break=unchecked"]},
+    {"name": "sit", "args": ["--host", "--sit"], "guest": ["--sit", "--player-secret=sit-guest"], "pass": "^SIT: PASS", "weight": 2, "secs": 420, "break": ["--sit-break=table"]},
     {"name": "bedchest", "args": ["--host", "--bedchest"], "guest": ["--bedchest", "--player-secret=bedchest-guest"], "pass": "^BEDCHEST: PASS", "weight": 2, "secs": 180, "break": ["--bedchest-break=one", "--bedchest-break=hands"]},
     {"name": "homelife", "args": ["--host", "--homelife", "--map=base:region"], "pass": "^HOMELIFE: PASS", "weight": 3, "secs": 420, "break": ["--homelife-break=night"]},
     {"name": "deathhang", "args": ["--host", "--deathhang", "--map=base:region"], "pass": "^DEATHHANG: PASS", "weight": 3, "secs": 600, "break": ["--deathhang-break"]},

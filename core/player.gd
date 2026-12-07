@@ -69,6 +69,7 @@ const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
 const Rumble := preload("res://core/rumble.gd")
 const Aboard := preload("res://core/aboard.gd")
+const Seats := preload("res://core/seats.gd")
 
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
 
@@ -194,6 +195,12 @@ var aboard_at := Vector3.ZERO   # ...their feet in its own space. Shared
 var aboard_yaw := 0.0           # ...their facing in its own space. Shared
 var aboard_refused := 0         # the host: claims to be aboard it did not take (tests)
 var _aboard_state := {}         # core/aboard.gd's own (the thing carried in, or the late queue drawn)
+var seat := ""                  # its own machine: the seat sat on (core/seats.gd names it), "" standing. Sat on at once; the host's table says who keeps it
+var _seat_t := 0.0              # seconds since sitting down (the body moves onto the seat over sit.time)
+var _seat_from := Vector3.ZERO  # where the body stood when it sat (refused, it stands there again)
+var _seat_hold := 0.0           # seconds a direction has been held while seated (getting up)
+var _seat_prop: Node = null     # the loose thing sat on, whose collision with this body is off (every machine)
+var _seat_turned := false       # the body is turned to its seat (every machine)
 var _ride_v := Vector3.ZERO     # a moving thing's speed, kept after stepping off it (its own machine)
 var _off_floor := 0.0           # seconds since the feet were last on the ground (a step up is taken only just off it)
 var stepped_up := 0.0           # metres stepped up onto things so far, all told (its own machine; read by tools/step_over.gd)
@@ -449,6 +456,7 @@ func _physics_process(delta: float) -> void:
 			var stance_poses: Dictionary = stance_conf["climb"].get("poses", {}).duplicate()
 			stance_poses.merge(stance_conf["swim"].get("poses", {}))
 			stance_poses.merge(stance_conf["fall"].get("poses", {}))
+			stance_poses["sit"] = str(stance_conf.get("sit", {}).get("pose", "sit"))
 			if on_board():
 				var rb := ridden_board()
 				var bp: Dictionary = (rb.ride if rb else Skate.DEFAULTS)["poses"]
@@ -564,6 +572,7 @@ func _physics_process(delta: float) -> void:
 		var tip := _bail_tip * _bail_tip
 		body_mesh.rotation.x = -PI * 0.5 * tip
 		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
+	_seat_draw()
 	if not is_local:
 		if Aboard.drawing(self):
 			Aboard.draw(self)
@@ -706,6 +715,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			_skate_step(delta)
 			return
+	if seat != "" or stance == "sit":
+		_seat_step(delta)
+		return
 	if stance == "bail":
 		if dead:
 			stance = ""
@@ -1412,6 +1424,8 @@ func _seat_view() -> void:
 func _process(delta: float) -> void:
 	if not is_local and Aboard.drawing(self):
 		Aboard.draw(self)
+	if not is_local and stance == "sit":
+		_seat_draw()
 	if is_local and cam != null:
 		_pad_step(delta)
 	_sight_step(delta)
@@ -1661,6 +1675,21 @@ func _use() -> void:
 	if board != null:
 		dismount()
 		return
+	if seat != "":
+		unseat()
+		return
+	var pick := use_pick()
+	if pick[0] == "board":
+		mount(pick[1])
+	elif pick[0] == "car":
+		_get_in(pick[1], pick[1].driver_id != 0)
+	elif pick[0] == "seat":
+		sit(str(pick[1]))
+
+
+## What the use key does here, on foot: the nearest of a vehicle to get into, a board to ride and a
+## seat to sit on (docs/objects.md, section 5: seats join the one list). ["car" | "board" | "seat" | "", the thing].
+func use_pick() -> Array:
 	# The nearest vehicle we can get into: at the wheel if nobody (no player) is driving it,
 	# beside a player who is, if there is a seat.
 	var best: Vehicle = null
@@ -1677,10 +1706,138 @@ func _use() -> void:
 		if d < float(b.ride["reach"]) and d < best_d and b.rider == 0 and b.holder == 0:
 			near_board = b
 			best_d = d
+	var near_seat := ""
+	if can_sit() and _main.get("seats") != null:
+		var o: Array = _main.seats.offer_for(self)
+		if str(o[0]) != "" and float(o[1]) < best_d:
+			near_seat = str(o[0])
+	if near_seat != "":
+		return ["seat", near_seat]
 	if near_board:
-		mount(near_board)
-	elif best:
-		_get_in(best, best.driver_id != 0)
+		return ["board", near_board]
+	if best:
+		return ["car", best]
+	return ["", null]
+
+
+# --- Sitting (core/seats.gd; docs/objects.md, section 5) ---
+
+## Can this player sit down now: on foot, hands free of a carried thing, alive, standing on something.
+func can_sit() -> bool:
+	return vehicle == null and board == null and not on_board() and not dead and held == null and weapon == "" and seat == "" and (stance == "" or stance == "crouch") and _climb.is_empty() and not _swim and is_on_floor()
+
+
+## Sit on a seat (its name, core/seats.gd): at once on this machine, and ask the host.
+func sit(name: String) -> bool:
+	if not can_sit() or _main.get("seats") == null or _main.seats.place(name) == null:
+		return false
+	if stance == "crouch":
+		_set_height(false)
+	seat = name
+	_seat_from = global_position
+	_seat_t = 0.0
+	_seat_hold = 0.0
+	velocity = Vector3.ZERO
+	_knock = Vector3.ZERO
+	auto_move = false
+	stance = "sit"
+	if multiplayer.is_server():
+		_main.seats.request_sit(name)
+	else:
+		_main.seats.request_sit.rpc_id(1, name)
+	Hooks.emit("player_sat", {"id": peer_id, "seat": name})
+	return true
+
+
+## Get up. `find_room`: stand in front of the seat, or wherever there is room by it (else where the
+## body stood when it sat: refused). `tell`: tell the host (not when it is the host that said no).
+func unseat(find_room := true, tell := true) -> void:
+	if seat == "" and stance != "sit":
+		return
+	var was := seat
+	seat = ""
+	if stance == "sit":
+		stance = ""
+	if tell and was != "":
+		if multiplayer.is_server():
+			_main.seats.request_stand()
+		else:
+			_main.seats.request_stand.rpc_id(1)
+	if was != "" and _main.get("seats") != null:
+		global_position = _main.seats.stand_spot(was, self) if find_room else _seat_from
+	velocity = Vector3.ZERO
+	_seat_undraw()
+	Hooks.emit("player_stood", {"id": peer_id, "seat": was})
+
+
+## Seated, on this player's own machine: the body stays on the seat; use, jump or a direction held
+## gets up; the seat gone, or the host giving it to someone else, stands us up.
+func _seat_step(delta: float) -> void:
+	if dead or seat == "":
+		seat = ""
+		if stance == "sit":
+			stance = ""
+		_seat_undraw()
+		return
+	var to = _main.seats.body_at(seat)
+	var keeper := Seats.sitter(seat)
+	if to == null:
+		unseat(true)
+		return
+	if keeper != 0 and keeper != peer_id:
+		unseat(false, false)                # someone else was first
+		return
+	if weapon != "":
+		unseat(true)                        # drawing a weapon stands you up first
+		return
+	var c := Seats.conf()
+	_seat_t += delta
+	global_position = _seat_from.lerp(to, minf(1.0, _seat_t / maxf(0.01, float(c["time"]))))
+	velocity = Vector3.ZERO
+	if not Net.ui_open and Time.get_ticks_msec() >= Net.look_from:
+		if Input.is_action_just_pressed("jump"):
+			unseat(true)
+			return
+		var push := _pushed(delta)
+		_seat_hold = _seat_hold + delta if push.length() > 0.3 else 0.0
+		if _seat_hold >= float(c["hold"]):
+			unseat(true)
+
+
+## Every machine: a sitter's body faces the way its seat looks (the view turns freely over it), its
+## collision with a loose seat is off, and the others' bodies are drawn at their seat's place.
+func _seat_draw() -> void:
+	var on := seat if is_local else (Seats.seat_of(peer_id) if stance == "sit" else "")
+	if on == "" or dead or _main == null or _main.get("seats") == null:
+		if _seat_turned:
+			_seat_undraw()
+		return
+	var xf = _main.seats.place(on)
+	if xf == null:
+		return
+	var x := xf as Transform3D
+	if not is_local:
+		global_position = x.origin - Vector3.UP * float(Seats.conf()["drop"])
+	var look := -x.basis.z
+	if body_mesh:
+		body_mesh.rotation.y = wrapf(atan2(-look.x, -look.z) - rotation.y, -PI, PI)
+	_seat_turned = true
+	var thing: Node = _main.seats._thing(on)
+	if thing != _seat_prop:
+		if is_instance_valid(_seat_prop) and _seat_prop is PhysicsBody3D:
+			remove_collision_exception_with(_seat_prop)
+		_seat_prop = thing
+		if thing is PhysicsBody3D:
+			add_collision_exception_with(thing)
+
+
+func _seat_undraw() -> void:
+	_seat_turned = false
+	if body_mesh and not on_board():
+		body_mesh.rotation.y = 0.0
+	if is_instance_valid(_seat_prop) and _seat_prop is PhysicsBody3D:
+		remove_collision_exception_with(_seat_prop)
+	_seat_prop = null
 
 
 # --- On a board (core/skate.gd; DEVLOG Iteration 147, "skateboarding: the design") ---
@@ -2683,6 +2840,8 @@ func teleport(to: Vector3) -> void:
 		return
 	if vehicle != null:
 		_use()
+	if seat != "":
+		unseat(false)
 	_release(false)
 	global_position = to
 	velocity = Vector3.ZERO

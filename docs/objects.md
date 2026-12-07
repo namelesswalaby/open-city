@@ -382,6 +382,16 @@ On the host, in `mods/base/scripts/ambient.gd` (walkers) and `people.gd` (people
 - **Guests** see it through the same table (the value is the person's name instead of a player's
   number) and the same pose.
 
+### As built in job 2 (item 186, Iteration 382)
+
+`core/seats.gd` holds the table and the names (`s:` and `p:` only; `m:` and `a:` wait for job 12). Two
+numbers were added to `sit` in `on_foot.json`: `drop` (0.82 m, the feet under the seat's top, so the
+hips rest on it) and `hold` (0.15 s, a direction held to get up). "More than 1 m from the seat in its
+own picture" became "not in the stance `sit` a second after the seat was given": every machine draws a
+sitter at the seat's place, so the host's picture of a sitter is always on the seat. A sitter's body
+faces the way the seat looks while the view turns freely; a seat with no way (`any`) faces the thing's
+own -Z. `tools/sit.gd` (`--sit`) is the check; the host starts the late joiner itself.
+
 ### What every later verb copies from this
 
 1. The rule finds where the verb applies, from data; a kind or a thing can say otherwise.

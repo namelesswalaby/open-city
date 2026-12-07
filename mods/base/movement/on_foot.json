@@ -3,7 +3,7 @@
   "sprint": 8.5,
   "jump": 5.0,
   "step": { "height": 0.5, "grace": 0.15 },
-  "sit": { "top": [0.30, 0.60], "wide": 0.40, "deep": 0.28, "each": 0.55, "reach": 1.6, "time": 0.35, "pose": "sit" },
+  "sit": { "top": [0.30, 0.60], "wide": 0.40, "deep": 0.28, "each": 0.55, "reach": 1.6, "time": 0.35, "pose": "sit", "drop": 0.82, "hold": 0.15 },
   "climb": {
     "least": 0.55,
     "vault": 1.25,
