@@ -42097,6 +42097,95 @@ pop-in, and it is not found yet.
 - Things appear as close as 117 m at 40 m/s. That is not late, but a block could wake a second or two
   earlier ahead of a fast mover if a tester notices them fading in.
 
+## Iteration 339 (2026-12-07 10:11): nothing stands in a lane: a check of every road, which finds walaby's stair, a tunnel mouth in a street, and lamps through a deck (mended)
+
+*Written by Claudia, on the Mac.*
+
+Item 159 (slot 3; walaby, 2026-12-07 morning: a subway stair blocked a road lane). The PC moves
+the stair in its item 71; this is the check that finds the next one.
+
+### What changed
+
+- **New check** `tools/lanes.gd`, `-- --host --lanes --map=base:region` (5 to 6 minutes headless).
+  Every road a car drives on is asked: every stretch of the map's ways (their lanes, not the
+  median nor the shoulder) and every street of the squares no way runs along (7 m either side of
+  its middle line), a point every 2 m along and every 0.8 m across, 0.4 m in from the lanes'
+  edge: 4,255,190 points over 8,838 squares. With the loader held, the squares are built in
+  rows by the loader's own steps, each asked with its eight neighbours built (a stair or a
+  station's mouth may stand over its square's edge). At each point the road's top is found by a
+  ray down from the way's own height (a street's: the land's); then a ray up from 0.25 m to
+  2.2 m over it, and where that meets nothing, a box over the gap to the next points (0.8 m by
+  2 m: a railing or a post a ray passes by). Any fixed solid met is **in the lane**, with its
+  block, its name, its middle, the road and how far into the lane it is known to reach. Where no
+  road is under a point at all, it is **a hole in the road**, named by what lies under it (a
+  stairwell). From 2.2 to 4.5 m it is **low over** the lane: listed, not failed. A thing met only
+  in a lane's outer 0.8 m is **at the edge**: listed by road, not failed (a car keeping a
+  3.5 m lane has 0.75 m each side). Under the land and over a deck are never asked, so
+  decoration there is not counted.
+  `--lanes-at=X,Z`, `--lanes-all`, `--lanes-shapes`, `--lanes-fault`.
+- **Mended (the Mac's rules):** `core/ways.gd`, a way's lamps are no longer stood where another
+  way's carriageway lies 0.5 to 12 m over their foot (`way_overhead`, `WAY_LAMP_REACH`). North_south's
+  median lamps, 11.5 m tall, stood up through the ring's deck 5.6 m over them, at (500, -3370),
+  (3515, -8), (339, 3379), (-3506, 352), (393, 164) and (700, -9649): six lamps through six decks,
+  each 2.3 to 3 m into a lane up there. `--lanes-break=lamps` stands them again.
+- `core/main.gd`: the `--lanes` switch. `tools/sweep.json`: `lanes` (break: `--lanes-fault`).
+  `CONTRIBUTING.md`: its row.
+
+### What it found
+
+`LANES: FAIL (23 things in lanes over 8838 squares ...; and 111 at a lane's edge, 2 low over)`,
+after the lamps were mended (29 before). They are four places:
+
+| Place | Where | What | Whose |
+|---|---|---|---|
+| **The Ditch Line's portal in a street** | street (-2, 1)-(-1, 1), x -227 to -213, z 47 to 54 | the open line goes under at place 54 of its run, (-216.9, 56.8), 6.8 m from the street's middle line: the box (`Lines/LineBox`), the portal's headwall (`Lines/PortalWall`), the cut's walls (`WayWalls`), the land and a hole in the street (the land's opening over the portal) all stand in its lanes, up to 7 m in | the PC: `tools/make_region.py` sets where the line goes under (`u0`, the first place with cover all the way) |
+| **South Ditch's stair** (walaby's) | street (0, 0)-(0, 1), round (-53, 22) | `Lines/Station_south_ditch/Stair/solid`, 6.6 m into the lane, and its stairwell an open hole in the street 4.8 m in | the PC, item 71 (in hand there) |
+| **The land up through the slip roads** | 13 places: (3528, -281), (3254, -9), (3248, -16) on `ring_to_east_west_4`; (429, -105) `east_west_to_north_south_1`; (605, 3325), (367, 3113) `ring_to_north_south_4`; (-1641, -2980) `old_highway_to_ring_2`; (516, -4602) `row_-3_1_to_north_south_2`; (-239, 351) `south_side_to_east_west_1`; (302, 4998) `row_3_1_to_north_south_2`; (319, 3119) `north_south_to_ring_4`; (533, -5098) `north_south_to_row_-3_1_2`; (408, -1061) `north_south_to_plat_1` | `Ground` (the square's land) more than 0.25 m over the slip road's top, 1.4 m or more into its lane, 1 to 27 points each | the Mac: the land shaped round the ways (`core/ways.gd`) |
+| **The land over the mill town link** | (-6334, -7402), square (-63, -74) | `Ground` over `mill_town_link`'s top, 3.1 m into the lane, 6 points | the land's shape there: asked of the PC with the mill's ground (its item 72) |
+
+Listed, not failed: **at the edge**, the country roads' bridge parapets on 19 ways
+(`base:parapet`, `"back": -0.4` in `mods/base/ways/ways_look.json`, against the country look's
+0.3 m shoulder: the rail's inner face is 0.23 m inside the lane, measured at (-4853, 451) on
+`col_-3_1`). **Low over:** the Quarry Branch's deck over `east_west` at (1669, 86), 3.13 m over the
+road (2.85 m at (1647, 86)): a car passes, a bus or a lorry would not.
+
+The ones that are the PC's are asked in `NOW.md` ("Back to Claude").
+
+### What was verified
+
+- The load check, after the lamp mend and after the rebase: 382 `DUMP`, no `ERROR`, exit 0.
+- **It fails when it should:** `--lanes-fault` (a 2 m box in the middle of the first lane asked,
+  way `north_south` at (713, -10400)) gives `LANES: FAIL (1 things ...)` naming `LanesFaultBox`,
+  4.9 m into the lane. `--lanes-break=lamps` at (500, -3370) brings the ring's lamp back:
+  `FAIL`, `WayLamps ... 3.0 m or more into the lane`; without it the square passes.
+- **It finds walaby's stair.** Its first version (rays only) did not: it found the stairwell only
+  as 10 points with no road under them, a count. Those points became "a hole in the road", and
+  the box between rays then met the stair's railings too (`--lanes-at=-70,30`: 30 points).
+- **A mistake of the check's own, found and mended:** at first it asked a raised stretch of a way
+  that is not flagged a deck at the land's height, so it found north_south's road 15 m under the
+  ring and said the ring's lane held north_south's median lamp. Now a way is asked at its own
+  height (the land's only where nothing is found there). The lamp it then found was real: it
+  stands through the ring's deck.
+- Three whole-map runs: 359 s, 319 s and 346 s on this Mac, `no_top` 26 to 38 points of 3 to 4
+  million (the holes above and the portal's).
+
+### What was not verified
+
+- Nothing was driven: the findings are solids against lane geometry, not cars stuck. Whether
+  the slip roads' land lifts a car or only grazes it is not known.
+- The rest of the sweep after the lamp change: `--lines` (L10, lamps under a line's deck),
+  `--junctiontraffic` and `--tighten` read the ways' lamps; left to the sweep.
+- Rails (the metro's own track) are not roads here: a thing on the track is not asked.
+- A guest builds the same squares from the same rules, so sees the same; not run as a guest.
+
+### Backlog
+
+- The PC: the Ditch Line's portal out of the street (move where it goes under, or carry the street
+  over the cut); South Ditch's stair (item 71); the parapets' `back` on the country look (the
+  avenue's, with a 0.5 m shoulder, was not found at the edge); the Quarry Branch's deck 3.1 m over
+  `east_west`; the land over the mill town link.
+- The Mac: the land up through the slip roads (13 places above), then `--lanes` again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

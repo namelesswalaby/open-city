@@ -733,6 +733,10 @@ func _ready() -> void:
 			var landsolid_tool: Node = load("res://tools/land_solid.gd").new()
 			add_child(landsolid_tool)
 			landsolid_tool.run(self)
+		elif arg == "--lanes":           # check: nothing fixed stands in a road's lanes, a ray up from every lane point (tools/lanes.gd; item 159; with --map=base:region), then quit
+			var lanes_tool: Node = load("res://tools/lanes.gd").new()
+			add_child(lanes_tool)
+			lanes_tool.run(self)
 		elif arg == "--kerbwalk":        # check: a person walks along a pavement and across a side road (tools/kerb_walk.gd; item 80; with --map=base:region), then quit
 			var kerbwalk_tool: Node = load("res://tools/kerb_walk.gd").new()
 			add_child(kerbwalk_tool)

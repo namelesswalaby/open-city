@@ -134,7 +134,9 @@ var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
 const APPROACH_MIN := 8.0           # a deck's rail carries on at least this far off the deck (the bridge rule, B7)
 const LAMP_REACH := 10.0             # a lamp's height and a little: none stands where a line's deck is lower than this over its foot (L10)
-const THING_CLEAR := 1.0            # a lamp or street thing along a way stands at least this far from another road's carriageway
+const WAY_LAMP_REACH := 12.0         # a way's lamp, its arm and a little: none stands where another way's carriageway is lower than this over its foot (item 159)
+var lamps_under_ways := not OS.get_cmdline_user_args().has("--lanes-break=lamps")   # (false: the lamps under a crossing way's deck stand again, and tools/lanes.gd must FAIL)
+const THING_CLEAR := 1.0           # a lamp or street thing along a way stands at least this far from another road's carriageway
 const CUT_STEP := 1.0                # a kerb is looked at this often along its piece for the cut...
 const CUT_TRUE := 0.25               # ...and the cut found to this
 const DROP := 1.5                    # a kerb cut short comes down to the road over this (J4)
@@ -1367,6 +1369,12 @@ func _finish_lamps(job: Dictionary) -> void:
 			lamps[key][2] = lamps[key][2].filter(func(xf: Transform3D) -> bool:
 				var w := xf.origin + off
 				return not lines.overhead(w.x, w.z, w.y, LAMP_REACH))
+		if lamps_under_ways:
+			# (nor up through another way's carriageway over its foot: north_south's median lamps stood
+			# through the ring's deck where it crosses 5.6 m over them; item 159, tools/lanes.gd)
+			var off2: Vector3 = job["off"]
+			lamps[key][2] = lamps[key][2].filter(func(xf: Transform3D) -> bool:
+				return not way_overhead(xf.origin + off2, WAY_LAMP_REACH))
 		if lamps[key][2].is_empty():
 			continue
 		if lamp_body == null:
@@ -2573,6 +2581,32 @@ func in_any_carriageway(at: Vector3) -> bool:
 	var near := _carriageways_near(-1, PackedVector3Array([at, at]), 0.0)
 	near.erase("ways")
 	return in_carriageway(near, at)
+
+
+## Is any way's carriageway over this place in the world, higher than 0.5 m over it and lower
+## than `reach` (a deck crossing over it, or a way on the land above a cut)? Its own way's
+## paving under it is not: that is at its height. (Item 159: a lamp is not stood under one.)
+func way_overhead(at: Vector3, reach: float) -> bool:
+	var cs: float = city.cell_size
+	var p := Vector2(at.x, at.z)
+	var k := Vector2i(roundi(at.x / cs), roundi(at.z / cs))
+	var seen := {}
+	for dz in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			for id in in_cell.get(k + Vector2i(dx, dz), PackedInt32Array()):
+				if seen.has(id):
+					continue
+				seen[id] = true
+				var s := _ready_seg(id)
+				var a := Vector2(s[0], s[1])
+				var ab := Vector2(s[2], s[3]) - a
+				var t := clampf((p - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
+				if p.distance_to(a + ab * t) >= paved_of(list[seg_way[id]]):
+					continue
+				var h := lerpf(s[4], s[5], t)
+				if h > at.y + 0.5 and h < at.y + reach:
+					return true
+	return false
 
 
 ## Is this place one where ways meet, or a way meets a street (not a bend of one way)?
