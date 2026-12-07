@@ -18,6 +18,7 @@ extends RefCounted
 ##                              evening_hours, drinks}
 ##     People.place(who, 13.5)                       the block they are in at half past one
 ##     People.draw(kind, 20.0, table)                how much a block of that kind draws walkers
+##     People.manner(who, 23.5)                      "drunk", or "" (step T6: a manner, for now)
 ##     People.everyone()                             every resident's number (the census)
 ##
 ## Any other number is still a person with a name (a driver put out of a car, an officer),
@@ -30,6 +31,10 @@ extends RefCounted
 ##     evenings.json "evenings": pastimes, as jobs are: name, the kinds of block (the first
 ##                  that has one near home wins), share, hours, drinks; one with no "at" is
 ##                  an evening at home. Work wins where the hours meet.
+##     manners.json "manners": name -> how somebody walks and stands for a while (the drunk,
+##                  step T6), and "who": whose pastime it follows ("drinks"), in which hours,
+##                  and what share of them (by their number: the same half every night). In
+##                  a manner's hours, its people are on the streets by their evening's place.
 ## And from mods/*/hours/people.json (core/hours.gd), "draw": block kind -> a curve, "else"
 ## for a kind not named: which streets walkers are put on at an hour (Iteration 266, T4).
 ## The script mod mods/base/scripts/people.gd is what uses this in a game: who is put on
@@ -47,6 +52,8 @@ static var homes: Dictionary = {}          # block id -> how many live in one
 static var household: Array = [1, 4]
 static var jobs: Array = []
 static var evenings: Array = []
+static var manners: Dictionary = {}        # name -> the manner's data (manners.json)
+static var manners_ignored := false        # tests only (tools/hours.gd --hours=drunk --hours-nomanner): nobody in a manner, the break
 static var _evening_total := 0
 static var reach := 6
 static var _job_total := 0
@@ -66,6 +73,7 @@ static func learn_map(cells: Dictionary) -> void:
 	household = [1, 4]
 	jobs = []
 	evenings = []
+	manners = {}
 	reach = 6
 	var by_name: Dictionary = {}
 	var evening_by_name: Dictionary = {}
@@ -84,6 +92,11 @@ static func learn_map(cells: Dictionary) -> void:
 				else:
 					by_name[str(job["name"])] = jobs.size()
 					jobs.append(job)
+		var m: Variant = file.get("manners", {})
+		if m is Dictionary:
+			for mname in m:
+				if m[mname] is Dictionary:
+					manners[str(mname)] = m[mname]      # (a later mod's manner of the same name replaces it)
 		for pastime in file.get("evenings", []):
 			if pastime is Dictionary and pastime.has("name"):
 				if evening_by_name.has(str(pastime["name"])):
@@ -304,7 +317,34 @@ static func place(who: int, hour: float) -> Variant:
 		return d["work"]
 	if d["evening_at"] != null and in_hours(d["evening_hours"], hour):
 		return d["evening_at"]
+	if d["evening_at"] != null and manner(who, hour) != "":
+		return d["evening_at"]           # (the drunk, still about the streets by the pub: step T6)
 	return d["home"]
+
+
+## The manner somebody is in at `hour` (manners.json), or "": a resident whose pastime matches
+## a manner's "who" ("drinks"), inside its hours, and in its share by their own number (the same
+## people every night). The rule base:town_hours off: nobody. The names are taken in order.
+static func manner(who: int, hour: float) -> String:
+	if manners.is_empty() or manners_ignored or not Hours.keeps():
+		return ""
+	var d := describe(who)
+	if not d["resident"]:
+		return ""
+	var names: Array = manners.keys()
+	names.sort()
+	for mname in names:
+		var w: Variant = manners[mname].get("who", {})
+		if not (w is Dictionary):
+			continue
+		if bool(w.get("drinks", false)) and not bool(d["drinks"]):
+			continue
+		var span: Variant = w.get("hours", [])
+		if not (span is Array) or span.size() < 2 or not in_hours([fposmod(float(span[0]), 24.0), fposmod(float(span[1]), 24.0)], fposmod(hour, 24.0)):
+			continue
+		if Figure.number_for(who, "manner " + str(mname)) % 1000 < int(clampf(float(w.get("share", 1.0)), 0.0, 1.0) * 1000.0):
+			return str(mname)
+	return ""
 
 
 ## One number for the whole census: two machines that work out the same people, with the

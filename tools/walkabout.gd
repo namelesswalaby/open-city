@@ -3,6 +3,7 @@ extends Node
 ##     -- --host --walkabout             the audit: walk, shoot, run one down, kill one quietly
 ##     -- --host --walkabout=crowd       the population in steps, with a guest's bandwidth
 ##     -- --join=... --walkabout=guest   the guest of the crowd run: what it receives
+##     -- --host --walkabout --walkabout-hour=23.5   the audit at another hour (the drunk, T6)
 ## The host's player walks a street of the middle of town while everybody on foot is
 ## watched twice a second, and each thing a player does to them is done once and what
 ## they did about it measured: who is stuck, who walked through a wall or stands in the
@@ -40,7 +41,13 @@ func run(m: Node, mode: String = "") -> void:
 		await _guest()
 		return
 	Rules.set_value("base:police", 0)
-	Rules.set_value("base:time_of_day", 13.0)
+	var hour := 13.0
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--walkabout-hour="):          # (the people's day T6: the audit at 23:30, the drunk among them)
+			hour = float(arg.get_slice("=", 1))
+	Rules.set_value("base:time_of_day", hour)
+	if hour != 13.0:
+		print("WALK at %05.2f by the clock" % hour)
 	await _wait(1.5)
 	var me: Node3D = main.local_player()
 	me.position = main.ground(Vector3(38, 1.0, 38)) + Vector3.UP
@@ -52,6 +59,7 @@ func run(m: Node, mode: String = "") -> void:
 		await _crowd()
 	else:
 		await _audit()
+	print("WALKABOUT drunk: %d of the %d people still watched at the end had the manner" % [marks.keys().filter(func(n): return is_instance_valid(n) and str(n.get("manner")) == "drunk").size(), marks.size()])
 	print("WALKABOUT ambient: ", ambient.stats)
 	print("WALKABOUT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()

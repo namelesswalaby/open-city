@@ -176,6 +176,9 @@ func spawn_data(who: int) -> Dictionary:
 	var data := {"pick": who}
 	if cast.has(who) and str(cast[who]["lost"]) != "":
 		data["lost"] = str(cast[who]["lost"])
+	var manner := People.manner(who, _hour())        # (the drunk, late on: step T6; in the spawn data, so every machine knows)
+	if manner != "":
+		data["manner"] = manner
 	return data
 
 

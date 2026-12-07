@@ -40,6 +40,21 @@ extends Node
 ##             host and guest, in its SYNC people line
 
 ##
+##     -- --host --hours=drunk --port=N  step T6: the drunk (mods/base/people/manners.json); with a
+##     -- --join=127.0.0.1 --hours=drunk --port=N   guest for its guest verdict (waits 40 s for one)
+##     -- --host --hours=drunk --hours-nomanner     the break: the manner never applied (must FAIL)
+##   manner    every resident's manner at 23:30 and 13:00 against the tool's own rule from the
+##             file's text (a drinker, in its hours, in its share by their number): some at 23:30,
+##             none at 13:00
+##   pub       the player by the block with the most of them; the streets filled five times at
+##             23:30: at least one walker with the manner; three times at 13:00: none
+##   walk      six of them put on that block's pavements, watched 25 s with this tool's own measure:
+##             slower than their own pace sober, off their line (over 0.4 m from it at some look),
+##             standing still now and then, and never in the road (tools/walkabout.gd's rule)
+##   guest     the guest has as many walkers with the manner as the host, each leaning
+##   shot      one of them and their 13:00 self, side by side: a shot at a distance their sober
+##             nerve runs from sends the 13:00 self running and leaves the drunk where they are
+##
 ## --hours=people (T2, people on foot by the hour; R5, R6), host and one guest:
 ##     host:  -- --host --hours=people --port=N        (ends HOURS: PASS or FAIL)
 ##     guest: -- --join=127.0.0.1 --hours=people --port=N
@@ -85,6 +100,7 @@ extends Node
 
 const Hours := preload("res://core/hours.gd")
 const People := preload("res://core/people.gd")
+const Figure := preload("res://core/figure.gd")
 const RULE_PEOPLE := 60
 const SEEN_HALF := 65.0
 const SEEN_FAR := 150.0
@@ -121,6 +137,11 @@ func run(m: Node) -> void:
 	_read_text()
 	if mode == "where":
 		await _where()
+	elif mode == "drunk":
+		if not multiplayer.is_server():
+			await _people_guest()
+			return
+		await _drunk()
 	else:
 		_shape()
 		_hours()
@@ -1216,3 +1237,326 @@ func _streets(city: Node, ambient: Node) -> void:
 	_verdict("streets", stood != null and g13[0] > g13[1] and g20[1] > g20[0],
 		"stood by %s (%d home pavements, %d shop pavements near; at random the homes would get %.2f times the shops' walkers); 13:00: %d on shops' pavements, %d on homes'; 20:00: %d on shops', %d on homes'" % [
 		stood, loops_h, loops_s, best, g13[0], g13[1], g20[0], g20[1]])
+
+
+# --- step T6: the drunk (--hours=drunk) -------------------------------------------------------
+
+## The tool's own rule, from manners.json's text: the manner somebody is in at `hour`, or "".
+func _own_manner(who: int, hour: float, file: Dictionary) -> String:
+	var d := People.describe(who)
+	if not d["resident"]:
+		return ""
+	var names: Array = file.get("manners", {}).keys()
+	names.sort()
+	for mname in names:
+		var w: Dictionary = file["manners"][mname].get("who", {})
+		if bool(w.get("drinks", false)) and not bool(d["drinks"]):
+			continue
+		var a := fposmod(float(w["hours"][0]), 24.0)
+		var b := fposmod(float(w["hours"][1]), 24.0)
+		var h := fposmod(hour, 24.0)
+		var inside := (h >= a and h < b) if a < b else (h >= a or h < b)
+		if inside and Figure.number_for(who, "manner " + str(mname)) % 1000 < int(float(w.get("share", 1.0)) * 1000.0):
+			return str(mname)
+	return ""
+
+
+func _clear_walkers(ambient: Node) -> void:
+	for w in ambient.walkers:
+		if is_instance_valid(w["node"]):
+			w["node"].queue_free()
+	ambient.walkers.clear()
+
+
+## How far `p` is from the nearest leg of `path` (flat), in metres.
+func _off_path(p: Vector3, path: Array) -> float:
+	var best := INF
+	var q := Vector2(p.x, p.z)
+	for i in path.size():
+		var a := Vector2(path[i].x, path[i].z)
+		var b := Vector2(path[(i + 1) % path.size()].x, path[(i + 1) % path.size()].z)
+		var ab := b - a
+		var k := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		best = minf(best, q.distance_to(a + ab * k))
+	return best
+
+
+## tools/walkabout.gd's rule: within 4 m of a road's middle line, 13 m or more from a junction.
+func _in_the_road(city: Node, p: Vector3) -> bool:
+	var r: Dictionary = city.on_road(p)
+	if r.is_empty() or float(r["off"]) > 4.0:
+		return false
+	var flat := Vector2(p.x, p.z)
+	for j in r["ends"]:
+		if flat.distance_to(city.corner_flat(j)) < 13.0:
+			return false
+	return absf(float(r["point"].y) - p.y) < 3.0
+
+
+var _guest_drunks: Dictionary = {}
+
+
+@rpc("authority", "call_remote", "reliable")
+func _drunk_count() -> void:
+	var n := 0
+	var leaning := 0
+	for npc in get_tree().get_nodes_in_group("npcs"):
+		if str(npc.get("manner")) == "drunk":
+			n += 1
+			if npc.figure != null and absf(npc.figure.rotation.z) > 0.03:
+				leaning += 1
+	print("HOURS guest: %d walkers with the manner, %d leaning" % [n, leaning])
+	_drunk_answer.rpc_id(1, {"drunk": n, "leaning": leaning})
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _drunk_answer(c: Dictionary) -> void:
+	if multiplayer.is_server():
+		_guest_drunks = c
+
+
+func _drunk() -> void:
+	var city: Node = main.city
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var people: Node = Hooks.get_node("base_people")
+	var me: Node3D = main.local_player()
+	People.manners_ignored = OS.get_cmdline_user_args().has("--hours-nomanner")
+	if People.manners_ignored:
+		print("HOURS: the break: the manner never applied")
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value("base:pedestrians", RULE_PEOPLE)
+	people._census()
+	var file: Variant = JSON.parse_string(FileAccess.get_file_as_string(Mods.dir_of("base").path_join("people/manners.json")))
+	if not (file is Dictionary):
+		file = {}
+	var drunk_speed := float(file.get("manners", {}).get("drunk", {}).get("speed", 1.0))
+
+	# manner: the reader against the tool's own rule
+	var all: Array = People.everyone()
+	var wrong := 0
+	var at_night: Array = []
+	var by_day := 0
+	var drinkers := 0
+	for who in all:
+		var own := _own_manner(who, 23.5, file)
+		if own != People.manner(who, 23.5) or _own_manner(who, 13.0, file) != People.manner(who, 13.0):
+			wrong += 1
+		if own == "drunk":
+			at_night.append(who)
+		if People.manner(who, 13.0) != "":
+			by_day += 1
+		drinkers += int(bool(People.describe(who)["drinks"]))
+	_verdict("drunk manner", wrong == 0 and at_night.size() > 0 and by_day == 0,
+		"of %d residents (%d who drink), %d drunk at 23:30 by this tool's rule, %d where the reader differs; %d in a manner at 13:00" % [all.size(), drinkers, at_night.size(), wrong, by_day])
+
+	# pub: the block with the most of them at 23:30, the player by it
+	var count: Dictionary = {}
+	for who in at_night:
+		var c: Variant = People.place(who, 23.5)
+		if c != null:
+			count[c] = int(count.get(c, 0)) + 1
+	var pub: Variant = null
+	var cs: float = float(city.cell_size)
+	for c in count:
+		if absi(c.x) <= 14 and absi(c.y) <= 14 and (pub == null or int(count[c]) > int(count[pub])):
+			pub = c
+	if pub == null:
+		var ranked: Array = []
+		for c in People.everyone().map(func(w): return People.describe(w)["evening_at"]):
+			if c != null and not ranked.has(c):
+				ranked.append(c)
+		pub = ranked[0] if not ranked.is_empty() else Vector2i(0, 0)
+		print("HOURS drunk: nobody by any block at 23:30; standing by %s, a pub-goers' block" % [pub])
+	var at: Vector3 = main.ground(Vector3((pub.x + 1.0) * cs, 1.0, (pub.y + 1.0) * cs))
+	me.position = at + Vector3.UP
+	city.refresh()
+	for t in 60:
+		await _wait(0.25)
+		if city.is_loaded(pub):
+			break
+	await _wait(2.0)
+	print("HOURS drunk: by %s (%s), where %d are drunk at 23:30" % [pub, _kind(pub), int(count.get(pub, 0))])
+	var got: Dictionary = {}
+	for hour in [23.5, 13.0]:
+		var drunk := 0
+		var put := 0
+		# (Five fills at 23:30: three gave 1 to 8 of them in seven runs, some 4 on average, so
+		# none at all about one run in fifty by chance; five, about one in seven hundred.)
+		for fill in (5 if hour == 23.5 else 3):
+			_clear_walkers(ambient)
+			await get_tree().physics_frame
+			ambient._settling = 6
+			for t in 30:
+				Rules.set_value("base:time_of_day", hour)
+				await _wait(0.5)
+				if t > 4 and ambient.walkers.size() >= int(ambient.stats.get("walkers_wanted", RULE_PEOPLE)):
+					break
+			for w in ambient.walkers:
+				if is_instance_valid(w["node"]) and str(w["node"].manner) == "drunk":
+					drunk += 1
+			put += ambient.walkers.size()
+		got[hour] = [drunk, put]
+		print("HOURS drunk: at %05.2f, %d walkers put out in %s fills, %d with the manner" % [hour, put, "five" if hour == 23.5 else "three", drunk])
+	_verdict("drunk pub", int(got[23.5][0]) >= 1 and int(got[13.0][0]) == 0 and int(got[13.0][1]) > 0,
+		"by %s at 23:30: %d of %d walkers drunk; at 13:00: %d of %d" % [pub, got[23.5][0], got[23.5][1], got[13.0][0], got[13.0][1]])
+
+	# walk: six of them on the block's pavements, watched
+	Rules.set_value("base:time_of_day", 23.5)
+	Rules.set_value("base:pedestrians", 0)
+	_clear_walkers(ambient)
+	await get_tree().physics_frame
+	# (The block's own pavements: a loop with a point in it; with none, any within 60 m. Taken out
+	# of ambient.gd's list once out, so it neither counts them nor takes them off.)
+	var loops: Array = city.pavement_loops().filter(func(l): return l.any(func(q): return city.cell_of(q) == pub))
+	if loops.is_empty():
+		loops = city.pavement_loops().filter(func(l): return l.any(func(q): return Vector2(q.x - at.x, q.z - at.z).length() < 60.0))
+	print("HOURS drunk: %d pavements by %s to put them on" % [loops.size(), pub])
+	var kinds: Array = ambient._ids("npc")
+	# (The sober first, alone on those pavements for 15 s; then the drunk, alone, 25 s. Watched
+	# together, a sober walker held up behind a drunk standing still strayed as far as the drunk.)
+	var sober: Array = []
+	var tries := 0
+	while sober.size() < 6 and tries < 100 and not loops.is_empty():
+		tries += 1
+		if ambient._put_walker(main, city, loops.pick_random(), [me.global_position], kinds, 0.0, null, 0):
+			sober.append(ambient.walkers.pop_back()["node"])
+	var marks: Dictionary = {}
+	for n in sober:
+		marks[n] = {"max_off": 0.0, "off_sum": 0.0, "moving": 0, "still": 0, "road": 0, "walked": n.walked}
+	await _watch_walk(city, marks, 15.0)
+	var sober_off: Array = []
+	for n in sober:
+		if is_instance_valid(n) and int(marks[n]["moving"]) > 0:
+			sober_off.append("%.2f" % (float(marks[n]["off_sum"]) / float(marks[n]["moving"])))
+	for n in sober:
+		if is_instance_valid(n):
+			marks.erase(n)
+			n.queue_free()
+	await get_tree().physics_frame
+	var mine: Array = []
+	tries = 0
+	var queue: Array = at_night.filter(func(w): return People.place(w, 23.5) == pub)
+	while mine.size() < 6 and tries < 200 and not loops.is_empty() and not queue.is_empty():
+		var who: int = queue[tries % queue.size()]
+		tries += 1
+		if people.out.has(who) and is_instance_valid(people.out[who]):
+			continue
+		if ambient._put_walker(main, city, loops.pick_random(), [me.global_position], kinds, 0.0, people, who):
+			mine.append(ambient.walkers.pop_back()["node"])
+	for n in mine:
+		marks[n] = {"max_off": 0.0, "off_sum": 0.0, "moving": 0, "still": 0, "road": 0, "walked": n.walked}
+	var t := 25.0
+	await _watch_walk(city, marks, t)
+	var slow := 0
+	var swayed := 0
+	var stood := 0
+	var road := 0
+	var said: Array = []
+	var live: Array = mine.filter(func(n): return is_instance_valid(n))
+	for n in live:
+		var m: Dictionary = marks[n]
+		var speed: float = (n.walked - float(m["walked"])) / t
+		var sober_pace: float = n.walk_speed / maxf(0.01, drunk_speed) if n.manner == "drunk" else n.walk_speed
+		slow += int(speed < sober_pace * 0.85)
+		var mean_off: float = float(m["off_sum"]) / maxf(1.0, float(m["moving"]))
+		m["mean_off"] = mean_off
+		stood += int(int(m["still"]) >= 2)
+		road += int(m["road"])
+		said.append("%s %.2f m/s (sober %.2f), on average %.2f m off their line walking (at most %.2f), still %d, road %d" % [n.manner if n.manner != "" else "-", speed, sober_pace, mean_off, m["max_off"], m["still"], m["road"]])
+	# (Off their line: on average, while walking, over 0.35 m and over 1.5 times the median of the
+	# sober walkers' averages beside them. The most off at any look does not tell them apart: a
+	# sober walker rounding a corner or somebody in the way strays a metre for a moment; and one
+	# sober walker held up behind a drunk standing still can stray 0.7 m on average, so the median.)
+	var avgs: Array = sober_off.map(func(x): return float(x))
+	avgs.sort()
+	var sober_mean: float = (float(avgs[(avgs.size() - 1) / 2]) + float(avgs[avgs.size() / 2])) * 0.5 if not avgs.is_empty() else 0.0
+	for n in live:
+		swayed += int(float(marks[n]["mean_off"]) > maxf(0.35, sober_mean * 1.5))
+	var drunk_now := live.filter(func(n): return n.manner == "drunk").size()
+	_verdict("drunk walk", live.size() >= 3 and drunk_now == live.size() and slow == live.size() and swayed == live.size() and stood * 2 >= live.size() and road == 0,
+		"%d put out, %d with the manner: %d slower, %d off their line, %d stood still, %d looks in the road (sober walkers by them, on average off their line: %s, median %.2f): %s" % [
+		live.size(), drunk_now, slow, swayed, stood, road, ", ".join(sober_off), sober_mean, "; ".join(said)])
+
+	# guest: as many with the manner, leaning
+	var guest_id := 0
+	var waited := 0.0
+	while multiplayer.get_peers().is_empty() and waited < 40.0:
+		await _pause(0.5)
+		waited += 0.5
+	for id in multiplayer.get_peers():
+		guest_id = id
+	if guest_id != 0:
+		await _pause(4.0)
+		_drunk_count.rpc_id(guest_id)
+		var w2 := 0.0
+		while _guest_drunks.is_empty() and w2 < 15.0:
+			await _pause(0.5)
+			w2 += 0.5
+		var host_n := get_tree().get_nodes_in_group("npcs").filter(func(n): return str(n.get("manner")) == "drunk").size()
+		_verdict("drunk guest", host_n > 0 and int(_guest_drunks.get("drunk", -1)) == host_n and int(_guest_drunks.get("leaning", -1)) == host_n,
+			"the host has %d walkers with the manner; the guest %s" % [host_n, ("%d, %d leaning" % [_guest_drunks["drunk"], _guest_drunks["leaning"]]) if not _guest_drunks.is_empty() else "did not answer"])
+		_people_end.rpc_id(guest_id)
+	else:
+		print("HOURS drunk: no guest joined in 40 s; the guest verdict not taken")
+
+	# shot: one of them and their 13:00 self, side by side (20 m apart, nobody else about)
+	_clear_walkers(ambient)
+	for n in mine + sober:
+		if is_instance_valid(n):
+			n.queue_free()
+	var shot_ok := false
+	var shot_said := "no drunk whose sober self runs from a shot"
+	var spot: Vector3 = main.ground(at) + Vector3.UP * 0.95
+	for who in at_night.slice(0, 40):
+		var d1 := {"id": kinds[who % kinds.size()], "transient": true, "pick": who, "xform": Transform3D(Basis(), spot + Vector3(-10, 0, 0)), "path": [spot + Vector3(-10, 0, 0)]}
+		var d2 := {"id": kinds[who % kinds.size()], "transient": true, "pick": who, "xform": Transform3D(Basis(), spot + Vector3(10, 0, 0)), "path": [spot + Vector3(10, 0, 0)]}
+		d2.merge(people.spawn_data(who))
+		var day: Node = main.spawn_entity(d1)
+		var night: Node = main.spawn_entity(d2)
+		await _wait(0.3)
+		if day == null or night == null:
+			continue
+		var ok_pair: bool = day.flees and day.nerve < 0.85
+		if ok_pair:
+			var radius := 30.0
+			var away: float = radius * (1.5 - float(day.nerve) - 0.12)
+			var p0: Vector3 = night.global_position
+			day.hear_shot(day.global_position + Vector3(0, 0, away), radius, 0)
+			night.hear_shot(night.global_position + Vector3(0, 0, away), radius, 0)
+			await _wait(1.5)
+			var moved := Vector2(night.global_position.x - p0.x, night.global_position.z - p0.z).length()
+			shot_ok = day.scared > 0.0 and night.scared <= 0.0 and moved < 1.0 and night.manner == "drunk"
+			shot_said = "person %d: at 13:00 nerve %.2f, %s; drunk (manner '%s') nerve %.2f, %s, moved %.2f m in 1.5 s (a shot %.1f m off, heard to %.0f m)" % [
+				who, day.nerve, "runs" if day.scared > 0.0 else "stays", night.manner, night.nerve, "runs" if night.scared > 0.0 else "stays", moved, away, radius]
+		day.queue_free()
+		night.queue_free()
+		if ok_pair:
+			break
+	_verdict("drunk shot", shot_ok, shot_said)
+	People.manners_ignored = false
+
+
+## Watch walkers twice a second for `secs`: how far off their line while walking, how often
+## still, how often in the road (tools/walkabout.gd's rule). Into `marks`, per body.
+func _watch_walk(city: Node, marks: Dictionary, secs: float) -> void:
+	var t := 0.0
+	while t < secs:
+		await _wait(0.5)
+		t += 0.5
+		for n in marks:
+			if not is_instance_valid(n) or n.is_queued_for_deletion():
+				continue
+			var m: Dictionary = marks[n]
+			var off := _off_path(n.global_position, n.path)
+			if t > 2.0:
+				m["max_off"] = maxf(m["max_off"], off)
+			if Vector2(n.linear_velocity.x, n.linear_velocity.z).length() < 0.1:
+				m["still"] += 1
+			elif t > 2.0:
+				m["off_sum"] += off
+				m["moving"] += 1
+			if _in_the_road(city, n.global_position):
+				m["road"] += 1

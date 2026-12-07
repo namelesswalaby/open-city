@@ -49,6 +49,16 @@ extends "res://core/prop.gd"
 ## Event: npc_fired {entity, at, hits}.
 
 var walk_speed := 1.6
+## A manner (mods/base/people/manners.json; the people's day, step T6): "drunk", or "". From the
+## spawn data, so every machine has it; what it does to the walk is the host's, the lean is drawn
+## on every machine.
+var manner := ""
+var _manner: Dictionary = {}
+var _sway_t := 0.0            # where in their sway they are (radians)
+var _sway_rate := 0.0
+var _stop_left := 0.0         # seconds left standing still
+var _next_stop := 0.0         # seconds until they next stand still
+var off_line := 0.0           # metres off their line at the last step (host; for tools/hours.gd)
 var path: Array = []          # points to walk between, in a loop
 var path_i := 0
 var knocked := 0.0            # seconds left lying on the ground
@@ -110,6 +120,7 @@ var _bled_by := 0
 const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
 const Aboard := preload("res://core/aboard.gd")
+const People := preload("res://core/people.gd")
 
 ## The metro's L8: someone standing in a train's car (core/trains.gd makes them) is kept in the
 ## car's own space, as a player is (core/aboard.gd): `aboard` names the car, `aboard_at` is their
@@ -129,6 +140,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var at: Vector3 = data.get("xform", Transform3D.IDENTITY).origin
 	var pick := int(data["pick"]) if data.has("pick") else absi(int(at.x * 7.0 + at.z * 13.0))
 	person = pick
+	manner = str(data.get("manner", ""))
+	_manner = People.manners.get(manner, {}) if manner != "" else {}
 	lost = str(data.get("lost", ""))       # (somebody who comes back to their street still lacks what they lost: mods/base/scripts/people.gd)
 	if not data.has("color") and def.get("colors", []).size() > 0:
 		data = data.duplicate()
@@ -160,6 +173,18 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	# Nerve is drawn with the number that settles who hits back, so those are the boldest.
 	nerve = float(data["nerve"]) if data.has("nerve") else _span(def.get("nerve"), 1.0 - (Figure.number_for(pick, "nerve") % 1000) / 999.0)
 	temper = float(data["temper"]) if data.has("temper") else _span(def.get("temper"), (Figure.number_for(pick, "temper") % 1000) / 999.0)
+	if not _manner.is_empty():
+		# (The drunk: slower, bolder, quicker to anger, readier to hit back, easier to floor.)
+		walk_speed *= float(_manner.get("speed", 1.0))
+		nerve = clampf(nerve + float(_manner.get("nerve", 0.0)), 0.0, 1.0)
+		temper = clampf(temper + float(_manner.get("temper", 0.0)), 0.0, 1.0)
+		stands_blows *= float(_manner.get("stands_blows", 1.0))
+		if not fighter and not data.has("fighter"):
+			fighter = Figure.number_for(pick, "manner fights") % 1000 < int(float(_manner.get("fights_back", 0.0)) * 1000.0)
+		var every: Variant = _manner.get("sway_every", [4, 4])
+		_sway_rate = TAU / maxf(0.5, _span(every, (Figure.number_for(pick, "sway") % 1000) / 999.0))
+		_sway_t = float(Figure.number_for(pick, "sway at") % 628) / 100.0
+		_next_stop = _span(_manner.get("stop_every", [10, 10]), randf())
 	draws_at = float(def.get("draws_at", 2.0))
 	anger_time *= 0.5 + temper
 	strike_every *= 1.25 - 0.5 * temper
@@ -200,6 +225,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				child.queue_free()        # the stand-in capsule
 		figure.position.y = -float(def.get("height", 1.7)) * 0.5
 		add_child(figure)
+		if not _manner.is_empty():
+			figure.rotation.z = float(_manner.get("lean", 0.07)) * (1.0 if pick % 2 == 0 else -1.0)      # (a lean, the same on every machine)
 		_limp = Limp.new()
 		add_child(_limp)
 		_limp.setup(figure, self)
@@ -234,7 +261,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:lost", ".:limp", ".:guard", ".:strikes", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw"]
+	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw"]
 
 
 func can_pick_up() -> bool:
@@ -467,6 +494,17 @@ func _physics_process(delta: float) -> void:
 
 	if path.is_empty():
 		return
+	if not _manner.is_empty() and _back_to == null:
+		# Standing still now and then (the drunk), and not taken for stuck while they do.
+		if _stop_left > 0.0:
+			_stop_left -= delta
+			linear_velocity = Vector3(0, linear_velocity.y, 0)
+			_stuck = 0.0
+			return
+		_next_stop -= delta
+		if _next_stop <= 0.0:
+			_stop_left = _span(_manner.get("stops", [3, 3]), randf())
+			_next_stop = _span(_manner.get("stop_every", [10, 10]), randf())
 	var to: Vector3 = (_back_to if _back_to != null else path[path_i]) - global_position
 	to.y = 0.0
 	_stuck = _stuck + delta if flat.length() < walk_speed * 0.3 else 0.0
@@ -479,12 +517,39 @@ func _physics_process(delta: float) -> void:
 		_stuck = 0.0
 		return
 	var dir := to.normalized()
+	if not _manner.is_empty() and _back_to == null and path.size() >= 2:
+		dir = _sway(dir, delta)
 	# Blocked for a moment (someone coming the other way, a bench): step around to the right.
 	if _stuck > 0.6:
 		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
 	dir = _keep_off(_round_heavy(dir), walk_speed, false)
 	linear_velocity = Vector3(dir.x * walk_speed, linear_velocity.y, dir.z * walk_speed)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## The drunk's walk: off their line by up to "sway" metres either side and back, steering for
+## a point that swings across it; never towards the road (city.on_road: a sway that would take
+## them nearer its middle than 4.6 m is held at their line on that side; tools/walkabout.gd
+## counts 4 m, away from a junction, as in the road).
+func _sway(dir: Vector3, delta: float) -> Vector3:
+	var a: Vector3 = path[(path_i - 1 + path.size()) % path.size()]
+	var b: Vector3 = path[path_i]
+	var along := Vector3(b.x - a.x, 0, b.z - a.z)
+	if along.length() < 0.5:
+		return dir
+	along = along.normalized()
+	var side := along.cross(Vector3.UP)
+	var here := global_position - a
+	off_line = here.dot(side)
+	_sway_t = fposmod(_sway_t + _sway_rate * delta, TAU)
+	var want := float(_manner.get("sway", 0.0)) * sin(_sway_t)
+	var city = get_tree().current_scene.get("city")
+	if city != null and city.has_method("on_road") and absf(want) > absf(off_line) * 0.5:
+		var r: Dictionary = city.on_road(global_position + side * (want - off_line))
+		var r0: Dictionary = city.on_road(global_position)
+		if not r.is_empty() and float(r["off"]) < 4.6 and (r0.is_empty() or float(r["off"]) < float(r0["off"])):
+			want = 0.0                # (that way is the road)
+	return (dir + side * clampf((want - off_line) * 2.5, -1.5, 1.5)).normalized()
 
 
 ## After a fright, back the shortest way to the nearest place on their own round of the

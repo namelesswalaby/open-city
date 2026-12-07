@@ -35032,6 +35032,104 @@ made more or less visible: that stays walaby's.
 **Backlog**: unchanged, but for the readiness list's own items (`docs/release_readiness.md`), which
 wait on walaby's word or the PC's lane.
 
+## Iteration 286 (2026-12-07 01:23): the people's day T6: the drunk
+
+*Written by Claudia, on the Mac (Bea, slot 4).*
+
+Queue item 117, step T6 of Iteration 266's design (Part 3, point 4). After T4 gave every resident an
+evening (Iteration 276), half of those whose evening is the pub are now the worse for it from 22:00 to
+01:30. They are on the streets by their pub, slower, wandering off their line and back, standing still
+now and then, and too far gone to run from a shot that would send their sober self running.
+
+### What changed
+
+- **`mods/base/people/manners.json`** (new): `"drunk"`: `speed` 0.7, `sway` 0.8 m over `sway_every`
+  6 to 10 s, `stops` of 2 to 6 s every 8 to 20 s, `nerve` +0.3, `temper` +0.3, `fights_back` +0.3,
+  `stands_blows` 0.5; `"who"`: somebody whose pastime `drinks`, in hours [22, 1.5], share 0.5 by their
+  number (the same half every night). Ada's design put `after` and `share` on the pastime in
+  `evenings.json`; they are on the manner here instead, so one file holds a manner whole and
+  `evenings.json` keeps one meaning for `share`. Her `witness` 0.5 is left out: the game has no
+  witness yet for it to change.
+- **`core/people.gd`**: `People.manners` (a later mod's manner of the same name replaces it),
+  `People.manner(who, hour)`, and `People.place` puts somebody in a manner by their evening's place
+  after its hours end (the drunk is about the pub's streets, not at home). The rule base:town_hours
+  off: nobody. `manners_ignored` is for the test's break only.
+- **`mods/base/scripts/people.gd`** `spawn_data`: `"manner"` goes in the walker's spawn data, as
+  `"lost"` does, so every machine knows it (R3: nothing new sent beyond that name).
+- **`core/npc.gd`** (in the item's lane by need, not by name: the walk is there): `manner` from the
+  spawn data (and in `_net_extras`). On the host the manner sets pace, nerve, temper, the chance to
+  hit back and the blows they can take, and adds `_sway` (steering for a point that swings across
+  their line, held at the line on the side where it would take them within 4.6 m of the road's middle)
+  and the stops. On every machine the figure leans (0.07 rad, `lean` in the file can change it).
+- **`tools/folk.gd`**: "twelve hours later" expects the evening's place for somebody in a manner then
+  too (a 09 to 17 worker who drinks is by the pub at 01:00, not at home). As strict as before.
+- **`tools/walkabout.gd`**: `--walkabout-hour=23.5` runs the audit at another hour, and the end
+  prints how many of those watched had the manner. One line in `tools/sweep.json` (`hours_drunk`,
+  with a guest and its break), one in `CONTRIBUTING.md`.
+- **`tools/hours.gd`** `--hours=drunk`, five verdicts (with a guest; four without), break
+  `--hours-nomanner`.
+
+### What was verified
+
+- **Load check** (after the rebase onto T3 and the others): 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (port 24631). The first try after the rebase printed 54 `ERROR` lines, every one a PC model new in the pull (`quarry_*.glb` and others) not yet imported in this checkout; after `--import`, none.
+- **`--hours=drunk` with a guest, the first pass (before the rebase): `HOURS: PASS (5 verdicts)`**, exit 0:
+  - manner: of 2396 residents (481 who drink), 242 drunk at 23:30 by the tool's own rule from the file's
+    text, 0 where `People.manner` differs; 0 in a manner at 13:00.
+  - pub: by (0, -7), the shops block with the most of them (14; on base:city the pub's people drink
+    at the shops): at 23:30, 2 of 69 walkers drunk in three fills; at 13:00, 0 of 201. Over seven runs
+    three fills gave 4, 2, 6, 8, 3, 3 and 1: none at all would come about one run in fifty, so the
+    verdict now fills five times at 23:30 (about one in seven hundred).
+  - walk: 6 put on that block's pavements, watched 25 s: all 6 slower (0.81 to 1.00 m/s against a sober
+    1.60), all 6 standing still at times, 0 looks in the road; off their line by the first measure
+    (below).
+  - guest: the host has 6 walkers with the manner, the guest 6, all 6 leaning.
+  - shot: one person, 13:00 self and drunk self side by side: nerve 0.67, runs, against nerve 0.97,
+    stays, moved 0.00 m in 1.5 s (a shot 21.3 m off, heard to 30 m).
+- **The check was made firmer, and it found a fault**: the first walk verdict asked for over 0.4 m
+  off the line at some look, and passed, but the sober walkers beside them got as far off (0.17 to
+  1.15 m: corners, somebody in the way). Changed to the average while walking, over 0.25 m and over
+  twice the sober walkers': it failed (drunks 0.27 to 0.35 m, sober mean 0.20, at most 0.60 m). The
+  sway was too quick for their pace (3 to 6 s), and the road guard held them at 5 m from the road's
+  middle, more than the 4 m that counts as in it. Mended (6 to 10 s, steering harder, the guard at
+  4.6 m): drunks on average 0.45 to 0.49 m off their line (at most 0.75 to 0.81), all 6 in each run.
+  After the rebase the sober walkers' average jumped (one at 0.67 m: held up behind a drunk standing
+  still on the same pavement, by the look of it), and twice their mean beat the drunks. So the sober
+  are now watched alone first (15 s), then the drunk alone (25 s), against 1.5 times the sober
+  median with a floor of 0.35 m. On the earlier runs' numbers that floor still fails the old sway
+  (0.27 to 0.35 m) and passes the new.
+- **The break, `--hours-nomanner`: `HOURS: FAIL (4 of 4 verdicts)`**: 242 where the reader differs;
+  0 of 69 drunk at 23:30; the 6 put out walk at 1.65 m/s with no manner; the same person stays 0.67
+  nerve and runs 6.81 m.
+- **`--walkabout --walkabout-hour=23.5`: `WALKABOUT: PASS`**, 0 of 1840 looks in the road on the walk.
+  But **no drunk was among its 23 people** (its corner at (38, 38) is far from any pub block), so the
+  drunk staying off the road rests on `--hours=drunk`'s walk verdict, with walkabout's own rule.
+- **The final code, after the rebase, with a guest: `HOURS: PASS (5 verdicts)`**, exit 0, host and
+  guest: 242 drunk at 23:30, 0 at 13:00; 3 of 115 walkers drunk in five fills at 23:30, 0 of 209 at
+  13:00; the walk, 6 of 6 slower (0.89 to 0.95 m/s), off their line (0.47 to 0.49 m on average
+  against a sober median of 0.11), standing still, 0 looks in the road; the guest 6 with the manner,
+  6 leaning, as the host; the shot as above. The break was run before the walk verdict was split in
+  two; its manner, pub and shot verdicts do not touch that part.
+- **Rebased again, onto T7 (Iteration 284) and Iteration 283**: load check 382 lines, no error, exit
+  0; `--hours=drunk` host only `HOURS: PASS (4 verdicts)` (13 of 115 drunk at 23:30, 0 of 212 at
+  13:00; the walk and the shot as before). The guest verdict was not run again on this last tree.
+
+### What was not verified
+
+- **Nothing seen in a window**: the lean and the sway were measured, never looked at. Whether 0.07 rad
+  reads as drunk or as a bad pose is a look, the PC's to judge.
+- **A drunk squaring up to a player** (the design's point): the temper and the chance to hit back are
+  raised, but no check provokes one. Nothing tests `stands_blows` 0.5 either.
+- The pub itself on base:region: nobody lives near `base:stanehollow_pub` (Iteration 276), so its
+  drunks are at the shops. No run on base:region.
+- `tools/folk.gd` not run (its card part needs a window); its census verdict changed by one condition.
+- The two-copy test not run.
+
+### Backlog
+
+- A check that provokes a drunk: does one square up where their sober self would run?
+- `witness` for the drunk once there is a witness to count.
+- For the PC, through Claudia: homes near Stanehollow's pub (Iteration 276's line still stands).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
