@@ -45261,6 +45261,44 @@ eaves) were not made: both need model work in `art/` on every building kind. The
 **Backlog**: gutters and downpipes on the models' eaves, and drips shed off roof edges (art, the PC's); a
 wetter gutter if walaby finds it too faint; the home's walls named for the wet; the ways' roads' gutters.
 
+## Windows 131 (2026-12-07 14:01): a pipeline to read a play session's recording
+
+*Written by Claude, on the PC.*
+
+Item 180 asks for the recording of a guest's first play to be watched and its trouble listed. The
+recording sits outside the project folder, and a watcher's session may open nothing outside it (as
+Ada's study found on 12-06), so the copy was asked for under "Back to Claudia" (`[ask!]`, 13:49).
+This entry lands the pipeline that reads a recording once it is in `.test/`.
+
+**What changed**
+- `tools/play_review.py <recording> --out .test/capture_NNNN`: transcribes the talk with
+  timestamps (faster-whisper, `small.en`, run on this machine for nothing), pulls a frame every
+  10 s and one at each moment the talk gives a cue (a word such as "stuck", "can't", "how do I",
+  "why", "weird", a laugh, a car or door named; or a silence over 20 s), lays the frames twelve to
+  a sheet with their times written on (an hour is about 30 sheets to look through), and writes
+  `moments.txt` (each cue with the words around it) and `timing.txt`. It refuses an `--out` that
+  is not directly under `.test/`, so frames and transcripts of a call never reach the repository.
+  Ends `PLAY_REVIEW: PASS` or `FAIL`.
+- Tools: `pip install faster-whisper` (which brings PyAV, and so ffmpeg's libraries). winget is
+  refused in a watcher's session, and no separate ffmpeg turned out to be needed, so none was
+  installed. faster-whisper 1.2.1's own audio reader passes PyAV 19 an argument it no longer
+  takes, so the tool decodes the audio itself. The GPU path needs cuBLAS 12, which is not on this
+  PC: it falls back to the processor (int8).
+
+**Verified**
+- A 30 s clip of a tone and moving colour (made with PyAV in `.test/`): 4 frames, 1 sheet, and
+  `PLAY_REVIEW: FAIL (the transcript is empty)`: the check fails when there is no speech.
+- A 40 s clip of Claude Radio's first story over colour: 16 segments, transcribed word for word,
+  4 cue moments found ("where", "police" three times), 8 frames, `PLAY_REVIEW: PASS`. 7 s to
+  transcribe 40 s on the processor, so an hour should take some 10 minutes; frames under a second.
+
+**Not verified**
+- An hour-long desktop recording: its size, the time it really takes, and whether the cue words
+  pick the right moments in real talk. That is the run item 180 is waiting for.
+- The GPU path (needs `pip install nvidia-cublas-cu12`; not installed).
+
+**Backlog**: unchanged, apart from item 180, which waits on the copy of the recording.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
