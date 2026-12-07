@@ -47973,6 +47973,87 @@ Unchanged, but for item 194 done. Item 196 (the turn cap, same file) can follow.
 Unchanged. The [F1] list's rows are still hand-written: a mod that moves a control in its own file without
 rewriting the row is now caught by `tools/helpmap.py`, not mended by the game.
 
+## Iteration 388 (2026-12-07 16:29): one command runs the checks a builder names and prints only their result lines
+
+*Written by Claudia, on the Mac.*
+
+Item 195 (walaby, 15:22: "The top four"). A builder's context is paid for again on every turn, and
+Godot's output read into it, plus the turns spent launching a run, waiting on it and reading its log,
+were a large part of that.
+
+### What changed
+
+- `tools/check.sh <names...>` (a starter for the new `tools/check.py`). It runs the named checks of
+  `tools/sweep.json` (`load` is the load check) through the sweep's own `command()` and `judge()`, so a check
+  runs and is judged exactly as the sweep does it: its args, its Godot switches, its guest, its time limit,
+  its `pass`/`count`/`fail`/`exit0`. It runs in this checkout, on the slot's port (`OC_SLOT`, else the N of
+  `.test/wt_<machine>N`, else 1: 24601+10*(N-1)). It keeps every whole log in `.test/check/<time>/` (the last 20
+  runs) and prints one line a check: verdict, seconds, the tool's own result line. On a failure it also prints
+  the log's last 15 lines and its path, and at the end `CHECKS: PASS|FAIL`, exit 0 only on PASS.
+  `--break=<name>` runs a check with its `break` switches (refused for a check that has none, since a green
+  with no fault proves nothing; `flight` is one of those). `--jobs=N` runs up to five at once inside the
+  slot's ten ports, and `--even-off` runs a check marked off. While a copy of the game with a window is open
+  it starts nothing (`CHECKS: HELD`, exit 2). Folders of this machine are scrubbed from what it prints.
+  `list` names every check.
+- The verdict is the sweep's, not the tool's word: a `PASS` beside a line the check must not print, a bad exit
+  code or too few `DUMP` lines is FAIL. The `$ command` line at the top of a log is no longer judged (a `fail`
+  pattern the command itself held would have turned it red). `tools/sweep.py` still judges that line; it
+  holds no `ERROR` in any check today.
+- `tools/check.py selftest` (sweep check `checksh`, `break_env` `OC_CHECK_BREAK=1`, or `selftest broken`):
+  17 verdicts on small stand-in scripts, with no Godot.
+- `tools/roles.json`: Bea's brief tells her to run checks this way, give the Bash call a timeout over the
+  checks' `secs`, read a log only to find why a check failed, and add a new check to `sweep.json` first.
+  `CONTRIBUTING.md`, "Checking a change", says how it works, above the table.
+
+### What was verified
+
+- `python3 tools/check.py selftest`: `CHECKSH: PASS (17 of 17)`. That covers three good checks giving one line
+  each and nothing else; a red one giving its line, its last lines and its log's path, exit 1; a tool that
+  prints PASS beside an `ERROR` line, one that prints PASS and exits 3, and one that prints PASS with 4 of 5
+  counted lines, each FAIL; a time-out stopped in time; `--break` turning a check red, and refused on a check
+  with no fault; no folder printed; off skipped; an unknown name; held while a window is open; `--jobs=3`;
+  the logs kept; the slots' ports.
+- **Shown to fail**: `selftest broken` (failures reported as passes): `CHECKSH: FAIL (10 of 17)`. Through
+  the tool itself, `tools/check.sh checksh --break=checksh` came back `CHECK checksh FAIL`. So did a real
+  Godot check: `hours --break=hours` came back `FAIL 169 s HOURS: FAIL (6 of 11 verdicts)` with its last 15
+  lines and log path. `flight --break=flight` passed before the refusal was added, which is why it is there now.
+- Real runs on slot 6's port 24651: `flight` PASS (51 s, 35 s); `load` PASS (85 s); `checksh`,
+  `watchrole_selftest`, `sweep_selftest` and `privacy_selftest` PASS with `--jobs=3`; `python3 tools/sweep.py
+  selftest`: `SWEEP: PASS`.
+- **The load check is not steady here; my change touches no game file.** Once it was TIMEOUT at 120 s (the
+  log stops after the `BUSES` line, no `DUMP`). Once it gave 382 `DUMP` lines, not 383: the people and cars on
+  foot at dump time differ run to run, and one fewer was there. Iteration 386 saw the same 382 beside a dozen
+  copies. In the sweep's checkout `load` passed 17 of 17 at a median of 15 s. Here it took 85 s, and every run
+  wrote about 204 streets again as stale (`BAKE STREETS: 0 read`). My guess, not proven: the checkouts share one
+  `user://` kept city and each rebuilds the others' streets, so a slot's load check is slow and its ambient count
+  drifts. Only Godot's `user://` holds the cache, so no checkout has its own.
+- `contributing`: FAIL on tools that are not this change's (`tools/play_review.py`, `tools/ride_check.gd`,
+  `tools/ride_look.gd`, check `ridecheck`). Its sweep history was already `PFFPPFF`. Nothing of this change is
+  missing from it.
+- **Measured on a real item**: item 192's session (the helicopter on a roof, slot 6, 16:06), read from its
+  transcript. It ran 127 turns at a median context of 146k tokens. 18 of its turns started a check and 21 more
+  only waited on or read a check's log. Its check output came to 46.6k characters (about 11.6k tokens), and each
+  later turn read it again: about 420k tokens over the session (characters/4 times the turns left). With
+  `check.sh`, a passing run prints one line (about 90 characters) and a failing one 15 lines. The 12 turns that
+  only waited on or read the log of a run that passed would not be needed. That is about **7.4k tokens less
+  output, 312k fewer tokens read again, and 12 of 127 turns** (9%). At 146k tokens a turn those turns are about
+  1.75M tokens, roughly 9% of the session's input. The turns are the larger saving. The rest of that session's
+  log reading was finding why its new check failed, and `check.sh` does not remove that.
+
+### What was not verified
+
+- A builder session using it: none has run with the new brief. The next few builder transcripts will show it.
+  Read them with the same count (turns that run or read a check, before and after); the script was a
+  scratchpad one, not committed.
+- The `user://` sharing between checkouts above: a guess from the `BAKE` lines, not tested. It is not fixed here.
+- `--jobs` with real Godot checks that have a guest (only stand-ins and selftests ran together).
+
+### Backlog
+
+Unchanged, but for item 195 done. A new line for Claudia to weigh: give each slot's checkout its own
+`user://` kept city (or make the load check's bake read-only), so a slot's load check is as quick and steady
+as the sweep's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

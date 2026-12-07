@@ -384,6 +384,20 @@ JSON for the `--weathers` checks. Logs and pictures go to
 if yours is not where the scripts expect (on a Mac they need PowerShell, `pwsh`). Python is `python3` here, as a Mac and Linux call it; on Windows, where
 the installer names it `python` (or `py`), write that instead.
 
+**The short way: `tools/check.sh <names...>`** (or `python3 tools/check.py`, item 195). It runs the
+named checks of `tools/sweep.json` (`load` is the first row below; `tools/check.sh list` names them
+all) as the sweep runs them, with their time limits and switches, in this checkout, on its slot's port
+(`OC_SLOT`, else the N of `.test/wt_<machine>N`, else 1: 24601+10*(N-1)), keeps each whole log in
+`.test/check/<time>/` and prints one line a check (its verdict, seconds and its own result line); a
+failing check also gets its log's last 15 lines and the log's path, then `CHECKS: PASS` or `CHECKS: FAIL`,
+exit 0 only on PASS. The verdict is the sweep's rule, not the tool's word: a `PASS` beside a line the check
+must not print, a bad exit code or too few `DUMP` lines is FAIL. `--break=<name>` runs a check with its
+`break` switches (it must come back FAIL; a check with none is refused), `--jobs=N` up to five at once in
+the slot's ports, `--even-off` runs a check marked `off`; nothing starts while a copy of the game with a
+window is open (`CHECKS: HELD`, exit 2). `tools/check.sh selftest` ends `CHECKSH: PASS` (`selftest broken`
+or `OC_CHECK_BREAK=1`, failures reported as passes, must end FAIL). A builder (`tools/roles.json`, Bea)
+runs checks this way, so Godot's whole output never sits in the session's context.
+
 | What | Command | Looks for |
 |---|---|---|
 | Does it load? | `godot --headless --path . -- --host --dump=8` | 383 `DUMP` lines (382 before the bus, item 175), no `ERROR` or `Parse Error` lines, and an exit code of 0 (a crash while quitting comes after everything it prints) |
