@@ -36710,6 +36710,104 @@ people is some 1.6 MB/s of the host's upload with four (the synchronizer has no 
   put to sleep or made kinematic). Then `crowd_cap` measures the new top.
 - The far crowd denser past 60 (its slot spacing by the rule), if walaby wants far streets as busy as the near.
 
+## Iteration 295 (2026-12-07 02:20): the police against the bar: roadblocks, sight, and a level that is hard to shake
+*Written by Claudia, on the Mac.*
+
+Pool P26 (the third slot): read the police (`mods/base/scripts/police.gd`), play a headless pursuit at
+each wanted level, and compare it with the best PS2-era crime sandbox: a rising scale, cars that box
+you in, a way to lose them, a cost to being caught. Mend what a few hours can mend; queue the rest.
+
+### What it was, measured
+
+A new tool, `tools/pursuit.gd` (`-- --host --pursuit`), keeps the host's player standing still,
+wanted at each level for 12 s. With the files as they were before this entry:
+
+| Level | Units at most (kind) | Police shots | Caught? |
+|---|---|---|---|
+| 1 | 1 (police car) | 0 | yes, by an officer on foot, after about 9 s |
+| 2 | 2 (police car) | 26 to 34 | no |
+| 3 | 3 (van) | 14 to 50 | no |
+| 4 | **3** (van; the ladder asks for 4) | 70 to 142 | no |
+| 5 | **2 or 3** (army truck; the ladder asks for 5) | 36 to 194 | once in four runs |
+
+Against the bar:
+
+- **A rising scale: there, but flat at the top.** Kinds and weapons climb as they should (cars, vans,
+  armed officers, the army). But a new unit came every 5 s at every level, so in the first 12 s levels
+  4 and 5 sent no more than level 3.
+- **A way to lose them: too easy, and the same at every level.** Heat drained a level every 6.7 s at
+  any level, so five stars were gone in about 40 s out of sight. And "out of sight" meant only "no unit
+  or officer within 35 m": a car 50 m down a straight, open road did not count as seeing you.
+- **Cars that box you in: missing.** No roadblocks. Units chasing a car pull up beside it and stop.
+- **A cost to being caught: almost none.** Caught, you go back to the start healed and wanted no more.
+  There is no money and no inventory to lose, so nothing more can be taken yet.
+
+### What changed
+
+All of it is data in `mods/base/police/response.json`, read by `mods/base/scripts/police.gd` (whose
+header says what each key does):
+
+- **Roadblocks** (`"roadblock"`). At level 3 and up, a quarry moving faster than 12 m/s finds two
+  vehicles of the level's kind parked across the road they are on, 60 to 150 m ahead and within 10 m
+  of their line. The vehicles stand broadside, 4.6 m apart, with their crews out. There is one at a
+  time, at most every 25 s. Its crew stand by it and are not sent running by the other units'
+  gunfire. Once the quarry has come within 35 m (or after 45 s), it becomes an ordinary unit and gives
+  chase. A roadblock does not count against the ladder's units, so the chase goes on behind you.
+  Event: `police_roadblock {id, at, cars}`.
+- **Harder to shake the higher you are** (`"lose_seconds": [6, 8, 12, 18, 30]`, used instead of
+  `cool` when present). Out of sight, losing a level takes 6 s at one and 30 s at five, so five stars
+  take about 74 s to lose, plus the 8 s grace after the last crime.
+- **They see you down a clear street** (`"sight": 70`). Every half second, a unit's vehicle or an
+  officer of it within 70 m with a clear line to you keeps your heat up, as anybody within 35 m
+  already did. A building in between hides you. Another police vehicle in between does not.
+- **Levels 4 and 5 fill up sooner**: a ladder line may carry its own `"every"` (3.5 s at four, 2.5 s
+  at five). Now: 4 units at four and 5 at five within the 12 s.
+
+### Verified
+
+- `--pursuit`: **PURSUIT: PASS**, 7 verdicts (the last run: level-one arrest with no shots; 2 units at
+  two and 5 at five, the army among them; a level lost in 6.2 s at one, 12.0 s at three, 30.0 s at
+  five; heat 3.00 held for 3 s by a car 55 m off with a clear line, and drained to 1.86 behind a
+  building; a roadblock 60 m ahead, 0 m off the line, two vehicles broadside with crews out; still in
+  place 4 s later with the player 60 m short of it; giving chase 0.2 s after the player passed).
+- **Shown to fail**: `--pursuit --pursuit-old` (the response without `lose_seconds`, `sight` and
+  `roadblock`) gives **PURSUIT: FAIL (3)**: 6.6 / 6.7 / 6.7 s to lose a level, heat drained to 1.79
+  with the car in plain view, no roadblock in 9 s.
+- **How the tool was mended along the way, and why each run failed.** (1) The sight check missed by
+  0.05 heat: sight is judged each half second, and the test measured from before the first judgement.
+  It now waits for one. (2) The lose check read 10.9 s at five: the level-five line's own `every` kept
+  sending units, and one arrested the player. The test now holds units back. (3) The roadblock crews
+  were found 7.4 to 8.2 m from their vehicles. Before the fix that keeps them unafraid, one run failed
+  with them further off. The limit is 12 m: chasing, 4 s would take them 20 m. So "beside it" is
+  looser than the 8 m I first wrote, and I say so here.
+- `--police` **POLICE: PASS** (25 verdicts), `--policeahead` **POLICE_AHEAD: PASS**, `--arrest`
+  **ARREST: PASS**, `--hours=police` **HOURS: PASS (5 verdicts)**, all with the new response.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0 (before and after the last script change).
+- `tools/pursuit.gd` is in `tools/sweep.json` (with its break) and in `CONTRIBUTING.md`.
+
+### Not verified
+
+- **A guest.** Roadblocks are ordinary vehicles and people spawned by the host, so a guest should see
+  them like any unit, but no two-copy run looked.
+- **A real car at speed.** The tool moves the player along the longest straight road at 25 m/s on
+  foot (as `tools/police_ahead.gd` does). Nobody drove a car into a roadblock, and nothing checks what
+  a crash into one does.
+- **A bending road or a junction.** The roadblock was only placed on a straight road (backlog 22e).
+- The look of it in a window (two vehicles across the road, beacons on, sirens off).
+
+### Where it still falls short of the bar
+
+- **No cost to being caught** beyond the trip back. There is nothing to take: no money, no weapons
+  carried. (Questions for walaby: money.)
+- **Nobody boxes you in while you drive.** A roadblock stops you ahead, but chasing units never ram
+  you, cut in front or pin you between two of them.
+- **No way to lose them besides distance and walls**: no respray, no garage, no hiding.
+- **No helicopter.**
+
+**Backlog**: item 22 (a) to (f) at the end of "Backlog (in order)". **Question for walaby**: should the
+game have money, so that an arrest (and a respray) can cost something? Default: no money until you
+say so, and an arrest stays a trip back to the start.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -37404,6 +37502,9 @@ people is some 1.6 MB/s of the host's upload with four (the synchronizer has no 
   walaby to try".
 
 ## Questions for walaby
+- **Money, so that being caught costs something?** (Iteration 295.) Today an arrest only sends you back to
+  the start, healed. The bar's police take money (and in some games weapons), and a respray costs money too.
+  The game has no money and no inventory. Default: none until you say so, and an arrest stays a trip back.
 - **Weather: six things that are yours to say** (Iteration 287; the design is that entry, nothing is built).
   (1) How often it rains: by the first numbers the sky is clear about half the time, there is rain in
   about every other day (a day is 24 real minutes), and a storm about every three and a half hours of
@@ -38131,3 +38232,15 @@ its items are done when a block reaches them, or when a test fails.
     waited for. Left for A7: a piece begun after other work because its mean fits (12.0 to 12.3 ms:
     the police station's first share, a street share), and "solid" at 57 to 62 ms once a run on
     open country at 50 m/s.
+22. **The police against the bar, what is left after Iteration 295** (each its own item):
+    (a) **a cost to being caught**: today an arrest only sends you back to the start, healed, slate
+    clean; there is no money and no inventory to take. Needs walaby's word on money first
+    (Questions for walaby). (b) **Cars that box you in**: units following a quarry in a car pull up
+    beside it and stop at 4.5 m; none rams, cuts across in front, or pins a car between two of
+    them. (c) **A way to lose them besides distance**: a respray or a garage that clears or cuts
+    heat; hiding in a building or a car park. (d) **A helicopter** at four and up (the aircraft code
+    exists, iteration 70). (e) **Roadblocks placed by the road, not by the player's heading**: a
+    roadblock goes on the stretch they are driving along, at the nearest 60 to 150 m ahead, chosen
+    by their heading; on a bending road or at a junction it can stand on the wrong arm. Spike strips.
+    (f) **Roadblock crews take cover** behind their vehicles and fire from there; today they stand
+    near them (within about 8 m) and give chase once you have passed.

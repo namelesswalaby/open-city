@@ -24,10 +24,26 @@ extends Node
 ##     "level_at": [1, 2, 6, 14, 26]  the heat at which each wanted level (1 to 5) begins
 ##     "heat_most": 30                heat never goes above this
 ##     "cool": 0.15                   out of their sight, a level's worth of heat drains in 1 / cool seconds
+##     "lose_seconds": [6, 8, 12, 18, 30]
+##                                    instead of "cool", one per level: out of their sight, the seconds that
+##                                    level's worth of heat takes to drain (a higher level is harder to shake)
+##     "sight": 70                    besides anybody within 35 m, a unit or officer this near (metres) with a
+##                                    clear line to the quarry sees them, and heat does not drain; 0: only the 35 m
+##     "roadblock": {"from_level": 3, "from_speed": 12, "every": 25, "ahead": [60, 150], "on_road": 10,
+##                   "cars": 2, "gap": 4.6, "clear_of": 10, "lasts": 45}
+##                                    at from_level and up, a quarry moving faster than from_speed (m/s) finds,
+##                                    at most one at a time and every `every` seconds, `cars` vehicles (the
+##                                    level's, or "vehicle") parked across the road they are on, between ahead[0]
+##                                    and ahead[1] metres in front of them (within on_road metres of their line),
+##                                    gap metres apart, their crews out beside them. They stay put until the
+##                                    quarry has come within 35 m of them, or for `lasts` seconds; then they are
+##                                    ordinary units and give chase. They are not counted in the ladder's "units".
 ##     "ladder": [ ... ]              one line per level: what is sent while a player is at it
 ##         { "units": 2, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" }
 ##                                    how many vehicles in all, which kind new ones are, how many
-##                                    people each carries and who they are (a file in npcs/)
+##                                    people each carries and who they are (a file in npcs/);
+##                                    a line may add "every": seconds between new units at that level
+##                                    (instead of reinforce_every), so a high level fills up sooner
 ##     "shoot_level": 2               from this level they use their weapons; below it they only arrest
 ##     "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5
 ##                                    an officer on foot this close (metres) to someone moving slower
@@ -82,7 +98,7 @@ const ON_THE_WAY := 25.0      # a unit that has not reached its quarry yet keeps
 var heat: Dictionary = {}          # peer id -> heat (host only)
 var units: Array = []              # [{node, target, row, crew_in, crew, stuck, reverse, idle, path, fire}]
 var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
-var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": []}
+var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
 var response := {
 	"shoot_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
 	"level_at": [1, 2, 6, 14, 26], "heat_most": 30.0, "cool": 0.15,
@@ -92,7 +108,10 @@ var response := {
 	"reinforce_every": 5.0, "arrive_from": 45.0, "arrive_within": 170.0, "clear_of": 15.0,
 	"ahead": {"from_speed": 9.0, "seconds": 6.0, "half_width": 30.0, "spread": 0.6, "smooth": 3.0, "in_view": 150.0},
 	"ladder": [{"units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer"}],
+	"lose_seconds": [], "sight": 0.0, "roadblock": {},
 }
+var seen: Dictionary = {}          # peer id -> a unit or officer has a clear line to them within "sight" (host, each half second)
+var _last_block: Dictionary = {}   # peer id -> when a roadblock was last put up for them
 var arrest: Dictionary = {}        # peer id -> seconds an officer has had hold of them (host only)
 var _crime_at: Dictionary = {}
 var _last_crime: Dictionary = {}
@@ -241,7 +260,57 @@ func _drain_at(peer: int) -> float:
 	var steps: Array = response["level_at"]
 	var from := float(steps[level - 1]) if level >= 1 and level - 1 < steps.size() else 0.0
 	var to := float(steps[level]) if level < steps.size() else float(response["heat_most"])
+	var lose: Array = response.get("lose_seconds", [])
+	if not lose.is_empty() and level >= 1:
+		return maxf(1.0, to - from) / maxf(0.5, float(lose[clampi(level - 1, 0, lose.size() - 1)]))
 	return float(response["cool"]) * maxf(1.0, to - from)
+
+
+## Seconds a level's worth of heat takes to drain out of sight, at a level (1 to 5).
+func lose_time(level: int) -> float:
+	var lose: Array = response.get("lose_seconds", [])
+	if not lose.is_empty():
+		return float(lose[clampi(level - 1, 0, lose.size() - 1)])
+	return 1.0 / maxf(0.001, float(response["cool"]))
+
+
+## Whether a unit (its vehicle, or an officer of it on foot) within "sight" metres has a clear line to `p`.
+func sees(p: Node3D, peer: int) -> bool:
+	var reach := float(response.get("sight", 0.0))
+	if reach <= 0.0:
+		return false
+	var at: Vector3 = p.global_position + Vector3.UP
+	var skip: Array = []
+	for n in [p, p.get("vehicle")]:
+		if n is CollisionObject3D and is_instance_valid(n):
+			skip.append(n.get_rid())
+	var space := p.get_world_3d().direct_space_state
+	for u in units:
+		if u["target"] != peer:
+			continue
+		var eyes: Array = u["crew"].filter(func(o): return _able(o))
+		if is_instance_valid(u["node"]) and not u["node"].wrecked:
+			eyes.append(u["node"])
+		for e: Node3D in eyes:
+			if e.global_position.distance_to(at) > reach:
+				continue
+			var q := PhysicsRayQueryParameters3D.create(e.global_position + Vector3.UP * 1.4, at, 0xFFFFFFFF, skip + [e.get_rid()])
+			var hit := space.intersect_ray(q)
+			# (Another unit's vehicle or an officer in the way hides nobody.)
+			if hit.is_empty() or _is_police(hit.collider):
+				return true
+	return false
+
+
+func _is_police(n) -> bool:
+	if not n is Node or not is_instance_valid(n):
+		return false
+	if n.has_meta("police_unit"):
+		return true
+	for u in units:
+		if u["node"] == n:
+			return true
+	return false
 
 
 func _physics_process(delta: float) -> void:
@@ -278,7 +347,7 @@ func _physics_process(delta: float) -> void:
 				in_sight = true
 				u["met"] = true
 			# A unit still on its way to them for the first time: they are not forgotten before it gets there.
-			if not u.get("met", false) and _now() - float(u.get("born", 0.0)) < ON_THE_WAY:
+			if not u.get("met", false) and not u.get("roadblock", false) and _now() - float(u.get("born", 0.0)) < ON_THE_WAY:
 				in_sight = true
 			for o in u["crew"]:
 				if not _able(o):
@@ -300,6 +369,7 @@ func _physics_process(delta: float) -> void:
 				heat[peer] = float(steps[call - 1])
 				_last_crime[peer] = _now()
 				stats["armour_calls"] += 1
+		in_sight = in_sight or bool(seen.get(peer, false))
 		if not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE:
 			heat[peer] = float(heat[peer]) - _drain_at(peer) * delta
 		# An officer who has hold of someone for long enough has caught them; let go, the hold wears off twice as fast.
@@ -425,12 +495,18 @@ func _manage_units(main: Node, strength: float) -> void:
 			continue
 		for o in u["crew"]:
 			o.hold_fire = level < int(response["shoot_level"])
-			o.go_after(u["target"], 5.0)
+			if not u.get("roadblock", false) or u.get("met", false):     # (a roadblock's crew stand by it until their quarry comes,
+				o.go_after(u["target"], 5.0)
+			else:                                                       # and the others' gunfire does not send them running)
+				o.scared = 0.0
 		if car_ok:
 			car.siren = true
 			car.beacons = true
 			# The quarry has got well away from a parked vehicle: those near it get back in and it follows.
 			var far: bool = car.global_position.distance_to(quarry.global_position) > float(response["remount_beyond"])
+			# (A roadblock waits for its quarry: until they have come by, or it has waited "lasts" seconds.)
+			if u.get("roadblock", false) and not u.get("met", false) and _now() - float(u.get("born", 0.0)) < float(response["roadblock"].get("lasts", 45.0)):
+				far = false
 			if far and not u["crew"].is_empty() and float(car.health) / _full_health(car) >= float(response["bail_at"]):
 				for o in u["crew"]:
 					if o.global_position.distance_to(car.global_position) < 12.0 and _able(o):
@@ -447,7 +523,14 @@ func _manage_units(main: Node, strength: float) -> void:
 		var level := level_of(peer)
 		stats["max_level"] = maxi(stats["max_level"], level)
 		if level < 1:
+			seen.erase(peer)
 			continue
+		var whom: Node3D = main.players.get_node_or_null(str(peer))
+		if whom != null:
+			seen[peer] = sees(whom, peer)
+			if seen[peer]:
+				stats["seen_far"] += 1
+			_roadblock(main, peer, whom, level)
 		var row := row_of(level)
 		var vehicle_id := str(row.get("vehicle", ""))
 		if not Mods.defs.has(vehicle_id):
@@ -455,14 +538,14 @@ func _manage_units(main: Node, strength: float) -> void:
 		var want := int(ceil(float(row.get("units", level)) * strength))
 		# The shift change (hours/police.json's "shift", T8c): a response "units" short (never
 		# below one) and its units "reinforce" times further apart.
-		var every := float(response["reinforce_every"])
+		var every := float(row.get("every", response["reinforce_every"]))      # (a ladder line's own "every" first)
 		var shift := Hours.shift_at(float(Rules.get_value("base:time_of_day", 13.0)))
 		if not shift.is_empty():
 			want = maxi(1, want + int(shift.get("units", 0)))
 			every *= maxf(1.0, float(shift.get("reinforce", 1.0)))
 		stats["shift_want"] = want
 		stats["shift_every"] = every
-		var have := units.filter(func(u): return u["target"] == peer).size()
+		var have := units.filter(func(u): return u["target"] == peer and not u.get("roadblock", false)).size()
 		if have >= want or _now() - float(_last_unit.get(peer, -1000.0)) < every:
 			continue
 		var p: Node3D = main.players.get_node_or_null(str(peer))
@@ -515,6 +598,106 @@ func _adopt(peer: int, p: Node3D, row: Dictionary) -> bool:
 	stats["adopted"] = int(stats.get("adopted", 0)) + 1
 	stats["when"].append("adopted %.1f s" % (Time.get_ticks_msec() / 1000.0))
 	_last_unit[peer] = _now()
+	return true
+
+
+## Put up a roadblock for a fast quarry, if "roadblock" in response.json says one is due (see above).
+func _roadblock(main: Node, peer: int, p: Node3D, level: int) -> void:
+	var rb: Dictionary = response.get("roadblock", {})
+	if rb.is_empty() or level < int(rb.get("from_level", 3)):
+		return
+	var vel: Vector3 = moving.get(peer, Vector3.ZERO)
+	if Vector2(vel.x, vel.z).length() < float(rb.get("from_speed", 12.0)):
+		return
+	if _now() - float(_last_block.get(peer, -1000.0)) < float(rb.get("every", 25.0)):
+		return
+	if units.any(func(u): return u["target"] == peer and u.get("roadblock", false)):
+		return
+	put_roadblock(main, peer, p.global_position, vel, level)
+
+
+## Where a roadblock for a quarry at `target` moving at `vel` goes: {at, along (the road's way,
+## on the flat)}, or {} if no road ahead will do. A place on the stretch of road they are on (one
+## running their way, within on_road metres of their line), ahead[0] to ahead[1] metres in front,
+## clear of other vehicles; the nearest such.
+func roadblock_place(main: Node, target: Vector3, vel: Vector3) -> Dictionary:
+	var rb: Dictionary = response.get("roadblock", {})
+	var near_m := float((rb.get("ahead", [60, 150]) as Array)[0])
+	var far_m := float((rb.get("ahead", [60, 150]) as Array)[1])
+	var speed := Vector2(vel.x, vel.z).length()
+	if speed < 0.1:
+		return {}
+	var dir := Vector2(vel.x, vel.z) / speed
+	var here := Vector2(target.x, target.z)
+	var city: Node = main.city
+	var all_cars: Array = get_tree().get_nodes_in_group("vehicles")
+	var best := {}
+	var best_along := INF
+	for seg in city.road_segments_near([target], far_m + 60.0):
+		var a: Vector2 = city.corner_flat(seg[0])
+		var b: Vector2 = city.corner_flat(seg[1])
+		var length := a.distance_to(b)
+		if length < 1.0:
+			continue
+		var way := (b - a) / length
+		if absf(way.dot(dir)) < 0.9:
+			continue                     # (a road crossing theirs: not the one they are on)
+		var t := 0.0
+		while t <= length:
+			var pt := a + way * t
+			t += 8.0
+			var off := pt - here
+			var along := off.dot(dir)
+			if along < near_m or along > far_m or absf(off.cross(dir)) > float(rb.get("on_road", 10.0)) or along >= best_along:
+				continue
+			var at3: Vector3 = main.ground(Vector3(pt.x, 0.5, pt.y))
+			var blocked := false
+			for car in all_cars:
+				if is_instance_valid(car) and car.global_position.distance_to(at3) < float(rb.get("clear_of", 10.0)):
+					blocked = true
+					break
+			if blocked:
+				continue
+			best_along = along
+			best = {"at": at3, "along": way if way.dot(dir) > 0.0 else -way}
+	return best
+
+
+## Park a roadblock: `cars` vehicles across the road, crews out. True if one was put up.
+func put_roadblock(main: Node, peer: int, target: Vector3, vel: Vector3, level: int) -> bool:
+	var rb: Dictionary = response.get("roadblock", {})
+	var place := roadblock_place(main, target, vel)
+	if place.is_empty():
+		stats["roadblock_nowhere"] = int(stats.get("roadblock_nowhere", 0)) + 1
+		return false
+	var row := row_of(level)
+	var vehicle_id := str(rb.get("vehicle", row.get("vehicle", "")))
+	if not Mods.defs.has(vehicle_id):
+		return false
+	var along: Vector2 = place["along"]
+	var across := Vector3(-along.y, 0.0, along.x)
+	var n := maxi(1, int(rb.get("cars", 2)))
+	var put := 0
+	for i in n:
+		var at: Vector3 = place["at"] + across * (float(i) - float(n - 1) * 0.5) * float(rb.get("gap", 4.6))
+		var xform := Transform3D(Basis.looking_at(across, Vector3.UP), main.ground(Vector3(at.x, 0.5, at.z)))
+		var node: Node = main.spawn_entity({"id": vehicle_id, "xform": xform, "transient": true})
+		if node == null:
+			continue
+		node.autopilot = true
+		node.siren = false
+		node.beacons = true
+		var u := {"node": node, "target": peer, "row": row, "crew_in": int(row.get("crew", 2)), "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": _now(), "met": false, "roadblock": true}
+		units.append(u)
+		_dismount(main, u)
+		put += 1
+	if put == 0:
+		return false
+	_last_block[peer] = _now()
+	stats["roadblocks"] += 1
+	stats["roadblock_at"] = place["at"]
+	stats["when"].append("roadblock %.1f s" % _now())
+	Hooks.emit("police_roadblock", {"id": peer, "at": place["at"], "cars": put})
 	return true
 
 
@@ -612,7 +795,8 @@ func _dismount(main: Node, u: Dictionary, shaken: bool = false) -> void:
 			continue
 		o.set_meta("police_unit", true)
 		o.hold_fire = level_of(u["target"]) < int(response["shoot_level"])
-		o.go_after(u["target"], 5.0)
+		if not u.get("roadblock", false) or u.get("met", false):
+			o.go_after(u["target"], 5.0)
 		if shaken:
 			o.hurt(35.0, 0, {})
 		out.append(o)

@@ -22,6 +22,7 @@
     {"name": "limp", "args": ["--host", "--limp"], "pass": "^LIMP: PASS"},
     {"name": "notes", "args": ["--host", "--notes"], "pass": "^NOTES: PASS"},
     {"name": "police", "args": ["--host", "--police"], "pass": "^POLICE: PASS", "secs": 420},
+    {"name": "pursuit", "args": ["--host", "--pursuit"], "pass": "^PURSUIT: PASS", "fail": "ERROR|Parse Error", "secs": 300, "break": ["--pursuit-old"]},
     {"name": "hours", "args": ["--host", "--hours"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "break": ["--hours-steps"]},
     {"name": "hours_people", "args": ["--host", "--hours=people"], "guest": ["--hours=people"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--hours-flat"]},
     {"name": "hours_where", "args": ["--host", "--hours=where"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "break": ["--hours-nodraw"]},
