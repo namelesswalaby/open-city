@@ -50,7 +50,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 97, the metro L4: the ground opened (mouth, portal, stand-in station) · core/square.gd, core/lines.gd, core/blocks/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:38
 - Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
 - Mac 2 · item 111, the metro: lines walk it fails since L5 · tools/lines.gd (core/trains.gd only if the game is wrong), DEVLOG.md · since 2026-12-06 22:57
-- Mac 6 · item 109, the metro L9: sound (the Tunnel bus, the train's stand-in sounds) · core/, tools/, mods/base/sounds/, mods/base/rules/, DEVLOG.md · since 2026-12-06 22:49
 - Mac 3 · pool P4: The first minute for a new player: read it as a stranger (Claudia, 21:20). walaby's testers had to b ... · the files its item names · since 2026-12-06 22:58
 
 

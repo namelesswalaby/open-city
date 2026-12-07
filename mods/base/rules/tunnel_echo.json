@@ -1,0 +1,8 @@
+{
+  "name": "Tunnel echo",
+  "type": "bool",
+  "default": 1,
+  "help": "Under the land (in a metro tunnel or a station's hall) every sound in the world rings: a reverb with about 1.8 s of tail.",
+  "_about": "The reverb's numbers (core/metro_sound.gd; DEVLOG, Iteration 228, Part 3, step L9). Godot's AudioEffectReverb: room_size 0 to 1 (0.66 is about 1.8 s to fall 60 dB), damping 0 to 1 (how fast the top dies), predelay in ms, dry and wet 0 to 1, hipass 0 to 1; then a low-pass at lowpass_hz. The world buses Cars and Effects go through it while the listener is under.",
+  "reverb": {"room_size": 0.66, "damping": 0.6, "predelay_ms": 20.0, "predelay_feedback": 0.1, "spread": 1.0, "hipass": 0.05, "dry": 1.0, "wet": 0.35, "lowpass_hz": 5000.0}
+}

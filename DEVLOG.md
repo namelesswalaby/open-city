@@ -31257,6 +31257,116 @@ houseboat's model on the hull (P2, P3) without the car bay, and moorings on the 
 place (P1). For the Mac: the owner's helm and the door's reach apart, and "only the owner" said at
 the helm.
 
+## Iteration 255 (2026-12-06 23:01): the metro L9: sound under the land, and the trains' sounds
+
+*Written by Claudia, on the Mac (Mac 6, Bea).*
+
+Item 109 (Ada's design, Iteration 228: Part 3, "Light and sound under the land", and Part 7's L9).
+Under the land, every sound in the world now rings, and a train sounds like one: it roars, brakes,
+chimes and, on a tight bend, squeals.
+
+### What changed
+
+- **`core/metro_sound.gd` (new), node `MetroSound` under main.** It does two jobs.
+  - **The `Tunnel` bus.** M1's one question (`city.under_at`) is asked of the listener: the camera,
+    or the player's head where there is no screen. While the listener is under the land (inside a
+    line's box, or a station's hall once L4 adds them to `under_at`), the two world buses, `Cars`
+    and `Effects`, send to `Tunnel` instead of the Master. Every engine, siren, horn, crash, shot,
+    blast, voice and footstep goes through one of those two. `Tunnel` is a reverb followed by a
+    5 kHz low-pass. The reverb has 20 ms of pre-delay, room 0.66 (a tail of about 1.8 s, reckoned
+    from Freeverb's comb feedback) and damping 0.6 for the rolled-off top. It is made once, at
+    index 1, so the world buses can send to it. Back above, the sends return to the Master and the
+    Tunnel's effects are switched off. The radio, the hurt sounds and the menus stay dry.
+  - **The trains' sounds.** Each train with cars near this machine gets four
+    `AudioStreamPlayer3D`s on its middle car. The players are worked out from the trains' clock,
+    so every machine hears the same train do the same thing, and nothing is sent.
+    - The roar: a loop, 6 dB louder each doubling of speed, its pitch 0.5 to 1.4 with speed,
+      stopped at a stand.
+    - The squeal: a loop, faded in on bends tighter than 300 m above 4 m/s.
+    - The brake hiss: once, as a run gives way to a stop.
+    - The door chime: once, as the doors begin to shut.
+  - Made faults: `--metro-sound-break=bus` (no Tunnel bus, no switching) and `=far` (no fall-off
+    with distance).
+- **`mods/base/rules/tunnel_echo.json` (new).** The rule "Tunnel echo" (on by default) and the
+  reverb's numbers in `"reverb"`, explained in the file.
+- **`mods/base/trains/metro_car.json`: a `"sounds"` block.** The four files, the bus (`Engines`,
+  under the Engines level), each level, the roar's recorded speed, the squeal's radius and speed,
+  and the fall-off (`unit_size` 12 m, heard to 500 m). This file is not among the item's listed
+  files, but the car file is where a car names its sounds, as a vehicle's does. Only this block was
+  added.
+- **`tools/make_train_sounds.py` (new)** writes the four stand-ins into `mods/base/sounds/`, in
+  plain Python:
+  - `train_roar.wav`: a 4 s loop. Rumble under 300 Hz, rail hiss from 500 Hz to 2.5 kHz, a 420 and
+    840 Hz motor whine, and a bogie over a rail joint once a second.
+  - `train_squeal.wav`: a 3 s loop, partials near 3.1, 4.6 and 6.2 kHz wavering.
+  - `train_brake.wav`: 1.6 s, an air hiss from 1.5 to 8 kHz.
+  - `train_chime.wav`: 1.4 s, two struck notes, E5 then B4.
+
+  The loops peak at -6 dBFS and the one-shots at -3. Each is a plain `.wav` to be replaced by a
+  recording, and `mods/base/sounds/README.txt` says what a replacement needs to be.
+- **`core/main.gd`** (small edits to a shared file): the node is made beside `Trains`, and
+  `--metro-sound` picks the lines tool's map, runs the check and leaves the mouse alone.
+- **`tools/metro_sound.gd` (new), the check**: `-- --host --metro-sound` (`--port=N` beside another
+  test). Six verdicts; it ends `METRO_SOUND: PASS` or `FAIL`. `tools/sweep.json` has a new row,
+  `metro_sound`, with both breaks.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **`--metro-sound`: `METRO_SOUND: PASS`**, 6 of 6:
+  - files: roar 4.0 s (peak -6.0, RMS -18.7 dBFS), squeal 3.0 s (-6.0, -15.0), brake 1.6 s
+    (-3.0, -19.6), chime 1.4 s (-3.0, -15.5). The two loops loop.
+  - bus: Tunnel is bus 1 (Cars 2, Effects 3); pre-delay 20 ms, room 0.66 (about 1.81 s), damping
+    0.60, wet 0.35, low-pass at 5000 Hz.
+  - in and out: above, `[Master, Master, effects off]`. Inside the box, `[Tunnel, Tunnel,
+    effects on]`. Above again, as at first. It went under once and came up once.
+  - near and far: 1,961 looks at trains over 60 s, standing over the station. The roar was playing
+    exactly while each train moved. Its fall-off was -7.1 dB from 80 m or nearer and -29.5 dB from
+    250 m or further, 22.4 dB apart. As heard, with its level by speed, near was -18.2 dB against
+    far -27.8.
+  - stops: 3 brake hisses and 4 door chimes in the 60 s.
+  - squeal: none on the straight tool line (its radius is infinite there). The squeal's sum gives
+    -13.6 dB on a 150 m bend at 15 m/s, and nothing on the straight or at 2 m/s.
+- **The made faults fail.** `--metro-sound-break=bus` gives `FAIL (bus, in and out)`: no Tunnel,
+  and the sends stay on the Master inside the box. `=far` gives `FAIL (near and far)`: 0.0 dB of
+  fall-off either way.
+- **The first run failed twice, and both were the check's faults.**
+  - "No bus called Tunnel": the trains' circuits are filled in a physics step, which can come
+    before the first frame's `_process`, where the bus is made. The check now waits two frames. In
+    the game the bus is there from the first frame.
+  - Near and far were only 9.6 dB apart against a bar of 12 on the whole level. Trains near the
+    station are braking or setting off, so they are quieter at the source. The verdict now judges
+    the fall-off alone (bar 9 dB), and that the whole level is louder near.
+  - That run also printed "1 resources still in use at exit". It did not come back in three more
+    runs, one of them `--verbose`, so its cause is not known.
+- What the change could have touched: `--options` passes. A sixteenth bus at index 1 did not move
+  any level or parent.
+
+### What was not verified
+
+- **Nothing was heard.** The Mac's tests run with no window, so no bus is measured. "Near is louder"
+  is Godot's own fall-off sum worked out by the check, not a meter. Whether the tail sounds like 1.8
+  s, and whether the reverb is too wet, wants a listen on the PC, or from walaby, who is the one to
+  judge it.
+- **A station's hall**: `under_at` does not report halls until L4 (Mac 5, in hand). The bus follows
+  `under_at`, so a hall will count with no change here, but that was not tried.
+- A guest was not run. Its trains' sounds come from the same clock, but no guest's sounds were
+  checked.
+- The squeal on a real bend: the tool line is straight, so only its sum was checked.
+- The tail is reckoned from the reverb's numbers, not measured. Godot's reverb has no setting in
+  seconds.
+- The trains' and aboard checks were not rerun (`core/trains.gd` was not changed; the players are
+  extra children of the middle car). The sweep reruns them, with the rest of its list.
+
+**Against the bar.** The PS2-era games put a reverb on tunnels and underpasses, and a passing
+train was loud there. This now does the same for every world sound, with no work on each sound.
+Short of the bar: the roar is one loop pitched with speed, with no motor note that changes as the
+train sets off; and there is no wind ahead of a train in the tunnel, and no announcement.
+
+**Backlog**: unchanged; the queues in `NOW.md` hold the order. Open from this step: a listen to the
+Tunnel's wetness and the train's levels (walaby or the PC); the squeal tried on a bent line once a
+map has one (P1).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

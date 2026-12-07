@@ -16,5 +16,22 @@
   "reach": 450.0,
   "color": "#8c8f94",
   "door_color": "#b8a24a",
-  "window_color": "#30353b"
+  "window_color": "#30353b",
+  "sounds": {
+    "_about": "Played from the middle car by core/metro_sound.gd (step L9). Files in mods/base/sounds/, stand-ins made by tools/make_train_sounds.py, each to be replaced by a recording. roar_speed: the speed (m/s) the roar was recorded at (it plays at its own pitch and level there). squeal_radius: bends tighter than this (m) squeal, above squeal_speed (m/s). unit_size: the distance (m) at which a sound is at its own level; it falls 6 dB each doubling past it. max_distance: heard no further.",
+    "roar": "sounds/train_roar.wav",
+    "squeal": "sounds/train_squeal.wav",
+    "brake": "sounds/train_brake.wav",
+    "chime": "sounds/train_chime.wav",
+    "bus": "Engines",
+    "roar_gain_db": 0.0,
+    "roar_speed": 18.0,
+    "squeal_gain_db": -6.0,
+    "squeal_radius": 300.0,
+    "squeal_speed": 4.0,
+    "brake_gain_db": -2.0,
+    "chime_gain_db": -4.0,
+    "unit_size": 12.0,
+    "max_distance": 500.0
+  }
 }

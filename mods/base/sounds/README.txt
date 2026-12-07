@@ -65,3 +65,24 @@ The skateboard's files (made by tools/make_skateboard_sounds.py, named in ../pro
                 kerb's edge (a bright metal scrape, its partials ringing, a chatter at
                 25 and 37 Hz). Played while the rider grinds; named, with its level, in
                 the board's "ride" > "grind". Peak -6 dBFS, RMS about -21 dBFS.
+
+The metro train's files (made by tools/make_train_sounds.py, named in ../trains/metro_car.json
+"sounds", played from each train's middle car by core/metro_sound.gd on the bus "Engines"):
+
+  train_roar.wav    A seamless loop, 4.000 s, mono: steel wheels on jointed rail at a steady
+                18 m/s ("roar_speed" says what yours is). Rumble under 300 Hz, rail hiss
+                500 Hz to 2.5 kHz, a motor whine at 420 and 840 Hz, and a bogie's two axles
+                over a rail joint once a second. The game raises its level (6 dB each
+                doubling of speed) and its pitch with speed, and stops it at a stand. Peak -6.
+  train_squeal.wav  A seamless loop, 3.000 s: flange squeal (partials near 3.1, 4.6 and
+                6.2 kHz wavering). Faded in on bends tighter than "squeal_radius" (300 m),
+                over "squeal_speed". Peak -6 dBFS.
+  train_brake.wav   One-shot, 1.6 s: the brakes' air let out as the train comes to a stand.
+                Peak -3 dBFS.
+  train_chime.wav   One-shot, 1.4 s: the doors-closing chime, two notes (E5, B4), played as
+                the doors begin to shut. Peak -3 dBFS.
+
+Under the land: while the listener is in a metro tunnel or a station's hall, the buses "Cars"
+and "Effects" (every sound in the world) go through the bus "Tunnel": a reverb (about 1.8 s of
+tail, 20 ms pre-delay, its top damped) and a low-pass at 5 kHz. Its numbers are in
+../rules/tunnel_echo.json; the rule "Tunnel echo" switches it off.
