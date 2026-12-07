@@ -1,0 +1,1 @@
+{ "name": "Beds pass the night", "type": "int", "default": 2, "min": 0, "max": 2, "step": 1, "help": "Who has to be in a bed at home for the hour to go to the morning. 2: every living player in the game. 1: the host alone. 0: beds do nothing. With the real clock on, beds never move the hour." }

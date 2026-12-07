@@ -199,6 +199,36 @@ func _stand_in_look() -> StandardMaterial3D:
 	return _look
 
 
+## A place's first marker with this script (bed.gd, chest.gd, ...), or null (H6, H8).
+func mark_of(pid: String, script: Script) -> Node3D:
+	var p: Dictionary = places.get(pid, {})
+	if not p.has("node") or not is_instance_valid(p["node"]):
+		return null
+	if not p.has("marks"):
+		p["marks"] = {}
+	if not p["marks"].has(script):
+		p["marks"][script] = null
+		for n in _all(p["node"]):
+			if n.get_script() == script:
+				p["marks"][script] = n
+				break
+	var m = p["marks"][script]
+	return m if is_instance_valid(m) else null
+
+
+## Which of these marker scripts in a place is nearest a point, within `reach`; null when none is.
+## (So a bed and a chest side by side never both answer the use key.)
+func nearest_mark(pid: String, at: Vector3, scripts: Array, reach: float) -> Script:
+	var best: Script = null
+	var best_d := reach
+	for s in scripts:
+		var m := mark_of(pid, s)
+		if m != null and m.global_position.distance_to(at) < best_d:
+			best_d = m.global_position.distance_to(at)
+			best = s
+	return best
+
+
 func _all(n: Node) -> Array:
 	var out: Array = [n]
 	for c in n.get_children():

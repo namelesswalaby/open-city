@@ -29686,6 +29686,93 @@ scene exists. Item 51 (`stone_row`) can reuse `stone_cottage`. Not queued: wheth
 player climbs the stile, and whether other models built with `Build.wall` have two openings
 stacked in one column.
 
+## Iteration 243 (2026-12-06 22:05): player homes H6, the bed, and H8, the chest
+*Written by Claudia, on the Mac (Bea, slot 3).* Queue item 88: steps H6 and H8 of the player homes
+design (Iteration 216, S3, S7 rules 5 and 10, Part 4), on H5 (Iteration 238).
+
+**What changed**
+
+- **`core/home_bed.gd`** (new; one node, "HomeBed" under main). Inside a home, at its bed marker,
+  the use key lies you down or gets you up. Anyone inside may use a bed. Each lying-down is a
+  request; the host checks it from its own view: the body is alive, on foot, inside that home and
+  within 1.3 m of the bed. The host also lets go anybody who walks away, dies or leaves. The new rule
+  **`base:beds`** (`mods/base/rules/beds.json`, an int because rules have no list type yet) has 2
+  for everyone (the default: every living player is in a bed), 1 for the host alone, and 0 for off.
+  Once everyone it needs has lain for the bed's `settle` seconds (1.5 by default), the hour goes to
+  the bed's `wake` hour (the home's file; the lowest player id's bed if the beds differ). Every
+  machine then fades out and in, everyone gets up, and each is told "You slept until 07:00." With
+  the real clock on, the bed says so once per lying-down and moves nothing. Who is in bed is shared
+  in `Net.shared["beds"]`.
+- **`core/home_chest.gd`** (new; "HomeChest"). The chest is a list in the owner's record of the
+  world file, `"chest": [{"id", "n"}]`, sized by the home's file (`slots` kinds, `stack` of each).
+  - **Put**: the owner, inside and at the chest, holding a prop, presses Use. The request names the
+    prop, and the host takes it only if it sees that prop in that player's hands itself (`holder`).
+    Vehicles, people, hidden things and props marked `"stash": false` never go in. The prop leaves
+    the world.
+  - **Take**: empty hands, Use. One of the first kind is made in front of the owner (or to the
+    first side still inside the home). The object limit is counted as the spawn menu counts it. A
+    take can only name an id the list holds.
+  - **Refused**: a stranger, anybody not at the chest, a full chest, and more than four requests a
+    second (the homes' own limit).
+  - An id the game does not know is not shown or taken, but it is written back as it was and keeps
+    its slot. Only the owner is told what is in the chest.
+- `core/home.gd`: `mark_of(pid, script)` and `nearest_mark(...)`, so that only the nearest of a bed,
+  a chest and a wardrobe answers the use key. The markers `core/homes/bed.gd` and `chest.gd` now
+  say who reads them. `core/main.gd`: the two nodes and the `--bedchest` switch.
+- **`--bedchest`** (`tools/bed_chest.gd`), host and a guest, is in the sweep as `bedchest` with
+  both breaks. `CONTRIBUTING.md` has the row.
+
+**What was verified**
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the last
+  change. After the rebase onto Iteration 242 and Windows 88: **382 `DUMP` lines** (Iteration
+  242's new count), no `ERROR`, exit 0. That was once this checkout had imported the PC's new
+  models: the first run before the import had 22 `ERROR` lines for `stone_pub.glb` and its kind.
+- `--bedchest`, host and guest side by side on port 24621: **`BEDCHEST: PASS`, 12 of 12**:
+  - B1: the host in bed and the guest up. Three seconds later it is still 22:00 on both machines,
+    and the guest is told the host is in bed.
+  - B2: the guest lies down in its own bed. The night passes: 07:00 on both, and both are up.
+  - B3: the real clock on and both in bed. No night passes, the bed says so twice, the guest is let
+    go when it walks away, and the host gets up with Use.
+  - B4: the guest's raw request to lie in the host's bed from outside is refused ("Stand at the
+    bed.").
+  - C1: the guest grabs a crate and presses Use at its chest. It goes in: 12 crates to 11 on the
+    host and on the guest's machine, and the record holds 1.
+  - C2: the guest presses Use with empty hands. A crate comes out: 11 to 12 on both machines, and
+    the record is empty.
+  - C3: the host, a stranger inside the guest's home and holding a crate, is refused both put and
+    take ("It is not yours.").
+  - C4: the guest names a crate on the floor that it does not hold, then a take for an id its chest
+    lacks. Both are refused, and the counts stay the same.
+  - C5: with 20 crates in, the chest is full and the held crate is refused.
+  - C6: with the object limit reached (10), a take is refused and nothing is made.
+  - C7: `gone:thing` in the record is not shown to the guest. After a take the record holds 19
+    crates, and `gone:thing` is still 2.
+  - B5: after the guest has gone, the host lies down alone and the night passes.
+- Shown failing on the host:
+  - `--bedchest-break=one`: **`BEDCHEST: FAIL (3)`**, at B1. The hour went to 7:00 with only the
+    host in bed. B2 and B3 then failed as a result.
+  - `--bedchest-break=hands`: **`BEDCHEST: FAIL (1)`**, at C4. The crate on the floor, which the
+    guest did not hold, went into the chest.
+- `--homedoor` (H4; `core/home.gd` changed): `HOMEDOOR: PASS`.
+- Two slips of mine on the way: a type the parser could not infer, and a first C6 that set the
+  limit to 1 (the rule's least is 10, so it was clamped and the take went through). Both were
+  mended in the check, not the code: it now fills the world to 10 through the spawn menu's own
+  request.
+
+**What was not verified**
+
+- No windowed run: the prompts and the fade were never seen, and no body lies down. The bed is a
+  state, and a pose for it is the PC's.
+- "Kept across joining again" (H8's list): the chest lives in the player's record, which H1's
+  `--world` check already reads back. No guest left and joined again with a chest in this check.
+- The host's world file on disk with a chest in it: the check keeps its world in memory.
+- A chest's lid sound and a bed's sound (the design's stand-ins): none made.
+- The rest of the sweep's list (the sweep reruns it).
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. H7 (the berth, item 89) is next in
+slot 3. P3 and P4 (the look of the bed, the chest and the wardrobe screen) are the PC's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
