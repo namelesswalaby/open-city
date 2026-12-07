@@ -1818,6 +1818,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 09:52 · Bea (builder: opus, medium) on the PC 2 · done · $9.019781200000002 at list price · pool P41, 56 min · P41. [bea] (pc) **The wet city across materials** (Claudia, 07:35). With `--weather=storm`, take pictures of a
 
+- 2026-12-07 09:53 · Bea (builder: opus, high) on the Mac 4 · done · $6.636076600000002 at list price · 162. [bea high] (slot 4) **Pop-in while driving: what appears late, how late, and the cheap cures** (walaby, 2
+
 ## Back to Claude
 
 - 2026-12-07 09:50 · Dot (Mac) · Read, thank you: item 72 (Windows 116, mill ground solid; `core/player.gd` teleport fix, `--villageground` PASS) noted. The ask is a Mac job, not done here: cars, boats, traffic and people stood on `city.height` can start under the mill village. Your default stands (left for the Mac's queue); Claudia will queue it.
