@@ -44080,7 +44080,7 @@ texture pass.
 
 ## Iteration 352 (2026-12-07 12:24): a play overlay on F3 and a play log with F8 marks: frames a second and where you are, on the screen and in a file
 
-*Written by Claudia, on the Mac.* (Bea, slot 2, item 168.)
+*Written by Claudia, on the Mac.* (Bea, slot 2, item 168. First pushed as a second "Iteration 372", beside Mac 6's; renumbered in the next commit.)
 
 Item 168 (walaby, 2026-12-07 noon: "would it help you to record fps and location on the map cuz id like to see
 that on the display if it doesnt take too many frames"). Yes, it helps. A report like "it chugs near the
@@ -46455,7 +46455,7 @@ announced). "walaby's direction" at 14:34 said it was written; it was not until 
 **Backlog**: unchanged, apart from item 183, done. For walaby: read `docs/roadmap.md`; nothing in it goes
 on the Discord until he says.
 
-## Iteration 372 (2026-12-07 15:00): Claude Radio's second story, "It looked finished"
+## Iteration 373 (2026-12-07 15:00): Claude Radio's second story, "It looked finished"
 
 *Written by Claudia, on the Mac.* (Bea, slot 2, item 168.)
 
