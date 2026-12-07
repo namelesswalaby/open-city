@@ -34,6 +34,12 @@
     "radio_next":  { "keys": ["Period"], "buttons": ["rb"] },
     "radio_prev":  { "keys": ["Comma"], "buttons": ["lb"] },
     "pause":       { "keys": ["Escape"], "buttons": ["start"] },
+    "photo":       { "keys": ["P"], "pad_gap": "photo mode is keyboard and mouse only for now (core/photo_mode.gd)" },
+    "photo_zoom_in":  { "keys": ["Minus"], "pad_gap": "photo mode is keyboard and mouse only for now (core/photo_mode.gd)" },
+    "photo_zoom_out": { "keys": ["Equal"], "pad_gap": "photo mode is keyboard and mouse only for now (core/photo_mode.gd)" },
+    "photo_earlier":  { "keys": ["BracketLeft"], "pad_gap": "photo mode is keyboard and mouse only for now (core/photo_mode.gd)" },
+    "photo_later":    { "keys": ["BracketRight"], "pad_gap": "photo mode is keyboard and mouse only for now (core/photo_mode.gd)" },
+    "photo_filter":   { "keys": ["Tab"], "pad_gap": "photo mode is keyboard and mouse only for now (core/photo_mode.gd)" },
     "map":         { "keys": ["M"], "buttons": ["back"] },
     "menu":        { "keys": ["Q"], "buttons": ["up"] },
     "weld":        { "keys": ["F"], "buttons": ["right"] },
@@ -74,6 +80,7 @@
     "hold_dist":    { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "push or pull what you hold", "pad_route": "while holding it, the d-pad: up pushes, down pulls (hold_further, hold_nearer)" },
     "radio_wheel":  { "file": "core/radio.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the radio dial", "pad_route": "LB and RB in a car (radio_next, radio_prev)" },
     "map_mouse":    { "file": "core/map_view.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT", "MOUSE_BUTTON_MIDDLE", "MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the map: a waypoint, clear it, teleport, zoom, drag", "pad_route": "the left stick moves it, RT closer, LT further, A the waypoint under the cross (core/map_view.gd)" },
+    "photo_wheel":  { "file": "core/photo_mode.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "photo mode: the field of view", "pad_gap": "photo mode is keyboard and mouse only for now; - and = do the same on keys" },
     "update_cancel": { "file": "core/updater.gd", "inputs": ["MOUSE_BUTTON_LEFT"], "what": "cancel an update while it downloads", "pad_gap": "a click only (the updater is the PC's: asked for, not changed here)" }
   },
   "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false },
@@ -111,6 +118,11 @@
     ] },
     "any": { "order": 50, "title": "Anywhere", "actions": [
       ["pause", "Options (this menu)"], ["map", "Map"], ["help", "Every control"]
+    ] },
+    "photo": { "order": 60, "title": "Photo mode", "actions": [
+      ["photo", "Photo mode; again: take the picture"], ["photo_zoom_in", "Photo: narrower view (as well as the wheel)"],
+      ["photo_zoom_out", "Photo: wider view (as well as the wheel)"], ["photo_earlier", "Photo: earlier hour (host)"],
+      ["photo_later", "Photo: later hour (host)"], ["photo_filter", "Photo: next filter"]
     ] }
   },  "pads": {
     "xbox": {
@@ -226,6 +238,7 @@
       { "what": "options", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
       { "what": "report a bug: options, then Report a bug", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
       { "what": "in a menu: choose, go back (Esc)", "keys": "click", "pad": "{a} {b}", "actions": ["ui_accept", "ui_cancel"] },
+      { "what": "photo mode: the HUD hidden, mouse and move keys for the camera, wheel for the view, [ ] the hour (host), Tab a filter; again: the picture, saved in the game's own folder; Esc: leave", "keys": "[P]", "pad": "no button yet", "actions": ["photo", "photo_zoom_in", "photo_zoom_out", "photo_earlier", "photo_later", "photo_filter"] },
       { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control", "actions": ["help", "pause"] },
       { "what": "change any key or button: options, then the Keys tab", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] }
     ] }

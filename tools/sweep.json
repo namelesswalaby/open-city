@@ -16,6 +16,7 @@
     {"name": "handbrake", "args": ["--host", "--handbrake"], "pass": "^HANDBRAKE: PASS"},
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
     {"name": "hudfocus", "args": ["--host", "--hudfocus"], "pass": "^HUDFOCUS: PASS", "break": ["--hudfocus-break"]},
+    {"name": "photo", "args": ["--host", "--photo"], "pass": "^PHOTO: PASS", "break": ["--photo-break"]},
     {"name": "roll", "godot": ["--fixed-fps", "60"], "args": ["--host", "--roll"], "pass": "^ROLL: PASS", "secs": 900, "break": ["--rollcom=1.0"]},
     {"name": "fight", "args": ["--host", "--fight"], "pass": "^FIGHT: PASS"},
     {"name": "onfoot", "args": ["--host", "--onfoot"], "pass": "^ONFOOT: PASS"},

@@ -1,0 +1,9 @@
+{
+  "leash": 8.0,
+  "fov_min": 20.0,
+  "fov_max": 100.0,
+  "fov_step": 4.0,
+  "hour_step": 0.25,
+  "move_speed": 4.0,
+  "folder": "user://photos/"
+}

@@ -57,6 +57,7 @@ extends Node
 ##   player_climbed {id, height, vault}   this machine's own player finished a climb (this machine only; see core/player.gd)
 ##   hit_seen {id, entity, amount, from, known, flinched, voiced}   someone was hit: a player (id) or anyone else (entity), shown on this
 ##                                 machine as a flinch and a sound (every machine; see _struck in core/combat.gd)
+##   photo_mode {active}           this machine went into photo mode, or out of it (this machine only; core/photo_mode.gd)
 
 var _listeners: Dictionary = {}
 var counts: Dictionary = {}      # how many times each event has fired, for tests

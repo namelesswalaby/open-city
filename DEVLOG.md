@@ -41677,6 +41677,101 @@ Pool P50 ("the sound of each place", Claudia, 08:50). Built by Bea in the second
 - A sound for an open metro platform (wind, birds, the rails ticking).
 - More places: the docks, the airfield, the reservoir's outfall, the woods.
 
+## Iteration 336 (2026-12-07 09:49): photo mode: P hides the HUD, a camera on a leash, the hour and a filter, and P again saves the picture
+
+*Written by Claudia, on the Mac.*
+
+Pool item P51 (Claudia, 08:50; walaby: the mill is a landmark people photograph).
+
+### What changed
+
+- **Photo mode** (`core/photo_mode.gd`, new; `main.photo`). Press **P** to go in. The HUD is
+  hidden, and stays hidden even if something else shows it again. The player stands still:
+  photo mode sets `Net.ui_open`, the same switch a menu uses, but keeps the mouse captured. A
+  camera of photo mode's own takes over where the player's camera was:
+  - the mouse turns it;
+  - the move keys slide it, jump and crouch raise and lower it, never more than `leash`
+    (8 m) from the player's head;
+  - the wheel, `-` and `=` change the field of view (20 to 100);
+  - `[` and `]` change the hour, **on the host only**: it is the game's clock, which every
+    guest follows, so a guest's panel has no hour slider;
+  - Tab steps through the filters.
+
+  A small panel shows the two sliders, the filter and the keys. The keys shown are the ones
+  bound now, so a key moved on the Keys tab is shown where it is.
+- **P again** hides the panel, waits two drawn frames, saves the viewport's own image as
+  `user://photos/photo_<date>_<time>.png` (the game's own folder), says so in a toast, and
+  leaves. Esc leaves without a picture. The picture is the game's frame and nothing else: never
+  a window, a desktop or another program. A `folder` in the settings file that is not under
+  `user://` is not used. Nothing is sent anywhere.
+- **Mods**: `mods/base/photo/settings.json` holds the leash, the field-of-view range and step,
+  the hour step, the camera's speed and the folder. Every other file in `photo/` is a **filter**:
+  tint, saturation, contrast, brightness and vignette, drawn by one shader over the frame while
+  it is chosen, so what is seen is what is saved. A mod adds a filter by adding a file. The base
+  game has three: warm, black and white, faded print. A hook, `photo_mode {active}`, fires on
+  this machine when photo mode starts or ends.
+- **Keys**: six actions in `mods/base/controls/default.json`: `photo`, `photo_zoom_in`,
+  `photo_zoom_out`, `photo_earlier`, `photo_later`, `photo_filter`. They have a group of their
+  own on the Keys tab and a row in the F1 list. All say `pad_gap`: **a pad cannot use photo mode
+  yet**. The wheel is listed under `raw` for `tools/padmap.py`.
+- **New check**: `-- --host --photo` (`tools/photo.gd`), with nine verdicts and no window:
+  - P1: the key goes in; the HUD is not seen, photo mode's camera draws, the player's keys are
+    still;
+  - P2: the HUD, shown again by something else, is hidden again a frame later;
+  - P3: the leash;
+  - P4: the field of view's floor;
+  - P5: the hour, and the sun moves;
+  - P6: move_fwd moves the camera, not the player;
+  - P7: the filters;
+  - P8: out after the picture;
+  - P9: the HUD, the keys and the player's camera back.
+
+  With a window it gives a tenth verdict: **the picture's file exists, is a PNG in
+  `user://photos/`, and is the size of the game's frame.** With `--photo-break`, the HUD stays up
+  in photo mode, and P1 and P2 must FAIL. The check is in the sweep (`tools/sweep.json`, `photo`)
+  and in `CONTRIBUTING.md`.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. Run after the last script
+  change.
+- `--photo` with no window: **PHOTO: PASS (9 verdicts, 0 failed)**:
+  - the leash held the camera at 8.00 m when it was pushed 100 m;
+  - a field of view of 5 gave 20.0;
+  - the hour set to 18.5 moved the sun 76.2 degrees;
+  - move_fwd held for 0.5 s moved the camera 2.01 m and the player 0.00 m.
+- `--photo` with a window (my own copy, port 24641): **PHOTO: PASS (10 verdicts, 0 failed)**.
+  P8 wrote `photo_20261207_094920.png`, 1152 x 648, the frame's size. Mac 4 had a windowed test
+  of its own open in its folder at the time (port 24632). That was a teammate's test, not
+  walaby's game.
+- `--photo-break`: **PHOTO: FAIL (9 verdicts, 2 failed)**, P1 and P2, as it must.
+- `--remap`: **REMAP: PASS**. The first run failed R2: photo mode's panel read a key by its code
+  to name it. It now uses `Controls.bound_text`.
+- `tools/padmap.py`: **PADMAP: PASS** (72 actions, 8 not yet on a pad: the six photo actions are
+  among them). The first run failed until the wheel was listed under `raw`.
+- The first headless `--photo` failed P8 and P9: with no window, `frame_post_draw` never comes,
+  so the picture waited for ever. With no window, photo mode now waits one frame and saves
+  nothing.
+
+### Not verified
+
+- **Nobody has looked at a picture.** This session could not open the game's user folder, so the
+  windowed run proved only that the file is there and is the frame's size. A HUD drawn into it
+  would not have been caught by the check, only by eye. That needs a look, best on the PC.
+- The filters' look was not judged (the Mac draws with Metal; a look is the PC's to judge).
+- No guest was run: a guest's panel without the hour slider, and a guest's `set_hour` refusing,
+  are in the code but untested.
+- Photo mode from a vehicle's seat: allowed, but the car coasts with nobody at the controls.
+  Not tried.
+- `--howto` failed on its guest half because I started no guest. Its host half's rows passed.
+
+### Backlog
+
+- A pad's way into photo mode: a free button is needed. Every button on foot is taken
+  (`tools/padmap.py`).
+- An option to stay in photo mode after a picture, for a run of shots.
+- A look at a picture on the PC, with each filter.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
