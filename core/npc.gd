@@ -15,9 +15,17 @@ extends "res://core/prop.gd"
 ##     "anger_time": 20        how long they keep after you
 ##     "stands_blows": 25      a blow from a hand weapon weaker than this does not put them down (nor does any blow
 ##                             that weak once they are in a fight), unless it is a move that floors (see weapons/)
+##     "blocks": 0.35          in a fight with their fists up, the share of hand blows from in front
+##                             of them they take on the guard (P65, 2026-12-07). A blocked blow costs
+##                             the "takes" share of the "block" of what they hit with (weapons/; fists
+##                             0.25), within its "arc", and does not stop them, cut them or floor
+##                             them. Not blocked: a blow from the side or behind, one just after their
+##                             own (the weapon's "open"), and a move that floors (the kick at the end
+##                             of a combination, a running blow, an overhead bat): it goes through the
+##                             guard in full. "block_arc" (degrees) puts another arc in its place.
 ## Spawn data can settle it for one person: "fighter": true or false.
 ## The rule base:fight_back switches all of it off. Events: npc_angry {entity, at},
-## npc_struck {entity, at, hits}.
+## npc_struck {entity, at, hits}, npc_blocked {entity, by, amount, took}.
 ##
 ## Someone can carry a gun (or any weapon that is not a hand weapon):
 ##     "fights_with": "base:pistol"   what they fight with
@@ -110,6 +118,11 @@ var _stun := 0.0              # seconds left reeling from a blow taken standing 
 var _next_strike := 0.0
 var _strikes_shown := 0
 var _strike_left := 0.0
+var blocks := 0.0             # the share of hand blows from the front taken on the guard (host only)
+var block_arc := 0.0          # degrees; 0: the arc of the weapon's own "block"
+var parries := 0              # blows taken on the guard. Set by the host, shared: each machine shows the block.
+var _parries_shown := 0
+var _last_strike := -10.0     # when they last threw a blow (host): the guard is open just after
 var limp := false             # lying loose: limbs hang and flop. Set by the host, shared with everyone.
 var _limp_shown := false
 var _limp: Node               # the ragdoll (core/limp.gd), if the figure describes one
@@ -216,6 +229,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	grab_standing = bool(def.get("grab_standing", false))
 	fights_with = str(def.get("fights_with", ""))
 	strike_every = float(def.get("strike_every", 0.9))
+	blocks = float(data.get("blocks", def.get("blocks", 0.0)))
+	block_arc = float(def.get("block_arc", 0.0))
 	anger_time = float(def.get("anger_time", 20.0))
 	stands_blows = float(def.get("stands_blows", 25.0))
 	fighter = bool(data["fighter"]) if data.has("fighter") else Figure.number_for(pick, "nerve") % 1000 < int(float(def.get("fights_back", 0.0)) * 1000.0)
@@ -313,7 +328,7 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw"]
+	return [".:manner", ".:lost", ".:limp", ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw"]
 
 
 func can_pick_up() -> bool:
@@ -373,7 +388,13 @@ func _process(delta: float) -> void:
 			_show_umbrella(up and Weather.open_at(global_position + Vector3.UP * 0.9, [get_rid()]) > 0.5)
 	if figure:
 		# Fists up while in a fight, and a swing each time a blow is thrown.
-		if strikes != _strikes_shown:
+		if parries != _parries_shown:
+			# A blow taken on the guard: the arms come up into the weapon's block, on every machine.
+			_parries_shown = parries
+			_strike_left = 0.3
+			figure.flip = false
+			figure.pose = block_pose()
+		elif strikes != _strikes_shown:
 			_strikes_shown = strikes
 			_strike_left = 0.18
 			figure.pose = "punch"
@@ -860,6 +881,16 @@ func make_for(place: Vector3) -> void:
 func hurt(amount: float, by: int, info: Dictionary) -> void:
 	var fatal := false
 	var combat_here = get_tree().current_scene.get("combat")
+	if not dead and multiplayer.is_server():
+		var took := parry(amount, info)
+		if took < amount:
+			info = info.duplicate()
+			info["blocked"] = true
+			info.erase("bleeds")
+			info.erase("at")             # (on the arms: no wound, no part of the body counted)
+			parries += 1
+			Hooks.emit("npc_blocked", {"entity": self, "by": by, "amount": amount, "took": took})
+			amount = took
 	if figure and info.has("at") and combat_here != null:
 		var r: Dictionary = combat_here.hit_body(self, figure, _wear, amount, info)      # (a part off or laid open, the holes, blown apart: core/combat.gd)
 		amount = r["amount"]
@@ -886,7 +917,9 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		_bled_by = by
 	var combat_now = get_tree().current_scene.get("combat")
 	var by_hand: bool = combat_now != null and str(combat_now.weapons.get(str(info.get("weapon", "")), {}).get("kind", "")) == "melee"
-	if (angry > 0.0 or by_hand) and amount < stands_blows and not legless and health > 0.0 and not fatal and not bool(info.get("floors", false)):
+	if info.has("blocked"):
+		pass                         # taken on the guard: it does not stop them
+	elif (angry > 0.0 or by_hand) and amount < stands_blows and not legless and health > 0.0 and not fatal and not bool(info.get("floors", false)):
 		_stun = 0.35                 # a light blow from a hand, or any light blow in a fight, is taken standing; it stops them for a moment
 	else:
 		_upright(false)
@@ -898,6 +931,44 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		_die(by)
 	elif by != 0:
 		_provoked(by, info)
+
+
+## What a blow would cost them through their guard (P65): `amount` if it is not blocked.
+## Fists up in a fight (`guard`), not knocked down or stunned, a hand weapon's blow from within
+## the arc in front of them, not just after their own blow, not a move that floors; then a
+## share "blocks" of such blows is taken on the guard, costing the "takes" of their weapon's
+## "block". Host only.
+func parry(amount: float, info: Dictionary) -> float:
+	if blocks <= 0.0 or not guard or limp or legless or knocked > 0.0 or _stun > 0.0 or bool(info.get("floors", false)) or not info.get("from") is Vector3:
+		return amount
+	var combat_now = get_tree().current_scene.get("combat")
+	if combat_now == null or str(combat_now.weapons.get(str(info.get("weapon", "")), {}).get("kind", "")) != "melee":
+		return amount
+	var block := _block_def()
+	if block.is_empty() or Time.get_ticks_msec() / 1000.0 < _last_strike + float(block.get("open", 0.35)):
+		return amount
+	var to: Vector3 = info["from"] - global_position
+	to.y = 0.0
+	var arc: float = block_arc if block_arc > 0.0 else float(block.get("arc", 120.0))
+	if to.length() < 0.01 or rad_to_deg((global_basis.z).angle_to(to)) > arc * 0.5:
+		return amount
+	if randf() >= blocks:
+		return amount
+	return amount * float(block.get("takes", 0.25))
+
+
+## The "block" of what they hit with (base:fists for bare hands), or {} if it has none.
+func _block_def() -> Dictionary:
+	var combat_now = get_tree().current_scene.get("combat") if is_inside_tree() else null
+	if combat_now == null:
+		return {}
+	var with: String = fights_with if fights_with != "" and str(combat_now.weapons.get(fights_with, {}).get("kind", "")) == "melee" else str(combat_now.bare)
+	var b = combat_now.weapons.get(with, {}).get("block")
+	return b if b is Dictionary else {}
+
+
+func block_pose() -> String:
+	return str(_block_def().get("pose", "block"))
 
 
 ## Hit by a car (pool P27, 2026-12-07): until then a car only knocked a person down, unhurt
@@ -1010,6 +1081,7 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	if hold_fire or who.in_car or now < _next_strike or absf(who.global_position.y - global_position.y) > 2.0:
 		return                       # (someone on a roof or a floor above is out of reach, however near on the map)
 	_next_strike = now + strike_every
+	_last_strike = now
 	strikes += 1
 	var combat = scene.combat
 	var with: String = fights_with if fights_with != "" else combat.bare

@@ -5,7 +5,7 @@ extends Node
 ## of people who stand still to be hit (and one who fights): the combination (two punches
 ## and a kick that floors), the window it must be thrown inside, the blow at someone down,
 ## the blow thrown at a run, the guard (what it takes off a blow, from where, and when it
-## is open), and lock-on (who it picks, turning to them, blows going to them, letting go).
+## is open), their guard (someone in a fight blocks a hand blow from in front: P65), and lock-on (who it picks, turning to them, blows going to them, letting go).
 ## Then the things to hit with: a bat (its own combination, reach and guard) and a knife
 ## (a cut that bleeds for a while, and one blow in the back of someone who does not know).
 ## Prints one FIGHT line per check and ends with FIGHT: PASS or FAIL.
@@ -213,6 +213,52 @@ func run(m: Node) -> void:
 	me.guard(false)
 	combat.heal(me.peer_id)
 	await _wait(0.3)
+
+	# 8b. Their guard (P65): someone in a fight blocks a hand blow from in front, not from behind,
+	# not a bullet, not just after their own blow, not a move that floors; a real punch of ours too.
+	await _stand(Vector3(-40, 0, 20))
+	var blocker: Node3D = await _someone(Vector3(-40, 0, 20 - 1.4), true)
+	blocker.freeze = false
+	blocker.blocks = 1.0
+	blocker._provoked(me.peer_id, {"weapon": fists})
+	var parried: Array = []
+	Hooks.on("npc_blocked", func(info): parried.append([str(info.entity.name), int(info.by), float(info.took)]))
+	var pose_shown := ""
+	await _wait(0.6)
+	var kept_npc: float = 20.0 * float(block["takes"])
+	var npc_costs := {}
+	for case in [["front", Vector3(0, 0, 1.5), fists, false, false], ["behind", Vector3(0, 0, -1.5), fists, false, false],
+			["a bullet", Vector3(0, 0, 1.5), "base:pistol", false, false], ["just after their blow", Vector3(0, 0, 1.5), fists, true, false],
+			["ours", Vector3.ZERO, fists, false, false], ["a move that floors", Vector3(0, 0, 1.5), fists, false, true]]:
+		blocker._next_strike = 1.0e9                 # (they throw no blow of their own meanwhile)
+		blocker._stun = 0.0
+		blocker._last_strike = Time.get_ticks_msec() / 1000.0 if case[3] else -10.0
+		var h0: float = blocker.health
+		var guard_then: bool = blocker.guard
+		if case[0] == "ours":
+			# a real punch of ours, thrown from in front of them
+			me.global_position = blocker.global_position + blocker.global_basis.z * 1.3 + Vector3(0, -0.85 + 0.03, 0)
+			await get_tree().physics_frame
+			blocker._next_strike = 1.0e9
+			blocker._stun = 0.0
+			h0 = blocker.health
+			guard_then = blocker.guard
+			combat.pull_trigger(fists, blocker.global_position)
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			pose_shown = blocker.figure.pose if blocker.figure else "?"
+		else:
+			combat.damage(blocker, 20.0, 0, {"weapon": case[2], "from": blocker.global_position + blocker.global_basis * case[1] + Vector3.UP, "floors": case[4]})
+		npc_costs[case[0]] = [snappedf(h0 - blocker.health, 0.01), guard_then]
+		await _wait(0.5)
+	var ours_kept: float = base * float(block["takes"])
+	_say(npc_costs["front"][1] and is_equal_approx(npc_costs["front"][0], kept_npc) and is_equal_approx(npc_costs["behind"][0], 20.0) and is_equal_approx(npc_costs["a bullet"][0], 20.0)
+			and is_equal_approx(npc_costs["just after their blow"][0], 20.0) and is_equal_approx(npc_costs["a move that floors"][0], 20.0)
+			and absf(npc_costs["ours"][0] - ours_kept) < 0.02 and blocker.parries == 2 and parried.size() == 2 and is_equal_approx(parried[0][2], kept_npc) and parried[1][1] == me.peer_id
+			and pose_shown == str(block["pose"]) and blocker.knocked > 0.0,
+		"their guard: what a blow costs someone in a fight [cost, fists up], 20 points but ours (a punch, %.1f): %s; %d told blocked, the last by %s; the pose shown '%s'; floored by the move that floors: %s" % [
+			base, npc_costs, parried.size(), parried[-1][1] if parried.size() > 0 else "nobody", pose_shown, blocker.knocked > 0.0])
+	blocker.queue_free()
 	var punch_cost: float = _hurts[0][1]           # the first punch of all: the same part of the body is hit below
 
 	# 9. A bat: a combination of its own, harder than a fist, a longer reach, and a better guard.
@@ -286,7 +332,10 @@ func run(m: Node) -> void:
 	await _wait(1.0)
 	var cut_later: float = cut_health - cut_dummy.health
 	combat.heal(me.peer_id)
+	var dead_then: bool = combat._dead.has(me.peer_id)
 	combat.damage(me, 10.0, 0, {"weapon": knife, "from": me.global_position + Vector3(0, 1, -1.5), "bleeds": {"rate": 4.0, "time": 2.0}})
+	await get_tree().physics_frame
+	var own_first: float = combat.max_health() - combat.health_of(me.peer_id)
 	await _wait(3.2)
 	var own_cut: float = combat.max_health() - combat.health_of(me.peer_id)
 	combat.heal(me.peer_id)
@@ -301,8 +350,8 @@ func run(m: Node) -> void:
 	var cut_rate: float = float(cut["rate"])
 	_say(absf(cut_blow / punch_cost - float(knife_def["damage"]) / base) < 0.02 and absf(cut_two - cut_rate * 2.0) < 0.4 and absf(cut_all - cut_rate * float(cut["time"])) < 0.6 and absf(cut_later - cut_all) < 0.01
 			and own_cut > 15.9 and own_cut < 18.1 and is_equal_approx(guarded_cut, 10.0 * float(block["takes"])),
-		"a knife: the cut cost %.1f (x%.2f of a punch) and then bled %.1f in 2 s, %.1f in all over its %.0f s, and no more after (%.1f); a player cut for 10 and bleeding 4 a second for 2 s lost %.1f; with the guard up, %.2f and no bleeding" % [
-			cut_blow, cut_blow / punch_cost, cut_two, cut_all, cut["time"], cut_later, own_cut, guarded_cut])
+		"a knife: the cut cost %.1f (x%.2f of a punch) and then bled %.1f in 2 s, %.1f in all over its %.0f s, and no more after (%.1f); a player cut for 10 and bleeding 4 a second for 2 s lost %.1f (%.1f at once; dead before it: %s; stance '%s'); with the guard up, %.2f and no bleeding" % [
+			cut_blow, cut_blow / punch_cost, cut_two, cut_all, cut["time"], cut_later, own_cut, own_first, dead_then, me.stance, guarded_cut])
 	cut_dummy.queue_free()
 
 	# 11. From behind, with a knife, on someone who does not know: one blow. Not from the front, not on someone angry, not with a bat.

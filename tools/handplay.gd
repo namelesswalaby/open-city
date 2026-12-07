@@ -9,7 +9,8 @@ extends Node
 ##   H1 walk      W held two seconds walks it forward; the mouse turns it
 ##   H2 fight     1 (bare hands), the right button guards on the person ahead (the host puts one there:
 ##                a guest cannot spawn a person), three clicks: two punches and a kick; the host sees
-##                the person hurt and floored
+##                the person hurt and floored; then the host has them, up again, block a blow from in
+##                front, and the guest sees it on its own copy: the count and the block pose (P65)
 ##   H3 drive     Q opens the spawn menu; numbers choose a car (read off the menu's screen); walk to its
 ##                door, E gets in, W drives it 15 m or more, E gets out
 ##   H4 home      at the map's cottage near the spawn: hold E at its door to take it, walk in through it;
@@ -145,6 +146,31 @@ func guard_on(who: String) -> void:
 	print("HANDPLAY host: the guest's guard is up at %s (%s), health %.0f" % [who, "found" if _foe != null else "not found on the host", _foe_health])
 
 
+## Guest: show it a blow taken on the guard (P65). The one it fought, up again and in the fight, is
+## given one blow from in front that they block for certain ("blocks" 1 for it); the guest is told
+## how many they have blocked, and looks for it on its own copy (`parries`, shared; the block pose).
+@rpc("any_peer", "call_remote", "reliable")
+func show_block(who: String) -> void:
+	var them := main.entities.get_node_or_null(who) as Node3D
+	var t := 0.0
+	while them != null and is_instance_valid(them) and t < 8.0 and not (them.guard and not them.limp and float(them.knocked) <= 0.0):
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	var n := -1
+	var took := -1.0
+	if them != null and is_instance_valid(them) and them.guard:
+		them.blocks = 1.0
+		them._next_strike = 1.0e9          # (no blow of their own just before: the guard would be open)
+		them._last_strike = -10.0
+		them._stun = 0.0
+		var h0: float = them.health
+		main.combat.damage(them, 20.0, 0, {"weapon": main.combat.bare, "from": them.global_position + them.global_basis.z * 1.4 + Vector3.UP})
+		took = h0 - float(them.health)
+		n = int(them.parries)
+	_host_say(n >= 1 and took > 0.0 and took < 20.0, "H2 host: the one the guest fought, up again after %.1f s, took a blow from in front on the guard: it cost %.1f of 20; blocked %d" % [t, took, n])
+	block_shown.rpc_id(multiplayer.get_remote_sender_id(), n, str(them.block_pose()) if them != null and is_instance_valid(them) else "")
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func fight_over() -> void:
 	_counting = false
@@ -198,6 +224,16 @@ func _host_say(ok: bool, what: String) -> void:
 
 var _spar_name := ""
 var _spar_said := false
+
+
+var _block_told := -2
+var _block_pose := ""
+
+
+@rpc("authority", "call_remote", "reliable")
+func block_shown(n: int, pose: String) -> void:
+	_block_told = n
+	_block_pose = pose
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -305,6 +341,21 @@ func _fight(label: String) -> void:
 	# (the moves' poses are for looks and a headless copy draws none: me.last_strike stays empty here,
 	# so the blows are judged by the host, which counts them and looks at who was hit)
 	print("HANDPLAY guest: three clicks, the moves as this machine worked them out: %s" % str(blows))
+	# A guest's view of their guard (P65): the host has them block a blow; this copy shows it.
+	var them: Node3D = foe if foe != null else spar
+	if them != null and is_instance_valid(them):
+		var parries_before: int = them.parries
+		_block_told = -2
+		show_block.rpc_id(1, str(them.name))
+		var pose_seen := false
+		var t := 0.0
+		while t < 11.0 and is_instance_valid(them) and not (_block_told >= 0 and them.parries >= _block_told and pose_seen):
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			pose_seen = pose_seen or (them.figure != null and _block_pose != "" and them.figure.pose == _block_pose)
+		var here: int = them.parries if is_instance_valid(them) else -1
+		_say(_block_told >= 1 and here == _block_told and here > parries_before and pose_seen,
+			"%s: a blow the host's copy blocked is shown here: blocked %d here (%d before, %d on the host), the block pose '%s' seen %s" % [label, here, parries_before, _block_told, _block_pose, pose_seen])
 	fight_over.rpc_id(1)
 	await _wait(0.5)
 	await _tell(label)

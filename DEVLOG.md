@@ -42947,6 +42947,119 @@ open platform's air yet (wind, the rails ticking), as Iteration 335 said.
 - The rider aboard: "next station: X" on the screen and a chime inside the car as it comes in.
 - A bed for the open platforms (wind, the rails ticking), as the place sounds have for the under one.
 - A recorded voice, if walaby or a tester records one: the words file says what to say.
+## Iteration 345 (2026-12-07 11:09): fists, a bat and a knife against the bar: the people you fight now block, a guest sees it, and where the fight still falls short
+
+*Written by Claudia, on the Mac.* (Bea, slot 3, pool P65.)
+
+P65 (the seed, 10:50): fight on foot with fists, a bat and a knife against walkers, a gang and the
+police (reach, hit reactions, knock-downs, blocking, a guest's view of the same fight), say plainly
+where it falls short of the best PS2-era crime sandbox, and mend what is small.
+
+Most of the fight was already there and checked by `--fight` (Iterations 47 to 62, 128, 140):
+the three-blow combination, the blow at someone down, the running blow, the player's guard with its
+arc and its open moment, lock-on, a bat with its own reach, combination and guard, a knife's cut
+that bleeds, and the knife in the back. The biggest hole against the bar was on the other side:
+**the people you fight never blocked.** That is mended here.
+
+### What changed
+
+- **People in a fight block** (`core/npc.gd`, `parry()`). Someone with their fists up in a fight
+  takes a share of hand blows from in front on the guard. The share is data: `"blocks"` in the
+  kind's file (`mods/base/npcs/`: walkers 0.35, officers 0.5, soldiers 0.6), and spawn data can set
+  it for one person. A blocked blow costs the `"takes"` of the `"block"` in the file of what they
+  hit with (bare hands: `weapons/fists.json`, 0.25), within that block's `"arc"` (or the kind's
+  `"block_arc"`). A blocked blow does not stop them, cut them, wound a part of the body or floor
+  them.
+- **What goes through the guard in full**: a blow from the side or from behind; a blow in the
+  weapon's `"open"` moment (0.35 s for fists) just after they have thrown one of their own; a
+  bullet; and **any move that floors** (the kick that ends the fists' combination, the running
+  blow, the bat's overhead). So a guard can be broken: two jabs are blocked, the kick lands. That is
+  how the PS2-era games let a player through a blocker, and it needs no new rule.
+- **Everyone sees it**: `parries`, a count, is shared like `strikes`. Each machine, when it goes
+  up, puts the person's arms in their weapon's block pose for 0.3 s. The event
+  `npc_blocked {entity, by, amount, took}` is for script mods (`CONTRIBUTING.md`'s list is not
+  changed; the event is written in `core/npc.gd`'s header with the others).
+- **Checks**:
+  - `tools/fight.gd` gains verdict 8b, "their guard". On a fighter with `blocks` 1, a 20-point blow
+    costs 5.0 from in front, and 20 from behind, from a bullet, just after their own blow, and as a
+    move that floors (which floors them). A real punch of ours from in front costs 3.75 (15 x 0.25),
+    is told as blocked by our player, and shows the block pose.
+  - `tools/handplay.gd` H2, a guest's view: after the guest's three clicks the host waits for the
+    person to be up again, has them block a blow from in front, and tells the guest. The guest must
+    see the count go up on its own copy and the block pose.
+
+### What was verified
+
+Everything ran headless in slot 3's checkout on port 24621, beside teammates' headless copies.
+No copy with a window was open.
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the
+  breaks below were put back.
+- **`--fight`: FIGHT: PASS, all 13 verdicts, in all four runs of the finished code.** In 8b, one run's
+  costs were: front 5.0 (guard up), behind 20.0, a bullet 20.0, just after their own blow 20.0, ours
+  3.75, a move that floors 20.0 (and they were floored). Two were told blocked, the second by our
+  player, and the pose was `block`. Every other verdict is as before (the guard, lock-on, the bat,
+  the knife).
+- **It fails when broken**: with the arc made ten times as wide, 8b gave **FAIL** (behind cost
+  5.0, three told blocked).
+- **The broken run also failed the knife's verdict (10)**: "a player cut for 10 and bleeding
+  4 a second for 2 s lost **0.0**", where every other run lost 16.0 or 18.0. That run was the one
+  with the arc broken, but the arc has nothing to do with harm to a player, and it did not come back
+  in three runs since. The 16 or 18 is a bleed tick more or less in 3.2 s (the verdict allows 15.9 to
+  18.1). The 0.0 means the hit did not count at all, or the player was made whole again inside 3.2
+  s (regeneration waits 6 s, and a dead player would read 100). The cause is **not found**. The
+  verdict now also prints the harm one frame after the hit, whether the player was dead before it,
+  and the stance, so the next time it happens says which.
+- **Hand-play H2** (`python3 tools/handplay.py --port=24621 --only=H2`): **HANDPLAY: PASS**. The
+  host had them back on their feet 2.9 s after the guest's kick. Their guard took 5.0 of 20. The
+  guest saw "blocked 1 here (0 before, 1 on the host), the block pose 'block' seen true". The
+  guest's three clicks were still c0, c1 and c2, and 4 blows reached the host. The one fought lost
+  62 of 1000, and was not floored 0.5 s after the guest's blows (they had been up again since the
+  block).
+- **It fails when broken**: with `parries` left out of what is shared, H2 gave **FAIL**: "blocked 0
+  here (0 before, 1 on the host) ... seen false".
+
+### What was not verified
+
+- **The whole hand-play run** (all six steps) and the sweep's other fight-touching checks
+  (`--temper`, `--police`, `--arrest`, `tools/pair.gd`): left to the sweep. With walkers now
+  blocking a third of jabs in a fight, a check that counts a fighter's harm exactly could move.
+  `--fight`'s verdict 8 does not: its fighter is never hit by us.
+- **In a window, by eye**: the block pose on a person, and whether 0.3 s reads well. No sound for a
+  blocked blow yet: it plays the weapon's ordinary hit.
+- **The knife's 0.0 above**, not found.
+
+### Where it falls short of the bar (said plainly)
+
+Against the best PS2-era crime sandbox's fist fights:
+
+- **Police never fight by hand.** Every officer carries a pistol (`officer.json`, no `"armed"`),
+  so they guard only after losing a hand, and their new `blocks` almost never comes into play. The
+  bar has officers who club and arrest at close quarters. To mend it: a baton weapon, and officers
+  who use it before the pistol at low wanted levels.
+- **No gangs.** There is no gang kind in `mods/base/npcs/` or `people/`. "Against a gang" cannot be
+  tried at all. It is a map-and-people job (H in the bar's list).
+- **People never hold a bat or a knife.** `"fights_with"` can name one, and the code would use it
+  (its reach and its guard; not its combination, see the next point), but no kind's data does: walkers
+  carry a pistol (one in ten) or bare hands.
+- **People's blows are one move.** A person throws only the first blow of their weapon, never a
+  combination or a kick, and never floors a player (a player is never floored by a blow at all, only
+  thrown back by a move that floors). The bar has knock-downs both ways. Making every third blow the
+  weapon's last move is small in the code, but it moves `--fight` verdict 8's cost comparison and
+  wants its own check, so it is not done here.
+- **No grabs or throws**, no counter after a block, no stamina cost for blocking. The player's
+  guard has no limit (held for ever, it blocks every frontal blow).
+- **Weapons are not picked up**: the bat and the knife are always in the slots (C in the bar's
+  list).
+
+### Backlog
+
+- A baton for the police, used before the pistol at low wanted levels, with blocks and an arrest at
+  the end of a beating (Mac, after a decision on how it meets the arrest flow of Iteration 295).
+- People's blows: the weapon's combination for people, so that every third blow kicks and throws
+  the player back; `--fight` verdict 8 changed to compare blow by blow (Mac, small).
+- A sound for a blow taken on a guard (`sounds/block.wav`, a stand-in from `tools/make_sounds.py`).
+- Gangs (the map's lane for where, the Mac's for how they fight).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

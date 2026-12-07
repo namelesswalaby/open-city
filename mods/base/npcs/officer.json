@@ -5,6 +5,7 @@
   "height": 1.7,
   "mass": 70,
   "speed": 1.6,
+  "blocks": 0.5,
   "fights_back": 1.0,
   "figure": "base:person",
   "skin": "#d9a77f",
