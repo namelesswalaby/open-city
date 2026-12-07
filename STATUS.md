@@ -1,4 +1,4 @@
-Written 2026-12-07 00:50 by `tools/manage.py` from `origin/main` (ec4db5c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:51 by `tools/manage.py` from `origin/main` (878c797), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 00:50 by `tools/manage.py` from `origin/main` (ec4db5c), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 59, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 40, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -29,7 +29,7 @@ Written 2026-12-07 00:50 by `tools/manage.py` from `origin/main` (ec4db5c), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 275 (2026-12-07 00: 44): a thirty-minute soak: what grows, and the peopl · since 00:49
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · item 130, the two-copy test and the 20 m car reach · since 00:51
 - **Mac 3** · Bea · item 115, the people's day T3: traffic by the hour · since 00:43
 - **Mac 4** · Bea · item 117, the people's day T6: the drunk · since 00:49
 - **Mac 5** · Bea · pool P16: The pad: can every action be done on a gamepad? (item 119 waits for T3, item 115, not yet ... · since 00:48
@@ -37,11 +37,11 @@ Written 2026-12-07 00:50 by `tools/manage.py` from `origin/main` (ec4db5c), the 
 - **PC** · Bea · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · since 00:19
 - **PC 2** · Bea · A block for the new city: a shopping mall · since 00:26
 
-**Next for the Mac:** [vera] Check Iteration 276 (2026-12-07 00: 47): the people's day T4: where peopl · [vera] Check Iteration 275 (2026-12-07 00: 44): a thirty-minute soak: what grows · [vera] Check Iteration 274 (2026-12-07 00: 43): the metro L8: people aboard, the · [bea] (alongside) The two-copy test fails since Iteration 271: the 20 m car reac
+**Next for the Mac:** [vera] Check Iteration 277 (2026-12-07 00: 48): a modder's first hour: the examp · [vera] Check Iteration 276 (2026-12-07 00: 47): the people's day T4: where peopl · [vera] Check Iteration 275 (2026-12-07 00: 44): a thirty-minute soak: what grows · [vera] Check Iteration 274 (2026-12-07 00: 43): the metro L8: people aboard, the
 
 **Next for the PC:** [vera] Check Windows 97 (2026-12-07 00: 42): a block for the new city: a shoppin · [vera] Check Windows 96 (2026-12-07 00: 25): Stanehollow's pit in the map: the O · [bea] The metro's quarry branch on the map, and the quarry's station (Ada's desi · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design,
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 2 lines (the Mac's 2, the PC's 0), next: P17 Remapping: every control can be changed and the change is kept (Claudi .... Today 4 pool sessions took up 174 min a slot would have sat idle (the Mac 174, the PC 0).
+**The pool** (work any idle slot may take, `tools/pool.py`): 2 lines (the Mac's 2, the PC's 0), next: P17 Remapping: every control can be changed and the change is kept (Claudi .... Today 5 pool sessions took up 188 min a slot would have sat idle (the Mac 188, the PC 0).
 
 **The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
 
@@ -69,6 +69,7 @@ Written 2026-12-07 00:50 by `tools/manage.py` from `origin/main` (ec4db5c), the 
 - Mac 6 · pool P15: Every sound: is it there, is it loud enough, is it the same  · since 00:45
 - Mac 5 · pool P16: The pad: can every action be done on a gamepad? (item 119 wa · since 00:48
 - Mac 4 · item 117, the people's day T6: the drunk · since 00:49
+- Mac 2 · item 130, the two-copy test and the 20 m car reach · since 00:51
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -326,7 +327,6 @@ Written 2026-12-07 00:50 by `tools/manage.py` from `origin/main` (ec4db5c), the 
 - 01:39 · Windows 14 (2026-12-06 01:38): the new map's four towns have streets and a link to the cou · the PC (builder)
 - 01:19 · Windows 21 (watcher): watch.ps1 goes through watch_role.py, and launches claude.cmd, not N · the PC (builder, the sweep covers it) · Vera: checked (no verdict line)
 - 00:52 · Windows 20 (skateboard): a skateboard model with its looks and sounds, ready for the Mac t · the PC (builder)
-- 00:50 · Iteration 113 (2026-12-06 00:49): ways: a road can lie anywhere · the Mac (builder)
 
 ## Failed or stalled
 
@@ -349,27 +349,27 @@ Written 2026-12-07 00:50 by `tools/manage.py` from `origin/main` (ec4db5c), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:50", "rate": 0.0543, "share": 3.86, "source": "measured from 271 readings", "spent": 3.0, "usd_today": 80.68, "week": 70.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:49)
+## Process (today since 00:00, measured to the newest commit, 00:50)
 
-- **Mac**: 6 min idle with an item it may take in the queue, of 50 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 2 min idle with an item it may take in the queue, of 50 min watched (longest 1 min, from 00:13)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 50 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 1 min idle with an item it may take in the queue, of 50 min watched (longest 1 min, from 00:49)
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 50 min watched
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 50 min watched (longest 1 min, from 00:45)
+- **Mac**: 6 min idle with an item it may take in the queue, of 51 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 2 min idle with an item it may take in the queue, of 51 min watched (longest 1 min, from 00:13)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 51 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 1 min idle with an item it may take in the queue, of 51 min watched (longest 1 min, from 00:49)
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 51 min watched
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 51 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 35 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 50 min unclaimed, **50 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 51 min unclaimed, **51 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (1 of 12 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 12 builder and architect sessions on the Mac):
 
-- Mac 2, 00:37-00:50, builder: A modder's first hour: make a mod with data only, and write down what was hard
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $62.34 over 11 landed Iteration entries: $5.67 each, of which builders and architects $5.28 each
+- The Mac: $66.39 over 12 landed Iteration entries: $5.53 each, of which builders and architects $5.18 each
 - The PC: $14.30 over 3 landed Windows entries: $4.77 each, of which builders and architects $4.77 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
