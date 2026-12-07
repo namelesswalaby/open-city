@@ -743,6 +743,52 @@ func refresh() -> void:
 				_kind_pick.select(i)
 
 
+## A pad changes tab (pool P92: it could not, the focus sat on the TabContainer and its left and
+## right did nothing): LB and RB anywhere in the menu, or left and right with the tabs themselves in
+## focus; down from the tabs goes into the tab, not to the buttons at the bottom. Not while the Keys
+## tab waits for a button to bind (core/remap.gd).
+func _input(event: InputEvent) -> void:
+	if not visible or tabs == null or Controls.listening or event.is_echo() or not event.is_pressed():
+		return
+	var step := 0
+	if event is InputEventJoypadButton:
+		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			step = -1
+		elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			step = 1
+	var on_tabs := get_viewport().gui_get_focus_owner() == tabs
+	if step == 0 and on_tabs:
+		if event.is_action("ui_left"):
+			step = -1
+		elif event.is_action("ui_right"):
+			step = 1
+		elif event.is_action("ui_down"):
+			_focus_in_tab()
+			get_viewport().set_input_as_handled()
+			return
+	if step == 0:
+		return
+	tabs.current_tab = wrapi(tabs.current_tab + step, 0, tabs.get_tab_count())
+	if on_tabs:
+		tabs.grab_focus()
+	else:
+		_focus_in_tab()
+	get_viewport().set_input_as_handled()
+
+
+## The first control of the open tab that takes the focus, as the tab is read.
+func _focus_in_tab() -> void:
+	var stack: Array = [tabs.get_current_tab_control()]
+	while not stack.is_empty():
+		var c: Node = stack.pop_back()
+		if c is Control and (c as Control).focus_mode == Control.FOCUS_ALL and (c as Control).is_visible_in_tree() and c != tabs.get_current_tab_control():
+			(c as Control).grab_focus()
+			return
+		var kids := c.get_children()
+		kids.reverse()
+		stack.append_array(kids)
+
+
 func _process(_delta: float) -> void:
 	if visible and not is_equal_approx(_sliders["radio"].value, value("radio")):
 		refresh()

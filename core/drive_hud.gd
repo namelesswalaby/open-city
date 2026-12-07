@@ -223,6 +223,8 @@ func radio_key() -> String:
 
 
 func _refresh(car: Node, delta: float) -> void:
+	if car == null or not is_instance_valid(car):
+		return                         # (the vehicle taken away under its driver: pool P92)
 	# What this machine knows of the speed: its own sums on the host and for a guest's own
 	# (predicted) car; what the host says for one it does not simulate.
 	var vel: Vector3 = car.net_vel if (car.freeze and not multiplayer.is_server()) else car.linear_velocity

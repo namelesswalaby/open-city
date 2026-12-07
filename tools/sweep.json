@@ -228,6 +228,7 @@
     {"name": "models", "args": ["--host", "--models", "--models=thread", "--map=base:region"], "pass": "^MODELS: PASS", "weight": 2, "break": ["--models-fault"]},
     {"name": "jshape", "args": ["--host", "--jshape", "--map=base:region"], "guest": ["--jshape", "--map=base:region"], "pass": "^JSHAPE: PASS", "weight": 2, "break": ["--jshape-break-radius", "--jshape-break-mouth", "--jshape-break-arc", "--jshape-break-slot", "--jshape-break-through", "--jshape-break-outline"]},
     {"name": "padfeel", "args": ["--host", "--padfeel"], "pass": "^PADFEEL: PASS"},
+    {"name": "padplay", "args": ["--host", "--padplay"], "pass": "^PADPLAY: PASS", "fail": "SCRIPT ERROR", "break": ["--padplay-break=nopad"], "secs": 300},
     {"name": "ahead","args": ["--host", "--ahead", "--map=base:region"], "pass": "^AHEAD: PASS", "weight": 2, "secs": 1800, "alone": true},
     {"name": "longdrive", "args": ["--host", "--longdrive", "--map=base:region", "--secs=60", "--longdrive-from=-5200"], "pass": "^LONGDRIVE: PASS", "weight": 2, "secs": 240, "alone": true, "break": ["--longdrive-fault"]},
 

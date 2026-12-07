@@ -372,7 +372,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--remap" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--remap" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -511,6 +511,10 @@ func _ready() -> void:
 			var menu_tool: Node = load("res://tools/spawnmenu.gd").new()
 			add_child(menu_tool)
 			menu_tool.run(self)
+		elif arg == "--padplay":         # check: a session on a made-up pad alone: the options, rebinding, the spawn menu, on foot, fighting, driving, flying, a boat, the map (tools/pad_play.gd), then quit
+			var padplay_tool: Node = load("res://tools/pad_play.gd").new()
+			add_child(padplay_tool)
+			padplay_tool.run(self)
 		elif arg == "--pad":             # development tool: playing with a pad, fed in as a real pad's input (tools/pad.gd), then quit
 			var pad_tool: Node = load("res://tools/pad.gd").new()
 			add_child(pad_tool)
@@ -2040,6 +2044,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if not in_game and options_panel != null and options_panel.visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		options_panel.closed.call()      # (the options opened from the title screen: Esc or B is Back)
+		get_viewport().set_input_as_handled()
+		return
+	# A pad's B on a kind's screen of the spawn menu goes back a screen, as 0 does (pool P92: it
+	# shut the whole menu); on the kinds it closes it, below.
+	if in_game and spawn_menu.visible and spawn_kind != "" and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel") \
+			and not (rules_panel.visible or map_view.is_open() or options_panel.visible or bug_report.is_open()):
+		spawn_back()
 		get_viewport().set_input_as_handled()
 		return
 	# Esc, Start or a pad's B close an open menu before the menu itself sees them: a slider
@@ -5278,6 +5289,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 		if InputMap.has_action("menu_back") and event.is_action_pressed("menu_back"):
 			spawn_back()
+			get_viewport().set_input_as_handled()
+			return
+		# A pad works the open menu by its focus (pool P92): d-pad up on the first button is moving
+		# up, not the menu button (it shut the menu under the pad). (B going back a screen: _input.)
+		if event is InputEventJoypadButton and event.is_action_pressed("menu"):
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("menu"):

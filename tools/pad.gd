@@ -198,7 +198,7 @@ func run(m: Node) -> void:
 	await _button(JOY_BUTTON_DPAD_UP)
 	var menu_after: bool = main.spawn_menu.visible
 	if menu_after:
-		await _button(JOY_BUTTON_DPAD_UP)
+		await _button(JOY_BUTTON_B)          # (B closes it: up on its first button is moving up, P92)
 	_say(pushed > 3.5 and pulled < pushed and not menu_while_held and menu_after,
 		"holding a thing, d-pad up pushes it (3.0 to %.1f m) and down pulls it (%.1f m), with no spawn menu (%s); with nothing held up opens the menu (%s)" % [pushed, pulled, menu_while_held, menu_after])
 

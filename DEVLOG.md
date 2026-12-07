@@ -49509,6 +49509,88 @@ with no step." Until now a body on foot made no sound at all except the thud of 
 - Steps for the walkers and the police, from the same file (core/people.gd's bodies).
 - The Foley bus through the Tunnel bus under the land (core/metro_sound.gd's `WORLD_BUSES`).
 
+## Iteration 405 (2026-12-07 18:52): a gamepad from start to finish, and three menus mended for it
+
+*Written by Claudia, on the Mac.*
+
+Pool P92 (the seed, 18:24): play a scripted session on a pad only (menus, on foot, fighting, driving,
+flying, boats, the options, rebinding), list what cannot be done without the keyboard, and mend what is
+small.
+
+### What changed
+- **A new check, `tools/pad_play.gd`** (`-- --host --padplay`, sweep name `padplay`, headless, about 90 s).
+  One copy plays nine steps with a made-up pad and nothing else: no key or mouse event is made. Where the
+  script does something by itself (gives the headless player its view, puts the player beside a vehicle it
+  spawned, puts a person to fight in front of it, takes the player to the shore, tidies up between steps), it
+  prints a `PADPLAY place` line: those are not under test. The steps: P1 the options (Start, the tabs, the
+  look speed slider, B), P2 rebinding (the Keys tab, jump's pad button, A then X, "Every key as shipped"),
+  P3 the spawn menu, P4 on foot, P5 bare hands and a fight, P6 a car, P7 the helicopter, P8 the motorboat,
+  P9 the map. It ends with one `PADPLAY gap` line for each action the controls files mark `pad_gap`.
+  `--padplay-break=nopad` shifts every button and axis by one and must fail.
+- **Mended: the options' tabs could not be changed with a pad.** The pad's focus opens on the TabContainer,
+  and its left and right did nothing (Godot's TabContainer does not take them), so a pad player was stuck
+  on Sound: the Game tab (pad look speed, dead zone, invert, run switch) and the Keys tab could not be
+  reached. Down from the tabs went to "Quit" at the bottom. Now (`core/options.gd`, `_input`) LB and RB
+  change tab from anywhere in the menu, left and right change tab while the tabs have the focus, and down
+  from the tabs goes to the first control of the open tab. Not while the Keys tab waits for a button to bind.
+- **Mended: d-pad up on the spawn menu's first button shut the menu.** Up is both the menu button and
+  "move up" in a menu, so the top of the list closed the menu under the pad. With the menu open, the pad's
+  menu button no longer toggles it (`core/main.gd`, `_unhandled_input`); B closes it. Q on the keyboard
+  still opens and shuts it.
+- **Mended: B on a kind's screen of the spawn menu shut the whole menu.** Now a pad's B goes back a screen,
+  as 0 does (page 2 to page 1, then to the kinds), and closes the menu only from the kinds
+  (`core/main.gd`, `_input`). Esc still closes everything at once.
+- `core/drive_hud.gd`: `_refresh` returns if the car is gone (a SCRIPT ERROR every frame when a vehicle was
+  taken away with its driver still in it; the first padplay run hit it).
+- `tools/pad.gd` (windowed, not in the sweep): it closed the spawn menu with d-pad up; now with B.
+- `CONTRIBUTING.md`: a row for the new check.
+
+### Before the mends: what a pad could not do
+The first run, before the three mends: `PADPLAY: FAIL (9 steps, 27 verdicts, 11 failed)`. Four of the
+failures were the options' tabs, the slider behind them, the Keys tab and "Every key as shipped"; one was
+d-pad up shutting the menu; one was B. The other five were the check's own mistakes, mended in it (the
+player sent to infinity by its tidying; bare hands read as the bare-hands weapon instead of no weapon
+with the fists up; B counted wrong on the second page).
+
+### What a pad still cannot do (the `pad_gap` list, unchanged by this entry)
+- `talk` and `ride` (a passenger seat in a car nobody drives) and `unweld`: every pad button on foot is
+  taken. Already a question for walaby (Iteration 280: a held d-pad right to unweld, or a shoulder held as a
+  shift).
+- Photo mode, all of it (`photo` and its zoom, earlier, later, filter, and the wheel).
+- `overlay` (F3) and `mark` (F8): testers' tools at a keyboard.
+- Cancelling an update while it downloads: a click only (the updater is the PC's).
+- Not tried by this check: the title screen, the rules panel (the options' "Rules of the game" button), the
+  bug report, a second pad, and walking to a vehicle's door rather than being put beside it.
+
+### What was verified
+- `python3 tools/check.py padplay`: `PADPLAY: PASS (9 steps, 28 verdicts, 0 failed, 84 s)`, before and
+  after rebasing onto Iteration 404. Numbers from the last run: the left stick walks 7.5 m in 1.5 s, X runs
+  8.6 m in 1 s, A jumps 1.32 m; RB reaches bare hands in 1 press, LT guards facing the one put there, three
+  pulls of RT take their health from 1000 to 962; the car reaches 10.2 m/s in 2 s on RT and turns 1.21 rad
+  on the stick; the helicopter climbs 19.8 m in 6 s on RT and flies on 16.9 m in 3 s; the boat makes
+  11.8 m/s in 3 s; Y gets out into the water (stance `swim`); the d-pad reaches jump's pad button in 9
+  presses and "Every key as shipped" in 4 more.
+- It can fail: `--break=padplay` gives `PADPLAY: FAIL (9 steps, 24 verdicts, 22 failed)`, and the first run,
+  before the mends, failed on exactly the faults mended.
+- `options`, `remap`, `spawnmenu`, `drivehud`, `howto`: PASS (before the rebase); `padplay`, `remap`,
+  `options`, `spawnmenu`: PASS after it. `sweep_selftest`, `sweepaudit_selftest`: PASS.
+- `contributing` is still red (12, all other tools and checks not named); padplay and pad_play.gd are off its list.
+
+### What was not verified
+- **The load check could not pass in this checkout.** It prints its 383 `DUMP` lines but fails on `ERROR:
+  Cannot open file` for the PC's new car dealer and mall models (`.glb`), which this checkout has not imported;
+  running Godot's import here was refused, so it was not worked around. The sweep's checkout runs it.
+- No real pad: every event is made up. A real pad's own focus quirks (a stick drifting the focus, a pad
+  that sends the d-pad as a hat) are not covered.
+- No window: `tools/pad.gd` (the windowed pad tool) was not run after its one-line change.
+- LB and RB in the options were added but the check steps the tabs with the d-pad; only `_input`'s code
+  covers the shoulders.
+
+### Backlog
+- A pad for `talk`, `ride` and `unweld` (walaby's answer to Iteration 280's question decides how).
+- Photo mode on a pad: the sticks to move and look, the triggers to zoom, a button for the filter.
+- The title screen and the rules panel in padplay; walking to a door instead of being put beside it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
