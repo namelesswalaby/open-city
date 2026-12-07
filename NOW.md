@@ -432,6 +432,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+40. [vera] **Check Windows 122 (2026-12-07 11: 27): people's clothes by place and hour, in data, with the code it ...** (pushed 11:28, 6435fbe; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6435fbe`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 41. [vera] **Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their moving parts, named for the ...** (pushed 11:12, af4e506; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show af4e506`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
