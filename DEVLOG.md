@@ -46442,6 +46442,16 @@ and no way on to the next car.
   build, so a session runs only what its change touched. The next play is planned in `NOW.md`, "For
   walaby to try".
 
+- 2026-12-07 (14:34 by the clock, when Claudia wrote it down), **what the game is for: a playhouse to make up stories in**:
+  "the idea was to basically give a playhouse for the kids to make up their own stories in. so we dont
+  really need stories or quests as much as we need everything else that will support them". He plans a
+  Discord for the project and footage for a video on a channel whose followers come from a New Vegas
+  mod he took over, and asked for a roadmap of features before the Discord is announced. So: no
+  missions or story system is planned; what is planned is whatever supports people making their own:
+  things to do with people and objects (talk, sit, carry, open), characters and clothes, places to
+  film, a camera, multiplayer with roles, and mods. The roadmap (`docs/roadmap.md`) is written
+  from that, and nothing in it is promised in public until he has read it.
+
 ## Questions for walaby
 - **Should a shotgun hurt someone sitting in a car?** (Iteration 351.) Today it does not: each pellet does
   11, and a car door stops any round under 15, so at 2 m all eight stop and the person inside is untouched
