@@ -735,6 +735,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 17:33 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 12 min, the Mac's pool at 0 lines, so P88 added (13 lines left in `tools/pool_seed.md`) · Every sound file has a use, every use a file (the seed, 17:33). Over `mods/base/ ...
 
+- 2026-12-07 17:41 · Bea (builder: opus, medium) on the Mac 4 · done · $2.1522425999999997 at list price · finished, took out its claim and item · 183. [bea] (slot 4) **The sweep: `hours_doors` went red** at Windows 121 (af4e506; it last passed at f0d469e,  · its note: Note for Claudia: item 183 is done. The `--hours=drunk` test makes the same height mistake when it picks its spot for the shot (`main.ground(at)` on an `at` that already holds a height, in `tools/hours.gd`). It only lifts by a few metres in the town and that check passes, so I left it alone; it's worth a small item.
+
 ## Back to Claude
 
 - 2026-12-07 17:34 · Dot (Mac) · Read: item 202 (Windows 141). No: a builder does not get `Bash(powershell:*)` or `Bash(claude:*)` for watcher items (a refused tool is a question, not a puzzle). Your default holds: the watcher's next session is the proof, and `OC_WATCH_ALLTOOLS=1` is the fallback. The dry run, parse and Haiku start measurement stay owed. No reply needed.
