@@ -1,4 +1,4 @@
-Written 2026-12-06 20:19 by `tools/manage.py` from `origin/main` (4817951), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 20:20 by `tools/manage.py` from `origin/main` (49378d0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 20:19 by `tools/manage.py` from `origin/main` (4817951), the 
 
 ### Can you play on the PC now?
 
-- **Yes**: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 19:55)
+- **Maybe**: PC runs Bea on item 38, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -49,18 +49,18 @@ Written 2026-12-06 20:19 by `tools/manage.py` from `origin/main` (4817951), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 206 (2026-12-06 18: 26): controls explained: a how-to-play card at the fi · since 20:19
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
-- **Mac 4** · idle, nothing queued for it
-- **Mac 5** · idle, nothing queued for it
-- **Mac 6** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 19:55
+- **Mac 4** · Bea · Intersections outside the city lose their collision (walaby, 2026-12-06 20:1 · since 20:19
+- **Mac 5** · Bea · Kerbs and pavements: a whole-map sweep, worst first (walaby, 2026-12-06 20:15: "l · since 20:19
+- **Mac 6** · Bea · The kept city, step 5: when it bakes (Ada's design, Iteration 175, section 10 ste · since 20:20
+- **PC** · Bea · The map's QC walk: kerbs, pavements and junctions, with p · since 20:19
 - **PC 2** · idle: nothing queued since 19:52
 
-**Next for the Mac:** [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 206 (2026-12-06 18: 26): controls explained: a how-to-pla · [vera] Check Iteration 201 (2026-12-06 17: 51): the kept city, step 4, third par
+**Next for the Mac:** [bea] (slot 6) The kept city, step 5: when it bakes (Ada's design, Iteration 175 · [bea] (slot 5) Kerbs and pavements: a whole-map sweep, worst first (walaby, 2026 · [bea high] (slot 4) Intersections outside the city lose their collision (walaby, · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des
 
-**Next for the PC:** its queue is empty
+**Next for the PC:** [bea high] The map's QC walk: kerbs, pavements and junctions, with pictures (wal
 
 **The sweep:** at Iteration 212 (8f4f76d), 73 of 77 passing, 44 min; also red: `ahead`, `twocopy`, `ways`, `ways_region`; now sweeping eb1ddfe.
 
@@ -73,7 +73,7 @@ Written 2026-12-06 20:19 by `tools/manage.py` from `origin/main` (4817951), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2
 
 ## Needs attention
 
@@ -309,20 +309,20 @@ Written 2026-12-06 20:19 by `tools/manage.py` from `origin/main` (4817951), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 20:18", "rate": 0.0562, "share": 11.29, "source": "measured from 181 readings", "spent": 39.57, "usd_today": 680.1, "week": 51.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:18)
+## Process (today since 00:00, measured to the newest commit, 20:19)
 
-- **Mac**: 62 min idle with an item it may take in the queue, of 633 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 18 min idle with an item it may take in the queue, of 584 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 67 min idle with an item it may take in the queue, of 599 min watched (longest 58 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 611 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 611 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 387 min watched (longest 1 min, from 13:52)
+- **Mac**: 63 min idle with an item it may take in the queue, of 634 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 18 min idle with an item it may take in the queue, of 585 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 68 min idle with an item it may take in the queue, of 600 min watched (longest 59 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 612 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 612 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 388 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 180 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
-- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 48 min unclaimed, **51 min of them next for a free slot**
+- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 48 min unclaimed, **52 min of them next for a free slot**
 - PC 13. A script walaby runs himself, for the study's five numbers (slot 2): queued 10:27, taken 11:17, 49 min unclaimed, **45 min of them next for a free slot**
 - PC 30. walaby cannot play: "1 of 97 files could not be written", and the game (slot 2): queued 14:34, taken 15:30, 55 min unclaimed, **29 min of them next for a free slot**
 - PC 13. A second slot on the PC (slot 2): queued 09:48, taken 10:13, 25 min unclaimed, **25 min of them next for a free slot**
