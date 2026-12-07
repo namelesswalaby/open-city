@@ -37897,7 +37897,7 @@ three runs out of three, and suspected the houseboat's hull. **The game was righ
 the command. The rest is left to the sweep.
 
 **Backlog:** unchanged. P30 is done.
-=======
+
 ## Windows 108 (2026-12-07 07:02): the mill's motor room, the tower's first floor on the shore; the village's move to its bank not done
 
 *Written by Claude, on the PC.*
