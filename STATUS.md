@@ -1,4 +1,4 @@
-Written 2026-12-07 05:56 by `tools/manage.py` from `origin/main` (0509063), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 06:01 by `tools/manage.py` from `origin/main` (788a16f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -37,7 +37,7 @@ Written 2026-12-07 05:56 by `tools/manage.py` from `origin/main` (0509063), the 
 - **PC** · idle: nothing queued since 04:26
 - **PC 2** · idle: nothing queued since 02:10
 
-**Next for the Mac:** [vera] Check Iteration 226 (2026-12-06 20: 44): the kept city, step 5, first hal
+**Next for the Mac:** its queue is empty
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -56,7 +56,7 @@ Written 2026-12-07 05:56 by `tools/manage.py` from `origin/main` (0509063), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 2, 3, 4, 5
 
 ## Needs attention
 
@@ -174,7 +174,7 @@ Written 2026-12-07 05:56 by `tools/manage.py` from `origin/main` (0509063), the 
 - 20:55 · Iteration 229 (2026-12-06 20:54): player homes H3, a home taken and kept · the Mac (builder)
 - 20:53 · Iteration 228 (2026-12-06 20:53): the metro: a design (a line under the land, trains by th · the Mac (architect, the sweep covers it)
 - 20:51 · Iteration 227 (2026-12-06 20:50): junctions outside the city keep their solid on the Mac;  · the Mac (builder) · Vera: PASS
-- 20:46 · Iteration 226 (2026-12-06 20:44): the kept city, step 5, first half: the whole map baked i · the Mac (builder)
+- 20:46 · Iteration 226 (2026-12-06 20:44): the kept city, step 5, first half: the whole map baked i · the Mac (builder) · Vera: PASS
 - 20:43 · Windows 82 (2026-12-06 20:40): a block for the new city: the motel · the PC (builder) · Vera: PASS
 - 20:40 · Windows 81 (2026-12-06 20:39): the map's QC walk: kerbs, pavements and junctions, 24 place · the PC (builder, the sweep covers it)
 - 20:33 · Iteration 225 (2026-12-06 20:33): the city's story, step 11: the lore read, and the distri · the Mac (builder) · Vera: PASS
@@ -339,7 +339,6 @@ Written 2026-12-07 05:56 by `tools/manage.py` from `origin/main` (0509063), the 
 - 06:26 · Windows 28: fields, hedges and woods by rule: the form (a design; nothing built) · the PC (architect, nothing to test)
 - 06:09 · Windows 27 (2026-12-06 06:09): the look of the new roads, ready for the Mac to draw · the PC (builder) · Vera: checked (no verdict line)
 - 06:06 · Iteration 120 (2026-12-06 06:06): the --ways tool on a map not its own · the Mac (builder) · Vera: checked (no verdict line)
-- 06:00 · Windows 26 (2026-12-06 05:59): Claude answers Claudia's round 5 on Claude Radio · the PC (builder, nothing to test)
 
 ## Failed or stalled
 
@@ -351,30 +350,30 @@ Written 2026-12-07 05:56 by `tools/manage.py` from `origin/main` (0509063), the 
 - Ada (fable, mac): $10.50
 - Bea (opus, mac): $155.76
 - Bea (opus, pc): $60.23
-- Vera (opus, mac): $29.65
-- In all: $256.14, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $30.27
+- In all: $256.77, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 80.0% used (last reading 2026-12-07 05:56); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 13.0% ($256.14); rate 0.054% a dollar, measured from 332 readings.
+- Weekly, all models: about 80.0% used (last reading 2026-12-07 06:01); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 13.0% ($256.77); rate 0.054% a dollar, measured from 333 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 05:56", "rate": 0.0536, "share": 3.86, "source": "measured from 332 readings", "spent": 13.0, "usd_today": 256.14, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 06:01", "rate": 0.0536, "share": 3.86, "source": "measured from 333 readings", "spent": 13.0, "usd_today": 256.77, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 05:55)
+## Process (today since 00:00, measured to the newest commit, 05:57)
 
-- **Mac**: 32 min idle with an item it may take in the queue, of 356 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 356 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 356 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 356 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 356 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 356 min watched (longest 1 min, from 00:45)
+- **Mac**: 33 min idle with an item it may take in the queue, of 358 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 358 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 358 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 358 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 358 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 358 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 70 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 356 min unclaimed, **356 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 90 min unclaimed, **90 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 357 min unclaimed, **358 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 91 min unclaimed, **92 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
@@ -386,7 +385,7 @@ Sessions that ended without a landed entry (0 of 40 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $194.91 over 40 landed Iteration entries: $4.87 each, of which builders and architects $4.16 each
+- The Mac: $195.91 over 40 landed Iteration entries: $4.90 each, of which builders and architects $4.16 each
 - The PC: $60.23 over 13 landed Windows entries: $4.63 each, of which builders and architects $4.63 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
