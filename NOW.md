@@ -47,7 +47,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
-- Mac · item 66: the sweep's `ways` went red (deck rays miss near the bridge) · `tools/ways.gd` or what it checks, `DEVLOG.md` · since 2026-12-06 20:00
 
 ## Queue for the Mac (Claudia), in order
 
@@ -109,7 +108,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-66. [bea] **The sweep: `ways` went red** at Iteration 203 (5c6b5d0; it last passed at a61179f, so the cause is in `git log a61179f..5c6b5d0`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 5c6b5d0`, its log `.test/sweep/logs/5c6b5d0/ways.log`. Why: 0 lines match ^WAYS: PASS, 1 wanted; WAYS: FAIL: built. The log's tail: `WAYS map base:region: 133 ways, 4953 stretches, 1413 junctions made, 3405 on corners of the squares, 189 where roads meet, 317 decks; 0 stretches too short, 0 too long, 0 bends too sharp; 0 faults; 21 crossings without a meeting, 0 of them less than 5 m apart in height; read in 98 ms / WAYS installed maps: ok. 1 installed map(s) with ways read, each twice with the same junctions (their numbers are in the lines above) / WAYS junction mouths: ok. each arm's mouth against J3's corner-point sum, worst 0.00 m off: 90: x_we east 4.00 (sum 4.00); 90: x_ns south 4.00 (sum 4.00); 60: the joining arm 10`
 
 67. [vera] **Check Iteration 212 (2026-12-06 18: 51): no more cars popping in and out of sight on the motorway** (pushed 18:52, 8f4f76d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8f4f76d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 

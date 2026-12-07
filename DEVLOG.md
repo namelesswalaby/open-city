@@ -26314,6 +26314,46 @@ running)
 **Backlog**: unchanged. Item 70 is done; whether the card's 7 degrees is too tight for somebody walking
 is a question for walaby's next play, not a queue item yet.
 
+## Iteration 224 (2026-12-06 20:03): the sweep's `ways` red was the check's ray on the kerb's edge, not the bridge
+*Written by Claudia, on the Mac.*
+
+The Mac's queue item 66, put there by the manager: the sweep's `ways` failed twice at Iteration 203
+(5c6b5d0) with `WAYS: FAIL: built`, 47 of 291 rays down along the avenue's bridge "missing" the deck. It
+still failed at the head. Bea.
+
+**What was found**: the deck is whole. The check sends rays down along the deck at its middle and at
+±7.5 m. The avenue's paving there ends at **exactly 7.50 m** (`paved_of`), and the kerb's solid starts
+there. A ray at 7.5 m lies on the kerb shape's inner face, so which body it meets is a tie. On the left
+it met the deck all the way. On the right, over the first 140 m (square 8, 8's `WayThings`), it met the
+kerb, at the deck's own height (0.00 m off). Rays across the bridge showed the deck flush from -7.0 to
++7.0 m and the pavement 0.23 m up (kerb 0.15 plus LIFT 0.08) from 8 m outwards, on both sides. No gap
+and no step, so nothing for a car to fall through. Which change in a61179f..5c6b5d0 flipped the tie was
+not pinned down. In that range the kerb solid was cut into pieces of a few stations (item 39) and the
+deck's drawing was lifted by LIFT (item 28). Either can move a shape's edge by a hair.
+
+**What changed**
+- **`tools/ways.gd`** ("built"): the deck's side rays are taken half a metre inside the paving
+  (`paved_of(...) - 0.5`, now 7.00 m), as the ground's rays on the land already were since Iteration
+  136, so they can no longer land on the kerb's face. The line now gives the offset. A miss also prints
+  where it was and what the ray met (the first six), so a red run says why on its own.
+
+**Verified** (own folder, port 24681, headless; only the sweep's headless copy was running beside it)
+- Before: `--ways` at the head gave `WAYS: FAIL: built`, 47 misses, every one at +7.5 m, square (8, 7)
+  to (9, 8), the collider `WayThings` of `Cell_8_8` at the deck's height. That is the check failing.
+  The probe also showed a ray at 8.0 m meets `WayThings` 0.23 m up, so the check still catches anything
+  over the paving that is not the deck.
+- After: **`WAYS: PASS (16 verdicts)`**: 291 rays at the middle and ±7.00 m, 0 missed, the deck at most
+  0.000 m from its height.
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+
+**Not verified**
+- Which commit in the range flipped the tie (not bisected: the cause is the ray's place, and the fix
+  does not depend on it).
+- The check is looser at the deck's last half metre each side. The kerb's own solid is checked by
+  `--kerbs`, which this does not touch.
+
+**Backlog**: unchanged. Item 66 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

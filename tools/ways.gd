@@ -329,15 +329,21 @@ func run(m: Node) -> void:
 	var deck_off := 0.0
 	var a8: Vector3 = city.corner_pos(avenue_keys[7])        # CORNER_DECK (707 m) along: the foot of the deck
 	var a10: Vector3 = city.corner_pos(avenue_keys[10])      # 1,000 m along: its other foot
+	# (The edges are taken half a metre inside the paving, as the ground's are below: the deck's
+	# paving ends at exactly 7.50 m, and a ray there lies on the kerb's inner face, a tie that the
+	# kerb won on one side from Iteration 203 on: item 66.)
+	var deck_edge: float = ways.paved_of(ways.way_of(avenue_keys[7], avenue_keys[8])) - 0.5
 	var along := 2.0
 	while along < 1000.0 - CORNER_DECK - 2.0:
-		for off in [-7.5, 0.0, 7.5]:
+		for off in [-deck_edge, 0.0, deck_edge]:
 			var p2: Vector2 = avenue_place(CORNER_DECK + along) + Vector2(DIAG.y, -DIAG.x) * off
 			var want := _deck_height(along, a8.y, deck_top, a10.y)
 			var hit := _ray_from(p2.x, p2.y, want + 3.0, want - 3.0)
 			deck_rays += 1
 			if hit.is_empty() or str(hit["collider"].name) != "WayDecks":
 				deck_missed += 1
+				if deck_missed <= 6:
+					print("WAYS deck missed at %.0f m along the deck, %.2f m to the side, square %s, want %.2f: %s" % [along, off, city.cell_of(Vector3(p2.x, 0.0, p2.y)), want, "nothing" if hit.is_empty() else "%s (%s) at %.2f m" % [hit["collider"].name, hit["collider"].get_parent().name if hit["collider"].get_parent() != null else "-", hit["position"].y]])
 			else:
 				deck_off = maxf(deck_off, absf(hit["position"].y - want))
 		along += 3.0
@@ -364,8 +370,8 @@ func run(m: Node) -> void:
 					ground_where = "%.0f m along, %.0f m to the side: %.2f against %.2f, height() %.2f" % [s, off, hit2["position"].y, want2, city.height(p3.x, p3.y)]
 				ground_off = maxf(ground_off, absf(hit2["position"].y - want2))
 	_verdict("built", drawn >= 6 and deck_bodies >= 2 and deck_missed == 0 and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
-		"%d squares near the bridge have a strip and %d a deck; %d rays down along the deck, %d missed it, the deck at most %.3f m from its height; %d rays down along 300 m of the avenue on the land, %d missed the ground, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
-			drawn, deck_bodies, deck_rays, deck_missed, deck_off, ground_rays, ground_missed, ground_off, ground_where, Ways.LIFT])
+		"%d squares near the bridge have a strip and %d a deck; %d rays down along the deck (its middle and %.2f m to each side), %d missed it, the deck at most %.3f m from its height; %d rays down along 300 m of the avenue on the land, %d missed the ground, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
+			drawn, deck_bodies, deck_rays, deck_edge, deck_missed, deck_off, ground_rays, ground_missed, ground_off, ground_where, Ways.LIFT])
 
 	_cost(ways)
 	_look_drawn(ways)
