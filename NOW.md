@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · pool P8: The controls explained, for what landed tonight (Claudia, 23:05; walaby, earlier: "the controls need ... · the files its item names · since 2026-12-06 23:13
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, DEVLOG.md · since 2026-12-06 23:13
 - Mac · item 102, the sweep: `kerbs` red since Iteration 239 (the bodies a square costs) · tools/kerbs.gd, or the core/ file at fault, DEVLOG.md · since 2026-12-06 23:14
+- Mac 2 · item 108, the metro L7: the train meets things · core/trains.gd, core/lines.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 23:18
 
 
 
@@ -126,7 +127,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-108. [bea] (alongside) **The metro, step L7: the train meets things** (Ada's design, Iteration 228 (the metro), Part 7, L7, Part 4 and Part 6; queued by Claudia 22:45). After L5 (landed, Iteration 251). Part 4's three cases and the roof at a portal: a person at 22 m/s is killed and thrown; a sedan is thrown clear and the train is not late; with a tank on the rails under, every train passes every station inside three headways ("never stranded", the plough: no train held longer than `patience` plus `clear_after`, 28 s); a car driven into a train's side takes harm and the train's place does not change by a millimetre; doors held are cleared after 4 s. Both copies. Made fault `--lines-break=patience` (it never ploughs). Files: `core/trains.gd`, `core/lines.gd`, `tools/lines.gd`, `DEVLOG.md`.
 110. [bea] (alongside) **The metro, step L8: the police, people aboard, and the map's marks** (Ada's design, Iteration 228 (the metro), Part 7, L8; queued by Claudia 22:45). After L7 (item 108) and L4 (item 97). Officers sent on foot down the nearest stair and stood on the next platform ahead of a wanted rider (needs the people's code to stand someone on a floor under the land, `city.stand_on`: read `core/npc.gd` and `core/people.gd` first; this design did not); a few people standing in each car who behave as they do in the street; the stations on the map and their names as you walk in (Iteration 225's district names do the same). Verdicts: a wanted rider is met on the platform ahead within a set time; people aboard stay in the car at speed and are drawn inside it for a guest; a station name is shown on entering. Made fault: the officers not placed. Files: `core/lines.gd`, `core/trains.gd`, `core/npc.gd`, `core/people.gd`, `tools/lines.gd`, `DEVLOG.md`.
 
 
