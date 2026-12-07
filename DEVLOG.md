@@ -34739,6 +34739,66 @@ The PS2-era crime sandboxes had quarries with a ramp or two to jump. This one ha
 up and grind, a derrick with a block over a 12 m drop, a powder magazine to hide in, a drowned lorry
 at a slip, and a ledge built for driving off a 33 m face into 11 m of water.
 
+## Iteration 282 (2026-12-07 01:06): the big map shows the metro, the quarry and the homes taken
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Pool P19. walaby uses [M] to look at the map and middle-click to go somewhere, and the map knew
+nothing of the metro's lines (only a square for each station), the pits or the homes. Now the big
+map draws them over its picture, each from the record the game itself reads, so a mod's line, pit or
+home is on the map with no code.
+
+### What changed
+
+- **`core/map_view.gd`**: three readers, `map_lines()`, `map_rims()` and `map_homes()`, and
+  `_draw_overlay()`, which draws what they give on the big map, under the districts' names:
+  - every line of the map's `"lines"` (`core/lines.gd`'s list) as a polyline in its colour, paler where
+    it runs under the land (the lie's "under" spans), with a dark edge; each station a ringed dot in
+    the line's colour with its title (in place of the old blue square, which read
+    `trains.station_marks()`; that function stays, `tools/metro_people.gd` reads it);
+  - every earthwork's rim, its first level's line closed, in its `face_color` darkened (the Old Hole,
+    `stanehollow_quarry`, and the old pit on `base:region`);
+  - every home a player holds (`core/home.gd`'s places whose state is not FREE) as a small house,
+    green for this machine's player's, amber for another's.
+  Lines and rims are worked out once (they never change in a game); the homes at every draw. The corner
+  map is unchanged.
+- **`core/lines.gd`**: a line read keeps `"color"`: its record's `"color"`, else its kind's `"map_color"`.
+- **`mods/base/lines/metro.json`**: `"map_color": "#2f6fd0"` (a line in `mods/`, which the item did
+  not name: a number that describes the kind belongs in its file). The Ditch Line's record in
+  `region.json` gives no colour of its own, so the PC's map is not touched.
+- **`tools/mapmarks.gd`** (new), `-- --host --mapmarks --map=base:region`, hooked in `core/main.gd`,
+  and in `tools/sweep.json` with its made fault `--mapmarks-break=line` (the Ditch Line left out of
+  the map's marks).
+
+### What was verified
+
+- **Load check** (port 24611): 382 `DUMP` lines, no `ERROR` or `Parse Error`. (The first run printed
+  `ERROR`s for Windows 98's new models, not yet imported in this checkout; after `--import`, clean.)
+- **`MAPMARKS: PASS`**: the Ditch Line drawn, all 141 places, in `#2f6fd0`, 140 stretches of which 44
+  under the land; its three stations (Yards at (-775, -220), South Ditch at (-70, 30), College Hill at
+  (1199, 98)) each 0.00 m from the run's place its record names, read by the tool from the map file
+  itself, and each found again from where `to_sheet()` puts it; both earthworks' rims closed (old pit 21
+  places, Stanehollow's 16); no home marked while all are free; a houseboat stood and taken by the
+  host's player (its world record, kept in memory as every test's is) is marked at its place as theirs,
+  and given up it is gone.
+- **The check can fail**: with `--mapmarks-break=line`, `MAPMARKS FAIL: line: ditch_line is on the map
+  (0 lines in all)`, `MAPMARKS: FAIL (1)`.
+
+### What was not verified
+
+- **How it looks**: no windowed run, so the colours, widths and the house mark have not been seen on a
+  screen. Headless the sheet has no picture and draws nothing, so the check tests what is drawn and
+  where, not the drawing. A look is judged on the PC: the overlay's look is for it to change.
+- A guest's map: `map_homes()` asks `state_of()`, which on a guest reads `Net.shared["homes"]`; not run
+  with a guest.
+- The rims show only each earthwork's first level, not its benches or ramps.
+
+### Backlog
+
+- The corner map could show the lines too (not asked for).
+- Earthworks have no title, so the Old Hole's rim carries no name on the map: a `"title"` in the
+  record (the PC's map) would let the map write it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

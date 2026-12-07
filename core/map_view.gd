@@ -59,6 +59,13 @@ extends Node
 ##   ease        seconds the view takes to follow (the time constant of its easing, both ways;
 ##               0 = it follows at once)
 ## Script mods read mini_shows (metres across it now) and may set mini_base (the base view).
+##
+## The big map also draws, from the records the game itself reads: every line of the map's
+## "lines" (core/lines.gd) in its colour (the record's "color", else its kind's "map_color" in
+## mods/<mod>/lines/), paler where it runs under the land, each station a ringed dot with its
+## title; every earthwork's rim (its first level's line, core/earthworks.gd) in its face_color;
+## and every home a player holds (core/home.gd): green for this machine's player's, amber for
+## another's. Script mods read them through map_lines(), map_rims() and map_homes().
 
 const Look := preload("res://core/look.gd")
 const Controls := preload("res://core/controls.gd")
@@ -126,6 +133,8 @@ func setup(m: Node) -> void:
 	mini_shows = mini_base
 	style = STYLE.duplicate()
 	style.merge(city.map.get("map_view", {}), true)
+	if OS.get_cmdline_user_args().has("--mapmarks-break=line"):
+		leave_out_line = "ditch_line"
 	_paint()
 	_font = ThemeDB.fallback_font
 	if DisplayServer.get_name() != "headless":
@@ -775,14 +784,7 @@ func _draw_sheet() -> void:
 				var w := _font.get_string_size(l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 				sheet.draw_string_outline(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.05, 0.05, 0.07, 0.8))
 				sheet.draw_string(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.95, 0.8))
-	if main.get("trains") != null:          # the metro's stations: a mark and the name (core/trains.gd, L8)
-		for st in main.trains.station_marks():
-			var at := to_sheet(st["x"], st["z"])
-			if inside.has_point(at):
-				sheet.draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), Color(0.15, 0.35, 0.8))
-				sheet.draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), Color.WHITE, false, 1.5)
-				sheet.draw_string_outline(_font, at + Vector2(10, 5), st["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.05, 0.05, 0.07, 0.8))
-				sheet.draw_string(_font, at + Vector2(10, 5), st["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.9, 1.0))
+	_draw_overlay(inside)                  # the lines and their stations, the earthworks' rims, the homes taken (below)
 	for mark in _marks_now(int(me.get("id", 0))):
 		var p := to_sheet(mark["pos"].x, mark["pos"].z)
 		if inside.has_point(p):
@@ -812,6 +814,123 @@ func _draw_sheet() -> void:
 			sheet.draw_line(c - d * 12.0, c + d * 12.0, Color(0.05, 0.05, 0.07, 0.8), 4.0)
 			sheet.draw_line(c - d * 12.0, c + d * 12.0, Color.WHITE, 2.0)
 	sheet.draw_line(Vector2(sheet.size.x - 17, 44), Vector2(sheet.size.x - 17, 27), Color.WHITE, 2.0)
+
+
+# --- what the big map draws over the picture: the lines, the earthworks' rims, the homes taken ---
+# Each is read from the records the game itself reads (core/lines.gd's list, core/earthworks.gd's
+# list, core/home.gd's places), so a mod's line, pit or home is on the map with no code. The
+# lines and rims never change in a game, so they are worked out once; the homes at every draw.
+
+var leave_out_line := ""       # tools/mapmarks.gd --mapmarks-break=line: this line is dropped (MAPMARKS must FAIL)
+var _lines_cache = null
+var _rims_cache = null
+
+
+## Every line on the map: [{name, title, color, points (world x, z), under (a bool for each stretch
+## between two places: under the land, drawn faded), stations: [{name, title, x, z}]}].
+func map_lines() -> Array:
+	if _lines_cache != null:
+		return _lines_cache
+	var out: Array = []
+	var ways = city.get("ways")
+	var lines = ways.get("lines") if ways != null else null
+	if lines != null:
+		for name: String in lines.list:
+			if name == leave_out_line:
+				continue
+			var line: Dictionary = lines.list[name]
+			var pts := PackedVector2Array()
+			for p: Vector3 in line["run"]:
+				pts.append(Vector2(p.x, p.z))
+			var under: Array = []
+			under.resize(maxi(0, pts.size() - 1))
+			under.fill(false)
+			for span: Array in line["lie"]:
+				for n in range(int(span[1]), int(span[2])):
+					under[n] = span[0] == "under"
+			var stations: Array = []
+			for st: Dictionary in line["stations"]:
+				var at: Vector3 = line["run"][int(st["at"])]
+				stations.append({"name": st["name"], "title": st["title"], "x": at.x, "z": at.z})
+			out.append({"name": name, "title": line["title"], "color": Color(str(line.get("color", "#2f6fd0"))),
+				"points": pts, "under": under, "stations": stations})
+	_lines_cache = out
+	return out
+
+
+## Every earthwork's rim, its first level's line, closed: [{name, color, points (world x, z)}].
+func map_rims() -> Array:
+	if _rims_cache != null:
+		return _rims_cache
+	var out: Array = []
+	var earth = city.get("earth")
+	if earth != null:
+		for e: Dictionary in earth.list:
+			var line: PackedVector2Array = e["levels"][0]["line"]
+			var pts := line.duplicate()
+			pts.append(line[0])
+			var c := str(e.get("face_color", ""))
+			out.append({"name": e["name"], "color": Color(c if c != "" else "#6e5f49").darkened(0.25), "points": pts})
+	_rims_cache = out
+	return out
+
+
+## Every home a player holds: [{id, x, z, mine}] (core/home.gd; a FREE place is left off).
+func map_homes() -> Array:
+	var out: Array = []
+	var homes = main.get("homes")
+	if homes == null:
+		return out
+	var me := multiplayer.get_unique_id()
+	for pid: String in homes.places:
+		var state: int = homes.state_of(pid)
+		if state == homes.FREE:
+			continue
+		var node = homes.places[pid].get("node")
+		if node == null or not is_instance_valid(node):
+			continue
+		var at: Vector3 = node.global_position if node.is_inside_tree() else node.position
+		out.append({"id": pid, "x": at.x, "z": at.z, "mine": state == me})
+	return out
+
+
+func _draw_overlay(inside: Rect2) -> void:
+	var dark := Color(0.05, 0.05, 0.07, 0.8)
+	for rim: Dictionary in map_rims():
+		var pts := PackedVector2Array()
+		for p: Vector2 in rim["points"]:
+			pts.append(to_sheet(p.x, p.y))
+		sheet.draw_polyline(pts, dark, 3.5, true)
+		sheet.draw_polyline(pts, rim["color"], 2.0, true)
+	for line: Dictionary in map_lines():
+		var pts: PackedVector2Array = line["points"]
+		var on := PackedVector2Array()
+		for p in pts:
+			on.append(to_sheet(p.x, p.y))
+		sheet.draw_polyline(on, dark, 6.0, true)
+		var c: Color = line["color"]
+		var faded := c.lerp(Color(0.85, 0.85, 0.85), 0.45)
+		for n in on.size() - 1:
+			sheet.draw_line(on[n], on[n + 1], faded if line["under"][n] else c, 3.5, true)
+	for line: Dictionary in map_lines():
+		for st: Dictionary in line["stations"]:
+			var at := to_sheet(st["x"], st["z"])
+			if inside.has_point(at):
+				sheet.draw_circle(at, 7.0, dark)
+				sheet.draw_circle(at, 5.5, Color.WHITE)
+				sheet.draw_circle(at, 3.0, line["color"])
+				sheet.draw_string_outline(_font, at + Vector2(10, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, dark)
+				sheet.draw_string(_font, at + Vector2(10, 5), st["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.92, 1.0))
+	for h: Dictionary in map_homes():
+		var at := to_sheet(h["x"], h["z"])
+		if inside.has_point(at):
+			var c := Color(0.35, 0.9, 0.45) if h["mine"] else Color(0.95, 0.75, 0.3)
+			var roof := PackedVector2Array([at + Vector2(-6, -1), at + Vector2(0, -7), at + Vector2(6, -1)])
+			var body := Rect2(at + Vector2(-4, -1), Vector2(8, 6))
+			sheet.draw_rect(body.grow(1.2), dark)
+			sheet.draw_colored_polygon(PackedVector2Array([at + Vector2(-7.5, -0.4), at + Vector2(0, -8.6), at + Vector2(7.5, -0.4)]), dark)
+			sheet.draw_rect(body, c)
+			sheet.draw_colored_polygon(roof, c)
 
 
 func _on_sheet_input(event: InputEvent) -> void:

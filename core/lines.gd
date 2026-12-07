@@ -9,7 +9,8 @@ extends RefCounted
 ##       "run": [[x, z, y], ...],                 every place with the height of the rail's floor
 ##       "lie": [["open", 0, 9], ["under", 9, 21], ["deck", 21, 40]],   by place numbers
 ##       "stations": [{ "name": ..., "title": ..., "at": 15, "block": "base:station_under" }],
-##       "headway": 40, "speed": 22 }          (both optional: the kind's are used)
+##       "headway": 40, "speed": 22,            (both optional: the kind's are used)
+##       "color": "#d9534f" }                   (its colour on the map; optional: the kind's "map_color")
 ##
 ## M1: city.height() goes on meaning the land's top. Whether a point is inside a line's box
 ## is the one other question, under_at(), asked only by what puts a thing where a body is.
@@ -37,7 +38,7 @@ var bays := 0                       # bays dressed so far (the checks read it)
 ##   "run": PackedVector3Array (x, the rail's floor, z),
 ##   "dist": PackedFloat32Array (metres along the run to each place),
 ##   "length", "lie": [[how, from place, to place], ...],
-##   "stations": [{name, title, at, block, dist}], "headway", "speed" }
+##   "stations": [{name, title, at, block, dist}], "headway", "speed", "color" (on the map) }
 var list: Dictionary = {}
 var faults: Array = []
 ## The under stretches as segments, for under_at(): [line name, a: Vector3, b: Vector3,
@@ -134,6 +135,7 @@ func _read(rec: Dictionary, kinds: Dictionary) -> Dictionary:
 			"block": str(s.get("block", "")), "dist": dist[at]})
 	return {"name": name, "title": str(rec.get("title", name)), "kind": kind, "form": form, "run": run, "dist": dist,
 		"length": dist[dist.size() - 1], "lie": lie, "stations": stations,
+		"color": str(rec.get("color", form.get("map_color", "#2f6fd0"))),
 		"headway": float(rec.get("headway", form.get("headway", 40.0))), "speed": float(rec.get("speed", form.get("speed", 22.0)))}
 
 

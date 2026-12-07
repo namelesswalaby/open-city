@@ -583,6 +583,10 @@ func _ready() -> void:
 			var junction_tool: Node = load("res://tools/junction_traffic.gd").new()
 			add_child(junction_tool)
 			junction_tool.run(self)
+		elif arg == "--mapmarks":        # check: the big map's lines, stations, earthworks' rims and homes taken (tools/mapmarks.gd; core/map_view.gd; with --map=base:region), then quit
+			var marks_tool: Node = load("res://tools/mapmarks.gd").new()
+			add_child(marks_tool)
+			marks_tool.run(self)
 		elif arg == "--piers":           # check: a deck's piers out of the roads below, on the land, solid (tools/piers.gd; with --map=base:region), then quit
 			var piers_tool: Node = load("res://tools/piers.gd").new()
 			add_child(piers_tool)

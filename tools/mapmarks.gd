@@ -1,0 +1,134 @@
+extends Node
+## Check: what the big map draws over its picture (core/map_view.gd: map_lines, map_rims,
+## map_homes), read from the records the game itself reads.
+##     -- --host --mapmarks --map=base:region --port=N      (no window; well under two minutes)
+##     -- --host --mapmarks --map=base:region --mapmarks-break=line   the Ditch Line dropped from
+##                                                         the map's marks: must FAIL "line"
+## Verdicts:
+##   line      the map's Ditch Line is on the map: one line of that name, every place of its run,
+##             in its kind's map_color (mods/base/lines/metro.json) unless its record gives one
+##   stations  its three stations are drawn at their places: each mark within 0.5 m of the run's
+##             place its record names (read here from the map file itself, not through
+##             core/lines.gd), with its title
+##   sheet     each station lands on the sheet where to_sheet() puts that place, and back again
+##   rims      every earthwork of the map has its rim: the first level's line, closed, as many
+##             places as the map file gives plus one (the Old Hole and the old pit on this map)
+##   homes     no home is marked while every place is free; a home stood here and taken by this
+##             player (its record in the world file) is marked at its place, as this player's;
+##             given up, it is gone again
+## Ends with MAPMARKS: PASS or FAIL.
+
+const LINE := "ditch_line"
+
+var main: Node
+var failed := 0
+
+
+func run(m: Node) -> void:
+	main = m
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	for i in 10:
+		await get_tree().physics_frame
+	var mv: Node = main.map_view
+	var rec: Dictionary = {}
+	for r in main.map.get("lines", []):
+		if r is Dictionary and str(r.get("name", "")) == LINE:
+			rec = r
+	if rec.is_empty():
+		print("MAPMARKS: FAIL (the map %s has no line %s: run with --map=base:region)" % [main.map_id, LINE])
+		get_tree().quit()
+		return
+
+	# line
+	var drawn: Dictionary = {}
+	for l: Dictionary in mv.map_lines():
+		if l["name"] == LINE:
+			drawn = l
+	var kinds: Dictionary = Mods.data_by_id("lines")
+	var want_colour := Color(str(rec.get("color", kinds.get("base:metro", {}).get("map_color", "?"))))
+	_say(not drawn.is_empty(), "line: %s is on the map (%d lines in all)" % [LINE, mv.map_lines().size()])
+	if drawn.is_empty():
+		_end()
+		return
+	_say(drawn["points"].size() == (rec["run"] as Array).size(), "line: every place of its run (%d of %d)" % [drawn["points"].size(), (rec["run"] as Array).size()])
+	_say(drawn["color"].is_equal_approx(want_colour), "line: in its colour (%s, wanted %s)" % [drawn["color"].to_html(false), want_colour.to_html(false)])
+	var unders := 0
+	for u in drawn["under"]:
+		unders += 1 if u else 0
+	print("MAPMARKS line: %d stretches, %d of them under the land" % [drawn["under"].size(), unders])
+
+	# stations
+	var want: Array = rec.get("stations", [])
+	_say(want.size() == 3 and drawn["stations"].size() == want.size(), "stations: %d drawn, %d in the map file (3 wanted)" % [drawn["stations"].size(), want.size()])
+	for s: Dictionary in want:
+		var p: Array = rec["run"][int(s["at"])]
+		var at := Vector2(float(p[0]), float(p[1]))
+		var mark: Dictionary = {}
+		for d: Dictionary in drawn["stations"]:
+			if d["name"] == str(s["name"]):
+				mark = d
+		if mark.is_empty():
+			_say(false, "stations: %s is drawn" % s["name"])
+			continue
+		var off := Vector2(mark["x"], mark["z"]).distance_to(at)
+		_say(off < 0.5 and mark["title"] == str(s.get("title", s["name"])), "stations: %s (\"%s\") at (%.0f, %.0f), %.2f m from its place" % [s["name"], mark["title"], mark["x"], mark["z"], off])
+		# sheet
+		var on: Vector2 = mv.to_sheet(mark["x"], mark["z"])
+		var back: Vector2 = mv.from_sheet(on)
+		_say(back.distance_to(at) < 0.5, "sheet: %s drawn at (%.1f, %.1f) on the sheet, which is (%.0f, %.0f) in the world" % [s["name"], on.x, on.y, back.x, back.y])
+
+	# rims
+	var earth: Array = main.map.get("earthworks", [])
+	var rims: Array = mv.map_rims()
+	_say(rims.size() == earth.size() and earth.size() >= 1, "rims: %d drawn, %d earthworks in the map file" % [rims.size(), earth.size()])
+	for e in earth:
+		var rim: Dictionary = {}
+		for r: Dictionary in rims:
+			if r["name"] == str(e.get("name", "")):
+				rim = r
+		var line: Array = e["levels"][0]["line"]
+		var ok: bool = not rim.is_empty() and rim["points"].size() == line.size() + 1 and rim["points"][0] == rim["points"][rim["points"].size() - 1] \
+			and rim["points"][0].distance_to(Vector2(float(line[0][0]), float(line[0][1]))) < 0.01
+		_say(ok, "rims: %s, %d places, closed" % [e.get("name", "?"), 0 if rim.is_empty() else rim["points"].size()])
+
+	# homes
+	var homes: Node = main.homes
+	_say(mv.map_homes().is_empty(), "homes: none marked while every place is free (%d marked)" % mv.map_homes().size())
+	var pl: Node3D = main.local_player()
+	var spot := pl.global_position + Vector3(30, 0, 0)
+	var defs: Array = homes.defs.keys()
+	var home_id := "base:houseboat" if homes.defs.has("base:houseboat") else (str(defs[0]) if not defs.is_empty() else "")
+	var why: String = homes.place({"id": "mapmarks_1", "home": home_id, "at": [spot.x, spot.z], "height": 0.0})
+	_say(why == "", "homes: a place stood (%s)%s" % [home_id, "" if why == "" else ": " + why])
+	if why == "":
+		var players: Dictionary = main.world_save.data.get("players", {})
+		var key := ""
+		for k in main.world_save.keys:
+			if int(k) == multiplayer.get_unique_id():
+				key = main.world_save.keys[k]
+		_say(key != "", "homes: this player has a key in the world file")
+		if key != "":
+			if not players.has(key):
+				players[key] = {}
+			main.world_save.data["players"] = players
+			var was = players[key].get("home", "")
+			players[key]["home"] = "mapmarks_1"
+			var marked: Array = mv.map_homes()
+			var hit: bool = marked.size() == 1 and marked[0]["id"] == "mapmarks_1" and marked[0]["mine"] \
+				and Vector2(marked[0]["x"], marked[0]["z"]).distance_to(Vector2(spot.x, spot.z)) < 0.5
+			_say(hit, "homes: taken, it is marked at its place as this player's (%s)" % str(marked))
+			players[key]["home"] = was
+			_say(mv.map_homes().is_empty(), "homes: given up, it is gone (%d marked)" % mv.map_homes().size())
+	_end()
+
+
+func _say(ok: bool, what: String) -> void:
+	print("MAPMARKS %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+func _end() -> void:
+	print("MAPMARKS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit()
