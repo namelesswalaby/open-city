@@ -1,4 +1,4 @@
-Written 2026-12-07 09:18 by `tools/manage.py` from `origin/main` (b8bec9b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 09:20 by `tools/manage.py` from `origin/main` (debf17b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -28,10 +28,10 @@ Written 2026-12-07 09:18 by `tools/manage.py` from `origin/main` (b8bec9b), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **Mac 2** · Bea · Mend the `--trains` "near" check that Iteration 328 turned red (Vera's report · since 09:18
+- **Mac** · Vera · Check Iteration 330 (2026-12-07 09: 16): a broken mod does not break the game (pushed 09 · since 09:19
+- **Mac 2** · Bea · item 164, mend the `--trains` "near" check (Iteration 328's tunnel reach) · since 09:18
 - **Mac 3** · Bea · item 163, a check that every place you can walk is solid (LAND_SOLID) · since 09:04
-- **Mac 4** · Bea · pool P49: The game's words and options (Claudia, 07:50). Read every screen's text and every option ... · since 09:10
+- **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
 - **PC** · Bea · item 72, the ground round the mill not solid: find and mend · since 08:41
@@ -39,15 +39,15 @@ Written 2026-12-07 09:18 by `tools/manage.py` from `origin/main` (b8bec9b), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 28 lines left in it)
 
-- **Mac**: busy · idle since 09:18 (its last session ended)
-- **Mac 2**: busy · in a session (builder) since 09:18
+- **Mac**: busy · in a session (verifier) since 09:19
+- **Mac 2**: busy · in hand: item 164, mend the `--trains` "near" check (Iteration 328's ...
 - **Mac 3**: busy · in hand: item 163, a check that every place you can walk is solid ...
-- **Mac 4**: busy · in hand: pool P49: The game's words and options (Claudia, 07:50). ...
+- **Mac 4**: busy · idle since 09:20 (its last session ended)
 - **Mac 5**: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...
 - **PC**: busy · in hand: item 72, the ground round the mill not solid: find and mend
 - **PC 2**: busy · in hand: pool P41: The wet city across materials (Claudia, 07:35). ...
 
-**Next for the Mac:** [bea] (alongside) Mend the `--trains` "near" check that Iteration 328 turned red · [vera] Check Iteration 326 (2026-12-07 09: 01): every car, one table: the ambula · [vera] Check Iteration 325 (2026-12-07 08: 53): weather WS9: everything at once  · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev
+**Next for the Mac:** [vera] Check Iteration 330 (2026-12-07 09: 16): a broken mod does not break the  · [bea] (alongside) Mend the `--trains` "near" check that Iteration 328 turned red · [vera] Check Iteration 326 (2026-12-07 09: 01): every car, one table: the ambula · [vera] Check Iteration 325 (2026-12-07 08: 53): weather WS9: everything at once 
 
 **Next for the PC:** [vera] Check Windows 115 (2026-12-07 08: 54): the old quarry from the rim: the c · [bea] A subway stair that blocks a road lane (walaby, 2026-12-07 morning, playin · [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
@@ -77,15 +77,16 @@ Written 2026-12-07 09:18 by `tools/manage.py` from `origin/main` (b8bec9b), the 
 
 ## In hand
 
-- Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19 (6 h)
+- Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19 (7 h)
 - PC · item 72, the ground round the mill not solid: find and mend · since 08:42
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Cla · since 08:47
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weat · since 08:56
 - Mac 3 · item 163, a check that every place you can walk is solid (LAND_SOLID) · since 09:04
-- Mac 4 · pool P49: The game's words and options (Claudia, 07:50). Read every sc · since 09:10
+- Mac 2 · item 164, mend the `--trains` "near" check (Iteration 328's tunnel rea · since 09:18
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:19 · Iteration 331 (2026-12-07 09:19): the game's words and options, read as a new player: the  · the Mac (builder)
 - 09:17 · Iteration 330 (2026-12-07 09:16): a broken mod does not break the game · the Mac (builder)
 - 09:09 · Iteration 329 (2026-12-07 09:07): an old save in a new build: the world file's version rul · the Mac (builder) · Vera: PASS
 - 09:08 · Iteration 328 (2026-12-07 09:07): the helicopter's uneven frames were the trains under it: · the Mac (builder) · **Vera: FAIL**
@@ -368,7 +369,6 @@ Written 2026-12-07 09:18 by `tools/manage.py` from `origin/main` (b8bec9b), the 
 - 09:28 · Iteration 133 (2026-12-06 09:27): the launcher's shell lifted alike at every angle · the Mac (builder) · Vera: checked (no verdict line)
 - 09:25 · Windows 37 (2026-12-06 09:24): the four axes come into the circle · the PC (builder) · Vera: checked (no verdict line)
 - 09:21 · Iteration 132 (2026-12-06 09:20): fields, hedges and woods: the reader · the Mac (builder) · Vera: checked (no verdict line)
-- 09:19 · Iteration 131 (2026-12-06 09:20): the list of controls clear of the corner map again · the Mac (builder)
 
 ## Failed or stalled
 
@@ -392,32 +392,32 @@ Written 2026-12-07 09:18 by `tools/manage.py` from `origin/main` (b8bec9b), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 09:18", "rate": 0.0534, "share": 3.86, "source": "measured from 370 readings", "spent": 23.0, "usd_today": 441.04, "week": 90.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:17)
+## Process (today since 00:00, measured to the newest commit, 09:19)
 
-- **Mac**: 46 min idle with an item it may take in the queue, of 558 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 10 min idle with an item it may take in the queue, of 558 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 558 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 10 min idle with an item it may take in the queue, of 558 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 558 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 154 min idle with an item it may take in the queue, of 558 min watched (longest 151 min, from 06:47)
+- **Mac**: 48 min idle with an item it may take in the queue, of 560 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 11 min idle with an item it may take in the queue, of 560 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 560 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 10 min idle with an item it may take in the queue, of 560 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 560 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 156 min idle with an item it may take in the queue, of 560 min watched (longest 153 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 104 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 558 min unclaimed, **558 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 292 min unclaimed, **292 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 560 min unclaimed, **560 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 294 min unclaimed, **294 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 - PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (1 of 66 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (1 of 67 builder and architect sessions on the Mac):
 
 - Mac, 09:18-09:18, builder: Mend the `--trains` "near" check that Iteration 328 turned red
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $333.03 over 65 landed Iteration entries: $5.12 each, of which builders and architects $4.55 each
+- The Mac: $333.48 over 66 landed Iteration entries: $5.05 each, of which builders and architects $4.48 each
 - The PC: $107.55 over 21 landed Windows entries: $5.12 each, of which builders and architects $5.12 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
