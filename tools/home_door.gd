@@ -21,6 +21,10 @@ extends Node
 ##   V10 the owner locks D with the guest inside: the guest is put out (its own machine).
 ##   V11 the guest opens E (a tap at its door), the host walks in; the guest leaves the game: E locks
 ##       and the host is put out.
+##   V12 the guest's prompt at E's door says it is the guest's own ("Your ...").
+## Before V1 the host waits for E to be the guest's; if it never is (a guest started without
+## --player-secret=homedoor-guest has a key of its own), that is one plain FAIL and the check ends
+## (pool P30: it used to carry on and fail at V11 as if the door were broken).
 ## Breaks, on the host: `--homedoor-break=putout` (nobody is put out: V4, V10 and V11 must FAIL);
 ## `--homedoor-break=truce` (the truce not kept: V7 and V8 must FAIL).
 
@@ -46,6 +50,8 @@ func run(m: Node) -> void:
 	main = m
 	homes = main.homes
 	if not multiplayer.is_server():
+		if not OS.get_cmdline_user_args().has("--player-secret=" + GUEST_WORD):
+			print("HOMEDOOR guest: started without --player-secret=%s: the host's record cannot give it home E, and the host will FAIL" % GUEST_WORD)
 		await _guest()
 		return
 	var args := OS.get_cmdline_user_args()
@@ -95,6 +101,13 @@ func run(m: Node) -> void:
 		return
 	var gid: int = guest.peer_id
 	await _until(func(): return homes.state_of("_test_e") == gid, 8.0)
+	if homes.state_of("_test_e") != gid:
+		# (P30: a guest started without the secret has a key of its own, so E stays "away" and V11
+		# failed looking like a broken door. Said here, plainly, instead.)
+		var key_ok: bool = str(main.world_save.keys.get(gid, "")) == guest_key
+		_check(false, "the guest owns E (state %s, the guest is %d): its key is %s; start the guest with --player-secret=%s" % [homes.state_of("_test_e"), gid, "homedoor-guest's" if key_ok else "not homedoor-guest's", GUEST_WORD])
+		_end()
+		return
 	await _wait(1.0)
 
 	# V1: both doors locked.
@@ -183,7 +196,7 @@ func run(m: Node) -> void:
 	_check(e_open and host_in and main.players.get_child_count() == 1 and homes.locked_on_host("_test_e") and not homes.is_inside("_test_e", me.global_position), "V11 the guest opened E (%s), the host walked in (%s); the guest left: E locked (%s), the host put out after %.2f s (out: %s)" % [e_open, host_in, homes.locked_on_host("_test_e"), secs, not homes.is_inside("_test_e", me.global_position)])
 
 	# V12: what the guest last reported, if it reported a failure of its own.
-	_check(_from_guest.has("open_e") and _from_guest["open_e"].get("prompt", "") != "", "V12 the guest's prompt at its own door said \"%s\"" % (_from_guest.get("open_e", {}) as Dictionary).get("prompt", "(nothing)"))
+	_check(_from_guest.has("open_e") and str(_from_guest["open_e"].get("prompt", "")).begins_with("Your "), "V12 the guest's prompt at its own door said \"%s\"" % (_from_guest.get("open_e", {}) as Dictionary).get("prompt", "(nothing)"))
 	await _wait(0.3)
 	_end()
 

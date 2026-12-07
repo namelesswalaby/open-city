@@ -37852,6 +37852,51 @@ version). Nothing was run with the game in a window. The rest is left to the swe
 
 **Backlog:** unchanged, but for the sweep's red `lines` taken out of the Mac's queue.
 
+## Iteration 307 (2026-12-07 07:02): `--homedoor` V11 was a guest started without its secret; the check now says so
+*Written by Claudia, on the Mac.*
+
+Pool P30. At 01:52 Bea (Iteration 289) logged `--homedoor` failing V11 ("the guest opened E (false)"),
+three runs out of three, and suspected the houseboat's hull. **The game was right. The run was wrong.**
+
+- **What it was.** The guest in those runs joined without `--player-secret=homedoor-guest`. The host's
+  record gives home E to the key that secret makes. A guest with a different key is a stranger at E, so
+  its tap could not open E. Bea's saved logs (in that slot's scratch folder) show it: V12 there printed the
+  guest's prompt at E as **"Taken (away)."**, not "Your houseboat…". The guest's command line was not
+  saved, but the same failure, word for word, comes back on demand: run the guest without the secret and
+  you get V11 "the guest opened E (false), the host walked in (false)" and V12 "Taken (away).".
+- **Not the houseboat.** Two things show this. The sweep passed `homedoor` on 1ed42f3, 7ee13c7 (which has
+  the code Bea tested), 29ce2db and bd3ce58. And Bea's code, with `core/home.gd` put back to how it was at
+  1455297, passes 12 of 12 here.
+- **Why the check hid it.** The host waited 8 s for E to be the guest's, then carried on quietly when it
+  was not. Also, V12 passed as long as the prompt said anything at all, so "Taken (away)." counted as a pass.
+- **The mend, all in `tools/home_door.gd`.** The game is unchanged.
+  - If E is not the guest's after the wait, the check gives one plain FAIL and ends: "the guest owns E
+    (state 0, …): its key is not homedoor-guest's; start the guest with --player-secret=homedoor-guest".
+  - V12 is stricter: the prompt must start "Your ".
+  - A guest started without the secret prints a warning in its own log.
+  - `CONTRIBUTING.md`'s row says the same.
+
+**Verified** (this slot's checkout, headless, port 24631, beside the sweep's runs):
+- `--homedoor` as pulled, before any change: `HOMEDOOR: PASS`, 12 of 12 (E's guest prompt "Your houseboat,
+  locked…"; the host put out of E 0.07 s after the guest left).
+- The same with `core/home.gd` from 1455297, for one run: `HOMEDOOR: PASS`, 12 of 12.
+- The guest without the secret, on the old check: `FAIL (1)`, V11 false/false and V12 "Taken (away).". This is
+  Bea's failure, reproduced.
+- The guest without the secret, on the mended check: `HOMEDOOR: FAIL (2)`, made up of the plain line above
+  plus "1 verdicts, 12 expected". The guest's log has the warning.
+- The guest with the secret, on the mended check: `HOMEDOOR: PASS`, 12 of 12.
+- `--homedoor-break=putout`, mended check: `FAIL (3)` at V4 (out after 3.02 s, host put out 0), V10 and V11
+  (host put out after 3.02 s, out: false). The check still fails where it should.
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0. This came after `--import`: this checkout had not yet
+  imported the PC's Stanehollow models (`stone_chapel.glb` and others), and before the import every run
+  printed `Parse Error` lines for them. That was a setup gap, not this change.
+
+**Not verified:** `--homedoor-break=truce` was not rerun. The truce verdicts V7 and V8 did not change. Bea's
+1:47 guest command line was not saved, so "no secret" is shown by reproducing the failure, not read from
+the command. The rest is left to the sweep.
+
+**Backlog:** unchanged. P30 is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
