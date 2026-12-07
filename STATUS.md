@@ -1,4 +1,4 @@
-Written 2026-12-07 00:13 by `tools/manage.py` from `origin/main` (385e4c6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:14 by `tools/manage.py` from `origin/main` (4142c36), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -28,7 +28,7 @@ Written 2026-12-07 00:13 by `tools/manage.py` from `origin/main` (385e4c6), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 256 (2026-12-06 23: 05): the first minute for a new player, read as a st · since 00:11
+- **Mac** · Vera · Check Iteration 268 (2026-12-07 00: 12): the metro L7: the train meets things (pushed 00 · since 00:14
 - **Mac 2** · Bea · The people's day, step T5: shops and the pub, open and shut (Ada's design, It · since 00:13
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
 - **Mac 4** · Bea · item 113, the people's day T1: core/hours.gd and the hours file · since 00:12
@@ -37,7 +37,7 @@ Written 2026-12-07 00:13 by `tools/manage.py` from `origin/main` (385e4c6), the 
 - **PC** · Vera · Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look · since 00:12
 - **PC 2** · Bea · item 57, Stanehollow's pit in the map · since 00:08
 
-**Next for the Mac:** [vera] Check Iteration 267 (2026-12-07 00: 11): broken files on disk, and the ga · [bea] (slot 3) The people's day, step T2: people on foot by the hour (Ada's desi · [bea] (slot 3) The people's day, step T3: traffic by the hour (Ada's design, Ite · [bea] (slot 4) The people's day, step T4: where, the draw and the evening (Ada's
+**Next for the Mac:** [vera] Check Iteration 268 (2026-12-07 00: 12): the metro L7: the train meets th · [vera] Check Iteration 267 (2026-12-07 00: 11): broken files on disk, and the ga · [bea] (slot 3) The people's day, step T2: people on foot by the hour (Ada's desi · [bea] (slot 3) The people's day, step T3: traffic by the hour (Ada's design, Ite
 
 **Next for the PC:** [vera] Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleepers,  · [bea] (alongside) Stanehollow's pit in the map (Ada's design, Windows 83/84 (Sta · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design, · [bea] Player homes on the map: somewhere to take one (Ada's design, Iteration 21
 
@@ -88,7 +88,7 @@ Written 2026-12-07 00:13 by `tools/manage.py` from `origin/main` (385e4c6), the 
 - 23:12 · Iteration 258 (2026-12-06 23:10): the manager never gives a check a number already in use · the Mac (builder, the sweep covers it) · Vera: PASS
 - 23:11 · Windows 92 (2026-12-06 23:10): the mill's dress from the reference, its store walked into, · the PC (builder) · Vera: PASS
 - 23:09 · Iteration 257 (2026-12-06 23:09): CONTRIBUTING.md made true to tools/ again, with a check  · the Mac (builder, the sweep covers it)
-- 23:06 · Iteration 256 (2026-12-06 23:05): the first minute for a new player, read as a stranger · the Mac (builder)
+- 23:06 · Iteration 256 (2026-12-06 23:05): the first minute for a new player, read as a stranger · the Mac (builder) · Vera: PASS
 - 23:01 · Iteration 255 (2026-12-06 23:01): the metro L9: sound under the land, and the trains' soun · the Mac (builder) · Vera: PASS
 - 22:57 · Iteration 254 (2026-12-06 22:55): player homes H10, the houseboat that moves · the Mac (builder) · Vera: PASS
 - 22:55 · Iteration 253 (2026-12-06 22:54): the city's story, step 9: a block's dress from its distr · the Mac (builder) · Vera: PASS
@@ -330,28 +330,29 @@ Written 2026-12-07 00:13 by `tools/manage.py` from `origin/main` (385e4c6), the 
 - Ada (fable, mac): $4.41
 - Bea (opus, mac): $12.42
 - Bea (opus, pc): $5.53
-- In all: $22.36, of which Fable $4.41. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $0.89
+- In all: $23.25, of which Fable $4.41. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 66.0% used (last reading 2026-12-07 00:12); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($22.36); rate 0.055% a dollar, measured from 258 readings.
+- Weekly, all models: about 68.0% used (last reading 2026-12-07 00:13); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 1.0% ($23.25); rate 0.055% a dollar, measured from 259 readings.
 - Weekly, Fable: about 20.0% used (last reading 2026-12-07 00:10); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($4.41); rate 0.243% a dollar, measured from 7 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:12", "rate": 0.0547, "share": 3.86, "source": "measured from 258 readings", "spent": 0.0, "usd_today": 22.36, "week": 66.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 00:13", "rate": 0.0547, "share": 3.86, "source": "measured from 259 readings", "spent": 1.0, "usd_today": 23.25, "week": 68.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 00:10", "rate": 0.2428, "share": 11.75, "source": "measured from 7 readings", "spent": 0.0, "usd_today": 4.41, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
 ## Process (today since 00:00, measured to the newest commit, 00:13)
 
-- **Mac**: 2 min idle with an item it may take in the queue, of 13 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 13 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 13 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 13 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 13 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 13 min watched
+- **Mac**: 2 min idle with an item it may take in the queue, of 14 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 1 min idle with an item it may take in the queue, of 14 min watched (longest 1 min, from 00:13)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 14 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 14 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 14 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 14 min watched
 
 Items unclaimed over 10 minutes after they were queued: 22 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 13 min unclaimed, **13 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 14 min unclaimed, **14 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 3 builder and architect sessions on the Mac):
 
@@ -359,7 +360,7 @@ Sessions that ended without a landed entry (0 of 3 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $16.83 over 3 landed Iteration entries: $5.61 each, of which builders and architects $5.61 each
+- The Mac: $17.72 over 3 landed Iteration entries: $5.91 each, of which builders and architects $5.61 each
 - The PC: $5.53 over 1 landed Windows entries: $5.53 each, of which builders and architects $5.53 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
