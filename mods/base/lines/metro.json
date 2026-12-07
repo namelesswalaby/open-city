@@ -29,5 +29,11 @@
   "patience": 8.0,
   "crawl": 3.0,
   "clear_after": 20.0,
-  "look": {}
+  "look": {
+    "_about": "How its open and deck stretches are drawn (core/ways.gd, _build_rail): the bed between the walls, the rails, a deck's slab, a cut's walls.",
+    "bed_color": "#57524a",
+    "rail_color": "#6f6e6a",
+    "deck_color": "#4a4a4c",
+    "wall_color": "#8a877f"
+  }
 }

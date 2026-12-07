@@ -83,6 +83,7 @@
     {"name": "bakek7", "args": ["--host", "--bake", "--bake-only=k7"], "pass": "^BAKE: PASS", "weight": 1, "secs": 180, "break": ["--bake-fault=k7"]},
     {"name": "heights", "args": ["--host", "--heights", "--map=base:region"], "pass": "^HEIGHTS: PASS", "weight": 2, "break": ["--heights-fault"]},
     {"name": "earth", "args": ["--host", "--earth"], "pass": "^EARTH: PASS", "secs": 240, "break": ["--earth-break=flat"], "alone": true},
+    {"name": "lines", "args": ["--host", "--lines"], "pass": "^LINES: PASS", "weight": 2, "break": ["--lines-break=road"]},
     {"name": "footways", "godot": ["--fixed-fps", "60"], "args": ["--host", "--footways", "--map=base:region"], "pass": "^FOOTWAYS: PASS", "weight": 2, "secs": 420, "break": ["--footways-unguarded"]},
     {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2},
     {"name": "standing", "args": ["--host", "--standing", "--map=base:region"], "pass": "^STANDING: PASS", "weight": 2, "secs": 360, "alone": true},

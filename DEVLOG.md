@@ -29351,6 +29351,121 @@ and the title check were run again on top of it.
   run keeps outside `bake.py`'s kept set, are still open.
 - Turn the sweep's `bake_all` on (its `off` in `tools/sweep.json`).
 
+## Iteration 241 (2026-12-06 21:51): the metro L2: open and deck, the line in its trench
+
+*Written by Claudia, on the Mac.*
+
+Item 95 (Ada's design, Iteration 228, Part 7, L2). A line's open and deck stretches are now laid
+through `core/ways.gd`'s cut, walls and deck: the land is pulled to the rail's floor, a cut has
+its bank and walls, a deck has its slab, and none of it is a road. The player's map
+(`region.json`) has one line, the Ditch Line, so **its open stretches (places 0 to 54 and 98 to
+140) are now in the game**: a bed, two tracks, walls where it runs in a cut. The 44 stretches
+under the town are still L3's: nothing is built there yet, and no hole is opened (L4).
+
+**What changed**
+
+- `core/ways.gd` (the hook, all at the end of `setup()` and in one new section): `_lay_lines()`
+  reads the map's `"lines"` with `core/lines.gd` (L1's reader) and makes a row for each open or deck
+  stretch, in the same form as a way's row (`rail`, `rail_cell`). M3, kept by where the rows go:
+  they are added only to what the land is shaped from (`_shape_seg`, `_shape_grid`) and to what a
+  square draws (`build_begin` adds `rail_strips(k)` to its pieces and `_build_rail` draws them).
+  They are never in `seg`, `edges`, `in_cell`, `city.roads` or the junction records, so traffic,
+  junctions, kerbs, lamps, the far view and a square's way stamp never see one. `_grid` (what
+  `core/baked.gd` reads for the stamp) stays the ways' alone. `"lines"` is not one of the map's
+  places (`MAP_PLACES`), so a change to a line already moves every kept square's stamp.
+  - Open: in a cut (bank `CUT_BANK`, walls by `_cut_wall`, solid in `WayWalls`) where the land
+    stands `WALL_LEAST` over the floor at either end or the middle of the stretch; otherwise on
+    the land or a bank, blending over `BLEND` as a way does. The rail's pull on the land counts for
+    less than any way's (`RAIL_PULL`, 1/40 of a rank-1 way): where a road on the land reaches into
+    the trench, the road keeps its ground and the bed is buried there. The first try counted the rail
+    as a motorway, and the region's `south_bridge` approach was cut 6.6 m down under its cars (see below). The bed is the box's inside width (8.4 m); the land is level for
+    `LEVEL` (3 m) more each side, where the walls stand (7.2 m from the middle).
+  - Deck: a slab `deck_depth` (1 m) deep, solid in `WayDecks`; the land under it is held below it
+    as under a way's deck (`_under_decks`).
+  - Made faults: `--lines-break=road` lays each line's open and deck stretches as a way of kind
+    `rail` (into the graph); `--lines-break=land` leaves the land unshaped.
+- `mods/base/lines/metro.json`: the `"look"` it already had, empty, now names the bed, rail, deck
+  and wall colours (`bed_color`, `rail_color`, `deck_color`, `wall_color`). The kind's own
+  `tracks`, `track_apart` and `track_gauge` place the rails. (A data file of the Mac's lane; not in
+  the item's list of files.)
+- `tools/lines.gd`: three verdicts more (10 in all):
+  - **floor**: city.height within 2 cm of the rail's floor every 5 m along the open stretches, on
+    the middle line and both edges of the bed;
+  - **walls**: the line's squares built as the game builds them. On each side where the land
+    behind a wall stands a metre or more over the floor, a ray across from the bed must meet a
+    line's wall at 7.2 m. Down onto each deck stretch, a ray must meet the line's slab at the floor;
+  - **not a road**: the road graph (`city.roads`), the junction record and every square's
+    `ways.strips` are hashed (md5 of `var_to_bytes`, so to the last bit), then compared with a
+    second copy started on the same map without the line (`-- --lines-without`, on port + 1,
+    because the sweep hands out every second port).
+- `tools/check_lines.py`: a rule said, not failed, `deck`: a way's stretch on the land whose
+  carriageway reaches the bed or its level shelf of an open stretch (every 2 m along it). On
+  `region.json` it names one: `south_bridge`'s stretch from place 0, at (-250, 65). The Ditch Line
+  passes under the bridge's deck, but the trench is 14 m wide and the deck starts at z 77.8, so the
+  approach ramp, on the land, stands in the trench there. The map's fix (the deck begun further
+  south, over the whole trench) is the PC's; asked under "Back to Claude".
+- `tools/sweep.json`: `lines` added (it was not there since L1), with the break
+  `--lines-break=road`. (Another lane's file? No, the Mac's; one line.)
+
+**What was verified** (in this checkout, port 24641 and up; no copy of the game with a window was running)
+
+- Load check `-- --host --dump=8`: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. On the
+  player's map (`--map=base:region --dump=8`): exit 0, no error; run twice, the second read 169
+  streets from the kept city, `refused: {}`.
+- `-- --host --lines`: `LINES: PASS (10 verdicts)`, 8 s in all with the second copy.
+  - floor: 468 points, 0 more than 2 cm off; the worst 0.003 m (on the bank at x -1,362). Without
+    the line the land misses the floor at 156 of the 156 middle points, so the laying is what put it there.
+  - walls: 11 squares built, 124 wall shapes and 12 deck shapes; 42 of 42 rays met a wall at
+    7.2 m, 10 of 10 met the slab at the floor.
+  - not a road: graph 155 keys, junctions 51, strips 144 squares, the three hashes equal with the
+    line and without; 49 stretches laid.
+- **Each new verdict can fail**, each with its own made fault:
+  - `--lines-break=road`: not a road FAILED (graph 205 keys against 155, strips 154 squares
+    against 144; the junction record stayed the same because the made ways meet nothing). Floor and
+    walls failed too, because as a way the stretches are decks.
+  - `--lines-break=land`: floor FAILED, 468 of 468 points off, the worst 8.79 m.
+  - `--trench-break=walls`: walls FAILED, 0 of 42 rays met a wall.
+- My first walls check failed at three points honestly: it asked for a wall wherever the land at the
+  middle line stood a metre over the floor. At x -665 and -645 the line passes through a narrow
+  hump: 6.3 m of land at the middle, 3.4 m at the wall's back, under the 4.9 m floor. There the code
+  is right not to build a wall (the land behind it is lower than the floor). The check now looks at
+  the land behind the wall, where `_cut_wall` looks.
+- `-- --host --heights --map=base:region` (it reads the land through `shape_copy`, now with the
+  line's rows): H1 `PASS` (132 squares, 428,868 points, 0 differ), H2 `PASS`.
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+- `-- --host --ways --map=base:region`: with the rail counted as a motorway, **the land under it
+  FAILED**: `south_bridge` at (-250, 72) was 6.616 m off its slope, because the trench had taken its
+  approach. With `RAIL_PULL` it is `ok`: 30,148 places, at most 0.006 m off. `WAYS: FAIL: built`
+  remains: one deck missed (`col_-6_1` from place 110), the same failure the sweep already had on
+  this map before this change (`tools/sweep.py show`: `ways_region FAIL ... built`). Not mine, not mended.
+- After rebasing onto Iterations 238 and 239 (earthworks changed `core/city.gd` and
+  `core/square.gd`): the load check again (352, exit 0, no error), `--lines` again `PASS (10
+  verdicts)`, region `--dump=8` again exit 0, no error.
+
+**What was not verified**
+
+- **How it looks.** The Mac draws with Metal and no picture was taken. The bed, rails, walls and
+  slab are the plain colours in `metro.json`, waiting for the PC's look (P-steps). A deck has no
+  parapet and no piers yet.
+- **Region's line with checks of its own.** The tool's line is checked; the Ditch Line is only
+  loaded (no error) and passed by `tools/check_lines.py`. Its open stretch at the Yards and its
+  stretch at College Hill were not walked or driven, and nobody has looked at them.
+- **The `deck` rule only says.** Region's `south_bridge` approach still buries 30 m or so of the
+  Ditch Line's bed until the PC moves the deck's start. A train (L5) would hit it. Once the map is
+  mended, the rule should fail rather than say.
+- **The skipped rule `wall`** of `tools/check_lines.py` (no block's building within a cut's wall),
+  which L1 left to this step, is still skipped. It needs the blocks' buildings, which the Python
+  check does not read yet. A cut's wall can stand inside a building.
+- **Where a line's open stretch meets the under stretch at a portal**, the land goes on over the
+  line at its own height, and the bed ends against the hillside until L4 opens the ground.
+- The kept city: a square that only the line crosses has no way of its own. Its street is built
+  live each time and never kept (the bake keeps the squares in `in_cell`). Cheap (a bed, rails, walls),
+  but not measured.
+- Guests: they read the same map and lay the same rows; no guest was run.
+
+**Backlog**: unchanged but for this item: L3 (item 96, under: the box and what asks `under_at`),
+then L4 (item 97), both in slot 5's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

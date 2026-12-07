@@ -20,6 +20,20 @@ extends Node
 ##   faults    each made fault of tools/check_lines.py is refused by name: a place with no
 ##             height, a floor below the water, a bend of 80 m, cover of 0.3 m, a road
 ##             crossing on the level
+## L2's verdicts (the open and deck stretches laid through core/ways.gd):
+##   floor     the land (city.height) within 2 cm of the rail's floor every 5 m along the open
+##             stretches, on the middle line and at the bed's two edges
+##   walls     the squares the line crosses built as the game builds them: on each side where
+##             the land behind the wall stands a metre or more over the floor, a ray across
+##             from the bed meets a cut's wall (a line's, in WayWalls) at the levelled edge;
+##             down onto the deck, the line's slab (WayDecks) at the floor
+##   Made faults: --lines-break=road (not a road FAILS), --lines-break=land (the land is not
+##   shaped to the line: floor FAILS), --trench-break=walls (no cut has walls: walls FAILS).
+##   not a road  M3: the road graph (city.roads), the junction record and traffic's strips
+##             (ways.strips, every square) hashed to the last bit, and the same from a second
+##             copy run on the same map without the line (-- --lines-without, on port + 1:
+##             the sweep hands out every second port): equal.
+##             -- --lines-break=road lays the line as a way, and this must FAIL
 ## Ends with LINES: PASS or LINES: FAIL.
 
 const Lines := preload("res://core/lines.gd")
@@ -35,7 +49,8 @@ const UNDER := 49               # x -420: the portal; under to the end
 const STATION := 61             # x -180
 const DECK_Y := 11.0
 const UNDER_Y := 1.5
-const VERDICTS := 7
+const VERDICTS := 10
+const WITHOUT := "--lines-without"     # the second copy: the map without its line, prints the road print and quits
 const FAULTS := {"height": "height", "water": "water", "bend": "bend", "cover": "cover", "road": "crossing"}     # made fault -> the rule that must refuse it
 
 var main: Node
@@ -47,6 +62,8 @@ var said := 0
 static func made_map(base: Dictionary) -> Dictionary:
 	var m: Dictionary = WaysTool.made_map(base)
 	m["name"] = "Lines (the lines tool's own map)"
+	if OS.get_cmdline_user_args().has(WITHOUT):
+		return m
 	var run: Array = []
 	for n in PLACES:
 		var y := UNDER_Y
@@ -69,6 +86,10 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	for i in 10:
 		await get_tree().physics_frame
+	if OS.get_cmdline_user_args().has(WITHOUT):
+		print("LINES_ROAD_PRINT " + JSON.stringify(road_print(main.city)))
+		get_tree().quit()
+		return
 	var recs: Array = main.map.get("lines", [])
 	if recs.is_empty() or str(recs[0].get("name", "")) != NAME:
 		print("LINES: FAIL (no line named %s: the made map was not used; run with --lines)" % NAME)
@@ -218,7 +239,184 @@ func run(m: Node) -> void:
 				if l.begins_with("FAIL  " + FAULTS[b]):
 					print("    " + l.left(220))
 	_verdict("faults", all_named, "; ".join(said_faults))
+
+	_floor(lines, line)
+	await _walls(lines, line, form)
+	_not_a_road()
 	_finish()
+
+
+# --- L2 ---
+
+## floor: the land under the open stretches, against the rail's floor.
+func _floor(lines, line: Dictionary) -> void:
+	var city: Node = main.city
+	var half := float(line["form"]["box"]["inside_width"]) * 0.5
+	var n := 0
+	var worst := 0.0
+	var worst_at := Vector3.ZERO
+	var off := 0
+	for span: Array in line["lie"]:
+		if span[0] != "open":
+			continue
+		var d: float = line["dist"][span[1]] + 2.5
+		while d < line["dist"][span[2]]:
+			var p: Vector3 = lines.place_at(NAME, d)
+			var q: Vector3 = lines.place_at(NAME, minf(d + 1.0, line["length"]))
+			var right := Vector3(-(q.z - p.z), 0.0, q.x - p.x).normalized()
+			for o: float in [0.0, -half, half]:
+				var at := p + right * o
+				var err := absf(city.height(at.x, at.z) - p.y)
+				n += 1
+				if err > worst:
+					worst = err
+					worst_at = at
+				if err > 0.02:
+					off += 1
+			d += 5.0
+	var bare := 0                        # (how many of them the land alone, unshaped, misses by more than 2 cm: what the laying did)
+	for span: Array in line["lie"]:
+		if span[0] != "open":
+			continue
+		var d2: float = line["dist"][span[1]] + 2.5
+		while d2 < line["dist"][span[2]]:
+			var p2: Vector3 = lines.place_at(NAME, d2)
+			if absf(city.base_height(p2.x, p2.z) - p2.y) > 0.02:
+				bare += 1
+			d2 += 5.0
+	print("  floor: the land alone misses the floor at %d of the middle line's points" % bare)
+	_verdict("floor", n > 0 and off == 0, "%d points along the open stretches (every 5 m, the middle and the bed's edges %.1f m out): %d more than 2 cm off the rail's floor; the worst %.3f m at (%.1f, %.1f), floor %.2f" % [
+		n, half, off, worst, worst_at.x, worst_at.z, worst_at.y])
+
+
+## walls: the line's squares built, rays across the cut and down onto the deck.
+func _walls(lines, line: Dictionary, form: Dictionary) -> void:
+	var city: Node = main.city
+	var ways = city.ways
+	var holder := Node3D.new()
+	holder.name = "LinesWalls"
+	add_child(holder)
+	var built := 0
+	for k: Vector2i in ways.rail_cell:
+		var root := Node3D.new()
+		holder.add_child(root)
+		ways.build(k, root)
+		built += 1
+	var wall_shapes := 0
+	var deck_shapes := 0
+	for root in holder.get_children():
+		for body in root.get_children():
+			for cs in body.get_children():
+				if cs is CollisionShape3D and cs.has_meta("rail"):
+					if body.name == "WayWalls":
+						wall_shapes += 1
+					elif body.name == "WayDecks":
+						deck_shapes += 1
+	for i in 3:
+		await get_tree().physics_frame
+	var space: PhysicsDirectSpaceState3D = holder.get_world_3d().direct_space_state
+	var levelled := float(form["box"]["inside_width"]) * 0.5 + 3.0
+	var looked := 0
+	var met := 0
+	var missed: Array = []
+	for r: Dictionary in ways.rail:
+		if not r["cut"]:
+			continue
+		for t: float in [0.25, 0.75]:
+			var p: Vector3 = r["a"].lerp(r["b"], t)
+			var right: Vector3 = (r["ac0"] as Vector3).lerp(r["ac1"], t).normalized()
+			for s: float in [-1.0, 1.0]:
+				var behind := -INF          # the land behind where the wall stands (its bank, middle and back)
+				for o: float in [2.0, 3.5, 5.0]:
+					behind = maxf(behind, city.height(p.x + right.x * s * (levelled + o), p.z + right.z * s * (levelled + o)))
+				if behind - p.y < 1.0:
+					continue
+				looked += 1
+				var from := p + Vector3.UP * 0.6
+				var q := PhysicsRayQueryParameters3D.create(from, from + right * s * (levelled + 3.0))
+				var hit := space.intersect_ray(q)
+				var ok := false
+				if not hit.is_empty() and hit["collider"].name == "WayWalls":
+					var dist := Vector2(hit["position"].x - from.x, hit["position"].z - from.z).length()
+					ok = absf(dist - levelled * right.length()) < 0.3 or absf(dist - levelled) < 0.3
+				if ok:
+					met += 1
+				elif missed.size() < 3:
+					missed.append("(%.0f, %.0f) %s: %s (floor %.2f, the land %.2f there, %.2f and %.2f at the bank and the wall's back)" % [p.x, p.z, "right" if s > 0.0 else "left", "nothing" if hit.is_empty() else "%s at %s" % [hit["collider"].name, hit["position"]],
+						p.y, city.base_height(p.x, p.z), city.height(p.x + right.x * s * (levelled + 2.0), p.z + right.z * s * (levelled + 2.0)), city.height(p.x + right.x * s * (levelled + 5.0), p.z + right.z * s * (levelled + 5.0))])
+	var on_deck := 0
+	var deck_looked := 0
+	for r: Dictionary in ways.rail:
+		if not r["deck"]:
+			continue
+		var p: Vector3 = r["a"].lerp(r["b"], 0.5)
+		deck_looked += 1
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 3.0))
+		if not hit.is_empty() and hit["collider"].name == "WayDecks" and absf(hit["position"].y - p.y) < 0.02:
+			on_deck += 1
+		elif missed.size() < 5:
+			missed.append("deck at (%.0f, %.0f): %s" % [p.x, p.z, "nothing" if hit.is_empty() else "%s at %.2f (floor %.2f)" % [hit["collider"].name, hit["position"].y, p.y]])
+	holder.queue_free()
+	_verdict("walls", looked >= 4 and met == looked and deck_looked > 0 and on_deck == deck_looked,
+		"%d squares built: %d wall shapes and %d deck shapes of the line's; across the cut where the land behind a wall stands a metre or more over the floor, %d of %d rays met a wall %.1f m out; down onto the deck, %d of %d met the slab at the floor%s" % [
+		built, wall_shapes, deck_shapes, met, looked, levelled, on_deck, deck_looked, ("; " + "; ".join(missed)) if missed else ""])
+
+
+## not a road: this copy's road print against a second copy's, run without the line.
+func _not_a_road() -> void:
+	var mine := road_print(main.city)
+	var port := 24600
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--port="):
+			port = int(a.substr(7))
+	var said_back: Array = []
+	var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--host", "--lines", WITHOUT, "--port=%d" % (port + 1)])
+	var code := OS.execute(OS.get_executable_path(), args, said_back, true)
+	var theirs := {}
+	for l: String in "\n".join(said_back).split("\n"):
+		if l.begins_with("LINES_ROAD_PRINT "):
+			theirs = JSON.parse_string(l.substr(17))
+	var same: Array = []
+	var differ: Array = []
+	for part: String in ["graph", "junctions", "strips"]:
+		if theirs is Dictionary and theirs.get(part) == mine[part]:
+			same.append("%s %s" % [part, mine[part]])
+		else:
+			differ.append("%s: with the line %s, without %s" % [part, mine[part], theirs.get(part, "?") if theirs is Dictionary else "?"])
+	_verdict("not a road", differ.is_empty() and mine["lines"] > 0, "the second copy (no line) exit %d; %d of the line's stretches laid; the same: %s%s" % [
+		code, mine["lines"], ", ".join(same) if same else "nothing", ("; DIFFER: " + "; ".join(differ)) if differ else ""])
+
+
+## The road graph, the junction record and traffic's strips, each as [how many, an md5 of every bit].
+static func road_print(city: Node) -> Dictionary:
+	var ways = city.ways
+	var keys: Array = city.roads.keys()
+	keys.sort()
+	var g: Array = []
+	for k: Vector2i in keys:
+		var arms: Array = (city.roads[k] as Array).duplicate()
+		arms.sort()
+		g.append([k, arms])
+	var recs = ways.junction_records()
+	var rk: Array = recs.records.keys()
+	rk.sort()
+	var j: Array = []
+	for k: Vector2i in rk:
+		j.append([k, recs.records[k]])
+	var cells: Array = ways.in_cell.keys()
+	cells.sort()
+	var s: Array = []
+	for k: Vector2i in cells:
+		s.append([k, ways.strips(k)])
+	return {"graph": "%d %s" % [g.size(), _md5(g)], "junctions": "%d %s" % [j.size(), _md5(j)], "strips": "%d %s" % [s.size(), _md5(s)],
+		"lines": ways.rail.size()}
+
+
+static func _md5(v) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_MD5)
+	h.update(var_to_bytes(v))
+	return h.finish().hex_encode()
 
 
 ## tools/check_lines.py with these arguments: {code, text}. python3, or python (the PC's).

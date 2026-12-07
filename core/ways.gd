@@ -141,7 +141,11 @@ const BEND_SHORT := 40.0             # a closed way's junction whose arm's first
 
 func setup(c: Node, defs) -> void:
 	city = c
+	_shape_seg = seg
+	if lines_road and defs is Array:
+		defs = defs + _lines_as_ways(city.map.get("lines", []))
 	if not defs is Array:
+		_lay_lines(city.map.get("lines", []))
 		return
 	var cs: float = city.cell_size
 	var found: Dictionary = {}       # a metre of the map -> the made keys there
@@ -224,6 +228,206 @@ func setup(c: Node, defs) -> void:
 						if not in_cell.has(k):
 							in_cell[k] = PackedInt32Array()
 						in_cell[k].append(id)
+	_lay_lines(city.map.get("lines", []))
+
+
+# --- a map's lines: the open and deck stretches (the metro, step L2; DEVLOG, Iteration 228) ---
+# M3: a line is never a way. Its stretches borrow a way's geometry (M4: the land pulled to the
+# rail's floor, a cut's bank and walls, a deck's slab) and never its membership: they are kept
+# in `rail`, after the ways' stretches in what shapes the land (_shape_seg, _shape_grid) and
+# nowhere else: not in `seg`, `edges`, `in_cell`, city.roads or the junction records, so
+# traffic, the junctions, kerbs, lamps, the far view and the kept city's stamp of a square's
+# ways never meet one. (The map's settings that are not places, "lines" among them, are part of
+# every kept square's stamp: core/baked.gd.) The under stretches are L3's (core/lines.gd).
+
+var lines = null                     # core/lines.gd, the map's lines read (null: none)
+var rail: Array = []                 # each open or deck stretch of a line: {line, at (place n), a, b (Vector3: x, the rail's floor, z), deck, cut, half (the bed's), levelled, ac0, ac1 (across at each end, mitred), look}
+var rail_cell: Dictionary = {}       # square -> PackedInt32Array: the rail stretches whose middle line crosses it
+var _shape_seg: Array = []           # what shapes the land: `seg` itself, or seg and then the rails' rows (a rail's id there is seg.size() + its number)
+var _shape_grid: Dictionary = {}     # square -> _grid's buckets with the rails' ids added (the same array where no rail is near)
+var lines_road := OS.get_cmdline_user_args().has("--lines-break=road")   # made fault: the lines laid as ways, into the road graph (tools/lines.gd's "not a road" must FAIL)
+var lines_land_off := OS.get_cmdline_user_args().has("--lines-break=land")   # made fault: the land not shaped to the lines (tools/lines.gd's "floor" must FAIL)
+const Lines := preload("res://core/lines.gd")
+const RAIL_PULL := 1.0 / OUTRANKS   # a rail's pull on the land counts for less than any way's: where a road on the land
+                                     # meets a line's trench (the map's fault: it should cross on a deck the trench's
+                                     # whole width), the road keeps its ground and the bed is buried there, not the road
+                                     # cut away under a car (region.json's south_bridge, Iteration 241)
+
+
+func _read_lines(recs) -> void:
+	if lines != null or not recs is Array or recs.is_empty():
+		return
+	lines = Lines.new()
+	lines.setup(recs, Mods.data_by_id("lines"))
+	for f: String in lines.faults:
+		faults.append("lines: " + f)
+
+
+## The made fault: each line's open and deck stretches as a way of kind "rail".
+func _lines_as_ways(recs) -> Array:
+	_read_lines(recs)
+	var out: Array = []
+	if lines == null:
+		return out
+	for name: String in lines.list:
+		var line: Dictionary = lines.list[name]
+		for span: Array in line["lie"]:
+			if span[0] == "under":
+				continue
+			var run: Array = []
+			for n in range(int(span[1]), int(span[2]) + 1):
+				var p: Vector3 = line["run"][n]
+				run.append([p.x, p.z, p.y])
+			out.append({"name": "%s_%d" % [name, span[1]], "kind": "rail", "run": run, "lanes": 2, "speed": 20})
+	return out
+
+
+func _lay_lines(recs) -> void:
+	if lines_road:
+		return                           # (the made fault laid them as ways)
+	_read_lines(recs)
+	if lines == null or lines.list.is_empty():
+		return
+	_shape_seg = seg.duplicate()       # (its own array from here: the ways' rows, then the rails')
+	var cs: float = city.cell_size
+	for name: String in lines.list:
+		var line: Dictionary = lines.list[name]
+		var form: Dictionary = line["form"]
+		var half := float(form["box"]["inside_width"]) * 0.5
+		var look: Dictionary = form.get("look", {}) if form.get("look") is Dictionary else {}
+		var run: PackedVector3Array = line["run"]
+		var edges_flat := flat_strip(run, 1.0, false)      # (across at each place, mitred: [left, right])
+		for span: Array in line["lie"]:
+			if span[0] == "under":
+				continue
+			var deck: bool = span[0] == "deck"
+			for n in range(int(span[1]), int(span[2])):
+				var a: Vector3 = run[n]
+				var b: Vector3 = run[n + 1]
+				# Open: in a cut where the land stands over the floor anywhere along it (a bank of
+				# CUT_BANK and walls), else on the land or a bank (BLEND), as a way is.
+				var cut := false
+				if not deck:
+					for t: float in [0.0, 0.5, 1.0]:
+						var q := a.lerp(b, t)
+						if city.base_height(q.x, q.z) - q.y >= WALL_LEAST:
+							cut = true
+				var r := rail.size()
+				var ac0: Vector3 = (edges_flat[n][1] - edges_flat[n][0]) * 0.5
+				var ac1: Vector3 = (edges_flat[n + 1][1] - edges_flat[n + 1][0]) * 0.5
+				rail.append({"line": name, "at": n, "a": a, "b": b, "deck": deck, "cut": cut, "half": half, "levelled": half + LEVEL,
+					"ac0": ac0, "ac1": ac1, "look": look})
+				_shape_seg.append(PackedFloat32Array([a.x, a.z, b.x, b.z, a.y, b.y, half + LEVEL, 1.0 if deck else 0.0, RAIL_PULL,
+						CUT_BANK if cut else BLEND]))
+				var pa := Vector2(a.x, a.z)
+				var pb := Vector2(b.x, b.z)
+				var reach := half + LEVEL + BLEND
+				var lo := Vector2i(roundi((minf(pa.x, pb.x) - reach) / cs), roundi((minf(pa.y, pb.y) - reach) / cs))
+				var hi := Vector2i(roundi((maxf(pa.x, pb.x) + reach) / cs), roundi((maxf(pa.y, pb.y) + reach) / cs))
+				for j in range(lo.y, hi.y + 1):
+					for i in range(lo.x, hi.x + 1):
+						var k := Vector2i(i, j)
+						near[k] = true
+						var c := _clip(pa, pb, k)
+						if c.x <= c.y:
+							if not rail_cell.has(k):
+								rail_cell[k] = PackedInt32Array()
+							rail_cell[k].append(r)
+
+
+## The rail pieces whose middle line lies in a square (as strips() for a way's): each {rail
+## (its number), line (two places, the rail's floor), across, t, deck, cut, half, levelled}.
+func rail_strips(k: Vector2i) -> Array:
+	var out: Array = []
+	for r in rail_cell.get(k, PackedInt32Array()):
+		var e: Dictionary = rail[r]
+		var a := Vector2(e["a"].x, e["a"].z)
+		var b := Vector2(e["b"].x, e["b"].z)
+		var c := _clip(a, b, k)
+		if c.y - c.x < 0.000001:
+			continue
+		var mid := a.lerp(b, (c.x + c.y) * 0.5)
+		if Vector2i(roundi(mid.x / city.cell_size), roundi(mid.y / city.cell_size)) != k:
+			continue
+		var line := PackedVector3Array([e["a"].lerp(e["b"], c.x), e["a"].lerp(e["b"], c.y)])
+		var across := PackedVector3Array([e["ac0"].lerp(e["ac1"], c.x), e["ac0"].lerp(e["ac1"], c.y)])
+		out.append({"rail": r, "name": e["line"], "line": line, "across": across, "t": [c.x, c.y], "deck": e["deck"], "cut": e["cut"],
+			"half": e["half"], "levelled": e["levelled"], "look": e["look"]})
+	return out
+
+
+## One rail piece into a square's job: the bed, the rails, a deck's slab (solid, in WayDecks)
+## and a cut's walls (in WayWalls), as a way's are made.
+func _build_rail(job: Dictionary, p: Dictionary) -> void:
+	var root: Node3D = job["root"]
+	var off: Vector3 = job["off"]
+	var mesh: Dictionary = job["mesh"]
+	var look: Dictionary = p["look"]
+	var line: PackedVector3Array = p["line"]
+	var across: PackedVector3Array = p["across"]
+	var deck: bool = p["deck"]
+	var half: float = p["half"]
+	var len := Vector2(line[1].x - line[0].x, line[1].z - line[0].z).length()
+	var steps := 1 if deck else maxi(1, ceili(len / STRIP_STEP))
+	var st: Array = []
+	for n in steps + 1:
+		var t := float(n) / steps
+		var mid := line[0].lerp(line[1], t)
+		mid.y += deck_lift if deck else LIFT
+		st.append([mid - off, across[0].lerp(across[1], t), t * len])
+	var form: Dictionary = lines.list[p["name"]]["form"] if lines != null and lines.list.has(p["name"]) else {}
+	var bed_col := Color.from_string(str(look.get("bed_color", "#57524a")), Color.DIM_GRAY)
+	_ribbon(mesh, st, -half, half, 0.0, bed_col, 0.0, len)
+	var rail_col := Color.from_string(str(look.get("rail_color", "#6f6e6a")), Color.GRAY)
+	var gauge := float(form.get("track_gauge", 1.435))
+	var apart := float(form.get("track_apart", 3.6))
+	var tracks := int(form.get("tracks", 2))
+	for tr in tracks:
+		var c := (tr - (tracks - 1) * 0.5) * apart
+		for g: float in [-0.5, 0.5]:
+			_ribbon(mesh, st, c + g * gauge - 0.04, c + g * gauge + 0.04, 0.015, rail_col, 0.0, len)
+	if deck:
+		var deck_col := Color.from_string(str(look.get("deck_color", "#4a4a4c")), Color.DIM_GRAY)
+		var depth := float(form.get("deck_depth", DECK_THICK))
+		var corners := PackedVector3Array()
+		for n in 2:
+			for s in [-1.0, 1.0]:
+				corners.append(st[n * (st.size() - 1)][0] + st[n * (st.size() - 1)][1] * half * s)
+		var under := Vector3.DOWN * depth
+		_quad(mesh, corners[1] + under, corners[0] + under, corners[3] + under, corners[2] + under, deck_col, Vector3.DOWN)
+		_quad(mesh, corners[0] + under, corners[0], corners[2] + under, corners[2], deck_col, -st[0][1])
+		_quad(mesh, corners[1], corners[1] + under, corners[3], corners[3] + under, deck_col, st[0][1])
+		var decks: StaticBody3D = job["decks"]
+		if decks == null:
+			decks = StaticBody3D.new()
+			decks.name = "WayDecks"
+			root.add_child(decks)
+			job["decks"] = decks
+		var shape := ConvexPolygonShape3D.new()
+		var points := PackedVector3Array()
+		for c in corners:
+			c.y -= deck_lift
+			points.append(c)
+			points.append(c + under)
+		shape.points = points
+		var dcs := CollisionShape3D.new()
+		dcs.shape = shape
+		dcs.set_meta("rail", p["name"])
+		decks.add_child(dcs)
+	if p["cut"] and cut_walls:
+		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
+		for s: float in [-1.0, 1.0]:
+			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col):
+				var walls: StaticBody3D = job["walls"]
+				if walls == null:
+					walls = StaticBody3D.new()
+					walls.name = "WayWalls"
+					root.add_child(walls)
+					job["walls"] = walls
+				var wcs := CollisionShape3D.new()
+				wcs.shape = shape
+				wcs.set_meta("rail", p["name"])
+				walls.add_child(wcs)
 
 
 # A place's key: the corner of the squares it sits on, a made key that is already there, or a new one.
@@ -365,6 +569,8 @@ func _ready_seg(id: int) -> PackedFloat32Array:
 		s[4] = city.corner_pos(seg_keys[id][0]).y
 		s[5] = city.corner_pos(seg_keys[id][1]).y
 		seg[id] = s
+		if not rail.is_empty():
+			_shape_seg[id] = s           # (the copy the land is shaped from, with the rails after it)
 	return s
 
 
@@ -392,23 +598,22 @@ func _clip(a: Vector2, b: Vector2, k: Vector2i) -> Vector2:
 
 ## The land at a place, as the ways near it shape it. `land` is what it would be without them.
 func shaped(k: Vector2i, x: float, z: float, land: float) -> float:
-	var g = _grid.get(k)
-	if g == null:
-		g = _make_grid(k)
-	return shape_from(g, seg, city.cell_size, k, x, z, land)
+	if _grid.get(k) == null:
+		_make_grid(k)
+	return shape_from(_shape_grid.get(k, []), _shape_seg, city.cell_size, k, x, z, land)
 
 
 ## Square k's stretches by bucket and the stretches they name, copied for a heights job on
 ## another thread (core/city.gd, _heights_snap): [grid, {stretch id: stretch}]. Made here, on
 ## the main thread, so the job finds every stretch ready and makes nothing.
 func shape_copy(k: Vector2i) -> Array:
-	var g = _grid.get(k)
-	if g == null:
-		g = _make_grid(k)
+	if _grid.get(k) == null:
+		_make_grid(k)
+	var g: Array = _shape_grid.get(k, [])
 	var segs := {}
 	for here: PackedInt32Array in g:
 		for id in here:
-			segs[id] = seg[id]       # (a packed array: the job's copy is its own once either side writes)
+			segs[id] = _shape_seg[id]       # (a packed array: the job's copy is its own once either side writes)
 	return [(g as Array).duplicate(), segs]
 
 
@@ -485,7 +690,45 @@ static func _under_decks(here: PackedInt32Array, segs, x: float, z: float, h: fl
 	return h
 
 
+## Square k's ways by bucket (`_grid`, what the kept city's stamp reads), and the same with the
+## lines' open and deck stretches added (`_shape_grid`, what the land is shaped from).
 func _make_grid(k: Vector2i) -> Array:
+	_shape_grid[k] = []
+	var g := _make_way_grid(k)
+	_shape_grid[k] = g
+	if rail.is_empty() or lines_land_off:
+		return g
+	var rids := PackedInt32Array()
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			for r in rail_cell.get(k + Vector2i(i, j), PackedInt32Array()):
+				if not rids.has(seg.size() + r):
+					rids.append(seg.size() + r)
+	if rids.is_empty():
+		return g
+	var cs: float = city.cell_size
+	var n := int(cs / BUCKET)
+	var out: Array = []
+	var any := false
+	for j in n:
+		for i in n:
+			var mid := Vector2((k.x - 0.5) * cs + (i + 0.5) * BUCKET, (k.y - 0.5) * cs + (j + 0.5) * BUCKET)
+			var here: PackedInt32Array = (g[j * n + i] as PackedInt32Array).duplicate() if not g.is_empty() else PackedInt32Array()
+			for id in rids:
+				var s: PackedFloat32Array = _shape_seg[id]
+				var a := Vector2(s[0], s[1])
+				var d := Vector2(s[2], s[3]) - a
+				var t := clampf((mid - a).dot(d) / d.length_squared(), 0.0, 1.0)
+				if mid.distance_to(a + d * t) < s[6] + BLEND + BUCKET * 0.75:
+					here.append(id)
+					any = true
+			out.append(here)
+	if any:
+		_shape_grid[k] = out
+	return g
+
+
+func _make_way_grid(k: Vector2i) -> Array:
 	_grid[k] = []                    # (so that asking for a height while this is made finds no way here, and does not come back in)
 	var ids: Dictionary = {}
 	for j in range(-1, 2):
@@ -679,6 +922,7 @@ func build(k: Vector2i, root: Node3D) -> void:
 ## a batch at a time. Iterations 158 and 162: the circle's square took 300 to 395 ms in one frame.
 func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
 	var pieces := strips(k)
+	pieces.append_array(rail_strips(k))      # (a line's open and deck pieces: drawn here, never handed to traffic by strips())
 	junction_records()
 	if pieces.is_empty() and not _junctions_in.has(k):
 		return {}
@@ -786,7 +1030,11 @@ func _build_next(job: Dictionary) -> bool:
 		if slot_lamps:
 			_slot_lamps(rec, job["lamps"], job["off"])
 	elif at < recs.size() + pieces.size():
-		_build_piece(job, pieces[at - recs.size()])
+		var p: Dictionary = pieces[at - recs.size()]
+		if p.has("rail"):
+			_build_rail(job, p)
+		else:
+			_build_piece(job, p)
 	elif not (job["kerb_todo"] as Array).is_empty():
 		_kerb_solid_part(job)
 		return false             # ("at" stays until the runs are done)

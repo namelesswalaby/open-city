@@ -22,6 +22,8 @@ Each rule's line begins with its name, so a made fault is refused by name:
   crossing  no way meets a line on the level: a way over an open or deck stretch is
             "road_clear" (5 m) above its floor, a line on a deck is that over the way under
             it with its "deck_depth"; a way over an under stretch is over the box's roof
+Said, not failed (step L2): "deck", a way's stretch on the land reaching into an open stretch's
+bed or its level shelf (the trench there is filled by the road's ground).
 Not judged yet, each said: a stair's mouth clear of the buildings in its square, and a
 station's height against its scene's "drop" (step L4 makes the markers); no block's building
 within a cut's wall (step L2 lays the open stretches in their cut).
@@ -237,6 +239,7 @@ if breaks and records:
 read_bad, no_height, steep, tight, station_bad, wet, thin, level = [], [], [], [], [], [], [], []
 worst = {"slope": 0.0, "bend": math.inf, "cover": math.inf, "above": math.inf, "clear": math.inf}
 crossings = 0
+on_land = []        # ways that cross over an open or deck stretch with a stretch on the land (said: step L2)
 names = set()
 for rec in records:
     name = str(rec.get("name", ""))
@@ -315,6 +318,33 @@ for rec in records:
         worst["cover"] = min(worst["cover"], c)
         if c < k["cover"] - 1e-6:
             thin.append("%s at (%.0f, %.0f): %.2f m" % (name, px, pz, c))
+    # a way's stretch on the land within a crossing's reach of an open stretch's trench (said; step L2)
+    reach_line = box["inside_width"] / 2 + 3.0      # the bed and the level shelf each side (core/ways.gd, LEVEL)
+    for w in ways:
+        wr = w["run"]
+        half_w = int(w.get("lanes", 2)) * 3.5 / 2 + float(w.get("median", 0)) / 2 + 1.0
+        for i in range(len(wr) - 1):
+            p0, p1 = wr[i], wr[i + 1]
+            if len(p0) > 2 and len(p1) > 2:
+                continue                              # (a deck)
+            steps = max(1, int(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 2))
+            found = None
+            for q in range(steps + 1):
+                f = q / steps
+                x, z = p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f
+                for n in range(len(P) - 1):
+                    if lie_of(rec, n) != "open":
+                        continue
+                    a, b = P[n], P[n + 1]
+                    dx, dz = b[0] - a[0], b[1] - a[1]
+                    u = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)))
+                    if math.hypot(x - a[0] - dx * u, z - a[1] - dz * u) < reach_line + half_w:
+                        found = (x, z)
+                        break
+                if found:
+                    break
+            if found:
+                on_land.append("%s: %s's stretch from place %d, on the land, at (%.0f, %.0f)" % (name, w.get("name", "?"), i, found[0], found[1]))
     # crossings with the map's ways
     for w in ways:
         wr = w["run"]
@@ -366,6 +396,8 @@ else:
     check("water", "the floor over the water by the kind's margin everywhere", not wet, few(wet) if wet else "least %s over it" % num(worst["above"], "%.2f m"))
     check("cover", "under: the kind's cover of land over the roof across the box's whole width", not thin, ("least %s; " % num(worst["cover"], "%.2f m") + few(thin)) if thin else "least %s" % num(worst["cover"], "%.2f m"))
     check("crossing", "no way meets a line on the level", not level, few(level) if level else "%d crossing%s, least %s clear" % (crossings, "" if crossings == 1 else "s", num(worst["clear"], "%.2f m")))
+    if on_land:
+        out.append("said  %-9s %s: %s" % ("deck", "no way's stretch on the land reaches into an open stretch's bed or shelf: a way crosses the trench on a deck its whole width (where one does, core/ways.gd lets the way keep its ground and the bed is buried there)", few(on_land)))
     skip("mouth", "a stair's mouth clear of the buildings in its square", "step L4 makes the mouth marker")
     skip("scene", "a station's height against its scene's drop", "step L4 makes the markers")
     skip("wall", "no block's building within a cut's wall", "step L2 lays open stretches in their cut")
