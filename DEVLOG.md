@@ -45749,6 +45749,42 @@ and no way on to the next car.
 - For the PC ("Back to Claude"): refine the gangway's look (the bellows and the floor plate), and judge
   the glass's tint and alpha on Windows.
 
+## Iteration 366 (2026-12-07 14:36): talk to people: walk up, face them, [T], and they say something of their own
+
+*Written by Claudia, on the Mac.*
+
+Item 177 (walaby, 14:10, after watching a guest play: "a request we make the NPCs do something, even if they just pop up some text box when you come up to them"). First version, small and in data; and, from his word at 14:34 ("a playhouse for the kids to make up their own stories in"), a thing to do with people that supports a story without being one.
+
+**What changed**
+
+- `mods/base/scripts/talk.gd` (new script mod, `base_talk`). On every machine, for its own player on foot: somebody within 2.6 m whom the player's body faces (within 55 degrees) gets a prompt at the foot of the screen, `[T] Talk`, the key read from the bindings. The key asks the host (`talk_to`), and the host's answer (`said`) goes to that one machine, which opens a box with the person's name and a line. The same key shuts it, and so does walking 4.5 m off, getting into a car, or the person dying. Nothing pauses, and nobody else sees the box. Somebody who talks stands still and faces the speaker for 8 s (the stance `core/npc.gd` already uses for watching a fight). Somebody frightened, angry, holding a gun, down or dead does not stop: they say a `declines` line for why (`afraid`, `angry`, `armed`, `down`).
+- How the host picks the line: role (a shop's keeper by the `role` meta that `core/hours_keeper.gd` already sets; police, soldier and medic by their kind in `roles`; anybody else "person"), name and job (from `core/people.gd`, the same as the person's card; an officer is "Officer {last}"), mood (the first of `moods` whose bounds their nerve and temper meet: short, jumpy, warm, plain), manner (the drunk), the hour, the weather's state, and what they saw lately. That last is new: the script keeps who saw a crime (within 30 m of the player who did it), a crash at 9 m/s or more (40 m), a fire or explosion (60 m) or ran from something (`npc_scared`), for 300 s. Each line whose conditions all hold is a candidate, weighted by how much it names (a seen thing counts 3, a job or manner 2, a mood, hour or weather 1). The draw comes from the person's number and how often they have been spoken to, so two people differ, and the same person never says the same line twice running.
+- `mods/base/talk/talk.json` (new): 52 original lines (townsfolk by mood, hour, weather, job, the drunk, seen crimes, crashes, fires and frights; police, keepers, a medic, a soldier), the declines, the moods, the roles and the distances. Another mod's `talk/` file adds lines (a line with the same `id` replaces one). `mods/base/talk/README.md`: every key, a worked example, and **how this is meant to grow**: a line's `then` record goes to the speaker's machine untouched, and nothing reads it yet. Planned keys: `choices` (a short reply list leading to other lines), `favour` (a job the person asks for), `shop` (the keeper's counter; `keeper_4` carries an empty one as the hook), `lead` (a place or person marked on the map). None of it is built.
+- `mods/base/controls/default.json`: the `talk` action on [T], in the Keys tab's On foot list and F1's list. T is also the siren's key, but that only works at the wheel and talk only on foot. There is no pad button: every button on foot is taken, so it is listed as a `pad_gap`. The plan is to share Y with use, a person faced taking it before a car. Not on the how-to card: that card holds at most 18 rows (the how-to check fails at 19, and item 170 is that card being cut off). The prompt names the key itself.
+- `tools/talk.gd` (new, `--talk`) and its two lines in `core/main.gd`. `tools/mod_docs.py`: `talk` is a subject. `CONTRIBUTING.md`: its row.
+
+**What was verified (this Mac, other slots' headless copies beside it)**
+
+- Load check: 383 `DUMP` lines, no `ERROR`, exit 0, before the rebase and twice after it. One run after the rebase printed 382: compared line by line, it had one car fewer in the random traffic mix (8 named cars and people of its own against 9). That is the spawn, not this change, which spawns nothing.
+- **`TALK: PASS`, 10 of 10, host and guest, headless, exit 0 on both, no `ERROR` on either side** (run again after the rebase: the same). Seven residents (from the census, so with jobs) stood 6 m apart, faced one by one from 1.6 m, the talk key fed in as its own key event: the prompt said `[T] Talk` for all 6. Each of the 6 who stopped answered with a name, a line, the right role (`police` for the officer, `keeper` for the keeper) and a mood. 4 townsfolk gave 4 different lines and names. The same person asked 4 times gave 4 different lines (plain_5, job_retired_1, warm_2, plain_4). The one spoken to stood for 8.0 s. The frightened one declined ("Keep away from me.", `afraid`) and did not stop. After a crime by the player, a witness's memory held it and their line spoke of it ("People round here do what they like..."). The key again shut the box, and walking 7 m off shut it. Somebody behind the player was not offered. **The guest** got its line from the host, word for word what the host sent ("You look like someone with a plan..."), and the host's own box stayed shut.
+- **The check fails when it should.** With the talk script taken out: `TALK FAIL: the talk script is not running`. `--talk-break=off` (the host answers nothing): 7 FAIL. `--talk-break=same` (everyone the first line): FAIL on again and saw. The differ verdict passed under it at first, because the officer and keeper have lines of their own; it now counts townsfolk only, which is stricter. `--talk-break=brave` (nobody declines): FAIL on declines alone.
+- The people checks: `WALKABOUT: PASS` (all 17 verdicts: walking, a shot, a fright's end, run down, killed, seen) and `TEMPER: PASS` (11). `HOWTO: PASS` once the how-to card's row was taken back out (it FAILED at 19 rows with it). `MOD_DOCS: PASS` (talk: 35 keys read, every one in the README). `PADMAP: PASS` (76 actions, talk one of the 11 not yet on a pad).
+
+**What was not verified**
+
+- **With a window**: how the prompt and the box look, their place on the screen beside the HUD and the person's card, and the font at 4K. All the runs were headless, where the box is built and shown but nobody sees it. A look is judged on the PC.
+- The lines that depend on weather, the hour, a crash, a fire or a job, each on its own. The check proved the condition and weight code with a seen crime, moods, roles and one job (Retired). The rest is the same code reading other data.
+- Talking to a keeper in a real open shop, an officer the police script sent, a walker on the street who is moving (the check freezes the people it stands up), and someone on a train or in a crowd. There are no medics in the game yet: the `medic` lines wait for one.
+- A pad: there is no pad button yet (above).
+- Whether the lines are any good to play with: that is walaby's to say.
+
+**Backlog**
+
+- New, the Mac's: talk on a pad: share Y with use, a person faced taking it before a car (needs a small check in `core/player.gd`'s `_use`).
+- New, the Mac's: the hint (`core/hints.gd`) for the talk key, the first time a player stands facing somebody, as `who.json` does for the card.
+- New, the Mac's, when walaby wants them: the `then` keys (`choices` first, then `shop` for the keepers, `favour`, `lead`). `mods/base/talk/README.md` has the plan.
+- The rest of the backlog is as the newest entry left it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

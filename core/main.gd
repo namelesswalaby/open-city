@@ -354,7 +354,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg.begins_with("--popin") or arg == "--longdrive" or arg == "--tour" or arg.begins_with("--clothes") or arg == "--mapshots":
+		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg.begins_with("--clothes") or arg == "--mapshots":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -505,6 +505,10 @@ func _ready() -> void:
 			var card_tool: Node = load("res://tools/card.gd").new()
 			add_child(card_tool)
 			card_tool.run(self)
+		elif arg == "--talk":            # check, both halves (host and a guest): talking to people (tools/talk.gd; mods/base/scripts/talk.gd), then quit
+			var talk_tool: Node = load("res://tools/talk.gd").new()
+			add_child(talk_tool)
+			talk_tool.run(self)
 		elif arg == "--howto":           # development tool, both halves (host and a guest): the how-to-play card (tools/howto.gd), then quit
 			var howto_tool: Node = load("res://tools/howto.gd").new()
 			add_child(howto_tool)

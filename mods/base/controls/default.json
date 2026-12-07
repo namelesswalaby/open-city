@@ -12,6 +12,7 @@
     "jump":        { "keys": ["Space"], "buttons": ["a"] },
     "sprint":      { "keys": ["Shift"], "buttons": ["x"] },
     "who":         { "keys": ["I"], "buttons": ["l3"] },
+    "talk":        { "keys": ["T"], "pad_gap": "every button on foot is taken; the plan is to share Y with use, a person faced taking it before a car (mods/base/scripts/talk.gd)" },
     "auto_move":   { "keys": ["N"], "pad_route": "a stick held forward does what this key spares a keyboard" },
     "crouch":      { "keys": ["C"], "buttons": ["b"] },
     "use":         { "keys": ["E"], "buttons": ["y"] },
@@ -100,7 +101,7 @@
       ["move_fwd", "Walk forward"], ["move_back", "Walk back"], ["move_left", "Step left"], ["move_right", "Step right"],
       ["look_left", "Look left"], ["look_right", "Look right"], ["look_up", "Look up"], ["look_down", "Look down"],
       ["jump", "Jump, climb"], ["sprint", "Run"], ["crouch", "Crouch, dive"], ["auto_move", "Walk on by itself"],
-      ["use", "Use, get in, open"], ["ride", "Get in as a passenger"], ["who", "Who is that"], ["view", "Camera"]
+      ["use", "Use, get in, open"], ["ride", "Get in as a passenger"], ["who", "Who is that"], ["talk", "Talk to someone"], ["view", "Camera"]
     ] },
     "hands": { "order": 20, "title": "Hands and weapons", "actions": [
       ["fire", "Punch, fire, pick up (as well as the left mouse button)"], ["aim", "Aim, guard, freeze (as well as the right mouse button)"],
@@ -172,6 +173,7 @@
       { "what": "look", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },
       { "what": "run", "keys": "[Shift]", "pad": "{x}", "actions": ["sprint"] },
       { "what": "who is that: hold, looking at someone", "keys": "[I]", "pad": "{l3}", "actions": ["who"] },
+      { "what": "talk to someone near you, facing them (again, or walk off, to stop)", "keys": "[T]", "actions": ["talk"] },
       { "what": "jump, climb", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] },
       { "what": "crouch, dive", "keys": "[C]", "pad": "{b}", "actions": ["crouch"] },
       { "what": "walk on by itself", "keys": "[N]", "actions": ["auto_move"] },
