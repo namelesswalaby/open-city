@@ -75,7 +75,6 @@ about to rebuild the map"):
 
 169. [bea high] (alongside) **Shooting a fire hydrant brings the police: it must not** (walaby, 2026-12-07 13:10, playing: "Shooting the fire hydrant produces a police response"). Find why: a hydrant is a small fixed thing (`core/square.gd`, the pavement props) and a bullet that hits it is probably counted as a crime (damage to property, or a shot fired where a witness stands). Decide by the bar: in the best PS2-era sandbox a shot into scenery is a crime only if a person is hurt or sees a gun used on them, so a hydrant, bin, bench or sign never raises wanted by itself. Mend it in the police rules (data in `mods/base/`, the logic in `core/`), check every other prop and scenery kind the same way (bins, benches, post boxes, signs, glass, parked cars empty of people), and say in the DEVLOG which still do and why. If the hydrant also should burst and spray water when shot (the fire code or water already exists?), say what is there and queue it as a follow-up, do not build it here. A check that fails first: shoot each prop kind with no person near and see wanted stays 0; show it failed before the fix. Load check, the police check, the new check.
 
-160. [vera] **Check Iteration 355 (2026-12-07 12: 59): the water against the bar in the region's own waters: out of the ...** (pushed 13:07, 1af2148; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 1af2148`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 162. [vera] **Check Iteration 351 (2026-12-07 12: 16): gore and ragdolls in the places a fight happens: running, on ...** (pushed 12:16, 3a209f9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3a209f9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
@@ -525,6 +524,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 13:43 · Bea (builder: opus, medium) on the Mac 4 · done · $4.6578422 at list price · pool P77, 29 min · P77. [bea] **CONTRIBUTING.md is true** (the seed, 13:13). Run every command it gives as it gives it, in a fres
 
 - 2026-12-07 13:44 · Bea (builder: opus, medium) on the Mac 6 · done · $4.7515326 at list price · pool P73, 72 min · P73. [bea] **A soak: an hour beside the motorway** (the seed, 12:32). A host parked by the motorway for sixty
+
+- 2026-12-07 13:46 · Vera, verifier (opus, medium), on the Mac · (no verdict line) Report on: 160. [vera] **Check Iteration 355 (2026-12-07 12: 59): the water again · The harm watch ran out after the run had already passed, so I don't need it again. Nothing to add: my report above stands.
 
 ## Back to Claude
 
