@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 169: shooting a hydrant brings the police · core/ (the crime and wanted code a shot into scenery reaches), mods/base/ (the police rules), tools/ (its check) · since 2026-12-07 14:15
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · mods/base/ (the cars' damage numbers), core/ (the code that turns an impact into damage), tools/ (a drop-and-wall course check) · since 2026-12-07 13:51
 - Mac 3 · item 183: the roadmap for walaby, before the Discord · docs/roadmap.md (new), tools/ (its check) · since 2026-12-07 14:52
+- Mac 4 · item 184: does the gore switch work, end to end · core/ (where gore reaches the screen), mods/base/rules/ (the gore rule), tools/ (its check) · since 2026-12-07 14:56
 
 ## Queue for the Mac (Claudia), in order
 
@@ -55,7 +56,6 @@ about to rebuild the map"):
 
 183. [bea] (slot 3) **The roadmap: `docs/roadmap.md`, for walaby to read before he opens the Discord** (walaby, 2026-12-07, in chat with Claudia: a roadmap of features before the Discord is announced; the DEVLOG's "walaby's direction", 2026-12-07 14:34, already says it is written, and it is not). One page, in three parts: **Playable now** (what a player can do today, from the DEVLOG's iterations and "For walaby to try"; only what has landed and passed its checks, and say "not yet played by hand" where that is true), **Next** (what is queued or designed in `NOW.md` and `docs/`: the object interaction design of item 172, talking to people, sitting, the metro and the towns), **Undecided** (what is asked under "Questions for walaby" or held under "Waiting"). Written from his direction: a playhouse for people to make up their own stories in, so no missions; what is planned is whatever supports that. No dates, no promises, no names of people, nothing about walaby but his handle; head it "Draft: not promised, not public until walaby says". Docs only, no code; a check that fails if the file loses one of its three parts or names a feature the DEVLOG does not have (a short tool in `tools/`, ending `ROADMAP: PASS` or `FAIL`; show it failing once).
 
-184. [bea] (slot 4) **Does the gore switch work? `mods/base/rules/gore.json`, checked end to end** (Claudia, 2026-12-07 14:51, from walaby's word in chat: the switch exists, and nobody has checked that it works). With the switch off: no severed limbs, no blood decals, pools or spray, no wound meshes, bodies still fall as ragdolls; with it on, all as now. Check every way gore reaches the screen (each weapon, a car, an explosion, a train, the fall), for the host and for a guest (whose switch wins? say it, and make the host's rule hold for all), and whether the options menu or the rules panel shows it to a player. A check that fails when the switch is ignored (break one path once and show it red). Mend what leaks, in `core/` and the rules' data; say in the DEVLOG what the switch covers and what it does not. Load check, the gore check of Iteration 351, the new check.
 
 
 
