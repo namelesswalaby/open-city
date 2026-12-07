@@ -72,6 +72,7 @@
     {"name": "popin", "args": ["--host", "--popin", "--map=base:region"], "pass": "^POPIN: PASS", "weight": 2, "break": ["--reach-old"]},
     {"name": "haze", "args": ["--host", "--haze", "--map=base:region"], "pass": "^HAZE: PASS", "weight": 2, "break": ["--haze-break=flat"]},
     {"name": "kerbs", "args": ["--host", "--kerbs", "--map=base:region"], "pass": "^KERBS: PASS", "weight": 2, "break": ["--kerbs-none"]},
+    {"name": "junctionsolid", "args": ["--host", "--junctionsolid", "--map=base:region"], "pass": "^JSOLID: PASS", "weight": 2, "break": ["--junctionsolid-fault"]},
     {"name": "heights", "args": ["--host", "--heights", "--map=base:region"], "pass": "^HEIGHTS: PASS", "weight": 2, "break": ["--heights-fault"]},
     {"name": "footways", "args": ["--host", "--footways", "--map=base:region"], "pass": "^FOOTWAYS: PASS", "weight": 2, "secs": 420, "break": ["--footways-unguarded"]},
     {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2},

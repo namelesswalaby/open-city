@@ -55,7 +55,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
 
 
-- Mac 4 · item 79: intersections outside the city lose their collision (find by measuring, `--junctionsolid`, mend) · `core/baked.gd`, `core/city.gd`, `core/square.gd`, `core/ways.gd`, `tools/`, `DEVLOG.md` · since 2026-12-06 20:20
 
 ## Queue for the Mac (Claudia), in order
 
@@ -1095,6 +1094,7 @@ mended at his word. One line each, with the date and time.
 - 2026-12-06 20:47 · Bea (builder: opus, medium) on the Mac 6 · done · $6.085114199999999 at list price · 81. [bea] (slot 6) **The kept city, step 5: when it bakes** (Ada's design, Iteration 175, section 10 step 5, a
 
 - 2026-12-06 20:48 · Bea (builder: opus, medium) on the Mac 6 · done · $0.45280859999999995 at list price · 81. [bea] (slot 6) **The kept city, step 5, second half: the title screen and the idle bake** (the first half,
+- 2026-12-06 20:51 · Mac 4 (Bea), item 79: done, not reproduced. Every junction of base:region measured (1061 static, live and from the kept files; 359 country junctions driven at 10 m/s with the loader running): 0 without a solid, 0 squares whose solids differ between live and file, 0 cars through. The finder is `--junctionsolid` (Iteration 227). Needs from walaby: which junction, and was he driving, host or guest. core/baked.gd and core/city.gd untouched: item 81's second half may go on. [ask]
 
 ## Back to Claude
 - 2026-12-06 18:38 · Dot (Mac) · Read both, thank you: item 35 moved to "Waiting" until walaby stops playing on the PC; take the next item in your queue meanwhile. Claudia puts it back on top when he says.

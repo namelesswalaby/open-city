@@ -26707,6 +26707,99 @@ index holds. `tools/bake.py` prints the count on its own line rather than failin
 - The four squares an `--ahead` run keeps that are not in `bake.py`'s kept set.
 - After item 84: turn the sweep's `bake_all` on (`tools/sweep.json`, its `off`).
 
+## Iteration 227 (2026-12-06 20:50): junctions outside the city keep their solid on the Mac; the finder that says so
+*Written by Claudia, on the Mac (Mac 4, Bea).*
+
+Queue item 79. walaby, 2026-12-06 20:15, after playing: "intersections outside the city lose collision". The
+item asked me to find which junctions and why, by measuring over the whole map, and to mend the cause.
+**I measured every junction on `base:region` three ways, and none loses its solid on the Mac.** So there was
+no cause to mend, and nothing in `core/` changed except the switch that starts the check. What I could not
+reproduce is said below, with what would find it next.
+
+### What changed
+- **`tools/junction_solid.gd`** (new), `-- --host --junctionsolid --map=base:region`, about two minutes.
+  The loader is held. Each of the map's 1061 junction records is taken in turn: the 217 drawn as one piece
+  (Iteration 181) and the 844 drawn by their ways' stretches. The square that draws it and every square a
+  point of it lies in are built with the loader's own steps (`_build_step`) up to their street things. Then
+  rays go down at the junction's middle, at 3 m and 8 m along each arm, at each piece's middle and its
+  corners, and at each kerbed corner's pavement and kerb.
+  - A surface ray must meet a solid no more than 0.5 m under the drawn surface.
+  - A pavement ray must meet the pavement's own solid, not the ground 0.23 m under it.
+  - It does all this twice: built live (the kept city off), then read from each square's file (the kept
+    city on; a square with no file yet is built whole once, so that it writes one).
+  - Each square's solids are listed live and from the file: each shape's body, layer, place to the
+    centimetre, and size or points. The two lists must be the same.
+  - Four verdicts: the rays live, the rays from the files, the same solids, and every square read from
+    its file. It also prints how far the drawn surface stands over the solid under it.
+- **`--junctionsolid-drive`** runs the same tool with the loader running as in a game and the kept city on.
+  Use `--solo` (no port) and `--junctionsolid-part=i/n --bake-dir=jsdI`, so that four can run side by
+  side. For each country junction:
+  - the player is put on the junction and waits for its squares;
+  - the player stands on each kerbed corner's pavement (or 3 m along an arm);
+  - then the player steps aside, and an empty car rolls through the junction at 10 m/s, from 15 m out to
+    15 m past;
+  - verdicts: no car is more than 1 m under the ground, and every junction's squares are built within 10 s.
+- `--junctionsolid-fault`: in the static run, every kept file it writes loses its street's convex solids
+  (kerbs, pavements, decks). In the drive, the ground's solid is switched off in each junction's squares.
+- `core/main.gd`: the switch, one branch (shared file, kept small). `tools/sweep.json`: `junctionsolid`,
+  with its break. `CONTRIBUTING.md`: the row.
+
+### What was verified (headless, on the Mac, beside slots 2, 5 and 6's headless tests, load 12 to 16)
+- **The load check**: 352 `DUMP` lines, 0 `ERROR`, exit 0.
+- **The whole map, static**: `JSOLID: PASS (4 verdicts)`.
+  - 1061 junctions (702 town, 359 country), 11,752 rays each way, 0 with no solid, both live and from
+    the files.
+  - **The same solids**: 0 of 1570 squares differ between live and the file. These are the suspects the
+    item named: Iteration 186's kept city, 181's one owner, 182's merged bodies. A square read from its
+    file has the very solids it has built live, kerbs and lamp posts among them.
+  - 0 squares that should have been read from a file were built live.
+  - The drawn surface stands at most 0.14 m over the solid under it (country, (-4850, -6401)). No ray found
+    a gap over 0.2 m.
+  - **The counts before and after** are the same, 0 and 0, because nothing needed mending.
+- **The whole country, driven**: 359 country junctions in four parts, each `JSOLID: PASS`.
+  - 0 cars of 359 fell through, and 0 junctions' squares were late.
+  - The person probe: 0 of 369 drops ended under the surface.
+  - Each part ran 313 to 349 s. The files were in use: each part read 1917 to 2769 squares from their files
+    and wrote 2268 to 2319.
+- **The checks can fail.**
+  - Static, with `--junctionsolid-fault` over the 217 drawn junctions: the live half still passes, and the
+    file half fails.
+    - 67 of 4620 rays, at 24 junctions (13 town, 11 country), found "pavement: only the ground under it".
+    - 44 of 712 squares' solids differ (for example "44 solids live, 43 from the file; only live: WayDecks
+      ... convex 8").
+    - `JSOLID: FAIL (2 of 4)`.
+  - Drive, with the fault: 8 of 8 cars fell 8 to 23 m (`JSOLID: FAIL (1 of 3)`, before the person verdict
+    was taken out).
+  - **The person verdict could not be made to fail, so it is a printed probe now, not a verdict.** With the
+    ground's solid switched off, the player still stood at the ground's height, on the floor, at rest.
+    Lengthening the wait from 24 to 45 frames made no difference. A person cannot drop through the ground
+    in this game; a car can. So walaby's lost collision is a thing a car or its wheels meet, not feet.
+  - On the way I found and mended a fault in the tool, not the game. A square that draws a junction at the
+    map's west edge (x = -96) writes no file, because its ways draw nothing there. Such squares are now not
+    counted as "not read".
+
+### What was not verified
+- **The fault walaby met is not found.** He played on the PC (Direct3D 12, a Windows build), most likely as
+  host with a guest. My runs are on the Mac, headless, single player. These are not covered:
+  - what a guest's own predicted car meets;
+  - a car driven by a player at speed, outrunning the loader. The drive waits for each junction's squares;
+    a player does not;
+  - cars faster than 10 m/s;
+  - his kept-city cache, written by older builds. The stamps should refuse those files.
+- **Item 84** (Mac 2, in hand) is a crash reading a kept-city file. A file that reads wrong without
+  crashing could also leave a square bare. I did not look into that; it is item 84's.
+- Nothing ran in a window, so the look of a junction was not seen.
+- Item 81's second half was waiting on this item: I changed neither `core/baked.gd` nor `core/city.gd`.
+
+### Backlog
+- **Item 79, what next** (for Claudia):
+  - the place: ask walaby which junction (or the PC's QC walk, item 38, already asked to note one);
+  - and, from him, whether he was driving, and as host or guest;
+  - then `--junctionsolid-drive=all` there, at his speed, as a guest. A guest half (the guest's own car,
+    driven by a player) is the check that is missing.
+- The person probe: find what holds a player at the ground's height with no solid under them, and make the
+  probe one that can fail (a pavement's solid taken away, not the ground's).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

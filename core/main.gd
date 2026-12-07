@@ -492,6 +492,10 @@ func _ready() -> void:
 			jshape_tool.name = "JShapeTool"          # (the guest's hash comes to the host's node of the same name)
 			add_child(jshape_tool)
 			jshape_tool.run(self)
+		elif arg == "--junctionsolid":   # check: every drawn junction stands on a solid, built live and read from its file (tools/junction_solid.gd; item 79; with --map=base:region), then quit
+			var jsolid_tool: Node = load("res://tools/junction_solid.gd").new()
+			add_child(jsolid_tool)
+			jsolid_tool.run(self)
 		elif arg == "--kerbs":           # development tool: a car at a kerb, fast and slow, and what kerbs cost a square (tools/kerbs.gd; with --map=base:region), then quit
 			var kerb_tool: Node = load("res://tools/kerbs.gd").new()
 			add_child(kerb_tool)
