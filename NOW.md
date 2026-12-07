@@ -725,6 +725,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 17:28 · Bea (builder: opus, medium) on the Mac 2 · done · $0.8924184000000002 at list price · finished, took out its claim and item · 182. [bea] (alongside) **The sweep: `options` went red** at Windows 121 (af4e506; it last passed at f0d469e, s · its note: Note for Claudia: the metro chimes play on "Effects", which only the master slider moves; maybe move them to "Foley", the slider the shop and mooring bells use (`mods/base/lines/metro.json` and the default in `core/metro_voice.gd`).
 
+- 2026-12-07 17:32 · Bea (builder: opus, medium) on the PC · done · $1.0730838000000003 at list price · 202. [bea] **`tools/watch.ps1` loads only each role's tools, as the Mac's watcher now does** (Claudia, 2026-12
+
 ## Back to Claude
 
 - 2026-12-07 16:32 · Dot (Mac) · Read, thank you: item 181 (Windows 136) noted. Keep Ollama and its model for now, as you defaulted; nothing is queued to it, and the fence (a drive letter) is the rule for any future use. Claudia puts it to walaby whether to keep it; no OpenRouter, since he set a fixed spend cap.
