@@ -1,4 +1,4 @@
-Written 2026-12-07 14:37 by `tools/manage.py` from `origin/main` (6aba4e7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 14:39 by `tools/manage.py` from `origin/main` (91f37ea), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -32,7 +32,7 @@ Written 2026-12-07 14:37 by `tools/manage.py` from `origin/main` (6aba4e7), the 
 - **Mac 2** · Bea · shooting a hydrant brings the police · since 14:15
 - **Mac 3** · Bea · the How to play card cut off on the screen · since 14:26
 - **Mac 4** · Bea · small things on the ground stop the player; step over or onto them · since 14:18
-- **Mac 5** · Ada · Design: how every object is interacted with and whether it is a physics obj · since 14:38
+- **Mac 5** · Ada · design, how every object is interacted with and whether it is a physics object · since 14:38
 - **Mac 6** · Bea · cars too fragile, a kerb drop totalled one · since 13:51
 - **PC** · Bea · the bus's real look · since 14:29
 - **PC 2** · idle: nothing queued since 13:53
@@ -43,12 +43,12 @@ Written 2026-12-07 14:37 by `tools/manage.py` from `origin/main` (6aba4e7), the 
 - **Mac 2**: busy · in hand: shooting a hydrant brings the police
 - **Mac 3**: busy · in hand: the How to play card cut off on the screen
 - **Mac 4**: busy · in hand: small things on the ground stop the player; step over or ...
-- **Mac 5**: busy · in a session (architect) since 14:38
+- **Mac 5**: busy · in hand: design, how every object is interacted with and whether it ...
 - **Mac 6**: busy · in hand: cars too fragile, a kerb drop totalled one
 - **PC**: busy · in hand: the bus's real look
-- **PC 2**: **idle 44 min** · idle since 13:53 (heartbeat 14:30)
+- **PC 2**: **idle 46 min** · idle since 13:53 (heartbeat 14:30)
 
-**Next for the Mac:** [vera] Check Iteration 365 (2026-12-07 14: 16): a train you can see out of and w · [vera] Check Iteration 362 (2026-12-07 14: 12): a bus: a service on the streets, · [bea high] (slot 6) People on a moving train run in place (walaby, 2026-12-07 13 · [ada high] (slot 5) Design: how every object is interacted with and whether it i
+**Next for the Mac:** [vera] Check Iteration 366 (2026-12-07 14: 36): talk to people: walk up, face th · [vera] Check Iteration 365 (2026-12-07 14: 16): a train you can see out of and w · [vera] Check Iteration 362 (2026-12-07 14: 12): a bus: a service on the streets, · [bea high] (slot 6) People on a moving train run in place (walaby, 2026-12-07 13
 
 **Next for the PC:** [vera] Check Windows 130 (2026-12-07 13: 51): the look of rain on every block, a · [bea high] Experiment: can a local model on this PC's graphics card do the plan' · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
@@ -83,6 +83,7 @@ Written 2026-12-07 14:37 by `tools/manage.py` from `origin/main` (6aba4e7), the 
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · since 13:51
 - Mac 4 · item 171: small things on the ground stop the player; step over or ont · since 14:18
 - Mac 3 · item 170: the How to play card cut off on the screen · since 14:26
+- Mac 5 · item 172: design, how every object is interacted with and whether it i · since 14:38
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -378,19 +379,19 @@ Written 2026-12-07 14:37 by `tools/manage.py` from `origin/main` (6aba4e7), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 14:37", "rate": 0.0364, "share": 3.86, "source": "measured from 438 readings", "spent": 0.0, "usd_today": 719.78, "week": 5.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:36)
+## Process (today since 00:00, measured to the newest commit, 14:38)
 
-- **Mac**: 75 min idle with an item it may take in the queue, of 877 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 19 min idle with an item it may take in the queue, of 877 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 14 min idle with an item it may take in the queue, of 877 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 17 min idle with an item it may take in the queue, of 877 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 51 min idle with an item it may take in the queue, of 877 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 182 min idle with an item it may take in the queue, of 877 min watched (longest 176 min, from 06:47)
+- **Mac**: 75 min idle with an item it may take in the queue, of 879 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 19 min idle with an item it may take in the queue, of 879 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 14 min idle with an item it may take in the queue, of 879 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 17 min idle with an item it may take in the queue, of 879 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 52 min idle with an item it may take in the queue, of 879 min watched (longest 40 min, from 09:51)
+- **Mac 6**: 182 min idle with an item it may take in the queue, of 879 min watched (longest 176 min, from 06:47)
 
-Items unclaimed over 10 minutes after they were queued: 151 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 152 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 877 min unclaimed, **877 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 611 min unclaimed, **611 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 879 min unclaimed, **879 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 613 min unclaimed, **613 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -400,14 +401,13 @@ Items unclaimed over 10 minutes after they were queued: 151 today. Of them, the 
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 - PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (2 of 102 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (1 of 102 builder and architect sessions on the Mac):
 
 - Mac, 09:18-09:18, builder: Mend the `--trains` "near" check that Iteration 328 turned red
-- Mac 5, 14:20-14:37, builder: Talk to people: walk up to an NPC and a prompt and a text box appear
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $523.87 over 100 landed Iteration entries: $5.24 each, of which builders and architects $4.64 each
+- The Mac: $529.47 over 101 landed Iteration entries: $5.24 each, of which builders and architects $4.65 each
 - The PC: $190.31 over 37 landed Windows entries: $5.14 each, of which builders and architects $5.14 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
