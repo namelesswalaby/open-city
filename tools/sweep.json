@@ -231,6 +231,7 @@
     {"name": "pool_seed", "cmd": ["python3", "tools/check_pool_seed.py"], "pass": "^POOL_SEED: PASS", "secs": 60, "break_env": {"OC_MANAGE_BREAK": "seed"}},
     {"name": "pool_selftest", "cmd": ["python3", "tools/pool.py", "selftest"], "pass": "^POOL: PASS", "secs": 60, "break_env": {"OC_POOL_BREAK": "own-first"}},
     {"name": "godotrunning_selftest", "cmd": ["python3", "tools/godot_running.py", "selftest"], "pass": "^GODOTRUNNING: PASS", "secs": 60},
+    {"name": "windowguard", "cmd": ["python3", "tools/check_window_guard.py"], "pass": "^WINDOWGUARD: PASS", "secs": 120, "break": ["--broken"]},
     {"name": "sweep_selftest", "cmd": ["python3", "tools/sweep.py", "selftest"], "pass": "^SWEEP: PASS", "secs": 60, "break_env": {"OC_SWEEP_BREAK": "1"}},
     {"name": "sweepaudit_selftest", "cmd": ["python3", "tools/sweep_audit.py", "selftest"], "pass": "^SWEEPAUDIT: PASS", "secs": 60, "break_env": {"OC_SWEEPAUDIT_BREAK": "1"}},
     {"name": "radio_stories", "cmd": ["python3", "tools/make_story.py", "check"], "pass": "^RADIO_STORY: PASS", "secs": 120},

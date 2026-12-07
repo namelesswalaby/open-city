@@ -8,6 +8,10 @@ a process. For a session whose tools may not run Get-Process, Get-CimInstance or
                                           game have a window, and whose: "[windows: none]", "[windows: 1 this
                                           slot's test, 1 walaby's]", "[windows: ?]" when it cannot look. PID: the
                                           watcher's session; a copy started under it is "this slot's test"
+  python tools/godot_running.py gate [--wait=S]   item 200: may this session open a game window? "WINDOW: free"
+                                          (exit 0), or "WINDOW: refused ..." (exit 3) while any window it did not
+                                          start is open; --wait looks again every 10 s for up to S seconds.
+                                          tools/window_guard.py asks it before every windowed Godot run
 
 Whose a window is, from who started it (its parent, their parent, ...): under PID, this slot's test; under
 a Claude session, a watcher or one of our checks (tools/check_*, tools/sweep*), another slot's test;
@@ -111,6 +115,75 @@ def windows(procs, session=0):
     return n
 
 
+def session_of(procs, pid):
+    """The Claude session (or watcher) a process runs under: its nearest ancestor that is one, else 0. A window
+    under it is that session's own; any other window is not (item 200)."""
+    seen, me = set(), procs.get(pid)
+    while me and pid not in seen and len(seen) < 64:
+        seen.add(pid)
+        par = me["ppid"]
+        up = procs.get(par)
+        if not up or par == pid or (up["made"] and me["made"] and up["made"] > me["made"]):
+            return 0
+        if re.search(r"(?i)claude", up["name"] + " " + up["cmd"]):
+            return par
+        pid, me = par, up
+    return 0
+
+
+def foreign_windows(procs, me):
+    """[(pid, whose)] of every copy of the game with a window that the process `me` did not start through its
+    own session: walaby's game, a hosted game, another slot's test, or one whose parent is gone (counted as
+    not ours, the safe side)."""
+    session = session_of(procs, me)
+    out = []
+    for pid, p in procs.items():
+        exe = (p["name"] or "").lower()
+        if (exe.startswith("godot") or exe.startswith("opencity")) and kind(p["cmd"]) == "game":
+            w = whose(pid, procs, session) if session else "walaby"
+            if w != "mine":
+                out.append((pid, w))
+    return out
+
+
+def live_table():
+    """The process table, or a fixture's (OC_WINDOW_TABLE: a JSON file {pid: {ppid, name, cmd, made}}, with
+    OC_WINDOW_SELF the pid that stands for the caller): for tools/check_window_guard.py only."""
+    fx = os.environ.get("OC_WINDOW_TABLE")
+    if fx:
+        d = json.load(open(fx, encoding="utf-8"))
+        return {int(k): v for k, v in d.items()}, int(os.environ.get("OC_WINDOW_SELF") or 0)
+    return table(), os.getpid()
+
+
+def gate_line(found):
+    if not found:
+        return "WINDOW: free (no game window open that is not this session's own)"
+    n = {"walaby": 0, "test": 0}
+    for _, w in found:
+        n[w] = n.get(w, 0) + 1
+    bits = (["%d walaby's or a hosted game" % n["walaby"]] if n["walaby"] else []) + (["%d another slot's test" % n["test"]] if n["test"] else [])
+    return "WINDOW: refused (%s open, pid %s): run it --headless, or wait for it to close" % (", ".join(bits), " ".join(str(p) for p, _ in found))
+
+
+def gate(wait=0):
+    """Item 200: may this session open a game window? 0 and 'WINDOW: free', or 3 and 'WINDOW: refused ...'.
+    With wait, it looks every 10 s for up to that many seconds before it refuses."""
+    import time
+    t0 = time.time()
+    while True:
+        try:
+            procs, me = live_table()
+            found = foreign_windows(procs, me)
+        except Exception as e:
+            print("WINDOW: refused (cannot look at the windows: %s)" % e)
+            return 3
+        if not found or time.time() - t0 >= wait:
+            print(gate_line(found))
+            return 0 if not found else 3
+        time.sleep(10)
+
+
 def beat_line(n):
     if n is None:
         return "[windows: ?]"
@@ -192,6 +265,9 @@ def selftest():
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest":
         sys.exit(selftest())
+    if len(sys.argv) > 1 and sys.argv[1] == "gate":
+        w = [a for a in sys.argv[2:] if a.startswith("--wait=")]
+        sys.exit(gate(int(w[-1].split("=", 1)[1]) if w else 0))
     if len(sys.argv) > 1 and sys.argv[1] == "beat":
         try:
             n = windows(table(), int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 0)

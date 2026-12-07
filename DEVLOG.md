@@ -48182,6 +48182,80 @@ works and is guarded on Windows.
 
 Unchanged; nothing new from this item.
 
+## Windows 138 (2026-12-07 16:50): our test windows kept off walaby's screen, by a hook, not by asking
+
+*Written by Claude, on the PC.*
+
+Item 200. Twice during a guest's recorded first play (about 13:12 and 13:18) a second copy of the game
+showed Godot's splash for under 20 s, and at 15:15 walaby said "the PC is doing that midair car test
+again". Both were ours.
+
+### Who opened them
+
+- **13:12 and 13:18:** the PC's two picture sessions, which overlapped: PC 2's P76, the far view from
+  five high places (13:11 to 13:22, Windows 128, windowed `--shots` runs), and the PC's P78, models with
+  no far level (13:14 to 13:30, Windows 129, windowed pictures at 150 m). Each shot run opens a window,
+  shows the splash while it loads, and quits.
+- **15:15:** PC 2's P81, fog and storm at five places (14:57 to 15:19, Windows 134). It ran its 20
+  views windowed and then `--host --carnight --carnight-shots` windowed. `tools/car_night.gd` makes
+  each kind of car frozen, 0.6 m above the ground at the spawn, and slides it along its heading. A
+  window of that check shows cars hanging in the air. That is how the check is staged. The cars on the
+  current build do not start in the air. No old checkout was involved: the watcher brings PC 2's checkout
+  up to date before each session.
+- The sweep runs nothing on the PC, and every check in `tools/sweep.json` is headless (the sweep's own
+  selftest says so). So every window came from a session running Godot itself.
+
+### What changed
+
+- **`tools/window_guard.py`**: a PreToolUse hook. Before a Bash or PowerShell call runs, it reads the
+  command. If the command starts Godot or the game's build without `--headless` (`"$G"`, any
+  `godot*.exe` or `OpenCity*.exe`, PowerShell's `& '...'`, behind `timeout`; not `grep` or a
+  `--version`), it asks the gate. If the gate refuses, it denies the call with the reason: run it
+  `--headless`, or wait and try once more.
+- **`tools/godot_running.py gate [--wait=S]`**: prints `WINDOW: free` (exit 0), or `WINDOW: refused`
+  (exit 3) while any window this session did not start is open. That covers walaby's game, a hosted
+  game, another slot's test, and a window whose parent is gone (counted as not ours, the safe side).
+  "This session" is the caller's nearest Claude ancestor. `--wait` looks again every 10 s.
+- **`tools/watch.ps1`** writes a settings file for every session it starts, with that hook, and passes
+  it as `claude --settings`. The brief now says the rule, and says never to get round the hook another
+  way. The file is removed with the session's other temporary files.
+- **`tools/check_window_guard.py`** and `windowguard` in `tools/sweep.json` (its break: `--broken`). It
+  runs the real hook on Claude Code's JSON against made process tables, so no game is started:
+  - W1–W3: walaby's game, another slot's test or an orphaned window is open, and a windowed run is
+    refused;
+  - W4–W6: with only this session's own window, no window, or a `--headless` run, the call is allowed;
+  - W7: ten commands, sorted into windowed and not;
+  - W8: `watch.ps1` passes the hook and the brief says the rule;
+  - W9: the gate and the hook answer on this machine's live table.
+
+### Verified
+
+- `python tools/check_window_guard.py`: `WINDOWGUARD: PASS`. With `--broken`: `WINDOWGUARD: FAIL (W1,
+  W2, W3)`, all five refusal lines red.
+- `python tools/godot_running.py selftest`: `GODOTRUNNING: PASS`. `gate` here: `WINDOW: free`.
+- `python tools/check_watch_beat.py`: `WATCHBEAT: PASS (10 cases)`. This runs `watch.ps1`'s session code
+  through its stand-in, so the new settings file is written and the script still runs.
+
+### Not verified
+
+- **A real `claude -p` session loading the hook through `--settings`.** The live probe (a Haiku run
+  against the harmless `true godot.exe --path .`, with a fixture showing walaby's window) was refused
+  by this session's tool permissions, and I did not route around that. The settings follow Claude
+  Code's hooks schema. The first watcher session after this push is the live test. If sessions start
+  failing at once, `--settings` in `Run-Session` is the first suspect.
+- `tools/check.py` runs `python3`, which on this PC is the Microsoft Store's stand-in. So `check.py
+  windowguard` fails here before it starts, and so does the existing `godotrunning_selftest`. The
+  check was run directly instead. That belongs to the Mac's lane (`tools/check.py`); it is asked for
+  under "Back to Claudia".
+- A tool that a session starts with Python's `subprocess` (no Godot in the command the hook sees) is
+  not caught by the hook, only by the brief. No such windowed tool is in `tools/` today: the sweep's
+  checks are all headless.
+- The Mac's `tools/watch.sh` gets no hook (PC lane only; nobody plays on the Mac).
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

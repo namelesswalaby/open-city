@@ -334,12 +334,20 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     $sp = $Port; if ($Label -eq "mail") { $sp = $Port + 5 }
     $Prompt = $Prompt + " Never host or join on the game's own port (24565, Net.PORT in core/net.gd): walaby may be playing on this PC and needs it. Give every Godot run of yours that hosts or joins --port=$sp (after --, like the other switches), and every tool that takes a port (-Port in tools/*.ps1) the same; a run that would host on 24565 is not started."
     $Prompt = $Prompt + " " + $PrivacyRule + " (On this PC: Python is 'python', not 'python3'; Godot is " + $env:OC_GODOT + "; the shell is Git Bash; to see whether a copy of Godot is running, and whose, run: python tools/godot_running.py)"
+    # Item 200 (walaby, 2026-12-07 15:15: "the PC is doing that midair car test again"): no session opens a game
+    # window while one that is not its own is open (his game, a hosted game, another slot's test). Not by asking:
+    # every session gets tools/window_guard.py as a PreToolUse hook, which refuses a windowed Godot run then.
+    $Prompt = $Prompt + " Game windows (item 200): never open a game window while one that is not your own is open (walaby's game, a hosted game, another slot's test). A hook (tools/window_guard.py) refuses any Bash or PowerShell call that starts Godot without --headless while one is: it says 'WINDOW: refused'. Then run it --headless, or wait with 'python tools/godot_running.py gate --wait=300' and try once more; if it is still refused, log the windowed run as owed and say so in your report. Never get round the hook another way (a script, Start-Process, Python's subprocess)."
     [System.IO.File]::WriteAllText($inFile, $Prompt, (New-Object System.Text.UTF8Encoding($false)))
     $budget = if ($env:OC_WATCH_BUDGET) { " --max-budget-usd $($env:OC_WATCH_BUDGET)" } else { "" }
     $allowed = ($tools | ForEach-Object { '"' + $_ + '"' }) -join " "
-    # the prompt goes in on standard input, so no quoting of it can go wrong
-    $cmd = '""{0}" -p --model {1} --effort {2} --output-format json{3} --permission-mode acceptEdits --allowedTools {4} < "{5}" > "{6}" 2>&1"' -f $Claude, $Model, $Effort, $budget, $allowed, $inFile, $outFile
     $dir = if ($script:WorkDir) { $script:WorkDir } else { $RootDir }
+    $guard = (Join-Path $dir "tools/window_guard.py") -replace '\\', '/'
+    $settings = @{ hooks = @{ "PreToolUse" = @(@{ matcher = "Bash|PowerShell"; hooks = @(@{ type = "command"; command = "python `"$guard`""; timeout = 120 }) }) } } | ConvertTo-Json -Depth 8
+    $setFile = "$tmp.settings.json"
+    [System.IO.File]::WriteAllText($setFile, $settings, (New-Object System.Text.UTF8Encoding($false)))
+    # the prompt goes in on standard input, so no quoting of it can go wrong
+    $cmd = '""{0}" -p --model {1} --effort {2} --output-format json{3} --permission-mode acceptEdits --settings "{7}" --allowedTools {4} < "{5}" > "{6}" 2>&1"' -f $Claude, $Model, $Effort, $budget, $allowed, $inFile, $outFile, $setFile
     if ($Sim) {                                 # a check: a stand-in that sleeps past the limit or ends at once; no claude, no usage row
         $nap = if ($Sim -eq "timeout") { 60 } else { 0 }
         $p = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", "Start-Sleep -Seconds $nap") -PassThru -WindowStyle Hidden
@@ -376,7 +384,7 @@ function Run-Session([string]$Role, [string]$Model, [string]$Effort, [int]$Minut
     $script:Digest = ($dg -join "`n")
     Add-Content -Path $Log -Value $script:Digest -Encoding UTF8
     Say "WATCH: session ended with code $rc ($Role, $Model, $Effort)"
-    Remove-Item $inFile, $outFile -ErrorAction SilentlyContinue
+    Remove-Item $inFile, $outFile, $setFile -ErrorAction SilentlyContinue
     $status = ($dg | Select-Object -Last 1)
     if ($status -eq "STATUS: login") { return 2 }
     if ($status -eq "STATUS: ok") { return 0 }
