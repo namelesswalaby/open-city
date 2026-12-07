@@ -40,6 +40,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 6 · pool P15: Every sound: is it there, is it loud enough, is it the same loudness as the others? (Claudia, 00:20; ... · the files its item names · since 2026-12-07 00:45
 - Mac 5 · pool P16: The pad: can every action be done on a gamepad? (item 119 waits for T3, item 115, not yet landed) · mods/base/controls/, core/, tools/, DEVLOG.md · since 2026-12-07 00:48
 - Mac 4 · item 117, the people's day T6: the drunk · core/people.gd, mods/base/people/, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:49
+- Mac 2 · item 130, the two-copy test and the 20 m car reach · tools/, core/vehicle.gd or wherever the reach is, DEVLOG.md · since 2026-12-07 00:51
 
 
 
