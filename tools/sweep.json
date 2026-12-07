@@ -151,7 +151,7 @@
     {"name": "homelife", "args": ["--host", "--homelife", "--map=base:region"], "pass": "^HOMELIFE: PASS", "weight": 3, "secs": 420, "break": ["--homelife-break=night"]},
     {"name": "sluice", "args": ["--host", "--sluice"], "pass": "^SLUICE: PASS", "weight": 3, "secs": 300, "break": ["--sluice-break=reach"]},
     {"name": "milldrive", "args": ["--host", "--milldrive"], "pass": "^MILLDRIVE: PASS", "weight": 2, "secs": 240, "break": ["--milldrive-break=link", "--milldrive-break=clock"]},
-    {"name": "quarrydrive", "args": ["--host", "--quarrydrive"], "pass": "^QUARRYDRIVE: PASS", "weight": 2, "secs": 300, "break": ["--quarrydrive-break=link", "--quarrydrive-break=clock"]},
+    {"name": "quarrydrive", "args": ["--host", "--quarrydrive"], "pass": "^QUARRYDRIVE: PASS", "weight": 2, "secs": 300, "break": ["--quarrydrive-break=link", "--quarrydrive-break=clock", "--quarrydrive-break=part", "--quarrydrive-break=pivot"]},
     {"name": "troll", "args": ["--host", "--troll"], "pass": "^TROLL: PASS", "weight": 2, "secs": 300, "break": ["--troll-break=names", "--troll-break=drive", "--troll-break=body"]},
     {"name": "churn", "args": ["--host", "--churn", "--map=base:region", "--churn-joins=12", "--churn-secs=300"], "pass": "^CHURN: PASS", "weight": 4, "secs": 540, "break": ["--churn-break=left", "--churn-break=share", "--churn-break=keep"]},
     {"name": "berth", "args": ["--host", "--berth"], "guest": ["--berth", "--player-secret=berth-guest"], "pass": "^BERTH: PASS", "weight": 2, "secs": 180, "break": ["--berth-break=anyone"]},

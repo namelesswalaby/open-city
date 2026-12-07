@@ -109,9 +109,28 @@ func find_parts() -> void:
 		var key := part_of(String(n.name), part_names())
 		if key == "" or (n as Node3D).global_position.distance_to(global_position) > reach:
 			continue
+		if _another_drives(n):
+			continue
 		if not parts.has(key):
 			parts[key] = []
 		parts[key].append(n)
+
+
+## Does a part belong to another drive's square? (Item 165: the quarry's three squares stand side by
+## side, so within reach each drive found the others' parts too, 17 of them posed twice a frame, and
+## a drive's sound could follow another square's belt.) A part in this drive's own square is its own;
+## one in a square with a drive of its own is that drive's; one in a square with none is anyone's
+## within reach, as before.
+func _another_drives(n: Node) -> bool:
+	var a := n.get_parent()
+	while a != null:
+		if a == get_parent():
+			return false
+		for c in a.get_children():
+			if c != self and (c.is_in_group("mill_drives") or c.is_in_group("quarry_drives")):
+				return true
+		a = a.get_parent()
+	return false
 
 
 ## A part's angle now (radians), from the drive's run.

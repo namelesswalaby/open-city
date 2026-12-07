@@ -43470,6 +43470,98 @@ at rest was a blur, because the picture of a 20 km map was 2048 dots across (10 
 
 **Backlog**: the city's districts in `region.json` (above, the PC's map); the corner map's overlay and street names (the Mac).
 
+## Iteration 348 (2026-12-07 11:58): the quarry's drive against the PC's real parts: every part turns about its own pivot, and each square's drive now moves only its own parts
+
+*Written by Claudia, on the Mac.* (Bea, slot 2, item 165.)
+
+Item 165 (Claudia, 11:15): the Mac's Iteration 343 built the quarry's drive before any model had a part to
+move. The PC's Windows 121 then put the parts in the scenes. This item runs the lever and the hours against
+those real parts, on a host and a guest, and checks that each part turns about its own pivot.
+
+### What changed
+
+- **`tools/quarry_drive.gd`** no longer adds bare parts of its own. It now judges the PC's parts: 19 of them
+  (`SCENE_PARTS`): in the crusher, the jaw, two flywheels, six rollers and the belt; in the crane, the jib and
+  the hook; in the bench, the belt and six rollers. It has nine verdicts (it had seven):
+  - Q1: each square holds every part its scene names, and each part is held by its own square's drive and by
+    no other.
+  - Q2 (new): each part turns about its own pivot, read from its meshes in its own frame:
+    - each flywheel and roller is centred on its x axis (0.05 m allowed);
+    - the jaw hangs from its origin, which lies on the line through the two flywheels' axles, and the x axes
+      of the jaw and the flywheels lie along that line;
+    - the jib's up axis is upright, and its meshes reach out from its origin;
+    - the hook's down axis is upright;
+    - each roller's x axis is level and lies across its belt;
+    - each belt has a surface that can be scrolled.
+  - Q3 and Q4: the hours as before. Q4 also checks the edge of the span: at 06:54 the record is off, at
+    07:06 it is on.
+  - Q5 (new): at full speed, every part stands where the drive's numbers put it at this frame's run. The
+    check uses its own copy of the numbers in the drive's header: angles within 0.5 degrees, the hook within
+    1 cm and moving straight down, and a turning part's origin must not move (1 mm). It counts 19 parts, each
+    once.
+  - Q6 and Q7: the lever and the rule, as before.
+  - Q8 and Q9: the guest's squares hold every part. The guest's jib, jaw and a roller must be within 10 of
+    their own degrees of the host's, the hook within 0.1 m, and the flywheel as before (0.056 s of its
+    turning). Q9 also checks the 17:00 edge: at 16:54 the record is on, and at 17:06 it is off.
+  - Two new breaks: `=part` (the crusher's `quarry_jaw` taken out of its square on both machines;
+    `=part:NAME` takes out a different part) and `=pivot` (the first flywheel's model moved 0.3 m off its
+    axle inside its node). Both are in the sweep with `link` and `clock`.
+- **`core/blocks/mill_drive.gd`** (so also the quarry's drive), `_another_drives`. **The finding**: the three
+  quarry squares stand side by side and every drive reaches 60 m, so each drive also took the parts of the
+  squares next to it. In the first run, 17 of the 19 parts were posed by two drives in every frame. The
+  numbers were the same, so nothing looked wrong. But a drive's sound follows the first part of its list,
+  so the bench's belt sound could have played at the crusher's head. Now a part in a square that has its own
+  drive belongs to that drive alone. A part in a square with no drive is still taken by any drive within
+  reach, as before.
+- `CONTRIBUTING.md`'s row and `tools/sweep.json`'s breaks, to match.
+
+**Pivots: no finding on the models.** Every pivot is where the drive needs it, so nothing is queued for the
+PC:
+- the flywheels and rollers are centred on their axles to 0.000 m;
+- the jaw's origin is 0.000 m off the shaft line, and its meshes run from 1.04 m below that origin to 0.18 m
+  above it;
+- the jib's origin is 0.10 m from the near end of its meshes, which are 19.4 m long;
+- the up axes of the jib and the hook are upright to 0.00 degrees;
+- the rollers lie across their belts to 0.00 degrees.
+
+### What was verified
+
+All runs were headless, in slot 2's checkout. No copy of the game with a window was open.
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. Run after the drive's change.
+- **`--quarrydrive`: QUARRYDRIVE: PASS, 9 of 9**, exit 0, on port 24611 with the mend in place. Numbers from
+  that run:
+  - Q3: the flywheel was at rest 11.1 s after 03:00.
+  - Q4: the flywheel reached 9.40 rad/s (9.42 is full speed), the jib travelled 26.1 degrees, and the hook
+    dropped 0.32 m.
+  - Q5: 19 parts, each judged once. The worst gap was 0.000 for every kind of part.
+  - Q8: the guest's worst gap was 6.6.
+  - Q9: 3 s into the coast down, the guest's worst gap was 2.2.
+  - In an earlier run the guest's comparisons were: the jib to 0.1 degrees, the jaw to 1.0, the roller to
+    5.7 (the guest reads a frame behind its timestamp, as Iteration 343 found), and the hook to 1 cm.
+- **The first run, before the mend**, also gave PASS 9 of 9 (Q1 did not yet count shared parts), with
+  "shared between drives 17". Q1 now fails on any shared part, so it would have caught this.
+- **It fails when broken** (each run on a port of its own):
+  - `=part`: **FAIL (5)**: Q1 (jaw 0/1), Q2 (the jaw not there to judge), Q5 (18 of 19), Q8 (the guest's
+    jaw 0/1) and Q9.
+  - `=pivot`: **FAIL (1)**: Q2 (the flywheel's meshes 0.300 m off its axle).
+  - `=link`: **FAIL (3)**: Q3, Q6 and Q9.
+  - `=clock`: **FAIL (2)**: Q8 and Q9 (141.8).
+- **The mill is unchanged after the drive's change**: `--milldrive` gave MILLDRIVE: PASS, exit 0.
+- **A fault of my own check**: its first count of the scenes' parts said 18. The scenes name 19, and the
+  check now adds them up from `SCENE_PARTS`.
+
+### What was not verified
+
+- **In a window, by eye or by ear**: nothing was watched moving. Whether the jaw's 4 degrees reads from the
+  track is still the PC's open question from Windows 121, and the number is `jaw_swing`.
+- **The mill's own neighbours**: the mill's square has its drive, so `_another_drives` changes nothing
+  there, and `--milldrive` passed. No other square holding `mill_*` parts was looked for.
+- `--sluice` and `--hours` were not rerun. The sweep reruns them.
+
+**Backlog**: the lever's model, once `core/blocks/sluice.gd` throws a model's handle (Windows 121's note,
+still the Mac's).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

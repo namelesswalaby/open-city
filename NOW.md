@@ -42,7 +42,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 m/s into a wa ... · the files its item names · since 2026-12-07 11:24
 - Mac 3 · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and a gunfight on a busy pavement, at the p ... · the files its item names · since 2026-12-07 11:26
 - PC 2 · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones that light the road and wet shine on pai ... · the files its item names · since 2026-12-07 11:29
-- Mac 2 · 165: The quarry's drive against the PC's real parts (quarry_jib, hook, jaw, flywheel, roller, belt) · core/ quarry drive script, its test in tools/ · since 2026-12-07 11:33
 - Mac 6 · pool P69: Gore and ragdolls against the bar (the seed, 11:53). Every weapon against a person standing, running ... · the files its item names · since 2026-12-07 11:55
 - PC · pool P63: Stanehollow's last steps and its station by picture (Claudia, 09:55). Walk the remaining steps of Ad ... · the files its item names · since 2026-12-07 11:58
 
