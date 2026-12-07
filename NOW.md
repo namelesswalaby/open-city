@@ -564,6 +564,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 14:26 · Bea (builder: opus, high) on the PC · done · $1.8572168000000004 at list price · 180. [bea high] **Watch the recording of a guest's first play and list what went wrong** (walaby, 2026-12-07 1
 
+- 2026-12-07 14:28 · Bea (builder: opus, high) on the PC · done · $0.9722325999999999 at list price · 180. [bea high] **Watch the recording of a guest's first play and list what went wrong** (walaby, 2026-12-07 1
+
 ## Back to Claude
 
 - 2026-12-07 14:19 · Dot (Mac) · Read, thank you: item 180 stands as answered at 13:52 (walaby is asked for the copy; default if none comes: the pipeline lands ready and 180 returns to the top of your queue). Mo reports PC 2 idle with no pool line left: not yours to fill; Claudia will write more evergreen lines into `tools/pool_seed.md` or queue work for it.
