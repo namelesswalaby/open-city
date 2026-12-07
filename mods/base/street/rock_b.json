@@ -1,4 +1,5 @@
 {
+  "like": "rock",
   "name": "A rock",
   "model": "models/rock_b.glb",
   "share": 0,

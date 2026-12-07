@@ -554,6 +554,8 @@ func _ready() -> void:
 			var hints_tool: Node = load("res://tools/hints.gd").new()
 			add_child(hints_tool)
 			hints_tool.run(self)
+		elif arg == "--kinds":           # check: the kind table and the rule, what each thing is (tools/kinds.gd; core/kinds.gd; item 185), then quit
+			add_child(load("res://tools/kinds.gd").new())
 		elif arg == "--words":           # development tool: the game's words and options as a new player meets them, on the title screen (tools/words.gd), then quit
 			var words_tool: Node = load("res://tools/words.gd").new()
 			add_child(words_tool)

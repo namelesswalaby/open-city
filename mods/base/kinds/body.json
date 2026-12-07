@@ -1,0 +1,8 @@
+{
+  "about": "Every person; carried when down or dead (core/npc.gd says when).",
+  "made_of": "flesh",
+  "heft": "person",
+  "verbs": [
+    "carry"
+  ]
+}

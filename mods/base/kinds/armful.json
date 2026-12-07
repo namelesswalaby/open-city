@@ -1,0 +1,13 @@
+{
+  "about": "A loose thing that stops a walk, then slides; carried at a walk, never thrown.",
+  "rank": 3,
+  "when": {
+    "loose": true,
+    "mass_most": 45
+  },
+  "verbs": [
+    "carry"
+  ],
+  "pushed": "slides",
+  "car": "shoves"
+}

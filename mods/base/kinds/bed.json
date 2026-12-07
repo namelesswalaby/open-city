@@ -1,0 +1,9 @@
+{
+  "made_of": "soft",
+  "seats": {
+    "height": 0.5,
+    "each": 0.55,
+    "back": "-x",
+    "edge": 0.25
+  }
+}

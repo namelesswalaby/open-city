@@ -1,0 +1,10 @@
+{
+  "about": "A loose thing only a car moves (it shoves it, and loses speed to it).",
+  "rank": 5,
+  "when": {
+    "loose": true
+  },
+  "verbs": [],
+  "pushed": "no",
+  "car": "shoves"
+}

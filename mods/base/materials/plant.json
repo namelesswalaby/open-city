@@ -1,0 +1,12 @@
+{
+  "density": 300,
+  "shot": "nothing",
+  "burned": "burns",
+  "health_per_kg": 0,
+  "sounds": {
+    "hit": "sounds/materials/plant_hit.wav",
+    "knock": "sounds/materials/plant_knock.wav",
+    "scrape": "sounds/materials/plant_scrape.wav",
+    "break": "sounds/materials/plant_break.wav"
+  }
+}

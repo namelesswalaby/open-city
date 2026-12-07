@@ -1,0 +1,12 @@
+{
+  "density": 300,
+  "shot": "break",
+  "burned": "burns",
+  "health_per_kg": 4.5,
+  "sounds": {
+    "hit": "sounds/materials/wood_hit.wav",
+    "knock": "sounds/materials/wood_knock.wav",
+    "scrape": "sounds/materials/wood_scrape.wav",
+    "break": "sounds/materials/wood_break.wav"
+  }
+}

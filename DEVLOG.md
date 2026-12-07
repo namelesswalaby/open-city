@@ -46666,6 +46666,87 @@ from the start of the recording. What the guest said is told, not quoted, past a
 
 **Backlog**: unchanged; the new faults wait for Claudia to queue them.
 
+## Iteration 375 (2026-12-07 15:13): objects by rule, job 1: every thing has a record, worked out by a rule, read by nothing yet
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+Item 185, job 1 of Ada's design for item 172 (`docs/objects.md`; walaby, 2026-12-07 13:30: "we need to
+set some automatic rules to how players are able to interact with objects and what are physics
+objects"). **Nothing in the game behaves differently yet**: this is the table and the rule the next jobs
+(sitting, item 186; walking into things; carrying by weight; things knocked loose) will read.
+
+### What changed
+
+- **`core/kinds.gd`, new**: `Kinds.of("props/<id>")` or `Kinds.of("street/<id>")` gives the whole record
+  of the design's section 2 (kind, material, mass, box, heft, height, verbs, shot, car, pushed, burned,
+  health, loose_at, seats) for any thing in `props/` or `street/` of any mod. Each field comes from the
+  thing's own file, then its kind (`"like"`, or the kind with the thing's own name, itself perhaps `like`
+  another), then its material, then the rule (heft by mass and loose or fixed; height against the
+  person's step and climb; seats found from flat tops). Pure and memoised; `Kinds.forget()` empties it.
+- **`mods/base/kinds/`, new**: the seven heft files (`pocket`, `light`, `armful`, `heavy`, `car_only`,
+  `anchored`, `static`), each with its `"when"` bound and what that heft does, and 21 named kinds (bench,
+  chair, sofa, seats, toilet, bed, bin, hydrant, post box, sign, lamp post, crate, barrel, cone, rock,
+  tree, glass, door, bike, body, gun). `mods/base/kinds/README.md`: every key, and a worked example of
+  a modder's vending machine with only a model and a `solid`.
+- **`mods/base/materials/`, new**: plain, wood, metal, stone, glass, plastic, soft, plant, flesh: density,
+  what a shot and a fire do, health per kg, and the sound keys `hit`, `knock`, `scrape`, `break` (**no
+  sound files yet**: each a path to be filled, by a stand-in or a recording).
+- **The one-word edits**: `"like": "rock"` in the three rocks, `"heft": "static"` in the crash barrier,
+  the median barrier and the trolley bay, `"like": "glass"` in the glass pane, `"like": "bin"` in the
+  trash can. `"sit"` (numbers only) in `mods/base/movement/on_foot.json`, beside item 171's `"step"`.
+- **`tools/kinds.gd`, new** (`-- --kinds`, a few seconds, no world), its two lines in `core/main.gd`, its
+  row in `CONTRIBUTING.md`, and in the sweep as `kinds` with its three faults.
+- **`docs/objects.md`** changed where building it showed the design wrong or short (a new part, "As built
+  in job 1", at the end of section 3): the reeds (no solid) get heft `none`, a heft the design did not
+  have; verbs in a kind or a file *add* (a list) or switch one (an object), never replace; "nothing over
+  it" is judged at each seat's point, so the stile's **two** bottom steps (one each side) are seats, not
+  one, and the bus shelter's bench gets four; seat layouts take `count` and `edge`; the densities the
+  design's own estimates need (wood, metal, plastic, plant at 300 kg a cubic metre, like plain); the key
+  is `"props/<id>"` or `"street/<id>"`, because both folders hold `base:bench`.
+
+### What was verified
+
+- `--kinds`: **`KINDS: PASS (10 verdicts)`**, exit 0: 55 things resolve with every field filled (the base
+  game's 54 and the example mod's beach ball); the design's tables hold row for row (loose: 8 light, 11
+  armful, 6 heavy, 2 car-only, 2 static; fixed: 10 anchored, 14 static, the reeds `none`); a made-up 20 kg
+  box with only a size and a mass is armful (carry, no throw, slides, shoved), a vending machine with only
+  a solid is static at 302.4 kg (climb, stops a car), a 24.3 kg post with only a solid is anchored, loose
+  at 3.97 m/s; 11 things within a fifth of a bound printed, the crash barrier (270 kg), the trolley bay
+  (290) and the field gate (205) among them; the seats found from tops alone are on the street bench,
+  the bus shelter, the bunk, rock C, the stile and the boat (six along 3.4 m); the six seated kinds give
+  seats and `sit`; rock C is stone, 382.2 kg, static; the trash can is a bin, metal.
+- **The same record on two passes and on two runs**: the digest `7ce18fea15b982d2fabd8d892033589b` in
+  the same run after `Kinds.forget()`, and the same in two separate clean runs.
+- **It fails**: `--kinds-break=bound` (light moved to 6 kg) FAIL K2 (light 4 where 8, armful 15); `--kinds-break=kind`
+  (`rock.json` left out) FAIL K2 and K7 (rock C plain, 44.1 kg, anchored); `--kinds-break=rule` FAIL 7 of
+  10 (K1: heft, height, car, pushed empty on every thing). And not only in memory: a scratch mod with
+  only `kinds/light.json` at 6 kg, loaded by `--mod-root`, turns the plank armful and K2 red, so a mod
+  moves a bound by replacing one file.
+- **A trap found on the way**: the forgetting function was first called `reload()`, and
+  `Kinds.reload()` on a preloaded script calls Godot's own `Script.reload()`, which compiles the script
+  again and empties its statics (the break switches vanished between the two passes). It is
+  `forget()` now, and its note says why. (`core/movement.gd` has a static `reload()` too: calling it
+  through the preloaded script would do the same; it empties `_conf` either way, so it works by luck.)
+- Load check: 383 `DUMP` lines, no `ERROR`, exit 0.
+- `tools/check_contributing.py`: the new tool and switches are named; its one FAIL, `tools/play_review.py`
+  not named in `CONTRIBUTING.md`, was there before this change (Iteration 374 says so too).
+
+### What was not verified
+
+- **Nothing reads the record**, so nothing a player sees has changed, and nothing is shown against the
+  bar here: that starts with item 186 (sitting).
+- The one-word edits change the street files, so the kept city's cache sees new street data and builds
+  its squares again on the next run of each machine (a slow first start, not a fault). Not measured.
+- Whether the seats found are good places to sit (a seat's height on a model, the boat's six) is for
+  item 186 to see in the game. The yaw of a seat from a kind's `back` is a guess at each model's front
+  (`-z` for the chair, the sofa, the toilet, the seats).
+- The sweep's whole list was left to the sweep.
+
+### Backlog
+
+Unchanged, but item 185 is done; item 186 (sit, for a player) is next in slot 3 and can read
+`Kinds.of(...)["seats"]` now.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

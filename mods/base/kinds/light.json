@@ -1,0 +1,14 @@
+{
+  "about": "A loose thing that never stops a walk: it is kicked aside, carried, thrown.",
+  "rank": 2,
+  "when": {
+    "loose": true,
+    "mass_most": 12
+  },
+  "verbs": [
+    "carry",
+    "throw"
+  ],
+  "pushed": "kicked",
+  "car": "shoves"
+}

@@ -1,0 +1,10 @@
+{
+  "about": "A fixed thing that never moves: it stops a car.",
+  "rank": 7,
+  "when": {
+    "loose": false
+  },
+  "verbs": [],
+  "pushed": "no",
+  "car": "stops"
+}

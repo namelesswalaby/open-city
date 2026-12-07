@@ -1,0 +1,13 @@
+{
+  "about": "What a thing nobody described is made of: inert.",
+  "density": 300,
+  "shot": "nothing",
+  "burned": "nothing",
+  "health_per_kg": 0,
+  "sounds": {
+    "hit": "sounds/materials/plain_hit.wav",
+    "knock": "sounds/materials/plain_knock.wav",
+    "scrape": "sounds/materials/plain_scrape.wav",
+    "break": "sounds/materials/plain_break.wav"
+  }
+}

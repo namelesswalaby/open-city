@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · item 173: people on a moving train run in place (stride from speed against what carries the body) · core/ (person, player, NPC animation, footsteps), tools/ (its check) · since 2026-12-07 15:00
 - PC 2 · pool P81: Fog and storm at five places, against the bar (the seed, 14:55). With `--weather=fog` and `--weather ... · the files its item names · since 2026-12-07 14:56
-- Mac 3 · item 185: objects by rule, job 1, the kind table and the rule (read by nothing yet) · core/kinds.gd, mods/base/kinds/, mods/base/materials/, one-word edits in props/ and street/, mods/base/movement/on_foot.json (sit), tools/kinds.gd, docs/objects.md · since 2026-12-07 14:59
 - Mac 5 · pool P82: The "For walaby to try" list is true (the seed, 15:08). For each item in NOW.md's list: go to its pl ... · the files its item names · since 2026-12-07 15:09
 - Mac 4 · item 190: the guest's hang after death and respawn at the cottage (reproduce, mend, stall watchdog, log ring, Copy log) · core/ (death, respawn, homes, main), tools/ (its check) · since 2026-12-07 15:14
 

@@ -1,0 +1,12 @@
+{
+  "density": 300,
+  "shot": "nothing",
+  "burned": "scorches",
+  "health_per_kg": 0,
+  "sounds": {
+    "hit": "sounds/materials/metal_hit.wav",
+    "knock": "sounds/materials/metal_knock.wav",
+    "scrape": "sounds/materials/metal_scrape.wav",
+    "break": "sounds/materials/metal_break.wav"
+  }
+}

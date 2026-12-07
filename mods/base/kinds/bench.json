@@ -1,0 +1,8 @@
+{
+  "made_of": "wood",
+  "seats": {
+    "height": 0.45,
+    "each": 0.55,
+    "back": "-z"
+  }
+}

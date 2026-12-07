@@ -63,8 +63,9 @@ What is wrong:
 
 ## 2. The record
 
-`Kinds.of(id)` returns this for any thing in `props/` or `street/` (and, later, for a part of a
-building or a vehicle). Every field is always filled.
+`Kinds.of(key)` returns this for any thing in `props/` or `street/` (and, later, for a part of a
+building or a vehicle). Every field is always filled. *(As built, item 185: the key is `"props/<id>"` or
+`"street/<id>"`, because the two folders share ids: `base:bench` is in both.)*
 
 | Field | Values | Meaning |
 |---|---|---|
@@ -72,7 +73,7 @@ building or a vehicle). Every field is always filled.
 | `made_of` | a material's name; `plain` if nothing says | Picks what a shot and a fire do, the density, and the sounds. |
 | `mass` | kg | The file's `mass`; for a fixed thing with none, estimated: the volume of its solid boxes times its material's `density`. |
 | `box` | `[wide, high, deep]` m | Its `size`, its shape's bounds, or the bounds of its `solid` boxes. |
-| `heft` | `pocket` `light` `armful` `heavy` `car_only` `anchored` `static`, or by a kind's word only: `part` `vehicle` `person` | How it exists and what can move it (section 3). |
+| `heft` | `pocket` `light` `armful` `heavy` `car_only` `anchored` `static`; `none` for a street thing with no solid (the reeds; added in item 185); or by a kind's word only: `part` `vehicle` `person` | How it exists and what can move it (section 3). |
 | `height` | `low` `knee` `waist` `head` `tall` | Its top against a person (section 3). |
 | `verbs` | a list from: `step_over` `step_on` `vault` `climb` `push` `pick_up` `carry` `throw` `sit` `open` `enter` `break` | What a player can do with it. |
 | `shot` | `nothing` `shove` `break` `shatter` `burst` | What a bullet or a blow does, beyond the mark and the sound its material makes. |
@@ -81,7 +82,7 @@ building or a vehicle). Every field is always filled.
 | `burned` | `nothing` `scorches` `burns` `explodes` | What fire does. |
 | `health` | a number, 0 for "cannot be broken" | Damage before it breaks. |
 | `loose_at` | m/s, for `anchored` only | A car this fast knocks it loose. |
-| `seats` | a list of `{pos, yaw}` in the thing's own space | Where a body can sit (section 5). |
+| `seats` | a list of `{pos, yaw, any}` in the thing's own space | Where a body can sit (section 5). `yaw` in radians, the sitter looking along -Z turned by it (Godot's way); `any` when nothing says which way. |
 
 ### Where each field comes from
 
@@ -235,6 +236,29 @@ What the trial showed:
 - Seats found from tops alone (section 5): the street bench, the bus shelter's bench, the bunk, rock
   C, the bottom step of the stile, and the beached boat (six along its 3.4 m). The boat is odd but
   harmless; a thing's file can say `"seats": false`.
+
+### As built in job 1 (item 185, Iteration 375)
+
+Where building it showed the paragraphs above wrong or short, it was built this way, and
+`tools/kinds.gd` holds it:
+
+- **The reeds**: a street thing with no `solid` has heft `none` (nothing to move, walked through),
+  and no verbs. Every field is still filled.
+- **Verbs in a kind or a file**: a list *adds* verbs (`door`'s `open`, `enter`); an object sets
+  each on or off (`{"climb": false}`). A list replacing the rule's verbs would have taken `push`
+  and `sit` from every door-like thing by accident.
+- **"Nothing of the same thing over it"** is judged at each seat's point, not over the whole top:
+  the stile's bottom step lies partly under the next step up (a person sits on its outer half), and
+  the street bench's back overlaps its seat by 2 cm. The stile has **two** bottom steps, one each
+  side, so it gets two seats; the bus shelter's 2.3 m bench gets four.
+- **Seat layouts** take `"count"` (a chair, a toilet: one) and `"edge"` (a bed: sat on the front
+  edge, this far in) besides `height`, `each` and `back`.
+- **Densities**: the trial's estimates (a bench 150 kg, a bin 66, a hedge 2250) need wood, metal,
+  plastic and plant at 300 kg a cubic metre like plain, as hollow furniture; stone 2600, glass
+  2500, soft 150, flesh 1000. Health per kg: wood 4.5, plastic 3, glass 2, the rest 0.
+- **Height's verbs** read "thin" and "deep" as the shorter of the box's two sides on the ground.
+- **The heft rows' order** is each file's `"rank"`, and `"when": {"loose": true}` (things in
+  `props/`) or `false` (`street/`) says which table a row is in.
 
 ## 4. Who decides, and what a guest sees
 

@@ -1,0 +1,13 @@
+{
+  "about": "Only points at the gore code, which stays where it is (core/blood.gd, core/wound_look.gd).",
+  "density": 1000,
+  "shot": "nothing",
+  "burned": "nothing",
+  "health_per_kg": 0,
+  "sounds": {
+    "hit": "sounds/materials/flesh_hit.wav",
+    "knock": "sounds/materials/flesh_knock.wav",
+    "scrape": "sounds/materials/flesh_scrape.wav",
+    "break": "sounds/materials/flesh_break.wav"
+  }
+}

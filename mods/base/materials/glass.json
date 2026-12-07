@@ -1,0 +1,12 @@
+{
+  "density": 2500,
+  "shot": "shatter",
+  "burned": "nothing",
+  "health_per_kg": 2,
+  "sounds": {
+    "hit": "sounds/materials/glass_hit.wav",
+    "knock": "sounds/materials/glass_knock.wav",
+    "scrape": "sounds/materials/glass_scrape.wav",
+    "break": "sounds/materials/glass_break.wav"
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "like": "rock",
   "name": "Stones",
   "model": "models/rock_c.glb",
   "seen_to": 250,

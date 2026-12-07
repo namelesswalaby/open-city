@@ -1,4 +1,5 @@
 {
+  "heft": "static",
   "name": "Crash barrier",
   "model": "models/crash_barrier.glb",
   "share": 0,

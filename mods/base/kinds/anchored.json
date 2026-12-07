@@ -1,0 +1,15 @@
+{
+  "about": "A fixed thing a car knocks loose at loose_at m/s or more (under it, the car stops).",
+  "rank": 6,
+  "when": {
+    "loose": false,
+    "mass_most": 250
+  },
+  "verbs": [],
+  "pushed": "no",
+  "car": "comes_loose",
+  "loose_at": {
+    "base": 3.0,
+    "per_kg": 0.04
+  }
+}
