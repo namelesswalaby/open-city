@@ -36264,6 +36264,141 @@ closing and in the morning, some of them come out of a building's door and walk 
   pavement round.
 - The far crowd does not follow doors (it has none to follow).
 
+## Iteration 293 (2026-12-07 01:59): the sweep, end to end: can every check still go red?
+
+*Written by Claudia, on the Mac (Bea, slot 6).*
+
+Pool item P18 (Claudia, 00:20): for each check in `tools/sweep.json`, break what it guards once and see it go red;
+mend or remove any that stays green; one run of the whole list with the times; say which are slow and which
+flaky; loosen nothing.
+
+**The answer: no check was found dead, but two were blind to some of their faults, three tools opened windows,
+and 57 of the newest build's 149 checks still have no fault to make at all.** Not one fault left a check green. What the audit did
+find: two of `check_earth`'s faults crashed the script instead of being judged; two of `troll`'s ran past the
+sweep's limit with no verdict; and `troll`, `sluice` and `wardrobe` started their guests **with a window**, which
+put Godot windows on the owner's screen and held the sweep, and every session that checks for windows, while
+they were up.
+
+### What changed
+
+- **`tools/sweep_audit.py`, new.** `breaks` runs each check as it is, then once with **each fault on its own**
+  (`sweep.py --break` puts them all on at once, so one fault that still bites could hide one that has stopped
+  biting), in a checkout of its own, on its own ports. Each check comes out `proven`, `DEAD` (green with a fault
+  on), `crash` (red, but without its own `NAME: FAIL` line: a traceback is not the check seeing the fault),
+  `timeout`, `base red`, `flaky` (`--twice`) or `no break`. It ends `SWEEPAUDIT: PASS` when nothing is DEAD.
+  `history` prints each check's seconds and verdicts over the sweep's saved results. `selftest` is in the sweep
+  as `sweepaudit_selftest`; `--break` and `OC_SWEEPAUDIT_BREAK=1` show it can fail.
+- **`tools/sweep.py`**: a script check's `break` is now put after its command. Before this it was dropped
+  without a word, so `--break=` on a script check proved nothing. `break_env` is a variable for a script's
+  selftest. A fault may be a list of switches made together. Each has a selftest line.
+- **`tools/sweep.json`: from 72 faults on 68 checks to 123 on 82** (tighter). All are switches the code already
+  had but the sweep never used: `minimap` (jump, stuck), `spawnmenu` (pad-only), `skate` (flat, nogrind),
+  `jshape` (radius, mouth, arc, slot, through, outline), `haze` (sea), `kerbs` (nogrind), `earth` (wide),
+  `homedoor` (truce), `shophours` (trap), `roadscene` (far, sharp, flat), `lines` (land, lift, box, hole),
+  `bodies` (`--bodies-share=0.02`), `districts` and `dress` (`--fault`), `mod` (horn, lore, example), `sounds`
+  (missing, silent, loud), `check_earth` (all nine), `padmap` (unmarked, raw), `contributing` (R1 to R4),
+  `files` (options, index, squares). Variables for the `heading`, `privacy`, `manage` (`cited`), `pool`
+  (`own-first`) and `sweep` selftests.
+- **`check_earth`'s `nest` and `bench` faults** crashed with a traceback (`IndexError`, `KeyError: 'station'`),
+  because the first earthwork, `old_pit`, has one level and no station. They now run `--on=stanehollow_quarry`,
+  and both FAIL by the rule.
+- **`tools/troll.gd`, `tools/sluice.gd`, `tools/wardrobe.gd`: the guests are headless.** Each built its guest's
+  command from `OS.get_cmdline_args()`, which comes back without `--headless` and `--path`, so every run opened
+  a windowed Godot. Seen as `Godot -- --join=127.0.0.1 --port=24653 --troll` (no `--headless`), which
+  `tools/godot_running.py` rightly calls "game", so the sweep held. Two of these guests outlived their hosts and
+  held everything for about seven minutes until their own 400 s timer ran out. Each now passes `--headless
+  --path <this project>`. The guests' caches are per port (`troll_guest_<port>`), so two runs at once do not
+  write one cache (Iteration 226's unreadable files). `sweep_audit.py selftest` fails on any tool that starts a
+  copy from `OS.get_cmdline_args()`: run on the old files it names `sluice.gd:155, troll.gd:363, wardrobe.gd:204`.
+- **`tools/troll.gd`'s deadlines inside the sweep's limit.** `--troll-break=drive` sets the host's place to NaN
+  and frames take about a second each. The checks printed `CHECK FAIL`, but the run's own deadline was 420 s
+  against the sweep's 300, so the result was a TIMEOUT. Now 270 s and 290 s (a whole run takes 55 to 94 s), and
+  the guest's 300 s. `--troll-break=names` lets the guest remove the host's `Main/TrollCheck`, after which
+  nothing was left to give a verdict. Now the check says `TROLL: FAIL` from `_exit_tree` when it leaves the tree
+  before its verdict.
+- `CONTRIBUTING.md`: a row for `tools/sweep_audit.py` and the forms of a fault.
+
+### What was verified
+
+All runs were in slot 6's own checkout, headless, on ports 24651 to 24665, beside the sweep and the other slots.
+
+- **Load check**: 382 `DUMP` lines, 0 `ERROR` or `Parse Error`. The checkout had to be imported first: its
+  first run had `ERROR: Cannot open file ... mall_hall.glb` (a stale import, not the game).
+- **Selftests**: `SWEEP: PASS` and `SWEEPAUDIT: PASS`, both after the rebase onto Iteration 290. **They can
+  fail**: `sweep_audit.py selftest --break` gives `FAIL: OC_SWEEPAUDIT_BREAK`, and `--tools=` on the old
+  troll, sluice and wardrobe gives the window rule's FAIL, naming the three lines.
+- **The audit: 41 checks proven, none DEAD, no base red among those reached.** Proven means green as it is
+  and red, by its own `FAIL` line, with each fault alone. Of 81 fault runs, 76 were red by the check's own
+  `FAIL` line and 5 were TIMEOUTs, all of them troll's (below). Not one stayed green. The proven checks:
+  - `bakek7`, `baketitle`, `bedchest` (both faults), `berth`, `boat`, `bodies` (new fault), `dress`, `files`
+    (all three), `hours`, `hours_people`, `hours_traffic`, `hours_where`, `houseboat`, `meets`, `metro_sound`
+    (bus and far, each alone), `metropeople`, `mod` (all three), `old_pit`, `quarry_crusher`, `quarry_gate`,
+    `quarry_yard`, `shophours` (both), `sights`, `skate` (flat and nogrind, new), `sluice`, `soak_trim`,
+    `sounds` (all three), `stanehollow_pub`, `stanehollow_shops`, `stanehollow_works`, `station`, `trains`,
+    `wardrobe`;
+  - the seven script checks `check_earth` (all nine faults, two of them now on the quarry), `padmap`,
+    `heading_selftest`, `privacy_selftest`, `manage_selftest`, `pool_selftest` and `sweep_selftest`;
+  - `sweepaudit_selftest`;
+  `troll` is proven except for `drive` (below). `lines` and `longdrive` went red under their faults before
+  the run stopped, with no base run yet. `flight`, `traffic`, `howto` and `walkabout` passed as they are, but
+  have no fault to make.
+- **`troll` on the final code**: base PASS in 67 s. `names` gives `FAIL (1)` in 28 s ("the check itself was
+  taken out of the tree after 2 verdicts"), where the old code ran out the 300 s. `body` FAILs. `sluice` and
+  `wardrobe` with headless guests: base PASS (56 s and 91 s), and their faults FAIL.
+- **Times as they are** (the longest, from this run, under a load of 10 to 16 on 10 cores): `files` 458 s,
+  `meets` 388, `bodies` 181, `boat` 140, `station` 130, `metropeople` 126, `walkabout` 112. From the sweep's
+  10 saved results (`sweep_audit.py history`; medians): `ahead` 888 s, `roll` 617 (before `--fixed-fps`; 84 in
+  the last sweep), `bridges` 422, `vehicles` 351, `flight` 237, `waytraffic` 232, `shells` 210, `shove` 175,
+  `footways` 174, `slopes` 169, `traffic` 167.
+- **Flaky, from the sweep's 10 saved results** (a check that failed and then passed its rerun on the same
+  build): `vehicles`, `flight`, `slopes`, `traffic`, `carfire`, `arrive` and `blood`, once each.
+  **Always or nearly always red**, which is a target not met, not a dead check, and nothing loosened:
+  - `ahead`: 9 of 10; A7's frame cost, 11 to 16 of 116 verdicts;
+  - `twocopy`: 10 of 10, "a check failed and a copy stopped for a moment";
+  - `ways_region`: 7 of 10, "built: 1 decks missed";
+  - `kerbs`: red in the last saved sweep, "7 squares cost a body more";
+  - `contributing`: red in this run, from 12 tools and checks of other items that `CONTRIBUTING.md` does not
+    name.
+
+### What was not verified
+
+- **The whole list, and each check twice: not done.** The audit (255 runs, 4 at a time) reached 95 runs in
+  50 minutes. It was slowed by a load of 10 to 16, and held for minutes at a time by the windowed troll guests
+  it had found. **95 checks were not reached**: no base run and none of their faults in this session.
+  Flakiness comes from the sweep's saved results, not from running each twice. The rest is a script's work:
+  `python3 tools/sweep_audit.py breaks --skip=ahead` in a spare checkout, about two hours at 4 at once.
+- **`troll`'s `drive` fault is still a TIMEOUT** (300 s on the final code). Its checks print `CHECK FAIL`
+  (T9 to T12: the host's place NaN, frames of 0.8 to 1.1 s), but its new 270 s deadline did not fire inside
+  the sweep's 300 s either. Not chased: this session was at its time limit. The tighter deadlines stay, and
+  are not shown to help `drive`.
+- **54 checks have no fault to make**, so none of them is shown to be able to fail:
+  - Godot checks: `load`, `load_solo`, `solo`, `twocopy`, `flight`, `slopes`, `traffic`, `takecar`,
+    `handbrake`, `fight`, `onfoot`, `footing`, `swim`, `limp`, `notes`, `police`, `shove`, `cardamage`,
+    `carfire`, `windows`, `fences`, `heavy`, `passengers`, `temper`, `walkabout`, `hurtcost`, `options`,
+    `hints`, `arrest`, `arrive`, `uplands`, `blockscene`, `country`, `wounds`, `vehicles`, `shells`,
+    `waytraffic`, `mapaudit`, `blood`, `skatenet`, `howto`, `ways_region`, `land`, `tighten`, `standing`,
+    `padfeel` and `ahead`;
+  - scripts: `bugreports_selftest`, `watchrole_selftest`, `godotrunning_selftest`, `radio_stories`,
+    `launcher_zip`, `layout` and `growth`.
+  On the newest build, Iteration 290's `harm`, `remap` and `release_check` join them. Each needs a switch in
+  the game (`core/`) or its tool, which was outside this item's files.
+- The jshape guest's own fault (`--jshape-break-guest`) cannot be a sweep `break`, which goes on the host
+  only.
+- The sweep's own loop was not restarted on the new `sweep.py`. It restarts itself between sweeps when one is
+  pushed.
+
+### Backlog
+
+- Run `sweep_audit.py breaks` over the 95 checks not reached (a script, no session needed), and act on any
+  DEAD, crash or timeout it names.
+- `troll --troll-break=drive`: a verdict inside 300 s. The deadline timer does not fire in time when every
+  frame takes a second: find why, or end the run from the attack loop.
+- A fault switch for each of the 57 checks without one (above), starting with the ones that guard play: `fight`,
+  `police`, `traffic`, `vehicles`, `swim`, `wounds`, `blood`.
+- `twocopy` and `ahead` have been red in every saved sweep: either mend what they find or say plainly in the
+  bar that they are targets not yet met. A check that is always red tells nobody when something new breaks.
+- `CONTRIBUTING.md`: name the 12 tools and checks `check_contributing.py` lists, so that check can go green.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

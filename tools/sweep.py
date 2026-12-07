@@ -92,9 +92,10 @@ def load_checks(path, only=None):
 
 def command(c, wt, port, gd, broken=False):
     """(host argv, guest argv or None) for a check."""
-    if "cmd" in c:
-        return [a.replace("{godot}", gd).replace("{port}", str(port)) for a in c["cmd"]], None
-    extra = list(c.get("break", [])) if broken else []
+    # a fault is one switch, or a list of switches made together (check_earth's nest needs --on=: Iteration 293)
+    extra = [x for a in c.get("break", []) for x in (a if isinstance(a, list) else [a])] if broken else []
+    if "cmd" in c:      # a script's break is its own switches, after its command (Iteration 293: they were dropped)
+        return [a.replace("{godot}", gd).replace("{port}", str(port)) for a in c["cmd"] + extra], None
     pre = list(c.get("godot", []))      # Godot's own switches, before `--` (e.g. --fixed-fps 60: Iteration 232)
     host = [gd, "--headless"] + pre + ["--path", wt, "--", "--port=%d" % port] + c["args"] + extra
     guest = [gd, "--headless"] + pre + ["--path", wt, "--", "--port=%d" % port, "--join=127.0.0.1"] + c["guest"] if c.get("guest") else None
@@ -155,7 +156,8 @@ class Run:
         self.f.write("$ " + " ".join(host).replace(wt, ".test/wt_sweep").replace(gd, "godot") + "\n")   # no folder of this machine in a tail that may be posted
         self.f.flush()
         nice = ["nice", "-n", "19"]
-        self.p = subprocess.Popen(nice + host, cwd=wt, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True)
+        env = dict(os.environ, **c.get("break_env", {})) if broken else None   # a selftest's break is a variable (OC_X_BREAK=1)
+        self.p = subprocess.Popen(nice + host, cwd=wt, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True, env=env)
         self.g = None
         if guest:
             time.sleep(3)
@@ -483,6 +485,13 @@ def selftest():
     check("a guest joins its host's port", g == ["god", "--headless", "--path", "/w", "--", "--port=24703", "--join=127.0.0.1", "--blood"] and "--port=24703" in h)
     h2, _ = command({"name": "k", "args": ["--host", "--kerbs"], "break": ["--kerbs-none"]}, "/w", 1, "g", broken=True)
     check("--break adds the check's own break", h2[-1] == "--kerbs-none")
+    h3, _ = command({"name": "m", "cmd": ["python3", "tools/mod.py", "--port={port}"], "break": ["--break=horn"]}, "/w", 7, "g", broken=True)
+    h4, _ = command({"name": "m", "cmd": ["python3", "tools/mod.py", "--port={port}"], "break": ["--break=horn"]}, "/w", 7, "g")
+    check("a script's break is put after its command, and only when broken", h3 == ["python3", "tools/mod.py", "--port=7", "--break=horn"] and h4 == h3[:-1])
+    h5, _ = command({"name": "e", "cmd": ["python3", "e.py"], "break": ["--break=a", ["--break=b", "--on=x"]]}, "/w", 7, "g", broken=True)
+    check("a fault of several switches is put in whole", h5 == ["python3", "e.py", "--break=a", "--break=b", "--on=x"])
+    check("every check with a break can be broken: switches on a Godot check or a script, a variable only on a script",
+          all(isinstance(c.get("break", []), list) and isinstance(c.get("break_env", {}), dict) and ("cmd" in c or not c.get("break_env")) for c in checks))
     c = {"name": "x", "pass": "^X: PASS", "secs": 10}
     check("a PASS line passes", judge(c, ["a", "X: PASS (3 verdicts)"], 0, False)[0] == "PASS")
     check("no PASS line fails", judge(c, ["X: FAIL (2 of 3)"], 0, False)[0] == "FAIL")

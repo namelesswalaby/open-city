@@ -152,9 +152,10 @@ func _start_guest(tag: String) -> int:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--port="):
 			port = int(arg.get_slice("=", 1))
-	var args := OS.get_cmdline_args()
-	args.append("--")
-	args.append_array(["--join=127.0.0.1", "--port=%d" % port, "--sluice", "--bake-dir=sluice_" + tag])
+	# Headless and this project, said outright: OS.get_cmdline_args() comes back without --headless and --path,
+	# so the guest opened a window (Iteration 293, pool P18); a cache for each port, so two runs share none.
+	var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "--"])
+	args.append_array(["--join=127.0.0.1", "--port=%d" % port, "--sluice", "--bake-dir=sluice_%s_%d" % [tag, port]])
 	var pid := OS.create_process(OS.get_executable_path(), args)
 	print("SLUICE guest %s started (process %d)" % [tag, pid])
 	if pid > 0:

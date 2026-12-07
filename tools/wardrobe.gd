@@ -201,7 +201,11 @@ func _guest() -> void:
 				report = {"kept": wardrobe.mine.duplicate(true), "file": wardrobe.load_look()}
 			"again":
 				# Leave, and join again as a new copy of the game: it reads the file at its start.
-				var args := OS.get_cmdline_args()
+				# Headless when this copy is (OS.get_cmdline_args() comes back without --headless and --path, so
+				# the copy joining again opened a window: Iteration 293, pool P18), and this project, said outright.
+				var args := PackedStringArray(["--path", ProjectSettings.globalize_path("res://")])
+				if DisplayServer.get_name() == "headless":
+					args.insert(0, "--headless")
 				args.append("--")
 				for a in OS.get_cmdline_user_args():
 					args.append(a)

@@ -90,8 +90,11 @@ func run(m: Node) -> void:
 				_stall_in = hole.get_slice(":", 1)
 			else:
 				Net.troll_hole = hole
-	get_tree().create_timer(440.0).timeout.connect(get_tree().quit.bind(2))      # (held by the tree: it stops the run even if a break took the check itself away)
-	get_tree().create_timer(420.0).timeout.connect(func():
+	# Inside the sweep's 300 s (tools/sweep.json): until Iteration 293 these were 440 and 420, so a break that slows
+	# every frame (drive: the host's place NaN, frames of a second) ran past the sweep's limit with its CHECK FAILs
+	# printed and no verdict, a TIMEOUT. A whole run takes 55 to 94 s on the Mac.
+	get_tree().create_timer(290.0).timeout.connect(get_tree().quit.bind(2))      # (held by the tree: it stops the run even if a break took the check itself away)
+	get_tree().create_timer(270.0).timeout.connect(func():
 		print("CHECK FAIL: troll, out of time")
 		failed += 1
 		_end())
@@ -360,9 +363,11 @@ func _start_guest() -> int:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--port="):
 			port = int(arg.get_slice("=", 1))
-	var args := OS.get_cmdline_args()
-	args.append("--")
-	args.append_array(["--join=127.0.0.1", "--port=%d" % port, "--troll", "--bake-dir=troll_guest"])
+	# Headless and this project, said outright: OS.get_cmdline_args() comes back without --headless and --path,
+	# so the guest opened a window on the owner's screen and held the sweep (Iteration 293, pool P18). A cache of
+	# its own for each port, so two troll runs at once do not write one cache (Iteration 226's unreadable files).
+	var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "--"])
+	args.append_array(["--join=127.0.0.1", "--port=%d" % port, "--troll", "--bake-dir=troll_guest_%d" % port])
 	var pid := OS.create_process(OS.get_executable_path(), args)
 	print("TROLL guest started (process %d)" % pid)
 	if pid > 0:
@@ -400,7 +405,7 @@ var _names: Dictionary = {}
 
 
 func _guest() -> void:
-	get_tree().create_timer(400.0).timeout.connect(func(): get_tree().quit())
+	get_tree().create_timer(300.0).timeout.connect(func(): get_tree().quit())   # (no longer than its host's 290 s)
 	while true:
 		await _wait(0.5)
 		if main.in_game and (multiplayer.multiplayer_peer == null or multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED):
@@ -719,6 +724,21 @@ func _check(ok: bool, what: String) -> void:
 
 
 var _ended := false
+
+# The host's check taken out of the tree before its verdict (--troll-break=names lets the guest remove nodes by
+# name, and it removed Main/TrollCheck): that is the hole seen, so say so, stop the guest and quit, here, while
+# the tree is still there. Until Iteration 293 the run went silent until the tree's own quit at 440 s, past the
+# sweep's limit: a TIMEOUT, not a verdict.
+func _exit_tree() -> void:
+	if _ended or main == null or not multiplayer.is_server():
+		return
+	_ended = true
+	print("CHECK FAIL: troll, the check itself was taken out of the tree after %d verdicts" % checks)
+	print("TROLL: FAIL (%d)" % (failed + 1))
+	for pid in pids:
+		OS.kill(pid)
+	get_tree().quit(1)
+
 
 func _end() -> void:
 	if _ended:
