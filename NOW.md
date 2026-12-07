@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 2 · item 111, the metro: lines walk it fails since L5 · tools/lines.gd (core/trains.gd only if the game is wrong), DEVLOG.md · since 2026-12-06 22:57
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 - Mac 3 · pool P8: The controls explained, for what landed tonight (Claudia, 23:05; walaby, earlier: "the controls need ... · the files its item names · since 2026-12-06 23:13
+- Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, DEVLOG.md · since 2026-12-06 23:13
 
 
 
@@ -164,8 +165,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-
-80. [bea] (slot 5) **Kerbs and pavements: a whole-map sweep, worst first** (walaby, 2026-12-06 20:15: "lots of curbs and sidewalks need fixing"; queued by Claudia; the map's look is the PC's, the way's drawing code is yours, so the PC's item 38 walks the map with pictures and sends you the places). Use the finders that exist (`--kerbs`, the junction record's `overlap`, corner gaps, N3 to N7, `--tighten`, `--junctions`) over **every junction and every way of `base:region`**, not a district, and write the counts by kind to `.test/kerbs/` (a table by way and by place: a kerb with a gap, a kerb that stands in a road, a pavement over a pavement, a corner with no pavement, a kerb that ends in mid-air, a kerb not touching the ground, a step a car cannot cross, a pavement a person cannot walk across at a junction). Fix the code-side classes worst first (the biggest count, then the next) with the finder at 0 after each, each fix its own commit if it can be, and for what the map data causes (a way's width, a missing corner radius), list the places for the PC in `NOW.md` under \"Back to Claude\" with each place's number and way names. A kerb a car's wheels cannot cross at 10 m/s, and a person walking along a pavement and across a side road: those two are driven, not counted. Say each class's count before and after. Files: `core/ways.gd`, `core/junction*.gd` if there are, `tools/`, `DEVLOG.md`.
 
 
 
