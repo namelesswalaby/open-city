@@ -266,6 +266,8 @@ about to rebuild the map"):
 
 
 
+143. [vera] **Check Iteration 334 (2026-12-07 09: 35): guests joining and leaving, twenty in ten minutes: two things ...** (pushed 09:35, 680f3d5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 680f3d5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 144. [vera] **Check Iteration 333 (2026-12-07 09: 24): a check that every place you can walk is solid: the mill's ...** (pushed 09:27, 7a3928f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7a3928f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
