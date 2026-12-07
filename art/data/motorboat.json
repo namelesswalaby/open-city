@@ -1,0 +1,74 @@
+{
+  "model": "motorboat",
+  "file": "mods/base/models/motorboat.glb",
+  "bytes": 33212,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.22,
+  "triangles": 492,
+  "size_m": [
+    2.06,
+    5.788,
+    1.89
+  ],
+  "roles": [
+    "deck",
+    "engine",
+    "glass",
+    "metal",
+    "paint",
+    "seat",
+    "trim"
+  ],
+  "notes": "Motorboat: 5.2 x 2.0 m, gunwale 0.9 m over the hull's bottom, floor 0.35 m up. Zero at the middle of the bottom. Parts: hull, windscreen (glass), outboard (origin at its clamp on the transom).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "hull",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 420,
+      "roles": [
+        "paint",
+        "deck",
+        "trim",
+        "engine",
+        "seat"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": null,
+      "joint_m": [
+        -0.38,
+        -0.2,
+        1.25
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "outboard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        2.66,
+        0.85
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "engine",
+        "metal"
+      ]
+    }
+  ]
+}

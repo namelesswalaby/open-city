@@ -34,6 +34,7 @@ const MenuTheme := preload("res://core/menu_theme.gd")
 const HelpView := preload("res://core/help_view.gd")
 const HowTo := preload("res://core/howto.gd")
 const Haze := preload("res://core/haze.gd")
+const Buoyancy := preload("res://core/buoyancy.gd")
 
 # The map a player starts on (walaby, 2026-12-06: "make the new map the one that loads up").
 # A run with any switch but who to play with (--host, --join=, --name=) is a test or a tool,
@@ -236,7 +237,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--nightjoin" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--nightjoin" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -640,6 +641,10 @@ func _ready() -> void:
 			var swimmer_tool: Node = load("res://tools/swim.gd").new()
 			add_child(swimmer_tool)
 			swimmer_tool.run(self)
+		elif arg == "--boat":            # development tool, both halves: the motorboat floats, goes, stays off the bank, stops on a shoal, and a guest's is where the host says (tools/boat.gd)
+			var boat_tool: Node = load("res://tools/boat.gd").new()
+			add_child(boat_tool)
+			boat_tool.run(self)
 		elif arg.begins_with("--navcheck"):   # development tool: wakes blocks one at a time so that Godot's route-finding warnings land under the block that caused them (--navcheck, or --navcheck=x,y for the cells round one), then quit
 			var nav_tool: Node = load("res://tools/navcheck.gd").new()
 			add_child(nav_tool)
@@ -952,6 +957,11 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 				made += 1
 	if made >= int(Rules.get_value("base:prop_limit", MAX_ENTITIES)):
 		return
+	if def.get("boat") is Dictionary:      # a boat goes in the water: here, or the nearest water deep enough (core/buoyancy.gd)
+		var wet: Vector3 = Buoyancy.find_water(city, xform.origin, float(def["boat"].get("spawn_depth", 1.2)))
+		if wet == Vector3.INF:        # (the asker was told already: _spawn_from_menu looks first)
+			return
+		xform.origin = wet
 	var node := _server_spawn({"id": id, "xform": xform}, Net.sender())
 	if node:
 		node.set_meta("spawned_by", Net.sender())     # a player's, not the town's: breaking it is nobody's loss (police.gd)
@@ -1412,6 +1422,10 @@ func spawn_back() -> void:
 func _spawn_from_menu(id: String) -> void:
 	var p := local_player()
 	if p:
+		var boat = Mods.defs.get(id, {}).get("boat")
+		if boat is Dictionary and Buoyancy.find_water(city, p.global_position, float(boat.get("spawn_depth", 1.2))) == Vector3.INF:
+			toast("No water near enough for a boat")
+			return
 		rpc_id(1, "request_spawn", id, p.spawn_transform())
 
 

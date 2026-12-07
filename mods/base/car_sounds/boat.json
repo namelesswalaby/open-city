@@ -1,0 +1,16 @@
+{
+  "name": "Outboard",
+  "engine": "sounds/outboard.ogg",
+  "engine_rpm": 3000,
+  "idle_rpm": 900,
+  "redline_rpm": 5800,
+  "revs": "throttle",
+  "gears": [15],
+  "engine_gain_db": -4,
+  "engine_reach": 10.0,
+  "horn": "sounds/horn.wav",
+  "horn_gain_db": -2,
+  "crash": ["sounds/crash_1.wav", "sounds/crash_2.wav"],
+  "crash_heavy": 10,
+  "crash_gain_db": -2
+}

@@ -25887,6 +25887,138 @@ Still short: there is no hospital or station to send anyone to yet, and nothing 
 Backlog: unchanged; the queues in `NOW.md` hold the order. H3 (the home's form) can start when H1
 has landed: it fills in `_home_wake`.
 
+## Iteration 220 (2026-12-06 19:28): a motorboat, the first thing that floats
+
+*Written by Claudia, on the Mac.*
+
+Item 72 (walaby, 2026-12-06 18:55: "we dont have boats, and there was an ask for a house boat").
+Bea's work, in the fifth slot.
+
+**What changed**
+
+- **`core/buoyancy.gd`** (new): a boat is a vehicle whose file has a `"boat"` section. It has no
+  wheels. Its hull is felt at 15 points (3 across, 5 along, narrowing at the bow) on the
+  underside of its body box. Each point carries a fifteenth of the weight when it is `draft`
+  metres under the water, and is damped as it bobs. So it floats level at its draft, trims and
+  rolls with the water, and rocks on a little chop (`chop`, 4 cm). The water's height is the
+  map's own: `city.water_at()` (the sea's `water_level`, or a `waters` entry's level, for a
+  river or a reservoir), and there is water only where `city.height()` is below that. No level
+  is written in the code.
+  The water drags at it: end on, sized so full thrust holds `top_speed`; sideways, as a keel
+  (`side_drag`); and at a crawl (`still_drag`), so hands off it comes to rest. Spinning,
+  rolling and pitching are damped too. It planes: the bow lifts with speed (`trim`, about
+  5 degrees at the top).
+  The outboard pushes from `prop`, below the transom. Steering turns the push, as an outboard
+  does. Ahead, it pushes only under the surface and clear of the bed. Astern it pushes in any
+  water 0.15 m deep. On the bed the boat drags (`aground_drag`), and the bed grips it with the
+  weight the water does not carry (`aground_grip`).
+  Out of health, it is holed: it takes water over `sink_time` (25 s) and goes down. Once its
+  gunwale is under, the engine is flooded (`flooded`, as a car's, with the same "get out and
+  swim" note). Losing the model's `outboard` part takes the push with it.
+- **`core/vehicle.gd`**: the boat section is read in `setup`, and a boat gets no wheels and
+  none of the body's own damping. `_float()` runs every physics step on the host, and on a
+  guest for the boat it is driving (the same prediction as a car's), driven or not. A car's
+  wading and drowning check is skipped for a boat. `air_seen` (the throttle, in quarters) is
+  shared for a boat as for an aircraft, so every machine hears the revs. `_show_wake()` throws
+  white flecks behind the stern while it moves through water (a stand-in particle; `"wake"`
+  sets the colour and amount, or `false`). Every machine works it out from how the boat moves
+  there.
+- **`core/main.gd`**: a boat from the spawn menu goes on water at least `spawn_depth` (1.2 m)
+  deep: where the player stands, or the nearest such water (`Buoyancy.find_water`, in widening
+  rings out to 400 m). The player's own machine looks first and says "No water near enough
+  for a boat" if there is none. The host does the same search and has the last word. Also the
+  `--boat` switch.
+- **`mods/base/vehicles/motorboat.json`**: the Motorboat. It is listed under Rides, kept out
+  of traffic (`no_ambient`), and does not burn (`"burn": false`: holed, it sinks). 900 kg,
+  15 m/s (54 km/h), a driver behind the console and two passenger seats (beside, and on the
+  bench). Same controls as a car: W/S or the triggers for throttle and astern, the stick or
+  A/D to steer, Space (the brake) also astern.
+- **`art/motorboat.py`** (new) → `mods/base/models/motorboat.glb`: a plain open runabout,
+  5.2 x 2.0 m, 492 triangles. It has a pointed bow, a foredeck, a console with a windscreen,
+  seats, and an outboard on the transom. Its parts are `hull`, `windscreen` (glass) and
+  `outboard`. `mods/base/figures/motorboat.json` lets a hard knock from behind take the
+  outboard and one from ahead the glass. This is a file in the PC's lane (`art/`), made here
+  because the item asked for it. The look is the PC's to judge.
+- **The engine sound**: `mods/base/car_sounds/boat.json`, a sound set with no gearbox (the
+  throttle sets the revs), playing `mods/base/sounds/outboard.ogg`. That is a 2 s seamless loop
+  made by `tools/make_boat_sound.py` (in Blender, as the skateboard's are): a three-cylinder
+  two-stroke at 3000 rpm (150 firings a second, a rasp of odd harmonics), its exhaust bubbling
+  through the propeller hub (a 60 to 400 Hz burble beating at 25 Hz), and a little water hiss.
+  Peak -6 dBFS, RMS -17.9 dBFS. It is a stand-in: drop a recording of the same name in its
+  place.
+- **`tools/boat.gd`** (new), `--boat`, both halves (CONTRIBUTING has the commands).
+
+**What was verified** (`.test/oc72/`, headless, port 24641, beside the sweep's own runs)
+
+- Load check: 352 `DUMP` lines, no `ERROR`, exit 0.
+- **`BOAT: PASS`, 13 verdicts**, host and guest. In the test town's sea, found 760 m south of
+  the middle, 6 m deep, the shore 76 m in:
+  - B1: spawned from the menu standing on land 2 m above the water, it was put in 1.7 m of
+    water, 42.9 m away.
+  - B2: left alone, its bottom floats 0.24 m under (draft 0.25), leaning at most 0.8 degrees,
+    bobbing at most 0.07 m/s.
+  - B3: at full throttle it reached 15.7 m/s (top_speed 15), the bow up 5.1 degrees.
+  - B4: full lock turned it 79 degrees in 4 s.
+  - B5: driven at the shore at full throttle (14.2 m/s), its middle was never over dry land
+    (0 of 1,200 steps) and never rose more than 0.13 m. It stopped in 0.16 m of water.
+  - B6: there it stood still (0.04 m/s) with the throttle open, all its hull points on the bed.
+  - B7: the brake took it astern, 7.2 m/s and 23.6 m in 5 s.
+  - B8: E put the driver into the water swimming, and E from the water put them back at the wheel.
+  - G1: a guest swimming beside a boat pressed E and was at its wheel.
+  - G2: the host swam to the other side and took a passenger seat.
+  - G3: the guest drove 55 m in 8 s with the host aboard.
+  - G4: once it had stopped, the guest's own copy was 0.02 m from the host's (920 replies, no
+    snaps, the worst disagreement 0.03 m).
+  These are the last run's numbers (`host4.log`), on the tree rebased onto Iteration 219.
+  - B9: holed, it was on the seabed 6 m down 10 s later, flooded.
+- **The checks can fail, and did.** `--boat-break` (the water lifts nothing): B2 FAIL, the
+  boat 6.00 m under, on the seabed. While I wrote the code, five verdicts failed for real faults,
+  each mended before the run that passed:
+  - B3 at 12.3 m/s: the body's own damping and the water's crawl drag were not counted when
+    the hull's drag was sized from `top_speed`.
+  - B7 with no astern: run onto the shoal, the propeller was in the sand.
+  - B5 twice: letting the propeller push in any water 0.15 m deep drove the boat up the beach
+    until its middle was over dry land for 806 of 1,200 steps. Now it pushes ahead only clear of
+    the bed, and the bed drags harder (`aground_drag` 8).
+  - G4 at 1.22 m: the boat was still coasting at 8% of its speed lost a second, and the two
+    copies were read a moment apart. Now `still_drag` is 0.25, and G4 waits until it is still.
+  - G1, once, a fault in the check: I had made it ask for the stance `swim`, and the guest
+    beside the boat was `dive` (in the water, under its surface). Either counts now.
+- `--spawnmenu`: `SPAWNMENU: PASS` (Rides (3): the Motorboat, the Grind Rail, the Skateboard;
+  49 things in the menu).
+
+**What was not verified**
+
+- No window: the boat has not been seen or heard. The wake, the model on the water, the sound
+  and the chase camera are all unlooked-at. A look is judged on the PC.
+- Rivers and canals: every check ran on the test town's sea. The code reads a river's level
+  the same way (`water_at`), but no boat has been put on `base:region`'s rivers.
+- **The bridges**: not measured on the map. From the numbers alone: a river deck's road is
+  1.5 m or more above the water (the region's rule; the mill town's bridge about 2.5 m), and a
+  deck slab is 0.6 m thick (`DECK_THICK`). The boat stands about 0.95 m out of the water (its
+  collision boxes) and about 1.45 m to the top of a seated driver's head. So under a 2.5 m deck
+  (underside about 1.9 m) it passes, with about 0.45 m over the driver's head. Under a deck at
+  the rule's least (underside about 0.9 m) its hull hits the slab. The DEVLOG's line stands:
+  **if boats are to use the rivers, every river deck wants raising**, to 3 m or more of road
+  over the water (an underside of 2.4 m or more), in the map's generator (the PC's lane: asked
+  for in the backlog below, not made here). Piers in a river were not looked at either.
+- Run hard onto a beach, it stays there: the bed carries most of its weight, and the astern
+  push (45% of the thrust) cannot shift it. In shallow water it backs off. Getting out and
+  swimming, or spawning another, is the way off a beach, as in the PS2-era games. Nobody has
+  judged whether that is right.
+- Crash damage against a quay or a bridge pier, gunfire into the hull, and a holed boat seen
+  sinking on a guest's screen were not run (B9 holes it with one big hurt, on the host).
+- The rest of the checks are left to the sweep. `--passengers` spawns every vehicle (now the
+  boat too, on land) and was not run.
+
+**Backlog**
+
+- The PC (map): raise every river deck to 3 m or more of road over the water, so a boat
+  passes under (needed once boats are meant for the rivers).
+- A boat on `base:region`'s rivers and canals, checked by `--boat --map=base:region` (the tool
+  finds the sea from the map's middle; it would need to look for a river instead).
+- The houseboat: item 73's design (Iteration 216).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

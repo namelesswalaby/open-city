@@ -97,6 +97,7 @@ const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
+const Buoyancy := preload("res://core/buoyancy.gd")
 
 var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
@@ -178,6 +179,12 @@ var _turret: Node3D
 var _turret_rest := Basis()
 var _gun: Node3D
 var _gun_rest := Basis()
+var boat: Dictionary = {}         # "boat" from the vehicle's file, filled in (core/buoyancy.gd); empty for anything that is not one
+var afloat_stats: Dictionary = {} # a boat: the last step's water sums (Buoyancy.step), for the sound, the wake and the tests
+var holed := 0.0                  # a boat out of health: seconds it has been taking water (it sinks over "sink_time")
+var buoyancy_off := false         # tests: the water lifts nothing (tools/boat.gd breaks it with this; it must sink)
+var _wake: CPUParticles3D         # a boat's wake, at the stern
+var _wake_at := Vector3.ZERO      # where the boat was last frame (a copy that only glides has no speed of its own)
 var fly: Dictionary = {}          # "flight" from the vehicle's file; empty for something that does not fly
 var air_seen := Vector3.ZERO      # aircraft: the throttle, pitch and roll in use, in quarters. Set by the host, shared with everyone (so all see the propeller and the flaps move)
 var flight := {"airspeed": 0.0, "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}      # aircraft: the last step's sums, for the HUD and the tests
@@ -404,6 +411,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	# "body_at": how high the underside of the body box is (0.25, a car's sill). An aircraft's
 	# belly is higher than that, and a box that long and that low stops it lifting its nose.
 	var body_at := float(def.get("body_at", 0.25))
+	if def.get("boat") is Dictionary:      # a boat: a hull on the water, no wheels (core/buoyancy.gd)
+		boat = Buoyancy.conf(def["boat"], body_size, body_at)
+		linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE      # (the water's drag is Buoyancy.step's; the engine's own would be a second, unasked-for brake)
+		linear_damp = 0.0
+		angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+		angular_damp = 0.0
 	_add_box(body_size, Vector3(0, body_at + body_size.y * 0.5, 0), color, true, figure == null)
 	# "cabin_at": how far forward of the middle the cabin sits (a pickup's is well forward).
 	_add_box(cabin_size, Vector3(0, body_at + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
@@ -454,7 +467,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var front_z := float(def.get("front_z", half_base))
 	var rear_z := float(def.get("rear_z", -half_base))
 	_base = front_z - rear_z
-	for side in [-1.0, 1.0]:
+	for side in ([] if not boat.is_empty() else [-1.0, 1.0]):     # (a boat has none)
 		for end in [-1.0, 1.0]:
 			var w := VehicleWheel3D.new()
 			w.position = Vector3(side * (front_half_track if end > 0.0 else half_track), float(def.get("wheel_y", 0.45)), front_z if end > 0.0 else rear_z)
@@ -549,7 +562,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
 	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
-	if not fly.is_empty():
+	if not fly.is_empty() or not boat.is_empty():
 		shared.append(".:air_seen")
 	if not tank.is_empty():
 		shared.append(".:turret_at")
@@ -655,6 +668,8 @@ func _process(_delta: float) -> void:
 				w.basis = Basis(Vector3.UP, off) * w.basis
 	if not _air_parts.is_empty():
 		_show_air(_delta)
+	if not boat.is_empty():
+		_show_wake(_delta)
 	if is_instance_valid(_fork):
 		_fork.basis = _fork_rest * Basis(Vector3.UP, steering)
 	if not tank.is_empty():
@@ -1341,7 +1356,9 @@ func _physics_process(delta: float) -> void:
 	if not bike.is_empty():
 		_balance()
 	# Water: deeper than it can wade and the engine drowns, for good. The water drags at it either way.
-	if _age % 6 == 0:
+	if not boat.is_empty():
+		_wet = -INF                       # (a boat is meant to be in it: its own step says when it is under)
+	elif _age % 6 == 0:
 		var city = get_tree().current_scene.get("city")
 		_wet = float(city.water_at(global_position.x, global_position.z)) - global_position.y if city != null else -INF
 		if _wet > wade and not flooded:
@@ -1379,6 +1396,8 @@ func _physics_process(delta: float) -> void:
 		if not fly.is_empty():            # nobody flying it: the air still holds it up, or does not
 			air_seen = Vector3.ZERO
 			_fly(0.0, 0.0, 0.0)
+		if not boat.is_empty():           # nobody driving it: it still floats, or sinks
+			_float(0.0, 0.0, delta)
 		return
 	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
 	brake = in_brake * brake_power
@@ -1399,6 +1418,70 @@ func _physics_process(delta: float) -> void:
 		brake = maxf(in_brake, -in_throttle) * brake_power
 		air_seen = Vector3(roundf(in_throttle * 4.0), roundf(in_pitch * 4.0), roundf(in_steer * 4.0))
 		_fly(maxf(in_throttle, 0.0), in_pitch, in_steer)
+	if not boat.is_empty():
+		_float(in_throttle if in_brake <= 0.0 else -in_brake, in_steer, delta)
+
+
+## A boat's wake and spray, a stand-in: white flecks thrown up behind the stern while it moves
+## through water, more the faster it goes. Every machine works it out from where the boat was a
+## frame ago (a copy that only glides to where the host says has no speed of its own).
+## "wake" in the boat section: {"color": "#f2f6f8", "amount": 60} (both optional; "wake": false: none).
+func _show_wake(delta: float) -> void:
+	if boat.get("wake") is bool and not boat["wake"]:
+		return
+	var moved := (global_position - _wake_at) / maxf(delta, 0.001)
+	_wake_at = global_position
+	var speed := Vector2(moved.x, moved.z).length()
+	if _wake == null:
+		var w: Dictionary = boat["wake"] if boat.get("wake") is Dictionary else {}
+		_wake = CPUParticles3D.new()
+		_wake.name = "Wake"
+		_wake.amount = int(w.get("amount", 60))
+		_wake.lifetime = 1.4
+		_wake.local_coords = false
+		var fleck := QuadMesh.new()
+		fleck.size = Vector2(0.35, 0.35)
+		_wake.mesh = fleck
+		_wake.material_override = Look.mat(Color.from_string(str(w.get("color", "#f2f6f8")), Color.WHITE), {"snap": false})
+		_wake.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		_wake.emission_box_extents = Vector3(body_size.x * 0.45, 0.05, 0.3)
+		_wake.direction = Vector3(0, 1, -1)
+		_wake.spread = 35.0
+		_wake.gravity = Vector3(0, -6.0, 0)
+		_wake.scale_amount_min = 0.5
+		_wake.scale_amount_max = 1.4
+		_wake.position = Vector3(0, float(boat["hull"][0].y) + 0.1, -body_size.z * 0.5)
+		_wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_wake)
+	var city = get_tree().current_scene.get("city")
+	var stern := to_global(_wake.position)
+	var in_water := Buoyancy.water(city, stern.x, stern.z).x > stern.y - 0.3
+	_wake.emitting = in_water and speed > 1.5
+	_wake.initial_velocity_min = 0.5 + speed * 0.15
+	_wake.initial_velocity_max = 1.0 + speed * 0.3
+
+
+## A boat, every physics step on the host (and on a guest, for the one it drives): the water
+## lifts it, drags at it and the outboard pushes it (core/buoyancy.gd). Holed (out of health)
+## it takes water over "sink_time" seconds and goes down; once its gunwale is under, the engine
+## is drowned for good (`flooded`, as a car's).
+func _float(throttle: float, steer: float, delta: float) -> void:
+	engine_force = 0.0
+	brake = 0.0
+	if wrecked and multiplayer.is_server():
+		holed += delta
+	var afloat := 1.0 - clampf(holed / maxf(float(boat["sink_time"]), 0.1), 0.0, 1.0)
+	if buoyancy_off:
+		afloat = 0.0
+	var dead := wrecked or flooded or (driver_id == 0 and not autopilot) or has_lost("outboard")
+	if multiplayer.is_server():
+		air_seen = Vector3.ZERO if dead else Vector3(roundf(throttle * 4.0), 0.0, roundf(steer * 4.0))     # (every machine hears the revs)
+	var city = get_tree().current_scene.get("city")
+	afloat_stats = Buoyancy.step(self, boat, city, 0.0 if dead else throttle, 0.0 if dead else steer, max_steer, afloat, delta)
+	if multiplayer.is_server() and not flooded and afloat < 1.0 and float(afloat_stats["under"]) > 0.15:      # (a sound hull pushed under comes up again)
+		flooded = true
+		horn = false
+		Hooks.emit("vehicle_flooded", {"vehicle": self, "driver": driver_id})
 
 
 ## The air on an aircraft, every physics step (on the host, and on a guest for the one it is
@@ -1995,6 +2078,8 @@ func _guest_step(delta: float) -> void:
 		engine_force = 0.0
 		brake = maxf(in_brake, -in_throttle) * brake_power
 		_fly(maxf(in_throttle, 0.0), in_pitch, in_steer)
+	if not boat.is_empty():
+		_float(in_throttle if in_brake <= 0.0 else -in_brake, in_steer, delta)
 	_except_in -= 1
 	if _except_in <= 0:
 		_except_in = 15

@@ -48,7 +48,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 
 - Mac 2 · item 71: the monument in the centre has no collision · `mods/base/blocks/circle_monument.tscn`, `tools/` the check, `DEVLOG.md` · since 2026-12-06 19:18
-- Mac 5 · item 72: a drivable boat · `core/` the vehicle's water code (`core/buoyancy.gd`), `mods/base/vehicles/motorboat.json`, `art/` the boat's model, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:57
 - PC 2 · item 37: the look of the night (dusk colour, headlights, lamp pools, moon and stars, lit windows and signs) · shaders, materials, sky and lighting (`core/` look files), `tools/` a night-look check, `DEVLOG.md` · since 2026-12-06 19:23
 
 ## Queue for the Mac (Claudia), in order
