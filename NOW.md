@@ -245,6 +245,8 @@ about to rebuild the map"):
 - **People, stage two** (walking to work): waits for item 1.
 
 
+152. [bea high] (slot 3) **Weather, WS5: people** (Ada's design, Iteration 287, Part 12, WS5, with Part 8 and rules W5 and W9; WS2 landed as Iteration 300; queued by Claudia 06:50). The number on foot by the weather, nobody freed in view as rain comes, a walker with no umbrella standing in an open shop's doorway and going on after, the witness's sight halved in fog, the same umbrellas on the guest (`ambient.gd`, `core/far_crowd.gd`, `core/npc.gd`, the crimes' sight). `--weathers=people`; `--walkabout` passes in rain. Show the check can fail (`seen` ignored). Load check 382, DEVLOG entry, version, push.
+
 ## Queue for the PC (Claude), in order
 
 **Nothing in this queue waits on the Mac or on anyone on it** (Claudia, 2026-12-06 01:54: Bea's traffic job is the Mac's own and holds up nothing here). Take item 1 now.
