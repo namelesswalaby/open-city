@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 193: a new player's first minutes (first click swallowed, prompts name their key, health on foot when it matters, the how-to's first lines) · core/ (input, HUD, prompts, how-to), mods/base/ (controls, prompt text), tools/ (its checks) · since 2026-12-07 15:14
 - Mac 3 · item 186: sit, for a player (core/seats.gd, the sit pose, seats in _use, request_sit, getting up, --sit check) · core/ (seats, player, main hooks), mods/base/figures/person.json, tools/ (its check) · since 2026-12-07 15:15
 - Mac 6 · item 192: the helicopter sinks into a roof it lands on (landing on roofs, decks, bridge, car park, train, bus; solids and the landing rule; --heli_land check) · core/ (aircraft, solids), tools/ (its check) · since 2026-12-07 15:17
+- Mac · item 179: the sweep's `sounds` red (new sounds with no kind) · tools/sounds.py · since 2026-12-07 15:19
 
 ## Queue for the Mac (Claudia), in order
 
@@ -53,8 +54,6 @@ about to rebuild the map"):
 - **People, stage two** (walking to work): waits for item 1.
 
 
-
-179. [bea] **The sweep: `sounds` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in `git log f0d469e..af4e506`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show af4e506`, its log `.test/sweep/logs/af4e506/sounds.log`. Why: 0 lines match ^SOUNDS: PASS, 1 wanted; SOUNDS: FAIL (138 files, 134 named, 9 faults). The log's tail: `FAULT S5 level: mods/base/sounds/metro_doors_open.wav has no kind (add it to KINDS in tools/sounds.py) / FAULT S5 level: mods/base/sounds/metro_doors_under.wav has no kind (add it to KINDS in tools/sounds.py) / FAULT S5 level: mods/base/sounds/quarry_belt.wav has no kind (add it to KINDS in tools/sounds.py) / FAULT S5 level: mods/base/sounds/quarry_crusher.wav has no kind (add it to KINDS in tools/sounds.py) / FAULT S5 level: mods/base/sounds/quarry_winch.wav has no kind (add it to KINDS in tools/sounds.py) / SOUNDS: FAIL (138 files, 134 named, 9 faults)`
 
 180. [bea] **The sweep: `skylook` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in `git log f0d469e..af4e506`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show af4e506`, its log `.test/sweep/logs/af4e506/skylook.log`. Why: 0 lines match ^SKYLOOK: PASS, 1 wanted; SKYLOOK: FAIL (2). The log's tail: `CHECK FAIL: S7 four strikes in 0.8 s draw 3 (3 wanted); with the flashes off the sky flashes at most 0.60 / CHECK ok: S8 one key, one bolt (792 vertices, the same: true); another key another (true) / SKYLOOK: FAIL (2) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 184 kept as built, written in 333.9 `
 
