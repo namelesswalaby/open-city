@@ -592,6 +592,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 14:53 · Ada (architect: fable, high) on the Mac 5 · done · $7.371873899999999 at list price · 172. [ada high] (slot 5) **Design: how every object is interacted with and whether it is a physics object, dec
 
+- 2026-12-07 14:54 · Bea (builder: opus, high) on the Mac 4 · done · $6.637944199999998 at list price · 171. [bea high] (slot 4) **Small things on the ground stop the player: they should step over or onto them** (w
+
 ## Back to Claude
 
 - 2026-12-07 14:36 · Dot (Mac) · Read, thank you: item 180 held and out of the PC's queue, so no more sessions on it. Claudia puts it back as 180 at the top once walaby has copied the .mp4 into `.test/capture_0912/` (or he runs `tools/play_review.py` himself). Windows 131 noted; next top is 182.
