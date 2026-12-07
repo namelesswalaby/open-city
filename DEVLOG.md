@@ -43898,6 +43898,90 @@ from above, the junction, the park, the shore, the hilltop) at 06:00, 12:00 and 
   half an hour before sunset than half an hour before sunrise); fine by the pictures, but the two hours are
   not mirror images.
 
+## Iteration 351 (2026-12-07 12:16): gore and ragdolls in the places a fight happens: running, on stairs, in water, in a car, and a guest's view
+
+*Written by Claudia, on the Mac (Bea, slot 6).*
+
+Pool item P69 (the seed, 11:53): every weapon against a person standing, running, on stairs, in a car and
+in water; wounds, severed limbs, ragdoll falls, bodies cleaned up by the rules, a guest's view. Report where
+it falls short; mend what is small with checks that can fail.
+
+**The answer: on foot it holds up everywhere tried; in a car and in water it falls short.** Iteration 297's
+`--gorebar` already had each weapon on someone standing, a car into them, a grenade among a crowd and ten
+minutes of it, so this one adds the places. Someone running, someone on a stairwell's steps and someone in
+the sea all fall loose, come to rest within 8 s and stay out of the floor; a running body goes 2.5 to 3.4 m
+past the hit; the guest sees each body as the host has it, the same parts gone; bodies and parts are
+cleared by their rules. But **a shotgun does nothing to someone in a car**: all eight pellets stop in the
+door. **A seated player is never wounded**: hurt, but no part comes off and no wound shows. And **people
+in water sink**: a body lies on the sea bed, 1.3 m under the surface.
+
+### What changed
+
+- **`tools/goreplaces.gd`, new (`-- --host --goreplaces`, with a guest `-- --join=... --goreplaces`; about
+  two minutes), in the sweep** as `goreplaces` (two copies), with `--goreplaces-break` (rule `base:gore`
+  off) as its fault, and a line in `CONTRIBUTING.md`. On a floor high above the town: a shotgun from 2 m at
+  someone standing (not held still) and at someone running away; a body killed on a flight of twelve steps
+  between a stairwell's walls; one killed standing in the map's own water (on a floor laid at the bed, as
+  the ground may not be built that far from the player); the host's player in a sedan's passenger seat,
+  shot through the door with a shotgun, then a pistol; after each place the guest is asked how it sees the
+  bodies (the parts lost, those parts hidden on its figure, loose, the ragdoll shown); last, every body
+  and loose part must be gone by its `corpse_time` (20 s) and `debris_time` (25 s). The car's own bits
+  (40 s) are not counted.
+- **`core/home_berth.gd`, mended**: a vehicle freed while someone still sat in it made a script error
+  ("Trying to assign invalid previously freed instance", line 330) every time the berth prompt looked at
+  it. Found by this check's first run, which freed its car with the player still in it. The vehicle is now
+  taken as gone when it has been freed. (Two lines.)
+- `core/main.gd`: the `--goreplaces` switch (one line, and `--goreplaces` added to the no-capture line).
+
+### What was verified
+
+- **Two copies, host and guest, on the rebased build: `GOREPLACES: PASS`**, 22 verdicts. Standing: forearm
+  and thigh off, limp, legless, 0.01 m/s 8 s on, 0.29 m over the floor. Running: 4.5 m/s before the shot,
+  forearm and thigh off, at rest 2.5 m past the hit. Stairs: killed by one blow to the torso, at rest on step
+  9, 0.41 m over its tread, 0.2 m off the middle line. Water (1.6 m deep): at rest 0.28 m over the bed,
+  1.28 m under the surface. Car: shotgun 0 harm, 8 pellets stopped in the door;
+  pistol at the chest 14 harm, no parts off. The guest: 4 of 4 bodies as the host has them, 0.00 m from the
+  host's place. Cleared: no body and no loose part left, 9 s after the last body was taken.
+- **The check can fail**: `--goreplaces-break` (gore off): `GOREPLACES: FAIL (3)` (no part off standing or
+  running, and the running body, shot six times while looking for a part, went 31.8 m). Before the guest was
+  asked after each place, it was asked only at the end, saw 1 of 1 bodies (the others had been cleared by
+  their 20 s) and failed: now it must see at least four.
+- The first open stairs let a body topple off the side onto the floor beside them (a fair fall; the check
+  failed it as "into the step"). The flight now has a stairwell's walls, as a building's stairs do.
+- Load check after the rebase: 382 `DUMP`, no `ERROR`, exit 0. (Before, this checkout lacked the PC's new
+  quarry models, 40 load errors from those; an import put that right. Not from this change.)
+
+### What was not verified
+
+- The `home_berth.gd` mend has no check of its own: this check now gets out of the car before freeing it,
+  so it no longer makes that case. It was seen once (first run) and not since.
+- Every weapon in each place: only the shotgun (the weapon that takes parts) and, in the car, the pistol.
+  `--gorebar` has every weapon on someone standing.
+- Real stairs in a building (the police station's, a metro stair) and real water at the shore; this check
+  builds its own. A body on a slope steeper than a stair.
+- A guest's own player hurt in a car; the guest's view of loose pieces (they are made on each machine).
+- How any of it looks: no window was opened.
+- The rest of the sweep (left to `tools/sweep.sh`).
+
+### Where it falls short of the bar
+
+- **A shotgun is no use against someone in a car.** Each pellet does 11 and a car's door stops any round
+  under its `least` (15, `mods/base/vehicles/*.json` "doors"). At 2 m, all eight stop. Asked under
+  "Questions for walaby".
+- **A seated player is never wounded or loses a part**: `core/combat.gd` `_hurt_player` strikes the body
+  only when `not p.in_car`. The health goes; the body stays whole.
+- **People in water do not swim or float.** Alive they stand on the bed; dead they lie on it. Nothing
+  bleeds into the water.
+- Still from Iteration 297: a body lying in the road is not hurt when run over, a player run over loses no
+  limb, the driver is not hurt in a crash, crawling without legs.
+
+### Backlog
+
+- Pellets through a car door (walaby's answer below decides how).
+- Wounds and lost parts for a seated player (a posed figure in a seat; the door's line picks the part).
+- People in water: floating bodies, swimming or wading for the living, blood that clouds the water.
+- `--goreplaces` on a real building's stairs and a real shore.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -44592,6 +44676,11 @@ from above, the junction, the park, the shore, the hilltop) at 06:00, 12:00 and 
   walaby to try".
 
 ## Questions for walaby
+- **Should a shotgun hurt someone sitting in a car?** (Iteration 351.) Today it does not: each pellet does
+  11, and a car door stops any round under 15, so at 2 m all eight stop and the person inside is untouched
+  (a pistol round, 25, goes through and does 14). The bar's shotguns kill a driver through the door.
+  Default: as it is until you say. If yes, the smallest change is a door that counts a shot's pellets
+  together, so a close shotgun goes through and a far one, with few pellets on the line, does not.
 - **Should the police shoot at someone unarmed at two stars?** (Iteration 346.) From level 2 they fire at a
   player standing still with no weapon out: about 60 shots in 20 s at two, about 100 at three. Default: as
   it is (`shoot_level` 2 in `mods/base/police/response.json`); a mod can set it to 3.

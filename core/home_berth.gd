@@ -327,7 +327,9 @@ func _process(_delta: float) -> void:
 		return
 	var my_id := multiplayer.get_unique_id()
 	var at: Vector3 = me.global_position
-	var riding: Node = me.get("vehicle")
+	var riding = me.get("vehicle")
+	if riding != null and not is_instance_valid(riding):
+		riding = null              # (a vehicle freed under its rider: taking it as a Node was a script error each time)
 	var found: Node3D = null
 	var found_pid := ""
 	for pid in main.homes.places:
