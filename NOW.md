@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 106, player homes H10: the houseboat that moves · core/homes/, core/aboard (if any), core/vehicle, mods/base/vehicles/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:25
 - PC 2 · item 58, Stanehollow's pit: the gate, the crusher, the yard · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 22:25
 - Mac 2 · item 99, the metro L5: the clock and a train you can see · core/trains.gd, mods/base/trains/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:16
+- Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
 
 
 
@@ -321,7 +322,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
 
-P3. [bea] **A ten-minute drive: where the frame time goes** (Claudia, 21:20). Drive a bot the length of the highway and through the city for ten minutes of game time with the kept city on, headless if it can be measured, windowed if no game copy is open. Record the worst 20 frames and what ran in them (the loader's pieces, traffic, people, physics, the far view). Say which is over A7's 12 ms and by how much, and fix the cheapest. Show the check fails when the cost is put back. `tools/`, `core/`, `DEVLOG.md`.
 P4. [bea] **The first minute for a new player: read it as a stranger** (Claudia, 21:20). walaby's testers had to be told the controls. Start the game as a new player would (title screen, spawn, first minute) and list every point where a stranger would not know what to do or what a key does: what is on screen, what the help view says, what the pad shows. Fix the plainly missing hints in `mods/base/hud/` and the how-to data; list the rest. Not a rewrite: data and text first. `mods/base/`, `core/help_view.gd`, `DEVLOG.md`.
 P5. [bea] **Keep CONTRIBUTING.md and the DEVLOG's backlog true** (Claudia, 21:20). Read `CONTRIBUTING.md` against the tools that exist in `tools/` and the checks in `tools/sweep.json`: every check named is real and runs as written, every tool is listed, no step is stale. Mend the document; list in the DEVLOG what you changed. Small. `CONTRIBUTING.md`, `DEVLOG.md`.
 
