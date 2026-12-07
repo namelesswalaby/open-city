@@ -47,6 +47,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
+- Mac 2 · item 71: the monument in the centre has no collision · `mods/base/blocks/circle_monument.tscn`, `tools/` the check, `DEVLOG.md` · since 2026-12-06 19:18
 - Mac 5 · item 72: a drivable boat · `core/` the vehicle's water code (`core/buoyancy.gd`), `mods/base/vehicles/motorboat.json`, `art/` the boat's model, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:57
 - Mac 6 · item 76: player homes H2, `come_back_at` · `core/main.gd`, `core/combat.gd`, `core/hooks.gd`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 19:10
 - Mac 3 · item 75: player homes, step H1, the world file and the mark (taken in place of item 77, which needs 75 and 76) · `core/world_save.gd`, a hook in `core/main.gd` and `core/net.gd`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 19:10
@@ -104,7 +105,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 73. [vera] **Check Iteration 214 (2026-12-06 19: 02): a driving HUD** (pushed 19:02, d245a67; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d245a67`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-71. [bea] (alongside) **The monument in the centre has no collision** (walaby, 2026-12-06, testing multiplayer: "the monument in the center has no collision"; queued by Claudia). `mods/base/blocks/circle_monument.tscn` (the roundabout's block, base:circle_monument): a player on foot and a car drive and walk through it. Find which parts of the scene have no solid (the plinth, the column, the steps, the figure), and give each a solid shaped to it, in the scene the way the police station's is, and not a single box over all of it if the shape is a column on steps. A check that can fail: a person walking at it and a car driving at it at 10 m/s stop short of it, and a person can still walk up the steps if they are meant to be walked on; the central island's size from the scene against the solids. Also count the other block scenes for the same fault (every `.tscn` in `mods/base/blocks/` that has meshes and no solid) and list them in the entry. Files: `mods/base/blocks/circle_monument.tscn`, `tools/` the check, `DEVLOG.md`.
 
 65. [vera] **Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part: a square's buildings kept** (pushed 18:53, eab66c5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show eab66c5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
