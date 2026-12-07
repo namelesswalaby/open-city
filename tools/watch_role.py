@@ -4,12 +4,13 @@
   watch_role.py resolve "<queue line>"   one tab-separated line: role model effort minutes brief
   watch_role.py name <role>                its name (Bea for builder)
   watch_role.py tools <role>             the --allowedTools entries of the role, one a line
+  watch_role.py turns <role>             its turn cap for --max-turns (0: none; item 196)
   watch_role.py drop "<queue line>"      take that item (and its carried lines) out of NOW.md
   watch_role.py note "<inbox>" "<line>"  append a line to an inbox section of NOW.md
                                          (for either, `-` in place of the line reads it from stdin)
   watch_role.py digest <machine> <role> <model> <effort> <label>
                                          reads `claude -p --output-format json` on stdin; prints the
-                                         session's text, then one line `STATUS: ok|login|error`;
+                                         session's text, then one line `STATUS: ok|capped|login|error`;
                                          appends a line to .test/usage.csv (cost, tokens, turns)
 Ends with WATCHROLE: PASS|FAIL when run as `watch_role.py selftest`."""
 import csv, json, os, re, sys, time
@@ -44,6 +45,15 @@ PC_GODOT = r"G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.e
 # (tools/godot_running.py: names each copy editor, test or game) and `tasklist`. Never taskkill.
 PC_EXTRA = {"Bash(python3:*)": ["Bash(python:*)"],
             "Bash(ps:*)": ["Bash(python tools/godot_running.py:*)", "Bash(tasklist:*)"]}
+
+
+def turns(role):
+    """Item 196: the role's turn cap, for the claude program's --max-turns; 0 is none.
+    OC_WATCH_TURNS overrides it (a test, or a human trying a session by hand)."""
+    env = os.environ.get("OC_WATCH_TURNS")
+    if env:
+        return int(env)
+    return int(CFG["roles"].get(role, {}).get("turns") or 0)
 
 
 def tools(role, windows=None):
@@ -106,6 +116,8 @@ def digest(machine, role, model, effort, label, raw, test_dir=None):
     if isinstance(d, dict):
         text = str(d.get("result", ""))
         status = "error" if d.get("is_error") else "ok"
+        if d.get("subtype") == "error_max_turns":   # item 196: it reached --max-turns; not a failure
+            status = "capped"
         u = d.get("usage", {}) or {}
         _row(path, [time.strftime("%F %T"), machine, role, model, effort, d.get("total_cost_usd"), d.get("num_turns"),
                     round((d.get("duration_ms") or 0) / 1000), u.get("input_tokens"), u.get("output_tokens"),
@@ -114,7 +126,7 @@ def digest(machine, role, model, effort, label, raw, test_dir=None):
         # no JSON: a session killed by the time limit, or not signed in. It still gets its row.
         _row(path, [time.strftime("%F %T"), machine, role, model, effort, "", "", "", "", "", "", "", "nojson", label[:60]], HEADER)
     # a sign-in failure is a session that did not finish: a finished one may mention these words in its report
-    if status != "ok" and any(t in raw for t in ("Not logged in", "OAuth access token has expired", "Failed to authenticate", "Please run /login")):
+    if status not in ("ok", "capped") and any(t in raw for t in ("Not logged in", "OAuth access token has expired", "Failed to authenticate", "Please run /login")):
         status = "login"
     return text, status
 
@@ -171,6 +183,8 @@ def main(argv):
         print(CFG["roles"].get(argv[2], {}).get("name", argv[2]))
     elif cmd == "tools":
         print("\n".join(tools(argv[2])))
+    elif cmd == "turns":
+        print(turns(argv[2]))
     elif cmd == "digest":
         text, status = digest(argv[2], argv[3], argv[4], argv[5], argv[6] if len(argv) > 6 else "", sys.stdin.read())
         print(text[:4000])
@@ -203,7 +217,14 @@ def main(argv):
         check("the ! of an urgent tag is taken", resolve("1. [ada!] x")[0] == "architect" and resolve("1. [bea high!] x")[:3] == ("builder", "opus", "high"))
         one = json.dumps({"type": "result", "result": "hi", "total_cost_usd": 0.1})
         check("one JSON object still reads", digest("t", "builder", "opus", "medium", "", one, td)[:2] == ("hi", "ok"))
-        check("a stream reads", digest("t", "builder", "opus", "medium", "", json.dumps({"type": "system"}) + "\n" + one, td)[:2] == ("hi", "ok"))
+        capped = json.dumps({"type": "result", "subtype": "error_max_turns", "is_error": True, "num_turns": 151, "total_cost_usd": 2.0})
+        check("a session stopped by --max-turns is capped, not an error", digest("t", "builder", "opus", "medium", "", json.dumps({"type": "system"}) + "\n" + capped, td)[1] == "capped")
+        saved = os.environ.pop("OC_WATCH_TURNS", None)
+        check("the turn caps are as item 196 set them", (turns("builder"), turns("architect"), turns("verifier")) == (150, 80, 60))
+        check("a role without a cap has none", turns("dispatcher") == 0 and turns("nobody") == 0)
+        if saved is not None:
+            os.environ["OC_WATCH_TURNS"] = saved
+        check("a stream reads",digest("t", "builder", "opus", "medium", "", json.dumps({"type": "system"}) + "\n" + one, td)[:2] == ("hi", "ok"))
         g = os.path.join(tempfile.mkdtemp(), "NOW.md")
         open(g, "w").write("## Queue\n\n1. [vera] check a\n   more of a\n2. [bea] b\n\n## Next\n")
         check("a verifier's item is taken out with its carried lines", drop("1. [vera] check a", g) and open(g).read() == "## Queue\n\n2. [bea] b\n\n## Next\n")

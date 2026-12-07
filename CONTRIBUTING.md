@@ -766,6 +766,17 @@ claim stays, for a human. The verifier's item is closed by her report, as before
 the prompt free of any instruction to edit `NOW.md`) and the real `tools/watch.sh --once` as slot 2 on a private
 origin with a stand-in `claude` that pushes work, then one that fails. `--watch <a copy of watch.sh>` runs it on
 another copy: the watcher before item 194 fails 13 of its 15 checks.
+A turn cap per role (item 196): `"turns"` in `tools/roles.json` (builder 150, architect 80, verifier 60; a role
+without one has no cap; `OC_WATCH_TURNS` overrides) goes to the claude program as `--max-turns`, and the session's
+opening message says how many turns it has and to push what works and hand on what is left when about 20 remain.
+A session the program stops at the cap (its result's subtype `error_max_turns`) is `STATUS: capped` from
+`tools/watch_role.py digest`, not a failure: the report under "Back to Claudia" says `hit the turn cap (N turns)`,
+no try is counted, and the item is never started again by itself. If it pushed work of its own, its item and claim
+are taken out as for a finished session (its last line says what is left, for Claudia to queue); if not, its claim
+stays in hand for a human. `tools/watch.sh --dry-run` prints the command line too (`WATCH: DRY: command: ...`).
+Check: `python3 tools/check_watch_turns.py` ends `WATCHTURNS: PASS` (the dry run's `--max-turns 150` and the
+prompt; a stand-in `claude` that sees the flag and ends capped, once after pushing work and once with nothing
+pushed); the watcher before item 196 fails 10 of its 11 checks.
 The pool's seed (item 153): `tools/pool_seed.md` holds evergreen jobs, one `- [ ] [role] **title** ...` line each. When a
 slot has sat idle over 10 minutes (a Mac slot from its watch log and claim, a PC slot from its heartbeat) and its
 machine's pool holds fewer than three lines, `tools/manage.py write` moves the next unused seed line it may take into

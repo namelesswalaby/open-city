@@ -156,12 +156,23 @@ PRIVACY_RULE="Privacy: the repository is public, and every file you commit (NOW.
 # a time written anywhere is read from the clock (2026-12-06: three headings were written minutes ahead)
 CLOCK_RULE="Every time you write (a DEVLOG heading, a 'since', a note) is read from the clock with date '+%Y-%m-%d %H:%M' just before you write it; never an estimate or a guess. tools/hooks/pre-push refuses a DEVLOG heading later than its commit."
 
-run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2 not logged in
-  local role="$1" model="$2" effort="$3" minutes="$4" label="$5" prompt="$6 $PRIVACY_RULE $CLOCK_RULE" t
-  TOOLARR=(); while IFS= read -r t; do TOOLARR+=("$t"); done < <(python3 "$ROOTDIR/tools/watch_role.py" tools "$role")
+# Item 196: the claude program's switches for a session of a role, in CARGS (the prompt is not among
+# them). A role with a turn cap in tools/roles.json gets --max-turns; the dry run prints these.
+session_args() {   # role model effort
+  local t turns
+  turns=$(python3 "$ROOTDIR/tools/watch_role.py" turns "$1")
+  CARGS=(--model "$2" --effort "$3" --output-format stream-json --verbose)
+  [ -n "$OC_WATCH_BUDGET" ] && CARGS+=(--max-budget-usd "$OC_WATCH_BUDGET")
+  [ "${turns:-0}" -gt 0 ] 2>/dev/null && CARGS+=(--max-turns "$turns")
+  CARGS+=(--permission-mode acceptEdits --allowedTools)
+  while IFS= read -r t; do CARGS+=("$t"); done < <(python3 "$ROOTDIR/tools/watch_role.py" tools "$1")
+}
+
+run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2 not logged in, 3 hit the turn cap
+  local role="$1" model="$2" effort="$3" minutes="$4" label="$5" prompt="$6 $PRIVACY_RULE $CLOCK_RULE"
+  session_args "$role" "$model" "$effort"
   OUT=$(mktemp)
-  ( cd "${WORKDIR:-$ROOTDIR}" && perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" --model "$model" --effort "$effort" --output-format stream-json --verbose ${OC_WATCH_BUDGET:+--max-budget-usd "$OC_WATCH_BUDGET"} \
-    --permission-mode acceptEdits --allowedTools "${TOOLARR[@]}" >"$OUT" 2>&1 )
+  ( cd "${WORKDIR:-$ROOTDIR}" && perl -e 'alarm shift; exec @ARGV' $(( minutes * 60 )) "$C" -p "$prompt" "${CARGS[@]}" >"$OUT" 2>&1 )
   RC=$?
   DG=$(python3 "$ROOTDIR/tools/watch_role.py" digest "$MACHINE" "$role" "$model" "$effort" "$label" < "$OUT")
   printf '%s\n' "$DG" >> "$LOG"
@@ -171,6 +182,7 @@ run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2
   case "$(printf '%s\n' "$DG" | tail -1)" in
     "STATUS: login") return 2 ;;
     "STATUS: ok") return 0 ;;
+    "STATUS: capped") return 3 ;;
     *) return 1 ;;
   esac
 }
@@ -192,7 +204,10 @@ compose() {
   else
     intro="You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item. $BRIEF The watcher closes your item when it posts your report."
   fi
-  PROMPT="$intro Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$beside The item: $TEXT$tail"
+  local turnline=""
+  TURNS=$(python3 "$ROOTDIR/tools/watch_role.py" turns "$ROLE")
+  [ "${TURNS:-0}" -gt 0 ] 2>/dev/null && turnline=" You also have $TURNS turns (one turn is one reply of yours with its tool calls) and are stopped at the last of them (item 196: a long session pays for its whole context again on every turn): when about 20 are left, start nothing new, commit and push what works, and put what is left as one line for Claudia, alone on the last line of your final message."
+  PROMPT="$intro Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$turnline$beside The item: $TEXT$tail"
 }
 
 step() {
@@ -263,6 +278,8 @@ step() {
     POOLCLAIM="(the claim)"; WORKDIR="$ROOTDIR/.test/wt_$MACHINE$SLOT"; [ "$SLOT" = 1 ] && WORKDIR="$ROOTDIR"
     compose; WORKDIR=""
     log "WATCH: DRY: prompt: $(printf '%s' "$PROMPT" | tr '\n' ' ' | sed "s#$ROOTDIR#.#g")"
+    session_args "$ROLE" "$MODEL" "$EFFORT"
+    log "WATCH: DRY: command: claude -p <the prompt> ${CARGS[*]}"
     return 0
   fi
   POOLCLAIM=""
@@ -324,19 +341,22 @@ step() {
     PUSHED=0
     if [ -n "$SH" ] && git merge-base --is-ancestor "$SH" origin/main 2>/dev/null \
        && [ "$(git log --format=%s "$CLAIMSHA..$SH" 2>/dev/null | grep -cvE '^(NOW|STATUS):')" -gt 0 ]; then PUSHED=1; fi
-    if [ "$RS" = 0 ] && [ "$PUSHED" = 1 ] && mkwt; then
+    if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && [ "$PUSHED" = 1 ] && mkwt; then
       FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qfinish --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
       rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
       log "WATCH: queue: $FO"; FINNOTE="$FO · "
     elif [ "$RS" = 0 ]; then
       log "WATCH: queue: the session ended without pushing work of its own; its claim is left in hand"
       FINNOTE="no work of its own pushed, so its claim is left in hand · "
+    elif [ "$RS" = 3 ]; then
+      log "WATCH: queue: the session hit the turn cap without pushing work of its own; its claim is left in hand, not restarted"
+      FINNOTE="no work of its own pushed, so its claim is left in hand and the item is not started again · "
     fi
   fi
   POOLNOTE=""
   if [ "$KIND" = pool ]; then
     POOLNOTE="pool ${TEXT%%.*}, $(( ($(date +%s) - STARTED + 59) / 60 )) min · "   # tools/manage.py adds these up: the idle minutes the pool removed
-    if [ "$RS" != 0 ] && mkwt; then
+    if [ "$RS" != 0 ] && [ "$RS" != 3 ] && mkwt; then   # item 196: a capped session's line is not put back for another go
       RO=$( { cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" release --machine "$MACHINE" --slot "$SLOT" --line "$TEXT" --time "$(date '+%Y-%m-%d %H:%M')"; } 2>&1 ); RRC=$?
       [ -n "$RO" ] || RO="POOL: not released: pool.py release printed nothing (exit $RRC)"
       [ -n "$RO" ] && printf '%s\n' "$RO" >> "$LOG"; RO=$(printf '%s' "$RO" | sed "s#$ROOTDIR/##g")   # goes into NOW.md: no folders
@@ -345,7 +365,7 @@ step() {
   fi
   if [ "$ROLE" = verifier ]; then
     REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
-    TAGASK=""; [ "$RS" != 0 ] && TAGASK="**SESSION FAILED** "
+    TAGASK=""; [ "$RS" = 3 ] && TAGASK="hit the turn cap ($TURNS turns) "; [ "$RS" != 0 ] && [ "$RS" != 3 ] && TAGASK="**SESSION FAILED** "
     # her own last line says it (2026-12-06: any FAIL quoted in a report, even '0 FAIL', set the flag)
     if printf '%s' "$DG" | grep -qE '^VERDICT: FAIL'; then TAGASK="**A TEST FAILED** "
     elif ! printf '%s' "$DG" | grep -qE '^VERDICT: PASS'; then TAGASK="${TAGASK}(no verdict line) "; fi
@@ -354,14 +374,17 @@ step() {
   fi
   if [ "$ROLE" != verifier ]; then
     COST=$(tail -1 .test/usage.csv 2>/dev/null | cut -d, -f6); [ -n "$COST" ] && COST="\$$COST at list price" || COST="cost unknown"
-    WORD=done; [ "$RS" != 0 ] && WORD="**FAILED** (try $(( $(awk -v id="$ID" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1) + 1 )))"
+    WORD=done; [ "$RS" = 3 ] && WORD="hit the turn cap ($TURNS turns)"; [ "$RS" != 0 ] && [ "$RS" != 3 ] && WORD="**FAILED** (try $(( $(awk -v id="$ID" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1) + 1 )))"
     SAFE=$(printf %s "${TEXT:0:110}" | sed 's/\[ask/(ask/g')   # a report never wakes anybody
     # item 194: the session's note for Claudia is the last line of its final message
     LASTLINE=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | grep -v '^[[:space:]]*$' | tail -1 | cut -c1-400 | sed 's/\[ask/(ask/g')
     [ -n "$LASTLINE" ] && LASTLINE=" · its note: $LASTLINE"
     post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $CLAIM · $WORD · $COST · $POOLNOTE$FINNOTE$SAFE$LASTLINE"
   fi
-  if [ "$RS" != 0 ]; then
+  # item 196: a session stopped by its turn cap is not a failure and is not started again by itself:
+  # no try is counted, its claim (when it pushed nothing) stays, and its state keeps the item from a rerun
+  [ "$RS" = 3 ] && log "WATCH: the session hit the turn cap ($TURNS turns); not started again by itself: ${TEXT:0:90}"
+  if [ "$RS" != 0 ] && [ "$RS" != 3 ]; then
     TRIES=".test/watch_$MACHINE.tries"
     N=$(( $(awk -v id="$ID" '$1==id{print $2}' "$TRIES" 2>/dev/null | tail -1) + 1 ))
     printf '%s %s\n' "$ID" "$N" >> "$TRIES"

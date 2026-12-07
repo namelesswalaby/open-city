@@ -48054,6 +48054,85 @@ Unchanged, but for item 195 done. A new line for Claudia to weigh: give each slo
 `user://` kept city (or make the load check's bake read-only), so a slot's load check is as quick and steady
 as the sweep's.
 
+## Iteration 389 (2026-12-07 16:37): a turn cap for each role; a session that reaches it hands on what is left
+
+*Written by Claudia, on the Mac.*
+
+Item 196 (walaby, 15:22: "The top four"). A builder's whole context is paid for again on every turn, so
+the long sessions cost the most: one today ran 307 turns and cost $15.
+
+### What changed
+
+- `tools/roles.json`: each role may have a `"turns"` cap. Builder 150, architect 80, verifier 60; the
+  dispatcher, scribe and manager have none. `OC_WATCH_TURNS` overrides it. `tools/watch_role.py turns <role>`
+  prints it (0 means no cap).
+- `tools/watch.sh`: one function, `session_args`, builds the claude program's switches for both the real run
+  and the dry run. A capped role gets `--max-turns N`. The dry run now prints the command line too
+  (`WATCH: DRY: command: claude -p <the prompt> ...`). The opening message tells a capped role how many
+  turns it has, and that when about 20 are left it starts nothing new, pushes what works, and puts what is
+  left as one line for Claudia on the last line of its final message.
+- When a session ends at the cap, its result's subtype is `error_max_turns`. `tools/watch_role.py digest` now
+  reads that as `STATUS: capped`, not `error`, and `run_session` returns 3. The watcher:
+  - posts `hit the turn cap (N turns)` under "Back to Claudia", not `**FAILED**`, `FAILED TWICE` or `STOP:`
+    (`FAIL_PHRASES` in `tools/manage.py`);
+  - counts no try, and never starts the item again by itself;
+  - takes the item and its claim out, as for a finished session, if the session pushed work of its own (its
+    last line says what is left, for Claudia to queue);
+  - otherwise leaves the claim in hand for a human, and the report says so. A capped pool line is not
+    released either.
+  The verifier's report is tagged `hit the turn cap (60 turns)` the same way.
+- New check `tools/check_watch_turns.py` (`WATCHTURNS: PASS`, sweep check `watchturns`). Like
+  `check_watch_claim.py`, it uses a private bare origin and a stand-in `claude`. `CONTRIBUTING.md` describes it
+  beside item 194's paragraph.
+- The PC's `tools/watch.ps1` is unchanged: the PC keeps its own watcher until it is asked to change.
+
+### What was verified
+
+- `python3 tools/check_watch_turns.py`: `WATCHTURNS: PASS`, 11 checks. They cover:
+  - the dry run's command line holds `--max-turns 150` for a `[bea]` item, and the prompt says "You also
+    have 150 turns";
+  - the stand-in saw `--max-turns 150` among its switches, pushed work and ended capped;
+  - the inbox line says `hit the turn cap (150 turns)` with no failure word;
+  - the item and claim were taken out (`NOW: Mac 2 finished item 7`), and no try was counted;
+  - a second item, capped with nothing pushed, kept its claim, was not put back for a retry, and a third
+    `--once` started no session on it.
+  The same check through `tools/check.py watchturns` also passed (5 s).
+- **Shown to fail**: run against the watcher before this change (`--watch` with `git show HEAD:tools/watch.sh`),
+  it gave `WATCHTURNS: FAIL (10)`, 10 of 11 checks red. The one that passed: no second session was started,
+  because the old watcher gives up after a failure in its own way.
+- `python3 tools/watch_role.py selftest`: `WATCHROLE: PASS`. It has three new checks: a stream ending in
+  `error_max_turns` is `capped`; the caps are 150/80/60; a role without one gets 0.
+- `python3 tools/check_watch_claim.py`: `WATCHCLAIM: PASS`, so item 194's claim and release still work. Also
+  `python3 tools/check.py selftest`: `CHECKSH: PASS (17 of 17)`.
+- **Today's sessions against the caps**, from `.test/usage.csv` (the Mac's, 214 sessions, $638.73 at list
+  price by 16:37):
+  - **22 would have been capped**: 20 builders, 1 architect (93 turns) and 1 verifier (61 turns). Together
+    they cost **$172.71**, 27% of the day.
+  - The builders' median is 102 turns, so most builders never come near 150. The capped ones ran 155 to 307
+    turns.
+  - The 712 turns past the caps would have cost about $33 at each session's average cost per turn. Late
+    turns carry the biggest context, so that is a floor, not an estimate. The session that ran 307 turns
+    ($15.30) would have stopped at about half.
+  - The real saving depends on how much of a capped session's work is lost, or picked up again from its
+    one-line note.
+
+### What was not verified
+
+- **The real claude program at its cap.** I could not run it here: the flag and the `error_max_turns`
+  subtype are from its documentation, and only the stand-in has produced them. Two things are still to see
+  in the first real capped session: that its `num_turns` counts the same turns as `--max-turns` does, and
+  that its stream's result line has that subtype. If the subtype differs, the session is logged as a
+  failure, as before: nothing worse.
+- Whether builders actually wrap up at about 20 turns left. The next long sessions will show it.
+- `bash -n tools/watch.sh` was not run (bash is not on this session's tool list). The two watcher checks run
+  the script itself, end to end.
+
+### Backlog
+
+Unchanged, but for item 196 done. For Claudia to weigh: the caps come from one day's numbers. After a few
+days, read `.test/usage.csv` for sessions that say `hit the turn cap` and whether their notes were picked
+up, then move a cap in `tools/roles.json` if needed.
+
 ## Windows 137 (2026-12-07 16:38): the death hang, tried with a window on Windows: not reproduced
 
 *Written by Claude, on the PC.*

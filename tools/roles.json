@@ -1,5 +1,5 @@
 {
-  "_": "Who does a queue item. An item is tagged [role], [role effort] or (for an odd case) [model effort]; tools/watch.sh and tools/watch.ps1 read this file through tools/watch_role.py. Change a model or an effort HERE, not in the queue. 'tools' names a set below; {godot} is OC_GODOT or the Mac's Godot. Each role has a name whose first letter is its department's (walaby, 2026-12-06): Ada (Architecture), Bea (Build), Vera (Verification), Dot (Dispatch), Sam (Scribe), Mo (Management, mostly a script). A tag may give the name instead of the role: [bea high]. Claudia (Chief of staff, the chat walaby talks to on the Mac) and Claude (the PC's lead) are not in this file: they are people's chats, not watcher sessions.",
+  "_": "Who does a queue item. An item is tagged [role], [role effort] or (for an odd case) [model effort]; tools/watch.sh and tools/watch.ps1 read this file through tools/watch_role.py. Change a model or an effort HERE, not in the queue. 'tools' names a set below; {godot} is OC_GODOT or the Mac's Godot. Each role has a name whose first letter is its department's (walaby, 2026-12-06): Ada (Architecture), Bea (Build), Vera (Verification), Dot (Dispatch), Sam (Scribe), Mo (Management, mostly a script). A tag may give the name instead of the role: [bea high]. Claudia (Chief of staff, the chat walaby talks to on the Mac) and Claude (the PC's lead) are not in this file: they are people's chats, not watcher sessions. 'turns' (item 196) is a role's turn cap, passed as the claude program's --max-turns (OC_WATCH_TURNS overrides it; a role without one has no cap): a session that reaches it is reported as 'hit the turn cap' and is not started again by itself.",
   "default": "builder",
   "budget": {
     "_": "The plan's weekly limits, read by tools/manage.py (walaby, 2026-12-06: dispatch the team within the plan). Each limit's remaining percent, less the reserve, is spread evenly over the days left to the reset; a day's unspent share is carried to the next. guess_pct_per_usd is percent of a limit per dollar of list price, a GUESS used until rate_min_readings readings that move by rate_min_span_pct exist in .test/plan.csv; 'fable' counts only Fable's dollars against Fable's own limit. The guess: 5% at 01:32 with $1.32 logged, still 5% at 02:12 with about $11 logged, so under 0.1% a dollar; Fable's limit is taken as smaller.",
@@ -77,6 +77,7 @@
       "model": "fable",
       "effort": "high",
       "minutes": 60,
+      "turns": 80,
       "tools": "docs",
       "brief": "You are Ada, the architect: design where a mistake multiplies (a form many systems read, a rule, a new system's first shape). Write the design down where the builders will read it (DEVLOG.md, the README of the tool or the art folder); change code only if the item says so.",
       "name": "Ada",
@@ -86,6 +87,7 @@
       "model": "opus",
       "effort": "medium",
       "minutes": 90,
+      "turns": 150,
       "tools": "build",
       "brief": "You are Bea, the builder: code and data for this one item, with checks for it that can fail. Run checks with `python3 tools/check.py <names...>` (the same as tools/check.sh; names as tools/sweep.json has them, `load` the load check; `list` names them all): it runs each on your slot's port with its time limit, keeps the whole logs in .test/check/ and prints one line a check, the last lines of a log only when it fails. Give the Bash call a timeout over the checks' 'secs' together. Read a log yourself only to find why a check failed; add a new check to tools/sweep.json first, so check.py and the sweep both run it, and show it can fail with `--break=<name>`.",
       "name": "Bea",
@@ -95,6 +97,7 @@
       "model": "opus",
       "effort": "medium",
       "minutes": 60,
+      "turns": 60,
       "tools": "report",
       "brief": "You are Vera, the verifier: you did not write this code. Run the tests the item names and the ones the change could have touched, read the logs, and report each result with its output. You cannot edit anything and must not try: your final message IS the report (the watcher posts it to the inbox for you), so make it one line per test, the result line it printed, and what you did not run. Your FIRST line is 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails; a failure already known and owned by another item is said in the report, not a FAIL of this change. Start Godot as one plain command with nothing before it (no cd, no VAR=, no && or ;: those are refused), from the folder you are in: perl -e 'alarm shift; exec @ARGV' 300 <Godot> --headless --path . -- <switches>, where <Godot> is the program by its full path as your tools list it; gtimeout 300 godot ... also works. You have no git pull, fetch or push and need none: the watcher gives you an up-to-date checkout and posts your report.",
       "name": "Vera",
