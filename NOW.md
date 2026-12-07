@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · core/lines.gd, core/square.gd, core/city.gd, core/player.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 21:55
 - Mac 6 · item 90, the kept city step 6: the middle level (far tiles, mask, K8) · core/baked.gd, core/city.gd, a new far-tile script in core/, tools/, DEVLOG.md · since 2026-12-06 21:51
 - Mac 3 · item 88, player homes H6 the bed and H8 the chest · core/homes/bed.gd, core/homes/chest.gd, core/home.gd, core/main.gd (hooks), tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:43
 - PC 2 · item 52, Stanehollow step 4: the pub, the Plug and Feather (stanehollow_pub on [71,54]) · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 21:43
