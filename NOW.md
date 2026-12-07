@@ -112,6 +112,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+102. [bea] (alongside) **`--waytraffic` on Stanehollow's streets** (Windows 84 (c) and Windows 86; walaby, 2026-12-06 21:00: "id like to focus on the mill town and the old quarry"; queued by Claudia 21:45). The PC's step 1 is in (Windows 86): the link meets Quarry Road's west end (6950, 5450), both streets are `main_street`, 16 squares are in `"districts"`. Run `-- --host --waytraffic` on the map as pushed, and if it has no option for a place, make one that drives a car and a walker from the city's end of the link to the cross and round Back Walls. Verdicts: cars keep to the street and reach the cross, people walk its pavements, nothing leaves the strips. Show it can fail. Say what a block set on open country does at its corner where a way joins (the PC's trial found a 128 m2 overlap of a way's pavement over a block's ring at each of four junctions; its default, `"pavement_ring": false` in the town's scenes, stands unless you find the junction code should take the ring's corner: say which in the entry). Files: `tools/`, `core/ways.gd` only if a fault is plainly there, `DEVLOG.md`.
+
 96. [vera] **Check Iteration 237 (2026-12-06 21: 32): the metro L6: aboard, a player kept in a moving thing's own space** (pushed 21:32, 47c0dc8; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 47c0dc8`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
