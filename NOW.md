@@ -76,6 +76,8 @@ about to rebuild the map"):
 
 
 
+143. [vera] **Check Iteration 405 (2026-12-07 18: 52): a gamepad from start to finish, and three menus mended for it** (pushed 18:52, 5f527d5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5f527d5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 144. [vera] **Check Iteration 404 (2026-12-07 18: 45): footsteps on every surface, the same on a guest** (pushed 18:46, c517ca2; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c517ca2`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 147. [vera] **Check Iteration 403 (2026-12-07 18: 33): metro trains no longer meet head on in the crossovers at the ends** (pushed 18:34, 13d0678; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 13d0678`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
