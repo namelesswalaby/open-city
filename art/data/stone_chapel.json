@@ -1,0 +1,70 @@
+{
+  "model": "stone_chapel",
+  "file": "mods/base/models/stone_chapel.glb",
+  "bytes": 238428,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.23,
+  "triangles": 4248,
+  "size_m": [
+    11.6,
+    17.95,
+    11.15
+  ],
+  "roles": [
+    "boards",
+    "door",
+    "flags",
+    "frame",
+    "glass",
+    "moss",
+    "pew",
+    "plaster",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Stanehollow's chapel: plain grey stone, 11 x 17 m, its gable to the street; the double doorway open (walked into), tall windows, a round window in the gable. One room inside: pews either side of the aisle, a platform and pulpit, a boarded ceiling at 6.4 m. Back door shut. Zero on the ground at the middle of the front face; the chapel to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_chapel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3312,
+      "roles": [
+        "stone",
+        "glass",
+        "frame",
+        "stone_light",
+        "stone_dark",
+        "door",
+        "slate",
+        "flags",
+        "boards",
+        "pew",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 936,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/stone_chapel.glb" id="chapel"]
+[ext_resource type="PackedScene" path="res://mods/base/models/stone_manse.glb" id="manse"]
+[ext_resource type="PackedScene" path="res://mods/base/models/headstones.glb" id="stones"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall.tscn" id="dry_wall"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall_gateposts.tscn" id="dry_wall_gateposts"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall_stile.tscn" id="dry_wall_stile"]
+
+[node name="stanehollow_chapel" type="Node3D"]
+script = ExtResource("block")
+title = "Stanehollow Chapel"
+ground_color = Color(0.36, 0.38, 0.32, 1)
+more = {"pavement_ring": false}
+metadata/_about = "Stanehollow, [72, 54]: the chapel, its graveyard and the manse (DEVLOG Windows 84, Part 3). Written by tools/make_stanehollow_chapel.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Chapel" parent="Buildings" instance=ExtResource("chapel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 35.0)
+metadata/pad = "stanehollow"
+metadata/walk_in = true
+metadata/height = 10.2
+
+[node name="Manse" parent="Buildings" instance=ExtResource("manse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0, 34.0)
+metadata/pad = "stanehollow"
+metadata/height = 8.1
+
+[node name="Graveyard" type="Node3D" parent="."]
+
+[node name="Headstones" parent="Graveyard" instance=ExtResource("stones")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, 2.5)
+metadata/pad = false
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="GravesNorth1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, -10.0)
+
+[node name="GravesNorth2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, -10.0)
+
+[node name="GravesNorth3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, -10.0)
+
+[node name="GravesNorth4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -10.0)
+
+[node name="GravesNorth5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -10.0)
+
+[node name="GravesWest1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40.0, 0, -7.5)
+
+[node name="GravesEast1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, -7.5)
+
+[node name="GravesWest2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40.0, 0, -2.5)
+
+[node name="GravesEast2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, -2.5)
+
+[node name="GravesGate" parent="Walls" instance=ExtResource("dry_wall_gateposts")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40.0, 0, 2.5)
+
+[node name="GravesEast3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, 2.5)
+
+[node name="GravesWest4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40.0, 0, 7.5)
+
+[node name="GravesEast4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, 7.5)
+
+[node name="GravesWest5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40.0, 0, 12.5)
+
+[node name="GravesEast5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, 12.5)
+
+[node name="GravesWest6" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40.0, 0, 17.5)
+
+[node name="GravesEast6" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.0, 0, 17.5)
+
+[node name="GravesSouthWest" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, 20.0)
+
+[node name="GravesSouthEast" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 20.0)
+
+[node name="GravesStile" parent="Walls" instance=ExtResource("dry_wall_stile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 20.0)
+
+[node name="GardenNorth1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 15.0)
+
+[node name="GardenNorth2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 15.0)
+
+[node name="GardenNorth3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 15.0)
+
+[node name="GardenEast1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.0, 0, 17.5)
+
+[node name="GardenEast2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.0, 0, 22.5)
+
+[node name="GardenEast3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.0, 0, 27.5)
+
+[node name="GardenEast4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.0, 0, 32.5)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="RoomLightChapel" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 5.0, 26.5)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 1.2
+omni_range = 12.0
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="LampCross" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, 40.0)
+script = ExtResource("lamp")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="FrontBench" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 0.45, 37.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="GardenBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.5, 18.0)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="GardenCrate" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 0.4, 18.0)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="GardenTable" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.45, 21.0)
+script = ExtResource("spawn")
+thing = "base:table"
+
+[node name="GardenChair1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.46, 21.0)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="GardenChair2" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.5, 0.46, 21.0)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="GreenBench1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0.45, 30.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="GreenBench2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.0, 0.45, 30.0)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="GreenBench3" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.0, 0.45, 8.0)
+script = ExtResource("spawn")
+thing = "base:bench"

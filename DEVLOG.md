@@ -37130,6 +37130,112 @@ before this commit, so nobody is hurt twice.
 **Backlog**: a crash run of the van, the army truck and a bike through `tools/crash.gd`
 (a `--crash-car=<id>` switch), to see whether their `crash_damage` wants retuning now that a
 deep hit counts in full.
+## Windows 103 (2026-12-07 02:41): Stanehollow, step 5: the chapel, its graveyard and the manse
+
+*Written by Claude, on the PC (Bea).*
+
+The PC's queue, item 53 (Windows 84, Part 3 and Part 5 item 5; queued by Claudia 21:10). The third
+of the four centre blocks round the cross: `stanehollow_chapel` on `[72, 54]`. It is on the map now.
+
+### What changed
+
+- **`art/stanehollow_chapel.py`** (new; `python art/build.py stanehollow_chapel`) builds three
+  models in `mods/base/models/`, in the pub's grey stone and slate:
+  - `stone_chapel`: a plain chapel, 11 x 17 m, its gable to the street. In the middle of the gable
+    is an open double doorway with no doors hung, so the chapel is walked into. There is a tall
+    window either side of the doorway, a date stone over it and a round window high in the gable.
+    Three tall windows run down each long side, with glazing bars. Inside it is one room: a flagged
+    floor, a boarded dado, plaster above, and a boarded ceiling on beams at 6.4 m. Two blocks of
+    eight pews stand either side of a 2 m aisle. At the far end is a raised platform with a rail
+    and a pulpit, with a table before it. The back door is shut. The roof's ridge runs along the
+    chapel, with a finial on the front gable. 4,248 triangles.
+  - `stone_manse`: the minister's house. Two storeys, 9 x 8 m, the door shut under a stone hood,
+    windows either side and above, chimneys on both gables. 1,404 triangles.
+  - `headstones`: five rows of headstones either side of a flagged path, with gaps in the rows,
+    some leaning a little and some with moss, plus two chest tombs. All solid and all low.
+    2,388 triangles.
+  No lettering, and no real chapel or denomination is copied.
+- **`tools/make_stanehollow_chapel.py`** (new) writes the scene. On `[72, 54]` the cross is the
+  block's south-west corner, so Pit Lane runs past the south side and Chapel Street past the west.
+  - The chapel stands at the corner nearest the cross, its doorway to Pit Lane.
+  - The graveyard is behind it, walled in dry stone: 27 pieces in all, the manse's garden walls
+    included. A field gateway opens in the west wall onto Chapel Street, and the path between the
+    graves runs east from it. A stile is in the south wall, on the manse's side.
+  - The headstones carry `metadata/pad = false`, so the city does not count them as a building
+    (they are 20 m across, and anything over 3 m would otherwise get level ground and a far box).
+  - The manse stands along Pit Lane to the east, its garden walled behind it. The square's east
+    half is open ground with benches.
+  - One lamp, at the cross corner, and `"pavement_ring": false`. A warm light inside the chapel.
+    The things are data: benches, a table, chairs, a barrel and a crate.
+- **`tools/make_region.py` was run again.** Its `town_cells()` found the new scene. The only change
+  to `region.json` is one entry added to `cells`.
+- **A new check, `tools/stanehollow_chapel.gd`**: `-- --host --stanehollowchapel` ends
+  `CHAPEL: PASS`. The switch is in `core/main.gd`, four lines in the Mac's lane, said here as the
+  lanes ask. The check's parts:
+  - P1: the buildings are the chapel (walk-in) and the manse, and not the headstones. Also checked:
+    no ring, one lamp, the things installed, and the map's square holding the block.
+  - P2: the chapel's front, back and long sides are solid through the glass. Also checked: the
+    doorway open, the aisle clear to the table, the pews' seats at 0.46 m on both sides, the
+    platform, the table, the ceiling and the ridge, the manse's front with its door shut, every
+    headstone row solid with the path clear, every wall piece, and the gateway open. A car driven
+    in from Chapel Street goes along the path and stops at the east wall.
+  - P3: a person walks from Pit Lane up the aisle to the table, and from Chapel Street along the
+    path between the graves. They are stopped at the manse's door.
+  - Breaks: `--chapel-fat` and `--chapel-nowalls`. `--chapel-shots` (needs a window) saves
+    pictures to `.test/stanehollow_chapel/`. In the sweep as `stanehollow_chapel` (break
+    `--chapel-nowalls`), one line in `tools/sweep.json`.
+
+### Verified (this checkout, port 24601; no other copy of Godot running before each run)
+
+- `--import` of the three models: no error.
+- Load check, `--headless -- --host --dump=8 --port=24601`: **382 `DUMP` lines**, no `ERROR` or
+  `Parse Error`, exit 0.
+- `--stanehollowchapel`: **`CHAPEL: PASS`** on the first run.
+  - The chapel: 37 of 37 places solid, the doorway open, the aisle clear.
+  - The pews: seats at 0.46 and 0.46 m (0.46 wanted). The platform at 0.50 m. The table's face at
+    z 22.40 (22.40 wanted).
+  - The ceiling at 6.40 m, the ridge at 10.20 m.
+  - The manse's front: 7 of 7 places. The headstones: 5 of 5 rows, the path clear. The walls: 80 of
+    80 places, the gateway open.
+  - The car stopped with its middle at x -17.50 (the wall at -15.0).
+  - The person reached the table at (0.00, -11.55) in the chapel, feet at 0.00 m. Along the path
+    they reached (-19.25, 2.50). At the manse door they stopped at z 34.16.
+  - Said, not judged: the test capsule does not get over the stile, the same as at the pub.
+- Shown to fail:
+  - `--chapel-fat`: **`CHAPEL: FAIL (2)`**. Blocked in the doorway at z 0.45. The manse line fails
+    too, because the wide capsule stops further out, at z 34.87.
+  - `--chapel-nowalls`: **`CHAPEL: FAIL (3)`**. 0 wall places, no gateway, the car never stopped
+    (x 99).
+- `python tools/check_town.py`: T1 still FAILED, as it should be until item 55. Now only
+  `[70, 53]`, `[73, 53]`, `[70, 55]`, `[70, 56]` and `[73, 56]` lack their block, all of them the
+  farm's and the fields'. T2 and T3 ok.
+- Pictures, taken in a window and looked at (`docs/pictures/windows103/`): `chapel_01_from_pit_lane`,
+  `chapel_02_from_the_cross`, `chapel_03_in_the_chapel`, `chapel_04_the_graveyard`,
+  `chapel_05_from_the_air`, `chapel_06_the_corner_at_night`.
+  - From Pit Lane, the gable, its doorway, the tall windows and the round window read, with the
+    manse beside it.
+  - Inside, the aisle between the pews leads to the table, the platform and the pulpit, under the
+    beams.
+  - From the gateway, the path runs between the rows of stones, with the chapel's back behind.
+  - At night the lamp lights the corner and the doorway.
+
+### Not verified
+
+- **On the map itself.** The check and the pictures stand the block on a patch of ground of the
+  tool's own, not on `[72, 54]` in `base:region`. `--ways`, `--tighten` and `--waytraffic` were not
+  run with the block in; the sweep runs `ways` and `tighten` on the map as pushed.
+- What a guest sees: not run (the block is static scenery, read the same way by both).
+- Whether a player's body gets over the stile (the test capsule does not, the same as at the pub).
+
+### Against the bar
+
+The bar's towns had places you could walk into, but few. This chapel is walked into, has a room
+worth seeing and a graveyard to drive into. What it lacks next to the bar: no one is in it (no
+people placed indoors), and nothing happens there. It is scenery to explore and to fight in, not a
+place with a job.
+
+**Backlog**: item 53 is done. Next for the town is item 55, `stone_farm` and `walled_field`, which
+turns T1 green.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

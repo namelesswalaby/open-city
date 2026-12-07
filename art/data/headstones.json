@@ -1,0 +1,63 @@
+{
+  "model": "headstones",
+  "file": "mods/base/models/headstones.glb",
+  "bytes": 132924,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 2388,
+  "size_m": [
+    20.0,
+    18.81,
+    1.231
+  ],
+  "roles": [
+    "boards",
+    "door",
+    "flags",
+    "frame",
+    "glass",
+    "moss",
+    "pew",
+    "plaster",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Stanehollow's graveyard: five rows of grey headstones either side of a flagged path, two chest tombs, all solid and low. Zero at the middle of the path; the path runs along x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "headstones",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1848,
+      "roles": [
+        "stone",
+        "stone_light",
+        "moss",
+        "flags"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

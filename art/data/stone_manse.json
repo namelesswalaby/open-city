@@ -1,0 +1,67 @@
+{
+  "model": "stone_manse",
+  "file": "mods/base/models/stone_manse.glb",
+  "bytes": 82620,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.03,
+  "triangles": 1404,
+  "size_m": [
+    9.4,
+    8.85,
+    9.67
+  ],
+  "roles": [
+    "boards",
+    "door",
+    "flags",
+    "frame",
+    "glass",
+    "moss",
+    "pew",
+    "plaster",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Stanehollow's manse: two storeys of grey stone, 9 x 8 m, the door shut under a stone hood, slate roof, chimneys on both gables. Zero on the ground at the middle of the front face; the house to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_manse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 972,
+      "roles": [
+        "stone",
+        "door",
+        "stone_light",
+        "glass",
+        "frame",
+        "boards",
+        "slate",
+        "stone_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 432,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

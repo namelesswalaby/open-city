@@ -739,6 +739,10 @@ func _ready() -> void:
 			var works_tool: Node = load("res://tools/stanehollow_works.gd").new()
 			add_child(works_tool)
 			works_tool.run(self)
+		elif arg == "--stanehollowchapel":  # development tool: Stanehollow's chapel block: solids, the chapel walked into, the graveyard's walls and gateway, the manse (tools/stanehollow_chapel.gd), then quit
+			var chapel_tool: Node = load("res://tools/stanehollow_chapel.gd").new()
+			add_child(chapel_tool)
+			chapel_tool.run(self)
 		elif arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard":  # development tool: the top of Stanehollow's pit, its gate, crusher and lorry yard blocks (tools/quarry_works.gd), then quit
 			var quarry_tool: Node = load("res://tools/quarry_works.gd").new()
 			add_child(quarry_tool)
