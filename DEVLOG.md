@@ -34369,6 +34369,76 @@ taken off only where nobody can see them.
 - The far cars by the hour (R4), if the near and far numbers look wrong together at night.
 - T6 and T7 as queued.
 
+## Iteration 279 (2026-12-07 00:58): every sound measured: there, not silent, not clipped, level with its kind
+
+*Written by Claudia, on the Mac.*
+
+Pool P15 (Claudia, 00:20: "Every sound: is it there, is it loud enough, is it the same loudness as the
+others?"; walaby is an audio engineer and wants the stand-ins swappable).
+
+### What changed
+
+- **`tools/sounds.py`, a check that ends `SOUNDS: PASS` or `FAIL`**, and in the sweep (`sounds`, about a
+  minute). It lists every .wav, .ogg and .mp3 under `mods/` (111 files: 37 stand-ins in
+  `mods/base/sounds/`, 72 on Claude Radio, the example mod's station notice and its runabout horn) and
+  every name of one in the data and in `core/*.gd`'s defaults (109 names). Per file: sample peak, RMS, a
+  gated loudness (400 ms blocks, BS.1770's -70 and -10 gates, **not K-weighted**: plain Python cannot
+  filter three minutes of song fast enough, so a rumble reads a few dB high; it is compared within a kind
+  only), runs at full scale, length, channels, rate. Verdicts: S1 every named file is on disk (a mod's
+  `sounds/x.wav` falls back to the base game's, as `core/car_sound.gd` does); S2 every file loads; S3 none
+  is silent (peak over -50 dBFS, loudness over -60); S4 no stand-in clips; S5 no stand-in sits more than
+  10 dB from its kind's median. Kinds (`KINDS` in the script): vehicle loops, place loops, hit one-shots,
+  gun one-shots, signal one-shots; a new stand-in with no kind fails, so it is not missed. The radio's
+  songs and talk are measured and reported, never judged: they are not this check's to re-render.
+- **`tools/sound_decode.gd`**: Python here has neither numpy nor ffmpeg, so .ogg and .mp3 are decoded by
+  Godot itself (`AudioStreamPlayback.mix_audio`) to raw floats in a temporary folder, six files a run.
+- **`docs/sounds.md`**, the table, written by `python3 tools/sounds.py --write`: every file, its kind, the
+  `tools/make_*.py` that makes it, its levels; each kind's median, which is where a recording swapped in
+  for a stand-in should aim. `mods/base/sounds/README.txt` points to it.
+- **No stand-in re-rendered**: none was missing, silent, clipped or more than 10 dB off its kind, so there
+  was no plain fault to mend.
+
+### What was found
+
+- Medians (dBFS, unweighted): vehicle loops -17.3, place loops -19.6, hits -18.1, guns -21.3, signals
+  -18.0, songs -16.0, talk -20.7. The widest stand-ins: the two sirens +7.6 and +7.5 over the vehicle loops
+  (a near-pure tone at -6 dBFS peak has little crest), which their `siren_gain_db` of -10 to -12 in
+  `vehicles/*.json` brings down in the game; glass -5.4 under the hits; the launcher +4.4 over the guns.
+- **Talk sits 4.7 dB under the songs** on the one station (unweighted; K-weighting would likely narrow it,
+  since the songs have more low end). A listener hears the drop between a song and a story. Not changed:
+  a question for walaby below.
+- **Four songs go over 0 dBFS once decoded** (`no_tricks` 19 samples, `already_started`, `small_hours`,
+  `three_endings` 2 each, peaks up to +0.2): mastered to 0 dBFS, and Vorbis overshoots. Inaudible in
+  practice, but a ceiling of about -1 dBFS before encoding would end it. The songs are the PC's.
+- `host_01.ogg` and `host_02.ogg` are on disk and named by nothing in `station.json`.
+
+### What was verified
+
+- `python3 tools/sounds.py --jobs=2 --write`: `SOUNDS: PASS (111 files, 109 named, 0 faults)`, 60 s.
+- It can fail, each verdict on a real fault made on disk and then undone: `horn.wav` moved away gave
+  `S1 missing: mods/base/sounds/horn.wav (named in core/car_sound.gd, ...car.json, ...)`; a junk
+  `zz_junk.ogg` gave `S2 readable`; a second of zeros, `zz_silent.wav`, gave `S3 silent` and `S5 ... has no
+  kind`; `knife.wav` made six times louder (hard-clipped) gave `S4 clipped (75 runs at full scale)` and
+  `S5 level: knife.wav is +10.5 dB`; `--break=loud` gave `S5 level: aero_engine.wav is +22.2 dB`. Each:
+  `SOUNDS: FAIL`. The example mod's names (from Iteration 277, landed during this work) first failed S1,
+  until the base-game fallback was taught to the script.
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS` with the new entry.
+
+### What was not verified
+
+- The load check: this session could not start Godot with a command of its own (only through the script),
+  and nothing the game loads was changed (a tool, a document, a README). The sweep runs it.
+- No LUFS meter cross-check: the loudness column is unweighted and says so.
+- What the player hears is file level plus data gain plus distance; only the file levels are measured.
+
+### Backlog
+
+- Question for walaby: bring the talk up about 3 dB (or the songs down) so story and song meet? Default:
+  leave them until he has listened.
+- For the PC: render the songs with a ceiling near -1 dBFS before encoding.
+- `host_01.ogg`, `host_02.ogg`: name them in `station.json` or remove them (the radio's lane).
+- A K-weighted loudness, if a numpy-free way fast enough is found.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

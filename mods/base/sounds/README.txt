@@ -33,6 +33,10 @@ Where each sound is named:
             "gain_db": -3, "reach": 9}. On the bus "Effects". The placeholder peaks at
             -6 dBFS: a roar between about 60 and 450 Hz with a crackle on top.
 
+Every file's peak, loudness and length, and the level its kind sits at, are in docs/sounds.md
+(written by tools/sounds.py, which also checks that none is missing, silent or clipped). A
+recording put in place of a stand-in is best near its kind's level there.
+
 Mono files are placed in the world (louder when closer). 44.1 kHz or 48 kHz, 16-bit is fine.
 
 The car files, and what a replacement needs to be:
