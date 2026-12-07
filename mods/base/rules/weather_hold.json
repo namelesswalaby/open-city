@@ -1,0 +1,1 @@
+{ "name": "Weather: hold", "type": "int", "default": 0, "min": 0, "max": 6, "step": 1, "help": "0: the weather turns by itself. 1 to 6 holds one state, in the order of mods/base/weather/states.json: 1 clear, 2 overcast, 3 drizzle, 4 rain, 5 storm, 6 fog." }

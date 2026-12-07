@@ -1,0 +1,1 @@
+{ "name": "The weather turns", "type": "bool", "default": 1, "help": "The sky goes through clear, overcast, fog, drizzle, rain and storm by a chain every machine works out from the world's seed (mods/base/weather/). Off: clear for ever. (So far nothing in the game shows it: the light, the rain and the rest come in the next steps.)" }

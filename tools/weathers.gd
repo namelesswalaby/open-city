@@ -19,9 +19,36 @@ extends Node
 ##      seed and birth (it reports to the host, which prints it)
 ## `--weathers-break=bed` on the host leaves the bed's count out (home_bed.no_count): D3 must FAIL,
 ## and with it G1.
+##
+## =sums (or --weathers alone), WS2 (rules W1, W4, W6): core/weather.gd's sums against the numbers
+## tools/weather.py makes from the files' own text (python3, run from here; never the game's reader).
+## The host (--seed=1) waits for the guest, then:
+##   S0 the pin: a test stands under a clear sky (the rule base:weather off, the hold 0) and the
+##      record now is clear's
+##   S1 the worked day of Iteration 287, Part 3 (seed 1, born on day 0 at 16:30): weather days 0
+##      and 1, spell for spell, and the first draw of each, 0.927811 and 0.630815
+##   S2 thirty days of spells (seed 7, born on day 0 at 13:00), the same as the Python's
+##   S3 the blend at the middle of a turn: the whole record
+##   S4 the wet after rain, and after a dry spell that followed rain
+##   S5 every record at 390 moments over three days, two seeds (every number within 1e-9)
+##   S6 the long run, 20 seeds of 500 days: each state's share of the spells the same as the
+##      Python's, every state met, none ever entered outside its "hours"; the shares printed
+##   S7 clear changes nothing (W6): the record with the rule off is every number's identity (light,
+##      sun, people, cars, seen 1; rain, sight, wind, thunder, umbrellas, wet 0; lamps off; the
+##      cloud looks/sky.json's), the same as the Python's
+##   S8 a mod's chain.json naming only "start" replaces that key and nothing else
+##   S9 the rule "Weather: hold" at 5 holds a storm, the same record as the Python's; the names
+##      --weather= takes count the same way
+##   G1 the guest, the rule on at 06:15 (seed 1: the middle of the turn from drizzle into rain): its record and its SYNC weather line the same as the host's
+##   G2 the guest, the hold set to 4 by the host: its record says rain, as the host's
+## `--weathers-break=random` on the host draws with Godot's random numbers in place of the hash
+## (Weather.godot_random): S1 to S6, S8, G1 and G2 must FAIL (S0, S7 and S9 make no draw).
+
+const Weather := preload("res://core/weather.gd")
 
 var main: Node
-var mode := "day"
+var mode := "sums"
+var _guest_reports: Array = []        # host: what the guest said, in order
 var brk := ""
 var port := 0
 var failed := 0
@@ -40,8 +67,8 @@ func run(m: Node) -> void:
 			brk = arg.get_slice("=", 1)
 		elif arg.begins_with("--port="):
 			port = int(arg.get_slice("=", 1))
-	if mode != "day":
-		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1)" % mode)
+	if mode != "day" and mode != "sums":
+		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2)" % mode)
 		get_tree().quit(1)
 		return
 	if not multiplayer.is_server():
@@ -50,6 +77,12 @@ func run(m: Node) -> void:
 				_seen.append(int(v)))
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
+	if mode == "sums":
+		if multiplayer.is_server():
+			await _host_sums()
+		else:
+			await _guest_sums()
+		return
 	if multiplayer.is_server():
 		await _host()
 	else:
@@ -176,6 +209,7 @@ func _report(ok: bool, text: String) -> void:
 	if multiplayer.is_server():
 		_guest_ok = ok
 		_guest_said = text
+		_guest_reports.append([ok, text])
 
 
 func _guest() -> void:
@@ -194,3 +228,195 @@ func _guest() -> void:
 	_report.rpc_id(1, ok, text)
 	await _wait(0.3)
 	get_tree().quit(0 if ok else 1)
+
+
+# --- =sums, WS2 ---
+
+## Two records the same: every key, strings and flags equal, numbers within 1e-9 (of 1, or of the number).
+func _same(a: Dictionary, b: Dictionary) -> bool:
+	if a.size() != b.size():
+		return false
+	for k in a:
+		if not b.has(k):
+			return false
+		var x = a[k]
+		var y = b[k]
+		if x is String or y is String or x is bool or y is bool:
+			if str(x) != str(y):
+				return false
+		elif absf(float(x) - float(y)) > 1e-9 * maxf(1.0, absf(float(y))):
+			return false
+	return true
+
+
+func _brief(r: Dictionary) -> String:
+	return "%s from %s at %.2f, rain %.3f, sight %.1f, wet %.4f, light %.3f, lamps %s" % [r.get("state"), r.get("last"), float(r.get("blend", -1)),
+		float(r.get("rain", -1)), float(r.get("sight", -1)), float(r.get("wet", -1)), float(r.get("light", -1)), str(r.get("lamps"))]
+
+
+## tools/weather.py's numbers (one JSON object on its output), or {} if it could not be run.
+func _python() -> Dictionary:
+	var said: Array = []
+	var code := -1
+	for python in ["python3", "python"]:
+		said = []
+		code = OS.execute(python, [ProjectSettings.globalize_path("res://tools/weather.py")], said, true)
+		if code != -1 and code != 127:
+			break
+	var parsed = JSON.parse_string("\n".join(said)) if code == 0 else null
+	return parsed if parsed is Dictionary else {}
+
+
+func _host_sums() -> void:
+	# S0: the pin, before anything here changes a rule
+	var pinned_rule := float(Rules.get_value(Weather.RULE, -1.0))
+	var pinned_hold := int(Rules.get_value(Weather.HOLD, -1))
+	var now0 := Weather.now()
+	if brk == "random":
+		Weather.godot_random = true
+	var started := Time.get_ticks_msec()
+	while multiplayer.get_peers().is_empty() and Time.get_ticks_msec() - started < 60000:
+		await get_tree().physics_frame
+	if multiplayer.get_peers().is_empty():
+		_check(false, "G0 no guest came in 60 s")
+		_end()
+		return
+	await _wait(3.0)
+	var py := _python()
+	if py.is_empty():
+		_check(false, "P0 tools/weather.py gave no numbers (is python3 on the path?)")
+		_end()
+		return
+	var f := Weather.files()
+	_check(pinned_rule == 0.0 and pinned_hold == 0 and now0["state"] == "clear" and _same(now0, Weather.clear_record(f)),
+		"S0 the pin: the rule %s (0), the hold %d (0), now %s" % [pinned_rule, pinned_hold, now0["state"]])
+
+	# S1: the worked day
+	var born := [0, 16.5]
+	var d0: Dictionary = Weather.day_states(f, 1, born, 0)
+	var d1: Dictionary = Weather.day_states(f, 1, born, 1)
+	var draws := [snappedf(d0["draws"][0], 0.000001), snappedf(d1["draws"][0], 0.000001)]
+	var want_draws: Array = py["first_draws"]
+	var draws_ok: bool = absf(draws[0] - 0.927811) < 1e-6 and absf(draws[1] - 0.630815) < 1e-6 \
+		and absf(draws[0] - float(want_draws[0])) < 1e-6 and absf(draws[1] - float(want_draws[1])) < 1e-6
+	_check(d0["states"] == py["worked"][0] and d1["states"] == py["worked"][1] and draws_ok,
+		"S1 the worked day: day 0 %s; day 1 %s; first draws %.6f, %.6f (0.927811, 0.630815)" % [", ".join(d0["states"]), ", ".join(d1["states"]), draws[0], draws[1]])
+
+	# S2: thirty days
+	var thirty_bad := 0
+	for d in 30:
+		if Weather.day_states(f, 7, [0, 13.0], d)["states"] != py["thirty"][d]:
+			thirty_bad += 1
+	_check(thirty_bad == 0, "S2 thirty days of spells, seed 7: %d of 30 days differ from the Python's" % thirty_bad)
+
+	# S3, S4: the blend, the wet
+	for part in [["S3 the blend at the middle of a turn", "mid"], ["S4 the wet after rain", "wet_rain"], ["S4 the wet after a dry spell", "wet_dry"]]:
+		var e: Dictionary = py[part[1]]
+		var seed := 1 if part[1] == "mid" else 7
+		var b: Array = born if part[1] == "mid" else [0, 13.0]
+		var got := Weather.record(f, seed, b, int(e["day"]), float(e["hour"]))
+		_check(_same(got, e["record"]), "%s (day %d, %.2f): %s; the Python's %s" % [part[0], int(e["day"]), float(e["hour"]), _brief(got), _brief(e["record"])])
+
+	# S5: every record at many moments
+	var bad := 0
+	var first_bad := ""
+	for e: Dictionary in py["samples"]:
+		var got := Weather.record(f, int(e["seed"]), e["born"], int(e["day"]), float(e["hour"]))
+		if not _same(got, e["record"]):
+			bad += 1
+			if first_bad == "":
+				first_bad = "; first at seed %d day %d %.2f: %s, the Python's %s" % [int(e["seed"]), int(e["day"]), float(e["hour"]), _brief(got), _brief(e["record"])]
+	_check(bad == 0, "S5 every record at %d moments: %d differ%s" % [py["samples"].size(), bad, first_bad])
+
+	# S6: the long run
+	var t0 := Time.get_ticks_msec()
+	var counts := {}
+	var outside := 0
+	var hours: Dictionary = f["chain"].get("hours", {})
+	var anchor := float(f["chain"].get("anchor", 4.0))
+	var spell := float(f["chain"].get("spell", 2.0))
+	var lf := Weather.make_files(f["states"], f["chain"], f["clouds"])
+	for seed in range(1, 21):
+		for d in 500:
+			var sts: Array = Weather.day_states(lf, seed, [0, 16.5], d)["states"]
+			for k in sts.size():
+				counts[sts[k]] = int(counts.get(sts[k], 0)) + 1
+				if hours.has(sts[k]) and not Weather.inside(hours[sts[k]], fposmod(anchor + k * spell, 24.0)):
+					outside += 1
+	var total := 0
+	for k in counts:
+		total += counts[k]
+	var shares_ok := outside == 0 and int(py["outside"]) == 0
+	var listed: Array = []
+	for name in (f["states"]["states"] as Dictionary).keys():
+		var share := float(counts.get(name, 0)) / maxf(total, 1)
+		listed.append("%s %.1f %%" % [name, share * 100.0])
+		if share <= 0.0 or absf(share - float(py["shares"].get(name, -1.0))) > 1e-12:
+			shares_ok = false
+	_check(shares_ok, "S6 the long run, 20 seeds of 500 days (%d ms): %s; outside their hours %d (0); days with rain %.1f %%, a storm %.1f %% (the Python's)" % [
+		Time.get_ticks_msec() - t0, ", ".join(listed), outside, float(py["days"]["rain"]) * 100.0, float(py["days"]["storm"]) * 100.0])
+
+	# S7: clear changes nothing
+	var cr := Weather.clear_record(f)
+	var ident: bool = cr["light"] == 1.0 and cr["sun"] == 1.0 and cr["on_foot"] == 1.0 and cr["cars"] == 1.0 and cr["seen"] == 1.0 \
+		and cr["rain"] == 0.0 and cr["sight"] == 0.0 and cr["wind"] == 0.0 and cr["thunder"] == 0.0 and cr["umbrellas"] == 0.0 \
+		and cr["wet"] == 0.0 and cr["lamps"] == false and cr["wipers"] == 0 and is_equal_approx(float(cr["cloud"]), float(py["clouds"]))
+	Rules.set_value(Weather.RULE, false)
+	var off := Weather.at(1, born, 0, 6.25)              # (drizzle into rain, with the rule on)
+	_check(ident and _same(off, cr) and _same(off, py["off"]) and _same(cr, py["clear"]),
+		"S7 clear changes nothing: the rule off at 06:15 gives %s; every number its identity %s; cloud %.2f (looks/sky.json's)" % [_brief(off), ident, float(cr["cloud"])])
+
+	# S8: a mod's file replacing one key
+	var mod_chain: Dictionary = py["mod_chain"]
+	var mf := Weather.make_files(f["states"], Weather.merged([f["chain"], mod_chain]), f["clouds"])
+	var md: Array = Weather.day_states(mf, 1, [0, 0.0], 0)["states"]
+	var kept: bool = mf["chain"]["then"] == f["chain"]["then"] and mf["chain"]["hours"] == f["chain"]["hours"] and float(mf["chain"]["spell"]) == float(f["chain"]["spell"])
+	_check(md == py["modded"]["day0"] and kept and md[0] == "fog",
+		"S8 a mod's chain.json naming only start (%s): day 0 %s, the other keys the base's %s" % [str(mod_chain["start"]), ", ".join(md), kept])
+
+	# S9: held
+	Rules.set_value(Weather.RULE, true)
+	Rules.set_value(Weather.HOLD, 5)
+	var h := Weather.at(1, born, 0, 13.0)
+	_check(Weather.held() == "storm" and Weather.hold_number("storm") == 5 and Weather.hold_number("fog") == 6 and h["state"] == "storm" and _same(h, py["held"]),
+		"S9 held at 5: %s; storm is %d, fog %d (5, 6)" % [_brief(h), Weather.hold_number("storm"), Weather.hold_number("fog")])
+
+	# G1, G2: the guest
+	Rules.set_value(Weather.HOLD, 0)
+	Rules.set_value("base:time_of_day", 6.25)
+	await _wait(2.0)
+	Net.share("weathers", {"phase": 1, "sync": Weather.sync_text(), "record": Weather.now()})
+	started = Time.get_ticks_msec()
+	while _guest_reports.size() < 1 and Time.get_ticks_msec() - started < 15000:
+		await get_tree().physics_frame
+	_check(_guest_reports.size() >= 1 and _guest_reports[0][0], "G1 the guest at 06:15: %s" % (_guest_reports[0][1] if _guest_reports.size() >= 1 else "no report in 15 s"))
+	Rules.set_value(Weather.HOLD, 4)
+	await _wait(2.0)
+	Net.share("weathers", {"phase": 2, "sync": Weather.sync_text(), "record": Weather.now()})
+	started = Time.get_ticks_msec()
+	while _guest_reports.size() < 2 and Time.get_ticks_msec() - started < 15000:
+		await get_tree().physics_frame
+	_check(_guest_reports.size() >= 2 and _guest_reports[1][0], "G2 the guest, held at 4: %s" % (_guest_reports[1][1] if _guest_reports.size() >= 2 else "no report in 15 s"))
+	Rules.set_value(Weather.RULE, false)
+	Rules.set_value(Weather.HOLD, 0)
+	Rules.set_value("base:time_of_day", 13.0)
+	_end()
+
+
+func _guest_sums() -> void:
+	for phase in [1, 2]:
+		var started := Time.get_ticks_msec()
+		while not (Net.shared.get("weathers") is Dictionary and int(Net.shared["weathers"].get("phase", 0)) == phase) and Time.get_ticks_msec() - started < 120000:
+			await get_tree().physics_frame
+		await _wait(0.5)                     # (the rules sent with it, in order)
+		var want = Net.shared.get("weathers", {})
+		var mine := Weather.now()
+		var sync := Weather.sync_text()
+		var ok: bool = want is Dictionary and _same(mine, want.get("record", {})) and sync == str(want.get("sync", "")) \
+			and (phase != 1 or (mine["state"] == "rain" and mine["last"] == "drizzle" and is_equal_approx(float(mine["blend"]), 0.5))) \
+			and (phase != 2 or mine["state"] == "rain")
+		var text := "%s, SYNC weather %s; the host's %s, %s" % [_brief(mine), sync, _brief(want.get("record", {})) if want is Dictionary else "?", str(want.get("sync", "?")) if want is Dictionary else "?"]
+		print("WEATHERS guest %d %s %s" % [phase, text, "PASS" if ok else "FAILED"])
+		_report.rpc_id(1, ok, text)
+	await _wait(0.3)
+	get_tree().quit(0)

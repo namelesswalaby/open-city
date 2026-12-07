@@ -113,6 +113,7 @@
     {"name": "boat", "args": ["--host", "--boat"], "guest": ["--boat"], "pass": "^BOAT: PASS", "weight": 2, "break": ["--boat-break"]},
     {"name": "world", "args": ["--host", "--world"], "guest": ["--world", "--player-secret=guest-one"], "pass": "^WORLD: PASS", "weight": 2, "break": ["--world-break=unchecked"]},
     {"name": "weathers_day", "args": ["--host", "--weathers=day", "--seed=1"], "guest": ["--weathers=day"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=bed"]},
+    {"name": "weathers_sums", "args": ["--host", "--weathers=sums", "--seed=1"], "guest": ["--weathers=sums"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=random"]},
     {"name": "home", "args": ["--host", "--home"], "guest": ["--home", "--player-secret=home-guest"], "pass": "^HOME: PASS", "weight": 2, "secs": 180, "break": ["--home-break=unchecked"]},
     {"name": "homedoor", "args": ["--host", "--homedoor"], "guest": ["--homedoor", "--player-secret=homedoor-guest"], "pass": "^HOMEDOOR: PASS", "weight": 2, "secs": 180, "break": ["--homedoor-break=putout", "--homedoor-break=truce"]},
     {"name": "shophours", "args": ["--host", "--shophours"], "guest": ["--shophours"], "pass": "^SHOPHOURS: PASS", "weight": 2, "secs": 180, "break": ["--shophours-break=hostonly", "--shophours-break=trap"]},

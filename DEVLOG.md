@@ -37353,6 +37353,106 @@ They are places to drive through and fight in, not places with a job.
 **Backlog**: item 55 is done, and so is Stanehollow the town (Part 5, items 1 to 8). The pit's blocks
 (Part 5, items 10 and 11) landed in Windows 91 and 98.
 
+## Iteration 300 (2026-12-07 03:31): weather WS2: the sums, the files, the two rules and the pin
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 133, the second of Ada's weather steps (Iteration 287, Part 12, WS2, with Parts 2 and 3 and
+rules W1 to W8). The weather is now worked out: every machine can say what the sky is doing at any
+moment from the world's seed, the day's number (WS1), the hour and two files, and all of them say
+the same, to the last digit. **Nothing in the game reads it yet**: the light, the haze, the rain,
+grip, people and sound are WS3 to WS8.
+
+### What changed
+
+- **`core/weather.gd`**, pure sums like `core/daylight.gd`: `Weather.now()`, `Weather.at(seed, born,
+  day, hour)`, `Weather.record(files, ...)` with every input given, `Weather.day_states()` for a
+  weather day's twelve spells, `Weather.sync_text()`. Every draw is the first eight hex digits of the
+  SHA-256 of `weather/<seed>/<weather day>/<spell>` over 2^32 (W4), never Godot's random numbers.
+  Weighted lists are arrays of pairs, read in the file's order. The record has every key Part 3
+  names: `state`, `last`, `blend`, `cloud`, `light`, `sun`, `rain`, `sight`, `top`, `wind`, `wet`,
+  `thunder`, `on_foot`, `cars`, `umbrellas`, `seen`, `lamps`, `wipers`.
+- **`mods/base/weather/`**: `states.json` and `chain.json` as Part 2 has them, each with an
+  `about`, and a README (how the chain turns, the rules, how a mod changes it). A mod's file
+  replaces only the keys it names, whole, as `hours/` does. Clear's cloud is `looks/sky.json`'s
+  `clouds` (0.28).
+- **Two rules**: `base:weather` ("The weather turns", on; off is clear for ever) and
+  `base:weather_hold` ("Weather: hold", 0 to 6, each state by its place in `states.json`).
+  `base:lightning_strikes` is WS7's and was not added.
+- **`--weather=NAME`** turns the rule on and holds that state, as `--time=` stands an hour.
+- **The pin** (`core/main.gd`, beside the 13:00 one): every test and tool starts with the rule off
+  and the hold 0, so every check sees what it saw before (W6). Somebody playing has it on, which
+  changes nothing they can see yet.
+- **`SYNC weather <state> <wet> <fingerprint>`** joins the other `SYNC` lines in the dump. The
+  fingerprint is the first eight hex digits of the SHA-256 of the seed, the birth and today's twelve
+  spells, so two machines with different files or seeds differ even while the sky is pinned clear.
+- **`tools/weather.py`** makes every expected number from the files' own text, in a second writing
+  of the sums (never through the game's reader). `--show` prints the worked day and the shares.
+- **`tools/weathers.gd`, `--weathers=sums`** (and `--weathers` alone), host and guest: 13 verdicts
+  (S0 to S9, G1, G2), in `CONTRIBUTING.md` and in `tools/sweep.json` as `weathers_sums`, with its break.
+
+**What the design left open, decided here** (said in `core/weather.gd`'s header and the README):
+
+- The wet rises by the state's `wets` an hour while that is over 0, and otherwise falls by its
+  `dries`. With both at once, rain's 3.0 would not make "wet through twenty seconds into rain". Each
+  tenth of an hour goes by its own spell's state, not by the turn's blend.
+- `sight` does not go in a straight line through a turn. From clear's 0 ("none") to drizzle's
+  650 m, a straight line passes through a few metres of fog for a moment. It goes in its reciprocal
+  (the fog's thickness) instead: at the middle of a turn from drizzle to rain it is 531.8 m, not 550.
+  `top` is the side with fog's own, and 0 when there is no fog of the weather's own.
+- A held state has no turn (blend 1, `last` the same), and its wet is summed as if it had been held
+  all along. The keeper (WS3) eases what is seen when a host changes the hold.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, and
+  `SYNC weather clear 0.000 1a5a0d33` (the pin).
+- **`--weathers=sums`**, host with `--seed=1` and a guest on one port: **`WEATHERS: PASS (13
+  verdicts)`**, run twice.
+  - S0, the pin: the rule 0, the hold 0, the record clear.
+  - S1, Ada's worked day, met exactly. Day 0: drizzle, rain, drizzle, overcast, rain, overcast,
+    clear, clear, clear, clear, overcast, clear. Day 1: overcast, rain, rain, rain, rain, storm,
+    storm, overcast, drizzle, overcast, rain, rain. First draws 0.927811 and 0.630815.
+  - S2, thirty days of seed 7: 0 differ from the Python's.
+  - S3, the middle of the turn from drizzle into rain at 06:15: rain 0.475, light 0.560, sight
+    531.8, lamps on.
+  - S4, the wet: 1.0 inside a storm after rain; 0.5 one hour into clear after rain.
+  - S5, every record at 390 moments over three days, two seeds: 0 differ (within 1e-9).
+  - S6, the long run, 20 seeds of 500 days, in 535 ms: clear 51.5 %, overcast 26.5 %, drizzle
+    8.7 %, rain 7.1 %, storm 1.2 %, fog 5.0 %. That is Ada's table to the tenth. No state was ever
+    entered outside its hours. 44.6 % of days have rain or a storm, 11.0 % a storm.
+  - S7, the rule off at 06:15 (where the chain says drizzle into rain): clear, every number its
+    identity, cloud 0.28.
+  - S8, a mod's `chain.json` naming only `start` (`[["fog", 1]]`): the day begins in fog and the
+    other keys are the base's.
+  - S9, the hold at 5: a storm, the Python's record; `storm` is 5, `fog` 6.
+  - G1, the guest at 06:15: the same record (rain from drizzle at 0.50) and the same
+    `SYNC weather rain 1.000 577f0da3`.
+  - G2, the hold at 4, set by the host: the guest says rain.
+- **The check can fail**: `--weathers-break=random` (Godot's random numbers in place of the hash, on
+  the host) gives **`WEATHERS: FAIL (10 of 13)`**: S1 to S6, S8, G1 and G2. S2 had 30 of 30 days
+  wrong and S5 331 of 390 moments. The guest still said rain from drizzle at 06:15, and the host
+  said overcast. S0, S7 and S9 make no draw and pass, as they should.
+- **`--weathers=day`** (WS1's part, in the file I changed): `WEATHERS: PASS (7 verdicts)`.
+- **`--weather=storm`** with the load check: 382 `DUMP` lines, no errors, exit 0, and
+  `SYNC weather storm 1.000 d9df1c6a` (a random seed, so another fingerprint).
+
+### What was not verified
+
+- Nothing reads the record, so nothing is seen or heard. Its numbers are Ada's first guesses, and
+  they are judged when WS3 to WS8 put them on the world.
+- `--weathers=sums` needs `python3` on the path (as `--land` does). Without it the check says so and
+  fails (P0); that case was not run.
+- The Windows build was not run: the sums are SHA-256 and double-precision arithmetic, the same on
+  Metal or Direct3D. The guest here is on the same Mac.
+- The two-copy test was not run for the new `SYNC weather` line. The sweep runs it, and both
+  machines print the same line by G1.
+
+### Backlog
+
+WS3 next (light, haze and what is hidden: `core/weather_keeper.gd`), then WS4 and WS5 beside it, as
+Iteration 287 orders them. The PC's seven asks go to its queue once WS3 is in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

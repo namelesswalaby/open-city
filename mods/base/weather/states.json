@@ -1,0 +1,14 @@
+{ "about": "The weathers (DEVLOG, Iterations 287 and 300). Each state names only what differs from clear; a key left out is clear's: cloud is looks/sky.json's own 'clouds', light, sun, on_foot, cars and seen are 1, rain, sight, top, wind, wets, thunder and umbrellas are 0, dries is 0.5, lamps false. cloud: the sky's cover, 0 to 1. light: share of the day's light left. sun: share of the sun's own strength left. rain: how hard it falls, 0 to 1. sight: metres at which the air hides everything (0: the haze's own). top: metres above the ground where that air ends. wind: 0 to 1. wets, dries: how fast the open ground wets (while wets is over 0) and dries (while it is 0), in shares an hour. thunder: strikes a minute in each 2 km cell. on_foot, cars: shares of the people on foot and the traffic. umbrellas: share of walkers who carry one. seen: share of the distance at which a crime is seen. lamps: street lamps and headlights on whatever the hour. wet_grip: a car's grip on wet open road, a share (a vehicle's own file may say another). hurry: how much faster those without hurry walk in hard rain. sound_speed: metres a second, for thunder. The order of 'states' is the order the rule 'Weather: hold' counts them in (1 is the first).",
+  "wet_grip": 0.72, "hurry": 1.35, "sound_speed": 343,
+  "states": {
+    "clear":    { "name": "Clear" },
+    "overcast": { "name": "Overcast", "cloud": 0.85, "light": 0.72, "sun": 0.35, "wind": 0.3, "dries": 0.3 },
+    "drizzle":  { "name": "Drizzle", "cloud": 0.9, "light": 0.62, "sun": 0.2, "rain": 0.25, "sight": 650,
+                  "top": 500, "wind": 0.3, "wets": 1.0, "on_foot": 0.8, "umbrellas": 0.4, "seen": 0.9, "lamps": true },
+    "rain":     { "name": "Rain", "cloud": 1.0, "light": 0.5, "sun": 0.1, "rain": 0.7, "sight": 450,
+                  "top": 500, "wind": 0.5, "wets": 3.0, "on_foot": 0.5, "umbrellas": 0.6, "seen": 0.75, "lamps": true },
+    "storm":    { "name": "Storm", "cloud": 1.0, "light": 0.35, "sun": 0.0, "rain": 1.0, "sight": 320,
+                  "top": 500, "wind": 0.9, "wets": 4.0, "thunder": 3, "on_foot": 0.3, "cars": 0.8,
+                  "umbrellas": 0.3, "seen": 0.6, "lamps": true },
+    "fog":      { "name": "Fog", "cloud": 0.6, "light": 0.75, "sun": 0.25, "sight": 140, "top": 120,
+                  "wind": 0.05, "wets": 0.15, "on_foot": 0.9, "seen": 0.5, "lamps": true } } }

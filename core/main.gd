@@ -23,6 +23,7 @@ const PersonCard := preload("res://core/person_card.gd")
 const StaminaView := preload("res://core/stamina_view.gd")
 const FlightView := preload("res://core/flight_view.gd")
 const DriveHud := preload("res://core/drive_hud.gd")
+const Weather := preload("res://core/weather.gd")
 const Movement := preload("res://core/movement.gd")
 const Look := preload("res://core/look.gd")
 const Daylight := preload("res://core/daylight.gd")
@@ -298,6 +299,10 @@ func _ready() -> void:
 		# it measures depends on how long it took. --time=HOUR, or --rule=, sets another.
 		Rules.set_value("base:day_length", 0.0)
 		Rules.set_value("base:time_of_day", 13.0)
+		# ...and under a clear sky (Iteration 287, W6): the weather off is today's game exactly, so every
+		# check sees what it saw. --weather=NAME stands a state, --rule= turns it on.
+		Rules.set_value(Weather.RULE, false)
+		Rules.set_value(Weather.HOLD, 0)
 
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	# Deferred, to after the whole network poll (Iteration 258): two guests that leave in one poll are
@@ -338,6 +343,12 @@ func _ready() -> void:
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
 		elif arg.begins_with("--seed="):     # --seed=N: a new world's weather seed (a test's; a kept world keeps its own)
 			seed_arg = maxi(int(arg.get_slice("=", 1)), 0)
+		elif arg.begins_with("--weather="):  # --weather=storm stands that state (rule "Weather: hold"), as --time= stands an hour
+			var held_n := Weather.hold_number(arg.get_slice("=", 1))
+			if held_n == 0:
+				push_warning("--weather=: no state called '%s' in mods/base/weather/states.json" % arg.get_slice("=", 1))
+			Rules.set_value(Weather.RULE, true)
+			Rules.set_value(Weather.HOLD, held_n)
 		elif arg.begins_with("--time="):     # --time=22.5 starts at that hour with the clock standing (a test's or a picture's hour); --rule=base:day_length=N after it sets it going
 			Rules.set_value("base:day_length", 0.0)
 			Rules.set_value("base:time_of_day", float(arg.get_slice("=", 1)))
@@ -2545,6 +2556,7 @@ func _dump() -> void:
 	var shared_now: Dictionary = Net.shared.duplicate()
 	shared_now.erase("signals")          # the traffic lights' clock runs on between one machine's line and the other's
 	print("SYNC shared ", shared_now)
+	print("SYNC weather ", Weather.sync_text())
 	print("SIGNALS clock at %s, lamps show %s" % [Net.shared.get("signals", "nothing"), city.signals_shown()])
 	# What each machine actually shows: the parts missing from every body.
 	var bodies: Array = []

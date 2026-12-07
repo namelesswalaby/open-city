@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac · 133: Weather WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers`, the pin (Iteration 287 Part 12) · core/weather.gd, mods/base/weather/, tools/weather.py, tools/weather.gd, core/main.gd (flag) · since 2026-12-07 03:20
 
 
 

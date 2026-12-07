@@ -1,0 +1,11 @@
+{ "about": "How the weather turns (DEVLOG, Iterations 287 and 300). The weather day runs from 'anchor' (an hour) to the next day's, in spells of 'spell' hours. Spell 0 is drawn from 'start', each later spell from 'then' of the spell before. Every list is an array of [state, weight] pairs, read in the file's order. A draw is the first eight hex digits of the SHA-256 of 'weather/<seed>/<weather day>/<spell>', over 2^32; the state is the first pair whose running total passes draw x total. A state whose 'hours' (a span [from, until], past midnight a night span) do not hold at the spell's first hour has weight 0 for that draw; if every weight is 0 the spell is 'fair'. Every spell that holds any moment of a game's first 'clear_first' hours is 'fair', and the walk goes on from it. For the first 'turn' hours of a spell every number goes from the last spell's state to this one's.",
+  "spell": 2, "turn": 0.5, "anchor": 4, "fair": "clear", "clear_first": 4,
+  "start": [["clear", 6], ["overcast", 2], ["fog", 3], ["drizzle", 1]],
+  "then": {
+    "clear":    [["clear", 8], ["overcast", 3], ["fog", 2]],
+    "overcast": [["clear", 4], ["overcast", 2], ["drizzle", 2], ["rain", 1]],
+    "drizzle":  [["clear", 1], ["overcast", 3], ["drizzle", 1], ["rain", 2]],
+    "rain":     [["overcast", 3], ["drizzle", 2], ["rain", 2], ["storm", 2]],
+    "storm":    [["overcast", 2], ["rain", 3], ["storm", 1]],
+    "fog":      [["clear", 3], ["overcast", 2], ["fog", 2]] },
+  "hours": { "fog": [2, 9], "storm": [12, 2] } }
