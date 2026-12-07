@@ -33214,6 +33214,74 @@ All headless, in the scratchpad, port 24651, beside teammates' headless tests (n
 - The PC: name `tools/make_old_pit.py` in `CONTRIBUTING.md` (R1).
 - A first start with a window, timed to the street, when walaby is not at the Mac.
 
+## Iteration 270 (2026-12-07 00:20): the people's day T1: the town's hours, read from data
+
+*Written by Claudia, on the Mac (Bea, slot 4).*
+
+Queue item 113, step T1 of Iteration 266's design (walaby, 2026-12-06: "do we have a day/night cycle?",
+"yeah Ive never seen the map at night"). The hours are now data with one reader. **Nothing in the game
+reads them yet**: the town at 03:00 is the town at 13:00 until T2 (people), T3 (cars), T5 (shops) and
+T7 (police) land.
+
+### What changed
+
+- **`core/hours.gd`**, the one reader (R1): `Hours.curve(points, hour)` (straight lines round the
+  clock; after the last point the line runs on to the first at 24 plus its hour), `Hours.within(span,
+  hour)` (a span past midnight is a night span; `[0, 24]` always open; the rule off, always open),
+  `Hours.inside` (the same whatever the rule says), `Hours.share(subject, key, hour)` (a curve of a
+  file; the rule off or no such curve, 1), `Hours.table(subject, key)`, `Hours.file(subject)`,
+  `Hours.keeps()`. A mod's `hours/<subject>.json` replaces only the keys it names (R2), in mod order.
+  Not in `core/baked.gd`'s `SHAPERS` and in no square's stamp (R7). Nothing sent (R3).
+- **`mods/base/hours/`**: `people.json` (`on_foot`), `traffic.json` (`cars`), `shops.json` (`trades`,
+  `places`), `police.json` (`cruisers`, `beat`, `beat_at`, `shift`), each with Part 2's, 4's and 5's
+  numbers and an `about`, and a `README.md` (the two shapes, the rules the numbers keep, a mod's file).
+- **The rule `base:town_hours`** ("The town keeps hours", on).
+- **`tools/hours.gd`** (`-- --host --hours`; the break `--hours-steps`), in the sweep (`hours`, with its
+  break). A hook in `core/main.gd` (four lines). `CONTRIBUTING.md`: the folder and the check.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (port 24631).
+- **`--hours`: `HOURS: PASS (11 verdicts)`, exit 0.** The expected numbers are the tool's own sum from
+  the files' text (the points laid over three days, the pair either side found), never `core/hours.gd`:
+  - on_foot at 00:30, 02, 04:15, 07:15, 08:45, 13, 19:45, 23:30: 0.225, 0.125, 0.131, 0.750, 0.900,
+    1.000, 0.675, 0.375, read and summed alike (worst 0.0000 off); cars 0.275, 0.200, 0.244, 1.025,
+    1.150, 1.000, 0.750, 0.350; cruisers and beat the same.
+  - past midnight: an hour, 24 after and 24 before read the same (0.00000 apart); 23:59 to 00:00 jumps
+    0.0002; 23:30 lies on the line from the last point to the first.
+  - `[22, 6]` open at 22, 23, 03, 05:59, shut at 21:59, 06, 12; 40 spans (the four trades and every
+    job's hours) at 96 times each, 0 differ from `People.in_hours`.
+  - 13:00 reads exactly 1.0 for on_foot and cars, in the text and through the reader (R5).
+  - a mod's `people.json` naming only on_foot: 03:00 reads 0.500 (its own sum 0.500), `about` and
+    `cars` kept; with it gone, 0.100 again.
+  - the rule off: on_foot 03:00 and cars 08:00 read 1.0 and every span is open; on again, 0.100.
+  - the shape of every curve and span, on_foot never above 1.0; the 7 kinds of block named exist and
+    the one building named (`shop_n3`) is in `shops.json`.
+- **The break, `--hours --hours-steps`: `HOURS: FAIL (6 of 11 verdicts)`**: the four curves (on_foot
+  07:15 read 0.500 against 0.750; beat 08:45 0.500 against 1.813), the wrap (23:59 to 00:00 jumps
+  0.200) and the mod's file. The first break run also showed that the wrap's line mixed two numbers
+  (23:30's distance from its line was printed as "+24 and -24 apart"); they are apart now.
+- **`--options`: FAIL (1), not this change**: "home_hull.gd:161 makes 's' and never sets its bus" (the
+  houseboat's sound, Iteration 254). The sweep had no saved result for the last two builds to say since
+  when; left for the sweep to queue.
+
+### What was not verified
+
+- **What "off" means for a count.** `cruisers` and `beat` are numbers of units, not shares, so
+  `Hours.share`'s "the rule off reads 1" would mean one officer, where today's game has none. The check
+  holds only on_foot and cars to it; T7 says what off is for the police and reads them with
+  `Hours.table` and `Hours.curve`.
+- Nothing reads the files, so no guest, no windowed run, no two-copy test: nothing of the game changed
+  but a rule in the list (`SYNC rules` gains `base:town_hours=1.00` on both machines).
+- Whether the hour is on the screen (Part 11): not looked at; not this item.
+- Every number in the files is still Ada's first guess.
+
+### Backlog
+
+- T2 (item 114) and T5 (item 118, Mac 2 has it) can build on `core/hours.gd` now; T3, T4, T6, T7 as queued.
+- T7: what the rule off means for `cruisers` and `beat` (above).
+- `--options`: the houseboat's sound player has no bus (`core/home_hull.gd:161`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

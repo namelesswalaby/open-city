@@ -1,0 +1,5 @@
+{
+  "about": "Traffic by the hour (core/hours.gd; Iteration 266, the people's day). 'cars': a curve, [[hour, share], ...] read round the clock with straight lines between the points: the share of the Traffic rule's number of cars wanted at that hour, never more than the rule's most. The rule's number is the number at 13:00, so the curve reads exactly 1.0 there (tools/hours.gd holds it to that); the rushes at 08 and 17 go above it. Nothing in the game reads this yet (T3 will). A mod's traffic.json replaces only the keys it names.",
+  "cars": [[0, 0.3], [3, 0.15], [5, 0.3], [7, 0.9], [8, 1.4], [9.5, 0.9], [12, 1.0], [14, 1.0],
+           [16, 1.1], [17, 1.4], [18.5, 0.9], [21, 0.6], [23, 0.4]]
+}

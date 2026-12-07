@@ -21,6 +21,7 @@
     {"name": "limp", "args": ["--host", "--limp"], "pass": "^LIMP: PASS"},
     {"name": "notes", "args": ["--host", "--notes"], "pass": "^NOTES: PASS"},
     {"name": "police", "args": ["--host", "--police"], "pass": "^POLICE: PASS", "secs": 420},
+    {"name": "hours", "args": ["--host", "--hours"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "break": ["--hours-steps"]},
     {"name": "policeahead", "args": ["--host", "--policeahead"], "pass": "^POLICE_AHEAD: PASS", "break": ["--policeahead-old"]},
     {"name": "shove", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shove"], "pass": "^SHOVE: PASS"},
     {"name": "cardamage", "args": ["--host", "--cardamage"], "pass": "^CARDAMAGE: PASS"},

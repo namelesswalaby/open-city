@@ -1,0 +1,14 @@
+{
+  "about": "Shops and the pub, open and shut (core/hours.gd; Iteration 266, the people's day, Part 4). 'trades': each trade's 'open' span, [from, until] by the game's clock (a pair past midnight is a night span; [0, 24] is always open), and for the pub its 'last_orders' hour and the colour of its 'sign'. 'places': a kind of block -> which trade each of its buildings is ('*' for any building not named). Opening hours are looked up here by the block's kind and the building's id, never written into block files. Nothing in the game reads this yet (T5 will). A mod's shops.json replaces only the keys it names, whole.",
+  "trades": {
+    "shop":    { "open": [8, 18] },
+    "baker":   { "open": [5, 13] },
+    "pub":     { "open": [11, 23], "last_orders": 22.5, "sign": "#ffb060" },
+    "filling": { "open": [0, 24] }
+  },
+  "places": {
+    "base:shops": { "*": "shop", "shop_n3": "baker" },
+    "base:retail": { "*": "shop" },
+    "base:filling_station": { "*": "filling" }
+  }
+}
