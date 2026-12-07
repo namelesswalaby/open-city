@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
-- Mac 4 · item 183: The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause i ... · the files its item names · since 2026-12-07 17:20
 - Mac 6 · item 203: A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · the files its item names · since 2026-12-07 17:34
 - Mac 5 · pool P88: Every sound file has a use, every use a file (the seed, 17:33). Over `mods/base/`: each sound a scri ... · the files its item names · since 2026-12-07 17:34
 - Mac 2 · item 204: Two metro riders stand inside each other (walaby, playing, 2026-12-07 17:40, a picture of a car: "el ... · the files its item names · since 2026-12-07 17:40
@@ -70,7 +69,6 @@ about to rebuild the map"):
 
 
 
-183. [bea] (slot 4) **The sweep: `hours_doors` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in `git log f0d469e..af4e506`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show af4e506`, its log `.test/sweep/logs/af4e506/hours_doors.log`. Why: 0 lines match ^HOURS: PASS, 1 wanted; HOURS: FAIL (1 of 7 verdicts). The log's tail: `HOURS ok: popping: 83 door walkers looked at as they appeared; seen from nearer than 60 m: none / HOURS ok: guest: 15 door walkers still about after the morning; the guest (answered) first saw 15 within 2.5 m of where the host put them / HOURS: FAIL (1 of 7 verdicts) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 47.2 ms in all); street things put back from 48 (2.2 ms in all); trees put back from 48 (0.1 ms in all); buildings put back from 45 (3.4 ms in all; the most in one frame 1.32, base:warehouses (1, 5); at most 1 frames a square) / BAKE STREETS: 48 read from th`
 
 
 185. [vera] **Check Iteration 376 (2026-12-07 15: 15): people on a moving train walk at the car's pace, not the world's** (pushed 15:16, fd48082; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show fd48082`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
