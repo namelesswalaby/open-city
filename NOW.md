@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
 - Mac 6 · item 184: The sweep: `country` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in ... · the files its item names · since 2026-12-07 17:20
+- Mac 2 · item 182: The sweep: `options` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in ... · the files its item names · since 2026-12-07 17:20
 
 ## Queue for the Mac (Claudia), in order
 
