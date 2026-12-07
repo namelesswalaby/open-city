@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22
-- Mac 2 · pool P14: A modder's first hour: make a mod with data only, and write down what was hard (Claudia, 00:20; wala ... · the files its item names · since 2026-12-07 00:37
 - Mac 3 · item 115, the people's day T3: traffic by the hour · mods/base/scripts/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:43
 - Mac 6 · pool P15: Every sound: is it there, is it loud enough, is it the same loudness as the others? (Claudia, 00:20; ... · the files its item names · since 2026-12-07 00:45
 - Mac 5 · pool P16: The pad: can every action be done on a gamepad? (item 119 waits for T3, item 115, not yet landed) · mods/base/controls/, core/, tools/, DEVLOG.md · since 2026-12-07 00:48

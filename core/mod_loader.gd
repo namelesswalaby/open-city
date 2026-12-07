@@ -36,11 +36,17 @@ func mod_roots() -> Array:
 	else:
 		roots.append(OS.get_executable_path().get_base_dir().path_join("mods"))
 	roots.append("user://mods")
+	# --mod-root=<folder>: one more place to look, after the others, for this run only (a mod kept
+	# outside the game's folder; tools/mod.py's scratch mod, which no other copy then sees).
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--mod-root="):
+			roots.append(arg.get_slice("=", 1))
 	return roots
 
 
 func reload() -> void:
 	mods.clear()
+	_replaced.clear()
 	defs.clear()
 	maps.clear()
 	rules.clear()
@@ -421,12 +427,40 @@ func _exit_tree() -> void:
 # --- audio straight from mod folders ---
 
 var _sounds: Dictionary = {}
+var _replaced: Dictionary = {}     # path -> the file replaced() found for it
+
+
+## The file that is really used for `path`. A file inside mods/base/ is replaced by a file at
+## the same place inside another mod (mods/base/sounds/horn.wav by mods/<mod>/sounds/horn.wav),
+## the last mod loaded winning, so a modder changes a base sound without editing the base game.
+## Any other path is given back as it is. (A guest whose mods differ from the host's is told so
+## when it joins, as for any other file: the fingerprint covers every file.)
+func replaced(path: String) -> String:
+	if _replaced.has(path):
+		return _replaced[path]
+	var out := path
+	var base := dir_of("base")
+	if base != "" and path.begins_with(base + "/"):
+		var rel := path.trim_prefix(base + "/")
+		for i in range(mods.size() - 1, -1, -1):
+			var m: Dictionary = mods[i]
+			if str(m["id"]) == "base":
+				break
+			var theirs := str(m["dir"]).path_join(rel)
+			if FileAccess.file_exists(theirs):
+				out = theirs
+				break
+	_replaced[path] = out
+	return out
 
 
 ## For script mods: an audio file (.wav, .ogg or .mp3) loaded straight from disk, no editor
 ## import needed. Give the full path, e.g. Mods.dir_of("base").path_join("sounds/pistol.wav").
-## Returns null if the file is missing or cannot be read. To change a sound, replace the file.
+## Returns null if the file is missing or cannot be read. To change a sound, replace the file:
+## or, without touching mods/base/, put a file of the same name in your own mod (base's
+## sounds/horn.wav is replaced by <your mod>/sounds/horn.wav; see replaced()).
 func sound(path: String) -> AudioStream:
+	path = replaced(path)
 	if _sounds.has(path):
 		return _sounds[path]
 	var stream: AudioStream = null

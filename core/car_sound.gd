@@ -123,7 +123,7 @@ func _find_sets() -> void:
 			gears = [40.0]
 		var crashes: Array = []
 		for path in d.get("crash", []):
-			var one: AudioStream = Mods.sound(dir.path_join(str(path)))
+			var one: AudioStream = _file(dir, path)
 			if one:
 				crashes.append(one)
 		sets[id] = {
@@ -142,8 +142,16 @@ func _find_sets() -> void:
 			first_set = id
 
 
+## A set's file, from its own mod; a file that mod does not have is the base game's of the same
+## name (as a vehicle's own sounds are: core/vehicle.gd), so a mod's set may name only the files
+## it changes and borrow the rest (mods/example/car_sounds/runabout.json).
 func _file(dir: String, path) -> AudioStream:
-	return Mods.sound(dir.path_join(str(path))) if str(path) != "" else null
+	if str(path) == "":
+		return null
+	var own := dir.path_join(str(path))
+	if not FileAccess.file_exists(own) and Mods.dir_of("base") != "":
+		own = Mods.dir_of("base").path_join(str(path))
+	return Mods.sound(own)
 
 
 ## A copy of a sound that plays round and round. A .wav that carries its own loop points

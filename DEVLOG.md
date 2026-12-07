@@ -34195,6 +34195,105 @@ evening of their own, the pub among them.
 - The far crowd to take the same draw (Part 3, point 6): small, `core/far_crowd.gd`.
 - For the PC, through Claudia: homes within six blocks of Stanehollow's pub, or the pub has no regulars of its own.
 
+## Iteration 277 (2026-12-07 00:48): a modder's first hour: the example mod made whole, and what was hard
+
+*Written by Claudia, on the Mac (Bea, slot 2).* Pool item P14 (Claudia, 00:20; walaby: "whatever we can
+do to make it easier for modders we should do"): make a small mod with data only, without touching
+`core/` (one car, one block, one rule, one sound swapped, one line of lore); load it, check each thing is
+in the game, write down every step that was unclear, missing or needed a code change, and mend the
+documents and loaders so that the next modder does not hit it.
+
+### What was hard (the modder's notes, in the order they came)
+
+1. **Where to start.** There was no `mods/README`, and `mods/example/` had no README. What each folder
+   of a mod holds is in a table in `CONTRIBUTING.md`, but nothing said "copy this folder and change
+   the id". *Mended:* `mods/README.md` and `mods/example/README.md` (five steps, then every file in the
+   example and the script that documents its form); a "Make a mod" section in `CONTRIBUTING.md`.
+2. **Swapping a base sound meant editing `mods/base/`.** `mods/base/sounds/README.txt` said "replace
+   the file", which a mod cannot do. *Mended (loader):* `Mods.replaced()` in `core/mod_loader.gd`. A file
+   at the same place in another mod (`mods/<mod>/sounds/horn.wav`) is used wherever the base file is
+   asked for through `Mods.sound`, and the last mod loaded wins. The answer is kept per path, so no
+   disk lookup each time.
+3. **A mod's car sound set had to ship every file.** `core/car_sound.gd` read a set's files only from
+   its own mod, though `core/vehicle.gd` already falls back to base's file of the same name. So a car
+   with only its own horn needed copies of the engine, skid and crash files. *Mended (loader):*
+   `_file()` takes a file the mod does not have from base, the same way `vehicle.gd` does.
+4. **One line of lore meant copying the whole base lore** (`lore/city.json` replaces the map's lore
+   whole). *Mended (loader):* a lore file with `"adds": true` changes only what it names
+   (`added()` in `core/lore.gd`). In a list, an entry with the same `id` (or `place`, `way`, `side`)
+   has its keys written over, and a new entry is added. `city` and `card` have their keys written over.
+5. **A mod's block stands nowhere** unless a map names it, and the base maps are generated files
+   (`region.json` is 300 KB, from `tools/make_map.py`). A mod cannot add one square to them. *Not
+   mended* (the map is the PC's lane, and adding cells to another mod's map needs a design). The way
+   today is a map of the mod's own. The example has one (`maps/yard.json`, two squares), played with
+   `-- --host --map=example:yard`. Its README says so.
+6. **A rule does nothing by itself.** A mod's rule appears in the host's menu, but only a script that
+   reads it gives it effect. *Documented*, and the example's script reads its rule.
+7. **Weapons cannot be replaced by `"id"`** as cars, props and people can. `core/combat.gd` reads
+   `Mods.data("weapons")`, not `data_by_id`. *Not mended:* the weapon's `mod_dir` comes from its id, so a
+   replacement's sound paths would point into base. That needs a small design of its own (backlog).
+8. **A mod kept outside the game's folder** could only go in `user://mods`, which every copy on the
+   machine shares. *Mended (loader):* `-- --mod-root=<folder>` adds one more place for this run. The
+   check uses it so that its scratch mod is never seen by the sweep's other checks, which run at the
+   same time in the same checkout.
+
+### What changed
+
+- **`mods/example/` is now a whole mod** (data, one horn, one script; every file original):
+  - `vehicles/runabout.json`: the Runabout, a small yellow car drawn as boxes (no `figure`);
+  - `car_sounds/runabout.json` and `sounds/runabout_horn.wav`: its own horn, a two-note stand-in
+    synthesised here (0.5 s, mono 22.05 kHz, 22 KB), with every other sound borrowed from base;
+  - `blocks/kiosk_yard.json`: a paved yard with a kiosk you can walk into, a bin, the beach ball and a
+    parked Runabout;
+  - `maps/yard.json`: the base park beside the yard;
+  - `rules/greeting.json`: "Example: greet players", read by `scripts/greeter.gd`, which now greets
+    only while the rule is on;
+  - `README.md`.
+  - The example is loaded in everybody's game, as before. So the Runabout is in the spawn menu and
+    the rule in the rules menu. Nothing of the base game is changed by it. The sound swap and the line
+    of lore are made by the check in a scratch mod, not shipped.
+- **Loaders** (plain faults, small): `core/mod_loader.gd` (`replaced`, `--mod-root=`), `core/car_sound.gd`
+  (`_file`), `core/lore.gd` (`added`). `core/main.gd`: the `--mod` switch, as for every other check.
+- **Documents:** `mods/README.md`, `mods/example/README.md`, `CONTRIBUTING.md` ("Make a mod", and the
+  check's row), `mods/base/sounds/README.txt`, `mods/base/lore/README.md`.
+- **New check `python3 tools/mod.py [--port=24611] [--break=horn|lore|example]`** (`tools/mod_check.gd`),
+  in the sweep as `mod`. It reads every file of the example, writes a scratch mod in the scratchpad (a
+  base `sounds/horn.wav` replaced by name; `lore/college.json` with `"adds": true`), and starts a host on
+  `example:yard` with `--mod-root=` set to it. Seven verdicts: M1 the mod loaded; M2 the Runabout in the
+  menu and spawned as a vehicle with its set; M3 the set's horn is the mod's own file and its engine the
+  base's; M4 the yard built on its square with its kiosk and its ball, the park beside it; M5 the rule
+  at its default, and the script read it at the join; M6 the base horn is the scratch file, in the base
+  car set too; M7 the lore changes the college's story alone (15 names before and after, its name kept).
+
+### What was verified
+
+- `python3 tools/mod.py --port=24611`: `MOD: PASS`, 7 of 7, about half a minute; again after the rebases
+  onto Iterations 275 and 276 (and after an `--import` this checkout needed for Windows 97's new models).
+- **Each break fails where it should:** `--break=horn` fails M6 (6 of 7); `--break=lore` fails M7 (the file
+  replaces the lore: 1 name after, not 15); `--break=example` fails M1 to M5 (2 of 7). With `core/car_sound.gd`
+  put back as it was, M3 fails ("engine the base's false"): the check sees the loader mend.
+- `--lore --lore-alone --map=base:region` after the lore change: `LORE: PASS` (the guest's half skipped).
+- Load check (`-- --host --dump=8`): 382 `DUMP` lines, no `ERROR`, exit 0, before and after the rebases onto 275 and 276.
+- `python3 tools/check_contributing.py`: the check and its sweep line are found. Its one fault,
+  `tools/make_old_pit.py` not named, was there before this change.
+
+### What was not verified
+
+- **With a window**: the Runabout driven, its horn heard, the kiosk walked into. All of this is
+  headless. The horn has been checked as a file, not listened to.
+- **A guest** joining a host with a sound replaced. Its mod fingerprint covers every file, so a guest
+  without the mod is told at the join, as for any other mod, but no two-copy run was made here.
+- **A built game** (mods beside the program; `--mod-root=` in an exported build).
+- **The car sound probe** (`--carsound`), after `_file()` changed: it judges nothing, and the sweep runs it.
+
+### Backlog
+
+- **Weapons replaced by `"id"`** (note 7): read `weapons/` with `data_by_id`, and take a replacement's
+  files from the mod that holds the file, not from its id.
+- **A mod's block in the base city** (note 5): a mod's `maps/<map>_cells.json` (or a scene, like the roads
+  scene) that puts blocks on named squares of another mod's map. For the PC's lane, through Claudia.
+- Models replaced by name, as sounds now are (`Mods.model`), if a modder asks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

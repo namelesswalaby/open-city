@@ -15,9 +15,16 @@ Every district the game has installed (`mods/<mod>/districts/`) needs an entry u
 
 ## A mod's lore
 
-A mod's `lore/city.json` replaces the base map's lore whole; a file with another name is
-the lore of that mod's own map (`"map": "<mod>:<map file>"`). Change a name here and
-everything that reads lore says the new one.
+A mod's lore file whose `"map"` is the base map's (`"base:region"`) replaces the base map's lore
+whole; a file for another map is the lore of that map (`"map": "<mod>:<map file>"`). Change a name
+here and everything that reads lore says the new one.
+
+**One line of lore** from a mod: a file with `"adds": true` changes only what it names and keeps
+the rest. In a list an entry with the same `id` (or `place`, `way`, `side`) has its keys written
+over and a new one is added; `city` and `card` have their keys written over (`added` in
+`core/lore.gd`; `mods/example/README.md` has one).
+
+    { "map": "base:region", "adds": true, "districts": [{ "id": "college", "story": "..." }] }
 
 ## The form
 

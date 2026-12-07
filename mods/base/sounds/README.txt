@@ -2,7 +2,14 @@ Sounds used by the base game.
 
 These files are synthetic placeholders made by tools/make_sounds.py (weapons) and
 tools/make_car_sounds.py (cars). To change a sound, replace the file with your own
-recording (.wav, .ogg or .mp3). Keep the file name, or point the game at a new file:
+recording (.wav, .ogg or .mp3). Keep the file name, or point the game at a new file.
+
+From a mod, without touching this folder: put your file at the same place in your own
+mod, mods/<your mod>/sounds/horn.wav, and it is played wherever this horn.wav is (the last
+mod loaded wins; mods/example/README.md). A mod's car sound set may name only the files it
+changes: one it does not have is taken from here.
+
+Where each sound is named:
 
   Weapons   each file in ../weapons/ has a "sound" line, for example
             "sound": "sounds/pistol.wav".

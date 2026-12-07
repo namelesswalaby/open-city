@@ -1,0 +1,18 @@
+{
+  "name": "Runabout",
+  "color": "#e0b43c",
+  "mass": 800,
+  "center_of_mass": [0, 0.12, 0],
+  "engine_force": 2200,
+  "brake": 34,
+  "max_steer": 0.55,
+  "grip": 2.4,
+  "body": [1.6, 0.65, 3.4],
+  "cabin": [1.4, 0.55, 1.6],
+  "wheel_radius": 0.3,
+  "wheel_base": 2.1,
+  "track": 1.4,
+  "sounds": "example:runabout",
+  "crash_from": 3.5,
+  "crash_damage": 16
+}

@@ -64,13 +64,19 @@ func read(files: Dictionary, map_id: String) -> void:
 	file_id = ""
 	timing = CARD.duplicate()
 	var lore: Dictionary = {}
+	var adds: Array = []
 	for key: String in files:                 # in mod order: a later mod's file wins
 		var d: Dictionary = files[key]
 		if str(d.get("map", "")) == map_id:
-			lore = d
-			file_id = key
+			if d.get("adds", false) == true:
+				adds.append(d)
+			else:
+				lore = d
+				file_id = key
 	if lore.is_empty():
 		return
+	for d: Dictionary in adds:
+		lore = added(lore, d)
 	var prefix := map_id.get_slice(":", 0) if ":" in map_id else "base"
 	var eras: Dictionary = {}
 	for e in lore.get("eras", []):
@@ -89,6 +95,41 @@ func read(files: Dictionary, map_id: String) -> void:
 	if c is Dictionary:
 		for k in CARD:
 			timing[k] = float(c.get(k, CARD[k]))
+
+
+## A mod's lore file that says "adds": true changes only what it names, and keeps the rest of the
+## map's lore (a file without it replaces the lore whole). In a list (districts, towns, roads...)
+## an entry with the same "id" (or "place", "way", "side": the key that list is known by) has its
+## keys written over, one with a new one is added; a section that is a Dictionary ("city", "card")
+## has its keys written over; anything else is replaced. So one line of lore is a small file:
+##     { "map": "base:region", "adds": true, "districts": [{ "id": "college", "story": "..." }] }
+static func added(lore: Dictionary, more: Dictionary) -> Dictionary:
+	var out := lore.duplicate(true)
+	for k: String in more:
+		if k == "map" or k == "adds":
+			continue
+		var theirs = more[k]
+		var ours = out.get(k)
+		if theirs is Dictionary and ours is Dictionary:
+			ours.merge(theirs, true)
+		elif theirs is Array and ours is Array:
+			for e in theirs:
+				var at := -1
+				if e is Dictionary:
+					for by in ["id", "place", "way", "side"]:
+						if e.has(by):
+							for i in ours.size():
+								if ours[i] is Dictionary and str(ours[i].get(by, "")) == str(e[by]):
+									at = i
+									break
+							break
+				if at >= 0:
+					ours[at].merge(e, true)
+				else:
+					ours.append(e)
+		else:
+			out[k] = theirs
+	return out
 
 
 func name_of(id: String) -> String:

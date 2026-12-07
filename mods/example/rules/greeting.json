@@ -1,0 +1,6 @@
+{
+  "name": "Example: greet players",
+  "type": "bool",
+  "default": 1,
+  "help": "The example mod's script prints a greeting when a player joins. Read by mods/example/scripts/greeter.gd as example:greeting."
+}

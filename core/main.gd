@@ -307,7 +307,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -907,6 +907,11 @@ func _ready() -> void:
 			wardrobe_tool.name = "WardrobeCheck"     # (the same path on both machines: the guest reports to it)
 			add_child(wardrobe_tool)
 			wardrobe_tool.run(self)
+		elif arg == "--mod":             # check: a modder's first hour, the example mod and a scratch one, data only (tools/mod.py starts it; tools/mod_check.gd)
+			var mod_tool: Node = load("res://tools/mod_check.gd").new()
+			mod_tool.name = "ModCheck"
+			add_child(mod_tool)
+			mod_tool.run(self)
 		elif arg == "--shophours":       # check, both halves (host and guest): the people's day T5, shops and the pub open and shut (tools/shop_hours.gd; core/hours_keeper.gd)
 			var shop_tool: Node = load("res://tools/shop_hours.gd").new()
 			shop_tool.name = "ShopHoursCheck"    # (the same path on both machines: the guest reports to it)

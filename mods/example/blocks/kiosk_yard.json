@@ -1,0 +1,22 @@
+{
+  "name": "Kiosk yard",
+  "ground_color": "#6f7a5a",
+  "paint": [
+    { "pos": [0, 0, 0], "size": [60, 0, 60], "color": "#8c8678" }
+  ],
+  "paths": {
+    "pavement": [[-30, 0, 0], [30, 0, 0], [0, 0, -30], [0, 0, 30]]
+  },
+  "buildings": [
+    { "id": "kiosk", "pos": [0, 0, -12], "size": [6, 3, 5], "color": "#b0503c", "enterable": true, "floor_color": "#8a8a80",
+      "openings": [ { "wall": "south", "center": 0, "width": 1.4, "height": 2.2 } ],
+      "interior": [ { "id": "base:counter", "pos": [0, 0.635, 1.2] } ] }
+  ],
+  "street_things": [
+    [ "base:bin", 4, 4, 0 ]
+  ],
+  "entities": [
+    { "id": "example:beach_ball", "pos": [8, 1.3, 8] },
+    { "id": "example:runabout", "pos": [-10, 1, 10], "yaw": 90 }
+  ]
+}

@@ -115,6 +115,22 @@ has never seen.
 
 ## Common changes
 
+### Make a mod
+
+Copy `mods/example/` to `mods/<your mod>/`, change the id in its `mod.json`, and start the game:
+`mods/example/README.md` walks through it (a car, its sounds, a block on a map of its own, a rule a
+script reads), and says how a mod changes the base game without editing `mods/base/`:
+
+- **a base sound**: a file at the same place in your mod (`sounds/horn.wav`) is played instead
+  (`Mods.replaced` in `core/mod_loader.gd`; the last mod loaded wins);
+- **a base car, prop or person**: your file says `"id": "base:sedan"` and replaces that one whole;
+- **the lore**: a lore file with `"adds": true` changes only the entries it names (`core/lore.gd`, `added`).
+
+A mod's car sound set names only the files it changes; one it does not have is the base game's of the
+same name. A mod kept outside the game's folder is loaded for one run with `-- --mod-root=<folder>` (the
+folder that holds your mod's folder). `python3 tools/mod.py` builds a scratch mod that way and checks it
+and the example in a host.
+
 ### Change or add a block
 
 **A block is a scene, or a data file.** The project is moving its blocks from data files
@@ -365,6 +381,7 @@ if yours is not where the scripts expect (on a Mac they need PowerShell, `pwsh`)
 | The day's light follows its data: dusk and dawn fade across a twilight, the lamps and headlights switch at a light threshold, a different curve file moves it all (half a minute) | `godot --headless --path . -- --host --dusk --port=N` (`--dusk-break`: the game ignores the curve's data, and D6 must fail). The curve is in `mods/base/rules/time_of_day.json` (`core/daylight.gd` says what each key does); `tools/dusk_other.json` is the second curve D6 tries | `DUSK: PASS`, 9 verdicts (D1 to D7) |
 | Aiming down the sights (`core/player.gd`, each gun's `sights`; about a minute) | `godot --headless --path . -- --host --sights --port=24611` and, beside it, `godot --headless --path . -- --join=127.0.0.1 --sights --port=24611` (`--sights-alone` on the host does not wait for a guest, and the four guest verdicts fail; `--sights-break` on both makes aiming leave the whole spread, and the two "aimed shots land closer" verdicts must FAIL) | `SIGHTS: PASS (15 verdicts)` |
 | The how-to-play card (`core/howto.gd`, its lines in `mods/base/controls/howto.json`; under a minute) | `godot --headless --path . -- --host --howto --port=24611` and, beside it, `godot --headless --path . -- --join=127.0.0.1 --howto --port=24611` (the guest sends the hash of its card's lines and whether the card came up at its spawn; `--howto-alone` on the host does not wait for one). The tool makes its own faults (an action no file makes, one bound to nothing, a key no action has) and they must be found; with a window it saves the card in `.test/howto/` for keys and each kind of pad | `HOWTO: PASS`, 12 verdicts on the host |
+| A modder's first hour: the example mod and a scratch one, data only (`mods/example/`, `core/mod_loader.gd` `replaced`, `core/car_sound.gd` `_file`, `core/lore.gd` `added`; about half a minute) | `python3 tools/mod.py --port=24611` (it writes a scratch mod in the scratchpad, starts `-- --host --mod --map=example:yard --mod-root=<that folder>`, takes the scratch mod away; log `.test/mod.log`). `--break=horn` must FAIL at M6, `--break=lore` at M7, `--break=example` at M1 to M5 | `MOD: PASS`, 7 verdicts (M1 to M7) |
 | The lore and the district's name card (`core/lore.gd`, `mods/base/lore/city.json`; about a minute) | `godot --headless --path . -- --host --lore --map=base:region --port=24611` and, beside it, `godot --headless --path . -- --join=127.0.0.1 --lore --map=base:region --port=24611` (`--lore-alone` on the host does not wait for a guest; `--lore-break` takes away the settle and the wait before a card shows again, and must FAIL). Every installed district has a lore entry and every entry a district; it lays a few squares of districts round the player (the map has none drawn yet) and moves the player over the border: one card on arriving, none for riding back and forth, one and not two for crossing and staying, none for coming back soon; the whole map's names; the guest has the host's names from its join, and its card says the name the host renamed and sent | `LORE: PASS`, 12 verdicts on the host |
 | Bug reports from the escape menu (`core/bug_report.gd`; under a minute) | `godot --headless --path . -- --host --bugreport --port=24611` and, a few seconds later, beside it, `godot --headless --path . -- --join=127.0.0.1 --bugreport --port=24611` (the guest sends a made-up report through the game's own connection when the host says so). `--bugreport-break=clean` (B1), `=rate` (B2) and `=from` (G1: the host believes the guest is player 1) on the host must FAIL; `python3 tools/bug_reports.py --selftest` checks the digest | `BUGREPORT: PASS`, 15 verdicts on the host, 3 on the guest; `BUGREPORTS: PASS` |
 | The world file and the player's mark (player homes H1: `core/world_save.gd`, the host's `user://worlds/<map>/world.json` and each machine's `user://player.cfg`; under a minute) | `godot --headless --path . -- --host --world --port=24611` and, a few seconds later, beside it, `godot --headless --path . -- --join=127.0.0.1 --world --player-secret=guest-one --port=24611` (the guest's secret word is the one the host's check expects). Writes only under `user://worlds/_test_<port>/` and takes it away. `--world-break=unchecked` (the file used as read: W2 fails) and `--world-break=print` (a mark printed: W7 fails) on the host must FAIL | `WORLD: PASS`, 10 verdicts on the host (W1 to W7, G1), 2 on the guest (G2, G3) |

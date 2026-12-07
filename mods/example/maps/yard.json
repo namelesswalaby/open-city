@@ -1,0 +1,11 @@
+{
+  "name": "Example yard",
+  "_note": "A map of two squares: the base game's park and this mod's kiosk yard. Play it with  -- --host --map=example:yard",
+  "spawn": [100, 1, 25],
+  "cell_size": 100,
+  "water_level": -50,
+  "seabed": -60,
+  "legend": { "P": "base:park", "Y": "example:kiosk_yard" },
+  "grid": { "origin": [0, 0], "rows": ["PY"] },
+  "roads": [[[0, 0], [2, 0], [2, 1], [0, 1], [0, 0]]]
+}
