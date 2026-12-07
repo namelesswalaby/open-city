@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 5 · item 97, the metro L4: the ground opened (mouth, portal, stand-in station) · core/square.gd, core/lines.gd, core/blocks/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:38
 - Mac 6 · item 107, the mill's sluice lever: the use key stops and starts the wheel · core/, mods/base/blocks/mill.tscn (the marker only), tools/, DEVLOG.md · since 2026-12-06 22:35
 - Mac 3 · item 106, player homes H10: the houseboat that moves · core/homes/, core/aboard (if any), core/vehicle, mods/base/vehicles/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:25
 - PC 2 · item 58, Stanehollow's pit: the gate, the crusher, the yard · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 22:25
@@ -137,7 +138,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-97. [bea] (slot 5) **The metro, step L4: the ground opened: a mouth, a portal, a stand-in station** (Ada's design, Iteration 228 (the metro), Part 7, L4, M5; queued by Claudia 21:00). After L3 (item 96). M5's holes in `core/square.gd`, the kept city refusing those squares' ground piece, the markers `mouth`, `hall`, `platform`, `board` in `core/blocks/`, a station of plain grey boxes made on the Mac so nothing waits for the PC (the PC's scene of the same name wins when it lands). Verdicts: rays down inside the mouth reach the stair, rays 1.5 m outside meet ground, no gap at the surround; a bot walks street, stair, platform, track, portal and back; the kept city refuses exactly the holed squares. Made fault `--lines-break=hole`. Say in the entry the markers' names and sizes: the PC's P2 reads them. Files: `core/square.gd`, `core/lines.gd`, `core/blocks/`, `tools/lines.gd`, `DEVLOG.md`.
 
 
 
