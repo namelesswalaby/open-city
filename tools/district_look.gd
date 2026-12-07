@@ -79,15 +79,29 @@ func _base(city: Node) -> void:
 	var defs: Dictionary = city.districts.defs
 	_check(defs.has("base:industry") and float(defs["base:industry"].get("year", 0)) == 1880.0,
 		"D0 mods/base/districts/industry.json is read as base:industry, year %s" % str((defs.get("base:industry", {}) as Dictionary).get("year", "missing")))
+	# (Windows 86: the map's first districts are Stanehollow's 16 squares, whose two main streets
+	# wear quarry_town's look; until then this said the base map had none. Now: every piece a
+	# district dresses wears the look a district file names for its kind, and only main streets
+	# and streets are dressed.)
 	var n := 0
 	var own := 0
+	var stray: Array = []
+	var named := {}
+	for id in defs:
+		var ways_of = (defs[id] as Dictionary).get("ways", {})
+		if ways_of is Dictionary:
+			for kind in ways_of:
+				named["%s>%s" % [kind, ways_of[kind]]] = true
 	for k: Vector2i in city.ways.in_cell:
 		for p: Dictionary in city.ways.strips(k):
 			n += 1
-			if city.districts.look_name(p) == str(p["kind"]):
+			var look := str(city.districts.look_name(p))
+			if look == str(p["kind"]):
 				own += 1
-	_check(city.districts.count() == 0 and n > 100 and own == n,
-		"D0 the base map has no districts yet (%d squares in one) and each of its %d pieces of way is drawn as its kind (%d)" % [city.districts.count(), n, own])
+			elif not named.has("%s>%s" % [p["kind"], look]) and stray.size() < 4:
+				stray.append("%s as %s" % [p["kind"], look])
+	_check(n > 100 and stray.is_empty() and (own == n) == (city.districts.count() == 0) and city.districts.faults.is_empty(),
+		"D0 the base map's districts (%d squares in one, faults %s): of its %d pieces of way %d are drawn as their kind, %d wear a district's look, each one a district file names for that kind (not: %s)" % [city.districts.count(), str(city.districts.faults), n, own, n - own, str(stray)])
 
 
 # --- D1 to D3: the rules on made-up pieces ---

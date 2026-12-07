@@ -140,6 +140,26 @@ TOWN_BRIDGE = {"kinds": ["mill"], "bank": 80.0, "least": 300.0, "most": 3000.0, 
 # its falls, the covered bridge and the grist mill on the Wend's nearest reach to the mill town,
 # one Godot scene (mods/base/blocks/mill_falls.tscn) that stands the set at the river's own
 # height and turns it to the flow (DEVLOG, Windows 73).
+# A town with a plan (DEVLOG, Windows 84, Part 3, rules F1 to F5): its squares, from one corner
+# square to the other, each carrying the district's letter in the map's "districts"; its two
+# streets' kind ("main_street", so the district's look reaches them: F3); which end of its
+# streets the road to it meets ("west": the east-west street's west end, never across a square:
+# F3); and the block each square of the plan is to hold (tools/check_town.py T1 reads them; a
+# block goes into "cells" when its scene is installed). Stanehollow's blocks are Part 3's table.
+TOWN_PLANS = {
+    "quarry_town": {
+        "name": "Stanehollow", "squares": [[70, 53], [73, 56]], "district": "base:quarry_town", "letter": "q",
+        "arms": "main_street", "link_from": "west",
+        "blocks": {
+            "71,54": "base:stanehollow_pub", "72,54": "base:stanehollow_chapel",
+            "71,55": "base:stanehollow_works", "72,55": "base:stanehollow_shops",
+            "70,54": "base:stone_row", "73,54": "base:stone_row", "73,55": "base:stone_row", "71,53": "base:stone_row",
+            "72,53": "base:stone_row", "71,56": "base:stone_row", "72,56": "base:stone_row",
+            "70,55": "base:stone_farm",
+            "70,53": "base:walled_field", "73,53": "base:walled_field", "70,56": "base:walled_field", "73,56": "base:walled_field",
+        },
+    },
+}
 HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"}]
 STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
@@ -1084,6 +1104,7 @@ def build():
                         best_d, tx, tz = d, cx, cz
             if best_d >= 1e9:
                 continue                                    # no clear spot: skip this town
+        plan = TOWN_PLANS.get(name, {})
         built_any = False
         street_ends = []
         for axis in ("ew", "ns"):
@@ -1099,7 +1120,7 @@ def build():
                 pts = straight(a_end, b_end, CELL)
                 c = Curve(pts)
                 w = way("%s_street_%s" % (name, axis), c,
-                        {"kind": "country", "lanes": 2, "speed": 11, "rank": 1}, 4,
+                        {"kind": plan.get("arms", "country"), "lanes": 2, "speed": 11, "rank": 1}, 4,
                         soft=[c.s[n] for n in range(1, len(pts) - 1)])
                 station(w, 0.0, pts[0])
                 station(w, c.s[len(pts) // 2], (tx, tz))
@@ -1131,6 +1152,8 @@ def build():
             continue                                        # as before J7: too near a road to want a link, or too far for one
         centre_arms = [unit(sub(e, (tx, tz))) for e in street_ends]
         starts = [((tx, tz), centre_arms)] + [(e, [unit(sub((tx, tz), e))]) for e in street_ends]
+        if plan.get("link_from") == "west":         # a planned town is met at its west street's end only (F3)
+            starts = [s for s in starts[1:] if s[0] == (tx - CELL * 2.0, tz)]
         best_d, best_p, best_from = 1e9, None, None
         for n_start, (start, s_arms) in enumerate(starts):
             if n_start == 1 and best_p is not None:
@@ -1254,7 +1277,7 @@ def build():
     for na, sa, nb, sb, where in crossings(curves):
         a, b = [w for w in ways if w["name"] == na][0], [w for w in ways if w["name"] == nb][0]
         kinds = (a["props"]["kind"], b["props"]["kind"])
-        if kinds == ("country", "country"):
+        if set(kinds) <= {"country", "main_street"}:      # (a planned town's streets are main streets, met by country roads: TOWN_PLANS)
             p = station(a, sa, where)                   # they join: the same place in both
             station(b, sb, p)
             continue
@@ -1752,8 +1775,30 @@ def build():
         "ways": out_ways,
         "lines": [line],
         "cells": HAND_CELLS,
+        "districts": districts_record(),
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
     }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes}
+
+
+def plan_squares(plan):
+    """Every square [i, j] of a town's plan, from one corner square to the other."""
+    (i0, j0), (i1, j1) = plan["squares"]
+    return [(i, j) for j in range(min(j0, j1), max(j0, j1) + 1) for i in range(min(i0, i1), max(i0, i1) + 1)]
+
+
+def districts_record():
+    """The map's "districts" (mods/base/districts/README.md): one letter a square, from TOWN_PLANS."""
+    letter_at, legend = {}, {}
+    for plan in TOWN_PLANS.values():
+        legend[plan["letter"]] = plan["district"]
+        for k in plan_squares(plan):
+            letter_at[k] = plan["letter"]
+    if not letter_at:
+        return {}
+    i0, i1 = min(k[0] for k in letter_at), max(k[0] for k in letter_at)
+    j0, j1 = min(k[1] for k in letter_at), max(k[1] for k in letter_at)
+    return {"origin": [i0, j0], "legend": legend,
+            "rows": ["".join(letter_at.get((i, j), ".") for i in range(i0, i1 + 1)) for j in range(j0, j1 + 1)]}
 
 
 def write():
@@ -1803,7 +1848,7 @@ def picture(m):
     e = m["extent"]
     x0, z0, x1, z1 = (e[0] - 0.5) * 100, (e[1] - 0.5) * 100, (e[2] + 0.5) * 100, (e[3] + 0.5) * 100
     k = 0.1
-    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5)}
+    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5), "main_street": ("#3a3a3d", 1.5)}
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % ((x1 - x0) * k, (z1 - z0) * k, (x1 - x0) * k, (z1 - z0) * k),
            '<rect width="100%" height="100%" fill="#dfe3cf"/>']
     first = m["heights"]["origin"]

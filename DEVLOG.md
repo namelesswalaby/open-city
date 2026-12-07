@@ -28838,6 +28838,108 @@ slot has it in hand); its list of checks wants the same command.
 names them the same on every machine, and nothing else is needed for riding one; the doors' rule
 goes with L5's doors. H10 measures this carry on a rolling houseboat. The check's command into
 `CONTRIBUTING.md`.
+## Windows 86 (2026-12-06 21:35): Stanehollow, step 1: the town's roads and letters, and the trial
+
+*Written by Claude, on the PC.*
+
+The PC's queue, item 49 (Windows 84, Part 5, item 1; walaby, 2026-12-06 21:00: "id like to focus
+on the mill town and the old quarry"). The trial first, then the roads and the letters, and a
+check for any planned town.
+
+**The trial: a block on open country, its streets and the ways at the cross.** The four centre
+squares (`[71, 54]`, `[72, 54]`, `[71, 55]`, `[72, 55]`) were given `base:terrace` in `cells` for
+the trial only, on the map with the new roads (below), and taken out again before the commit:
+nothing in the committed map stands on a town square yet.
+
+- It draws: the four terraces draw their own streets (the ring, Back Walls), and those streets
+  meet the two main streets at the cross and at the ring's four junctions with the arms.
+  Pictures, looked at: `docs/pictures/windows86/trial_air.png` and `trial_cross_air.png` (the
+  town from the air: the ring round the centre, the cross, crossings on every arm) and
+  `trial_link_west_end.png` (the road from the city meeting Quarry Road's west end).
+- `--ways --map=base:region`: **PASS, 11 verdicts**, with the terraces in.
+- **It found one fault**, which `--tighten --map=base:region` counts: where Back Walls meets an arm
+  at (7050, 5450), (7150, 5350), (7150, 5550) and (7250, 5450), the way's pavement is drawn over
+  the block's paved ring, **128.0 m2 at each** (`overlap` 4, which fails `tighten`). Nowhere else on
+  the map does a square's own street meet a way part-way along the way past a ringed block, so it
+  has not been seen before. It does not stop step 1 (no block stands there now, and `tighten`
+  passes without them), but **items 51 to 56 put blocks on exactly these squares**: asked of
+  Claudia under "Back to Claudia" `[ask!]`. Two ways out: the junction draws the ring's corner
+  as its own (the Mac's `core/ways.gd`, "one owner for each piece of ground"), or the town's
+  scenes say `"pavement_ring": false` (Stanehollow has stone flags, not a pavement ring: Windows 84).
+  Default if no answer: the town's blocks say `"pavement_ring": false`.
+- **`--waytraffic` was not run on the town**: the check drives its own made map (`tools/way_traffic.gd`),
+  not `base:region`. A run on the town's streets is the Mac's (Windows 84, Part 5, the Mac's (c)), now
+  that the streets are in.
+- On the old map (before the new link), `--ways` failed "built" at one deck of `col_-6_1` (place 110,
+  3 rays missed), with and without the terraces; on the new map it passed twice. That deck is on a
+  country column on the map's west side, far from Stanehollow, and its ways did not change, so this is a check that is sometimes red, not this
+  change. Cause not found. Said here so the sweep's next red `ways` is not blamed on the town.
+
+**The roads and the letters** (`tools/make_region.py`, `TOWN_PLANS`, written into `region.json`):
+
+- A town can now have a plan: its squares, the district and its letter, its streets' kind, the end
+  its road meets, and the block each square is to hold (Windows 84's table: the pub, the chapel,
+  the works and the shops round the cross, `stone_row` on seven squares, `stone_farm`,
+  `walled_field` on the four corners). Stanehollow is the first: `[70..73, 53..56]`, letter `q`,
+  `base:quarry_town`.
+- **The link** now leaves Quarry Road's west end, (6950, 5450), for the same country corner
+  (6350, 4750): 922 m in place of 1,063 m, and across no town square (it crossed `[70, 53]` and
+  `[71, 54]` before).
+- **The two streets are kind `main_street`** (`quarry_town_street_ew`, `_ns`), so the district's look
+  reaches them (`country` never takes one). The generator's crossing rule joined two crossing ways
+  only when both were `country`; it now joins `country` and `main_street` too. The SVG picture
+  draws `main_street`.
+- **The map's first `"districts"`**: `{"origin": [70, 53], "legend": {"q": "base:quarry_town"},
+  "rows": ["qqqq", "qqqq", "qqqq", "qqqq"]}`. Eight pieces of way now wear the district's look
+  (`main_street_plain` until item 50 makes the chip look).
+- Nothing else in the map changed (the diff: the three town ways, and the districts line). PC 2's
+  Windows 85 (the Ditch Line, the Cutting) landed in the same file while this was being tested; the
+  map was written again from both, and the checks below were run again on that map.
+
+**`tools/check_town.py`** (any town in `TOWN_PLANS`; `--map=`, `--town=`, `--selftest`):
+
+- T1: every square of the plan holds its planned block and the town's letter. **Red: 16 squares
+  with no block** (0 without the letter). It turns green with item 55.
+- T2: no way's strip (lanes, median, the look's shoulder, kerb and pavement, as `core/ways.gd`
+  `outside()`) comes within a lot (the square less 13 m each side). **ok** (911 places tried).
+- T3: the town's two streets are the plan's kind. **ok**.
+- Shown to fail: on the map as it was (`git show HEAD:mods/base/maps/region.json`) it ends `TOWN:
+  FAIL (3 of 3)`: T2 "quarry_town_link over [70, 53], [71, 54] (3.8 m into a lot)", T3 "is country,
+  not main_street". `--selftest` runs each verdict on made maps, where each must pass and must
+  fail: a square with no block, a square with no letter, the link from the cross, a street of kind
+  `country`, a street 3 m off its line: **`TOWN_SELFTEST: PASS`** (6 of 6). A first version of the
+  last case moved the street 1 m and was not found (11 m of half-width against 13 m to the lot), so
+  it moves 3 m now.
+
+**Two checks changed:**
+
+- `tools/district_look.gd` D0 said "the base map has no districts yet" and failed once Stanehollow
+  had some. It now says every piece a district dresses wears a look a district file names for its
+  kind, that pieces are dressed if and only if the map has districts, and that the map's
+  districts have no faults. Stricter on what a dressed piece may wear, looser in that the map may
+  now have districts. `python tools/districts.py`: **PASS** (13 checks on the host, 3 on the guest:
+  host and guest name the same look for all 6,283 pieces); with the legend made to name a
+  district that is not installed, D0 **FAILS** ("0 squares in one, faults [district 'base:nowhere'
+  is not installed]").
+- `tools/shots.gd`: `--views=<file>` takes a JSON list of views in place of its own list, so a
+  picture can be taken of any place on any map (how the pictures above were made:
+  `-- --port=24601 --host --shots --map=base:region --views=res://<file> --out=<folder>`).
+
+**Verified** (on the PC, headless unless said, port 24601): the load check, 352 `DUMP` lines, exit 0;
+`--ways --map=base:region` PASS, 11 verdicts, on the committed map; `--tighten --map=base:region`
+**PASS** on the committed map (`overlap` 0; `kerb_end` 12, 8 of them the main streets' kerbs ending at
+the town's street ends and the ring's mouths, counted and not failed); `tools/check_town.py` as
+above; `tools/districts.py` PASS; the five pictures with a window (walaby's game had closed by then).
+
+**Not verified**: `--waytraffic` on the town (the Mac's); `--lore` (it lays districts of its own round
+the player, and the map now has some: not run); the far view and the map screen with `main_street`
+ways out in the country (`--farways`, the map screen; the sweep runs both); the kept city's files for
+the town's squares (they change, because the ways did); how the 12 `kerb_end` compare with the map
+before (not counted before the change).
+
+**Backlog** (the PC's): item 50, the look (`street_chips`, `main_street_chips`, the dry-stone wall,
+the district file), which may start; then 51 to 56, the blocks, which wait on the answer about the
+ring's overlap (default: `"pavement_ring": false` in the town's scenes).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

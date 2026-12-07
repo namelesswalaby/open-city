@@ -368,6 +368,11 @@ var cam: Camera3D
 
 func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 	main = m
+	for arg in OS.get_cmdline_user_args():      # --views=<file>: a JSON list of views like VIEWS, in place of them (any map, any place)
+		if arg.begins_with("--views=") and views == VIEWS:
+			var read = JSON.parse_string(FileAccess.get_file_as_string(arg.get_slice("=", 1)))
+			if read is Array:
+				views = read
 	get_window().size = Vector2i(1280, 720)
 	var dir := _out_dir(folder)
 	cam = Camera3D.new()
