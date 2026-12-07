@@ -1,5 +1,5 @@
 {
-  "about": "The town's people by the hour (core/hours.gd; Iteration 266, the people's day). 'on_foot': a curve, [[hour, share], ...] read round the clock with straight lines between the points: the share of the Pedestrians rule's number out on the pavements at that hour. The rule's number is the number at 13:00, so the curve reads exactly 1.0 there and never goes above 1.0 (tools/hours.gd holds it to both). Nothing in the game reads this yet (T2 will). A mod's people.json replaces only the keys it names.",
+  "about": "The town's people by the hour (core/hours.gd; Iteration 266, the people's day). 'on_foot': a curve, [[hour, share], ...] read round the clock with straight lines between the points: the share of the Pedestrians rule's number out on the pavements at that hour. The rule's number is the number at 13:00, so the curve reads exactly 1.0 there and never goes above 1.0 (tools/hours.gd holds it to both). Read by mods/base/scripts/ambient.gd (how many walk near the players; when the number falls, those over it are taken off only out of every player's sight) and core/far_crowd.gd (the far crowd). A mod's people.json replaces only the keys it names.",
   "on_foot": [[0, 0.3], [1, 0.15], [3, 0.1], [5, 0.15], [6.5, 0.5], [8, 1.0], [9.5, 0.8], [12, 1.0],
               [14, 1.0], [15, 0.8], [17, 1.0], [18.5, 0.75], [21, 0.6], [23, 0.45]]
 }

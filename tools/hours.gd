@@ -22,8 +22,28 @@ extends Node
 ##   places    every building named in shops.json's places is in its block's file, and every
 ##             kind of block named in hours/ exists
 
+##
+## --hours=people (T2, people on foot by the hour; R5, R6), host and one guest:
+##     host:  -- --host --hours=people --port=N        (ends HOURS: PASS or FAIL)
+##     guest: -- --join=127.0.0.1 --hours=people --port=N
+##   wanted    the number of people on foot wanted at 03, 08, 13 and 22 (the script's own count)
+##             against round(rule x on_foot) summed here from the file's text; the far crowd's
+##             people at 03:00 against 13:00 in the same proportion
+##   fall      the host's player stands still while the clock runs from 17:00 to 03:00 fast (a day
+##             in 48 s): the crowd falls to 03:00's number within a minute...
+##   in view   ...and nobody is freed where a player can see them (watched here, from every
+##             player, with this tool's own look: 65 degrees either side, 150 m, nothing solid in
+##             between)
+##   guest     the guest's far crowd at 03:00, worked out on its own machine, is the host's
+##   cost      what the host sends the guest a second at 03:00 against 13:00: less
+## Breaks (on the host): --hours-flat (the curve ignored: wanted, fall and cost must fail) and
+## --hours-free-in-view (the old way, those over the number freed at once: in view must fail).
+
 const Hours := preload("res://core/hours.gd")
 const People := preload("res://core/people.gd")
+const RULE_PEOPLE := 60
+const SEEN_HALF := 65.0
+const SEEN_FAR := 150.0
 
 const EIGHT := [0.5, 2.0, 4.25, 7.25, 8.75, 13.0, 19.75, 23.5]
 const CURVES := {"people": ["on_foot"], "traffic": ["cars"], "police": ["cruisers", "beat"]}
@@ -38,6 +58,9 @@ func run(m: Node) -> void:
 	main = m
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
+	if OS.get_cmdline_user_args().has("--hours=people"):
+		await _people()
+		return
 	Hours.steps = OS.get_cmdline_user_args().has("--hours-steps")
 	if Hours.steps:
 		print("HOURS: the break: curves read as steps")
@@ -267,3 +290,227 @@ func _places() -> void:
 			if not text["shops"].get("trades", {}).has(trade):
 				missing.append("%s names a trade %s that is not in trades" % [kind, trade])
 	_verdict("places", missing.is_empty(), "%d kinds of block, %d buildings named%s" % [kinds.size(), named, "" if missing.is_empty() else "; " + "; ".join(missing)])
+
+
+# --- T2: people on foot by the hour (--hours=people) -----------------------------------------
+
+var _guest_census: Dictionary = {}
+var _watched: Dictionary = {}       # walker node -> true, once its leaving is watched
+var _freed := 0
+var _freed_seen: Array = []
+var _guest_done := false
+var _done := false
+
+
+func _people() -> void:
+	if not multiplayer.is_server():
+		await _people_guest()
+		return
+	var args := OS.get_cmdline_user_args()
+	for b in ["--hours-flat", "--hours-free-in-view"]:
+		if args.has(b):
+			print("HOURS: the break: %s" % b)
+	_read_text()
+	var on_foot: Array = text.get("people", {}).get("on_foot", [])
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var me: Node3D = main.local_player()
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value("base:pedestrians", RULE_PEOPLE)
+	me.position = main.ground(Vector3(38, 1.0, 38))       # (tools/crowd.gd's corner, looking down two streets)
+	me.rotation.y = PI * 0.25
+	main.city.refresh()
+	var waited := 0.0
+	while main.players.get_child_count() < 2 and waited < 60.0:
+		await _pause(0.5)
+		waited += 0.5
+	var guest_id := 0
+	for id in multiplayer.get_peers():
+		guest_id = id
+	print("HOURS people: a guest %s after %.1f s (peer %d)" % ["joined" if guest_id != 0 else "did not join", waited, guest_id])
+
+	# wanted
+	var eye: Vector3 = me.global_position + Vector3.UP * 1.7
+	var anchors := [me.global_position]
+	var said: Array = []
+	var right := true
+	var far := {}
+	for h: float in [3.0, 8.0, 22.0, 13.0]:
+		Rules.set_value("base:time_of_day", h)
+		await _pause(1.1)
+		var own := mini(roundi(RULE_PEOPLE * _own(on_foot, h)), RULE_PEOPLE)
+		var got := int(ambient.stats.get("walkers_wanted", -1))
+		right = right and got == own
+		far[h] = int(main.far_crowd.census(eye, 5000.0, anchors)["people"])
+		said.append("%02d:00 %d/%d (far %d)" % [int(h), got, own, far[h]])
+	var own03 := mini(roundi(RULE_PEOPLE * _own(on_foot, 3.0)), RULE_PEOPLE)
+	var far_share := float(far[3.0]) / maxf(1.0, far[13.0])
+	var far_want := float(own03) / float(RULE_PEOPLE)
+	_verdict("people wanted", right and on_foot.size() > 0, "wanted by the script / summed from the file: " + ", ".join(said))
+	_verdict("people far", far[13.0] > 20 and absf(far_share - far_want) < 0.05,
+		"the far crowd at 03:00 is %d of 13:00's %d (%.3f; the file says %.3f)" % [far[3.0], far[13.0], far_share, far_want])
+
+	# 13:00, full, and what it costs the guest
+	waited = 0.0
+	while ambient.walkers.size() < RULE_PEOPLE and waited < 45.0:
+		await _pause(0.5)
+		waited += 0.5
+	await _pause(2.0)
+	var at13: int = ambient.walkers.size()
+	var kb13 := await _sent(6.0, guest_id)
+	print("HOURS people: 13:00, %d on foot after %.1f s; the host sends the guest %.1f kB/s" % [at13, waited, kb13])
+
+	# fall: 17:00 to 03:00 fast, the player standing still
+	Rules.set_value("base:time_of_day", 17.0)
+	await _pause(1.0)
+	_watch(ambient)
+	var most_at_17: int = ambient.walkers.size()
+	Rules.set_value("base:day_length", 0.8)       # a day in 48 real seconds: ten hours in 20
+	var run := 0.0
+	var past_midnight := false
+	while run < 40.0:
+		await _pause(0.1)
+		run += 0.1
+		_watch(ambient)
+		var h := float(Rules.get_value("base:time_of_day", 0.0))
+		if h < 12.0:
+			past_midnight = true
+		if past_midnight and h >= 3.0:
+			break
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 3.0)
+	var at_three: int = ambient.walkers.size()
+	var fell := 0.0
+	while ambient.walkers.size() > own03 and fell < 60.0:
+		await _pause(0.1)
+		fell += 0.1
+		_watch(ambient)
+	var settled: int = ambient.walkers.size()
+	for i in 20:
+		await _pause(0.1)
+		_watch(ambient)
+	_verdict("people fall", settled <= own03 and ambient.walkers.size() <= own03 and most_at_17 >= RULE_PEOPLE - 2 and past_midnight,
+		"%d on foot at 17:00; the clock ran to 03:00 in %.1f s (%d on foot then); down to %d (wanted %d) %.1f s later, %d two seconds after" % [
+			most_at_17, run, at_three, settled, own03, fell, ambient.walkers.size()])
+	_verdict("people in view", _freed > 10 and _freed_seen.is_empty(),
+		"%d walkers watched leave the world, %d of them where a player could see them%s" % [
+			_freed, _freed_seen.size(), "" if _freed_seen.is_empty() else ": " + ", ".join(_freed_seen.slice(0, 6))])
+
+	# guest: its far crowd at 03:00
+	if guest_id != 0:
+		await _pause(1.0)
+		var mine: Dictionary = main.far_crowd.census(eye, 5000.0, anchors)
+		_people_census.rpc_id(guest_id, eye, 5000.0, anchors)
+		var t := 0.0
+		while _guest_census.is_empty() and t < 15.0:
+			await _pause(0.25)
+			t += 0.25
+		var theirs := "no answer in 15 s"
+		if not _guest_census.is_empty():
+			theirs = "%d (fingerprint %d, at %s)" % [_guest_census["people"], _guest_census["fingerprint"], _guest_census["hour"]]
+		_verdict("people guest", not _guest_census.is_empty() and int(_guest_census.get("fingerprint", 0)) == int(mine["fingerprint"]) and int(_guest_census.get("people", -1)) == int(mine["people"]) and int(mine["people"]) < far[13.0],
+			"at 03:00 the host's far crowd is %d people (fingerprint %d), the guest's %s" % [mine["people"], mine["fingerprint"], theirs])
+	else:
+		_verdict("people guest", false, "no guest joined")
+	var kb03 := await _sent(6.0, guest_id)
+	_verdict("people cost", guest_id != 0 and kb13 > 0.0 and kb03 < kb13 * 0.75,
+		"the host sends the guest %.1f kB/s at 03:00 (%d on foot) against %.1f at 13:00 (%d on foot): %.1f kB/s less" % [kb03, ambient.walkers.size(), kb13, at13, kb13 - kb03])
+	_done = true
+	if guest_id != 0:
+		_people_end.rpc_id(guest_id)
+	await _pause(0.5)
+	if fails == 0:
+		print("HOURS: PASS (%d verdicts)" % verdicts)
+	else:
+		print("HOURS: FAIL (%d of %d verdicts)" % [fails, verdicts])
+	main.quit_quietly()
+
+
+## What the host sends a second over `secs`, in kB, with one guest.
+func _sent(secs: float, guest_id: int) -> float:
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if guest_id == 0 or peer == null or peer.host == null:
+		return 0.0
+	peer.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA)
+	var began := Time.get_ticks_msec()
+	await _pause(secs)
+	return peer.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / ((Time.get_ticks_msec() - began) / 1000.0) / 1024.0
+
+
+## Every walker of the script is watched as it leaves the world: was a player looking at it?
+func _watch(ambient: Node) -> void:
+	for w in ambient.walkers:
+		var n: Node = w["node"]
+		if is_instance_valid(n) and not _watched.has(n):
+			_watched[n] = true
+			n.tree_exiting.connect(_left.bind(n))
+
+
+func _left(n: Node) -> void:
+	if _done:
+		return
+	_freed += 1
+	var seen := _seen(n)
+	if seen != "":
+		_freed_seen.append(seen)
+
+
+## This tool's own look (not the script's): who could see `n`, as "player 1 at 41 m", or "".
+func _seen(n: Node3D) -> String:
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var at: Vector3 = n.global_position
+	var i := 0
+	for p: Node3D in main.players.get_children():
+		i += 1
+		var eye: Vector3 = p.global_position + Vector3.UP * 1.6
+		var to: Vector3 = at + Vector3.UP * 1.0 - eye
+		var flat := Vector3(to.x, 0.0, to.z)
+		var facing: Vector3 = -p.global_basis.z
+		facing.y = 0.0
+		if flat.length() > SEEN_FAR or flat.length() < 0.1 or facing.length() < 0.01 or rad_to_deg(facing.angle_to(flat)) > SEEN_HALF:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(eye, eye + to)
+		var skip: Array[RID] = []
+		if p is CollisionObject3D:
+			skip.append(p.get_rid())
+		if n is CollisionObject3D:
+			skip.append(n.get_rid())
+		q.exclude = skip
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty() or not (hit.collider is StaticBody3D):
+			return "player %d at %.0f m" % [i, flat.length()]
+	return ""
+
+
+@rpc("authority", "call_remote", "reliable")
+func _people_census(eye: Vector3, t: float, anchors: Array) -> void:
+	var c: Dictionary = main.far_crowd.census(eye, t, anchors)
+	var hour := float(Rules.get_value("base:time_of_day", -1.0))
+	print("HOURS guest: far crowd at %.2f: %d people, fingerprint %d" % [hour, c["people"], c["fingerprint"]])
+	_people_answer.rpc_id(1, {"people": c["people"], "fingerprint": c["fingerprint"], "hour": "%.2f" % hour})
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _people_answer(c: Dictionary) -> void:
+	if multiplayer.is_server():
+		_guest_census = c
+
+
+@rpc("authority", "call_remote", "reliable")
+func _people_end() -> void:
+	_guest_done = true
+
+
+func _people_guest() -> void:
+	var t := 0.0
+	while not _guest_done and t < 400.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		await _pause(0.5)
+		t += 0.5
+	print("HOURS guest: done after %.0f s" % t)
+	get_tree().quit(0)
+
+
+func _pause(s: float) -> void:
+	await get_tree().create_timer(s).timeout

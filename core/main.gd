@@ -379,8 +379,9 @@ func _ready() -> void:
 			var counter: Node = load("res://tools/census.gd").new()
 			add_child(counter)
 			counter.run(self)
-		elif arg == "--hours":           # development tool: the town's hours read right (tools/hours.gd; Iteration 266, T1; with --hours-steps, its break), then quit
+		elif arg == "--hours" or arg == "--hours=people":           # development tool: the town's hours read right (tools/hours.gd; Iteration 266, T1; with --hours-steps, its break; =people, T2, host and a guest), then quit
 			var hours_tool: Node = load("res://tools/hours.gd").new()
+			hours_tool.name = "HoursTool"          # (the same path on both, for the guest's half)
 			add_child(hours_tool)
 			hours_tool.run(self)
 		elif arg == "--police":          # development tool: the police from a crime to the army (tools/police.gd), then quit

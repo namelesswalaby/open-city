@@ -33683,7 +33683,79 @@ time walks out and is never moved. Being inside a shut shop is trespass, but onl
 2. The doorway marker read from scenes (with the PC, above).
 3. Last orders, and closing time's people coming out of the door (T8).
 
-## walaby's direction (2026-12-02, before bed, and while watching)
+## Iteration 273 (2026-12-07 00:40): the people's day T2: people on foot by the hour
+
+*Written by Claudia, on the Mac (Bea, slot 3).*
+
+Queue item 114, step T2 of Iteration 266's design (walaby, 2026-12-06: "do we have a day/night cycle?").
+The streets now empty at night: at 03:00 six people walk near the players where sixty walk at 13:00,
+and the far crowd thins in the same proportion. Cars, shops (Iteration 272) and the police are the
+other steps.
+
+### What changed
+
+- **`mods/base/scripts/ambient.gd`** (the item said `core/ambient.gd`; the script is the base mod's):
+  the number wanted is `min(round(Pedestrians x on_foot at the clock's hour), Pedestrians)` (R5), read
+  through `core/hours.gd`; `stats["walkers_wanted"]` is that number, `stats["walkers_share"]` the share.
+  **When the hour wants fewer (R6)**, nobody over the number is replaced as they walk out of range, and
+  of the rest at most 3 each half second are taken off, the farthest first (12 looked at), only where
+  `_in_view` says no player sees them. The old "freed at once" stays only for a host turning the rule
+  itself down by hand. Breaks: `--hours-flat` (the curve ignored), `--hours-free-in-view` (the old way).
+- **`core/far_crowd.gd`**: the far crowd's people follow the same share (and `--hours-flat`). Nothing
+  sent: a guest works it out from the host's hour (R3).
+- **`tools/hours.gd`**, `--hours=people`, host and a guest (6 verdicts); a two-line hook in
+  `core/main.gd` (the switch, and the tool named `HoursTool` on both machines for its calls). In the
+  sweep as `hours_people`, with the break `--hours-flat`. `CONTRIBUTING.md`: the line.
+- The rule's help (`rules/town_hours.json`), `hours/README.md` and `hours/people.json`'s `about` say
+  what reads the curve now.
+- **The six tools that set a night hour**, read:
+  - `folk` (its streets part stands the clock at 03:00 and wants 12 of 14 walkers there; the curve
+    would want 1): **turns the rule off** for that part (R9) and on again after. Its verdicts are about
+    who is drawn, not how many, so they are neither stricter nor looser.
+  - `crowd` (a 22:00 picture of the far crowd), `windows` (a 23:00 picture), `shots` and `blockscene`
+    (their night views), `playtest` (22:00 for 0.3 s, headlights only): **take the new number**. None
+    of them counts people at night, so no verdict is stricter or looser; the night pictures now show
+    about half the far crowd at 22:00 (0.525 of the day's), which is what a night should look like.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (before the rebase onto
+  Iteration 272, and again after it).
+- **`--hours=people`, host and guest (port 24621): `HOURS: PASS (6 verdicts)`**, both exit 0:
+  - wanted by the script against the tool's own sum from the file's text: 03:00 6/6, 08:00 60/60,
+    22:00 32/32, 13:00 60/60;
+  - the far crowd at 03:00 is 55 of 13:00's 589 people (0.093; the file says 0.100);
+  - 60 on foot at 17:00; the clock run from 17:00 to 03:00 in 19.1 s, 7 on foot on reaching it, 6
+    (wanted 6) 0.6 s later, and still 6 two seconds on;
+  - **54 walkers watched leave the world, 0 where a player could see them** (the tool's own look from
+    both players: 65 degrees either side, 150 m, nothing solid between);
+  - the guest's far crowd at 03:00, worked out on its machine: 55 people, the same fingerprint as the
+    host's (1853702691);
+  - the host sends the guest **59.0 kB/s at 03:00 against 135.8 at 13:00**: 76.9 kB/s less (the design
+    guessed some 59 less).
+- **The breaks**, each on the host:
+  - `--hours-free-in-view`: `HOURS: FAIL (1 of 6)`, the one meant: 8 of 54 freed where the player could
+    see them, at 59 to 143 m.
+  - `--hours-flat`: `HOURS: FAIL (6 of 6)`: wanted 60 at 03:00 against 6; the far crowd 589 of 589; the
+    crowd never falls; the guest's far crowd (55, its own curve) differs from the host's (589); 122.2
+    kB/s at 03:00 against 124.0.
+
+### What was not verified
+
+- **`--folk`** with its new rule switch: it needs a window (its card's part stops headless at
+  `folk.gd:566`, before the streets part), and it is in no sweep. Owed: a windowed run when walaby is
+  not at the Mac.
+- No windowed look at a night street; nobody has watched the crowd thin with their own eyes.
+- A bed's jump of the hour is caught up by the same rule (R6), but no check jumps the hour that way.
+- A player turning round fast while many are over the number: they are taken off only out of sight,
+  so a player who keeps looking at a crowd keeps it a while longer. Not measured how long.
+- The other night tools (`crowd`, `windows`, `shots`, `blockscene`, `playtest`) were read, not run.
+
+### Backlog
+
+- T3 (item 115, traffic by the hour, the same file) can start now.
+- `--folk` in a window (above).
+
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
   re-aimed at a car that lands back on its wheels, and at a plain lane change not tipping it; a hard

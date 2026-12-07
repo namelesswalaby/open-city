@@ -82,6 +82,15 @@ var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gon
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
 
+# People on foot by the hour (Iteration 266, the people's day, T2; core/hours.gd). Breaks for
+# tools/hours.gd --hours=people: --hours-flat (the curve ignored: the number at 13:00 at every
+# hour) and --hours-free-in-view (the old way: the ones over the number freed at once, in view).
+const Hours := preload("res://core/hours.gd")
+const TAKE_EACH := 3            # at most this many taken off each look (every half second) when the hour wants fewer
+const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looked at to see whether a player can see them
+var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
+var free_in_view := OS.get_cmdline_user_args().has("--hours-free-in-view")
+
 var walkers: Array = []         # [{node, from, age}]
 var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
 var cars: Array = []            # [{node, a, b, from, wait}]
@@ -212,9 +221,30 @@ func _keep_population(main: Node) -> void:
 		if _nearest(w["node"].global_position, anchors) > WALKER_GONE:
 			w["node"].queue_free()
 			walkers.erase(w)
-	var want_walkers := int(Rules.get_value("base:pedestrians", 0))
-	while walkers.size() > want_walkers:
+	# How many by the hour (Iteration 266, the people's day, R5): the rule's number is the
+	# number at 13:00, times hours/people.json's on_foot at the clock's hour, never above it.
+	var rule_walkers := int(Rules.get_value("base:pedestrians", 0))
+	var share := 1.0 if hours_flat else Hours.share("people", "on_foot", float(Rules.get_value("base:time_of_day", 13.0)))
+	var want_walkers := mini(roundi(rule_walkers * share), rule_walkers)
+	stats["walkers_share"] = share
+	# A host turning the rule down by hand: gone at once, as ever (R6 leaves that alone).
+	while walkers.size() > (want_walkers if free_in_view else rule_walkers):
 		walkers.pop_back()["node"].queue_free()
+	# The hour turned and fewer are wanted (R6): those who walk out of range are not replaced,
+	# and of the rest a few at a time are taken off, the farthest first, only where no player
+	# can see them. Nobody vanishes in view because the clock moved.
+	if walkers.size() > want_walkers:
+		var far_first := walkers.duplicate()
+		far_first.sort_custom(func(x, y): return _nearest(x["node"].global_position, anchors) > _nearest(y["node"].global_position, anchors))
+		var taken := 0
+		for w in far_first.slice(0, TAKE_LOOKS):
+			if walkers.size() <= want_walkers or taken >= TAKE_EACH:
+				break
+			if _in_view(main, w["node"].global_position) == INF:
+				walkers.erase(w)
+				w["node"].queue_free()
+				taken += 1
+		stats["walkers_taken_off"] = int(stats.get("walkers_taken_off", 0)) + taken
 	var loops: Array = city.pavement_loops()
 	var kinds := _ids("npc")
 	parts["walkers gone, loops"] = Time.get_ticks_usec() - part_began

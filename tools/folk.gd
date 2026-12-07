@@ -274,6 +274,7 @@ func _the_cast() -> void:
 
 func _the_streets() -> void:
 	Rules.set_value("base:time_of_day", 3.0)        # the small hours: nearly everybody is at home
+	Rules.set_value("base:town_hours", false)      # (who is drawn at 03:00, not how many: the people's day would want 1 of the 14 below; Iteration 266, T2, R9)
 	# The nearest block people live in that is built round here.
 	var here: Vector2i = main.city.cell_of(main.ground(Vector3(me.global_position.x, 0, me.global_position.z)))
 	var homes: Array = People.home_cells().duplicate()
@@ -476,6 +477,7 @@ func _the_streets() -> void:
 	Rules.set_value("base:pedestrians", 0)
 	_put_me(above + Vector3(0, 0.05, 0))
 	await _wait(1.0)
+	Rules.set_value("base:town_hours", true)
 
 
 # --- kept to its size, and written out ---------------------------------------------------------

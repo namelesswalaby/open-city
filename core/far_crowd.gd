@@ -42,6 +42,10 @@ const PLACE_EVERY := 0.1         # seconds between working out where everybody i
 const CAR_FADE := 70.0
 const WALK_FADE := 40.0
 var near_fades := not OS.get_cmdline_user_args().has("--reach-old")
+# How many far people follows the hour (core/hours.gd, hours/people.json's on_foot), as the near
+# ones do. --hours-flat: not (tools/hours.gd --hours=people must FAIL).
+const Hours := preload("res://core/hours.gd")
+var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
 
 const SHADER := """
 shader_type spatial;
@@ -172,6 +176,10 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 	_on = bool(Rules.get_value("base:far_crowd", true)) if rules.is_empty() else bool(rules[2])
 	var share := 1.0 if _on else 0.0
 	var want_people := float(Rules.get_value("base:pedestrians", 0)) if rules.is_empty() else float(rules[0])
+	# By the hour, as the real ones (Iteration 266, T2, R5): the rule's number is 13:00's. Every
+	# machine has the host's hour and the same files, so a guest's far crowd is the host's (R3).
+	if not hours_flat:
+		want_people = minf(roundf(want_people * Hours.share("people", "on_foot", float(Rules.get_value("base:time_of_day", 13.0)))), want_people)
 	var want_cars := float(Rules.get_value("base:traffic", 0)) if rules.is_empty() else float(rules[1])
 	_walk_fill = clampf(want_people * WALK_SLOT / NEAR_PAVEMENT, 0.0, 1.0) * share
 	_car_fill = clampf(want_cars / NEAR_SEGMENTS * 0.5 * CAR_SLOT / city.cell_size, 0.0, 1.0) * share

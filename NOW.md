@@ -40,7 +40,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 4 · item 116, the people's day T4: where, the draw and the evening · core/people.gd, mods/base/people/evenings.json, core/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:22
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22
 - PC 2 · item 40, a block for the new city: a shopping mall · art/mall*, mods/base/blocks/mall.tscn, mods/base/models/, mods/base/districts/ (one line), tools/mall*.gd, tools/sweep.json, DEVLOG.md · since 2026-12-07 00:27
-- Mac 3 · item 114, the people's day T2: people on foot by the hour · core/ambient.gd, core/far_crowd.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:28
 - Mac 2 · pool P14: A modder's first hour: make a mod with data only, and write down what was hard (Claudia, 00:20; wala ... · the files its item names · since 2026-12-07 00:37
 
 
