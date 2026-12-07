@@ -36,6 +36,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - PC · item 67: the mill village moved to its bank and onto squares, the dam straight across · mods/base/blocks/mill*.tscn, art/mill*, the region map's village, tools/make_map.py (village) · since 2026-12-07 06:48
+- PC 2 · item 68: weather looks: rain, wet road, umbrella, cover markers · core/rain.gd, shaders/wet road, art/umbrella*, mods/base/models/umbrella*, block cover markers, tools/weather_look* · since 2026-12-07 06:50
 - Mac 3 · item 152, Weather WS5: people · core/ambient.gd, core/far_crowd.gd, core/npc.gd, the crimes' sight, tools · since 2026-12-07 06:46
 - Mac 2 · item 151, Weather WS4: grip · core/vehicle.gd, mods/base/drivers/, tools/ (--weathers=grip) · since 2026-12-07 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
@@ -361,8 +362,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-
-68. [bea] (alongside) **Weather, the PC's first four asks: rain, wet road, umbrella, cover markers** (Ada's design, Iteration 287, Part 12 closing paragraph and Parts 6 and 8; queued by Claudia 06:55). The Mac builds the keeper (item 150, WS3) and sets shader globals `oc_wet` and `oc_rain` the way `oc_night` is set; until it lands, set them by hand in a test scene. (1) The rain: streaks round the camera that stop at roofs (the `open` question of rule W10), splashes, a slant by `wind`. (3) The wet road: darker, with a gloss, puddles and rings, the kept squares' stamps shown unchanged (W8: a global, never a material inside a kept piece). (6) The umbrella model and its pose, as a stand-in the Mac can hold. (7) Cover markers for the blocks' scenes, and `"roof": "tin"`. Pictures of each in daylight and at night, DEVLOG entry; what is not wired yet is said.
 
 44. [bea] (slot 4) **A block for the new city: a cemetery** (Ada's design, Windows 57 (`## Windows 57`, Part 9), step 8, one block each; civic and business places for walaby's concern that the map shows only houses and offices; queued by Claudia 20:45; this slot only runs if walaby starts the PC's slot 4: `tools\watch_pc.cmd 4`). A block scene as the police station's is (`mods/base/blocks/cemetery.tscn`, `core/block_scene.gd`), models from Blender scripts in `art/` (`art/MODELLING.md`, `python3 art/build.py <name>`): walled grounds with gates, rows of stones, a chapel and paths, trees, a way in at the gate. Solids on everything a player or car meets, a way in with a seamless interior where it has one, props as data, the district that uses it named in Part 5 and the block added to that district's file in `mods/base/districts/`. A check that loads the scene, finds its solids and its door and puts a person through it. Pictures of the game alone in `.test/`. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
