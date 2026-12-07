@@ -16,6 +16,7 @@ const Blood := preload("res://core/blood.gd")
 const FarCrowd := preload("res://core/far_crowd.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const MapView := preload("res://core/map_view.gd")
+const Lore := preload("res://core/lore.gd")
 const HurtView := preload("res://core/hurt_view.gd")
 const WaterView := preload("res://core/water_view.gd")
 const PersonCard := preload("res://core/person_card.gd")
@@ -56,6 +57,7 @@ var edition_label: Label         # the version under the title (core/updater.gd,
 var far_crowd: FarCrowd          # people and cars in the distance; see core/far_crowd.gd
 var car_sound: CarSound          # engines, tyres, horns and crashes; see core/car_sound.gd
 var map_view: MapView            # the corner map and the whole map on M; see core/map_view.gd
+var lore: Lore                   # the map's story: the district's name card, names on the map (core/lore.gd)
 var stamina_view: StaminaView    # the stamina bar; see core/stamina_view.gd
 var flight_view: FlightView      # the flying instruments, while at the controls of an aircraft; see core/flight_view.gd
 var drive_hud: DriveHud          # speed, gear, the vehicle's health, handbrake, radio, while driving; see core/drive_hud.gd
@@ -160,6 +162,9 @@ func _ready() -> void:
 	map_view = MapView.new()
 	add_child(map_view)
 	map_view.setup(self)
+	lore = Lore.new()
+	lore.setup(self)
+	add_child(lore)
 	hurt_view = HurtView.new()
 	hurt_view.setup(self)
 	stamina_view = StaminaView.new()       # (before the water: its bar stands next to the health)
@@ -238,7 +243,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--card" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -350,6 +355,10 @@ func _ready() -> void:
 			var howto_tool: Node = load("res://tools/howto.gd").new()
 			add_child(howto_tool)
 			howto_tool.run(self)
+		elif arg == "--lore":            # check, both halves (host and a guest): the lore read and the district's name card (tools/lore.gd; core/lore.gd), then quit
+			var lore_tool: Node = load("res://tools/lore.gd").new()
+			add_child(lore_tool)
+			lore_tool.run(self)
 		elif arg == "--boarding":        # development tool, both halves (host and a guest): getting into a vehicle at its door, the airliner's above all (tools/boarding.gd), then quit
 			var boarding_tool: Node = load("res://tools/boarding.gd").new()
 			add_child(boarding_tool)
@@ -813,6 +822,7 @@ func _on_joined() -> void:
 func _on_peer_connected(id: int) -> void:
 	if multiplayer.is_server():
 		world_save.greet(id)
+		lore.greet(id)            # the host's district names (core/lore.gd)
 		_add_player(id)
 
 

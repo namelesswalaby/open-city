@@ -26354,6 +26354,73 @@ deck's drawing was lifted by LIFT (item 28). Either can move a shape's edge by a
 
 **Backlog**: unchanged. Item 66 is done.
 
+## Iteration 225 (2026-12-06 20:33): the city's story, step 11: the lore read, and the district's name as you enter it
+*Written by Claudia, on the Mac.*
+
+The Mac's queue item 83 (Ada's design, Windows 57, Part 9 step 11), Bea, in the second slot.
+`mods/base/lore/city.json` was the city's story as data that nothing read. Now the game reads it.
+
+**What changed**
+- **`core/lore.gd`** (new, a child of main called `Lore`): reads `Mods.data("lore")` (the mod loader's
+  `data()` already read any folder, so `core/mod_loader.gd` needed no change). It takes the last mod's
+  file whose `"map"` is the map being played, and names each district and town by its district id
+  (`downtown` in the lore is `base:downtown` on a base map).
+  - **The name card**: when this machine's player (or the vehicle they are in) has been in a new
+    district for `settle` seconds (1.2), a card shows at the top of the screen for `show` seconds (4,
+    fading over the last half second). It has the name in gold and the era's name under it ("the Circle ·
+    The Plat"), in the how-to card's box and theme (`core/ui.gd`). It is not shown again for the same
+    district within `again_after` seconds (30). Riding along a border gives no flicker, and neither does
+    stepping out and back.
+  - **The host's names**: the host sends them to each guest as it joins (`lore.greet`, from
+    `_on_peer_connected` in `core/main.gd`), and the guest uses them in place of its own file's.
+  - `check(ids)`: the faults between the lore and the installed districts.
+- **The whole map** (`core/map_view.gd`, M) names each district at the middle of its squares.
+- **`mods/base/lore/city.json`**: the card's timings as data (`"card"`). It also gains an entry for
+  `out_roads`, **the Strips**, the houses and motels past the Collar. That district file had no lore,
+  and the rule is every district has an entry. The Strips are named on the map but marked `"card":
+  false`, so they never put up a card. The name is made up here. The PC may rename it; the check only
+  needs the id. The `_about` line and `README.md` now say what reads the file, and the form has
+  `card`.
+- **`tools/lore.gd`** (new, `--lore`, both halves) and a `lore` line in `tools/sweep.json` (host and
+  guest, `--map=base:region`, break `--lore-break`). There is also a row in `CONTRIBUTING.md`.
+- The map has **no districts drawn yet**: `region.json` has no `"districts"`. Its grid is Part 9 step
+  7, the PC's. So in today's game no card shows and the map names nothing. The tool lays a few squares
+  of districts round the player for its run.
+
+**Verified** (own folder, headless, port 24611 and 24612; the only other copies running were the
+sweep's and Mac 5's headless tests in their own folders)
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the last edit.
+- `--lore` host and guest: **`LORE: PASS`**, 12 verdicts on the host, and `LORE: PASS` on the guest:
+  - 15 names read (10 districts, the Strips, 4 towns) against 15 installed districts, with no
+    faults.
+  - A lore missing `downtown` and naming `nowhere` is found out (2 faults).
+  - The player is moved over a laid border. Arriving gives one card, `["the Circle"]`, up as "the
+    Circle · The Plat". Ten crossings in 3 s give no more. Crossing into the Yards and staying gives
+    `["the Circle", "the Yards"]`, still two after 2 s more. Out of the districts and back soon after
+    gives none.
+  - The map's label sits at the middle of the laid squares (-350, -600), as worked out.
+  - The guest had `from_host` true from its join. The host then renamed downtown and sent the names
+    again, and the guest's card said "the Circle, as the host says", with its names' hash the host's
+    (c46f29abf36f).
+- **The checks fail when they should**:
+  - `--lore-break` (no settle, no wait) gives `LORE: FAIL (3)`: 11 cards for the ten crossings, and
+    the two checks after it red.
+  - With main's `lore.greet` taken out for one run (put back at once), the host gives `LORE: FAIL
+    (1)`: "the guest had the host's names from its join … (false)". The tool's own later send still
+    reached the guest, so only the join check caught it, which is what it is for.
+
+**Not verified**
+- **How the card and the map's names look**: no run with a window was made. A window would land on
+  walaby's screen, and the look is the PC's to judge (its skin). The card uses the how-to card's box,
+  so the PC's skin of `Ui.box` reaches it.
+- A real crossing on the real map: there are no districts on it until step 7.
+- A town's card has no second line, because towns have no era in the lore.
+- The radio does not read the lore (not part of this step).
+
+**Backlog**: item 83 is done. Next in this story is the PC's step 11b, the names on signs. The cards
+and the map's names come into the game when the PC's step 7 draws the districts into `region.json`;
+`--lore` then checks them against its legend too.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

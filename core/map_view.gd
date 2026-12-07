@@ -737,6 +737,13 @@ func _draw_sheet() -> void:
 			line.append(to_sheet(p.x, p.z))
 		sheet.draw_polyline(line, ROUTE_COLOUR, 3.0, true)
 	var inside := Rect2(Vector2.ZERO, sheet.size)
+	if main.get("lore") != null:            # the districts' names, from the lore (core/lore.gd)
+		for l in main.lore.labels():
+			var at := to_sheet(l["x"], l["z"])
+			if inside.has_point(at):
+				var w := _font.get_string_size(l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+				sheet.draw_string_outline(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.05, 0.05, 0.07, 0.8))
+				sheet.draw_string(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.95, 0.8))
 	for mark in _marks_now(int(me.get("id", 0))):
 		var p := to_sheet(mark["pos"].x, mark["pos"].z)
 		if inside.has_point(p):

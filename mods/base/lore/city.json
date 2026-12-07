@@ -1,7 +1,8 @@
 {
-  "_about": "The history of the base map's city, as data. Nothing in the game reads this yet (DEVLOG, Windows 57, says what will: district names on the map and on signs, the radio's stories, places' descriptions). Every name is made up for Open City; none is a real city's or any game's. Ids (\"plat\", \"ring\", \"mill_town\") are the ones the map's files already use (art/map/layout.json, mods/base/maps/region.json); names are for people. A mod's lore/<file>.json with the same file name replaces this whole; another file name adds a map's lore. The form is in README.md beside this file; city.md is the same story as a page to read.",
+  "_about": "The history of the base map's city, as data. The game reads the districts' and towns' names (core/lore.gd: a card as you enter one, names on the map); what else will is in DEVLOG, Windows 57 (names on signs, the radio's stories, places' descriptions). Every name is made up for Open City; none is a real city's or any game's. Ids (\"plat\", \"ring\", \"mill_town\") are the ones the map's files already use (art/map/layout.json, mods/base/maps/region.json); names are for people. A mod's lore/<file>.json with the same file name replaces this whole; another file name adds a map's lore. The form is in README.md beside this file; city.md is the same story as a page to read.",
   "map": "base:region",
   "now": 1986,
+  "card": { "settle": 1.2, "show": 4.0, "again_after": 30.0 },
   "city": {
     "name": "Fenmoot",
     "people_say": "the Moot",
@@ -60,7 +61,8 @@
     { "id": "south_side", "name": "Lowside", "era": "streetcar", "built_by": "speculative builders, cheaply", "story": "Bungalows on ground that floods, shut in between the Cutting and the Sedge levee. The Collar was put on the levee in 1977, and its bank took the last view of the river." },
     { "id": "race_oval", "name": "the Oval", "era": "streetcar", "built_by": "a racing club", "story": "The race oval, the fairground and the allotments, on the west edge." },
     { "id": "north_west", "name": "Wendbank", "era": "motorway", "built_by": "the city's housing office", "story": "The last wedge to fill: slab blocks and estates between the Old Highway and Northcar, with the cemetery and the river meadows left green." },
-    { "id": "north_east", "name": "Lakegate", "era": "motorway", "built_by": "developers", "story": "Wide lots, curved streets, car parks; glass offices and a mall where Lake Road meets the Collar." }
+    { "id": "north_east", "name": "Lakegate", "era": "motorway", "built_by": "developers", "story": "Wide lots, curved streets, car parks; glass offices and a mall where Lake Road meets the Collar." },
+    { "id": "out_roads", "name": "the Strips", "era": "motorway", "built_by": "whoever bought a lot on the old roads", "card": false, "story": "Past the Collar the old roads keep a row of houses on each side, one lot deep, and on the Old Highway motels and car dealers. Nobody says they live in the Strips; they say which road." }
   ],
   "villages": [
     { "id": "pennow", "name": "Pennow", "on": "lake_road", "swallowed": 1934, "inside_ring": true, "story": "A green, a chapel and six old houses in the middle of Northcar's edge." },

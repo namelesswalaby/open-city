@@ -46,7 +46,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
-- Mac 2 · item 83, the city's story step 11: lore read, the district's name card on entering · core/mod_loader.gd, core/lore.gd, HUD card code, mods/base/lore/, tools/, DEVLOG.md · since 2026-12-06 20:25
 - PC · item 38, the map's QC walk: kerbs, pavements and junctions, with pictures · tools/make_*.py, mods/base/maps/, docs/, DEVLOG.md · since 2026-12-06 20:22
 - PC 2 · item 42, a block for the new city: a motel (scene, Blender model, district file, check, pictures) · art/, mods/base/blocks/motel.tscn, mods/base/models/, mods/base/districts/, tools/, DEVLOG.md · since 2026-12-06 20:26
 

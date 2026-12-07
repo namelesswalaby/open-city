@@ -4,12 +4,14 @@ The history of a map, as data: who built what, when, and why a road bends where 
 Each file here is one map's lore; `city.json` is the base map's (`base:region`), and
 `city.md` is the same story as a page to read.
 
-**Nothing in the game reads these files yet.** DEVLOG, Windows 57, lists what will: a
-district's name on the map and on the screen when you enter it, the names on signs, the
-radio's stories, a place's description. Until then this is the one place the names are kept,
-so that the map's makers, the sign painters and the radio all say the same thing.
+**What reads it** (`core/lore.gd`): the districts' and towns' names, on a card at the top of
+the screen as you cross into one, and on the whole map (M). The host's lore is the one a game
+uses: a guest is sent the host's names. Still to come (DEVLOG, Windows 57): the names on
+signs, the radio's stories, a place's description. Until then this is the one place the names
+are kept, so that the map's makers, the sign painters and the radio all say the same thing.
 
-Every name is made up for Open City. None is a real city's or any game's.
+Every district the game has installed (`mods/<mod>/districts/`) needs an entry under
+`districts` or `towns`, and every entry a district: `--lore` checks it.
 
 ## A mod's lore
 
@@ -33,9 +35,10 @@ era's, a district's, a way's name, a town's, a place's. Names are for people. Ev
 | `roads` | each named way: `way` (its name in the map), `name`, `built` (a year, or `[from, to]`), `to` and `gate` for a road to a town, `story`, and `why_it_bends` (a list, one line a bend) |
 | `gates` | the old ways out of the first town: `id`, `name`, `corner`, `story` |
 | `ditches` | the old edge, side by side: `side`, `name`, `now` |
-| `districts` | `id`, `name`, `era`, `built_by`, `story` |
+| `card` | optional, the name card's timings in seconds: `settle` (in a new district this long before its card shows), `show` (how long it stays up), `again_after` (before the same district's card may show again) |
+| `districts` | `id`, `name`, `era`, `built_by`, `story`, and `"card": false` for a district named on the map but given no card |
 | `villages` | places older than the city round them: `id`, `name`, `on` (a road), `swallowed` (year), `inside_ring`, `story` |
-| `towns` | `id`, `name`, `on` (a road), `built_by`, `story` |
+| `towns` | `id`, `name`, `on` (a road), `built_by`, `story` (a town is a district: it gets a card too) |
 | `landmarks` | `place` (its name in the layout), `name`, `era`, `story` |
 
 A reader must ignore keys it does not know, so that a mod can add its own.
