@@ -1,4 +1,4 @@
-Written 2026-12-06 19:05 by `tools/manage.py` from `origin/main` (abcd22e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:08 by `tools/manage.py` from `origin/main` (e6138dc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 19:05 by `tools/manage.py` from `origin/main` (abcd22e), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Yes**: PC is idle; PC 2 is idle (nothing in a window; a session that wants the game waits for yours) (since 18:52)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -51,7 +51,7 @@ Written 2026-12-06 19:05 by `tools/manage.py` from `origin/main` (abcd22e), the 
 
 - **Mac** · Ada · player homes, the houseboat first, a design · since 18:57
 - **Mac 2** · Bea · the day and night cycle on by default · since 19:04
-- **Mac 3** · Bea · health regenerates, the health bar goes · since 18:49
+- **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · a drivable boat · since 18:57
 - **Mac 6** · idle, nothing queued for it
@@ -73,7 +73,7 @@ Written 2026-12-06 19:05 by `tools/manage.py` from `origin/main` (abcd22e), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 
 ## Needs attention
 
@@ -82,13 +82,13 @@ Written 2026-12-06 19:05 by `tools/manage.py` from `origin/main` (abcd22e), the 
 
 ## In hand
 
-- Mac 3 · item 68: health regenerates, the health bar goes · since 18:49
 - Mac 5 · item 72: a drivable boat · since 18:57
 - Mac · item 73 (Ada): player homes, the houseboat first, a design · since 18:57
 - Mac 2 · item 74: the day and night cycle on by default · since 19:04
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:07 · Iteration 215 (2026-12-06 19:06): health comes back, and the health bar goes · the Mac (builder)
 - 19:02 · Iteration 214 (2026-12-06 19:02): a driving HUD · the Mac (builder)
 - 18:53 · Iteration 213 (2026-12-06 18:52): the kept city, step 4, last part: a square's buildings k · the Mac (builder)
 - 18:52 · Iteration 212 (2026-12-06 18:51): no more cars popping in and out of sight on the motorway · the Mac (builder)
@@ -292,31 +292,31 @@ Written 2026-12-06 19:05 by `tools/manage.py` from `origin/main` (abcd22e), the 
 
 - Ada (fable, mac): $20.78
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $342.12
+- Bea (opus, mac): $345.85
 - Bea (opus, pc): $180.55
 - Dot (sonnet, mac): $2.25
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $55.33
-- In all: $625.90, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $629.63, of which Fable $45.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 47.0% used (last reading 2026-12-06 19:03); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 35.6% ($625.90); rate 0.057% a dollar, measured from 159 readings.
+- Weekly, all models: about 47.0% used (last reading 2026-12-06 19:07); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 35.6% ($629.63); rate 0.057% a dollar, measured from 160 readings.
 - Weekly, Fable: about 14.0% used (last reading 2026-12-06 14:45); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 10.6% ($45.50); rate 0.229% a dollar, measured from 3 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:03", "rate": 0.0566, "share": 11.3, "source": "measured from 159 readings", "spent": 35.6, "usd_today": 625.9, "week": 47.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:07", "rate": 0.0565, "share": 11.3, "source": "measured from 160 readings", "spent": 35.59, "usd_today": 629.63, "week": 47.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:04)
+## Process (today since 00:00, measured to the newest commit, 19:07)
 
-- **Mac**: 55 min idle with an item it may take in the queue, of 559 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 510 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 525 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 537 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 537 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 313 min watched (longest 1 min, from 13:52)
+- **Mac**: 55 min idle with an item it may take in the queue, of 562 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 513 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 528 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 540 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 540 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 316 min watched (longest 1 min, from 13:52)
 
-Items unclaimed over 10 minutes after they were queued: 173 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 176 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -329,14 +329,14 @@ Items unclaimed over 10 minutes after they were queued: 173 today. Of them, the 
 - PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
 - PC 1. The city inside the ring: the design (slot 1): queued 01:51, taken 02:07, 16 min unclaimed, **16 min of them next for a free slot**
 
-Sessions that ended without a landed entry (2 of 74 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (2 of 75 builder and architect sessions on the Mac):
 
 - Mac 4, 17:15-17:42, builder: The kept city, step 4: the rest of a square's parts
 - Mac 4, 18:11-18:12, builder: The kept city, step 4: the rest of a square's parts
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $420.49 over 105 landed Iteration entries: $4.00 each, of which builders and architects $3.46 each
+- The Mac: $424.22 over 106 landed Iteration entries: $4.00 each, of which builders and architects $3.46 each
 - The PC: $205.41 over 74 landed Windows entries: $2.78 each, of which builders and architects $2.78 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
