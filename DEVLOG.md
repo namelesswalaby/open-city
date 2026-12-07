@@ -33282,6 +33282,176 @@ T7 (police) land.
 - T7: what the rule off means for `cruisers` and `beat` (above).
 - `--options`: the houseboat's sound player has no bus (`core/home_hull.gd:161`).
 
+## Windows 96 (2026-12-07 00:25): Stanehollow's pit in the map: the Old Hole cut into the land, with its water and its far view
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 57 (Ada's design, Windows 84, Part 2 and Part 5 item 9; the Mac's `earthworks`,
+Iteration 239; walaby, 2026-12-06 21:00: "the mill town and the old quarry"). The Old Hole is in
+`region.json` now, east of Stanehollow's gate: a pit you can walk and drive down into, with benches,
+a flooded floor, and the Leap.
+
+### What changed
+
+- **`tools/make_region.py`: `OLD_HOLE` and `old_hole()`** write a second earthwork,
+  `stanehollow_quarry`, into the map's `"earthworks"`, with the fields Iteration 239 reads.
+  - **The rim** is Ada's 13 places exactly. Two places are added on its own edges, so its shape does
+    not change; they are where the benches narrow into the Leap.
+  - **Five levels, all cuts.** Each line below the rim is the rim brought in by an inset at each
+    place, along the corner's bisector, so the inset changes smoothly along an edge.
+
+    | Level | y | Inset from the rim |
+    |---|---|---|
+    | top bench | 58.0 | 0 (the rim) |
+    | middle bench | 46.0 | 28 on the west and south; 40 to 45 on the north; 6 on the east; 0 at the Leap |
+    | floor | 38.5 | 56 on the west and south; 65 to 70 on the north; 12 on the east; 0 at the Leap |
+    | flooded floor | 33.0 | the floor brought in 20 m more (0 at the Leap), cut off north of z 5500 |
+    | the sump's hole | 26.0 | 60 by 40 m against the Leap, 22 to 82 m along it |
+
+  - **The Leap** is the rim's edge from (7845, 5600) to (7815, 5700), 104 m long. Every line runs with
+    the rim there (rule 3), so it is one drop from the land at about 69 m to the water at 37. That is
+    32 m sheer, with 11 m of water under its middle.
+  - **The haul road: four ramps, each 10 m wide.**
+    1. From the yard's road end (7448, 5444; Windows 91) north down the west face to the top bench by
+       the mouth.
+    2. Back south down to the middle bench: 12 m in 131 m.
+    3. North into the dry floor: 7.5 m in 75 m.
+    4. A slip south into the Sump: 5.5 m in 55 m.
+
+    The steepest is 1 in 10. The first ramp starts at the game's own land height, so the yard's road
+    runs on into it without a step (in the game: 66.10 m at x 7448, then 65.94 m, 65.78 m).
+  - **The station bench**: a `"station"` field (core/earthworks.gd does not read it, as with the old
+    pit's `"ways"`). It runs from (7555, 5290) to (7785, 5305): 230 m, straight, level at 58.0. The
+    mouth is at (7480, 5300), in the north-west face, 3.2 m from the rim. This is Ada's line moved
+    5 m west, so that its east end is 12 m from the north-east face rather than 8.
+  - **The water**: `"The Sump"` at 37.0 over 11 squares. These are every square that holds any of the
+    flooded floor, so the water's edge always falls on land above it.
+  - **The far view: 13 corners inside the rim are lowered.**
+    - The deepest go to 33.0, 35.8 and 38.5. Those near the rim go to between 42.8 and 63.0.
+    - Each corner goes, by halving, as far as the land still stands at or above every level, wherever
+      that level is meant to be flat. Near the rim, the land must also stand at least 5 m above the top
+      bench, for 20 m outside it.
+    - The land is worked out **the way the game shapes it**: level within 7 m of a corner's lines, and
+      eased between them (`core/square.gd`, `_ramp_of`). My first run used straight lines between
+      corners, as the rest of `make_region.py` does, and the game measured the top bench 0.21 m low at
+      (7750, 5320).
+    - Only the five rows of `heights` holding those corners change. No way, block or other map record
+      moves.
+  - **Left out: the scree way up on foot.** At 35 to 40 degrees it is not a ramp by the check's 1 in 8.
+    It wants its own form, or a stair of cut blocks in item 59's scenes.
+- **`tools/check_earth.py`** (Windows 93's) was made stricter:
+  - **E1**: each line must now lie inside the line before it, not only inside the first.
+  - **E5** finds a water over a level from every 2 m of the level's ground, not from the water's
+    square middles. This is why it changed: the sump's hole holds no square's middle, so the old E5
+    never measured the 11 m over it.
+  - **E6 station (new)**: the run is straight and 120 m or more long; the land along it is the
+    station's y to 0.05 m; it is 5 m or more from every deeper line and every ramp; the mouth is within
+    15 m of the rim, at the run's first end.
+  - **Its land is now the game's eased land** rather than straight lines, so E3's numbers are the ones
+    the game makes. This moved the old pit's least face from 4.7 m to 4.5 m.
+  - **Three new breaks: `nest`, `sump` and `bench`.** Also `--on=NAME`, which puts a break into a named
+    earthwork. `near` now moves the whole earthwork to 40 m from its nearest other way, in whichever
+    direction that is, so it fails on any earthwork.
+- `CONTRIBUTING.md`: check_earth's row names the new breaks (a line in a shared file).
+- `docs/pictures/windows96/`: six pictures.
+
+### What was verified
+
+- **`python tools/check_earth.py`: `CHECK_EARTH: PASS (11 verdicts, 2 earthworks)`.** For the Old Hole:
+  - E1: 5 levels, closed, nested.
+  - E2: the nearest other way is `col_5_2`, 105.0 m off.
+  - E3 faces, least to greatest:
+
+    | Level | Face |
+    |---|---|
+    | top | 5.0 to 12.2 m |
+    | middle | 12.0 to 24.2 m |
+    | floor | 7.5 to 31.7 m |
+    | flooded floor | 5.5 to 37.2 m |
+    | hole | 7.0 to 43.9 m |
+
+  - E4: the steepest ramp is 1 in 10.0.
+  - E5: the Sump is below the three dry levels (21.0, 9.0 and 1.5 m below), 4.0 m over the flooded
+    floor and 11.0 m over the hole.
+  - E6: 230 m, 0.00 m off 58.0, 12.3 m from the nearest deeper line or ramp.
+- **Every verdict was shown to fail.** On the Old Hole (`--on=stanehollow_quarry`):
+
+  | Break | What failed |
+  |---|---|
+  | `open` | E1 |
+  | `cross` | E1 |
+  | `near` | E2 (40.0 m), E3 and E6 |
+  | `steep` | E4 (1 in 2.1) |
+  | `shallow` | E5 |
+  | `nest` | E1 (level 2 outside level 1) |
+  | `sump` | E5 (0.5 m over level 4: the old E5 would have passed this) |
+  | `bench` | E6 (12.00 m off, and on a deeper line) |
+
+  On the old pit, the six old breaks (`open`, `cross`, `near`, `loose`, `steep`, `shallow`) still each
+  fail.
+- **The load check: 382 `DUMP`, 0 `ERROR`, exit 0** (headless, port 24611).
+- **The Mac's `--earth`: `EARTH: PASS (9 verdicts)`.** It runs on its own made map, not on
+  `region.json`: the tool has no `--map`. So it shows that the earthworks code is unchanged in this
+  checkout, not that the Old Hole is right.
+- **`--heights --map=base:region`: `HEIGHTS: PASS (3 verdicts)`**: 428,868 points with 0 different, and
+  218 squares built by the loader with 0 different.
+- **The Old Hole in the game, measured** by a scratch tool. It is not kept: it was put in place of
+  `tools/old_pit.gd` for one run with `--oldpit --map=base:region`, and that file was then restored.
+  - Floors, every 5 m, at least face + 2 m in, 2 m clear of deeper lines and 9 m clear of the ramps:
+
+    | Level | Places | Worst |
+    |---|---|---|
+    | 58.0 | 973 | 0.000 m |
+    | 46.0 | 636 | 0.000 m |
+    | 38.5 | 1966 | 0.000 m |
+    | 33.0 | 1749 | 0.000 m |
+    | 26.0 | 61 | 0.000 m |
+
+  - The four ramps' middles, every 2 m: 0.000 m off their runs.
+  - 1,623 rays down over the pit: none more than 0.15 m from `height()`.
+  - `water_at(7700, 5600)` is 37.0. The player put in there swims (stance `swim`).
+  - The first run, before the land was made the game's own way, found the top bench 0.21 m low. That
+    is the fault the eased land mends.
+- **Pictures, in a window, looked at** (`docs/pictures/windows96/`):
+  - The air, from close and from 1.4 km: the far view shows a hollow with the water in it.
+  - The rim from the gate: benches, the Sump, and the Leap's face at the far end.
+  - The floor, looking at the Leap.
+  - The Leap from the water: a tall, sheer face.
+  - The haul road going down beside the crusher and its conveyor.
+
+### What was not verified, and what falls short
+
+- **The ground's colour is drawn by square.** The pictures show the benches grey in square patches,
+  with the land's green in a band about 14 m wide wherever a square's edge crosses the pit, faces
+  included. That band is where the squares' streets would be (`land_at` takes a square's colour from
+  its middle: Iteration 239 said this). `face_color` is still not drawn. The faces are stretched 2 m
+  triangles, ribbed where they are steep. Both are the Mac's to draw: under "Back to Claudia".
+- **The minimap and the map screen** show the Sump but not the rim or the benches.
+- **No `--ahead` or `--bodies` course over the pit, and no guest.** That is the Mac's (c) in Windows 84,
+  Part 5, owed now that the pit is in the map.
+- **No car was driven down the haul road**, and no car was jumped off a bench. The ramps' grades are on
+  paper and measured in the game, but not driven. The tightest hairpin is between ramps 2 and 3, with
+  about 7.5 m between their edges.
+- **The scratch tool's walk off the west rim proved nothing.** The player was put outside the rim and
+  did not move.
+- **Item 59's four blocks** (`quarry_bench` on [75, 53], `quarry_slip` on [76, 55], `quarry_leap` on
+  [78, 56], `quarry_crane` on [77, 53]) stand on squares this pit cuts.
+  - A building's patch takes its level from the land before the cut (Iteration 239, rule 1).
+  - `[76, 55]` is mostly the floor and the Sump.
+  - So those scenes have to stand their things at the levels above, not on their square's own ground.
+    The PC's slot 1 has that item.
+- The conveyor's head (Windows 91) ends at x 7458, about 12 m short of the rim's north-west corner.
+  This is unchanged, and is item 59's.
+- Not rerun here, left to the sweep: `--ways`, `--oldpit`, `--bake`, `--country`, `--tighten`.
+
+### Backlog
+
+- Item 59: the bench, the crane, the slip and the leap on these levels (the PC, in hand).
+- For the Mac: the earthwork's colour by area rather than by square, with `face_color` on steep ground;
+  `--ahead` and `--bodies` over the pit; and the metro's second step to the station bench and the
+  Drift's mouth at (7480, 5300).
+- The scree way up on foot, as a stair or a form of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

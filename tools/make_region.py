@@ -182,7 +182,42 @@ OLD_PIT = {
     "block": {"at": [60, 46], "block": "base:old_pit_track"},
 }
 DIRT_TRACK = "dirt_track"
-STEP = 120.0                # places on a curve are about this far apart (20 to 150 is allowed)
+# The Old Hole, Stanehollow's quarry (DEVLOG, Windows 84, Part 2 and Part 5 item 9; the PC's item 57):
+# an earthwork as Iteration 239 reads it. The rim is Ada's 13 places, clockwise from the north-west,
+# with two places added on its own edges (so its shape is unchanged) where the benches narrow into
+# the Leap. Each level's line is the rim brought in by an inset at each rim place, along the corner's
+# bisector, so an inset changes smoothly along an edge: 0 at the Leap's two places, where every line
+# runs with the rim and the face is one drop from the land into the water. "middle" and "floor" are
+# those insets for the middle bench and the floor; the flooded floor is the floor brought in 20 m
+# more (0 at the Leap) and cut off north of "wet_north"; the sump's hole is "hole" metres along the
+# Leap from its north place and "hole_in" in from it. The four ramps are the haul road (from the
+# yard's road end at x 7450 down the west face to the top bench by the mouth, back south to the
+# middle bench, north into the dry floor, and a slip south into the water); the scree way up on
+# foot is left out (35 degrees is not a ramp by tools/check_earth.py's 1 in 8). The station bench
+# ("station": not read by core/earthworks.gd) is the top bench's north side, the metro's to use:
+# level at 58.0, straight for 230 m, its mouth in the north-west face. The far view: each corner
+# inside the rim is lowered towards the level it stands in, as far as the land then still stands
+# at or over every level where that level is meant to be level, and "keep" metres over the top
+# bench for "out" metres outside the rim (so the faces stay cut faces, not slopes).
+OLD_HOLE = {
+    "name": "stanehollow_quarry", "face": 3.0, "color": "#8b8780", "face_color": "#77736b",
+    "rim": [(7470, 5300), (7560, 5270), (7680, 5265), (7790, 5290), (7840, 5370), (7845, 5480), (7845, 5575),
+            (7845, 5600), (7815, 5700), (7794.0, 5713.6), (7730, 5755), (7610, 5760), (7510, 5720), (7465, 5610), (7455, 5450)],
+    "middle": [40, 45, 45, 40, 6, 6, 6, 0, 0, 6, 28, 28, 28, 28, 28],
+    "floor":  [70, 70, 70, 65, 12, 12, 12, 0, 0, 12, 56, 56, 56, 56, 56],
+    "levels": {"top": 58.0, "middle": 46.0, "floor": 38.5, "wet": 33.0, "hole": 26.0},
+    "wet_in": 20.0, "wet_north": 5500.0, "leap": (7, 8), "hole": (22.0, 82.0), "hole_in": 40.0,
+    "water": {"name": "The Sump", "level": 37.0},
+    "ramps": [
+        {"width": 10.0, "run": [(7448.0, 5444.0, None), (7462.0, 5438.0, None), (7470.0, 5360.0, 58.0)]},      # the land's height at None, the slope even between the ends
+        {"width": 10.0, "run": [(7484.0, 5350.0, 58.0), (7495.0, 5480.0, 46.0)]},
+        {"width": 10.0, "run": [(7500.0, 5510.0, 46.0), (7545.0, 5450.0, 38.5)]},
+        {"width": 10.0, "run": [(7600.0, 5470.0, 38.5), (7600.0, 5525.0, 33.0)]},
+    ],
+    "station": {"y": 58.0, "run": [[7555.0, 5290.0], [7785.0, 5305.0]], "mouth": [7480.0, 5300.0]},
+    "keep": 5.0, "out": 20.0, "grid": 5.0,
+}
+STEP = 120.0               # places on a curve are about this far apart (20 to 150 is allowed)
 DECK_STEP = 45.0            # ...and this far on a bridge
 CLEAR = 6.5                 # a bridge's deck is this far above the road under it (5 is the least allowed)
 # The bridge rule (DEVLOG, iteration 135, Part 3): a deck over water has its ends (abutments)
@@ -1771,8 +1806,9 @@ def build():
         c = rivers[r["name"]]
         parts = int(math.ceil(c.length / STEP))
         out_rivers.append({"name": r["name"], "width": r["width"], "run": [[round(v, 1) for v in c.at(c.length * n / parts)] for n in range(parts + 1)]})
+    hole, hole_water, hole_notes = old_hole(H, land)
     rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
-    squares = [(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
+    squares =[(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
     squares += [tuple(c["at"]) for c in HAND_CELLS]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
@@ -1792,8 +1828,8 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit],
-        "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}],
+        "earthworks": [pit, hole],
+        "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
@@ -1801,7 +1837,7 @@ def build():
         "cells": HAND_CELLS + town_cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []),
         "districts": districts_record(),
         "heights": {"origin": [i_lo, j_lo], "rows": rows},
-    }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes}
+    }, {"lost": lost, "joined": said, "levees": len(levees), "ditch_line": line_notes, "old_hole": hole_notes}
 
 
 def old_pit(land, out_ways):
@@ -1858,6 +1894,196 @@ def old_pit(land, out_ways):
               "ramps": [{"width": L["ramp_width"], "run": [[round(top[0], 1), round(top[1], 1), round(land(top), 1)], foot + [P["floor"]]]}],
               "ways": [t["name"], L["name"]]}
     return record, [track, lane]
+
+
+def _poly_inside(p, line):
+    c = False
+    for n in range(len(line)):
+        a, b = line[n], line[(n + 1) % len(line)]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            c = not c
+    return c
+
+
+def _poly_depth(p, line):
+    """How far inside the closed line p is (negative outside)."""
+    best = 1e9
+    for n in range(len(line)):
+        a, b = line[n], line[(n + 1) % len(line)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        L = dx * dx + dz * dz
+        t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L))
+        best = min(best, math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t))
+    return best if _poly_inside(p, line) else -best
+
+
+def _inset(rim, insets):
+    """The rim brought in by insets[n] at each place, along the corner's bisector (mitred)."""
+    k = len(rim)
+    normals = []
+    for n in range(k):
+        a, b = rim[n], rim[(n + 1) % k]
+        d = unit(sub(b, a))
+        nm = (-d[1], d[0])
+        mid = mul(add(a, b), 0.5)
+        if not _poly_inside(add(mid, mul(nm, 0.5)), rim):
+            nm = (d[1], -d[0])
+        normals.append(nm)
+    out = []
+    for n in range(k):
+        n0, n1 = normals[n - 1], normals[n]
+        bis = unit(add(n0, n1))
+        out.append([round(rim[n][0] + bis[0] * insets[n] / dot(bis, n1), 1), round(rim[n][1] + bis[1] * insets[n] / dot(bis, n1), 1)])
+    return out
+
+
+def _clip_south(line, z0):
+    """The closed line cut off north of z0 (Sutherland-Hodgman, one half-plane)."""
+    out = []
+    for n in range(len(line)):
+        a, b = line[n - 1], line[n]
+        ina, inb = a[1] >= z0, b[1] >= z0
+        if inb:
+            if not ina:
+                f = (z0 - a[1]) / (b[1] - a[1])
+                out.append([round(a[0] + (b[0] - a[0]) * f, 1), z0])
+            out.append(list(b))
+        elif ina:
+            f = (z0 - a[1]) / (b[1] - a[1])
+            out.append([round(a[0] + (b[0] - a[0]) * f, 1), z0])
+    return out
+
+
+GAME_ROAD_HALF = 7.0        # core/square.gd ROAD_HALF and RAMP_EASE: the game's land is level within this of a corner's lines...
+GAME_RAMP_EASE = 0.14       # ...and eases into and out of its slope between them (_ramp_of)
+
+
+def game_ramp(s):
+    """core/square.gd _ramp_of: how far across a square (0 to 1) the land has gone at s from its middle."""
+    t = max(0.0, min(1.0, (s + CELL * 0.5 - GAME_ROAD_HALF) / (CELL - GAME_ROAD_HALF * 2.0)))
+    q = GAME_RAMP_EASE
+    if t < q:
+        return t * t / (2.0 * q * (1.0 - q))
+    if t > 1.0 - q:
+        return 1.0 - (1.0 - t) * (1.0 - t) / (2.0 * q * (1.0 - q))
+    return (t - q * 0.5) / (1.0 - q)
+
+
+def game_land(H, p):
+    """The land at p from the corner heights H as the game shapes it (core/square.gd _land_of, before
+    its roll), not straight between corners as land() is."""
+    i, j = int(math.floor(p[0] / CELL + 0.5)), int(math.floor(p[1] / CELL + 0.5))
+    ru, rv = game_ramp(p[0] - i * CELL), game_ramp(p[1] - j * CELL)
+    north = H[(i, j)] + (H[(i + 1, j)] - H[(i, j)]) * ru
+    south = H[(i, j + 1)] + (H[(i + 1, j + 1)] - H[(i, j + 1)]) * ru
+    return north + (south - north) * rv
+
+
+def old_hole(H, land):
+    """The Old Hole (OLD_HOLE): its earthwork record and its water, and the corners inside its rim
+    lowered for the far view (H is changed in place; land(p) reads H)."""
+    P = OLD_HOLE
+    rim = [tuple(p) for p in P["rim"]]
+    L = P["levels"]
+    face = P["face"]
+    top = [list(p) for p in rim]
+    middle = _inset(rim, P["middle"])
+    floor = _inset(rim, P["floor"])
+    wet_insets = [0.0 if n in P["leap"] else P["floor"][n] + P["wet_in"] for n in range(len(rim))]
+    wet = _clip_south(_inset(rim, wet_insets), P["wet_north"])
+    a, b = rim[P["leap"][0]], rim[P["leap"][1]]
+    u = unit(sub(b, a))
+    inward = (-u[1], u[0]) if _poly_inside(add(mul(add(a, b), 0.5), (-u[1], u[0])), rim) else (u[1], -u[0])
+    s0, s1 = P["hole"]
+    hole = [[round(v, 1) for v in add(a, mul(u, s))] for s in (s0, s1)]
+    hole += [[round(v, 1) for v in add(add(a, mul(u, s)), mul(inward, P["hole_in"]))] for s in (s1, s0)]
+    levels = [(L["top"], top), (L["middle"], middle), (L["floor"], floor), (L["wet"], wet), (L["hole"], hole)]
+    # The far view: lower each corner inside the rim, by halving, as far as the land holds.
+    g = P["grid"]
+    xs, zs = [p[0] for p in rim], [p[1] for p in rim]
+    i0, i1 = int(math.floor(min(xs) / CELL + 0.5)), int(math.ceil(max(xs) / CELL + 0.5))
+    j0, j1 = int(math.floor(min(zs) / CELL + 0.5)), int(math.ceil(max(zs) / CELL + 0.5))
+
+    def wanted(p):
+        """The least the land may be at p: the deepest level p is inside by a face or more (the
+        top bench's in its own face and just outside the rim, with keep), or None."""
+        d0 = _poly_depth(p, top)
+        if d0 < -P["out"]:
+            return None
+        if d0 < face:
+            return L["top"] + P["keep"]
+        need = L["top"]
+        for y, line in levels[1:]:
+            if _poly_depth(p, line) >= face:
+                need = y
+        return need
+
+    samples = {}
+    for (ci, cj) in [(i, j) for j in range(j0, j1 + 1) for i in range(i0, i1 + 1)]:
+        pts = []
+        x0, z0 = (ci - 1.5) * CELL, (cj - 1.5) * CELL         # the four squares round the corner
+        for zi in range(int(2 * CELL / g) + 1):
+            for xi in range(int(2 * CELL / g) + 1):
+                p = (x0 + xi * g, z0 + zi * g)
+                w = wanted(p)
+                if w is not None:
+                    pts.append((p, w))
+        samples[(ci, cj)] = pts
+    lowered = []
+    for _ in range(2):
+        for (ci, cj) in sorted(samples):
+            c = ((ci - 0.5) * CELL, (cj - 0.5) * CELL)
+            if _poly_depth(c, top) < face:
+                continue
+            aim = L["top"]
+            for y, line in levels[1:]:
+                if _poly_depth(c, line) >= 0:
+                    aim = y
+            was = H[(ci, cj)]
+            if was <= aim:
+                continue
+            ok = lambda: all(game_land(H, p) >= w - 1e-6 for p, w in samples[(ci, cj)])
+            lo, hi = 0.0, 1.0
+            H[(ci, cj)] = aim
+            if not ok():
+                for _ in range(12):
+                    f = (lo + hi) / 2
+                    H[(ci, cj)] = was + (aim - was) * f
+                    if ok():
+                        lo = f
+                    else:
+                        hi = f
+                H[(ci, cj)] = was + (aim - was) * lo
+            H[(ci, cj)] = math.floor(H[(ci, cj)] * 10 + 1e-6) / 10      # rounded down, as the map keeps it; checked again below
+            while not ok():
+                H[(ci, cj)] = round(H[(ci, cj)] + 0.1, 1)
+            if H[(ci, cj)] < was:
+                lowered.append(((ci, cj), was, H[(ci, cj)]))
+    first = {}
+    for k, w0, w1 in lowered:                               # a corner lowered on both passes: its first height, its last
+        first[k] = (first.get(k, (w0,))[0], w1)
+    lowered = first
+    ramps = []
+    for r in P["ramps"]:
+        run = [list(q) for q in r["run"]]
+        for q in run:
+            if q[2] is None:
+                q[2] = game_land(H, (q[0], q[1]))
+        run = [[round(q[0], 1), round(q[1], 1), q[2]] for q in run]
+        if len(run) == 3 and r["run"][1][2] is None:          # a middle place with no height: the even slope between the ends
+            whole = dist(run[0][:2], run[1][:2]) + dist(run[1][:2], run[2][:2])
+            run[1][2] = run[0][2] + (run[2][2] - run[0][2]) * dist(run[0][:2], run[1][:2]) / whole
+        ramps.append({"width": r["width"], "run": [[q[0], q[1], round(q[2], 2)] for q in run]})
+    record = {"name": P["name"], "face": face, "bare": True, "color": P["color"], "face_color": P["face_color"],
+              "levels": [{"y": y, "how": "cut", "line": line} for y, line in levels],
+              "ramps": ramps, "station": P["station"]}
+    cells = set()
+    for zi in range(int(min(zs)), int(max(zs)) + 1, 2):
+        for xi in range(int(min(xs)), int(max(xs)) + 1, 2):
+            if _poly_depth((xi, zi), wet) > -face:
+                cells.add((int(math.floor(xi / CELL + 0.5)), int(math.floor(zi / CELL + 0.5))))
+    water = {"name": P["water"]["name"], "level": P["water"]["level"], "cells": [list(c) for c in sorted(cells)]}
+    return record, water, {"lowered": sorted((k, v[0], v[1]) for k, v in lowered.items()), "cells": len(cells)}
 
 
 def plan_squares(plan):
@@ -1937,6 +2163,9 @@ def write():
         print("  station %s: place %d at (%.1f, %.1f), rail floor %.2f m, land %.1f m (%.1f m down)" % (name, n, x, z, y, ground, ground - y))
     for c in dl["crossed"]:
         print("  crossed by %s at (%d, %d), %s, %.1f m over the rail floor" % c)
+    oh = notes["old_hole"]
+    print("the Old Hole: %d corners lowered (%s); the Sump over %d squares" % (len(oh["lowered"]), ", ".join(
+        "[%d,%d] %.1f to %.1f" % (k[0], k[1], w0, w1) for k, w0, w1 in oh["lowered"]), oh["cells"]))
     picture(m)
 
 
