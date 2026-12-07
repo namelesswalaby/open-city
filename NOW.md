@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · item 181: experiment, a local model on the PC's graphics card against 10 finished items · .test/localmodel/ (not committed), NOW.md, DEVLOG.md; installs a local runner · since 2026-12-07 15:17
 - Mac 5 · item 191: a second game window opened by itself while a guest played (find what opens it, one window and one process check) · core/ (whatever starts a window or a copy), tools/ (its check) · since 2026-12-07 15:46
 - Mac 4 · pool P83: The controls card and [F1] against the input map (the seed, 15:13). Every action in the input map is ... · the files its item names · since 2026-12-07 16:05
+- Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
 
 ## Queue for the Mac (Claudia), in order
 
