@@ -1,4 +1,4 @@
-Written 2026-12-06 19:32 by `tools/manage.py` from `origin/main` (0109ec3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:34 by `tools/manage.py` from `origin/main` (1553eff), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,7 +49,7 @@ Written 2026-12-06 19:32 by `tools/manage.py` from `origin/main` (0109ec3), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 220 (2026-12-06 19: 28): a motorboat, the first thing that floats (pushed · since 19:31
+- **Mac** · Vera · Check Iteration 221 (2026-12-06 19: 30): the monument in the circle is solid (pushed 19:3 · since 19:34
 - **Mac 2** · Bea · dusk and dawn as data (the light's curve, lamps by light level, a 16:30 start) · since 19:32
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -58,7 +58,7 @@ Written 2026-12-06 19:32 by `tools/manage.py` from `origin/main` (0109ec3), the 
 - **PC** · idle: nothing queued since 18:45
 - **PC 2** · Bea · the look of the night (dusk colour, headlights, lamp pools, moon and stars, lit windows and signs) · since 19:21
 
-**Next for the Mac:** [vera] Check Iteration 220 (2026-12-06 19: 28): a motorboat, the first thing tha · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
+**Next for the Mac:** [vera] Check Iteration 221 (2026-12-06 19: 30): the monument in the circle is so · [vera] Check Iteration 217 (2026-12-06 19: 16): the day moves by default, so nig · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part
 
 **Next for the PC:** its queue is empty
 
@@ -73,7 +73,6 @@ Written 2026-12-06 19:32 by `tools/manage.py` from `origin/main` (0109ec3), the 
 
 ## Needs Claudia
 
-- Queue fault: Queue for the Mac (Claudia), in order: item 76 appears twice (mend: renumber one)
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5, 6
 
 ## Needs attention
@@ -89,7 +88,7 @@ Written 2026-12-06 19:32 by `tools/manage.py` from `origin/main` (0109ec3), the 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 19:31 · Iteration 221 (2026-12-06 19:30): the monument in the circle is solid · the Mac (builder)
-- 19:28 · Iteration 220 (2026-12-06 19:28): a motorboat, the first thing that floats · the Mac (builder)
+- 19:28 · Iteration 220 (2026-12-06 19:28): a motorboat, the first thing that floats · the Mac (builder) · Vera: PASS
 - 19:22 · Iteration 219 (2026-12-06 19:21): player homes H2, one function for where a player comes b · the Mac (builder) · Vera: PASS
 - 19:19 · Iteration 218 (2026-12-06 19:17): player homes, step H1: the world file and the mark · the Mac (builder) · Vera: PASS
 - 19:17 · Iteration 217 (2026-12-06 19:16): the day moves by default, so night is seen · the Mac (builder)
@@ -298,25 +297,25 @@ Written 2026-12-06 19:32 by `tools/manage.py` from `origin/main` (0109ec3), the 
 - Bea (opus, pc): $180.55
 - Dot (sonnet, mac): $2.25
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $58.24
-- In all: $660.40, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $59.42
+- In all: $661.58, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 49.0% used (last reading 2026-12-06 19:31); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 37.6% ($660.40); rate 0.056% a dollar, measured from 170 readings.
+- Weekly, all models: about 50.0% used (last reading 2026-12-06 19:34); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 38.6% ($661.58); rate 0.056% a dollar, measured from 171 readings.
 - Weekly, Fable: about 15.0% used (last reading 2026-12-06 19:09); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 11.3% ($51.06); rate 0.219% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:31", "rate": 0.0563, "share": 11.29, "source": "measured from 170 readings", "spent": 37.57, "usd_today": 660.4, "week": 49.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:34", "rate": 0.0563, "share": 11.29, "source": "measured from 171 readings", "spent": 38.57, "usd_today": 661.58, "week": 50.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:31)
+## Process (today since 00:00, measured to the newest commit, 19:32)
 
-- **Mac**: 57 min idle with an item it may take in the queue, of 586 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 537 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 20 min idle with an item it may take in the queue, of 552 min watched (longest 11 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 564 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 564 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 340 min watched (longest 1 min, from 13:52)
+- **Mac**: 57 min idle with an item it may take in the queue, of 587 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 17 min idle with an item it may take in the queue, of 538 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 21 min idle with an item it may take in the queue, of 553 min watched (longest 12 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 565 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 565 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 341 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 179 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
