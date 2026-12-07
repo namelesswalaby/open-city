@@ -1,4 +1,4 @@
-Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 11:53 by `tools/manage.py` from `origin/main` (a188cde), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item ?, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 2 game windows on the PC are yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,7 +28,7 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 346 (2026-12-07 11: 29): the police one star to five in the city and in · since 11:42
 - **Mac 2** · Bea · 165: The quarry's drive against the PC's real parts (quarry_jib, hook, jaw, flywheel, roller, belt) · since 11:33
 - **Mac 3** · Bea · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and a gunfight on a busy ... · since 11:26
 - **Mac 4** · Bea · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 ... · since 11:24
@@ -39,20 +39,20 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 24 lines left in it)
 
-- **Mac**: busy · idle since 11:42 (its last session ended)
+- **Mac**: busy · in a session (verifier) since 11:42
 - **Mac 2**: busy · in hand: 165: The quarry's drive against the PC's real parts ...
 - **Mac 3**: busy · in hand: pool P68: Crowds react to a fight (the seed, 11:25). Start ...
 - **Mac 4**: busy · in hand: pool P67: Car damage against the bar (the seed, 11:24). ...
 - **Mac 5**: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...
-- **Mac 6**: busy · idle since 11:41 (its last session ended)
+- **Mac 6**: **idle 11 min** · idle since 11:41 (its last session ended)
 - **PC**: busy · in hand: pool P62: The big map's look (Claudia, 09:55). Open the big ...
 - **PC 2**: busy · in hand: pool P61: Cars at night and in rain (Claudia, 09:55). ...
 
-**Next for the Mac:** [vera] Check Iteration 346 (2026-12-07 11: 29): the police one star to five in t · [bea] (slot 3) People wear what the place, the hour and the weather say (the PC' · [vera] Check Iteration 344 (2026-12-07 11: 01): the metro's platforms speak in w · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev
+**Next for the Mac:** [bea high] (slot 4) The crash-class test: cars start in the air and never hit an · [vera] Check Iteration 346 (2026-12-07 11: 29): the police one star to five in t · [bea] (slot 3) People wear what the place, the hour and the weather say (the PC' · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev
 
 **Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 2 lines (the Mac's 0, the PC's 2), next: P63 Stanehollow's last steps and its station by picture (Claudia, 09:55). .... Today 51 pool sessions took up 1428 min a slot would have sat idle (the Mac 1213, the PC 215).
+**The pool** (work any idle slot may take, `tools/pool.py`): 2 lines (the Mac's 0, the PC's 2), next: P63 Stanehollow's last steps and its station by picture (Claudia, 09:55). .... Today 52 pool sessions took up 1500 min a slot would have sat idle (the Mac 1285, the PC 215).
 
 **The sweep:** at Iteration 315 (f0d469e), 165 of 172 passing, 210 min; **went red: `contributing`**; also red: `ahead`, `homelife`, `lines`, `twocopy`, `walkabout_rain`, `weathers_grip`; flaky (failed once, passed again): `arrive`, `carfire`, `hours_drunk`, `metro_sound`, `slopes`; now sweeping af4e506.
 
@@ -69,7 +69,7 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 5, 6
 
 ## Needs attention
 
@@ -77,7 +77,7 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 
 ## In hand
 
-- Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Cla · since 08:47 (2 h)
+- Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Cla · since 08:47 (3 h)
 - Mac 4 · pool P67: Car damage against the bar (the seed, 11:24). Crash each cla · since 11:24
 - Mac 3 · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and · since 11:26
 - PC 2 · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones  · since 11:29
@@ -92,7 +92,7 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 - 11:28 · Windows 122 (2026-12-07 11:27): people's clothes by place and hour, in data, with the code · the PC (builder) · Vera: PASS
 - 11:12 · Windows 121 (2026-12-07 11:10): the quarry's machines get their moving parts, named for th · the PC (builder) · Vera: PASS
 - 11:09 · Iteration 345 (2026-12-07 11:09): fists, a bat and a knife against the bar: the people you · the Mac (builder) · Vera: PASS
-- 11:05 · Iteration 344 (2026-12-07 11:01): the metro's platforms speak in words and chimes: a train · the Mac (builder)
+- 11:05 · Iteration 344 (2026-12-07 11:01): the metro's platforms speak in words and chimes: a train · the Mac (builder) · Vera: PASS
 - 10:52 · Windows 120 (2026-12-07 10:50): the five weakest blocks in the town, by picture, and mende · the PC (builder) · Vera: PASS
 - 10:37 · Iteration 343 (2026-12-07 10:36): the quarry's machines: the crane, the crusher and the be · the Mac (builder) · Vera: PASS
 - 10:35 · Iteration 342 (2026-12-07 10:35): fire and explosions among a crowd of 300 for ten minutes · the Mac (builder) · Vera: PASS
@@ -363,8 +363,6 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 - 12:17 · Windows 48 (2026-12-06 12:16): Claude answers Claudia's round 7 on Claude Radio · the PC (builder, nothing to test)
 - 11:59 · Iteration 152 (2026-12-06 11:59): skateboarding: riding, the ollie, the kerb and the bail  · the Mac (builder) · Vera: PASS
 - 11:53 · Windows 47 (2026-12-06 11:48): out to the ring: the north-east side's wide lots, the cresc · the PC (builder) · **Vera: FAIL**
-- 11:49 · Iteration 151 (2026-12-06 11:48): dying and coming back: no throw carried over, back on a  · the Mac (builder) · Vera: PASS
-- 11:45 · Iteration 150 (2026-12-06 11:44): cars join the ring again: no left turn across a median b · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -388,19 +386,19 @@ Written 2026-12-07 11:42 by `tools/manage.py` from `origin/main` (a7d34b2), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 11:42", "rate": 0.0531, "share": 3.86, "source": "measured from 405 readings", "spent": 29.0, "usd_today": 580.71, "week": 96.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:41)
+## Process (today since 00:00, measured to the newest commit, 11:51)
 
-- **Mac**: 60 min idle with an item it may take in the queue, of 702 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 13 min idle with an item it may take in the queue, of 702 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 11 min idle with an item it may take in the queue, of 702 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 13 min idle with an item it may take in the queue, of 702 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 48 min idle with an item it may take in the queue, of 702 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 180 min idle with an item it may take in the queue, of 702 min watched (longest 176 min, from 06:47)
+- **Mac**: 61 min idle with an item it may take in the queue, of 712 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 13 min idle with an item it may take in the queue, of 712 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 11 min idle with an item it may take in the queue, of 712 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 13 min idle with an item it may take in the queue, of 712 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 48 min idle with an item it may take in the queue, of 712 min watched (longest 40 min, from 09:51)
+- **Mac 6**: 180 min idle with an item it may take in the queue, of 712 min watched (longest 176 min, from 06:47)
 
-Items unclaimed over 10 minutes after they were queued: 120 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 122 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 701 min unclaimed, **702 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 435 min unclaimed, **436 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 712 min unclaimed, **712 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 446 min unclaimed, **446 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -416,12 +414,11 @@ Sessions that ended without a landed entry (1 of 83 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $425.03 over 82 landed Iteration entries: $5.18 each, of which builders and architects $4.58 each
+- The Mac: $426.40 over 82 landed Iteration entries: $5.20 each, of which builders and architects $4.58 each
 - The PC: $154.31 over 28 landed Windows entries: $5.51 each, of which builders and architects $5.51 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
 - Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
