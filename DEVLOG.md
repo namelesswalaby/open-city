@@ -30919,6 +30919,111 @@ makes a sound, and the pit itself is not dug yet.
 **Backlog.** Item 59 (`quarry_bench`, `quarry_crane`, `quarry_slip`, `quarry_leap`, the conveyor's
 second length), after item 57.
 
+## Iteration 252 (2026-12-06 22:47): the mill's sluice lever: the use key stops and starts the wheel
+
+*Written by Claudia, on the Mac.*
+
+Item 107 (Windows 90's "not done"; walaby, 2026-12-06: "the mill town and the old quarry"). The
+PC made the wheel, the runner stone, their sounds and the meal at the spout. This puts a lever by
+them that the host works for everyone.
+
+### What changed
+
+- **The lever: `SluiceLever` in `mods/base/blocks/mill.tscn`** (the marker the item asked for; the
+  scene had none, so it was added). It is on the ground floor by the wheel's wall, 0.8 m in from
+  the west wall and 2 m towards the creek from the stones (the scene's (-6.2, 0, 26)). Its script
+  is `core/blocks/sluice.gd`: `id` "mill", `reach` 2 m, `ease_seconds` 2.5. With no child named
+  `Model` it draws a stand-in, a wooden post and an iron handle that is thrown back while the water
+  is on and forward while it is off. **The lever's model is the PC's to make**: put it under the
+  marker as `Model` and the stand-in goes.
+- **What follows is marked, not listed**: the metadata `sluice = "mill"` on `Wheel`, `Stones`,
+  `WheelSound`, `StonesSound` and `Meal` (the scene's only other change). `core/block_scene.gd`
+  puts such nodes in the group `sluice_followers` as a block's pieces are made, next to its grind
+  marks. This works inside the set, where the mill is three scenes deep, as on the region map.
+- **`core/sluice.gd`, the node `Sluice` under main**: the use key at a lever (on foot, within
+  reach; a prompt says which way it will go) sends `request_flip` to the host. The host flips the
+  sluice only if the asker's body, as the host sees it, is alive, on foot and within reach of a
+  lever with that id, and only once a second per player (a second press is not even answered).
+  The state goes out in `Net.shared["sluices"]`: id -> false while shut, so a sluice not listed is
+  open and the wheel turns as before. A guest who joins late gets it with the rest of
+  `Net.shared`. An answer comes back as a toast ("Stand at the sluice lever.").
+- **Followers ease**: `core/blocks/turn.gd` has `run` (0 to 1). A turning node with the metadata
+  adds its angle up frame by frame, starting from where the clock had it. The wheel and the stone
+  run down to a stop over 2.5 s and back up again. A sound fades by the same amount and is paused
+  once still. The meal stops at once. A follower that first appears (a late joiner, a square built
+  again) starts as the sluice stands, so it does not spin down in front of the player.
+- **The falls' sound is left alone.** The sluice shuts the race to the wheel, and the dam's falls
+  keep going over the crest. So the item's "the stones' sounds" became the PC's two mill files,
+  `mill_wheel.wav` and `mill_stones.wav`, and the third, `mill_falls.wav`, does not follow it.
+- **The check `tools/sluice.gd`**: `-- --host --sluice`, on the game's own map (`--sluice` picks
+  `base:region` when no `--map=` is given; a small hook in `core/main.gd`). The host starts its two
+  guests itself (the same program and folder, `--join=127.0.0.1` on its port, each with
+  `--bake-dir=sluice_a`/`_b`), the second only near the end, and stops them. S1 the lever and its
+  five followers on the built square; S2 the wheel and the stone turn when left alone; S3 the
+  host's lever shuts it, and once eased both stand still, both sounds are paused and the meal
+  stops; S4 a guest at the lever opens it; S5 the host shuts it and the guest sees it within a
+  second; S6 the guest's own mill follows; S7 a second press within a second is not heard; S8 a
+  guest 12 m off is refused; S9 a late joiner agrees and its wheel stands still. `--sluice-break=reach`
+  takes the reach check away.
+- **In the sweep** (`tools/sweep.json`, `sluice`, weight 3 for the three copies, 300 s, its break).
+
+### What was verified
+
+All runs were headless in this slot's checkout on port 24651, beside teammates' headless copies.
+No copy with a window was open.
+
+- **Load check** (`--host --dump=8`): 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. That was
+  after a `--import` in this checkout: the PC's new mill sounds had never been imported here, and
+  the first load check listed them as missing resources. Again after rebasing on Iterations 250
+  and 251: 382 lines, clean, exit 0.
+- **`--sluice`: SLUICE: PASS, 9 of 9, three times** (the third after the rebase). Numbers from the
+  second: the square built in 0.5 s, 1 lever, 2 turning, 2 sounds, 1 particles. Left alone, the
+  wheel turned 0.065 rad in 0.1 s and the stone 1.299. 3 s after the host's lever, both 0.0000,
+  sounds paused 2 of 2, no meal. The guest's press 0.50 m from the lever was taken. The guest saw
+  the host's shut **0.006 s** later (0.010 and 0.001 in the other runs). A second press 0.3 s on
+  got "too often". The guest's own wheel and stone read 0.0000, sounds paused 2 of 2. The guest
+  12.0 m off was told "Stand at the sluice lever." and the sluice stayed shut. The late joiner
+  showed it shut with its wheel still.
+- **The check fails when broken**: `--sluice-break=reach` gave **SLUICE: FAIL (1)**, S8 alone (the
+  guest 12 m off opened it). With the sluice left open, S9 then passed with an open state (the
+  late joiner's wheel 0.0733 rad in 0.1 s), so S9 holds both ways.
+- **A fault in my own check, found and mended**: the first run measured over 0.5 s, the stone's
+  whole turn at 120 a minute, so it read 0.040 rad while turning at full speed. It measures over
+  0.1 s now.
+- **The mill's own checks**, since `turn.gd` and `mill.tscn` changed: `--millplace --map=base:region`
+  **MILLPLACE: PASS**, and `--mill` **MILL: PASS**.
+
+### What was not verified
+
+- **No window, no ears.** The stand-in lever, the prompt, the toast and the sounds fading have not
+  been seen or heard. How the lever looks is the PC's.
+- **Not pressed by a real key.** The checks call `press()`, which is what the use key calls. The
+  key itself also reaches the player's own `_use` (a car within 4 m would be got into), as with the
+  homes' chest.
+- **The angle once stopped is each machine's own.** A turning node that follows a sluice adds its
+  angle up from when that machine heard the lever, so two machines' wheels can stand a few degrees
+  apart. Nothing about it goes over the network.
+- **`ERROR: 3 resources still in use at exit`** came at the host's exit in the `--sluice` runs and
+  once in `--millplace`, but not in a verbose `--millplace` run; every exit code was 0. It was not
+  run down.
+- **`CONTRIBUTING.md` was not touched** (Mac 3's claim holds it). Its row, for whoever holds it
+  next, under the bed and chest row: "The mill's sluice lever (`core/sluice.gd`,
+  `core/blocks/sluice.gd`, `SluiceLever` in `mods/base/blocks/mill.tscn`; the host and two guests it
+  starts itself; about a minute and a half) | `godot --headless --path . -- --host --sluice
+  --port=24611`. `--sluice-break=reach` must FAIL at S8 | `SLUICE: PASS`, 9 verdicts (S1 to S9)".
+- `python3 tools/sweep.py selftest` was not run: this session could not start it. The JSON was
+  read back whole.
+
+### Against the bar
+
+The PS2-era crime sandboxes had few things in the world that a player changed for everyone, and
+fewer that a late joiner was told about. A lever that every machine agrees on and that eases the
+wheel to a stop is at that bar or past it. Short of it: no model or sound for the lever itself,
+and the falls do not answer the sluice, though a real sluice would send more water over the dam.
+
+**Backlog.** The lever's model and a clunk when it is thrown (the PC's); the race's water dropping
+when the sluice is shut (the PC's water); the `CONTRIBUTING.md` row above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

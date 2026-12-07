@@ -1,7 +1,8 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/turn.gd" id="turn"]
+[ext_resource type="Script" path="res://core/blocks/sluice.gd" id="sluice"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill.glb" id="mill"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_wheel.glb" id="wheel"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_stones.glb" id="stones"]
@@ -37,6 +38,7 @@ script = ExtResource("turn")
 axis = Vector3(1, 0, 0)
 rpm = 6.0
 metadata/pad = false
+metadata/sluice = "mill"
 
 [node name="Model" parent="Wheel" instance=ExtResource("wheel")]
 
@@ -46,6 +48,7 @@ script = ExtResource("turn")
 axis = Vector3(0, 1, 0)
 rpm = 120.0
 metadata/pad = false
+metadata/sluice = "mill"
 
 [node name="Model" parent="Stones" instance=ExtResource("stones")]
 
@@ -57,6 +60,7 @@ unit_size = 4.0
 max_distance = 70.0
 autoplay = true
 bus = &"Foley"
+metadata/sluice = "mill"
 metadata/about = "The wheel's slow beat (Windows 90): mods/base/sounds/mill_wheel.wav, made by tools/make_mill_sounds.py for the wheel's 6 rpm. Swap it for a recording of the same name."
 
 [node name="StonesSound" type="AudioStreamPlayer3D" parent="."]
@@ -67,6 +71,7 @@ unit_size = 3.0
 max_distance = 40.0
 autoplay = true
 bus = &"Foley"
+metadata/sluice = "mill"
 metadata/about = "The stones' rumble (Windows 90): mods/base/sounds/mill_stones.wav, made by tools/make_mill_sounds.py for the runner's 120 rpm. Swap it for a recording of the same name."
 
 [node name="Meal" type="CPUParticles3D" parent="."]
@@ -82,7 +87,14 @@ initial_velocity_min = 0.2
 initial_velocity_max = 0.4
 gravity = Vector3(0, -6, 0)
 metadata/pad = false
+metadata/sluice = "mill"
 metadata/about = "Meal at the spout (Windows 90): a fine pale trickle from the stones' tun on its street side while they turn."
+
+[node name="SluiceLever" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 26)
+script = ExtResource("sluice")
+metadata/pad = false
+metadata/about = "The sluice lever (item 107): on the ground floor by the wheel's wall, the use key shuts the water off the wheel or lets it on (core/blocks/sluice.gd, core/sluice.gd). What follows it has the metadata sluice = \"mill\": the wheel, the runner stone, their sounds, the meal. A stand-in is drawn until a child named Model is put in."
 
 [node name="Lights" type="Node3D" parent="."]
 

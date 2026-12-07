@@ -32,6 +32,7 @@ const WorldSave := preload("res://core/world_save.gd")
 const Wardrobe := preload("res://core/wardrobe.gd")
 const HomeBed := preload("res://core/home_bed.gd")
 const HomeChest := preload("res://core/home_chest.gd")
+const SluiceNode := preload("res://core/sluice.gd")
 const HomeBerth := preload("res://core/home_berth.gd")
 const Home := preload("res://core/home.gd")
 const Hints := preload("res://core/hints.gd")
@@ -112,6 +113,9 @@ func _ready() -> void:
 			map = load("res://tools/country.gd").made_map(map)
 		elif (arg == "--waytraffic" or arg == "--ways") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=") or a.begins_with("--town=")):
 			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways (with --town=, a town's streets: tools/town_traffic.gd)
+		elif arg == "--sluice" and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
+			map_id = MAP_ID                    # the sluice check runs at the mill, on the game's own map (tools/sluice.gd)
+			map = Mods.maps.get(map_id, {})
 		elif arg == "--trench":                # the trench check: the ways tool's map and a road in a cut (tools/trench.gd)
 			map = load("res://tools/trench.gd").made_map(map)
 		elif arg == "--earth":                 # the earthworks check: the ways tool's map and a made pit (tools/earth.gd)
@@ -237,6 +241,10 @@ func _ready() -> void:
 	home_chest.name = "HomeChest"            # (the same path on every machine, for its RPCs)
 	add_child(home_chest)
 	home_chest.setup(self)
+	sluice = SluiceNode.new()                # the mill's sluice lever (item 107): the use key stops and starts the wheel (core/sluice.gd)
+	sluice.name = "Sluice"                   # (the same path on every machine, for its RPCs)
+	add_child(sluice)
+	sluice.setup(self)
 	home_berth = HomeBerth.new()             # player homes (H7): the berth, a kind of vehicle kept in the owner's record (core/home_berth.gd)
 	home_berth.name = "HomeBerth"            # (the same path on every machine, for its RPCs)
 	add_child(home_berth)
@@ -279,7 +287,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -804,6 +812,11 @@ func _ready() -> void:
 			home_tool.name = "HomeCheck"         # (the same path on both machines: the guest reports to it)
 			add_child(home_tool)
 			home_tool.run(self)
+		elif arg == "--sluice":          # check: the mill's sluice lever (item 107), the host with two guests it starts itself (tools/sluice.gd; core/sluice.gd), then quit
+			var sluice_tool: Node = load("res://tools/sluice.gd").new()
+			sluice_tool.name = "SluiceCheck"         # (the same path on every machine: the guests report to it)
+			add_child(sluice_tool)
+			sluice_tool.run(self)
 		elif arg == "--bedchest":        # check, both halves (host and guest): player homes H6 and H8, the bed and the chest (tools/bed_chest.gd; core/home_bed.gd, core/home_chest.gd)
 			var bedchest_tool: Node = load("res://tools/bed_chest.gd").new()
 			bedchest_tool.name = "BedChestCheck"     # (the same path on both machines: the guest reports to it)
@@ -4220,6 +4233,7 @@ var homes: Node                         # core/home.gd: player homes, the map's 
 var world_save: Node                    # core/world_save.gd: the world file and the player's mark (player homes H1)
 var home_bed: Node                      # core/home_bed.gd: the bed (player homes H6)
 var home_chest: Node                    # core/home_chest.gd: the chest (player homes H8)
+var sluice: Node                        # core/sluice.gd: sluices, the mill's wheel stopped and started (item 107)
 var home_berth: Node                    # core/home_berth.gd: the berth (player homes H7)
 var wardrobe: Node                      # core/wardrobe.gd: the look chosen at a wardrobe (player homes H5)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
