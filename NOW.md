@@ -38,6 +38,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · pool P27: Gore and severed limbs against the bar (Claudia, 01:45). The bar has gore, severed limbs and ragdoll ... · the files its item names · since 2026-12-07 02:00
 - Mac 2 · pool P28: Car damage, fire and explosions against the bar (Claudia, 01:45). Crash a car at 10, 20 and 40 m/s i ... · the files its item names · since 2026-12-07 02:14
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
+- PC · 53. Stanehollow, step 5: the chapel (`stanehollow_chapel` on [72,54]) · art/, mods/base/blocks/, tools/make_*.py, tools/check_town.py · since 2026-12-07 02:31
 
 
 
