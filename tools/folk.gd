@@ -144,7 +144,9 @@ func _who_they_are() -> void:
 		var mid: float = fposmod(float(d["hours"][0]) + fposmod(float(d["hours"][1]) - float(d["hours"][0]), 24.0) * 0.5, 24.0)
 		var off: float = fposmod(mid + 12.0, 24.0)
 		if d["work"] != d["home"]:
-			hours_ok = hours_ok and People.place(who, mid) == d["work"] and People.place(who, off) == d["home"]
+			# (Twelve hours later: at home, or at their evening's place in its hours; Iteration 266, T4.)
+			var off_at: Variant = d["evening_at"] if d["evening_at"] != null and People.in_hours(d["evening_hours"], off) else d["home"]
+			hours_ok = hours_ok and People.place(who, mid) == d["work"] and People.place(who, off) == off_at
 	var worst := 0.0
 	var worst_job := ""
 	for j in People.jobs:

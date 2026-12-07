@@ -6,7 +6,7 @@ extends Node
 ##
 ## WHO IS ON WHICH STREET. The script that fills the pavements (ambient.gd) asks this one
 ## who to put on each: who_for(cell) gives a resident who belongs there, first somebody
-## whose home or day's place the block is at this hour, then anybody of the block, then a
+## whose home, day's or evening's place the block is at this hour, then anybody of the block, then a
 ## neighbour. Nobody is on the street twice, and the dead are not on it at all.
 ##
 ## THE CAST. Most people are worked out when they are needed and forgotten when they are
@@ -104,7 +104,11 @@ func _census() -> bool:
 
 func _haunt(who: int, leave: bool = false) -> void:
 	var d := People.describe(who)
-	for cell in ([d["home"]] if d["work"] == d["home"] else [d["home"], d["work"]]):
+	var cells: Array = [d["home"]]
+	for c in [d["work"], d["evening_at"]]:      # (the evening's place too: the pub's people are found at the pub)
+		if c != null and not cells.has(c):
+			cells.append(c)
+	for cell in cells:
 		if not haunts.has(cell):
 			haunts[cell] = []
 		if leave:

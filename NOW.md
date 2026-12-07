@@ -35,7 +35,6 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 4 · item 116, the people's day T4: where, the draw and the evening · core/people.gd, mods/base/people/evenings.json, core/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:22
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22
 - Mac 2 · pool P14: A modder's first hour: make a mod with data only, and write down what was hard (Claudia, 00:20; wala ... · the files its item names · since 2026-12-07 00:37
 - Mac 3 · item 115, the people's day T3: traffic by the hour · mods/base/scripts/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:43

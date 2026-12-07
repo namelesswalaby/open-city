@@ -34095,8 +34095,107 @@ with a check that fails when the mend is taken out.
   out of sight after a while, or keep only the panes near players.
 - A 60-minute soak, to see whether the carried guest's resident memory levels off.
 
-## walaby's direction (2026-12-02, before bed, and while watching)
+## Iteration 276 (2026-12-07 00:47): the people's day T4: where people are, the draw and the evening
 
+*Written by Claudia, on the Mac (Bea, slot 4).*
+
+Queue item 116, step T4 of Iteration 266's design (walaby, 2026-12-06: "do we have a day/night cycle?").
+How many walk by the hour is T2 (Iteration 273, landed just before this); **where** they walk now
+follows the clock: the pavements of shops by day, of homes in the evening, and every resident has an
+evening of their own, the pub among them.
+
+### What changed
+
+- **The draw** (`mods/base/hours/people.json`, `"draw"`): block kind -> a curve, `"else"` for any
+  other kind. Homes draw in the morning and the evening, shops and offices by day, the works, docks,
+  warehouses and depots at their shift ends (06, 15), parks in daylight, the Stanehollow pub in the
+  evening. `People.draw(kind, hour, table)` in `core/people.gd` reads it (through `Hours.curve`).
+- **`mods/base/scripts/ambient.gd`** picks the pavement for a new walker by its block's draw at this
+  hour (`draw_weights`, `_drawn`: one sum per loop, a binary search), not `loops.pick_random()`. The
+  rule `base:town_hours` off, or no table: every loop alike, today's game. Only the host picks, and a
+  walker goes out as a body as before: nothing new is sent (R3).
+- **Evenings** (`mods/base/people/evenings.json`, new): the pub (19 to 23, `drinks`, at
+  `base:stanehollow_pub` first, the shops where there is none near), a walk (parks, 18 to 20:30), the
+  shops (17:30 to 19), stays in (no place, the biggest share). `People.describe` gains `evening`,
+  `evening_at`, `evening_hours`, `drinks`, all from the person's number, so the same person has the
+  same evening every night. Unlike a job, an evening's kinds are taken in order: the first kind with a
+  block within `reach` of home wins. `People.place` answers work in work's hours (bar staff are behind
+  the bar), then the evening's place in its hours, then home. A mod's pastime of the same name replaces it.
+- **`mods/base/scripts/people.gd`**: a resident haunts their evening's block too, so `who_for` on a pub
+  block at 20:00 puts the pub's people on its pavement.
+- **The census fingerprint** takes in `evening` and `evening_at`. No check stores a fingerprint as a
+  number (`tools/folk.gd` compares the census with itself worked out again; the two-copy test compares
+  host and guest): no stored number had to change.
+- **`tools/folk.gd`**: its "twelve hours later at home" verdict now expects the evening's place when
+  twelve hours later falls in the evening's hours (a baker, 04 to 13, is at the pub at 20:30). As strict
+  as before: an exact place is still expected for everybody.
+- **`tools/hours.gd`** `--hours=where` (break `--hours-nodraw`), in the sweep (`hours_where`, with its
+  break); `core/main.gd`'s `--hours` line takes `--hours=...` (one line). `CONTRIBUTING.md`, the hours
+  README.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (port 24631).
+- **`--hours=where`, base:city: `HOURS: PASS (6 verdicts)`**, exit 0:
+  - draw: 20 kinds and `else`, every kind a block, every curve well made.
+  - night: of 2396 residents, 0 at an office or the town hall at 03:00 (343 at 13:00, so the count can see one).
+  - evenings, against the tool's own sum from the file's text: the pub 481 (479 expected), a walk 341
+    (359), the shops 249 (240), stays in 1325 (1318), at most 5% off; 0 at a block not of their pastime's kinds.
+  - pub: 464 pub-goers free at 20:00, all 464 at a block of the pub's kinds, 0 elsewhere; 17 more
+    behind a bar or at work there.
+  - haunts: `who_for` on the busiest pub block, (0, -7), at 20:00, asked 20 times: 20 placed there, 20 pub-goers.
+  - streets: the tool stands the player at a corner where, by the loops' geometry, picking at random
+    would give the homes 1.42 times the shops' walkers, empties the streets and lets them fill three
+    times at each hour: **13:00, 132 on shops' pavements against 58 on homes'; 20:00, 10 against 170**.
+- **`--hours=where --map=base:region`: PASS (6)**: 4790 residents, 0 at an office at 03:00, the
+  pastimes within 3% of their shares, 915 pub-goers all at the pub's kinds; streets by (0, -7) (homes
+  1.93 times at random): 13:00, 98 shops' against 73 homes'; 20:00, 22 against 146.
+- **The break, `--hours-nodraw`: `HOURS: FAIL (1 of 6 verdicts)`**, streets: at the same corner, 13:00
+  69 on shops' against 111 on homes' (1.6 times, against the tool's 1.42 forecast), 20:00 81 against 99.
+- **How the check was made firmer on the way**: the first version stood the player where home
+  pavements merely outnumbered shop ones and filled once. On base:region that corner gave the homes
+  3.6 times the shops' walkers at random, more than the draw's three times, and the verdict failed with
+  the draw working. Counting loops was the wrong measure: ambient.gd takes a segment at random and a
+  point along it, and keeps it only 10 to 110 m from the player, so the tool now sums that chance for
+  each loop and picks a corner where the homes would win at random by 1.25 to 2.4 (nearest 1.7), and
+  fills three times (one fill of some 60 lost about one time in a hundred, by the binomial sum).
+- **`--folk`, headless**: its census verdicts all ok, the clock verdict among them with the new
+  evening rule ("at 03:00 2333 of 2396 are at home, at 13:00 2086 are out"; fingerprint 2354707628, the
+  same as `--hours=where` printed). Its later card part needs a window and stopped headless, as it
+  always does (`rotation` on a missing camera); not run with a window.
+- **Two-copy test** (`pwsh -File tools/test.ps1 -Godot godot -Port 24631`): **`SYNC people` the same
+  on host and guest, "2396 residents of 213 blocks, fingerprint 2354707628"**, and every `SYNC` line
+  alike (no "shared state differs"); objects 451 against 451. It ends `RESULT: FAIL` on the three host
+  checks already failing before this change (Iteration 230's entry: "aircraft are vehicles", "car
+  sounds are files in a mod", "a driven car is heard") and the board scenario's `Basis ... must be
+  normalized`; nothing of this change among them. (Run before T2 was merged in.)
+- **After the rebase onto T2 (Iteration 273, the same files)**: the first load check printed 312
+  `DUMP` lines, a `Parse Error` (both changes had added `const Hours` to ambient.gd) **and exit 0**: only
+  the count and the error line caught it, the exit code did not. One removed: 382 lines, no error, exit 0.
+  Then `--hours=where` PASS (6; 13:00, 125 shops' against 55 homes'; 20:00, 7 against 113, fewer
+  walkers at 20:00 now that T2 wants fewer), its break FAIL (1 of 6; at random 13:00 came out 90
+  against 90 this time, 111 against 69 before), `--hours` PASS (11), and T2's own `--hours=people`
+  with a guest PASS (6 verdicts: 6 on foot at 03:00, 0 freed in view, the guest's far crowd the host's).
+  The two-copy test was not run again after the merge.
+
+### What was not verified
+
+- **The pub itself**: on base:region nobody lives within 6 blocks of `base:stanehollow_pub` (no home
+  block near Stanehollow), so all the pub's people drink at the shops; the verdict accepts that only
+  while it is so, and says it. Homes by Stanehollow are the map's (the PC's lane).
+- **The far crowd** (Part 3, point 6) is not drawn by the hour: it follows T2's number, not the draw.
+- The draw's numbers are first guesses, and nothing yet was looked at in a window: the shops' streets
+  emptying at 20:00 while homes fill was counted, not seen.
+- What a guest sees beyond the fingerprint (the walkers are bodies the host sends, so where they stand
+  is the host's): no guest-side count of where walkers are.
+
+### Backlog
+
+- T6, the drunk (item 117) can build on `evening` and `drinks` now.
+- The far crowd to take the same draw (Part 3, point 6): small, `core/far_crowd.gd`.
+- For the PC, through Claudia: homes within six blocks of Stanehollow's pub, or the pub has no regulars of its own.
+
+## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
   re-aimed at a car that lands back on its wheels, and at a plain lane change not tipping it; a hard

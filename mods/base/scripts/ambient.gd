@@ -26,6 +26,7 @@ extends Node
 ## deck and looks along the deck: city.road_height() says how high the road is, where
 ## city.height() knows only the land.
 
+const People := preload("res://core/people.gd")
 const CORNER := 4.5             # metres per second through a junction
 const LINE_AT := 11.6           # a stop line is this far from the middle of its junction (painted by core/city.gd)
 const BOX := 9.5                # a car nearer the middle of a junction than this is in it
@@ -107,6 +108,7 @@ var stranded_wait := not OS.get_cmdline_user_args().has("--lights-no-stranded") 
 var median_barriers := true     # no left turn across a median with a barrier (_choices; tools/way_traffic.gd turns it off to show its check fails)
 var _timer := 0.0
 var _warmup := 1.0
+var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
 var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
 var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines are, how near its middle a car counts as in it)
 
@@ -271,9 +273,12 @@ func _keep_population(main: Node) -> void:
 	var near_limit := 10.0 if _settling > 0 else WALKER_NEAR
 	_settling = maxi(0, _settling - 1)
 	stats["walkers_wanted"] = want_walkers
+	# Which pavement: by its block's draw at this hour (hours/people.json's "draw"; Iteration
+	# 266, T4), not at random: shops by day, homes in the evening, the pub at night.
+	var weights: Array = draw_weights(city, loops) if batch > 0 else []
 	for one in batch:
 		for attempt in 8:
-			if _put_walker(main, city, loops.pick_random(), anchors, kinds, near_limit, people, 0):
+			if _put_walker(main, city, _drawn(loops, weights), anchors, kinds, near_limit, people, 0):
 				break
 
 	parts["walkers put (%d)" % batch] = Time.get_ticks_usec() - part_began
@@ -391,6 +396,31 @@ func _keep_population(main: Node) -> void:
 ## person it is to be (somebody coming back to their street), or 0 for whoever belongs on
 ## this pavement (people.gd says who; with nobody to be had, a stranger). False if the
 ## place tried would not do.
+## Each loop's share of the walkers put out now, summed as it goes (the last is the whole):
+## its block's draw at this hour. The rule base:town_hours off, or draw_ignored: all alike.
+func draw_weights(city: Node, loops: Array) -> Array:
+	var table: Variant = Hours.table("people", "draw") if Hours.keeps() and not draw_ignored else null
+	var hour := float(Rules.get_value("base:time_of_day", 13.0))
+	var sums: Array = []
+	var total := 0.0
+	var by_kind: Dictionary = {}
+	for loop: Array in loops:
+		var kind := str(city.cells.get(city.cell_of(loop[0]), {}).get("block_id", ""))
+		if not by_kind.has(kind):
+			by_kind[kind] = People.draw(kind, hour, table)
+		total += float(by_kind[kind])
+		sums.append(total)
+	return sums
+
+
+## One loop, picked by `weights` (draw_weights); at random when there are none.
+func _drawn(loops: Array, weights: Array) -> Array:
+	if weights.size() != loops.size() or weights.is_empty() or float(weights[-1]) <= 0.0:
+		return loops.pick_random()
+	var roll := randf() * float(weights[-1])
+	return loops[clampi(weights.bsearch(roll, false), 0, loops.size() - 1)]
+
+
 func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Array, near_limit: float, people: Node, who: int) -> bool:
 	var route: Array = loop.duplicate()
 	if randf() < 0.5:

@@ -23,6 +23,7 @@
     {"name": "police", "args": ["--host", "--police"], "pass": "^POLICE: PASS", "secs": 420},
     {"name": "hours", "args": ["--host", "--hours"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "break": ["--hours-steps"]},
     {"name": "hours_people", "args": ["--host", "--hours=people"], "guest": ["--hours=people"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--hours-flat"]},
+    {"name": "hours_where", "args": ["--host", "--hours=where"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "break": ["--hours-nodraw"]},
     {"name": "policeahead", "args": ["--host", "--policeahead"], "pass": "^POLICE_AHEAD: PASS", "break": ["--policeahead-old"]},
     {"name": "shove", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shove"], "pass": "^SHOVE: PASS"},
     {"name": "cardamage", "args": ["--host", "--cardamage"], "pass": "^CARDAMAGE: PASS"},

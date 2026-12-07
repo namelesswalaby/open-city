@@ -1,5 +1,28 @@
 {
-  "about": "The town's people by the hour (core/hours.gd; Iteration 266, the people's day). 'on_foot': a curve, [[hour, share], ...] read round the clock with straight lines between the points: the share of the Pedestrians rule's number out on the pavements at that hour. The rule's number is the number at 13:00, so the curve reads exactly 1.0 there and never goes above 1.0 (tools/hours.gd holds it to both). Read by mods/base/scripts/ambient.gd (how many walk near the players; when the number falls, those over it are taken off only out of every player's sight) and core/far_crowd.gd (the far crowd). A mod's people.json replaces only the keys it names.",
+  "about": "The town's people by the hour (core/hours.gd; Iteration 266, the people's day). 'on_foot': a curve, [[hour, share], ...] read round the clock with straight lines between the points: the share of the Pedestrians rule's number out on the pavements at that hour. The rule's number is the number at 13:00, so the curve reads exactly 1.0 there and never goes above 1.0 (tools/hours.gd holds it to both). 'draw' (step T4): block kind -> a curve of the same shape, 'else' for a kind not named: how strongly a block's pavements draw the walkers put out at that hour, against the other blocks loaded (core/people.gd's draw, read by ambient.gd when it picks a pavement). Homes in the morning and the evening, shops and offices by day, the works and docks at their shift ends, parks in daylight, the pub in the evening. Only the ratio between kinds matters; 0 is never. 'on_foot' is read by mods/base/scripts/ambient.gd (how many walk near the players; when the number falls, those over it are taken off only out of every player's sight) and core/far_crowd.gd (the far crowd). A mod's people.json replaces only the keys it names (a mod's 'draw' replaces the whole table).",
   "on_foot": [[0, 0.3], [1, 0.15], [3, 0.1], [5, 0.15], [6.5, 0.5], [8, 1.0], [9.5, 0.8], [12, 1.0],
-              [14, 1.0], [15, 0.8], [17, 1.0], [18.5, 0.75], [21, 0.6], [23, 0.45]]
+              [14, 1.0], [15, 0.8], [17, 1.0], [18.5, 0.75], [21, 0.6], [23, 0.45]],
+  "draw": {
+    "base:houses":    [[0, 0.45], [6, 0.6], [8, 0.7], [9.5, 0.3], [16, 0.35], [18, 0.8], [20, 1.0], [22, 0.9], [23.5, 0.6]],
+    "base:bungalows": [[0, 0.45], [6, 0.6], [8, 0.7], [9.5, 0.3], [16, 0.35], [18, 0.8], [20, 1.0], [22, 0.9], [23.5, 0.6]],
+    "base:terrace":   [[0, 0.45], [6, 0.6], [8, 0.7], [9.5, 0.3], [16, 0.35], [18, 0.8], [20, 1.0], [22, 0.9], [23.5, 0.6]],
+    "base:estate":    [[0, 0.45], [6, 0.6], [8, 0.7], [9.5, 0.3], [16, 0.35], [18, 0.8], [20, 1.0], [22, 0.9], [23.5, 0.6]],
+    "base:towers":    [[0, 0.45], [6, 0.6], [8, 0.7], [9.5, 0.3], [16, 0.35], [18, 0.8], [20, 1.0], [22, 0.9], [23.5, 0.6]],
+    "base:block_one": [[0, 0.45], [6, 0.6], [8, 0.7], [9.5, 0.3], [16, 0.35], [18, 0.8], [20, 1.0], [22, 0.9], [23.5, 0.6]],
+    "base:farm":      [[0, 0.45], [6, 0.6], [8, 0.7], [9.5, 0.3], [16, 0.35], [18, 0.8], [20, 1.0], [22, 0.9], [23.5, 0.6]],
+    "base:shops":             [[0, 0.03], [6, 0.08], [8, 0.6], [10, 1.0], [17, 1.0], [18.5, 0.45], [20, 0.12], [22, 0.05]],
+    "base:retail":            [[0, 0.03], [6, 0.08], [8, 0.6], [10, 1.0], [17, 1.0], [18.5, 0.45], [20, 0.12], [22, 0.05]],
+    "base:stanehollow_shops": [[0, 0.03], [6, 0.08], [8, 0.6], [10, 1.0], [17, 1.0], [18.5, 0.45], [20, 0.12], [22, 0.05]],
+    "base:offices":   [[0, 0.02], [7, 0.1], [8.5, 0.9], [9, 1.0], [17, 1.0], [18, 0.3], [20, 0.04]],
+    "base:town_hall": [[0, 0.02], [7, 0.1], [8.5, 0.9], [9, 1.0], [17, 1.0], [18, 0.3], [20, 0.04]],
+    "base:works":      [[0, 0.08], [5, 0.2], [6, 0.9], [7, 0.4], [14, 0.4], [15, 0.9], [16.5, 0.3], [20, 0.08]],
+    "base:docks":      [[0, 0.08], [5, 0.2], [6, 0.9], [7, 0.4], [14, 0.4], [15, 0.9], [16.5, 0.3], [20, 0.08]],
+    "base:warehouses": [[0, 0.08], [5, 0.2], [6, 0.9], [7, 0.4], [14, 0.4], [15, 0.9], [16.5, 0.3], [20, 0.08]],
+    "base:depot":      [[0, 0.08], [5, 0.2], [6, 0.9], [7, 0.4], [14, 0.4], [15, 0.9], [16.5, 0.3], [20, 0.08]],
+    "base:park":           [[0, 0.03], [7, 0.3], [10, 0.8], [13, 1.0], [17, 0.9], [19.5, 0.5], [21, 0.05]],
+    "base:village_green":  [[0, 0.03], [7, 0.3], [10, 0.8], [13, 1.0], [17, 0.9], [19.5, 0.5], [21, 0.05]],
+    "base:sports_ground":  [[0, 0.03], [7, 0.3], [10, 0.8], [13, 1.0], [17, 0.9], [19.5, 0.5], [21, 0.05]],
+    "base:stanehollow_pub": [[0, 0.4], [1, 0.15], [11, 0.3], [17, 0.6], [19, 1.0], [23, 1.0]],
+    "else": [[0, 0.5]]
+  }
 }

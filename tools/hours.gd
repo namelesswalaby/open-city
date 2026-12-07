@@ -21,6 +21,23 @@ extends Node
 ##             again, the curve again
 ##   places    every building named in shops.json's places is in its block's file, and every
 ##             kind of block named in hours/ exists
+##
+##     -- --host --hours=where      step T4: where people are (the draw and the evening)
+##     -- --host --hours=where --hours-nodraw   the break: ambient.gd picks pavements at random,
+##                                  as before T4 (must end HOURS: FAIL)
+##   draw      hours/people.json's draw: every kind named is a block, every curve well made
+##   night     nobody of the census is placed at an office (offices, the town hall) at 03:00
+##   evenings  every pastime of people/evenings.json held, in its share (the tool's own count
+##             from the file's text); each resident's evening place is of the pastime's kinds
+##   pub       at 20:00 everybody whose evening is the pub and who is not at work is placed at
+##             a block of the pub's kinds; on a map with base:stanehollow_pub, some are at it
+##   haunts    who_for on a pub block at 20:00 gives a pub-goer of that block (the pub's people
+##             are put on its pavement)
+##   streets   the player stood where home pavements outnumber shop pavements; the walkers put
+##             out at 13:00: more on the shops' pavements than the homes'; at 20:00 the other
+##             way. (At random, the homes win at both hours: the break.)
+##   census    the census fingerprint printed (HOURS census); the two-copy test compares it,
+##             host and guest, in its SYNC people line
 
 ##
 ## --hours=people (T2, people on foot by the hour; R5, R6), host and one guest:
@@ -61,18 +78,25 @@ func run(m: Node) -> void:
 	if OS.get_cmdline_user_args().has("--hours=people"):
 		await _people()
 		return
+	var mode := ""
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--hours="):
+			mode = arg.get_slice("=", 1)
 	Hours.steps = OS.get_cmdline_user_args().has("--hours-steps")
 	if Hours.steps:
 		print("HOURS: the break: curves read as steps")
 	_read_text()
-	_shape()
-	_hours()
-	_wrap()
-	_span()
-	_thirteen()
-	_mod()
-	_rule()
-	_places()
+	if mode == "where":
+		await _where()
+	else:
+		_shape()
+		_hours()
+		_wrap()
+		_span()
+		_thirteen()
+		_mod()
+		_rule()
+		_places()
 	Hours.steps = false
 	if fails == 0:
 		print("HOURS: PASS (%d verdicts)" % verdicts)
@@ -514,3 +538,295 @@ func _people_guest() -> void:
 
 func _pause(s: float) -> void:
 	await get_tree().create_timer(s).timeout
+# --- step T4: where people are (the draw and the evening) --------------------------------------
+
+const SHOPS := ["base:shops", "base:retail", "base:stanehollow_shops"]
+const OFFICES := ["base:offices", "base:town_hall"]
+const PUB := "base:stanehollow_pub"
+
+
+func _wait(seconds: float) -> void:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await get_tree().physics_frame
+
+
+func _kind(cell: Variant) -> String:
+	if cell == null:
+		return ""
+	return str(main.city.cells.get(cell, {}).get("block_id", ""))
+
+
+func _where() -> void:
+	var city: Node = main.city
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var people: Node = Hooks.get_node("base_people")
+	ambient.draw_ignored = OS.get_cmdline_user_args().has("--hours-nodraw")
+	if ambient.draw_ignored:
+		print("HOURS: the break: pavements picked at random (the draw ignored)")
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:time_of_day", 13.0)
+	people._census()
+
+	# draw: the table as written
+	var draw: Dictionary = text.get("people", {}).get("draw", {})
+	var bad: Array = []
+	var blocks := Mods.dir_of("base").path_join("blocks")
+	for kind: String in draw:
+		if kind != "else":
+			var f := blocks.path_join(kind.get_slice(":", 1))
+			if not FileAccess.file_exists(f + ".json") and not FileAccess.file_exists(f + ".tscn"):
+				bad.append("no block " + kind)
+		var v = draw[kind]
+		if not (v is Array) or v.is_empty():
+			bad.append("%s is not a curve" % kind)
+			continue
+		var last := -1.0
+		for p in v:
+			if not (p is Array and p.size() == 2 and float(p[0]) > last and float(p[0]) < 24.0 and float(p[1]) >= 0.0):
+				bad.append("%s: %s" % [kind, p])
+			else:
+				last = float(p[0])
+	_verdict("draw", bad.is_empty() and draw.size() >= 5 and draw.has("else"),
+		"%d kinds and else; shops at 13:00 %.2f, at 20:00 %.2f; houses %.2f, %.2f%s" % [draw.size() - int(draw.has("else")),
+		_own(draw.get("base:shops", [[0, 1]]), 13.0), _own(draw.get("base:shops", [[0, 1]]), 20.0),
+		_own(draw.get("base:houses", [[0, 1]]), 13.0), _own(draw.get("base:houses", [[0, 1]]), 20.0), "" if bad.is_empty() else "; " + "; ".join(bad)])
+
+	# night: nobody at an office at 03:00
+	var all: Array = People.everyone()
+	var office_3 := 0
+	var office_13 := 0
+	for who in all:
+		if OFFICES.has(_kind(People.place(who, 3.0))):
+			office_3 += 1
+		if OFFICES.has(_kind(People.place(who, 13.0))):
+			office_13 += 1
+	_verdict("night", office_3 == 0 and office_13 > 0, "of %d residents, %d are at an office at 03:00 (%d at 13:00)" % [all.size(), office_3, office_13])
+
+	# evenings: the shares, from the file's own text, and each place of the pastime's kinds
+	var ev_path := Mods.dir_of("base").path_join("people").path_join("evenings.json")
+	var ev_text = JSON.parse_string(FileAccess.get_file_as_string(ev_path))
+	var pastimes: Array = ev_text.get("evenings", []) if ev_text is Dictionary else []
+	var total := 0
+	var at_of: Dictionary = {}
+	for e: Dictionary in pastimes:
+		total += int(e.get("share", 1))
+		at_of[str(e["name"])] = e.get("at", [])
+	var counts: Dictionary = {}
+	var wrong_kind: Array = []
+	for who in all:
+		var d: Dictionary = People.describe(who)
+		counts[d["evening"]] = int(counts.get(d["evening"], 0)) + 1
+		var kinds: Array = at_of.get(d["evening"], [])
+		if kinds.is_empty() != (d["evening_at"] == null) or (d["evening_at"] != null and not kinds.has(_kind(d["evening_at"]))):
+			if wrong_kind.size() < 4:
+				wrong_kind.append("%s: %s at %s" % [d["name"], d["evening"], d["evening_at"]])
+			else:
+				wrong_kind.append("")
+	var worst := 0.0
+	var said: Array = []
+	for e: Dictionary in pastimes:
+		var expect: float = all.size() * float(e.get("share", 1)) / maxf(total, 1.0)
+		var got := int(counts.get(str(e["name"]), 0))
+		said.append("%s %d (%.0f)" % [e["name"], got, expect])
+		if expect >= 40.0:
+			worst = maxf(worst, absf(got - expect) / expect)
+	_verdict("evenings", pastimes.size() >= 2 and counts.size() == pastimes.size() and worst < 0.25 and wrong_kind.is_empty(),
+		"%s; farthest from its share by %.0f%%; %d at a place not of their pastime's kinds%s" % [", ".join(said), worst * 100.0, wrong_kind.size(),
+		"" if wrong_kind.is_empty() else " (" + ", ".join(wrong_kind.slice(0, 4)) + ")"])
+
+	# pub: at 20:00 the pub's people are at the pub's blocks
+	var pub_name := ""
+	for e: Dictionary in pastimes:
+		if bool(e.get("drinks", false)):
+			pub_name = str(e["name"])
+	var pub_kinds: Array = at_of.get(pub_name, [])
+	var goers := 0
+	var at_pub := 0
+	var at_pub_block := 0
+	var at_work := 0
+	var astray := 0
+	var cell_count: Dictionary = {}
+	for who in all:
+		var d: Dictionary = People.describe(who)
+		if d["evening"] != pub_name:
+			continue
+		if People.in_hours(d["hours"], 20.0):
+			at_work += int(People.place(who, 20.0) == d["work"])
+			continue
+		goers += 1
+		var c: Variant = People.place(who, 20.0)
+		if c != null and c == d["evening_at"] and pub_kinds.has(_kind(c)):
+			at_pub += 1
+			cell_count[c] = int(cell_count.get(c, 0)) + 1
+			if _kind(c) == PUB:
+				at_pub_block += 1
+		else:
+			astray += 1
+	# (The pub itself: only somebody who lives within the jobs' reach of it goes there. On a map
+	# where nobody does, its stand-ins, the shops, have its people; the verdict says so.)
+	var pubs := 0
+	var neighbours := 0
+	for c: Vector2i in city.cells:
+		if _kind(c) != PUB:
+			continue
+		pubs += 1
+		for h: Vector2i in People.home_cells():
+			if maxi(absi(h.x - c.x), absi(h.y - c.y)) <= People.reach:
+				neighbours += People.residents_of(h)
+	var pub_said := "not on this map" if pubs == 0 else ("%d people live within %d blocks of it" % [neighbours, People.reach])
+	_verdict("pub", goers > 0 and astray == 0 and (at_pub_block > 0 or neighbours == 0),
+		"%d go to %s and are free at 20:00: %d are at a block of its kinds (%d at %s itself: %s), %d elsewhere; %d more are behind a bar or at work" % [
+		goers, pub_name, at_pub, at_pub_block, PUB, pub_said, astray, at_work])
+
+	# haunts: who_for on the busiest pub block at 20:00 finds somebody whose place it is
+	var busiest: Variant = null
+	for c in cell_count:
+		if busiest == null or cell_count[c] > cell_count[busiest]:
+			busiest = c
+	Rules.set_value("base:time_of_day", 20.0)
+	var asked := 0
+	var theirs := 0
+	var goer_found := 0
+	if busiest != null:
+		for i in 20:
+			var who: int = people.who_for(busiest)
+			asked += 1
+			if who > 0 and People.place(who, 20.0) == busiest:
+				theirs += 1
+				goer_found += int(People.describe(who)["evening"] == pub_name)
+	_verdict("haunts", busiest != null and theirs == asked and goer_found > 0,
+		"asked who walks %s (a %s block, %d pub-goers' evening) at 20:00 %d times: %d are placed there, %d of them pub-goers" % [
+		busiest, _kind(busiest), int(cell_count.get(busiest, 0)), asked, theirs, goer_found])
+
+	await _streets(city, ambient)
+
+	print("HOURS census: %d residents, fingerprint %d" % [all.size(), People.fingerprint()])
+	ambient.draw_ignored = false
+
+
+## Stand the player where home pavements outnumber shop pavements and count where the walkers
+## put out land, at 13:00 and at 20:00.
+func _streets(city: Node, ambient: Node) -> void:
+	var homes: Array = []
+	for k in People.homes:
+		if int(People.homes[k]) > 0:
+			homes.append(k)
+	# Corners (where four blocks meet) by how many shop and home blocks touch them, nearest first.
+	var corners: Array = []
+	for c: Vector2i in city.cells:
+		if absi(c.x) > 12 or absi(c.y) > 12:
+			continue
+		var s := 0
+		var h := 0
+		for o in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			var k := _kind(c + o)
+			s += int(SHOPS.has(k))
+			h += int(homes.has(k))
+		if s >= 1 and h > s:
+			corners.append([c, c.length_squared()])
+	corners.sort_custom(func(a, b): return a[1] < b[1])
+	var me: Node3D = main.local_player()
+	var cs: float = float(city.cell_size)
+	var stood: Variant = null
+	var best := 0.0
+	var best_at := Vector3.ZERO
+	var best_counts: Array = [0, 0]
+	var loops_h := 0
+	var loops_s := 0
+	for cand in corners.slice(0, 10):
+		var c: Vector2i = cand[0]
+		var at: Vector3 = main.ground(Vector3((c.x + 0.5) * cs, 1.0, (c.y + 0.5) * cs))
+		me.position = at
+		city.refresh()
+		for t in 40:
+			await _wait(0.25)
+			var ready := true
+			for o in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				ready = ready and city.is_loaded(c + o)
+			if ready:
+				break
+		await _wait(1.0)
+		# How likely a pick of each loop is to be taken here: ambient.gd's _put_walker takes a
+		# segment at random and a point along it, and keeps it if it is 10 to WALKER_FAR metres
+		# from the player. Summed by kind, that is what picking at random would give.
+		loops_h = 0
+		loops_s = 0
+		var take_h := 0.0
+		var take_s := 0.0
+		for loop: Array in city.pavement_loops():
+			var k := _kind(city.cell_of(loop[0]))
+			if not homes.has(k) and not SHOPS.has(k):
+				continue
+			var taken := 0.0
+			for i in loop.size():
+				for step in 8:
+					var p: Vector3 = loop[i].lerp(loop[(i + 1) % loop.size()], (step + 0.5) / 8.0)
+					var d := Vector2(p.x - at.x, p.z - at.z).length()
+					taken += 1.0 if d >= 10.0 and d <= ambient.WALKER_FAR else 0.0
+			taken /= loop.size() * 8.0
+			if taken <= 0.0:
+				continue
+			if homes.has(k):
+				loops_h += 1
+				take_h += taken
+			else:
+				loops_s += 1
+				take_s += taken
+		var ratio := take_h / maxf(take_s, 0.001)
+		print("HOURS streets: tried the corner by %s: %d home pavements, %d shop pavements within %.0f m; at random the homes would get %.2f times the shops' walkers" % [c, loops_h, loops_s, ambient.WALKER_FAR, ratio])
+		# (The homes must win at random, so the 13:00 verdict is the draw's doing; and by less
+		# than the draw gives the shops at 13:00 (about three times), so the draw can turn it.
+		# Best is about 1.7, as far from losing one way as the other: stop at one near it.)
+		if loops_s >= 2 and ratio >= 1.25 and ratio <= 2.4 and (stood == null or absf(ratio - 1.7) < absf(best - 1.7)):
+			stood = c
+			best = ratio
+			best_at = at
+			best_counts = [loops_h, loops_s]
+		if stood != null and absf(best - 1.7) < 0.25:
+			break
+	if stood != null and me.position.distance_to(best_at) > 1.0:
+		me.position = best_at
+		city.refresh()
+		await _wait(4.0)
+	loops_h = int(best_counts[0])
+	loops_s = int(best_counts[1])
+	var got: Dictionary = {}
+	# (Three fills at each hour, some 180 walkers, so that chance alone does not swing a verdict:
+	# one fill of some 60 lost to the homes about one time in a hundred.)
+	for hour in [13.0, 20.0]:
+		var h := 0
+		var s := 0
+		var other := 0
+		var put := 0
+		for fill in 3:
+			for w in ambient.walkers:
+				if is_instance_valid(w["node"]):
+					w["node"].queue_free()
+			ambient.walkers.clear()
+			await get_tree().physics_frame
+			ambient._settling = 6
+			var want := int(Rules.get_value("base:pedestrians", 0))
+			for t in 30:
+				Rules.set_value("base:time_of_day", hour)
+				await _wait(0.5)
+				if ambient.walkers.size() >= want:
+					break
+			Rules.set_value("base:time_of_day", hour)
+			for w in ambient.walkers:
+				var k := _kind(city.cell_of(w["from"]))
+				if homes.has(k):
+					h += 1
+				elif SHOPS.has(k):
+					s += 1
+				else:
+					other += 1
+			put += ambient.walkers.size()
+		got[hour] = [s, h, other]
+		print("HOURS streets: at %02d:00, %d walkers put out in three fills: %d on shop pavements, %d on home pavements, %d elsewhere" % [int(hour), put, s, h, other])
+	var g13: Array = got.get(13.0, [0, 0, 0])
+	var g20: Array = got.get(20.0, [0, 0, 0])
+	_verdict("streets", stood != null and g13[0] > g13[1] and g20[1] > g20[0],
+		"stood by %s (%d home pavements, %d shop pavements near; at random the homes would get %.2f times the shops' walkers); 13:00: %d on shops' pavements, %d on homes'; 20:00: %d on shops', %d on homes'" % [
+		stood, loops_h, loops_s, best, g13[0], g13[1], g20[0], g20[1]])

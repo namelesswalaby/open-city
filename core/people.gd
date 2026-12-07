@@ -14,8 +14,10 @@ extends RefCounted
 ##     People.learn_map(city.cells)                  once a game, before anything else
 ##     var who := People.number(Vector2i(3, -2), 4)  the fifth person of that block
 ##     People.describe(who)    {who, resident, first, last, name, job, hours, home, work,
-##                              household, home_kind, work_kind}
+##                              household, home_kind, work_kind, evening, evening_at,
+##                              evening_hours, drinks}
 ##     People.place(who, 13.5)                       the block they are in at half past one
+##     People.draw(kind, 20.0, table)                how much a block of that kind draws walkers
 ##     People.everyone()                             every resident's number (the census)
 ##
 ## Any other number is still a person with a name (a driver put out of a car, an officer),
@@ -25,10 +27,16 @@ extends RefCounted
 ##     names.json   "first", "last": lists of names
 ##     homes.json   "homes": how many people live in a block of each kind; "household"
 ##     jobs.json    "jobs": name, the kinds of block it is done at, its share, its hours
+##     evenings.json "evenings": pastimes, as jobs are: name, the kinds of block (the first
+##                  that has one near home wins), share, hours, drinks; one with no "at" is
+##                  an evening at home. Work wins where the hours meet.
+## And from mods/*/hours/people.json (core/hours.gd), "draw": block kind -> a curve, "else"
+## for a kind not named: which streets walkers are put on at an hour (Iteration 266, T4).
 ## The script mod mods/base/scripts/people.gd is what uses this in a game: who is put on
 ## which street, who is remembered, and what a player is told about them.
 
 const Figure := preload("res://core/figure.gd")
+const Hours := preload("res://core/hours.gd")
 
 const FIRST := 1_000_000_000      # numbers from here up are residents
 const MOST_IN_A_BLOCK := 99       # a block's places are numbered 0 to 98
@@ -38,6 +46,8 @@ static var last_names: Array = []
 static var homes: Dictionary = {}          # block id -> how many live in one
 static var household: Array = [1, 4]
 static var jobs: Array = []
+static var evenings: Array = []
+static var _evening_total := 0
 static var reach := 6
 static var _job_total := 0
 static var _kind_of: Dictionary = {}       # cell -> block id
@@ -55,8 +65,10 @@ static func learn_map(cells: Dictionary) -> void:
 	homes = {}
 	household = [1, 4]
 	jobs = []
+	evenings = []
 	reach = 6
 	var by_name: Dictionary = {}
+	var evening_by_name: Dictionary = {}
 	for file in Mods.data("people").values():
 		first_names.append_array(file.get("first", []))
 		last_names.append_array(file.get("last", []))
@@ -72,6 +84,13 @@ static func learn_map(cells: Dictionary) -> void:
 				else:
 					by_name[str(job["name"])] = jobs.size()
 					jobs.append(job)
+		for pastime in file.get("evenings", []):
+			if pastime is Dictionary and pastime.has("name"):
+				if evening_by_name.has(str(pastime["name"])):
+					evenings[evening_by_name[str(pastime["name"])]] = pastime
+				else:
+					evening_by_name[str(pastime["name"])] = evenings.size()
+					evenings.append(pastime)
 	if first_names.is_empty():
 		first_names = ["Somebody"]
 	if last_names.is_empty():
@@ -79,6 +98,9 @@ static func learn_map(cells: Dictionary) -> void:
 	_job_total = 0
 	for job in jobs:
 		_job_total += maxi(0, int(job.get("share", 1)))
+	_evening_total = 0
+	for pastime in evenings:
+		_evening_total += maxi(0, int(pastime.get("share", 1)))
 	_kind_of = {}
 	_by_kind = {}
 	_home_cells = []
@@ -170,7 +192,8 @@ static func describe(who: int, job: String = "") -> Dictionary:
 		return _known[who]
 	if first_names.is_empty():
 		learn_map({})                    # (asked before any map was taken in: a name, but nobody has an address yet)
-	var out := {"who": who, "resident": false, "job": job, "hours": [0, 0], "household": -1, "home_kind": "", "work_kind": ""}
+	var out := {"who": who, "resident": false, "job": job, "hours": [0, 0], "household": -1, "home_kind": "", "work_kind": "",
+		"evening": "", "evening_at": null, "evening_hours": [0, 0], "drinks": false}
 	out["first"] = str(first_names[Figure.number_for(who, "first name") % first_names.size()])
 	var p := parts(who)
 	if p.is_empty() or int(p["slot"]) >= residents_of(p["cell"]):
@@ -199,6 +222,18 @@ static func describe(who: int, job: String = "") -> Dictionary:
 					out["work"] = at
 					out["work_kind"] = str(_kind_of.get(at, ""))
 				break
+	# The evening, from the same number: the same person goes to the same pub every night.
+	if _evening_total > 0:
+		var roll := Figure.number_for(who, "evening") % _evening_total
+		for e in evenings:
+			roll -= maxi(0, int(e.get("share", 1)))
+			if roll < 0:
+				out["evening"] = str(e["name"])
+				out["drinks"] = bool(e.get("drinks", false))
+				if e.get("hours") is Array and e["hours"].size() >= 2:
+					out["evening_hours"] = [float(e["hours"][0]), float(e["hours"][1])]
+				out["evening_at"] = _first_near(who, cell, e.get("at", []))
+				break
 	_known[who] = out
 	return out
 
@@ -222,6 +257,32 @@ static func _workplace(who: int, home: Vector2i, kinds: Array) -> Variant:
 	return near[Figure.number_for(who, "workplace") % near.size()]
 
 
+## One block for an evening: of the kinds in `kinds`, in order, the first kind that has a
+## block within `reach` of home gives it (one of those, by the person's number); with none
+## so near, the nearest of any of them anywhere. null if there are no kinds or no such block.
+static func _first_near(who: int, home: Vector2i, kinds: Array) -> Variant:
+	for kind in kinds:
+		var near: Array = []
+		for c: Vector2i in _by_kind.get(str(kind), []):
+			if maxi(absi(c.x - home.x), absi(c.y - home.y)) <= reach:
+				near.append(c)
+		if not near.is_empty():
+			return near[Figure.number_for(who, "evening place") % near.size()]
+	return _workplace(who, home, kinds) if not kinds.is_empty() else null
+
+
+## How much a block of `kind` draws walkers at `hour`: its curve in `table` (hours/people.json's
+## "draw", passed in so a caller reads the file once), "else" for a kind not named, 1 with no
+## table. Never below 0.
+static func draw(kind: String, hour: float, table: Variant) -> float:
+	if not (table is Dictionary):
+		return 1.0
+	var points: Variant = table.get(kind, table.get("else"))
+	if not (points is Array) or points.is_empty():
+		return 1.0
+	return maxf(0.0, Hours.curve(points, hour))
+
+
 ## Is `hour` (0 to 24) inside hours [from, until]? A pair that runs past midnight is a
 ## night shift. The same hour twice is never.
 static func in_hours(hours: Array, hour: float) -> bool:
@@ -232,13 +293,18 @@ static func in_hours(hours: Array, hour: float) -> bool:
 	return a > b and (hour >= a or hour < b)
 
 
-## The block a resident is in at `hour`: where they spend their day during their hours,
-## home otherwise. (Vector2i; for somebody with no address, null.)
+## The block a resident is in at `hour`: where they spend their day during their hours, at
+## their evening's place during its hours (work wins where the two meet), home otherwise.
+## (Vector2i; for somebody with no address, null.)
 static func place(who: int, hour: float) -> Variant:
 	var d := describe(who)
 	if not d["resident"]:
 		return null
-	return d["work"] if in_hours(d["hours"], hour) else d["home"]
+	if in_hours(d["hours"], hour):
+		return d["work"]
+	if d["evening_at"] != null and in_hours(d["evening_hours"], hour):
+		return d["evening_at"]
+	return d["home"]
 
 
 ## One number for the whole census: two machines that work out the same people, with the
@@ -247,5 +313,5 @@ static func fingerprint() -> int:
 	var parts_list: PackedStringArray = []
 	for who in everyone():
 		var d := describe(who)
-		parts_list.append("%d %s %s %s %s" % [who, d["name"], d["job"], d["home"], d["work"]])
+		parts_list.append("%d %s %s %s %s %s %s" % [who, d["name"], d["job"], d["home"], d["work"], d["evening"], d["evening_at"]])
 	return hash("\n".join(parts_list))
