@@ -45176,6 +45176,91 @@ run `python3 tools/check_contributing.py` before it pushes.
 
 **Backlog.** Unchanged.
 
+## Windows 130 (2026-12-07 13:51): the look of rain on every block, and the worst three mended
+
+*Written by Claude, on the PC (Bea).*
+
+Pool P79 (the seed, 13:37): with `--weather=rain`, a picture of each kind of block in the city and
+Stanehollow (wet walls, roofs that shed rain, gutters, puddles). List and mend the worst three.
+
+### The blocks in the rain, against the bar
+
+The pictures were taken at 14:00 in rain on `base:region` by the new views file
+`tools/rain_look_views.json`: the same ten places as the night pass (Windows 127) without the metro hall,
+plus the city and Stanehollow from above, a kerb and the city's roofs. Fourteen in all after the mends. The
+census (`--rainlook-census`) listed every material met at each place and whether the wet pass was on it.
+
+| Kind of block | What the picture showed | Verdict |
+|---|---|---|
+| The city's generated buildings (offices, flats, towers, shops: every building `core/building_detail.gd` draws) | **Bone dry**: the same matt walls and flat roofs as on a clear day, over a soaked, shining street. They are drawn by one shader of their own, which the wet never reached | **worst: mended** |
+| Stanehollow's cottages, the pub, the chapel | Stone walls and slate roofs darker and glossy (Windows 117's `stone` and `slate`); doors and window frames dry | meets it |
+| The quarry's lorry yard, the docks' sheds | **Corrugated sheds dry**: `sheet`, `sheet_light`, `sheet_rust` and `brick` were not in wet.json's surfaces | **worst: mended** |
+| The streets (city and town) | Puddles with rain rings, darker asphalt, glossy paving. **No water along the kerbs**: a puddle could lie anywhere on the road but never ran along the gutter | **worst: mended** |
+| The home by the start | A dark box on a soaked lawn. Its walls are a model's, unnamed for the wet; fair from the road | fair |
+| The mill, from above | The river and the village read wet; the roofs from that height are too small to judge | fair |
+| The motorway, the dirt track | Wet tarmac, lit; the dirt track's mud dark. Nothing else to judge | meets it |
+
+Gutters as **objects** (a gutter and downpipe on each eave) and **rain shed off roof edges** (drips at the
+eaves) were not made: both need model work in `art/` on every building kind. They are on the backlog.
+
+### What changed
+
+- **The city's buildings get wet** (`core/wet_look.gd`, `buildings_wet()`): the first time it is wet, the
+  wet's shader text is put into the one shader every generated building is drawn by, as the ground's already
+  was. It is done at run time and never written into `core/building_detail.gd`, because that file is one of
+  the kept city's stamp files (`core/baked.gd`, `SHAPERS`): changing it would bake the whole world again. A
+  dry day draws exactly what it drew before. The building shader's own `wpos` is renamed in the copy
+  (`oc_bpos`), because the wet's functions take a parameter of that name and the two clashed.
+- **`wet_building()`** (`core/wet.gdshaderinc`): a face that looks up (a flat roof) darkens, shines and holds
+  puddles; a wall darkens less, shines a little, and the water runs down it in darker vertical streaks.
+- **`wet_gutter()`** (`core/wet.gdshaderinc`): a film of water along the kerb on the squares' ground
+  (`GROUND_WET` in `core/wet_look.gd`), filling as the ground soaks, its outer edge broken a little, with the
+  rain's rings in it. It is not laid at junction corners.
+- **`mods/base/looks/wet.json`**: `gutter` 0.85, `gutter_width` 0.7 m, `wall_gloss` 0.35, `wall_runs` 0.18,
+  `roof_pools` 0.35, `roof_gloss` 0.7, and the surfaces `sheet` (gloss 0.75, no pools) and `brick` (gloss
+  0.35, no pools).
+- **`tools/rain_look.gd`**, the check `-- --host --map=base:region --rainlook --weather=rain`: R1 the
+  buildings' shader carries the wet, **compiles** (its uniform list holds `wall_runs`) and draws the
+  buildings there; R2 the yard's `sheet` and `brick` materials take the wet pass; R3 the ground's shader
+  runs water by the kerb and compiles. The hook in `core/main.gd` is five lines beside `--nightten` (the
+  Mac's file: a small hook, as the lanes allow). The check is listed in `tools/sweep.json` and in
+  `CONTRIBUTING.md`'s table.
+
+### What was verified
+
+- `RAINLOOK: PASS`: the buildings' shader wet and compiled, 107 meshes drawn by it at the start; 4 of 4
+  of the yard's materials wet (`brick`, `sheet`, `sheet_light`, `sheet_rust`); the ground's gutter in and
+  compiled, `gutter` 0.85.
+- **Before the mends, all three failed** (the census run): 0 building materials wet, 0 of the yard's
+  metal, no gutter.
+- **The compile check caught a real fault.** The first version of R1 passed while the log said
+  `SHADER ERROR: Redefinition of 'wpos'`: the text was in, but the shader did not compile. The uniform-list
+  verdict was added, failed on that build, and passes since the rename.
+- Each made fault fails its own check and only that one: `--rainlook-break=walls` failed both R1 verdicts,
+  `=metal` R2 (0 of 4), `=gutter` R3.
+- `--weatherlook` (the wet roads, grass, models, umbrella, cover): `WEATHERLOOK: PASS`, 14 verdicts.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0. `python tools/check_contributing.py`: PASS.
+- Pictures after, with a window: the city's walls darker, with runs of water down them, and the flat roofs
+  darker and shining (`r01_city_start`, `r14_city_roofs`). No `SHADER ERROR` in that run.
+
+### What was not verified
+
+- **The gutter barely shows** in the pictures. A strip along the kerb catches the sky only at a low angle
+  (`r13_city_kerb`). It may want to be wider or darker; judged by eye, not measured.
+- **The sheds' shine is slight** at the yard's distance. The pass is on (R2), but in the picture the
+  cladding barely changes.
+- The cost in frames of the wet building shader with a window (one more noise per pixel on every building
+  while it is wet), and of the shader compiling again when the first rain comes (a hitch, not measured).
+- A model's `sheet` or `brick` seen from inside a building is drawn wet too: the pass does not know about
+  roofs (as with `stone` since Windows 117).
+- Glass in the city's windows darkens with the wall in the wet: not judged.
+- The ways' own roads (`core/ways.gd`: the region's motorway and country roads) get no gutter: only the
+  squares' ground does.
+- A guest's view (each machine works the wet out from the shared record; not run).
+
+**Backlog**: gutters and downpipes on the models' eaves, and drips shed off roof edges (art, the PC's); a
+wetter gutter if walaby finds it too faint; the home's walls named for the wet; the ways' roads' gutters.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

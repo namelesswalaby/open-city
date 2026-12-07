@@ -20,10 +20,12 @@ extends RefCounted
 ## bakes nothing again. tools/weather_look.gd holds to it.
 
 const Look := preload("res://core/look.gd")
+const BuildingDetail := preload("res://core/building_detail.gd")
 const PASS := preload("res://core/wet_pass.gdshader")
 const NUMBERS := {"darken": "wet_darken", "roughness": "wet_roughness", "puddle_size": "puddle_size",
 	"puddles": "puddles", "puddle_darken": "puddle_darken", "rings": "rings", "ring_speed": "ring_speed",
-	"grass_gloss": "grass_gloss"}
+	"grass_gloss": "grass_gloss", "gutter": "gutter", "gutter_width": "gutter_width", "wall_gloss": "wall_gloss",
+	"wall_runs": "wall_runs", "roof_pools": "roof_pools", "roof_gloss": "roof_gloss"}
 
 static var wet := 0.0
 static var rain := 0.0
@@ -41,6 +43,10 @@ const GROUND_WET := """	float oc_rough = 0.95;
 	float oc_grass = oc_road ? 0.0 : wet_grassy(col);
 	oc_pools *= 1.0 - oc_grass;
 	wet_surface((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, TIME, VIEW_MATRIX, oc_pools, mix(1.0, grass_gloss, oc_grass), col, oc_rough, oc_n);   // the wet (core/wet_look.gd)
+	float oc_gutter = road_half - (on_x ? min(west, east) : min(north, south));   // metres to the kerb (Windows P79)
+	if (oc_road && !corner) {
+		wet_gutter((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, TIME, VIEW_MATRIX, oc_gutter, col, oc_rough, oc_n);
+	}
 	ALBEDO = col;
 	ROUGHNESS = oc_rough;
 	NORMAL = oc_n;
@@ -80,6 +86,8 @@ static func apply(city: Node, wet_now: float, rain_now: float) -> void:
 	rain = rain_now
 	if wet > 0.0 and not ground_done and city != null:
 		ground_wet(city)
+	if wet > 0.0 and not buildings_done:
+		buildings_wet()
 	var ways = city.get("ways") if city != null else null
 	if ways == null:
 		return
@@ -200,6 +208,41 @@ static func ground_wet(city: Node) -> bool:
 	code = code.replace("shader_type spatial;", "shader_type spatial;\n" + inlined())
 	shader.code = code
 	ground_done = true
+	return true
+
+
+## Puts the wet into the city's one building shader (Windows P79): every generated building's
+## walls, footings and roofs are drawn by core/building_detail.gd's one material, kept squares
+## too (core/baked.gd builds them on it). As with the ground, the text is changed at run time the
+## first time it is wet, never in building_detail.gd (one of the stamp's SHAPERS: W8), so a dry
+## day draws what it did and bakes nothing again. False if the text is not what this expects.
+const BUILDING_VERTEX := "\twpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n"
+const BUILDING_END := "\tALBEDO = col;\n\tROUGHNESS = rough;\n\tEMISSION = glow;\n}"
+const BUILDING_WET := """	vec3 oc_n = NORMAL;
+	wet_building(wpos, smoothstep(0.75, 0.95, oc_wn.y), TIME, VIEW_MATRIX, col, rough, oc_n);   // the wet (core/wet_look.gd)
+	ALBEDO = col;
+	ROUGHNESS = rough;
+	NORMAL = oc_n;
+	EMISSION = glow;
+}"""
+static var buildings_done := false
+
+
+static func buildings_wet() -> bool:
+	if buildings_done:
+		return true
+	var mat: ShaderMaterial = BuildingDetail._the_material()
+	var code := mat.shader.code
+	if not code.contains(BUILDING_END) or not code.contains(BUILDING_VERTEX) or not code.contains("varying vec3 wpos;"):
+		push_warning("WetLook: the buildings' shader is not the one this knows (core/building_detail.gd, SHADER); the buildings are drawn dry.")
+		return false
+	register()
+	code = code.replace(BUILDING_END, BUILDING_WET)
+	code = code.replace(BUILDING_VERTEX, BUILDING_VERTEX + "\toc_wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);\n")
+	code = code.replace("wpos", "oc_bpos")    # (the wet's functions take a `wpos` of their own: a varying of that name clashes)
+	code = code.replace("varying vec3 oc_bpos;", "varying vec3 oc_bpos;\nvarying vec3 oc_wn;\n" + inlined())
+	mat.shader.code = code
+	buildings_done = true
 	return true
 
 

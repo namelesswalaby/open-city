@@ -20,6 +20,12 @@ uniform float puddle_darken = 0.42;
 uniform float rings = 2.0;
 uniform float ring_speed = 0.55;
 uniform float grass_gloss = 0.15;
+uniform float gutter = 0.0;          // the water run along a kerb (the squares' ground; Windows P79), 0 none to 1 a full film
+uniform float gutter_width = 0.7;    // metres out from the kerb it reaches
+uniform float wall_gloss = 0.35;     // the city's buildings (core/building_detail.gd's one shader): a wall's gloss...
+uniform float wall_runs = 0.18;      // ...how much darker the runs of water down it are...
+uniform float roof_pools = 0.35;     // ...and a flat roof's puddles and gloss
+uniform float roof_gloss = 0.7;
 
 // How much a colour is grass, 0 to 1: green over both red and blue (the verges, a park's lawn).
 float wet_grassy(vec3 col) {
@@ -90,6 +96,37 @@ void wet_surface(vec3 wpos, float time, mat4 view, float pools, float gloss, ino
 		vec3 n_world = normalize(vec3(-s.x, 1.0, -s.y));
 		normal = normalize(mix(normal, normalize((view * vec4(n_world, 0.0)).xyz), p));
 	}
+}
+
+// The water along a kerb (Windows P79): `edge` is the metres from this spot of road to the kerb.
+// A film that fills as the ground soaks, a little broken at its outer edge, rings in it while it
+// rains. Darkens and smooths as a puddle does.
+void wet_gutter(vec3 wpos, float time, mat4 view, float edge, inout vec3 albedo, inout float roughness, inout vec3 normal) {
+	if (oc_wet <= 0.0 || gutter <= 0.0) {
+		return;
+	}
+	float reach = gutter_width * (0.55 + 0.45 * wet_noise(wpos.xz * 0.6 + vec2(3.1, 8.2)));
+	float g = (1.0 - smoothstep(reach * 0.6, reach, edge)) * gutter * smoothstep(0.3, 1.0, oc_wet);
+	albedo *= mix(1.0, puddle_darken / max(wet_darken, 0.01), g);
+	roughness = mix(roughness, 0.03, g);
+	vec2 s = wet_rings(wpos.xz, time) * g;
+	if (g > 0.0) {
+		vec3 n_world = normalize(vec3(-s.x, 1.0, -s.y));
+		normal = normalize(mix(normal, normalize((view * vec4(n_world, 0.0)).xyz), g));
+	}
+}
+
+// A building's face in the wet (Windows P79; the city's one building shader, put in by
+// core/wet_look.gd): `up` is how much the face looks up (1 a flat roof, 0 a wall). A roof
+// darkens, shines and holds puddles; a wall darkens less, shines a little, and the water runs
+// down it in darker streaks.
+void wet_building(vec3 wpos, float up, float time, mat4 view, inout vec3 albedo, inout float roughness, inout vec3 normal) {
+	if (oc_wet <= 0.0) {
+		return;
+	}
+	wet_surface(wpos, time, view, roof_pools * up, mix(wall_gloss, roof_gloss, up), albedo, roughness, normal);
+	float run = smoothstep(0.45, 0.85, wet_noise(vec2((wpos.x + wpos.z) * 3.0, wpos.y * 0.12)));
+	albedo *= 1.0 - wall_runs * oc_wet * run * (1.0 - up);
 }
 
 void wet_ground(vec3 wpos, float time, mat4 view, float pools, inout vec3 albedo, inout float roughness, inout vec3 normal) {

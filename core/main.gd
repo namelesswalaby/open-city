@@ -587,6 +587,11 @@ func _ready() -> void:
 			night_ten_tool.name = "NightTenCheck"
 			add_child(night_ten_tool)
 			night_ten_tool.run(self)
+		elif arg == "--rainlook":        # check: P79, the three things the rain pass mended: the city's walls and roofs wet, the sheds' metal wet, water in the gutters (tools/rain_look.gd; with --map=base:region --weather=rain), then quit
+			var rain_look_tool: Node = load("res://tools/rain_look.gd").new()
+			rain_look_tool.name = "RainLookCheck"
+			add_child(rain_look_tool)
+			rain_look_tool.run(self)
 		elif arg == "--palettelook":     # check: sunrise, noon and sunset, the dusk's ambient and the fog's glow by day (tools/palette_look.gd, Windows 125), then quit
 			var palette_tool: Node = load("res://tools/palette_look.gd").new()
 			palette_tool.name = "PaletteLookCheck"

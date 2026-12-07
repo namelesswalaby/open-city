@@ -1,0 +1,16 @@
+[
+  {"name": "r01_city_start", "from": [-214, 1.7, -545], "at": [-180, 3, -585], "hour": 14.0, "settle": 6.0},
+  {"name": "r02_stanehollow_cross", "from": [7112, 1.7, 5482], "at": [7150, 3, 5445], "hour": 14.0, "settle": 6.0},
+  {"name": "r03_mill", "from": [-6510, 45, -6605], "at": [-6390, 2, -6720], "hour": 14.0, "settle": 6.0},
+  {"name": "r04_quarry", "from": [7360, 3, 5560], "at": [7440, 1, 5500], "hour": 14.0, "settle": 6.0},
+  {"name": "r05_quarry_yard", "from": [7428, 1.7, 5536], "at": [7395, 2, 5478], "hour": 14.0, "settle": 6.0},
+  {"name": "r06_motorway", "from": [500, 1.7, 3320], "at": [530, 9, 3365], "hour": 14.0, "settle": 6.0},
+  {"name": "r07_docks", "from": [-1250, 15, -380], "at": [-1420, 0, -520], "hour": 14.0, "settle": 6.0},
+  {"name": "r08_home", "from": [312, 1.7, -585], "at": [300, 2, -600], "hour": 14.0, "settle": 6.0},
+  {"name": "r09_pub", "from": [7104, 1.7, 5460], "at": [7124, 3, 5432], "hour": 14.0, "settle": 6.0},
+  {"name": "r10_dirt_track", "from": [5958, 1.7, 4634], "at": [6050, 0.5, 4630], "hour": 14.0, "settle": 6.0},
+  {"name": "r11_city_from_above", "from": [-214, 40, -480], "at": [-160, 0, -600], "hour": 14.0, "settle": 6.0},
+  {"name": "r12_stanehollow_above", "from": [7060, 35, 5520], "at": [7140, 0, 5440], "hour": 14.0, "settle": 6.0},
+  {"name": "r13_city_kerb", "from": [-214, 1.2, -545], "at": [-196, 0, -566], "hour": 14.0, "settle": 6.0},
+  {"name": "r14_city_roofs", "from": [-200, 30, -520], "at": [-240, 0, -560], "hour": 14.0, "settle": 6.0}
+]

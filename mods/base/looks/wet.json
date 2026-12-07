@@ -1,5 +1,5 @@
 {
-  "_about": "How the open ground looks wet (core/wet_look.gd, core/ways_pattern.gdshader; DEVLOG Iteration 287, Part 6, and Windows 100). Two numbers every shader reads drive it: oc_wet (0 dry to 1 soaked) and oc_rain (how hard it falls, 0 to 1), set by the weather's keeper. 'darken' is the share of the road's colour left when soaked; 'roughness' is the soaked road's (0.95 dry: a mirror is 0); 'puddle_size' is the metres across a puddle's pattern, 'puddles' the share of the road that is puddle when soaked, 'puddle_darken' the colour left in a puddle; 'rings' how many rain rings a square metre of puddle shows at rain 1, 'ring_speed' the metres a second a ring grows. A mod's looks/wet.json replaces this one's keys. 'grass_gloss' is how far grass goes towards the road's darkening and shine (0 matt, 1 like asphalt; Windows 117), and 'surfaces' the models' materials the wet pass is laid on while it rains, by a word in the material's name: each with its 'pools' (puddles on what faces up) and 'gloss'.",
+  "_about": "How the open ground looks wet (core/wet_look.gd, core/ways_pattern.gdshader; DEVLOG Iteration 287, Part 6, and Windows 100). Two numbers every shader reads drive it: oc_wet (0 dry to 1 soaked) and oc_rain (how hard it falls, 0 to 1), set by the weather's keeper. 'darken' is the share of the road's colour left when soaked; 'roughness' is the soaked road's (0.95 dry: a mirror is 0); 'puddle_size' is the metres across a puddle's pattern, 'puddles' the share of the road that is puddle when soaked, 'puddle_darken' the colour left in a puddle; 'rings' how many rain rings a square metre of puddle shows at rain 1, 'ring_speed' the metres a second a ring grows. A mod's looks/wet.json replaces this one's keys. 'grass_gloss' is how far grass goes towards the road's darkening and shine (0 matt, 1 like asphalt; Windows 117), and 'surfaces' the models' materials the wet pass is laid on while it rains, by a word in the material's name: each with its 'pools' (puddles on what faces up) and 'gloss'. Windows P79: 'gutter' is how full the water run along a kerb is when soaked (0 none, 1 a full film) and 'gutter_width' the metres out from the kerb it reaches; 'wall_gloss', 'wall_runs' (how much darker the runs of water down a wall are), 'roof_pools' and 'roof_gloss' are the city's generated buildings' (core/building_detail.gd's one shader). 'sheet' is a shed's metal cladding, 'brick' a model's brick wall.",
   "darken": 0.6,
   "roughness": 0.16,
   "puddle_size": 7.0,
@@ -8,6 +8,12 @@
   "rings": 5.0,
   "ring_speed": 0.22,
   "grass_gloss": 0.15,
+  "gutter": 0.85,
+  "gutter_width": 0.7,
+  "wall_gloss": 0.35,
+  "wall_runs": 0.18,
+  "roof_pools": 0.35,
+  "roof_gloss": 0.7,
   "surfaces": {
     "concrete": {
       "pools": 0.6,
@@ -40,6 +46,14 @@
     "slate": {
       "pools": 0.0,
       "gloss": 0.7
+    },
+    "sheet": {
+      "pools": 0.0,
+      "gloss": 0.75
+    },
+    "brick": {
+      "pools": 0.0,
+      "gloss": 0.35
     }
   }
 }

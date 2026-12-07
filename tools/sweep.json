@@ -95,6 +95,7 @@
     {"name": "carnight", "args": ["--host", "--carnight"], "pass": "^CARNIGHT: PASS", "secs": 150, "weight": 1, "break": ["--carnight-break"]},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
     {"name": "nightten", "args": ["--host", "--map=base:region", "--nightten"], "pass": "^NIGHTTEN: PASS", "secs": 120, "weight": 1, "break": ["--nightten-break=hall"]},
+    {"name": "rainlook", "args": ["--host", "--map=base:region", "--rainlook", "--weather=rain"], "pass": "^RAINLOOK: PASS", "secs": 120, "weight": 1, "break": ["--rainlook-break=walls"]},
     {"name": "skylook", "args": ["--host", "--skylook"], "pass": "^SKYLOOK: PASS", "secs": 120, "weight": 1, "break": ["--skylook-break"]},
     {"name": "weatherlook", "args": ["--host", "--weatherlook"], "pass": "^WEATHERLOOK: PASS", "secs": 150, "weight": 1, "break": ["--weatherlook-break"]},
     {"name": "nightjoin", "args": ["--host", "--nightjoin"], "guest": ["--nightjoin"], "pass": "^NIGHTJOIN: PASS", "secs": 150, "weight": 2, "break": ["--nightjoin-break"]},
