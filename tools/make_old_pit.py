@@ -53,7 +53,9 @@ def main():
     w('script = ExtResource("block")')
     w('title = "The Old Pit"')
     w("ground_color = %s" % GROUND)
-    w('more = {"pavement_ring": false, "roads": false}')
+    # ways_through: the dirt track's start line crosses this square by design (tools/make_region.py,
+    # "track"), so the track is drawn over its ground, not a fault (tools/tighten.gd, _on_block).
+    w('more = {"pavement_ring": false, "roads": false, "ways_through": true}')
     w('metadata/_about = "The worked-out pit by Stanehollow, [60, 46]: the dirt track\'s hut, benches, cones at the start line, tyres (DEVLOG Windows 84, Part 2; the PC\'s item 60). Written by tools/make_old_pit.py: do not edit by hand."\n')
     w('[node name="Buildings" type="Node3D" parent="."]\n')
     w('[node name="Hut" parent="Buildings" instance=ExtResource("hut")]')

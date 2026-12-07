@@ -8,7 +8,7 @@
 script = ExtResource("block")
 title = "The Old Pit"
 ground_color = Color(0.38, 0.455, 0.278, 1)
-more = {"pavement_ring": false, "roads": false}
+more = {"pavement_ring": false, "roads": false, "ways_through": true}
 metadata/_about = "The worked-out pit by Stanehollow, [60, 46]: the dirt track's hut, benches, cones at the start line, tyres (DEVLOG Windows 84, Part 2; the PC's item 60). Written by tools/make_old_pit.py: do not edit by hand."
 
 [node name="Buildings" type="Node3D" parent="."]

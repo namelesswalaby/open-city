@@ -37578,6 +37578,42 @@ run `models` on the builds between.
 
 Unchanged.
 
+## Windows 106 (2026-12-07 03:51): the sweep's red `tighten`: the Old Pit's track over its own square
+
+*Written by Claude, on the PC.*
+
+The PC's item 45: the sweep's `tighten` (`--host --tighten --map=base:region`) went red at
+Iteration 296, `FAIL (2) pavement 2`. The cause was Windows 93, not Iteration 296: the sweep had
+not run `tighten` between 1ed42f3 and 7ee13c7, and Windows 93 is the one change in that range that
+put a way on a block's ground.
+
+**What was wrong.** Run here, the two faults were both `pavement/block` at (5958, 4625) and
+(5970, 4627): the dirt track `old_pit_track` crossing the block `base:old_pit_track` on square
+[60, 46], 23 and 119 samples. That is the design (`tools/make_region.py`, "track": the square
+under the oval's start line, where the hut, the cones and the tyres are), but the block did not
+say it was made for a way to cross. Its `more` had `"pavement_ring": false`, which the game
+already reads as "draw no kerb round a way here" (`core/ways.gd`, the same test as
+`ways_through`), so nothing looked wrong in the game; `tools/tighten.gd` (`_on_block`) and
+`tools/check_ways.py` read only `ways_through`.
+
+**What changed.** `tools/make_old_pit.py` writes `"ways_through": true` into the block's `more`,
+as `tools/make_green_blocks.py` does for the circle's greens; `mods/base/blocks/old_pit_track.tscn`
+written again from it (one line). No change to the check: making `_on_block` pass every block
+with no pavement ring would have hidden a road through the buildings of any open-country block.
+Nothing changes in the game itself, for the reason above.
+
+**Verified** (on the PC, headless, port 24601):
+- `--host --tighten --map=base:region`: before, `TIGHTEN: FAIL (2) pavement 2, water 0, rail 0,
+  junction counts 0` (the sweep's failure, reproduced: so the check can go red on this); after,
+  `TIGHTEN: PASS`.
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`.
+- `python tools/check_ways.py`: region.json, 135 ways, 52 checks, 0 failed, `WAYS: PASS`.
+
+**Not verified:** the rest of the sweep's list (the sweep reruns it on this push); nothing seen
+in a window, since nothing drawn changes.
+
+**Backlog:** unchanged, but for item 45 taken out of the PC's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
