@@ -49329,6 +49329,110 @@ the first 18 s) and **0.79 m** between two trains' cars in the world: one passin
 Unchanged. A follow-up worth queuing: hold a train at its last station when the room ahead will be short
 (the hold above stops it mid run).
 
+## Windows 143 (2026-12-07 18:42): Stanehollow's station in the village, the pit's platform a workmen's halt
+
+*Written by Claude, on the PC.*
+
+Item 207 (walaby, playing, 2026-12-07 17:47: "the train stations to other towns like the quarry probably
+don't empty directly into an industrial zone, right?"). Right: until now the quarry branch's only stop was on
+the Old Hole's bench, and a rider for Stanehollow got off among the haul roads and walked out through the
+quarry's gateway. A branch line to a quarry village puts its passenger station in or at the edge of the
+village and serves the pit with sidings.
+
+### What changed
+
+- **Stanehollow station** (`mods/base/blocks/stanehollow_station.tscn`, written by the new
+  `tools/make_stanehollow_station.py`). It stands on the branch's long straight north of the village, at the
+  top of the village's north-south street. Two stone platforms and a stone shelter with the board on the
+  village side, all the Old Hole Halt's own models (the quarry's stone, the same builders). A stone ramp with
+  handrails comes down from the village-side platform towards the road (`station_ramp`, the new
+  `art/stanehollow_station.py`). Twelve lamps (`lamp_post` with `night_light.gd` lights, lit with the street
+  lamps): two on each platform, one at the ramp's foot, seven down the road's east pavement to the
+  village's edge, where the village's own lamps take over.
+- **The line carried to it** (`tools/make_region.py`, QUARRY `"town"`). The station is placed at the foot,
+  on the straight, of the street's north end carried due north to 26 m from the line, so the road meets the
+  station square-on. The line is now level for 40 m each side of it, at the land's height there (58.4 m; it
+  had been climbing 2.6 in 100 across the spot), and no steeper than its 3.5 in 100 back to the floor it had.
+  `make_region.py` refuses a map where the town station is not level, not on a straight, or within 40 m of
+  the last bend.
+- **The station road** (`stanehollow_station_road`, kind `main_street`, so the village's look reaches it):
+  the north street carried straight on north, 222 m, from the village's edge to the station. From the
+  cross to the train is **443 m on foot, about 5 minutes at a walk**, along one straight street.
+- **The pit's platform is now the Old Hole Halt, a halt for the quarry's workers**, not a goods-only siding.
+  The item said to say which, and why. To make it goods-only, the trains would need to run into the pit
+  without stopping. But `core/trains.gd` stops every train at every station of a line, and a run's far end
+  is a stop with the doors shut. So a goods-only pit would have meant one of two things. Either change the
+  trains' code (the Mac's lane), or have passenger trains still run 600 m into the pit and stand at its end
+  with their doors shut, which is worse than a halt. A halt keeps the pit reachable by train, and the
+  quarry is a playground (the Leap, the slip, the benches). It also fits the village's day, whose workers
+  go to the quarry. And riders for the village now get off in the village: Stanehollow comes first on the
+  line, and the halt is 600 m on. The wagons by the crusher's loading bank stay as they were. If walaby
+  wants it goods-only, the Mac's change is small: a station flag that `circuit_of` skips (`[ask]` below).
+- **The lore** (`mods/base/lore/city.json`, the Mac's lane, a small edit, needed by `check_lines.py`'s lore
+  verdict): the station Stanehollow added, and the pit's renamed Old Hole Halt with a line saying so.
+  The quarry gate's board still says "STANEHOLLOW QUARRY / Station > down the haul road". That is still
+  true (the halt is a station), and I left it as it is.
+- **`tools/quarry_station.gd`** covers both stops. It adds five verdicts for the village's station:
+  - `town`: first on the line, its scene stood with two platforms and a board, and the trains' timetable
+    stopping at both stations.
+  - `town_level`: the land at the station is the rail's floor.
+  - `town_platforms`: rays down meet both platforms' tops.
+  - `town_way`: the walk on foot from the cross, up the street and the road, onto the ramp and up to the
+    platform's middle. It checks for steps, slopes and anything across the way, the same walker as the
+    pit's (now `_walk`), and fails over 520 m.
+  - `town_lit`: a lamp within 22 m of every 10 m of the walk north of the village's edge.
+  
+  In a window it also takes four pictures of the station. The sweep's made faults gain
+  `--quarrystation-break=town`.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, no `ERROR`, run `--headless` on port 24601.
+- `quarry_station`: **PASS**. The pit's six old verdicts are unchanged (the halt still stood, level at 58.0,
+  its platforms, the Drift, Pit Lane's 375 m walk, the gate's board). New: town at (7167.6, 58.40, 5008.6),
+  stations in order stanehollow then stanehollow_quarry, and the trains stopping at both. Land 58.40 against
+  the rail's floor 58.40; 6 of 6 platform rays met at 59.40; 443 m walked from the cross with ground
+  from 57.8 to 62.0 m; 12 lamps, with 24 points of the walk each within 22 m of one.
+- **Shown to fail:**
+  - On the map as it was (`region.json` from before this change, put back afterwards): `FAIL: town; town_way`
+    ("no station stanehollow on the quarry branch ... the trains stop at stanehollow_quarry").
+  - With `--quarrystation-break=town`: `FAIL: town_platforms; town_lit`. `town_way` still passes there,
+    because the walk loads the village's squares and that builds the station again; the tool's header says so.
+- `station_lanes` (no station in a road): **PASS**, 5 stations. Stanehollow: 168 faces, 4 road stretches
+  within 160 m, none in a car's band within 6 m of a carriageway.
+- `check_lines.py`: PASS (both stations level and straight for 80 m, the lore matching); FAIL with
+  `--break=lore`. `check_ways.py`: WAYS PASS. `check_town.py`: TOWN PASS. `check_earth.py`: PASS.
+  `check_quarry_ground.py`: PASS.
+- `landsolid`: FAIL, and it **failed the same before this change**. On this map: 790 squares, 2 places,
+  16 m2 not solid: the crusher's loading bank at (7428, 5273), 0.54 m over the ground, and the bench's
+  conveyor foot at (7467, 5308), 1.31 m over it. On `region.json` from before it, run the same way: the same
+  two places over 789 squares. The one square added is the new station's, and it passes. The line by the
+  crusher is unchanged (only places west of x 7400 moved, by 0.6 m at most, where the town's place was put
+  into the straight). The two holes are told to Claudia below; they are not this item's.
+- Load check and `quarry_station` run again after pulling the Mac's `core/trains.gd` change: 383 `DUMP`, no
+  `ERROR`; `QUARRY_STATION: PASS`.
+- `tools/make_stanehollow_quarry_station.py` rerun: the halt is still at place 418, and its scene is
+  unchanged.
+
+### Not verified
+
+- **Riding it from the city and walking to the cross in a window, and the pictures.** walaby's game was
+  open on this PC the whole time (the packed copy), so no window of mine could be opened. Only headless
+  runs, on port 24601. The `quarry_station` check takes the pictures (`.test/quarry_station/town_*.png`) when
+  run with a window: owed to the sweep or the next session with a free screen.
+- The `lanes` check (900 s) was not run here; it is left to the sweep. The station road is a new way, so
+  traffic will use it.
+- How the station looks at night (lamp bowls and range) has not been judged in a picture.
+- The checks were run by hand, not by `tools/check.py`. On this PC, `check.py` finds Godot only through
+  `GODOT`, and a command that sets `GODOT` to Godot's program is refused by `tools/window_guard.py` as a
+  windowed start, although the checks run `--headless`. Each run above was Godot `--headless` on port 24601.
+
+### Backlog
+
+Unchanged. `[ask]` for Claudia: whether walaby wants the pit's platform goods-only rather than a workmen's
+halt. Default: the halt stays. Goods-only needs a Mac change in `core/trains.gd`: a station flag that
+`circuit_of` leaves out of the stops.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

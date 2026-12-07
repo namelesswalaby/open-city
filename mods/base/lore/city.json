@@ -95,7 +95,8 @@
       ] },
     { "id": "quarry_line", "name": "the Quarry Branch", "built": 1856, "story": "The old railway did not end at College Hill: the stone came in this way. The branch still runs out past the Collar, across the fields, and into the pit through a short tunnel in its wall.",
       "stations": [
-        { "id": "stanehollow_quarry", "name": "Stanehollow Quarry", "story": "On the worked bench in the pit, beside the old siding, where the stone was loaded." }
+        { "id": "stanehollow", "name": "Stanehollow", "story": "The village's own station, at the top of its north street: two stone platforms and a shelter of the quarry's block, built when the passengers stopped riding into the pit with the stone. The cross is five minutes down the hill." },
+        { "id": "stanehollow_quarry", "name": "Old Hole Halt", "story": "On the worked bench in the pit, beside the old siding, where the stone was loaded. A halt for the men who work the quarry; the village's own station is up the line." }
       ] }
   ]
 }

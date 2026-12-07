@@ -1,7 +1,8 @@
 extends Node
-## Stanehollow Quarry, the metro quarry branch's station (the PC's item 66; DEVLOG Iteration 228,
-## Part 5, Windows 84, Parts 2 and 3): mods/base/blocks/stanehollow_quarry_station.tscn, stood by
-## core/lines.gd on the line "quarry_line" on the Old Hole's station bench.
+## The quarry branch's two stops: Stanehollow, the village's station north of it (the PC's item 207:
+## mods/base/blocks/stanehollow_station.tscn), and the Old Hole Halt, the quarry's workmen's halt on the
+## Old Hole's station bench (the PC's item 66; DEVLOG Iteration 228, Part 5, Windows 84, Parts 2 and 3:
+## mods/base/blocks/stanehollow_quarry_station.tscn), both stood by core/lines.gd on the line "quarry_line".
 ## Run: -- --host --quarrystation --map=base:region --port=24611.
 ## Verdicts:
 ##   stood     core/lines.gd took the scene (not a stand-in): the node Station_stanehollow_quarry is
@@ -18,12 +19,30 @@ extends Node
 ##   sign      the gateway's board (quarry_gate's GateSign) names the station and faces Pit Lane
 ## Made faults: --quarrystation-break=gone (the station's node is taken away before the rays:
 ## platforms, drift and way FAIL); --quarrystation-break=fence (a wall across the gateway: way FAILS);
-## --quarrystation-break=sign (the board's words wiped: sign FAILS).
+## --quarrystation-break=sign (the board's words wiped: sign FAILS); --quarrystation-break=town (the
+## village station's node taken away: town_platforms and town_lit FAIL; the walk's loading of the village's
+## squares builds the station again, so town_way does not). On the map as it was before item 207 (no village
+## station) "town" and "town_way" FAIL.
+## The village's station (item 207: a rider gets off in the village, not among the haul roads):
+##   town      the line's first stop is Stanehollow, before the halt, its scene stood (not a stand-in) with
+##             two platforms and a board; the trains' timetable stops at both (core/trains.gd circuits)
+##   town_level the land at its place is the rail's floor (to 0.3 m)
+##   town_platforms rays down meet both platforms' tops, 1 m over the rail's floor, as "platforms" above
+##   town_way  on foot from the cross up the north street and the station road, onto the ramp and up to the
+##             village-side platform's middle, as "way" (no step, no slope, nothing across), no more than
+##             TOWN_WALK metres: the cross a few minutes' walk from the train
+##   town_lit  the station's lamps (core/blocks/night_light.gd lights) light the way: one within LIT_GAP m of
+##             every 10 m of the walk north of the village's edge (the village's own lamps light the rest)
 ## With a window (not --headless) it also saves pictures to .test/quarry_station/.
 ## Ends with QUARRY_STATION: PASS or QUARRY_STATION: FAIL.
 
 const NAME := "stanehollow_quarry"
 const BENCH := 58.0
+const TOWN := "stanehollow"
+const CROSS := Vector2(7150.0, 5450.0)     # Stanehollow's cross, where its two streets meet
+const EDGE_Z := 5250.0                     # the village's north edge (its squares' and their lamp ring's)
+const TOWN_WALK := 520.0                   # the cross to the train, metres on foot at most (about 6 minutes at a walk)
+const LIT_GAP := 22.0
 
 var main: Node
 var failed: Array = []
@@ -141,6 +160,9 @@ func run(m: Node) -> void:
 	# way: from the street to the platform on foot
 	await _way(xf, space)
 
+	# the village's station (item 207)
+	await _town(lines, city, space)
+
 	if DisplayServer.get_name() != "headless" and node.is_inside_tree():
 		await _pictures(xf)
 	_end()
@@ -166,6 +188,27 @@ func _way(xf: Transform3D, space: PhysicsDirectSpaceState3D) -> void:
 		Vector2(7524.0, 5318.0), Vector2(7540.0, 5317.0), Vector2(7558.0, 5306.0)]
 	for p: Vector3 in [xf * Vector3(side, 0, west + signf(west) * 6.0), xf * Vector3(side, 0, west), xf * Vector3(side, 0, 0)]:
 		pts.append(Vector2(p.x, p.z))
+	var r: Dictionary = await _walk(pts, xf)
+	var bad: String = r["bad"]
+	# sign: the gateway's board says where the station is, and faces Pit Lane (west)
+	var signs := get_tree().root.find_children("GateSign", "Label3D", true, false)
+	var sign: Label3D = signs[0] as Label3D if not signs.is_empty() else null
+	if OS.get_cmdline_user_args().has("--quarrystation-break=sign") and sign != null:
+		sign.text = ""
+	var facing := sign != null and sign.global_transform.basis.z.normalized().dot(Vector3.LEFT) > 0.99
+	_verdict("sign", sign != null and sign.text.contains("Station") and facing,
+		"%s" % ("no GateSign at the gateway" if sign == null else "the board at (%.1f, %.1f, %.1f) says %s, %s" % [
+		sign.global_position.x, sign.global_position.y, sign.global_position.z, JSON.stringify(sign.text),
+		"facing Pit Lane" if facing else "NOT facing Pit Lane"]))
+	_verdict("way", bad == "", "%s; %.0f m walked from Pit Lane's end, %d samples, ground from %.1f to %.1f m%s" % [
+		"Pit Lane to the platform on foot" if bad == "" else "STOPPED", r["walked"], r["samples"], r["lowest"], r["highest"], ("; " + bad) if bad != "" else ""])
+
+
+## A walk on foot along pts, ending on the top of a platform of the station at xf (see _way):
+## {bad ("" if walked), walked, samples, lowest, highest, ground (the points found)}.
+func _walk(pts: Array, xf: Transform3D) -> Dictionary:
+	var city: Node = main.city
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
 	var cells := {}
 	for i in pts.size() - 1:
 		var a: Vector2 = pts[i]
@@ -236,18 +279,159 @@ func _way(xf: Transform3D, space: PhysicsDirectSpaceState3D) -> void:
 	var at_top := bad == "" and absf(end_y - (xf.origin.y + 1.0)) < 0.1
 	if bad == "" and not at_top:
 		bad = "the walk ends at %.2f m, not on the platform's top at %.2f" % [end_y, xf.origin.y + 1.0]
-	# sign: the gateway's board says where the station is, and faces Pit Lane (west)
-	var signs := get_tree().root.find_children("GateSign", "Label3D", true, false)
-	var sign: Label3D = signs[0] as Label3D if not signs.is_empty() else null
-	if OS.get_cmdline_user_args().has("--quarrystation-break=sign") and sign != null:
-		sign.text = ""
-	var facing := sign != null and sign.global_transform.basis.z.normalized().dot(Vector3.LEFT) > 0.99
-	_verdict("sign", sign != null and sign.text.contains("Station") and facing,
-		"%s" % ("no GateSign at the gateway" if sign == null else "the board at (%.1f, %.1f, %.1f) says %s, %s" % [
-		sign.global_position.x, sign.global_position.y, sign.global_position.z, JSON.stringify(sign.text),
-		"facing Pit Lane" if facing else "NOT facing Pit Lane"]))
-	_verdict("way", bad == "", "%s; %.0f m walked from Pit Lane's end, %d samples, ground from %.1f to %.1f m%s" % [
-		"Pit Lane to the platform on foot" if bad == "" else "STOPPED", walked, ground.size(), lowest, highest, ("; " + bad) if bad != "" else ""])
+	return {"bad": bad, "walked": walked, "samples": ground.size(), "lowest": lowest, "highest": highest, "ground": ground}
+
+
+## Stanehollow's own station (item 207): first on the line, stood, level, its platforms, the walk from
+## the cross, and its lamps along that walk.
+func _town(lines, city: Node, space: PhysicsDirectSpaceState3D) -> void:
+	var s: Dictionary = {}
+	var order: Array = []
+	for st: Dictionary in lines.stations:
+		if st["line"] == "quarry_line":
+			order.append(st["name"])
+		if st["name"] == TOWN:
+			s = st
+	var stops: Array = []
+	# (a ride may be lines that carry on from each other, L10: the Ditch Line and the quarry branch are one)
+	for ride: String in (main.trains.circuits if main.trains != null else {}):
+		for seg: Dictionary in main.trains.circuits[ride].get("segs", []):
+			if seg["kind"] == "dwell" and str(seg["station"]) in [TOWN, NAME] and not stops.has(str(seg["station"])):
+				stops.append(str(seg["station"]))
+	if s.is_empty():
+		_verdict("town", false, "no station %s on the quarry branch (its stations: %s; the trains stop at %s)" % [TOWN, ", ".join(order), ", ".join(stops)])
+		_verdict("town_way", false, "no village station to walk to")
+		return
+	var xf: Transform3D = s["xf"]
+	var me: Node3D = main.local_player()
+	if me != null:
+		me.global_position = xf * Vector3(5.7, 1.5, 10.0)
+	for c: Vector2i in [s["k"], city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40)), city.cell_of(xf * Vector3(-30, 0, 0))]:
+		if not city.is_loaded(c):
+			city._load(c)
+	var node: Node3D = null
+	var waited := 0
+	while waited < 1500 and node == null:
+		await get_tree().physics_frame
+		waited += 1
+		if waited % 30 == 0:
+			var found := get_tree().root.find_children("Station_" + TOWN, "Node3D", true, false)
+			node = found[0] as Node3D if not found.is_empty() else null
+	for i in 60:
+		await get_tree().physics_frame
+	var shapes := node.find_children("*", "CollisionShape3D", true, false).size() if node != null else 0
+	var mk: Dictionary = s["markers"]
+	var first: bool = not order.is_empty() and order[0] == TOWN and order.has(NAME)
+	_verdict("town", str(s.get("source", "")).begins_with("scene") and node != null and shapes >= 4 and mk["platform"].size() == 2
+		and mk["board"].size() == 1 and first and stops.has(TOWN) and stops.has(NAME),
+		"%s; the node %s, %d solid shapes, %d platforms, %d board; at (%.1f, %.2f, %.1f); the line's stations in order %s; the trains stop at %s" % [
+		s.get("source", "?"), "there" if node != null else "NOT THERE", shapes, mk["platform"].size(), mk["board"].size(),
+		xf.origin.x, xf.origin.y, xf.origin.z, ", ".join(order), ", ".join(stops)])
+	if node == null:
+		return
+	if OS.get_cmdline_user_args().has("--quarrystation-break=town"):
+		node.get_parent().remove_child(node)
+		node.queue_free()
+		for i in 10:
+			await get_tree().physics_frame
+	var land := float(city.height(xf.origin.x, xf.origin.z))
+	_verdict("town_level", absf(land - xf.origin.y) < 0.3, "the land at the station %.2f m, the rail's floor %.2f m" % [land, xf.origin.y])
+	var met := 0
+	var bad: Array = []
+	for side in [5.7, -5.7]:
+		for lz in [-25.0, 0.0, 25.0]:
+			var w: Vector3 = xf * Vector3(side, 4.0, lz)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(w, w + Vector3.DOWN * 8.0))
+			if not hit.is_empty() and absf(hit["position"].y - (xf.origin.y + 1.0)) < 0.1:
+				met += 1
+			elif bad.size() < 3:
+				bad.append("(%.1f, %.0f): %s" % [side, lz, "nothing" if hit.is_empty() else "%s at %.2f" % [hit["collider"].name, hit["position"].y]])
+	_verdict("town_platforms", met == 6, "%d of 6 rays met a platform's top at %.2f m%s" % [met, xf.origin.y + 1.0, ("; " + "; ".join(bad)) if bad else ""])
+	# the walk: the cross, north up the street to the station road's end, to the ramp's foot, up it, the platform's middle
+	var road_end := Vector2.ZERO
+	for w: Dictionary in main.map.get("ways", []):
+		if str(w.get("name", "")) == "stanehollow_station_road":
+			for q in w["run"]:
+				if road_end == Vector2.ZERO or float(q[1]) < road_end.y:
+					road_end = Vector2(float(q[0]), float(q[1]))
+	var pts: Array = [CROSS]
+	if road_end != Vector2.ZERO:
+		pts.append(road_end)
+	for p: Vector3 in [xf * Vector3(-17.4, 0, 0), xf * Vector3(-7.4, 0, 0), xf * Vector3(-5.7, 0, 0)]:
+		pts.append(Vector2(p.x, p.z))
+	# the lamps' lights, read before the walk (it loads the village's squares and may free the station's)
+	var lights: Array = []
+	if is_instance_valid(node) and node.is_inside_tree():
+		for l in node.find_children("*", "OmniLight3D", true, false):
+			lights.append((l as Node3D).global_position)
+	var r: Dictionary = await _walk(pts, xf)
+	var why: String = r["bad"]
+	if why == "" and float(r["walked"]) > TOWN_WALK:
+		why = "%.0f m on foot, more than %.0f" % [r["walked"], TOWN_WALK]
+	if road_end == Vector2.ZERO:
+		why = "no stanehollow_station_road on the map" + ("; " + why if why != "" else "")
+	_verdict("town_way", why == "", "%s; %.0f m walked from the cross (about %.1f minutes at 1.4 m/s), %d samples, ground from %.1f to %.1f m%s" % [
+		"the cross to the platform on foot" if why == "" else "STOPPED", r["walked"], float(r["walked"]) / 1.4 / 60.0, r["samples"], r["lowest"], r["highest"],
+		("; " + why) if why != "" else ""])
+	# lit: a station lamp within LIT_GAP of every 10 m of the walk north of the village's edge
+	var dark: Array = []
+	var asked := 0
+	var ground: Array = r["ground"]
+	for i in range(0, ground.size(), 10):
+		var g: Vector3 = ground[i]
+		if g.z > EDGE_Z:
+			continue
+		asked += 1
+		var near := 1e9
+		for l: Vector3 in lights:
+			near = minf(near, Vector2(l.x, l.z).distance_to(Vector2(g.x, g.z)))
+		if near > LIT_GAP and dark.size() < 4:
+			dark.append("(%.0f, %.0f) %.0f m from a lamp" % [g.x, g.z, near])
+	_verdict("town_lit", lights.size() >= 6 and asked > 10 and dark.is_empty(), "%d lamps; %d points of the walk north of the village's edge, %s" % [
+		lights.size(), asked, ("each within %.0f m of one" % LIT_GAP) if dark.is_empty() else "DARK at " + "; ".join(dark)])
+	if DisplayServer.get_name() != "headless":
+		await _town_pictures(xf, road_end)
+
+
+## Pictures of the village's station: along its platform, up the road to it, from it towards the village.
+func _town_pictures(xf: Transform3D, road_end: Vector2) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/quarry_station"))
+	var cam := Camera3D.new()
+	cam.fov = 65.0
+	cam.far = 3000.0
+	add_child(cam)
+	cam.current = true
+	var hud: Array = []
+	for c in main.get_children():
+		if c is CanvasLayer and c.visible:
+			c.visible = false
+			hud.append(c)
+	var city: Node = main.city
+	var e := Vector3(road_end.x + 3.0, 0, road_end.y + 30.0)
+	var g := Vector3(CROSS.x - 3.0, 0, EDGE_Z + 20.0)
+	var views := {
+		"town_platform": [xf * Vector3(-6.0, 2.7, -28.0), xf * Vector3(-3.0, 1.5, 40.0)],
+		"town_road": [Vector3(e.x, float(city.height(e.x, e.z)) + 1.7, e.z), xf * Vector3(-6.0, 2.0, 0.0)],
+		"town_from_station": [xf * Vector3(-6.0, 2.7, 4.0), Vector3(CROSS.x, float(city.height(CROSS.x, EDGE_Z)) + 1.5, EDGE_Z)],
+		"town_edge": [Vector3(g.x, float(city.height(g.x, g.z)) + 1.7, g.z), xf * Vector3(-6.0, 2.0, 0.0)],
+	}
+	var me: Node3D = main.local_player()
+	for key: String in views:
+		cam.global_transform = Transform3D(Basis(), views[key][0]).looking_at(views[key][1], Vector3.UP)
+		if me != null:
+			var behind: Vector3 = cam.global_transform * Vector3(0, 0, 4.0)
+			me.global_position = Vector3(behind.x, float(city.height(behind.x, behind.z)) + 1.0, behind.z)
+		for c: Vector2i in [city.cell_of(views[key][0]), city.cell_of(views[key][1])]:
+			if not city.is_loaded(c):
+				city._load(c)
+		for i in 240:
+			await get_tree().process_frame
+		var img := get_viewport().get_texture().get_image()
+		img.save_png("res://.test/quarry_station/%s.png" % key)
+		print("QUARRY_STATION picture: .test/quarry_station/%s.png" % key)
+	for c in hud:
+		c.visible = true
+	cam.queue_free()
 
 
 ## Pictures from a camera of our own: along the platform, the Drift from the platform, and the pit's rim.

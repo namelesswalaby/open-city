@@ -1,0 +1,57 @@
+{
+  "model": "station_ramp",
+  "file": "mods/base/models/station_ramp.glb",
+  "bytes": 17520,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.5,
+  "triangles": 240,
+  "size_m": [
+    10.0,
+    3.0,
+    1.975
+  ],
+  "roles": [
+    "coping",
+    "flag",
+    "iron",
+    "stone",
+    "stone_dark"
+  ],
+  "notes": "Stanehollow station's ramp: stone, 3 m wide and 10 m long, from the land up 1 m to a platform's back edge, low kerbs and an iron handrail each side. Zero on the land at its top end, the middle of its width; it runs down along +x. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "station_ramp",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "stone_dark",
+        "flag",
+        "coping",
+        "stone",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "stone_dark"
+      ]
+    }
+  ]
+}

@@ -977,7 +977,16 @@ QUARRY = {
     "turn_x": 1800.0, "radius": [600.0, 250.0], "face_x": 7555.0, "end_x": 7775.0, "step": 20.0,
     "climb": 0.035, "over": 6.4, "over_reach": 30.0, "deck_from": 2.5, "water_over": 1.5,
     "station_in": 60.0,
-    "station": {"name": "stanehollow_quarry", "title": "Stanehollow Quarry", "block": "base:stanehollow_quarry_station"},
+    # The pit's platform is the quarry's workmen's halt (the PC's item 207): Stanehollow's passengers get off in the town.
+    "station": {"name": "stanehollow_quarry", "title": "Old Hole Halt", "block": "base:stanehollow_quarry_station"},
+    # Stanehollow's own station (the PC's item 207; walaby, playing, 2026-12-07 17:47: "the train stations to other
+    # towns like the quarry probably don't empty directly into an industrial zone, right?"). On the long straight
+    # north of the town, at the foot of its north-south street carried straight on north as "road" ("street": the
+    # way it carries on, "off": the road's end this far from the line's middle, clear of the station's ramp), the
+    # line level for "level" metres each side of it (tools/check_lines.py: 80 m straight and level).
+    "town": {"name": "stanehollow", "title": "Stanehollow", "block": "base:stanehollow_station",
+             "street": "quarry_town_street_ns", "off": 26.0, "level": 46.0,
+             "road": {"name": "stanehollow_station_road", "kind": "main_street", "lanes": 2, "speed": 9, "rank": 1, "step": 40.0}},
     "keep_off": [(7428.0, 5270.0), (7428.0, 5281.0), (7422.0, 5270.0)],     # the crusher's loading bank, wagons and barrels ([74, 53])
 }
 
@@ -1007,12 +1016,24 @@ def quarry_line(land, out_ways, ditch, waters):
     c2 = bench_at(cx)
     face = bench_at(Q["face_x"])
     st_at = add(face, mul(bd, Q["station_in"]))
-    pts, arcs = filleted([c0, c1, c2, bench_at(Q["end_x"])], Q["radius"], Q["step"], keep=[st_at])
+    # The town's station: the foot on the straight c1 to c2 of the road's end, the street's north end carried due
+    # north to "off" metres from the line's middle.
+    T = Q["town"]
+    street = next(w for w in out_ways if w["name"] == T["street"])
+    s_end = min(street["run"], key=lambda q: q[1])
+    u = unit(sub(c2, c1))
+    z_cross = c1[1] + u[1] * (s_end[0] - c1[0]) / u[0]
+    road_end = (s_end[0], z_cross + T["off"] / abs(u[0]))
+    town_at = add(c1, mul(u, dot(u, sub(road_end, c1))))
+    assert road_end[1] < s_end[1] - 100.0, "the town's station road too short"
+    pts, arcs = filleted([c0, c1, c2, bench_at(Q["end_x"])], Q["radius"], Q["step"], keep=[town_at, st_at])
     s_of = [0.0]
     for a, b in zip(pts, pts[1:]):
         s_of.append(s_of[-1] + dist(a, b))
     st_n = min(range(len(pts)), key=lambda n: dist(pts[n], st_at))
     assert dist(pts[st_n], st_at) < 0.01, "the quarry station not on a straight"
+    tn = min(range(len(pts)), key=lambda n: dist(pts[n], town_at))
+    assert dist(pts[tn], town_at) < 0.01, "the town's station not on a straight"
     s_face = s_of[arcs[1][1]]
     def water_at(p):
         return waters.get((int(round(p[0] / CELL)), int(round(p[1] / CELL))), WATER)
@@ -1052,6 +1073,12 @@ def quarry_line(land, out_ways, ditch, waters):
     for n in range(len(ys)):
         ys[n] = min(ys[n], e1[2] + g * s_of[n])
         ys[n] = min(ys[n], level + g * max(0.0, s_face - s_of[n])) if s_of[n] < s_face - 1e-6 else level
+    # Level through the town's station, at the land's height there, and from its ends no steeper than "climb"
+    # back to the floor as it was (a floor no steeper than "climb" kept between two such slopes stays so).
+    y_town = round(land(pts[tn]), 2)
+    for n in range(len(ys)):
+        off = max(0.0, abs(s_of[n] - s_of[tn]) - T["level"])
+        ys[n] = min(max(ys[n], y_town - g * off), y_town + g * off)
     run = [[round(p[0], 2), round(p[1], 2), round(y, 2)] for p, y in zip(pts, ys)]
 
     # How each stretch lies: a deck over water or high over the land, else open; an open run of
@@ -1094,6 +1121,10 @@ def quarry_line(land, out_ways, ditch, waters):
     for m in range(len(run)):
         if abs(s_of[m] - s_of[st_n]) <= 40.0 + 1e-6 and abs(run[m][2] - level) > 0.005:
             bad.append("the station not level at place %d" % m)
+        if abs(s_of[m] - s_of[tn]) <= 40.0 + 1e-6 and abs(run[m][2] - y_town) > 0.005:
+            bad.append("the town's station not level at place %d" % m)
+    if s_of[tn] > s_of[arcs[1][0]] - 40.0:
+        bad.append("the town's station within 40 m of the last bend")
     for name, x, z, road, at in crossed:
         n = max(m for m in range(len(s_of)) if s_of[m] <= at)
         y = ys[n] + (ys[min(n + 1, len(ys) - 1)] - ys[n]) * (at - s_of[n]) / max(s_of[min(n + 1, len(ys) - 1)] - s_of[n], 0.01)
@@ -1107,9 +1138,17 @@ def quarry_line(land, out_ways, ditch, waters):
         bad.append("does not start at the Ditch Line's end")
     assert not bad, "the quarry branch: " + "; ".join(bad[:12])
     record = {"name": Q["name"], "title": Q["title"], "kind": Q["kind"], "run": run, "lie": lie,
-              "stations": [dict(Q["station"], at=st_n)], "headway": Q["headway"], "speed": Q["speed"]}
+              "stations": [{"name": T["name"], "title": T["title"], "at": tn, "block": T["block"]}, dict(Q["station"], at=st_n)],
+              "headway": Q["headway"], "speed": Q["speed"]}
+    # The station road: the street's north end due north to road_end, its places "step" apart or less, on the land.
+    R = T["road"]
+    parts = max(1, int(math.ceil((s_end[1] - road_end[1]) / R["step"])))
+    road = {"name": R["name"], "kind": R["kind"],
+            "run": [[round(s_end[0], 1), round(s_end[1] + (road_end[1] - s_end[1]) * k / parts, 1)] for k in range(parts + 1)],
+            "lanes": R["lanes"], "speed": R["speed"], "rank": R["rank"]}
     notes = {"length": round(s_of[-1]), "places": len(run), "face": [round(face[0], 1), round(face[1], 1), round(s_face)],
              "station": [st_n, run[st_n], round(s_of[st_n])], "end": run[-1],
+             "town": [tn, run[tn], round(s_of[tn]), round(land(pts[tn]), 2)], "road": road,
              "corners": [[round(v, 1) for v in c] for c in (c0, c1, c2)],
              "lie": lie, "crossed": [c[:4] for c in crossed],
              "highest_over_land": round(max(y - land(p) for p, y in zip(pts, ys)), 1),
@@ -2026,6 +2065,7 @@ def build():
     pit, pit_ways = old_pit(land, out_ways)
     out_ways += pit_ways
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
+    out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
     homes, home_cells = homes_record(out_rivers, out_ways, spawn)
     return {
         "name": "Open City: the new map",
