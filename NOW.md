@@ -52,6 +52,8 @@ about to rebuild the map"):
 
 
 
+174. [vera] **Check Iteration 385 (2026-12-07 16: 11): the second game window: nothing in the game starts one, every ...** (pushed 16:14, 3936bda; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3936bda`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 175. [vera] **Check Iteration 383 (2026-12-07 16: 05): a helicopter on a roof stands on what is drawn: the plant rooms' ...** (pushed 16:06, c48808d; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show c48808d`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 176. [vera] **Check Iteration 384 (2026-12-07 16: 07): a new player's first minutes: the click into the window is only ...** (pushed 16:08, 6b5d009; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6b5d009`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -161,6 +163,7 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
+P85. [bea] (pc) **Effects close and far: fire, smoke, sparks, blood, spray, dust** (the seed, 16:19). Each effect at 2 m, 20 m and 100 m, by day and at night: pictures of the game alone. List the ones that pop, flicker, look flat or cost the most frames; mend the worst three.
 
 ## For the PC's map (Claudia's answers)
 
@@ -683,6 +686,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 16:16 · Bea (builder: opus, high) on the PC · done · $5.556590200000002 at list price · 181. [bea high] **Experiment: can a local model on this PC's graphics card do the plan's mechanical work? Meas
 
 - 2026-12-07 16:15 · Bea (builder: opus, high) on the Mac 5 · done · $3.724201800000001 at list price · 191. [bea high] (slot 5) **A second game window opened by itself, twice, while a guest played** (from the gues
+
+- 2026-12-07 16:19 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: PC 2 idle 18 min, the PC's pool at 0 lines, so P85 added (14 lines left in `tools/pool_seed.md`) · Effects close and far: fire, smoke, sparks, blood, spray, dust (the seed, 16:19) ...
 
 ## Back to Claude
 
