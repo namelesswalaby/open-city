@@ -40,6 +40,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 2 · item 156, Weather WS7: lightning (strikes the same on host and guest, the aimed strike, the roof rule) · core/weather*.gd, core/net.gd (the strike message), tools/ (--weathers=bolt) · since 2026-12-07 07:38
 - Mac 5 · pool P35: Stanehollow walked and driven by the people (Claudia, 06:50; the town's T1 hours turned green at Win ... · the files its item names · since 2026-12-07 07:49
 - PC 2 · pool P38: Stanehollow at dusk and in rain (Claudia, 07:35). With `--weather=rain` and the hour at 18:00, walk ... · the files its item names · since 2026-12-07 07:51
+- Mac 3 · pool P36: The first ten minutes after the morning list (Claudia, 06:50). Read the "For walaby to try" list at ... · the files its item names · since 2026-12-07 07:58
 
 
 
@@ -396,7 +397,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P36. [bea] **The first ten minutes after the morning list** (Claudia, 06:50). Read the "For walaby to try" list at the top of NOW.md against what has landed since it was written; bring it up to date: add what is new, strike what has changed, order it by what he is most likely to enjoy first, and keep each line one thing to do and what to look for.
 P39. [bea] (pc) **The metro's stations as a rider sees them** (Claudia, 07:35). Ride from the Yards to the quarry and back; pictures at each platform (South Ditch under, Yards and College Hill open, the quarry's bench), of the train arriving and the doors, signs, lamps, the map's symbol; mend the biggest faults.
 P40. [bea] (pc) **The old quarry from the rim, at dawn, noon and dusk** (Claudia, 07:35). Pictures from the rim and from the floor; the Leap's drop, the crusher, the crane, the water in the bottom, the Drift's portal; mend what is flat or floating; check the haze against Iteration 303.
 P41. [bea] (pc) **The wet city across materials** (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, stone, grass, wood decks and the metro's concrete, wet; gloss and puddles right on each, the kept squares unchanged (W8); list and mend the worst.
