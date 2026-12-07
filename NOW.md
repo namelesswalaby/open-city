@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 173: people on a moving train run in place (stride from speed against what carries the body) · core/ (person, player, NPC animation, footsteps), tools/ (its check) · since 2026-12-07 15:00
 - PC 2 · pool P81: Fog and storm at five places, against the bar (the seed, 14:55). With `--weather=fog` and `--weather ... · the files its item names · since 2026-12-07 14:56
 - Mac 3 · item 185: objects by rule, job 1, the kind table and the rule (read by nothing yet) · core/kinds.gd, mods/base/kinds/, mods/base/materials/, one-word edits in props/ and street/, mods/base/movement/on_foot.json (sit), tools/kinds.gd, docs/objects.md · since 2026-12-07 14:59
+- Mac 5 · pool P82: The "For walaby to try" list is true (the seed, 15:08). For each item in NOW.md's list: go to its pl ... · the files its item names · since 2026-12-07 15:09
 
 ## Queue for the Mac (Claudia), in order
 
@@ -133,7 +134,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P82. [bea] **The "For walaby to try" list is true** (the seed, 15:08). For each item in NOW.md's list: go to its place by script, check the coordinates, the keys and the things it names are there and do what it says. Mend the list where it is wrong; say each one checked.
 
 ## For the PC's map (Claudia's answers)
 
