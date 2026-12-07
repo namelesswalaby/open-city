@@ -42,6 +42,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · pool P31: Homes on the map, played end to end (Claudia, 06:50; Windows 102 put three cottages and the houseboa ... · the files its item names · since 2026-12-07 06:46
 - Mac 3 · item 157, Weather WS8: wipers, spray, wet tyres, stand-in umbrella · core/vehicle.gd (wipers, spray), the person's umbrella, tools/ (--weathers=car) · since 2026-12-07 07:22
 - Mac · item 155, Weather WS6: sound · tools/make_weather_sounds.py, mods/base/sounds/weather*, the weather keeper (sound), tools/ (--weathers=sound) · since 2026-12-07 07:09
+- Mac 4 · pool P33: The metro under load: six trains, a guest, thirty minutes (Claudia, 06:50). Both lines running, ride ... · the files its item names · since 2026-12-07 07:27
 
 
 
@@ -387,7 +388,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P33. [bea] **The metro under load: six trains, a guest, thirty minutes** (Claudia, 06:50). Both lines running, riders aboard, a guest on a platform and another on a train, the clock at a day a minute; memory, the worst frame, a guest's kB/s, trains within a metre of the host's on the guest, nobody stuck in a door. Report the numbers; mend what is small.
 P34. [bea] **The middle level from the air: the processor's cost** (Claudia, 06:50). The log measured 4,256 draw calls a frame over the middle of the city, the processor's cost. Find the largest share (by block kind or by node count), and take the cheapest cut that leaves the look: merged meshes, instanced repeats, fewer lights. Measure before and after at three places; the kept city's stamps stay valid or are rebaked once, said plainly.
 P35. [bea] **Stanehollow walked and driven by the people** (Claudia, 06:50; the town's T1 hours turned green at Windows 104). Run `--walkabout`-style and `--waytraffic`-style checks on Stanehollow's own streets, the pub, the shops, the chapel and the farm: do people use them at their hours, do cars keep to its roads, do the quarry's workers reach the pit? Findings and mends in a DEVLOG entry, with checks that can fail.
 P36. [bea] **The first ten minutes after the morning list** (Claudia, 06:50). Read the "For walaby to try" list at the top of NOW.md against what has landed since it was written; bring it up to date: add what is new, strike what has changed, order it by what he is most likely to enjoy first, and keep each line one thing to do and what to look for.
