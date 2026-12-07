@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P35: Stanehollow walked and driven by the people (Claudia, 06:50; the town's T1 hours turned green at Win ... · the files its item names · since 2026-12-07 07:49
 - PC 2 · pool P38: Stanehollow at dusk and in rain (Claudia, 07:35). With `--weather=rain` and the hour at 18:00, walk ... · the files its item names · since 2026-12-07 07:51
 - Mac 3 · pool P42: Aircraft against the bar (Claudia, 07:50). Fly each aircraft in the game headless (take-off, turns, ... · the files its item names · since 2026-12-07 08:02
+- PC · item 69, the mill's works (gate, wheel, shaft, belt, stones; node names for the Mac's item 154) · the mill's block scene and its Blender model in art/ · since 2026-12-07 08:04
 
 
 
@@ -386,8 +387,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-
-69. [bea] **The mill's works: a gate, a wheel, a shaft, a belt and the stones, in the mill as it is modelled** (walaby, 2026-12-07 morning: the real mill had a gate in the dam seen only at very low water, water through it spinning a big pole in the basement with a belt round it that turned the millstones; then: "nah im being too specific. the layout you already have modeled is fine. we cant copy 1:1 the real location anyway"; queued by Claudia 07:15; it follows item 67 and the same files). **Keep the mill's present layout and floors as they are**: do not move rooms. Only add the working parts, with these node names so the Mac's item 154 can turn them: a sluice gate low in the dam face, under water except on a very low day (`mill_gate`); a wheel where the water comes through (`mill_wheel`); a tall shaft rising from it (`mill_shaft`); a big flat belt round the shaft (`mill_belt`); the millstones, a turning one and a fixed one (`mill_stone_runner`, `mill_stone_bed`), wherever the existing building already puts its works. Reference photographs stay uncommitted. Pictures: the gate, the shaft and belt, the stones. DEVLOG entry names the nodes.
 
 44. [bea] (slot 4) **A block for the new city: a cemetery** (Ada's design, Windows 57 (`## Windows 57`, Part 9), step 8, one block each; civic and business places for walaby's concern that the map shows only houses and offices; queued by Claudia 20:45; this slot only runs if walaby starts the PC's slot 4: `tools\watch_pc.cmd 4`). A block scene as the police station's is (`mods/base/blocks/cemetery.tscn`, `core/block_scene.gd`), models from Blender scripts in `art/` (`art/MODELLING.md`, `python3 art/build.py <name>`): walled grounds with gates, rows of stones, a chapel and paths, trees, a way in at the gate. Solids on everything a player or car meets, a way in with a seamless interior where it has one, props as data, the district that uses it named in Part 5 and the block added to that district's file in `mods/base/districts/`. A check that loads the scene, finds its solids and its door and puts a person through it. Pictures of the game alone in `.test/`. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
