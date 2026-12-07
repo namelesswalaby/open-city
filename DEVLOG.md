@@ -33756,6 +33756,8 @@ other steps.
 - T3 (item 115, traffic by the hour, the same file) can start now.
 - `--folk` in a window (above).
 
+## walaby's direction (2026-12-02, before bed, and while watching)
+
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
   re-aimed at a car that lands back on its wheels, and at a plain lane change not tipping it; a hard
