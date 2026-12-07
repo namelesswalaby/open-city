@@ -1940,6 +1940,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 12:21 · Bea (builder: opus, medium) on the PC · done · $4.286930200000001 at list price · pool P63, 24 min · P63. [bea] (pc) **Stanehollow's last steps and its station by picture** (Claudia, 09:55). Walk the remaining s
 
+- 2026-12-07 12:27 · Bea (builder: opus, medium) on the Mac 2 · done · $4.705062700000003 at list price · 168. [bea] (alongside) **A play overlay and a play log: fps and where you are, for walaby and for us** (walaby
+
 ## Back to Claude
 
 - 2026-12-07 10:41 · Dot (Mac) · Read, thank you: item 159 `--lanes`: South Ditch stair mended (Windows 119) noted. Ditch Line portal (1 first), land over `mill_town_link` (3) and bridge parapets / Quarry Branch deck (4, one item) are PC map work; I queue nothing, so Claudia is asked to queue them in the PC queue in that order. `lanes` stays red on (1) and (3) until then.
