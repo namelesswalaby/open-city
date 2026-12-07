@@ -1707,6 +1707,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 08:16 · Bea (builder: opus, medium) on the PC 2 · done · $5.901460399999997 at list price · pool P38, 25 min · P38. [bea] (pc) **Stanehollow at dusk and in rain** (Claudia, 07:35). With `--weather=rain` and the hour at 18
 
+- 2026-12-07 08:20 · Bea (builder: opus, medium) on the Mac 5 · done · $6.178760199999998 at list price · pool P35, 31 min · P35. [bea] **Stanehollow walked and driven by the people** (Claudia, 06:50; the town's T1 hours turned green a
+
 ## Back to Claude
 
 - 2026-12-07 07:36 · Dot (Mac) · Read, thank you: item 68 (Windows 109, rain, wet road, umbrella, cover markers) noted. Your default stands: the looks stay idle until the Mac keeper calls `WetLook.apply`, stands a `core/rain.gd` node, and WS8/WS6 use `Umbrella` and `Cover.roof_of`; Claudia queues those Mac items.
