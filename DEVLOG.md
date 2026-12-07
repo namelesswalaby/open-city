@@ -25174,6 +25174,91 @@ Item 69 is done. Still to do: put the guest pair into the sweep (the sweep would
 guest's log); the PC's look for the HUD and the aircraft's own instruments; measured top speeds
 per vehicle, in place of the stand-in `needle_top_kmh` numbers.
 
+## Iteration 215 (2026-12-06 19:06): health comes back, and the health bar goes
+
+*Written by Claudia, on the Mac.*
+
+walaby, 18:45: "we can make the health regenerative so no need for the health bar". This settles
+fault 9 from his play recording ("health does not come back"): now it does. Queue item 68.
+
+### What changed
+
+- **A new rule, "Health comes back"** (`mods/base/rules/health_regen.json`, the host's, in the
+  rules menu like the others). Its value scales the speed (1 by default, 0 is off). The file
+  also carries fields of its own beside the value, a first for a rule file (the rules code keeps
+  the whole file, so this needed no change there): `delay` 6 s after the last harm before
+  health starts to climb, `full_seconds` 20 (nothing to full at 1; it scales with
+  `Player health`), `while_bleeding` false (someone bleeding from a lost limb does not heal: the
+  bleed wins, and `bleeding.json` is as it was), `while_drowning` false (drowning harm holds it
+  back like any other). A death is still a death. Burning is not in it: players do not catch
+  fire in this game (only vehicles do), so there was nothing to switch.
+- **The host applies it** (`core/combat.gd`, `_regenerate`, every half second with the bleeding),
+  and guests see it through the shared `health`, as with all other health. Any harm sets the
+  time the delay counts from (`_last_hurt`), unless the rule says that kind of harm does not.
+  `combat.regen` counts what it gave.
+- **The health bar is off the screen.** `mods/base/hud/health.json` has
+  `"show_health_bar": false`; a mod that sets it true gets the bar back, and a script can call
+  `combat.show_health_bar(on)`. The weapons row is built by itself now (`combat.build_hud()`),
+  and stamina and the wanted stars are untouched. `tools/ui.gd` (the windowed overlay check)
+  now checks that the bar starts off, turns it on for its own health checks, and checks that
+  it is there.
+- **The hurt view says how hurt you are** (`core/hurt_view.gd`, numbers in
+  `mods/base/hud/hurt.json`, `low_*`): below half health the screen keeps red edges and loses
+  some colour (a screen shader, up to 35% grey at none left). Both grow as health falls and ease
+  in and out at 1.5 a second, so as health comes back they fade, not snap. A heartbeat plays
+  flat on the Foley bus, every 1.1 s just under half health and quicker (0.55 s) and louder
+  near death. It is `mods/base/sounds/heartbeat.wav`, a synthesised stand-in (two low sine
+  thumps, lub then dub, made by `tools/make_sounds.py heartbeat.wav`), and can be swapped for a
+  recording. The look is a stand-in for the PC to dress.
+- **A new check, `tools/regen.gd`** (`--regen`, host and a guest), in the sweep with
+  `--regen-break` as the run that must go red. CONTRIBUTING.md lists the rule, the switch and
+  the check.
+
+### What was verified
+
+- `--regen`, host and a guest side by side (`--port=24621`), before and after rebasing on
+  Iteration 214: `REGEN: PASS`, 9 verdicts both times. Hurt to 40, health stays at 40 for 5 s,
+  then climbs at 4.99 to 5.00 a second (the rule: 5.00). A fresh harm (to 55) holds it at 55 for
+  5 s again, then it climbs (62). It stops at 100, never above. The guest, hurt to 50 by the
+  host, saw its own health climb back in 19 steps to 100, the host's figure (111 reports).
+  Bleeding from a lost limb, 70 fell to 60 over 10 s, never above 70. With the rule at 0, 70 was
+  still 70 after 8.5 s. The low-health state was 0.00 at full health, 0.40 at 30%, 0.80 at 10%
+  (0.28 colour taken out). Healed, it was 0.57 a moment later and 0.00 a second after. It beat
+  twice. No health bar as the base game has it, one once turned on, none once off again.
+- **The check can fail:** `--regen-break` (the bleed may be healed through) gives
+  `REGEN FAIL: bleed ... 70 to 82` and `REGEN: FAIL (1)`. My first run also failed the "low"
+  verdict, but that was a fault in the check, not the game: it read the grey's visibility after
+  healing for both its "on" and "off" parts. The check now takes the "on" reading at 10%.
+- The load check after the rebase: 352 `DUMP` lines, no error, exit code 0.
+- `--fight` `FIGHT: PASS`, `--swim` `SWIM: PASS` (its drowning check reads health 1.5 s after
+  the harm, inside the delay, so it did not need changing).
+
+### What was not verified
+
+- **A windowed run.** The red edges, the grey and the heartbeat were not seen or heard. Headless
+  has no screen texture, so what the check reads is the numbers the view draws from, not the
+  picture. `tools/ui.gd` (needs a window) was changed and not run.
+- The host's `--autotest` half and the two-copy test: the sweep reruns them on this build.
+  Checks there that hurt a player and read health within a second or two are inside the 6 s
+  delay. A check that waits longer than that and expects health to stay down would now see it
+  climb: none was found by reading, but the sweep will say.
+- The heartbeat's level against the hurt grunt and the rest of the mix: a stand-in, chosen by
+  number (-8 dB, peak -3 dBFS).
+
+### Against the bar
+
+Health that comes back after a pause, with no bar and the screen telling you how hurt you are,
+matches what later crime sandboxes settled on. The PS2-era bar had a health meter and pickups,
+and walaby chose this instead. Where it falls short: you cannot tell how close to death you are
+until you drop under half (by design, the threshold is data). And the red edges are one flat
+stand-in, not blood or vignette art.
+
+### Backlog
+
+Item 68 is done. Still to do: the PC's look for the low-health state; a windowed run of
+`tools/ui.gd` and a by-ear check of the heartbeat; health pickups or armour, if walaby still
+wants them now that health comes back by itself (not asked for).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -199,6 +199,28 @@ def fire(seconds, seed, peak_db=-6.0):
     return b"".join(struct.pack("<h", int(max(-1.0, min(1.0, v * g)) * 32767)) for v in out)
 
 
+def heartbeat(seconds, seed, peak_db=-3.0):
+    """One heartbeat, lub then dub: two low sine thumps with a falling pitch and a breath of
+    low-passed noise, the second softer and higher. Played over and over by hud/hurt.json."""
+    rng = random.Random(seed)
+    n = int(RATE * seconds)
+    out = [0.0] * n
+    for start, hz, gain, decay in [(0.0, 52.0, 1.0, 22.0), (0.16, 64.0, 0.7, 28.0)]:
+        lp = 0.0
+        s0 = int(start * RATE)
+        for i in range(s0, n):
+            t = (i - s0) / RATE
+            env = (1.0 - math.exp(-t * 400.0)) * math.exp(-t * decay)
+            if env < 1e-4 and t > 0.05:
+                break
+            lp += (rng.uniform(-1.0, 1.0) - lp) * 0.02
+            f = hz * (1.0 + 0.6 * math.exp(-t * 30.0))
+            out[i] += gain * env * (math.sin(2.0 * math.pi * f * t) + 0.25 * lp)
+    peak = max(abs(v) for v in out) or 1.0
+    g = 10.0 ** (peak_db / 20.0) / peak
+    return b"".join(struct.pack("<h", int(max(-1.0, min(1.0, v * g)) * 32767)) for v in out)
+
+
 def save(name, data):
     if ONLY and name not in ONLY:
         return
@@ -236,3 +258,5 @@ save("launcher.wav", render(0.4, 0.3, 60.0, 85.0, 1.0, 16.0, 0.5, 14.0, 0.06, 13
 save("explosion.wav", render(1.9, 1.0, 14.0, 36.0, 1.0, 4.5, 1.0, 2.6, 0.035, 14))
 # A vehicle alight, as a loop (a vehicle's file can point at another: "burn": {"sound": ...}).
 save("fire.wav", fire(4.0, 15))
+# A heartbeat, heard when your health is low (hud/hurt.json "low_sound" points at it).
+save("heartbeat.wav", heartbeat(0.5, 16))

@@ -226,7 +226,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--blood" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -348,6 +348,11 @@ func _ready() -> void:
 			sights_tool.name = "Sights"      # (the same path on both machines: the tool's calls between them go by it)
 			add_child(sights_tool)
 			sights_tool.run(self)
+		elif arg == "--regen":           # development tool, both halves (host and a guest): health comes back, and there is no health bar (tools/regen.gd), then quit
+			var regen_tool: Node = load("res://tools/regen.gd").new()
+			regen_tool.name = "RegenTool"          # (the same path on both, for its report from the guest)
+			add_child(regen_tool)
+			regen_tool.run(self)
 		elif arg == "--blood":           # development tool, both halves (host and a guest): blood on the ground and a round through a car door (tools/blood.gd), then quit
 			var blood_tool: Node = load("res://tools/blood.gd").new()
 			add_child(blood_tool)

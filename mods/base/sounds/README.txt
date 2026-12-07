@@ -15,6 +15,11 @@ recording (.wav, .ogg or .mp3). Keep the file name, or point the game at a new f
             when they are hurt themselves. Played flat, not placed in the world.
             The settings are explained at the top of core/hurt_view.gd.
 
+  Heartbeat  heartbeat.wav (hud/hurt.json "low_sound"): one lub-dub, played flat over and
+            over while your health is low, quicker and louder the lower it is. There is
+            no health bar in the base game, so this and the red edges say how hurt you are.
+            Made by tools/make_sounds.py.
+
   Fire      fire.wav is a vehicle alight: a loop, played from the car for as long as it
             burns (about six seconds, then explosion.wav). It must loop without a click.
             A vehicle's file can name another: "burn": {"sound": "sounds/my_fire.wav",

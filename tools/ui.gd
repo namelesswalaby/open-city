@@ -117,6 +117,11 @@ func run(m: Node) -> void:
 
 	# --- the health, the weapons and the wanted line follow the game ---
 	var combat: Node = main.combat
+	# The health bar is off in the base game (hud/health.json); a mod can bring it back.
+	var bar_off: bool = combat._health_bar == null and not combat.health_bar_on
+	combat.show_health_bar(true)
+	await _wait(0.3)
+	_say(bar_off and combat._health_bar != null and combat._health_bar.is_inside_tree(), "the health bar is off the screen as the base game has it (%s), and on once a mod turns it on" % bar_off)
 	var full: String = combat._health_label.text
 	var full_bar: float = combat._health_bar.value
 	combat.health[me.peer_id] = 25.0

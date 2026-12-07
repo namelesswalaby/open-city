@@ -1,0 +1,13 @@
+{
+  "name": "Health comes back",
+  "type": "float",
+  "default": 1,
+  "min": 0,
+  "max": 3,
+  "step": 0.25,
+  "help": "Unhurt for a few seconds, a player's health climbs back to full (about 20 s from nothing). 2 is twice as fast. 0: health comes back only from a heal or a death.",
+  "delay": 6,
+  "full_seconds": 20,
+  "while_bleeding": false,
+  "while_drowning": false
+}

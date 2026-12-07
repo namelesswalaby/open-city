@@ -149,6 +149,8 @@ var _bleed: Dictionary = {}        # peer id -> health lost per second
 var _bled_by: Dictionary = {}      # peer id -> who to blame if they bleed out
 var _bleed_wait := 0.0
 var _cuts: Dictionary = {}         # peer id -> [health lost per second, the time it stops, who did it]: a cut from a weapon that "bleeds"
+var _last_hurt: Dictionary = {}    # host: peer id -> when harm last stopped their health coming back (rules/health_regen.json)
+var regen := {"ticks": 0, "given": 0.0, "held_bleeding": 0}    # host: half-second steps that gave health back, how much in all, and steps a lost limb's bleed held back
 var blocks := {"taken": 0, "last": 0.0}          # host: melee blows a guard took the worst of, and what the last one still cost
 var last_move: Dictionary = {}                 # player -> the name of the last melee move they made, as this machine worked it out ("c0", "running", "ground", "")
 var _combo: Dictionary = {}                    # player -> [weapon, the step of its "combo" last thrown, when]
@@ -167,6 +169,7 @@ var _health_bar: Ui.Bar
 var _health_label: Label
 var _weapon_row: HBoxContainer
 var _hud_health := -1
+var health_bar_on := false         # hud/health.json "show_health_bar": the health bar on the screen (off: the hurt vignette's low-health state says how hurt you are)
 var _back_label: Label             # dead: how to come back, in the middle of the screen
 var _dead_since := -1              # when this machine saw its own player die (ms), -1 alive
 var _hud_text := ""
@@ -388,6 +391,8 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 			due["from"] += source[1] * took
 			due["weight"] += took
 	health[peer] = maxf(0.0, float(health[peer]) - amount)
+	if amount > 0.0 and not (info.has("bleeding") and bool(_regen_def().get("while_bleeding", false))) and not (info.has("drowning") and bool(_regen_def().get("while_drowning", false))):
+		_last_hurt[peer] = _now()      # harm puts off health coming back by the rule's "delay"
 	# Bleeding is not a fresh attack: nobody is blamed for each drop, only for the death.
 	Hooks.emit("player_hurt", {"id": peer, "by": 0 if info.has("bleeding") else by, "amount": amount, "health": health[peer]})
 	if float(health[peer]) <= 0.0:
@@ -653,6 +658,7 @@ func _physics_process(delta: float) -> void:
 				_cuts.erase(peer)
 			elif rate > 0.0 and not _dead.has(peer):
 				_hurt_player(peer, float(_cuts[peer][0]) * rate * 0.5, int(_cuts[peer][2]), {"bleeding": true})
+		_regenerate(0.5)
 	for peer in _dead.keys():
 		if _now() < float(_dead[peer]) or (waits_for_click() and not _asked.has(peer)):
 			continue
@@ -701,6 +707,43 @@ func _run_over() -> void:
 			var amount := (speed - RUN_OVER_FROM + 1.0) * RUN_OVER_DAMAGE * float(Rules.get_value("base:damage", 1.0))
 			if amount > 0.0:
 				_hurt_player(peer, amount, by, {"vehicle": v})
+
+
+## The rule file rules/health_regen.json (its value is how fast; its other fields the rest).
+func _regen_def() -> Dictionary:
+	return Mods.rules.get("base:health_regen", {})
+
+
+## Host: health comes back to players left unhurt (rules/health_regen.json). Its value scales
+## the speed (0 is off); "delay" is the seconds after the last harm before it starts,
+## "full_seconds" how long nothing to full takes at 1; "while_bleeding" lets someone who has
+## lost a limb heal through the bleed (off: the bleed wins), "while_drowning" lets drowning
+## harm leave the delay alone. The dead stay dead. Guests see it through the shared "health".
+func _regenerate(step: float) -> void:
+	var def := _regen_def()
+	var speed := float(Rules.get_value("base:health_regen", 0.0))
+	var full_s := float(def.get("full_seconds", 20.0))
+	if speed <= 0.0 or full_s <= 0.0:
+		return
+	var per_s := max_health() / full_s * speed
+	var now := _now()
+	var delay := float(def.get("delay", 6.0))
+	var gave := false
+	for peer in health.keys():
+		if _dead.has(peer) or float(health[peer]) <= 0.0 or float(health[peer]) >= max_health():
+			continue
+		if now - float(_last_hurt.get(peer, -INF)) < delay:
+			continue
+		if _bleed.has(peer) and float(Rules.get_value("base:bleeding", 1.0)) > 0.0 and not bool(def.get("while_bleeding", false)):
+			regen["held_bleeding"] += 1
+			continue
+		var before := float(health[peer])
+		health[peer] = minf(max_health(), before + per_s * step)
+		regen["ticks"] += 1
+		regen["given"] += float(health[peer]) - before
+		gave = true
+	if gave:
+		_share()
 
 
 func _share() -> void:
@@ -1515,6 +1558,45 @@ func _back_prompt(me: Node, at: int) -> void:
 		_back_label.text = text
 		_back_label.visible = text != ""
 
+## The weapons row, and the health bar if hud/health.json "show_health_bar" is on (it is off
+## in the base game: health comes back by itself, and the hurt vignette shows how hurt you are).
+func build_hud() -> void:
+	if _weapon_row == null:
+		_weapon_row = HBoxContainer.new()
+		_weapon_row.add_theme_constant_override("separation", 2)
+		_weapon_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		main.weapons_panel.add_child(_weapon_row)
+		main.weapons_panel.show()
+	var on := false
+	var found: Dictionary = Mods.data("hud")
+	for id in found:
+		if str(id).get_slice(":", 1) == "health":
+			on = bool(found[id].get("show_health_bar", false))
+	show_health_bar(on)
+
+
+## Put the health bar on the screen, or take it off (a script mod can call this too).
+func show_health_bar(on: bool) -> void:
+	health_bar_on = on
+	if on and _health_bar == null:
+		_health_bar = main.vital("HEALTH", 100, 8, Ui.TEXT)
+		_health_bar.name = "HealthBar"
+		_health_label = Ui.label("", Ui.SIZE)
+		_health_label.custom_minimum_size.x = 30
+		_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_health_bar.get_parent().add_child(_health_label)
+		main.vitals.move_child(_health_bar.get_parent(), 0)       # health first, whatever was put there before
+		_hud_health = -1
+	elif not on and _health_bar != null:
+		var group := _health_bar.get_parent()
+		main.vitals.remove_child(group)
+		group.queue_free()
+		_health_bar = null
+		_health_label = null
+		if main.vitals.get_child_count() == 0:
+			main.vitals_panel.hide()
+
+
 func _process(_delta: float) -> void:
 	var at := Time.get_ticks_msec()
 	while not _later.is_empty() and at >= float(_later[0][0]):
@@ -1529,25 +1611,16 @@ func _process(_delta: float) -> void:
 	var me: Node = main.local_player()
 	if me == null:
 		return
-	if _health_bar == null:
-		_health_bar = main.vital("HEALTH", 100, 8, Ui.TEXT)
-		_health_label = Ui.label("", Ui.SIZE)
-		_health_label.custom_minimum_size.x = 30
-		_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_health_bar.get_parent().add_child(_health_label)
-		main.vitals.move_child(_health_bar.get_parent(), 0)       # health first, whatever was put there before
-		_weapon_row = HBoxContainer.new()
-		_weapon_row.add_theme_constant_override("separation", 2)
-		_weapon_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		main.weapons_panel.add_child(_weapon_row)
-		main.weapons_panel.show()
+	if _weapon_row == null:
+		build_hud()
 	var hp := int(ceil(health_of(me.peer_id)))
-	_health_bar.value = hp / maxf(max_health(), 1.0)          # (the most health is a rule, and can change)
-	if hp != _hud_health:
-		_hud_health = hp
-		_health_bar.colour = Ui.WARN if hp <= 30 else Ui.TEXT
-		_health_label.text = str(hp) if hp > 0 else "DEAD"
-		_health_label.add_theme_color_override("font_color", Ui.WARN if hp <= 30 else Ui.TEXT)
+	if _health_bar != null:
+		_health_bar.value = hp / maxf(max_health(), 1.0)          # (the most health is a rule, and can change)
+		if hp != _hud_health:
+			_hud_health = hp
+			_health_bar.colour = Ui.WARN if hp <= 30 else Ui.TEXT
+			_health_label.text = str(hp) if hp > 0 else "DEAD"
+			_health_label.add_theme_color_override("font_color", Ui.WARN if hp <= 30 else Ui.TEXT)
 	_back_prompt(me, at)
 	# The weapons in a row, the one in hand lifted. With keys each has its number; with a
 	# pad the bumpers that step through them stand at the ends.

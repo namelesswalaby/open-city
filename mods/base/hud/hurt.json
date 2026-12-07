@@ -10,5 +10,15 @@
   "sound": "sounds/hurt.wav",
   "sound_gain_db": -6,
   "sound_gap": 0.12,
-  "bleed": 0.5
+  "bleed": 0.5,
+  "low_below": 0.5,
+  "low_color": "#a0100a",
+  "low_most": 0.55,
+  "low_depth": 0.3,
+  "low_grey": 0.35,
+  "low_ease": 1.5,
+  "low_sound": "sounds/heartbeat.wav",
+  "low_sound_gain_db": -8,
+  "low_beat_slow": 1.1,
+  "low_beat_fast": 0.55
 }
