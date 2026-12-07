@@ -340,9 +340,16 @@ func _settled(most: float) -> void:
 
 
 ## What a ray straight down finds at a place: {} for nothing.
+## The seabed is left out: since Iteration 322 it is a slab under the whole world, 40 m thick at
+## the map's seabed height, so a ray 30 m under the land of a hill finds it, and "nothing to
+## stand on" here means no ground of the country's own (the sweep's red at Windows 121).
 func _ray(x: float, z: float) -> Dictionary:
 	var h: float = city.height(x, z)
-	return city.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, h + 60.0, z), Vector3(x, h - 30.0, z)))
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, h + 60.0, z), Vector3(x, h - 30.0, z))
+	var sea := city.get_node_or_null("Seabed") as CollisionObject3D
+	if sea != null:
+		q.exclude = [sea.get_rid()]
+	return city.get_world_3d().direct_space_state.intersect_ray(q)
 
 
 ## Rays down over a square patch: [how many, how many found nothing, the farthest any ground was from surface()].

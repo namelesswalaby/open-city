@@ -48556,6 +48556,45 @@ Item 202, the PC's half of Iteration 392 (walaby, 17:30: "find ways to save toke
 
 Unchanged.
 
+## Iteration 393 (2026-12-07 17:33): the country check's rays went past the land to the world-wide seabed
+
+*Written by Claudia, on the Mac.*
+
+Item 184: the sweep had `country` red from Windows 121, on two verdicts, "ground out there" and
+"gone again". Every number they print was fine (ground under the player in 58 ms, 0 of 727 rays
+finding nothing, the town's 228 squares built again after, the built-ground mask on and then off),
+so the failing part was the one the message does not print: the single ray down at the far place,
+which must find nothing before anyone goes there and after they leave.
+
+### What changed
+
+- Debug lines showed that ray hitting `Seabed` at -6 m. Iteration 322 made the seabed a 40 m slab
+  under the whole world (it had been a square 2 km across round the middle, so out at
+  (6020, 7040) there was nothing under the land). `tools/country.gd`'s `_ray` goes from 60 m over
+  the land to 30 m under it, and on a hill that reaches the seabed. The game was right; the check
+  was out of date.
+- `_ray` now leaves the seabed out (its RID in the query's `exclude`), so "nothing to stand on"
+  means no ground of the country's own. The ray grid that counts gaps in the built ground uses the
+  same `_ray`, so that verdict got stricter: before, a missing square of ground over the seabed
+  would have been counted as found.
+- The cause sat in `git log f0d469e..af4e506` (Iteration 322), not in Windows 121 itself: the
+  sweep had not run `country` between them.
+
+### Verified
+
+- `python3 tools/check.py country` failed on the code as it was (twice, the second with the debug
+  lines naming the seabed), and passes with the change: `CHECKS: PASS (1 of 1)`. The failing run
+  is the proof that the verdicts can fail.
+
+### Not verified
+
+- The load check was not run: only a test tool changed, no script of the game.
+- The rest of the list is left to the sweep.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
