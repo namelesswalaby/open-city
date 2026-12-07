@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
 - Mac 6 · item 184: The sweep: `country` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in ... · the files its item names · since 2026-12-07 17:20
-- Mac 2 · item 182: The sweep: `options` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in ... · the files its item names · since 2026-12-07 17:20
 - Mac 4 · item 183: The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause i ... · the files its item names · since 2026-12-07 17:20
 
 ## Queue for the Mac (Claudia), in order
@@ -67,7 +66,6 @@ about to rebuild the map"):
 
 
 
-182. [bea] (alongside) **The sweep: `options` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in `git log f0d469e..af4e506`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show af4e506`, its log `.test/sweep/logs/af4e506/options.log`. Why: 0 lines match ^OPTIONS: PASS, 1 wanted; OPTIONS: FAIL (1). The log's tail: `OPTIONS ok: the menu has a Rules of the game button a pad can reach / OPTIONS ok: pressing it closes the menu and shows the rules / OPTIONS: FAIL (1) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 61 kept as built, written in 108.9 ms (slowest 2.84 ms); 63 stale; refused: {  }; stamps worked out 63 (`
 
 183. [bea] (slot 4) **The sweep: `hours_doors` went red** at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in `git log f0d469e..af4e506`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show af4e506`, its log `.test/sweep/logs/af4e506/hours_doors.log`. Why: 0 lines match ^HOURS: PASS, 1 wanted; HOURS: FAIL (1 of 7 verdicts). The log's tail: `HOURS ok: popping: 83 door walkers looked at as they appeared; seen from nearer than 60 m: none / HOURS ok: guest: 15 door walkers still about after the morning; the guest (answered) first saw 15 within 2.5 m of where the host put them / HOURS: FAIL (1 of 7 verdicts) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 47.2 ms in all); street things put back from 48 (2.2 ms in all); trees put back from 48 (0.1 ms in all); buildings put back from 45 (3.4 ms in all; the most in one frame 1.32, base:warehouses (1, 5); at most 1 frames a square) / BAKE STREETS: 48 read from th`
 
