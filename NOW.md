@@ -53,6 +53,8 @@ about to rebuild the map"):
 
 
 
+165. [vera] **Check Iteration 363 (2026-12-07 14: 12): combat and free hands: a key puts the fists and guns away, so a ...** (pushed 14:17, 0846117; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 0846117`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 166. [vera] **Check Iteration 362 (2026-12-07 14: 12): a bus: a service on the streets, stopping at the shelters, ...** (pushed 14:13, 2f083e5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2f083e5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
