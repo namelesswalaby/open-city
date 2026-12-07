@@ -52,6 +52,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 - Mac 3 · pool P8: The controls explained, for what landed tonight (Claudia, 23:05; walaby, earlier: "the controls need ... · the files its item names · since 2026-12-06 23:13
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, DEVLOG.md · since 2026-12-06 23:13
+- Mac · item 102, the sweep: `kerbs` red since Iteration 239 (the bodies a square costs) · tools/kerbs.gd, or the core/ file at fault, DEVLOG.md · since 2026-12-06 23:14
 
 
 
@@ -117,7 +118,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-102. [bea] **The sweep: `kerbs` went red** at Iteration 239 (86e190b; it last passed at eb0f6ec, so the cause is in `git log eb0f6ec..86e190b`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 86e190b`, its log `.test/sweep/logs/86e190b/kerbs.log`. Why: 0 lines match ^KERBS: PASS, 1 wanted; KERBS: FAIL (1). The log's tail: `KERBS ok: a car at 10 m/s, 45 degrees to the kerb, gets over it onto the pavement (item 80): its middle over the middle of the pavement true, standing 0.14 m higher than on the road (0.09 wanted), 87% of its speed kept / KERBS ok: a car at 5 m/s, 8 degrees to the kerb, is turned away by it: it ends 0.0 degrees towards the kerb (1 or less wanted: along it or away), its middle 3.20 m from the road's middle at most (the pavement begins at 4.30), 20.0 m driven / KERBS road height at the spot 9.47 / KERBS: FAIL (1) / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in `
 
 103. [vera] **Check Iteration 258 (2026-12-06 23: 11): the metro L4: the ground opened, a portal, and a stand-in station** (pushed 23:12, 7f80223; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7f80223`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
