@@ -615,6 +615,16 @@ func _ready() -> void:
 			fog_storm_tool.name = "FogStormCheck"
 			add_child(fog_storm_tool)
 			fog_storm_tool.run(self)
+		elif arg == "--ridelook":        # pictures: P84, inside the metro, the train and the bus, day and night (tools/ride_look.gd; with --map=base:region and a window), then quit
+			var ride_look_tool: Node = load("res://tools/ride_look.gd").new()
+			ride_look_tool.name = "RideLook"
+			add_child(ride_look_tool)
+			ride_look_tool.run(self)
+		elif arg == "--ridecheck":       # check: P84, inside a train's car: its lamps lit, on the under-land layer in the tunnel, dark glass (tools/ride_check.gd; with --map=base:region), then quit
+			var ride_check_tool: Node = load("res://tools/ride_check.gd").new()
+			ride_check_tool.name = "RideCheck"
+			add_child(ride_check_tool)
+			ride_check_tool.run(self)
 		elif arg == "--nightten":        # check: P72, the three places the night pass mended: the metro hall lit, a home's lamps by the clock, the quarry yard's lamps (tools/night_ten.gd; with --map=base:region), then quit
 			var night_ten_tool: Node = load("res://tools/night_ten.gd").new()
 			night_ten_tool.name = "NightTenCheck"

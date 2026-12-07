@@ -47269,6 +47269,75 @@ both the fault was the test's, not the game's.
 **Backlog:** unchanged. Items 182 (`options`) and 183 (`hours_doors`) went red at the same build
 and are still queued.
 
+## Windows 135 (2026-12-07 15:58): inside the metro, the train and the bus, day and night, and the worst three mended
+
+*Written by Claude, on the PC.*
+
+Pool P84 (the seed, 15:34): pictures of the game alone inside a metro car, a train car and the bus, by
+day, at night and in the tunnel; list the worst and mend three.
+
+**How the pictures are made.** New `tools/ride_look.gd` (`-- --map=base:region --host --ridelook
+--port=24611`, with a window): a real car of the line's kind (`core/trains.gd`'s `_make_car`, its model
+and glass) stood on the track of the Ditch Line in its tunnel (run point 82) and in the open (30), and on
+the Quarry Branch's deck (120) and in the open (90), and a `base:bus` at the spawn, its lights held on at
+night as a bus in service has them; a camera down the aisle and out of a side window (the bus also
+forward over the driver), at 13:00 and 22:00. 22 pictures a run, about 3.5 minutes. Nine are in
+`docs/pictures/windows135/` (before and after for the metro; `train_deck_aisle_22.png` was taken
+between the first two mends and the glass, so its lamps are a little hotter than now).
+
+**What the pictures showed, worst first.**
+
+1. **The train's lamps never lit** (metro and Quarry Branch, one car kind). At night, and all the time
+   in the tunnel, the inside was lit only by the moon or the sky: a cold blue room, the two lamp strips
+   as dark as the ceiling (`before_metro_open_aisle_22.png`). The bus had its lights already (Windows
+   132), but only while someone drives it.
+2. **In the tunnel the car was lit by the sun and the moon** as if in the open: the box and its bays
+   are on `core/lines.gd`'s `UNDER_LAYER`, which the two leave out, but the car was not, so at noon the
+   car under the town was a sunlit room (`before_metro_tunnel_aisle_13.png`).
+3. **The train's glass was a flat grey sheet** over the dark: the pale glass (`#86a9bb40`), lit by the
+   car's lamps like paint, hid the tunnel and the night town (seen once the lamps were lit).
+4. Smaller, not mended: the bus's lamp strips burn to white bars at night (the glow power 2.0 is in
+   `core/vehicle.gd`, the Mac's); the tunnel wall past the glass is very dark, a bay lamp now and then
+   (true to a tunnel, but little sense of speed); the people and the player aboard are still lit by the
+   sun in the tunnel (only the car's own meshes change layer); the bus's windscreen and the train's day
+   glass are almost invisible (fine by day).
+
+**Mended.**
+
+- New `core/ride_lights.gd` (the PC's: lighting), made for each car by `core/trains.gd`'s `_make_car`
+  (one line and a preload, in the Mac's file): the car file's new `inside_lights` (`roles` that glow,
+  `glow_power`, and `light`: `count` lights down the car's middle, `height` over its floor, `color`,
+  `energy`, `range`) light it always, as a train's lamps are; and every 0.25 s it asks
+  `lines.under_at` whether the car's middle is under the land, and then puts the car's meshes on
+  `UNDER_LAYER` (back on layer 1 in the open). Metro car: three lights, energy 0.7, range 6 m, 1.7 m
+  over the floor; the lamp role glows `#fff4e0` at 1.0 (first tries at 1.6 and 2.2 burned a hot spot
+  into the ceiling).
+- `mods/base/trains/metro_car.json`: `glass_color` `#34444e48` (dark, a little more opaque): the dark
+  outside and the lamps' glints show through it, and by day a light tint.
+
+**Verified.**
+
+- New `--ridecheck` (`tools/ride_check.gd`, on the region, headless): `RIDECHECK: PASS`. R1 1 of 1 lamp
+  surfaces glow, 3 lights inside the car reaching its floor; R2 in the tunnel 49 of 49 meshes on the
+  under layer, 0 lit by the sun or moon, in the open 49 of 49 sunlit; R3 glass luminance 0.26, alpha
+  0.28. Each break fails its own verdict and only it: `=lights` R1 (0 of 1 glow, 0 lights), `=under` R2
+  (0 on the layer, 49 lit), `=glass` R3 (luminance 0.64). Added to the sweep (`tools/sweep.json`, break
+  `=under`).
+- The load check: 383 `DUMP` lines, no `ERROR`. `--trainwalk`: PASS, exit 0 (W5 reads the new glass:
+  the most opaque alpha 0.28, under 1).
+- The pictures, looked at one by one, after each change (four runs).
+
+**Not verified.** A train in service (made and moved by the timetable) seen from inside while it runs
+from the open into the box: the check stands one car; the layer change is the same call either way. What
+a guest sees: the lights and the layer are made on every machine by the same code (`_make_car` runs on
+each), not run with a guest here. The cost of three lights a car (a ride shows at most a few trains near
+the player; the lights fade out past 80 m), not measured. The look on the Mac (Metal).
+
+**Backlog (the PC's, from this):** the bus's lamp glow (ask the Mac for a `glow_power` in the vehicle
+file's `cabin_lights`); riders and the player on the under layer while in the box; something passing the
+windows in the tunnel (the bays' lamps closer to the car's height, or a cable run that catches the car's
+light).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

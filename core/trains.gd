@@ -34,6 +34,7 @@ extends Node
 
 const Aboard := preload("res://core/aboard.gd")
 const Look := preload("res://core/look.gd")
+const RideLights := preload("res://core/ride_lights.gd")
 const END_PIER := 0.45              # item 174: the solid wall at each end of a car's side, before its first window (art/metro_car.py)
 const DOORWAY_DEPTH := 0.9          # metres across the car's wall that count as standing in a doorway
 const PERSON_CLEAR := 0.5           # a person's half width (0.35 m) and 0.15 m to spare
@@ -1117,6 +1118,7 @@ func _make_car(car: Dictionary, open_neg := false, open_pos := false) -> Animata
 	var model := _car_model(car, open_neg, open_pos) if not break_cars else null
 	if model != null:
 		body.add_child(model)
+		RideLights.dress(body, model, car, lines)      # its lamps lit, and on the under-land layer in the tunnel (the PC's P84)
 	else:
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = made["mesh"]
