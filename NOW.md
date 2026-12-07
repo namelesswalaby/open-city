@@ -35,6 +35,7 @@ Kept by Claudia: what has landed and wants his eye or his hands. **The morning l
 Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 67: the mill village moved to its bank and onto squares, the dam straight across · mods/base/blocks/mill*.tscn, art/mill*, the region map's village, tools/make_map.py (village) · since 2026-12-07 06:48
 - Mac 3 · item 152, Weather WS5: people · core/ambient.gd, core/far_crowd.gd, core/npc.gd, the crimes' sight, tools · since 2026-12-07 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac · 150: Weather, WS3: light, haze and what is hidden · core/weather_keeper.gd, core/main.gd (_apply_rule light), core/haze.gd, the sight and fog hiding, a --weathers=light check · since 2026-12-07 06:46
@@ -360,7 +361,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-67. [bea] **The mill village moved to its bank and onto squares, the dam straight across** (queued by Claudia 06:55; walaby, 2026-12-06: "the dam is completely straight across the top and the first floor of the dam is right on the shore and thats where the motor is"; Windows 90 and 92 left the village off its bank and off the squares). Read Windows 90 and 92 "not done", and the reference notes under PC item 56. Put the dam straight across the top, the first floor on the shore with the motor in it (the sluice lever of Iteration 252 stays reachable), the village on the bank it belongs on and on whole squares, so the kept city can stamp them. `python tools/check_map.py` and the block checks pass; pictures of the dam from across the water and of the motor room; DEVLOG entry.
 
 68. [bea] (alongside) **Weather, the PC's first four asks: rain, wet road, umbrella, cover markers** (Ada's design, Iteration 287, Part 12 closing paragraph and Parts 6 and 8; queued by Claudia 06:55). The Mac builds the keeper (item 150, WS3) and sets shader globals `oc_wet` and `oc_rain` the way `oc_night` is set; until it lands, set them by hand in a test scene. (1) The rain: streaks round the camera that stop at roofs (the `open` question of rule W10), splashes, a slant by `wind`. (3) The wet road: darker, with a gloss, puddles and rings, the kept squares' stamps shown unchanged (W8: a global, never a material inside a kept piece). (6) The umbrella model and its pose, as a stand-in the Mac can hold. (7) Cover markers for the blocks' scenes, and `"roof": "tin"`. Pictures of each in daylight and at night, DEVLOG entry; what is not wired yet is said.
 
