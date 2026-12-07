@@ -113,6 +113,12 @@ He works on both machines through the day, so both write, each in its own lane:
   a look is judged by. Also what only Windows can make: the Windows build. (The radio
   moved to the Mac on 2026-12-06: "One radio station" below.) Its DEVLOG entries are headed
   `## Windows N (...)`, so the two machines' numbers never meet.
+- **The Discord is the Mac mini's** (walaby's word, 2026-12-07 15:10: "yes the mini"). The project's
+  Discord bot runs there: a changelog of pushed builds (a script), and answers to players from the
+  public docs (a small local model). The mini's first job is walaby's personal assistant, so the bot
+  is kept apart from it: its own macOS user, a read-only clone, no tools (no files, shell or web
+  beyond its fixed public text), no push rights, its Discord token only in that user's home, never
+  in the repository. Nothing it can be tricked into saying is more than the public docs.
 - **How players get the game is the Windows PC's, and only its** (walaby's word,
   2026-12-05, evening, after both machines had spent the afternoon on launchers): the
   player's copy and its zip (`tools/pack.ps1`), the game's own updater

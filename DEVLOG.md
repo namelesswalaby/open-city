@@ -47279,6 +47279,12 @@ Unchanged, but item 184 is done.
   film, a camera, multiplayer with roles, and mods. The roadmap (`docs/roadmap.md`) is written
   from that, and nothing in it is promised in public until he has read it.
 
+- 2026-12-07 (15:10 by the clock), **the Discord, and who runs it**: walaby made the project's Discord
+  ("ive made the discord open-city"), and gave its bot to the Mac mini, whose first job stays his
+  personal assistant ("yes the mini"), asking that nobody could trick the bot into revealing what the
+  assistant knows. So the bot is walled off from it (`CLAUDE.md`, the lanes): its own user, no tools,
+  only public text.
+
 ## Questions for walaby
 - **Should a person still be able to carry a dumpster?** (Iteration 368, the design in `docs/objects.md`.)
   Today any loose thing can be picked up and held at up to 10 m whatever it weighs: that is the toybox.
