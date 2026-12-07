@@ -34,6 +34,10 @@ a row names a key nothing reads.
 | `color` | colour | "#8c8f94" | required | the body, while there is no model |
 | `door_color` | colour | "#b8a24a" | required | the doors |
 | `window_color` | colour | "#30353b" | required | the windows |
+| `window_sill` | metres | 0.85 | 0.85 | the side windows' bottom over the floor: the car's solids are open from here ... |
+| `window_head` | metres | 1.75 | 1.75 | ... to here, so a look, a ray and a shot go through and a body does not (item 174) |
+| `gangway_width` | metres | 1.1 | 1.1 | the opening at each end: between two cars of a train an open gangway (half the gap's floor, bellows and roof on each car) walked through to the next car; at the train's two ends a shut door |
+| `glass_color` | colour | "#86a9bb40" | "#86a9bb40" | the model's glass; alpha under 1 is see-through |
 | `model` | file | "models/metro_car.glb" | "" (the boxes) | the car's model, built by `art/metro_car.py` from these numbers |
 | `model_body` | part name | "body" | - | the model's body |
 | `model_bogies` | part names | bogie_a, bogie_b | - | the two trucks, origin at their pivot |
@@ -43,6 +47,7 @@ a row names a key nothing reads.
 | `model_leaves.side` | +1 or -1 | 1 | - | +1 is the +x side |
 | `model_leaves.sign` | +1 or -1 | -1 | - | -1 the leaf on its doorway's -z side |
 | `model_glass` | part names | thirty panes | - | every pane, role "glass" |
+| `model_gangways` | part names | gangway_door_a/b, gangway_a/b | - | the shut gangway door and the open gangway at each end (a the -z end); the game shows the door at a train's end and the gangway between cars, by these names |
 | `sounds` | record | below | {} (silent) | played from the middle car |
 | `sounds.roar` | file | sounds/train_roar.wav | - | the running roar |
 | `sounds.squeal` | file | sounds/train_squeal.wav | - | wheels in a tight bend |

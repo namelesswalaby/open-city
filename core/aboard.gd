@@ -32,6 +32,7 @@ const Movement := preload("res://core/movement.gd")
 static var break_world := false
 static var lag_world := false
 static var forge := ""           # tests: this machine claims to be in the thing of this name, wherever it is
+static var after_off := false    # tests: carry riders of a "posed_ahead" thing before their move, as before item 174 (tools/train_walk.gd --trainwalk-before: W3 must FAIL)
 static var off := false          # tests: this machine never counts its player aboard (tools/houseboat.gd --houseboat-break=aboard: the guest is seen left behind)
 
 
@@ -87,7 +88,12 @@ static func carry(p: CharacterBody3D, delta: float) -> void:
 	var prev: Transform3D = st["prev"]
 	st["prev"] = now
 	var d := now * prev.affine_inverse()
-	if by_delta:
+	if by_delta and body.get_meta("posed_ahead", false) and not after_off:
+		# Item 174: a thing posed by a script before the players move (a train's car) is put there
+		# by the physics engine only in the step after: during this move its solids are still
+		# where they were, so the rider moves among them first, and is carried after (carry_after).
+		st["after"] = d
+	elif by_delta:
 		var was := p.global_position
 		p.global_position = d * was
 		p.rotation.y += yaw_of(d.basis)
@@ -99,6 +105,22 @@ static func carry(p: CharacterBody3D, delta: float) -> void:
 		st["v_seen"] = true
 	else:
 		st["v"] = p.get_platform_velocity() if p.is_on_floor() else st.get("v", Vector3.ZERO)
+
+
+## Right after the player's own move: the carrying carry() left for after it (a thing marked
+## "posed_ahead"), with the speed kept for stepping off measured as carry() measures it.
+static func carry_after(p: CharacterBody3D, delta: float) -> void:
+	var st: Dictionary = p._aboard_state
+	if not st.has("after"):
+		return
+	var d: Transform3D = st["after"]
+	st.erase("after")
+	var was := p.global_position
+	p.global_position = d * was
+	p.rotation.y += yaw_of(d.basis)
+	var step_v := (p.global_position - was) / maxf(delta, 0.0001)
+	st["v"] = step_v if not st.has("v_seen") else Vector3(st["v"]).lerp(step_v, clampf(delta / 0.2, 0.0, 1.0))
+	st["v_seen"] = true
 
 
 ## After the player's own move: are they on or in a walkable thing? Sets the shared state.

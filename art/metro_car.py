@@ -26,7 +26,10 @@ Parts (the record, art/data/metro_car.json, lists them all):
   leaf_..._glass        the leaf's window, hanging from its leaf.
   glass_side_<l|r>_<k>  the side windows, k counted along the game's +z.
   glass_end_<a|b>_<l|r> the end windows, and glass_gangway_<a|b> the window in each end door
-                        (a is the game's -z end).
+                        (a is the game's -z end), hanging from its door.
+  gangway_door_<a|b>    the shut gangway door at each end: shown only at a train's end (item 174).
+  gangway_<a|b>         the open gangway to the next car, half the gap's floor, bellows and roof:
+                        shown only where two cars are coupled.
 
 Roles: "paint" (the shell: the game may tint it), "stripe" (the belt), "door", "roof", "under"
 (skirt, frame and gear), "floor", "lining" (inside walls), "seat", "seat_frame", "pole",
@@ -57,8 +60,10 @@ HL = L / 2
 XW = (W - WALL) / 2               # the side walls' middle (and the leaves', as core/trains.gd puts them)
 XI = W / 2 - WALL                  # the side walls' inner face
 SKIRT = 0.5                        # the shell's bottom edge over the rail
-SILL = FL + 0.85                   # windows: sill and head
-HEAD = FL + 1.75
+SILL = FL + float(CAR.get("window_sill", 0.85))    # windows: sill and head (core/trains.gd leaves its solids open there)
+HEAD = FL + float(CAR.get("window_head", 1.75))
+GAP = float(CAR["gap"])
+GW = float(CAR.get("gangway_width", 1.1))          # the gangway at each end, to the next car (item 174)
 EAVE = H - 0.2                     # where the roof's chamfer begins
 ROOF_IN = H - WALL                 # the ceiling (core's roof is WALL thick at the top)
 CHAMFER = 0.25
@@ -150,7 +155,7 @@ def build():
         body.box((x, 0, ROOF_IN - 0.02), (0.14, L - 1.2, 0.04), lamp)
 
     # --- both ends alike: a wall with a gangway door between two windows ---
-    gw = 0.9                       # the gangway door
+    gw = GW                        # the gangway: a shut door at a train's end, open between two cars
     for e, tag in ((-1, "a"), (1, "b")):          # e: the game's z sign of this end
         y = y_of(e * (HL - WALL / 2))
         out = {"back": paint} if y > 0 else {"front": paint}
@@ -170,22 +175,34 @@ def build():
             parts.append(g)
             yo = y + (0.07 if y > 0 else -0.07)
             body.box((sx * 1.0, yo, FL + 0.35), (0.22, 0.03, 0.14), lamp)                    # head lamp
-            body.box((sx * 0.72, yo, FL + 0.35), (0.12, 0.03, 0.14), tail)                   # tail light
+            body.box((sx * 0.8, yo, FL + 0.35), (0.12, 0.03, 0.14), tail)                    # tail light (clear of the bellows' frame)
             body.box((sx * (gw / 2 + side_w / 2), y + (0.065 if y > 0 else -0.065), FL + 0.62), (side_w, 0.012, 0.14), stripe)
         body.box((0, y, (FL + DH + ROOF_IN) / 2), (gw, WALL, ROOF_IN - FL - DH), paint, faces=face)      # over the door
-        # the gangway door (shut, part of the shell) with its window
-        body.box((0, y, FL + 0.55), (gw, 0.06, 1.1), metal)
-        body.box((0, y, FL + DH - 0.15), (gw, 0.06, 0.3), metal)
+        # the gangway door, shut, with its window: a part of its own, which the game shows only at a
+        # train's end (gangway_door_<a|b>); between two cars it hides it and shows the gangway
+        gd = oc.Part("gangway_door_%s" % tag, (0, y, FL + DH / 2))
+        gd.box((0, y, FL + 0.55), (gw, 0.06, 1.1), metal)
+        gd.box((0, y, FL + DH - 0.15), (gw, 0.06, 0.3), metal)
         for sx in (1, -1):
-            body.box((sx * (gw / 2 - 0.08), y, FL + 1.4), (0.16, 0.06, 0.6), metal)
-        g = oc.Part("glass_gangway_%s" % tag, (0, y, FL + 1.4))
+            gd.box((sx * (gw / 2 - 0.08), y, FL + 1.4), (0.16, 0.06, 0.6), metal)
+        g = oc.Part("glass_gangway_%s" % tag, (0, y, FL + 1.4), parent=gd)
         g.box((0, y, FL + 1.4), (gw - 0.32, GLASS, 0.6), glass)
-        parts.append(g)
-        # the bellows frame round it, the anticlimber and the coupler
-        yb = y_of(e * (HL + 0.15))
+        parts += [gd, g]
+        # the gangway (gangway_<a|b>): half the gap's floor plate, the bellows' sides and roof, out to
+        # 2.5 cm short of the gap's middle, where the next car's half meets it
+        reach = GAP / 2 - 0.025
+        yg = y_of(e * (HL + reach / 2))
+        gp = oc.Part("gangway_%s" % tag, (0, yg, FL))
+        gp.box((0, yg, FL - 0.03), (gw + 0.3, reach, 0.06), under, faces={"top": floor})
         for sx in (1, -1):
-            body.box((sx * (gw / 2 + 0.12), yb, FL + DH / 2 + 0.05), (0.12, 0.3, DH + 0.3), rubber)
-        body.box((0, yb, FL + DH + 0.14), (gw + 0.36, 0.3, 0.12), rubber)
+            gp.box((sx * (gw / 2 + 0.05), yg, FL + DH / 2 + 0.05), (0.1, reach, DH + 0.1), rubber)
+        gp.box((0, yg, FL + DH + 0.1), (gw + 0.2, reach, 0.08), rubber)
+        parts.append(gp)
+        # the bellows frame round the opening, the anticlimber and the coupler
+        yb = y_of(e * (HL + 0.06))
+        for sx in (1, -1):
+            body.box((sx * (gw / 2 + 0.06), yb, FL + DH / 2 + 0.05), (0.12, 0.12, DH + 0.3), rubber)
+        body.box((0, yb, FL + DH + 0.14), (gw + 0.24, 0.12, 0.12), rubber)
         body.box((0, y_of(e * (HL + 0.06)), FL - 0.1), (W - 0.3, 0.12, 0.16), under)
         body.box((0, y_of(e * (HL + 0.22)), 0.72), (0.26, 0.44, 0.24), metal)
         # inside, over the door: the line's map

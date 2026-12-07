@@ -364,7 +364,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--trainwalk" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -1247,6 +1247,10 @@ func _ready() -> void:
 			var bug_tool: Node = load("res://tools/bug_report.gd").new()
 			add_child(bug_tool)
 			bug_tool.run(self)
+		elif arg == "--trainwalk":       # check: a train you can see out of and walk through, car to car at 30 m/s (item 174; tools/train_walk.gd; core/trains.gd)
+			var train_walk: Node = load("res://tools/train_walk.gd").new()
+			add_child(train_walk)
+			train_walk.run(self)
 		elif arg == "--aboard":          # check, both halves (host and guest): a player kept in a moving thing's own space, the metro's L6 (tools/aboard.gd; core/aboard.gd)
 			var aboard_tool: Node = load("res://tools/aboard.gd").new()
 			add_child(aboard_tool)

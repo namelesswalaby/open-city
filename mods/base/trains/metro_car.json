@@ -19,6 +19,11 @@
   "color": "#8c8f94",
   "door_color": "#b8a24a",
   "window_color": "#30353b",
+  "window_sill": 0.85,
+  "window_head": 1.75,
+  "gangway_width": 1.1,
+  "glass_color": "#86a9bb40",
+  "see_out_about": "Item 174. window_sill, window_head: the side windows' bottom and top over the floor; core/trains.gd leaves the car's solids open there (a look, a ray, a shot go through; a body does not fit) and art/metro_car.py puts its panes there. gangway_width: the opening at each end of a car; between two cars of a train it is an open gangway with half the gap's floor, bellows and roof on each car (the halves overlap), and a body walks through to the next car, carried by whichever car it stands on; the train's two outer ends are shut doors. glass_color: the model's glass, see-through (alpha under 1).",
   "model_about": "The car's model, built by art/metro_car.py from this file's numbers (rebuild it after changing them): zero on the rail in the middle of the car, +z one end (both ends alike), the floor's top at floor. model_leaves: each door leaf's part, its doorway (counted along +z as core/trains.gd counts them), side (+1 is +x) and sign (-1 the leaf on its doorway's -z side). A leaf's origin is its middle when shut, where core/trains.gd puts its stand-in leaf, so the game slides it along z as now. model_glass: every pane, each a part of its own (a leaf's hangs from its leaf), all of role \"glass\". model_bogies: the two trucks, origin at their pivot, length x 0.35 from the middle (as core/trains.gd's bogie). Checked by python tools/check_metro_car.py.",
   "model": "models/metro_car.glb",
   "model_body": "body",
@@ -99,6 +104,12 @@
       "side": -1,
       "sign": 1
     }
+  ],
+  "model_gangways": [
+    "gangway_door_a",
+    "gangway_door_b",
+    "gangway_a",
+    "gangway_b"
   ],
   "model_glass": [
     "glass_side_l_0",

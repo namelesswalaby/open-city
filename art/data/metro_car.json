@@ -1,14 +1,14 @@
 {
   "model": "metro_car",
   "file": "mods/base/models/metro_car.glb",
-  "bytes": 243884,
+  "bytes": 252224,
   "blender": "5.3.0",
   "built": "2026-12-07",
-  "build_seconds": 0.37,
-  "triangles": 3972,
+  "build_seconds": 0.24,
+  "triangles": 4068,
   "size_m": [
     2.924,
-    20.38,
+    20.45,
     3.379
   ],
   "roles": [
@@ -42,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2300,
+      "triangles": 2204,
       "roles": [
         "under",
         "floor",
@@ -232,7 +232,7 @@
       "name": "glass_end_a_l",
       "hangs_from": null,
       "joint_m": [
-        0.89,
+        0.94,
         9.69,
         2.3
       ],
@@ -246,7 +246,7 @@
       "name": "glass_end_a_r",
       "hangs_from": null,
       "joint_m": [
-        -0.89,
+        -0.94,
         9.69,
         2.3
       ],
@@ -257,8 +257,22 @@
       ]
     },
     {
-      "name": "glass_gangway_a",
+      "name": "gangway_door_a",
       "hangs_from": null,
+      "joint_m": [
+        0,
+        9.69,
+        2.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "metal"
+      ]
+    },
+    {
+      "name": "glass_gangway_a",
+      "hangs_from": "gangway_door_a",
       "joint_m": [
         0,
         9.69,
@@ -271,10 +285,26 @@
       ]
     },
     {
+      "name": "gangway_a",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        9.988,
+        1.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "under",
+        "floor",
+        "rubber"
+      ]
+    },
+    {
       "name": "glass_end_b_l",
       "hangs_from": null,
       "joint_m": [
-        0.89,
+        0.94,
         -9.69,
         2.3
       ],
@@ -288,7 +318,7 @@
       "name": "glass_end_b_r",
       "hangs_from": null,
       "joint_m": [
-        -0.89,
+        -0.94,
         -9.69,
         2.3
       ],
@@ -299,8 +329,22 @@
       ]
     },
     {
-      "name": "glass_gangway_b",
+      "name": "gangway_door_b",
       "hangs_from": null,
+      "joint_m": [
+        0,
+        -9.69,
+        2.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "metal"
+      ]
+    },
+    {
+      "name": "glass_gangway_b",
+      "hangs_from": "gangway_door_b",
       "joint_m": [
         0,
         -9.69,
@@ -310,6 +354,22 @@
       "triangles": 12,
       "roles": [
         "glass"
+      ]
+    },
+    {
+      "name": "gangway_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        -9.988,
+        1.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "under",
+        "floor",
+        "rubber"
       ]
     },
     {

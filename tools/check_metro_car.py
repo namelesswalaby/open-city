@@ -124,7 +124,8 @@ def main():
         print("METROCAR %s: %s (%s)" % (name, "pass" if ok else "FAIL", detail))
 
     # parts
-    want = [car["model_body"]] + list(car["model_bogies"]) + [l["part"] for l in car["model_leaves"]] + list(car["model_glass"])
+    want = ([car["model_body"]] + list(car["model_bogies"]) + [l["part"] for l in car["model_leaves"]] + list(car["model_glass"])
+            + list(car.get("model_gangways", [])))
     missing = [n for n in want if n not in by_name]
     say("parts", not missing and len(car["model_leaves"]) == doors * 4,
         "%d named, %d missing%s; %d leaves for %d doorways" % (len(want), len(missing), (": " + ", ".join(missing[:4])) if missing else "",

@@ -795,6 +795,7 @@ func _physics_process(delta: float) -> void:
 	var coming_down: float = -velocity.y if not is_on_floor() else 0.0
 	Aboard.carry(self, delta)
 	move_and_slide()
+	Aboard.carry_after(self, delta)        # (a train's car: carried after the move, item 174)
 	Aboard.look(self, delta)
 	if is_on_floor() and (coming_down > 0.0 or stance == "fall"):
 		_touch_down(coming_down, fall, depth)

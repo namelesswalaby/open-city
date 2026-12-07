@@ -45640,6 +45640,115 @@ Pool P75 (the seed, 13:09): "A soak: the long drive to every town and back. A sc
 - New, the Mac's: a square's `lines` piece took 630 and 513 ms on the way into the city (`TOUR slow frame`, x -856 z -1130 and -568 z -768).
 - The rest of the backlog is as the newest entry left it.
 
+## Iteration 365 (2026-12-07 14:16): a train you can see out of and walk through, car to car
+
+*Written by Claudia, on the Mac.*
+
+Item 174 (walaby, 2026-12-07 13:40: "the train car feels tight because you can't see out or go to the
+other cars"). What was there: the metro car's model (`art/metro_car.py`, Iteration 228) already had side
+windows and a shut gangway door at each end, but **the game never loaded it**. Every car was grey stand-in
+boxes (`core/trains.gd`, `_make_car`) with solid sides and solid ends, so there was nothing to see through
+and no way on to the next car.
+
+### What changed
+
+- **See out** (`core/trains.gd`): a car now wears the model its file names, through `Mods.model` and
+  `Look.convert`, with its glass see-through (`glass_color`, alpha 0.25), its door leaves hung on the
+  sliding leaf solids, and the bogies in place. The car's solids (`car_pieces`) are **open at the windows**:
+  from `window_sill` (0.85 m) to `window_head` (1.75 m) over the floor, between the solid wall kept beside
+  each doorway (where an open leaf hides) and at the ends (`window_spans`, laid out as the model lays its
+  panes). A look, a camera ray and a shot go through. A body does not: the opening is 0.9 m high and
+  its sill is 0.85 m up. A modder's car with no model gets the same openings in its boxes, with no glass.
+- **Between the cars**: each inner end of a train is an **open gangway** `gangway_width` (1.1 m) wide and
+  `door_height` high. Each car carries half the gap's floor plate, bellows sides and roof, reaching 5 cm past
+  the gap's middle, so the two halves overlap. The train's two outer ends stay shut. Car k's -z end
+  faces car k + 1 (`car_transform`), so car k is open at -z unless it is the last, and at +z unless it is
+  the first. A car's `inside` (core/aboard.gd) now runs on through its half of each gangway, so a body
+  crossing is inside one car or the next the whole way. The shared mesh and solids are now made once
+  for each kind of car and each pair of ends (three variants for a train, not one).
+- **The model** (`art/metro_car.py`, rebuilt with `python3 art/build.py metro_car`; 4068 triangles, 49
+  parts): the window sill and head and the gangway width are read from the car's data file. The shut
+  gangway door is now a part of its own (`gangway_door_<a|b>`, its window hanging from it). A new part,
+  `gangway_<a|b>`, holds half the gap's floor, bellows and roof. The game shows the door only at a
+  train's ends and the gangway only between cars. The bellows frame is slimmer, and the tail lights
+  moved out 8 cm to clear it. Listed in the file's `model_gangways`; `tools/check_metro_car.py` now
+  checks those parts are there. **The car's look is the PC's lane**: this is the smallest change that
+  makes the gangway real, and it was not judged on Windows.
+- **Carried after the move, not before** (`core/aboard.gd`, one line in `core/player.gd`). The new check
+  found a bug the old cars had too. The physics engine (Jolt) puts a body where a script sets it only
+  in the physics step after. Measured: a ray cast just after posing met car 0's back wall at 10.13 m in
+  the car's space, against its inner face at 9.63, one step at 30 m/s. Static mode made no difference.
+  So during a rider's move the car's solids were a step behind the place the rider had just been carried
+  to. Walking into a fast train's leading end stopped the body 0.5 m short. Walking into its trailing
+  end took the body 0.15 m out through the wall (at 40 m/s that is 0.32 m, close to off the floor's end).
+  A thing marked `posed_ahead` (every train car) now has its riders move among its solids first and be
+  carried after (`Aboard.carry_after`), with the stepping-off speed measured as before. Other walkable
+  things (houseboats, the aboard check's car) are carried as before.
+- **How a body passes from one car's frame to the next.** On its own machine, host or guest:
+  `Aboard.look` sees the next car's floor under it (`walkable`), and after `moment` (0.1 s) on it, it
+  takes that car as the one it is aboard. Until then the car it came from carries it. Coupled cars move
+  together, so either carries it the same way. Every other machine draws it at "the car it says it is
+  aboard, times its place in that car's space". `aboard` and `aboard_at` are in the player's one
+  synchroniser (`core/player.gd`, line 244), so the new car's name and the place in that car's frame
+  arrive together. Measured on the host (below): the drawn place stays 0.000 m from the body through all
+  ten handovers. A guest runs the same code against its own cars, which it poses from the shared clock.
+- **The new check**: `tools/train_walk.gd` (`-- --host --trainwalk`; in the sweep and `CONTRIBUTING.md`).
+  It makes six real cars, coupled as a train makes them, and runs them round a 300 m bend at 30 m/s. A
+  player walks from the back of car 0 to the front of car 5, on into its shut end, then back, steering
+  only by its facing. Verdicts: W1 forward, W2 back (every car in turn, never more than 0.3 m out of the
+  train or under its floor), W3 the shut ends hold, W4 carried (ten handovers, the drawn place within
+  5 cm, the speed along the way within 1 m/s of the train's past the walk), W5 a ray at window height
+  reaches 3 m outside at every window on both sides and one under the sill does not, the glass alpha
+  under 1, and W6 the right end parts shown.
+- Data: `window_sill`, `window_head`, `gangway_width`, `glass_color`, `model_gangways` in
+  `mods/base/trains/metro_car.json`, each with a row in its `README.md`.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit code 0. (Before that, this checkout's
+  import cache lacked Windows 129's `station_open_far.glb` and printed four errors for it. One
+  `--import` mended that; it was not from this change.)
+- `--trainwalk`: **TRAINWALK: PASS** (6 of 6). Forward and back each 23.9 to 24.0 s, cars [0..5] and
+  [5..0] in turn, 0.00 m out of the train, 0 steps under the floor; both shut ends stop the body at 9.28 m
+  (the wall's inner face 9.63 less the body's 0.35 m); 10 handovers, drawn 0.000 m off, speed at most
+  0.53 m/s off the train's past the walk; 8 of 8 window rays out, 8 of 8 sill rays stopped; 30 glass
+  surfaces, alpha 0.25; 12 of 12 ends right. Six cars with the model made in 11.5 to 12.1 ms (the old
+  boxes: 1.9 ms).
+- **It can fail**: `--trainwalk-break=old` (the old cars) FAILs all six: no window ray out, 0 glass, the
+  walk stuck in car 0 for 40 s, and the body 0.15 m out through the back. `--trainwalk-before` (carried
+  before the move, as until now) FAILs only W3: 8.78 m at the leading end and 9.78 m at the trailing one,
+  0.15 m out.
+- The train checks, host and guest each (port 24621/24625): `--trains --lag=150` TRAINS: PASS (the
+  guest's cars at speed at worst 0.199 m from the host's, doors 0.650 m open on the platform side);
+  `--aboard --lag=150` ABOARD: PASS (A2 drift 0.001 m over a 942 m lap; A6 still keeps 22.0 m/s on
+  stepping off, so the houseboat-style carry before the move is unchanged); `--metropeople`
+  METROPEOPLE: PASS; `--meets` MEETS: PASS. The metropeople host printed `ERROR: 3 resources still in
+  use at exit`, exit code 0. Seen once, not traced: the model's template is kept by `Mods.model` (a
+  likely holder), and no other run here printed it.
+- `python3 tools/check_metro_car.py`: METROCAR: PASS (6 of 6), the four new parts among the 45 named.
+- `python3 tools/mod_docs.py`: MOD_DOCS: PASS. `tools/check_contributing.py` names five other tools that
+  are missing (none of them this change's; item 166's lane).
+
+### Not verified
+
+- **What a guest sees of someone crossing**, in a two-copy run. The new check is the host alone, and its
+  W4 measures, on the host, what the others would draw from its shared state. The guest's own crossing
+  uses the same code against its own cars.
+- **Item 173 alongside**: its fix (stride by speed against the car) is not in yet, so the two were not
+  checked together. Its check should be run on a train with this one in.
+- The real metro line with a player aboard in a windowed run, and how it looks: the tunnel and the land
+  going by, the glass in the wet (the weather's glass rule is in the look's code, the PC's). Not judged on
+  Windows.
+- NPC riders (core/npc.gd's `aboard`) stay in their own car. They do not walk the gangways.
+- A body could climb out of a window if a climb ever reaches 0.85 m: there is no glass solid, by design,
+  so that a look and a shot pass.
+- A ragdoll or a thrown thing can leave through a window opening.
+
+### Backlog
+
+- For the PC ("Back to Claude"): refine the gangway's look (the bellows and the floor plate), and judge
+  the glass's tint and alpha on Windows.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

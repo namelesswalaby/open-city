@@ -33,6 +33,8 @@ extends Node
 ## The car's numbers are data: mods/<mod>/trains/<car>.json, named by the line's kind file.
 
 const Aboard := preload("res://core/aboard.gd")
+const Look := preload("res://core/look.gd")
+const END_PIER := 0.45              # item 174: the solid wall at each end of a car's side, before its first window (art/metro_car.py)
 const DOORWAY_DEPTH := 0.9          # metres across the car's wall that count as standing in a doorway
 const PERSON_CLEAR := 0.5           # a person's half width (0.35 m) and 0.15 m to spare
 const DEFAULT_CAR :={"length": 19.5, "width": 2.9, "height": 3.4, "floor": 1.0, "gap": 1.0, "wall": 0.12,
@@ -50,6 +52,7 @@ var shown: Dictionary = {}          # "line/n" -> [car bodies]
 var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
 var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
+var break_cars := false             # made fault (--trainwalk-break=old): the cars as they were before item 174, shut ends and solid sides (tools/train_walk.gd must FAIL)
 var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
 ## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
 var riders: Dictionary = {}
@@ -172,6 +175,7 @@ func _car_of(form: Dictionary) -> Dictionary:
 				file = cars[k]
 	for k: String in file:
 		car[k] = file[k]
+	car["_mod"] = id.get_slice(":", 0) if id.contains(":") else "base"      # (where its model is: the mod the file came from)
 	return car
 
 
@@ -951,17 +955,52 @@ func _mat(color: String) -> StandardMaterial3D:
 func _make_train(line: String, n: int) -> Array:
 	var c: Dictionary = circuits[line]
 	var out: Array = []
-	for k in int(c["cars"]):
-		var body := _make_car(c["car"])
+	var count := int(c["cars"])
+	for k in count:
+		# Item 174: car k's -z end faces car k + 1 (car_transform: a car looks along the way, and
+		# car k + 1 is ahead of it), its +z end car k - 1. Those ends are open gangways, coupled;
+		# the train's two outer ends are shut.
+		var body := _make_car(c["car"], k < count - 1 and not break_cars, k > 0 and not break_cars)
 		body.name = "Train_%s_%d_%d" % [line, n, k]       # the same on every machine (aboard finds it by name)
 		add_child(body)
 		out.append(body)
 	return out
 
 
-func _make_car(car: Dictionary) -> AnimatableBody3D:
-	var body := AnimatableBody3D.new()
-	body.sync_to_physics = false        # (moved in this step, before the players: their floor's move is known when they move)
+## Item 174: where a car's side windows are open, in its own z: [[from, to], ...], between the
+## solid wall kept beside each doorway (where an open leaf hides: the door's half width and
+## 0.1 m) and at each end (END_PIER), as art/metro_car.py lays its panes. Their sill and head
+## over the floor are the car file's "window_sill" and "window_head".
+static func window_spans(car: Dictionary) -> Array:
+	var length: float = car["length"]
+	var doors := int(car["doors"])
+	var dw: float = car["door_width"]
+	var edges: Array = [-length / 2.0]
+	for i in doors:
+		var z := length * (i + 0.5) / doors - length / 2.0
+		edges.append(z - dw / 2.0)
+		edges.append(z + dw / 2.0)
+	edges.append(length / 2.0)
+	var pocket := dw / 2.0 + 0.1
+	var out: Array = []
+	for j in range(0, edges.size(), 2):
+		var za: float = edges[j]
+		var zb: float = edges[j + 1]
+		var wa: float = za + (pocket if za > -length / 2.0 + 0.01 else END_PIER)
+		var wb: float = zb - (pocket if zb < length / 2.0 - 0.01 else END_PIER)
+		if wb - wa > 0.3:
+			out.append([wa, wb])
+	return out
+
+
+## The car's solids (the stand-in's boxes too), [[size, centre], ...] in its own space.
+## open_neg / open_pos: its -z / +z end is a gangway to the next car: an opening
+## "gangway_width" wide and "door_height" high in the end wall, and half the gap's floor, sides
+## and roof, reaching 5 cm past the gap's middle so the next car's half overlaps it. Otherwise
+## the end wall is whole. The side walls are open at the windows (item 174: a look, a ray and a
+## shot go through; a body does not fit through one, its sill "window_sill" over the floor and
+## the opening "window_head" less that high), the glass being only drawn.
+static func car_pieces(car: Dictionary, open_neg: bool, open_pos: bool) -> Array:
 	var length: float = car["length"]
 	var width: float = car["width"]
 	var height: float = car["height"]
@@ -970,56 +1009,136 @@ func _make_car(car: Dictionary) -> AnimatableBody3D:
 	var doors := int(car["doors"])
 	var dw: float = car["door_width"]
 	var dh: float = car["door_height"]
-	var pieces: Array = []          # [size, centre]
+	var gap: float = car["gap"]
+	var sill: float = fl + float(car.get("window_sill", 0.85))
+	var head: float = fl + float(car.get("window_head", 1.75))
+	var gw: float = float(car.get("gangway_width", 1.1))
+	var tall := height - fl
+	var mid_y := (height + fl) / 2.0
+	var pieces: Array = []
 	pieces.append([Vector3(width, 0.2, length), Vector3(0, fl - 0.1, 0)])                       # the floor
 	pieces.append([Vector3(width * 0.8, fl - 0.5, length - 2.0), Vector3(0, (fl - 0.2) / 2.0 + 0.2, 0)])   # the frame under it
 	pieces.append([Vector3(width, wall, length), Vector3(0, height - wall / 2.0, 0)])           # the roof
 	for e in [-1.0, 1.0]:
-		pieces.append([Vector3(width, height - fl, wall), Vector3(0, (height + fl) / 2.0, e * (length - wall) / 2.0)])
-	var door_z: Array = []
-	for i in doors:
-		door_z.append(length * (i + 0.5) / doors - length / 2.0)
+		var z: float = e * (length - wall) / 2.0
+		if not (open_neg if e < 0.0 else open_pos):
+			pieces.append([Vector3(width, tall, wall), Vector3(0, mid_y, z)])
+			continue
+		var side_w := (width - gw) / 2.0
+		for sx in [-1.0, 1.0]:
+			pieces.append([Vector3(side_w, tall, wall), Vector3(sx * (gw + side_w) / 2.0, mid_y, z)])
+		pieces.append([Vector3(gw, height - fl - dh, wall), Vector3(0, fl + dh + (height - fl - dh) / 2.0, z)])   # over the gangway
+		var reach := gap / 2.0 + 0.05
+		var zc: float = e * (length + reach) / 2.0
+		pieces.append([Vector3(gw + 0.4, 0.2, reach), Vector3(0, fl - 0.1, zc)])                  # the gangway's floor
+		for sx in [-1.0, 1.0]:
+			pieces.append([Vector3(0.1, dh, reach), Vector3(sx * (gw / 2.0 + 0.05), fl + dh / 2.0, zc)])   # its bellows
+		pieces.append([Vector3(gw + 0.2, 0.1, reach), Vector3(0, fl + dh + 0.05, zc)])            # and roof
+	var windows := window_spans(car) if not bool(car.get("_solid", false)) else []      # (_solid: the cars before item 174, the made fault)
 	for side in [-1.0, 1.0]:
 		var x: float = side * (width - wall) / 2.0
+		var runs: Array = []          # the wall between the doorways, [from, to]
 		var from := -length / 2.0
-		for z: float in door_z:
-			pieces.append([Vector3(wall, height - fl, z - dw / 2.0 - from), Vector3(x, (height + fl) / 2.0, (from + z - dw / 2.0) / 2.0)])
+		for i in doors:
+			var z := length * (i + 0.5) / doors - length / 2.0
+			runs.append([from, z - dw / 2.0])
 			pieces.append([Vector3(wall, height - fl - dh, dw), Vector3(x, fl + dh + (height - fl - dh) / 2.0, z)])     # over the doorway
 			from = z + dw / 2.0
-		pieces.append([Vector3(wall, height - fl, length / 2.0 - from), Vector3(x, (height + fl) / 2.0, (from + length / 2.0) / 2.0)])
-	# The car's mesh and box shapes are the same for every car of a kind: made once and shared (item
-	# 160: made afresh for each car, a train of three was a frame of about 45 ms over the city).
-	var made: Dictionary = _car_parts.get(car.hash(), {})
+		runs.append([from, length / 2.0])
+		for r: Array in runs:
+			var za: float = r[0]
+			var zb: float = r[1]
+			_wall_box(pieces, x, za, zb, fl, sill, wall)                 # under the windows
+			_wall_box(pieces, x, za, zb, head, height, wall)             # over them
+			var at := za
+			for w: Array in windows:
+				if w[0] >= za - 0.001 and w[1] <= zb + 0.001:
+					_wall_box(pieces, x, at, w[0], sill, head, wall)
+					at = w[1]
+			_wall_box(pieces, x, at, zb, sill, head, wall)
+	return pieces
+
+
+static func _wall_box(pieces: Array, x: float, za: float, zb: float, y0: float, y1: float, wall: float) -> void:
+	if zb - za > 0.001 and y1 - y0 > 0.001:
+		pieces.append([Vector3(wall, y1 - y0, zb - za), Vector3(x, (y0 + y1) / 2.0, (za + zb) / 2.0)])
+
+
+## Where a body may stand in a car (core/aboard.gd's "inside"): wall to wall, floor to roof, and
+## at an open end on through half the gangway, so a body crossing to the next car is inside one
+## of the two all the way (item 174).
+static func car_inside(car: Dictionary, open_neg: bool, open_pos: bool) -> AABB:
+	var length: float = car["length"]
+	var width: float = car["width"]
+	var wall: float = car["wall"]
+	var fl: float = car["floor"]
+	var half_gap: float = float(car["gap"]) / 2.0
+	var z0 := -length / 2.0 + (-half_gap if open_neg else wall)
+	var z1 := length / 2.0 + (half_gap if open_pos else -wall)
+	return AABB(Vector3(-width / 2.0 + wall, fl, z0), Vector3(width - 2.0 * wall, float(car["height"]) - fl - wall, z1 - z0))
+
+
+func _make_car(car: Dictionary, open_neg := false, open_pos := false) -> AnimatableBody3D:
+	var body := AnimatableBody3D.new()
+	body.sync_to_physics = false        # (moved in this step, before the players: their floor's move is known when they move)
+	var width: float = car["width"]
+	var length: float = car["length"]
+	var fl: float = car["floor"]
+	var wall: float = car["wall"]
+	var doors := int(car["doors"])
+	var dw: float = car["door_width"]
+	var dh: float = car["door_height"]
+	# The car's mesh and box shapes are the same for every car of a kind with the same ends: made
+	# once and shared (item 160: made afresh for each car, a train of three was a frame of about 45 ms).
+	var key := "%d/%s/%s/%s" % [car.hash(), open_neg, open_pos, break_cars]
+	var made: Dictionary = _car_parts.get(key, {})
 	if made.is_empty():
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var box := BoxMesh.new()
 		var boxes: Array = []
-		for p: Array in pieces:
+		var plan := car.duplicate()
+		plan["_solid"] = break_cars
+		for p: Array in car_pieces(plan, open_neg, open_pos):
 			box.size = p[0]
 			st.append_from(box, 0, Transform3D(Basis(), p[1]))
 			var b := BoxShape3D.new()
 			b.size = p[0]
 			boxes.append([b, p[1]])
 		made = {"mesh": st.commit(), "boxes": boxes}
-		_car_parts[car.hash()] = made
+		_car_parts[key] = made
 	for bp: Array in made["boxes"]:
 		var shape := CollisionShape3D.new()
 		shape.shape = bp[0]
 		shape.position = bp[1]
 		body.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = made["mesh"]
-	mesh.material_override = _mat(str(car["color"]))
-	body.add_child(mesh)
-	# The door leaves, two to a doorway each side; each a mesh and a solid that move together.
+	# Its look: the model the car file names (art/metro_car.py), its glass see-through; else the
+	# stand-in boxes (a modder's car with no model: open windows, no glass).
+	var model := _car_model(car, open_neg, open_pos) if not break_cars else null
+	if model != null:
+		body.add_child(model)
+	else:
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = made["mesh"]
+		mesh.material_override = _mat(str(car["color"]))
+		body.add_child(mesh)
+	# The door leaves, two to a doorway each side; each a solid that moves with its part of the
+	# model (or a stand-in box) hung on it.
+	var parts: Dictionary = {}          # "door/side/sign" -> the model's leaf part
+	if model != null:
+		for rec in car.get("model_leaves", []):
+			if rec is Dictionary:
+				var part := model.find_child(str(rec.get("part", "")), true, false) as Node3D
+				if part != null:
+					parts["%d/%d/%d" % [int(rec["door"]), int(rec["side"]), int(rec["sign"])]] = part
 	var leaves: Array = []
 	var leaf_mesh := BoxMesh.new()
 	leaf_mesh.size = Vector3(wall * 0.8, dh, dw / 2.0)
 	var leaf_shape := BoxShape3D.new()
 	leaf_shape.size = leaf_mesh.size
 	for side in [-1.0, 1.0]:
-		for z: float in door_z:
+		for i in doors:
+			var z := length * (i + 0.5) / doors - length / 2.0
 			for sgn in [-1.0, 1.0]:
 				var leaf := CollisionShape3D.new()
 				leaf.shape = leaf_shape
@@ -1028,16 +1147,56 @@ func _make_car(car: Dictionary) -> AnimatableBody3D:
 				leaf.set_meta("side", side)
 				leaf.set_meta("sign", sgn)
 				leaf.set_meta("z0", z0)
-				var lm := MeshInstance3D.new()
-				lm.mesh = leaf_mesh
-				lm.material_override = _mat(str(car["door_color"]))
-				leaf.add_child(lm)
+				var part: Node3D = parts.get("%d/%d/%d" % [i, int(side), int(sgn)])
+				if part != null:
+					part.get_parent().remove_child(part)
+					leaf.add_child(part)
+					part.transform = Transform3D.IDENTITY        # (its origin is the shut leaf's middle, as this solid's)
+				elif model == null:
+					var lm := MeshInstance3D.new()
+					lm.mesh = leaf_mesh
+					lm.material_override = _mat(str(car["door_color"]))
+					leaf.add_child(lm)
 				body.add_child(leaf)
 				leaves.append(leaf)
 	body.set_meta("leaves", leaves)
-	body.set_meta("inside", AABB(Vector3(-width / 2.0 + wall, fl, -length / 2.0 + wall), Vector3(width - 2.0 * wall, height - fl - wall, length - 2.0 * wall)))
+	body.set_meta("inside", car_inside(car, open_neg, open_pos))
+	body.set_meta("open_ends", [open_neg, open_pos])
 	body.add_to_group("walkable")
+	# Item 174: the physics engine (Jolt) puts a body where it is set only in the physics step
+	# after, so every collision in the frame meets the car a step behind its new place (0.5 m at
+	# 30 m/s, measured: tools/train_walk.gd). core/aboard.gd carries its riders after their own
+	# move, not before, for a thing marked so (a body walking into a fast train's trailing end
+	# went 0.15 m out through it, and stopped 0.5 m short of its leading end).
+	if not break_cars:
+		body.set_meta("posed_ahead", true)
 	return body
+
+
+## A car's model, from the mod its file came from, with the game's materials and its glass
+## see-through ("glass_color", alpha under 1); at each end the shut gangway door or the open
+## gangway shown (parts gangway_door_<a|b> and gangway_<a|b>, a the -z end). null when the car
+## names no model or its file is not there.
+func _car_model(car: Dictionary, open_neg: bool, open_pos: bool) -> Node3D:
+	var rel := str(car.get("model", ""))
+	if rel == "":
+		return null
+	var path := Mods.dir_of(str(car.get("_mod", "base"))).path_join(rel)
+	if not FileAccess.file_exists(path):
+		return null
+	var model: Node3D = Mods.model(path)
+	if model == null:
+		return null
+	var glass := Color.from_string(str(car.get("glass_color", "#86a9bb40")), Color(0.53, 0.66, 0.73, 0.25))
+	Look.convert(model, {"glass": glass}, true)
+	for end: Array in [["a", open_neg], ["b", open_pos]]:
+		var door := model.find_child("gangway_door_" + str(end[0]), true, false) as Node3D
+		var way := model.find_child("gangway_" + str(end[0]), true, false) as Node3D
+		if door != null:
+			door.visible = not bool(end[1])
+		if way != null:
+			way.visible = bool(end[1])
+	return model
 
 
 # --- L8: people aboard, and the police for a wanted rider (the host's) ---
