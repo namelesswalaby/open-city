@@ -1,4 +1,4 @@
-Written 2026-12-06 20:21 by `tools/manage.py` from `origin/main` (7580367), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 20:22 by `tools/manage.py` from `origin/main` (531616c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,12 +49,12 @@ Written 2026-12-06 20:21 by `tools/manage.py` from `origin/main` (7580367), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 201 (2026-12-06 17: 51): the kept city, step 4, third part: a square's tr · since 20:21
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · Bea · intersections outside the city lose their collision (find by measuring, `--junctionsolid`, mend) · since 20:20
 - **Mac 5** · Bea · item 80, kerbs and pavements: a whole-map sweep, worst first · since 20:20
-- **Mac 6** · Bea · The kept city, step 5: when it bakes (Ada's design, Iteration 175, section 10 ste · since 20:20
+- **Mac 6** · Bea · item 81, the kept city step 5, its tools half first (`tools/bake.py`, the whole map baked in parts, ... · since 20:21
 - **PC** · Bea · item 38, the map's QC walk: kerbs, pavements and junctions, with pictures · since 20:19
 - **PC 2** · idle: nothing queued since 19:52
 
@@ -83,6 +83,7 @@ Written 2026-12-06 20:21 by `tools/manage.py` from `origin/main` (7580367), the 
 
 - PC · item 38, the map's QC walk: kerbs, pavements and junctions, with pictu · since 20:22
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · since 20:20
+- Mac 6 · item 81, the kept city step 5, its tools half first (`tools/bake.py`,  · since 20:21
 - Mac 4 · item 79: intersections outside the city lose their collision (find by  · since 20:20
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -311,20 +312,20 @@ Written 2026-12-06 20:21 by `tools/manage.py` from `origin/main` (7580367), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 20:21", "rate": 0.0562, "share": 11.29, "source": "measured from 182 readings", "spent": 39.57, "usd_today": 680.65, "week": 51.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:20)
+## Process (today since 00:00, measured to the newest commit, 20:21)
 
-- **Mac**: 63 min idle with an item it may take in the queue, of 635 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 18 min idle with an item it may take in the queue, of 586 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 69 min idle with an item it may take in the queue, of 601 min watched (longest 60 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 613 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 613 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 389 min watched (longest 1 min, from 13:52)
+- **Mac**: 63 min idle with an item it may take in the queue, of 636 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 18 min idle with an item it may take in the queue, of 587 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 70 min idle with an item it may take in the queue, of 602 min watched (longest 61 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 614 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 614 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 390 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 180 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
-- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 49 min unclaimed, **53 min of them next for a free slot**
+- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 51 min unclaimed, **54 min of them next for a free slot**
 - PC 13. A script walaby runs himself, for the study's five numbers (slot 2): queued 10:27, taken 11:17, 49 min unclaimed, **45 min of them next for a free slot**
 - PC 30. walaby cannot play: "1 of 97 files could not be written", and the game (slot 2): queued 14:34, taken 15:30, 55 min unclaimed, **29 min of them next for a free slot**
 - PC 13. A second slot on the PC (slot 2): queued 09:48, taken 10:13, 25 min unclaimed, **25 min of them next for a free slot**
@@ -340,7 +341,7 @@ Sessions that ended without a landed entry (2 of 84 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $469.92 over 115 landed Iteration entries: $4.09 each, of which builders and architects $3.50 each
+- The Mac: $470.47 over 115 landed Iteration entries: $4.09 each, of which builders and architects $3.50 each
 - The PC: $210.18 over 75 landed Windows entries: $2.80 each, of which builders and architects $2.80 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
