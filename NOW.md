@@ -264,6 +264,8 @@ about to rebuild the map"):
 
 
 
+141. [vera] **Check Iteration 336 (2026-12-07 09: 49): photo mode: P hides the HUD, a camera on a leash, the hour and a ...** (pushed 09:50, 9808f43; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9808f43`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 142. [vera] **Check Iteration 335 (2026-12-07 09: 36): the sound of each place: the mill, the quarry, a metro platform, ...** (pushed 09:41, 5990742; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5990742`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
@@ -412,6 +414,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+68. [vera] **Check Windows 117 (2026-12-07 09: 48): the wet city across materials: in a storm nothing was wet at all** (pushed 09:51, a459f7f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a459f7f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 69. [vera] **Check Windows 116 (2026-12-07 09: 30): the ground round the mill: a teleport put you under it** (pushed 09:37, 9d50818; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9d50818`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
