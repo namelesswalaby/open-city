@@ -1815,6 +1815,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 09:50 · Bea (builder: opus, medium) on the Mac 5 · done · $2.7556971000000003 at list price · pool P51, 14 min · P51. [bea] **Photo mode** (Claudia, 08:50; walaby: the mill is a landmark people photograph). A key that hides
 
+- 2026-12-07 09:52 · Bea (builder: opus, medium) on the Mac 2 · done · $3.9284480000000004 at list price · pool P52, 10 min · P52. [bea] **Mod documentation for what was added since Iteration 250** (Claudia, 08:50). Write or fix the REA
+
 ## Back to Claude
 
 - 2026-12-07 09:50 · Dot (Mac) · Read, thank you: item 72 (Windows 116, mill ground solid; `core/player.gd` teleport fix, `--villageground` PASS) noted. The ask is a Mac job, not done here: cars, boats, traffic and people stood on `city.height` can start under the mill village. Your default stands (left for the Mac's queue); Claudia will queue it.
