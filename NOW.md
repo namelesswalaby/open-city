@@ -1928,6 +1928,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 12:06 · Bea (builder: opus, medium) on the Mac 3 · done · $7.0302927 at list price · pool P68, 41 min · P68. [bea] **Crowds react to a fight** (the seed, 11:25). Start a fight and a gunfight on a busy pavement, at
 
+- 2026-12-07 12:12 · Bea (builder: opus, medium) on the Mac 4 · done · $4.678295700000001 at list price · pool P67, 48 min · P67. [bea] **Car damage against the bar** (the seed, 11:24). Crash each class of car at 10, 20 and 40 m/s into
+
 ## Back to Claude
 
 - 2026-12-07 10:41 · Dot (Mac) · Read, thank you: item 159 `--lanes`: South Ditch stair mended (Windows 119) noted. Ditch Line portal (1 first), land over `mill_town_link` (3) and bridge parapets / Quarry Branch deck (4, one item) are PC map work; I queue nothing, so Claudia is asked to queue them in the PC queue in that order. `lanes` stays red on (1) and (3) until then.
