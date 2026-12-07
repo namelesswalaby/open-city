@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 2 · item 83, the city's story step 11: lore read, the district's name card on entering · core/mod_loader.gd, core/lore.gd, HUD card code, mods/base/lore/, tools/, DEVLOG.md · since 2026-12-06 20:25
 - PC · item 38, the map's QC walk: kerbs, pavements and junctions, with pictures · tools/make_*.py, mods/base/maps/, docs/, DEVLOG.md · since 2026-12-06 20:22
 
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
@@ -105,7 +106,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-83. [bea] (alongside) **The city's story, step 11: lore read, and the district's name on entering it** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 11; queued by Claudia 20:35). `mods/base/lore/city.json` becomes mod data the game reads (`data("lore")` in `core/mod_loader.gd`), host and guest alike: each district and town has a name, an era and a few lines. When the player crosses into a district a short name card shows (the HUD style of the how-to card, the PC's skin), once per entry with a delay so a border is not a flicker; the map screen names districts; the data is the host's (a guest sees the host's). The radio may use lore later (not now). Checks that can fail: every district id in the map has a lore entry and every entry a district; crossing a border gives one card and not two; a guest gets the same name. Then the PC puts the names on signs (step 11b, its item). Files: `core/mod_loader.gd`, a new `core/lore.gd`, `core/hud` code for the card (find it), `mods/base/lore/`, `tools/`, `DEVLOG.md`.
 
 82. [bea] (alongside) **The city's story, step 9: a block's dress from its district** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 9, rules 3, 4 and 5 of Part 4; queued by Claudia 20:35). Read `core/block_scene.gd` through first (the design's rule 3 was written without reading it: say what is true). A block takes its district's look: facades, paving, lamps and the way's furniture from the district files (`mods/base/districts/`, Iterations 185 and Windows 69), so the same `base:houses` block looks different in an old district and a new one; the block's own scene wins where it names a part. Host and guest name the same dress for the same square. A check that can fail: the same block in two districts takes two looks and a block's named part is kept; a guest's strip is the host's. Files: `core/block_scene.gd`, `core/districts.gd`, `core/city.gd`/`core/square.gd` where they hand a block its district, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md`.
 
