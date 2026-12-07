@@ -586,6 +586,13 @@ static func pieces(markup: String) -> Array:
 	var i := 0
 	while i < markup.length():
 		var c := markup[i]
+		if markup.substr(i, 3) == "[]]":       # the ] key's cap (the [ key's, "[[]", reads as it is)
+			if words != "":
+				out.append(["text", words])
+				words = ""
+			out.append(["key", "]"])
+			i += 3
+			continue
 		var close := "}" if c == "{" else ("]" if c == "[" else "")
 		var end := markup.find(close, i + 1) if close != "" else -1
 		if end > i + 1:

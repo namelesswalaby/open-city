@@ -157,6 +157,45 @@ func _moved_control() -> void:
 	var moved_pad: String = HowTo.row_line(row, true)
 	Controls.bound["jump"] = kept
 	_say(before == "[Space]" and moved == "[J]" and moved_pad == "{y}", "the card reads the bindings: jump is %s, moved by a mod %s and %s on a pad" % [before, moved, moved_pad])
+	_player_moved()
+
+
+## The player moves controls in the Keys tab (Controls.rebind): the [F1] list and the card show the
+## keys and buttons they are bound to now, the list keeping the mouse's buttons its line shows, and
+## both go back to the file's lines when the controls are reset (pool P83). A test run keeps no
+## controls file (keep_user is off), so nothing here is written.
+func _player_moved() -> void:
+	var jump_row := _help_row(["jump"])
+	var horn_row := _help_row(["horn"])
+	var card_row := {"what": "jump", "actions": ["jump"]}
+	var file_keys: String = HelpView.line_of(jump_row, false)
+	var file_pad: String = HelpView.line_of(jump_row, true)
+	var file_horn: String = HelpView.line_of(horn_row, false)
+	Controls.rebind("jump", "keys", ["J"])
+	Controls.rebind("jump", "pad", ["y"])
+	Controls.rebind("horn", "keys", ["J"])
+	var keys_now: String = HelpView.line_of(jump_row, false)
+	var pad_now: String = HelpView.line_of(jump_row, true)
+	var horn_now: String = HelpView.line_of(horn_row, false)
+	var card_now: String = HowTo.row_line(card_row, false) + " " + HowTo.row_line(card_row, true)
+	main.help.build()
+	var listed: bool = main.help.text.contains("%s  J" % jump_row.get("what", "?")) and not main.help.text.contains("%s  Space" % jump_row.get("what", "?"))
+	Controls.reset("jump")
+	Controls.reset("horn")
+	main.help.build()
+	var back: bool = HelpView.line_of(jump_row, false) == file_keys and HelpView.line_of(jump_row, true) == file_pad and HelpView.line_of(horn_row, false) == file_horn and Controls.user.is_empty()
+	_say(file_keys == "[Space]" and file_pad == "{a}" and keys_now == "[J]" and pad_now == "{y}" and horn_now == "[Left mouse] [J]" and listed and card_now == "[J] {y}" and back,
+		"moved in the Keys tab, the list says what jump is bound to now: %s -> %s, %s -> %s on a pad, and the horn %s -> %s (on the list: %s); the card %s; reset, the file's lines again (%s)"
+			% [file_keys, keys_now, file_pad, pad_now, file_horn, horn_now, listed, card_now, back])
+
+
+## The [F1] list's row that names exactly these actions ({} if none).
+func _help_row(actions: Array) -> Dictionary:
+	for pair in HelpView.sections():
+		for row in pair[1].get("rows", []):
+			if row.get("actions", []) == actions:
+				return row
+	return {}
 
 
 ## With a pad, the pad's own names.

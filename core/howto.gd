@@ -30,7 +30,7 @@ const Options := preload("res://core/options.gd")
 const Ui := preload("res://core/ui.gd")
 const WHAT_MIN := 190.0
 ## How a key's name in a controls file is written on its keycap.
-const CAP := {"Escape": "Esc", "Period": ".", "Comma": ",", "Slash": "/", "Semicolon": ";", "Apostrophe": "'", "Minus": "-", "Equal": "="}
+const CAP := {"Escape": "Esc", "Period": ".", "Comma": ",", "Slash": "/", "Semicolon": ";", "Apostrophe": "'", "Minus": "-", "Equal": "=", "BracketLeft": "[", "BracketRight": "]"}
 ## Which pad drawing an axis is: the sticks as a whole, the triggers as themselves.
 const AXIS_TOKEN := {"left_x": "ls", "left_y": "ls", "right_x": "rs", "right_y": "rs", "lt": "lt", "rt": "rt"}
 
@@ -180,7 +180,7 @@ static func row_line(row: Dictionary, on_pad: bool) -> String:
 	if also != "":
 		parts.append(also)
 	for action in row.get("actions", []):
-		var def: Dictionary = Controls.bound.get(str(action), {}) if Controls.bound.get(str(action)) is Dictionary else {}
+		var def: Dictionary = Controls.def_of(str(action))     # the files', with the player's own changes over them
 		if on_pad:
 			for b in def.get("buttons", []):
 				var t := "{%s}" % str(b)

@@ -20,6 +20,8 @@ extends PanelContainer
 
 const Controls := preload("res://core/controls.gd")
 const Ui := preload("res://core/ui.gd")
+const HowTo := preload("res://core/howto.gd")
+const MOUSE_CAPS := ["Left mouse", "Right mouse", "Middle mouse", "Wheel"]   # read by the code, not rebound (tools/helpmap.py MOUSE)
 const COLUMNS := 3               # at the least
 const COLUMNS_MAX := 4
 const ROW_PX := 23.0             # a row's height on one line, with the gap under it (keycaps are the tallest thing)
@@ -105,8 +107,28 @@ static func unlisted() -> Array:
 	return out
 
 
-## A row's line for the device in use.
+## Has the player moved one of the row's actions on the keyboard (`on_pad` false) or the pad?
+static func moved(row: Dictionary, on_pad: bool) -> bool:
+	for a in row.get("actions", []):
+		var own: Dictionary = Controls.user.get(str(a), {})
+		if (on_pad and (own.has("buttons") or own.has("axes"))) or (not on_pad and own.has("keys")):
+			return true
+	return false
+
+
+## A row's line for the device in use. The file's line is written by hand (tools/helpmap.py holds it
+## to the files' bindings); when the player has moved one of the row's actions on this device (the
+## Keys tab, core/remap.gd), the line is drawn from what they are bound to now instead, keeping the
+## mouse's buttons the file's line shows, so the list never names a key that no longer does it.
 static func line_of(row: Dictionary, on_pad: bool) -> String:
+	if moved(row, on_pad):
+		var also: Array = []
+		for piece in Controls.pieces(str(row.get("keys", ""))):
+			if piece[0] == "key" and MOUSE_CAPS.has(str(piece[1])):
+				also.append("[%s]" % piece[1])
+		var now := HowTo.row_line({"actions": row.get("actions", []), "also": " ".join(also)}, on_pad)
+		if now != "":
+			return now
 	if on_pad and str(row.get("pad", "")) != "":
 		return str(row["pad"])
 	return str(row.get("keys", ""))

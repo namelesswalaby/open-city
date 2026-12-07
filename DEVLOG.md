@@ -47909,6 +47909,70 @@ session has read is paid again on every later turn.
 
 Unchanged, but for item 194 done. Item 196 (the turn cap, same file) can follow.
 
+## Iteration 387 (2026-12-07 16:28): the [F1] list and the how-to card against the input map: photo mode's keys told, and a moved key moves the list's line
+
+*Written by Claudia, on the Mac.* (Bea, pool P83, slot 4.)
+
+### What changed
+
+- **`tools/helpmap.py`** (new, plain Python, no Godot; in `tools/sweep.json`): reads the controls files as
+  the game does (a later mod's action or section replacing the earlier one whole) and holds the [F1] list
+  (`help`) and the how-to card (`howto`) to the input map: every action is on a row of one of them; every
+  action a row names exists; every `[key]` a list row shows is bound to one of the row's actions (a mouse
+  button or the wheel only if the `raw` part lists the code reading it); every `{button}` is bound to one
+  of them (a stick's axis as `{ls}`/`{rs}`, a trigger as `{lt}`/`{rt}`, any d-pad button as `{dpad}`) and is
+  a button some pad has; and every action's key, and its pad button or axis, is shown on a row that names
+  it. `--break unlisted | moved | stray | ghost` make each fault once. The card's keys are read from the
+  bindings when it is drawn, so only its actions are held to "exists".
+- **The first finding, mended**: photo mode's five keys (`-` `=` narrower and wider, `[` `]` the hour, `Tab`
+  a filter) were on no row: the photo row named their actions and showed only `[P]`. The row is now two:
+  photo mode on `[P]`, and "in photo mode" with `[-] [=]  [[] []]  [Tab]`. The keycap reader
+  (`core/controls.gd` `pieces`) learned `[]]`, the `]` key's cap; `core/howto.gd` `CAP` writes BracketLeft
+  and BracketRight as `[` and `]`.
+- **"Bound to now" for the player's own changes**: the [F1] list's lines are written by hand, so a key moved
+  in the Keys tab left the list naming the old key; and the how-to card read `Controls.bound` (the files'
+  bindings), not the player's. Now the card reads `Controls.def_of` (the files' with the player's changes
+  over them), and a list row whose actions the player has moved on that device is drawn from the bindings
+  (`core/help_view.gd` `moved`, `line_of`), keeping the mouse's buttons its line showed (the horn, moved to
+  J: `[Left mouse] [J]`). Reset, the file's line is back.
+- **padmap was red on main, mended in the same data file**: Iteration 384's `core/net.gd` `click_passes`
+  reads the mouse's buttons itself, and Iteration 367's scrolling card (`core/howto.gd`) the wheel; neither
+  was in the `raw` part. Both are now (`click_into`, `howto_wheel`), each with how a pad does it.
+- `tools/howto.gd`: a new verdict, the player moving jump (keys and pad) and the horn and resetting them.
+  `CONTRIBUTING.md`: helpmap's line.
+
+### What was verified
+
+- `python3 tools/helpmap.py`: `HELPMAP: PASS (76 actions; [F1]: 66 rows in 9 sections; the card: 18 rows;
+  63 keys and 40 pad bindings told)`. Before the photo rows it failed with the five photo actions' keys untold.
+  Each break fails: `unlisted` (1 rule: jump on no row), `moved` (3: `[Space]` bound to nothing of jump's,
+  jump's J not shown), `stray` (1: `{lb}` on the run row), `ghost` (2).
+- `python3 tools/padmap.py`: `PADMAP: PASS` (it was FAIL with 2, then 2 again after the rebase, before the two
+  `raw` lines). `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+- `-- --host --howto --howto-alone --port=24631`: `HOWTO: PASS`, every verdict, the new one reading "jump:
+  [Space] -> [J], {a} -> {y} on a pad, and the horn [H] or [Left mouse] -> [Left mouse] [J] (on the list:
+  true); the card [J] {y}; reset, the file's lines again (true)". Shown to fail: with `moved()` made to say
+  false, `HOWTO FAIL` on that verdict (the list still `[Space]`, `{a}`, `[H] or [Left mouse]`); the card half
+  passed then, as it should, since that break leaves the card alone.
+- `-- --host --remap --port=24631`: `REMAP: PASS`.
+- The load check, after the rebase: 383 `DUMP` lines, no `ERROR` or `Parse Error`. One earlier run (before
+  the rebase, with five other headless copies running and a 15.3 s frame while the lists were written) gave
+  381: the difference was in which people and cars existed at the dump (`entities=380` against 382:
+  pedestrians and sedans gone, runabouts and a van come), so it was the load on the machine, not the game.
+
+### What was not verified
+
+- The guest's half of `--howto` (host and guest): the card's rows do not change unless the player moves a
+  control, and a guest's moves are its own; left to the sweep.
+- The list with a window: the new photo row's width in its column (`tools/fit.gd` checks the list's fit at
+  every window size; not run here), and how `[[] []]` looks as keycaps.
+- A pad's own names on a moved row (only the tokens were checked, `{y}`).
+
+### Backlog
+
+Unchanged. The [F1] list's rows are still hand-written: a mod that moves a control in its own file without
+rewriting the row is now caught by `tools/helpmap.py`, not mended by the game.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

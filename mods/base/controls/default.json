@@ -85,6 +85,8 @@
     "radio_wheel":  { "file": "core/radio.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the radio dial", "pad_route": "LB and RB in a car (radio_next, radio_prev)" },
     "map_mouse":    { "file": "core/map_view.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT", "MOUSE_BUTTON_MIDDLE", "MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the map: a waypoint, clear it, teleport, zoom, drag", "pad_route": "the left stick moves it, RT closer, LT further, A the waypoint under the cross (core/map_view.gd)" },
     "photo_wheel":  { "file": "core/photo_mode.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "photo mode: the field of view", "pad_gap": "photo mode is keyboard and mouse only for now; - and = do the same on keys" },
+    "click_into":   { "file": "core/net.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT"], "what": "the click that takes the mouse into the window is only that, not a shot (click_passes)", "pad_route": "a pad has no such click: its buttons always reach the game" },
+    "howto_wheel":  { "file": "core/howto.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the how-to-play card: scroll its rows when they do not fit", "pad_route": "up and down on the d-pad (ui_up, ui_down)" },
     "update_cancel": { "file": "core/updater.gd", "inputs": ["MOUSE_BUTTON_LEFT"], "what": "cancel an update while it downloads", "pad_gap": "a click only (the updater is the PC's: asked for, not changed here)" }
   },
   "look": { "speed": 3.2, "curve": 2.0, "dead_zone": 0.15, "invert_y": false },
@@ -245,7 +247,8 @@
       { "what": "options", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
       { "what": "report a bug: options, then Report a bug", "keys": "[Esc]", "pad": "{start}", "actions": ["pause"] },
       { "what": "in a menu: choose, go back (Esc)", "keys": "click", "pad": "{a} {b}", "actions": ["ui_accept", "ui_cancel"] },
-      { "what": "photo mode: the HUD hidden, mouse and move keys for the camera, wheel for the view, [ ] the hour (host), Tab a filter; again: the picture, saved in the game's own folder; Esc: leave", "keys": "[P]", "pad": "no button yet", "actions": ["photo", "photo_zoom_in", "photo_zoom_out", "photo_earlier", "photo_later", "photo_filter"] },
+      { "what": "photo mode: the HUD hidden, mouse and move keys for the camera; again: the picture, saved in the game's own folder; Esc: leave", "keys": "[P]", "pad": "no button yet", "actions": ["photo"] },
+      { "what": "in photo mode: narrower, wider view (or the wheel); the hour earlier, later (host); a filter", "keys": "[-] [=]  [[] []]  [Tab]", "pad": "no button yet", "actions": ["photo_zoom_in", "photo_zoom_out", "photo_earlier", "photo_later", "photo_filter"] },
       { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control", "actions": ["help", "pause"] },
       { "what": "frames a second and where you are, at the top left: on, off", "keys": "[F3]", "pad": "no button yet", "actions": ["overlay"] },
       { "what": "mark this moment in the play log (for a report: the lag at my second mark)", "keys": "[F8]", "pad": "no button yet", "actions": ["mark"] },
