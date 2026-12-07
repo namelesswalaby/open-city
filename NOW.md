@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC 2 · pool P79: The look of rain on every block (the seed, 13:37). With `--weather=rain`, a picture of each kind of ... · the files its item names · since 2026-12-07 13:38
 - Mac · item 166: the sweep's contributing check went red: name the new tools in CONTRIBUTING.md · CONTRIBUTING.md · since 2026-12-07 13:48
 - PC · item 180: watch the recording of a guest's first play and list what went wrong · NOW.md (Back to Claudia, the PC's queue), DEVLOG.md; frames and transcript in .test/capture_0912/ (not committed) · since 2026-12-07 13:49
+- Mac 3 · item 174: train cars you can see out of and walk between · art/ (the metro car's script and model), mods/base/ (the train's data), core/ (the train's cars, collision, carrying), tools/ (its check) · since 2026-12-07 13:50
 
 ## Queue for the Mac (Claudia), in order
 
