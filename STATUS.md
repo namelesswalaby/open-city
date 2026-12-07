@@ -1,4 +1,4 @@
-Written 2026-12-07 00:00 by `tools/manage.py` from `origin/main` (9d956b8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:01 by `tools/manage.py` from `origin/main` (055c002), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -28,7 +28,7 @@ Written 2026-12-07 00:00 by `tools/manage.py` from `origin/main` (9d956b8), the 
 
 ## Who is doing what
 
-- **Mac** · Ada · The people's day: what the town does by the hour, a design (walaby, 2026-12-06: "do we ha · since 00:00
+- **Mac** · Ada · item 112, Ada: the people's day, what the town does by the hour (a design; nothing built) · since 00:01
 - **Mac 2** · Bea · item 108, the metro L7: the train meets things · since 23:18
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
 - **Mac 4** · Bea · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps ... · since 23:28
@@ -37,7 +37,7 @@ Written 2026-12-07 00:00 by `tools/manage.py` from `origin/main` (9d956b8), the 
 - **PC** · Vera · Check Windows 93 (2026-12-06 23: 38): the worked-out pit and · since 23:51
 - **PC 2** · Bea · item 64, the metro P3: the tunnel's look · since 23:42
 
-**Next for the Mac:** [ada] The people's day: what the town does by the hour, a design (walaby, 2026-1 · [vera] Check Iteration 256 (2026-12-06 23: 05): the first minute for a new playe · [bea] (alongside) The metro, step L8: the police, people aboard, and the map's m · [vera] Check Iteration 248 (2026-12-06 22: 28): the kept city, step 6: the middl
+**Next for the Mac:** [vera] Check Iteration 256 (2026-12-06 23: 05): the first minute for a new playe · [bea] (alongside) The metro, step L8: the police, people aboard, and the map's m · [vera] Check Iteration 248 (2026-12-06 22: 28): the kept city, step 6: the middl · [vera] Check Iteration 246 (2026-12-06 22: 21): player homes H7, the berth (push
 
 **Next for the PC:** [vera] Check Windows 94 (2026-12-06 23: 49): the metro's first station, South Di · [vera] Check Windows 93 (2026-12-06 23: 38): the worked-out pit and the dirt tra · [bea] (alongside) Stanehollow's pit in the map (Ada's design, Windows 83/84 (Sta · [bea] Stanehollow's pit: the bench, the crane, the slip, the leap (Ada's design,
 
@@ -69,6 +69,7 @@ Written 2026-12-07 00:00 by `tools/manage.py` from `origin/main` (9d956b8), the 
 - Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 2 · since 23:28
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15).  · since 23:58
 - Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia,  · since 23:59
+- Mac · item 112, Ada: the people's day, what the town does by the hour (a des · since 00:01
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -338,41 +339,27 @@ Written 2026-12-07 00:00 by `tools/manage.py` from `origin/main` (9d956b8), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-06 23:59", "rate": 0.0548, "share": 3.86, "source": "measured from 255 readings", "spent": 0.0, "usd_today": 0, "week": 67.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 11.75, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:59)
+## Process (today since 00:00, measured to the newest commit, 00:00)
 
-- **Mac**: 83 min idle with an item it may take in the queue, of 854 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 25 min idle with an item it may take in the queue, of 805 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 109 min idle with an item it may take in the queue, of 820 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 57 min idle with an item it may take in the queue, of 832 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 13 min idle with an item it may take in the queue, of 832 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 18 min idle with an item it may take in the queue, of 608 min watched (longest 9 min, from 20:49)
+- **Mac**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 1 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 1 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1 min watched
 
-Items unclaimed over 10 minutes after they were queued: 250 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (23; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 214 min unclaimed, **214 min of them next for a free slot**
-- PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
-- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, taken 20:42, 71 min unclaimed, **74 min of them next for a free slot**
-- PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
-- PC 13. A script walaby runs himself, for the study's five numbers (slot 2): queued 10:27, taken 11:17, 49 min unclaimed, **45 min of them next for a free slot**
-- PC 30. walaby cannot play: "1 of 97 files could not be written", and the game (slot 2): queued 14:34, taken 15:30, 55 min unclaimed, **29 min of them next for a free slot**
-- PC 13. A second slot on the PC (slot 2): queued 09:48, taken 10:13, 25 min unclaimed, **25 min of them next for a free slot**
-- PC 59. Check Windows 91 (2026-12-06 22: 47): Stanehollow's pit: the gate, the (slot 1): queued 22:47, taken 23:18, 31 min unclaimed, **25 min of them next for a free slot**
-- PC 1. `watch.ps1` takes the roles and the usage log (slot 1): queued 00:51, taken 01:14, 23 min unclaimed, **22 min of them next for a free slot**
-- Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, taken 18:53, 107 min unclaimed, **21 min of them next for a free slot**
+- None.
 
-Sessions that ended without a landed entry (6 of 129 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
-- Mac, 20:55-20:57, builder: The metro, step L4: the ground opened: a mouth, a portal, a stand-in station
-- Mac 2, 20:59-21:00, builder: The metro, step L5: the clock and a train you can see
-- Mac 4, 17:15-17:42, builder: The kept city, step 4: the rest of a square's parts
-- Mac 4, 18:11-18:12, builder: The kept city, step 4: the rest of a square's parts
-- Mac 4, 23:24-23:27, builder: The morning list for walaby: what to try, in the order that matters
-- Mac 6, 20:47-20:48, builder: The kept city, step 5, second half: the title screen and the idle bake
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $687.31 over 157 landed Iteration entries: $4.38 each, of which builders and architects $3.84 each
-- The PC: $288.37 over 90 landed Windows entries: $3.20 each, of which builders and architects $3.20 each
+- The Mac: $0.00 over 0 landed Iteration entries
+- The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
