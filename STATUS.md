@@ -1,4 +1,4 @@
-Written 2026-12-07 09:06 by `tools/manage.py` from `origin/main` (3aa1f3b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 09:07 by `tools/manage.py` from `origin/main` (cece63a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -29,7 +29,7 @@ Written 2026-12-07 09:06 by `tools/manage.py` from `origin/main` (3aa1f3b), the 
 ## Who is doing what
 
 - **Mac** · Bea · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · since 08:25
-- **Mac 2** · idle, nothing queued for it
+- **Mac 2** · Bea · pool P48: A broken mod does not break the game (Claudia, 07:50). Mods that: name a missing model, ... · since 09:06
 - **Mac 3** · Bea · item 163, a check that every place you can walk is solid (LAND_SOLID) · since 09:04
 - **Mac 4** · Bea · pool P47: An old save in a new build (Claudia, 07:50). Write the save format's version rules down ... · since 08:53
 - **Mac 5** · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47
@@ -40,7 +40,7 @@ Written 2026-12-07 09:06 by `tools/manage.py` from `origin/main` (3aa1f3b), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 28 lines left in it)
 
 - **Mac**: busy · in hand: item 160, the helicopter's uneven frame rate: measure, find ...
-- **Mac 2**: busy · idle since 09:05 (its last session ended)
+- **Mac 2**: busy · in hand: pool P48: A broken mod does not break the game (Claudia, ...
 - **Mac 3**: busy · in hand: item 163, a check that every place you can walk is solid ...
 - **Mac 4**: busy · in hand: pool P47: An old save in a new build (Claudia, 07:50). ...
 - **Mac 5**: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...
@@ -51,7 +51,7 @@ Written 2026-12-07 09:06 by `tools/manage.py` from `origin/main` (3aa1f3b), the 
 
 **Next for the PC:** [vera] Check Windows 115 (2026-12-07 08: 54): the old quarry from the rim: the c · [bea] A subway stair that blocks a road lane (walaby, 2026-12-07 morning, playin · [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 10 lines (the Mac's 10, the PC's 0), next: P48 A broken mod does not break the game (Claudia, 07:50). Mods that: name .... Today 33 pool sessions took up 922 min a slot would have sat idle (the Mac 838, the PC 84).
+**The pool** (work any idle slot may take, `tools/pool.py`): 9 lines (the Mac's 9, the PC's 0), next: P49 The game's words and options (Claudia, 07:50). Read every screen's tex .... Today 33 pool sessions took up 922 min a slot would have sat idle (the Mac 838, the PC 84).
 
 **The sweep:** at Iteration 305 (6ee0701), 157 of 161 passing, 99 min; also red: `ahead`, `lines`, `sounds`, `twocopy`; now sweeping f0d469e.
 
@@ -82,6 +82,7 @@ Written 2026-12-07 09:06 by `tools/manage.py` from `origin/main` (3aa1f3b), the 
 - Mac 4 · pool P47: An old save in a new build (Claudia, 07:50). Write the save  · since 08:53
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weat · since 08:56
 - Mac 3 · item 163, a check that every place you can walk is solid (LAND_SOLID) · since 09:04
+- Mac 2 · pool P48: A broken mod does not break the game (Claudia, 07:50). Mods  · since 09:06
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -391,19 +392,19 @@ Written 2026-12-07 09:06 by `tools/manage.py` from `origin/main` (3aa1f3b), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 09:05", "rate": 0.0534, "share": 3.86, "source": "measured from 363 readings", "spent": 21.0, "usd_today": 416.96, "week": 88.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:05)
+## Process (today since 00:00, measured to the newest commit, 09:06)
 
-- **Mac**: 44 min idle with an item it may take in the queue, of 546 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 9 min idle with an item it may take in the queue, of 546 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 546 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 546 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 546 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 142 min idle with an item it may take in the queue, of 546 min watched (longest 139 min, from 06:47)
+- **Mac**: 44 min idle with an item it may take in the queue, of 547 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 10 min idle with an item it may take in the queue, of 547 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 547 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 547 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 547 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 143 min idle with an item it may take in the queue, of 547 min watched (longest 140 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 101 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 546 min unclaimed, **546 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 280 min unclaimed, **280 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 546 min unclaimed, **547 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 280 min unclaimed, **281 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
