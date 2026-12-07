@@ -238,7 +238,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--wounds" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
+		elif arg == "--wounds" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--sights" or arg == "--howto" or arg == "--boarding" or arg == "--boat" or arg == "--woundlook" or arg == "--mill" or arg == "--millplace":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--footing" or arg == "--fight" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--options" or arg == "--cardamage" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--heavy" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--policeahead") or arg == "--arrest" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -381,6 +381,11 @@ func _ready() -> void:
 			var dusk_tool: Node = load("res://tools/dusk.gd").new()
 			add_child(dusk_tool)
 			dusk_tool.run(self)
+		elif arg == "--nightlook":       # check: the look of the night, the sky's colours by the hour (tools/night_look.gd), then quit
+			var night_look_tool: Node = load("res://tools/night_look.gd").new()
+			night_look_tool.name = "NightLookCheck"
+			add_child(night_look_tool)
+			night_look_tool.run(self)
 		elif arg == "--blood":           # development tool, both halves (host and a guest): blood on the ground and a round through a car door (tools/blood.gd), then quit
 			var blood_tool: Node = load("res://tools/blood.gd").new()
 			add_child(blood_tool)
@@ -1092,6 +1097,9 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	world.add_child(we)
+	night_look = load("res://core/night_look.gd").new()       # the sky's colours, moon, stars, lit windows by the hour
+	add_child(night_look)
+	night_look.setup(self)
 	haze = Haze.new()
 	haze.name = "Haze"
 	haze.env = env
@@ -4058,6 +4066,7 @@ func toast(text: String) -> void:
 
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
+var night_look: Node                    # core/night_look.gd: the sky and the colour of the light
 const HAZE := Color(0.78, 0.76, 0.70)
 const FAR_HAZE := 0.8            # how much the haze hides at its thickest on the ground (core/haze.gd thins it in the air); the rest is the far view showing through
 const NIGHT_HAZE := Color(0.035, 0.04, 0.06)
@@ -4104,6 +4113,8 @@ func _apply_rule(id: String, value) -> void:
 			moon.visible = day < 0.99
 			RenderingServer.global_shader_parameter_set("oc_night", 1.0 - day)
 			Daylight.lamps = Daylight.lamps_on(hour, curve)
+			if night_look:
+				night_look.apply(day, hour)     # the look of it: core/night_look.gd
 			if city:
 				city.set_lamps(Daylight.lamps)      # street lamps come on at dusk, by the light
 		"base:view_distance":

@@ -26145,6 +26145,100 @@ dark one real minute in, half of every day was night, and there was no dusk. Bea
 
 **Backlog**: unchanged, but for the question on night coming one minute in, now settled above.
 
+## Windows 80 (2026-12-06 19:51): the look of the night: a dusk with colour, stars, a moon, lamp pools, headlight pools, windows that go dark
+
+*Written by Claude, on the PC.*
+
+The PC's item 37 (walaby, 2026-12-06 19:00: "Ive never seen the map at night"; Iteration 217's list for
+the PC). It dresses the Mac's light curve (Iteration 222, item 78): it reads the light level the clock
+hands it and never fixes an hour.
+
+### What changed
+
+- **`core/night_look.gd`** (new, the PC's): the sky is now its own shader in place of Godot's
+  procedural sky. Its colours are data, **`mods/base/looks/sky.json`** (new; a mod's file of the same
+  name replaces its keys): day, dusk and night colours for the top of the sky and the horizon, a warm
+  glow low round the sky that is strongest towards the sun, the haze warmed with it, a thin still layer
+  of cloud (tinted white, orange-pink or near-black with the hour), **stars** (one cell in about 80 of a
+  grid on the sky, fading out low down) and **a moon** (a disc where the moon's light comes from, with a
+  faint halo). The dusk's colour rises as the light falls and is fullest at light 0.25 (`dusk_peak`),
+  just after sunset on the Mac's curve (20:05 with the defaults; 05:55 for the dawn), and is gone by full
+  night. The sun's own colour stays the Mac's (`sun_low_color`); its disc in the sky takes it.
+  - The clock dims the background by the light, and `tools/dusk.gd` reads the light back from that
+    number, so it is left alone: the shader undoes it (`energy_comp`), or the night and the dusk would
+    be crushed to black. A first version set the number to 1 and broke `--dusk` (D2, D3, D6): caught by
+    running the Mac's check here, mended before the commit.
+  - **Lit windows by the hour**: `windows_lit` in the same file, a share of the lit windows for each
+    hour round the clock (all of them at 22:00, a quarter at 03:00, back up at the evening). A new
+    global shader number, `oc_dark_share`, is read by the buildings' shader (`core/building_detail.gd`,
+    one line): the windows go dark in the order of their own hash, so the same ones go dark each night
+    and none flickers.
+  - **The corner map is toned** towards a night blue (`minimap_night`), by the same night factor.
+- **Headlights** (`core/vehicle.gd`, the beam it already had): dipped 9 degrees onto the road (was 6),
+  wider (38 degrees, was 34), brighter (6, was 4), with a softer falloff along the beam and at its edge,
+  so it throws a pool on the road ahead. A car more than 70 m off lights nothing (a fade over 20 m).
+- **Lamp pools** (`core/square.gd`, `_hang_light`): each street lamp's light is brighter (7, was 2.6),
+  shorter (15 m, was 19) and falls off faster (attenuation 1.6), so it is a pool under the lamp, not an
+  even wash; it fades out beyond 90 m. The kept city (`core/baked.gd`) now keeps a light's falloff and
+  fade with its colour, energy and reach (a file without them is read as before).
+- **New check, `tools/night_look.gd`** (`-- --host --nightlook`; in the sweep as `nightlook`, with its
+  break): L1 the sky is the shader and drawn incrementally; L2 noon is blue with no dusk or stars; L3 an
+  evening and a morning each have a dusk (a warm horizon, a warm sun), found by stepping the clock, not
+  at a fixed hour; L4 midnight has stars, the moon and a dark sky not crushed to black; L5 fewer lit
+  windows at 03:00 than at 21:00, and the shader's number agrees; L6 a mod's green dusk turns the
+  horizon green; L7 every street lamp's light fades with distance; L8 the corner map toned at night and
+  as it was by day. `--nightlook-break` gives a dusk the colour of the day and windows lit all night.
+- `tools/shots.gd`: the night pictures' dusk and dawn moved to 19:54 and 06:00, inside the new twilight.
+- Files from the Mac's lane, kept small: `core/main.gd` (three lines to make the look and hand it the
+  light; the `--nightlook` switch), `core/vehicle.gd` and `core/square.gd` (the light values above),
+  `core/baked.gd` (the light's two kept fields), `tools/sweep.json` (one line).
+
+### The cost of each
+
+- Sky: one shader, a few noise lookups for each pixel of sky; the stars, the moon and the sun's disc
+  are left out of the sky's lighting pass (`AT_CUBEMAP_PASS`), and that pass is spread over frames
+  (`Sky.PROCESS_MODE_INCREMENTAL`), redone when the clock moves, once a second. No `TIME` in it, so it
+  never redraws for its own sake.
+- Windows and the corner map: nothing to speak of (one number, one tint).
+- Headlights and lamps: no new lights; the same ones, a little brighter, and now switched off by
+  distance, so a lit town of traffic costs only the lights near the eye. Not measured as frames a second.
+
+### What was verified
+
+- Load check (`--host --dump=8 --port=24611`), after the rebase onto Iteration 222: 352 `DUMP`, no
+  `ERROR` or `Parse Error`.
+- `--nightlook`: **`NIGHTLOOK: PASS`**, 9 of 9 (L3 twice). The evening dusk at 20.05 and the morning's at
+  5.95 (light 0.24), the horizon #ff8c5a, the sun #ff9a4a; midnight #03050f with stars 1.0; lit windows
+  0.97 at 21:00, 0.25 at 03:00; 375 of 375 street lights fade. Run twice: once with every square built
+  live, once with 26 squares read back from the kept city (L7 then covers the kept lights too).
+  **Shown to fail**: `--nightlook-break` gave `NIGHTLOOK: FAIL (3)` (L3 twice, the horizon #c7c2b3; L5,
+  1.00 lit at 03:00).
+- The Mac's `--dusk`: **`DUSK: PASS`**, 9 of 9, with this change in (it had failed with the first
+  version, above).
+- **Pictures in a window on the PC** (Direct3D 12; `-- --host --nightshots`, in `.test/night/`, not
+  committed): at dusk (`n01`, 19:54) an orange horizon and warm haze on the far hills over a town whose
+  lamps and windows are coming on; at night a deep blue-black sky with stars and a faint cloud
+  (`n03`, `n05`, `n08`), a pool of light on the pavement under each lamp near the player (`n01`, `n06`);
+  at dawn (`n10`, the run before the last) headlight cones lying on the road ahead of two moving cars;
+  the corner map a shade bluer at night.
+
+### What was not verified
+
+- **Lamp pools away from the player**: lamps light only in blocks near a player (`city.gd`,
+  `_light_cell`), so a picture taken from a camera far from the player (`n03`, `n05`) shows lit lamp heads
+  and no pools. That is the city's rule for the cost of lights, not this change's; left as it is.
+- The moon was not in frame in any picture (`n08` looks another way); its disc is placed where the moon
+  light comes from and was not seen.
+- **Lit shop signs** (item 37's point 5, the first half): not built. The windows' half is.
+- The two-copy test and `--nightjoin` (host and guest): not run here; the sweep runs both. Frames a
+  second over the city at night: not measured.
+
+### Against the bar
+
+The PS2-era bar has a day that turns through an orange evening into a dark blue night with stars, lamps
+that light the ground and headlights that light the road: this now does, at a fixed cost. Short of it:
+no lit shop signs; lamp pools only round the player's own blocks; no neon or wet-road reflections.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

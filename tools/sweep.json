@@ -53,6 +53,7 @@
     {"name": "mapaudit", "args": ["--host", "--mapaudit"], "pass": "^MAPAUDIT: PASS", "lane": "PC"},
     {"name": "blood", "args": ["--host", "--blood"], "guest": ["--blood"], "pass": "^BLOOD: PASS", "weight": 2},
     {"name": "districts", "cmd": ["python3", "tools/districts.py", "--godot={godot}", "--port={port}"], "pass": "^DISTRICTLOOK: PASS", "secs": 300, "weight": 2},
+    {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
     {"name": "nightjoin", "args": ["--host", "--nightjoin"], "guest": ["--nightjoin"], "pass": "^NIGHTJOIN: PASS", "secs": 150, "weight": 2, "break": ["--nightjoin-break"]},
     {"name": "dusk", "args": ["--host", "--dusk"], "pass": "^DUSK: PASS", "secs": 120, "weight": 1, "break": ["--dusk-break"]},
     {"name": "skatenet", "args": ["--host", "--skatenet"], "guest": ["--skatenet"], "pass": "^SKATENET: PASS", "weight": 2},

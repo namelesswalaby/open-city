@@ -1602,8 +1602,12 @@ func _hang_light(body: Node3D, where: Vector3) -> void:
 	var light := OmniLight3D.new()
 	light.position = where
 	light.light_color = Look.glow_color(_lamp_mat)
-	light.light_energy = 2.6
-	light.omni_range = 19.0
+	light.light_energy = 7.0
+	light.omni_range = 15.0
+	light.omni_attenuation = 1.6      # (the look of the night, Windows: bright under the lamp, a pool, not an even wash)
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 90.0
+	light.distance_fade_length = 25.0
 	light.visible = false             # switched on by _light_cell when a player is near
 	light.add_to_group("street_lights")
 	body.add_child(light)

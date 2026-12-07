@@ -799,7 +799,7 @@ static func _record(city: Node, n: Node):
 				return "a shape of a kind not kept (%s)" % (sh.get_class() if sh != null else "none")
 		"OmniLight3D":
 			var l := n as OmniLight3D
-			rec["light"] = [l.light_color, l.light_energy, l.omni_range]
+			rec["light"] = [l.light_color, l.light_energy, l.omni_range, l.omni_attenuation, l.distance_fade_enabled, l.distance_fade_begin, l.distance_fade_length]
 		_:
 			return "a node of a kind not kept (%s)" % rec["kind"]
 	return rec
@@ -916,6 +916,11 @@ static func _make(city: Node, rec: Dictionary) -> Node:
 			l.light_color = rec["light"][0]
 			l.light_energy = rec["light"][1]
 			l.omni_range = rec["light"][2]
+			if rec["light"].size() >= 7:          # (the pool's falloff and the fade with distance: Windows, the look of the night)
+				l.omni_attenuation = rec["light"][3]
+				l.distance_fade_enabled = rec["light"][4]
+				l.distance_fade_begin = rec["light"][5]
+				l.distance_fade_length = rec["light"][6]
 			n = l
 	if not str(rec["name"]).begins_with("@"):
 		n.name = str(rec["name"])

@@ -450,10 +450,15 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				_add_lamp(Vector3(side * x, y, -body_size.z * 0.5), Color(0.9, 0.08, 0.05))
 		_beam = SpotLight3D.new()
 		_beam.position = Vector3(0, y, body_size.z * 0.5 + 0.1)
-		_beam.rotation = Vector3(deg_to_rad(-6.0), PI, 0)       # a spot light shines along -Z; turn it to face forward
+		_beam.rotation = Vector3(deg_to_rad(-9.0), PI, 0)       # a spot light shines along -Z; turn it to face forward, dipped onto the road
 		_beam.spot_range = float(def.get("headlight_range", 30.0))
-		_beam.spot_angle = 34.0
-		_beam.light_energy = 4.0
+		_beam.spot_angle = 38.0
+		_beam.spot_attenuation = 0.6      # (the look of the night, Windows: a pool on the road ahead, not a glow by the bumper)
+		_beam.spot_angle_attenuation = 0.7
+		_beam.light_energy = 6.0
+		_beam.distance_fade_enabled = true     # cars far off light nothing: a lit city of traffic costs only the near ones
+		_beam.distance_fade_begin = 70.0
+		_beam.distance_fade_length = 20.0
 		_beam.light_color = Color(1.0, 0.95, 0.82)
 		_beam.visible = false
 		add_child(_beam)
@@ -611,7 +616,7 @@ func _show_lost(quiet: bool) -> void:
 		for part_name in ["headlight_l", "headlight_r"]:
 			if figure.parts.has(part_name):
 				lamps += 1
-		_beam.light_energy = 2.0 * lamps
+		_beam.light_energy = 3.0 * lamps
 
 
 func _add_lamp(at: Vector3, color: Color) -> void:

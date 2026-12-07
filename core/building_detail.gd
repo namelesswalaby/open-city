@@ -39,6 +39,7 @@ const SIGNS := ["#b5452f", "#2f6f8f", "#c9a23a", "#3d7a4a", "#7a3f7a", "#c96a2a"
 const SHADER := """
 shader_type spatial;
 global uniform float oc_night;
+global uniform float oc_dark_share;    // the share of the lit windows that are dark at this hour (core/night_look.gd)
 global uniform float oc_lines;
 uniform vec4 fa[48];      // window: width (of a bay), height and sill (of a floor), glazing bars
 uniform vec4 fb[48];      // pattern: which, its length and height in metres, how dark its joints
@@ -129,7 +130,7 @@ void fragment() {
 			float r = hash(id, seed);
 			col = mix(g.rgb * 0.62, g.rgb * 1.32, r);
 			rough = 0.25;
-			if (r > 1.0 - o.w) {
+			if (r > 1.0 - o.w * (1.0 - oc_dark_share)) {
 				glow = vec3(1.0, 0.82, 0.52) * oc_night * (0.6 + 0.8 * hash(id + 3.0, seed));
 			}
 			// Glazing bars. `in` is where in the window, 0 to 1; widths are in bays and floors.
