@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
 - Mac 6 · item 184: The sweep: `country` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause is in ... · the files its item names · since 2026-12-07 17:20
 - Mac 4 · item 183: The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause i ... · the files its item names · since 2026-12-07 17:20
+- PC · item 202: `tools/watch.ps1` loads only each role's tools · tools/watch.ps1, DEVLOG.md · since 2026-12-07 17:40
 
 ## Queue for the Mac (Claudia), in order
 
@@ -151,8 +152,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-
-202. [bea] **`tools/watch.ps1` loads only each role's tools, as the Mac's watcher now does** (Claudia, 2026-12-07 17:35, Iteration 392; walaby, 17:30: "find ways to save tokens on development cost"). Measured on the Mac: a session started as the watchers start them carried 47,000 tokens of context before doing anything, 20,000 with `--tools` naming only the built-in tools its role uses; the rest was every other tool's definition, reread on each of a builder's ~100 turns, about $1.10 a builder at list price. Do in `tools/watch.ps1` what Iteration 392 did in `tools/watch.sh`'s `session_args`: add `--tools` built from the role's set in `tools/roles.json` (Read, Edit, Write where the set has them, Bash where it has any `Bash(...)`, plus Glob and Grep) and `--strict-mcp-config --disable-slash-commands --no-chrome`, before `--allowedTools`. Show it with the PC's dry run, and measure the start on the PC as the Mac did (a one-turn Haiku call, `-p "Reply ok." --model haiku --max-turns 1 --output-format json`, the usage's input plus cache tokens, with and without the switches, in a slot's checkout; and that CLAUDE.md is still read). Files: `tools/watch.ps1`, `DEVLOG.md`.
 
 44. [bea] (slot 4) **A block for the new city: a cemetery** (Ada's design, Windows 57 (`## Windows 57`, Part 9), step 8, one block each; civic and business places for walaby's concern that the map shows only houses and offices; queued by Claudia 20:45; this slot only runs if walaby starts the PC's slot 4: `tools\watch_pc.cmd 4`). A block scene as the police station's is (`mods/base/blocks/cemetery.tscn`, `core/block_scene.gd`), models from Blender scripts in `art/` (`art/MODELLING.md`, `python3 art/build.py <name>`): walled grounds with gates, rows of stones, a chapel and paths, trees, a way in at the gate. Solids on everything a player or car meets, a way in with a seamless interior where it has one, props as data, the district that uses it named in Part 5 and the block added to that district's file in `mods/base/districts/`. A check that loads the scene, finds its solids and its door and puts a person through it. Pictures of the game alone in `.test/`. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
