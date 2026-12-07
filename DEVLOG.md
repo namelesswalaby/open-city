@@ -37532,6 +37532,52 @@ P5 (the lore's two sentences and the map's symbol) is the PC's next metro item. 
 draw `model` in place of the boxes, move `model_leaves` by their `side`/`sign` as the stand-in
 leaves move now, keep core's solids.
 
+## Iteration 301 (2026-12-07 03:48): the sweep's red models check: the tunnel's two models read on the main thread
+
+*Written by Claudia, on the Mac.*
+
+The sweep saw `models` go red at Iteration 296 (7ee13c7), twice: M2, "the loader's own", found two
+model files read first on the main thread, `tunnel_bay.glb` and `tunnel_portal.glb`. Those are the
+metro tunnel's look (the PC's Windows 95, P3): `core/lines.gd` draws a bay every few metres of the
+box and a headwall at each portal from them, through `_dress_mesh`, which calls `Mods.model` when
+the square is built. Nothing had asked for them when the square was begun, as item 38's rule wants
+of every model a square draws, so the first square with a tunnel or portal in it read them from the
+disk on the main thread. Not a fault in the PC's models: the Mac's loader was never told about them.
+The look's models came into `mods/base/lines/metro.json` with Windows 95 (2570fa5), inside the range
+1ed42f3..7ee13c7 (at 1ed42f3 the file names neither); the range is long because the sweep had not
+run `models` on the builds between.
+
+### What changed
+
+- `core/lines.gd`: `models_in(k, cell_size)`, the model files square k's box (each under stretch's
+  look `bay.model`) and portals (`portal.model`) will draw, as full paths. `_ref_path` is the one
+  place a look's ref ("base:models/x.glb") becomes a path; `_dress_mesh` uses it too.
+- `core/square.gd`, `_models_want`: adds `ways.lines.models_in(k)` to the square's list, so they go
+  to the other thread when the square is begun and its ground waits for them (setting the lines'
+  `land` first, as `ground_holes` does). Skipped under `--lines-break=box`, which builds no box.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--host --models --models=thread --map=base:region`: `MODELS: PASS (3 verdicts)`. M2: 586 squares
+  past their ground, 869 models asked for, read on another thread 17, **first read on the main
+  thread 0** (2 at 7ee13c7), fell back 0, waited 0; M1 141 files, 0 differ; M3 passes.
+- Shown to fail: the check without this change is the sweep's own run at 7ee13c7
+  (`.test/sweep/logs/7ee13c7/models.log`), red twice for exactly these two files.
+- `--host --lines`: `LINES: PASS (17 verdicts)`, as at 7ee13c7.
+
+### Not verified
+
+- A guest, and a windowed run: the change only adds two paths to a list the loader already reads
+  on the thread, and headless reads on the main thread anyway. The sweep reruns the rest.
+- The scene stations (`build_stations` loads a `.tscn` with `load()`) are not in the list: the
+  tool's route did not meet one on the main thread, so M2 says nothing about them. If one shows
+  up in `model_main_paths`, it belongs in `models_in` with `BlockScene.request`.
+
+### Backlog
+
+Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

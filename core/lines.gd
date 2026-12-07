@@ -485,6 +485,44 @@ func build_box(k: Vector2i, root: Node3D, o: Vector3, cell_size: float) -> Dicti
 	return {"pieces": pieces, "shapes": shapes, "surfaces": mesh.get_surface_count()}
 
 
+## The model files square k's box and portals will draw (the look's bay, a portal's headwall), so
+## the city asks for them on another thread when it begins the square (core/square.gd,
+## _models_want; item 38's rule: no model read first on the main thread). Item 114: without it
+## the tunnel's two models were read on the main thread (tools/models.gd, M2).
+func models_in(k: Vector2i, cell_size: float) -> Array:
+	_make(cell_size)
+	var lo := Vector2(k.x * cell_size - cell_size * 0.5, k.y * cell_size - cell_size * 0.5)
+	var sq := Rect2(lo, Vector2(cell_size, cell_size))
+	var out: Array = []
+	for u: Array in _under:
+		if not (u[6] as Rect2).intersects(sq):
+			continue
+		var form: Dictionary = list[u[0]]["form"]
+		var look: Dictionary = form.get("look", {}) if form.get("look") is Dictionary else {}
+		var bay: Dictionary = look.get("bay", {}) if look.get("bay") is Dictionary else {}
+		_model_ref(str(bay.get("model", "")), out)
+	for p: Dictionary in portals:
+		if p["k"] == k:
+			var form: Dictionary = list[p["line"]]["form"]
+			var pf: Dictionary = form.get("portal", {}) if form.get("portal") is Dictionary else {}
+			_model_ref(str(pf.get("model", "")), out)
+	return out
+
+
+## A look's model ref ("base:models/x.glb") as the full path _dress_mesh reads, added once.
+static func _model_ref(ref: String, out: Array) -> void:
+	if ref == "":
+		return
+	var path := _ref_path(ref)
+	if not out.has(path):
+		out.append(path)
+
+
+static func _ref_path(ref: String) -> String:
+	var mod := Mods.dir_of(ref.get_slice(":", 0)) if ref.contains(":") else Mods.dir_of("base")
+	return mod.path_join(ref.get_slice(":", 1) if ref.contains(":") else ref)
+
+
 ## P3: the material of what is under the land: vertex colours (a batch's tint as Batch's own, when
 ## `batch`), with only `fill` of the sky's fill light (ambient occlusion, which leaves direct light and
 ## glow alone): the sky's fill reaches into a box the way it reaches an open street, so without this a
@@ -534,9 +572,7 @@ static func _dress_mesh(e: Dictionary, fill := 1.0) -> ArrayMesh:
 	var key := "%s|%s|%s|%s" % [ref, str(glow), power, fill]
 	if _dressed.has(key):
 		return _dressed[key]
-	var mod := Mods.dir_of(ref.get_slice(":", 0)) if ref.contains(":") else Mods.dir_of("base")
-	var path := mod.path_join(ref.get_slice(":", 1) if ref.contains(":") else ref)
-	var model: Node3D = Mods.model(path)
+	var model: Node3D = Mods.model(_ref_path(ref))
 	var roles: Array = glow.keys()
 	var mesh := Batch.flatten(model, {"separate": roles}) if model != null else null
 	if model != null:

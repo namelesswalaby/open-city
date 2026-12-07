@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac · item 114: the sweep, `models` red at Iteration 296 (M2: tunnel_bay, tunnel_portal read on the main thread) · core/ model loader, tools/ · since 2026-12-07 03:43
 - PC · item 45: the sweep, `tighten` red at Iteration 296 (pavement 2) · tools/make_*.py, map files, or tools/tighten · since 2026-12-07 03:45
 
 

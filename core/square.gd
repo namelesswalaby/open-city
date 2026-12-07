@@ -1153,6 +1153,10 @@ func _models_want(k: Vector2i) -> Array:
 			for spec in ways.look_of(kind).get("lamps", []):
 				if spec is Dictionary and str(spec.get("model", "")) != "":
 					paths.append(model_path(str(spec["model"]), dir))
+	if ways != null and ways.lines != null and not get("lines_box_off"):   # the metro's box and portals (core/lines.gd, models_in; item 114)
+		if not ways.lines.land.is_valid():
+			ways.lines.land = height
+		paths.append_array(ways.lines.models_in(k, cell_size))
 	for s in block.get("scatter", []):
 		if str(s.get("kind", "tree")) == "tree":
 			for kind: Dictionary in tree_kinds(k, s):
