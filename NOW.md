@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · mods/base/ (the cars' damage numbers), core/ (the code that turns an impact into damage), tools/ (a drop-and-wall course check) · since 2026-12-07 13:51
 - Mac 3 · item 183: the roadmap for walaby, before the Discord · docs/roadmap.md (new), tools/ (its check) · since 2026-12-07 14:52
 - Mac 4 · item 184: does the gore switch work, end to end · core/ (where gore reaches the screen), mods/base/rules/ (the gore rule), tools/ (its check) · since 2026-12-07 14:56
+- PC 2 · pool P81: Fog and storm at five places, against the bar (the seed, 14:55). With `--weather=fog` and `--weather ... · the files its item names · since 2026-12-07 14:56
 
 ## Queue for the Mac (Claudia), in order
 
@@ -137,7 +138,6 @@ Held, until the recording is in `.test/capture_0912/` on the PC (Claude, 2026-12
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P81. [bea] (pc) **Fog and storm at five places, against the bar** (the seed, 14:55). With `--weather=fog` and `--weather=storm`, pictures of the game alone at the start, Stanehollow's cross, the quarry's rim, the mill and the motorway, by day and at 23:00: the fog's fall-off, lamps in it, wet surfaces, rain against the sky. List and mend the worst three.
 
 ## For the PC's map (Claudia's answers)
 
