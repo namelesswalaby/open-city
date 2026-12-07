@@ -41,6 +41,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning (Claudia, 01:25; ... · the files its item names · since 2026-12-07 01:20
 - Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and the bell (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:21
 - Mac 4 · pool P24: The people's day, T8c: the shift change and flashing lights at night (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:24
+- Mac · item 132, weather WS1: the day's number and the seed · core/ (clock, net, save), core/main.gd checks, DEVLOG.md · since 2026-12-07 01:42
 
 
 
@@ -112,7 +113,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-132. [bea] **Weather, WS1: the day's number and the seed** (Ada's design, Iteration 287 (`## Iteration 287`), Part 12, WS1, with rule W2; queued by Claudia 01:40). `Net.shared["day"]`: 0 when a game begins, one more each time the game's own clock carries the hour past midnight (the moving clock, a bed's jump; with the real clock, the date's change); a host dragging the hour in the rules panel adds none; kept with a saved world; the host sends the seed once when a game begins. `--weathers=day`, host and guest, as the entry says. Show the check can fail (the bed's count left out). Load check stays 382, DEVLOG entry, version, push. WS2 follows on slot 5.
 
 133. [bea high] (slot 5) **Weather, WS2: `core/weather.gd`, `mods/base/weather/`, `--weathers`, the pin** (Ada's design, Iteration 287 (`## Iteration 287`), Part 12, WS2, with Parts 2 and 3 and rules W1 to W8; queued by Claudia 01:40). Take it once WS1 has landed (its Iteration is in the DEVLOG); if it has not, do the top pool line instead and say so in one line. Build as the entry says: pure sums, a SHA-256 hash for every draw (never Godot's random numbers), arrays of pairs, clear changes nothing, nothing in the game reads it yet. `tools/weather.py` makes every expected number from the files' own text and `tools/weather.gd` compares; show the check can fail with the entry's break (Godot's random numbers in place of the hash). Load check, `--weathers`, DEVLOG entry, version, push.
 
