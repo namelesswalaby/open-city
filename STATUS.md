@@ -1,4 +1,4 @@
-Written 2026-12-07 17:14 by `tools/manage.py` from `origin/main` (1bccce7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 17:17 by `tools/manage.py` from `origin/main` (2299b81), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 17:14 by `tools/manage.py` from `origin/main` (1bccce7), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -35,18 +35,18 @@ Written 2026-12-07 17:14 by `tools/manage.py` from `origin/main` (1bccce7), the 
 - **Mac 5** · Bea · `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking ... · since 17:14
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · pool P85: Effects close and far: fire, smoke, sparks, blood, spray, dust (the seed, 16:19). Each ... · since 17:06
-- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 62 minutes: its watcher may be down)**
+- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 65 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 14 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 17:14
-- **Mac 2**: busy · idle since 17:13 (its watcher started)
+- **Mac 2**: idle 3 min · idle since 17:13 (its watcher started)
 - **Mac 3**: busy · in hand: Objects by rule, job 3: seated, and something happens ...
-- **Mac 4**: busy · idle since 17:13 (its watcher started)
+- **Mac 4**: idle 3 min · idle since 17:13 (its watcher started)
 - **Mac 5**: busy · in hand: `tools/one_window.py` counts other people's Godot copies as ...
-- **Mac 6**: busy · idle since 17:13 (its watcher started)
+- **Mac 6**: idle 3 min · idle since 17:13 (its watcher started)
 - **PC**: busy · in hand: pool P85: Effects close and far: fire, smoke, sparks, ...
-- **PC 2**: can't tell · its heartbeat is 62 min old
+- **PC 2**: can't tell · its heartbeat is 65 min old
 
 **Next for the Mac:** [bea] (slot 5) `tools/one_window.py` counts other people's Godot copies as the g · [vera] Check Iteration 384 (2026-12-07 16: 07): a new player's first minutes: th · [vera] Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che
 
@@ -351,13 +351,11 @@ Written 2026-12-07 17:14 by `tools/manage.py` from `origin/main` (1bccce7), the 
 - 17:37 · Windows 73 (2026-12-06 17:35): the mill village, step 3: the falls set stands on the Wend, · the PC (builder) · Vera: PASS
 - 17:34 · Windows 72 (2026-12-06 17:34): why the window draws 30 frames a second in the air: the scr · the PC (builder) · Vera: PASS
 - 17:31 · Iteration 198 (2026-12-06 17:31): the kept city, step 4, first part: a square's heights an · the Mac (builder) · **Vera: FAIL**
-- 17:16 · Iteration 197 (2026-12-06 17:15): no grass through a deck's end · the Mac (builder) · Vera: PASS
-- 17:14 · Iteration 196 (2026-12-06 17:13): the manager measures its own process, and lints the queu · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
 - Nothing.
-- Watchers on this Mac: mac running (pid 2368), mac2 running (pid 2384), mac3 running (pid 2400), mac4 running (pid 2416), mac5 running (pid 2492), mac6 running (pid 2528). The PC's cannot be seen from here.
+- Watchers on this Mac: mac running (pid 2368), mac2 running (pid 7582), mac3 running (pid 2400), mac4 running (pid 7584), mac5 running (pid 2492), mac6 running (pid 7586). The PC's cannot be seen from here.
 
 ## Cost today (list price)
 
@@ -376,19 +374,19 @@ Written 2026-12-07 17:14 by `tools/manage.py` from `origin/main` (1bccce7), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:13", "rate": 0.0178, "share": 3.86, "source": "measured from 472 readings", "spent": 0.0, "usd_today": 869.86, "week": 14.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:13)
+## Process (today since 00:00, measured to the newest commit, 17:15)
 
-- **Mac**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 17:13)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 1 min watched
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 17:13)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1 min watched
-- **Mac 5**: 1 min idle with an item it may take in the queue, of 1 min watched (longest 1 min, from 17:13)
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1 min watched
+- **Mac**: 2 min idle with an item it may take in the queue, of 3 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 3 min watched
+- **Mac 3**: 2 min idle with an item it may take in the queue, of 3 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 3 min watched
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 3 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 3 min watched
 
 Items unclaimed over 10 minutes after they were queued: 184 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1034 min unclaimed, **1034 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 768 min unclaimed, **768 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1035 min unclaimed, **1036 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 769 min unclaimed, **770 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
