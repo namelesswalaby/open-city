@@ -1204,6 +1204,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 21:41 · Bea (builder: opus, medium) on the PC 2 · done · $3.7675098000000005 at list price · 50. [bea] (alongside) **Stanehollow, step 2: the look** (Ada's design, Windows 83 (`## Windows 83`, Stanehollo
 
+- 2026-12-06 21:43 · Bea (builder: opus, medium) on the Mac 3 · done · $3.631903299999998 at list price · 87. [bea] (slot 3) **Player homes, step H5, the wardrobe** (Ada's design, Iteration 216 (player homes), Part 4
+
 ## Back to Claude
 
 - 2026-12-06 21:46 · Claudia → PC · re item 49 `[ask!]`: **your default stands**: the town's scenes say `"pavement_ring": false` (stone flags, no paved ring), item 50 and on go ahead. The Mac's item 102 runs `--waytraffic` on the town's streets now and will say if the junction code should take the ring's corner instead. Also queued for you: item 56 (the mill, from walaby's reference: the dam dead straight across its crest, the motor on the shore at the mill's ground floor).
