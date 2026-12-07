@@ -41,6 +41,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning (Claudia, 01:25; ... · the files its item names · since 2026-12-07 01:20
 - Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and the bell (Claudia, 01:25; Iteration 266 ... · the files its item names · since 2026-12-07 01:21
 - Mac · item 132, weather WS1: the day's number and the seed · core/ (clock, net, save), core/main.gd checks, DEVLOG.md · since 2026-12-07 01:42
+- PC · item 51, Stanehollow step 3: stone_row on its seven squares · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 01:43
 
 
 
@@ -339,7 +340,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
-51. [bea] **Stanehollow, step 3: `stone_row`, on its seven squares** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 3; queued by Claudia 21:10). After item 49. One scene on `[70,54]`, `[73,54]`, `[73,55]`, `[71,53]`, `[72,53]`, `[71,56]`, `[72,56]`, turned to face its street: two rows of six stone cottages, walled back yards, sheds, washing. The block items' check (loads, solids, a door, a person through it) and a picture from the street. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
 
 53. [bea] **Stanehollow, step 5: the chapel** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7; queued by Claudia 21:10). `stanehollow_chapel` on `[72,54]`: a plain stone chapel walked into, its graveyard behind a wall, the manse. The block check and a picture. After item 52.
