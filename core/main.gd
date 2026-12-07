@@ -505,6 +505,10 @@ func _ready() -> void:
 			var jsolid_tool: Node = load("res://tools/junction_solid.gd").new()
 			add_child(jsolid_tool)
 			jsolid_tool.run(self)
+		elif arg == "--kerbwalk":        # check: a person walks along a pavement and across a side road (tools/kerb_walk.gd; item 80; with --map=base:region), then quit
+			var kerbwalk_tool: Node = load("res://tools/kerb_walk.gd").new()
+			add_child(kerbwalk_tool)
+			kerbwalk_tool.run(self)
 		elif arg == "--kerbs":           # development tool: a car at a kerb, fast and slow, and what kerbs cost a square (tools/kerbs.gd; with --map=base:region), then quit
 			var kerb_tool: Node = load("res://tools/kerbs.gd").new()
 			add_child(kerb_tool)

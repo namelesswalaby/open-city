@@ -12,6 +12,8 @@ extends Node
 ##   1. fast, FAST m/s at FAST_ANGLE degrees to the kerb: it rides up and over onto the
 ##      pavement: when its middle is over the middle of the pavement it stands at
 ##      least RISE of the kerb's height higher than on the road, and has kept KEEP of its speed;
+##   1b. (item 80) MID m/s at MID_ANGLE degrees: it gets over onto the pavement, RISE of the
+##      kerb's height higher (a kerb a car cannot cross at 10 m/s is a fault);
 ##   2. slow, SLOW m/s at SLOW_ANGLE degrees: it is turned away by the kerb: it ends running
 ##      along it or away from it, and its middle never gets onto the pavement.
 ## Then the bodies: every square of the map with a kerbed way is built twice off the tree,
@@ -21,6 +23,8 @@ extends Node
 
 const FAST := 20.0
 const FAST_ANGLE := 30.0
+const MID := 10.0                # item 80: a kerb a car's wheels cannot cross at 10 m/s is a fault
+const MID_ANGLE := 45.0
 const SLOW := 5.0
 const SLOW_ANGLE := 8.0
 const RISE := 0.6
@@ -155,6 +159,12 @@ func run(m: Node) -> void:
 	_say(fast["reached"] and fast["rise"] >= kerb_h * RISE and fast["kept"] >= KEEP,
 		"a car at %.0f m/s, %.0f degrees to the kerb, rides up and over onto the pavement: its middle over the middle of the pavement %s, standing %.2f m higher than on the road (a %.2f m kerb; %.2f wanted), %.0f%% of its speed kept (%.0f%% wanted)" % [
 			FAST, FAST_ANGLE, fast["reached"], fast["rise"], kerb_h, kerb_h * RISE, fast["kept"] * 100.0, KEEP * 100.0])
+
+	# --- item 80: at MID m/s, MID_ANGLE degrees, the wheels still get over (a kerb a car cannot cross is a fault) ---
+	var over := await _drive(spot, along, toward, MID, MID_ANGLE, paved, float(kerb.get("width", 0.3)), outer, kerb_h)
+	_say(over["reached"] and over["rise"] >= kerb_h * RISE,
+		"a car at %.0f m/s, %.0f degrees to the kerb, gets over it onto the pavement (item 80): its middle over the middle of the pavement %s, standing %.2f m higher than on the road (%.2f wanted), %.0f%% of its speed kept" % [
+			MID, MID_ANGLE, over["reached"], over["rise"], kerb_h * RISE, over["kept"] * 100.0])
 
 	# --- slow: turned away ---
 	var slow := await _drive(spot, along, toward, SLOW, SLOW_ANGLE, paved, float(kerb.get("width", 0.3)), outer, kerb_h)

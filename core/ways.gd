@@ -111,6 +111,7 @@ const KEEP_OUT := 0.5
 const SLOT_LAMP_DEG := 60.0       # a corner slot gets a lamp only where its two arms are this far apart or more
 var corner_pieces := not _made("nocorners")   # (the junctions' corner kerbs and pavements left out: the finder's corner gaps must come back)
 var join_short := 0.1 if _made("short") else 0.0   # (every stretch drawn this much short of its join: the finder's join must fail)
+var drop_bare_ends := not _made("kerbstop")   # (item 80: a junction's corner kerb comes down to a street with no pavement beside it; --tighten-make=kerbstop: it ends there in mid-air, and must be found)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
 var _junctions_in: Dictionary = {}   # square -> the drawn records whose place lies in it
 var _clip_from: Dictionary = {}      # a stretch (city._road_key) past an arm's first one -> [the key it is taken from, metres]: where the junction's ground reaches on into it
@@ -1514,10 +1515,21 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 				normals[m] = -normals[m]
 		var kback := PackedVector2Array()
 		var hs: Array = []
+		# Each end's height: the arm's kerb, or 0 where the corner meets a street with no pavement
+		# beside it (end_h, _corner_arms: item 80, the kerb dropped to the road there, not ended in
+		# mid-air); between them by the angle round the place (the kerb and its pavement alike).
+		var h_i: float = float(ai.get("end_h", ai["kerb_h"]))
+		var h_j: float = float(aj.get("end_h", aj["kerb_h"]))
+		var a_i: float = (kline[0] - at).angle()
+		var turn_ij: float = wrapf((kline[-1] - at).angle() - a_i, -PI, PI)
+		var h_at := func(q: Vector2) -> float:
+			if absf(turn_ij) < 0.001 or h_i == h_j:
+				return (h_i + h_j) * 0.5 if h_i == h_j else h_i
+			return lerpf(h_i, h_j, clampf(wrapf((q - at).angle() - a_i, -PI, PI) / turn_ij, 0.0, 1.0))
 		for m in n_pts:
 			var f := float(m) / float(n_pts - 1)
 			var w := lerpf(float(ai["kerb_w"]), float(aj["kerb_w"]), f)
-			hs.append(lerpf(float(ai["kerb_h"]), float(aj["kerb_h"]), f))
+			hs.append(h_at.call(kline[m]) if h_i != h_j else h_i)
 			var nv: Vector2
 			if m == 0:
 				nv = normals[0]
@@ -1550,14 +1562,14 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 			if keep_drawn:
 				var kp := PackedVector3Array([a0 + off + Vector3.UP * h0, b0 + off + Vector3.UP * h0, a1 + off + Vector3.UP * h1, b1 + off + Vector3.UP * h1])
 				kp.append((kp[0] + kp[1] + kp[2] + kp[3]) * 0.25)
-				drawn.append({"what": "kerb", "own": own, "name": name, "points": kp})
+				drawn.append({"what": "kerb", "own": own, "name": name, "points": kp, "h": [h0, h1]})
 		# The pavement: from the kerb's back line out to the back edges and the back corner.
 		var walk := PackedVector2Array(kback)
 		walk.append(bj)
 		if back.distance_to(bj) > 0.01 and back.distance_to(bi) > 0.01:
 			walk.append(back)
 		walk.append(bi)
-		var hw := (float(ai["kerb_h"]) + float(aj["kerb_h"])) * 0.5
+		var hw: float = h_at.call(back)          # (the pavement's height at its back corner; each point its own, h_at)
 		var tri := Geometry2D.triangulate_polygon(walk)
 		if tri.is_empty():
 			junctions.faults.append("%s: the corner between arms %d and %d has a pavement that does not close" % [name, c["i"], c["j"]])
@@ -1566,24 +1578,26 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 			var v: Array = []
 			for m in 3:
 				var q: Vector2 = walk[tri[n + m]]
-				v.append(Vector3(q.x, _jy(q) + hw, q.y) - off)
+				v.append(Vector3(q.x, _jy(q) + h_at.call(q), q.y) - off)
 			_tri(mesh, v[0], v[1], v[2], walk_col)
 		for e in [[bj, back], [back, bi]]:
 			if (e[0] as Vector2).distance_to(e[1]) > 0.01:
 				var p0 := Vector3(e[0].x, _jy(e[0]), e[0].y) - off
 				var p1 := Vector3(e[1].x, _jy(e[1]), e[1].y) - off
 				var out_n: Vector2 = ((e[0] + e[1]) * 0.5 - at).normalized()
-				_quad(mesh, p0 + Vector3.UP * (hw - 0.6), p0 + Vector3.UP * hw, p1 + Vector3.UP * (hw - 0.6), p1 + Vector3.UP * hw, walk_col, Vector3(out_n.x, 0.0, out_n.y))
+				var h0w: float = h_at.call(e[0])
+				var h1w: float = h_at.call(e[1])
+				_quad(mesh, p0 + Vector3.UP * (h0w - 0.6), p0 + Vector3.UP * h0w, p1 + Vector3.UP * (h1w - 0.6), p1 + Vector3.UP * h1w, walk_col, Vector3(out_n.x, 0.0, out_n.y))
 		if keep_drawn:
 			var wp := PackedVector3Array()
 			for q in walk:
-				wp.append(Vector3(q.x, _jy(q) + hw, q.y))
+				wp.append(Vector3(q.x, _jy(q) + h_at.call(q), q.y))
 			drawn.append({"what": "kerb", "own": own, "name": name, "points": wp, "poly": walk, "y": _jy(at) + hw})
 		if kerb_solid:
 			for part: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(walk):
 				var pts := PackedVector3Array()
 				for q in part:               # (the tops first: what tools/kerbs.gd reads as a shape's top corners)
-					pts.append(Vector3(q.x, _jy(q) + hw, q.y) - off)
+					pts.append(Vector3(q.x, _jy(q) + h_at.call(q), q.y) - off)
 				for q in part:
 					pts.append(Vector3(q.x, _jy(q) - KERB_FOOT, q.y) - off)
 				var shape := ConvexPolygonShape3D.new()
@@ -1606,10 +1620,14 @@ func _corner_arms(rec: Dictionary, c: Dictionary) -> Array:
 		ai = ai.duplicate()
 		ai["kerb_h"] = aj["kerb_h"]
 		ai["kerb_w"] = aj["kerb_w"] if float(ai["kerb_w"]) <= 0.0 else ai["kerb_w"]
+		if drop_bare_ends and not _ring_at(c["back"]):
+			ai["end_h"] = 0.0                # (item 80: no pavement carries on along the street, so the kerb comes down to it)
 	elif int(aj["way"]) < 0 and int(ai["way"]) >= 0 and _kerbed(ai) and c["kind"] == "corner" and (ring_corners or not _ring_at(c["back"])):
 		aj = aj.duplicate()
 		aj["kerb_h"] = ai["kerb_h"]
 		aj["kerb_w"] = ai["kerb_w"] if float(aj["kerb_w"]) <= 0.0 else aj["kerb_w"]
+		if drop_bare_ends and not _ring_at(c["back"]):
+			aj["end_h"] = 0.0
 	if not (_kerbed(ai) and _kerbed(aj)) or not (ai["cut"] or aj["cut"]):
 		return []
 	if _bends_inside(ai, rec) or _bends_inside(aj, rec):
@@ -2566,7 +2584,7 @@ func _keep(sub: Array, s: float, paved: float, outer: float, own: int, name: Str
 			for o: float in [paved, outer]:
 				pts.append(e[0] + e[1] * (s * o) + Vector3.UP * e[3] + off)
 		pts.append((pts[0] + pts[1] + pts[2] + pts[3]) * 0.25)
-		drawn.append({"what": "kerb", "own": own, "name": name, "points": pts})
+		drawn.append({"what": "kerb", "own": own, "name": name, "points": pts, "h": [sub[n - 1][3], sub[n][3]]})   # (h: the kerb's height over the road at each end, for the finder's ends in mid-air)
 
 
 # A flat band from o0 to o1 metres across (o0 < o1), dy above the road, from d0 to d1 along

@@ -66,6 +66,8 @@ var _built_junctions: Dictionary = {}    # junction key -> true: a drawn junctio
 var deck_ends_seen := 0         # item 28: the ends of decks looked at (_deck_ends)...
 var deck_ends_bad: Array = []    # ...those where the land comes within DECK_CLEAR of the deck's drawn top: [where, way, clearance]
 var deck_clear_least := INF      # the least clearance found at any deck end
+var _kerbq: Array = []           # item 80: every kerb piece drawn, {own, name, pts (as core/ways.gd _keep), h: [its height over the road at each end], sq}
+var all_counted: Array = []      # item 80: every place _count saw, [what, x, z, district, said], for .test/kerbs/
 var counts: Dictionary = {}      # name -> places
 var count_places: Dictionary = {}    # name -> [where, what] for the first few, to list
 
@@ -121,6 +123,7 @@ func run(m: Node) -> void:
 		if n % 200 == 0:
 			await get_tree().process_frame
 	await _junction_counts(keys)
+	await _kerb_counts()
 	_deck_ends()
 	_report(began)
 
@@ -200,6 +203,8 @@ func _square(k: Vector2i) -> void:
 					_ends_of[int(d["own"])].append([Vector2(pts[0].x, pts[0].z), Vector2(pts[1].x, pts[1].z)])
 					_ends_of[int(d["own"])].append([Vector2(pts[2].x, pts[2].z), Vector2(pts[3].x, pts[3].z)])
 			(paving if d["what"] == "paving" else walks).append(rec)
+			if d["what"] == "kerb" and d.has("h") and not d.has("poly"):
+				_kerbq.append({"own": int(d["own"]), "name": str(d["name"]), "pts": d["points"], "h": d["h"], "sq": k})
 		if d["what"] == "paving" or d.has("poly"):
 			continue
 		for q: Vector3 in d["points"]:
@@ -660,6 +665,113 @@ func _bare_near(poly: PackedVector2Array) -> bool:
 	return false
 
 
+## Item 80 (walaby, 2026-12-06 20:15: "lots of curbs and sidewalks need fixing"): every kerb
+## piece a way draws (its stretches' and its junctions' corners), over the whole map:
+##   kerb_end     an end of a kerb standing more than END_H over the road where nothing walkable
+##                carries on: probes END_PROBE m past the end, at a quarter, half and three
+##                quarters across, none on a drawn kerb or pavement piece or a block's paved ring
+##                (a kerb that stops in mid-air; a dropped kerb, down to the road at a mouth, is not);
+##   kerb_air     on land (not a deck), the land GROUND_OUT m behind the pavement's back more
+##                than the back wall's 0.6 m (+ GROUND_TOL) under the pavement's top: a gap under it;
+##   kerb_buried  on land, the land at the pavement's middle more than GROUND_TOL over its top:
+##                grass through the pavement.
+## Made faults, each must be found: --tighten-make=kerbend (every tenth kerb piece left out: its
+## neighbours' ends), kerbstop (core/ways.gd drop_bare_ends off: the corners' kerbs end in mid-air
+## at a bare street again), kerbsink (pavements read 0.3 m low: buried), kerbfloat (1 m high: air).
+const END_H := 0.03
+const END_PROBE := 0.15
+const GROUND_OUT := 0.3
+const GROUND_TOL := 0.05
+func _kerb_counts() -> void:
+	for c in ["kerb_end", "kerb_air", "kerb_buried"]:
+		counts[c] = 0
+		count_places[c] = []
+	if made.has("kerbend"):
+		var kept: Array = []
+		var gone: Array = []
+		for i in _kerbq.size():
+			if i % 10 == 5:
+				gone.append(_kerbq[i])
+			else:
+				kept.append(_kerbq[i])
+		_kerbq = kept
+		for g: Dictionary in gone:          # (and out of what the probes look on)
+			var list: Array = _walks_of.get(g["sq"], [])
+			var p: PackedVector3Array = g["pts"]
+			var first := Vector2(p[0].x, p[0].z)
+			var last := Vector2(p[3].x, p[3].z)
+			_walks_of[g["sq"]] = list.filter(func(r): return not ((r["poly"] as PackedVector2Array).size() == 4 and r["poly"][0].is_equal_approx(first) and r["poly"][2].is_equal_approx(last)))
+	var ends_at: Array = []                  # [Vector2] places counted, so one end met twice (two squares) is one
+	var air_at: Dictionary = {}              # way name -> [Vector2] places, joined within JOIN
+	var n := 0
+	for q: Dictionary in _kerbq:
+		var p: PackedVector3Array = q["pts"]
+		var h: Array = q["h"]
+		var a0 := Vector2(p[0].x, p[0].z)
+		var a1 := Vector2(p[1].x, p[1].z)
+		var b0 := Vector2(p[2].x, p[2].z)
+		var b1 := Vector2(p[3].x, p[3].z)
+		for e in 2:
+			var hh: float = h[e]
+			if hh <= END_H:
+				continue
+			var e0: Vector2 = a0 if e == 0 else b0
+			var e1: Vector2 = a1 if e == 0 else b1
+			var far: Vector2 = (b0 + b1) * 0.5 if e == 0 else (a0 + a1) * 0.5
+			var mid := (e0 + e1) * 0.5
+			if mid.distance_to(far) < 0.01:
+				continue
+			var out := (mid - far).normalized()
+			var y: float = p[0].y if e == 0 else p[2].y
+			var open := true
+			for f: float in [0.25, 0.5, 0.75]:
+				var probe: Vector2 = e0.lerp(e1, f) + out * END_PROBE
+				if _on_walk(probe, y) or _on_pavement_ring(probe):
+					open = false
+					break
+			if open and not ends_at.any(func(o): return o.distance_to(mid) < 1.0):
+				ends_at.append(mid)
+				_count("kerb_end", Vector3(mid.x, y, mid.y), "%s: its kerb ends %.2f m over the road with nothing past it" % [q["name"], hh])
+		# The ground at its back, and under its pavement, on land.
+		var own: int = q["own"]
+		if own < 0 or own >= W.seg.size() or W.seg[own][7] >= 0.5:
+			continue
+		for e in 2:
+			var pr: Vector3 = p[0] if e == 0 else p[2]
+			var po: Vector3 = p[1] if e == 0 else p[3]
+			var across := Vector2(po.x - pr.x, po.z - pr.z)
+			if across.length() < 0.05:
+				continue
+			var back := Vector2(po.x, po.z) + across.normalized() * GROUND_OUT
+			var mid := Vector2(pr.x + po.x, pr.z + po.z) * 0.5
+			var top: float = po.y
+			if made.has("kerbsink"):
+				top -= 0.3                   # (--tighten-make=kerbsink: every pavement read 0.3 m lower: kerb_buried must be found)
+			elif made.has("kerbfloat"):
+				top += 1.0                   # (--tighten-make=kerbfloat: read 1 m higher: kerb_air must be found)
+			var kind := ""
+			var by := 0.0
+			if city.height(back.x, back.y) < top - 0.6 - GROUND_TOL:
+				kind = "kerb_air"
+				by = top - 0.6 - city.height(back.x, back.y)
+			elif city.height(mid.x, mid.y) > top + GROUND_TOL:
+				kind = "kerb_buried"
+				by = city.height(mid.x, mid.y) - top
+			if kind == "":
+				continue
+			var key := "%s|%s" % [kind, q["name"]]
+			var seen: Array = air_at.get(key, [])
+			if seen.any(func(o): return o.distance_to(mid) < JOIN):
+				continue
+			seen.append(mid)
+			air_at[key] = seen
+			_count(kind, Vector3(mid.x, top, mid.y), "%s: %s by %.2f m" % [q["name"], "the land under the pavement's back wall" if kind == "kerb_air" else "the land over its pavement", by])
+		n += 1
+		if n % 500 == 0:
+			await get_tree().process_frame
+	print("TIGHTEN kerb pieces looked at (item 80): %d" % _kerbq.size())
+
+
 ## One junction's corners (see _junction_counts).
 func _corners_at(j: Vector2i) -> void:
 	var nbs: Array = city.arms(j)
@@ -775,6 +887,7 @@ func _on_median(at: Vector3) -> bool:
 
 func _count(what: String, at: Vector3, said: String) -> void:
 	counts[what] = int(counts[what]) + 1
+	all_counted.append([what, at.x, at.z, _district(Vector2(at.x, at.z)), said])
 	if (count_places[what] as Array).size() < 40:
 		count_places[what].append("(%.0f, %.0f) [%s]: %s" % [at.x, at.z, _district(Vector2(at.x, at.z)), said])
 
@@ -908,6 +1021,70 @@ static func whose(place: Dictionary) -> String:
 	return "?"
 
 
+## Item 80: the kerb and pavement faults of the whole map, by kind, by way and by place, into
+## .test/kerbs/<map>.txt (and every place, one a line, into .test/kerbs/<map>_places.tsv).
+const KERB_KINDS := {
+	"kerb_gap": "a kerb with a gap (a stretch's end off its junction's join: join)",
+	"kerb_in_road": "a kerb that stands in a road (pavement/kerb)",
+	"paving": "a pavement or road over another (paving)",
+	"overlap": "a way's pavement over a block's paved ring (overlap)",
+	"corners": "a corner with no pavement (corners)",
+	"kerb_end": "a kerb that ends in mid-air (kerb_end)",
+	"kerb_air": "a kerb not touching the ground: land under its back wall (kerb_air)",
+	"kerb_buried": "a pavement under the land (kerb_buried)",
+}
+func _kerb_table() -> void:
+	var rows: Array = []                     # [kind, x, z, district, way, said]
+	for c: Array in all_counted:
+		var kind: String = c[0]
+		if kind == "join":
+			kind = "kerb_gap"
+		if not KERB_KINDS.has(kind):
+			continue
+		var said: String = c[4]
+		rows.append([kind, c[1], c[2], c[3], said.get_slice(":", 0) if kind.begins_with("kerb_") and kind != "kerb_gap" else said.get_slice(",", 0), said])
+	for pl: Dictionary in places:
+		if pl["kind"] == "pavement" and pl["sub"] == "kerb":
+			rows.append(["kerb_in_road", pl["at"].x, pl["at"].y, pl["district"], str(pl["way"]), "%s in %s, %d samples" % [pl["way"], pl["other"], pl["n"]]])
+	var by_kind: Dictionary = {}
+	var by_way: Dictionary = {}
+	var by_place: Dictionary = {}
+	for r: Array in rows:
+		by_kind[r[0]] = int(by_kind.get(r[0], 0)) + 1
+		var wk := "%s | %s" % [r[4], r[0]]
+		by_way[wk] = int(by_way.get(wk, 0)) + 1
+		var pk := "%s | %s" % [r[3], r[0]]
+		by_place[pk] = int(by_place.get(pk, 0)) + 1
+	var out: Array = ["Kerbs and pavements over the whole of %s (tools/tighten.gd, item 80)" % main.map_id, "", "By kind:"]
+	var summary: Array = []
+	for k: String in KERB_KINDS:
+		out.append("  %5d  %s" % [int(by_kind.get(k, 0)), KERB_KINDS[k]])
+		summary.append("%s %d" % [k, int(by_kind.get(k, 0))])
+	out.append("  (driven, not counted: a kerb a car cannot cross, tools/kerbs.gd; a person across a side road, tools/kerb_walk.gd)")
+	for title: String in ["By way (way | kind):", "By place (block or country | kind):"]:
+		out.append("")
+		out.append(title)
+		var d: Dictionary = by_way if title.begins_with("By way") else by_place
+		var ks: Array = d.keys()
+		ks.sort_custom(func(a, b): return d[a] > d[b] or (d[a] == d[b] and a < b))
+		for k: String in ks:
+			out.append("  %5d  %s" % [d[k], k])
+	out.append("")
+	out.append("Every place:")
+	var tsv: Array = ["kind\tx\tz\tplace\tway\twhat"]
+	for r: Array in rows:
+		out.append("  %s at (%.0f, %.0f) [%s]: %s" % [r[0], r[1], r[2], r[3], r[5]])
+		tsv.append("%s\t%.1f\t%.1f\t%s\t%s\t%s" % [r[0], r[1], r[2], r[3], r[4], r[5]])
+	var base := "res://.test/kerbs/%s" % str(main.map_id).replace(":", "_")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/kerbs"))
+	for pair: Array in [[base + ".txt", out], [base + "_places.tsv", tsv]]:
+		var f := FileAccess.open(pair[0], FileAccess.WRITE)
+		if f != null:
+			f.store_string("\n".join(pair[1]) + "\n")
+			f.close()
+	print("TIGHTEN kerbs by kind (item 80): %s; the table in %s.txt" % [", ".join(summary), base])
+
+
 func _report(began: int) -> void:
 	var by_kind: Dictionary = {}
 	var by_sub: Dictionary = {}
@@ -972,6 +1149,9 @@ func _report(began: int) -> void:
 		bad_j += int(counts.get(c, 0))
 	if strict:
 		bad_j += int(counts.get("paving", 0)) + int(counts.get("corners", 0))
+		for c: String in ["kerb_end", "kerb_air", "kerb_buried"]:     # (item 80's: with --tighten-junctions, as paving and corners)
+			bad_j += int(counts.get(c, 0))
+	_kerb_table()
 	# Made faults: each must be among those found.
 	var missed := 0
 	for what: String in made:
@@ -1005,6 +1185,12 @@ func _report(began: int) -> void:
 			continue
 		if what == "bare":
 			n = int(counts.get("corners", 0))
+		if what == "kerbend" or what == "kerbstop":   # (item 80: every tenth kerb piece left out, or the corners' kerbs not brought down to a bare street (core/ways.gd drop_bare_ends): the ends must be found)
+			n = int(counts.get("kerb_end", 0))
+		if what == "kerbsink":
+			n = int(counts.get("kerb_buried", 0))
+		if what == "kerbfloat":
+			n = int(counts.get("kerb_air", 0))
 		if what == "tipped":
 			n = int(counts.get("tipped", 0))
 		if what == "nocorners":          # (item 33: the junctions' corner pieces left out)

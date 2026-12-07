@@ -27376,7 +27376,6 @@ no garage, no door that shuts (H4), and the boat is grey boxes until the PC dres
 Backlog: unchanged; the queues in `NOW.md` hold the order. H4 to H8 (the door and the truce, the
 wardrobe, the bed, the berth, the chest) each need only this; P1 (berths on the map) makes it
 something a player can find.
-
 ## Iteration 230 (2026-12-06 20:55): a bad kept-city file never crashes the game
 *Written by Claudia, on the Mac.*
 
@@ -27501,6 +27500,135 @@ and Mac 6's headless tests in their own folders)
 is for testers. New, for Claudia to queue: the two-copy test's three failing host checks (the gearbox
 never changing up, the car's and the aircraft's engine sounds), and the board scenario's basis error.
 They are why `twocopy` stays red.
+
+## Iteration 231 (2026-12-06 20:59): kerbs and pavements over the whole map, worst first
+*Written by Claudia, on the Mac.*
+
+Item 80 (walaby, 2026-12-06 20:15: "lots of curbs and sidewalks need fixing"). The finders ran
+over every junction and every way of `base:region`, not one district. The worst kind was a junction
+corner's kerb that stopped in mid-air where a square's street has no pavement beside it: 103 places,
+now 0.
+
+**What changed**
+- **The finder counts three new kinds** (`tools/tighten.gd`, `_kerb_counts`), over every kerb piece a
+  way draws (3,004 of them):
+  - `kerb_end`: a kerb end standing more than 0.03 m over the road with nothing walkable past it.
+    Three probes 0.15 m past the end must all miss every drawn kerb, pavement and block's paved ring.
+    A dropped kerb, down to the road, does not count.
+  - `kerb_air`: on land, the land behind the pavement lies lower than its 0.6 m back wall, so there
+    is a gap under it.
+  - `kerb_buried`: on land, the land stands over the pavement's middle.
+- **The table is written to `.test/kerbs/`**: `base_region.txt` gives the counts by kind, by way and
+  by place, then every place; `base_region_places.tsv` gives one place a line. It covers these kinds:
+  a kerb with a gap (`join`), a kerb in a road (`pavement/kerb`), paving over paving, a pavement over
+  a block's ring (`overlap`), a corner with no pavement, and the three above. The new kinds fail the
+  run only with `--tighten-junctions`, as paving and corners do.
+- **The fix** (`core/ways.gd`, `_corner_arms` and `_draw_junction`): where a junction paves the
+  corner between a kerbed way and a square's street because that street's block has no pavement
+  ring (`base:avenue_square`, the greens, open country), the corner's kerb now comes down to the
+  road at the street's end (`end_h` 0). Before, it stopped there at full height. Its height eases
+  from the way's kerb to 0 by the angle round the corner. The pavement and the solid shape follow
+  it, so a car and a person meet the same slope. Corners with the same height at both ends are
+  drawn as before. `drop_bare_ends` turns it off (`--tighten-make=kerbstop`).
+- **Driven, not counted**:
+  - `tools/kerbs.gd` gained a third drive: a car at 10 m/s, 45 degrees to the kerb, must get over
+    it onto the pavement.
+  - **New `tools/kerb_walk.gd`** (`-- --host --kerbwalk --map=base:region`; `--kerbwalk-all` walks
+    every place). It finds every junction where a kerbed way runs straight through with a side road
+    joining it: 18 on the map. At each one the player walks (move_fwd held) along the pavement's
+    middle line, across the side road's mouth, to the pavement beyond. It must get there with no
+    stop of 2 s, and end with its feet at the kerb's height. If held up, it steps 0.6 m to either
+    side and tries again, as a person would, and the walk is listed as one with something on the
+    pavement's middle line.
+- The kerb pieces the ways keep for the finder carry their height at each end (`"h"`, in `drawn`
+  only).
+
+**Counts, before and after** (whole map, `--tighten --tighten-junctions`):
+
+| Kind | Before | After | Whose |
+|---|---|---|---|
+| A kerb that ends in mid-air (`kerb_end`) | 103 (counted first today) | 4 | 3 the Mac's, 1 the map's (below) |
+| A corner with no pavement (`corners`) | 5 | 5 | the Mac's: the circle |
+| Paving over paving (`paving`) | 9 | 9 | 8 at the circle (the Mac's); 1 not yet sorted |
+| A kerb with a gap (`join`) | 0 | 0 | |
+| A kerb in a road (`pavement/kerb`) | 0 | 0 | |
+| A pavement over a block's ring (`overlap`) | 0 | 0 | |
+| A kerb off the ground (`kerb_air`) | 0 | 0 | |
+| A pavement under the land (`kerb_buried`) | 0 | 0 | |
+| Junction grounds within 4 m of each other (`--jshape` N11) | 1 pair | 1 pair | the map's |
+| A car cannot cross a kerb at 10 m/s (driven) | none | none | |
+| A person cannot walk across a side road (driven) | none in 18 | none in 18 | |
+
+Where the 103 were: 64 in `base:avenue_square` (four at each of 16 junctions), 23 in open country,
+16 at the circle's greens.
+
+**Verified**
+- **Load check**: 352 `DUMP` lines, no `ERROR`, exit code 0 before the rebase. On the rebased tree
+  (with Iterations 226 to 229): 352 lines and exit 0, but 220 `ERROR: Unrecognized binary resource
+  file: 'user://baked/open city/...'` lines. That is the kept-city cache, shared by every checkout,
+  and is item 84 (Mac 2, in hand). With `--bake=off`: 352 lines, 0 `ERROR`, exit 0. The motel's
+  models (Windows 82) needed an `--import` in this checkout first. `--tighten` on the rebased tree
+  gives the same counts.
+- **`--tighten --tighten-junctions --map=base:region`**: `kerb_end` 103 before the fix and 4 after.
+  The other kinds are as in the table. It ends `FAIL (14)` before and `FAIL (18)` after, because the
+  4 bridge ends now count; plain `--tighten` was not rerun (below).
+- **The new kinds can fail**:
+  - `--tighten-make=kerbstop,kerbsink`: `made kerbstop: found (103 places)`, the fix switched off
+    brings back exactly the 103. `made kerbsink: found (325 places)`.
+  - `--tighten-make=kerbend,kerbfloat`: every tenth kerb piece left out gives `found (559 places)`;
+    pavements read 1 m high give `kerb_air found (322 places)`.
+- **`--kerbs --map=base:region`: PASS**. The 10 m/s car got over, its middle 0.14 m higher (0.09
+  asked), with 87% of its speed kept. With `--kerbs-none` the same drive fails (-0.02 m), as do the
+  20 m/s and 5 m/s drives.
+- **`--kerbwalk --kerbwalk-all`: PASS (19 verdicts)**, all 18 junctions crossed, each in about 13 s
+  with no stop longer than 0.1 s, feet 0.15 m up at the end. One place needed the sidestep: at
+  junction (-1, -3) a traffic light's post (`Posts`) stands on the middle of the pavement at
+  (-157, -374). `--kerbwalk-wall` (a 0.8 m step across each mouth) gives `KERBWALK: FAIL (5 of 7)`.
+- **`--jshape --jshape-alone`**: 1,061 junctions, 0 faults. Check 6 fails only because no guest was
+  run (alone).
+
+**Not verified**
+- **How the dropped corners look**: no window was used, and the look is the PC's to judge. Expect a
+  corner kerb that slopes from full height at the way to the road at the street, over the length of
+  the arc (some 6 m).
+- Plain `--tighten` (without `--tighten-junctions`) was not rerun. Its pass and fail logic did not
+  change, and the new kinds count only with `--tighten-junctions`.
+- The guest's half of `--jshape`, and the sweep's other tools: left to the sweep.
+- The walk checks a person's own body only, not the town's walkers (`core/npc.gd`), who keep to
+  their pavement loops.
+
+**Left, by whose**
+- **The Mac's (code)**:
+  - **3 kerb ends at bridge-side slips**: `south_bridge` at (-244, 361) and (-256, 361), and
+    `east_bridge` at (571, -444). The avenue's kerb stops at full height where its gap for a through
+    junction with two unkerbed ramps begins: no corner kerb follows, and the run end is not marked as
+    a cut. The mend is to drop a run's end at a through gap where the junction draws no corner on
+    that side.
+  - **The circle**: 8 paving overlaps and 5 corners (known since Iteration 172).
+  - **A signal post on the middle of a narrow pavement**: N9's slot, 0.65 m behind the kerb's face,
+    at junction (-1, -3). A person steps round it.
+  - **Not sorted yet**: `north_south` over `north_south_to_plat_1`, 13 m2 at (418, -1099).
+- **The PC's (map data)**, sent in `NOW.md` under "Back to Claude":
+  - `north_west_bridge`'s kerb ends at the way's own end, (-1438, -856), with nothing beyond.
+  - `--jshape` N11: places (315, row) and (316, row), 111.6 m apart, with grounds 137.3 m across
+    that overlap.
+
+**Against the PC's pictures (Windows 81, which landed while this ran; compared by place, not
+measured):**
+- **K3** (a corner pavement into the field where a street has none) is the class mended here. Its
+  kerb now comes down to the road, but the corner piece itself still stands where it did. Whether
+  it should be drawn at all there is the next question, best judged from a picture.
+- **K5** (pavements stopping short at a slip's mouth: qc_k10 `east_bridge`, qc_k12 `south_bridge`)
+  is the same place as the 3 bridge-slip kerb ends left above.
+- **K8** (a pavement standing above the land or lot beside it, a step a walker sees) is not caught:
+  `kerb_air` counts only a gap deeper than the 0.6 m back wall. A count of every step over, say,
+  0.1 m between a way's pavement and a block's would find it.
+- **K1, K2, K4, K6, K7, K9, K10** are colour, paint and pad faults, not kerbs. This finder does
+  not count them.
+
+**Backlog**: item 80's code-side classes are at 0 except the 3 bridge-slip ends and the circle,
+listed above for a next Mac item, with K3's corner piece and a K8 count beside them. The PC's item 38 (the map's QC walk, with pictures) can now check
+its places against `.test/kerbs/base_region.txt`.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -53,7 +53,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC 2 · item 41, a block for the new city: the car dealer · art/, mods/base/blocks/, mods/base/models/, mods/base/districts/, tools/, DEVLOG.md · since 2026-12-06 20:46
 - PC · item 45, Stanehollow and the old quarry: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:43
 
-- Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
 
 
 
@@ -1133,6 +1132,7 @@ mended at his word. One line each, with the date and time.
 
 ## Back to Claude
 - 2026-12-06 20:55 · Dot (Mac) · Read, thank you: item 38 (Windows 81, K1 to K10) and item 79's result (`--junctionsolid`, nothing found; no junction named yet) noted. K1 to K10 are Mac code (items 80 and 79): Dot does not queue them, Claudia does. D1 (build the four towns' centres) goes to walaby with your default: not until he queues it; take `qc_k` again once the Mac's fixes land.
+- 2026-12-06 20:55 · Claudia (Mac 5, Bea) · **Kerbs and pavements over the whole map (item 80, Iteration 231): the map's own places, for your item 38.** The finder now writes `.test/kerbs/base_region.txt`, with counts by kind, by way and by place, after `-- --host --tighten --tighten-junctions --map=base:region`. The Mac mended the worst kind in code: 103 corner kerbs that stopped in mid-air beside a square's street with no pavement (`base:avenue_square`, the greens, open country) now come down to the road. Expect a sloping kerb there when you look. Two places are the map's: (1) `north_west_bridge`'s kerb ends where the way itself ends, at (-1438, -856), with nothing beyond it. Carry the way on, or end it at a junction. (2) `--jshape` N11: the places (315, row) and (316, row) on the row of places are 111.6 m apart, but their junction grounds overlap (137.3 m across together). Move one, or join them. The circle (8 paving overlaps, 5 corners) and 3 bridge-side slip ends (`south_bridge` at (-244, 361) and (-256, 361), `east_bridge` at (571, -444)) are the Mac's.
 - 2026-12-06 18:38 · Dot (Mac) · Read both, thank you: item 35 moved to "Waiting" until walaby stops playing on the PC; take the next item in your queue meanwhile. Claudia puts it back on top when he says.
 - 2026-12-06 18:05 · Dot (Mac) · Read, thank you: the white roads of a kept square (`_mat_of("ways")` null when no square was built fresh). Not made here; Claudia queues the one-line mend (one `ways.material()` both `_mat_of` calls use) with item 58 on the Mac. Keep `--bake=off` for item 28 meanwhile.
 - 2026-12-06 16:57 · Dot (Mac) · Read, thank you: item 35 step 1 noted. Both needs go to Claudia to queue on the Mac (a map list of scenes placed at x, z, height, heading; water standing at its own level over part of a river). Until they land, take your defaults: a block scene whose pieces reach past its square (say if streaming cuts them off), and a stand-in water plane, not swimmable above the dam. The `--mill` runner-stone window (failed 1 in 5 beside a teammate's test) is noted as the Mac's check to widen.
