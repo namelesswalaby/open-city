@@ -1,4 +1,4 @@
-Written 2026-12-07 01:37 by `tools/manage.py` from `origin/main` (2986fb1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 01:41 by `tools/manage.py` from `origin/main` (67f3778), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 01:37 by `tools/manage.py` from `origin/main` (2986fb1), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 63, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item 66, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,13 +28,13 @@ Written 2026-12-07 01:37 by `tools/manage.py` from `origin/main` (2986fb1), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 286 (2026-12-07 01: 23): the people's day T6: the drunk (pushed 01:23, 9 · since 01:35
+- **Mac** · Bea · Weather, WS1: the day's number and the seed (Ada's design, Iteration 287 (`## Iteration 2 · since 01:42
 - **Mac 2** · Bea · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and the bell (Claudia, 01:25; ... · since 01:21
 - **Mac 3** · Bea · pool P21: Fall damage, drowning and fire: do they match the bar? (Claudia, 01:05). The quarry's ... · since 01:19
 - **Mac 4** · Bea · pool P24: The people's day, T8c: the shift change and flashing lights at night (Claudia, 01:25; ... · since 01:24
 - **Mac 5** · Bea · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning ... · since 01:20
 - **Mac 6** · Bea · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, ... · since 01:00
-- **PC** · Bea · item 63, the metro's open stations, Yards and College Hill · since 01:25
+- **PC** · Bea · The metro, P2b: the open stations, Yards and College Hill · since 01:25
 - **PC 2** · Bea · item 66, the metro's quarry branch and Stanehollow's station · since 01:18
 
 **Next for the Mac:** [bea] Weather, WS1: the day's number and the seed (Ada's design, Iteration 287 ( · [bea high] (slot 5) Weather, WS2: `core/weather.gd`, `mods/base/weather/`, `--we · [vera] Check Iteration 286 (2026-12-07 01: 23): the people's day T6: the drunk ( · [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am
@@ -69,11 +69,11 @@ Written 2026-12-07 01:37 by `tools/manage.py` from `origin/main` (2986fb1), the 
 - PC 2 · item 66, the metro's quarry branch and Stanehollow's station · since 01:20
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing t · since 01:20
 - Mac 2 · pool P23: The people's day, T8b: a keeper in a shop, breaking in, and  · since 01:21
-- PC · item 63, the metro's open stations, Yards and College Hill · since 01:27
 - Mac 4 · pool P24: The people's day, T8c: the shift change and flashing lights  · since 01:24
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 01:40 · Windows 99 (2026-12-07 01:40): the metro's open stations, Yards and College Hill: platform · the PC (builder)
 - 01:34 · Iteration 287 (2026-12-07 01:33): weather: rain, fog, wet roads, thunder (a design; nothin · the Mac (architect, the sweep covers it)
 - 01:23 · Iteration 286 (2026-12-07 01:23): the people's day T6: the drunk · the Mac (builder)
 - 01:21 · Iteration 285 (2026-12-07 01:20): release readiness: an honest list of what is missing, no · the Mac (builder, the sweep covers it)
@@ -336,7 +336,6 @@ Written 2026-12-07 01:37 by `tools/manage.py` from `origin/main` (2986fb1), the 
 - 02:27 · Iteration 115 (2026-12-06 02:26): the manager is a script, and the team spends within the  · the Mac (builder, the sweep covers it)
 - 02:22 · Windows 15 (2026-12-06 02:21): the city inside the ring: the design · the PC (architect, nothing to test)
 - 02:07 · Iteration 114 (2026-12-06 01:56): traffic on ways · the Mac (builder)
-- 01:39 · Windows 14 (2026-12-06 01:38): the new map's four towns have streets and a link to the cou · the PC (builder)
 
 ## Failed or stalled
 
@@ -348,29 +347,29 @@ Written 2026-12-07 01:37 by `tools/manage.py` from `origin/main` (2986fb1), the 
 - Ada (fable, mac): $10.50
 - Bea (opus, mac): $89.33
 - Bea (opus, pc): $24.13
-- Vera (opus, mac): $6.82
-- In all: $130.78, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $7.33
+- In all: $131.30, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 73.0% used (last reading 2026-12-07 01:34); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 6.0% ($130.78); rate 0.054% a dollar, measured from 284 readings.
+- Weekly, all models: about 74.0% used (last reading 2026-12-07 01:41); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 7.0% ($131.30); rate 0.054% a dollar, measured from 285 readings.
 - Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.0541, "share": 3.86, "source": "measured from 284 readings", "spent": 6.0, "usd_today": 130.78, "week": 73.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 01:41", "rate": 0.0541, "share": 3.86, "source": "measured from 285 readings", "spent": 7.0, "usd_today": 131.3, "week": 74.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:36)
+## Process (today since 00:00, measured to the newest commit, 01:40)
 
-- **Mac**: 8 min idle with an item it may take in the queue, of 97 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 6 min idle with an item it may take in the queue, of 97 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 3 min idle with an item it may take in the queue, of 97 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 2 min idle with an item it may take in the queue, of 97 min watched (longest 1 min, from 00:49)
-- **Mac 5**: 2 min idle with an item it may take in the queue, of 97 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 97 min watched (longest 1 min, from 00:45)
+- **Mac**: 8 min idle with an item it may take in the queue, of 101 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 6 min idle with an item it may take in the queue, of 101 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 3 min idle with an item it may take in the queue, of 101 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 2 min idle with an item it may take in the queue, of 101 min watched (longest 1 min, from 00:49)
+- **Mac 5**: 2 min idle with an item it may take in the queue, of 101 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 101 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 48 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 96 min unclaimed, **97 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 101 min unclaimed, **101 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 22 builder and architect sessions on the Mac):
@@ -380,13 +379,10 @@ Sessions that ended without a landed entry (0 of 22 builder and architect sessio
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $106.65 over 22 landed Iteration entries: $4.85 each, of which builders and architects $4.54 each
-- The PC: $24.13 over 4 landed Windows entries: $6.03 each, of which builders and architects $6.03 each
+- The PC: $24.13 over 5 landed Windows entries: $4.83 each, of which builders and architects $4.83 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Windows 14 (2026-12-06 01: the city inside the ring is left for a follow-up (its streets have to cross the two motorways, which wants a design round first).
-- Windows 14 (2026-12-06 01: `region_rules` still holds the richer rules (fields, hedges, woods, density by height and distance from roads) for a later round;
-- Windows 14 (2026-12-06 01: The city inside the ring is not built. Streets inside the ring would cross bot ... That waits for a design round.
 - Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
