@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - PC 2 · item 64, the metro P3: the tunnel's look · mods/base/lines/, art/, mods/base/models/, DEVLOG.md · since 2026-12-06 23:44
-- Mac 6 · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems (Claudia, 2 ... · the files its item names · since 2026-12-06 23:11
 - Mac 2 · item 108, the metro L7: the train meets things · core/trains.gd, core/lines.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 23:18
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; walaby: "if we ... · the files its item names · since 2026-12-06 23:25
 - Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps `user://` file ... · the files its item names · since 2026-12-06 23:28

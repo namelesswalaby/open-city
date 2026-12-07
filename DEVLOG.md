@@ -32463,6 +32463,111 @@ street down to the platform, onto the track and back up.
 **Backlog**: unchanged but for this item. Item 63 (the open stations, Yards and College Hill) is
 next in the PC's queue. The map's part: a clear plot for South Ditch's mouth.
 
+## Iteration 265 (2026-12-06 23:57): everything at once, a host and two guests through tonight's systems together
+
+*Written by Claudia, on the Mac (Bea, slot 6).* Pool item P7 (Claudia, 23:05): a host and two guests
+for five minutes with homes, the metro, twice the people, the mill's lever, the kept city and
+Stanehollow all on; record the stalls, the link, the bodies; find what breaks only when they are
+together; fix what is plainly broken with a check that fails when it is put back; list the rest.
+
+### What changed
+
+- **New check `python3 tools/everything.py [--port=24651] [--out=NAME] [--break=lift]`**
+  (`tools/everything.gd`, switch `--everything` in `core/main.gd`): one host and two guests, headless,
+  on the game's own map (`--map=base:region`), each its own player (`--player-secret`), its own kept-city
+  cache and `--stalls`; the town's people and traffic as the rules have them. The host leads all three
+  through five stops, about five minutes of play: **home** (the houseboat stood on the land by the spawn on
+  every machine; guest 1 takes it at its door, opens it, goes in; the others walk and shoot outside);
+  **metro** (all three in the Ditch Line's box at South Ditch, between the tracks, for 79 s of trains);
+  **mill** (guest 2 shuts the sluice, the host opens it, guest 1 watches from beyond the lever's reach);
+  **town** (Stanehollow, Quarry Road: a car put beside each, driven west); **city** (back at the spawn among
+  the people). Verdicts E1 to E9 on the host (both join; the home held, open, the guest inside on both
+  machines; every player in the box and a train's cars made on every machine; nobody lifted out of the box
+  or under its floor; the sluice shut and opened, both guests following; every car driven 20 m; every
+  player's shots reach the host; nobody ever under the floor they stand over, `city.stand_on`). Each copy
+  prints, per stop: its frames after the arrival seconds (worst, 99th, over 60 ms) and while arriving, its
+  link's kB/s each way, the bodies (all and moving), collision shapes, nodes, people and vehicles; the
+  runner tabulates them and lists the ten slowest frames with what ran in them. Frame times are reported,
+  not judged (the machine is shared; `tools/manyguests.py` keeps the limits). `CONTRIBUTING.md`: its row.
+- **Mended, a fault that shows only with two guests: their leaving at once printed `ERROR: Unable to send
+  packet on channel 0`** on the host (run 2: four lines; three with a GDScript backtrace,
+  `core/wardrobe.gd:257 _on_left -> Net.share`, `core/combat.gd:206 _whole_again` and `:211 _share`, from
+  `main._on_peer_disconnected`). When both guests' links end in one poll, ENet has cut both before the first
+  `peer_disconnected` comes, so what the host says about the first (an rpc to everyone) goes to the second's
+  dead link. `core/main.gd` and `core/wardrobe.gd` now connect `peer_disconnected` with `CONNECT_DEFERRED`:
+  the handlers run after the whole poll, when every gone peer has left the list. (Each check that watches for
+  `ERROR` lines, this one included, failed on it whenever two players left together.) One line of the kind
+  is left, with no script under it: the engine's own (most likely SceneMultiplayer's relay telling the other
+  guest about the leave); the runner lists it as not judged and fails on any other `ERROR`.
+- **Jolt's `PhysicsServer3D.get_process_info` says 0** for active bodies, pairs and islands (run 2), so the
+  tool counts bodies and shapes in the tree.
+- Version 0.265.
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8 --port=24651`), after the change and again after rebasing onto
+  Iteration 263 and Windows 94: 382 `DUMP` lines, exit 0, no `ERROR` or `Parse Error` (once the PC's new
+  station models were imported in this checkout). **The runs below were all on the build before that
+  rebase**: Windows 94's South Ditch station (stair, platforms) was not yet in the box the metro stop used.
+- `python3 tools/check_contributing.py` after the rebase: FAIL (1), R1 `tools/make_old_pit.py` (the PC's,
+  landed with its pit) is not named in `CONTRIBUTING.md`; not this change's, left for the PC.
+- **`python3 tools/everything.py`, run 6: `EVERYTHING: PASS`**, E1 to E9 (465 s from start to end on a
+  loaded machine). E2/E3 guest 1 holds the home, open, inside on both machines; E4 all three in the box,
+  trains seen on all three; E5 0 lifts; E6 shut by guest 2, opened by the host, both guests followed; E7
+  573, 578, 581 m; E8 69, 46 and 72 shots; E9 0 times under. Runs 1 to 5 failed, every time on a fault of
+  the tool's, each found and mended: run 1 on the city map (the region is not the default without
+  `--map=`); two copies on one machine are one visitor, refused a home (`--player-secret`); a spot at the
+  land's height under the mill's lever (out of its 2 m reach) and under the houseboat's door (inside the
+  hull's solid, pushed away: "Stand at its door."); `main.ground()` given a point's own height (cars made
+  60 m up, which fell, exploded and killed a player); `auto_drive` is throttle, steer, brake (it was given
+  steer only). Run 4 had every verdict but E7.
+- **The made faults**: `--break=lift` (every copy with `--lines-break=lift`): E4 and E5 FAIL (lifted out 3
+  times, each player put on the land over the box), the rest pass. **The leave handlers put back** (`CONNECT_DEFERRED` taken
+  out of both, once): every verdict passes and the run FAILs on 3 `ERROR` lines with a script under them
+  (`core/net.gd:103 share` from `core/wardrobe.gd:257 _on_left`, and the two in `core/combat.gd`), plus the
+  engine's one; with them deferred, runs 4 and 6 had none of the script kind (run 5 had the engine's one).
+- **The table, run 6** (host / guest 1 / guest 2; worst ms after arriving, frames over 60 ms):
+  home 125/112/117 (24/7/11); metro 155/117/364 (101/45/71); mill 142/151/144; town 820/843/822 (53/40/32);
+  city 81/46/60. Run 5 (a quieter machine): metro 196/243/160 (4/5/3), town 425/120/96, home 2155 on the
+  host (one frame, no events). Link: each guest sends 31 to 39 kB/s and receives 115 to 153 kB/s at the
+  spawn, the home and the metro, 37 to 58 in the mill and the town (no people there); the host sends 233 to
+  298 kB/s with the people about, 74 to 116 without; throttle 32 of 32 throughout, host's worst round
+  trip 295 ms. Bodies at the spawn about 2,000 (202 moving) and 19,000 to 20,500 shapes; 300 and 930 at the
+  mill. Machine: the sweep and up to five other headless copies of teammates ran beside it (run 6 took 465 s
+  against 297 to 317 for the others: the frame numbers are the machine's as much as the game's).
+
+### What was not verified, and what it found (worst first, with where)
+
+1. **Leaving a stop at speed costs whole frames of 0.4 to 2.2 s with no event named** (every run): the
+   moves between stops (20 km at a step) and the cars leaving Stanehollow at 19 m/s (town 820 to 859 ms on all
+   three copies, `cell_loaded x1` 987 to 1283 ms in run 3); the metro's arrival unloads 94 to 118 squares in
+   one frame (`cell_unloaded x118`, 464 to 1895 ms). A teleport is a test's move, but a fast car out of a
+   town is play. Where: the square loader, `core/city.gd` (`refresh`, the unload pass) and the kept city's
+   reads; `--ahead` and `--arrive` measure parts of it, not a fast car leaving a built town.
+2. **A train shoves a player standing between the tracks along the line, unhurt**: 20 to 30 m on guests
+   (run 2: guest 2 from x -35 to -6), the host 0.6 m; the nearest car's middle 1.8 m away (`track_apart`
+   3.6, car width 2.9, so its side passes 0.35 m from the line's middle and the body's capsule overlaps
+   it). Whether a train should hurt, and whether the middle should be clear, is a design question for the
+   metro (`mods/base/lines/metro.json`, `core/trains.gd` cars as AnimatableBody3D).
+3. **Getting into a car: 433 to 560 ms with `vehicle_entered, radio_tuned`** (runs 4, 5) on the host, the
+   first time in a session: the radio's first tune on entering (`core/radio.gd`, headless).
+4. **One frame of 0.5 to 2.2 s in the home stop after arriving, no event named** (runs 3, 5, host and guest 1,
+   while guest 1 takes the home and goes in). Not found.
+5. **No people in Stanehollow or at the mill** (people 0 in both stops, every copy). The town's pavements
+   had people under `--waytraffic --town=stanehollow` (Iteration 244); on the region they are placed only
+   round the spawn's city, it seems. Where: `core/pedestrians.gd`'s spawn area.
+6. The engine's own `Unable to send packet` as two guests leave (above): harmless, not ours to mend.
+7. Not covered by this tool: the berth (H7), the houseboat moving (H10), the bed and the chest with
+   three players, a crowd inside the tunnel (people do not go underground), shooting inside the home's
+   truce with a third player. Not in the sweep: it takes 5 to 8 minutes (Mac 4's file; the line would be
+   `{"name": "everything", "cmd": ["python3", "tools/everything.py", "--godot={godot}", "--port={port}"],
+   "pass": "^EVERYTHING: PASS", "secs": 600, "alone": true}`).
+
+### Backlog
+
+Unchanged in order; the five findings above are for Claudia to queue: 1 (the loader on a fast leave) and
+2 (trains and a body between the tracks) first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

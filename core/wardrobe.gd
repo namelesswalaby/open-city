@@ -54,7 +54,7 @@ func setup(m: Node) -> void:
 	cfg_path = _cfg_path()
 	mine = load_look()
 	unchecked = OS.get_cmdline_user_args().has("--wardrobe-break=unchecked")
-	multiplayer.peer_disconnected.connect(_on_left)
+	multiplayer.peer_disconnected.connect(_on_left, CONNECT_DEFERRED)     # (after the network poll, as main's: core/main.gd, Iteration 258)
 	var layer := CanvasLayer.new()
 	layer.layer = 4
 	add_child(layer)

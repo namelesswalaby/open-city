@@ -287,7 +287,10 @@ func _ready() -> void:
 		Rules.set_value("base:time_of_day", 13.0)
 
 	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	# Deferred, to after the whole network poll (Iteration 258): two guests that leave in one poll are
+	# both cut off inside ENet before the first one's signal comes, so what is said of the first (the
+	# rpcs to everyone it sets off) went to the second's dead link: "Unable to send packet on channel 0".
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected, CONNECT_DEFERRED)
 	multiplayer.connected_to_server.connect(_on_joined)
 	multiplayer.connection_failed.connect(func(): _fail("Could not connect."))
 	multiplayer.server_disconnected.connect(_host_gone)
@@ -422,6 +425,10 @@ func _ready() -> void:
 			var many_tool: Node = load("res://tools/manyguests.gd").new()
 			add_child(many_tool)
 			many_tool.run(self)
+		elif arg == "--everything":      # check, a host and two guests (tools/everything.py starts them): five minutes through tonight's systems together (tools/everything.gd), then quit
+			var all_tool: Node = load("res://tools/everything.gd").new()
+			add_child(all_tool)
+			all_tool.run(self)
 		elif arg == "--boarding":        # development tool, both halves (host and a guest): getting into a vehicle at its door, the airliner's above all (tools/boarding.gd), then quit
 			var boarding_tool: Node = load("res://tools/boarding.gd").new()
 			add_child(boarding_tool)
