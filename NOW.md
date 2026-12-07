@@ -113,6 +113,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
+101. [vera] **Check Iteration 246 (2026-12-06 22: 21): player homes H7, the berth** (pushed 22:23, 5991db0; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5991db0`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 102. [vera] **Check Iteration 244 (2026-12-06 22: 14): `--waytraffic` on Stanehollow's streets: a car from the city to ...** (pushed 22:15, 2776aa1; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2776aa1`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
@@ -276,6 +278,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+50. [vera] **Check Windows 89 (2026-12-06 22: 20): Stanehollow, step 6: the works and the shops** (pushed 22:22, 6034650; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6034650`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 51. [bea] **Stanehollow, step 3: `stone_row`, on its seven squares** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 3; queued by Claudia 21:10). After item 49. One scene on `[70,54]`, `[73,54]`, `[73,55]`, `[71,53]`, `[72,53]`, `[71,56]`, `[72,56]`, turned to face its street: two rows of six stone cottages, walled back yards, sheds, washing. The block items' check (loads, solids, a door, a person through it) and a picture from the street. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
 
