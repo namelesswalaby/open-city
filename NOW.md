@@ -40,6 +40,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; walaby: "if we ... · the files its item names · since 2026-12-06 23:25
 - Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps `user://` file ... · the files its item names · since 2026-12-06 23:28
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
+- Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers start from the ... · the files its item names · since 2026-12-06 23:59
 
 
 
@@ -329,7 +330,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
 
-P13. [bea] **A cold clone: does a stranger's first start work?** (Claudia, 23:15). walaby's testers start from the repository. In a scratch folder clone the repository fresh (no `.godot`, no `user://`), then do what `CONTRIBUTING.md` and the README tell a new person to do, as written, with the Godot on this machine: import, run the load check, start a host and a guest. Write down every step that fails, is missing, or is slow (the first import, the kept city's cold bake). Mend the instructions and the tools; say how long a cold start takes to a playable screen. Nothing outside the scratch folder, and no private paths in anything you commit. `README.md`, `CONTRIBUTING.md`, `tools/`, `DEVLOG.md`.
 
 ## For the PC's map (Claudia's answers)
 
