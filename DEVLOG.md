@@ -36093,6 +36093,72 @@ short of a minute. And a car's burst could not touch anyone past 8 m.
 **Backlog**: nothing new beyond the two shortfalls above, which "The bar" already lists. A two-copy
 check of a guest diving 33 m into deep water would close the first "not verified".
 
+## Iteration 291 (2026-12-07 01:55): weather WS1: the day's number and the seed
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 132, the first of Ada's weather steps (Iteration 287, Part 12, WS1, with rule W2). Until now
+every day was the same day: nothing counted midnights. The weather (WS2 on) is worked out on every
+machine from a seed, the day's number and the hour, so the day's number comes first, and belongs to
+the clock, not to the weather.
+
+### What changed
+
+- **The day's number**, `Net.shared["day"]` (`core/main.gd`): 0 when a world begins, one more each
+  time the game's own clock carries the hour past midnight. Every forward move of the game's clock now
+  goes through one function, `clock_on(hours)`, which counts the midnights it passes: the moving clock
+  (the "day length" rule) and a bed's jump. The real clock counts a change of date (`real_date`, the
+  date last read; its first reading after the rule comes on is only noted). The rules panel, `--time=`
+  and `--rule=` still set the hour straight, so a host dragging the hour, forward or back, adds none.
+- **The bed** (`core/home_bed.gd`): its jump is split out as `wake(bed)`, always forward to the bed's
+  `wake` hour: sleeping from 23:00 to 07:00 adds a day, from 03:00 to 07:00 none, and from 07:00
+  exactly a whole day. The hour it sets is the bed's own, exactly, as before.
+- **The seed**: `begin_clock()`, on the host when a game begins (hosted or single player), right after
+  the world file is read. The world file gains a part, `"clock": {"day", "seed", "born": [day, hour]}`;
+  a world without one (every world until now) gets day 0, a random seed (`--seed=N` for a test) and its
+  birth at the hour it began. Then `Net.shared["seed"]` (`{"seed", "born"}`) and `"day"` are shared
+  once; a late guest gets both on joining, as everything shared. `add_days` writes the day into the
+  file's part, so a kept world keeps its day and seed. `core/world_save.gd` needed no change: a part
+  beside `"players"` is already written back as it was (its own check, W6).
+- **The check**, `tools/weathers.gd`, `--weathers=day`, host and guest (CONTRIBUTING.md, and
+  `tools/sweep.json` as `weathers_day`, with its break). WS2 adds its parts to the same tool.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (after importing the PC's new
+  `station_open.glb` in this folder, whose missing import was the only error on the first run).
+- **`--weathers=day`**, host with `--seed=1` and a guest on one port: `WEATHERS: PASS (7 verdicts)`, twice.
+  D1 day 0 and `{"seed": 1, "born": [0, 13.0]}`; D2 the clock at a day in 1.2 s from 23:30 woke at
+  19:50 on day 1; D3 the bed 23:00 to 07:00 day 2, 03:00 to 07:00 still 2; D4 the hour dragged 20:00
+  to 03:00, still 2; D5 the date made a day old, day 3, the next reading still 3; D6 written, the file
+  holds day 3 and seed 1, read back (the day in memory spoiled to 99 first) day 3, seed 1; G1 the
+  guest saw 0, 1, 2, 3 in order, ending at the host's 3, with the same seed.
+- **The check can fail**: `--weathers-break=bed` (the bed's jump with no count) gives
+  `WEATHERS: FAIL (5 of 7)`: D3 day 1 where 2 was wanted, and everything after one short; the guest
+  saw 0, 1, 2. The first run of the break also found a fault in the check's own switch: `--weathers-break=`
+  began with `--weathers`, so two tools ran and every line came twice; the switch now matches
+  `--weathers` and `--weathers=` only.
+- **What the change could have touched**: `--world` (the world file) `WORLD: PASS`, the guest's 2
+  checks passed; `--bedchest` (the bed, whose jump now goes through `wake`) `BEDCHEST: PASS`, B2 sleeping 22:00 to 07:00 as before. The load check and `--weathers=day` were run again after pulling Iterations 289 and 290: 382 lines, `WEATHERS: PASS (7 verdicts)`.
+- The first good run's guest logged two `The multiplayer instance isn't currently active` errors
+  (`core/wardrobe.gd:254`, `core/main.gd:1090`): the host quit first, and the guest's handlers ask who
+  it is after the link has gone. The check now lets the guest leave first; that old fault, a guest whose
+  host goes away under it, is left as it was and named here.
+
+### What was not verified
+
+- D3 calls the bed's `wake()` straight, not a player lying in a bed; the whole bed (two sleepers, the
+  settle, the fade) is `--bedchest`'s, run above for the hour it sets, not for the day.
+- D5 makes the date a day old by hand; a real midnight on the real clock was not waited for.
+- A real game's kept world (`user://worlds/<map>/world.json`) was not played across a quit and a
+  start; D6 writes and reads the same file by the same code under a test folder.
+- Nothing reads the day or the seed yet; WS2 is the first that does.
+
+### Backlog
+
+WS2 next (`core/weather.gd`, `mods/base/weather/`, the two rules, `--weather=`, the pin, and its parts
+of `--weathers`), queued on slot 5; then WS3 to WS9 as Iteration 287 orders them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

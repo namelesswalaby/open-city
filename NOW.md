@@ -37,7 +37,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 ## In hand
 - Mac 6 · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, 00:20). For ... · the files its item names · since 2026-12-07 01:00
 - Mac 5 · pool P22: The people's day, T8a: people come out of doors at closing time and in the morning (Claudia, 01:25; ... · the files its item names · since 2026-12-07 01:20
-- Mac · item 132, weather WS1: the day's number and the seed · core/ (clock, net, save), core/main.gd checks, DEVLOG.md · since 2026-12-07 01:42
 - PC · item 51, Stanehollow step 3: stone_row on its seven squares · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-07 01:43
 - PC 2 · item 65, player homes on the map · tools/make_region.py, tools/check_homes.py, mods/base/maps/, DEVLOG.md · since 2026-12-07 01:47
 - Mac 4 · item 134, metro L10: the quarry branch's trains, College Hill, the cut at the face · core/trains.gd, core/lines.gd, core/main.gd checks, tools/, DEVLOG.md · since 2026-12-07 01:47

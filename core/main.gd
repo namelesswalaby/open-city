@@ -312,7 +312,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg.begins_with("--drivehud") or arg.begins_with("--weathers"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -336,6 +336,8 @@ func _ready() -> void:
 			_port_arg = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--rule="):     # --rule=base:traffic=0 starts with a rule already changed
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
+		elif arg.begins_with("--seed="):     # --seed=N: a new world's weather seed (a test's; a kept world keeps its own)
+			seed_arg = maxi(int(arg.get_slice("=", 1)), 0)
 		elif arg.begins_with("--time="):     # --time=22.5 starts at that hour with the clock standing (a test's or a picture's hour); --rule=base:day_length=N after it sets it going
 			Rules.set_value("base:day_length", 0.0)
 			Rules.set_value("base:time_of_day", float(arg.get_slice("=", 1)))
@@ -389,6 +391,11 @@ func _ready() -> void:
 			hours_tool.name = "HoursTool"          # (the same path on both, for the guest's half)
 			add_child(hours_tool)
 			hours_tool.run(self)
+		elif arg == "--weathers" or arg.begins_with("--weathers="):  # check, both halves (host and guest): the weather (tools/weathers.gd; Iteration 287's design); =day, WS1: the day's number and the seed
+			var weathers_tool: Node = load("res://tools/weathers.gd").new()
+			weathers_tool.name = "WeathersTool"    # (the same path on both, for the guest's report)
+			add_child(weathers_tool)
+			weathers_tool.run(self)
 		elif arg == "--police":          # development tool: the police from a crime to the army (tools/police.gd), then quit
 			var beat: Node = load("res://tools/police.gd").new()
 			add_child(beat)
@@ -1047,6 +1054,7 @@ func _host() -> void:
 		_fail("Could not host on port %d (is another copy already hosting on it?)" % _port())
 		return
 	world_save.begin(map_id)      # the world file read or begun, the host's own mark taken
+	begin_clock()                 # the day's number and the weather's seed (W2), shared once
 	_add_player(1)
 	Modes.start(start_mode)
 	_enter_game()
@@ -1058,6 +1066,7 @@ func _host() -> void:
 func _host_solo() -> void:
 	Net.host_offline()
 	world_save.begin(map_id)      # (a single-player game is the host of its own world)
+	begin_clock()
 	_add_player(1)
 	Modes.start(start_mode)
 	_enter_game()
@@ -1352,11 +1361,67 @@ func _process(delta: float) -> void:
 		return
 	if bool(Rules.get_value("base:real_clock", false)):
 		var t: Dictionary = Time.get_time_dict_from_system()
+		var date := Time.get_date_string_from_system()
+		if real_date != "" and date != real_date:
+			add_days(1)                   # (the real clock's midnight: the date has changed)
+		real_date = date
 		Rules.set_value("base:time_of_day", snappedf(float(t["hour"]) + float(t["minute"]) / 60.0, 0.01))
-	elif float(Rules.get_value("base:day_length", 0.0)) > 0.0:
-		var hours := _clock_owed * 24.0 / (float(Rules.get_value("base:day_length", 0.0)) * 60.0)
-		Rules.set_value("base:time_of_day", fposmod(float(Rules.get_value("base:time_of_day", 13.0)) + hours, 24.0))
+	else:
+		real_date = ""                    # (the real clock off: when it comes on again, its first date is only noted)
+		if float(Rules.get_value("base:day_length", 0.0)) > 0.0:
+			clock_on(_clock_owed * 24.0 / (float(Rules.get_value("base:day_length", 0.0)) * 60.0))
 	_clock_owed = 0.0
+
+
+## The day's number (weather, rule W2: Ada's design, Iteration 287): Net.shared["day"], 0 when a
+## world begins, one more each time the game's own clock carries the hour past midnight: the moving
+## clock and a bed's jump (both through clock_on), and the real clock's change of date. A host
+## dragging the hour in the rules panel (Rules.set_value straight) adds none. Kept in the world file
+## ("clock"), with the weather's seed and when the world was born, which the host shares once when a
+## game begins (Net.shared["seed"]: {"seed", "born": [day, hour]}). Host only.
+var real_date := ""                       # the real clock's date last read ("" = none yet)
+var seed_arg := -1                        # --seed=N: a new world's weather seed (tests); -1 = a random one
+
+## The game's own clock moves on by `hours` (more than 0): every midnight passed adds a day.
+func clock_on(hours: float) -> void:
+	if not multiplayer.is_server() or hours <= 0.0:
+		return
+	var was := float(Rules.get_value("base:time_of_day", 13.0))
+	var days := int(floor((was + hours) / 24.0))
+	Rules.set_value("base:time_of_day", fposmod(was + hours, 24.0))
+	if days > 0:
+		add_days(days)
+
+
+func add_days(n: int) -> void:
+	if not multiplayer.is_server() or n <= 0:
+		return
+	var day := int(Net.shared.get("day", 0)) + n
+	Net.share("day", day)
+	var c = world_save.data.get("clock")
+	if c is Dictionary:
+		c["day"] = day
+		world_save.changed()
+
+
+## A game begins on the host (after the world file is read): the day and the seed from the world
+## file's "clock", or a new clock at day 0; then both shared, once.
+func begin_clock() -> void:
+	if not multiplayer.is_server():
+		return
+	real_date = ""
+	var c = world_save.data.get("clock")
+	var good: bool = c is Dictionary and (c.get("day") is float or c.get("day") is int) and int(c["day"]) >= 0 \
+		and (c.get("seed") is float or c.get("seed") is int) and c.get("born") is Array and (c["born"] as Array).size() == 2
+	if not good:
+		var hour := snappedf(float(Rules.get_value("base:time_of_day", 13.0)), 0.01)
+		c = {"day": 0, "seed": seed_arg if seed_arg >= 0 else randi(), "born": [0, hour]}
+		world_save.data["clock"] = c
+		world_save.changed()
+	c["day"] = int(c["day"])
+	c["seed"] = int(c["seed"])
+	Net.share("seed", {"seed": int(c["seed"]), "born": [int(c["born"][0]), float(c["born"][1])]})
+	Net.share("day", int(c["day"]))
 
 
 ## A player asks the host to delete something.

@@ -30,6 +30,7 @@ var slept := 0                       # host: times the hour was moved by the bed
 var real_clock_said := 0             # host: times a bed said the real clock is on (for the checks)
 var last_hour_to := -1.0             # host: the hour the beds last moved it to (for the checks)
 var one_enough := false              # tools/bed_chest.gd --bedchest-break=one: one sleeper is enough (the check must fail)
+var no_count := false               # tools/weathers.gd --weathers-break=bed: the jump adds no day (the check must fail)
 var _since := 0                      # host: msec when everyone needed was first in bed (0 = not)
 var _told_clock: Dictionary = {}     # host: peers told "the real clock" while lying this time
 var _look_in := 0.0
@@ -144,16 +145,29 @@ func _look() -> void:
 	if Time.get_ticks_msec() - _since < int(float(bed.get("settle", 1.5)) * 1000.0):
 		return
 	_since = 0
-	var hour := fposmod(float(bed.get("wake", 7.0)), 24.0)
-	Rules.set_value("base:time_of_day", hour)
-	last_hour_to = hour
-	slept += 1
+	var hour := wake(bed)
 	var text := "You slept until %02d:%02d." % [int(hour), int(round(fmod(hour, 1.0) * 60.0)) % 60]
 	for peer in in_bed:
 		_tell(int(peer), text)
 	in_bed.clear()
 	_publish()
 	fade.rpc()
+
+
+## The beds' jump of the hour (host): on to the bed's `wake` hour, always forward, so sleeping from
+## 23:00 to 07:00 carries the clock past midnight and adds a day (weather W2, through main.clock_on;
+## from 07:00 exactly it is a whole day). Returns the hour woken at. tools/weathers.gd calls it.
+func wake(bed: Dictionary) -> float:
+	var hour := fposmod(float(bed.get("wake", 7.0)), 24.0)
+	var ahead := fposmod(hour - float(Rules.get_value("base:time_of_day", 13.0)), 24.0)
+	if no_count:
+		Rules.set_value("base:time_of_day", hour)
+	else:
+		main.clock_on(ahead if ahead > 0.0 else 24.0)
+		Rules.set_value("base:time_of_day", hour)      # (the bed's hour exactly, not a sum's last digit)
+	last_hour_to = hour
+	slept += 1
+	return hour
 
 
 func _publish() -> void:
