@@ -1,4 +1,4 @@
-Written 2026-12-06 23:28 by `tools/manage.py` from `origin/main` (8a00966), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 23:29 by `tools/manage.py` from `origin/main` (96b4ef2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,7 +31,7 @@ Written 2026-12-06 23:28 by `tools/manage.py` from `origin/main` (8a00966), the 
 - **Mac** · Vera · Check Iteration 258 (2026-12-06 23: 11): the metro L4: the ground opened, a portal, and · since 23:20
 - **Mac 2** · Bea · item 108, the metro L7: the train meets things · since 23:18
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps ... · since 23:28
 - **Mac 5** · Bea · kerbs and pavements, a whole-map sweep, worst first · since 23:13
 - **Mac 6** · Bea · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems ... · since 23:11
 - **PC** · Bea · item 62, the metro P2a: South Ditch, the first station (station_under) · since 23:25
@@ -39,9 +39,9 @@ Written 2026-12-06 23:28 by `tools/manage.py` from `origin/main` (8a00966), the 
 
 **Next for the Mac:** [vera] Check Iteration 263 (2026-12-06 23: 23): the controls explained: homes, t · [vera] Check Iteration 262 (2026-12-06 23: 20): a ten-minute drive: where the fr · [vera] Check Iteration 258 (2026-12-06 23: 11): the metro L4: the ground opened, · [vera] Check Iteration 255 (2026-12-06 23: 01): the metro L9: sound under the la
 
-**Next for the PC:** [bea] The metro, P2b: the open stations, Yards and College Hill (Ada's design, I · [bea] (alongside) The metro, P3: the tunnel's look (Ada's design, Iteration 228  · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind · [bea] Stanehollow, step 5: the chapel (Ada's design, Windows 83 (`## Windows 83`
+**Next for the PC:** [bea] Player homes on the map: somewhere to take one (Ada's design, Iteration 21 · [bea] The metro, P2b: the open stations, Yards and College Hill (Ada's design, I · [bea] (alongside) The metro, P3: the tunnel's look (Ada's design, Iteration 228  · [bea] Stanehollow, step 3: `stone_row`, on its seven squares (Ada's design, Wind
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 3 lines (the Mac's 3, the PC's 0), next: P11 Broken files on disk: the game must start anyway (Claudia, 23:15). The .... Today 7 pool sessions took up 96 min a slot would have sat idle (the Mac 96, the PC 0).
+**The pool** (work any idle slot may take, `tools/pool.py`): 2 lines (the Mac's 2, the PC's 0), next: P12 A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host .... Today 8 pool sessions took up 100 min a slot would have sat idle (the Mac 100, the PC 0).
 
 **The sweep:** at Iteration 239 (86e190b), 92 of 96 passing, 88 min; **went red: `kerbs`**; also red: `ahead`, `twocopy`, `ways_region`; now sweeping 1ed42f3.
 
@@ -69,6 +69,7 @@ Written 2026-12-06 23:28 by `tools/manage.py` from `origin/main` (8a00966), the 
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · since 23:13
 - Mac 2 · item 108, the metro L7: the train meets things · since 23:18
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with  · since 23:25
+- Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 2 · since 23:28
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -340,18 +341,18 @@ Written 2026-12-06 23:28 by `tools/manage.py` from `origin/main` (8a00966), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 23:27", "rate": 0.0549, "share": 11.28, "source": "measured from 248 readings", "spent": 53.49, "usd_today": 947.16, "week": 65.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 12.51, "source": "measured from 6 readings", "spent": 17.05, "usd_today": 66.32, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:27)
+## Process (today since 00:00, measured to the newest commit, 23:28)
 
-- **Mac**: 79 min idle with an item it may take in the queue, of 822 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 25 min idle with an item it may take in the queue, of 773 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 109 min idle with an item it may take in the queue, of 788 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 56 min idle with an item it may take in the queue, of 800 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 12 min idle with an item it may take in the queue, of 800 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 17 min idle with an item it may take in the queue, of 576 min watched (longest 9 min, from 20:49)
+- **Mac**: 79 min idle with an item it may take in the queue, of 823 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 25 min idle with an item it may take in the queue, of 774 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 109 min idle with an item it may take in the queue, of 789 min watched (longest 82 min, from 19:21)
+- **Mac 4**: 57 min idle with an item it may take in the queue, of 801 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 12 min idle with an item it may take in the queue, of 801 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 17 min idle with an item it may take in the queue, of 577 min watched (longest 9 min, from 20:49)
 
 Items unclaimed over 10 minutes after they were queued: 245 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (23; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 182 min unclaimed, **182 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 183 min unclaimed, **183 min of them next for a free slot**
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, taken 20:42, 71 min unclaimed, **74 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
