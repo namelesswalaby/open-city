@@ -272,6 +272,8 @@ about to rebuild the map"):
 
 
 
+144. [vera] **Check Iteration 340 (2026-12-07 10: 19): people get out of the way: of a car, a plane at head height, a ...** (pushed 10:19, 562d502; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 562d502`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 147. [vera] **Check Iteration 339 (2026-12-07 10: 11): nothing stands in a lane: a check of every road, which finds ...** (pushed 10:12, 7381ca7; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7381ca7`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
