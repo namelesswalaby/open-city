@@ -1,0 +1,39 @@
+{
+  "_compat_mod": {
+    "left_by": "a mod taken out",
+    "n": 2
+  },
+  "_made_by": "Iteration 250 (1985b907), tools/save_compat.py make",
+  "form": 1,
+  "id_form": 1,
+  "map": "base:city",
+  "players": {
+    "14e29fb5de897305380ee442bcf53b6c2607378901e8ee94c7679c5471b8a056": {
+      "berths": {
+        "deck": {
+          "color": "#2a6fdb",
+          "id": "base:sedan"
+        }
+      },
+      "chest": [
+        {
+          "id": "base:barrel",
+          "n": 3
+        },
+        {
+          "id": "base:chair",
+          "n": 1
+        }
+      ],
+      "door": "open",
+      "home": "_compat_boat",
+      "seen": "2026-12-07"
+    },
+    "85a6bc1f8e4792670e7fbed9e7e2fb9ae94f8eb0e88c0c01b0d2e93f6914410c": {
+      "door": "locked",
+      "home": "_compat_boat_gone",
+      "seen": "2026-12-01"
+    }
+  },
+  "world": "c2302165434395d4c6180812ccf6dace"
+}

@@ -41009,6 +41009,63 @@ player can see (`docs/lessons/streaming.md` holds what was gathered, rows 1 to 1
 - Make a train's riders over several frames without the long frames that standing them later
   caused (the try is in this entry).
 - Run `--heliframes` on the PC.
+## Iteration 329 (2026-12-07 09:07): an old save in a new build: the world file's version rules, and worlds saved by Iteration 250 and 280 read here
+
+*Written by Claudia, on the Mac.*
+
+Pool P47 (Claudia, 07:50): "Write the save format's version rules down and test them: load a world
+saved by an older iteration (build one from git at Iteration 250 and at 280) in this build; each loses
+nothing it can keep and says what it dropped. A check that fails when a field is renamed without a
+migration."
+
+**What changed**
+- `core/world_save.gd`: the version rules written down in its head (five of them: a part added goes in
+  FIELDS and is begun when an old file lacks it; a part renamed is a line in RENAMED, never a rename
+  alone; a part taken out is a line in DROPPED, taken out on reading and said in the log and on the
+  host's screen; a part no build knows is kept and written back; FORM goes up only when a part keeps its
+  name but changes its meaning). FIELDS lists every part this build writes, top level and in a player's
+  record. `migrate()` brings an older file to this build's names as it is read; `unknown_parts()` lists
+  what a file holds that this build neither knows nor migrates. RENAMED and DROPPED are empty today:
+  nothing has been renamed or taken out since the file began (Iteration 218).
+- `tools/save_make.gd` plays a small world into a world file through the game's own calls (a houseboat
+  stood near the spawn, taken, its door left open, a chest and a berth filled, an old guest's record, a
+  part a mod left) and quits. `tools/save_compat.py make --iteration=N` checks out that iteration
+  in `.test/save_old_N/`, copies the maker in, adds one `--savemake=` line to that build's
+  `core/main.gd` (the only change to the old build) and runs it there. The worlds saved by Iteration
+  250 and 280 are committed in `tools/save_compat/`, so the sweep needs no old checkout.
+- `tools/save_compat.gd` (`-- --host --savecompat`, about 40 s): for each saved world, S1 every part
+  known, renamed or dropped by a line; S2 read as the host's file, the same world id, the host the same
+  player; S3 written again, nothing lost (a renamed part under its new name, a dropped part gone and
+  said), the mod's part kept, the clock begun at day 0; S4 this build's own calls write only parts it
+  knows. Once: M1 a rename with its migration (chest to box) moves the value; M2 a dropped part (berths)
+  is taken out and said, in the log and to the host. A line in `tools/sweep.json`, with both faults.
+- `core/main.gd`: one `--savecompat` line beside `--world` (a hook, as the lanes allow).
+
+**Verified**
+- Both old builds made their saves with their own code (`SAVEMAKE: PASS`, no refusals); a 280 world
+  holds seen, home, door, chest and berths, and no "clock": that came at Iteration 287.
+- `SAVECOMPAT: PASS (11 checks, 0 failed)`, before and after rebasing onto Iteration 327 (which brought
+  the storm kept in a world: it keeps it in "clock", a part already known).
+- The check can fail: `--savecompat-break=rename` (the build plays that "chest" became "box" with no
+  migration) gives 4 failed, S1 and S4 for each world ("record:chest: renamed without a migration?");
+  `--savecompat-break=lose` (every record's door lost after reading, nothing said) gives 2 failed, S3
+  for each. Before the rule on dropped parts went into S3, a one-off with "door" in DROPPED showed S3
+  red too.
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0 (after the rebase).
+
+**Not verified**
+- The worlds were saved on the town map ("base:city", the default at 250 and 280); read here on the
+  same map. A world read on another map takes that map's name (as before): S3 leaves "map" out.
+- The chest and the berth in the old saves were written into the record directly, as
+  `tools/world_keeps.gd` does, not through `home_chest.try_put` and a car driven in: their shape is the
+  one those calls write, but the old builds' calls for them did not run.
+- Only the world file: the player's own `user://player.cfg` and the kept-city cache have their own
+  checks (`tools/files.py`, `--bakefiles`), not an old-build one.
+- A guest of the new build joining an old world is not tested (the world file is the host's alone).
+
+**Backlog**: unchanged, but for P47 done. When the next part of the world file is renamed or taken out,
+its line in RENAMED or DROPPED is what keeps old worlds whole; when a part is added, its name goes in
+FIELDS and a world saved by that iteration can be added with `tools/save_compat.py make`.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

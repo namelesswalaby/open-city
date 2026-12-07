@@ -36,6 +36,25 @@ extends Node
 ## and not yet mended (core/hours_keeper.gd). The file is written on quitting, on a change (at most
 ## every EVERY seconds) and every TICK seconds while it runs, so the hour and the trains are kept too.
 
+## The version rules (pool P47; checked by tools/save_compat.gd against worlds saved by Iteration 250
+## and 280, tools/save_compat/):
+## 1. A part added is added to FIELDS. An older file lacks it, and whatever reads it must begin it as
+##    a new world would (main.begin_clock does for "clock"). No new form for that.
+## 2. A part renamed is a line in RENAMED (old name -> new name, top level or in a player's record),
+##    never a rename alone: migrate() moves an old file's value across when it reads it. A part in a
+##    saved world that is in neither FIELDS nor RENAMED nor DROPPED fails the check.
+## 3. A part taken out is a line in DROPPED (its name -> why): an old file's value is taken out on
+##    reading, and said in the log ("FILES dropped: world.json: ...") and on the host's screen.
+## 4. A part no build knows (a later build's, a mod's taken out) is kept and written back as it was.
+## 5. FORM goes up only when a part keeps its name but changes its meaning, so that an older build
+##    would misread the file: an older build puts a later form aside, never reads it.
+const FIELDS := {
+	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken"],
+	"record": ["seen", "home", "more", "door", "chest", "berths"],
+}
+const RENAMED := {"top": {}, "record": {}}
+const DROPPED := {"top": {}, "record": {}}
+
 const FORM := 1
 const ID_FORM := 1
 const EVERY := 3.0                        # seconds: the most often the file is written
@@ -57,6 +76,10 @@ var keys: Dictionary = {}                 # peer -> its record's key ("" for a v
 var written := 0                          # how many times this machine wrote the file (a guest: always 0)
 var world_seen := ""                      # a guest: the world id the host sent (not secret)
 var said := ""                          # the last thing told to the host about the file (a test reads it)
+var fields: Dictionary = FIELDS.duplicate(true)     # (vars, so tools/save_compat.gd can play a rename: --savecompat-break=rename)
+var renames: Dictionary = RENAMED.duplicate(true)
+var drops: Dictionary = DROPPED.duplicate(true)
+var migrated: Array = []                  # what migrate() did to the file last read, one line each (a test reads it)
 var _marks: Dictionary = {}               # peer -> its mark, while they are in (never written, never printed)
 var _secret := PackedByteArray()
 var _dirty := false
@@ -235,6 +258,14 @@ func _read(map: String) -> Dictionary:
 			return parsed
 		var why := check(parsed)
 		if why == "":
+			migrated = migrate(parsed)
+			for line in migrated:
+				if line.begins_with("dropped"):
+					print("FILES dropped: world.json: " + line)
+			if migrated.any(func(l): return l.begins_with("dropped")):
+				said = "The world file was written by an older build: " + ", ".join(migrated.filter(func(l): return l.begins_with("dropped"))) + "."
+				if main != null and main.has_method("toast"):
+					main.toast(said)
 			return parsed
 		var aside := folder + "world.bad.%s.json" % Time.get_datetime_string_from_system(false, false).replace(":", "").replace("-", "")
 		DirAccess.rename_absolute(path, aside)
@@ -251,6 +282,51 @@ func _new_world(map: String) -> Dictionary:
 	_dirty = true
 	return {"form": FORM, "id_form": ID_FORM, "world": Crypto.new().generate_random_bytes(16).hex_encode(),
 		"map": map, "players": {}}
+
+
+## An older file brought to this build's names (the version rules above, 2 and 3), in place: each
+## renamed part moved to its new name (unless the file has the new name too: then the old is left,
+## as a part no build knows), each dropped part taken out. One line for each thing done.
+func migrate(d: Dictionary) -> Array:
+	var out: Array = []
+	_migrate_one(d, "top", "", out)
+	for key in d.get("players", {}):
+		if d["players"][key] is Dictionary:
+			_migrate_one(d["players"][key], "record", "a player's ", out)
+	return out
+
+
+func _migrate_one(d: Dictionary, where: String, who: String, out: Array) -> void:
+	var ren: Dictionary = renames.get(where, {})
+	for old in ren:
+		if d.has(old) and not d.has(ren[old]):
+			d[ren[old]] = d[old]
+			d.erase(old)
+			out.append("renamed %s\"%s\" to \"%s\"" % [who, old, ren[old]])
+	var drop: Dictionary = drops.get(where, {})
+	for name in drop:
+		if d.has(name):
+			d.erase(name)
+			out.append("dropped %s\"%s\" (%s)" % [who, name, drop[name]])
+
+
+## The parts of a world (top level, and in each player's record) that this build neither knows nor
+## migrates: a saved world holding one means a part was renamed or taken out without a line in
+## RENAMED or DROPPED (tools/save_compat.gd). `extra` names parts known to be left by no build (a
+## test's own). Each as "top:<name>" or "record:<name>".
+func unknown_parts(d: Dictionary, extra: Array = []) -> Array:
+	var out: Array = []
+	for where in ["top", "record"]:
+		var recs: Array = [d] if where == "top" else d.get("players", {}).values()
+		for r in recs:
+			if not r is Dictionary:
+				continue
+			for k in r:
+				var tag := "%s:%s" % [where, k]
+				if not (fields[where] as Array).has(k) and not (renames[where] as Dictionary).has(k) \
+						and not (drops[where] as Dictionary).has(k) and not extra.has(tag) and not out.has(tag):
+					out.append(tag)
+	return out
 
 
 ## "" when the file can be used as it is; otherwise why not. Parts this step does not use (in a
