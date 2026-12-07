@@ -1,4 +1,4 @@
-Written 2026-12-07 18:23 by `tools/manage.py` from `origin/main` (93b90b0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 18:24 by `tools/manage.py` from `origin/main` (a79994e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -31,20 +31,20 @@ Written 2026-12-07 18:23 by `tools/manage.py` from `origin/main` (93b90b0), the 
 - **Mac** · Vera · Check Iteration 399 (2026-12-07 18: 08): the mix, measured as a player hears it: the rad · since 18:22
 - **Mac 2** · Bea · Metro trains pass through each other on the same track (walaby, playing, 2026-12-07 17:45: "trains ... · since 17:53
 - **Mac 3** · Bea · Objects by rule, job 4: people sit (after item 187; `docs/objects.md` section 9, job 4). `sits` in ... · since 18:07
-- **Mac 4** · idle, nothing queued for it
+- **Mac 4** · Bea · pool P91: Footsteps on every surface (the seed, 18:23). Walk, run and land on asphalt, pavement, ... · since 18:23
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · Bea · Stanehollow's station in the town, not the pit (walaby, playing, 17:47) · since 17:57
 - **PC 2** · Bea · pool P90: Ten walkers at two metres (the seed, 18:08). Pictures of ten different people up close in ... · since 18:09
 
-## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 11 lines left in it)
+## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 10 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 18:22
 - **Mac 2**: busy · in hand: Metro trains pass through each other on the same track ...
 - **Mac 3**: busy · in hand: Objects by rule, job 4: people sit (after item 187; ...
-- **Mac 4**: **idle 13 min** · idle since 18:09 (its last session ended)
-- **Mac 5**: **idle 11 min** · idle since 18:11 (its last session ended)
-- **Mac 6**: idle 5 min · idle since 18:17 (its last session ended)
+- **Mac 4**: busy · in hand: pool P91: Footsteps on every surface (the seed, 18:23). ...
+- **Mac 5**: **idle 12 min** · idle since 18:11 (its last session ended)
+- **Mac 6**: idle 6 min · idle since 18:17 (its last session ended)
 - **PC**: busy · in hand: Stanehollow's station in the town, not the pit (walaby, ...
 - **PC 2**: busy · in hand: pool P90: Ten walkers at two metres (the seed, 18:08). ...
 
@@ -83,6 +83,7 @@ Written 2026-12-07 18:23 by `tools/manage.py` from `origin/main` (93b90b0), the 
 - PC · item 207: Stanehollow's station in the town, not the pit (walaby, play · since 17:59
 - Mac 3 · item 188: Objects by rule, job 4: people sit (after item 187; `docs/ob · since 18:07
 - PC 2 · pool P90: Ten walkers at two metres (the seed, 18:08). Pictures of ten · since 18:09
+- Mac 4 · pool P91: Footsteps on every surface (the seed, 18:23). Walk, run and  · since 18:23
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -373,19 +374,19 @@ Written 2026-12-07 18:23 by `tools/manage.py` from `origin/main` (93b90b0), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 18:21", "rate": 0.0112, "share": 3.86, "source": "measured from 491 readings", "spent": 0.0, "usd_today": 903.28, "week": 16.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:21)
+## Process (today since 00:00, measured to the newest commit, 18:23)
 
-- **Mac**: 5 min idle with an item it may take in the queue, of 69 min watched (longest 2 min, from 17:13)
-- **Mac 2**: 3 min idle with an item it may take in the queue, of 69 min watched (longest 1 min, from 17:21)
-- **Mac 3**: 3 min idle with an item it may take in the queue, of 69 min watched (longest 2 min, from 17:13)
-- **Mac 4**: 2 min idle with an item it may take in the queue, of 69 min watched (longest 1 min, from 17:21)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 69 min watched (longest 2 min, from 17:13)
-- **Mac 6**: 1 min idle with an item it may take in the queue, of 69 min watched (longest 1 min, from 17:34)
+- **Mac**: 6 min idle with an item it may take in the queue, of 71 min watched (longest 2 min, from 17:13)
+- **Mac 2**: 3 min idle with an item it may take in the queue, of 71 min watched (longest 1 min, from 17:21)
+- **Mac 3**: 3 min idle with an item it may take in the queue, of 71 min watched (longest 2 min, from 17:13)
+- **Mac 4**: 2 min idle with an item it may take in the queue, of 71 min watched (longest 1 min, from 17:21)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 71 min watched (longest 2 min, from 17:13)
+- **Mac 6**: 1 min idle with an item it may take in the queue, of 71 min watched (longest 1 min, from 17:34)
 
 Items unclaimed over 10 minutes after they were queued: 196 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (13; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1102 min unclaimed, **1102 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 836 min unclaimed, **836 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1104 min unclaimed, **1104 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 838 min unclaimed, **838 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
