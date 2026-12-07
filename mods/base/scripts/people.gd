@@ -371,7 +371,7 @@ func _note(who: int, body: Node3D, what: String, by: int, more: Dictionary = {})
 	r["housebound"] = bool(body.legless)
 	if by > 0 and words["grudge"].has(what):
 		r["grudge"][by] = float(r["grudge"].get(by, 0.0)) + float(words["grudge"][what])
-	_forget_some()
+	_forget_some(who)
 
 
 func _struck(info: Dictionary) -> void:
@@ -386,7 +386,8 @@ func _killed(info: Dictionary) -> void:
 		return
 	var by := int(info.get("by", 0))
 	_note(who, body, "killed" if by > 0 else "died", by)
-	cast[who]["dead"] = true
+	if cast.has(who):        # (not there before the census is taken)
+		cast[who]["dead"] = true
 	var p := People.parts(who)
 	if not p.is_empty() and _census() and int(p["slot"]) < People.residents_of(p["cell"]):
 		empty[People.place_key(p["cell"], int(p["slot"]))] = {"who": who, "by": by, "since": now}
@@ -444,7 +445,9 @@ func _sees(player: Node3D, body: Node3D) -> bool:
 ## Keep the cast to its size: the ones with nothing held against anybody and nothing lost
 ## go first (the longest unremarked first), then the wronged; the dead whose place is
 ## still empty are kept.
-func _forget_some() -> void:
+## `keep`: the one just written down, never the one forgotten for it (the chaos soak, Iteration 356:
+## with everyone else on the street or kept, the newest went at once and _killed read a key that was gone).
+func _forget_some(keep: int = -1) -> void:
 	var most := int(words["cast_most"])
 	if cast.size() <= most:
 		return
@@ -456,7 +459,7 @@ func _forget_some() -> void:
 	for who in order:
 		if cast.size() <= most:
 			break
-		if out.has(who) or (cast[who]["dead"] and empty.has(_key_of(who))):
+		if who == keep or out.has(who) or (cast[who]["dead"] and empty.has(_key_of(who))):
 			continue
 		cast.erase(who)
 		stats["forgotten"] += 1

@@ -11,7 +11,12 @@ itself with code 0, and every copy's STALL and LINK lines must stay under these 
     THROTTLE_LEAST  of 32: ENet's throttle on any link never lower than this
     TRIP_WORST      ms: the worst round trip on any link, as the host measures it
 
-    python3 tools/manyguests.py [--port=24651] [--guests=4] [--godot=<path>] [--drop] [--town]
+    python3 tools/manyguests.py [--port=24651] [--guests=4] [--godot=<path>] [--drop] [--town] [--chaos [--minutes=30]]
+        --chaos: the chaos soak (pool P74): three guests (unless --guests=) in the town's square for
+          --minutes (default 30), the police on and every player at five stars, cars set alight and
+          grenades; host verdicts G1 to G10 (tools/manyguests.gd). The frame times are reported, not
+          judged (the other slots and the sweep run beside it): the worst frame, frames over 60 ms
+          and the five slowest on each copy. The link limits (throttle, round trip) still hold.
         --drop: the last guest's input dropped once the minute starts (must end FAIL: G3, G4 and G5)
         --town: play in the town where the host starts, not on the runway (G3 is not to be trusted there)
 Godot: --godot=, else OC_GODOT, else `godot` on PATH, else the Mac's application.
@@ -41,7 +46,8 @@ def godot(given: str) -> str:
 
 
 def main() -> int:
-    port, guests, given, drop, town = "24651", 4, "", False, False
+    port, guests, given, drop, town = "24651", 0, "", False, False
+    chaos, minutes = False, 30.0
     for a in sys.argv[1:]:
         if a.startswith("--port="):
             port = a.split("=", 1)[1]
@@ -53,6 +59,13 @@ def main() -> int:
             drop = True
         elif a == "--town":
             town = True
+        elif a == "--chaos":
+            chaos = True
+        elif a.startswith("--minutes="):
+            minutes = float(a.split("=", 1)[1])
+    guests = guests or (3 if chaos else 4)
+    length = minutes * 60.0 if chaos else 60.0
+    extra = ["--manyguests-chaos", "--manyguests-length=%.0f" % length] if chaos else []
     out = os.path.join(ROOT, ".test", "manyguests")
     os.makedirs(out, exist_ok=True)
     common = [godot(given), "--headless", "--path", ROOT, "--"]
@@ -61,19 +74,19 @@ def main() -> int:
     procs = {}
     began = time.time()
     procs["host"] = subprocess.Popen(common + ["--host", "--manyguests", "--stalls", "--port=" + port,
-                                               "--manyguests-guests=%d" % guests, "--bake-dir=manyguests_host"] + (["--manyguests-town"] if town else []),
+                                               "--manyguests-guests=%d" % guests, "--bake-dir=manyguests_host"] + (["--manyguests-town"] if town else []) + extra,
                                      stdout=logs["host"], stderr=subprocess.STDOUT)
     time.sleep(8.0)
     for i in range(guests):
         # Each copy keeps its own kept-city cache, as each player's machine does: five copies sharing
         # one read each other's half-written files (item 93's first runs: 150 load errors on a guest).
-        cmd = common + ["--join=127.0.0.1", "--manyguests", "--stalls", "--port=" + port, "--bake-dir=manyguests_" + names[i + 1]]
+        cmd = common + ["--join=127.0.0.1", "--manyguests", "--stalls", "--port=" + port, "--bake-dir=manyguests_" + names[i + 1]] + extra
         if drop and i == guests - 1:
             cmd.append("--manyguests-drop")
         procs[names[i + 1]] = subprocess.Popen(cmd, stdout=logs[names[i + 1]], stderr=subprocess.STDOUT)
         time.sleep(3.0)
     codes = {}
-    deadline = began + 300.0
+    deadline = began + 240.0 + length
     while len(codes) < len(names) and time.time() < deadline:
         for n in names:
             if n not in codes and procs[n].poll() is not None:
@@ -95,7 +108,7 @@ def main() -> int:
     for n in names:
         text = open(os.path.join(out, n + ".log"), errors="replace").read()
         for line in text.splitlines():
-            if line.startswith(("MANYGUESTS", "STALLS:", "LINK:", "STALL ")) or "SCRIPT ERROR" in line or "Parse Error" in line:
+            if line.startswith(("MANYGUESTS", "STALLS:", "LINK:")) or (line.startswith("STALL ") and not chaos) or "SCRIPT ERROR" in line or "Parse Error" in line:
                 print("%s: %s" % (n, line))
         if codes[n] != 0 or "SCRIPT ERROR" in text or "Parse Error" in text:
             print("%s: did not end well (exit %s); its log is .test/manyguests/%s.log" % (n, codes[n], n))
@@ -117,6 +130,11 @@ def main() -> int:
             elif inside and line.startswith("STALL "):
                 long_in.append(float(line.split()[1]))
         print("%s: in the minute, %d frames over 60 ms%s" % (n, len(long_in), (", longest %.0f ms" % max(long_in)) if long_in else ""))
+        if chaos:
+            stalls = [l for l in text.splitlines() if l.startswith("STALL ")]
+            stalls.sort(key=lambda l: -float(l.split()[1]))
+            for l in stalls[:5]:
+                print("%s: slowest: %s" % (n, l[:300]))
         if "MANYGUESTS the minute begins" not in text:
             print("%s: the minute never began" % n)
             ok = False
@@ -139,6 +157,9 @@ def main() -> int:
     ]
     for what, got, how, lim in limits:
         good = got <= lim if how == "<=" else got >= lim
+        if chaos and ("frame" in what or "round trip" in what):    # (a round trip rides on the frames: a 1.6 s frame on the host is a 500 ms trip)
+            print("MANYGUESTS frames (reported, not judged): %s %s" % (what, got))
+            continue
         print("MANYGUESTS limit %s: %s %s %s %s" % ("ok" if good else "FAIL", what, got, how, lim))
         ok = ok and good
     print("MANYGUESTS took %.0f s with %d guests" % (took, guests))

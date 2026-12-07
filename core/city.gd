@@ -2729,7 +2729,9 @@ func no_foot(p: Vector3) -> bool:
 ## The no-foot ways near a cell (its own and the eight round it), in the world, as
 ## [a, b, reach, height at a, height at b, deck]. Worked out once for each cell.
 func _foot_bands(k: Vector2i) -> Array:
-	var cell: Dictionary = cell_at(k)
+	var cell = cell_at(k)
+	if cell == null:
+		return []           # (past the edge of the map: no ways; the chaos soak, Iteration 356, found a person out there, 286 errors)
 	if cell.has("foot_ways"):
 		return cell["foot_ways"]
 	var out: Array = []

@@ -21,7 +21,7 @@ extends Node
 ## Ends with FOLK: PASS or FAIL.
 
 const People := preload("res://core/people.gd")
-const EXPECTED := 17             # lines of verdict: fewer means a part did not run
+const EXPECTED := 18             # lines of verdict: fewer means a part did not run
 const KIND := "base:pedestrian"
 const UP := 300.0                # the floor's height over the ground: out of sight of every street
 
@@ -512,6 +512,17 @@ func _kept_and_saved() -> void:
 	var kept: Array = wronged.filter(func(w): return people.cast.has(w))
 	_say(people.cast.size() == most and kept.size() == wronged.size() and wronged.size() >= 3 and int(people.stats["forgotten"]) - forgotten_before >= 150,
 		"the cast is kept to its size: %d more people frightened leaves %d remembered (the most is %d), %d forgotten, and all %d of the wronged still among them" % [most + 150, people.cast.size(), most, int(people.stats["forgotten"]) - forgotten_before, wronged.size()])
+	# Somebody new killed with the cast full (the chaos soak, Iteration 356: the record just made was
+	# the one forgotten, and _killed then read a key that was gone, a SCRIPT ERROR every few minutes).
+	var stranger: int = all[all.size() - 1 - (most + 151)]
+	body.person = stranger
+	body.add_to_group("npcs")
+	people.now -= 100000.0          # (made the oldest of the least-weighed, as when everyone newer is on the street: the first to forget)
+	people._killed({"entity": body, "by": 0})
+	people.now += 100000.0
+	body.remove_from_group("npcs")
+	_say(people.cast.has(stranger) and bool(people.cast[stranger]["dead"]) and people.cast.size() <= most,
+		"somebody new killed with the cast full is remembered, dead (%s), and the cast still kept to %d (%d)" % [people.cast.has(stranger) and bool(people.cast[stranger]["dead"]), most, people.cast.size()])
 	body.queue_free()
 
 	# Written out as text and read back: the same cast, the same strangers, the same cards.

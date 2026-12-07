@@ -44702,6 +44702,135 @@ over 3,000 triangles is drawn whole far off. It ends `MODELAUDIT: PASS` or `FAIL
 - The PC: a fade (`visibility_range_fade_mode`) on the open station's switch if the pop shows in play.
 - Claudia, for the sweep: `python tools/model_audit.py` is a headless check that ends `MODELAUDIT:` (Mac's
   `tools/sweep.sh`, not touched here).
+## Iteration 356 (2026-12-07 13:29): three guests, thirty minutes of chaos: what they see, what it costs, and two faults it found
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+Pool P74 (the seed, 12:41): "A host and three guests in one square with cars, guns, fire and the police at
+five stars: what each guest sees against the host, kB/s each, the worst frame. Report the numbers; mend what
+is small." The many-guests check (`tools/manyguests.gd`, Iteration 236) gets a chaos mode, and it ran for
+thirty minutes. In that time the four players fired 2,225 shots the host saw, police shot 18,462, 90 cars
+burned, 60 grenades went off and the players died 537 times. Nobody dropped, and every guest saw the
+others where they were. The frames were bad, and the soak found two script faults on the host, both mended.
+
+### What changed
+
+- **`tools/manyguests.gd`, the chaos soak** (`--manyguests-chaos`, `--manyguests-length=SECONDS` on every
+  copy): the players stay in the square where the host starts and play the minute (walk and fire, a car
+  put beside each, drive, out, walk and fire) over and over, firing along the street rather than into the
+  sky. The police are on, and every player's heat is set to the ladder's top every second (five stars).
+  The host sets a traffic car alight within 15 to 90 m every 20 s, and throws a grenade 15 to 40 m out
+  every 30 s, never within 8 m of a player. Dead players come back by themselves (`base:respawn_on_click`
+  off: nobody clicks in a headless copy) and are brought back to the square between minutes if they
+  are more than 60 m away. Each guest's report now also carries its count of vehicles, people and cars
+  alight, compared with the host's own as it lands. Each guest's sightings of the others are kept
+  apart and printed by percentile. G4 and G5 are judged on the 99th percentile in chaos (a respawn is
+  a jump), with the worst printed. New verdicts: **G8** five stars held (level 5 in 90% of looks, at
+  least 3 units at once), **G9** at least one fire or grenade a minute, **G10** no guest dropped. G3 in
+  chaos counts any car a player drives: in the first run every player showed 0 m, because two guests
+  took the same sedan and the car put beside a player was not the one they drove.
+- **`tools/manyguests.py --chaos [--minutes=30]`** (three guests unless `--guests=`): passes the switches
+  on, allows the length plus 4 minutes, and prints the five slowest frames on each copy instead of every
+  one. Frame times and the round trip are **reported, not judged**, because eight other copies of Godot
+  were running on the machine; the throttle limit still holds. Without `--chaos` nothing changes:
+  `_play` runs one 60 s cycle, as before.
+- **Mended: `core/city.gd` `_foot_bands`**: `cell_at()` returns null past the edge of the map, and a typed
+  `Dictionary` will not take it. A person on foot out there (the soak does not say how they got there)
+  gave **286 SCRIPT ERRORs in about 20 seconds** on the host, from `core/npc.gd` `_keep_off`. Past the edge
+  it now returns no ways.
+- **Mended: `mods/base/scripts/people.gd`**: when someone was killed, `_note` wrote them down and
+  `_forget_some` could forget them at once: with the cast full (300), everyone older was on the street
+  or kept, so the newest was the first to go. `_killed` then read `cast[who]` and failed: **7 SCRIPT
+  ERRORs in 30 minutes**. `_forget_some(keep)` now never forgets the person just written down, and
+  `_killed` checks before it marks (nobody is in the cast before the census is taken).
+- **`tools/folk.gd`**: an 18th verdict. With the cast full, a stranger made the oldest of the least
+  weighted is killed: they must be remembered, dead, and the cast must still be kept to its size.
+  `EXPECTED` is 18 and `CONTRIBUTING.md` says 18; `tools/folk_body.gd` gains `person`.
+- `CONTRIBUTING.md`: the chaos soak in the many-guests row.
+
+### The numbers (30 minutes; host and three guests on one machine, beside eight other copies of Godot)
+
+`python3 tools/manyguests.py --chaos --minutes=30 --port=24611`, 1,921 s from start to end. Logs (not
+committed) in `.test/manyguests_chaos30/`.
+
+- **What each guest sees against the host** (16,067 sightings of other players, none missing):
+  median **0.00 m**, 90th **0.30 m**, 99th **4.34 m**. By guest, the 99th was 4.62, 4.52 and 4.01 m. The
+  worst was "inf" on every guest: for more than 3 s a player said nothing about where it was, which
+  happens when a copy stalls (see the frames). The host's copy of each guest at the 99th percentile:
+  0.08, 0.17 and 0.18 m (worst 0.94, 1.57 and 5.26 m). **The world, against the host's count**: vehicles
+  off by 0.0 on average out of the host's 186.6 (worst 2 to 4); people off by 0.1 out of 101.5 (worst 8
+  or 9); cars alight off by 0.0 out of 1.2 (worst 3).
+- **kB/s**: each guest sent **28 to 30 kB/s** on average (peak 60) and received **153 to 156 kB/s** (peak
+  1,176 to 1,755 kB/s in one second). The host sent **568 kB/s** (peak **3,961**) and received 106 kB/s.
+  That is about 4.5 Mbit/s up for three guests on average, and over 30 Mbit/s in its worst second. In
+  the 2-minute trial before it, guests received 292 to 303 kB/s and the host sent 892 kB/s. The 30-minute
+  averages are lower because a dead player sends and draws less, and the players died 537 times.
+- **The worst frame**: on the host, **11,585 ms** (at 1,655 s) and **10,985 ms** (at 1,692 s, two players
+  coming back and one leaving a car in it), and 8,469 frames over 60 ms in 1,823 s. On the guests,
+  after joining: **5,978, 4,939 and 4,144 ms, all three at the same moment** (47.8 s on their clocks, in
+  the first minute's car phase), then 1,516, 366 and 717 ms at worst; 885 to 1,886 frames over 60 ms.
+  The 2-minute trial showed the same pattern, the guests together at 3,219 and 3,744 ms. The round trip
+  at worst: host 1,602 ms, guests 1,499 to 1,527 ms; ENet's throttle stayed at 32 of 32 on every link.
+  How much of this is the machine: the host's own link was counted on 1,459 of the 1,800 seconds (G7),
+  so its frames ran about 19% slower than the wall clock, with eight other copies of Godot running. On
+  this run alone, the game and the machine cannot be told apart.
+- **The police and the fire**: level 5 on every player in 1,458 of 1,458 looks; **21.0 units on average,
+  24 at most**; 90 cars alight and 60 grenades; at most 9 cars alight at once.
+- Verdicts: G1, G2, G4, G5, G7, G8, G9 and G10 passed. **Failed:** G3, the host drove only 29 m. Its car
+  was often 47 to 178 m off when it went to the door, because it had died and come back elsewhere, or
+  its car had burned. **G6**: three times a player was more than 2 m under the ground: the host 2.0 and
+  2.6 m under near the spawn (at 203 and 747 s), and a guest **12.3 m under** at about (-15, -6, 12) at
+  1,410 s. **SCRIPT ERRORs: 293**, all on the host (286 `_foot_bands`, 7 `_killed`), none on the guests.
+  So `MANYGUESTS: FAIL`, as it should for those.
+
+### Verified
+
+- Load check after both mends: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- The chaos soak shown failing: its first two runs failed, on real faults (the SCRIPT ERRORs above) and
+  on G3 and G6.
+- After the mends, `--chaos --minutes=5` (411 s): **no SCRIPT ERROR on any copy**. That is weak proof,
+  because the 30-minute run's first one came at about 5 minutes. G1, G2, G4 to G10 passed: 99th 1.81 m, the
+  worst 36.08 m (one sighting), nobody under the ground, 19.4 police units on average, 15 cars and 10
+  grenades, 149 deaths. Guests received 296 to 298 kB/s and the host sent 888 kB/s (peak 1,105). Frames
+  were far better than in the long run: host 167 over 60 ms, longest 325 ms; guests 21 to 23, longest 250,
+  309 and **1,909 ms**. It still ended `MANYGUESTS: FAIL`, on two things. **G3**: every player drove only
+  6 to 15 m: the square was full of police cars and wrecks. **11 `ERROR` lines on the host** from Godot's
+  navigation, "It's not expect to not find the most reachable polygons"; the 30-minute run had none.
+- **The 30-minute run's frames, five minutes at a time** (frames over 60 ms / the longest, ms): host 762 /
+  8,411 (joining), 1,072 / 349, 1,821 / 446, 1,809 / 399, 1,757 / 417, 1,150 / 11,585; guest1 59 / 7,892
+  (joining), 140 / 217, 415 / 299, 369 / 236, 299 / 234, 596 / 1,516. It got worse after the first ten
+  minutes and then held, rather than climbing all the way, until the two 11 s frames between minutes 25
+  and 30.
+
+### Not verified
+
+- **`tools/folk.gd`'s new verdict has not been run**: the folk check needs a window, and a window on this
+  machine would stop the other slots. It has not been shown failing either. Owed: `godot --path . --
+  --host --folk` once with the people.gd mend taken out (it must FAIL, the 18th verdict), and once with
+  it (18 verdicts, `FOLK: PASS`).
+- Why the three guests stall 4 to 6 s together in the first car phase. Guess, not proven: something
+  loaded the first time a player gets into a car. `radio_tuned` and `vehicle_entered` are in the host's
+  1.0 and 1.6 s frames. The host's 11 s frames near the end are not explained either.
+- How a person on foot got past the map's edge, and how a guest got 12.3 m under the ground (G6).
+- The chaos soak is not in the sweep: 32 minutes is long, and `tools/sweep.json` is not this item's. Its
+  line, if wanted: `python3 tools/manyguests.py --chaos --minutes=30`.
+- One slip: the iteration number in four comments was changed (355 to 356) while the 5-minute rerun was
+  running in this folder. They were comments only, and the scripts had already loaded.
+
+### Backlog (new from this)
+
+- The guests' 4 to 6 s stall together in the first car phase of a chaos soak (`.test/manyguests_chaos30/`
+  guest logs at 47.8 s): find what loads there.
+- The host's 11 s frames in a 30-minute chaos soak (1,655 and 1,692 s), and 8,469 frames over 60 ms: run it
+  once on a quiet machine to tell the game from the machine.
+- G6 in chaos: a guest 12.3 m under the ground near the spawn after 23 minutes; the host 2 m under twice.
+- A person on foot past the map's edge (what `_foot_bands` was asked about).
+- G3 in a chaos soak fails when the square fills with police cars and wrecks (6 to 15 m driven in 5 minutes).
+  Either put the cars where there is room, or judge G3 only on minutes when a car could move.
+- Godot navigation's "not expect to not find the most reachable polygons" (11 on the host in a 5-minute
+  chaos soak): which people asked it, and from where.
+- The host's upload, at 568 kB/s average and 3.9 MB/s peak for three guests with 21 police units, is the
+  heaviest measured yet.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

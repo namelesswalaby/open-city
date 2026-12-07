@@ -5,3 +5,4 @@ extends Node3D
 var lost := ""
 var legless := false
 var def_id := "base:pedestrian"
+var person := 0                 # (the number people.gd's _who_is reads, once the body is in the "npcs" group)
