@@ -50,6 +50,8 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
 
+- Mac 6 · item 81, the kept city step 5, its tools half first (`tools/bake.py`, the whole map baked in parts, the numbers); the title screen's and the idle bake in `core/` only after item 79 lands (79 holds `core/baked.gd`, `core/city.gd`) · `tools/bake.py`, `tools/bake.gd`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 20:21
+
 - Mac 4 · item 79: intersections outside the city lose their collision (find by measuring, `--junctionsolid`, mend) · `core/baked.gd`, `core/city.gd`, `core/square.gd`, `core/ways.gd`, `tools/`, `DEVLOG.md` · since 2026-12-06 20:20
 
 ## Queue for the Mac (Claudia), in order
