@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 203: A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · the files its item names · since 2026-12-07 17:34
 - Mac 5 · item 209: A train hits a person and nothing happens (walaby, playing, 2026-12-07 17:50: "when they are hit not ... · the files its item names · since 2026-12-07 17:48
 - Mac 2 · item 206: Metro trains pass through each other on the same track (walaby, playing, 2026-12-07 17:45: "trains p ... · the files its item names · since 2026-12-07 17:53
-- Mac 4 · pool P89: The mix, measured (the seed, 17:54). Every stand-in sound's peak and loudness in one table (LUFS-sty ... · the files its item names · since 2026-12-07 17:55
 - PC · item 207: Stanehollow's station in the town, not the pit (walaby, playing, 17:47) · tools/make_region.py, the station's block, tools/quarry_station.gd, the lanes and ground checks · since 2026-12-07 17:59
 - Mac 3 · item 188: Objects by rule, job 4: people sit (after item 187; `docs/objects.md` section 9, job 4). `sits` in t ... · the files its item names · since 2026-12-07 18:07
 - PC 2 · pool P90: Ten walkers at two metres (the seed, 18:08). Pictures of ten different people up close in the city a ... · the files its item names · since 2026-12-07 18:09
