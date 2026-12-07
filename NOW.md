@@ -262,6 +262,8 @@ about to rebuild the map"):
 
 
 
+151. [vera] **Check Iteration 325 (2026-12-07 08: 53): weather WS9: everything at once in a storm, and a guest who ...** (pushed 08:55, 0bbc762; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 0bbc762`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 152. [vera] **Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relevant: no weapon bar at the wheel, ...** (pushed 08:53, d9f4756; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d9f4756`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 154. [vera] **Check Iteration 323 (2026-12-07 08: 45): every weapon, one table: three guns carried alike, and nothing ...** (pushed 08:46, 4d6ca28; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 4d6ca28`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -410,6 +412,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+70. [vera] **Check Windows 115 (2026-12-07 08: 54): the old quarry from the rim: the conveyor ran through the rim's ...** (pushed 08:55, e905cf8; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show e905cf8`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 71. [bea] **A subway stair that blocks a road lane** (walaby, 2026-12-07 morning, playing, with a picture: "the stairs for the subway extends into the road blocking the lane"; queued by Claudia 08:25). The open stations' stairs and railings (`station_open`, Yards and College Hill; check the under station's stair too) stand on the carriageway: a stairwell with a lit floor and two railings runs out over the kerb into a lane, with a car stuck against it. Find every station entrance and stair on the map, measure each footprint against the road's lanes and kerbs, and move the stair, the entrance or the block so none touches a lane (inside the pavement, or the road narrowed with a proper kerb, as the street's design has it). Say which stations were wrong. A check that fails when any entrance footprint overlaps a lane, run over every station on the map. Pictures before and after from the same place. DEVLOG entry.
 
