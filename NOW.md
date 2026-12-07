@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 176: cars too fragile, a kerb drop totalled one · mods/base/ (the cars' damage numbers), core/ (the code that turns an impact into damage), tools/ (a drop-and-wall course check) · since 2026-12-07 13:51
 - Mac 4 · item 171: small things on the ground stop the player; step over or onto them · core/ (the walk), mods/base/ (the step height, props whose collision is too big), tools/ (a low-obstacle course check) · since 2026-12-07 14:18
 - Mac 5 · item 172: design, how every object is interacted with and whether it is a physics object · docs/ (the design, a new file), DEVLOG.md (its entry), NOW.md (the Bea items it implies); no code · since 2026-12-07 14:38
+- Mac 3 · item 183: the roadmap for walaby, before the Discord · docs/roadmap.md (new), tools/ (its check) · since 2026-12-07 14:52
 
 ## Queue for the Mac (Claudia), in order
 
