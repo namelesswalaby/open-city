@@ -266,6 +266,8 @@ about to rebuild the map"):
 
 
 
+140. [vera] **Check Iteration 338 (2026-12-07 09: 51): pop-in while driving: the city's squares were never it; the ...** (pushed 09:53, 52228ce; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 52228ce`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 141. [vera] **Check Iteration 336 (2026-12-07 09: 49): photo mode: P hides the HUD, a camera on a leash, the hour and a ...** (pushed 09:50, 9808f43; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9808f43`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
