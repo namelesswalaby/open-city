@@ -55,7 +55,6 @@ about to rebuild the map"):
 
 161. [vera] **Check Iteration 366 (2026-12-07 14: 36): talk to people: walk up, face them, [T], and they say something ...** (pushed 14:37, 6fa7415; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 6fa7415`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-163. [vera] **Check Iteration 365 (2026-12-07 14: 16): a train you can see out of and walk through, car to car** (pushed 14:25, 873d5ef; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 873d5ef`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
 
@@ -571,6 +570,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 14:37 · Bea (builder: opus, high) on the Mac 5 · done · $5.600026499999997 at list price · 177. [bea high] (slot 5) **Talk to people: walk up to an NPC and a prompt and a text box appear** (walaby, 202
 
 - 2026-12-07 14:43 · Bea (builder: opus, high) on the Mac 3 · done · $4.571577699999998 at list price · 170. [bea high] (slot 3) **The How to play card is cut off on the screen** (walaby, 2026-12-07 13:20, while re
+
+- 2026-12-07 14:43 · Vera, verifier (opus, medium), on the Mac · (no verdict line) Report on: 163. [vera] **Check Iteration 365 (2026-12-07 14: 16): a train you can · The background monitor ran out its 5 minutes without firing. It was watching for a `TRAINS: PASS` line in the guest's log, and the guest never prints a verdict; the host prints `TRAINS: PASS`. All the runs had already finished, so the report I sent stands.
 
 ## Back to Claude
 
