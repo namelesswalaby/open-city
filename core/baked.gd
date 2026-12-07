@@ -61,7 +61,8 @@ const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/m
 const MAP_PLACES := ["grid", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent"]
 ## Switches known to leave every square as it is (anything else on the command line is part of the stamp).
 const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dump=", "--bake", "--ahead", "--only=", "--secs=",
-	"--fps=", "--solo", "--lag=", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map="]
+	"--fps=", "--solo", "--lag=", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map=",
+	"--bake-part=", "--bake-fault=part"]   # (tools/bake.py's shares: their files are a plain start's)
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")
 const Batch := preload("res://core/batch.gd")

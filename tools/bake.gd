@@ -5,6 +5,11 @@ extends Node
 ##   godot --headless --path . -- --host --bake --map=base:region [--port=N]
 ##   switches: --bake-fault   one point of one kept street is moved in its file (K1 must FAIL)
 ##             --bake-only=k0 the measure alone; --bake-only=k1 the kept street alone
+##             --bake-part=i/N  no checks: share i of N of the whole kept set baked into the
+##                            game's own cache, and quit (the kept city, step 5; tools/bake.py runs
+##                            the shares side by side, then --bake-part=1/1, the warm pass, which
+##                            writes the index and says the cache's size). --bake-fault=part: each
+##                            share leaves out its last square (tools/bake.py must FAIL).
 ##
 ## K0, the measure (section 2 and 9). Sixty squares of every kind (the roundabouts, avenue
 ##    squares, motorway squares, scene blocks, bare country), built here with the loader held,
@@ -61,6 +66,7 @@ var failed: Array = []
 var only := ""
 var fault := false
 var part_fault := ""               # --bake-fault=heights / ground: one kept square's heights or ground's look changed in its file (K1 heights / ground must FAIL)
+var part := ""                     # --bake-part=i/N: bake share i of N of the whole kept set and quit (tools/bake.py); --bake-part=1/1 also writes the index
 var errors := 0                    # what the engine logged as errors (the logger below)
 var _logger = null
 
@@ -92,9 +98,15 @@ func run(m: Node) -> void:
 			Baked.fault_pieces = true
 		elif a == "--bake-fault=heights" or a == "--bake-fault=ground" or a == "--bake-fault=things" or a == "--bake-fault=trees" or a == "--bake-fault=buildings":
 			part_fault = a.get_slice("=", 1)
+		elif a.begins_with("--bake-part="):
+			part = a.get_slice("=", 1)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
+	if part != "":
+		await _bake_part()
+		get_tree().quit()
+		return
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:traffic", 0)
 	Rules.set_value("base:pedestrians", 0)
@@ -1057,3 +1069,110 @@ func _sum(d: Dictionary) -> int:
 	for v in d.values():
 		n += int(v)
 	return n
+
+
+## The kept city, step 5 (Iteration 175, section 5, "On the two machines that make the game"):
+## share i of N of the whole kept set (every listed square and every square with ways: the
+## squares the loader keeps as built) baked here, with the loader held, by the loader's own
+## steps; a square whose file is there with this machine's stamp is left alone (F7). Run by
+## tools/bake.py, a copy a share, on spare cores; then once more as --bake-part=1/1, the warm
+## pass, which bakes nothing on a whole cache, says the cache's size and writes the index.
+## With --bake-fault=part every share leaves out its last square (the warm pass must bake it,
+## and tools/bake.py must FAIL).
+func _bake_part() -> void:
+	var i := int(part.get_slice("/", 0))
+	var n := maxi(1, int(part.get_slice("/", 1)))
+	var drop_last := "--bake-fault=part" in OS.get_cmdline_user_args()
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:pedestrians", 0)
+	for f in 10:
+		await get_tree().physics_frame
+	city.bake = true
+	city.set_physics_process(false)       # the loader held: nothing builds or takes down a square but this
+	var seen: Dictionary = {}
+	for k: Vector2i in city.cells.keys():
+		seen[k] = true
+	if city.ways != null:
+		for k: Vector2i in city.ways.in_cell.keys():
+			if city.cell_at(k) != null and not city.ways.strips(k).is_empty():
+				seen[k] = true            # (a square the way list names with no stretch in it keeps nothing: _keep_street)
+	var every: Array = seen.keys()
+	every.sort()
+	var mine: Array = []
+	for j in every.size():
+		if j % n == i - 1:
+			mine.append(every[j])
+	if drop_last and n > 1 and not mine.is_empty():
+		mine.pop_back()
+	var began := Time.get_ticks_usec()
+	var fresh := 0
+	var baked := 0
+	var refused := 0
+	var busy := 0
+	var check_ms := 0.0
+	var built_ms: Array = []
+	var why: Dictionary = {}
+	var missing := 0
+	var said_stale: Array = []
+	var nothing := 0
+	var most_at := ""
+	for k: Vector2i in mine:
+		var a := Time.get_ticks_usec()
+		var data = Baked.load_file(Baked.path_of(city, k))
+		var ok: bool = data != null and str(data.stamp) == Baked.expected(city, k)
+		check_ms += _ms(a)
+		if ok:
+			fresh += 1
+			continue
+		if data == null:
+			missing += 1
+		elif said_stale.size() < 200:
+			said_stale.append("%s %s" % [k, city.cell_at(k)["block_id"]])
+		if not _make_free(k):
+			busy += 1
+			continue
+		var r0: Dictionary = city.bake_stats["refused"].duplicate()
+		var kept0 := int(city.bake_stats["kept"])
+		var ms := 0.0
+		for p: Array in _build(k):
+			ms += float(p[1])
+		city._unload(k)
+		while not city._to_free.is_empty():
+			city._free_one()
+		if built_ms.is_empty() or ms > built_ms.max():
+			most_at = "%s %s" % [k, city.cell_at(k)["block_id"]]
+		built_ms.append(ms)
+		if int(city.bake_stats["kept"]) > kept0:
+			baked += 1
+		elif city.bake_stats["refused"] == r0:
+			nothing += 1                  # (no piece refused: the square had nothing to keep)
+		else:
+			refused += 1
+			for w in city.bake_stats["refused"]:
+				if int(city.bake_stats["refused"][w]) > int(r0.get(w, 0)):
+					why[w] = int(why.get(w, 0)) + 1
+	var secs := _ms(began) / 1000.0
+	built_ms.sort()
+	var med: float = built_ms[built_ms.size() / 2] if not built_ms.is_empty() else 0.0
+	var p95: float = built_ms[mini(built_ms.size() - 1, int(built_ms.size() * 0.95))] if not built_ms.is_empty() else 0.0
+	var most: float = built_ms.back() if not built_ms.is_empty() else 0.0
+	print("BAKE PART %d/%d: %d squares of %d in the kept set; %d fresh (checked in %.1f ms, %.2f each), %d baked (%d with no file, %d stale), %d keep nothing, %d built and refused %s, %d busy; %.1f s; a square built on the main thread: median %.1f ms, 95th %.1f, most %.1f (%s)" % [i, n, mine.size(), every.size(), fresh, check_ms, check_ms / maxi(1, mine.size() - busy), baked, missing, baked + nothing + refused - missing, nothing, refused, str(why), busy, secs, med, p95, most, most_at])
+	if not said_stale.is_empty():
+		print("BAKE PART stale: %s" % ", ".join(said_stale))
+	if n == 1:
+		Baked.write_index(city)
+		var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
+		var files := 0
+		var bytes := 0
+		for fname in DirAccess.get_files_at(dir):
+			if fname.ends_with(".res") and fname != "index.res":
+				files += 1
+				var f := FileAccess.open(dir.path_join(fname), FileAccess.READ)
+				if f != null:
+					bytes += f.get_length()
+					f.close()
+		print("BAKE CACHE: %d square files, %.1f MB on disk (%.0f KB a square), the index written" % [files, bytes / 1048576.0, bytes / 1024.0 / maxi(1, files)])
+	else:
+		Baked.forget()                    # (a share writes no index: the copies would race for one file; the warm pass writes it)
+	city.set_physics_process(true)

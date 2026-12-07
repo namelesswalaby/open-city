@@ -26597,6 +26597,116 @@ then nothing)
 **Backlog**: unchanged. Item 42 is done; 40 and 41 (the mall, the car dealer) can use the same pattern
 (`art/<name>.py`, `tools/make_<name>.py`, a check like `tools/motel.gd`, `"blocks"` in the district).
 
+## Iteration 226 (2026-12-06 20:44): the kept city, step 5, first half: the whole map baked in 40 seconds, and what a cold cache costs
+*Written by Claudia, on the Mac (Mac 6, Bea).*
+
+Queue item 81 (Ada's design, Iteration 175, sections 5, 9 and 10, step 5). **Only its tools half is done.**
+Item 79 (Mac 4) and then item 84 (Mac 2) held `core/baked.gd` and `core/city.gd` the whole session, and the
+item says to take those after 79. So the title screen's bake of the dear squares and the idle bake are not
+built; they stay in the queue as item 81's second half. This half measures the whole kept set, which the
+design said was not known.
+
+### What changed
+- **`tools/bake.gd`, `--bake-part=i/N`**: no checks. It bakes share i of N of the whole kept set into the
+  game's own cache, using the loader's own steps with the loader held, and quits. The kept set is every
+  listed square and every square with a stretch of way: 5,293 on `base:region`. A square whose file has this
+  machine's stamp is left alone (F7). It prints one `BAKE PART` line: how many squares were fresh, how many
+  were baked (with no file, or stale), how many kept nothing, how many were refused and why, and a square's
+  main-thread ms (median, 95th, the most and where). `--bake-part=1/1` is the warm pass: it also writes the
+  index and prints `BAKE CACHE` (files, MB). A share writes no index, because the copies would race for one
+  file. `--bake-fault=part`: each share leaves out its last square.
+- **`tools/bake.py`** (new, no model): `--parts N` headless copies side by side, each hosting on a port of its
+  own (24801 and up), then the warm pass. `--dir NAME` bakes into a cache of its own, `--nice` runs at the
+  lowest priority, `--godot` is for the sweep, and `--fault`. Ends `BAKEALL: PASS` or `FAIL (why)`. It never
+  prints a folder of the machine.
+- **`tools/sweep.json`**: a `bake_all` check (`--parts 1 --nice`, on the sweep's own port), **written but
+  off** until item 84 lands. The sweep's checkout has the same project name, so it bakes into the same
+  `user://baked/` that a game and a build on that machine read. That is the "cache the sweep and a build can
+  share". But after the rebase, the load check read 78 unreadable files ("Unrecognized binary resource file")
+  in the default map's shared cache, which every copy on the machine writes to. That is item 84's crash, in
+  hand with Mac 2, and a bake in the sweep would be one more writer. A file outside the item's list, one
+  line.
+- **`core/baked.gd`** (item 79's and 84's file, one line, said here): `--bake-part=` and `--bake-fault=part`
+  added to `ARGS_KEPT_OUT`. Without it every share stamped its files with its own switch, and a plain start
+  would have found the whole cache stale.
+- `CONTRIBUTING.md`: a row for `tools/bake.py`.
+
+### K0's numbers again, on the whole kept set (the Mac, headless, Metal; the machine busy)
+Eight other headless copies were running beside these (Mac 4's junction finder in four parts, Mac 5's
+kerb walk, the sweep), so the times are high, not low.
+- **The whole map, cold: 40 s on four cores** (39 to 47 s over five runs, each copy's start included). Each
+  share bakes its 1,323 squares in 27 to 30 s. **A square built on the main thread: median 18 to 21 ms, 95th
+  percentile 30 to 33 ms**; the most is 48 ms to 2.4 s, a different square each run, which is the busy
+  machine. The design reckoned 2.2 to 3.5 minutes on one core and under a minute on eight; it is about two
+  minutes on one core.
+- **The cache: 5,287 files, 95.4 MB, 18 KB a square.** K0 (Iteration 179) measured 113 KB a square when the
+  ground's triangles were kept. F5 keeps the heights and makes the ground from them, so the files are a sixth
+  of that size. The design reckoned hundreds of MB. 95 MB in `user://` is about the size of `mods/base/`, so
+  **it is not too big for a player's copy, and nothing is dropped** (section 2). It is never in the zip.
+- **Warm**: the warm pass checks 5,293 squares in 2.5 s when the index is trusted, and in 6 to 9 s when it
+  is not (a stamp is worked out for each, 1.1 ms). A whole `bake.py` run on a full cache takes 9 s, then 11 s
+  for the warm pass.
+- **K4 (`--ahead --only="city 130 @60"`, one run each)**:
+
+  | | ms of block work a square | squares a second | slowest frame | A7 cost |
+  |---|---|---|---|---|
+  | `--bake=off` | 10.91 | 15.9 | 45.8 ms (waking the police station's things: not a kept piece) | FAIL |
+  | cold (empty cache) | **16.45** | 13.4 | **647.5 ms** (street, base:shops: the first stamp worked out) | FAIL, and A7 street FAIL |
+  | warm (the cache `bake.py` made) | **8.53** | 18.7 | 127.5 ms (street, open country: one of 4 squares stamped in play, 125 ms) | FAIL |
+
+  So **warm beats off by a fifth, and cold is worse than off**. K4's rule, "cold not worse than off", fails.
+  The cold cost is not the files (474 squares read in 189 ms in the warm run). It is the stamp worked out in
+  play: 341 stamps at 4.26 ms each, and the first takes **647 ms in one frame**, because `world_part` hashes
+  every shaping script and model. Writing the files adds 712 ms (the slowest 155 ms). This is the case for
+  the half that is not built yet: work the world part and the dear squares out on the title screen, and bake
+  before play.
+
+### A finding: 110 squares stamped one way in a share and another in a fresh copy
+On every cold bake (four of four, in four new caches), the warm pass found **110 squares** that a share had
+stamped otherwise than a fresh copy works them out. 105 of them are open country. They lie on a 16-square
+grid: x ≡ 15 (mod 16), and z ≡ 15 or 3 (mod 16). The cause was not found:
+- In one copy, building the 87 squares around (-97, -65) one at a time moves none of its stamp's inputs.
+- Its inputs come out the same, part by part, in a copy that works them out first and in one that builds the
+  squares round it first.
+- So what differs is not the land or the ways near it. It may be something kept by a 16-square tile (the far
+  country is cut into 16-square tiles, `FAR_COUNTRY_TILE`), not looked into.
+
+The harm is small and bounded: those squares are baked once more by the warm pass, and from then on the
+index holds. `tools/bake.py` prints the count on its own line rather than failing on it. It is in the backlog.
+
+### What was verified
+- Load check after the change: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. **After the rebase**
+  (and an `--import` for the motel's new models): 352 `DUMP` lines and exit 0, but **78 `ERROR` lines**, each
+  an unreadable file in `user://baked/open city/` (the default map's cache, shared by every copy on the
+  machine). This session's runs never wrote there: they used caches of their own (`--bake-dir=oc81*`). Item
+  84's to mend; it is not passed over here.
+- `python3 tools/bake.py --parts 4 --dir oc81g`: **`BAKEALL: PASS (5293 squares in 4 shares, cold 40 s, warm
+  30 s, the cache 95.4 MB; 110 stale after the shares)`**. A second run on the same cache: every share fresh,
+  0 baked, `BAKEALL: PASS` (cold 9 s, warm 11 s).
+- **The check can fail**: `--fault` (each share leaves out its last square) gives `BAKEALL: FAIL (the warm
+  pass found 4 squares with no file and refused 0)`.
+- `python3 tools/sweep.py selftest`: PASS; `tools/sweep.json` reads.
+
+### What was not verified
+- **The title screen's bake of the dear squares and the idle bake** (not built: item 79 and 84's files).
+  Nor K6 (a guest with an empty cache), K7 (a fence broken and kept) or K9 (a modder's edit). They come with
+  that half.
+- The sweep's `bake_all` is off and has not run through the sweep. Turned on after item 84, its first run
+  bakes the machine's own cache cold: about two minutes on one core at `nice`.
+- `bake.py` on the PC (`python3` and `godot` on PATH there; not run). Nor in a window: headless only.
+- K4 on a quiet machine, and at 30 frames a second. The four squares the warm `--ahead` run still built and
+  kept in play are not in the kept set as `bake.py` lists it; which squares they are was not found.
+- Whether a share's stamp or a fresh copy's is the right one for the 110 squares.
+
+### Backlog
+- **Item 81, second half** (stays in the Mac's queue): dear squares on the title screen with a count shown,
+  and the world part worked out there (the first stamp's 647 ms); the idle bake inside the loader's 2.5 ms
+  budget; K4 cold not worse than off; K6, K7, K9. After items 79 and 84 land.
+- The 110 squares stamped otherwise on a 16-square grid (above): find what a share holds that a fresh copy
+  does not.
+- The four squares an `--ahead` run keeps that are not in `bake.py`'s kept set.
+- After item 84: turn the sweep's `bake_all` on (`tools/sweep.json`, its `off`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
