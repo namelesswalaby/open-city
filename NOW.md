@@ -36,6 +36,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
+- Mac · item 115: the sweep's red `land` (Python and the game disagree on 19 squares) · tools/check_scatter.py or the game's land code · since 2026-12-07 03:57
 
 
 
@@ -119,7 +120,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-115. [bea] **The sweep: `land` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/land.log`. Why: 0 lines match ^LAND: PASS, 1 wanted; LAND: FAIL: table. The log's tail: `LAND ok   planted: a wood square deep in its patch (-71, -104): 49 of 60 tries stand; a field square the wood patch never reaches (-97, -104): 0 wood trees; 8013 trees by rule in 200 wooded squares by a way, 0 nearer its edge than their band lets; 6 rocks, 0 off the moor; 6028 hedge pieces (155 gates) in 286 of 700 farm squares, 0 off the squares' lines, 0 within 2.0 m of a way's edge / LAND ok   colour: field square (-100, -104): ground 8a8a4a (its land 8a8a4a); rough square (-56, -104): ground 5f6e48 (the block's 5f6e48); far sheet: 32231 squares in their land's colour (want 32231); map at (`
 
 117. [bea] **The sweep: `haze` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/haze.log`. Why: 0 lines match ^HAZE: PASS, 1 wanted; HAZE: FAIL: seam. The log's tail: `HAZE: camera reaches: not looked at (a player has a camera only in a window) / HAZE FAIL: seam: 163292 far squares' edges, 147438 stand above the real ground somewhere; the highest by 33.95 m at (7820, 5650), the skirt 14.0 m deep / HAZE: FAIL: seam / BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square) / BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 26 k`
 
