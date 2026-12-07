@@ -213,6 +213,7 @@ func setup(m: Node) -> void:
 		_dead.erase(info.id)
 		_asked.erase(info.id)
 		_next_shot.erase(info.id)
+		_fall_of.erase(info.id)          # (kept for every guest who had left, until P46's churn found it)
 		_share())
 	Net.shared_changed.connect(func(key, value):
 		if key == "health" and not multiplayer.is_server():

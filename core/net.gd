@@ -161,7 +161,7 @@ func share(key: String, value) -> void:
 
 
 func _send_shared_to(peer: int) -> void:
-	if multiplayer.is_server():
+	if multiplayer.is_server() and not hole("share"):     # (tools/churn.gd --churn-break=share: a joiner sent nothing, the check must FAIL)
 		for key in shared:
 			_share.rpc_id(peer, key, shared[key])
 

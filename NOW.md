@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - PC · item 72, the ground round the mill not solid: find and mend · core/blocks/village.gd, the mill village block files and tools/make_*.py that write them, a check in tools/ · since 2026-12-07 08:42
-- Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - PC 2 · pool P41: The wet city across materials (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, st ... · the files its item names · since 2026-12-07 08:56
 - Mac 4 · item 162, pop-in while driving: measure and the cheap cures · core/ (the loader, haze), a check in tools/ · since 2026-12-07 09:21
 - Mac 2 · pool P50: The sound of each place (Claudia, 08:50). Ambience by place, as stand-in files on the Foley bus, swa ... · the files its item names · since 2026-12-07 09:25

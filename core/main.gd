@@ -1032,6 +1032,10 @@ func _ready() -> void:
 			var compat_tool: Node = load("res://tools/save_compat.gd").new()
 			add_child(compat_tool)
 			compat_tool.run(self)
+		elif arg == "--churn":           # check: guests joining and leaving, twenty in ten minutes, the host with guests it starts itself (tools/churn.gd; pool P46), then quit
+			var churn_tool: Node = load("res://tools/churn.gd").new()
+			add_child(churn_tool)
+			churn_tool.run(self)
 		elif arg == "--world":           # check, both halves (host and guest): the world file and the player's mark (tools/world.gd; core/world_save.gd)
 			var world_tool: Node = load("res://tools/world.gd").new()
 			add_child(world_tool)
@@ -1242,10 +1246,13 @@ func _on_peer_disconnected(id: int) -> void:
 	if not Net.link_up() or not multiplayer.is_server():          # (a guest that has lost the host: asking is_server() then is an ERROR, P33)
 		return
 	var p := players.get_node_or_null(str(id))
-	if p:
+	if p and not Net.hole("keep"):          # (tools/churn.gd --churn-break=keep: the leaver's body kept, L and M must FAIL)
 		p.queue_free()
 	world_save.left(id)
+	_spawned_left(id)
 	Hooks.emit("player_left", {"id": id})
+	if Net.hole("left"):          # (tools/churn.gd --churn-break=left: the leaver's things not let go, the check must FAIL)
+		return
 	for e in entities.get_children():
 		if e is Prop and e.holder == id:
 			e.drop()
@@ -1253,6 +1260,20 @@ func _on_peer_disconnected(id: int) -> void:
 			if e.driver_id == id:
 				e.clear_driver()
 			e.drop_rider(id)              # (a passenger seat)
+
+
+## A leaver's spawned things stay in the world (the toybox), but not under its id: they go on the
+## list of things nobody is in now (key 0), so that the object limit still counts them (a guest who
+## joins, spawns and leaves over and over cannot pass it) and the leaver's id is not kept for ever.
+## What is gone is pruned from that list as it grows (pool P46).
+func _spawned_left(id: int) -> void:
+	var mine: Array = spawned_by.get(id, [])
+	spawned_by.erase(id)
+	if mine.is_empty():
+		return
+	var nobody: Array = spawned_by.get(0, []).filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion())
+	nobody.append_array(mine.filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()))
+	spawned_by[0] = nobody
 
 
 func _fail(message: String) -> void:

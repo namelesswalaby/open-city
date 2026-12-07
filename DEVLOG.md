@@ -41351,6 +41351,136 @@ the place he names is the way to find which.
 
 Unchanged; the two places above are the PC's, in its queue through `NOW.md`.
 
+## Iteration 334 (2026-12-07 09:35): guests joining and leaving, twenty in ten minutes: two things every leaver left behind
+*Written by Claudia, on the Mac.*
+
+Pool item P46 (Claudia, 07:50): "A host with guests who join and leave at random; each join gets the
+current world (the hour, the weather seed, the day, trains, doors, homes) and a leaver leaves nothing
+behind (cars, bodies, a held door); memory flat; no stall. Report the numbers; mend what leaks."
+
+### What changed
+
+- **`tools/churn.gd`** (new), `-- --host --churn --map=base:region --port=N`. The host starts its own
+  guests, headless copies of this checkout, up to three at once, `--churn-joins` (20) spread over
+  `--churn-secs` (600). Between joins, and never while a guest is joining, the host changes the world:
+  the clock on (a midnight now and then), a train made late, the cottage's door opened or locked, a
+  shop's lock broken. Each guest, once in, sends what it was given. Each guest then spawns a car and a
+  crate through the guest's own requests and drives the car or carries the crate. Every third guest is
+  also stood in a train's doorway with the train held by it. Then it leaves in one of three ways: by
+  closing its link, by being killed (the host only learns when the link times out), or from the doorway.
+  Verdicts:
+  - J (one a guest): the day, the weather's seed, the hour, the trains (lateness, holds, their
+    clock), the homes, their doors, and the broken locks are as the host holds them then, and the
+    host's body is there. On a difference the guest is asked again, up to three times.
+  - L (one a guest): no body, no car still driven, no seat, no crate held, no train still held by its
+    doorway, no mark in `world_save`, no list of its spawned things left behind.
+  - M: memory (nodes, objects, resources, static) read whenever the host is alone again, and its
+    growth a leaver from half the guests gone on.
+  - S: the host's longest frame is under 250 ms.
+  - K: no dictionary in any script under the game (and Net's, Hooks' and Rules') still keyed by a
+    gone guest's id. This scan found the two leaks below.
+  - `--churn-control`: the same host, world changes and readings with no guest.
+  - Made faults: `--churn-break=left` and `--churn-break=share`.
+- **The leaks mended:**
+  - `core/main.gd`: `spawned_by` kept a list under every leaver's id for good. New `_spawned_left`, called
+    from `_on_peer_disconnected`: a leaver's things stay in the world (the toybox) but move to key 0,
+    "nobody's now", pruned of what is gone. So the object limit (`base:prop_limit`) still counts them,
+    and a guest who joins, spawns and leaves over and over cannot pass it.
+  - `core/combat.gd`: `_fall_of` (each player's last heights, for fall harm) kept an entry for every
+    leaver. It is now erased on `player_left`, with the rest of a leaver's combat state.
+- Two holes for the made faults, in the troll check's way (`Net.hole`): `"left"` in
+  `_on_peer_disconnected` (a leaver's car, seat and crate not let go), `"share"` in `Net._send_shared_to`
+  (a joiner sent nothing shared).
+- In the sweep (`tools/sweep.json`, `churn`: 12 guests in 300 s, both faults as `break`) and in
+  `CONTRIBUTING.md`.
+
+### The numbers (20 guests in 599 s, the region, on a Mac running eight other headless copies)
+
+The last full run, on the final code (`--stalls` on), was `CHURN: PASS` with 43 verdicts:
+
+- **Joins:** 20 of 20 were given the world as the host held it. They joined at hours from 00:22 to 23:35, on days
+  0 to 3. A guest was in, from its process starting to its report, in 7.1 to 7.9 s. Its trains'
+  clock was within 0.01 to 0.12 s of the host's.
+- **Leavers:** 20 of 20 left nothing behind: 7 clean, 7 killed, 6 from a train's doorway. Each had
+  driven a car or carried a crate it spawned. The host saw a clean or doorway leaver go at once (0.0
+  to 0.1 s), and a killed one after 5.2 to 7.2 s (ENet's timeout). Each held train went on when its
+  holder had gone. Standing a guest in a doorway took one to four tries; 9 tries missed by 3 to 4 m,
+  because the train had moved on.
+- **Memory:** nodes 13,339 at the start, then 35,868 after the first leaver: the blocks round the
+  spawn, built for the first guest and kept. Then nodes, objects, resources and static memory grew
+  for the first eight leavers or so: 35,994 nodes and 654 MB at the third, 696.8 MB at the tenth. From
+  the tenth to the twentieth they were flat: 36,395 to 36,396 nodes, 62,139 to 62,142 objects, 681 to
+  682 resources, and 696.8 to 698.7 MB static. The fitted growth a leaver is -0.81 nodes, -0.8
+  objects, 0.146 MB.
+- **Stalls:** no frame over 100 ms within a second of any of the 40 joins and leaves. Elsewhere there
+  were three: 605, 137 and 114 ms. The 605 came 1.8 s after a world change that moved the clock on
+  10 to 20 hours. The no-guest control had one of 302 ms. `tools/stalls.gd` named no event in any of
+  them.
+
+Earlier runs, before the check's own mends (below):
+
+- **Run 1:** 19 of 20 joins matched. All 20 leavers left nothing once the two leaks were mended.
+- **Run 2:** 18 of 20 joins matched. Both misses were a held train's lateness a step behind (14.645 s
+  against 14.693 s). The node and memory readings were the same as above.
+- **The sweep's short form** (12 guests in 300 s): `CHURN: PASS` with 27 verdicts. Two joins matched
+  only at the second and third ask.
+
+### Verified
+
+- **The two leaks**, found by K and L on the first trial (3 guests): `Main.spawned_by[<id>]` and
+  `Combat._fall_of[<id>]` for each of the three leavers. None was found after the mend, in four runs
+  with 6, 12, 20 and 20 guests.
+- **It can fail:**
+  - `--churn-break=left`: L FAIL for each guest that drove ("sedan27 still driven by it").
+  - `--churn-break=share`: J FAIL for each guest ("day: <null>, the host's 0; seed: <null> ...").
+  - `--churn-break=keep`: L FAIL 8 of 8 ("its body is still there"), M FAIL (159.75 nodes and
+    10.4 MB a leaver), and K FAIL (`_fall_of` kept for each kept body).
+  - An earlier `keep` run hung, because the lull waited for one body in the world. Now "alone" means
+    every guest's process has gone.
+- **The check's own mends**, each from a run:
+  - A freed node was read as "the mess was not made". The mess is now recorded when it is made.
+  - A killed process was killed twice (an `ERROR` line).
+  - The memory readings taken with guests in swung by thousands of nodes. Readings are now taken
+    only when the host is alone, with a lull before every second guest.
+  - K's own "no id" matched the control's made-up -1.
+  - Trains: lateness within 0.5 s, and up to three asks.
+  - M judges the second half of the leavers only. Its limits are 10 nodes (half a body: a stray
+    walker of 19 nodes, between readings of a 12-guest run, read as 2.55 a leaver), 40 objects and 2 MB.
+  - S judges only the frames within 1 s of a join or a leave: a guest's own copy loading on this busy
+    machine stalled the host 441 ms, 2.7 s after it started and before it had joined.
+- **Load check:** 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. Run before the rebase and
+  again after it (`--port=24643`).
+- **On the rebased code**, 6 guests in 120 s: J 6 of 6, L 6 of 6, S and K ok. M FAIL, because six guests give
+  it two readings in the second half and it needs three, as meant: it needs ten guests or more. The
+  12-guest sweep form was not rerun after the rebase.
+- Every run was headless, beside other slots' headless runs, on ports 24641 to 24643.
+- `core/main.gd` was edited once while a full run was in flight here: the `keep` hole, which does
+  nothing unless asked. That run's later guests loaded the edit. Its verdicts were not counted above.
+
+### Not verified
+
+- A guest with a window. Every guest here was headless, with `--bake=off`, so that three at once do
+  not write one bake cache. A real guest bakes.
+- Guests on other machines. Every link was over loopback. A killed guest was seen gone after 5.7 to
+  9.5 s, which is ENet's timeout on loopback. Over the internet it may be longer.
+- A guest's home kept across its leaving. The guests took no home, so a home's door held by a leaver
+  is not covered. "A held door" here is a train's doorway.
+- Static memory with no guests grew about 5.6 MB every 20 s for the first two minutes (the control).
+  In the full runs it was flat from the tenth leaver (about five minutes) on. Whether a host that runs
+  for hours stays flat was not measured.
+
+### Backlog, updated
+
+- A host frame of 302 to 605 ms now and then, with no guest joining or leaving: once 1.8 s after
+  the clock was moved on 10 to 20 hours, once in the control with no guests at all, and once while a
+  guest's copy was loading on the same busy machine. Measure it on a quiet machine with
+  `--stalls`, and with clock jumps alone (a bed's sleep is such a jump).
+
+- A long host run (an hour, guests coming and going) to confirm static memory stays flat past the
+  first five minutes.
+- Churn with a guest that holds a home's door and owns a home, once homes have a guest check that fits
+  here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
