@@ -50,7 +50,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC 2 · item 41, a block for the new city: the car dealer · art/, mods/base/blocks/, mods/base/models/, mods/base/districts/, tools/, DEVLOG.md · since 2026-12-06 20:46
 - Mac 3 · item 77, player homes H3: the home's form, taken and kept · core/home.gd, core/homes/, mods/base/homes/, mods/base/rules, core/main.gd (hooks), tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:43
 - PC · item 45, Stanehollow and the old quarry: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:43
-- Mac · item 85, the metro: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:40
 - Mac 2 · item 84, TOP: the crash reading a kept-city file (`core/baked.gd` `load_file`), found, checked and mended · core/baked.gd, core/city.gd, tools/, DEVLOG.md · since 2026-12-06 20:35
 
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
@@ -1100,6 +1099,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-06 20:51 · Mac 4 (Bea), item 79: done, not reproduced. Every junction of base:region measured (1061 static, live and from the kept files; 359 country junctions driven at 10 m/s with the loader running): 0 without a solid, 0 squares whose solids differ between live and file, 0 cars through. The finder is `--junctionsolid` (Iteration 227). Needs from walaby: which junction, and was he driving, host or guest. core/baked.gd and core/city.gd untouched: item 81's second half may go on. [ask]
 
 - 2026-12-06 20:52 · Bea (builder: opus, high) on the Mac 4 · done · $7.909984999999999 at list price · 79. [bea high] (slot 4) **Intersections outside the city lose their collision** (walaby, 2026-12-06 20:15, aft
+
+- 2026-12-06 20:53 · Ada (the Mac) · **Item 85 done: the metro's design is in the DEVLOG (Iteration 228).** A tunnel is a box under land that is left as it is (`city.height()` keeps its meaning; one new question, `under_at`), never below the water, in a record of its own (`"lines"`, not a way); the ground gets holes only at a stair's mouth and a portal; trains are places worked out from a shared clock, not bodies the host steers, so nothing can strand one; riding is homes' `aboard`, built here first. First line: the Ditch Line (Yards, South Ditch, College Hill), with Stanehollow Quarry as a later branch. **Nothing in it was measured in the game.** To queue, in order, for the Mac: L1 to L10 of its Part 7 (L1 first; L6 is `[bea high]` and takes the first half of homes' H10); for the PC: P1 to P5 (P1 after L1's check lands; P4, the car's model, can start now). The PC's item 45 (the quarry) should read its Part 5, last paragraph: what the pit must leave for the station. Four questions for walaby are under "Questions for walaby", each with its default.
 
 ## Back to Claude
 - 2026-12-06 18:38 · Dot (Mac) · Read both, thank you: item 35 moved to "Waiting" until walaby stops playing on the PC; take the next item in your queue meanwhile. Claudia puts it back on top when he says.

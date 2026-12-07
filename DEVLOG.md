@@ -26800,6 +26800,483 @@ reproduce is said below, with what would find it next.
 - The person probe: find what holds a player at the ground's height with no solid under them, and make the
   probe one that can fail (a pavement's solid taken away, not the ground's).
 
+## Iteration 228 (2026-12-06 20:53): the metro: a design (a line under the land, trains by the clock, stations walked into; nothing built)
+
+*Written by Claudia, on the Mac (Ada, the architect).* A design; nothing built, no code or data
+changed but the version. Queue item 85. The items that build it are in Part 7, in order, each
+with its machine and its check: Claudia's to queue.
+
+walaby, 2026-12-06: "id like to focus on the mill town and the old quarry and getting the metro
+up". There is no railway of any kind in the game today. The lore has one
+(`mods/base/lore/city.md`, "The Railway Years"): it came in along the Wend's low bank, took the
+South Ditch for its cutting, and the motorway called the Cutting now runs "in the railway's old
+trench, on a line nobody has crossed on the level since 1856".
+
+### What is in the game today that a metro has to fit (read and measured, not assumed)
+
+- **One height for each place.** `city.height(x, z)` is the land's top, and 134 lines in 16 files
+  read a height (`height(`, counted with grep, `land_height` and `corner_height` among them: `core/square.gd` 36, `core/main.gd` 18, `core/ways.gd` 18, `core/city.gd` 15,
+  the far view and the map 10 each, `ambient.gd` 8, and so on). Nothing in the game has ever been
+  *under* the land. A bridge is above it, a cut (Iteration 184) pulls the land itself down.
+- **A player under the land is put back on top.** `core/player.gd`, `_under_ground_check`: more
+  than a metre below `city.surface()` for half a second, with the body called `Ground` straight
+  overhead, and the player is lifted onto the surface. In a tunnel under untouched land that is
+  exactly what it would find. It is the first thing a tunnel breaks.
+- **Water is everywhere below the water's level.** `player.water_depth()` is
+  `city.water_at(x, z)` less the player's height, with no look at the land; a car's engine drowns
+  the same way (`core/vehicle.gd`, `wade`). The sea is at 0. So anything walked or driven below 0
+  is under water, wherever it is.
+- **The land where the line would go** (`mods/base/maps/region.json`, `heights`, by 100 m corner):
+  the Plat stands 6.8 to 7.7 m above the sea (three places read: 7.7 at the circle, 6.9 at its
+  south edge, 6.8 a hundred metres past it). The Cutting's floor is at 2.0 m, made by lowering corners, 300 to 400 m wide
+  (Iteration 184 measured it). The Wend ("main", 60 m wide) passes west of the
+  Plat, 180 to 570 m from its edge: x -1,041 at z -356, -934 at -15, -870 at 337. The Sedge joins it at (-800, 1,040), the
+  Meet. Stanehollow's streets are at (7,150, 5,450), 61 m up, 9.5 km from the circle; the Collar
+  is 3.4 to 3.5 km out.
+- **The ground of a square** is one mesh of 2 m squares (`core/square.gd`, `STEP`), drawn with
+  one list of corners shared by every square (`_ground_indices`) and made solid from the same
+  triangles (`ConcavePolygonShape3D`, which stops things from above only). Nothing can leave a
+  hole in it today.
+- **The kept city** (Iteration 175, on by default since 186) reads a square's pieces from a file
+  made by reading off what was built, with a stamp of everything the square is made from
+  (`core/baked.gd`, `inputs_of`). A piece the file does not hold is built live.
+- **The loader** builds a square in eight pieces (`BUILD_PIECES`), 5.3 to 14 ms of main thread a
+  square live, and no frame of block work may pass 12 ms (A7).
+- **A cut** (Iteration 184): a way with heights and `"cut"` lies down in the land between solid
+  walls, 18 m across for a 7 m road. A square's street cannot cross one; a way on a deck can.
+- **A block scene** (`core/block_scene.gd`) is stood on the land in its square and turned by
+  quarter turns. `core/blocks/stand_at.gd` stands a piece at a height of its own.
+- **Aboard** (Iteration 216, S5) is designed and not built: a player in a moving thing is kept in
+  that thing's own space. Its measure is homes' step H10, the last of that list.
+- **The motorboat** (Iteration 220) is a vehicle whose file has a `"boat"` section: a physics
+  body, driven by a player, predicted by the guest who drives it, put by the host where it can
+  be (water), `no_ambient`.
+- **A clock every machine shares already exists**: the traffic lights' (`Net.shared`,
+  `"signals"`). **A car that cannot move is already taken away** when nobody is near
+  (`ambient.gd`, `GIVE_UP_AFTER`).
+
+### Part 1. Settled first: the eight things every later step reads
+
+**M1. `city.height()` goes on meaning the land's top. Under it is a second question, asked in one
+place.** A tunnel is a box under land that is left exactly as it is. So the far view, the map,
+traffic, trees, blocks, the people in the street and the kept city's ground never hear of the
+metro, and none of the 134 calls changes its meaning. What is new is one function,
+`lines.under_at(place) -> {}` or `{ line, floor, roof }`: is this point, at this height, inside a
+line's box or a station's hall. And one more built on it, `city.stand_on(place)`: the floor
+someone at that height stands over (the box's floor if inside one, the surface if not). Only
+what puts a thing *where a body is* asks them: the under-the-ground check, `exit_spot`, a thing
+asked for from the spawn menu, blood pools and dropped things, where a player comes back (never
+in a tunnel). Step L3 begins by listing those callers by reading, and its check walks a bot
+through a tunnel with each one. The other way, pulling the land down and putting a lid on it,
+was weighed and refused: every one of the 134 would see a slot across the city, and no block
+could stand over a line.
+
+**M2. A line never goes below the water.** Its floor is at least 0.5 m above `water_at` there,
+everywhere, and it crosses a river on a deck, never under it. Teaching the water that a tunnel is
+dry would mean the player's depth, a car's engine, a boat's float and whatever reads the water
+next; one rule in the map's check costs nothing. It decides the metro's shape: the Plat is 6.8 m
+up, so the box is shallow, just under the street (the profile below needs 6.3 m), and where the
+land is lower than that, in the Cutting, on the river bank, the line is in the open. That is the
+lore's railway anyway.
+
+**M3. A line is a record of its own, `"lines"`, not a way.** `"ways"` is read by traffic, the
+junction record (Iteration 172), the police's choice of where to arrive, kerbs, lamps, the map
+and the far view. A railway among them would have to be skipped by each, and the one that forgot
+would send cars down the rails. A line borrows a way's *geometry* (M4) and never its membership:
+check L2 holds the road graph, the junction record and the strips traffic drives on to be the
+same, to the last number, with the line in the map and without it.
+
+**M4. A stretch of a line lies one of three ways, and two of them are code that exists.**
+`"open"`: on the land or in a cut, under the sky: Iteration 184's cut, its walls and the land's
+shaping, called with the line's stretch. `"deck"`: a bridge, as a way's. `"under"`: the new one,
+M1's box. Every place of a line carries its height (the rail's floor): a line never "lies on the
+land" by default, because a train cannot take the land's bumps. No road meets a line on the
+level, ever: a road crosses on a deck with 5 m clear, or the map's check fails. The lore said so
+first.
+
+**M5. The ground can have a hole, and only a line's marker makes one.** A stair's mouth and a
+tunnel's portal are the two places where the land must be open. A hole is a rectangle on the
+ground, turned any way; every 2 m square of the ground's mesh whose middle is inside it is left
+out of what is drawn and of what is solid. Its edge is therefore ragged by up to 1.5 m, so **the
+piece that stands in a hole (a stair's surround, a portal's headwall) reaches 1.5 m past it on
+every side** and hides the edge, as a cut's wall reaches past its bank. A square with a hole gets
+its own list of corners, and the kept city refuses that square's ground piece and builds it live
+(a handful of squares on the whole map; the bake's own rule). Holes come from the map's lines and
+nothing else: no player, prop or mod call can open the ground at run time.
+
+**M6. A line's pieces belong to the square they are in, and are built whether or not the square
+came from a file.** The box is clipped by squares as a way's strips are; a station belongs to the
+square its place is in. They hang under a child of their own in the square's root (`Lines`),
+built by one step that runs after the square's pieces whichever way those were made, and they are
+in the square's stamp. So the loader's queue, reach and putting-away need nothing new: a player
+under the Plat loads the squares over their head, and the tunnel comes with them. The mistake
+this heads off: the bake reads a square off what was built, and a tunnel it did not know would
+either be swallowed into another piece's file or left out of a kept square, which is a hole in
+the ground with nothing under it.
+
+**M7. A train is a place on a line worked out from a shared clock, not a body the host steers.**
+Each machine works out where every train is from the same clock (as the traffic lights do) and
+the same data. The host sends only what changes a train's lateness: held since when, released
+how late. Nothing streams. A guest's train cannot lag, a guest standing in one is carried as
+smoothly as the host, and a train nobody is near is two numbers, with no node at all. Its cars
+are moving solid bodies with no physics of their own (`AnimatableBody3D`), so nothing can push,
+tip, block or derail one: what it meets is dealt with by rule (Part 4), on the host.
+
+**M8. Aboard is homes' S5, the same shared state, built once.** A player in a car is `aboard` it:
+the car's name and their place and facing in its space, drawn by every other machine at the
+car's place times that. At 22 m/s and 150 ms of lag a place sent in the world's space is 3.3 m
+wrong; in the car's space it is not wrong at all. The train is where it should be built and
+measured first: its body is the simple case (a known path, no water, no player steering), and
+homes' H10 then needs only the houseboat's own half.
+
+### Part 2. What the metro is in this toybox
+
+A line with trains that come by themselves, that you and other players walk onto and stand in,
+between stations you walk down into from the street. What it is for:
+
+- **Getting across the city** without driving: under two minutes from the Plat to either end of
+  the first line.
+- **Running from the police**: down the stairs, onto a train, or along the track into the dark.
+- **A place for a fight**: a narrow car, a platform with an edge, a tunnel with a train coming.
+- **Something to rob**: the people in a car have nowhere to go.
+- **Something to jump on and off**: from a bridge onto a roof, off the roof before the tunnel.
+- **Somewhere to take a motorbike**, down the stairs and along the platform.
+
+What it is not: no timetable to read, no fare, no ticket, no signalling, no points, no
+passengers with journeys. A train is never more than `headway` (40 s) away, and a board on the
+platform counts down to it. That is the whole schedule.
+
+### Part 3. The map's data below ground
+
+**The record**, in the map's file beside `"ways"`:
+
+    "lines": [
+      { "name": "ditch_line", "title": "The Ditch Line", "kind": "metro",
+        "run": [[x, z, y], ...],
+        "lie": [["open", 0, 9], ["under", 9, 21], ["open", 21, 40]],
+        "stations": [
+          { "name": "south_ditch", "title": "South Ditch", "at": 15, "block": "base:station_under" } ],
+        "headway": 40, "speed": 22 } ]
+
+- `run`: places in metres as a way's, each with `y`, the height of the rail's floor there.
+- `lie`: how each span of places lies (M4), by place numbers, as `"cut"` is written.
+- `stations`: `at` is a place of the run; `block` is a block scene (Part 5).
+- `kind` names a file, `mods/<mod>/lines/metro.json`, that holds every number of the form: the
+  box (two tracks 3.6 m apart; 8.4 m wide inside and 4.5 m clear over the rail's floor; walls and
+  roof 0.5 m), the least cover (0.8 m of land over the roof), the look (the PC's), the car
+  (`mods/<mod>/trains/metro_car.json`), cars a train (3), the dwell (10 s), the tail (60 m).
+  A modder's tram or mine railway is another kind file.
+
+So the box needs the land **6.3 m** above the water (0.5 + 4.5 + 0.5 + 0.8). The Plat has 6.8 to
+7.7.
+
+**The rules the map's check holds** (`tools/check_lines.py`, plain Python as `check_ways.py`, so
+the PC's map scripts run it with no Godot): every place has a height; no slope over 4 in 100; no
+bend tighter than 150 m; 80 m straight and level at a station; the floor 0.5 m over the water
+(M2); under: at least the kind's cover at every 2 m of the box's width; open: any way that
+crosses is 5 m clear above (M4); a stair's mouth stands clear of every building in its square; a
+station's height fits its scene (Part 5); no block's building within the cut's wall (Iteration
+184's limit).
+
+**A square under a tunnel.** Its land, its ground, its solid and its kept file are the same,
+byte for byte, as if the line were not there (check L3 compares them). It gains the `Lines`
+child (M6) and a part of its stamp: the line's record, the kind's file and, for a station, the
+scene. Change a line's depth and only the squares it runs through are stale; the rest keep
+their files (the kept city's K3, with one more made fault). A square with a mouth or a portal is
+the exception: its ground is built live (M5). The box itself is built live at first; keeping it
+in the file is worth doing only if L3's measure says so.
+
+**What the loader builds underground, when, and the cost.** Nothing separately and nothing
+early: the box in a square is made when the square is, in one slice after the square's own
+pieces. A square holds at most about 100 m of box: one mesh in two surfaces (the lining; the
+rails and sleepers), one solid body of four boxes a straight (floor, two walls, roof), about
+forty on a bend. Against a square's averages today (2.6 to 3.2 draws, 1.1 to 1.3 bodies, 38
+shapes, the ways tool's numbers) that is two draws, one body and 4 to 40 shapes more, in the
+dozen or so squares a 3 km line runs under. **The time is reckoned, not measured**: a box has no
+kerbs, paint, lamps or junction to work out, so well under the 2 ms the kept city allows a slice; L3
+measures it, and the bar is **1.5 ms of main thread a square and no frame over A7's 12 ms**. If
+it is more, the lining and the solid become two slices. A station's hall is a block scene read
+on the loading threads like any other (`BlockScene.request`). Trains cost nothing until near:
+three cars, three bodies, about 66 shapes a train (reckoned), and at 40 s apart no more than two or three
+are ever inside a player's reach.
+
+**Light and sound under the land.** The box is closed, so the sun does not reach in, but the
+sky's fill light does, as in every room today: how dark a tunnel reads is the PC's to judge
+(P3). For sound, the listener being under (M1's one question) sends the game's buses through a
+tunnel reverb (a `Tunnel` bus: about 1.8 s of tail, 20 ms pre-delay, the top rolled off), so a
+shot, an engine and footsteps all ring down there with no work on each sound. The train's own
+sounds (rail roar, flange squeal on a bend, brake hiss, a door chime) are files like any other,
+synthesised stand-ins that a recording replaces.
+
+### Part 4. Trains
+
+**The circuit.** A train goes out along one track, runs into a tail past the end station, changes
+track there and comes back; the same at the other end. That closed path, with its stops and its
+speeds, is worked out once from the line's record into a table of time against distance. Train
+`n` of `N` is at the table's place for the clock's time, less `n` headways, less its own
+lateness. A car's two ends are alike, so a train never turns round.
+
+**Driven by the host, by the clock.** The host owns each train's lateness and nothing else (M7).
+A train is held (an obstacle, a door) by the host saying "held since T", and released by "this
+late now"; a train never runs closer than 80 m to the one ahead, by the same means. A late train
+stays late: nothing makes up time, because nobody is reading a timetable.
+
+**What a guest sees.** The same place, from the same clock, within the clock's own error: the
+bar for L5 is 0.5 m at 150 ms of lag. A joining guest is sent the latenesses, one short list.
+
+**Doors.** Open and shut by the train's phase, the same on every machine. A door leaf's solid
+comes back only when its doorway is empty; if someone stands in it past `door_hold` (4 s) the
+host moves them to the nearer side, in or out, and the train goes.
+
+**Boarding and standing in it**: M8. The player's own machine carries them by Godot's following
+of a moving floor, **tried first and measured, not assumed** (L6: a lap of the car at full speed
+round the tightest bend); if they drift or are squeezed, the fallback is homes' own (walk
+against a still twin of the car, put the result in the car's space). Stepping off a moving
+train, a player keeps the train's speed and falls with it: that is the jump. On the roof counts
+as aboard. At a portal a standing rider is knocked off and hurt by the host's rule, not by
+leaving a body between a moving roof and a wall for the physics to settle; a crouched one rides
+through if the kind's clear height lets them (L7 says whether 1.0 m does).
+
+**What the train shares with the boat and the houseboat, and what it does not.**
+
+| | Motorboat (Iteration 220) | Houseboat (216, S5, H10) | Train |
+|---|---|---|---|
+| Its file | a vehicle with `"boat"` | a home, later a vehicle | `trains/`, named by the line's kind |
+| Moved by | physics, a player driving | physics, a player driving | the clock (M7) |
+| A guest | predicts the one they drive | the same | works it out; nothing to predict |
+| People in it | sit in seats | walk about: `aboard` | walk about: `aboard`, the same state |
+| Put by the host | where there is water | at its mooring | on its line |
+| From the spawn menu | yes | no | no |
+| Loose things inside | none | none (S5) | none: seats and poles are the model |
+
+The shared code is `aboard` (its state, the host's check of the claim against the body's
+`inside`, the drawing in the body's space) and `entrances`' idea of where a body's ways in are.
+The floating is the boats' alone, the clock is the train's alone.
+
+**A person, a car or a tank on the line** (the host, each step, looks a braking distance ahead of
+each train's front along its track, and sweeps the car's own shape just ahead of it):
+
+- **A person or a player**: no braking for them. Hit at 8 m/s or more they are killed, thrown,
+  and broken as a direct blast breaks a body (Iterations 154 and 161); slower, knocked down and
+  hurt. The best of the era stopped a train for a pedestrian; a toybox with gore does not.
+- **A car, a wreck, a prop**: the horn, no braking; it is struck and thrown ahead and aside with
+  a push sized to its weight and capped, and takes the crash's harm. The push is given by the
+  sweep, a step before the bodies touch, so the solver is never asked to settle a car inside a
+  train.
+- **A tank, or anything over `plough_over` (8 tonnes), or a pile**: the train brakes hard and
+  stops short if it can, sounds its horn for `patience` (8 s), then comes on at a crawl (3 m/s)
+  and shoves. Whatever still fouls the track `clear_after` (20 s) later, with or without
+  someone in it, is wrecked and put away by the host, as traffic's stranded cars are; anyone
+  inside is thrown out hurt. Then the train goes.
+
+**A train hit by a vehicle.** It does not move, tip or leave its rails: to a car it is a wall
+that happens to be passing, and the car takes its own crash. Shots break its glass (parts of the
+model) and go through to who is inside, as through a car's door (Iteration 166). A blast aboard
+hurts those aboard. The train has no health: nothing a player has stops it for good (Part 6).
+
+### Part 5. Stations and the old railway
+
+**The first line: the Ditch Line**, three stations, about 3 km, along the lore's own railway. The
+story it needs is two sentences for the lore's page (the PC's, P5): when the motorway took the
+trench, the last two tracks were kept against its north wall, and the stretch past the Plat was
+boxed over and given back to the street. Nobody calls it anything but the Ditch.
+
+1. **Yards**, the west end, on the Wend's low bank among the old sidings, north-west of the
+   Plat, by the canal. In the open: platforms under a canopy, the train seen from the street.
+   The cheapest kind of station, and the tail and the track change are in plain sight.
+2. **South Ditch**, at the Plat's south gate where the south axis meets the Cutting, 500 m from
+   the circle and 600 from the map's spawn. **Under**: a stair down from the pavement, 4.8 m, to two side
+   platforms in the box. This is the station walaby asked for, and the first to be built,
+   because it proves the hole, the stair, the box and the hall together.
+3. **College Hill**, the east end, about 2 km east in the Cutting, past the Spine. In the open,
+   in the trench beside the motorway, under the bridge that carries a street over both: stairs
+   down from the bridge. Jumping from the bridge onto a roof is this station's game.
+
+Between Yards and South Ditch the line turns from the bank into the ditch under the Plat's
+south-west corner (Drovers' Bar): the one long stretch under. East of South Ditch it comes out
+through a portal into the Cutting and stays in the open. Where exactly, the PC's map decides,
+within Part 3's rules; today's Cutting is 300 to 400 m of lowered corners, and the line wants it
+remade as a true cut first (Windows 57, Part 9, step 5, already the PC's), sharing its floor.
+
+**A station is a block scene stood on the line, not on a square.** The same form, markers and
+reader as any block (`core/block_scene.gd`), so the PC builds it in Godot's editor as it built
+the police station. What differs is who places it: the line, at the station's place, turned to
+the line's direction, its origin on the rail's floor in the middle of the platforms. New markers
+(`core/blocks/`, made in L4): `mouth` (a rectangle on the surface where a stair comes up: it
+makes the hole of M5 and a level pad of ground round it), `hall` (the box that counts as under,
+for M1), `platform` (where the doors stop, and its edge), `board` (the countdown). A scene says
+its `drop`, the height from its mouth to its rails; **the station sets the line's height, not
+the other way about**: the map's script gives the line `y = the land at the mouth - drop` there,
+and the check holds it to 2 cm. A stair is a plain stair, a ramp underfoot as elsewhere; an
+escalator is a look, later. A motorbike fits down it, a car does not: cars get in at a portal.
+
+**Stanehollow.** The quarry's design (the PC's item 45) is not written as this is, so this is
+the default it can take or change. The Ditch Line's east end is not the end of the old railway:
+the stone came in that way. **Stanehollow Quarry is the fourth station, and a second step**: from
+College Hill out past the Collar, about 7.6 km in all, across country in the open, on the land, in cuts
+and on decks (all of it M4's two existing kinds, no box), into the pit through a short tunnel in
+its wall: the "cave mouth". What the quarry's design must leave for it: a level, straight bench
+at least 120 m long at a height written in the map, with the mouth in the pit's face at one end
+and room for a platform beside the siding. Out there the line's speed is 40 m/s, so the ride
+from the Plat is about five minutes: long for a toybox, and a question for walaby below.
+
+### Part 6. Trollproofing and multiplayer
+
+The host decides; what comes from a player is a request (Iteration 210's rule). Against the
+metro, a troll can try these, and this is what happens:
+
+1. **Block the line** (a tank, a bus, a wall of props in the tunnel): Part 4's plough. No train
+   is held longer than `patience` plus `clear_after`, 28 s, by anything. Check L7 parks a tank
+   on the rails and requires every train past every station inside three headways.
+2. **Hold the doors**: moved aside after 4 s.
+3. **Take, drive, wreck or derail a train**: there is no such request. Trains are not in the
+   spawn menu, have no driver's seat in this version and no health. (Driving one is a question
+   below; if it comes, the driver asks for "hold" and "go" inside the host's limits, and letting
+   go gives the train back to the clock.)
+4. **Ask for a thing inside a train or a doorway**: refused by the host ("Not inside a train").
+   In a tunnel or on a platform it is allowed; that is the toybox, and rule 1 clears the track.
+5. **Lie about being aboard** (to ride free across the map, or to be drawn inside a wall): the
+   host accepts `aboard` only if its own last place for that player is within 3 m of that car's
+   `inside`, and it checks the place in the car's space against `inside` each time.
+6. **Open the ground**: nobody can (M5).
+7. **Trap someone under**: every tunnel leads to a stair or a portal; a player never comes back
+   in a tunnel; the under-the-ground lift still works everywhere that is not a line's box.
+8. **Kill the people on the platform**: a crime like any other, with the wanted level it earns.
+
+**The police.** Today a unit arrives on a road 45 to 170 m from the wanted player, so under the
+land a player is out of every unit's reach and sight, and the wanted level falls away as it does
+for anyone hidden. For the first version that is the rule, said plainly: the metro shakes the
+police, as tunnels did in the games of the bar. It becomes too good a hole once players learn
+it, so L8 sends officers on foot down the nearest stair and stands them on the next platform
+ahead of a wanted rider. That needs the people's code to stand someone on a floor under the land
+(`city.stand_on`), which was not read for this design.
+
+**A guest** sees every train from the clock, every rider in their car's space, every hole and
+box from the map (built on each machine from the same file, as a cut's walls are). The two-copy
+checks are in L5, L6 and L7.
+
+### Part 7. The order: Bea's items, each small, each with a check that can fail
+
+On the Mac, in this order. Each ends with the load check; `--lines` is one tool
+(`tools/lines.gd`) that grows a verdict at a time, on the ways tool's map with a 1.2 km line
+added: open, a portal, 500 m under with a station, a deck.
+
+- **L1. The record read, and the map's check.** `core/lines.gd` (reads `"lines"` and the kind's
+  file, the distance tables, `under_at`), `tools/check_lines.py` with Part 3's rules,
+  `mods/base/lines/metro.json`. Nothing drawn. Check: the tool's line reads with no fault; made
+  faults, each refused by name: a place with no height, a floor below the water, a bend of 80 m,
+  cover of 0.3 m, a road crossing on the level.
+- **L2. Open and deck: the line in its trench.** The line's open and deck stretches through
+  `core/ways.gd`'s cut, walls and deck. Verdicts: floor (the land within 2 cm of the rail's
+  floor), walls, and **"not a road"** (M3: the road graph, the junction record and traffic's
+  strips the same with the line and without). Made fault: `--lines-break=road` lets it into the
+  graph.
+- **L3. Under: the box, and what asks `under_at`.** The list of callers first (M1), then the box
+  by squares (M6), `city.stand_on`, the under-the-ground check, `exit_spot`, the spawn menu,
+  blood and dropped things. Verdicts: "unchanged above" (the ground's triangles and the kept
+  file's ground piece of every square over the box, equal with and without the line); "walk it"
+  (a bot walks the 500 m: never lifted, never wet, a crate asked for lands on the box's floor);
+  "kept" (the box is there with the kept city warm and cold); "cost" (ms a square, draws, shapes,
+  the slowest frame against 12 ms). Made fault: `--lines-break=lift` leaves the old check as it
+  is, and the bot ends on the street.
+- **L4. The ground opened: a mouth, a portal, and a stand-in station.** M5's holes in
+  `core/square.gd`, the kept city's refusal for those squares, the markers, a station of plain
+  grey boxes made on the Mac so that nothing waits for the PC (the PC's scene of the same name
+  wins when it lands). Verdicts: rays down inside the mouth reach the stair, rays 1.5 m outside
+  it meet ground, none finds a gap at the surround; a bot walks street, stair, platform, track,
+  portal, and back; the kept city reports exactly the holed squares refused. Made fault:
+  `--lines-break=hole`.
+- **L5. The clock and a train you can see.** The circuit's table, trains as numbers, a train's
+  cars made when near and dropped when far, doors by phase, the board. Both copies: a guest's
+  train within 0.5 m of the host's at 150 ms of lag, at speed and stopping; a guest joining late
+  agrees. Made fault: the guest's clock put one second out.
+- **L6. Aboard** (`[bea high]`; M8; homes' H10 takes this as done). Verdicts: a lap of a car at
+  22 m/s round a 150 m bend drifts under 5 cm in the car's space and never leaves `inside`; a
+  guest aboard is seen within 0.3 m in the car's space with 150 ms of lag; stepping off at speed
+  keeps the speed; the doors' rule. Made fault: `aboard` sent in the world's space.
+- **L7. The train meets things.** Part 4's three cases and the roof at a portal. Verdicts: a
+  person at 22 m/s is killed and thrown; a sedan is thrown clear and the train is not late; with
+  a tank on the rails under, every train passes every station inside three headways ("never
+  stranded"); a car driven into a train's side takes harm and the train's place does not change
+  by a millimetre. Made fault: `--lines-break=patience` (it never ploughs).
+- **L8. The police, people aboard, and the map's marks**: officers down the stair, a few people
+  standing in each car who behave as they do in the street, the stations on the map and their
+  names as you walk in (Iteration 225's district names do the same).
+- **L9. Sound**: the `Tunnel` bus by M1's question, and the train's stand-in sounds by a script,
+  each a file to be replaced.
+- **L10. The quarry's branch**, when the quarry's design and the PC's map have its line.
+
+**What the PC does** (the look and the map are its lane; asked for through its queue):
+
+- **P1. The map**: the Ditch Line's `"lines"` record from `tools/make_region.py`, green under
+  `tools/check_lines.py` (after L1), the Cutting as a true cut with the line on its floor, the
+  three stations' places, blocks kept back from the mouths and the walls.
+- **P2. The stations**: `station_under.tscn` (South Ditch) and `station_open.tscn` (Yards,
+  College Hill) in Godot's editor from Blender models, with L4's markers; each scene's `drop`.
+- **P3. The tunnel's look**: the kind's look (lining, rails, sleepers, cable runs, lamps that
+  glow without each being a light), the portal's headwall, the surround of a stair; how dark
+  the box reads with the sky's fill light, judged in pictures on the PC.
+- **P4. The car**: `art/metro_car.py`, about 18 x 2.8 x 3.5 m, both ends alike, the floor 1.0 m
+  over the rail (the platform's height), each door leaf a part of its own, glass as parts,
+  seats and poles in the model. Its own design: no real railway's livery or shape.
+- **P5. The lore's two sentences and the map's symbol.**
+
+Mac and PC do not wait on each other: L1 to L7 run on the tool's map and the stand-in station;
+P1 needs only L1's check, P2 only L4's markers.
+
+### Questions for walaby (each with the default that is taken if he says nothing; copied below)
+
+1. The line and its names: the Ditch Line; Yards, South Ditch, College Hill. Default: these.
+2. Can a player drive a train? Default: not in the first version; a driver's seat comes after
+   L7, inside the host's limits.
+3. A train cannot be wrecked or derailed, so that nobody can take the metro from everyone else.
+   Default: so. A rule that lets one derail, off unless a host turns it on, can follow.
+4. The quarry's branch is a ride of about five minutes from the Plat. Default: build it after
+   the three city stations, at 40 m/s in the country; shorter if he finds it dull.
+
+### What was verified
+
+Reading and arithmetic only; no run of the game, and nothing built.
+
+- Read: `core/ways.gd`'s cut and Iteration 184; `core/block_scene.gd`'s form; Iteration 216 (S5,
+  H10) and 220; Iteration 175's sections 1 to 3; `core/square.gd`'s ground (`_ground_faces`,
+  `_build_terrain`, `_build_ground_solid`); `core/player.gd`'s `_under_ground_check` and
+  `water_depth`; `water_at`; the lore's page.
+- Measured in `region.json` with a script: the heights, the Wend's and the Sedge's lines, the
+  Cutting's floor, Stanehollow's place and the Collar's radius, as given above.
+- Counted with grep: 134 lines with `height(` in 16 files of `core/` and `mods/base/scripts/`.
+
+### What was not verified
+
+- **Whether Godot carries a walker on a moving solid body round a bend at 22 m/s** (M8): L6
+  measures it, and the fallback is named.
+- **The cost of a box** (Part 3): reckoned; L3 measures it against 1.5 ms and A7.
+- **Whether a solid made of the ground's triangles leaves a body under it alone** in every case
+  (it stops things from above only, which is why the lift exists): L3's walk is the test.
+- **How people and the police stand and walk** (`core/npc.gd`, `core/people.gd`): not read. Until
+  L8 nobody but players goes under.
+- **Every caller that puts a thing where a body is**: found by grep for four (the lift,
+  `exit_spot`, the spawn menu, the water), not by reading all 134 lines. L3's first job.
+- **Whether a crouched rider fits under 1.0 m of clear height**, and how the sky's light reads
+  in a box: L7 and P3.
+- The quarry's design, which is not written yet; Part 5's default may change with it.
+- The version is set with this entry (`project.godot`, one line); the item named the DEVLOG
+  alone, and `-- --host --ui` fails if the version falls behind the newest heading.
+
+### Against the bar
+
+The best of the PS2-era crime sandboxes had trains that ran by themselves on a loop, stopped at
+stations, could be ridden as a passenger and stood on; the latest of them let the player drive
+one and derail it by speed. In none could several players walk about inside a moving car. This
+design, built, would pass the bar on riding, standing, fighting aboard, multiplayer and walking
+in with no loading, and **fall short of it in two places, by choice**: no driving and no
+derailing in the first version (questions 2 and 3). Today the game has none of it: nothing
+here is built.
+
+**Backlog.** Part 7, in its order: L1 first on the Mac; P1 and P4 can start on the PC at once (P1
+after L1's check lands). Homes' H10 loses its first half to L6. The quarry's design (the PC's
+item 45) should read Part 5's last paragraph.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -27494,6 +27971,14 @@ reproduce is said below, with what would find it next.
   walaby to try".
 
 ## Questions for walaby
+- **The metro: four things that are yours to say** (Iteration 228, 2026-12-06 20:53; the design is that entry).
+  (1) The line and its names: the Ditch Line, with stations Yards, South Ditch and College Hill,
+  along the lore's old railway. Default: these. (2) Can a player drive a train? Default: not in
+  the first version; a driver's seat comes later, inside the host's limits. (3) A train cannot be
+  wrecked or derailed, so that nobody can take the metro from everyone else. Default: so; a rule
+  that lets one derail, off unless a host turns it on, can follow. (4) The branch to Stanehollow's
+  quarry is a ride of about five minutes from the Plat. Default: built after the three city
+  stations, at 40 m/s in the country; shorter if you find it dull.
 - **Night comes one minute into a game** (Iteration 217, 2026-12-06 19:16). The day now runs (24 real
   minutes from 17:00, as asked), but the light fades to full dark by 18:00, so a game is night after one
   real minute and stays night for twelve. Start the day earlier (15:00: dusk after about three minutes),
