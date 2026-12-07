@@ -1,0 +1,42 @@
+{
+  "model": "dry_wall",
+  "file": "mods/base/models/dry_wall.glb",
+  "bytes": 61704,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.3,
+  "triangles": 1080,
+  "size_m": [
+    5.0,
+    0.736,
+    1.445
+  ],
+  "roles": [
+    "cope",
+    "iron",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Dry-stone wall, 5 m piece along X: 0.70 m through at the ground, 0.42 m under the copes, 1.0 m of coursed stone and 0.3 m of copes on edge (1.3 m in all). Both faces alike. Pieces meet end to end.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "dry_wall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1080,
+      "roles": [
+        "stone_dark",
+        "cope",
+        "stone",
+        "stone_light"
+      ]
+    }
+  ]
+}

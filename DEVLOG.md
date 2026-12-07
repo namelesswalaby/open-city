@@ -28941,6 +28941,94 @@ before (not counted before the change).
 the district file), which may start; then 51 to 56, the blocks, which wait on the answer about the
 ring's overlap (default: `"pavement_ring": false` in the town's scenes).
 
+## Windows 87 (2026-12-06 21:41): Stanehollow, step 2: the look (grey chips, rough low kerbs, stone flags, and the dry-stone wall)
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 50 (Windows 84, Part 5, item 2; queued by Claudia 21:10), taken alongside
+item 49, whose trial passed in Windows 86. The town's two street looks, the district file that
+names them, and the dry-stone wall every one of its blocks will use. No block stands in the town
+yet, so nothing here shows on the map until items 51 to 55.
+
+### What changed
+
+- **Two looks** in `mods/base/ways/ways_look.json`: `street_chips` and `main_street_chips`. A grey
+  chip surface (`#5e5c57`, the quarry's own grit rolled in, no paint on the street, a centre line
+  worn nearly away on the main street), a `rough` kerb 0.07 m high, and pavements of stone flags
+  1.5 m. As wide as the street kind, like every district look (Iteration 185).
+- **A fifth pattern, `chips`** (`core/ways_pattern.gdshader`, and one entry in `PATTERNS` in
+  `core/ways.gd`): small grains with no joints, grain to grain tint, a light grain here and
+  there, and dust lying in patches a couple of metres across, which still shows once the grains
+  have faded to their average far off. A small edit to a Mac file (`core/ways.gd`, one line),
+  said here as the lanes ask. `tools/check_ways_look.py` knows the new kind.
+- **`mods/base/districts/quarry_town.json`**: its `street` and `main_street` are dressed in the two
+  looks; `lamp` is `null` (lamps only at the cross, carried by the four centre scenes: Windows 84,
+  Part 3), with a note saying so; plot trees 0 (the design's "no trees"); a note naming the wall.
+- **The dry-stone wall** (`art/dry_wall.py`, three models, each exactly 5 m along X so pieces meet
+  end to end): `dry_wall` (battered faces of coursed stone in two tones, bigger darker footing
+  stones, two through-stones, copes on edge along the top: 1.0 m of stone and 0.3 m of copes,
+  1,080 triangles); `dry_wall_gateposts` (two stone posts 0.42 m square and 1.6 m tall, **3.08 m
+  clear** between them, stubs of wall to the ends, hinge pins on the west post, no gate hung; 444
+  triangles); `dry_wall_stile` (a step stile: three stones out of each face, tops at 0.32, 0.64 and
+  0.96 m, one face climbing east and the other west, and a flat stone across the top at 1.08 m
+  where the copes stop; 1,152 triangles). The colours are the district's wall stone.
+- **How a block uses it**: each piece is a street thing (`mods/base/street/dry_wall*.json`, `share`
+  0, so it is only ever set by name or by a look's `pieces`) and a set a block scene drops in
+  (`mods/base/sets/dry_wall*.tscn`: the model, a StaticBody3D with the same boxes, and `"pad" =
+  false` on its root, so a block does not level ground under 5 m of wall or count it as a
+  building: `core/block_scene.gd`, `_piece`). Both are written by a new
+  **`tools/make_dry_wall.py`** from the numbers in the art script, so the solids and the model
+  cannot drift apart.
+- **A new check, `tools/check_town_look.py`** (no Godot): L1 the district names the two looks and
+  asks for no lamps; L2 each look is grey chips under 0.1 m, a rough kerb 0.08 m or under, flags
+  1.5 m; W1 each wall model is built and exactly 5 m; W2 the street files and sets are what
+  `make_dry_wall.py` writes, each set's root is `pad = false`, no solid reaches past a piece's end;
+  W3 the wall's solid is 1.2 m or more, the gateway 3 m or more clear, and the stile climbable (no
+  rise over 0.35 m from the ground, step to step, or to the top stone, on either face).
+- `tools/street_looks.gd` lays the two new looks too.
+
+### What was verified (on the PC, port 24611, beside slot 1's headless test)
+
+- `python tools/check_town_look.py`: **TOWN_LOOK: PASS** (looks: chips 0.05 m, kerb rough 0.07 m,
+  flags 1.50 m; wall: solid 1.30 m high, gateway 3.08 m clear, the stile's worst rise 0.32 m).
+- **Shown to fail**, six breaks on the real files, each put back after: the district's main street
+  dressed `main_street_plain` (L1), the kerb 0.10 m (L2), the stile's middle step at 0.75 m (W2
+  twice, as the generated files no longer match, and W3 on both faces: a rise of 0.43 m), the
+  gateposts moved to 1.60 m (W2 twice, W3: 2.78 m clear), a set's root hand-edited to `pad = true`
+  (W2), a street file hand-edited (W2). Each `TOWN_LOOK: FAIL`, exit 1; restored, PASS.
+- The load check, `--headless -- --host --dump=8 --port=24611`: **352 `DUMP` lines**, no `ERROR`,
+  exit 0 (after `--import` of the three new models, which printed no error).
+- `--streetlooks --streetlooks-only=street_chips,main_street_chips --map=base:region`, in a window
+  (none of walaby's was open): **STREETLOOKS: PASS**, `street_chips` 96 plain and 336 patterned
+  triangles, `main_street_chips` 148 and 336 (and `street_plain` unchanged in a first run).
+  Pictures, looked at: `docs/pictures/windows87/street_chips.png` and `main_street_chips.png`. The
+  first colour (`#6f6d67`) read pale, nearly concrete; darkened to `#5e5c57` and the light grains
+  softened, then taken again: grey and gritty near the camera, an even grey further off. The
+  flags read at 1.5 m and the kerb as low.
+- The wall's models, looked at in their previews (`art/data/dry_wall*_front.png`, `_back.png`).
+- `python tools/check_ways_look.py`: `WAYS_LOOK: FAIL (25 kinds, 9 faults)`, **the same 9 as
+  before this change** (Windows 82: constants the check reads from scripts that no longer hold
+  them); with the look file as it was and the district renamed it gives 11 (those 9, and the two
+  looks missing). This change adds none. The check stays red for the sweep, as before.
+
+### What was not verified
+
+- **The wall in the game**: no block uses it yet (items 51 to 55 will). That a set's StaticBody3D
+  and model come through `core/block_scene.gd` as one piece, and that `pad = false` keeps the
+  ground as it is, is read from the code, not run. Nor whether a person climbs the stile: the
+  rises are 0.32 m and less, but the player's step was not tried on it.
+- The looks on the town's own streets: the district's letters are on the map (Windows 86), but a
+  street takes a look through a block on its square, and there is none yet. The picture is the
+  looks laid on the avenue `--streetlooks` uses.
+- Night (the chips under lamps), and the far view.
+- The rest of the sweep's list (the sweep reruns it).
+
+### Backlog
+
+Item 50 is done. Next for the town: item 51, `stone_row` on its seven squares, which can drop the
+wall's sets into its back yards. Windows 86's question about the pavement ring where Back Walls
+meets an arm still stands with Claudia; the flags in these looks do not change it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

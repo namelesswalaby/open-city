@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/dry_wall_gateposts.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.54, 1.3, 0.56)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.54, 1.3, 0.56)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.42, 1.6, 0.42)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.42, 1.6, 0.42)
+
+[node name="dry_wall_gateposts" type="Node3D"]
+metadata/pad = false
+metadata/_about = "Windows 86: a 5 m piece of Stanehollow's dry-stone wall, to drop into any block scene. Written by tools/make_dry_wall.py: do not edit by hand."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Box0" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.23, 0.65, 0.0)
+shape = SubResource("s0")
+
+[node name="Box1" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.23, 0.65, 0.0)
+shape = SubResource("s1")
+
+[node name="Box2" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0.8, 0.0)
+shape = SubResource("s2")
+
+[node name="Box3" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.8, 0.0)
+shape = SubResource("s3")

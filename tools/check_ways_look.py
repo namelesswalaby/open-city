@@ -36,7 +36,7 @@ WHERE = {"edge", "median", "pavement"}
 ON = {"land", "deck", "both"}
 SIDES = {"both", "left", "right"}
 RAIL_HIGH = 0.9             # a deck's rail stands this high or more above the road
-PATTERN_KINDS = {"plain", "setts", "slabs", "blocks"}     # core/ways.gd PATTERNS, and "plain"
+PATTERN_KINDS = {"plain", "setts", "slabs", "blocks", "chips"}     # core/ways.gd PATTERNS, and "plain"
 PROFILES = {"square", "rolled", "rough"}
 NEVER_DRESSED = {"motorway", "ramp", "country"}           # core/districts.gd: these keep their own look
 

@@ -10,7 +10,7 @@ extends Node
 ## without drew some), or a look with a verge or rails drew no triangle of its colour.
 
 const LOOKS := ["street", "street_plat", "street_setts", "main_street_setts", "street_narrow", "street_verge",
-	"street_plain", "street_estate", "street_wide", "market_street", "main_street_plat"]
+	"street_plain", "street_estate", "street_wide", "market_street", "main_street_plat", "street_chips", "main_street_chips"]
 const MADE := ["Ways", "WaysPatterned", "WayThings", "WayLamps", "WayDecks", "WayWalls"]
 
 var main: Node

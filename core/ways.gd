@@ -87,7 +87,7 @@ var faults: Array = []               # what is wrong with the map's ways, in wor
 var _grid: Dictionary = {}           # square -> its stretches by 10 m bucket (made when first asked for)
 var _material: StandardMaterial3D
 var _pattern_material: ShaderMaterial    # the looks' patterns (setts, slabs, a rough kerb's blocks): core/ways_pattern.gdshader
-const PATTERNS := {"setts": 1, "slabs": 2, "blocks": 3}
+const PATTERNS := {"setts": 1, "slabs": 2, "blocks": 3, "chips": 4}
 var _looks = null                    # kind -> what it wears (look_of)
 var kerb_gap := true                 # no kerb shapes near where ways or streets meet (Ada's J8; tools/kerbs.gd turns it off to show its check fails)
 var kerb_solid := true               # kerbs and pavements are solid (tools/kerbs.gd turns it off to show its checks fail)

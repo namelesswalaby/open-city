@@ -1,0 +1,13 @@
+{
+  "name": "Dry-stone wall, gateway",
+  "_about": "Windows 86: Stanehollow's dry-stone wall, a 5 m piece. Written by tools/make_dry_wall.py from art/dry_wall.py: do not edit by hand.",
+  "model": "models/dry_wall_gateposts.glb",
+  "share": 0,
+  "tilts": 5.0,
+  "solid": [
+    {"size": [0.54, 1.3, 0.56], "pos": [-2.23, 0.65, 0.0]},
+    {"size": [0.54, 1.3, 0.56], "pos": [2.23, 0.65, 0.0]},
+    {"size": [0.42, 1.6, 0.42], "pos": [-1.75, 0.8, 0.0]},
+    {"size": [0.42, 1.6, 0.42], "pos": [1.75, 0.8, 0.0]}
+  ]
+}

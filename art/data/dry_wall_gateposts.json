@@ -1,0 +1,43 @@
+{
+  "model": "dry_wall_gateposts",
+  "file": "mods/base/models/dry_wall_gateposts.glb",
+  "bytes": 27456,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.02,
+  "triangles": 444,
+  "size_m": [
+    5.0,
+    0.736,
+    1.9
+  ],
+  "roles": [
+    "cope",
+    "iron",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "Dry-stone wall, 5 m piece with a field gateway: two stone gateposts 0.42 m square and 1.6 m tall at x = +-1.75, 3.08 m clear between them, a stub of wall to each end. Hinge pins on the west post; no gate hung.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "dry_wall_gateposts",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 444,
+      "roles": [
+        "stone_dark",
+        "cope",
+        "stone_light",
+        "stone",
+        "iron"
+      ]
+    }
+  ]
+}
