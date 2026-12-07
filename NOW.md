@@ -52,7 +52,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 4 · item 92, the sweep's time: where it goes, and the waste cut · tools/sweep.py, tools/sweep.json, tools/, DEVLOG.md · since 2026-12-06 20:53
 - PC 2 · item 41, a block for the new city: the car dealer · art/, mods/base/blocks/, mods/base/models/, mods/base/districts/, tools/, DEVLOG.md · since 2026-12-06 20:46
 - PC · item 45, Stanehollow and the old quarry: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:43
-- Mac 2 · item 84, TOP: the crash reading a kept-city file (`core/baked.gd` `load_file`), found, checked and mended · core/baked.gd, core/city.gd, tools/, DEVLOG.md · since 2026-12-06 20:35
 
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
 

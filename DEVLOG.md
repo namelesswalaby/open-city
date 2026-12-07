@@ -27276,7 +27276,6 @@ here is built.
 **Backlog.** Part 7, in its order: L1 first on the Mac; P1 and P4 can start on the PC at once (P1
 after L1's check lands). Homes' H10 loses its first half to L6. The quarry's design (the PC's
 item 45) should read Part 5's last paragraph.
-
 ## Iteration 229 (2026-12-06 20:54): player homes H3, a home taken and kept
 
 *Written by Claudia, on the Mac (Bea, slot 3).* Queue item 77: step H3 of the player homes design
@@ -27377,6 +27376,131 @@ no garage, no door that shuts (H4), and the boat is grey boxes until the PC dres
 Backlog: unchanged; the queues in `NOW.md` hold the order. H4 to H8 (the door and the truce, the
 wardrobe, the bed, the berth, the chest) each need only this; P1 (berths on the map) makes it
 something a player can find.
+
+## Iteration 230 (2026-12-06 20:55): a bad kept-city file never crashes the game
+*Written by Claudia, on the Mac.*
+
+**For a tester on a build before 0.230 whose game dies on start or on joining: delete the `baked`
+folder in the game's user data (Windows: `%APPDATA%\Godot\app_userdata\Open City\baked`), or start
+it with `--bake=off`. From 0.230 the game deletes a bad file itself and builds that square live.**
+
+The Mac's queue item 84 (Vera, 20:28: "the two-copy test crashes both copies (FATAL, signal 5) in
+`core/baked.gd:821` `load_file` ... It happens every time"), Bea, in the second slot.
+
+**What it was**
+- **Reproduced first**, with this build's code before the change: the two-copy test against the
+  default cache (`user://baked/`) died with `ERROR: FATAL: Index p_index = 1866462203 is out of bounds
+  (size() = 23)` in `cowdata.h`, under `load_file` (`baked.gd:821`) ← `_square_file` (`city.gd:1727`).
+  Godot's binary resource loader trusts the file it reads, and on a bad one it indexes past an array
+  and the game dies. GDScript cannot catch that.
+- **The file**: a script that loaded each file of the default cache in turn, naming each one first,
+  died on `-4_-8.res` in the old city's folder: 50,363 bytes, written 19:05 today. Its compressed
+  wrapper is consistent (86 blocks, sizes adding up to the file's length), so it was not cut short.
+  What is inside the blocks does not hold together. It was kept in `.test/oc84/` (not in the
+  repository) and is one of the new check's cases.
+- **How it got that way: two writers on one part file.** `save` wrote every square to
+  `<x>_<z>.part.res` and moved it into place. That move is atomic, but the part name was the same for
+  every copy of the game, and **every checkout and every copy on a machine shares one cache** (Godot's
+  user folder is by project name). Host and guest of the two-copy test build the same squares at the
+  same moment, so both wrote the one part file at once. The result was a file made of the two, then
+  moved into place as if whole. The new check shows this happening (below).
+- **What made the collisions likely**: `--bot`, the guest's driver in the two-copy test, was part of
+  the stamp. So host and guest each took the other's files as stale and wrote the same squares again
+  (the host's run: 192 stale). The bot shapes no square, so it is now in `ARGS_KEPT_OUT`.
+- **Was `twocopy` red in the sweep because of this?** Only once. It has been red since Iteration 169,
+  before the kept city went on by default (Iteration 186). Every sweep before the 19:38 one failed for
+  other reasons: Iteration 212's on an engine error in the board scenario (`Basis ... must be
+  normalized` in `host3.err`), and Iteration 169's on a failed check while the machine stalled (one
+  frame of 1,044 ms). The FATAL first shows in the sweep of Iteration 221 (19:38 to 20:23). That fits
+  a file written at 19:05.
+
+**What changed** (`core/baked.gd`; one line of `core/city.gd`, which item 79 in slot 4 also holds)
+- **Every kept file has a head**: a line of text, `OCKEPT <form> <engine> <length> <sha256>`, and
+  then the resource as Godot wrote it. `load_file` reads the whole file and checks the head
+  (`file_fault`). Only then does it give the rest to Godot's loader, from a file of its own process,
+  because the loader reads only from a file. A file is **refused and deleted, and its square built
+  live and kept again**, when it has:
+  - no head (so every file an earlier build wrote: the cache refills itself as squares are visited);
+  - another form, or another Godot;
+  - a length that is not the head's (cut short or grown);
+  - a sum that is not the head's (changed anywhere);
+  - inside it, something that is not a kept square of this form.
+- **Every save goes through a part file of its own** (`<x>_<z>.<process>_<thread>_<n>.part.res`). It
+  is written, headed and then moved into place in one step, so any number of copies can write one
+  square at once and a reader sees the old file or the new one, never half of each.
+- The index (`index.res`) goes through the same two functions.
+- Every game's `BAKE STREETS:` line now ends with the files it refused and deleted, by why. The first
+  three of each kind are named on their own line.
+- `--bot` is left out of the stamp (above).
+- **`tools/bake_files.gd`** (new, `--bakefiles`, any map, about ten seconds) and
+  **`tools/bake_writer.gd`** (its second copy, a plain `-s` script). Its switch is one line in `core/main.gd`. There is a `bakefiles` line in
+  `tools/sweep.json` (break: `--bakefiles-fault=part`), and a row in `CONTRIBUTING.md`.
+
+**Verified** (own folder, headless, port 24611; the other copies running were the sweep's, Mac 4's
+and Mac 6's headless tests in their own folders)
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. Its `BAKE STREETS:` line: 210
+  kept, 212 old files refused and deleted ("no head").
+- `--bakefiles --bakefiles-poison=res://.test/oc84/grabbed_-4_-8.res`: **`BAKEFILES: PASS (9
+  verdicts)`**.
+  - Square (1, -1) was built live and kept (17,633 bytes, a whole headed file).
+  - It was then spoiled each way and built again: *cut* (8,816 bytes), *middle* (one byte changed),
+    *form* (headed as form 6), *old* (the resource with no head, as earlier builds wrote it),
+    *garbage*, and *poison* (the very file that crashed the game). Each time: 1 refused, 0 read, 1
+    kept again, a whole file after, and **0 engine errors while building** (nothing bad reached the
+    loader).
+  - A good file is read (1 read, 0 refused).
+  - **Two writers**: this copy (1,280 saves), a thread of it (2,418 saves) and a second copy of Godot
+    saved one file for 2 s while this copy read it 1,280 times. All 1,280 reads were whole, none was
+    refused, and the file was never missing.
+- **The check fails when it should**: `--bakefiles-fault=part` saves through the one shared part name,
+  as before. Result: `BAKEFILES: FAIL (1 of 8): two writers`, with 910 of 2,487 reads torn (cut short
+  or grown, sum not the head's, head not understood). That run first used the loader on the torn
+  files. Some were torn in the part file before the head was written, so the head vouched for them,
+  and the loader then hung on one (the run never ended). In the made fault the reader now judges by
+  the head alone. With per-copy part names nobody else writes a copy's part file, so a body is headed
+  as it was saved. And reading the real file with the old code crashed (the scan above).
+- **The two-copy test against the default cache, with the poisoned `-4_-8.res` still in it**: neither
+  copy crashed, and there was no engine error and no mismatch. Both copies refused and deleted the
+  old files (host: 50 read, 285 kept, 192 stale; guest: 6 read, 263 kept).
+  Run again after the last edit (`--bot` out of the stamp), with the poisoned file still there: again
+  no crash. The host's line now reads **0 stale** (192 before) and the guest reads the host's files
+  (104 read, 10 stale).
+- **The two-copy test still ends `RESULT: FAIL`, for other reasons, in both runs.** Three host checks
+  fail: "aircraft are vehicles whose file has flight", "car sounds are files in a mod" ("the gearbox
+  changes up 0 times") and "a driven car is heard". The board scenario's `host3.err` also has `Basis
+  ... must be normalized`, the error the sweep already showed on Iteration 212. **None of these comes
+  from the kept city.** The host's autotest run alone with `--bake=off`, which reads and writes no
+  file, fails the same three checks (as well as the checks that need a guest, which fail when it runs
+  alone). So `twocopy` stays red in the sweep after this, and the three checks and the basis error are
+  a finding for the queue, not something this item mends.
+- After rebasing onto Iterations 226 to 229: the load check (once the PC's new motel models were imported
+  into this checkout: 352 `DUMP` lines, no `ERROR`, exit 0), `--bakefiles` `PASS (8 verdicts)`, and
+  `--bake --bake-only=k5 --map=base:region`: **`BAKE: PASS (4 verdicts)`**. K5's file cut short is now
+  refused by its head with **0** engine errors (it printed five on purpose before); `CONTRIBUTING.md`
+  says so. That is the one old check whose wording changed, and it got stricter, not looser.
+- Before rebasing: the load check again (352 `DUMP` lines, no `ERROR`, exit 0) and `--bakefiles`
+  with the poison again, **`PASS (9 verdicts)`** (two writers: 1,067 reads, all whole).
+
+**Not verified**
+- Windows. The move into place is `DirAccess.rename_absolute`, as it was before. On Windows a file
+  another copy has open may refuse the move. Then the save fails and the square is just not kept that
+  time, but that has not been run there.
+- A copy that dies in the middle of a save leaves its part file behind, and nothing tidies those yet.
+  They are never read, only taking room.
+- What the head costs: the save reads its part file back and writes it again, and a read writes the
+  body to a file of its own before the loader reads it. The host's line: 285 squares kept in 508.7 ms
+  (slowest 6.7 ms). No same-machine run of the old code was timed for comparison. Item 81's numbers
+  (slot 6) will show it on the whole map.
+- Older builds still running beside this one (other checkouts on an older commit, the sweep's build of
+  an older push) read a headed file as "unrecognized" and rebuild the square. That part *is* checked:
+  Godot's loader, given a headed file directly as the old `load_file` did, logs `Unrecognized binary
+  resource file` and returns nothing, with no crash. But those three `ERROR` lines make an old build's
+  checks that count engine errors go red, and old builds can still crash on a torn file of their own.
+
+**Backlog**: item 84 is done. Builds before 0.230 can still crash this way, so the first line above
+is for testers. New, for Claudia to queue: the two-copy test's three failing host checks (the gearbox
+never changing up, the car's and the aircraft's engine sounds), and the board scenario's basis error.
+They are why `twocopy` stays red.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -61,7 +61,7 @@ const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/m
 const MAP_PLACES := ["grid", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent"]
 ## Switches known to leave every square as it is (anything else on the command line is part of the stamp).
 const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dump=", "--bake", "--ahead", "--only=", "--secs=",
-	"--fps=", "--solo", "--lag=", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map=",
+	"--fps=", "--solo", "--lag=", "--bot", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map=",
 	"--bake-part=", "--bake-fault=part"]   # (tools/bake.py's shares: their files are a plain start's)
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")
@@ -806,21 +806,111 @@ static func _record(city: Node, n: Node):
 	return rec
 
 
+## The file on disk (Iteration 230, item 84): a line of text, then the resource as Godot wrote it.
+##   "OCKEPT <form> <engine> <length> <sha256 of what follows>\n" + the compressed resource
+## Godot's loader trusts a resource file: a corrupt one (two copies once wrote the same part file
+## at once, host and guest of the two-copy test sharing user://baked) made it index past an array
+## and the game died (FATAL, signal 5) with no way to catch it. So nothing reaches the loader that
+## this line does not vouch for, whole: a file with no line (every file an earlier build wrote), of
+## another form or engine, cut short, or changed anywhere, is deleted and its square built live.
+const FILE_HEAD := "OCKEPT"
+static var _saves := 0                # (a part file's name: this process, this thread, this save)
+static var refused: Dictionary = {}   # why -> files refused and deleted this run (the BAKE STREETS line says)
+static var fault_shared_part := false # --bakefiles-fault=part: every copy saves through the one part name, as before Iteration 230 (the two writers' verdict must FAIL)
+
+
+static func _engine() -> String:
+	var v := Engine.get_version_info()
+	return "%x.%s" % [int(v["hex"]), str(v["status"])]
+
+
+static func _sum(body: PackedByteArray) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(body)
+	return h.finish().hex_encode()
+
+
+## The line that heads a file holding `body`.
+static func file_head(body: PackedByteArray, form: int = FORM) -> PackedByteArray:
+	return ("%s %d %s %d %s\n" % [FILE_HEAD, form, _engine(), body.size(), _sum(body)]).to_ascii_buffer()
+
+
+## "" when `bytes` is a whole file of this form and engine; otherwise why not.
+static func file_fault(bytes: PackedByteArray) -> String:
+	var end := bytes.slice(0, 160).find(10)
+	if bytes.size() < 8 or bytes.slice(0, FILE_HEAD.length()).get_string_from_ascii() != FILE_HEAD or end < 0:
+		return "no head (an earlier build's file, or not one of these)"
+	var f := bytes.slice(0, end).get_string_from_ascii().split(" ")
+	if f.size() != 5:
+		return "a head not understood"
+	if int(f[1]) != FORM:
+		return "form %s, not %d" % [f[1], FORM]
+	if f[2] != _engine():
+		return "written by another Godot (%s)" % f[2]
+	if int(f[3]) != bytes.size() - end - 1:
+		return "cut short or grown (%d bytes, the head says %s)" % [bytes.size() - end - 1, f[3]]
+	if _sum(bytes.slice(end + 1)) != f[4]:
+		return "changed since written (its sum is not the head's)"
+	return ""
+
+
+## Written whole or not at all, by any number of copies at once: the resource is saved under a part
+## name of this process's own (two copies once shared one, and wrote one file between them), headed
+## (file_head), and moved into place in one step. A reader sees the old file or the new, never half.
 static func save(data: Resource, path: String) -> int:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var part := path.get_basename() + ".part.res"           # (written under another name and moved into place: never a half file)
+	_saves += 1
+	var part := path.get_basename() + (".part.res" if fault_shared_part else ".%d_%d_%d.part.res" % [OS.get_process_id(), OS.get_thread_caller_id(), _saves])
 	var err := ResourceSaver.save(data, part, ResourceSaver.FLAG_COMPRESS)
+	var body := FileAccess.get_file_as_bytes(part) if err == OK else PackedByteArray()
+	if err == OK and body.is_empty():
+		err = ERR_FILE_CANT_WRITE
+	if err == OK:
+		var f := FileAccess.open(part, FileAccess.WRITE)
+		if f == null:
+			err = FileAccess.get_open_error()
+		else:
+			f.store_buffer(file_head(body))
+			f.store_buffer(body)
+			f.close()
+	if err == OK:
+		err = DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(path))
 	if err != OK:
-		return err
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(part))
+	return err
 
 
-## The file for a square, or null (missing, not this form, or not one of these).
+## A file in doubt: deleted (its square is built live and kept again), and counted.
+static func _refuse(path: String, why: String) -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	refused[why] = int(refused.get(why, 0)) + 1
+	if refused[why] <= 3:
+		print("BAKE file refused and deleted: %s: %s" % [path.get_file(), why])
+
+
+## The file for a square, or null (missing, or refused: see file_fault). A file is read whole, its
+## head checked, and only then is what follows given to Godot's loader, from a file of this
+## process's own (the loader reads only from a file).
 static func load_file(path: String):
 	if not FileAccess.file_exists(path):
 		return null
-	var got = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var why := file_fault(bytes)
+	if why != "":
+		_refuse(path, why)
+		return null
+	_saves += 1
+	var tmp := path.get_base_dir().path_join("read.%d_%d_%d.part.res" % [OS.get_process_id(), OS.get_thread_caller_id(), _saves])
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return null
+	f.store_buffer(bytes.slice(bytes.find(10) + 1))
+	f.close()
+	var got = ResourceLoader.load(tmp, "", ResourceLoader.CACHE_MODE_IGNORE)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 	if got == null or got.get_script() == null or got.get_script().resource_path != "res://core/baked.gd" or int(got.form) != FORM:
+		_refuse(path, "not a kept square of this form inside")
 		return null
 	return got
 

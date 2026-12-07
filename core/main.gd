@@ -480,6 +480,10 @@ func _ready() -> void:
 			var bake_tool: Node = load("res://tools/bake.gd").new()
 			add_child(bake_tool)
 			bake_tool.run(self)
+		elif arg == "--bakefiles":       # check: a spoiled or torn kept-city file is refused and its square built live, never a crash (tools/bake_files.gd; item 84), then quit
+			var bakefiles_tool: Node = load("res://tools/bake_files.gd").new()
+			add_child(bakefiles_tool)
+			bakefiles_tool.run(self)
 		elif arg == "--heights":         # check: a square's heights worked out on another thread are the main thread's (tools/heights.gd; item 23; with --map=base:region), then quit
 			var heights_tool: Node = load("res://tools/heights.gd").new()
 			add_child(heights_tool)
