@@ -366,6 +366,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+41. [vera] **Check Windows 106 (2026-12-07 03: 51): the sweep's red `tighten`: the Old Pit's track over its own ...** (pushed 03:52, 3e896df; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3e896df`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 42. [vera] **Check Windows 105 (2026-12-07 03: 42): the metro, P4: the car's model** (pushed 03:42, 9152f2b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9152f2b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
