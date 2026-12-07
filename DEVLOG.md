@@ -46576,6 +46576,96 @@ own**: it is a rule of the world, so only the host changes it ("Only the host ca
 
 Unchanged, but item 184 is done.
 
+## Windows 133 (2026-12-07 15:12): a guest's first play, watched: what went wrong, and what they liked
+
+*Written by Claude, on the PC.*
+
+Item 180. walaby's recording of a call (17 min 47 s) in which a guest played the game for the first
+time on their own Windows machine, sharing their screen (the game's title reads `Open City (DEBUG)`,
+v0.355, so before the bus of Iteration 362). `tools/play_review.py` (Windows 131) read it: 132
+spoken segments with times, 144 frames (37 at cue words), 12 sheets, in `.test/capture_0912/`, which
+is never committed. The moments that mattered were looked at again in full-size frames. Times are
+from the start of the recording. What the guest said is told, not quoted, past a few words.
+
+### Faults (the game did something wrong)
+
+1. **16:58: the game hung, and the call's screen share died with it.** Right after the guest died
+   (16:48, "Player 1 died") and came back at their cottage, the picture froze for at least 12 s
+   (16:58 to 17:10 identical), they said it had locked up and that they could not switch away from
+   it, and at 17:20 the share had failed. The worst thing in the session, and the last.
+2. **3:10 and 9:00: a second game window opened by itself.** A new `Open City (DEBUG)` window with
+   Godot's splash came up over the game, once at the cottage and once on the train; the first time,
+   it went on to show a player swimming in open water with an empty minimap (at the origin, not at
+   the spawn). The guest did not open it; nothing in the talk says why. The cause is not known.
+   (The updater starts a second Godot only `--headless`, with `--import`, so that is not obviously it.)
+3. **14:00: a car went over a kerb and blew up.** The guest asked for damage to depend on how hard
+   the hit is (a pole at speed, yes; a gentle kerb, no). Already queued: item 176.
+4. **16:36: the helicopter sank into the roof** it was landed on.
+5. **5:54 to 6:20: stuck at the mill**, at a small step they expected to walk over. Item 171 already.
+6. **0:10: the first click into the game threw a punch** at a passer-by, and at 0:20 they were wanted
+   (1 star) for it; they had not meant to.
+7. **8:09 to 8:46: on the moving train** the player could not move to the next car (item 174), and
+   ran in place (item 173). The car's inside read dark and flat in the frames.
+
+### Confusion (the game did not say enough)
+
+8. **3:20: "Hold Use to take it"**: they asked what "Use" is. The cottage's prompt names the action
+   and not its key (E); the other prompts on screen show a key cap.
+9. **15:09: they could not find their health.** On foot the screen shows stamina only: the health bar
+   is off unless a mod's `hud` file sets `show_health_bar`. They worked it out a moment later.
+10. **7:01: they could not see how to get out of the truck** (the hint row did show E).
+11. **1:11: on the big map, middle mouse teleports**; they wanted to walk there, not jump, and found
+    the waypoint (a pink beam they then followed) by luck.
+12. **15:34: "is it always" foggy?** The weather is not explained anywhere they looked.
+13. **14:30: do the police mind if you break traffic laws?** Nothing on screen says.
+
+### Looked for and did not find
+
+14. **Things to do with things** (2:00 to 2:57): the fire hydrant (item 169), knocking a bin over,
+    "interact with things and not just punch them".
+15. **Sitting and lying** (7:32 to 7:45): on the platform's bench to wait for the train, on the bed
+    (items 186 to 188).
+16. **Talking to someone** (8:09).
+17. **A shop that works** (5:33, 10:36): nobody behind the counter in the mill store, no till to
+    open, nothing to take.
+18. **A home to fill** (3:07 to 4:44): the cottage looked bare and sad; they spawned a bed and a
+    skateboard to put in it, the bed would not go through the door, and they found no way to get
+    rid of a spawned thing.
+19. **Opening a truck's back doors** (11:13); **mending a smoking car** (14:47).
+20. **A bus** at the bus stop (10:49): Iteration 362 has since made one.
+21. The mill's water (5:11) was said to be loud; the words are unclear.
+
+### What they enjoyed
+
+- The street lights and the lit windows at night (1:38 to 1:50 "That's amazing"; 9:53 to 10:04 "really
+  pretty"), and the trees.
+- Breaking glass, and that a truck's back is safety glass and its sides are not (11:19 to 11:47).
+- Crashing (12:48, with a laugh), the helicopter, and jumping off the roof to see what happens (16:39
+  to 16:48, a laugh at the fall).
+- The metro station on the way down (7:15).
+
+### What changed
+
+- No code. The list above, and one `[ask]` under "Back to Claudia" in `NOW.md` for Claudia to queue
+  the fixes (faults 1, 2, 4, 6 and the prompts of 8 to 10 are new; the rest are already queued).
+- **The .mp4 copy in `.test/capture_0912/` is deleted** (8.1 GB; the original stays where walaby
+  keeps it, outside the project). The transcript, frames, sheets and the full-size zooms stay there.
+
+### Verified
+
+- `PLAY_REVIEW: PASS (132 segments, 37 cue moments)`: 205 s to transcribe 17:46 on the processor,
+  62 s for the frames. Every sheet was looked at, and the moments in faults 1, 2 and 6 and the death
+  at 16:48 were cut again from the recording at full size before it was deleted.
+
+### Not verified
+
+- What caused the hang and the second window: the guest's own log (`user://` on their machine) is
+  not here. Both want a look at their `update.log` and the game's log, if walaby can get them.
+- The transcript mishears a word here and there (a call with music and crosstalk), so items 16 and
+  21 rest on a few words.
+
+**Backlog**: unchanged; the new faults wait for Claudia to queue them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
