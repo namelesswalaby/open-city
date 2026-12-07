@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
-- Mac 5 · item 201: `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking It ... · the files its item names · since 2026-12-07 17:14
 
 ## Queue for the Mac (Claudia), in order
 
@@ -48,7 +47,6 @@ about to rebuild the map"):
 
 - **People, stage two** (walking to work): waits for item 1.
 
-201. [bea] (slot 5) **`tools/one_window.py` counts other people's Godot copies as the game's own** (Vera, 16:39, checking Iteration 385: a false FAIL, "3 copies of the game ran at once", whenever the sweep or another slot starts a copy during its watch; `ours()`, line 59, takes any command with `--path <project root>/`, and the slots' and the sweep's folders sit under it). Count only the copies the tool started and their children (by process id), so a teammate's headless test beside it never counts; keep the real fault caught. A check that fails on the old rule (a headless copy started from `.test/wt_*` during the watch: the old tool FAILs, the new passes) and still FAILs when the game itself opens a second window (`--one-window-break` or the tool's own break). Load check, the tool.
 
 
 
