@@ -14,6 +14,7 @@
 #   tools/watch.sh                 loop forever
 #   tools/watch.sh --once          one look, then exit
 #   tools/watch.sh --dry-run       say what it would do; start nothing, merge nothing
+#   tools/watch.sh --dry-run --fixture=F   read NOW.md from the file F (no fetch): to try a case
 #   OC_MACHINE=pc                  which queue (default mac)
 #   [builder] [architect high] ...  a tag in the queue item names the ROLE (and, after a space, the
 #                                  effort); tools/roles.json says what each role is: model, effort,
@@ -36,6 +37,12 @@
 # A second slot (OC_SLOT=2) runs beside the first: it takes only queue items marked "(alongside)",
 # which the first slot leaves, works in a checkout of its own (.test/wt_<machine>2) and claims as
 # "<Machine> 2". Claudia marks an item alongside when its files do not meet what is in hand.
+# The pool (item 91; walaby, 2026-12-06 21:10: "keeping the slots busy"): a slot whose own queue has
+# nothing it may take takes the top line of "## Pool" in NOW.md (P1., P2., ...) that its machine may
+# take. The watcher claims it itself before the session starts (tools/pool.py claim: the line leaves
+# the pool and becomes this slot's In hand line, in one push; when two slots race, one push is refused
+# and that slot takes the next line). The session takes its In hand line out when it is done. A failed
+# session's line goes back on top of the pool once (tools/pool.py release). tools/pool.py says more.
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 
 cd "$(dirname "$0")/.." || exit 1
@@ -50,10 +57,11 @@ case "$MACHINE" in
 esac
 SLOT=${OC_SLOT:-1}; CLAIM="$LABEL"; SFX=""
 [ "$SLOT" = 1 ] || { CLAIM="$LABEL $SLOT"; SFX="$SLOT"; }
-ONCE=0; DRY=0; INTERVAL=${OC_WATCH_INTERVAL:-30}
+ONCE=0; DRY=0; FIXTURE=""; INTERVAL=${OC_WATCH_INTERVAL:-30}
 for a in "$@"; do
-  case "$a" in --once) ONCE=1 ;; --dry-run) DRY=1; ONCE=1 ;; esac
+  case "$a" in --once) ONCE=1 ;; --dry-run) DRY=1; ONCE=1 ;; --fixture=*) FIXTURE=${a#--fixture=} ;; esac
 done
+[ -z "$FIXTURE" ] || [ "$DRY" = 1 ] || { echo "WATCH: FAIL: --fixture only with --dry-run"; exit 1; }
 
 mkdir -p .test
 STATE=".test/watch_$MACHINE$SFX.state"; LOG=".test/watch_$MACHINE$SFX.log"; LOCK=".test/watch_$MACHINE$SFX.lock"
@@ -67,14 +75,14 @@ find_claude() {
   find "$HOME/Library/Application Support/Claude/claude-code" -type f -name claude -perm -u+x 2>/dev/null | sort | tail -1
 }
 
-# the top queue item and whether this machine has a claim, read from origin/main's NOW.md
+nowtext() { if [ -n "$FIXTURE" ]; then cat "$FIXTURE"; else git show origin/main:NOW.md 2>/dev/null; fi; }
+
+# whether this slot has a claim, else the top queue item it may take, else the top pool line, read from
+# origin/main's NOW.md by tools/pool.py look (slot 1 the untagged, slot 2 "(alongside)", slot N "(slot N)")
 look() {
-  NOW=$(git show origin/main:NOW.md 2>/dev/null) || { echo "none|no NOW.md"; return; }
-  BUSY=$(printf '%s\n' "$NOW" | awk -v c="- $CLAIM " '/^## /{s=($0=="## In hand")} s && (index($0,c "·")==1 || index($0,c "(")==1) {print; exit}')
-  TOP=$(printf '%s\n' "$NOW" | awk -v q="## $QUEUE" -v slot="$SLOT" 'index($0,q)==1{s=1;next} /^## /{s=0} s && /^[0-9]+\. /{a=index($0,"(alongside)")>0; t=($0 ~ /\(slot [0-9]+\)/); m=index($0,"(slot " slot ")")>0; if ((slot==1 && !a && !t) || (slot==2 && a) || (slot>=3 && m)) {print; exit}}')
-  if [ -n "$BUSY" ]; then echo "busy|${BUSY:0:90}"; return; fi
-  if [ -z "$TOP" ]; then echo "empty|nothing queued"; return; fi
-  echo "work|$TOP"
+  NOW=$(nowtext) || { echo "none|no NOW.md"; return; }
+  local r; r=$(printf '%s\n' "$NOW" | python3 "$ROOTDIR/tools/pool.py" look --machine "$MACHINE" --slot "$SLOT" - 2>&1)
+  case "$r" in busy\|*|work\|*|pool\|*|empty\|*) echo "$r" ;; *) echo "none|tools/pool.py look failed: ${r:0:100}" ;; esac
 }
 
 # Mail. Each machine has an inbox section in NOW.md: "## Back to Claudia" (the Mac) and
@@ -86,7 +94,7 @@ look() {
 case "$MACHINE" in mac) INBOX="## Back to Claudia"; OTHER="## Back to Claude" ;; pc) INBOX="## Back to Claude"; OTHER="## Back to Claudia" ;; esac
 MAILSEEN=".test/watch_$MACHINE.mail"
 mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
-  git show origin/main:NOW.md 2>/dev/null | awk -v h="$INBOX" '/^## /{s=($0==h)} s' | grep -E '\[ask!?( [123])?\]' | while IFS= read -r l; do
+  nowtext | awk -v h="$INBOX" '/^## /{s=($0==h)} s' | grep -E '\[ask!?( [123])?\]' | while IFS= read -r l; do
     h=$(printf %s "$l" | shasum | cut -c1-12)
     grep -qx "$h" "$MAILSEEN" 2>/dev/null || printf '%s\t%s\n' "$h" "$l"
   done
@@ -161,7 +169,7 @@ run_session() {   # role model effort minutes label prompt -> 0 ran, 1 failed, 2
 
 step() {
   C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
-  git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
+  [ -n "$FIXTURE" ] || git fetch -q origin main 2>>"$LOG" || { log "WATCH: fetch failed, will try again"; return 0; }
   NEWEST=$(git rev-parse -q origin/main:tools/watch.sh 2>/dev/null)
   if [ -n "$NEWEST" ] && [ "$NEWEST" != "$SELF_HASH" ] && [ "$DRY" = 0 ]; then
     [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || git merge --ff-only -q origin/main >>"$LOG" 2>&1
@@ -211,7 +219,22 @@ step() {
   # the plan's budget (tools/manage.py gate): hold while today's share is spent; walaby's ! items and the verifier go
   GATE=$(python3 "$ROOTDIR/tools/manage.py" gate "$TEXT"); GRC=$?
   if [ "$GRC" = 1 ]; then idle "WATCH: hold: $GATE (no try counted): ${TEXT:0:70}"; return 0; fi
-  if [ "$DRY" = 1 ]; then log "WATCH: DRY: would start $WHO on: ${TEXT:0:110} ($GATE)"; return 0; fi
+  if [ "$DRY" = 1 ]; then
+    if [ "$KIND" = pool ]; then log "WATCH: DRY: would take the pool's top line for $CLAIM and start $WHO on it: ${TEXT:0:110} ($GATE)"
+    else log "WATCH: DRY: would start $WHO on: ${TEXT:0:110} ($GATE)"; fi
+    return 0
+  fi
+  POOLCLAIM=""
+  if [ "$KIND" = pool ]; then   # the watcher claims the pool line itself: one push, so two slots never take the same line
+    mkwt || { log "WATCH: could not make a checkout to take a pool line; will try again"; return 0; }
+    PO=$(cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" claim --machine "$MACHINE" --slot "$SLOT" --time "$(date '+%Y-%m-%d %H:%M')" 2>>"$LOG"); PRC=$?
+    rmwt
+    if [ "$PRC" != 0 ]; then idle "WATCH: pool: nothing taken: $(printf '%s' "$PO" | tail -1 | cut -c1-140)"; return 0; fi
+    TEXT=$(printf '%s\n' "$PO" | sed -n 's/^POOL: took //p'); POOLCLAIM=$(printf '%s\n' "$PO" | sed -n 's/^POOL: claim //p')
+    ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
+    log "WATCH: pool: $CLAIM took ${TEXT:0:110}"
+    git fetch -q origin main 2>>"$LOG"
+  fi
 
   if [ "$SLOT" != 1 ]; then
     WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
@@ -231,9 +254,20 @@ step() {
   log "WATCH: starting $NAME ($ROLE: $MODEL, $EFFORT) on $CLAIM: ${TEXT:0:110}"
   TAIL=""   # the watcher flags her report by this line alone (2026-12-06: a brief-only instruction was not kept)
   [ "$ROLE" = verifier ] && TAIL=" The FIRST line of your final message, alone on its line and unformatted, must be exactly 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails (a failure already known and owned by another item is said in the report, not a FAIL of this change). Keep the report under 500 words: a long one is cut off at the end (2026-12-06: two were, mid-word)."
-  run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$BESIDE The item: $TEXT$TAIL"
+  INTRO="You are $WHO, started by tools/watch.sh because the top of your queue in NOW.md has an item and you have nothing in hand. $BRIEF Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push."
+  [ "$KIND" = pool ] && INTRO="You are $WHO, started by tools/watch.sh because your own queue has nothing for you and the pool in NOW.md ('## Pool') had a line. The watcher has already claimed it for you: your line in 'In hand' is '$POOLCLAIM'. Do not claim it again and take no other pool or queue item. $BRIEF Pull first, then do that item only (CLAUDE.md, 'One dispatcher'), take your In hand line out in the commit that finishes it, and push."
+  STARTED=$(date +%s)
+  run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "$INTRO Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$BESIDE The item: $TEXT$TAIL"
   RS=$?
   WORKDIR=""
+  POOLNOTE=""
+  if [ "$KIND" = pool ]; then
+    POOLNOTE="pool ${TEXT%%.*}, $(( ($(date +%s) - STARTED + 59) / 60 )) min · "   # tools/manage.py adds these up: the idle minutes the pool removed
+    if [ "$RS" != 0 ] && mkwt; then
+      RO=$(cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" release --machine "$MACHINE" --slot "$SLOT" --line "$TEXT" --time "$(date '+%Y-%m-%d %H:%M')" 2>>"$LOG")
+      rmwt; log "WATCH: pool: $(printf '%s' "$RO" | tail -1)"; POOLNOTE="$POOLNOTE$(printf '%s' "$RO" | tail -1 | sed 's/^POOL: //') · "
+    fi
+  fi
   if [ "$ROLE" = verifier ]; then
     REPORT=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | tr '\n' ' ' | cut -c1-1500)
     TAGASK=""; [ "$RS" != 0 ] && TAGASK="**SESSION FAILED** "
@@ -247,7 +281,7 @@ step() {
     COST=$(tail -1 .test/usage.csv 2>/dev/null | cut -d, -f6); [ -n "$COST" ] && COST="\$$COST at list price" || COST="cost unknown"
     WORD=done; [ "$RS" != 0 ] && WORD="**FAILED** (try $(( $(awk -v id="$ID" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1) + 1 )))"
     SAFE=$(printf %s "${TEXT:0:110}" | sed 's/\[ask/(ask/g')   # a report never wakes anybody
-    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $CLAIM · $WORD · $COST · $SAFE"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · $NAME ($ROLE: $MODEL, $EFFORT) on the $CLAIM · $WORD · $COST · $POOLNOTE$SAFE"
   fi
   if [ "$RS" != 0 ]; then
     TRIES=".test/watch_$MACHINE.tries"

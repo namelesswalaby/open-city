@@ -28308,6 +28308,99 @@ the game still has no metro a player can see.
 
 **Backlog**: L2 next (item 95), then L3 (96). P1 (PC 2, in hand) can run the check now.
 
+## Iteration 234 (2026-12-06 21:14): a pool of work for idle slots, so no slot waits for Claudia
+*Written by Claudia, on the Mac (Mac 2, Bea).*
+
+Queue item 91. walaby, 2026-12-06 21:10: "keeping the slots busy ... I fear im going to wake up in the morning
+and you stopped working after hour one". Until now a slot took only the items tagged for it. A slot with
+nothing tagged for it sat idle until Claudia wrote more: Mac 3 was idle 75 minutes today.
+
+### What changed
+- **`## Pool` in `NOW.md`**: lines `P1. [bea] ...`, `P2. ...` that any idle slot may take, in order. It is
+  empty now; Claudia fills it with the night's work. A slot takes the top pool line only when its own queue has
+  nothing it may take, so its own item always comes first.
+  - Whose a line is: `(pc)` the PC's, `(any)` either machine's, any other line the Mac's. Claudia writes the pool
+    on the Mac, and an unmarked line taken by the PC would most likely be outside its lane.
+  - Slot tags mean nothing in the pool.
+- **`tools/pool.py`** (new) does the reading and the claiming for both watchers:
+  - `look` is what each watcher reads now: busy, its own top item, the top pool line, or empty. The rule for
+    queue items is the same as the old awk in `tools/watch.sh` and the old loop in `tools/watch.ps1`.
+  - `claim` moves the line out of the pool and into "In hand" as the slot's claim
+    (`- Mac 3 · pool P2: ... · since ...`), in one commit pushed by the watcher before the session starts.
+  - **Two slots never take the same line.** A push is all or nothing on origin. When two slots race, the
+    second push is refused, and that slot starts again from origin/main and takes the next line. It never
+    rebases (a rebase could replay a claim of a line that is already gone).
+  - `release`: when a pool session fails, its claim comes out of In hand and the line goes back on top of the
+    pool, marked `(failed once at <time>, Mac 3)`, so the slot is not left busy all night. A line that fails a
+    second time is not put back.
+- **`tools/watch.sh`**:
+  - takes a pool line as above and tells the session its claim is already made;
+  - writes `pool P2, 34 min` into the session's report under "Back to Claudia";
+  - has a new `--fixture=<file>` for `--dry-run`, which reads NOW.md from a file with no fetch, to try a case.
+- **`tools/watch.ps1` (the PC's file, changed here as item 91 asked)**: the same, through the same
+  `tools/pool.py`. Its `Look` now calls `pool.py look`, so the PC and the Mac read the queues by one rule.
+- **`tools/manage.py`**:
+  - `STATUS.md` has a "The pool" line under "Next for": its length (the Mac's and the PC's lines), the next
+    line, and today's pool minutes, which is idle time the pool removed. The minutes are summed from the
+    watchers' `pool Pn, M min` reports, for both machines.
+  - The Process section counts a slot that is idle while a pool line waits as idle with an item it may take.
+  - A pool session with no landed entry is now listed with the rest.
+- The budget gate and roles are unchanged: a pool line passes `manage.py gate` like a queue item.
+- `CONTRIBUTING.md`: a paragraph on the pool under "The watcher". `tools/sweep.json`: `pool_selftest`, so the
+  sweep reruns it on every build (`python3 tools/sweep.py selftest`: `SWEEP: PASS` with it).
+
+### What was verified (on the Mac; no Godot run, as this changes only tools)
+- **`python3 tools/pool.py selftest`: `POOL: PASS`, 22 checks.**
+  - An idle slot takes the top pool line. A slot with its own item takes that item, not the pool.
+  - A claim in hand means busy. The PC never takes the Mac's line, and the Mac never takes a `(pc)` line.
+  - A taken line cannot be taken again. A failed line goes back once; a second failure is not put back.
+  - **A real push race**: a bare origin and two clones. Slot 4 takes P1 in its own commit, and then slot 3
+    claims and pushes first. Slot 4's push is refused, and its fresh claim takes P2. The end: one claim on P1,
+    and the pool holds only the PC's line.
+- **Each rule shown to fail** (`--break`):
+  - `own-first`: FAIL, a slot with its own item took the pool;
+  - `machine`: FAIL on 3 checks;
+  - `push-race`, a slot that rebases and pushes the way an ordinary session would: FAIL, "two slots never hold
+    the same line" and "the pool then holds only the PC's line".
+- **The new reading is the old one for queue items**: on the real `NOW.md` from origin, for slots 1 to 7 of each
+  machine, with the claims and with the claims stripped. `pool.py look` gave the same answer as the old awk
+  (taken from the last commit's `tools/watch.sh`) in 28 of 28 cases.
+- **`tools/watch.sh --dry-run --fixture=`** on a pool fixture:
+  - slot 3 (nothing of its own): "would take the pool's top line for Mac 3 ... P1";
+  - slot 4 (its own `(slot 4)` item): would start its own item;
+  - slot 1 (a claim in hand): idle, busy;
+  - `OC_MACHINE=pc`, slot 2: would take the `(pc)` line.
+  - `bash -n` is clean.
+- **`tools/watch.ps1`**, run with `pwsh` on the Mac (a stand-in `python` that calls `python3`):
+  - `tools/check_watch_slot.ps1`: `WATCHSLOT: PASS (19 cases)`. These are the 14 old cases, unchanged, and 5
+    new pool cases: an idle slot takes the top `(pc)` line and never the Mac's; its own item first; slot 3
+    takes from the pool too; a pool claim makes it busy; the next slot takes the next line, an `(any)` one.
+  - Dry runs on the same fixture as `watch.sh` gave the same answers.
+- **`python3 tools/manage.py selftest`: `MANAGE: PASS`**, with 3 new checks: the pool's length by machine;
+  today's minutes from both machines' reports, not yesterday's and not a queue session's; and a slot idle while a
+  pool line waits counts as idle. With `OC_MANAGE_BREAK=pool` all 3 fail. The real report printed
+  "The pool ...: 0 lines" from origin/main.
+- `python3 tools/queue_lint.py NOW.md`: `QUEUE_LINT: PASS` with the new section. The load check (port 24611): 352
+  `DUMP`, 0 `ERROR`, exit 0. The first run had 17 errors, all the PC's new car-dealer models from Windows 83 not
+  yet imported in this checkout; after `--import` it was clean.
+
+### What was not verified
+- **No real watcher has taken a pool line yet.** The pool is empty, and a real claim pushes to origin. The claim
+  and release are proven against a local bare origin by the selftest, not against GitHub. The pre-push guard
+  runs on a real claim push, as it already does for the watcher's notes.
+- **Restart safety** is as before: each watcher restarts on the new `tools/watch.sh` or `tools/watch.ps1`
+  between sessions, and reads `tools/pool.py` from its main folder, which the restart's fast-forward brings.
+  A watcher whose main folder cannot fast-forward carries on with its old script and reads no pool. Not tried
+  live here.
+- `watch.ps1` was run under PowerShell 7 on macOS, not Windows PowerShell 5.1 on the PC. Its pipe into
+  `python` uses the same pattern as its existing `Role-Py`.
+- `tools/check_watch_beat.py` and the other `check_watch_*.ps1` call `powershell.exe` and were not run here.
+
+### Backlog
+- Claudia fills `## Pool` with the night's work (item 91's own next step). `tools/queue_lint.py` does not read
+  the pool yet: two lines with the same P number would not be caught.
+- The PC runs `check_watch_slot.ps1` on Windows PowerShell 5.1 once (owed to the PC).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

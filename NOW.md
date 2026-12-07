@@ -52,7 +52,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 98, the metro L6: aboard (a player kept in a moving thing's own space) · core/player.gd, core/vehicle.gd, core/net.gd, tools/, DEVLOG.md · since 2026-12-06 21:00
 - Mac 6 · item 93, many guests at once: a host with four guests for a minute · tools/manyguests.py, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 20:57
 - Mac 3 · item 86, player homes H4: the door, the inside and the truce (89, H7, waits: H4 to H6 and H8 not landed) · core/, mods/base/, tools/, DEVLOG.md · since 2026-12-06 20:56
-- Mac 2 · item 91, a pool of work for idle slots · tools/watch.sh, tools/watch.ps1, tools/manage.py, tools/, NOW.md (a Pool section), CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:01
 
 
 
@@ -305,6 +304,10 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 40. [bea] (alongside) **A block for the new city: a shopping mall** (Ada's design, Windows 57 (`## Windows 57` in the DEVLOG, Part 9), step 8, one block each; and walaby's concern, 2026-12-06 18:55, that the map shows only houses and offices with no businesses or civic buildings: this block is a business people recognise at a glance; queued by Claudia 20:35). A block scene as the police station's is (`mods/base/blocks/mall.tscn`, `core/block_scene.gd`), models from Blender scripts in `art/` (`art/MODELLING.md`, `python3 art/build.py <name>`): a big shed with a car park, an anchor store and a row of units, signs, a service yard. Recognisable by its shape and its sign (a lit sign for night, Windows 80's lamps), with a way in where it has an interior (seamless: walk in, no loading), solids on everything a player or car meets, props as data, a name for the district that uses it. A check that loads the scene, finds its solids and its door, and puts a person through it. The district that uses it is in Part 5 of the design; say which, and add the block to that district's file in `mods/base/districts/` (Iteration 185). Pictures of the game alone in `.test/`, from a street. Files: `art/`, `mods/base/blocks/`, `mods/base/models/`, `tools/`, `DEVLOG.md`.
+
+## Pool
+
+Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
 
 ## For the PC's map (Claudia's answers)
 

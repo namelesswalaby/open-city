@@ -16,9 +16,9 @@ $status = Join-Path $Tmp "status.md"
 $b = '{"all": {"share": 100.0, "spent": 0.0}, "day": "' + (Get-Date -Format "yyyy-MM-dd") + '", "fable": {"share": 5.0, "spent": 0.0}}'
 [IO.File]::WriteAllText($status, "# Status`n`n<!-- budget $b -->`n", $Utf8)
 
-function Write-Now([string]$inhand, [string]$queue, [string]$inbox = "") {
+function Write-Now([string]$inhand, [string]$queue, [string]$inbox = "", [string]$pool = "") {
     $f = Join-Path $Tmp "now.md"
-    $text = "# Who is doing what, now`n`n## In hand`n`n$inhand`n`n## Queue for the Mac (Claudia), in order`n`n1. [bea] (alongside) **a Mac job**`n`n## Queue for the PC (Claude), in order`n`n$queue`n`n## Back to Claudia`n`n## Back to Claude`n`n$inbox`n`n## Waiting`n"
+    $text = "# Who is doing what, now`n`n## In hand`n`n$inhand`n`n## Queue for the Mac (Claudia), in order`n`n1. [bea] (alongside) **a Mac job**`n`n## Queue for the PC (Claude), in order`n`n$queue`n`n## Pool`n`n$pool`n`n## Back to Claudia`n`n## Back to Claude`n`n$inbox`n`n## Waiting`n"
     [IO.File]::WriteAllText($f, $text, $Utf8)
     return $f
 }
@@ -38,6 +38,7 @@ function Test-Case([string]$name, [int]$slot, [string]$now, [string]$want) {
         '^idle$'       { $out -match 'WATCH: idle: nothing queued' -and $out -notmatch 'would start' }
         '^busy$'       { $out -match ("WATCH: idle: " + [regex]::Escape($claim) + " has a claim in hand") -and $out -notmatch 'would start' }
         '^mail$'       { $out -match 'WATCH: DRY: would answer' }
+        '^pool:(.*)$'  { $out -match ("WATCH: DRY: would take the pool's top line for " + [regex]::Escape($claim) + " .*: P[0-9]+\. .*" + [regex]::Escape($Matches[1])) }
         '^re:(.*)$'    { $out -match $Matches[1] }
     }
     $line = (($out -split "`r?`n") | Where-Object { $_ -match 'WATCH: (idle|DRY: would)' } | Select-Object -First 1)
@@ -71,6 +72,16 @@ Test-Case "slot 1's claim does not make slot 2 busy" 2 $f "start:ALONG one"
 $f = Write-Now "" $mixed "- 2026-12-06 10:00 · Claudia · a question [ask]"
 Test-Case "answers mail"                 1 $f "mail"
 Test-Case "answers no mail, takes its item" 2 $f "start:ALONG one"
+
+# the pool (item 91): an idle slot takes the top line the PC may take ("(pc)" or "(any)"); its own item comes first
+$pool = "P1. [bea] **a Mac pool job**`nP2. [bea] (pc) **PC POOL one**`nP3. [bea] (any) **ANY POOL one**"
+$f = Write-Now "" "1. [bea] (alongside) **ALONG one**" "" $pool
+Test-Case "nothing of its own: takes the pool's top PC line, never the Mac's" 1 $f "pool:PC POOL one"
+Test-Case "its own item first, the pool after"                               2 $f "start:ALONG one"
+Test-Case "an idle slot 3 takes from the pool too"                           3 $f "pool:PC POOL one"
+$f = Write-Now "- PC 3 · pool P2: PC POOL one · the files its item names · since 2026-12-06 21:00" "" "" "P3. [bea] (any) **ANY POOL one**"
+Test-Case "a pool claim in hand makes it busy"                               3 $f "busy"
+Test-Case "the next slot takes the next line, an (any) one"                  4 $f "pool:ANY POOL one"
 
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 if ($bad.Count -eq 0) { Write-Host "WATCHSLOT: PASS ($n cases)"; exit 0 }

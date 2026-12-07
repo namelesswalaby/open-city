@@ -475,4 +475,19 @@ stream's `rate_limit_event`), and any Claudia reads off the app. Words that must
 and the push guard refuses them (`CLAUDE.md`, "walaby's privacy").
 Mail: a line tagged `[ask]` / `[ask!]` in a machine's inbox section of `NOW.md` wakes that machine's watcher once (rules in `CLAUDE.md`, "One dispatcher"); delivered lines are remembered in `.test/watch_<machine>.mail`.
 
+**The pool** (Iteration 234, item 91): `## Pool` in `NOW.md` holds lines `P1. [bea] ...`, `P2. ...` that any idle
+slot may take, so that no slot waits for Claudia overnight. A slot takes the top pool line only when its own queue
+has nothing it may take (its own item always comes first). A line marked `(pc)` is the PC's, `(any)` either
+machine's, any other the Mac's; slot tags mean nothing there. The watcher claims the line itself before the session
+starts (`tools/pool.py claim`: the line leaves the pool and becomes the slot's `In hand` line,
+`- Mac 3 · pool P2: ... · since ...`, in one push; when two slots race, one push is refused and that slot takes the
+next line), and tells the session its claim is made. The session takes its `In hand` line out when the job is done.
+A failed session's line goes back on top of the pool once, marked `(failed once ...)`; a second failure is not put
+back. Each pool session's report under "Back to Claudia" says `pool P2, 34 min`; `tools/manage.py` shows the pool's
+length and today's pool minutes (idle time removed) in `STATUS.md`. Both watchers read their queue through
+`python3 tools/pool.py look` now (the same rule as before for queue items). Checks: `python3 tools/pool.py selftest`
+ends `POOL: PASS` (with a real two-clone push race; `--break own-first|machine|push-race` shows it fails);
+`tools/watch.sh --dry-run --fixture=<NOW.md copy>` (with `OC_SLOT`) says what a slot would take without touching git;
+`tools/check_watch_slot.ps1` has five pool cases for the PC's watcher.
+
 The PC's twin is `tools/watch.ps1` (`powershell -File tools/watch.ps1`, with `-Once`, `-DryRun`, and `-Fixture <NOW.md copy>` to try a case without touching git; `OC_MACHINE` defaults to `pc`). A `[model]` or `[model effort]` tag in a queue item picks the model and effort of the session it starts, and an untagged item is Opus at medium, as in `watch.sh`. It reads only bullet lines (`- ...`) of an inbox as mail, and a session that runs over `OC_WATCH_MINUTES` is stopped by its process id; its log (`.test/watch_pc.log`) shows a `WATCH: started (pid N, ...)` line at each start, so a restart can be told from a repeated idle line. To start it on the PC, run `tools\watch_pc.cmd` (the starter): it opens the watcher minimized in a window titled "Open City watcher: do not close". Closing that window stops the watcher without a stop line; the next start then posts one line under "Back to Claudia" saying when the log was last written and that the last run was not stopped cleanly. A normal end logs `WATCH: stopped cleanly (pid N)`.

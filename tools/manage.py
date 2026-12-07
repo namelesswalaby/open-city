@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import watch_role  # noqa: E402  (roles, names, the ! tag)
 import queue_lint  # noqa: E402  (the queue's rules, and which slot takes a line)
+import pool  # noqa: E402  (the pool: work any idle slot may take, item 91)
 
 CFG = watch_role.CFG
 BUDGET = CFG.get("budget", {})
@@ -1128,6 +1129,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     for mach in ("Mac", "PC"):
         nxt = list(queue_items(now_text, mach).values())[:4]
         L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
+    L += [pool_status(now_text, now), ""] if on("pool") else []
     sw, sw_run = sweep_latest()
     L += [sweep_line(sw, sw_run), ""]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
@@ -1310,6 +1312,28 @@ def slot_logs(text, upto):
     return first, out
 
 
+POOL_NOTE = re.compile(r"^- (\d{4}-\d\d-\d\d) \d\d:\d\d · .*? on the (Mac|PC)(?: \d+)? · .*? · pool P\d+, (\d+) min · ")
+
+
+def pool_status(now_text, now):
+    """The pool's length, and the minutes of pool sessions today: time a slot would have sat idle, its own
+    queue having nothing for it (the watchers write "pool P2, 34 min" into each session's report)."""
+    if not on("pool"):
+        return ""
+    n, mac, pc = pool.count(now_text)
+    top = pool.pool_lines(now_text)
+    mins, runs = {"Mac": 0, "PC": 0}, 0
+    for l in section(now_text, "Back to Claudia").splitlines():
+        m = POOL_NOTE.match(l)
+        if m and m.group(1) == now.strftime("%Y-%m-%d"):
+            mins[m.group(2)] += int(m.group(3))
+            runs += 1
+    return ("**The pool** (work any idle slot may take, `tools/pool.py`): %d line%s (the Mac's %d, the PC's %d)%s. "
+            "Today %d pool session%s took up %d min a slot would have sat idle (the Mac %d, the PC %d)." % (
+                n, "" if n == 1 else "s", mac, pc, (", next: %s %s" % (top[0].split(".")[0], pool.short(top[0], 70))) if top else ": empty, so an idle slot waits for Claudia",
+                runs, "" if runs == 1 else "s", mins["Mac"] + mins["PC"], mins["Mac"], mins["PC"]))
+
+
 def process_lines(now, day0, versions, slots, lands, rows):
     """The 'Process' section, for day0 .. now.
     versions: [(time, NOW.md text)] oldest first (the one before day0 included, as the start).
@@ -1328,6 +1352,8 @@ def process_lines(now, day0, versions, slots, lands, rows):
         if key not in takes:
             body = section(text, "Queue for the Mac")
             takes[key] = [l for l in body.splitlines() if re.match(r"^\d+\. ", l) and n in queue_lint.takers(l)]
+            if on("pool"):          # a pool line is for any idle slot of its machine (item 91)
+                takes[key] += pool.pool_lines(text, "mac")
         return takes[key]
     order = sorted(slots, key=lambda w: int(w[4:] or 1))
     for who in order:
@@ -1432,7 +1458,7 @@ def process_lines(now, day0, versions, slots, lands, rows):
     miss, total = [], 0
     for who in order:
         for s, e, role, item in slots[who][1]:
-            if role in ("verifier", "dispatcher") or e is None or e < day0 or not re.match(r"\d+\. ", item):
+            if role in ("verifier", "dispatcher") or e is None or e < day0 or not re.match(r"P?\d+\. ", item):
                 continue
             total += 1
             if not any(s <= t <= e + dt.timedelta(minutes=5) and who in ws for t, subj, ws in lands):
@@ -1767,6 +1793,20 @@ def selftest():
     check("a queue with nothing wrong gives no fault", not any(l.startswith("- Queue fault:") for l in lint_lines(pq2, 3)))
     check("takers reads a line as the watcher does", queue_lint.takers("3. [bea] **x**") == {1} and queue_lint.takers("3. [bea] (alongside) **x**") == {2}
           and queue_lint.takers("3. [bea] (slot 4) **x**") == {4} and queue_lint.takers("3. [bea] (slot 2) **x**") == set())
+    # the pool (item 91): its length, and the idle minutes its sessions took up today, from the watchers' reports
+    pnow = ("## In hand\n\n## Queue for the Mac (Claudia), in order\n\n## Pool\n\nP1. [bea] **Night job one**\nP2. [bea] (pc) **A PC job**\n\n"
+            "## Back to Claudia\n\n- 2026-12-06 03:10 · Bea (builder: opus, medium) on the Mac 3 · done · $4.00 at list price · pool P1, 42 min · P1. [bea] **x**\n"
+            "- 2026-12-06 04:00 · Bea (builder: opus, medium) on the PC 2 · done · $3.00 at list price · pool P4, 30 min · P4. [bea] (pc) **y**\n"
+            "- 2026-12-05 23:00 · Bea (builder: opus, medium) on the Mac 4 · done · $1.00 at list price · pool P9, 99 min · yesterday's\n"
+            "- 2026-12-06 05:00 · Bea (builder: opus, medium) on the Mac 2 · done · $1.00 at list price · 7. [bea] **a queue item, not the pool**\n")
+    ps_ = pool_status(pnow, dt.datetime(2026, 12, 6, 8, 0))
+    check("STATUS shows the pool's length, by machine", "2 lines (the Mac's 1, the PC's 1)" in ps_ and "next: P1 Night job one." in ps_)
+    check("and today's pool minutes, both machines, not yesterday's nor a queue session's", "Today 2 pool sessions took up 72 min" in ps_ and "(the Mac 42, the PC 30)" in ps_)
+    pqp = pq.replace("## Queue for the PC", "## Pool\n\nP1. [bea] **Any slot**\n\n## Queue for the PC")
+    idle4 = process_lines(p0 + dt.timedelta(hours=2), p0.replace(hour=0), [(p0 - dt.timedelta(hours=10), pqp)],
+                          {"Mac 4": slot_logs("2026-12-06 10:00:00 WATCH: started\n", p0 + dt.timedelta(hours=2))}, [], [])
+    check("a slot idle while a pool line waits counts as idle with an item it may take",
+          any(l.startswith("- **Mac 4**: 60 min idle") for l in idle4))
     print("MANAGE: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
     return 0 if not bad else 1
 

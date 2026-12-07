@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""The pool: work any idle slot may take, so that no slot waits for Claudia (item 91; walaby,
+2026-12-06 21:10: "keeping the slots busy ... I fear im going to wake up in the morning and you
+stopped working after hour one").
+
+NOW.md has a section `## Pool`: lines `P1. [bea] ...`, `P2. ...`, in order. A slot whose own queue
+has nothing it may take (tools/watch.sh's rule: slot 1 the untagged, slot 2 `(alongside)`, slot N
+`(slot N)`) takes the top pool line its machine may take. A line marked `(pc)` is the PC's only,
+`(any)` either machine's; any other line (Claudia writes the pool on the Mac) is the Mac's.
+
+The watcher claims a pool line itself, before its session starts, in one commit pushed to origin:
+the line leaves the pool and becomes the slot's claim under "In hand"
+(`- Mac 3 · pool P2: <the item> · since <time>`). A push is all or nothing on origin, so when two
+slots race for the same line one push is refused; the loser starts again from origin/main and takes
+the next line. Two slots never hold the same line. The session takes its own In hand line out in the
+commit that finishes the job (as with a queue item), so the line is gone from the pool for good. A
+session that fails leaves its claim; the watcher then gives the line back to the top of the pool,
+marked "(failed once ...)", and drops the claim; a line that fails a second time is not put back
+(the watcher's report says so under "Back to Claudia").
+
+  pool.py look --machine mac --slot N [NOW.md]   one line `kind|text`, as both watchers read it
+                                                 (NOW.md from stdin when no file, or `-`):
+        busy|<claim>   the slot has a claim in hand;   work|<queue line>   its own top item;
+        pool|<line>    the top pool line it may take;  empty|nothing queued
+  pool.py claim --machine mac --slot N --time "YYYY-MM-DD HH:MM" [--dir CHECKOUT]
+        in CHECKOUT (a clean checkout of its own; default .): fetch, reset to origin/main, look,
+        move the pool line to In hand, commit, push; on a refused push start again (5 tries).
+        Prints `POOL: took <line>` and `POOL: claim <claim line>` (exit 0); `POOL: none <kind|text>`
+        when the slot has something else now (exit 3); `POOL: FAIL ...` (exit 1).
+  pool.py release --machine mac --slot N --line "<pool line>" --time "..." [--dir CHECKOUT]
+        a failed session's claim out of In hand, and the line back at the top of the pool once
+  pool.py count [NOW.md]   the pool's lines: `all mac pc`
+  pool.py selftest [--break <rule>]   ends POOL: PASS or POOL: FAIL; --break (or OC_POOL_BREAK=<rule>) turns a rule off
+                           (own-first, machine, push-race), to show the test can fail
+"""
+import os, re, subprocess, sys
+
+POOL = "## Pool"
+IN_HAND = "## In hand"
+BREAK = set(filter(None, os.environ.get("OC_POOL_BREAK", "").split(",")))
+QUEUES = {"mac": ("Mac", "## Queue for the Mac"), "pc": ("PC", "## Queue for the PC")}
+LINE = re.compile(r"^P(\d+)\. ")
+
+
+def claim_name(machine, slot):
+    label = QUEUES[machine][0]
+    return label if int(slot) == 1 else "%s %d" % (label, int(slot))
+
+
+def own_takes(line, slot):
+    """The watcher's rule for its own queue (tools/watch.sh's TOP line; tools/queue_lint.py takers)."""
+    a = "(alongside)" in line
+    t = re.search(r"\(slot [0-9]+\)", line) is not None
+    m = ("(slot %d)" % slot) in line
+    return (slot == 1 and not a and not t) or (slot == 2 and a) or (slot >= 3 and m)
+
+
+def pool_for(line, machine):
+    """Whose a pool line is: (pc) the PC's, (any) both, anything else the Mac's."""
+    if "machine" in BREAK:
+        return True
+    if "(any)" in line:
+        return True
+    return ("(pc)" in line) == (machine == "pc")
+
+
+def pool_lines(text, machine=None):
+    out, s = [], False
+    for l in text.split("\n"):
+        if l.startswith("## "):
+            s = l.rstrip() == POOL
+            continue
+        if s and LINE.match(l) and (machine is None or pool_for(l, machine)):
+            out.append(l)
+    return out
+
+
+def look(text, machine, slot):
+    slot = int(slot)
+    claim = "- %s " % claim_name(machine, slot)
+    queue = QUEUES[machine][1]
+    busy = top = None
+    sec = ""
+    for l in text.split("\n"):
+        if l.startswith("## "):
+            sec = l
+            continue
+        if busy is None and sec.rstrip() == IN_HAND and (l.startswith(claim + "·") or l.startswith(claim + "(")):
+            busy = l
+        if top is None and sec.startswith(queue) and re.match(r"^[0-9]+\. ", l) and own_takes(l, slot):
+            top = l
+    if busy:
+        return "busy", busy[:90]
+    if top and "own-first" not in BREAK:
+        return "work", top
+    pl = pool_lines(text, machine)
+    if pl:
+        return "pool", pl[0]
+    if top:
+        return "work", top
+    return "empty", "nothing queued"
+
+
+def short(line, n=100):
+    s = LINE.sub("", line)
+    s = re.sub(r"\[[^\]]*\]\s*", "", s, count=1)       # its role tag
+    s = re.sub(r"\((pc|mac|any)\)\s*", "", s).replace("**", "").strip()
+    return s if len(s) <= n else s[:n].rstrip() + " ..."
+
+
+def claim_line(machine, slot, line, when):
+    n = LINE.match(line).group(1)
+    return "- %s · pool P%s: %s · the files its item names · since %s" % (claim_name(machine, slot), n, short(line), when)
+
+
+def take(text, machine, slot, line, when):
+    """NOW.md with the pool line moved to In hand as the slot's claim; None if the line is not in the pool."""
+    L = text.split("\n")
+    sec, at = "", None
+    for i, l in enumerate(L):
+        if l.startswith("## "):
+            sec = l.rstrip()
+            continue
+        if sec == POOL and l.rstrip() == line.rstrip():
+            at = i
+            break
+    if at is None or IN_HAND not in [x.rstrip() for x in L]:
+        return None, None
+    del L[at]
+    c = claim_line(machine, slot, line, when)
+    h = [x.rstrip() for x in L].index(IN_HAND) + 1
+    while h < len(L) and L[h].startswith("- "):
+        h += 1
+    L.insert(h, c)
+    return "\n".join(L), c
+
+
+def give_back(text, machine, slot, line, when):
+    """A failed session's claim out of In hand; its line back on top of the pool, unless it failed before."""
+    L = text.split("\n")
+    m = LINE.match(line)
+    pre = "- %s · pool P%s:" % (claim_name(machine, slot), m.group(1) if m else "?")
+    sec, out, dropped = "", [], False
+    for l in L:
+        if l.startswith("## "):
+            sec = l.rstrip()
+        if sec == IN_HAND and l.startswith(pre) and not dropped:
+            dropped = True
+            continue
+        out.append(l)
+    if not dropped:
+        return None, "its claim is not in hand any more (the session finished, or took it out)"
+    back = "(failed once" not in line
+    if back:
+        i = [x.rstrip() for x in out].index(POOL) + 1 if POOL in [x.rstrip() for x in out] else None
+        if i is None:
+            return None, "no Pool section"
+        while i < len(out) and not LINE.match(out[i]) and not out[i].startswith("## "):
+            i += 1
+        out.insert(i, "%s (failed once at %s, %s)" % (line.rstrip(), when, claim_name(machine, slot)))
+    return "\n".join(out), ("put back on top of the pool" if back else "failed twice: not put back")
+
+
+def git(d, *a):
+    return subprocess.run(["git"] + list(a), cwd=d, capture_output=True, text=True)
+
+
+def _push_loop(d, edit, msg, tries=5):
+    """Each try starts again from origin/main, so a refused push (someone else's commit) is redone afresh."""
+    import time
+    last = ""
+    for k in range(tries):
+        if k:
+            time.sleep(float(os.environ.get("OC_POOL_WAIT", "3")) * k)
+        if git(d, "fetch", "-q", "origin").returncode or git(d, "reset", "-q", "--hard", "origin/main").returncode:
+            last = "fetch or reset failed"
+            continue
+        p = os.path.join(d, "NOW.md")
+        text = open(p, encoding="utf-8").read()
+        new, info = edit(text)
+        if new is None:
+            return 3, info
+        open(p, "w", encoding="utf-8", newline="\n").write(new)
+        git(d, "add", "NOW.md")
+        if git(d, "commit", "-q", "-m", msg(info)).returncode:
+            last = "commit failed"
+            continue
+        r = git(d, "push", "-q", "origin", "HEAD:main")
+        if r.returncode == 0:
+            return 0, info
+        last = "push refused: " + (r.stderr.strip().splitlines() or [""])[-1][:120]
+    return 1, last
+
+
+def claim(d, machine, slot, when):
+    got = {}
+
+    def edit(text):
+        kind, line = look(text, machine, slot)
+        if kind != "pool":
+            return None, "%s|%s" % (kind, line)
+        new, c = take(text, machine, slot, line, when)
+        got["line"], got["claim"] = line, c
+        return new, line
+    rc, info = _push_loop(d, edit, lambda line: "NOW: %s takes pool %s (the watcher)" % (claim_name(machine, slot), line.split(".")[0]))
+    if rc == 0:
+        return 0, ["POOL: took " + got["line"], "POOL: claim " + got["claim"]]
+    return rc, [("POOL: none " if rc == 3 else "POOL: FAIL ") + info]
+
+
+def release(d, machine, slot, line, when):
+    rc, info = _push_loop(d, lambda t: give_back(t, machine, slot, line, when),
+                          lambda i: "NOW: %s's pool session failed; its line %s" % (claim_name(machine, slot), i))
+    return rc, ["POOL: %s %s" % ("released," if rc == 0 else "not released:", info)]
+
+
+def count(text):
+    a = pool_lines(text)
+    return len(a), len([l for l in a if pool_for(l, "mac")]), len([l for l in a if pool_for(l, "pc")])
+
+
+# ---------------------------------------------------------------- selftest
+
+def selftest():
+    import tempfile
+    bad = []
+
+    def check(name, ok):
+        print("  %s %s" % ("ok  " if ok else "FAIL", name))
+        if not ok:
+            bad.append(name)
+    base = ("# Who\n\n## In hand\n- Mac · item 5, something · core/ · since 2026-12-06 20:00\n\n"
+            "## Queue for the Mac (Claudia), in order\n\n%s\n## Queue for the PC (Claude), in order\n\n%s\n"
+            "## Pool\n\nAny idle slot takes the top line (tools/pool.py).\n\n%s\n## Back to Claudia\n\n")
+    pool2 = "P1. [bea] **First pool job**\nP2. [bea] (alongside) **Second pool job**\nP3. [bea] (pc) **A PC job**\n"
+    t = base % ("", "", pool2)
+    check("an idle slot with nothing of its own takes the top pool line", look(t, "mac", 3) == ("pool", "P1. [bea] **First pool job**"))
+    check("slot 2 takes it too: a pool line's (alongside) is not a slot tag", look(t, "mac", 2)[0] == "pool")
+    check("a slot with a claim in hand takes nothing", look(t, "mac", 1)[0] == "busy")
+    own = base % ("7. [bea] (slot 3) **Its own job**\n", "", pool2)
+    check("a slot with an item of its own takes that, not the pool", look(own, "mac", 3) == ("work", "7. [bea] (slot 3) **Its own job**"))
+    check("... while a slot whose queue has nothing for it takes the pool", look(own, "mac", 4)[0] == "pool")
+    check("the PC takes only a (pc) or (any) line", look(t, "pc", 2) == ("pool", "P3. [bea] (pc) **A PC job**"))
+    check("the Mac never takes a (pc) line", "(pc)" not in "".join(pool_lines(t, "mac")))
+    check("an (any) line is both machines'", pool_for("P4. [bea] (any) **x**", "pc") and pool_for("P4. [bea] (any) **x**", "mac"))
+    check("an empty pool and queue: empty", look(base % ("", "", ""), "mac", 3) == ("empty", "nothing queued"))
+    new, c = take(t, "mac", 3, "P1. [bea] **First pool job**", "2026-12-06 21:30")
+    check("taking moves the line out of the pool", new is not None and "P1. [bea] **First pool job**" not in new)
+    check("... and into In hand as the slot's claim, which the watcher reads as busy", look(new, "mac", 3)[0] == "busy" and c.startswith("- Mac 3 · pool P1: First pool job · "))
+    check("the next slot then takes the next line", look(new, "mac", 4) == ("pool", "P2. [bea] (alongside) **Second pool job**"))
+    check("a line already taken cannot be taken again", take(new, "mac", 4, "P1. [bea] **First pool job**", "x")[0] is None)
+    check("slot 1's claim is not read as slot 3's, nor slot 3's as slot 1's", look(new, "mac", 1)[1].startswith("- Mac · item 5"))
+    back, why = give_back(new, "mac", 3, "P1. [bea] **First pool job**", "2026-12-06 22:00")
+    check("a failed session's line goes back on top of the pool, its claim out of In hand",
+          back is not None and pool_lines(back)[0].startswith("P1. [bea] **First pool job** (failed once at") and look(back, "mac", 3)[0] == "pool")
+    new2, _ = take(back, "mac", 3, pool_lines(back)[0], "2026-12-06 22:05")
+    back2, why2 = give_back(new2, "mac", 3, pool_lines(back)[0], "2026-12-06 22:30")
+    check("a line that fails twice is not put back", back2 is not None and "First pool job" not in "".join(pool_lines(back2)) and "twice" in why2)
+    check("count: all, the Mac's, the PC's", count(t) == (3, 2, 1))
+    # the real race: two slots, two clones of one origin, both read P1 before either has pushed
+    with tempfile.TemporaryDirectory() as tmp:
+        origin, a, b = (os.path.join(tmp, x) for x in ("origin.git", "a", "b"))
+        git(tmp, "init", "-q", "--bare", "-b", "main", origin)
+        seed = os.path.join(tmp, "seed")
+        git(tmp, "clone", "-q", origin, seed)
+        for d in (seed,):
+            git(d, "config", "user.email", "pool@test"), git(d, "config", "user.name", "pool")
+        open(os.path.join(seed, "NOW.md"), "w").write(base % ("", "", pool2))
+        git(seed, "add", "NOW.md"), git(seed, "commit", "-q", "-m", "seed"), git(seed, "push", "-q", "origin", "HEAD:main")
+        for d in (a, b):
+            git(tmp, "clone", "-q", origin, d)
+            git(d, "config", "user.email", "pool@test"), git(d, "config", "user.name", "pool")
+        # b has read origin and taken P1 in its own commit, but not pushed yet; a claims and pushes first
+        text_b = open(os.path.join(b, "NOW.md")).read()
+        nb, _ = take(text_b, "mac", 4, look(text_b, "mac", 4)[1], "2026-12-06 21:40")
+        open(os.path.join(b, "NOW.md"), "w").write(nb)
+        git(b, "commit", "-qam", "b takes P1, not pushed yet")
+        os.environ["OC_POOL_WAIT"] = "0"
+        ra, outa = claim(a, "mac", 3, "2026-12-06 21:40")
+        refused = git(b, "push", "-q", "origin", "HEAD:main").returncode != 0
+        if "push-race" in BREAK:     # what a watcher that pushed with a rebase, or forced, would do
+            git(b, "pull", "-q", "--rebase", "origin", "main"), git(b, "push", "-q", "origin", "HEAD:main")
+        else:
+            rb, outb = claim(b, "mac", 4, "2026-12-06 21:41")
+        git(seed, "fetch", "-q")
+        final = git(seed, "show", "origin/main:NOW.md").stdout
+        hand = [l for l in final.split("\n") if " · pool P" in l]
+        check("slot 3 took P1 (its push went first)", ra == 0 and outa[0] == "POOL: took P1. [bea] **First pool job**")
+        check("slot 4's push of the same line was refused", refused)
+        check("two slots never hold the same line: one claim on P1, and slot 4 holds P2",
+              len([l for l in hand if "pool P1:" in l]) == 1 and any(l.startswith("- Mac 4 · pool P2:") for l in hand))
+        check("the pool then holds only the PC's line", pool_lines(final) == ["P3. [bea] (pc) **A PC job**"])
+        rc, out = claim(a, "mac", 3, "2026-12-06 21:42")
+        check("a slot that holds a pool claim takes no second line", rc == 3 and out[0].startswith("POOL: none busy|"))
+    print("POOL: " + ("FAIL (%d): %s" % (len(bad), "; ".join(bad)) if bad else "PASS"))
+    return 1 if bad else 0
+
+
+def opt(argv, name, default=None):
+    if name in argv:
+        i = argv.index(name)
+        return argv[i + 1]
+    return default
+
+
+def read_now(argv, skip):
+    files = [a for i, a in enumerate(argv) if i >= 2 and not a.startswith("--") and argv[i - 1] not in skip]
+    if not files or files[0] == "-":
+        return sys.stdin.read()
+    return open(files[0], encoding="utf-8").read()
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else ""
+    flags = ("--machine", "--slot", "--time", "--dir", "--line")
+    machine = (opt(argv, "--machine", "mac") or "mac").lower()
+    slot = int(opt(argv, "--slot", "1"))
+    if cmd == "look":
+        kind, text = look(read_now(argv, flags), machine, slot)
+        print("%s|%s" % (kind, text))
+        return 0
+    if cmd == "count":
+        print("%d %d %d" % count(read_now(argv, flags)))
+        return 0
+    if cmd in ("claim", "release"):
+        d = opt(argv, "--dir", ".")
+        when = opt(argv, "--time")
+        if not when:
+            print("POOL: FAIL --time is needed (read from the clock)")
+            return 1
+        if cmd == "claim":
+            rc, out = claim(d, machine, slot, when)
+        else:
+            line = opt(argv, "--line")
+            if line == "-":
+                line = sys.stdin.read().strip("\r\n")
+            rc, out = release(d, machine, slot, line, when)
+        print("\n".join(out))
+        return rc
+    if cmd == "selftest":
+        BREAK.update(filter(None, (opt(argv, "--break", "") or "").split(",")))   # the same as OC_POOL_BREAK
+        return selftest()
+    print(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

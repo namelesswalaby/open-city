@@ -70,6 +70,11 @@
 #                                       go through a queue session's path with a stand-in for claude
 #   $env:OC_WATCH_LIMIT_SECONDS         with OC_WATCH_SIMULATE: the session's time limit in seconds
 #
+# The pool (item 91, as tools/watch.sh): a slot whose own queue has nothing it may take takes the top
+# line of "## Pool" in NOW.md that the PC may take (marked "(pc)" or "(any)"; an unmarked line is the
+# Mac's). The watcher claims it itself, in one push, before the session (tools/pool.py claim), so two
+# slots never take the same line; a failed session's line goes back on top of the pool once.
+#
 # Ends with WATCH: ... lines; exit 0 normally, 1 if it had to stop and ask a human.
 # It never stops Godot by its program name: a session that times out is stopped by the
 # process id of the copy this script started (and what that started).
@@ -167,24 +172,17 @@ function Get-Now {                              # NOW.md as the other machine pu
     return @($raw)
 }
 
-# the top queue item and whether this machine has a claim
+# whether this slot has a claim, else the top queue item it may take, else the top pool line: read by
+# tools/pool.py look, the same reading as tools/watch.sh's (slot 1 the unmarked, slot 2 "(alongside)",
+# slot N "(slot N)"; the pool's "(pc)" and "(any)" lines)
+function Pool-Py { $input | python (Join-Path $RootDir "tools/pool.py") @args }
 function Look {
     $now = Get-Now
     if ($null -eq $now) { return @("none", "no NOW.md") }
-    $busy = $null; $top = $null; $sec = ""
-    $mine = "^- " + [regex]::Escape($Claim) + " "; $other = "^- " + [regex]::Escape($Claim) + " [0-9]"   # "- PC · ..." is slot 1's, "- PC 2 · ..." slot 2's
-    foreach ($l in $now) {
-        if ($l.StartsWith("## ")) { $sec = $l.TrimEnd(); continue }
-        if ($null -eq $busy -and $sec -eq "## In hand" -and $l -match $mine -and $l -notmatch $other) { $busy = $l }
-        if ($null -eq $top -and $sec.StartsWith("## $Queue") -and $l -match '^[0-9]+\. ') {
-            # which slot takes it, as tools/watch.sh: slot 1 what is unmarked, slot 2 "(alongside)", slot N "(slot N)"
-            $along = $l.Contains("(alongside)"); $marked = $l -match '\(slot [0-9]+\)'
-            if (($Slot -eq 1 -and -not $along -and -not $marked) -or ($Slot -eq 2 -and $along) -or ($Slot -ge 3 -and $l.Contains("(slot $Slot)"))) { $top = $l }
-        }
-    }
-    if ($busy) { return @("busy", (Short $busy 90)) }
-    if (-not $top) { return @("empty", "nothing queued") }
-    return @("work", $top)
+    $r = @(($now -join "`n") | Pool-Py look --machine $Machine --slot $Slot - 2>&1 | ForEach-Object { "$_" })
+    $first = if ($r.Count -gt 0) { $r[0] } else { "" }
+    if ($first -match '^(busy|work|pool|empty)\|(.*)$') { return @($Matches[1], $Matches[2]) }
+    return @("none", "tools/pool.py look failed: $(Short ($r -join ' ') 100)")
 }
 
 function Get-NewMail {                          # new [ask] lines of this machine's inbox: @{Hash; Line}
@@ -529,6 +527,7 @@ function Step {
     if ($gateCode -eq 1) { Idle "WATCH: hold: $gateWhy (no try counted): $(Short $text 70)"; return $true }
     if ($DryRun -and -not $Sim) {
         Set-Doing "dry run: would start $name on $(Short $text 70)"
+        if ($kind -eq "pool") { Say "WATCH: DRY: would take the pool's top line for $Claim and start $name ($role`: $model, $effort) on it: $(Short $text 110) ($gateWhy)"; return $true }
         Say "WATCH: DRY: would start $name ($role`: $model, $effort) on $Claim`: $(Short $text 110) ($gateWhy)"
         if ($role -eq "verifier") {                 # try the close on a copy of what was read: the item must be found
             $copy = Join-Path ([System.IO.Path]::GetTempPath()) "oc_watch_dry_$PID"
@@ -544,6 +543,22 @@ function Step {
         return $true
     }
 
+    $poolClaim = ""
+    if ($kind -eq "pool" -and -not $Fixture) {   # the watcher claims the pool line itself: one push, so two slots never take the same line
+        if (-not (Make-Worktree)) { Say "WATCH: could not make a checkout to take a pool line; will try again"; return $true }
+        Push-Location $script:WorkDir
+        try { $po = @(Pool-Py claim --machine $Machine --slot $Slot --time (Get-Date -Format "yyyy-MM-dd HH:mm") 2>&1 | ForEach-Object { "$_" }); $prc = $LASTEXITCODE } finally { Pop-Location }
+        Remove-Worktree
+        $took = @($po | Where-Object { $_.StartsWith("POOL: took ") }); $cl = @($po | Where-Object { $_.StartsWith("POOL: claim ") })
+        if ($prc -ne 0 -or $took.Count -eq 0) { Idle "WATCH: pool: nothing taken: $(Short ([string]($po | Select-Object -Last 1)) 140)"; return $true }
+        $text = $took[0].Substring(11); $poolClaim = if ($cl.Count) { $cl[0].Substring(12) } else { "" }
+        $id = Hash12 $text
+        $res = (Role-Py resolve $text) -split "`t"
+        $role = $res[0]; $model = $res[1]; $effort = $res[2]; $minutes = [int]$res[3]; $brief = $res[4]
+        $name = (Role-Py name $role)
+        Say "WATCH: pool: $Claim took $(Short $text 110)"
+        git fetch -q origin main 2>&1 | Out-Null
+    }
     $beside = ""
     if ($Slot -ne 1) {
         # its own checkout, kept between sessions (as tools/watch.sh): brought to origin/main before each
@@ -574,10 +589,24 @@ function Step {
     $num = if ($text -match '^([0-9]+)\. ') { "item $($Matches[1])" } else { "the top item" }
     Set-Doing "running $name ($role`: $model, $effort) on $num ($(Short ($text -replace '^[0-9]+\. ', '') 70))"
     Beat -Now
-    $prompt = "You are $Who, started by tools/watch.ps1 because the top of your queue in NOW.md has an item and you have nothing in hand. $brief Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push. Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $minutes minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$beside The item: $text"
+    $intro = "You are $Who, started by tools/watch.ps1 because the top of your queue in NOW.md has an item and you have nothing in hand. $brief Do the protocol in CLAUDE.md ('One dispatcher'): pull, claim the top item (commit NOW alone, push), do that item only, take its line out in the commit that finishes it, push."
+    if ($kind -eq "pool") { $intro = "You are $Who, started by tools/watch.ps1 because your own queue has nothing for you and the pool in NOW.md ('## Pool') had a line. The watcher has already claimed it for you: your line in 'In hand' is '$poolClaim'. Do not claim it again and take no other pool or queue item. $brief Pull first, then do that item only (CLAUDE.md, 'One dispatcher'), take your In hand line out in the commit that finishes it, and push." }
+    $started = Get-Date
+    $prompt = "$intro Read only as much of CLAUDE.md, CONTRIBUTING.md and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $minutes minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$beside The item: $text"
     if ($role -eq "verifier") { $prompt += $VerdictTail }
     $rs = Run-Session $role $model $effort $minutes (Short $text 60) $prompt $claude
     $script:WorkDir = ""                        # slot 2's checkout stays for the next session; it is not removed
+    $poolNote = ""
+    if ($kind -eq "pool" -and -not $Fixture) {  # tools/manage.py adds the minutes up: the idle time the pool removed
+        $poolNote = "pool $(($text -split '\.')[0]), $([int][math]::Ceiling(((Get-Date) - $started).TotalMinutes)) min · "
+        if ($rs -ne 0 -and (Make-Worktree)) {
+            Push-Location $script:WorkDir
+            try { $ro = @($text | Pool-Py release --machine $Machine --slot $Slot --line - --time (Get-Date -Format "yyyy-MM-dd HH:mm") 2>&1 | ForEach-Object { "$_" }) } finally { Pop-Location }
+            Remove-Worktree
+            $last = [string]($ro | Select-Object -Last 1)
+            Say "WATCH: pool: $last"; $poolNote += "$($last -replace '^POOL: ', '') · "
+        }
+    }
     if (-not $Fixture) {
         $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
         if ($role -eq "verifier") {
@@ -590,7 +619,7 @@ function Step {
             $costText = if ($cost) { "`$$cost at list price" } else { "cost unknown" }
             $word = if ($rs -eq 0) { "done" } else { "**FAILED** (try $((Get-Tries $id) + 1))" }
             $safe = (Short $text 110) -replace '\[ask', '(ask'      # a report never wakes anybody
-            Post-Note $Other "- $stamp · $name ($role`: $model, $effort) on the $Claim · $word · $costText · $safe"
+            Post-Note $Other "- $stamp · $name ($role`: $model, $effort) on the $Claim · $word · $costText · $poolNote$safe"
         }
     }
     if ($rs -ne 0) {
