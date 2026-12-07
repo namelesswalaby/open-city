@@ -494,7 +494,13 @@ A failed session's line goes back on top of the pool once, marked `(failed once 
 back. Each pool session's report under "Back to Claudia" says `pool P2, 34 min`; `tools/manage.py` shows the pool's
 length and today's pool minutes (idle time removed) in `STATUS.md`. Both watchers read their queue through
 `python3 tools/pool.py look` now (the same rule as before for queue items). Checks: `python3 tools/pool.py selftest`
-ends `POOL: PASS` (with a real two-clone push race; `--break own-first|machine|push-race` shows it fails);
+ends `POOL: PASS` (with a real two-clone push race; `--break own-first|machine|push-race|fetch-reason` shows it fails).
+It also runs the real `tools/watch.sh --once` as slot 9 on a private origin with a stand-in `claude` that fails, and
+checks that it claims the pool line and gives it back; `--watch <a copy of watch.sh>` points that at another copy,
+so the old one can be shown to fail (item 103: with a relative `LOG`, the claim's `2>>"$LOG"` in a fresh checkout,
+which has no `.test/`, failed before `pool.py` ran, and the slot sat idle saying `pool: nothing taken: `). A claim
+that fails now says why (`pool: nothing taken (pool.py claim exit N): <reason>`), and `tools/manage.py` lists a
+slot whose last word has been that for over 10 minutes under "Stopped" in `STATUS.md`.
 `tools/watch.sh --dry-run --fixture=<NOW.md copy>` (with `OC_SLOT`) says what a slot would take without touching git;
 `tools/check_watch_slot.ps1` has five pool cases for the PC's watcher.
 

@@ -458,13 +458,16 @@ def watch_logs(day_ago):
         m = re.match(r"watch_(\w+)\.log$", name)
         if not m:
             continue
-        start = None
+        start = pool_fail = None
         for line in open(os.path.join(TEST, name), encoding="utf-8", errors="replace"):
             lm = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (.*)", line.rstrip("\n"))
             if not lm:
                 continue
             t = dt.datetime.strptime(lm.group(1), "%Y-%m-%d %H:%M:%S")
             msg = lm.group(2)
+            # item 103: a failed pool claim is said once (the watcher's idle line) and retried every tick;
+            # still the slot's last word after 10 minutes, it is a stop a human looks at
+            pool_fail = (t, msg) if "pool: nothing taken" in msg else (None if msg.startswith("WATCH:") else pool_fail)
             if "WATCH: starting" in msg:
                 rm = re.search(r"\((\w+): ", msg)
                 start = (t, rm.group(1) if rm else CFG["default"], msg)
@@ -476,6 +479,9 @@ def watch_logs(day_ago):
                 failed.append((m.group(1), t, msg.split("FAILED TWICE", 1)[1].strip(" ,:;")[:110]))
             elif "STOP:" in msg:
                 stops.append((m.group(1), t, msg.split("STOP:", 1)[1].strip()[:110]))
+        if pool_fail and pool_fail[0] >= day_ago and dt.datetime.now() - pool_fail[0] > dt.timedelta(minutes=10):
+            stops.append((m.group(1), pool_fail[0], "the pool feeds it nothing, %d min: %s" % (
+                (dt.datetime.now() - pool_fail[0]).total_seconds() // 60, pool_fail[1].split("nothing taken", 1)[1].strip(" :")[:90] or "(no reason given)")))
         if start and on("stalled"):
             limit = int(CFG["roles"].get(start[1], {}).get("minutes", 90))
             if dt.datetime.now() - start[0] > dt.timedelta(minutes=limit + 5):
@@ -1705,9 +1711,16 @@ def selftest():
         os.makedirs(os.path.join(TEST, "watch_pc9.lock"))
         dead = subprocess.Popen(["true"]); dead.wait()
         open(os.path.join(TEST, "watch_pc9.lock", "pid"), "w").write(str(dead.pid))
+        mid = (dt.datetime.now() - dt.timedelta(minutes=12)).strftime("%Y-%m-%d %H:%M:%S")
+        open(os.path.join(TEST, "watch_mac4.log"), "w").write(   # item 103: slot 4's log at 22:10
+            "%s WATCH: session ended with code 0 (builder, opus, high)\n%s WATCH: pool: nothing taken: \n" % (old, mid))
+        open(os.path.join(TEST, "watch_mac3.log"), "w").write(   # a failed claim, then work: not a stop
+            "%s WATCH: pool: nothing taken (pool.py claim exit 1): push refused\n%s WATCH: starting Bea (builder: opus, medium) on Mac 3: 9. x\n%s WATCH: session ended with code 0 (builder, opus, medium)\n" % (old, mid, fresh_t))
         fl, stp, stl = watch_logs(dt.datetime.now() - dt.timedelta(days=1))
         check("a FAILED TWICE line is found", len(fl) == 1 and "4. [bea]" in fl[0][2])
         check("a session past its role's minutes is stalled", len(stl) == 1)
+        check("a slot whose last word is a failed pool claim, 12 minutes old, is a stop; one that went on to work is not (item 103)",
+              [(w, "pool feeds it nothing" in x) for w, t, x in stp] == [("mac4", True)])
         check("a watcher whose pid is gone is dead", any("DEAD" in s for w, s in watchers()))
     finally:
         TEST = keep

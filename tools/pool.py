@@ -30,8 +30,10 @@ marked "(failed once ...)", and drops the claim; a line that fails a second time
   pool.py release --machine mac --slot N --line "<pool line>" --time "..." [--dir CHECKOUT]
         a failed session's claim out of In hand, and the line back at the top of the pool once
   pool.py count [NOW.md]   the pool's lines: `all mac pc`
-  pool.py selftest [--break <rule>]   ends POOL: PASS or POOL: FAIL; --break (or OC_POOL_BREAK=<rule>) turns a rule off
-                           (own-first, machine, push-race), to show the test can fail
+  pool.py selftest [--break <rule>] [--watch <watch.sh>]   ends POOL: PASS or POOL: FAIL; --break (or
+                           OC_POOL_BREAK=<rule>) turns a rule off (own-first, machine, push-race, fetch-reason), to show
+                           the test can fail; it also runs tools/watch.sh end to end (slot 9, a private origin, a
+                           stand-in claude), or the copy --watch names (item 103: an old one shows the fault)
 """
 import os, re, subprocess, sys
 
@@ -172,8 +174,16 @@ def _push_loop(d, edit, msg, tries=5):
     for k in range(tries):
         if k:
             time.sleep(float(os.environ.get("OC_POOL_WAIT", "3")) * k)
-        if git(d, "fetch", "-q", "origin").returncode or git(d, "reset", "-q", "--hard", "origin/main").returncode:
-            last = "fetch or reset failed"
+        bad = None   # git's own words go into the reason (item 103: a claim that failed said nothing)
+        for step in (("fetch", "-q", "origin"), ("reset", "-q", "--hard", "origin/main")):
+            r = git(d, *step)
+            if r.returncode:
+                said = [l.strip() for l in (r.stderr + r.stdout).splitlines() if l.strip()]
+                said = [l for l in said if l.startswith(("fatal:", "error:"))][:1] or said[-1:]
+                bad = "%s failed: %s" % (step[0], (said[0] if said else "git said nothing, exit %d" % r.returncode)[:140])
+                break
+        if bad:
+            last = "" if "fetch-reason" in BREAK else bad
             continue
         p = os.path.join(d, "NOW.md")
         text = open(p, encoding="utf-8").read()
@@ -292,8 +302,81 @@ def selftest():
         check("the pool then holds only the PC's line", pool_lines(final) == ["P3. [bea] (pc) **A PC job**"])
         rc, out = claim(a, "mac", 3, "2026-12-06 21:42")
         check("a slot that holds a pool claim takes no second line", rc == 3 and out[0].startswith("POOL: none busy|"))
+        # item 103: a claim whose fetch fails (origin gone, or a ref locked by another slot's fetch)
+        # fails, and says why in git's words, never an empty reason
+        c = os.path.join(tmp, "c")
+        git(tmp, "clone", "-q", origin, c)
+        git(c, "remote", "set-url", "origin", os.path.join(tmp, "gone.git"))
+        rc, out = claim(c, "mac", 5, "2026-12-06 21:43")
+        why = out[0][len("POOL: FAIL fetch failed:"):].strip() if out[0].startswith("POOL: FAIL fetch failed:") else ""
+        check("a claim whose fetch fails exits 1 and says why, in git's words (%d characters of git's, starting %r)"
+              % (len(why), why[:6]), rc == 1 and why.startswith(("fatal:", "error:")) and len(why) > 10)   # its text names a temporary folder: not printed
+        git(c, "remote", "set-url", "origin", origin)
+        git(c, "fetch", "-q", "origin")
+        check("... and took nothing: P3 is still the pool's only line", pool_lines(git(c, "show", "origin/main:NOW.md").stdout) == ["P3. [bea] (pc) **A PC job**"])
+    # item 103: tools/watch.sh runs claim and release in a fresh checkout, which has no .test/; with a
+    # relative LOG its 2>>"$LOG" failed, the claim never ran, and the slot sat idle saying nothing.
+    # So every file the watcher writes is named from $ROOTDIR, and claim's errors come back with it.
+    # (OC_POOL_WATCH points this at another copy of watch.sh, to show the check fails on the old one.)
+    wpath = os.environ.get("OC_POOL_WATCH") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch.sh")
+    wsh = open(wpath, encoding="utf-8").read()
+    files = re.findall(r'(?m)(?:^|;\s*)(STATE|LOG|LOCK|MAILSEEN)="([^"]*)"', wsh)
+    check("the watcher names its log, state, lock and mail files from $ROOTDIR, not from the folder it is in (%s)"
+          % ", ".join("%s=%s" % f for f in files if not f[1].startswith("$ROOTDIR/")),
+          len(files) >= 4 and all(v.startswith("$ROOTDIR/") for _, v in files))
+    cl = [l for l in wsh.splitlines() if 'pool.py" claim' in l or 'pool.py" release' in l]
+    check("the watcher keeps what claim and release say, errors too (2>&1), not a redirect inside the checkout",
+          len(cl) == 2 and all("2>&1" in l and '2>>"$LOG"' not in l for l in cl))
+    watcher_e2e(wpath, check)
     print("POOL: " + ("FAIL (%d): %s" % (len(bad), "; ".join(bad)) if bad else "PASS"))
     return 1 if bad else 0
+
+
+def watcher_e2e(wpath, check):
+    """Item 103, end to end: the real tools/watch.sh --once as slot 9, in a folder of its own whose
+    origin is a bare repo in a temporary folder, with a stand-in claude that fails at once. It must
+    claim the pool line (its push lands), start the session, and give the line back when it fails."""
+    import shutil, stat, tempfile
+    if os.name == "nt" or not shutil.which("bash"):
+        print("  skip the watcher end to end (no bash here; tools/watch.ps1 is the PC's)")
+        return
+    here = os.path.dirname(os.path.abspath(__file__))
+    now = ("# Who\n\n## In hand\n- Mac · item 5, something · core/ · since 2026-12-06 20:00\n\n"
+           "## Queue for the Mac (Claudia), in order\n\n## Queue for the PC (Claude), in order\n\n"
+           "## Pool\n\nAny idle slot takes the top line.\n\nP1. [bea] **A job for the watcher's test**\n\n"
+           "## Back to Claudia\n\n## Back to Claude\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        origin, root = os.path.join(tmp, "origin.git"), os.path.join(tmp, "root")
+        git(tmp, "init", "-q", "--bare", "-b", "main", origin)
+        git(tmp, "clone", "-q", origin, root)
+        git(root, "config", "user.email", "pool@test"), git(root, "config", "user.name", "pool")
+        os.makedirs(os.path.join(root, "tools"))
+        for f in ("pool.py", "watch_role.py", "manage.py", "roles.json", "queue_lint.py", "privacy.py"):
+            shutil.copy(os.path.join(here, f), os.path.join(root, "tools", f))
+        shutil.copy(wpath, os.path.join(root, "tools", "watch.sh"))
+        open(os.path.join(root, "NOW.md"), "w", encoding="utf-8").write(now)
+        open(os.path.join(root, ".gitignore"), "w").write(".test/\n")
+        git(root, "add", "-A"), git(root, "commit", "-qm", "seed"), git(root, "push", "-q", "origin", "HEAD:main")
+        fake = os.path.join(tmp, "claude")
+        open(fake, "w").write("#!/bin/sh\necho '{\"type\":\"result\",\"is_error\":true}'\nexit 1\n")
+        os.chmod(fake, os.stat(fake).st_mode | stat.S_IEXEC)
+        env = dict(os.environ, OC_SLOT="9", OC_MACHINE="mac", OC_CLAUDE=fake, OC_WATCH_RETRY_WAIT="0", OC_POOL_WAIT="0")
+        try:
+            r = subprocess.run(["bash", os.path.join(root, "tools", "watch.sh"), "--once"], cwd=root, env=env,
+                               capture_output=True, text=True, timeout=120)
+            said = r.stdout + r.stderr
+        except subprocess.TimeoutExpired:
+            said = "(timed out)"
+        git(root, "fetch", "-q", "origin")
+        log = git(root, "log", "--format=%s", "origin/main").stdout
+        final = git(root, "show", "origin/main:NOW.md").stdout
+        nothing = [l.split("WATCH: ", 1)[-1][:100] for l in said.splitlines() if "nothing taken" in l]
+        check("the watcher, end to end on a private origin: slot 9 claims the pool line in one push%s"
+              % (" (it said: %s)" % nothing[0] if nothing else ""), "Mac 9 takes pool P1" in log)
+        check("... and when its session fails, the line goes back on top of the pool and the claim out of In hand",
+              "failed; its line put back" in log and (pool_lines(final) or [""])[0].startswith("P1. [bea] **A job for the watcher's test** (failed once")
+              and " · pool P1:" not in final)
+        subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
 
 
 def opt(argv, name, default=None):
@@ -339,6 +422,8 @@ def main(argv):
         return rc
     if cmd == "selftest":
         BREAK.update(filter(None, (opt(argv, "--break", "") or "").split(",")))   # the same as OC_POOL_BREAK
+        if opt(argv, "--watch"):
+            os.environ["OC_POOL_WATCH"] = opt(argv, "--watch")                     # the same as OC_POOL_WATCH
         return selftest()
     print(__doc__)
     return 1

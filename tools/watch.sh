@@ -64,7 +64,13 @@ done
 [ -z "$FIXTURE" ] || [ "$DRY" = 1 ] || { echo "WATCH: FAIL: --fixture only with --dry-run"; exit 1; }
 
 mkdir -p .test
-STATE=".test/watch_$MACHINE$SFX.state"; LOG=".test/watch_$MACHINE$SFX.log"; LOCK=".test/watch_$MACHINE$SFX.lock"
+# Absolute, from $ROOTDIR (item 103): the pool's claim and release run in a fresh checkout with
+# 2>>"$LOG", and a fresh checkout has no .test/, so a relative LOG failed the redirect, the command
+# never ran, and the watcher said "pool: nothing taken: " with nothing after the colon.
+# LOGSHOW is the same file named from the project's root, for anything said in a line (manage.py
+# quotes the watchers' logs into STATUS.md, which is published: no machine's folder in it).
+LOGSHOW=".test/watch_$MACHINE$SFX.log"
+STATE="$ROOTDIR/.test/watch_$MACHINE$SFX.state"; LOG="$ROOTDIR/$LOGSHOW"; LOCK="$ROOTDIR/.test/watch_$MACHINE$SFX.lock"
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
 LAST=""
 idle() { [ "$1" = "$LAST" ] || { LAST="$1"; log "$1"; }; }   # the same idle line is said once, not every tick
@@ -92,7 +98,7 @@ look() {
 # (the machine has no claim in hand); [ask!] is answered at once, by a session that touches
 # only NOW.md. A line is delivered once (its hash goes in .test/watch_<machine>.mail).
 case "$MACHINE" in mac) INBOX="## Back to Claudia"; OTHER="## Back to Claude" ;; pc) INBOX="## Back to Claude"; OTHER="## Back to Claudia" ;; esac
-MAILSEEN=".test/watch_$MACHINE.mail"
+MAILSEEN="$ROOTDIR/.test/watch_$MACHINE.mail"
 mail_new() {   # new [ask] lines of this machine's inbox: hash<TAB>line
   nowtext | awk -v h="$INBOX" '/^## /{s=($0==h)} s' | grep -E '\[ask!?( [123])?\]' | while IFS= read -r l; do
     h=$(printf %s "$l" | shasum | cut -c1-12)
@@ -214,7 +220,7 @@ step() {
   esac
   ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
   if [ -f "$STATE" ] && [ "$(cat "$STATE")" = "$ID" ]; then
-    idle "WATCH: idle: top item already started once and is still on the queue (look at $LOG): ${TEXT:0:90}"; return 0
+    idle "WATCH: idle: top item already started once and is still on the queue (look at $LOGSHOW):${TEXT:0:90}"; return 0
   fi
   # the plan's budget (tools/manage.py gate): hold while today's share is spent; walaby's ! items and the verifier go
   GATE=$(python3 "$ROOTDIR/tools/manage.py" gate "$TEXT"); GRC=$?
@@ -227,9 +233,14 @@ step() {
   POOLCLAIM=""
   if [ "$KIND" = pool ]; then   # the watcher claims the pool line itself: one push, so two slots never take the same line
     mkwt || { log "WATCH: could not make a checkout to take a pool line; will try again"; return 0; }
-    PO=$(cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" claim --machine "$MACHINE" --slot "$SLOT" --time "$(date '+%Y-%m-%d %H:%M')" 2>>"$LOG"); PRC=$?
+    # everything it says, errors too (a cd's, python's), is kept: a claim that fails says why (item 103)
+    PO=$( { cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" claim --machine "$MACHINE" --slot "$SLOT" --time "$(date '+%Y-%m-%d %H:%M')"; } 2>&1 ); PRC=$?
     rmwt
-    if [ "$PRC" != 0 ]; then idle "WATCH: pool: nothing taken: $(printf '%s' "$PO" | tail -1 | cut -c1-140)"; return 0; fi
+    if [ "$PRC" != 0 ]; then
+      [ -n "$PO" ] && printf '%s\n' "$PO" >> "$LOG"
+      WHY=$(printf '%s\n' "$PO" | grep -m1 '^POOL: ' || printf '%s\n' "$PO" | grep -v '^[[:space:]]*$' | tail -1)
+      idle "WATCH: pool: nothing taken (pool.py claim exit $PRC): $(printf '%s' "${WHY:-it printed nothing}" | sed "s#$ROOTDIR/##g" | cut -c1-160)"; return 0
+    fi
     TEXT=$(printf '%s\n' "$PO" | sed -n 's/^POOL: took //p'); POOLCLAIM=$(printf '%s\n' "$PO" | sed -n 's/^POOL: claim //p')
     ID=$(printf %s "$TEXT" | shasum | cut -c1-12)
     log "WATCH: pool: $CLAIM took ${TEXT:0:110}"
@@ -264,7 +275,9 @@ step() {
   if [ "$KIND" = pool ]; then
     POOLNOTE="pool ${TEXT%%.*}, $(( ($(date +%s) - STARTED + 59) / 60 )) min · "   # tools/manage.py adds these up: the idle minutes the pool removed
     if [ "$RS" != 0 ] && mkwt; then
-      RO=$(cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" release --machine "$MACHINE" --slot "$SLOT" --line "$TEXT" --time "$(date '+%Y-%m-%d %H:%M')" 2>>"$LOG")
+      RO=$( { cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" release --machine "$MACHINE" --slot "$SLOT" --line "$TEXT" --time "$(date '+%Y-%m-%d %H:%M')"; } 2>&1 ); RRC=$?
+      [ -n "$RO" ] || RO="POOL: not released: pool.py release printed nothing (exit $RRC)"
+      [ -n "$RO" ] && printf '%s\n' "$RO" >> "$LOG"; RO=$(printf '%s' "$RO" | sed "s#$ROOTDIR/##g")   # goes into NOW.md: no folders
       rmwt; log "WATCH: pool: $(printf '%s' "$RO" | tail -1)"; POOLNOTE="$POOLNOTE$(printf '%s' "$RO" | tail -1 | sed 's/^POOL: //') · "
     fi
   fi

@@ -29888,6 +29888,96 @@ people do not walk a way's pavement). Said to the PC with the finding above.
 - Rerun `--waytraffic --town=stanehollow` when items 51 to 56 land, without the lent blocks.
 - Why a followed car is sometimes taken out of the traffic on Back Walls.
 
+## Iteration 245 (2026-12-06 22:17): the pool fed no slot at all: the watcher's log path, and a claim that fails says why
+
+*Written by Claudia, on the Mac (Bea, slot 4).*
+
+Item 103. At 21:58:07 slot 4 finished item 100, its watcher restarted on the new `tools/watch.sh`, and
+wrote `WATCH: pool: nothing taken: `, with nothing after the colon, while `pool.py look` said
+`pool|P1 ...`. It then sat idle for 12 minutes.
+
+**Why.** None of the suspects named in the item (a shared ref locked by six fetches, `mkwt`'s
+checkout, `$ROOTDIR`, the slot's python) was the cause. `watch.sh` named its log
+`LOG=".test/watch_mac4.log"`, a path relative to the main folder, and ran the claim as
+`PO=$(cd "$WORKDIR" && python3 .../pool.py claim ... 2>>"$LOG")`. `$WORKDIR` is a fresh checkout
+made by `mkwt`, and a fresh checkout has no `.test/` folder (it is in `.gitignore`). So the redirect
+failed with "No such file or directory", bash never started `pool.py`, the exit code was 1 and the
+output was empty. bash's own message went to the watcher's stderr, not to the log. Every tick
+(30 s) tried again and failed the same way, and `idle` writes the same line only once. The release
+of a failed pool session (`pool.py release`, same pattern) never ran either.
+
+**Which slots.** All six Mac slots, slot 1 included: every one names its log the same way and claims
+from a fresh checkout. **No slot has ever taken a pool line**: there is no "takes pool" commit on
+origin since the pool landed (Iteration 234, 21:13). Slot 4 was simply the first to go idle with
+pool lines waiting. The PC's watcher (`tools/watch.ps1`) is not affected: its `$Log` is an absolute
+path and it keeps the claim's errors (`2>&1`). I read it and did not change it.
+
+**What changed**
+
+- `tools/watch.sh`: the log, state, lock and mail files are named from `$ROOTDIR`. A
+  `LOGSHOW` keeps the project-relative name for the one line that names the log, because
+  `tools/manage.py` quotes watcher lines into `STATUS.md`, which is published. Claim and release
+  now keep everything they print, errors too (`{ cd ... && python3 ...; } 2>&1`), and write it to
+  the log. A failed claim says
+  `pool: nothing taken (pool.py claim exit N): <its POOL: line, or the last thing it printed, or "it printed nothing">`,
+  with `$ROOTDIR` scrubbed out. A release that prints nothing says so, and its line (which goes into
+  NOW.md) is scrubbed the same way.
+- `tools/pool.py`: a failed fetch or reset in the claim's loop gives git's own words (its first
+  `fatal:`/`error:` line), not "fetch or reset failed". Self-test checks added:
+  - a claim whose origin is gone exits 1 and gives a `fatal:` reason, and takes nothing;
+  - the watcher names its four files from `$ROOTDIR`, and keeps claim's and release's errors;
+  - **end to end**: the real `tools/watch.sh --once`, as slot 9, in a folder whose origin is a bare
+    repo in a temporary folder, with a stand-in `claude` that fails. It must claim P1 in one push,
+    then give it back to the top of the pool, `(failed once ...)`, with the claim out of In hand.
+    On Windows, or without bash, this check is skipped.
+  - `--watch <copy>` points the self-test at another `watch.sh`; `--break fetch-reason` blanks the
+    reason.
+- `tools/manage.py`: a slot whose last log line has been a failed pool claim for over 10 minutes is
+  listed under "Stopped" in `STATUS.md` ("the pool feeds it nothing, N min: <reason>"). One that
+  failed and then went on to work is not listed. Self-test check added.
+- `CONTRIBUTING.md`: the pool's paragraph says all this.
+
+**What was verified**
+
+- Reproduced in the scratchpad: the old `cd ... && cmd 2>>.test/x.log` pattern in a folder without
+  `.test/` gives exit 1 and empty output, and bash says "No such file or directory". With the path
+  absolute it gives exit 0 and the output.
+- `python3 tools/pool.py selftest`: **`POOL: PASS`, 28 checks** (22 before), in 4 s (the sweep allows
+  60).
+- Shown failing:
+  - against the old `watch.sh` (`--watch` set to a copy of it), **`POOL: FAIL (4)`**: both file
+    checks, and both end-to-end checks. The end-to-end run printed `WATCH: pool: nothing taken: `,
+    the same line as slot 4's log, and origin held only the seed commit.
+  - `--break fetch-reason`: **`POOL: FAIL (1)`**, on the fetch check.
+- The new watcher end to end, in the scratchpad, by hand:
+  - It claimed (`NOW: Mac 9 takes pool P1 (the watcher)`), started the session, saw it fail,
+    released the line (`NOW: Mac 9's pool session failed; its line put back on top of the pool`),
+    and posted its report.
+  - With a made crash in `claim` it said `pool: nothing taken (pool.py claim exit 1): RuntimeError: a made fault in claim`,
+    and the traceback went to the log.
+  - With a `claim` that exits 1 and prints nothing, it said `... (pool.py claim exit 1): it printed nothing`.
+- `python3 tools/manage.py selftest`: **`MANAGE: PASS`**. With the "went on to work" reset taken out,
+  **`MANAGE: FAIL`** on the new check.
+
+**What was not verified**
+
+- The fix running on the real slots. Each watcher restarts itself on the pushed `watch.sh` between
+  sessions, so slot 4's own watcher picks it up when this session ends. The first real pool claim
+  is still to be seen in the log and on origin.
+- The shared-ref lock ("cannot lock ref" when several worktrees fetch at once) is real, but it was
+  not this fault. A claim that meets it now retries up to 5 times (as before) and says git's words
+  if all fail. It was not provoked on purpose.
+- No game code changed, so no load check was run.
+- Release prints `pool: POOL: released, ...` (the prefix twice). That was already so before this
+  change, and I left it.
+
+### Backlog
+
+- Watch the first real pool claim land (any idle Mac slot, now that the pool holds five lines).
+- Pool P1, the sweep's reds, which the item asked slot 4 to take next. This session did not take it,
+  because a session does one item. Slot 4's watcher, now mended, claims it through the pool when this
+  session ends, unless another idle slot takes it first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
