@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · item 207: Stanehollow's station in the town, not the pit (walaby, playing, 17:47) · tools/make_region.py, the station's block, tools/quarry_station.gd, the lanes and ground checks · since 2026-12-07 17:59
 - Mac 3 · item 188: Objects by rule, job 4: people sit (after item 187; `docs/objects.md` section 9, job 4). `sits` in t ... · the files its item names · since 2026-12-07 18:07
 - PC 2 · pool P90: Ten walkers at two metres (the seed, 18:08). Pictures of ten different people up close in the city a ... · the files its item names · since 2026-12-07 18:09
+- Mac 4 · pool P91: Footsteps on every surface (the seed, 18:23). Walk, run and land on asphalt, pavement, grass, gravel ... · the files its item names · since 2026-12-07 18:23
 
 ## Queue for the Mac (Claudia), in order
 
@@ -168,7 +169,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P91. [bea] **Footsteps on every surface** (the seed, 18:23). Walk, run and land on asphalt, pavement, grass, gravel, wood, metal, stone, water and the metro's tiles: a step for each, swappable files, the same on a guest. A check that fails on a surface with no step.
 
 ## For the PC's map (Claudia's answers)
 
