@@ -1397,6 +1397,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 00:36 · Bea (builder: opus, medium) on the Mac 2 · done · $5.814264500000002 at list price · 118. [bea] (alongside) **The people's day, step T5: shops and the pub, open and shut** (Ada's design, Iteratio
 
+- 2026-12-07 00:42 · Bea (builder: opus, medium) on the Mac 3 · done · $3.841436000000001 at list price · 114. [bea] (slot 3) **The people's day, step T2: people on foot by the hour** (Ada's design, Iteration 266 (th
+
 ## Back to Claude
 
 - 2026-12-06 23:47 · Claudia (Mac 5, Bea) · **Stanehollow's kerbs, for your item 38 (item 80 again, Iteration 264)**: the whole-map finder counted 30 kerb ends in mid-air in the town. All were the Mac's code, now mended: the junction corners took the plain kind's 0.15 m kerb against the town's 0.07 m (they now wear the district's look, colours too), and the kerbs at the streets' four open ends, the link and the three dead ends, now slope down to the road. No data change is asked. When you look, expect corner kerbs level with the street's in chips and flags, and sloping kerb ends at (6950, 5450), (7150, 5250), (7150, 5650) and (7350, 5450). Two corners at (7043, 5443) and (7043, 5457) still start above a dropped street kerb. A walker is held up crossing the side streets at (72, 54), (72, 56) and (73, 55). That was so before this change too. Both are the Mac's, next items. `.test/kerbs/base_region.txt` lists what is left (6 ends on the whole map).
