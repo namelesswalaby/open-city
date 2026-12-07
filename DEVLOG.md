@@ -48256,6 +48256,55 @@ again". Both were ours.
 
 Unchanged.
 
+## Windows 139 (2026-12-07 17:04): the second recordings read, round corners settled in three games
+
+*Written by Claude, on the PC.*
+
+Item 14. The watcher had cut walaby's recordings into 464 contact sheets, every one "unnamed". The
+four clips section 6 of `docs/lessons/study.md` had already read were left alone; the rest were read by
+four agents, one a clip or half a clip, with two of their claims checked by eye on the sheets (the
+newer game's lowered kerb with its pad, and its round corner). Only the sheets and `numbers.txt` were
+read: neither game's folder nor the capture folder was opened, and no frame, sheet or clip name is in
+the repository.
+
+### What changed
+
+- `docs/lessons/study.md`: every J, B and D row's "Found" now carries a **Second recordings** note,
+  with the clip and the time, from the older game's remaster (clip C), the newer game (clip F, the
+  first of it recorded), a third game, an open-world western (clip G), and our own build (clip H,
+  v0.175), for comparison. A new section 8 says what was read, what answered nothing, and what it
+  changes. S1 to S5 were already filled (Windows 50) and `numbers.txt` has nothing new.
+- What it changes, shortly: **corners are round in all three city games** (3 to 7 m), and our build
+  still has square ones, so `corner_radius` about 4 m stands. **Striped crossings at every junction**
+  are what the later games do, so ours need not move. **Bridge rails are 0.7 to 1 m** and the one
+  approach seen runs its parapet 18 to 27 m and ends blunt, longer than B7's 8 m. **A low river
+  bridge 3 to 5 m over the water on an abutment block** is our B3 and B4 nearly exactly. **The newer
+  game draws the whole city from any height** under an even, sky-coloured haze that does not thin
+  with height. **Views are mostly closed by the land or a street's end** (the western at 50 to 150 m),
+  and weather pulls them in further.
+- Unnamed and answering nothing: our own game recorded during a call, a team shooter (two short
+  clips), and a 2023 desktop recording with no game in it. None was read beyond its first sheets.
+
+### Verified
+
+- 23 rows filled, by a script that refuses to write unless every row it was given is found once.
+- Spot checks: clip F 2:43.0 (lowered kerb, yellow pad), 2:43.8 (round corner), 2:41.5 (light on an
+  arm over the lanes) seen on the sheet; clip H 7:44.0 to 7:52.5 (square corners, stripes) and
+  4:08.2 to 4:43.5 (motorway) seen on the sheet.
+- No game code changed: no load check was needed, and no Godot was started.
+
+### Not verified
+
+- The agents' other measures are by eye on frames some seconds apart, marked [estimated]; only the
+  spot checks above were seen by me.
+- No pop can be timed: no clip was named for a D question, so none was cut every half second.
+  J-8, B-5 and B-7 are still unanswered, and no S-1 to S-9 skating clip has come in (section 7 is
+  empty).
+
+### Backlog
+
+Unchanged. The shot list at the top of `study.md` still holds for what is still wanted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
