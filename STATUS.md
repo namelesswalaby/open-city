@@ -1,4 +1,4 @@
-Written 2026-12-06 19:59 by `tools/manage.py` from `origin/main` (808993e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 20:00 by `tools/manage.py` from `origin/main` (09334ae), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,7 +49,7 @@ Written 2026-12-06 19:59 by `tools/manage.py` from `origin/main` (808993e), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · the sweep's `ways` went red (deck rays miss near the bridge) · since 20:00
 - **Mac 2** · Bea · a person's card does not come up (reproduce, how-to row, hint, empty card) · since 19:44
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
@@ -82,6 +82,7 @@ Written 2026-12-06 19:59 by `tools/manage.py` from `origin/main` (808993e), the 
 ## In hand
 
 - Mac 2 · item 70: a person's card does not come up (reproduce, how-to row, hint · since 19:44
+- Mac · item 66: the sweep's `ways` went red (deck rays miss near the bridge) · since 20:00
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -307,22 +308,22 @@ Written 2026-12-06 19:59 by `tools/manage.py` from `origin/main` (808993e), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:59", "rate": 0.0562, "share": 11.29, "source": "measured from 176 readings", "spent": 38.57, "usd_today": 672.33, "week": 50.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:55)
+## Process (today since 00:00, measured to the newest commit, 19:59)
 
-- **Mac**: 60 min idle with an item it may take in the queue, of 610 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 18 min idle with an item it may take in the queue, of 561 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 44 min idle with an item it may take in the queue, of 576 min watched (longest 35 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 588 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 588 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 364 min watched (longest 1 min, from 13:52)
+- **Mac**: 60 min idle with an item it may take in the queue, of 614 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 18 min idle with an item it may take in the queue, of 565 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 48 min idle with an item it may take in the queue, of 580 min watched (longest 39 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 592 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 592 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 368 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 180 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
 - PC 13. A script walaby runs himself, for the study's five numbers (slot 2): queued 10:27, taken 11:17, 49 min unclaimed, **45 min of them next for a free slot**
+- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 28 min unclaimed, **32 min of them next for a free slot**
 - PC 30. walaby cannot play: "1 of 97 files could not be written", and the game (slot 2): queued 14:34, taken 15:30, 55 min unclaimed, **29 min of them next for a free slot**
-- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 24 min unclaimed, **28 min of them next for a free slot**
 - PC 13. A second slot on the PC (slot 2): queued 09:48, taken 10:13, 25 min unclaimed, **25 min of them next for a free slot**
 - PC 1. `watch.ps1` takes the roles and the usage log (slot 1): queued 00:51, taken 01:14, 23 min unclaimed, **22 min of them next for a free slot**
 - Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, taken 18:53, 107 min unclaimed, **21 min of them next for a free slot**
@@ -336,7 +337,7 @@ Sessions that ended without a landed entry (2 of 82 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $461.21 over 113 landed Iteration entries: $4.08 each, of which builders and architects $3.51 each
+- The Mac: $462.16 over 113 landed Iteration entries: $4.09 each, of which builders and architects $3.51 each
 - The PC: $210.18 over 75 landed Windows entries: $2.80 each, of which builders and architects $2.80 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
