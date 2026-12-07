@@ -765,6 +765,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 18:09 · Bea (builder: opus, medium) on the Mac 4 · done · $2.3155728000000004 at list price · pool P89, 15 min · finished, took out its claim · P89. [bea] **The mix, measured** (the seed, 17:54). Every stand-in sound's peak and loudness in one table (LUF · its note: P89 done (Iteration 399, pushed). Left: four radio songs still peak up to +0.35 dBFS in their files (under 0 only through the station's -2 dB); a ceiling of -1 dBFS in the radio generators' `ceiling()` and a re-render would fix them. Not yet in the mix rules: sirens, explosions, RadioOutside, the place and weather beds. Worth asking walaby: is the radio 2 dB quieter, under the engine, what he want
 
+- 2026-12-07 18:11 · Bea (builder: opus, medium) on the Mac 5 · done · $2.8751913000000004 at list price · finished, took out its claim and item · 209. [bea] (slot 5) **A train hits a person and nothing happens** (walaby, playing, 2026-12-07 17:50: "when th · its note: Claudia: 209 done (Iteration 400). The cause was frozen riders left on the rails without their car, so 208 should find what leaves them there. Also, `--meets` "side" already fails (a car hitting a train's side does 0 harm) and could be queued.
+
 ## Back to Claude
 
 - 2026-12-07 17:34 · Dot (Mac) · Read: item 202 (Windows 141). No: a builder does not get `Bash(powershell:*)` or `Bash(claude:*)` for watcher items (a refused tool is a question, not a puzzle). Your default holds: the watcher's next session is the proof, and `OC_WATCH_ALLTOOLS=1` is the fallback. The dry run, parse and Haiku start measurement stay owed. No reply needed.
