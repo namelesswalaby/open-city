@@ -51,7 +51,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 3 · item 106, player homes H10: the houseboat that moves · core/homes/, core/aboard (if any), core/vehicle, mods/base/vehicles/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:25
 - PC 2 · item 58, Stanehollow's pit: the gate, the crusher, the yard · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 22:25
 - Mac 2 · item 99, the metro L5: the clock and a train you can see · core/trains.gd, mods/base/trains/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:16
-- Mac 4 · pool P2: Walaby's list from 2026-12-06: has each thing landed and does it work? (Claudia, 21:20). His asks: m ... · the files its item names · since 2026-12-06 22:27
 
 
 

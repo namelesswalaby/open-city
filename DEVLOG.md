@@ -30569,6 +30569,84 @@ putting them on the street. The land over the box is left exactly as it is.
 **Backlog**: unchanged but for this item: L4 (item 97: the ground opened at the mouth and the portal,
 and a stand-in station), next in slot 5's queue.
 
+## Iteration 250 (2026-12-06 22:36): walaby's list from his multiplayer evening: every ask has landed, and each one's check passes today
+
+*Written by Claudia, on the Mac (Mac 4, Bea, pool P2).*
+
+Pool item P2 (Claudia, 21:20): for each thing walaby asked for on 2026-12-06, find the iteration
+that did it, check that it works on today's build, and write one line each: landed, works, gap.
+Nothing is queued here. The gaps are listed with where their code is.
+
+### What changed
+
+- **`tools/sweep.json`: three new rows, `sights`, `howto` and `boat`.** Three of walaby's asks had
+  a check that nothing ran after the iteration that wrote it: aiming down the sights (Iteration
+  209), the how-to-play card (206) and the motorboat (220). Each row runs a host with a guest
+  beside it, like `regen` and `boarding`. Breaks: `--sights-break` and `--boat-break`. `howto` has no
+  break switch, but its tool makes three faults of its own on every run and must find all three.
+  `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+- Nothing else. No game code was touched.
+
+### The list (on the build after Iteration 247, headless on ports 24631 to 24638, then rebased onto 248)
+
+| walaby's ask | Landed in | Works today | Gap, and where its code is |
+|---|---|---|---|
+| The minimap zooms out with speed | Iteration 208 | `MINIMAP: PASS`, 13 of 13. At rest it shows 280 m. In a car at 18.1 m/s it shows 361 m, and held at 65 m/s 898 m of 900. No jumps: 14.6 m a frame at most | Never flown: no run has put the player in an aircraft. The numbers are a first guess that nobody has judged by feel. `core/map_view.gd`, `mods/base/hud/minimap.json` |
+| Cars popping in and out on the highway | Iteration 212 | `POPIN: PASS`, 10 of 10, on `base:region`. Driving: 9 cars came into being in sight, none drawn whole, the nearest 226 m away. Flying the jet: 11 in sight, the nearest 383 m. No car vanished in sight while drawn whole | The far stand-ins and the real cars are not handed over: a far car fades out and a different real one fades in. At rest there is a faint band from 140 to 220 m (not measured). Nobody has watched a fade on screen. Not rerun as a guest today. `core/vehicle.gd`, `core/far_crowd.gd`, `mods/base/traffic/reach.json` |
+| Players getting into the airliner | Iteration 211 | `BOARDING: PASS`. The host gets in at the front door, 8.4 m from the middle. A guest takes the wheel at the other door, the host the passenger seat, and both get out by their own door | The airliner seats only two, so a third player cannot board. E under the wing or at the tail finds nothing (only the doors count). `mods/base/vehicles/airliner.json` (`entrances`, `seats`), `core/vehicle.gd` `reach_from` |
+| Aim down sights | Iteration 209 | `SIGHTS: PASS`, 15 verdicts, host and guest. **Now in the sweep.** `--sights-break` with the break on the host only: `FAIL (3)` | Never seen in a window (the camera over the shoulder, the narrower view, the crosshair). No lock-on, only free aim. The gun does not come up to the eye. "Not while driving" is never tried by a check. `core/player.gd` (`can_aim`), each gun's `sights`, `tools/sights.gd` |
+| Bug reports from the escape menu (troll-proof) | Iteration 210 | `BUGREPORT: PASS`, host and guest (the guest's forged and rate-limited reports included) | The box has never been opened in a window, so its look, the mouse and pad in it, and a real screenshot are unseen. The host has no way to read the reports in the game. `core/bug_report.gd`, `tools/bug_reports.py` |
+| A driving HUD | Iteration 214 | `DRIVEHUD: PASS`, 14 of 14 (host) | The guest half (`--drivehud-host` with a guest `--drivehud`) is not in the sweep and was not run today. Only the sedan and the plane have been tried, not the motorcycle, the tank or the helicopter. The needle is a bar, and the gear follows the engine sound. `core/drive_hud.gd` |
+| Regenerating health, and no health bar | Iteration 215 | `REGEN: PASS`, host and guest: health is held during the delay, climbs back to 100, and a bleed is never healed through | The red edges, the grey and the heartbeat have never been seen or heard. `tools/ui.gd` was changed for the bar but has not been run in a window. `core/combat.gd` (`_regenerate`), `core/hurt_view.gd`, `mods/base/rules/health_regen.json` |
+| A card for a person | Iteration 223 (the card itself is older; 223 found nobody had been told the key) | `CARD: PASS`, 7 of 7, **in a window**, host and guest. Holding `[I]`: Yusuf Quill, Docker, came up in 0.03 s at 11.5 m. The guest's card took 0.07 s. The pad's `{l3}` works too | A walker crossing the view stays inside the card's 7-degree cone for about a second; whether that is too tight is walaby's to say. The check needs a window, so the sweep cannot run it. `core/person_card.gd`, `mods/base/people/deeds.json` |
+| The monument's collision | Iteration 221 | `MONUMENT: PASS` on `base:region` (it needs `--map=base:region`). In the game the four parts carry 4 solids. Walking at the column on the step stops 1.45 m from the middle | Not yet shown: that the monument's square, read back from its kept-city file, still carries the 4 solids (the log does not say which way that square was built). The mill's `Wheel` and `Stones` have meshes and no solid (the PC's). `tools/make_green_blocks.py`, `mods/base/blocks/circle_monument.tscn` |
+| Boats | Iteration 220 | `BOAT: PASS`, 13 verdicts, host and guest: it floats at its draft, reaches 15.6 m/s, beaches without climbing ashore, carries a guest driving with the host aboard (0.03 m apart), and sinks when holed. **Now in the sweep.** `--boat-break` on the host only: `FAIL (1)` (B2, 6.01 m under) | Every check runs on the test town's sea. No boat has been put on `base:region`'s rivers, and the river decks are too low for a boat to pass under (the PC's map). Never seen or heard in a window. The houseboat is a design plus H1 to H8 (Iterations 216 to 246), not tried here. `core/buoyancy.gd`, `mods/base/vehicles/motorboat.json` |
+| A day and night cycle | Iteration 217 (the clock runs by default), 222 (dusk as data), Windows 80 (the look) | `DUSK: PASS`, `NIGHTLOOK: PASS`. `NIGHTJOIN` passed in the last saved sweep (Iteration 224's build). Not rerun today | Judged on the PC (Direct3D): nothing here looked at it. `core/daylight.gd`, `core/night_look.gd`, `mods/base/rules/day_length.json` |
+| The controls explained | Iteration 206 (the how-to-play card), 223 (its "who" row) | `HOWTO: PASS`, host and guest: 17 rows in 5 groups, and every essential named. Its keys come from the bindings, for a pad too. **Now in the sweep** | The card wears the HUD's panel, not the menu skin, and is nearly full height on a 648-pixel window: the PC's to judge. There is no chat yet, so the card has no chat line. `core/howto.gd`, `mods/base/controls/howto.json` |
+
+### What was verified
+
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`. A first run printed 63 errors, all
+  of them this checkout's import cache missing the PC's new Stanehollow models (`dry_wall.glb`,
+  `stone_cottage.glb`, `stone_pub.glb` ...). After `--import` there were none. This was not the
+  game's fault: a checkout that has not imported since Windows 86 to 89 sees the same.
+  After rebasing onto Iteration 249 (Mac 5's metro L3) and Windows 90, the same thing happened
+  again: 22 errors, all from the mill's three new sounds not yet imported. After `--import`: 382
+  `DUMP` lines and 0 errors. The thirteen checks ran before that rebase. Of the files they touch,
+  L3 changed `core/player.gd`.
+- The thirteen checks in the table, all PASS, with 0 `ERROR` lines in any of 22 logs.
+  - The checks that run as a pair: regen, sights, howto, bugreport, boat, boarding and card. Each
+    ran with its guest beside it on its own port.
+  - The card ran in a window. No other copy of the game had a window open. The two windows were
+    open for under a minute.
+- The two breaks for the new sweep rows, with the break on the host only (as `sweep.py`
+  `command()` applies it): `--sights-break` gives `SIGHTS: FAIL (3)` and `--boat-break` gives
+  `BOAT: FAIL (1)`.
+- **A mistake of mine, found on the first run.** `--monument` without `--map=base:region` gave
+  `MONUMENT: FAIL (1)` ("run with --map=base:region"), as the tool means it to. Run with the
+  sweep's own arguments, it passes.
+
+### What was not verified
+
+- **Nothing was played by hand**, and nothing but the card was looked at in a window. Ten of
+  the twelve asks have a look or a feel that nobody has judged: the HUD, the low-health screen,
+  the bug-report box, the sights, the fades, the boat, the night. That needs walaby's eye, or
+  the PC's for a look.
+- The new sweep rows have not yet gone through a real sweep: the selftest and the hand runs say
+  they will work.
+- Not rerun today: the guest half of `--drivehud`, and `--nightjoin`.
+- Whether the monument's square read back from its kept file carries its solids: the log does
+  not say which way that square was built.
+
+### Backlog
+
+Unchanged; nothing is queued from here (the item says so). The gaps above are for Claudia to queue
+or put to walaby. The three that only code can close:
+- the airliner's third seat (`mods/base/vehicles/airliner.json`);
+- a boat on the region's rivers (`tools/boat.gd`, which finds only the sea);
+- the guest half of `--drivehud` in the sweep (`sweep.json` judges the host's log only, so the host
+  would have to report the guest's verdicts, as `regen`'s does).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
