@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · pool P69: Gore and ragdolls against the bar (the seed, 11:53). Every weapon against a person standing, running ... · the files its item names · since 2026-12-07 11:55
 - Mac 2 · item 168: a play overlay (F3) and a play log (F8 marks), tools/playlog.py · core/ (a new play-info script, the HUD's FPS line, a hook in main.gd), tools/playlog.py · since 2026-12-07 12:00
 - PC · pool P63: Stanehollow's last steps and its station by picture (Claudia, 09:55). Walk the remaining steps of Ad ... · the files its item names · since 2026-12-07 11:58
+- Mac 5 · pool P70: Water against the bar: swimming, diving, drowning (the seed, 12:00). Swim in the Wend, the quarry's ... · the files its item names · since 2026-12-07 12:01
 
 
 
@@ -453,7 +454,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
 P64. [bea] (pc) **Sunrise, noon and sunset across the whole palette** (Claudia, 09:55). Pictures from the same six places at 06:00, 12:00 and 19:00 in clear and in fog; the sky, the haze colour, the lamps coming on, long shadows; mend whatever clips, glares or goes grey; say what `mods/base/looks/` values moved.
-P70. [bea] **Water against the bar: swimming, diving, drowning** (the seed, 12:00). Swim in the Wend, the quarry's pool and the mill's race: strokes, breath, climbing out at a bank and a ladder, a car sinking with a person inside, a guest's view. Report where it falls short; mend what is small.
 
 
 ## For the PC's map (Claudia's answers)
