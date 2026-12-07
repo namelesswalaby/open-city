@@ -35130,6 +35130,455 @@ now and then, and too far gone to run from a shot that would send their sober se
 - `witness` for the drunk once there is a witness to count.
 - For the PC, through Claudia: homes near Stanehollow's pub (Iteration 276's line still stands).
 
+## Iteration 287 (2026-12-07 01:33): weather: rain, fog, wet roads, thunder (a design; nothing built)
+
+*Written by Claudia, on the Mac (Ada).*
+
+Queue item 131. The people's day (Iteration 266) named weather as the first thing the town still lacks
+against the bar once it keeps hours. This is the design for it. Ada builds nothing: no code and no data
+changed (only the version's number, 0.287, which the entry has to carry), this entry, and the questions
+at the end.
+
+### Part 0. What is there today (read, not run)
+
+- **The clock has no day.** The host moves `base:time_of_day` once a second (`core/main.gd`,
+  `_process`), wrapped at 24; a bed sets it (`core/home_bed.gd`); the "real clock" rule sets it from the
+  system. Nothing counts midnights: every day is the same day (Iteration 266, question 4).
+- **The light is set in one place**, `core/main.gd`, `_apply_rule`, `"base:time_of_day"`: the sun, the
+  moon, the ambient colour, the background's energy, the haze's colour, `oc_night`, `Daylight.lamps`,
+  then `night_look.apply(day, hour)`. `core/daylight.gd` is pure sums of the hour and the rule's data.
+- **The sky** (`core/night_look.gd`, Windows 80) already has a `clouds` number (0.28, from
+  `mods/base/looks/sky.json`): a thin, still layer. Nothing falls from it and it never thickens.
+- **The haze** (`core/haze.gd`) is Godot's depth fog: it begins at a quarter of the view distance R (the
+  rule, 800 m), is thickest (0.8) at R - 5, and thins with the eye's height (40 to 200 m) to 0.55 out to
+  3 R. Each machine works it out for its own camera every frame: a look, the host decides nothing.
+- **Three levels of city**: the near squares inside R, the middle tiles (`core/middle.gd`, to 2 km), the
+  far view (`core/far_view.gd`). This log's measure from the air: 4,256 draw calls a frame over the
+  middle of the city, the processor's cost, not the graphics card's.
+- **A car's grip is one number**: `"grip"` in its file (2.6 if none), put on each wheel as
+  `wheel_friction_slip` and kept as the wheel's `grip` meta. Two things change it: the handbrake's share
+  on the back wheels, every physics step (`_hand`), and a bare hub (0.5). **There is no grip by surface**:
+  the queue item supposed one, and grass, dirt and road grip alike. A guest predicts its own car, so
+  whatever changes grip has to be the same number on both machines or the guest's car is put right all
+  the time. Headlights follow `Daylight.lamps`, a number every car reads. No wipers, no spray.
+- **People**: the number on foot is the Pedestrians rule times `hours/people.json`'s `on_foot`, and
+  nobody is freed in a player's view (Iteration 273). `core/npc.gd` has running scared, a haven to run to
+  (`_haven`), and a manner (the drunk). Nobody carries anything because of the sky.
+- **Sound**: every file is a stand-in synthesised by a `tools/make_*.py` in plain Python (peak -6 dBFS,
+  loops crossfaded) and measured by `tools/sounds.py` (Iteration 279). The buses: Cars, Effects, Foley
+  ("Footsteps, city air"), and the Tunnel bus (`core/metro_sound.gd`), through which the world's buses
+  go while the listener is under the land. `city.under_at` is the only question that says "there is a
+  roof over this": nothing asks it of a building or a bridge.
+- **A clock good to a fraction of a second** is the trains' (`core/trains.gd`, "The clock": the host's
+  seconds, a guest asks every half second). The hour itself reaches a guest once a second.
+- **Every test stands at 13:00** (`plays_only()`, Iteration 217), and the load check is 382 lines.
+
+### Part 1. The ten rules (this is where a mistake would multiply)
+
+- **W1. The weather is worked out, not sent.** What the sky is doing is a sum of four things every
+  machine already has or is given once: a seed, the day's number, the hour, and the files. The host
+  sends the seed when a game begins and nothing after. A guest who joins in a storm is in the storm at
+  once; nothing streams, nothing lags (the trains' M7 and the hours' R3, again).
+- **W2. The day's number belongs to the clock, not to the weather.** `Net.shared["day"]`: 0 when a game
+  begins, one more each time the game itself carries the hour past midnight (the moving clock, a bed's
+  jump; with the real clock, the date's change). A host dragging the hour in the rules panel does not
+  change it. It is kept with a saved world. A week, if walaby ever wants one, reads the same number.
+- **W3. One reader, one keeper.** `core/weather.gd` is pure sums, as `core/daylight.gd` is:
+  `Weather.at(seed, born, day, hour)` gives a record of plain numbers (Part 3). Nobody else opens the
+  files. `core/weather_keeper.gd` is the one node that puts the record on the world (the light, the
+  haze, the sounds, the numbers shaders and cars read).
+- **W4. Chance is a hash anybody can redo.** Every draw is the first eight hex digits of the SHA-256 of
+  a short text (`"weather/<seed>/<day>/<spell>"`), over 2^32. Never Godot's random numbers: a Mac and a
+  PC must agree to the last digit, and the check's tool must be able to make its own sums in Python
+  from the file's own text (Iteration 222's lesson: never through the game's reader). Weighted lists
+  are arrays of pairs, never a dictionary, so their order is the file's order in any language.
+- **W5. What the game decides by reads the sum at once; only what is seen or heard may be eased.** Grip,
+  the number on foot, how far a witness sees, the lamps: the pure number, the same on every machine at
+  the same hour. The streaks of rain, the level of a bed of sound, the sky's colour: the keeper may ease
+  them over a few seconds on each machine, so that a bed's jump of the hour does not snap the sky.
+- **W6. Clear is today's game, exactly.** Every number of `clear` is the one that changes nothing: a
+  share of 1, no rain, no sight of its own, the cloud `sky.json` already gives. The rule `base:weather`
+  off is clear for ever. Every test stands at clear as it stands at 13:00, by the same pin, so every
+  check sees what it saw and the load check stays 382 lines.
+- **W7. The weather never changes what is built or loaded.** R, the loader, every solid and everything
+  the host knows are untouched. It changes what is drawn, and it hides only what its own fog already
+  hides whole (Part 5).
+- **W8. The kept city is not touched** (the hours' R7). No file in `weather/` goes into a square's stamp
+  and `core/weather.gd` is not one of `core/baked.gd`'s `SHAPERS`. Wet is a number every shader reads
+  (`oc_wet`, `oc_rain`), as `oc_night` is, never a node or a material inside a kept piece. Changing how
+  hard it rains must not bake ten thousand squares again.
+- **W9. Bad weather gives the player something** (the hours' R8). Rain: a car that slides, spray, an
+  emptier street. Fog and storm: cover. A witness sees half as far and the police lose sight sooner. A
+  grey filter that only spoils the view would be a nuisance, and under the bar.
+- **W10. Under a roof it is dry and it sounds like under a roof.** One question, `Weather.open_at(place)`:
+  0 under the land (`city.under_at`) or with a solid within 40 m straight above, else 1; asked at most
+  four times a second by each thing that needs it (a driven car, the listener, the camera). The PS2
+  era's rain fell through bridges and roofs; ours must not.
+
+### Part 2. The files (`mods/base/weather/`, with a README like `hours/`'s)
+
+A mod's file of the same name replaces only the keys it names, whole. A mod adds a weather (a
+sandstorm, snow that is only white rain) by adding a state and naming it in the chain.
+
+    weather/states.json
+    { "about": "...",
+      "wet_grip": 0.72, "hurry": 1.35, "sound_speed": 343,
+      "states": {
+        "clear":    { "name": "Clear" },
+        "overcast": { "name": "Overcast", "cloud": 0.85, "light": 0.72, "sun": 0.35, "wind": 0.3, "dries": 0.3 },
+        "drizzle":  { "name": "Drizzle", "cloud": 0.9, "light": 0.62, "sun": 0.2, "rain": 0.25, "sight": 650,
+                      "top": 500, "wind": 0.3, "wets": 1.0, "on_foot": 0.8, "umbrellas": 0.4, "seen": 0.9, "lamps": true },
+        "rain":     { "name": "Rain", "cloud": 1.0, "light": 0.5, "sun": 0.1, "rain": 0.7, "sight": 450,
+                      "top": 500, "wind": 0.5, "wets": 3.0, "on_foot": 0.5, "umbrellas": 0.6, "seen": 0.75, "lamps": true },
+        "storm":    { "name": "Storm", "cloud": 1.0, "light": 0.35, "sun": 0.0, "rain": 1.0, "sight": 320,
+                      "top": 500, "wind": 0.9, "wets": 4.0, "thunder": 3, "on_foot": 0.3, "cars": 0.8,
+                      "umbrellas": 0.3, "seen": 0.6, "lamps": true },
+        "fog":      { "name": "Fog", "cloud": 0.6, "light": 0.75, "sun": 0.25, "sight": 140, "top": 120,
+                      "wind": 0.05, "wets": 0.15, "on_foot": 0.9, "seen": 0.5, "lamps": true } } }
+
+A key left out is clear's: `cloud` is `sky.json`'s own, `light`, `sun`, `on_foot`, `cars`, `seen` are 1,
+`rain`, `sight`, `wind`, `wets`, `thunder`, `umbrellas` are 0, `dries` is 0.5, `lamps` false. What each means:
+
+| key | means | read by |
+|---|---|---|
+| `cloud` | the sky's cover, 0 to 1 | the sky (the PC's), the stars and moon |
+| `light` | share of the day's light left (`Daylight.light` times this) | lamps, lit windows, ambient |
+| `sun` | share of the sun's own strength left (shadows go soft, then go) | the sun |
+| `rain` | how hard it falls, 0 to 1 | the streaks, the beds of sound, wipers, people |
+| `sight` | metres at which the air hides everything (0: the haze's own) | the haze, what is hidden |
+| `top` | metres above the ground where that air ends | the haze, for an eye in the air |
+| `wind` | 0 to 1 | the wind's bed, the rain's slant, the clouds' drift |
+| `wets`, `dries` | how fast the ground wets and dries, in shares an hour | `wet` (Part 3) |
+| `thunder` | strikes a minute in each 2 km cell of the map | lightning |
+| `on_foot`, `cars` | shares of the people on foot and the traffic | `ambient.gd`, `far_crowd.gd` |
+| `umbrellas` | share of walkers who carry one | each figure, by its own number |
+| `seen` | share of the distance at which a crime is seen, by a witness or the police | crimes, police |
+| `lamps` | street lamps and headlights are on whatever the hour | `Daylight.lamps` |
+
+    weather/chain.json
+    { "about": "...",
+      "spell": 2, "turn": 0.5, "anchor": 4, "fair": "clear", "clear_first": 4,
+      "start": [["clear", 6], ["overcast", 2], ["fog", 3], ["drizzle", 1]],
+      "then": {
+        "clear":    [["clear", 8], ["overcast", 3], ["fog", 2]],
+        "overcast": [["clear", 4], ["overcast", 2], ["drizzle", 2], ["rain", 1]],
+        "drizzle":  [["clear", 1], ["overcast", 3], ["drizzle", 1], ["rain", 2]],
+        "rain":     [["overcast", 3], ["drizzle", 2], ["rain", 2], ["storm", 2]],
+        "storm":    [["overcast", 2], ["rain", 3], ["storm", 1]],
+        "fog":      [["clear", 3], ["overcast", 2], ["fog", 2]] },
+      "hours": { "fog": [2, 9], "storm": [12, 2] } }
+
+`hours` uses the hours' span (R1: a pair, past midnight a night span): fog comes only in the small
+hours and the morning, a storm from noon into the night. Nothing here uses a third shape.
+
+**Three rules**, each a file in `mods/base/rules/`: `base:weather` ("The weather turns", on; off is
+clear for ever), `base:weather_hold` (a whole number, 0: the chain runs; N: the N-th state of
+`states.json`, held; the help names them; a host's way to say "make it storm"), and
+`base:lightning_strikes` (off; Part 10). A rule already reaches every guest, so a hold needs nothing new.
+`--weather=NAME` stands a state for a test or a picture, as `--time=` stands an hour.
+
+### Part 3. The chain, the turn, and the wet
+
+- **Spells.** The weather day runs from `anchor` (04:00) to the next 04:00, in spells of `spell` hours
+  (2: two real minutes; twelve a day). Spell k of weather day d begins at `anchor + k x spell`. The
+  hour before 04:00 belongs to the weather day before.
+- **The walk.** Spell 0 is drawn from `start`; spell k from `then[the state of spell k - 1]`. The draw
+  is W4's hash of `"weather/<seed>/<d>/<k>"`, taken along the list's weights in the file's order (the
+  first pair whose running total passes draw x total). A state whose `hours` do not hold at the spell's
+  first hour has weight 0 for that draw; if every weight is 0 the spell is `fair`. Each day forgets the
+  day before, so any spell is at most twelve draws from the anchor, and the reader keeps the day's twelve.
+- **The first hours are fair.** Every spell that holds any moment of the first `clear_first` hours of a
+  game is `fair`, and the walk goes on from it. A game starts at 16:30, so the first dusk is seen under
+  a clear sky, to 22:00. (`born`, the day and hour the game began, goes out with the seed.)
+- **A worked day, for WS2's check to meet.** Seed 1, a game born on day 0 at 16:30. Weather day 0, from
+  04:00: drizzle, rain, drizzle, overcast, rain, overcast, clear, clear, clear, clear, overcast, clear
+  (the spells at 16:00, 18:00 and 20:00 are fair by the rule above). Weather day 1: overcast, rain,
+  rain, rain, rain, storm, storm, overcast, drizzle, overcast, rain, rain. The first draw of each day:
+  0.927811 and 0.630815. Made by a throwaway sum in Python, not by the game.
+- **How often, by that sum** (20 seeds, 500 days each): clear 51.5 % of the hours, overcast 26.5 %,
+  drizzle 8.7 %, rain 7.1 %, fog 5.0 %, storm 1.2 %; 45 % of days have rain or a storm in them, 11 % a
+  storm. A day is 24 real minutes: rain in about every other one, a storm about every three and a half
+  hours of play. First guesses, walaby's to say (question 1).
+- **The turn.** For the first `turn` hours of a spell (0.5: thirty real seconds) every number of the
+  record goes in a straight line from the last spell's state to this one's. `lamps` and the files of
+  sound switch at the turn's middle.
+- **The wet**, `wet`, 0 to 1, is how wet the open ground is. It rises by the state's `wets` an hour and
+  falls by its `dries`, never under 0 or over 1, summed in steps of a tenth of an hour from six spells
+  back, beginning dry. With the numbers above: wet through twenty seconds into rain, dry two real
+  minutes after it clears. A sum of the same spells, so the same on every machine (W1).
+- **The record** `Weather.at()` gives: `state`, `last`, `blend`, and `cloud`, `light`, `sun`, `rain`,
+  `sight`, `top`, `wind`, `wet`, `thunder`, `on_foot`, `cars`, `umbrellas`, `seen`, `lamps`, `wipers`
+  (0, 1 slow from rain 0.15, 2 fast from 0.6). `SYNC weather <state> <wet> <fingerprint>` joins the other
+  `SYNC` lines, so the two-copy test compares it.
+
+### Part 4. Sky and light
+
+The Mac's half is three numbers in the one place the light is set; how the sky looks is the PC's.
+
+- The day's light becomes `Daylight.light(hour) x light`, and everything that read the light reads
+  that: the ambient colour, the background's energy, `oc_night` (so windows light in a storm at noon),
+  and the lamps (`lamps_below`, 0.5: a storm's 0.35 at noon lights the street; so does any state that
+  says `lamps`). The sun's own strength is times `sun`: under full cloud there are no hard shadows.
+  The moon's strength and the stars are times `1 - cloud`.
+- `night_look.apply(day, hour)` gains the record. What it does with `cloud`, `rain` and `wind` (grey
+  for blue, cover to 1.0, clouds that drift, a dusk with no colour under cloud) is the PC's, with its
+  colours in `mods/base/looks/sky.json` beside the others.
+- **The flash** (Part 10): for a strike within 8 km, the ambient light and the sky jump for 0.12 s and
+  again, weaker, 0.1 s on; the strength falls with the distance. Each machine works its own from the
+  strikes. **Never more than three flashes in any second** (the maker drops a strike that would be the
+  fourth), and an option on each machine, "Lightning flashes" (full, soft, off): flashing light harms
+  some people, and a look is each player's to turn down.
+
+### Part 5. Fog, sight, and the far view's cost
+
+- **`sight` S and `top`.** With S over 0, `core/haze.gd`'s ground end becomes the lesser of R - 5 and S,
+  its beginning the lesser of R / 4 and S / 5, and its thickest goes from 0.8 to 1.0 as S comes inside
+  R: at S the air hides everything, the sky with it (the sky must take the fog too, or a tower's
+  outline stands against a bright sky). As the eye rises from `top` to `top` + 100 m the weather's S
+  lets go and the haze is the air's own again: a helicopter climbs out of the fog.
+- **What the fog hides whole need not be drawn (W7).** A near square, a middle tile, a far group or a
+  far walker wholly beyond S + 20 m is switched to not seen (40 m of slack before it comes back; at
+  most eight switches a frame, nearest first). Its solids stay: the host's world is whole.
+  **Reckoned, not measured**: R of 800 m holds about 200 squares of 100 m; fog's 140 m holds about 10,
+  rain's 450 m about 70, and in neither is any middle tile or far group drawn at all. So the bad
+  weathers cost less at the far end than a clear day, and that is what pays for the rain.
+- **What the weather adds**: one set of streaks round the camera and one of splashes (the PC's, two
+  draws), a few sums in the ways' material, three or four voices of sound, the keeper's step (to be
+  under 0.3 ms a frame, measured by WS3), a ray upward four times a second for each driven car.
+- **Against A7** (the slowest frame of block work, 12 ms): the weather builds and frees no block, so it
+  adds nothing to block work. A square switched to seen was built already. WS3 runs the ten-minute
+  drive's D1 (Iteration 262) under standing rain to hold it to that.
+- **Said plainly**: from above, depth fog cannot show a bank lying on the land with clear air over it;
+  the fog thins as the eye climbs and is gone. A bank seen from the air is the PC's to ask for.
+
+### Part 6. The ground: wet roads and puddles (the look is the PC's)
+
+The Mac sets two numbers every shader may read: `oc_wet` (the record's `wet`) and `oc_rain`. The PC's
+ways' material darkens and smooths with `oc_wet`, so the lamps' and headlights' pools (Windows 80)
+shine along a wet road with no new light; puddles are a pattern in the world's own metres that grows
+as `oc_wet` rises, with rings while `oc_rain` is over 0. A puddle does nothing to a car or a foot in
+these steps. **Two lacks, said now**: a road under a bridge is drawn as wet as the open road (a shader
+cannot ask what is above it), and the ways' material is in the kept squares, so the PC shows that the
+squares' stamps do not change, or says that it is one bake of the whole map and does it once.
+
+### Part 7. Cars
+
+- **Grip.** One function in `core/vehicle.gd`, `_grip_share()`, is every share at once: the handbrake's
+  (as now, back wheels) times the wet's, `1 - (1 - wet_grip) x wet x open`, on all four wheels every
+  physics step, on the host and on a guest for the car it drives. `wet_grip` is `states.json`'s 0.72
+  unless the vehicle's own file says another (a number of one car belongs in its file). `open` is W10's
+  question, so a car in the metro's box or under a deck grips as on a dry day. A bare hub stays 0.5.
+  A grip by surface, when somebody wants grass to be slippery, is one more share in the same function.
+- **The traffic slows.** `mods/base/drivers/` gains `"wet": { "speed": 0.85, "gap": 1.4 }`, shares of a
+  driver's speed and following room at `wet` 1. Without it the traffic brakes for a dry road and
+  slides through its junctions.
+- **Lights and wipers.** Headlights come on with the lamps (Part 4). `wipers` is a number every driven
+  car reads as it reads the lamps; a model that has parts named `wiper_l` and `wiper_r` swings them
+  (the angle from the shared clock, so nothing is sent). No model has them yet: until the PC's cars do,
+  nothing is seen, and the DEVLOG says so.
+- **Spray.** Each car gives a number, `spray`: `wet x open x` its speed between 6 and 25 m/s. The PC
+  draws it from the back wheels. The Mac plays a hiss of tyres on a wet road by it (Part 9).
+- **Not in these steps**: aquaplaning in a puddle, the skateboard and two wheels in the wet (the same
+  share, their own numbers), wind on an aircraft, a rough river under a boat.
+
+### Part 8. People
+
+- **How many.** `ambient.gd` and `core/far_crowd.gd` multiply the hours' share by the record's
+  `on_foot` (and the traffic's by `cars`) in the line where they read the hour. R5 and R6 hold as they
+  are: never over the rule's number, nobody freed in a player's view; when it rains those who walk out
+  of reach are not replaced.
+- **Umbrellas, by each person's own number (R4).** A walker carries one while `rain` is 0.2 or more and
+  their own number's share is under the state's `umbrellas`: the same people every wet day, and every
+  machine works it out, nothing sent. The model and the arm's pose are the PC's (`art/`); until then
+  the Mac stands a plain dark cone on a stick, as the metro stood grey boxes. In a storm fewer carry
+  one (0.3): the wind has it.
+- **Those without hurry.** While `rain` is 0.5 or more their pace is times `hurry` (1.35). When the rain
+  first passes 0.5, each of them with a cover point within 30 m makes for it (the haven's own walking,
+  with no alarm and no fear) and stands there until `rain` is under 0.4 or 45 s have gone, then goes on,
+  hurrying. Cover points: the doorway of a place that is open at this hour (the hours' keeper knows
+  them), and whatever the PC marks in a block's scene with a marker script (an awning, a bus shelter),
+  as it marks a trade. The drunk neither hurries nor carries one: the manner wins.
+- **What is seen (W9).** One number, `seen`, times the distance at which a witness counts (25 m) and the
+  police's sight: 12.5 m in fog. The check breaks a window 20 m from a witness in fog and in clear.
+- **The host decides** who walks where, as now. An umbrella is a look.
+
+### Part 9. Sound
+
+Stand-ins from one new tool, `tools/make_weather_sounds.py`, in the house form (plain Python, mono,
+44.1 kHz, 16-bit, peak -6 dBFS), each a file a recording of the same name replaces, each listed by
+`tools/sounds.py` under a new kind, "weather". Noise beds are crossfaded head to tail over 250 ms at
+equal power (a straight crossfade of noise dips 3 dB at the join, and the ear finds it).
+
+| file | what | made of |
+|---|---|---|
+| `rain_light.wav`, 8 s loop | drizzle on paving | noise from 2 to 9 kHz, thin, with single drops |
+| `rain_heavy.wav`, 8 s loop | hard rain in the open | noise from 400 Hz to 10 kHz with a low body of splatter |
+| `rain_roof.wav`, 8 s loop | rain heard from under a roof | a drumming from 150 to 600 Hz, little above 1.2 kHz |
+| `rain_tin.wav`, 6 s loop | rain on tin, and on a car's roof | dense short rings from 1 to 4 kHz |
+| `wind.wav`, 12 s loop | wind | noise through a band that wanders from 300 to 900 Hz, gusts of 4 dB every 3 to 10 s |
+| `tyres_wet.wav`, 4 s loop | a car on a wet road | a hiss from 2 to 8 kHz |
+| `thunder_near.wav`, 4 s | a crack and its roll | |
+| `thunder_mid.wav`, 6 s | the roll | |
+| `thunder_far.wav`, 8 s | a rumble | nothing above 300 Hz |
+
+- **The beds** play flat, not from a place, on the Foley bus ("Footsteps, city air"), so the one slider
+  a player already has governs them. Light and heavy cross at equal power by `rain`; the wind's level
+  follows `wind`.
+- **Under a roof** (the listener's `open`, eased over 0.3 s): the open bed falls 10 dB and is
+  low-passed from 20 kHz down to 2.5 kHz, and the roof's bed rises. A building may say `"roof": "tin"`
+  (the PC's data) for the tin bed. **In a car with a roof**: the tin bed, the open bed 12 dB down.
+  **Under the land** every bed is silent within half a second and is kept out of the Tunnel's reverb;
+  thunder there is 18 dB down and low-passed at 200 Hz.
+- **Thunder.** A strike at distance d is heard `d / sound_speed` seconds after its flash (343 m/s: five
+  seconds for 1,715 m). The file by distance: near under 600 m, mid under 2.5 km, far under 8 km, none
+  beyond. The level falls 6 dB for each doubling from 300 m, to no lower than 30 dB down; a low-pass
+  falls with the distance (open when near, 1.5 kHz at 2 km, 300 Hz at 6 km). It is played from the
+  strike's bearing, so it has a side. Three voices at most.
+- **Levels** are first guesses for walaby's ear: hard rain's bed 6 dB under an idling engine at the
+  driver's seat. `tyres_wet.wav` is on the cars' tyres bus, its level by `spray`.
+
+### Part 10. Lightning
+
+- **Strikes are worked out (W1).** The map is cut in cells of 2 km and the shared clock (the trains')
+  in ticks of 4 s. For a cell and a tick, W4's hash of `"bolt/<seed>/<cell x>/<cell z>/<tick>"` says
+  whether a strike falls (the record's `thunder`, a minute, against the tick), where in the cell, and
+  when in the tick. Each machine works the nine cells round its own camera: two players side by side
+  see the same flash at the same moment and count the same seconds to the thunder. If the trains'
+  clock is not running on a map with no line, Bea lifts it out of `core/trains.gd` to where both can
+  read it; the weather does not make a second clock.
+- **The bolt** (a forked line from the cloud's base at 600 m to the ground, its shape from the same
+  hash) and the scorch are the PC's.
+- **Worked-out strikes hurt nobody**: they fall where the hash says, and a place within 3 m of a
+  player comes up once in some hundred thousand strikes.
+- **The strike that hurts is the host's, and off** (`base:lightning_strikes`, off). On, the host alone
+  adds aimed strikes: for each player in the open in a storm, with odds from data, one that lands
+  within 30 m of them, sent to every machine as one small message (what the host decides by chance
+  goes out). The host casts a ray down at the place from 600 m and what it meets first is struck,
+  through the ordinary harm (so the blood, the ragdoll and the death are the game's own): a person
+  within 3 m takes the full harm, to 6 m a part, a vehicle burns if the vehicle-fire rule is on. A roof
+  stops the ray: under cover is safe. `mods/base/rules/lightning_strikes.json` carries the numbers
+  (`"aim_every": 40` seconds a player, `"near": 30`, `"harm": 200`, `"radius": 3`, `"reach": 6`,
+  `"harm_at_reach": 40`, `"aircraft": 3` times the odds for somebody flying).
+
+### Part 11. The cost, the kept city, and the caps
+
+| | clear | rain | fog | storm |
+|---|---|---|---|---|
+| near squares drawn (of about 200 built; reckoned) | 200 | about 70 | about 10 | about 35 |
+| middle tiles and far groups drawn | as today | none | none | none |
+| people on foot at 13:00 (the rule's 60) | 60 | 30 | 54 | 18 |
+| cars at 13:00 (the rule's 10) | 10 | 10 | 10 | 8 |
+| new draws | 0 | streaks, splashes, spray | 0 | the same, and a bolt |
+| new voices of sound | 0 | 2 beds, the wind, tyres | the wind | the same, and 3 of thunder |
+| sent over the network | the seed and the day, once | the same | the same | an aimed strike, if the rule is on |
+| kept squares baked again | none | none | none | none |
+
+A guest's share of the host's upload falls in rain as it does at night (fewer bodies). Nothing of
+the weather is a node in a kept piece, a line in a stamp, or a file the bake reads (W8).
+
+### Part 12. Bea's items, in order, each with a check that can fail
+
+- **WS1. The day's number and the seed** (`core/main.gd`, `core/home_bed.gd`, `core/world_save.gd`).
+  `--weathers=day`, host and guest: the clock run fast across midnight adds one on both; a bed's jump
+  across midnight adds one; the hour dragged back in the rules adds none; saved and read back.
+  **Break**: the bed's count left out.
+- **WS2. `core/weather.gd`, `mods/base/weather/` with its README, the two rules, `--weather=`, the pin.**
+  Nothing in the game reads it yet. `tools/weather.py` makes every expected number from the files' own
+  text; `tools/weather.gd` (`--weathers`) compares: the worked day of Part 3 for seed 1; thirty days of
+  spells; the blend at the middle of a turn; `wet` after rain and after a dry spell; a state never
+  entered outside its `hours`; clear changing nothing (W6); a mod's file replacing one key; the long-run
+  shares printed, every state met; `SYNC weather` the same on a guest. **Break**: Godot's random
+  numbers in place of the hash.
+- **WS3. Light, haze, and what is hidden** (`core/weather_keeper.gd`, the light's one place,
+  `core/haze.gd`, `core/city.gd`). `--weathers=light`: at 13:00 in a storm the light, the sun and the
+  lamps (on) against the file, on host and guest; in fog the haze ends at 140 m; squares seen counted
+  in clear, rain and fog; **nothing within S is hidden**; a ray still meets a hidden square's wall; the
+  keeper's step under 0.3 ms; the drive's D1 under rain. With a window: the draw calls in clear and in
+  fog at one place, and a white post at 200 m in fog read as the fog's colour. **Break**: hiding from
+  S - 50.
+- **WS4. Grip** (`core/vehicle.gd`, `mods/base/drivers/`). `--weathers=grip`, host and guest: the
+  stopping distance from 20 m/s at `wet` 1 longer than dry by a fifth or more; a guest's own car put
+  right no more often in the wet than in the dry; dry grip under a deck and in the metro's box; the
+  handbrake still swings the tail; `--waytraffic` passes under standing rain. **Break**: the wet's
+  share on the host only (the guest's car is then put right all the time).
+- **WS5. People** (`ambient.gd`, `core/far_crowd.gd`, `core/npc.gd`, the crimes' sight).
+  `--weathers=people`: the number wanted at 13:00 in clear, rain and storm against the file; nobody
+  freed in view as the rain comes; a walker with no umbrella stands in an open shop's doorway within
+  15 s and goes on after; the same umbrellas on the guest as on the host; the window at 20 m (heat in
+  clear, none in fog); `--walkabout` passes in rain. **Break**: `seen` ignored.
+- **WS6. Sound** (`tools/make_weather_sounds.py`, the keeper). `tools/sounds.py` passes with the nine
+  files; each loop's join measured (no step, no dip over 1 dB). `--weathers=sound`: the open bed on the
+  Foley bus in rain; 6 dB or more down under the pub's roof with the roof's bed up; silent under the
+  land; thunder for a strike 1,715 m off begins 5.0 s after the flash, within 0.1. **Break**: the
+  delay left out.
+- **WS7. Lightning** (the keeper, `core/net.gd` for the aimed strike). `--weathers=bolt`, host and
+  guest: sixty seconds of storm give the same strikes on both, within 1 m and 0.1 s; none in clear;
+  never four flashes in a second; rule off, a bot stood in the open for a storm is unhurt; rule on
+  with the odds at 1, the bot in the open is struck and the bot under a roof never; the guest draws
+  the aimed strike where the host put it. **Break**: the guest's clock a second out.
+- **WS8. Wipers, spray, wet tyres, the stand-in umbrella.** `--weathers=car`: `wipers` 0, 1, 2 by the
+  rain; `spray` 0 parked, dry or under cover, over 0.5 at 20 m/s in rain, the same on a guest.
+  **Break**: `open` ignored.
+- **WS9. Everything at once in a storm**: Iteration 265's run (a host and two guests) under
+  `--weather=storm`, and ten minutes with the chain turning at a day a minute: memory, the worst
+  frame, a guest's kB/s against a clear day's.
+
+WS1 then WS2, alone. WS3, WS4 and WS5 touch different files and may run beside each other once WS2 is
+in; WS6 and WS7 after WS3 (the keeper). **For the PC, through Claudia's queue** (the look, judged
+there): (1) the rain: streaks round the camera that stop at roofs, splashes, the slant by `wind`; (2)
+the sky under cloud, clouds that drift, the flash; (3) the wet road, puddles and rings, with the kept
+squares' stamps shown unchanged; (4) the fog's look (lamps with a glow, the fog's colour by the hour),
+and a bank from the air if wanted; (5) the bolt and the scorch; (6) the umbrella and its pose, wipers on
+the cars' models, the spray; (7) markers for cover in the blocks' scenes, and `"roof": "tin"`.
+
+### Part 13. Against the bar
+
+What the best crime sandboxes of the PS2 era did with weather, as it is remembered and from this log's
+own study of one's settings (nothing of theirs is used; none of it was checked today):
+
+- **Weather that turned with the clock**: sun, cloud, rain, fog, and in the later ones a storm with
+  thunder; the largest gave each region its own (the city's fog, the country's rain, a desert's
+  sandstorm, a shimmer of heat). The order was a fixed list gone round, not chance. After WS2 we have
+  six states by a seeded chain, the same for every player; **one sky over the whole map**, no region.
+- **Every colour was a table by weather and hour** (the study counted 23 weathers of 8 hours in one):
+  sky, sun, ambient, fog, how far was drawn. Ours is a state's few numbers times the day's curve:
+  less to tune by hand, and less control; a modder cannot yet give a storm its own dusk.
+- **Fog and rain shortened the view, and that was a saving.** Part 5 does the same and says so.
+- **Rain**: streaks round the camera, drops on the lens, splashes, roads that shone, and it fell
+  through bridges and roofs. Ours stops at a roof (W10); no drops on the lens.
+- **Cars slid in the wet.** WS4. They had no wipers, as remembered; ours wait for the PC's models.
+- **People put up umbrellas** in the later ones, and fewer walked. WS5, and ours run for a doorway.
+- **Thunder and a flash**, harmless. WS6 and WS7, with the count of seconds true to the distance, and a
+  strike that can hurt if a host wants it.
+- **A forecast on the radio that came true** in the largest. Ours could (the chain is known ahead by
+  W1), and is not in these steps: nothing on the radio is made to fill air.
+- **Rough water in a storm, and a rainbow after rain**, as remembered. We have neither.
+
+**What this still lacks when every step is in**: weather by region; a table of colours by weather and
+hour; a forecast; rough water and wind on aircraft; drops on the lens, a rainbow, clouds' shadows,
+trees and litter in the wind; aquaplaning; rain that puts out a fire; a wet road under a bridge drawn
+dry; a fog bank seen from above; snow, sand and heat (each is a state a modder can add, with no look
+of its own yet); seasons.
+
+### What was verified, and what was not
+
+- **Verified**: no code or data changed, so no load check and no test. The facts of Part 0 were read in
+  the files named, today. The chain of Part 2 was walked by a throwaway sum in Python (in `.test/`, not
+  kept): the worked day and the shares of Part 3 are its output.
+- **Not verified**: every number in Parts 2 to 10 is a first guess to be played. The squares drawn in
+  fog and rain are reckoned from areas, not counted. That Godot's depth fog reaches a full 1.0 at its
+  end and takes the sky with it, as Part 5 needs: WS3's first hour finds out, and if it does not, the
+  hiding waits and the entry says so. That a ray upward is cheap enough four times a second for every
+  driven car. That the trains' clock runs on a map with no line. Whether the ways' material can read
+  two more numbers without changing a kept square's stamp. What the PS2-era games did is from memory
+  and from this log's study, not looked up today.
+
+### Backlog
+
+WS1 to WS9 above, in that order, for Claudia to queue (WS1, then WS2; WS3, WS4, WS5 beside each other).
+The PC's seven asks go to its queue once WS3 is in, so that there is a number to draw from. Six
+questions are under "Questions for walaby".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -35824,6 +36273,20 @@ now and then, and too far gone to run from a shot that would send their sober se
   walaby to try".
 
 ## Questions for walaby
+- **Weather: six things that are yours to say** (Iteration 287; the design is that entry, nothing is built).
+  (1) How often it rains: by the first numbers the sky is clear about half the time, there is rain in
+  about every other day (a day is 24 real minutes), and a storm about every three and a half hours of
+  play; a spell of weather lasts two real minutes. Default: as written until you have played it; every
+  number is in a file, and a host can hold any weather from the rules. (2) The first hours of a game
+  are always clear, so the first dusk is seen. Default: yes. (3) A wet road takes about a quarter of a
+  car's grip (0.72 of dry), and the traffic slows for it. Default: so; each vehicle may carry its own
+  number. (4) Bad weather is cover: in fog a witness and the police see half as far, in a storm and in
+  rain a little less than on a clear day. Default: yes. (5) Lightning that can hurt is a host's rule
+  and off: on, a strike lands near a player in the open now and then, and under any roof is safe.
+  Default: off, and built last. (6) One sky over the whole map: when it rains in the city it rains in
+  Stanehollow and at the mill. Default: one sky; weather by region is named as a lack, not planned.
+  Also yours, whenever you like: the nine sound files in Part 9 are synthesised stand-ins, each waiting
+  for a recording of the same name.
 - **Old commits hold private things, already published** (Iteration 285, 2026-12-07 01:20). A scan of
   the whole history (`tools/privacy.py check`) finds seven commits of 2026-12-06 morning, before the
   guard, that wrote a machine's folder or one of your private words into `NOW.md`, besides the first
