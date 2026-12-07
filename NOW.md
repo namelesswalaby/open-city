@@ -63,6 +63,8 @@ about to rebuild the map"):
 
 
 
+177. [vera] **Check Iteration 399 (2026-12-07 18: 08): the mix, measured as a player hears it: the radio was over the ...** (pushed 18:09, 48fb588; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 48fb588`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 178. [vera] **Check Iteration 398 (2026-12-07 18: 03): seated, and something happens: shot, killed, run over, the chair ...** (pushed 18:06, 74fc354; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 74fc354`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
