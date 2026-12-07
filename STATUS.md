@@ -1,4 +1,4 @@
-Written 2026-12-07 04:18 by `tools/manage.py` from `origin/main` (134661b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 04:22 by `tools/manage.py` from `origin/main` (0f52260), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 04:18 by `tools/manage.py` from `origin/main` (134661b), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Vera on item 42, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **Maybe**: PC runs Vera on item 43, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,18 +28,18 @@ Written 2026-12-07 04:18 by `tools/manage.py` from `origin/main` (134661b), the 
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Vera · Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers among the traffic · since 04:19
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
-- **PC** · Vera · Check Windows 107 (2026-12-07 04: 14): the metro, P5: the Dit · since 04:15
+- **PC** · Vera · Check Windows 82 (2026-12-06 20: 40): a block for the new cit · since 04:21
 - **PC 2** · idle: nothing queued since 02:10
 
 **Next for the Mac:** [vera] Check Iteration 284 (2026-12-07 01: 18): the people's day T7: cruisers am · [vera] Check Iteration 283 (2026-12-07 01: 17): every control can be rebound, an · [vera] Check Iteration 282 (2026-12-07 01: 06): the big map shows the metro, the · [vera] Check Iteration 280 (2026-12-07 00: 58): the pad: can every action be don
 
-**Next for the PC:** [vera] Check Windows 107 (2026-12-07 04: 14): the metro, P5: the Ditch Line's st · [vera] Check Windows 82 (2026-12-06 20: 40): a block for the new city: the motel · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
+**Next for the PC:** [vera] Check Windows 82 (2026-12-06 20: 40): a block for the new city: the motel · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 18 pool sessions took up 552 min a slot would have sat idle (the Mac 552, the PC 0).
 
@@ -68,11 +68,11 @@ Written 2026-12-07 04:18 by `tools/manage.py` from `origin/main` (134661b), the 
 
 ## In hand
 
-- Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19 (1 h)
+- Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player d · since 02:19 (2 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 04:14 · Windows 107 (2026-12-07 04:14): the metro, P5: the Ditch Line's story, and a station's sym · the PC (builder)
+- 04:14 · Windows 107 (2026-12-07 04:14): the metro, P5: the Ditch Line's story, and a station's sym · the PC (builder) · Vera: PASS
 - 04:09 · Iteration 304 (2026-12-07 04:08): the sweep's red `contributing`: the tools written since  · the Mac (builder, the sweep covers it)
 - 04:04 · Iteration 303 (2026-12-07 04:03): the sweep's red `haze`: the far sheet's skirt reaches th · the Mac (builder) · Vera: PASS
 - 03:59 · Iteration 302 (2026-12-07 03:58): the sweep's red `land`: the Python copy learns the bare  · the Mac (builder, the sweep covers it)
@@ -367,18 +367,18 @@ Written 2026-12-07 04:18 by `tools/manage.py` from `origin/main` (134661b), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 04:18", "rate": 0.0537, "share": 3.86, "source": "measured from 315 readings", "spent": 12.0, "usd_today": 243.3, "week": 79.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:15)
+## Process (today since 00:00, measured to the newest commit, 04:21)
 
-- **Mac**: 23 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 256 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 256 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 256 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 256 min watched (longest 1 min, from 00:45)
+- **Mac**: 24 min idle with an item it may take in the queue, of 262 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 262 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 262 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 262 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 262 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 262 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 69 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 256 min unclaimed, **256 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 261 min unclaimed, **262 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
@@ -390,7 +390,7 @@ Sessions that ended without a landed entry (0 of 39 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $182.44 over 39 landed Iteration entries: $4.68 each, of which builders and architects $4.24 each
+- The Mac: $183.07 over 39 landed Iteration entries: $4.69 each, of which builders and architects $4.24 each
 - The PC: $60.23 over 13 landed Windows entries: $4.63 each, of which builders and architects $4.63 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
