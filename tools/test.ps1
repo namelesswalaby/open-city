@@ -9,7 +9,9 @@ param(
     [double]$Tolerance = 0.3,
     [int]$HostSeconds = 32,      # the host writes its lists after this long, or when its script has finished if that is later
     [int]$ClientSeconds = 70,    # the guest writes its lists when the host says; this is only for a host that never does
-    [int]$Port = 0               # host and join on this port, not the game's own (a second test run beside another)
+    [int]$Port = 0,              # host and join on this port, not the game's own (a second test run beside another)
+    [string]$HostArgs = "",      # more switches for the host's first run, and...
+    [string]$GuestArgs = ""      # ...the guest's (the kept city's K6: -GuestArgs --bake-dir=empty gives the guest a cache of its own, empty)
 )
 . (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
@@ -26,10 +28,10 @@ $start = @('--headless','--path',$proj,'--')
 if ($Game) { $Godot = (Resolve-Path $Game).Path; $start = @('--headless','--') }
 if ($Port -gt 0) { $start += @("--port=$Port") }
 
-$h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds")) `
+$h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds") + @($HostArgs -split ' ' | Where-Object { $_ })) `
     -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru @hide
 Start-Sleep -Seconds 2
-$c = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--bot',"--dump=$ClientSeconds")) `
+$c = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--bot',"--dump=$ClientSeconds") + @($GuestArgs -split ' ' | Where-Object { $_ })) `
     -RedirectStandardOutput "$out\client.log" -RedirectStandardError "$out\client.err" -PassThru @hide
 $h.WaitForExit(($HostSeconds + 30) * 1000) | Out-Null
 $c.WaitForExit(10000) | Out-Null

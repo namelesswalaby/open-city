@@ -62,7 +62,8 @@ const MAP_PLACES := ["grid", "roads", "main_roads", "waters", "rivers", "canals"
 ## Switches known to leave every square as it is (anything else on the command line is part of the stamp).
 const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dump=", "--bake", "--ahead", "--only=", "--secs=",
 	"--fps=", "--solo", "--lag=", "--bot", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map=",
-	"--bake-part=", "--bake-fault=part"]   # (tools/bake.py's shares: their files are a plain start's)
+	"--bake-part=", "--bake-fault=part",   # (tools/bake.py's shares: their files are a plain start's)
+	"--bake-title", "--bake-fault=title"]  # (core/bake_ahead.gd: when a square is baked, not what it is)
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")
 const Batch := preload("res://core/batch.gd")
@@ -100,7 +101,8 @@ const MapBuilder := preload("res://core/map_builder.gd")
 static var tag := ""                  # --bake-dir=<name>: a cache of its own (a cold run without emptying the usual one)
 static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out the neighbours (K3 must FAIL)
 static var fault_names := false       # --bake-fault=names: "buildings" gives back a copy of the material (K1 names must FAIL)
-static var fault_pieces := false      # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
+static var fault_k7 := false          # --bake-fault=k7: a kept square's street things put back without the broken list (K7 must FAIL)
+static var fault_pieces := false     # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
 static var _owners: Dictionary = {}   # a model or block scene file -> itself, held so that the parts named in it ("res:") stay loaded
 static var _world := ""               # this run's world part (worked out once)
 static var _world_of := ""            # (the map it was worked out for)

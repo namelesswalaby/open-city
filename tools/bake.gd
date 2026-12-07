@@ -10,6 +10,8 @@ extends Node
 ##                            the shares side by side, then --bake-part=1/1, the warm pass, which
 ##                            writes the index and says the cache's size). --bake-fault=part: each
 ##                            share leaves out its last square (tools/bake.py must FAIL).
+##             --bake-only=title  the bake on the title screen and when idle (core/bake_ahead.gd;
+##                            T1 to T3, on a cache of its own); --bake-fault=title must FAIL T1.
 ##
 ## K0, the measure (section 2 and 9). Sixty squares of every kind (the roundabouts, avenue
 ##    squares, motorway squares, scene blocks, bare country), built here with the loader held,
@@ -124,6 +126,11 @@ func run(m: Node) -> void:
 		_k3()
 	if only == "" or only == "k5":
 		_k5()
+	if only == "title":
+		city.set_physics_process(true)
+		await _title()
+	if only == "k7":
+		_k7()
 	city.set_physics_process(true)
 	OS.remove_logger(_logger)
 	if only == "k0":
@@ -1055,6 +1062,167 @@ func _k5() -> void:
 	var cut_ok: bool = int(s4["kept"]) - int(s3["kept"]) == 1 and int(s4["read"]) - int(s3["read"]) == 1 and Baked.load_file(path) != null
 	_verdict("K5 a file cut short", cut_ok, "the cut file built live and kept again, the one beside a half .part read from its file (%d kept, %d read; %d errors the engine logged reading the cut one)" % [int(s4["kept"]) - int(s3["kept"]), int(s4["read"]) - int(s3["read"]), _logger.n - e0])
 	# Tidy: this check's own cache taken away.
+	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
+	for fname in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(fname))
+	DirAccess.remove_absolute(dir)
+	Baked.tag = old_tag
+	Baked.forget()
+	city.bake = false
+
+
+## The kept city, step 5, second half (core/bake_ahead.gd), on a cache of its own, empty:
+## T1 the title's work: every dear square the loader did not have is built and kept, fresh.
+##    Fault: --bake-fault=title (the dear squares skipped) must FAIL it.
+## T2 the index the title wrote is trusted when read again, and holds every square of the kept set.
+## T3 the idle bake, the player standing: in 15 s it bakes squares, each one fresh, each outside the
+##    player's disc, the first nearer than the last; and the loader is never kept waiting by it.
+func _title() -> void:
+	var ahead = city.bake_ahead
+	if ahead == null:
+		_verdict("T1 the title's bake", false, "no bake_ahead (is --bake=off on?)")
+		return
+	var old_tag := Baked.tag
+	Baked.tag = "title_%d" % Time.get_ticks_usec()
+	Baked.forget()
+	city.bake = true
+	ahead.stage = "world"
+	ahead.at = 0
+	ahead.done.clear()
+	ahead.mine = Vector2i.MAX
+	ahead.idle_list.clear()
+	ahead._again.clear()
+	for key in ["dear_baked", "dear_fresh", "dear_loader", "dear_refused", "stamped", "idle_baked", "idle_fresh", "idle_pieces"]:
+		ahead.stats[key] = 0
+	var a := Time.get_ticks_usec()
+	var frames := 0
+	while ahead.stage != "idle":
+		ahead.title_step(25000)
+		frames += 1
+		while not city._to_free.is_empty():
+			city._free_one()
+		if frames % 20 == 0:
+			await get_tree().process_frame
+	var secs := _ms(a) / 1000.0
+	var bad: Array = []
+	var checked := 0
+	for k: Vector2i in ahead.dear:
+		var cell = city.cell_at(k)
+		if cell["root"] != null or cell.has("building"):
+			continue                          # (the loader's: it keeps it itself)
+		checked += 1
+		var data = Baked.load_file(Baked.path_of(city, k))
+		if data == null or str(data.stamp) != Baked.expected(city, k):
+			bad.append(k)
+	_verdict("T1 the title's bake", checked > 0 and bad.is_empty() and int(ahead.stats["dear_refused"]) == 0,
+		"%d dear squares (a junction drawn in each), %d built and kept, %d fresh, %d the loader's, %d refused; %d checked, %d with no fresh file%s, %d let go half built; %.1f s in %d steps of 25 ms, world part %.1f ms" % [ahead.dear.size(), ahead.stats["dear_baked"], ahead.stats["dear_fresh"], ahead.stats["dear_loader"], ahead.stats["dear_refused"], checked, bad.size(), (" (%s)" % str(bad.slice(0, 6))) if not bad.is_empty() else "", int(ahead.stats.get("idle_dropped", 0)), secs, frames, ahead.stats["world_ms"]])
+	var kept: Dictionary = ahead.kept_set
+	Baked.forget()
+	Baked._open_index(city)
+	var missing := 0
+	for k: Vector2i in kept:
+		if not Baked._index.stamps.has(k):
+			missing += 1
+	_verdict("T2 the title's index", Baked.index_trusted() and missing == 0 and int(ahead.stats["stamped"]) == kept.size(),
+		"read again: %s; %d squares in the kept set, %d stamps worked out on the title, %d missing from the index" % ["trusted" if Baked.index_trusted() else "NOT trusted", kept.size(), ahead.stats["stamped"], missing])
+	# T3: the player standing; the loader runs as in play.
+	var me: Node3D = main.local_player()
+	for f in 60:
+		await get_tree().physics_frame
+	var before: int = int(ahead.stats["idle_baked"])
+	var waits := 0
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 15000:
+		await get_tree().physics_frame
+		if ahead.mine != Vector2i.MAX and not city._to_build.is_empty() and city.cell_at(city._to_build[0])["root"] == null and city._missing > 0:
+			waits += 1                        # (somebody's missing ground waiting while the idle bake holds a square)
+	var got: Array = ahead.idle_list.slice(0)
+	var inside: Array = []
+	var stale: Array = []
+	var centre: Vector2i = city.cell_of(me.global_position)
+	for k: Vector2i in got:
+		if ahead._wanted(k):
+			inside.append(k)
+		var data = Baked.load_file(Baked.path_of(city, k))
+		if data == null or str(data.stamp) != Baked.expected(city, k):
+			stale.append(k)
+	var ring := func(k: Vector2i) -> int: return maxi(absi(k.x - centre.x), absi(k.y - centre.y))   # (the rings are squares round the player)
+	var outward: bool = got.size() >= 2 and ring.call(got[0]) <= ring.call(got.back())
+	_verdict("T3 the idle bake", int(ahead.stats["idle_baked"]) > before and inside.is_empty() and stale.is_empty() and outward and waits == 0,
+		"in 15 s standing: %d squares baked (%d pieces, %d checked fresh; the slowest piece %.2f ms, %s), %d inside the disc, %d not fresh, the first on ring %d and the last on ring %d, %d frames the loader's missing ground waited" % [got.size(), ahead.stats["idle_pieces"], ahead.stats["idle_fresh"], ahead.stats["idle_most"], ahead.stats["idle_most_at"], inside.size(), stale.size(), ring.call(got[0]) if not got.is_empty() else -1, ring.call(got.back()) if not got.is_empty() else -1, waits])
+	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
+	for fname in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(fname))
+	DirAccess.remove_absolute(dir)
+	Baked.tag = old_tag
+	Baked.forget()
+
+
+## K7, breaking (Iteration 175, section 9). On a cache of its own: a square with a breakable street
+## thing built live and kept; the thing broken (the host's list, and taken out); the square taken
+## down and built again, now from its file: the thing must still be gone, on this machine as on any
+## other (a guest builds from its own file with the same shared list). Then the same square built
+## live with the kept city off: gone too. Fault: --bake-fault=k7 (the file's things put back
+## without the list) must FAIL it.
+func _k7() -> void:
+	var old_tag := Baked.tag
+	Baked.tag = "k7_%d" % Time.get_ticks_usec()
+	Baked.forget()
+	city.bake = true
+	var found := Vector2i.MAX
+	var key := ""
+	var tried := 0
+	var pool: Array = city.cells.keys()
+	if city.ways != null:
+		pool.append_array(city.ways.in_cell.keys())   # (fences stand along ways in the country)
+	var s: Array = city.map.get("spawn", [0, 1, 0])
+	var start: Vector2i = city.cell_of(Vector3(float(s[0]), 0.0, float(s[2])))
+	pool.sort_custom(func(a: Vector2i, b: Vector2i): return (a - start).length_squared() < (b - start).length_squared())
+	for k: Vector2i in pool:
+		if tried >= 600:
+			break
+		if not _make_free(k):
+			continue
+		tried += 1
+		_build(k)
+		var root: Node = city.cell_at(k)["root"]
+		var pieces: Dictionary = root.get_meta("street_pieces", {}) if root != null else {}
+		for pk: String in pieces:
+			var p = city._piece_of(pk)
+			if p != null and Mods.data("street").get((p[2] as Node).get("thing_id"), {}).has("breaks"):
+				found = k
+				key = pk
+				break
+		if found != Vector2i.MAX:
+			break
+		city._unload(k)
+		while not city._to_free.is_empty():
+			city._free_one()
+	if found == Vector2i.MAX:
+		_verdict("K7 breaking", false, "no square with a breakable street thing in the first %d listed squares" % tried)
+	else:
+		var kept: bool = Baked.load_file(Baked.path_of(city, found)) != null
+		city.broken_things[key] = true
+		city._take_out(key)
+		city._unload(found)
+		while not city._to_free.is_empty():
+			city._free_one()
+		var r0 := int(city.bake_stats["read"])
+		_build(found)
+		var from_file := int(city.bake_stats["read"]) > r0
+		var back_file = city._piece_of(key)
+		city._unload(found)
+		while not city._to_free.is_empty():
+			city._free_one()
+		city.bake = false
+		_build(found)
+		var back_live = city._piece_of(key)
+		city._unload(found)
+		while not city._to_free.is_empty():
+			city._free_one()
+		city.broken_things.erase(key)
+		_verdict("K7 breaking", kept and from_file and back_file == null and back_live == null,
+			"%s at %s (a %s): kept before the break %s; built again from its file %s, the thing there again: %s; built live: %s" % [key, found, city.cell_at(found)["block_id"], kept, from_file, back_file != null, back_live != null])
 	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
 	for fname in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(fname))

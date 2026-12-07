@@ -85,6 +85,7 @@ extends "res://core/square.gd"
 const FarView := preload("res://core/far_view.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const Baked := preload("res://core/baked.gd")
+const BakeAhead := preload("res://core/bake_ahead.gd")
 const Districts := preload("res://core/districts.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
@@ -122,6 +123,8 @@ const STREAM := {
 	"street_slice_ms": 4.0, # a square's ways are drawn a part at a time, each frame's share begun while this much of it is left (item 39: the circle's square was 300 ms in one frame)
 	"buildings_slice_ms": 4.0, # a square's buildings are made a few at a time, each frame's share begun while this much of it is left (item 60: a block of bungalows was 12 to 13 ms in one frame)
 	"ceiling_peak": 0.0, # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
+	"title_bake_ms": 25.0, # the kept city's bake on the title screen does this long a frame (core/bake_ahead.gd)...
+	"idle_speed": 6.0,     # ...and in play bakes a piece a frame when the loader has nothing to do and nobody is faster than this (m/s)
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 }
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
@@ -192,6 +195,7 @@ var ahead_old := false           # tools/ahead.gd --ahead=old, or --stream=old w
 var fault_far_first := false     # tools/ahead.gd --ahead-fault=far: a made fault, the reach ignored (the disc is the view) and the far squares built first (A4 must fail)
 var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadPool id, "job": its copies and, once done, its "out"}: a square's heights being worked out on another thread (item 23; _heights_start)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
+var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
 var heights_on_main := false     # --heights=main (with any tool): a square's heights worked out on the main thread in two pieces, as before item 23, to compare
 var _est: Dictionary = {}        # what a piece of block work takes: "piece|block|ways" (and "piece" alone) -> [mean, recent slowest] in ms (_fits, A7)
@@ -249,6 +253,8 @@ func setup(m: Node, map_def: Dictionary) -> void:
 			Baked.tag = a.get_slice("=", 1)
 		elif a == "--bake-fault=k3":
 			Baked.fault_k3 = true
+		elif a == "--bake-fault=k7":
+			Baked.fault_k7 = true
 	Batch.keep_places = bake
 	fault_heights = "--heights-fault" in OS.get_cmdline_user_args()
 	var own_stream: Dictionary = map.get("stream", {})
@@ -359,6 +365,11 @@ func setup(m: Node, map_def: Dictionary) -> void:
 		Net.shared_changed.connect(_on_shared)
 	_on_shared("signals", Net.shared.get("signals", 0))
 	refresh(true)
+	if bake:                               # the kept city baked on the title screen and when idle (core/bake_ahead.gd)
+		bake_ahead = BakeAhead.new()
+		bake_ahead.name = "BakeAhead"
+		add_child(bake_ahead)
+		bake_ahead.setup(self, main)
 
 
 func _on_shared(key: String, value) -> void:
@@ -1285,6 +1296,8 @@ func _work() -> void:
 		if not _work_one(0 if first else int(float(stream["ceiling_ms"]) * 1000.0) - (Time.get_ticks_usec() - began)):
 			break
 		first = false
+	if first and bake_ahead != null and forced_budget_usec <= 0:
+		bake_ahead.idle(int(float(stream["ceiling_ms"]) * 1000.0))   # nothing waited: the kept city bakes a piece (core/bake_ahead.gd)
 	while not _to_free.is_empty() and Time.get_ticks_usec() - began < budget and not _hurry and not _waking_near():
 		_free_one()                  # blocks left behind go once somebody's arrival has had what it needs
 
@@ -1775,6 +1788,10 @@ func _write_square(k: Vector2i, b: Dictionary) -> void:
 func _things_from_file(k: Vector2i, root: Node3D, data) -> void:
 	var a := Time.get_ticks_usec()
 	Baked.put_things(self, k, data, root)
+	if not Baked.fault_k7:
+		for key: String in data.things_rows:     # K7: a thing broken in this game since the file was kept stays broken (no splinters: it broke before)
+			if broken_things.has(key):
+				_take_out(key, true)
 	bake_stats["things_read"] = int(bake_stats.get("things_read", 0)) + 1
 	bake_stats["things_ms"] = float(bake_stats.get("things_ms", 0.0)) + (Time.get_ticks_usec() - a) / 1000.0
 
@@ -1882,7 +1899,10 @@ func _drop_build(k: Vector2i) -> void:
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
 	_up.erase(k)
-	stats["dropped_builds"] = int(stats.get("dropped_builds", 0)) + 1   # (tools/ahead.gd, A4: a half-built square left behind)
+	if bake_ahead != null and bake_ahead.mine == k:
+		bake_ahead.dropped(k)            # (the idle bake's square, far off, not one the loader began: not A4's)
+	else:
+		stats["dropped_builds"] = int(stats.get("dropped_builds", 0)) + 1   # (tools/ahead.gd, A4: a half-built square left behind)
 
 
 func _unload(k: Vector2i) -> void:
@@ -2829,6 +2849,8 @@ func _exit_tree() -> void:
 		var st: Array = Baked.stamp_stats()
 		print("BAKE STREETS: %d read from their files in %.1f ms (slowest %.2f ms, %s); %d kept as built, written in %.1f ms (slowest %.2f ms); %d stale; refused: %s; stamps worked out %d (%.2f ms each, most %.2f), index %s; files refused and deleted: %s" % [bake_stats["read"], bake_stats["read_ms"], bake_stats["read_most"], bake_stats["read_most_at"], bake_stats["kept"], float(bake_stats.get("keep_ms", 0.0)), float(bake_stats.get("keep_most", 0.0)), bake_stats["stale"], str(bake_stats["refused"]), st[0], float(st[1]) / maxi(1, st[0]), st[2], "trusted" if Baked.index_trusted() else "not trusted", str(Baked.refused) if not Baked.refused.is_empty() else "none"])
 		Baked.write_index(self)
+		if bake_ahead != null:
+			print(bake_ahead.summary())
 
 
 ## Every finished job taken in (once a frame, from _work).
@@ -2871,7 +2893,7 @@ func _piece_of(key: String):
 
 
 ## Every machine: take a broken thing out of its block (if built here), in a burst of splinters.
-func _take_out(key: String) -> void:
+func _take_out(key: String, quiet: bool = false) -> void:
 	var piece = _piece_of(key)
 	if piece == null:
 		return                           # not built here: it is left out when it is
@@ -2879,7 +2901,7 @@ func _take_out(key: String) -> void:
 	var spec: Dictionary = Mods.data("street").get(body.thing_id, {}).get("breaks", {})
 	var mm: MultiMesh = (piece[0] as MultiMeshInstance3D).multimesh
 	mm.set_instance_transform(int(piece[1]), Transform3D(Basis().scaled(Vector3.ZERO), body.position))
-	if body.is_inside_tree() and body.is_visible_in_tree():
+	if not quiet and body.is_inside_tree() and body.is_visible_in_tree():
 		_splinters(body.global_transform * Vector3(0, body.body_size.y * 0.5, 0), body.body_size, str(spec.get("bits", "#8a6a44")))
 	body.get_parent().get_meta("street_pieces").erase(key)
 	body.queue_free()

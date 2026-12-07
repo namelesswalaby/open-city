@@ -29223,6 +29223,134 @@ corners 100 m apart give a 12 m step as a 7 degree slope, a bowl rather than a p
   (Windows 84, Part 5 (b) and (c)).
 - A fill in a check before the mill's banks use one.
 
+## Iteration 240 (2026-12-06 21:47): the kept city, step 5, second half: baked on the title screen and when idle, and a broken fence that came back
+*Written by Claudia, on the Mac (Mac 6, Bea).*
+
+Queue item 81's second half (Ada's design, Iteration 175, section 5 "When", section 9, section 10 step 5;
+the first half is Iteration 226). Items 79 and 84 had landed. Mac 2's earthworks (item 101, Iteration 239)
+also changes `core/city.gd`. It landed while this was being built; the rebase was clean, and the load check
+and the title check were run again on top of it.
+
+### What changed
+- **`core/bake_ahead.gd`** (new): the other two of section 5's three ways to bake (the first, kept as built,
+  was already the loader's).
+  - **On the title screen**: the world's part of the stamp first (Iteration 226's 647 ms first stamp), then
+    the **dear squares**, built by the loader's own steps and kept, nearest the start first. A dear square is
+    every square with a junction drawn in it: 212 to 216 on `base:region`. The index does not yet remember
+    what each square took, so this is the design's rule for when there is no index. Then the stamp of every
+    square in the kept set, and the index is written once, so the next start trusts it. Each frame does
+    `STREAM.title_bake_ms` (25 ms) of this. A count shows under the title's buttons ("Keeping the city: 120 of
+    212 busy squares", then "... squares checked", then "The city is kept: 5293 squares"). A square the
+    loader already has is left to it.
+  - **When the loader is idle** (`city.gd`'s `_work` calls `idle()` when no piece was done that frame):
+    nothing waiting to be freed and nobody faster than `STREAM.idle_speed` (6 m/s). It does one piece a frame,
+    the way the loader does, and never one its measures say would pass `STREAM.ceiling_ms`. It takes the
+    nearest square of the kept set, outward in rings from the first player, that is not fresh, not built and
+    outside every player's disc, and takes the square down once it is whole. First it finishes whatever the
+    title left (dear squares, then stamps). If somebody speeds up, the half-built square is let go at once.
+    The loader's `_drop_build` does not count that against A4, because the loader did not begin it. A dear
+    square let go goes back on the list, twice at most.
+  - `--bake-title` (with any tool): the title's work done whole inside `city.setup`, because a headless run
+    has no title screen. `--bake-fault=title` skips building the dear squares. Both are in `ARGS_KEPT_OUT`.
+  - Every run with the kept city on ends with a `BAKE AHEAD:` line: where play began, and the title's and
+    the idle bake's counts and ms.
+- **K7 was broken, and is mended** (`core/city.gd`, `_things_from_file`). A fence broken after its square
+  was kept came back whole when the square was read from its file again: K7's first run said
+  `the thing there again: true` (built live it stayed gone). The file was right to keep the fence, because
+  `_read_nodes` refuses to keep a square while something on it is broken. But putting the square back never
+  looked at `broken_things`. Now every row of the street things in `broken_things` is taken out as the file
+  is put back (`_take_out(key, quiet)`, with no splinters, since it broke earlier). This was host and guest
+  alike: each builds from its own file with the same shared list.
+- **`tools/bake.gd`**: `--bake-only=title` (T1 the title's bake, T2 its index, T3 the idle bake) and
+  `--bake-only=k7`, each with a fault that must fail (`--bake-fault=title`, `--bake-fault=k7`, which skips the
+  list when the file is put back; `core/baked.gd`'s `fault_k7`).
+- **`tools/test.ps1`**: `-HostArgs` and `-GuestArgs` (K6: a guest or a host with a cache of its own, empty).
+  A Mac-lane tool, two parameters.
+- **`tools/sweep.json`**: `baketitle` and `bakek7`, each with its fault.
+- `CONTRIBUTING.md`: a row for the title and idle bake.
+- `core/city.gd` (also Mac 2's file, kept small): the baker made at the end of `setup`, the one call in
+  `_work`, the line at exit, two `STREAM` numbers, `_drop_build`'s count, K7's mend.
+
+### What was verified
+- Load check, after the change and again after the rebase onto Iteration 239: 352 `DUMP` lines, no `ERROR`
+  or `Parse Error`, exit 0.
+- **`--bake-only=title --map=base:region`**, on the final code after the rebase: `BAKE T1 the title's bake: PASS
+  (216 dear squares, 202 built and kept, 10 the loader's, 0 refused; 179 checked, 0 with no fresh file, 4 let
+  go half built; 8.3 s in 285 steps of 25 ms, world part 57.5 ms)`, `T2 ... PASS (read again: trusted; 5291
+  squares in the kept set, 5291 stamps worked out on the title, 0 missing from the index)`, `T3 ... PASS (in
+  15 s standing: 35 squares baked, 541 pieces, the slowest piece 7.03 ms; 0 inside the disc, 0 not fresh,
+  the first on ring 8 and the last on ring 10; 0 frames the loader's missing ground waited)`.
+  - **The check failed once, and the failure found a fault.** The second run gave `T1: FAILED (... 4 with no
+    fresh file)`. The idle path skipped a dear square that lay in a disc's margin, and a dear square the
+    loader dropped half built was lost. Both are mended (above), and the next two runs passed with 4 let go
+    and baked again.
+  - Showing T3's own check could fail did catch a fault in the check: its "outward" test measured
+    straight-line distance against square rings (first 11.3 squares away, last 10.2). It now counts rings.
+- **The checks can fail**: `--bake-fault=title` gives `T1: FAILED (0 built and kept; 202 with no fresh
+  file)`. `--bake-fault=k7` gives `K7 breaking: FAILED (... the thing there again: true)`.
+- **K7** (`--bake-only=k7`, the default map; `base:region` has no breakable fence in its first 600 squares):
+  `PASS (4,0,6 at (4, 0), a base:field: kept before the break true; built again from its file true, the thing
+  there again: false; built live: false)`. Before the mend: FAILED, as above.
+- **K4** (`--ahead --only="city 130 @60"`, headless, other teams' copies running beside these). Each row is
+  one run, two where two are given:
+
+  | | ms of block work a square | squares a second | slowest frame | A7 cost |
+  |---|---|---|---|---|
+  | `--bake=off` | 12.50 / 10.89 | 14.6 / 15.9 | 402.4 ms (police station's buildings) / 11.2 | FAIL / ok |
+  | cold, played at once (no title time) | 12.54 / 13.42 | 13.5 / 13.8 | 44.5 / 69.4 ms | FAIL / FAIL |
+  | **cold, after the title's bake** (`--bake-title`, 7.7 to 7.8 s) | **11.51 / 12.28** | 15.3 / 14.2 | **11.5 / 56.9 ms** (waking the police station's things, not a kept piece) | ok / FAIL |
+
+  So **K4's rule holds for a cold cache that has had its title time**: 11.51 and 12.28 ms against off's
+  10.89 to 12.50. Every run since this change has worked out the world's part at the start (55 to 62 ms, in
+  the start's own loading), so the 647 ms frame is gone even with no title time. **Played at once with no
+  title time at all, cold is still worse than off**, by 0.0 to 2.5 ms a square: each square still works out
+  its stamp and writes its file on the main thread (339 files, 643 ms). A writer on another thread crashed on
+  quitting in Iteration 178, so it was not tried again here. The first cold run's A4 failure was the idle
+  bake's own half-built square. That was mended (above), and the next two runs had 0 dropped.
+- **K6** (`pwsh -File tools/test.ps1 -Godot godot -Port 24655`, the default map): with the guest's cache empty
+  (`-GuestArgs --bake-dir=...`), and again with the host's empty, **host and guest agree on all 451 objects**
+  (8 still moving, not compared). `RESULT: FAIL` both times, from three of the host's checks: the light
+  aircraft's build, the car sounds' gearbox, a driven car heard. The same three fail with `--bake=off` on
+  both copies, so they are not this change's. The sweep has `twocopy` red since Iteration 221. The guest
+  joining went through a title of its own: `play began at the title's stamps (973 of 1302 stamps)`.
+- `python3 tools/sweep.py selftest`: PASS with the two new checks.
+
+### K0's numbers on the whole kept set (from Iteration 226, still true; this entry adds the title's)
+- A square built on the main thread over `--ahead`: 8.5 ms warm, 11.5 to 12.3 cold after the title, 10.9 to
+  12.5 off (above).
+- The cache: 5,287 files, 95.4 MB, 18 KB a square. **Not too big for a player's copy; nothing is dropped**
+  (section 2).
+- Cold, every square baked: 40 s on four cores with `tools/bake.py` (Iteration 226). **The title's own work,
+  cold: 7.7 to 8.8 s** (212 to 216 dear squares, then 5,291 to 5,293 stamps at 0.56 ms each), on a busy machine,
+  headless.
+- Warm: the warm pass checks 5,293 squares in 2.5 s with a trusted index. The title on a warm start is the
+  world part and a check of each dear square's file.
+
+### What was not verified
+- **The title screen with a window**: the count under the buttons has not been seen; headless draws no title,
+  so `_say` does nothing there. How long a cold title takes with a window, and whether 25 ms a frame keeps the
+  menu smooth, are not known.
+- **K9 (a modder's edit)**: not built as a check. K3 (Iteration 186) holds that a changed block moves the
+  stamps of exactly its squares, and the title rebuilds a stale dear square, but two starts with a mod
+  dropped in were not run.
+- K7 on a guest (the same code path and the same shared list; not run with a guest).
+- The idle bake while a player walks (under 6 m/s) through a busy street: only standing was measured (T3).
+  Squares it bakes are drawn far off for a few frames before they are taken down; that has not been looked
+  at in a window.
+- K4 at 30 frames a second, on a quiet machine, and on the PC. The full `--bake` (K0 to K5) was not rerun:
+  the sweep's `bake` check reruns it.
+- `tools/bake.py` and the sweep's `bake_all` (still off) were not touched.
+
+### Backlog
+- Write a square's file off the main thread (or later in an idle frame), so cold with no title time is not
+  worse than off. Iteration 178's crash on quitting must be understood first.
+- The index remembering what each square took, so the dear squares are the ones that pass the ceiling and
+  not every junction (section 5).
+- K9 as a check: a mod changing one block, two starts.
+- The 110 squares stamped otherwise on a 16-square grid (Iteration 226), and the four squares an `--ahead`
+  run keeps outside `bake.py`'s kept set, are still open.
+- Turn the sweep's `bake_all` on (its `off` in `tools/sweep.json`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
