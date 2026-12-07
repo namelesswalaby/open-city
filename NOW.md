@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC 2 · item 73: the quarry's machines get their moving parts (quarry_jib, quarry_hook, quarry_jaw, quarry_flywheel, quarry_roller, quarry_belt) · art/ quarry models, quarry_crane/crusher/bench scenes or their generators · since 2026-12-07 10:55
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
-- Mac 4 · pool P56: A rider's metro: the voice, the sounds, the doors (Claudia, 08:50). Announcements as text on the boa ... · the files its item names · since 2026-12-07 10:28
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
 - Mac 3 · pool P65: Fists and melee against the bar (the seed, 10:50). Fight on foot with fists, a bat and a knife again ... · the files its item names · since 2026-12-07 10:50
 - Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:51). Raise the wanted level step by step ... · the files its item names · since 2026-12-07 10:52

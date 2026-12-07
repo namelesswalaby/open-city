@@ -66,6 +66,7 @@ var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var trains: Node                 # trains on the map's lines; see core/trains.gd
 var metro_sound: Node            # the Tunnel bus and the trains' sounds; see core/metro_sound.gd
+var metro_voice: Node            # the platforms' announcements: words on the boards and stand-in chimes; see core/metro_voice.gd
 var place_sound: Node            # the sound of each place, a bed by the listener's distance; see core/place_sound.gd
 var windows: Windows             # building windows that break; see core/windows.gd
 var blood: Blood                 # blood on the ground; see core/blood.gd
@@ -183,6 +184,9 @@ func _ready() -> void:
 	metro_sound = load("res://core/metro_sound.gd").new()      # sound under the land: the Tunnel bus, the trains' sounds (core/metro_sound.gd; the metro's L9)
 	add_child(metro_sound)
 	metro_sound.setup(self)
+	metro_voice = load("res://core/metro_voice.gd").new()      # the platforms' voice: announcements as words, arrival and door chimes (core/metro_voice.gd; pool P56)
+	add_child(metro_voice)
+	metro_voice.setup(self)
 	place_sound = load("res://core/place_sound.gd").new()      # the sound of each place: the mill, the quarry, a platform... (core/place_sound.gd; pool P50)
 	add_child(place_sound)
 	place_sound.setup(self)
@@ -351,7 +355,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard" or arg == "--trains" or arg == "--metro-sound" or arg == "--meets" or arg == "--metropeople":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -645,6 +649,10 @@ func _ready() -> void:
 			var ms_tool: Node = load("res://tools/metro_sound.gd").new()
 			add_child(ms_tool)
 			ms_tool.run(self)
+		elif arg == "--metro-voice":     # check: every platform has its board and its chimes, which sound only for a train; the words on the board; under and open sounds (tools/metro_voice.gd; core/metro_voice.gd; pool P56), then quit
+			var mv_tool: Node = load("res://tools/metro_voice.gd").new()
+			add_child(mv_tool)
+			mv_tool.run(self)
 		elif arg == "--lines":           # check: the metro's lines read, under_at, and the map's check (tools/lines.gd; core/lines.gd), then quit
 			var lines_tool: Node = load("res://tools/lines.gd").new()
 			add_child(lines_tool)

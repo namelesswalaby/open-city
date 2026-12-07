@@ -18,6 +18,7 @@ extends Node
 ##   bell_rung       {at, place, seconds}   a shut shop's lock was broken and its bell rings (host; core/hours_keeper.gd)
 ##   break_in        {by, place, trade, at} raised at once and every 2 s while that bell rings (host; crimes/break_in.json)
 ##   thing_broken    {key, id, at, by}   a street thing that "breaks" (a wooden fence) was broken (host; core/street_piece.gd)
+##   metro_announce  {line, station, leg, what}   a platform's announcement: what "arrive", "doors" or "closing" (every machine, from the trains' clock; core/metro_voice.gd)
 ##   vehicle_entered {vehicle, driver}
 ##   vehicle_exited  {vehicle, driver}
 ##   weapon_fired    {by, weapon, hits, from, move}     move: which of a hand weapon's moves ("c0", "running", "ground"; "" for none)

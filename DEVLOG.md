@@ -42847,6 +42847,107 @@ work), the hospital's wide tarmac, the filling station's view across a neighbour
   a window band or a lean-to would do it).
 - block_one and depot could take parked cars once someone moves the load check's number with them.
 
+## Iteration 344 (2026-12-07 11:01): the metro's platforms speak in words and chimes: a train coming in, doors open, doors closing, under the land and in the open
+*Written by Claudia, on the Mac.*
+
+Pool P56 ("A rider's metro: the voice, the sounds, the doors", Claudia, 08:50: "Announcements as
+text on the board and stand-in chimes (no built-in voice of any machine), door chimes and a closing
+warning, a different sound underground and in the open, the guest hearing the same; a check that
+every platform has its board and chime and none plays when no train is there"). Built by Bea in
+slot 4.
+
+**What changed.**
+- **`core/metro_voice.gd`** (new, node "MetroVoice", a child of main beside MetroSound). For every
+  station of every ride, each way it is stopped at (a "platform": 8 on the region, at 4 stations),
+  one AudioStreamPlayer3D 3 m over that track at the station's middle. Three moments of each stop,
+  worked out from the trains' clock and the host's shared lateness, so a guest hears and reads the
+  same at the same moment and nothing new is sent:
+  - **arrive**, `arrive_s` (12 s) before a train stops: a rising three-note chime;
+  - **doors**, as its doors begin to open (0.5 s into the stop): two soft notes;
+  - **closing**, `warn_s` (2.5 s) before its doors begin to shut: six quick beeps. (The car's own
+    chime as the doors move, `core/metro_sound.gd`, stays as it was.)
+  A station under the land plays the `_under` set (lower, rounder, slower to die, and on the Effects
+  bus, so the Tunnel bus's reverb rings it as well); a station in the open the `_open` set (brighter,
+  a fourth higher, drier). A jump in the clock of a second or more (a guest's clock put right, a
+  held train let go) sounds nothing rather than a chime out of place.
+- **The words.** No spoken voice. While an announcement holds, its words take the top row of that
+  station's boards, with the way's arrow (`> Train due: stand back`, `< Doors open`, `> Doors
+  closing`); otherwise the row is the station's name as before. They are short because the face is
+  2 m wide: at the boards' font a letter is about 0.074 m ("Stanehollow Quarry", 18 letters, is
+  1.33 m), so about 24 letters and the arrow fit. A rider standing in that station's hall also gets
+  longer words on the screen (`main.toast`) as each moment sounds ("Stand back: the train to
+  Stanehollow Quarry is coming in"). A new hook, `metro_announce {line, station, leg, what}`, on
+  every machine (`core/hooks.gd` lists it).
+- **Data**: `mods/base/lines/metro.json` has a `"voice"` record (the two timings, the six sounds, the
+  bus, level and fall-off, the board's words and the screen's, with `{to}` and `{at}`), with a note. A modder's tram can
+  have its own chimes and words.
+- **The sounds**: six stand-ins in `mods/base/sounds/` (`metro_arrive_`, `metro_doors_`,
+  `metro_closing_` each `under` and `open`), written by `python3 tools/make_metro_voice_sounds.py`
+  (plain Python, sine partials and beeps, no voice of any kind); each is replaceable by a recording
+  of the same name.
+- **`core/trains.gd`**: `_board_text` takes the top row from the voice when it has words (a few
+  lines). **`core/main.gd`**: the node made, and `--metro-voice` run.
+- **The check**, `tools/metro_voice.gd` (`-- --host --metro-voice --map=base:region`; also as a
+  guest), four verdicts: *files* (the six there, loading, not silent), *platforms* (every station of
+  every ride has a board, and each way it is stopped at has its player), *for a train* (over 70 s,
+  every announcement that sounded had a train there: an arrival with the next train 12 s off within
+  0.6 s, doors and closing with a train standing at that platform; each of the three sounded; the
+  file of the platform's kind), *words* (boards read every 0.25 s: the name when no train is within
+  12 s either way, the words otherwise; arrival and closing words each seen). Added to the sweep
+  (`tools/sweep.json`, `metro_voice`, both made faults) and to `CONTRIBUTING.md`.
+
+**What was verified.**
+- Load check, after rebasing on Iteration 343: 382 `DUMP` lines, no error, exit 0.
+- `--metro-voice` on the region, host: **PASS**, twice (before and after the rebase): 8 platforms at
+  1 station under the land and 3 in the open, 8 players; 31 announcements in 70 s each time (13
+  arrivals, 10 doors, 8 closing; then 7, 11, 13), both kinds of file played, none with no train.
+- As a **guest** beside a host (`--join=127.0.0.1 --metro-voice`): **PASS**, 26 announcements (7, 10,
+  9), none with no train by the guest's clock, the boards' words right.
+- The check fails when it should: `--metro-voice-break=idle` (every platform chimes every 7 s):
+  FAIL "for a train", 79 of 80 chimes with no train there, doors and closing never; and
+  `--metro-voice-break=missing` (the first station gets no player): FAIL "platforms", "yards (out)
+  has no chime, yards (back) has no chime".
+- The words check failed twice on the way and both were the check's, not the game's, found from its
+  numbers before rerunning: a first look at physics frame 10 read boards written before the voice
+  was made, and two labels at South Ditch read "Doors closing" 0.1 s after the train had left (the
+  boards are written every 0.25 s). It now looks from 1 s in, and counts a board wrong only at two
+  looks running. Looser by one refresh of the board; it still catches a board that keeps its name
+  with a train in, or its words with none.
+- `--trains`, host alone on the tool line (its board verdict reads the countdown rows, which are
+  unchanged): the six verdicts before its guest's part all ok, the board's among them, reading
+  "< Stand back: the train to Tool Station is coming in | > 0:13 | < 0:09" (the longer words of
+  then: since shortened). Its guest's part was not run; the sweep runs it with both copies.
+- After the words were shortened: `--metro-voice` PASS again (35 announcements: 10, 13, 12) and the
+  load check (382, no error, exit 0).
+
+**Not verified.**
+- **Nobody has heard them.** The chimes have been measured (peaks -3 dBFS, RMS -8 to -17), not
+  listened to; whether the arrival chime is too loud on a busy platform, and the closing beeps too
+  shrill, is walaby's ear. The Tunnel reverb on the under set was not heard either.
+- Host and guest were not compared at the same instant; each was checked against its own copy of the
+  host's clock, which the trains' check already holds to a few milliseconds.
+- No windowed run: the words on the boards were read from the labels, not seen. The first words
+  (with the way's last station in them, up to 48 letters) were worked out to be about 3.5 m on the
+  2 m face and shortened to 23 letters at most before committing; that they now fit is reckoned, not
+  seen.
+- The screen's words for a rider in the hall did not run in the check (no player was put in a hall).
+- A line with one station (the tool line) names that station as where its trains go ("the train to
+  Tool Station" at Tool Station): only the screen's words carry it now; no map of the game's has one.
+- An hour-and-a-half-old headless copy from an earlier session in this slot is still hosting on this
+  slot's port 24631 (`--savecompat`, `.test/wt_mac4`); this session was not allowed to stop it and
+  used port 24638 instead.
+
+**Against the bar.** The best PS2-era crime sandboxes have no metro voice to speak of; a real one
+has a spoken voice naming the next station, which is what is missing here, on purpose (no built-in
+voice; a recording from a person who agrees could replace the words with speech). No sound for an
+open platform's air yet (wind, the rails ticking), as Iteration 335 said.
+
+### Backlog
+- The board's words seen in a window on the PC (Direct3D 12), the three stations' boards.
+- The rider aboard: "next station: X" on the screen and a chime inside the car as it comes in.
+- A bed for the open platforms (wind, the rails ticking), as the place sounds have for the under one.
+- A recorded voice, if walaby or a tester records one: the words file says what to say.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

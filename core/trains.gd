@@ -1310,4 +1310,11 @@ static func countdown(seconds: float) -> String:
 func _board_text(b: Array) -> void:
 	if not clock_known():
 		return
-	(b[0] as Label3D).text = "%s\n>  %s\n<  %s" % [b[3], countdown(next_at(b[1], b[2], "out")), countdown(next_at(b[1], b[2], "back"))]
+	# P56: while a platform's announcement holds (core/metro_voice.gd), its words take the top row.
+	var top: String = b[3]
+	var voice = main.get("metro_voice") if main != null else null
+	if voice != null:
+		var w: String = voice.board_words(b[1], b[2])
+		if w != "":
+			top = w
+	(b[0] as Label3D).text = "%s\n>  %s\n<  %s" % [top, countdown(next_at(b[1], b[2], "out")), countdown(next_at(b[1], b[2], "back"))]
