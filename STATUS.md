@@ -1,4 +1,4 @@
-Written 2026-12-06 18:59 by `tools/manage.py` from `origin/main` (da6f5f7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:01 by `tools/manage.py` from `origin/main` (9a2c7cd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -58,7 +58,7 @@ Written 2026-12-06 18:59 by `tools/manage.py` from `origin/main` (da6f5f7), the 
 - **PC** · idle: nothing queued since 18:45
 - **PC 2** · idle: nothing queued since 18:52
 
-**Next for the Mac:** [bea] (alongside) The monument in the centre has no collision (walaby, 2026-12-0 · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6 · [vera] Check Iteration 212 (2026-12-06 18: 51): no more cars popping in and out 
+**Next for the Mac:** [bea] (alongside) The day and night cycle on by default, so night is seen (walab · [bea] (alongside) The monument in the centre has no collision (walaby, 2026-12-0 · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
 
 **Next for the PC:** its queue is empty
 
@@ -306,14 +306,14 @@ Written 2026-12-06 18:59 by `tools/manage.py` from `origin/main` (da6f5f7), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 18:56", "rate": 0.0567, "share": 11.3, "source": "measured from 158 readings", "spent": 35.6, "usd_today": 622.1, "week": 47.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 14:45", "rate": 0.2294, "share": 12.44, "source": "measured from 3 readings", "spent": 10.56, "usd_today": 45.5, "week": 14.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:58)
+## Process (today since 00:00, measured to the newest commit, 19:00)
 
-- **Mac**: 55 min idle with an item it may take in the queue, of 553 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 504 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 519 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 531 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 531 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 307 min watched (longest 1 min, from 13:52)
+- **Mac**: 55 min idle with an item it may take in the queue, of 555 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 506 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 521 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 533 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 533 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 309 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 171 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -351,7 +351,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
-- Windows 37 (2026-12-06 09: **Not looked at**, so the first half of the item, judging the roads as the game draws them in a window on `region.json`, has not been done: it waits for a time when no copy of the game is open.
 - Iteration 147 (2026-12-06 11: Shooting from a board is wanted in a toybox, and waits for the second round because the body faces the nose and the gun would have to face the view.
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
