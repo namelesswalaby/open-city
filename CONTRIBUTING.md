@@ -778,6 +778,10 @@ stays in hand for a human. `tools/watch.sh --dry-run` prints the command line to
 Check: `python3 tools/check_watch_turns.py` ends `WATCHTURNS: PASS` (the dry run's `--max-turns 150` and the
 prompt; a stand-in `claude` that sees the flag and ends capped, once after pushing work and once with nothing
 pushed); the watcher before item 196 fails 10 of its 11 checks.
+Every PowerShell script parses (Iteration 397): `python3 tools/ps_parse.py` (or `... FILE ...` for given files) ends
+`PS_PARSE: PASS (N files)`, each fault a `PS_PARSE: FAIL <file>:<line>: <message>` line; in the sweep as `ps_parse`
+(lane PC), so a broken `tools/watch.ps1` is red on the Mac before the PC's watcher restarts on it. Without `pwsh` it
+passes, skipped. It runs its parse as a file (`pwsh -File`): words after `pwsh -Command` are run, not passed.
 The pool's seed (item 153): `tools/pool_seed.md` holds evergreen jobs, one `- [ ] [role] **title** ...` line each. When a
 slot has sat idle over 10 minutes (a Mac slot from its watch log and claim, a PC slot from its heartbeat) and its
 machine's pool holds fewer than three lines, `tools/manage.py write` moves the next unused seed line it may take into

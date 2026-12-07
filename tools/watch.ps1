@@ -326,7 +326,7 @@ function Tool-Switches([string[]]$Tools) {
     if ($env:OC_WATCH_ALLTOOLS -eq "1") { return "" }   # the way back, should this PC's claude refuse a switch
     $bt = @("Glob", "Grep") + @($Tools | Where-Object { $_ -in @("Read", "Edit", "Write") })
     if ($Tools | Where-Object { $_ -like "Bash*" }) { $bt += "Bash" }
-    return '--tools "' + ($bt -join ",") + '" --strict-mcp-config --disable-slash-commands --no-chrome"
+    return '--tools "' + ($bt -join ",") + '" --strict-mcp-config --disable-slash-commands --no-chrome'
 }
 
 # role model effort minutes label prompt claude -> 0 ran, 1 failed, 2 not signed in; $script:Digest holds the session's text
