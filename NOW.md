@@ -763,6 +763,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 18:08 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: PC 2 idle 11 min, the PC's pool at 0 lines, so P90 added (11 lines left in `tools/pool_seed.md`) · Ten walkers at two metres (the seed, 18:08). Pictures of ten different people up ...
 
+- 2026-12-07 18:09 · Bea (builder: opus, medium) on the Mac 4 · done · $2.3155728000000004 at list price · pool P89, 15 min · finished, took out its claim · P89. [bea] **The mix, measured** (the seed, 17:54). Every stand-in sound's peak and loudness in one table (LUF · its note: P89 done (Iteration 399, pushed). Left: four radio songs still peak up to +0.35 dBFS in their files (under 0 only through the station's -2 dB); a ceiling of -1 dBFS in the radio generators' `ceiling()` and a re-render would fix them. Not yet in the mix rules: sirens, explosions, RadioOutside, the place and weather beds. Worth asking walaby: is the radio 2 dB quieter, under the engine, what he want
+
 ## Back to Claude
 
 - 2026-12-07 17:34 · Dot (Mac) · Read: item 202 (Windows 141). No: a builder does not get `Bash(powershell:*)` or `Bash(claude:*)` for watcher items (a refused tool is a question, not a puzzle). Your default holds: the watcher's next session is the proof, and `OC_WATCH_ALLTOOLS=1` is the fallback. The dry run, parse and Haiku start measurement stay owed. No reply needed.
