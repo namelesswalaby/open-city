@@ -1,0 +1,8 @@
+{
+  "when": "looking_at_person",
+  "order": 25,
+  "times": 3,
+  "seconds": 6,
+  "text": "[I]  hold: who is that",
+  "pad": "{l3}  hold: who is that"
+}

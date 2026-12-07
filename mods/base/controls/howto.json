@@ -10,7 +10,8 @@
       "rows": [
         { "what": "move", "actions": ["move_fwd", "move_left", "move_back", "move_right"] },
         { "what": "look", "also": "Mouse", "actions": ["look_left", "look_right", "look_up", "look_down"] },
-        { "what": "run, and jump or climb", "actions": ["sprint", "jump"] }
+        { "what": "run, and jump or climb", "actions": ["sprint", "jump"] },
+        { "what": "who is that: hold, looking at someone", "actions": ["who"] }
       ]
     },
     "car": {

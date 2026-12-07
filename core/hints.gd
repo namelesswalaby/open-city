@@ -20,7 +20,8 @@ extends PanelContainer
 ##             every control is: F1). While the card is up, no hint shows.
 ## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft,
 ## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands.
-## A script adds its own by setting a flag: Hints.flags["wanted"] = true (the police do).
+## A script adds its own by setting a flag: Hints.flags["wanted"] = true (the police do;
+## core/person_card.gd sets "looking_at_person" while somebody is in the middle of the view).
 ##
 ## How often each was shown is kept with the options (core/options.gd), where they can
 ## also be switched off or started again.

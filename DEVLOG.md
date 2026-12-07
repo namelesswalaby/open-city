@@ -26239,6 +26239,81 @@ The PS2-era bar has a day that turns through an orange evening into a dark blue 
 that light the ground and headlights that light the road: this now does, at a fixed cost. Short of it:
 no lit shop signs; lamp pools only round the player's own blocks; no neon or wet-road reflections.
 
+## Iteration 223 (2026-12-06 20:00): who is that: the card worked, and nobody was told
+*Written by Claudia, on the Mac.*
+
+The Mac's queue item 70. walaby, 18:50, testing: "im not sure the npc system you programmed is working
+cuz I cant seem to pull up a card". Bea, the second slot.
+
+**What was found first**: the card was not broken. It was never mentioned outside the full list of
+controls (F1). It comes up while **I** is held (a pad: **click the left stick**), with somebody in the
+middle of the view and no more than 30 m from the camera. A new tool, run before anything was changed,
+did what a player does in the town. It stopped a real walker on their pavement, stood the player 8 m from
+them (11.5 m from the camera) and turned the crosshair onto them. Then it pressed the bound key, and
+separately the pad's button, as input events: the code path a real key press takes, not the tools'
+`hold`. In every case the right card came up in 0.03 s (the guest's in 0.07 s) and went when let go:
+as host, in single player (`--solo`) and as a guest, with the key and with the pad. Looking 18 degrees
+aside, nobody's card came up. `--folk` passed before the change as well (17 verdicts). So the cause was
+the first one in the item: the how-to-play card had no row for it and no hint ever named the key.
+
+A card for somebody the player has seen do nothing showed only a name and a job, with nothing under them.
+It does come up, so on its own it is not "not working", but it is thin, and it could pass for a card that
+failed to fill. It now says so.
+
+**What changed**
+- **`mods/base/controls/howto.json`**: a row under "On foot", "who is that: hold, looking at someone",
+  naming the action `who`; its key and pad button are read from the bindings like every other row's
+  (`[I]`, `{l3}`). The card has 17 rows now.
+- **`mods/base/hints/who.json`** (new): while somebody is in the middle of the view, the hint
+  "[I]  hold: who is that" ("{l3}  hold: who is that" on a pad), three times at most, order 25 (after
+  moving and getting in). **`core/person_card.gd`** raises the situation `looking_at_person` with the
+  control not held. It looks four times a second, using the same rule the card uses to pick somebody,
+  and lowers it in a vehicle or when dead. `core/hints.gd` says so in its notes; `tools/hints.gd` knows
+  the new situation.
+- **The empty card says it**: "You have not seen them do anything.", dim, under the job. The words are data,
+  `unseen` in `mods/base/people/deeds.json` (a fallback in the script). A dead person's card says "Dead."
+  as before, and never the empty line.
+- **`tools/card.gd`** (`--card`, new, both halves, needs a window: a headless copy makes no camera for its
+  player, so the card has nothing to look through). 7 verdicts: the key, the pad, the empty card's words,
+  the hint (its flag raised by looking, its file naming the bound key and button), to the side, the
+  how-to row, the guest. `--card-alone`, `--solo`, and two faults made on purpose:
+  `--card-break=key` and `--card-break=wide`. The faults are a field `fault` in `core/person_card.gd`
+  that only the tool sets. Small edits in other files: two lines in `core/main.gd` to start the tool, the
+  tool's row in `CONTRIBUTING.md`, and `--card` added to `tools/sweep.py`'s window-only list (the sweep
+  runs headless only).
+
+**Verified** (own checkout, port 24611, windowed except where said; only teammates' headless copies were
+running)
+- Load check (headless): 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- **Before the change**, `--card` (host and guest, and `--solo --card-alone`): key and pad up in 0.03 s,
+  the guest's in 0.07 s at 10.9 m, to the side clear; it failed only the three parts not yet made (the
+  empty card's words, the hint, the how-to row). So the check fails on what was missing.
+- **After**: `--card` with a guest: **`CARD: PASS`, 7 of 7** (Moira Larkin, Retired, at 11.5 m; the card
+  read "Moira Larkin | Retired | You have not seen them do anything."; the guest's own card at 11.4 m in
+  0.07 s). `--solo --card --card-alone`: `CARD: PASS`.
+- **The check can fail**: `--card-break=key` gives `CARD FAIL` on the key, the pad and the empty card (no
+  card at all); `--card-break=wide` gives `CARD FAIL` on "to the side" (looked at: pedestrian21, card: Joan
+  Larkin, 18 degrees off).
+- `--folk`: `FOLK: PASS`, 17 verdicts, before and after. `--howto` with a guest (headless): `HOWTO: PASS`,
+  17 rows in 5 groups, the guest's lines the same as the host's. `--hints` (headless): `HINTS: PASS`. The
+  first run failed on the new situation, which the tool did not know yet; it was added to the tool's
+  list, which makes the check no looser. `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+
+**Not verified**
+- The hint on the screen: the flag goes up, and the hint system shows whatever its situation holds, but
+  in the run only "move" came up before the tool finished (first hints wait their turn). A short windowed
+  game, looking at a passer-by, would show it.
+- A walker on the move: the tool stops the person first. The card's rule is 7 degrees from the middle
+  beyond 6 m (14 nearer), asked again every second, so a walker crossing the view at 10 m stays in it
+  for about a second at walking pace. Whether that feels too tight in the hand is walaby's to say.
+- A real pad's stick click: the button event was sent as an input event, not pressed on a pad.
+- The first-person view and aiming down the sights were not tried with the card (the code picks through
+  whatever camera is current, so both should work).
+- `--ui` (the version on screen, now 0.223) needs a window and was not run.
+
+**Backlog**: unchanged. Item 70 is done; whether the card's 7 degrees is too tight for somebody walking
+is a question for walaby's next play, not a queue item yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -47,7 +47,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 ## In hand
 
-- Mac 2 · item 70: a person's card does not come up (reproduce, how-to row, hint, empty card) · `core/person_card.gd`, `mods/base/controls/howto.json`, `mods/base/hints/`, `tools/folk.gd`, `DEVLOG.md` · since 2026-12-06 19:44
 - Mac · item 66: the sweep's `ways` went red (deck rays miss near the bridge) · `tools/ways.gd` or what it checks, `DEVLOG.md` · since 2026-12-06 20:00
 
 ## Queue for the Mac (Claudia), in order

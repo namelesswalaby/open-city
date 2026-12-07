@@ -454,7 +454,7 @@ def selftest():
     check("every check says what passes and how long", all(c.get("pass") and c.get("secs") for c in checks))
     check("no check carries a port of its own", not any("--port" in " ".join(c.get("args", [])) for c in checks))
     check("no check needs a window: every Godot run is headless", all("--headless" in command(c, "/w", 1, "g")[0] for c in checks if "args" in c))
-    check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--folk", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
+    check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--folk", "--card", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
     check("each left-out check says why", all(isinstance(c.get("off"), str) and c["off"] for c in checks if "off" in c))
     h, g = command({"name": "b", "args": ["--host", "--blood"], "guest": ["--blood"]}, "/w", 24703, "god")
     check("a guest joins its host's port", g == ["god", "--headless", "--path", "/w", "--", "--port=24703", "--join=127.0.0.1", "--blood"] and "--port=24703" in h)

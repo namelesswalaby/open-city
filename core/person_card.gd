@@ -12,8 +12,12 @@ extends Control
 ##     person_card.target    who is being looked at (their body), or null
 ##     person_card.card      the card that is up ({} when none is): {name, job, dead, lines}
 ##     person_card.hold      true: as if the control were held (a tool has no fingers)
+## With the control not held, somebody in the middle of the view raises the hint flag
+## "looking_at_person" (core/hints.gd; mods/base/hints/who.json says which control shows who
+## they are). A card with nothing seen says so, in people's "unseen" words.
 
 const Ui := preload("res://core/ui.gd")
+const Hints := preload("res://core/hints.gd")
 
 const FAR := 30.0                # nobody farther than this is looked at
 const NARROW := 7.0              # degrees from the middle of the view...
@@ -21,11 +25,15 @@ const WIDE := 14.0               # ...and this many for somebody within NEAR
 const NEAR := 6.0
 const ASK_EVERY := 1.0           # seconds between questions about the same person (their card can change)
 const OFFSET := Vector2(36, 26)  # from the middle of the screen to the card's corner
+const LOOK_EVERY := 0.25         # seconds between looks for the hint while the control is not held
+const UNSEEN := "You have not seen them do anything."      # (if the people script's words have no "unseen")
 
 var main: Node
 var target: Node3D
 var card: Dictionary = {}
 var hold := false
+var fault := ""                  # tools/card.gd --card-break only: "key" hears no key or button, "wide" looks 40 degrees aside
+var _look_left := 0.0
 var _panel: PanelContainer
 var _name: Label
 var _job: Label
@@ -59,11 +67,20 @@ func setup(m: Node) -> void:
 	_panel.hide()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var me: Node3D = main.local_player() if main != null and main.get("in_game") == true else null
-	var held: bool = hold or (InputMap.has_action("who") and Input.is_action_pressed("who"))
-	if me == null or not held or me.get("vehicle") != null:
+	var held: bool = hold or (fault != "key" and InputMap.has_action("who") and Input.is_action_pressed("who"))
+	if me == null or me.get("vehicle") != null or bool(me.get("dead")):
+		Hints.flags["looking_at_person"] = false
 		_put_away()
+		return
+	if not held:
+		_put_away()
+		# Somebody in the middle of the view: the hint that says how to see who they are.
+		_look_left -= delta
+		if _look_left <= 0.0:
+			_look_left = LOOK_EVERY
+			Hints.flags["looking_at_person"] = _looked_at(me) != null
 		return
 	target = _looked_at(me)
 	if target == null:
@@ -115,6 +132,11 @@ func _show() -> void:
 		_lines.add_child(Ui.label(str(people.words.get("dead", "Dead.")) if people != null else "Dead.", Ui.SMALL, Ui.WARN))
 	for text in card.get("lines", []):
 		_lines.add_child(Ui.label(str(text), Ui.SMALL, Ui.TEXT))
+	if card.get("lines", []).is_empty() and not bool(card.get("dead", false)):
+		# Nothing seen: said, so a card with only a name does not look like a card that failed.
+		var people: Node = Hooks.get_node_or_null("base_people")
+		var words: String = str(people.words.get("unseen", UNSEEN)) if people != null and people.get("words") is Dictionary else UNSEEN
+		_lines.add_child(Ui.label(words, Ui.SMALL, Ui.DIM))
 
 
 ## The person nearest the middle of the view, near enough and with nothing in the way.
@@ -132,7 +154,7 @@ func _looked_at(me: Node3D) -> Node3D:
 		if d > FAR or d < 0.2:
 			continue
 		var off := rad_to_deg(ahead.angle_to(to))
-		if off > (WIDE if d < NEAR else NARROW) or off >= best_off:
+		if off > (40.0 if fault == "wide" else (WIDE if d < NEAR else NARROW)) or off >= best_off:
 			continue
 		var not_these: Array = [body.get_rid()]
 		if me is CollisionObject3D:
