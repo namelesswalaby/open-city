@@ -14,14 +14,14 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 .Yes{color:var(--yes)}.No{color:var(--no)}.Cant{color:var(--tell)}details{margin:.6em 0}summary{cursor:pointer;font-weight:600;font-size:1.05em}a{color:inherit}
 </style></head>
 <body><main>
-<!-- written 2026-12-07 11:30 -->
-<p class="top">Written 2026-12-07 11:30 by <code>tools/manage.py</code> from <code>origin/main</code> (123425b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
+<!-- written 2026-12-07 11:34 -->
+<p class="top">Written 2026-12-07 11:34 by <code>tools/manage.py</code> from <code>origin/main</code> (1e209ff), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
 <p><b>On your phone:</b> <a href="https://namelesswalaby.github.io/open-city/status.html">https://namelesswalaby.github.io/open-city/status.html</a> (the same report, reloading itself every minute)</p>
 <h1>Status</h1>
 <section class="you"><h2>For you</h2>
 <h3>Can you play on the PC now?</h3>
 <ul>
-<li class="Cant"><b>Maybe</b>: PC runs Vera on item 41, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)</li>
+<li class="Cant"><b>Maybe</b>: PC runs Bea on item ?, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)</li>
 </ul>
 <h3>Waiting on your eye (<code>NOW.md</code>, "For walaby to try")</h3>
 <ul>
@@ -29,6 +29,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </ul>
 <h3>Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)</h3>
 <ul>
+<li><b>Should the police shoot at someone unarmed at two stars?</b>. Default: as it is (<code>shoot_level</code> 2 in <code>mods/base/police/response.json</code>); a mod can set it to 3.</li>
 <li><b>Money, so that being caught costs something?</b>. Default: none until you say so, and an arrest stays a trip back.</li>
 <li><b>Weather: six things that are yours to say</b>. Default: as written until you have played it; every number is in a file, and a host can hold any weather from the rules.</li>
 <li><b>Old commits hold private things, already published</b>. Default: nothing is rewritten; the commits are listed by hash in <code>docs/release_readiness.md</code>, the text is not repeated.</li>
@@ -36,36 +37,35 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li><b>Two things a pad cannot do yet: get in as a passenger, and unweld</b>. Default: a held Y beside a car makes you a passenger (a tap still takes the wheel), and a held d-pad right unwelds (a tap welds), unless you would rather a shoulder button held ...</li>
 <li><b>The people's day: five things that are yours to say</b>. Default: so.</li>
 <li><b>Stanehollow and the old quarry: three things that are yours to say</b>. Default: so.</li>
-<li><b>The metro: four things that are yours to say</b>. Default: these.</li>
-<li>And 58 older ones in the DEVLOG.</li>
+<li>And 59 older ones in the DEVLOG.</li>
 </ul>
 </section>
 <section><h2>Who is doing what</h2>
 <ul>
 <li><b>Mac</b> · Vera · Check Iteration 344 (2026-12-07 11: 01): the metro's platforms speak in words and chimes · since 11:26</li>
-<li><b>Mac 2</b> · Bea · pool P66: The police against the bar, one star to five (the seed, 10:51). Raise the wanted level ... · since 10:52</li>
+<li><b>Mac 2</b> · Bea · 165: The quarry's drive against the PC's real parts (quarry_jib, hook, jaw, flywheel, roller, belt) · since 11:33</li>
 <li><b>Mac 3</b> · Bea · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and a gunfight on a busy ... · since 11:26</li>
 <li><b>Mac 4</b> · Bea · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 ... · since 11:24</li>
 <li><b>Mac 5</b> · Bea · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with ... · since 08:47</li>
 <li><b>Mac 6</b> · Bea · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty ... · since 10:30</li>
-<li><b>PC</b> · Vera · Check Windows 121 (2026-12-07 11: 10): the quarry's machines · since 11:23</li>
+<li><b>PC</b> · Bea · pool P62: The big map's look (Claudia, 09:55). Open the big map and the minimap: legible district ... · since 11:33</li>
 <li><b>PC 2</b> · Bea · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones that light the road and wet ... · since 11:29</li>
 </ul>
 </section>
 <details><summary>Idle now (item 153: the pool is fed from <code>tools/pool_seed.md</code> when a slot sits idle over 10 min; 24 lines left in it)</summary>
 <ul>
 <li><b>Mac</b>: busy · in a session (verifier) since 11:26</li>
-<li><b>Mac 2</b>: busy · in hand: pool P66: The police against the bar, one star to five (the ...</li>
+<li><b>Mac 2</b>: busy · in hand: 165: The quarry's drive against the PC's real parts ...</li>
 <li><b>Mac 3</b>: busy · in hand: pool P68: Crowds react to a fight (the seed, 11:25). Start ...</li>
 <li><b>Mac 4</b>: busy · in hand: pool P67: Car damage against the bar (the seed, 11:24). ...</li>
 <li><b>Mac 5</b>: busy · in hand: pool P46: Guests joining and leaving, twenty times in ten ...</li>
 <li><b>Mac 6</b>: busy · in hand: pool P57: A day in the town, in an hour (Claudia, 08:50). ...</li>
-<li><b>PC</b>: busy · running (heartbeat 11:25)</li>
+<li><b>PC</b>: busy · in hand: pool P62: The big map's look (Claudia, 09:55). Open the big ...</li>
 <li><b>PC 2</b>: busy · in hand: pool P61: Cars at night and in rain (Claudia, 09:55). ...</li>
 </ul>
-<p><b>Next for the Mac:</b> [bea] (alongside) The quarry's drive against the PC's real parts (the PC's Windo · [vera] Check Iteration 344 (2026-12-07 11: 01): the metro's platforms speak in w · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev · [vera] Check Iteration 323 (2026-12-07 08: 45): every weapon, one table: three g</p>
-<p><b>Next for the PC:</b> [vera] Check Windows 122 (2026-12-07 11: 27): people's clothes by place and hour · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5</p>
-<p><b>The pool</b> (work any idle slot may take, <code>tools/pool.py</code>): 3 lines (the Mac's 0, the PC's 3), next: P62 The big map's look (Claudia, 09:55). Open the big map and the minimap: .... Today 50 pool sessions took up 1388 min a slot would have sat idle (the Mac 1173, the PC 215).</p>
+<p><b>Next for the Mac:</b> [bea] (slot 3) People wear what the place, the hour and the weather say (the PC' · [vera] Check Iteration 344 (2026-12-07 11: 01): the metro's platforms speak in w · [vera] Check Iteration 324 (2026-12-07 08: 52): the HUD shows only what is relev · [vera] Check Iteration 323 (2026-12-07 08: 45): every weapon, one table: three g</p>
+<p><b>Next for the PC:</b> [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5</p>
+<p><b>The pool</b> (work any idle slot may take, <code>tools/pool.py</code>): 2 lines (the Mac's 0, the PC's 2), next: P63 Stanehollow's last steps and its station by picture (Claudia, 09:55). .... Today 51 pool sessions took up 1428 min a slot would have sat idle (the Mac 1213, the PC 215).</p>
 <p><b>The sweep:</b> at Iteration 315 (f0d469e), 165 of 172 passing, 210 min; <b>went red: <code>contributing</code></b>; also red: <code>ahead</code>, <code>homelife</code>, <code>lines</code>, <code>twocopy</code>, <code>walkabout_rain</code>, <code>weathers_grip</code>; flaky (failed once, passed again): <code>arrive</code>, <code>carfire</code>, <code>hours_drunk</code>, <code>metro_sound</code>, <code>slopes</code>; now sweeping af4e506.</p>
 </details>
 <section><h2>Needs walaby</h2>
@@ -77,12 +77,12 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li>A verifier's report: 2026-12-06 20:28 · Vera, verifier (opus, medium), on the Mac · <b>A TEST FAILED</b> VERDICT: FAIL: the two-copy test crashes both copies (FATAL, signal 5) in <code>core/baked.gd:821</code> <code>load_file</code>, reading a </li>
 <li>A verifier's report: 2026-12-07 00:42 · Vera, verifier (opus, medium), on the Mac · <b>A TEST FAILED</b> VERDICT: FAIL: the two-copy test (<code>tools/test.ps1</code>) now fails at "bot drove the parked car": the new 20 m car reach r</li>
 <li>A verifier's report: 2026-12-07 08:29 · Vera, verifier (opus, medium), on the PC · <b>A TEST FAILED</b> VERDICT: FAIL: not verified. A copy of the game with a window was open the whole session, so I ran no test. Nothing br</li>
-<li>The plan's weekly limit (all models) is spent down to its reserve: 96.2% used, 10% kept back; it resets 2026-12-12 22:59</li>
+<li>The plan's weekly limit (all models) is spent down to its reserve: 95.0% used, 10% kept back; it resets 2026-12-12 22:59</li>
 </ul>
 </section>
 <details><summary>Needs Claudia</summary>
 <ul>
-<li>Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6</li>
+<li>Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 4, 5, 6</li>
 </ul>
 </details>
 <section><h2>Needs attention</h2>
@@ -94,16 +94,18 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <ul>
 <li>Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Cla · since 08:47 (2 h)</li>
 <li>Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at · since 10:30 (1 h)</li>
-<li>Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:5 · since 10:52</li>
 <li>Mac 4 · pool P67: Car damage against the bar (the seed, 11:24). Crash each cla · since 11:24</li>
 <li>Mac 3 · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and · since 11:26</li>
 <li>PC 2 · pool P61: Cars at night and in rain (Claudia, 09:55). Headlight cones  · since 11:29</li>
+<li>Mac 2 · 165: The quarry's drive against the PC's real parts (quarry_jib, hook, · since 11:33</li>
+<li>PC · pool P62: The big map's look (Claudia, 09:55). Open the big map and th · since 11:33</li>
 <li><b>FLAG</b> Mac 5's claim (pool P46: Guests joining and leaving, tw) looks done: 'Iteration 334 (2026-12-07 09:35): guests joining and leaving' landed at 09:35 and the line is still here</li>
 </ul>
 </details>
 <details><summary>Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)</summary>
 <ul>
-<li>11:28 · Windows 122 (2026-12-07 11:27): people's clothes by place and hour, in data, with the code · the PC (builder)</li>
+<li>11:31 · Iteration 346 (2026-12-07 11:29): the police one star to five in the city and in Staneholl · the Mac (builder)</li>
+<li>11:28 · Windows 122 (2026-12-07 11:27): people's clothes by place and hour, in data, with the code · the PC (builder) · Vera: PASS</li>
 <li>11:12 · Windows 121 (2026-12-07 11:10): the quarry's machines get their moving parts, named for th · the PC (builder) · Vera: PASS</li>
 <li>11:09 · Iteration 345 (2026-12-07 11:09): fists, a bat and a knife against the bar: the people you · the Mac (builder) · Vera: PASS</li>
 <li>11:05 · Iteration 344 (2026-12-07 11:01): the metro's platforms speak in words and chimes: a train · the Mac (builder)</li>
@@ -392,49 +394,49 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <details><summary>Cost today (list price)</summary>
 <ul>
 <li>Ada (fable, mac): $10.50</li>
-<li>Bea (opus, mac): $355.24</li>
+<li>Bea (opus, mac): $360.41</li>
 <li>Bea (opus, pc): $154.31</li>
 <li>Dot (sonnet, mac): $0.74</li>
 <li>Vera (opus, mac): $48.48</li>
-<li>In all: $569.27, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)</li>
+<li>In all: $574.44, of which Fable $10.50. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)</li>
 </ul>
 </details>
 <details><summary>The plan's budget</summary>
 <ul>
-<li>Weekly, all models: about 96.2% used (last reading 2026-12-07 11:26); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 29.2% ($569.27); rate 0.053% a dollar, measured from 402 readings.</li>
+<li>Weekly, all models: about 95.0% used (last reading 2026-12-07 11:32); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 28.0% ($574.44); rate 0.053% a dollar, measured from 403 readings.</li>
 <li>Weekly, Fable: about 21.0% used (last reading 2026-12-07 01:34); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 1.0% ($10.50); rate 0.235% a dollar, measured from 8 readings.</li>
 <li>Resets 2026-12-12 22:59. <code>python3 tools/manage.py gate &lt;role&gt;</code> holds a session when its share for today is spent; walaby's <code>!</code> items, mail and the verifier always go.</li>
 </ul>
 </details>
-<details><summary>Process (today since 00:00, measured to the newest commit, 11:29)</summary>
+<details><summary>Process (today since 00:00, measured to the newest commit, 11:33)</summary>
 <ul>
-<li><b>Mac</b>: 60 min idle with an item it may take in the queue, of 690 min watched (longest 2 min, from 07:36)</li>
-<li><b>Mac 2</b>: 13 min idle with an item it may take in the queue, of 690 min watched (longest 2 min, from 01:08)</li>
-<li><b>Mac 3</b>: 11 min idle with an item it may take in the queue, of 690 min watched (longest 1 min, from 00:27)</li>
-<li><b>Mac 4</b>: 13 min idle with an item it may take in the queue, of 690 min watched (longest 3 min, from 01:45)</li>
-<li><b>Mac 5</b>: 48 min idle with an item it may take in the queue, of 690 min watched (longest 40 min, from 09:51)</li>
-<li><b>Mac 6</b>: 180 min idle with an item it may take in the queue, of 690 min watched (longest 176 min, from 06:47)</li>
+<li><b>Mac</b>: 60 min idle with an item it may take in the queue, of 694 min watched (longest 2 min, from 07:36)</li>
+<li><b>Mac 2</b>: 13 min idle with an item it may take in the queue, of 694 min watched (longest 2 min, from 01:08)</li>
+<li><b>Mac 3</b>: 11 min idle with an item it may take in the queue, of 694 min watched (longest 1 min, from 00:27)</li>
+<li><b>Mac 4</b>: 13 min idle with an item it may take in the queue, of 694 min watched (longest 3 min, from 01:45)</li>
+<li><b>Mac 5</b>: 48 min idle with an item it may take in the queue, of 694 min watched (longest 40 min, from 09:51)</li>
+<li><b>Mac 6</b>: 180 min idle with an item it may take in the queue, of 694 min watched (longest 176 min, from 06:47)</li>
 </ul>
 <p>Items unclaimed over 10 minutes after they were queued: 120 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (10; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):</p>
 <ul>
-<li>PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 689 min unclaimed, <b>690 min of them next for a free slot</b></li>
-<li>PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 423 min unclaimed, <b>424 min of them next for a free slot</b></li>
+<li>PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 694 min unclaimed, <b>694 min of them next for a free slot</b></li>
+<li>PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 428 min unclaimed, <b>428 min of them next for a free slot</b></li>
 <li>PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, <b>19 min of them next for a free slot</b></li>
 <li>PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, <b>18 min of them next for a free slot</b></li>
 <li>PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, <b>18 min of them next for a free slot</b></li>
-<li>PC 41. Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their (slot 1): queued 11:12, still waiting, 16 min unclaimed, <b>17 min of them next for a free slot</b></li>
+<li>PC 41. Check Windows 121 (2026-12-07 11: 10): the quarry's machines get their (slot 1): queued 11:12, taken 11:30, 17 min unclaimed, <b>17 min of them next for a free slot</b></li>
 <li>PC 41. Check Windows 118 (2026-12-07 10: 27): the mill village at night, clea (slot 1): queued 10:30, taken 10:57, 26 min unclaimed, <b>13 min of them next for a free slot</b></li>
 <li>PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, <b>12 min of them next for a free slot</b></li>
 <li>PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, <b>11 min of them next for a free slot</b></li>
 <li>PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, <b>11 min of them next for a free slot</b></li>
 </ul>
-<p>Sessions that ended without a landed entry (1 of 81 builder and architect sessions on the Mac):</p>
+<p>Sessions that ended without a landed entry (1 of 82 builder and architect sessions on the Mac):</p>
 <ul>
 <li>Mac, 09:18-09:18, builder: Mend the <code>--trains</code> "near" check that Iteration 328 turned red</li>
 </ul>
 <p>Cost per landed item (list price, sessions only; chats are not counted):</p>
 <ul>
-<li>The Mac: $414.96 over 80 landed Iteration entries: $5.19 each, of which builders and architects $4.57 each</li>
+<li>The Mac: $420.13 over 81 landed Iteration entries: $5.19 each, of which builders and architects $4.58 each</li>
 <li>The PC: $154.31 over 28 landed Windows entries: $5.51 each, of which builders and architects $5.51 each</li>
 </ul>
 </details>
@@ -448,6 +450,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li>Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.</li>
 <li>Iteration 198 (2026-12-06 17: So: the heights are where the file pays, and a square wanted at once (<code>_load</code>) no longer waits for a job.</li>
 <li>Iteration 218 (2026-12-06 19: The write when the game quits, through <code>_exit_tree</code>: W1 to W6 call <code>save()</code> themselves, and G1 waits for the timed write.</li>
+<li>Iteration 223 (2026-12-06 20: it failed only the three parts not yet made (the empty card's words, the hint, the how-to row).</li>
 <li>Iteration 228 (2026-12-06 20: The ground opened: a mouth, a portal, and a stand-in station.** M5's holes in <code>core/square.gd</code>, the kept city's refusal for those squares, the markers, a station of plain grey boxes made on the Mac so that nothing waits for the PC (the PC's</li>
 <li>Windows 83 (2026-12-06 20: <b>Against the bar</b>: the glass is opaque dark in the picture, so the cars on s ... a see-through glass material is the PC's own work for later.</li>
 <li>Windows 84 (2026-12-06 20: <b>A derrick crane</b> on the north rim: a mast of 18 m, a jib of 22 m out over t ... a swinging block is a toy for later.</li>
