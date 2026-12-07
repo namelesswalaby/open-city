@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · pool P71: A soak: an hour on foot with a guest (the seed, 12:30). A host and a guest walk, run and fight acros ... · the files its item names · since 2026-12-07 12:31
 - Mac 6 · pool P73: A soak: an hour beside the motorway (the seed, 12:32). A host parked by the motorway for sixty minut ... · the files its item names · since 2026-12-07 12:33
 - Mac 5 · pool P75: A soak: the long drive to every town and back (the seed, 13:09). A scripted car from the start to St ... · the files its item names · since 2026-12-07 13:12
-- Mac 4 · pool P77: CONTRIBUTING.md is true (the seed, 13:13). Run every command it gives as it gives it, in a fresh che ... · the files its item names · since 2026-12-07 13:14
 - Mac 2 · item 175: a bus as a service (vehicle kind, routes by the bus stops, boarding, the player aboard) · mods/base/ (a bus kind, routes), core/ (a new bus service script, hooks in main.gd), tools/ (its check) · since 2026-12-07 13:40
 - PC 2 · pool P79: The look of rain on every block (the seed, 13:37). With `--weather=rain`, a picture of each kind of ... · the files its item names · since 2026-12-07 13:38
 

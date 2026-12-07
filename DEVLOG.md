@@ -44832,6 +44832,91 @@ committed) in `.test/manyguests_chaos30/`.
 - The host's upload, at 568 kB/s average and 3.9 MB/s peak for three guests with 21 police units, is the
   heaviest measured yet.
 
+## Iteration 357 (2026-12-07 13:42): CONTRIBUTING.md made true again: its commands run in a fresh clone, four broken tools mended, and five more rules that keep it so
+
+*Written by Claudia, on the Mac.*
+
+Pool P77 (the seed, 13:13): "CONTRIBUTING.md is true. Run every command it gives as it gives it, in a
+fresh checkout: say which fail, which print other words than it says, which are missing. Mend the
+document or the tool; a check that fails when a command it names is gone."
+
+**What was run, in a fresh clone** (`git clone` of this checkout into `.test/`, imported once as the
+document says): 37 of the commands it gives that need no Godot, the import, the load check, `--hours`,
+`tools/mod.py` and `tools/broken_mods.py`. The document names about 440 commands; most are Godot checks of
+a minute or more, and those are the sweep's to run (CLAUDE.md, "the sweep reruns the rest"), so this
+session did not run them one by one. The last finished sweep (Iteration 315, 07:47) had 7 red:
+`twocopy`, `walkabout_rain`, `weathers_grip`, `homelife`, `lines`, `ahead` and `contributing`. The sweep of
+Windows 121, running since 11:21, had not finished.
+
+**Failed as written, and mended:**
+- `python tools/make_map.py` and 13 more commands written `python`: a Mac has no `python` ("python not
+  found"). All are now `python3`, and the document says once, under "Checking a change", that on Windows
+  the installer calls it `python` or `py`.
+- `python3 tools/check_quarry_ground.py`: exited 1 with "a moved parent (Buildings/Crusher) is not read",
+  judging nothing, since Windows 121 put the quarry's moving parts under their machines. Its tscn reader
+  now puts a parent's move on its children, and a piece under another model (a roller on the crusher, the
+  hook on the jib), or named in `PARTS` (the jib, which stands beside the derrick), is a machine part
+  carried by its machine, counted and not judged on the land. **This is looser**: 17 parts are no longer
+  judged for floating or burial (they were not judged before either, because the tool stopped). PASS: 156
+  pieces judged, the most hanging 0.42 m; `--break=lift`, `belt` and `water` each still FAIL their own rule.
+- `python3 tools/check_ways_look.py`: FAIL, 9 faults, all "ROAD_HALF / LOT / the kerb stone's factor ...
+  not found": Iteration 193 moved the ground's shader and its numbers from `core/city.gd` to
+  `core/square.gd`. It now reads both. PASS (26 kinds, 0 faults); shown to fail with `ROAD_HALF` set to
+  7.5 in the scratch clone ("street: paved 7.00 m from the middle, the shader paints the street to 7.50").
+- `python3 tools/check_watch_note.py`: crashed on the Mac, "No such file or directory: 'powershell.exe'".
+  It now says `WATCH-NOTE: PASS (skipped: the PC's watcher runs on Windows only)` off Windows, as
+  `check_watch_beat.py` already did.
+- `python3 tools/mod_docs.py`: FAIL at D1 for `lines`: 18 keys of the metro voice's `voice` record
+  (Iteration 344) read and in no table. `mods/base/lines/README.md` now has them. PASS; `--break=row` and
+  `--break=ghost` still FAIL.
+- `python3 tools/check_contributing.py`: FAIL (22): 15 tools and 7 sweep checks not named. Each now is: rows
+  for `--airbar` (and the guest ride), `--crowdfight`, `--cartable`, `--carnight`, `--weatherlook`,
+  `--placesound` and `--mapshots`, and the helpers named where they are used (`tools/save_make.gd`,
+  `tools/weathers_sound.gd`, `tools/quarry_parts_pose.gd`, the two views files, the three sound makers).
+
+**Printed other words than it says:** "Everything below prints a last line that says PASS or FAIL" is
+not so for a Godot run, where the kept city's `BAKE` lines follow the verdict (`--hours`: `HOURS: PASS (11
+verdicts)`, then three `BAKE` lines). The document now says to look for the word. `python3
+tools/weather.py` prints JSON, no verdict (it feeds the `--weathers` checks): said. `python3
+tools/make_story.py selftest` fails two of four in a fresh clone because Piper is not there: the
+document now says to set it up first.
+
+**Passed as written** (in the fresh clone): `weapon_table.py`, `playlog.py --self-test`, `bug_reports.py
+--selftest` and plain, `make_story.py check`, `check_lines.py`, `check_homes.py`, `check_scatter.py`,
+`check_ways.py`, `check_town.py`, `check_town_look.py`, `check_pit_places.py`, `check_earth.py`,
+`check_block_dress.py`, `check_skateboard.py`, `check_metro_car.py`, `padmap.py`, `godot_running.py`,
+`queue_lint.py`, `check_watch_beat.py`, `watch_role.py selftest`, `pool.py selftest` and `look`,
+`check_pool_seed.py`, `sweep.py selftest`, `sweep_audit.py selftest`, `release_check.py`,
+`heading_time.py check`, `privacy.py check`, `manage.py`. The import made no `ERROR`. The load check: 382
+`DUMP` lines, no `ERROR` or `Parse Error`, exit 0. `-- --host --hours`: `HOURS: PASS (11 verdicts)`.
+`tools/mod.py`: `MOD: PASS` (7 of 7). `tools/broken_mods.py`: `BROKENMODS: PASS`.
+
+**The check that keeps it so:** `tools/check_contributing.py` gets five new rules: R5 every `core/`,
+`mods/`, `art/` and `preview/` path written exists; R6 every `NAME: PASS` promised is said by some code;
+R7 no command written `python tools/...`; R8 every switch and sub-command after `python3 tools/<x>.py`
+is in that script; R9 every `-Parameter` after `pwsh -File tools/<x>.ps1` is one of its own.
+`--break=R5` to `R9` each make one up, and each turned its rule red (R8's also trips R3, FAIL (2)); the
+sweep's `contributing` line has the five new breaks. R7 found the 14 `python` commands before they were
+mended; R5, R6, R8 and R9 found nothing on the mended document.
+
+**Not verified:**
+- The about 400 Godot commands this session did not run itself: the sweep's. The ones that need a
+  window (`--folk`, `--card`, `--playtest`, `--mapshots` and the like) and the PowerShell ones
+  (`tools/test.ps1` and the rest, here through `pwsh`) were not run.
+- The import took about 12 minutes here, not "about 15 s": the Mac was running 17 other copies of Godot
+  and the clone was on the external drive, so this says nothing of a quiet machine. The text is unchanged.
+- R6 checks only that the verdict word is in the code, not that it is printed with that count of verdicts.
+- A copy of Godot started 4 hours before by an earlier slot-4 session (`--host --savecompat
+  --port=24631`, its parent gone) was still running on this checkout and its port; this session could not
+  stop it, and hosted on 24635 to 24639 beside it. It is still there.
+- `core/metro_voice.gd` reads a voice's sound paths under `mods/base/` always, so a mod's own chime in
+  its own folder is not found: written into the README as it is, not mended (a backlog line).
+
+**Backlog:**
+- The metro voice's sound paths read under the mod that names them, not always `mods/base/`.
+- Find out why `--savecompat` hung for four hours in slot 4, and stop the copy (walaby or the slot's
+  next session with leave to).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -213,7 +213,7 @@
     {"name": "radio_stories", "cmd": ["python3", "tools/make_story.py", "check"], "pass": "^RADIO_STORY: PASS", "secs": 120},
     {"name": "launcher_zip", "cmd": ["python3", "tools/launcher_zip.py", "--check"], "pass": "^LAUNCHERZIP: PASS", "secs": 60, "lane": "PC"},
     {"name": "layout", "cmd": ["python3", "tools/make_layout.py", "--check"], "pass": "^LAYOUT: PASS", "secs": 60, "lane": "PC"},
-    {"name": "contributing", "cmd": ["python3", "tools/check_contributing.py"], "pass": "^CONTRIBUTING: PASS", "secs": 60, "break": ["--break=R1", "--break=R2", "--break=R3", "--break=R4"]},
+    {"name": "contributing", "cmd": ["python3", "tools/check_contributing.py"], "pass": "^CONTRIBUTING: PASS", "secs": 60, "break": ["--break=R1", "--break=R2", "--break=R3", "--break=R4", "--break=R5", "--break=R6", "--break=R7", "--break=R8", "--break=R9"]},
     {"name": "growth", "cmd": ["python3", "tools/check_ways.py", "--growth"], "pass": "^GROWTH: PASS", "secs": 60, "lane": "PC"},
     {"name": "metro_car", "cmd": ["python3", "tools/check_metro_car.py"], "pass": "^METROCAR: PASS", "secs": 60, "lane": "PC", "break": ["--break=leaf", "--break=floor"]},
 

@@ -116,6 +116,35 @@ Where an under stretch meets an open one (`portal`, `core/lines.gd`):
 | `portal.glow` | role -> colour | lamp "#ffd9a0" | {} | as a bay's |
 | `portal.glow_power` | energy | 2.5 | 3.0 | as a bay's |
 
+The platform's voice (`voice`, `core/metro_voice.gd`, pool P56): no spoken voice, words on the
+station's boards and a rider's screen, each with a chime from the platform, at three moments of a
+train's stop (`arrive`, `doors`, `closing`). A sound path is read under `mods/base/`; the chimes are
+made by `tools/make_metro_voice_sounds.py`, and a recording of the same name replaces one.
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `voice` | record | below | the defaults below | |
+| `voice.arrive_s` | seconds | 12.0 | 12.0 | the arrival chime and words this long before a train stops |
+| `voice.warn_s` | seconds | 2.5 | 2.5 | the closing warning this long before its doors begin to shut |
+| `voice.arrive_under` | sound path | "sounds/metro_arrive_under.wav" | the same | the arrival chime at a station under the land |
+| `voice.arrive_open` | sound path | "sounds/metro_arrive_open.wav" | the same | ... at one in the open |
+| `voice.doors_under` | sound path | "sounds/metro_doors_under.wav" | the same | the doors chime, under |
+| `voice.doors_open` | sound path | "sounds/metro_doors_open.wav" | the same | ... open |
+| `voice.closing_under` | sound path | "sounds/metro_closing_under.wav" | the same | the closing warning, under |
+| `voice.closing_open` | sound path | "sounds/metro_closing_open.wav" | the same | ... open |
+| `voice.bus` | audio bus | "Effects" | "Effects" | where the chimes play (under the land the Tunnel bus rings them) |
+| `voice.gain_db` | dB | -6.0 | -6.0 | the chimes' level |
+| `voice.unit_size` | metres | 10.0 | 10.0 | the chime's player's `unit_size` (how fast it falls away) |
+| `voice.max_distance` | metres | 90.0 | 90.0 | not heard further than this |
+| `voice.words` | record | below | below | the board's top row at each moment (a key not given keeps its default) |
+| `voice.words.arrive` | text | "Train due: stand back" | the same | |
+| `voice.words.doors` | text | "Doors open" | the same | |
+| `voice.words.closing` | text | "Doors closing" | the same | |
+| `voice.screen` | record | below | below | the longer words on the screen of a rider in the hall; `{to}` is the train's last station |
+| `voice.screen.arrive` | text | "Stand back: the train to {to} is coming in" | the same | |
+| `voice.screen.doors` | text | "The train to {to}: doors open" | the same | |
+| `voice.screen.closing` | text | "Doors closing: stand clear" | the same | |
+
 A station with no scene yet (`stand_in`, plain grey boxes, `core/lines.gd`; in the station's own
 space, +z along the line, +x to its right):
 

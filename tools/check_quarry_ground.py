@@ -44,6 +44,8 @@ import check_earth as E
 FLOAT = 0.6          # metres a footprint point may stand over the ground (a hand's breadth and a bit)
 BURY = 1.5           # metres the ground may rise into a piece (a foot sinks into a scree bank)
 REACH = {"Ledge"}    # pieces made to stand out over a face
+PARTS = {"quarry_jib"}   # a machine's part placed beside its machine, not under it (the derrick's jib on its
+                         # mast, Windows 121): carried, like a piece under another model
 SPAN = {"ConveyorFoot"}   # pieces whose far end stands on a higher level, its legs drawn down to the zero's
                      # level and so into the ground there, unseen (the conveyor's transfer tower on the rim)
 TRUSS = 1.7          # metres under a grind rail that its truss takes up (art/quarry_pit.py: rail 0.9 over
@@ -117,13 +119,23 @@ def glb_bounds(path, cache={}):
     return cache[path]
 
 
+def compose(p, c):
+    """The child's place in its parent's parent: both as a .tscn writes them (the basis by rows,
+    then the origin), the parent's basis times the child's, the parent's basis on the child's origin."""
+    m = [[sum(p[3 * r + k] * c[3 * k + col] for k in range(3)) for col in range(3)] for r in range(3)]
+    o = [sum(p[3 * r + k] * c[9 + k] for k in range(3)) + p[9 + r] for r in range(3)]
+    return m[0] + m[1] + m[2] + o
+
+
 def scene_pieces(path):
-    """Each model instance in a block scene: (name, glb path, basis rows, origin, pad)."""
+    """Each model instance in a block scene: (name, glb path, basis rows and origin, pad, grind lines,
+    carried: under another model, so standing on it and not on the land)."""
     text = open(path, encoding="utf-8").read()
     res = dict((m.group(2), m.group(1)) for m in re.finditer(
         r'\[ext_resource type="PackedScene" path="res://([^"]+\.glb)" id="([^"]+)"\]', text))
     out = []
     parents = {".": None}
+    models = set()     # nodes that are a model: a piece under one is carried by it (P77)
     for block in re.split(r"\n(?=\[node )", text):
         h = re.match(r'\[node name="([^"]+)"(?: type="[^"]+")?(?: parent="([^"]+)")?(?: instance=ExtResource\("([^"]+)"\))?', block)
         if not h:
@@ -132,11 +144,14 @@ def scene_pieces(path):
         t = re.search(r"transform = Transform3D\(([^)]+)\)", block)
         v = [float(x) for x in t.group(1).split(",")] if t else [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
         if parent not in (None, ".") and parent in parents and parents[parent] is not None:
-            pv = parents[parent]
-            if any(abs(a - b) > 1e-6 for a, b in zip(pv, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0])):
-                sys.exit("check_quarry_ground: %s: a moved parent (%s) is not read" % (path, parent))
+            # a moved parent (Windows 121 put the quarry's machines under one, P77): its move is put
+            # on the child, so v is the piece's place in the block, as for a child of the root
+            v = compose(parents[parent], v)
         key = name if parent in (None,) else (name if parent == "." else parent + "/" + name)
         parents[key] = v
+        carried = parent in models or name in PARTS
+        if inst or carried:
+            models.add(key)
         if inst and inst in res:
             pad = "metadata/pad = false" not in block
             grind = []
@@ -144,7 +159,7 @@ def scene_pieces(path):
             if gm:
                 for line in re.findall(r"\[(Vector3\([^\]]+)\]", gm.group(1)[1:-1]):
                     grind.append([tuple(float(x) for x in q.split(",")) for q in re.findall(r"Vector3\(([^)]+)\)", line)])
-            out.append((name, os.path.join(ROOT, res[inst]), v, pad, grind))
+            out.append((name, os.path.join(ROOT, res[inst]), v, pad, grind, carried))
     return out
 
 
@@ -173,6 +188,7 @@ def main():
         return False
 
     faults = {"G1": [], "G2": [], "G3": [], "G4": []}
+    parts = 0
     rails = 0
     least_rail = (1e9, "")
     worst = {"G1": (0.0, ""), "G2": (0.0, "")}
@@ -184,7 +200,10 @@ def main():
         name = blk.split(":", 1)[1]
         k = c["at"]
         ox, oz = k[0] * cell, k[1] * cell
-        for pname, glb, v, pad, grind in scene_pieces(os.path.join(blocks, name + ".tscn")):
+        for pname, glb, v, pad, grind, carried in scene_pieces(os.path.join(blocks, name + ".tscn")):
+            if carried:     # a machine's part (a roller, a jib, a hook): it stands on its machine, not the land
+                parts += 1
+                continue
             (x0, y0, z0, x1, y1, z1), feet = glb_bounds(glb)
             px, py, pz = v[9], v[10], v[11]
             if brk == "lift" and name == "quarry_crusher" and pname == "Crusher":
@@ -277,8 +296,8 @@ def main():
         print("QUARRY_GROUND ok: belts: %d points on grind rails; the least room under a truss %.2f m (%s)" % (rails, least_rail[0], least_rail[1]))
         if least_rail[0] < 0.0:
             faults["G3"].append("a truss runs %.2f m into the ground under its rail at %s" % (-least_rail[0], least_rail[1]))
-    print("QUARRY_GROUND ok: %d pieces judged; the most hanging %.2f m (%s), the most buried %.2f m (%s)" % (
-        count, worst["G1"][0], worst["G1"][1] or "none", worst["G2"][0], worst["G2"][1] or "none"))
+    print("QUARRY_GROUND ok: %d pieces judged, %d machine parts carried by them not judged; the most hanging %.2f m (%s), the most buried %.2f m (%s)" % (
+        count, parts, worst["G1"][0], worst["G1"][1] or "none", worst["G2"][0], worst["G2"][1] or "none"))
     bad = 0
     for key, label in (("G1", "floating"), ("G2", "buried"), ("G3", "belt"), ("G4", "water")):
         for f in faults[key]:

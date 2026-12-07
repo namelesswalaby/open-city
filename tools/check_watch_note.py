@@ -8,6 +8,9 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if os.name != "nt":     # as tools/check_watch_beat.py: it crashed with no powershell.exe on a Mac (P77)
+    print("WATCH-NOTE: PASS (skipped: the PC's watcher runs on Windows only)")
+    sys.exit(0)
 args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(HERE, "check_watch_note.ps1")]
 if len(sys.argv) > 1:
     args += ["-Old", sys.argv[1] or "''"]

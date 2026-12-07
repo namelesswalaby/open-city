@@ -383,7 +383,9 @@ def check_streets(kinds):
     the colour. The shader's numbers are read from core/city.gd and core/ways.gd, so a change
     to either side without the other fails here."""
     try:
-        city = open(os.path.join(ROOT, "core", "city.gd"), encoding="utf-8").read()
+        # the ground's shader and its numbers moved from city.gd to square.gd (Iteration 193), which
+        # city.gd extends: both are read, so the check finds them on either side (P77)
+        city = "".join(open(os.path.join(ROOT, "core", f), encoding="utf-8").read() for f in ("city.gd", "square.gd"))
         ways = open(os.path.join(ROOT, "core", "ways.gd"), encoding="utf-8").read()
     except OSError as e:
         fault("streets: cannot read the shader's numbers (%s)" % e)
@@ -399,7 +401,7 @@ def check_streets(kinds):
     def default(key):
         m = re.search(r'map\.get\("%s", "(#[0-9a-fA-F]{6})"\)' % key, city)
         if not m:
-            fault("streets: the ground's default %s not found in core/city.gd" % key)
+            fault("streets: the ground's default %s not found in core/city.gd or core/square.gd" % key)
             return None
         return m.group(1)
 
