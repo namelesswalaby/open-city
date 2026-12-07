@@ -49,8 +49,13 @@ report. If nothing fits well, the changelog runs alone and the answers wait.
 `discord/README.md` saying how to run it, and a check `discord/check_bot.py` that ends `DISCORD_BOT:
 PASS` or `FAIL`: the prompt holds only the bundle's files, the token is read from the home file and
 never printed, an old heading is not posted twice, a question outside the bundle gets "I don't know"
-from a stub model. Show the check failing once. A launchd agent in the bot user's account keeps it
-running (its plist written by the README's steps, not committed with any path of the machine).
+from a stub model. Show the check failing once. It runs in the background as a launchd **daemon**
+(`/Library/LaunchDaemons/`, with `UserName` set to the bot's user), with the model runner the same way,
+so it starts at boot and **nobody ever logs in as the bot's user at the screen**: walaby's own login,
+his automatic login if he uses one, and his remote access to the mini (Screen Sharing, SSH, his
+assistant's remote control) stay exactly as they are. Never enable the bot's user for FileVault or for
+automatic login. Installing the daemon needs walaby's password: he types it. The plist is written by the
+README's steps, not committed with any path of the machine.
 
 Commit as `namelesswalaby` with GitHub's no-reply address (`CLAUDE.md`), with the push guard on
 (`git config core.hooksPath tools/hooks`); fetch and rebase before each push. Commit from walaby's
