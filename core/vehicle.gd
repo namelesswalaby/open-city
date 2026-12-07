@@ -419,6 +419,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	chase = float(def.get("chase_distance", 7.0))
 	horn_pitch = float(def.get("horn_pitch", 1.0))
 	_driver_def = def.get("driver", {})
+	dodge_wide = float(def.get("dodge_wide", -1.0))
 	_rider_def = def.get("passengers", {}) if def.get("passengers") is Dictionary else {}
 	seats = []
 	for at in _rider_def.get("seats", []):
@@ -1432,6 +1433,8 @@ func _physics_process(delta: float) -> void:
 	_older_vel = _last_vel
 	_last_vel = linear_velocity
 	_age += 1
+	if _age % 6 == 3 and (not autopilot or fly.has("rotor")):      # (traffic is left out; a police helicopter's rotor is not)
+		warn_walkers(linear_velocity)
 	if not bike.is_empty():
 		_balance()
 	# Water: deeper than it can wade and the engine drowns, for good. The water drags at it either way.
@@ -2438,6 +2441,65 @@ func _wet_ask() -> void:
 ## On a guest every other body is a puppet of the host's and cannot be pushed, so the
 ## guest's own car would stop dead against a pedestrian or a crate that the host's car
 ## knocks flying. It drives through those instead: people, other players, light props.
+## People on foot in its way (P54; mods/base/rules/dodging.json). Ten times a second on the
+## host, for anything not driven by the game (traffic keeps to its lanes and stops for people:
+## mods/base/scripts/ambient.gd): whoever stands where it will be within "look_secs", near
+## enough its line (its half width, or the file's "dodge_wide" for wings, and "margin"; up and
+## down as well, so a plane at head height counts and one well over the roofs does not), gets
+## out of the way sideways (core/npc.gd dodge). A helicopter's rotor, turning with somebody
+## (or the game) at the controls, sends whoever is under it and less than "wash_high" below it
+## away from the spot under it ("wash_radius"). `vel` is its velocity (a tool gives one).
+var dodge_wide := -1.0            # "dodge_wide": metres either side of its line it sweeps (wings, a rotor); -1: half its body's width
+var sent_aside := 0               # host, for tests: walkers this vehicle has sent out of its way
+var washed := 0                   # host, for tests: and from under its rotor
+
+func warn_walkers(vel: Vector3) -> void:
+	if wrecked and vel.length() < 1.0:
+		return
+	var conf: Dictionary = Mods.rules.get("base:dodging", {})
+	if conf.is_empty() or not bool(Rules.get_value("base:dodging", true)):
+		return
+	var speed := vel.length()
+	var rotor := fly.has("rotor") and (driver_id != 0 or autopilot) and not wrecked and not flooded and not has_lost("rotor")
+	if speed < float(conf.get("from", 5.0)) and not rotor:
+		return
+	var dir := vel / speed if speed > 0.01 else Vector3.ZERO
+	var reach := speed * float(conf.get("look_secs", 1.6)) + body_size.z * 0.5
+	var wide := (dodge_wide if dodge_wide >= 0.0 else body_size.x * 0.5) + float(conf.get("margin", 1.2))
+	var tall := body_size.y * 0.5 + float(conf.get("high", 1.8))
+	var wash_r := float(conf.get("wash_radius", 9.0)) if rotor else 0.0
+	var wash_h := float(conf.get("wash_high", 9.0))
+	var secs := float(conf.get("dodge_secs", 1.4))
+	var far := maxf(reach + wide, wash_r) + 2.0
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if not n.has_method("dodge") or n.dead or n.knocked > 0.0:
+			continue
+		var r: Vector3 = n.global_position - global_position
+		if r.length() > far:
+			continue
+		if dir != Vector3.ZERO and speed >= float(conf.get("from", 5.0)):
+			var along: float = r.dot(dir)
+			if along > -body_size.z * 0.25 and along < reach:
+				var off: Vector3 = r - dir * along               # from its line to them
+				var side := Vector3(off.x, 0.0, off.z)
+				if side.length() < wide and absf(off.y) < tall:
+					if side.length() < 0.3:                      # dead on the line: off to its right, or the way they face
+						side = Vector3(dir.z, 0.0, -dir.x) if Vector3(dir.x, 0.0, dir.z).length() > 0.1 else n.global_basis.x
+					var was: int = n.dodges
+					n.dodge(side, secs)
+					if n.dodges > was:
+						sent_aside += 1
+					continue
+		if wash_r > 0.0:
+			var below: float = -r.y
+			var flat := Vector3(r.x, 0.0, r.z)
+			if below > -1.0 and below < wash_h and flat.length() < wash_r:
+				var was2: int = n.dodges
+				n.dodge(flat if flat.length() > 0.3 else Vector3.RIGHT, secs)
+				if n.dodges > was2:
+					washed += 1
+
+
 func _step_aside() -> void:
 	var scene := get_tree().current_scene
 	var near: Array = get_tree().get_nodes_in_group("npcs") + scene.players.get_children()

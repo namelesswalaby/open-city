@@ -46,6 +46,7 @@
     {"name": "heavy", "args": ["--host", "--heavy"], "pass": "^HEAVY: PASS"},
     {"name": "passengers", "args": ["--host", "--passengers"], "pass": "^PASSENGERS: PASS"},
     {"name": "temper", "args": ["--host", "--temper"], "pass": "^TEMPER: PASS"},
+    {"name": "dodge", "args": ["--host", "--dodge"], "pass": "^DODGE: PASS"},
     {"name": "walkabout", "args": ["--host", "--walkabout"], "pass": "^WALKABOUT: PASS"},
     {"name": "walkabout_rain", "args": ["--host", "--walkabout", "--weather=rain"], "pass": "^WALKABOUT: PASS"},
     {"name": "crowd_cap", "args": ["--host", "--walkabout=crowd", "--crowd-steps=top"], "guest": ["--walkabout=guest"], "pass": "^CROWD_CAP: PASS", "fail": "ERROR|Parse Error", "secs": 240, "weight": 2, "alone": true, "break": ["--crowd-top=450"]},

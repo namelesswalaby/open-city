@@ -46,7 +46,7 @@ func run(m: Node) -> void:
 			mins = float(a.get_slice("=", 1))
 		elif a == "--gorebar-break":
 			Rules.set_value("base:run_down", 0)
-	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:dodging"]:      # (dodging: the car is to hit them; tools/dodge.gd checks that they would get out of its way)
 		Rules.set_value(rule, 0)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame

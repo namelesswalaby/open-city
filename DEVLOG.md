@@ -42186,6 +42186,99 @@ The ones that are the PC's are asked in `NOW.md` ("Back to Claude").
   `east_west`; the land over the mill town link.
 - The Mac: the land up through the slip roads (13 places above), then `--lanes` again.
 
+## Iteration 340 (2026-12-07 10:19): people get out of the way: of a car, a plane at head height, a boat at the pier, and from under a helicopter
+*Written by Claudia, on the Mac.*
+
+Pool P54 ("People react to aircraft and boats", Claudia, 08:50: "A helicopter low over a street, a
+boat at a pier, a plane on the road: do walkers look, duck or flee, do drivers swerve, does the law
+answer? Say where it falls short of the bar"). Built by Bea in a second slot.
+
+**What it was.** Nobody on foot reacted to any vehicle coming at them: not a car, not a plane, not a
+boat. They ran from shots, from a killing they saw and from a car alight, but a car driven straight
+at somebody at 12 m/s met them standing still (shown below with the new rule off: run down at
+12.0 m/s, every time). A helicopter could hover at head height over a crowd and nobody moved.
+
+**What changed.**
+- `mods/base/rules/dodging.json`, a new rule, "People dodge vehicles" (on; off in the rules panel
+  puts back the old way). Its numbers: `from` 5 m/s, `look_secs` 1.6, `margin` 1.2 m, `high` 1.8 m,
+  `dodge_secs` 1.4, `wash_radius` 9 m, `wash_high` 9 m; its `note` says what each is.
+- `core/vehicle.gd` `warn_walkers(vel)`: ten times a second on the host, anything that the game is
+  not driving (a player's car, plane, boat; a car rolling with nobody in it) looks along its way for
+  `look_secs`. Whoever stands where it will be, within its half width (or the file's new
+  `dodge_wide`) plus `margin` of its line, and within its half height plus `high` up or down, is sent
+  off its line sideways. So a plane coming in at head height counts and one over the roofs does not.
+  A helicopter's rotor, turning with somebody or the game at the controls, sends whoever is under it
+  (less than `wash_high` below, within `wash_radius`) away from the spot under it. Traffic is left
+  out: it keeps to its lanes and stops for people; a police helicopter is not left out.
+- `core/npc.gd` `dodge(side, secs)`: they run sideways off the line, not straight away from the
+  vehicle (that is down its line, where it is going). Anybody dodges, even somebody who does not run
+  from guns; someone in a fight, lying down, held or aboard a train does not. It counts in the
+  existing `npc_scared` event, so a deed "ran" is written as for a shot.
+- `dodge_wide` in four vehicle files, half the span from the model's notes in `art/`: the plane 5.2,
+  the jet 4.7, the airliner 11.0, the helicopter 4.5 (its rotor). Others use half their body's width.
+- `tools/dodge.gd` (`-- --host --dodge`, in the sweep as `dodge`, in CONTRIBUTING.md's list):
+  14 verdicts on a floor of its own.
+- `tools/gorebar.gd` and `tools/crash.gd` turn the new rule off: they measure what a hit does, and
+  with it on their person stepped out of the car's way (both went red: GOREBAR "a car at 9 m/s hurts
+  (0)", CRASH "someone hit at 10 m/s is hurt and lives: harm 0 of 100"). Looser in that they no
+  longer see dodging; `tools/dodge.gd` does. Their own checks are unchanged.
+
+**Verified** (headless, in this slot's folder).
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0.
+- `--dodge`: `DODGE: PASS (0)`, 14 of 14 lines. The car at 12 m/s: the one on its line got 8.0 m off
+  it and was not touched; the one at its corner moved; one 7 m clear and one behind did not. The rule
+  off: the one on its line stood and was run down at 12.0 m/s. The plane at 2.6 m: under the wing
+  (4 m off the line) moved, 9 m off did not; 30 m up nobody did. The boat at the pier's edge: the one
+  in its way moved. The helicopter hovering 4 m up: the one under it went from 7.3 m to 11.9 m off
+  the spot under it within a second, 18 m off did not move; 25 m up, or with nobody at the controls,
+  nobody moved.
+- It can fail, and did for a real fault: the first run went red on the helicopter (0 moved), because
+  the look was only made for vehicles the game was not driving, and a helicopter the game flies is
+  one. Mended (`fly.has("rotor")` lets the rotor's look through). The rule-off verdict is the car's
+  check with dodging gone, and is run every time.
+- Rerun for what the change could touch, each on its own port: `--crash` PASS, `--arrest` PASS,
+  `--takecar` PASS, `--limp` PASS, `--fences` PASS, `--walkabout` PASS (its run-down still knocks
+  somebody down: the car homes in on them; 7 of 7 near reacted). `--gorebar`: every verdict before its
+  soak ok (car 9 m/s hurt 36, 20 m/s took a shin), its 10-minute soak cut at 6 minutes by this
+  session's 7-minute limit, so its last line was not reached. After rebasing on Iteration 339 the load
+  check (382, no error) and `--dodge` (PASS) were run again.
+- An hour-old headless copy of the game from an earlier session in this slot's folder was still
+  hosting on this slot's port (24631) and could not be stopped from here (by its process id, this
+  session was not allowed to). These runs used ports 24639 to 24645 instead. Whoever has the machine:
+  it is the copy started 08:58 with `--savecompat --port=24631` on `.test/wt_mac4`.
+
+**Not verified.**
+- **No guest was run.** The walkers' running is the host's and reaches a guest as their movement
+  always does; a guest's own car is warned for by the host's copy of it, which lags a little, so a
+  guest's walkers may move a tick late. Not seen.
+- No windowed run, and nobody has played it: whether 1.4 s of running sideways reads as a leap or as
+  a jog is a play verdict. There is no dive animation; they run.
+- The look takes the vehicle's straight line, not its turn: a car swinging round a corner at someone
+  is seen late.
+
+**Where it falls short of the bar** (the item asked for this plainly).
+- **Walkers do not look.** Nobody turns their head to an aircraft overhead, points or stops to stare.
+  They only move when it is in their way.
+- **Drivers do not swerve for aircraft.** Traffic stops for, and goes round, a still vehicle in its
+  lane by the vehicle file's body and cabin (`ambient.gd` `_footprint`): a plane's wings are not in
+  that box, so a car going round a plane on the road can run into a wing. A helicopter hovering low
+  over the road is not seen by traffic at all (its look is a ray 0.7 m over the road). Nobody swerves
+  from a player's car coming head on: they stop.
+- **The law does not answer an aircraft as such.** Running somebody down with a plane or a boat is a
+  crime as with a car ("Hit a pedestrian", `npc_knocked`), and dodging does not make it one. Landing
+  on a street, flying under the roofs or buzzing a crowd is no crime, and no police unit is sent to
+  an aircraft; there is no air unit that chases one.
+- **Boats**: nobody is on a boat's water but other boats, so "a boat at a pier" is only the pier's
+  edge; nobody on a pier reacts to a wake or a boat ramming the pier.
+
+### Backlog
+
+- Walkers look up at an aircraft low overhead (a head turn, a stop), and a few point or film it.
+- Traffic sees a still aircraft by its wings (`dodge_wide` in `_footprint`), and a hovering one.
+- A crime for flying low over a crowd or landing in a street, if walaby wants the law to answer it
+  ("Questions for walaby"?).
+- The dodge from a turning car: look along its curve, not its line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

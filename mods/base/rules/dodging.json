@@ -1,0 +1,14 @@
+{
+  "name": "People dodge vehicles",
+  "type": "bool",
+  "default": true,
+  "help": "People on foot get out of the way of a car, plane or boat coming at them, and from under a helicopter's rotor. Off: they stand there.",
+  "from": 5.0,
+  "look_secs": 1.6,
+  "margin": 1.2,
+  "high": 1.8,
+  "dodge_secs": 1.4,
+  "wash_radius": 9.0,
+  "wash_high": 9.0,
+  "note": "from: m/s from which something moving is got out of the way of. look_secs: seconds ahead along its way that it is looked at (so a faster one is dodged from further off). margin: metres beyond its half width (or the vehicle file's dodge_wide, for wings and rotors) that still count as in its way; high: metres beyond its half height, up or down. dodge_secs: seconds they run sideways off its line. wash_radius, wash_high: a helicopter's rotor, turning with somebody at the controls, sends whoever is within wash_radius of the spot under it, and less than wash_high below it, away from that spot. Traffic is left out: it keeps to its lanes and stops for people (core/vehicle.gd warn_walkers)."
+}

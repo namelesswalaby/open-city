@@ -823,6 +823,30 @@ func back_off(from: Vector3, radius: float) -> void:
 	sleeping = false
 
 
+## Something is coming straight at them (P54): a car, a plane landing on the road or flying
+## low, a boat at the pier's edge (core/vehicle.gd _warn_walkers). They run, not away from it
+## (straight down its line, where it is going), but sideways off its line, for `secs`. `side`
+## is the way off the line on their side of it, flat. Someone in a fight stays in it, and
+## somebody too slow to move (asleep, held, lying down) does not; whether they run from guns
+## does not matter: anybody gets out of the way of a car. Host only.
+var dodges := 0                 # times they have got out of something's way (host; for tests)
+
+func dodge(side: Vector3, secs: float) -> void:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or angry > 0.0 or knocked > 0.0 or aboard != "":
+		return
+	side.y = 0.0
+	if side.length() < 0.01:
+		return
+	if scared <= 0.0:
+		Hooks.emit("npc_scared", {"entity": self, "from": global_position - side.normalized() * 3.0})
+	if scared <= 0.0 or _danger.distance_to(global_position - side.normalized() * 3.0) > 1.0:
+		dodges += 1
+	scared = maxf(scared, secs)
+	_danger = global_position - side.normalized() * 3.0     # (they run straight away from a point just on the line's side of them)
+	_haven = null
+	sleeping = false
+
+
 ## For script mods: a frightened person makes for this place first, and runs on from the
 ## danger once they are there. (Somebody thrown out of a car in the road is sent to the
 ## kerb this way.) Forgotten when they calm down or something new frightens them.

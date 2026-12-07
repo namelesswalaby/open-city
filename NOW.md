@@ -42,7 +42,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 09:42
 - Mac 2 · pool P53: Fire and explosions with a crowd, ten minutes (Claudia, 08:50). A host and a guest, a crowd at 300, ... · the files its item names · since 2026-12-07 09:52
 - PC 2 · pool P58: The mill village at night (Claudia, 09:55; walaby: the mill is a landmark). Walk it after dark, clea ... · the files its item names · since 2026-12-07 09:52
-- Mac 4 · pool P54: People react to aircraft and boats (Claudia, 08:50). A helicopter low over a street, a boat at a pie ... · the files its item names · since 2026-12-07 09:54
 - PC · item 71, a subway stair that blocks a road lane · station blocks in mods/base/blocks/ and tools/make_map.py, a new check in tools/ · since 2026-12-07 10:13
 - Mac 3 · pool P55: The quarry's machines work like the mill's drive (Claudia, 08:50). Using the same block-script appro ... · the files its item names · since 2026-12-07 10:13
 

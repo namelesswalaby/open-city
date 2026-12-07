@@ -24,7 +24,7 @@ var rows: Array = []
 
 func run(m: Node) -> void:
 	main = m
-	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:bleeding"]:
+	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:bleeding", "base:dodging"]:      # (dodging: the car is to hit them; tools/dodge.gd checks that they would get out of its way)
 		Rules.set_value(rule, 0)
 	await _wait(1.5)
 	while not main.in_game or main.local_player() == null:
