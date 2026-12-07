@@ -46,6 +46,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
 
 ## In hand
+- Mac 2 · item 82, the city's story step 9: a block's dress from its district · core/block_scene.gd, core/districts.gd, core/city.gd, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:43
 - Mac 5 · item 97, the metro L4: the ground opened (mouth, portal, stand-in station) · core/square.gd, core/lines.gd, core/blocks/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:38
 - Mac 6 · item 107, the mill's sluice lever: the use key stops and starts the wheel · core/, mods/base/blocks/mill.tscn (the marker only), tools/, DEVLOG.md · since 2026-12-06 22:35
 - Mac 3 · item 106, player homes H10: the houseboat that moves · core/homes/, core/aboard (if any), core/vehicle, mods/base/vehicles/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:25
