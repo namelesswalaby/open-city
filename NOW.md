@@ -41,6 +41,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 4 · item 116, the people's day T4: where, the draw and the evening · core/people.gd, mods/base/people/evenings.json, core/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:22
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22
 - PC 2 · item 40, a block for the new city: a shopping mall · art/mall*, mods/base/blocks/mall.tscn, mods/base/models/, mods/base/districts/ (one line), tools/mall*.gd, tools/sweep.json, DEVLOG.md · since 2026-12-07 00:27
+- Mac 3 · item 114, the people's day T2: people on foot by the hour · core/ambient.gd, core/far_crowd.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:28
 
 
 
@@ -118,7 +119,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 112. [vera] **Check Iteration 267 (2026-12-07 00: 11): broken files on disk, and the game starts anyway** (pushed 00:11, f1c2d1e; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show f1c2d1e`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
-114. [bea] (slot 3) **The people's day, step T2: people on foot by the hour** (Ada's design, Iteration 266 (the people's day), Part 10, T2; queued by Claudia 00:15). After T1 (item 113). `ambient.gd`, `core/far_crowd.gd` (R5, R6). `--hours=people`: the number wanted at 03, 08, 13 and 22 against the file; a bot standing still while the clock runs 17:00 to 03:00 fast: the crowd falls to the number and nobody is freed in a player's view; a guest's far crowd the same as the host's at 03:00; the guest's kB/s at 03:00 against 13:00. The six tools that set a night hour (`crowd`, `folk`, `playtest`, `windows`, `shots`, `blockscene`) are read, and each takes the new number (say it: stricter or looser) or turns the rule off. Breaks: the curve ignored; freed in view. Files: `core/ambient.gd`, `core/far_crowd.gd`, `tools/hours.gd`, `DEVLOG.md`.
 
 115. [bea] (slot 3) **The people's day, step T3: traffic by the hour** (Ada's design, Iteration 266 (the people's day), Part 10, T3; queued by Claudia 00:15). After T2 (item 114), the same file. `--hours=traffic`: wanted at 03, 08, 13, 17 against the file; more cars near at 08:00 than at 13:00 and no more than two at 03:00; nothing taken away in view as the rush ends (`--popin` still passes); the cost of four more cars to a guest. Break: the curve ignored. Files: `core/ambient.gd`, `tools/hours.gd`, `DEVLOG.md`.
 
