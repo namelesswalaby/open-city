@@ -424,6 +424,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+72. [vera] **Check Windows 120 (2026-12-07 10: 50): the five weakest blocks in the town, by picture, and mended** (pushed 10:52, 90fff30; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 90fff30`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 73. [bea] (alongside) **The quarry's machines get their moving parts, named so the Mac's drive turns them** (the Mac's Iteration 343, `core/blocks/quarry_drive.gd`, waits on these; queued by Claudia 10:45). In the quarry's crane, crusher and bench scenes (`quarry_crane`, `quarry_crusher`, `quarry_bench`) make these parts separate nodes, named exactly: the crane's `quarry_jib` (the arm, pivoting about its up axis) and `quarry_hook` (the hook and cable, free to drop 3 m); the crusher's `quarry_jaw` (the jaw that rocks), `quarry_flywheel` and `quarry_roller` (round parts that turn about their own x axis, centred on it); `quarry_belt` (a belt surface with a texture whose offset can scroll). A copy may carry a number (`quarry_belt_001`). Each part's origin sits at its pivot so a turn looks right. Pictures of the crane and crusher with parts at rest and (set by hand) moved; the lever's post in the crusher's north-west leg gets a model if easy. Similar enough to be functional and read clearly, not a copy of the real quarry. DEVLOG entry lists the parts.
 
 
