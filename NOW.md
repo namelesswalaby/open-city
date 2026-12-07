@@ -39,7 +39,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
-- Mac 2 · item 196: A turn cap for builders: stop at about 150 turns and hand on what was found (walaby, 2026-12-07 15:2 ... · the files its item names · since 2026-12-07 16:30
 
 ## Queue for the Mac (Claudia), in order
 
@@ -62,7 +61,6 @@ about to rebuild the map"):
 
 
 
-196. [bea] (alongside) **A turn cap for builders: stop at about 150 turns and hand on what was found** (walaby, 2026-12-07 15:22: "The top four", of Claudia's ideas for spending the plan well; today the Mac's builders cost $500 of $583 at list price, about 86% of it the same context reread every turn: a median session carries about 93k tokens over about 104 turns, so what sits in a builder's context is paid about a hundred times). One session today ran 307 turns and cost $15. After item 194 (same file). Give `tools/watch.sh` a turn cap per role in `tools/roles.json` (builder 150, architect 80, verifier 60), passed as the claude program's `--max-turns`; the brief tells the session that it has that many turns and that, when it nears the end, it pushes what works, and writes what is left as one line for Claudia. When a session hits the cap, the watcher posts "hit the turn cap" under "Back to Claudia" (not the failure phrases: see `FAIL_PHRASES` in `tools/manage.py`) and does not restart the item by itself. A check that fails without it (a dry run shows the flag in the command line, and a capped fixture session is reported as capped). Read `.test/usage.csv` and say in the DEVLOG how many of today's sessions would have been capped and what they cost.
 
 
 
