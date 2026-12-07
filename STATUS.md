@@ -1,4 +1,4 @@
-Written 2026-12-07 08:41 by `tools/manage.py` from `origin/main` (c94fee3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 08:43 by `tools/manage.py` from `origin/main` (13fb1a9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -34,12 +34,12 @@ Written 2026-12-07 08:41 by `tools/manage.py` from `origin/main` (c94fee3), the 
 - **Mac 4** · Bea · item 161, the HUD shows only what is relevant (weapon bar off in vehicles, flight panel down) · since 08:33
 - **Mac 5** · Bea · pool P44: Every weapon, one table (Claudia, 07:50). For each weapon in `mods/base/`: range, rate, ... · since 08:40
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
-- **PC** · Bea · The ground round the mill is not solid in places · since 08:41
+- **PC** · Bea · item 72, the ground round the mill not solid: find and mend · since 08:41
 - **PC 2** · Bea · pool P40: The old quarry from the rim, at dawn, noon and dusk (Claudia, 07:35). Pictures from the ... · since 08:26
 
 **Next for the Mac:** [vera] Check Iteration 321 (2026-12-07 08: 38): boats and the water against the  · [vera] Check Iteration 320 (2026-12-07 08: 31): the metro under load: fewer trai · [bea] A check that every place you can walk is solid (walaby, 2026-12-07 morning · [bea high] Pop-in while driving: what appears late, how late, and the cheap cure
 
-**Next for the PC:** [bea] The ground round the mill is not solid in places (walaby, 2026-12-07 morni · [bea] A subway stair that blocks a road lane (walaby, 2026-12-07 morning, playin · [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
+**Next for the PC:** [bea] A subway stair that blocks a road lane (walaby, 2026-12-07 morning, playin · [vera] Check Windows 112 (2026-12-07 08: 15): Stanehollow at dusk and in rain: i · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 6 lines (the Mac's 5, the PC's 1), next: P41 The wet city across materials (Claudia, 07:35). With `--weather=storm` .... Today 29 pool sessions took up 825 min a slot would have sat idle (the Mac 771, the PC 54).
 
@@ -72,6 +72,7 @@ Written 2026-12-07 08:41 by `tools/manage.py` from `origin/main` (c94fee3), the 
 - PC 2 · pool P40: The old quarry from the rim, at dawn, noon and dusk (Claudia · since 08:26
 - Mac 4 · item 161, the HUD shows only what is relevant (weapon bar off in vehic · since 08:33
 - Mac 5 · pool P44: Every weapon, one table (Claudia, 07:50). For each weapon in · since 08:40
+- PC · item 72, the ground round the mill not solid: find and mend · since 08:42
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -378,23 +379,24 @@ Written 2026-12-07 08:41 by `tools/manage.py` from `origin/main` (c94fee3), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 08:39", "rate": 0.0535, "share": 3.86, "source": "measured from 357 readings", "spent": 19.0, "usd_today": 380.16, "week": 86.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:40)
+## Process (today since 00:00, measured to the newest commit, 08:42)
 
-- **Mac**: 44 min idle with an item it may take in the queue, of 521 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 521 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 7 min idle with an item it may take in the queue, of 521 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 9 min idle with an item it may take in the queue, of 521 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 6 min idle with an item it may take in the queue, of 521 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 117 min idle with an item it may take in the queue, of 521 min watched (longest 114 min, from 06:47)
+- **Mac**: 44 min idle with an item it may take in the queue, of 523 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 523 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 7 min idle with an item it may take in the queue, of 523 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 9 min idle with an item it may take in the queue, of 523 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 6 min idle with an item it may take in the queue, of 523 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 119 min idle with an item it may take in the queue, of 523 min watched (longest 116 min, from 06:47)
 
-Items unclaimed over 10 minutes after they were queued: 94 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 96 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (7; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 521 min unclaimed, **521 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 255 min unclaimed, **255 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 522 min unclaimed, **523 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 256 min unclaimed, **257 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
+- PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, **11 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 56 builder and architect sessions on the Mac):
 
