@@ -272,6 +272,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+55. [bea] **Stanehollow, step 7: `stone_farm` and `walled_field`; T1 turns green** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 8; queued by Claudia 21:10). `stone_farm` on `[70,55]` (house, barn, walled yard, a stile) and `walled_field` on `[70,53]`, `[73,53]`, `[70,56]`, `[73,56]` (dry-stone walls, a field barn, a gate). When done `tools/check_town.py` T1 is green and the town's pictures from the street and the air are in. After item 54.
+
 54. [bea] (alongside) **Stanehollow, step 6: the works and the shops** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7; queued by Claudia 21:10). `stanehollow_works` on `[71,55]` (the quarry company's office with a clock, the institute hall, a mason's yard) and `stanehollow_shops` on `[72,55]` (the co-op store walked into, a post office, two cottages): one item, two scenes, a check and a picture for each. After item 53.
 
 53. [bea] **Stanehollow, step 5: the chapel** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7; queued by Claudia 21:10). `stanehollow_chapel` on `[72,54]`: a plain stone chapel walked into, its graveyard behind a wall, the manse. The block check and a picture. After item 52.
