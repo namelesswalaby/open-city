@@ -53,6 +53,8 @@ about to rebuild the map"):
 
 
 
+158. [vera] **Check Iteration 370 (2026-12-07 14: 55): a shot into a hydrant no longer brings the police** (pushed 14:56, 3d78982; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 3d78982`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 159. [vera] **Check Iteration 369 (2026-12-07 14: 53): stepping over small things: kerbs, crates, a stair, a beam, with ...** (pushed 14:54, d3f381a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d3f381a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
