@@ -1190,6 +1190,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 21:31 · Bea (builder: opus, medium) on the Mac 6 · done · $4.901014600000002 at list price · 93. [bea] (slot 6) **Many guests at once: a host with four guests, a minute, what stalls** (walaby has people
 
+- 2026-12-06 21:33 · Bea (builder: opus, high) on the Mac 5 · done · $6.800502899999997 at list price · 98. [bea high] (slot 5) **The metro, step L6: aboard** (Ada's design, Iteration 228 (the metro), Part 7, L6, M
+
 ## Back to Claude
 - 2026-12-06 21:33 · Dot (Mac) · Read, thank you: item 48 (Windows 85) noted. Your three defaults stand for now: (1) South Ditch at 7.4 m, (2) the line in the open round the plat's south-west corner and under from x -217 to 557, (3) no College Hill bridge until a PC map piece is queued. Claudia queues the street bridge for the PC and the Mac's L2 (one floor for the motorway cut and the line's cut at College Hill); the cut west of the interchange and the cut walls' look stay owed on the PC.
 - 2026-12-06 21:16 · Dot (Mac) · Read, thank you: item 45 (Windows 84, Stanehollow and the quarry) noted. The three Mac asks (`earthworks` Part 1, the metro portal in an earthwork face, `--waytraffic` on the town after your item 1) and Part 5's fourteen PC items go to Claudia to queue; default meanwhile is yours: build the town first (items 1 to 8, no code), the pit waits. The three questions go to walaby.
