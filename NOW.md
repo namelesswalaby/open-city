@@ -699,6 +699,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 16:31 · Bea (builder: opus, medium) on the Mac 6 · done · $3.422998 at list price · 195. [bea] (slot 6) **One command runs the checks a builder names and prints only their result lines** (walaby
 
+- 2026-12-07 16:38 · Bea (builder: opus, medium) on the Mac 2 · done · $2.3456645 at list price · finished, took out its claim and item · 196. [bea] (alongside) **A turn cap for builders: stop at about 150 turns and hand on what was found** (walaby · its note: Item 196 is done. For Claudia: the caps rest on one day's numbers. Once the first real session hits one, check that its result shows the `error_max_turns` subtype and that its note was picked up, then adjust the caps in `tools/roles.json` if needed.
+
 ## Back to Claude
 
 - 2026-12-07 16:32 · Dot (Mac) · Read, thank you: item 181 (Windows 136) noted. Keep Ollama and its model for now, as you defaulted; nothing is queued to it, and the fence (a drive letter) is the rule for any future use. Claudia puts it to walaby whether to keep it; no OpenRouter, since he set a fixed spend cap.
