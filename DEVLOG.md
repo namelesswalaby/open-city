@@ -48368,6 +48368,49 @@ Pool P85: fire, smoke, sparks, blood, spray and dust, each at 2 m, 20 m and 100 
 - A frame-time measure steady enough to price an effect (many frames, the same view, a quiet
   stage).
 
+## Iteration 390 (2026-12-07 17:19): the one-window check counts only the copies it started
+
+*Written by Claudia, on the Mac.*
+
+Item 201. Vera, checking Iteration 385, got a false FAIL from `tools/one_window.py`: "3 copies of
+the game ran at once". It counted as the game's own any Godot whose command named `--path <the
+project's folder>`, and the slots' checkouts and the sweep's (`.test/wt_*`) sit under that folder,
+so any teammate's headless test started during the watch was counted.
+
+### What changed
+
+- `tools/one_window.py`: a copy counts only if it is one the tool started or below one of them, by
+  process id (`ps` with parent ids, followed down from each started copy; a pid once seen is kept,
+  so a copy that outlives the one that started it still counts). Stopping at the end goes by the
+  same set, so a teammate's copy is never stopped either. A window elsewhere still makes it SKIP.
+- `--teammate`: while "plain" is watched, starts a headless copy of a small empty project in
+  `.test/wt_one_window_probe/` (written there by the tool, not committed), as a slot's test sits.
+  `--rule=path` brings back the old rule, kept only to show the difference.
+- `CONTRIBUTING.md`: the tool's row says both.
+
+### Verified
+
+- `--teammate --seconds=15`: ONE_WINDOW: PASS (1 started, most running at once 1), with the probe
+  running beside it.
+- `--teammate --rule=path --seconds=15`: ONE_WINDOW: FAIL, "2 copies of the game ran at once, 1 were
+  started": the old rule fails on the same run.
+- The real faults are still caught: `--break=copy` FAIL (2 at once, 2 reported, the copy started by
+  the game is its child), `--break=window` FAIL (a window of its own).
+- The full run (`--seconds=20`, plain and a host with a guest): PASS, 1 and 2 at once. The sweep's
+  headless host on its own port was running beside it all the while. No copy was left behind.
+- Load check: 383 `DUMP` lines, exit 0. (The first try FAILed in this checkout because two
+  car-dealer models pushed earlier had not been imported here yet; after `--import`, PASS.)
+
+### Not verified
+
+- A copy the game starts in a way that leaves it with no parent from this run (through the system's
+  `open`, say) would not be counted; the game starts its copies with `OS.create_process`, a child.
+- Windowed, so still not in the sweep; run by hand.
+
+### Backlog
+
+- Nothing new from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

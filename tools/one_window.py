@@ -17,6 +17,15 @@ when every copy started is drawing (up to 300 s for that: a host builds the city
 --break=window (a window of its own) or --break=copy (a second copy started): the made faults,
 run on "plain" only for 25 s; the check must FAIL on each.
 --seconds=N shortens the cases. --port=N (default 24641). Ends with ONE_WINDOW: PASS or FAIL.
+
+Whose copies count (item 201): only the processes this run started and their children, by
+process id (`ps` with parent ids, followed down from each started copy, and kept once seen
+even if a child outlives its parent). The slots' checkouts and the sweep's sit under the
+project's folder, so a rule that went by `--path` counted a teammate's headless test as the
+game's own and FAILed "3 copies ran at once" (Vera, checking Iteration 385).
+--teammate starts a headless copy of a small project in `.test/wt_one_window_probe/` while
+"plain" is watched (a teammate's test beside it): the check must still PASS; with
+--rule=path (the old rule, kept only to show the difference) it must FAIL.
 It will not start while a copy of Godot with a window is running (walaby may be playing):
 then it says ONE_WINDOW: SKIP.
 """
@@ -55,14 +64,48 @@ def game_processes():
 
 
 def ours(procs):
-    """The ones running this folder's game (a teammate's test names another folder)."""
+    """By the old rule (--rule=path only): any copy whose command names this folder, which
+    takes in the slots' and the sweep's checkouts under it as well."""
     return {p: c for p, c in procs.items() if ("--path %s" % ROOT) in c or ("--path %s/" % ROOT) in c}
+
+
+def parents():
+    """{pid: parent pid} of every process."""
+    got = subprocess.run(["ps", "-axo", "pid=,ppid="], capture_output=True, text=True).stdout
+    out = {}
+    for line in got.split("\n"):
+        f = line.split()
+        if len(f) == 2:
+            out[int(f[0])] = int(f[1])
+    return out
+
+
+def family(roots, known):
+    """The pids in `roots` and every process below them, added to `known` (kept once seen)."""
+    up = parents()
+    fam = set(known) | set(roots)
+    grew = True
+    while grew:
+        grew = False
+        for pid, ppid in up.items():
+            if ppid in fam and pid not in fam:
+                fam.add(pid)
+                grew = True
+    return fam
+
+
+def counted(procs, roots, known, rule):
+    """The game copies this run counts as its own: by default those it started and their
+    children; with rule "path", the old rule by folder."""
+    if rule == "path":
+        return set(ours(procs))
+    return set(procs) & family(roots, known)
 
 
 def windowed_elsewhere(procs):
     """Copies with a window that are not this run's and not a teammate's test in its own slot's folder (.test/wt_*)."""
     return [p for p, c in procs.items() if "--headless" not in c and "--editor" not in c and " -e " not in c + " "
-            and p not in ours(procs) and "/.test/wt_" not in c]
+            and "/.test/wt_" not in c]
 
 
 LONGEST = 300      # seconds to wait for every copy to draw its first frame (a host builds the city first)
@@ -77,13 +120,28 @@ def framing(base):
     return n
 
 
-def run_case(name, starts, seconds, env_extra):
+PROBE = os.path.join(ROOT, ".test", "wt_one_window_probe")
+
+
+def start_teammate():
+    """A headless copy of a small project of its own under .test/wt_*, as a slot's test is."""
+    os.makedirs(PROBE, exist_ok=True)
+    with open(os.path.join(PROBE, "project.godot"), "w") as f:
+        f.write('config_version=5\n\n[application]\n\nconfig/name="one window probe"\nrun/main_scene="res://probe.tscn"\n')
+    with open(os.path.join(PROBE, "probe.tscn"), "w") as f:
+        f.write('[gd_scene format=3]\n\n[node name="Probe" type="Node"]\n')
+    log = open(os.path.join(OUT, "teammate.log"), "w")
+    return subprocess.Popen([GODOT, "--headless", "--path", PROBE + "/"], stdout=log, stderr=subprocess.STDOUT)
+
+
+def run_case(name, starts, seconds, env_extra, rule="", teammate=False):
     """Starts each argument list windowed, waits, and returns the findings (list of faults)."""
     base = os.path.join(OUT, name)
     for f in glob.glob(base + "*"):
         os.remove(f)
-    before = set(ours(game_processes()))
+    before = set(ours(game_processes())) if rule == "path" else set()
     started = []
+    mate = None
     for i, extra in enumerate(starts):
         env = dict(os.environ, OC_WINDOW_WATCH=base, **env_extra)
         if i == 0:
@@ -92,13 +150,20 @@ def run_case(name, starts, seconds, env_extra):
         started.append(subprocess.Popen([GODOT, "--path", ROOT] + (["--"] + extra if extra else []),
                                         stdout=log, stderr=subprocess.STDOUT, env=env))
         time.sleep(2.0)
+    roots = [p.pid for p in started]
+    if teammate:
+        mate = start_teammate()
+        print("ONE_WINDOW %s: a teammate's headless copy started beside it (process %d)" % (name, mate.pid))
     most_procs = 0
     seen = set()
+    known = set(roots)
     began = time.time()
     framed_at = None
     end = began + LONGEST
     while time.time() < end:
-        now = set(ours(game_processes())) - before
+        procs = game_processes()
+        known = family(roots, known)
+        now = counted(procs, roots, known, rule) - before
         seen |= now
         most_procs = max(most_procs, len(now))
         if framed_at is None and framing(base) >= len(starts):
@@ -119,13 +184,15 @@ def run_case(name, starts, seconds, env_extra):
         if p.poll() is None:
             p.terminate()
     time.sleep(1.5)
-    for pid in set(ours(game_processes())) - before:
-        if pid in seen:
+    if mate is not None and mate.poll() is None:
+        mate.terminate()
+    for pid in set(game_processes()) & (family(roots, known) | seen):
+        if pid in seen and (mate is None or pid != mate.pid):
             try:
                 os.kill(pid, 15)
             except OSError:
                 pass
-    for p in started:
+    for p in started + ([mate] if mate else []):
         try:
             p.wait(10)
         except subprocess.TimeoutExpired:
@@ -172,8 +239,12 @@ def main():
     made = arg("break", "")
     seconds = float(arg("seconds", "25" if made else "60"))
     faults = []
+    rule = arg("rule", "")
+    teammate = "--teammate" in sys.argv[1:]
     if made:
-        faults += run_case("plain_break_" + made, [[]], seconds, {"OC_WINDOW_WATCH_BREAK": made})
+        faults += run_case("plain_break_" + made, [[]], seconds, {"OC_WINDOW_WATCH_BREAK": made}, rule, teammate)
+    elif teammate:
+        faults += run_case("plain_teammate", [[]], seconds, {}, rule, True)
     else:
         faults += run_case("plain", [[]], seconds, {})
         faults += run_case("pair", [["--host", "--port=%s" % port], ["--join=127.0.0.1", "--port=%s" % port]], seconds, {})
