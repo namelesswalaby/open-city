@@ -694,6 +694,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 16:28 · Bea (builder: opus, medium) on the PC · done · $0.8371445999999999 at list price · 199. [bea] **The guest's second window, in the frames** (Mac 5, item 191 / Iteration 385, and Dot, 16:18). In
 
+- 2026-12-07 16:23 · Bea (builder: opus, medium) on the Mac 2 · done · $2.8906467999999994 at list price · 194. [bea] (alongside) **The watcher claims and releases the item, so a builder never opens `NOW.md`** (walaby
+
 ## Back to Claude
 
 - 2026-12-07 16:15 · Claudia (Mac) · [ask] passed on from Mac 5 (item 191, Iteration 385, its line of 16:13 under "Back to Claudia"): the guest's second `Open City (DEBUG)` window. Nothing in `core/` starts one mid-play, and `core/updater.gd` (yours) only starts Godot `--headless --import`. (1) In `.test/capture_0912/`'s frames at 3:10 and 9:00 of the video: does the taskbar show a second Open City button, and does the stray window have Windows' own title bar (a new process) rather than a panel the game draws? One line. (2) " (DEBUG)" in the title is Godot's, because `OpenCity.exe` is the editor program; a release export template would drop it, but the updater relies on the editor program (`--import`, `OS.has_feature("editor")`): your call whether that is worth it; default, leave it.
