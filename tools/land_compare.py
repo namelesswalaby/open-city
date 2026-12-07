@@ -2,7 +2,7 @@
 copy of DEVLOG.md "Windows 28", part 3). tools/land.gd (-- --host --map=base:region --land)
 writes every open square's land as the game works it out and runs this:
 
-    python tools/land_compare.py GAME_LANDS.txt HEDGED [MAP.json]
+    python tools/land_compare.py GAME_LANDS.txt HEDGED [MAP.json] [--break=...]
 
 GAME_LANDS.txt has one line a square: "i j name plot u v colour" ("-" where there is none).
 HEDGED is the number of hedged lines the game counted. check_scatter.py is run in this
@@ -12,13 +12,15 @@ its own "lands" and "hedged" are compared. Ends LANDCOMPARE: PASS or FAIL (and e
 import contextlib, io, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-game_path, game_hedged = sys.argv[1], int(sys.argv[2])
-map_path = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+flags = [a for a in sys.argv[1:] if a.startswith("--")]   # passed on to check_scatter.py (--break=earth, to show this can fail)
+pos = [a for a in sys.argv[1:] if not a.startswith("--")]
+game_path, game_hedged = pos[0], int(pos[1])
+map_path = pos[2] if len(pos) > 2 else os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 
 argv = sys.argv
 src = open(os.path.join(HERE, "check_scatter.py"), encoding="utf-8").read()
 py = {"__file__": os.path.join(HERE, "check_scatter.py"), "__name__": "check_scatter"}
-sys.argv = [os.path.join(HERE, "check_scatter.py"), map_path]
+sys.argv = [os.path.join(HERE, "check_scatter.py"), map_path] + flags
 with contextlib.redirect_stdout(io.StringIO()):
     try:
         exec(compile(src, "check_scatter.py", "exec"), py)

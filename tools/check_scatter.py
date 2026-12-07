@@ -9,7 +9,8 @@ the move of part 6, step 3); until then from "region_rules"."scatter", where
 tools/make_region.py keeps them, written exactly as they will stand in "country".
 
 Run:  python tools/check_scatter.py [mods/base/maps/region.json] [--break=NAME] [--show]
-      --break=hash | floor | order | seed | band | share | across | moor | hedge | lots  spoil one thing, to see the check fail
+      --break=hash | floor | order | seed | band | share | across | moor | hedge | lots | earth  spoil one thing, to see the check fail
+      (earth: forget the map's bare earthworks; only tools/land_compare.py can see that one)
       --show   also print a piece of the land as letters (as in Windows 28, part 4)
 Ends with "SCATTER: PASS" or "SCATTER: FAIL" (and exits 1).
 """
@@ -142,8 +143,28 @@ def where_at_middle(e, i, j):
             share = min(share, patch(PATCHES[b], SEED * 1000 + PATCHES[b]["seed"], i * CELL, j * CELL))
     return share
 
+# The map's bare earthworks (core/earthworks.gd, rule 6): a square whose middle is inside a
+# bare earthwork's first line is that earthwork's ground, before water and every land entry
+# (core/square.gd, land_at). Missed here until Iteration 302: the Old Pit and Stanehollow
+# Quarry (Windows 93, 96) put 19 squares under it and the game and this copy parted.
+BARE = [([(float(p[0]), float(p[1])) for p in e["levels"][0]["line"]], str(e.get("color", "")))
+        for e in m.get("earthworks", []) if e.get("bare") and e.get("levels")] if BREAK != "earth" else []
+
+def inside(pt, poly):
+    """Even-odd crossing, as Geometry2D.is_point_in_polygon."""
+    x, z = pt
+    hit = False
+    for n in range(len(poly)):
+        (ax, az), (bx, bz) = poly[n], poly[n - 1]
+        if (az > z) != (bz > z) and x < ax + (z - az) * (bx - ax) / (bz - az):
+            hit = not hit
+    return hit
+
 def land(i, j):
     """(name, plot, colour) of square (i, j). plot is ("joined", gu, gv) or ("plot", pu, pv)."""
+    for poly, colour in BARE:
+        if inside((i * CELL, j * CELL), poly):
+            return ("earthwork", None, colour)
     if mean_height(i, j) < water_of.get((i, j), WATER) + 0.3:
         return ("water", None, None)
     for e in LANDS:
@@ -304,7 +325,8 @@ area = (ext[2] - ext[0] + 1) * (ext[3] - ext[1] + 1)
 # for the map to move (TOL points of the whole), and far less room than a broken rule takes
 # (--break=moor, hedge, share and across move a share by 1.9, 2.7, 3.5 and 11 points).
 ADA_OPEN = 41183
-ADA = {"field": 22620, "rough": 7781, "wood": 3604, "meadow": 2305, "moor": 2029, "forest": 1958, "water": 886}
+ADA = {"field": 22620, "rough": 7781, "wood": 3604, "meadow": 2305, "moor": 2029, "forest": 1958, "water": 886,
+       "earthwork": 0}   # (none on Ada's map; a bare earthwork's squares, Iteration 302, held to TOL like the rest)
 ADA_BIG, ADA_HEDGED, ADA_BETWEEN = 6288, 21802, 81855
 TOL = 0.5   # percentage points: 0.5 of 41,000 squares is about 200, twice what Windows 32 moved
 check("the open country is most of the map: %d of the extent's %d squares (at least 90%%), %d built on"

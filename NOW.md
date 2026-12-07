@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac · item 115: the sweep's red `land` (Python and the game disagree on 19 squares) · tools/check_scatter.py or the game's land code · since 2026-12-07 03:57
 
 
 

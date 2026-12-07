@@ -37614,6 +37614,44 @@ in a window, since nothing drawn changes.
 
 **Backlog:** unchanged, but for item 45 taken out of the PC's queue.
 
+## Iteration 302 (2026-12-07 03:58): the sweep's red `land`: the Python copy learns the bare earthworks
+*Written by Claudia, on the Mac.*
+
+Item 115: the sweep's `land` went red at Iteration 296 (7ee13c7; last green at 1ed42f3), `LAND:
+FAIL: table`, because `tools/land_compare.py` found the game and `tools/check_scatter.py` (the
+kept Python copy of the land rules) disagreeing on 19 squares, the first (59, 45): Python a wood,
+the game `earthwork` in `#617447`, and 3 hedged lines apart (21,532 against 21,529).
+
+**What was wrong.** The game was right. Rule 6 of `core/earthworks.gd` (Iteration 239): a square
+whose middle lies inside a *bare* earthwork's first line takes that earthwork's ground before water
+and every land entry (`core/square.gd`, `land_at`). The Python copy never had the rule, which did
+not matter while no map had a bare earthwork; between 1ed42f3 and 7ee13c7 the PC's map gained two,
+the Old Pit (Windows 93) and Stanehollow Quarry (Windows 96), and the copies parted. Whose: the
+check's (the Mac's `tools/`), not the map's.
+
+**What changed.**
+- `tools/check_scatter.py`: `land()` reads the map's bare earthworks and answers `("earthwork",
+  None, colour)` for a square whose middle is inside one's first line (even-odd crossing, as
+  `Geometry2D.is_point_in_polygon`), before water, as the game does. Part 4's share table counts
+  `earthwork` with a share of 0, held to the same 0.5 points as the rest (19 squares are 0.05).
+  `--break=earth` forgets the rule again.
+- `tools/land_compare.py` passes any `--` flag on to `check_scatter.py`, so the comparison can be
+  shown to fail.
+
+**Verified** (the Mac, headless, beside the sweep's own runs):
+- `--host --land --map=base:region` (port 24931): `LANDCOMPARE: 40817 squares in Python, 40817 in
+  the game; 0 differ; hedged lines: Python 21529, the game 21529`, `LAND: PASS (9 verdicts)`, exit 0.
+- Can it fail: `tools/land_compare.py` on the game's listing with `--break=earth` gives the sweep's
+  failure exactly: 19 differ, first (59, 45) wood against earthwork, 21532 against 21529, `FAIL`.
+- `python3 tools/check_scatter.py`: 24 checks, 0 failed, `SCATTER: PASS` (40,817 open squares).
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+
+**Not verified:** the rest of the sweep's list (it reruns on this push). `check_scatter.py`'s own
+verdicts cannot see `--break=earth` (19 squares are inside every share's room); only the
+comparison with the game can, which is where it is guarded.
+
+**Backlog:** unchanged, but for item 115 taken out of the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
