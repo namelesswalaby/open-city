@@ -44917,6 +44917,104 @@ mended; R5, R6, R8 and R9 found nothing on the mended document.
 - Find out why `--savecompat` hung for four hours in slot 4, and stop the copy (walaby or the slot's
   next session with leave to).
 
+## Iteration 358 (2026-12-07 13:43): an hour beside the motorway: the traffic holds, and a standing player meets the kept city's idle bake
+
+*Written by Claudia, on the Mac (Bea, slot 6).*
+
+Pool P73 (the seed, 12:32): "A host parked by the motorway for sixty minutes at the traffic's busiest
+hour: cars spawned and taken away, memory, the worst frame, no car stuck or stacked. Report the numbers;
+mend what leaks." **The traffic does not leak.** **The worst frame does fail**, and the cause is not the
+traffic: it is the kept city's idle bake (`core/bake_ahead.gd`), which works only while every player is
+standing still. That is why no soak saw it before: every one of them carried the host along.
+
+### What changed
+
+- **`tools/soak.gd --soak-motorway`**, new: the host alone, parked 22 m off the east-west motorway half way
+  along it (at (-53, 210), facing the road), the clock standing at the evening rush (17:00, share 1.4) and
+  the Traffic rule at its most (40). Once a second it looks at every car in ambient's list: born and gone,
+  **stuck** (standing within 2 m for over 90 s, not at a light), **stacked** (two centres within 1.5 m across
+  and 3 m up), and **strays** (a car the game drives that is in no list, so nothing would ever take it away).
+  Each minute a `SOAK cars` line goes beside the usual sample. **Every frame over 100 ms is printed at once**
+  (`SOAK long`) with what it can be pinned on: resources loaded in it, nodes added, ambient's own time in it
+  and its parts, the idle bake's time in it, Godot's own process and physics time, and the loader's pieces.
+- **`tools/soak.py --motorway`**: starts it (`--time=17 --rule=base:traffic=40`), judges the `CARS` lines
+  (below) and also judges the vehicles in the tree for growth, as it judges the script lists.
+  `--soak-break=cars` takes every tenth new car out of ambient's list and leaves it driving.
+  `--out=NAME` now gives the run a kept-city folder of its own (`NAME_host`), so two runs side by side
+  never write the same cache. The three usual runs keep their folders (`soak_host`, `soak_guest1`, ...).
+- `CONTRIBUTING.md`: the row.
+- Nothing in `core/` or `mods/` changed: the hour run was going in this checkout the whole time (see "Not
+  verified" for the fix).
+
+### What was verified
+
+- Load check: 382 `DUMP`, no `ERROR`, exit 0.
+- **The hour** (`python3 tools/soak.py --motorway`, 60 game minutes, kept-city cache already part-filled by
+  the two short runs before it):
+  - **cars: 1128 born, 1116 gone, 12 alive at the end** (ambient's own count: 1128 sent; none faded in
+    view: nobody was looking where they went); 11 to 12 alive after the warm-up, 10 to 12 of them within
+    150 m of the host; wanted 12 (the rule's 40 times 1.4 at 17:00, cut to what the road nearby has room
+    for, a car every 80 m). A car lives about 35 s here: it drives through and is taken off behind.
+  - **no car stuck** (none stood 90 s outside a light); **stacked: one sample of 61** with a pair, never two
+    running; **no strays** at any sample; vehicles in the tree 12 to 13 the whole hour.
+  - **memory**: Godot's own 709.9 MB after the warm-up, 712.2 MB at the end (+0.03 MB a minute, +0.04 in the
+    last third); resident 832 MB, then 600 (macOS paged it); objects 52 629 to 52 924, nodes 30 953 to
+    31 074, orphans 152 flat, open files 15 flat, resources 341 to 495 (all by minute 10, flat after).
+  - **the worst frame: 3126 ms in the first minute, 899 at the third, 1493 at the tenth** (the minute
+    resources jumped 341 to 495 and the idle bake baked 200 squares), then **26 to 134 ms a minute to the
+    end**. `CARS no frame over 100 ms: FAIL`.
+  - `SOAK: FAIL` on that, and on lists the runner calls growing: `npc.gd`'s five now pass as swings (the
+    walkers come by in nines, 0, 9 or 18 at a sample; `--motorway` takes the town's rule: no new high in
+    the last third). **Still flagged, and read as swings, not leaks**: `figure.gd`'s `_rest`, `_rest_at`,
+    `def`, `parts`, `roles` and `vehicle.gd`'s `_wheels`, `doors`, `crash_roll`, `_driver_def`, with
+    `car_lights.gd:_wet_roles`: `_rest` at the samples with 18 walkers reads 391, 321, 298, 355, 317, 357,
+    366 (no climb); the cars' lists go with which kinds pass (12 or 13 cars all hour). The rule misses
+    them because the warm-up cut takes out the 391. In the backlog: judge them per head, as `--town` does.
+- **The check can fail**: `--soak-break=cars` (3 minutes): `CARS no strays: FAIL`, 7 strays at the end.
+  The same 3 minutes without the break: no strays, 72 born, 60 gone.
+- **What the long frames are** (side runs of 5 and 12 minutes, each with an empty cache of its own,
+  `SOAK long` lines):
+  - kept city on: 8 and 11 frames over 100 ms after the first minute; **the idle bake's time in them 0.1
+    to 3.6 s, and 8.0 s in one** (its worst piece: squares (72, 55) and (72, 54), Stanehollow). Ambient's
+    time in the same frames: 1 to 2 ms. Godot's process time 2 to 6 ms: the frame's time is the game's own
+    work, not the machine's load;
+  - **kept city off (`--bake=off`, 6 minutes): no frame over 100 ms after the first minute**, worst 74 ms;
+  - in both runs with the bake on it **finished only one square and let about 180 go half built**, with
+    nobody moving.
+  - The loader's own pieces were long too, in the first minute: `buildings 1595 (base:stanehollow_chapel)`,
+    `street 1389 (base:stone_row)`; and ambient's "cars put" 130 to 500 ms per pass for the first 10
+    seconds of 40 cars being wanted.
+- The machine was busy the whole time (load average about 12: Mac 3's own hour soak and four other
+  teammates' tests beside it).
+
+### What was not verified
+
+- **The fix, which is not made.** Read, not run: the loader's plan (`core/city.gd:1346`) drops any square
+  half built that is outside every disc and not wanted, and the idle bake's square is outside every disc
+  by design (`core/bake_ahead.gd`, `idle`). If so, the loader keeps throwing the bake's square away and
+  the bake starts it again, paying Stanehollow's heaviest pieces each time; that would explain 1 baked and
+  180 let go. Besides, a square the bake finishes is checked by reading its whole file back
+  (`Baked.load_file` in `_finished` and `_fresh`) and taken down (`city._unload`) in the same frame,
+  outside the loader's ceiling. Which of these makes the 3.6 and 8 s frames is not measured: the next step
+  times each one. It is in the backlog, first.
+- A player who stands still on a fresh install (or after a map change, which makes the cache stale)
+  should meet these hitches for about the first half hour, until the kept city is whole. Read from the
+  numbers above; nobody has played it.
+- A guest beside the parked host (the item asked for a host alone).
+- The Traffic rule at its default (10, so 14 at 17:00): the roads by the host have room for 12, so the
+  rule at 40 and at its default want the same 12 here. A busier place (a town's grid) would want more.
+- The rest of the sweep (left to `tools/sweep.sh`; a tool-only change).
+
+### Backlog
+
+- **The idle bake's long frames** (above): time `_finished`'s file read and take-down and the loader's
+  drop of the bake's square, then keep the bake's square from being dropped, and keep its file check and
+  take-down inside the ceiling (in pieces, or on another thread). `python3 tools/soak.py --motorway
+  --mins=12 --out=NAME` (a new NAME each time: an empty cache) shows it: `SOAK long ... idle_bake`.
+- `--motorway`'s list judgement per head (people for `figure.gd`/`npc.gd`, cars for `vehicle.gd` and
+  `car_lights.gd`), as `--town` does, so the swings above stop failing it.
+- Ambient's "cars put" of 130 to 500 ms per pass while the street is filling from empty: a few cars a pass.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

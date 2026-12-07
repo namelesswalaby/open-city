@@ -33,7 +33,27 @@ extends Node
 ## and the lock mends at the next opening. stuck: town people, alive and on their feet, with a path to
 ## walk, who have walked under STUCK_M in the last STUCK_S seconds. soak.py judges these lines.
 
+##
+## --soak-motorway (pool P73, "an hour beside the motorway"; tools/soak.py --motorway starts it): the
+## host alone, parked PARK_SIDE m off the east-west motorway half way along it, the clock standing at
+## the evening rush (soak.py passes --time=17) and the Traffic rule at its most, for an hour. Every
+## CAR_EVERY seconds it looks at every traffic car (base_ambient's list) and, with the minute's sample:
+##     SOAK cars <min> role 0 alive <n> near <n> born <n> gone <n> sent <n> faded <n> wanted <n>
+##          stuck <n> stuck_most <s> stacked <n> stacked_most <n> strays <n> vehicles <n>
+## (born/gone: cars that came into the list and left it, counted here; sent/faded: ambient's own
+## counts; stuck: cars now standing within STUCK_MOVE m for over CAR_STUCK_S s, not at a light;
+## stuck_most: the longest any car has stood so, ever; stacked: pairs of cars now nearer than
+## STACK_M across and STACK_UP up, the most at one look this minute in stacked_most; strays: cars
+## the game drives that are in no list, so nothing would ever take them away). soak.py judges them.
+
 const DRIVE := 30.0          # m/s along the motorway
+const PARK_SIDE := 22.0      # --soak-motorway: metres off the motorway's line, where the host stands
+const CAR_EVERY := 1.0       # seconds between looks at the cars
+const CAR_STUCK_S := 90.0    # a car standing longer than this, not at a light, is stuck
+const STUCK_MOVE := 2.0      # metres a car must move to be going
+const STACK_M := 1.5         # two cars' centres nearer than this across ...
+const LONG_MS := 100.0     # --soak-motorway: a frame longer than this is said at once (SOAK long)
+const STACK_UP := 3.0        # ... and this up are stacked (one in the other, or on it)
 const SHOT_EVERY := 1.5
 const LIST_LEAST := 16       # lists this small are not printed
 const CROSS := Vector3(7150.0, 0.0, 5450.0)      # Stanehollow's cross (tools/town_day.gd)
@@ -76,6 +96,17 @@ var _next_town := 0.0
 var _next_break := 120.0
 var _townsfolk: Array = []   # --soak-town: [[who, home cell]] of everyone living in AREA (made once)
 var _walked: Dictionary = {} # host, --soak-town: npc instance id -> [[clock, walked], ...] over STUCK_S
+var motorway := false        # --soak-motorway
+var _park := Vector3.ZERO
+var _next_cars := 0.0
+var _cars: Dictionary = {}   # --soak-motorway: car instance id -> [still since, where it stood still]
+var _born := 0
+var _gone := 0
+var _stuck_most := 0.0
+var _stacked_most := 0
+var _car_look := {"alive": 0, "near": 0, "stuck": 0, "stacked": 0, "strays": 0}
+var _was := {}              # --soak-motorway: the last frame's counts (_long_frame)
+var _stuck_told := {}        # cars already printed as stuck (each once)
 
 
 func run(m: Node) -> void:
@@ -88,6 +119,8 @@ func run(m: Node) -> void:
 			sample = float(a.get_slice("=", 1))
 		elif a == "--soak-town":
 			town = true
+		elif a == "--soak-motorway":
+			motorway = true
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -101,7 +134,7 @@ func run(m: Node) -> void:
 		Rules.set_value("base:police", 0)
 		Rules.set_value("base:fall_harm", false)
 		var waited := 0.0
-		while multiplayer.get_peers().size() < (1 if town else 2) and waited < 150.0:
+		while multiplayer.get_peers().size() < (0 if motorway else 1 if town else 2) and waited < 150.0:
 			await _wait(0.5)
 			waited += 0.5
 		_guests = multiplayer.get_peers()
@@ -152,6 +185,24 @@ func _start_role() -> void:
 		me.velocity = Vector3.ZERO
 		me.auto_move = true
 		return
+	if motorway:
+		line = _motorway()
+		if line.size() < 2:
+			print("SOAK motorway: no east_west motorway (run with --map=base:region)")
+			return
+		for i in line.size() - 1:
+			length += line[i].distance_to(line[i + 1])
+		var mid := _at(length * 0.5)
+		var dir := (_at(length * 0.5 + 5.0) - mid) * Vector3(1, 0, 1)
+		var side := Vector3(-dir.z, 0.0, dir.x).normalized() if dir.length() > 0.01 else Vector3.RIGHT
+		_park = main.ground(mid + side * PARK_SIDE) + Vector3.UP
+		me.set_physics_process(false)
+		me.global_position = _park
+		me.rotation.y = atan2(side.x, side.z)       # (facing the road)
+		print("SOAK motorway: parked at %s, %.0f m off the motorway at %s (%.0f m long); hour %.2f, traffic rule %d" % [
+			str(_park.snapped(Vector3.ONE * 0.1)), PARK_SIDE, str(mid.snapped(Vector3.ONE * 0.1)), length,
+			float(Rules.get_value("base:time_of_day", 13.0)), int(Rules.get_value("base:traffic", 0))])
+		return
 	if role == 0 or role == 2:
 		line = _motorway()
 		for i in line.size() - 1:
@@ -171,7 +222,13 @@ func _physics_process(delta: float) -> void:
 	if not _started:
 		return
 	_clock += delta
-	if _carried:
+	if motorway:
+		me.global_position = _park
+		me.velocity = Vector3.ZERO
+		if _clock >= _next_cars:
+			_next_cars += CAR_EVERY
+			_look_at_cars()
+	elif _carried:
 		_along += DRIVE * delta
 		_place()
 	elif town:
@@ -211,8 +268,40 @@ func _physics_process(delta: float) -> void:
 
 func _process(_d: float) -> void:
 	var now := Time.get_ticks_usec()
-	_worst = maxf(_worst, (now - _last_us) / 1000.0)
+	var gap := (now - _last_us) / 1000.0
+	_worst = maxf(_worst, gap)
 	_last_us = now
+	if motorway and _started:
+		_long_frame(gap)
+
+
+## --soak-motorway: a frame over LONG_MS is said at once, with what it can be pinned on: the resources
+## loaded in it (a first load, read from disk while the game waits), the nodes it added, ambient's
+## own time in it (keeping the streets full, driving) and its parts' last pass, the idle bake's time
+## in it, and Godot's own process and physics time for the frame (the game's work: a gap far over it
+## is the machine not running the game, not the game being slow).
+func _long_frame(gap: float) -> void:
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	var bake: Node = city.get("bake_ahead") if city != null else null
+	var res := int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+	var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	var keep := float(amb.stats.get("keep_ms", 0.0)) + float(amb.stats.get("drive_ms", 0.0)) if amb != null else 0.0
+	var idle := float(bake.stats.get("idle_ms", 0.0)) if bake != null else 0.0
+	if gap > LONG_MS and not _was.is_empty():
+		var parts := []
+		if amb != null:
+			var kp: Dictionary = amb.stats.get("keep_parts", {})
+			for k in kp:
+				if int(kp[k]) > 5000:
+					parts.append("%s %.0f" % [k, kp[k] / 1000.0])
+		print("SOAK long %.2f %.0f ms resources %d->%d nodes %d->%d ambient %.1f ms idle_bake %.1f ms process %.1f ms physics %.1f ms people %d vehicles %d; ambient's parts over 5 ms (last pass): %s" % [
+			_clock / 60.0, gap, int(_was["res"]), res, int(_was["nodes"]), nodes, keep - float(_was["keep"]), idle - float(_was["idle"]),
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			get_tree().get_nodes_in_group("npcs").size(), get_tree().get_nodes_in_group("vehicles").size(), ", ".join(parts) if parts else "none"])
+		print("SOAK long %.2f the loader's pieces in its last frame worked (%d frames ago): %s; the idle bake's worst piece %.0f ms (%s), squares baked %d, let go %d" % [
+			_clock / 60.0, Engine.get_process_frames() - int(city.frame_logged), ", ".join(city.frame_log), float(bake.stats["idle_most"]) if bake != null else 0.0,
+			str(bake.stats["idle_most_at"]) if bake != null else "-", int(bake.stats["idle_baked"]) if bake != null else 0, int(bake.stats.get("idle_dropped", 0)) if bake != null else 0])
+	_was = {"res": res, "nodes": nodes, "keep": keep, "idle": idle}
 
 
 ## The nearest person within 25 m, else the ground 6 m ahead.
@@ -262,6 +351,14 @@ func _sample() -> void:
 			parts["lightning"] / maxf(1.0, float(keeper.steps)), parts["light"] / maxf(1.0, float(keeper.steps)),
 			parts["hide"] / maxf(1.0, float(keeper.steps)), int(parts["lit"])])
 		keeper.reset_cost()
+	if motorway:
+		var amb: Node = Hooks.get_node_or_null("base_ambient")
+		var st: Dictionary = amb.stats if amb != null else {}
+		print("SOAK cars %.1f role %d alive %d near %d born %d gone %d sent %d faded %d wanted %d stuck %d stuck_most %.0f stacked %d stacked_most %d strays %d vehicles %d worst %.0f" % [
+			_clock / 60.0, role, _car_look["alive"], _car_look["near"], _born, _gone, int(st.get("cars_sent", 0)),
+			int(st.get("faded_out", 0)), int(st.get("cars_wanted", 0)), _car_look["stuck"], _stuck_most, _car_look["stacked"],
+			_stacked_most, _car_look["strays"], get_tree().get_nodes_in_group("vehicles").size(), _worst])
+		_stacked_most = 0
 	_worst = 0.0
 	var lists := {}
 	_census(get_tree().root, lists)
@@ -271,6 +368,70 @@ func _sample() -> void:
 	print("SOAK took %.0f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 	_last_us = Time.get_ticks_usec()       # (the sample's own time is not a frame of the game's)
 	_n += 1
+
+
+## Host, --soak-motorway: every traffic car, once a CAR_EVERY: which came and went, which stand
+## stuck, which are stacked, and which cars the game drives that are in no list (strays).
+func _look_at_cars() -> void:
+	var t0 := Time.get_ticks_usec()
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if amb == null:
+		return
+	var now := {}
+	var nodes: Array = []
+	var stuck := 0
+	var near := 0
+	var lost: Array = []
+	for c in amb.cars:
+		var v: Node3D = c["node"]
+		if not is_instance_valid(v) or v.is_queued_for_deletion():
+			continue
+		var id := v.get_instance_id()
+		now[id] = true
+		nodes.append(v)
+		var p := v.global_position
+		if p.distance_to(_park) < 150.0:
+			near += 1
+		if not _cars.has(id):
+			_cars[id] = [_clock, p]
+			_born += 1
+			if _born % 10 == 0 and OS.get_cmdline_user_args().has("--soak-break=cars"):
+				lost.append(c)             # (the break: taken out of the list and left driving, a stray)
+			continue
+		var h: Array = _cars[id]
+		if p.distance_to(h[1]) > STUCK_MOVE or amb._at_lights.has(v):
+			h[0] = _clock
+			h[1] = p
+		elif _clock - float(h[0]) > CAR_STUCK_S:
+			stuck += 1
+			_stuck_most = maxf(_stuck_most, _clock - float(h[0]))
+			if not _stuck_told.has(id):
+				_stuck_told[id] = true
+				print("SOAK stuck %.1f car %s at %s, stood %.0f s, %.0f m from the host, wait %.1f still %.1f" % [_clock / 60.0, v.name,
+					str(p.snapped(Vector3.ONE * 0.1)), _clock - float(h[0]), p.distance_to(_park), float(c.get("wait", 0.0)), float(c.get("still", 0.0))])
+	for c in lost:
+		amb.cars.erase(c)
+	for id in _cars.keys():
+		if not now.has(id):
+			_cars.erase(id)
+			_stuck_told.erase(id)
+			_gone += 1
+	var stacked := 0
+	for i in nodes.size():
+		for j in range(i + 1, nodes.size()):
+			var d: Vector3 = nodes[i].global_position - nodes[j].global_position
+			if Vector2(d.x, d.z).length() < STACK_M and absf(d.y) < STACK_UP:
+				stacked += 1
+				if stacked <= 2:
+					print("SOAK stacked %.1f %s and %s at %s" % [_clock / 60.0, nodes[i].name, nodes[j].name, str(nodes[i].global_position.snapped(Vector3.ONE * 0.1))])
+	var strays := 0
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if is_instance_valid(v) and not now.has(v.get_instance_id()) and bool(v.get("autopilot")) and int(v.get("driver_id")) == 0 \
+				and not bool(v.get("wrecked")) and float(v.get("fade")) <= 0.0 and not v.is_queued_for_deletion():
+			strays += 1
+	_stacked_most = maxi(_stacked_most, stacked)
+	_car_look = {"alive": nodes.size(), "near": near, "stuck": stuck, "stacked": stacked, "strays": strays}
+	_last_us += Time.get_ticks_usec() - t0       # (the look's own time is not a frame of the game's)
 
 
 ## The town's numbers on this machine, now.

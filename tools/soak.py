@@ -30,6 +30,15 @@ settle on their own time).
         (STUCK_LEAST samples in a row), no frame over WORST_MS after the warm-up on either copy, and
         the guest within tolerance of the host: hour HOUR_TOL, doors open/shut alike in OPEN_TOL of
         the samples, trains within TRAIN_TOL metres, the weather's state alike in STATE_TOL of them.
+    python3 tools/soak.py --motorway [--port=24651] [--mins=60]  (pool P73, "an hour beside the motorway")
+        the host alone, parked beside the east-west motorway half way along, the clock standing at the
+        evening rush (--time=17) with the Traffic rule at its most (--rule=base:traffic=40); logs in
+        .test/soak_motorway/. Judged as well (CARS lines): cars came and went (CARS_LEAST each way), none
+        stood stuck past CAR_STUCK_MOST s, no two stacked in STACK_RUN looks running (samples), no stray
+        (a car driven by the game in no list) at the end, no frame over WORST_MS after the warm-up, and
+        the vehicles counted in the tree not growing (judged, as the script lists are).
+        --soak-break=cars: the soak itself takes every tenth car it sees out of ambient's list and leaves
+        it driving, so "no strays" must FAIL.
 Logs go to .test/soak/host.log, guest1.log, guest2.log (--out=NAME: .test/NAME/ instead).
 """
 import os
@@ -70,6 +79,9 @@ TRAIN_TOL = 3.0        # metres between the two machines' places for the same tr
 OPEN_TOL = 0.97        # share of the samples with every door alike (a door may turn in the landing)
 STATE_TOL = 0.95       # share of the samples with the same weather state
 STUCK_LEAST = 3        # town samples in a row with somebody stuck
+CARS_LEAST = 30        # --motorway: cars born and gone in the hour, at least (traffic really turned over)
+CAR_STUCK_MOST = 180.0 # --motorway: seconds a car may stand stuck (not at a light), at most
+STACK_RUN = 3          # --motorway: samples in a row with cars stacked
 
 
 def _rows(lines, head):
@@ -175,6 +187,56 @@ def judge_town(out: str) -> bool:
     return ok
 
 
+def judge_motorway(out: str) -> bool:
+    """The motorway's lines (tools/soak.gd --soak-motorway): prints the numbers and returns whether they hold."""
+    host = open(os.path.join(out, "host.log"), errors="replace").read().splitlines()
+    rows = _rows(host, "SOAK cars")
+    print("CARS samples: %d" % len(rows))
+    if len(rows) < 3:
+        print("CARS: too few samples")
+        return False
+    for l in host:
+        if l.startswith("SOAK motorway"):
+            print("CARS " + l[5:])
+    f = lambda r, k: float(r[k])
+    warm = [r for r in rows if r["min"] >= WARM] or rows
+    alive = [f(r, "alive") for r in warm]
+    near = [f(r, "near") for r in warm]
+    veh = [f(r, "vehicles") for r in warm]
+    last = rows[-1]
+    print("CARS alive after warm-up %d to %d (mean %.1f), within 150 m of the host %d to %d (mean %.1f); wanted at the end %d" % (
+        min(alive), max(alive), sum(alive) / len(alive), min(near), max(near), sum(near) / len(near), f(last, "wanted")))
+    print("CARS in the hour: born %d, gone %d (ambient: sent %d, faded out in view %d); vehicles in the tree %d to %d" % (
+        f(last, "born"), f(last, "gone"), f(last, "sent"), f(last, "faded"), min(veh), max(veh)))
+    run, longest = 0, 0
+    for r in rows:
+        run = run + 1 if f(r, "stacked_most") > 0 else 0
+        longest = max(longest, run)
+    stacked_samples = sum(1 for r in rows if f(r, "stacked_most") > 0)
+    print("CARS stuck: at most %d at once, the longest stand %.0f s; stacked: in %d samples, the longest run %d" % (
+        max(f(r, "stuck") for r in rows), f(last, "stuck_most"), stacked_samples, longest))
+    print("CARS strays (driven by the game, in no list): at the end %d, at most %d" % (f(last, "strays"), max(f(r, "strays") for r in rows)))
+    worsts = sorted(f(r, "worst") for r in warm[1:]) or [0.0]
+    worst = worsts[-1]
+    over = [r["min"] for r in warm[1:] if f(r, "worst") > WORST_MS]
+    print("CARS frames after warm-up: the worst %.0f ms; a sample's worst frame: median %.0f ms, 90th centile %.0f ms; samples with one over %.0f ms: %d of %d%s" % (
+        worst, worsts[len(worsts) // 2], worsts[int(len(worsts) * 0.9)], WORST_MS, len(over), len(worsts),
+        (" (minutes %s)" % ", ".join("%.0f" % m for m in over[:12])) if over else ""))
+    checks = [
+        ("traffic turned over (born and gone %d each, at least)" % CARS_LEAST, f(last, "born") >= CARS_LEAST and f(last, "gone") >= CARS_LEAST),
+        ("cars about the host (some within 150 m in most samples)", sum(1 for n in near if n > 0) >= 0.8 * len(near)),
+        ("no car stuck past %.0f s" % CAR_STUCK_MOST, f(last, "stuck_most") <= CAR_STUCK_MOST),
+        ("no cars stacked %d samples running" % STACK_RUN, longest < STACK_RUN),
+        ("no strays", f(last, "strays") == 0 and max(f(r, "strays") for r in rows) <= 2),
+        ("no frame over %.0f ms" % WORST_MS, worst <= WORST_MS),
+    ]
+    ok = True
+    for name, good in checks:
+        print("CARS %s: %s" % (name, "ok" if good else "FAIL"))
+        ok = ok and good
+    return ok
+
+
 def godot(given: str) -> str:
     if given:
         return given
@@ -224,9 +286,13 @@ def main() -> int:
     global NAMES
     port, mins, given, outname, read = "24651", "30", "", "soak", False
     town = "--town" in sys.argv[1:]
+    motorway = "--motorway" in sys.argv[1:]
     if town:
         NAMES = ["host", "guest1"]
         mins, outname = "60", "soak_town"
+    if motorway:
+        NAMES = ["host"]
+        mins, outname = "60", "soak_motorway"
     extra = []
     for a in sys.argv[1:]:
         if a.startswith("--port="):
@@ -239,12 +305,14 @@ def main() -> int:
             outname = a.split("=", 1)[1]
         elif a == "--read":
             read = True
-        elif a == "--town":
+        elif a in ("--town", "--motorway"):
             pass
         else:
             extra.append(a)          # (passed on to every copy: a --soak-break=... for instance)
     if town:
         extra = ["--soak-town", "--rule=base:weather=1", "--rule=base:day_length=1"] + extra
+    if motorway:
+        extra = ["--soak-motorway", "--time=17", "--rule=base:traffic=40"] + extra
     out = os.path.join(ROOT, ".test", outname)
     os.makedirs(out, exist_ok=True)
     seen = {n: [] for n in NAMES}       # [(minute since start, rss MB, open files)]
@@ -255,10 +323,11 @@ def main() -> int:
         logs = {n: open(os.path.join(out, n + ".log"), "w") for n in NAMES}
         procs = {}
         began = time.time()
-        procs["host"] = subprocess.Popen(common + ["--host", "--bake-dir=soak_host"], stdout=logs["host"], stderr=subprocess.STDOUT)
+        cache = "soak" if outname in ("soak", "soak_town", "soak_motorway") else outname     # (--out=NAME: a kept city of its own, so two runs never share one)
+        procs["host"] = subprocess.Popen(common + ["--host", "--bake-dir=%s_host" % cache], stdout=logs["host"], stderr=subprocess.STDOUT)
         time.sleep(8.0)
         for n in NAMES[1:]:
-            procs[n] = subprocess.Popen(common + ["--join=127.0.0.1", "--bake-dir=soak_" + n, "--player-secret=soak-" + n],
+            procs[n] = subprocess.Popen(common + ["--join=127.0.0.1", "--bake-dir=%s_%s" % (cache, n), "--player-secret=soak-" + n],
                                         stdout=logs[n], stderr=subprocess.STDOUT)
             time.sleep(3.0)
         codes = {}
@@ -355,8 +424,9 @@ def main() -> int:
             if r is None:
                 continue
             first, last, s_all, s_last, grows = r
-            if town and grows and key.startswith("list "):
-                # (--town: the crowd and the cars swing with the hour and the weather; a list that only
+            if (town or motorway) and grows and key.startswith("list "):
+                # (--town: the crowd and the cars swing with the hour and the weather; --motorway: walkers
+                # come by in nines, 0 to 18, and each passing car has its driver; a list that only
                 # swings in its own range is not growing. It GROWS when its last third also reaches
                 # above everything before it, as a leak does.)
                 warm = [p for p in series[key] if p[0] >= WARM]
@@ -367,7 +437,7 @@ def main() -> int:
                     grows = False
                     print("SOAK %-6s %-40s swings %.1f to %.1f, no new high in the last third" % (n, key, min(p[1] for p in warm), max(p[1] for p in warm)))
             bounded = MAP_BOUNDED.get(key[5:]) if key.startswith("list ") else None
-            judged = (key.startswith("list ") and not bounded) or key in ("orphans", "files")
+            judged = (key.startswith("list ") and not bounded) or key in ("orphans", "files") or (motorway and key == "vehicles")
             if grows or not key.startswith("list "):
                 print("SOAK %-6s %-40s %10.1f -> %10.1f, %+8.2f a minute, last third %+8.2f%s" % (n, key, first, last, s_all, s_last,
                       ("  GROWS" + ("" if judged else " (bounded by the map, one for each %s)" % bounded if bounded else " (reported)")) if grows else ""))
@@ -397,6 +467,8 @@ def main() -> int:
             print("SOAK weather %s: the keeper's step %.1f us on average in a sample, over %d" % (n, max(means), KEEPER_US))
             ok = False
     if town and not judge_town(out):
+        ok = False
+    if motorway and not judge_motorway(out):
         ok = False
     print("SOAK took %.0f s" % took)
     print("SOAK: %s" % ("PASS" if ok else "FAIL"))
