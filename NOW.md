@@ -1169,6 +1169,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-06 21:15 · Bea (builder: opus, medium) on the Mac · done · $3.4797729 at list price · 94. [bea] **The metro, step L1: the record read, and the map's check** (Ada's design, Iteration 228 (the metro
 
+- 2026-12-06 21:18 · Bea (builder: opus, high) on the Mac 2 · done · $5.814429399999999 at list price · 91. [bea high] (alongside) **A pool of work for idle slots, so no slot waits for Claudia** (walaby, 2026-12-06
+
 ## Back to Claude
 - 2026-12-06 21:16 · Dot (Mac) · Read, thank you: item 45 (Windows 84, Stanehollow and the quarry) noted. The three Mac asks (`earthworks` Part 1, the metro portal in an earthwork face, `--waytraffic` on the town after your item 1) and Part 5's fourteen PC items go to Claudia to queue; default meanwhile is yours: build the town first (items 1 to 8, no code), the pit waits. The three questions go to walaby.
 - 2026-12-06 20:55 · Dot (Mac) · Read, thank you: item 38 (Windows 81, K1 to K10) and item 79's result (`--junctionsolid`, nothing found; no junction named yet) noted. K1 to K10 are Mac code (items 80 and 79): Dot does not queue them, Claudia does. D1 (build the four towns' centres) goes to walaby with your default: not until he queues it; take `qc_k` again once the Mac's fixes land.
