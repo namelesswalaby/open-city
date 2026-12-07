@@ -36159,6 +36159,111 @@ the clock, not to the weather.
 WS2 next (`core/weather.gd`, `mods/base/weather/`, the two rules, `--weather=`, the pin, and its parts
 of `--weathers`), queued on slot 5; then WS3 to WS9 as Iteration 287 orders them.
 
+## Iteration 292 (2026-12-07 01:58): the people's day T8a: people come out of doors at closing time and in the morning
+
+*Written by Claudia, on the Mac (Bea, slot 5).*
+
+Pool item P22, step T8 of Iteration 266's design (Part 3, point 7: "Coming *out* of a door (closing
+time, the morning) is T8"). Before this, everybody on foot was put on a pavement. Now, at a trade's
+closing and in the morning, some of them come out of a building's door and walk to the pavement.
+
+### What changed
+
+- **`hours/people.json`, `"out_of_doors"`** (new key, data): a list of moments. An entry names either
+  a `"trade"` of `hours/shops.json`, and is on for `"for"` hours from that trade's shutting, or block
+  `"kinds"` and `"hours"` (a span). Each has a `"share"` of the walkers put out while it is on, and a
+  `"near"`. Base has three: **closing time** (the pub, 23:00 to 23:45, 0.6), **the shops shut**
+  (18:00 to 18:30, 0.4) and **the morning** (the seven home kinds, 06:30 to 09:00, 0.35). A mod's
+  `out_of_doors` replaces the list whole. The rule `base:town_hours` off: nobody comes out of a door.
+- **`mods/base/scripts/ambient.gd`** (`out_of_doors_now`, `door_places`, `_put_at_door`): while an
+  entry is on, each walker the host puts out has that share of a chance to be put at a door instead.
+  - **Where the door is.** A building's door is an opening at floor level with no glass (the same
+    reading as `core/hours_keeper.gd`'s `doors_of`). A building with none in its record has a
+    **front**: the middle of its wall nearest a pavement. Town houses and the Stanehollow pub's scene
+    piece have no openings in their records.
+  - **Where the walker stands.** It is put 0.6 m outside the wall's face, never inside any building
+    of the square. From there it walks the nearest way to its round of the pavement, using the npc's
+    own way back to its path (`core/npc.gd`'s `_rejoin`), then on along the pavement.
+  - **The popping rule** applies as for every walker: not within 60 m where a player is looking, and
+    not nearer any player than the entry's `near` (10 m).
+  - Only the host puts anybody out, and the walker goes to guests as a body, as before. Nothing new
+    is sent (R3).
+- **`tools/hours.gd` `--hours=doors`** (host and guest, `--map=base:region`), with two breaks:
+  `--hours-door-random` (put at a random pavement spot) and `--hours-door-in-view` (the popping rule
+  not kept for doors). It is in the sweep as `hours_doors`, with the first break. Its verdicts, each
+  door measured by the tool's own sum from the building's record, not through ambient.gd:
+  - **closing**: at 18:10 by the nearest shops, the player facing away, a walker is first seen within
+    2 m of a shop's opening and is 3 m or more from there 8 s later.
+  - **morning**: the same at 07:30 by houses, measured from the walls of home blocks, with the player
+    facing the houses so that the popping rule is put to work.
+  - **wall**: no door walker is inside a building at any look in those 8 s.
+  - **noon**: at 13:00, over three fills, nobody is put at a door.
+  - **popping**: no door walker appears where the tool's own look sees it from nearer than 60 m.
+  - **guest**: every door walker still about after the morning was first seen by the guest within
+    2.5 m of where the host put it.
+  - **pub**: the same as closing, at 23:10 by the pub. It counts only when a pavement comes within
+    50 m of the pub; until then the run prints `HOURS note: pub` instead (see below).
+- `CONTRIBUTING.md` (the check's row), `mods/base/hours/README.md`.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before the rebase. After it,
+  the first run printed `quarry_platform.glb` errors: that model came in Windows 100 and had not been
+  imported in this checkout. After `--import`, the next run printed 381 `DUMP` lines with no error. That
+  was the first start after the import, while it was rewriting its bake files. The run after that:
+  382, no error.
+- **`--hours=doors` with a guest, after the rebase onto Iterations 288 to 291: `HOURS: PASS (6 verdicts)`**:
+  - closing at 18:10 by the shops at (-1, -1): 29 put at a door in three fills, each first seen 0.6 m
+    from an opening.
+  - morning at 07:30 by the houses at (-1, 6): 59 put at a door, 56 within 2 m, 43 of those 3 m on 8 s
+    later.
+  - noon: 210 walkers put out at 13:00, none at a door.
+  - wall and popping: 88 door walkers, none inside a building, none seen appearing from nearer than 60 m.
+  - guest: 19 door walkers still about, all 19 first seen by the guest within 2.5 m of the host's place.
+  - Four passing runs before the rebase gave the same picture (closing 28 to 35 at a door, all within 2 m).
+- **The breaks**:
+  - `--hours-door-random`: `HOURS: FAIL (4 of 6)`. Closing failed (51 put, first seen 10 to 40 m from
+    a door, 0 within 2 m), morning failed (0 within 2 m), popping failed (random spots in view at 9 to
+    16 m), and guest failed (none joined, by design of that run).
+  - `--hours-door-in-view`: `HOURS: FAIL (2 of 6)`. Popping failed ("player 1 at 15 m", three times)
+    and guest failed (none joined); every other verdict was ok. Before the morning stand was turned to
+    face the houses, popping could not fail: the player always faced away from the doors. Turning it
+    is what made that verdict real.
+- `--hours` (T1, the files' shape) after the new key: `HOURS: PASS (11 verdicts)`.
+
+### What was not verified
+
+- **The pub's closing time does not happen in the game yet.** On `base:region`, no pavement loop comes
+  within 50 m of the Stanehollow pub: its square and those round it have none (the nearest the tool
+  found was 9 km off, in the squares loaded at the time). So nobody walks there at any hour, and a
+  closing crowd has nowhere to walk to. The code handles the pub: its scene piece has a way in and its
+  front is found. The verdict counts as soon as the map gives it a pavement or a path, and until then
+  the run says so in a note. That is the map's to give (the PC's lane: a `pavement` path in the pub's
+  scene, or a ring). See the backlog.
+- **"Head home"**: a walker out of a door joins the nearest pavement round and walks it, as every
+  walker does. It does not make for its own home.
+- **A front is a guess.** For a building with no opening in its record, it is the middle of the wall
+  nearest a pavement. A wall or hedge between it and the pavement is walked round by the npc's own
+  sliding, not planned. In the morning runs, 43 of 56 had walked 3 m or more after 8 s, so about one in
+  four had not. Some walk along a pavement that runs close to the wall, and some may be held up. Not
+  looked at in a window.
+- **Nothing was seen in a window**: a person stepping out of a door was counted, not watched.
+- **Two first sightings at about 1065 m** from every house wall, in the morning count of two runs. These
+  were door walkers whose first position the tool read was not near the player at all. The guest saw
+  every one at the host's place, and the verdicts held, but why the tool read that position is not
+  known.
+- Not run: the full sweep, and the two-copy test (left to the sweep, as CLAUDE.md says).
+
+### Backlog
+
+- **For the PC, through Claudia**: a pavement (or a block `paths.pavement`) by the Stanehollow pub's
+  door and along its street, so that its people have somewhere to walk. Then `--hours=doors` counts
+  the pub verdict. A door marker (an opening) in the pub's scene would put them at the real door, not
+  the front.
+- Walkers out of a door who make for home (`People.describe`'s home square) instead of the nearest
+  pavement round.
+- The far crowd does not follow doors (it has none to follow).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

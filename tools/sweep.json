@@ -26,6 +26,7 @@
     {"name": "hours_people", "args": ["--host", "--hours=people"], "guest": ["--hours=people"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--hours-flat"]},
     {"name": "hours_where", "args": ["--host", "--hours=where"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "break": ["--hours-nodraw"]},
     {"name": "hours_traffic", "args": ["--host", "--hours=traffic"], "guest": ["--hours=traffic"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--hours-flat"]},
+    {"name": "hours_doors", "args": ["--host", "--hours=doors", "--map=base:region"], "guest": ["--hours=doors"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "weight": 2, "break": ["--hours-door-random"]},
     {"name": "hours_police", "args": ["--host", "--hours=police"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "break": ["--hours-no-cruisers"]},
     {"name": "hours_keeper", "args": ["--host", "--hours=keeper"], "guest": ["--hours=keeper"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 2, "break": ["--hours-keeper-always"]},
     {"name": "policeahead","args": ["--host", "--policeahead"], "pass": "^POLICE_AHEAD: PASS", "break": ["--policeahead-old"]},

@@ -326,7 +326,16 @@ func _keep_population(main: Node) -> void:
 	# Which pavement: by its block's draw at this hour (hours/people.json's "draw"; Iteration
 	# 266, T4), not at random: shops by day, homes in the evening, the pub at night.
 	var weights: Array = draw_weights(city, loops) if batch > 0 else []
+	# Out of doors (T8a): at the pub's closing and in the morning, some of them come out of a door.
+	var doors_now: Array = out_of_doors_now() if batch > 0 else []
 	for one in batch:
+		var at_door := false
+		for entry: Dictionary in doors_now:
+			if randf() < float(entry.get("share", 0.0)) and _put_at_door(main, city, loops, anchors, kinds, people, entry):
+				at_door = true
+				break
+		if at_door:
+			continue
 		for attempt in 8:
 			if _put_walker(main, city, _drawn(loops, weights), anchors, kinds, near_limit, people, 0):
 				break
@@ -1495,6 +1504,212 @@ func _cars_peak() -> float:
 			if p is Array and p.size() == 2:
 				most = maxf(most, float(p[1]))
 	return most
+
+
+# --- Out of doors (Iteration 266, the people's day, T8a) ---------------------------------------
+# hours/people.json's "out_of_doors": moments when some of the walkers put out are put at a door
+# instead of on a pavement, and walk from it to the nearest pavement (the npc's own way back to its
+# round, core/npc.gd _rejoin). An entry names a "trade" of hours/shops.json (it is on for "for" hours
+# from the trade's shutting) or block "kinds" and "hours" (a span). A building's doors are its
+# openings at floor level (core/hours_keeper.gd doors_of); a building with none (a town house has no
+# opening in its record) has its front: the middle of the wall nearest its block's pavement. The
+# place is just outside the wall, never inside a building, and under the same popping rule as
+# every walker: never within WALKER_SEEN_NEAR where a player is looking, never nearer than the
+# entry's "near". Only the host puts anybody out; the walker goes out as a body, as before (R3).
+# Breaks for tools/hours.gd --hours=doors: --hours-door-random (put at a random pavement spot) and
+# --hours-door-in-view (the popping rule not kept for doors).
+const HoursKeeper := preload("res://core/hours_keeper.gd")
+const MapBuilder := preload("res://core/map_builder.gd")
+const DOOR_OUT := 0.6           # metres outside the wall's face a person coming out is put
+var door_random := OS.get_cmdline_user_args().has("--hours-door-random")
+var door_in_view := OS.get_cmdline_user_args().has("--hours-door-in-view")      # (the break of the popping rule for doors)
+var door_spawns: Array = []     # for the tests: [{node, at, cell, entry}] (the last 64)
+var _door_places: Dictionary = {}   # "entry|cell" -> [Vector3 on the ground outside a door]
+
+
+## The out_of_doors entries on at this hour (none with the rule base:town_hours off).
+func out_of_doors_now() -> Array:
+	if not Hours.keeps():
+		return []
+	var list: Variant = Hours.table("people", "out_of_doors")
+	if not list is Array:
+		return []
+	var hour := float(Rules.get_value("base:time_of_day", 13.0))
+	var out: Array = []
+	for entry in list:
+		if entry is Dictionary and Hours.within(door_hours(entry), hour):
+			out.append(entry)
+	return out
+
+
+## An entry's span: its "hours", or for a "trade" from the trade's shutting for "for" hours.
+static func door_hours(entry: Dictionary) -> Array:
+	if entry.has("trade"):
+		var trade: Variant = Hours.file("shops").get("trades", {}).get(str(entry["trade"]))
+		if not trade is Dictionary:
+			return [0, 0]
+		var shut := float((trade["open"] as Array)[1])
+		return [shut, fmod(shut + float(entry.get("for", 0.5)), 24.0)]
+	return entry.get("hours", [0, 0])
+
+
+## The block kinds an entry's doors are in, and, for a trade, the buildings that keep it.
+static func _door_kinds(entry: Dictionary) -> Dictionary:
+	if not entry.has("trade"):
+		var out := {}
+		for k in entry.get("kinds", []):
+			out[str(k)] = {}
+		return out
+	var places: Dictionary = Hours.file("shops").get("places", {})
+	var out := {}
+	for kind in places:
+		var line: Dictionary = places[kind]
+		for id in line:
+			if str(line[id]) == str(entry["trade"]):
+				if not out.has(kind):
+					out[kind] = {}
+				out[kind][id] = true
+	return out
+
+
+## Where people come out of the buildings of one square, for one entry: on the ground, outside.
+func door_places(city: Node, k: Vector2i, entry: Dictionary, loops: Array) -> Array:
+	var key := "%s|%d,%d" % [str(entry.get("name", "")), k.x, k.y]
+	if _door_places.has(key):
+		return _door_places[key]
+	var out: Array = []
+	var cell: Dictionary = city.cells.get(k, {})
+	var ids: Variant = _door_kinds(entry).get(str(cell.get("block_id", "")))
+	if not ids is Dictionary or not cell.get("block") is Dictionary:
+		return out
+	var cs: float = city.cell_size
+	var rects: Array = []
+	var bs: Array = cell["block"].get("buildings", [])
+	for b in bs:
+		var p: Array = b.get("pos", [0, 0, 0])
+		var s: Array = b.get("size", [10, 4, 10])
+		rects.append(Rect2(k.x * cs + float(p[0]) - float(s[0]) * 0.5, k.y * cs + float(p[2]) - float(s[2]) * 0.5, float(s[0]), float(s[2])).abs())
+	var centre := Vector2(k.x * cs, k.y * cs)
+	var mine: Array = loops.filter(func(l): return Vector2(l[0].x, l[0].z).distance_to(centre) < cs * 1.2)      # (its own square's pavement, or a neighbour's: a village square has none of its own)
+	for i in bs.size():
+		var b: Dictionary = bs[i]
+		if not (ids as Dictionary).is_empty():
+			if not (b.get("enterable", false) or b.get("walk_in", false)):
+				continue
+			if not ((ids as Dictionary).has(str(b.get("id", ""))) or (ids as Dictionary).has("*")):
+				continue
+		var r: Rect2 = rects[i]
+		var c := r.get_center()
+		var origin := Vector3(c.x, 0.0, c.y)
+		var spots: Array = []
+		for d in HoursKeeper.doors_of(b, origin):
+			var at: Vector3 = d["at"]
+			var out_dir := _wall_normal(r, Vector2(at.x, at.z))
+			spots.append(Vector2(at.x, at.z) + out_dir * (MapBuilder.WALL * 0.5 + DOOR_OUT))
+		if spots.is_empty() and not mine.is_empty():
+			# No door in the record: its front, the middle of the wall nearest the pavement.
+			var best := INF
+			var front := Vector2.ZERO
+			for e: Vector2 in [Vector2(c.x, r.end.y), Vector2(c.x, r.position.y), Vector2(r.end.x, c.y), Vector2(r.position.x, c.y)]:
+				for l: Array in mine:
+					var d := _to_loop(e, l)
+					if d < best:
+						best = d
+						front = e + _wall_normal(r, e) * DOOR_OUT
+			spots.append(front)
+		for s: Vector2 in spots:
+			var clear := true
+			for other: Rect2 in rects:
+				if other.grow(0.1).has_point(s):
+					clear = false
+			if clear:
+				out.append(city.ground(Vector3(s.x, 0.0, s.y)) + Vector3.UP * 0.95)
+	if not mine.is_empty():
+		_door_places[key] = out      # (kept once the square's pavement is known: a block's record does not change)
+	return out
+
+
+## The outward direction of the wall of `r` that `at` is on (or nearest).
+static func _wall_normal(r: Rect2, at: Vector2) -> Vector2:
+	var gaps := [absf(at.y - r.end.y), absf(at.y - r.position.y), absf(at.x - r.end.x), absf(at.x - r.position.x)]
+	var dirs := [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0)]
+	return dirs[gaps.find(gaps.min())]
+
+
+static func _to_loop(at: Vector2, loop: Array) -> float:
+	var best := INF
+	for i in loop.size():
+		var a := Vector2(loop[i].x, loop[i].z)
+		var b := Vector2(loop[(i + 1) % loop.size()].x, loop[(i + 1) % loop.size()].z)
+		best = minf(best, Geometry2D.get_closest_point_to_segment(at, a, b).distance_to(at))
+	return best
+
+
+## One walker put at a door of `entry` near a player, walking to the nearest pavement. False when
+## there is no such door in reach out of every player's sight.
+func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: Array, people: Node, entry: Dictionary) -> bool:
+	var cs: float = city.cell_size
+	var reach := int(ceil(WALKER_FAR / cs)) + 1
+	var spots: Array = []
+	var seen_cells := {}
+	for a: Vector3 in anchors:
+		var k0: Vector2i = city.cell_of(a)
+		for dx in range(-reach, reach + 1):
+			for dz in range(-reach, reach + 1):
+				var k: Vector2i = k0 + Vector2i(dx, dz)
+				if seen_cells.has(k) or not city.is_loaded(k):
+					continue
+				seen_cells[k] = true
+				for s in door_places(city, k, entry, loops):
+					spots.append([s, k])
+	spots.shuffle()
+	var near := float(entry.get("near", 10.0))
+	for pair in spots.slice(0, 8):
+		var at: Vector3 = pair[0]
+		var d := _nearest(at, anchors)
+		if d > WALKER_FAR or d < near or city.no_foot(at + Vector3.DOWN * 0.95):
+			continue
+		if d < WALKER_SEEN_NEAR and not door_in_view and _in_view(main, at) < WALKER_SEEN_NEAR:
+			stats["door_not_shown"] = int(stats.get("door_not_shown", 0)) + 1      # (in plain view: another door)
+			continue
+		var loop: Array = []
+		var best := INF
+		for l: Array in loops:
+			var gap := _to_loop(Vector2(at.x, at.z), l)
+			if gap < best:
+				best = gap
+				loop = l
+		if loop.size() < 2 or best > cs * 0.5:
+			continue
+		if door_random:       # (the break: a random spot of a pavement, not the door)
+			var j := randi() % loop.size()
+			at = city.ground(Vector3(1, 0, 1) * (loop[j] as Vector3).lerp(loop[(j + 1) % loop.size()], randf())) + Vector3.UP * 0.95
+		var route: Array = loop.duplicate()
+		if randf() < 0.5:
+			route.reverse()
+		var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
+		route = route.map(func(p): return p + lane)
+		var data := {"id": kinds.pick_random(), "xform": Transform3D(Basis(), at), "path": route, "path_i": 0, "transient": true}
+		var who := 0
+		if people != null:
+			who = int(people.who_for(pair[1]))
+			if who > 0:
+				data["id"] = kinds[who % kinds.size()]
+				data.merge(people.spawn_data(who))
+		var node: Node = main.spawn_entity(data)
+		if node == null:
+			return false
+		if node.has_method("_rejoin"):
+			node._rejoin()      # (from the door the nearest way to their round of the pavement, then on along it)
+		walkers.append({"node": node, "from": at, "age": 0.0})
+		if people != null:
+			people.went_out(who, node)
+		door_spawns.append({"node": node, "at": at, "cell": pair[1], "entry": str(entry.get("name", ""))})
+		if door_spawns.size() > 64:
+			door_spawns.pop_front()
+		stats["door_spawns"] = int(stats.get("door_spawns", 0)) + 1
+		return true
+	return false
 
 
 func _in_view(main: Node, at: Vector3) -> float:

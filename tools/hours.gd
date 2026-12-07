@@ -156,6 +156,9 @@ func run(m: Node) -> void:
 	if OS.get_cmdline_user_args().has("--hours=keeper"):
 		await _keeper()
 		return
+	if OS.get_cmdline_user_args().has("--hours=doors"):
+		await _doors()
+		return
 	var mode := ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--hours="):
@@ -2064,4 +2067,371 @@ func _keeper_guest(keeper: Node) -> void:
 		print("HOURS guest: %s: %s" % [st["step"], str(report)])
 		keeper_guest_says.rpc_id(1, str(st["step"]), report)
 	print("HOURS guest: done")
+	get_tree().quit(0)
+
+
+# --- T8a: people come out of doors (--hours=doors) ---------------------------------------------
+##
+## --hours=doors (T8a, out of doors at the pub's closing and in the morning), host and one guest,
+## on a map with base:stanehollow_pub (base:region):
+##     host:  -- --host --hours=doors --map=base:region --port=N       (ends HOURS: PASS or FAIL)
+##     guest: -- --join=127.0.0.1 --hours=doors --port=N
+##   closing   at 23:10 (the pub shut at 23 by shops.json; on for 'for' hours by people.json), the
+##             player stood on a pavement 15 to 45 m from the pub, facing away: at least one walker
+##             first seen within 2 m of a floor-level opening of the pub (this tool's own sum from
+##             the building's record; a scene's pub has none in its record, so within 2 m of its
+##             walls, outside them), and 3 m or more from where first seen 8 s later
+##   morning   at 07:30 by a block of houses, the player facing them: at least one first seen
+##             within 2 m of the wall of a building of a home block, who walks away the same
+##   wall      no walker put at a door is inside a building at any look in those 8 s
+##   noon      at 13:00, filled three times, nobody put at a door
+##   popping   no walker put at a door was where a player could see it (this tool's own look) from
+##             nearer than ambient.gd's WALKER_SEEN_NEAR, at the frame it appeared
+##   guest     after the morning, every door walker still about was first seen by the guest within
+##             2.5 m of where the host put it
+## Breaks (on the host): --hours-door-random (put at a random pavement spot: closing and morning
+## fail); --hours-door-in-view (the popping rule not kept for doors: popping fails).
+
+var _door_first: Dictionary = {}    # door walker node -> where this tool first saw it (host)
+var _door_order: Array = []         # the same nodes, in the order seen
+var _door_seen: Array = []          # those a player could see as they appeared
+var _door_inside: Array = []
+var _guest_first: Dictionary = {}   # node name -> where this machine first saw it (guest)
+var _guest_doors: Variant = null    # the guest's answer (host)
+
+
+func _doors() -> void:
+	if not multiplayer.is_server():
+		await _doors_guest()
+		return
+	var city: Node = main.city
+	var ambient: Node = Hooks.get_node("base_ambient")
+	if ambient.door_random:
+		print("HOURS: the break: --hours-door-random")
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value("base:pedestrians", RULE_PEOPLE)
+	var waited := 0.0
+	while main.players.get_child_count() < 2 and waited < 45.0:
+		await _pause(0.5)
+		waited += 0.5
+	var guest_id := 0
+	for id in multiplayer.get_peers():
+		guest_id = id
+	print("HOURS doors: a guest %s after %.1f s" % ["joined" if guest_id != 0 else "did not join", waited])
+	var cs: float = float(city.cell_size)
+	var guest_said := "no guest joined"
+
+	# closing: the shops at 18:10 (shops.json: shut at 18), then the pub at 23:10
+	var shop_got := await _closing(ambient, ["base:shops"], 18.0 + 1.0 / 6.0, "the shops shut", false)
+	_verdict("closing", shop_got["near"] >= 1 and shop_got["away"] >= 1, "18:10, the shops shut: " + shop_got["said"])
+
+	# morning: houses
+	var house: Variant = null
+	for k: Vector2i in city.cells:
+		if _kind(k) == "base:houses" and (house == null or k.length_squared() < (house as Vector2i).length_squared()):
+			house = k
+	var morn_got := {"put": 0, "near": 0, "away": 0, "said": "no houses on this map"}
+	if house != null:
+		await _stand_by(house, Vector2(house.x * cs, house.y * cs), false)      # (facing the houses: their doors in view are not used, so the popping verdict is tried)
+		var walls: Array = []
+		var home_kinds: Array = People.homes.keys()
+		var k0: Vector2i = city.cell_of(main.local_player().position)
+		for dx in range(-3, 4):
+			for dz in range(-3, 4):
+				if home_kinds.has(_kind(k0 + Vector2i(dx, dz))):
+					for b in _buildings(k0 + Vector2i(dx, dz)):
+						walls.append(b["rect"])
+		morn_got = await _door_fill(ambient, 7.5, "the morning", _gap_to_rects.bind(walls))
+		guest_said = await _ask_guest(guest_id, ambient)
+	_verdict("morning", morn_got["near"] >= 1 and morn_got["away"] >= 1, "07:30 by the houses at %s: %s" % [house, morn_got["said"]])
+
+	# noon: nobody out of a door
+	var before := int(ambient.stats.get("door_spawns", 0))
+	var put := 0
+	for fill in 3:
+		put += await _fill(ambient, 13.0)
+	var noon := int(ambient.stats.get("door_spawns", 0)) - before
+	_verdict("noon", noon == 0 and put > 20, "at 13:00, %d walkers put out in three fills, %d of them at a door" % [put, noon])
+
+	# the pub last: it is far off on base:region, and a player stood there may come back by the spawn
+	var pub_got := await _closing(ambient, [PUB], 23.0 + 1.0 / 6.0, "closing time", true)
+	if pub_got["pavement"]:
+		_verdict("pub", pub_got["near"] >= 1 and pub_got["away"] >= 1, "23:10, the pub's closing time: " + pub_got["said"])
+	else:
+		# (No pavement within reach of the pub, so nobody walks there at all, at any hour: the map's
+		# to give it one. Said, not counted, until it has: then the verdict counts.)
+		print("HOURS note: pub: not counted: " + pub_got["said"])
+	var close_got := {"put": int(shop_got["put"]) + int(pub_got["put"])}
+	_verdict("wall", _door_inside.is_empty() and int(close_got["put"]) + int(morn_got["put"]) > 0,
+		"%d walkers put at a door watched for 8 s each; inside a building: %s" % [int(close_got["put"]) + int(morn_got["put"]), "none" if _door_inside.is_empty() else ", ".join(_door_inside.slice(0, 6))])
+	_verdict("popping", _door_first.size() > 0 and _door_seen.is_empty(),
+		"%d door walkers looked at as they appeared; seen from nearer than %.0f m: %s" % [_door_first.size(), ambient.WALKER_SEEN_NEAR, "none" if _door_seen.is_empty() else ", ".join(_door_seen.slice(0, 6))])
+
+	_verdict("guest", guest_said.begins_with("ok "), guest_said.trim_prefix("ok "))
+	if guest_id != 0:
+		_people_end.rpc_id(guest_id)
+	await _pause(0.5)
+	if fails == 0:
+		print("HOURS: PASS (%d verdicts)" % verdicts)
+	else:
+		print("HOURS: FAIL (%d of %d verdicts)" % [fails, verdicts])
+	main.quit_quietly()
+
+
+## The door walkers still about (put out in the last fills) against where the guest first saw them;
+## "ok ..." when every one was first seen within 2.5 m of where the host put it.
+func _ask_guest(guest_id: int, ambient: Node) -> String:
+	if guest_id == 0:
+		return "no guest joined"
+	var mine := {}
+	for n in _door_order:
+		if is_instance_valid(n):
+			mine[str(n.name)] = _door_first[n]
+	_guest_doors = null
+	_doors_ask.rpc_id(guest_id)
+	var t := 0.0
+	while _guest_doors == null and t < 15.0:
+		await _pause(0.25)
+		t += 0.25
+	var theirs: Dictionary = _guest_doors if _guest_doors is Dictionary else {}
+	var same := 0
+	var off: Array = []
+	for name: String in mine:
+		if theirs.has(name) and (theirs[name] as Vector3).distance_to(mine[name]) <= 2.5:
+			same += 1
+		elif theirs.has(name):
+			off.append("%s at %.1f m" % [name, (theirs[name] as Vector3).distance_to(mine[name])])
+		else:
+			off.append("%s not seen" % name)
+	var said := "%d door walkers still about after the morning; the guest (%s) first saw %d within 2.5 m of where the host put them%s" % [
+		mine.size(), "answered" if _guest_doors is Dictionary else "no answer in 15 s", same, "" if off.is_empty() else "; off: " + ", ".join(off.slice(0, 6))]
+	return ("ok " if mine.size() > 0 and off.is_empty() else "") + said
+
+
+## Closing time at the nearest square of one of `kinds`: the player stood by its building with a way
+## in, the streets filled three times at `hour`, the door walkers of `entry` counted from its doors
+## (this tool's own sum from the record) or, with none in the record, its walls. "pavement": whether
+## any pavement loop comes within 50 m of that building (`needs_pavement`: none, nothing is put).
+func _closing(ambient: Node, kinds: Array, hour: float, entry: String, needs_pavement: bool) -> Dictionary:
+	var city: Node = main.city
+	var cs: float = float(city.cell_size)
+	var got := {"put": 0, "near": 0, "away": 0, "pavement": false, "said": "no square of %s on this map" % ", ".join(kinds)}
+	var cell: Variant = null
+	for k: Vector2i in city.cells:
+		if kinds.has(_kind(k)) and (cell == null or k.length_squared() < (cell as Vector2i).length_squared()):
+			cell = k
+	if cell == null:
+		return got
+	await _stand_by(cell, Vector2(cell.x * cs, cell.y * cs))
+	var openings: Array = []
+	var rects: Array = []
+	for b in _buildings(cell):
+		if b["rec"].get("enterable", false) or b["rec"].get("walk_in", false):
+			openings.append_array(_openings(b))
+			rects.append(b["rect"])
+	if rects.is_empty():
+		got["said"] = "no building with a way in at %s" % cell
+		return got
+	var nearest := INF
+	for loop: Array in city.pavement_loops():
+		for i in loop.size():
+			nearest = minf(nearest, _gap_to_rects(Geometry3D.get_closest_point_to_segment(Vector3((rects[0] as Rect2).get_center().x, 0, (rects[0] as Rect2).get_center().y), Vector3(loop[i].x, 0, loop[i].z), Vector3(loop[(i + 1) % loop.size()].x, 0, loop[(i + 1) % loop.size()].z)), rects))
+	got["pavement"] = nearest <= 50.0
+	var where := "at %s (%d doors in its record, %d buildings with a way in%s; the nearest pavement %.0f m from them)" % [
+		cell, openings.size(), rects.size(), "" if not openings.is_empty() else ", so measured from their walls", nearest]
+	if needs_pavement and not got["pavement"]:
+		got["said"] = where
+		return got
+	await _stand_by(cell, openings[0] if not openings.is_empty() else (rects[0] as Rect2).get_center())
+	var gap: Callable = _gap_to.bind(openings) if not openings.is_empty() else _gap_to_rects.bind(rects)
+	var r: Dictionary = await _door_fill(ambient, hour, entry, gap)
+	r["pavement"] = got["pavement"]
+	r["said"] = where + ": " + str(r["said"])
+	return r
+
+
+## The buildings of a square, as this tool reads its record: [{rec, rect}].
+func _buildings(k: Vector2i) -> Array:
+	var cs: float = float(main.city.cell_size)
+	var out: Array = []
+	var cell: Dictionary = main.city.cells.get(k, {})
+	var block: Variant = cell.get("block")
+	if not block is Dictionary:
+		return out
+	for b in block.get("buildings", []):
+		var p: Array = b.get("pos", [0, 0, 0])
+		var s: Array = b.get("size", [10, 4, 10])
+		out.append({"rec": b, "rect": Rect2(k.x * cs + float(p[0]) - float(s[0]) * 0.5, k.y * cs + float(p[2]) - float(s[2]) * 0.5, float(s[0]), float(s[2])).abs()})
+	return out
+
+
+## A building's floor-level openings without glass, each where its wall's face is (on the ground).
+func _openings(b: Dictionary) -> Array:
+	var r: Rect2 = b["rect"]
+	var c := r.get_center()
+	var out: Array = []
+	for o in b["rec"].get("openings", []):
+		if float(o.get("sill", 0.0)) > 0.05 or o.has("glass"):
+			continue
+		var along := float(o.get("center", 0.0))
+		match str(o.get("wall", "south")):
+			"south": out.append(Vector2(c.x + along, r.end.y))
+			"north": out.append(Vector2(c.x + along, r.position.y))
+			"east": out.append(Vector2(r.end.x, c.y + along))
+			"west": out.append(Vector2(r.position.x, c.y + along))
+	return out
+
+
+func _gap_to(at: Vector3, points: Array) -> float:
+	var best := INF
+	for p: Vector2 in points:
+		best = minf(best, p.distance_to(Vector2(at.x, at.z)))
+	return best
+
+
+## How far outside the nearest of `rects` (0 inside one).
+func _gap_to_rects(at: Vector3, rects: Array) -> float:
+	var best := INF
+	var q := Vector2(at.x, at.z)
+	for r: Rect2 in rects:
+		var nearest := Vector2(clampf(q.x, r.position.x, r.end.x), clampf(q.y, r.position.y, r.end.y))
+		best = minf(best, nearest.distance_to(q))
+	return best
+
+
+## The player stood on a pavement 15 to 60 m from `toward` (nearest 30), facing away from it, with
+## the squares round loaded (a far square is waited for: stood on one not yet there, the player falls).
+func _stand_by(k: Vector2i, toward: Vector2, facing_away := true) -> void:
+	var me: Node3D = main.local_player()
+	var cs: float = float(main.city.cell_size)
+	var corner := Vector3(k.x * cs + cs * 0.5, 0.0, k.y * cs + cs * 0.5)
+	var loops: Array = []
+	for t in 120:
+		me.position = main.ground(corner + Vector3.UP)
+		me.set("velocity", Vector3.ZERO)
+		if t == 0:
+			main.city.refresh()
+		await _wait(0.25)
+		loops = main.city.pavement_loops().filter(func(l): return main.city.cell_of(l[0]) == k)
+		if main.city.is_loaded(k) and not loops.is_empty() and t > 4:
+			break
+	var best := INF
+	var at: Vector3 = me.position
+	for loop: Array in main.city.pavement_loops():
+		for i in loop.size():
+			for step in 10:
+				var p: Vector3 = (loop[i] as Vector3).lerp(loop[(i + 1) % loop.size()], step / 10.0)
+				var d := Vector2(p.x, p.z).distance_to(toward)
+				if d >= 15.0 and d <= 60.0 and absf(d - 30.0) < best:
+					best = absf(d - 30.0)
+					at = p
+	me.position = main.ground(at + Vector3.UP)
+	var away := (Vector2(at.x, at.z) - toward) * (1.0 if facing_away else -1.0)
+	me.rotation.y = atan2(-away.x, -away.y)
+	main.city.refresh()
+	await _wait(2.0)
+	print("HOURS doors: stood at %s, %.0f m from %s, facing %s (%d pavement loops of the square)" % [me.position.snapped(Vector3.ONE * 0.1), Vector2(me.position.x, me.position.z).distance_to(toward), toward, "away" if facing_away else "it", loops.size()])
+
+
+## The streets emptied and filled at `hour`; how many were put out. Door walkers are looked at
+## on the frame they appear (_look_doors).
+func _fill(ambient: Node, hour: float) -> int:
+	for w in ambient.walkers:
+		if is_instance_valid(w["node"]):
+			w["node"].queue_free()
+	ambient.walkers.clear()
+	await get_tree().physics_frame
+	ambient._settling = 6
+	var want := int(Rules.get_value("base:pedestrians", 0))
+	var wanted := mini(want, roundi(want * Hours.share("people", "on_foot", hour)))
+	for t in 600:
+		Rules.set_value("base:time_of_day", hour)
+		await get_tree().physics_frame
+		_look_doors(ambient)
+		if t > 60 and ambient.walkers.size() >= wanted:
+			break
+	return ambient.walkers.size()
+
+
+func _look_doors(ambient: Node) -> void:
+	for d in ambient.door_spawns:
+		var n = d["node"]
+		if is_instance_valid(n) and not _door_first.has(n):
+			_door_first[n] = (n as Node3D).global_position
+			_door_order.append(n)
+			var seen := _seen(n)
+			if seen != "" and seen.get_slice(" at ", 1).to_int() < int(ambient.WALKER_SEEN_NEAR):
+				_door_seen.append("%s: %s" % [n.name, seen])
+
+
+## Three fills at `hour`; the door walkers of `entry` counted: put, first seen within 2 m by
+## `gap` (this tool's own measure), and 3 m further from their door 8 s on; inside a building watched.
+func _door_fill(ambient: Node, hour: float, entry: String, gap: Callable) -> Dictionary:
+	var put := 0
+	var near := 0
+	var away := 0
+	var gaps: Array = []
+	for fill in 3:
+		var before := _door_order.size()
+		await _fill(ambient, hour)
+		var mine: Array = []
+		for d in ambient.door_spawns:
+			var n = d["node"]
+			if d["entry"] == entry and is_instance_valid(n) and _door_order.find(n) >= before and not mine.has(n):
+				mine.append(n)
+		var start := {}
+		for n in mine:
+			start[n] = float(gap.call(_door_first[n]))
+			gaps.append("%.1f" % start[n])
+			if start[n] <= 2.0:
+				near += 1
+		for t in 16:
+			await _wait(0.5)
+			Rules.set_value("base:time_of_day", hour)
+			for n in mine:
+				if is_instance_valid(n) and _in_building((n as Node3D).global_position):
+					_door_inside.append("%s at %s" % [n.name, (n as Node3D).global_position.snapped(Vector3.ONE * 0.1)])
+		for n in mine:
+			if is_instance_valid(n) and start[n] <= 2.0 and (n as Node3D).global_position.distance_to(_door_first[n]) >= 3.0:
+				away += 1
+		put += mine.size()
+	return {"put": put, "near": near, "away": away,
+		"said": "%d put at a door in three fills (first seen %s m from it), %d within 2 m, %d of those 3 m or more from where they were first seen 8 s later" % [put, ", ".join(gaps.slice(0, 12)), near, away]}
+
+
+func _in_building(at: Vector3) -> bool:
+	for b in _buildings(main.city.cell_of(at)):
+		var r: Rect2 = b["rect"]
+		if r.size.x > 0.4 and r.size.y > 0.4 and r.grow(-0.15).has_point(Vector2(at.x, at.z)):
+			return true
+	return false
+
+
+@rpc("authority", "call_remote", "reliable")
+func _doors_ask() -> void:
+	var out := {}
+	for name in _guest_first:
+		out[name] = _guest_first[name][1]
+	_doors_answer.rpc_id(1, out)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _doors_answer(first: Dictionary) -> void:
+	if multiplayer.is_server():
+		_guest_doors = first
+
+
+func _doors_guest() -> void:
+	var t := 0.0
+	while not _guest_done and t < 400.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		for n in get_tree().get_nodes_in_group("npcs"):
+			var was: Variant = _guest_first.get(str(n.name))
+			if was == null or int(was[0]) != n.get_instance_id():      # (a name is used again by a later body)
+				_guest_first[str(n.name)] = [n.get_instance_id(), (n as Node3D).global_position]
+	print("HOURS guest: done after %.0f s, %d people seen" % [t, _guest_first.size()])
 	get_tree().quit(0)
