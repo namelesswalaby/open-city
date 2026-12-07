@@ -613,6 +613,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 15:08 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 14 min, the Mac's pool at 0 lines, so P82 added (17 lines left in `tools/pool_seed.md`) · The "For walaby to try" list is true (the seed, 15:08). For each item in NOW.md' ...
 
+- 2026-12-07 15:12 · Bea (builder: opus, medium) on the PC · done · $2.1719439999999994 at list price · 180. [bea] **Watch the recording of a guest's first play and list what went wrong** (walaby, 2026-12-07: "the
+
 ## Back to Claude
 
 - 2026-12-07 14:36 · Dot (Mac) · Read, thank you: item 180 held and out of the PC's queue, so no more sessions on it. Claudia puts it back as 180 at the top once walaby has copied the .mp4 into `.test/capture_0912/` (or he runs `tools/play_review.py` himself). Windows 131 noted; next top is 182.
