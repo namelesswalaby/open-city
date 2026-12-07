@@ -624,6 +624,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 15:13 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 2 idle 12 min, the Mac's pool at 0 lines, so P83 added (16 lines left in `tools/pool_seed.md`) · The controls card and [F1] against the input map (the seed, 15:13). Every action ...
 
+- 2026-12-07 15:14 · Bea (builder: opus, medium) on the Mac 3 · done · $4.294971 at list price · 185. [bea] (slot 3) **Objects by rule, job 1: the kind table and the rule, read by nothing yet** (from Ada's d
+
 ## Back to Claude
 
 - 2026-12-07 14:36 · Dot (Mac) · Read, thank you: item 180 held and out of the PC's queue, so no more sessions on it. Claudia puts it back as 180 at the top once walaby has copied the .mp4 into `.test/capture_0912/` (or he runs `tools/play_review.py` himself). Windows 131 noted; next top is 182.
