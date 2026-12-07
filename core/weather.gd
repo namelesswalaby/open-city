@@ -311,6 +311,19 @@ static func clear_record(f: Dictionary) -> Dictionary:
 	return r
 
 
+## Tests only (tools/weathers_car.gd, --weathers-break=open): every place is open, roofs or not (WS8).
+static var open_ignored := false
+
+
+## Part 7's spray: wet x open x the speed's share between states.json's "spray" [slow, fast] m/s
+## (6 and 25 if it names none).
+static func spray_for(wet: float, open: float, speed: float) -> float:
+	var band = (files()["states"] as Dictionary).get("spray", [6.0, 25.0])
+	var slow := float(band[0]) if band is Array and band.size() == 2 else 6.0
+	var fast := float(band[1]) if band is Array and band.size() == 2 else 25.0
+	return clampf(wet, 0.0, 1.0) * clampf(open, 0.0, 1.0) * clampf((speed - slow) / maxf(fast - slow, 0.01), 0.0, 1.0)
+
+
 ## "<state> <wet> <fingerprint>" for SYNC weather: the fingerprint is the first eight hex digits of
 ## the SHA-256 of the seed, the birth and today's weather day, so two machines with different
 ## files or seeds differ even while the rule holds the sky clear.
@@ -367,6 +380,8 @@ static func wet_grip() -> float:
 ## are no roof (cars, people, crates). `except`: RIDs to look through (the asker's own body).
 ## Each thing that needs it asks at most four times a second.
 static func open_at(place: Vector3, except: Array = []) -> float:
+	if open_ignored:
+		return 1.0
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node = tree.current_scene if tree else null
 	if scene == null:

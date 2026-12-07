@@ -38739,6 +38739,94 @@ Claudia with what is left.
 - WS7 and WS8 as Iteration 287 orders them (WS3, WS5 and WS6 have landed). For the PC (the look):
   nothing new from this step.
 
+## Iteration 314 (2026-12-07 07:41): weather WS8: wipers, spray, the roof's question, and the PC's umbrella in the hand
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 157, the eighth of Ada's weather steps (Iteration 287, Part 12, WS8, with Parts 7 and 8 and
+rule W10). A car the game or a player drives now knows its wipers and its spray, the same on a guest as
+on the host, with nothing sent. A walker's umbrella is the PC's model in their hand now (Windows 109),
+and it comes down under a roof. Clear changes nothing (W6): the wet is 0, so the spray is 0.
+
+### What changed
+
+- **The roof's question, W10**: WS4 (Iteration 313) landed `Weather.open_at(place, except)` while this
+  was in hand. This session had written one of its own with the same rule, and it is now dropped: the
+  car and the umbrella ask WS4's, with their own body in `except`. The only thing added to it is the
+  break: `Weather.open_ignored` (tests only) makes every place open. That flag also reaches WS4's grip,
+  which is harmless because only this check sets it.
+- **Spray**: `Weather.spray_for(wet, open, speed)`, the wet times the open times the speed's share
+  between `states.json`'s new `"spray": [6, 25]` m/s (the README says what it means).
+- **The car** (`core/vehicle.gd`, `_weather_look`): new `wipers` (0, 1, 2), `spray` (0 to 1) and `open`,
+  worked out four times a second on every machine while somebody or the game drives it. The car reads the
+  keeper's record. Its speed comes from how far it went since the last look, so a guest's glided copy has
+  a speed too. Parked, wrecked or drowned: no wipers, no spray, no ray. A boat or an aircraft throws no
+  spray. A model with parts `wiper_l` and `wiper_r` swings them from the radio's shared clock (0.7 or 1.4
+  sweeps a second). **No model has them yet**, so nothing is seen until the PC's cars do. The PC draws
+  the spray from `spray`, and the tyres' hiss can play by it. Neither is done.
+- **The umbrella** (`core/npc.gd`): `Umbrella.give(figure, number)` / `Umbrella.take(figure)` from the
+  PC's `core/umbrella.gd` now put the model in the hand, in its `"umbrella"` pose, held through the
+  frame's pose choice. The old cone is kept only for a person with no figure, or for a model that will not
+  load. The umbrella comes down under a roof (asked only of those who would carry one, four times a second).
+- **A small edit to the PC's `core/umbrella.gd`**: one tinted canopy material per colour, kept and
+  shared. With a copy made for each umbrella and freed with it, every umbrella put away printed
+  `ERROR: Parameter "material" is null` (`material_get_instance_shader_parameters`). That was seen in
+  this check's log, and it is gone with the change.
+- **`--weathers=car`**, `tools/weathers_car.gd` (started by `tools/weathers.gd`), host and guest, 7
+  verdicts. A sedan with the game at its wheel is carried round a 30 m circle at 20 m/s, 150 m over the
+  spawn (open sky). The check lays a floor and a roof on both machines, and a walker with an umbrella
+  stands on the floor. The check is in `CONTRIBUTING.md` and in `tools/sweep.json` as `weathers_car`,
+  with its break `--weathers-break=open`.
+
+### What was verified (this slot's checkout, headless, port 24621; the other copies running were teammates' headless tests)
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, `SYNC weather clear 0.000 ...`.
+  Run after every change, the last time after the rebase onto Iterations 311 to 313.
+- **`--weathers=car`**, host `--seed=1` and a guest: **`WEATHERS: PASS (7 verdicts)`**, both exit 0. Run
+  five times: before the umbrella model, with it, after the material fix, after the rebase onto WS6, and
+  on WS4's `open_at`. The last run:
+  - C1 wipers: clear 0, drizzle 1, rain 2, storm 2, each as the file's rain gives them.
+  - C2 parked in rain (wet 1.00): spray 0.000. Wipers 2 with the game at the wheel, 0 with nobody.
+  - C3 dry at 20 m/s: spray 0.000.
+  - C4 rain in the open at 20 m/s: spray 0.714 (0.714 to 0.783 over 2 s; the sum at 20 m/s says 0.737),
+    open 1.
+  - C5 rain under the roof at 20 m/s: spray 0.000, open 0.
+  - C6 the walker (number 4000): the umbrella up, the model in the hand, in the open; down under the roof.
+  - G1 the guest's copy: wipers 0, 1, 2, 2; spray 0.0 parked, 0.0 dry, 0.733 in the open rain (the host
+    0.714), 0.0 under the roof. Its walker's umbrella was the same as the host's.
+- **The check can fail**: `--weathers-break=open` on both gives **`WEATHERS: FAIL (3 of 7)`**: C5 (spray
+  0.789 under the roof, open 1), C6 (the umbrella still up under the roof) and G1 (the guest's spray 0.81
+  under the roof). C1 to C4 still pass, as they should. Run three times: with the cone, with the model, and on WS4's `open_at`.
+- **`--weathers=people`** (the umbrella's line changed), host and guest: `WEATHERS: PASS (6 verdicts)`,
+  run twice (with the cone's roof question, then with the model), both before WS4's `open_at` came in.
+  It was not run again on WS4's `open_at`: it is the same rule, and the sweep has it. P5: 12 minding the rain, 6 carrying,
+  the guest the same 12, none different. No `ERROR` in either log.
+
+### What was not verified, and what is short
+
+- **Nothing seen with a window**: not the umbrella in the hand or its pose, and not the walker under a
+  roof putting it away. The look is the PC's to judge (`--weatherlook` is its own check, in the sweep).
+- **The car was carried, not driven**: frozen and moved by the check round a circle in the air, so that
+  nothing but the check sets its speed. A car driven on a wet street by physics was not measured. The
+  sum is the same, but the speed a real car's look reads on a bumpy road was not checked.
+- **Under the land** (`city.under_at`) is in `open_at` but was not checked here (the roof plate was).
+- **W10 is still asked in two places**: `Weather.open_at` (grip, cars, umbrellas) and WS6's own
+  `open_at` in `core/weather_sound.gd` (the ear). They follow the same rule. The sound's could call
+  `Weather.open_at`. Also, a driven car on the host now asks twice, four times a second each: WS4's
+  `_wet_ask` for the grip and `_weather_look` for the spray. That is because a guest's glided copies
+  never ask WS4's question, and the spray must be the same on a guest. One ask could serve both.
+- **Wet tyres**: the grip is WS4's (Iteration 313), and nothing of it is changed here but the break's
+  line in `open_at`. `--weathers=grip` was not run after the rebase; the sweep runs it. The tyres' hiss by
+  `spray` is not played (the sound's keeper can read `car.spray`).
+- The keeper still sets neither `WetLook.apply` nor the PC's `core/rain.gd` (Windows 109's asks). They
+  are not part of WS8.
+
+### Backlog
+
+WS7 (lightning) is in hand on Mac 2. WS9 (everything at once) remains. For the PC: wipers
+on the cars' models (parts `wiper_l`, `wiper_r`) and the spray drawn by `spray`. For the Mac: the
+keeper's wiring of the wet road and the rain (Windows 109), the tyres' hiss, and one W10 for the ear.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

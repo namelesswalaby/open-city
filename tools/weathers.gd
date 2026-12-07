@@ -68,6 +68,8 @@ extends Node
 ##
 ## =grip, WS4: a car's grip in the wet, host and guest; tools/weathers_grip.gd says its verdicts
 ## (R0 to R4, G1, G2) and its break (--weathers-break=host on the host, which tells the guest).
+## =people, WS5: tools/weathers_people.gd says what it checks. =car, WS8: tools/weathers_car.gd
+## (wipers, spray, the roof's question W10 and the umbrella under a roof).
 
 const Weather := preload("res://core/weather.gd")
 
@@ -92,9 +94,9 @@ func run(m: Node) -> void:
 			brk = arg.get_slice("=", 1)
 		elif arg.begins_with("--port="):
 			port = int(arg.get_slice("=", 1))
-	if mode == "people":                 # WS5: the weather on foot (tools/weathers_people.gd)
-		var part: Node = load("res://tools/weathers_people.gd").new()
-		part.name = "People"             # (the same path on both, for the guest's report)
+	if mode == "people" or mode == "car":     # WS5: the weather on foot (tools/weathers_people.gd); WS8: on a car (tools/weathers_car.gd)
+		var part: Node = load("res://tools/weathers_%s.gd" % mode).new()
+		part.name = "People" if mode == "people" else "Car"     # (the same path on both, for the guest's report)
 		add_child(part)
 		part.run(m)
 		return

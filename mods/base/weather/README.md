@@ -6,7 +6,7 @@ sound come in later steps, each reading the record `core/weather.gd` gives.
 
 | file | keys | read by |
 |---|---|---|
-| `states.json` | `states`: each weather by name, with only the numbers that differ from clear (the file's `about` lists every key and what it means); `wet_grip`, `hurry`, `sound_speed` | `core/weather.gd` (`value`, `record`) |
+| `states.json` | `states`: each weather by name, with only the numbers that differ from clear (the file's `about` lists every key and what it means); `wet_grip`, `hurry`, `sound_speed`; `spray`: [slow, fast] m/s, a car's spray off the back wheels is the wet times the open (W10) times its speed's share between the two (Part 7) | `core/weather.gd` (`value`, `record`) |
 | `chain.json` | `spell`, `turn`, `anchor`, `fair`, `clear_first`; `start` and `then` (lists of `[state, weight]` pairs); `hours` (a span for a state that comes only at some hours) | `core/weather.gd` (`day_states`, `record`) |
 
 | `sound.json` | `files` (the nine sounds by part), `bus`, the beds' levels (`rain_db`, `wind_db`, `roof_db`, `tin_db`), `under_roof_db`, `in_car_db`, the low-pass, the eases, `open_vehicles`, `thunder` (the file by distance, level, low-pass, voices); the file's `about` says each | `core/weather_sound.gd` (WS6, Iteration 311) |

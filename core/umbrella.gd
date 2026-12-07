@@ -11,6 +11,7 @@ extends RefCounted
 
 static var _data: Dictionary = {}
 static var _scene: PackedScene
+static var _tinted: Dictionary = {}     # "<canopy material>/<colour>" -> the tinted copy, shared by every umbrella of that colour
 
 
 static func data() -> Dictionary:
@@ -37,9 +38,14 @@ static func make(number: int) -> Node3D:
 			for s in mi.mesh.get_surface_count():
 				var m := mi.mesh.surface_get_material(s)
 				if m is BaseMaterial3D and m.resource_name.begins_with("canopy"):
-					var own := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
-					own.albedo_color = tint
-					mi.set_surface_override_material(s, own)
+					# One tinted material per colour, kept for good (Iteration 314): a copy made for each
+					# umbrella and freed with it printed `Parameter "material" is null` as it went.
+					var key := "%s/%s" % [m.resource_name, tint.to_html()]
+					if not _tinted.has(key):
+						var own := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
+						own.albedo_color = tint
+						_tinted[key] = own
+					mi.set_surface_override_material(s, _tinted[key])
 	return u
 
 

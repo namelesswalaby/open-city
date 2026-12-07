@@ -115,6 +115,14 @@ var _rider_shown: Array = []       # the figures seen in the seats, one per seat
 var _rider_for := PackedInt32Array()   # who each was made for
 var autopilot := false             # the game is driving (traffic, police, tests), not a player. Set by the host, shared with everyone.
 var lights_on := false            # headlights and tail lights. Set by the host, shared with everyone.
+# The weather on a car (Ada's design, Iteration 287, Part 7; WS8). Worked out on every machine from
+# the weather's record, the roof over it and how fast it moves; nothing sent (W1).
+var wipers := 0                   # 0 off, 1 slow, 2 fast: the record's, while somebody (or the game) drives it
+var spray := 0.0                  # 0 to 1: wet x open x its speed's share (core/weather.gd spray_for): the PC draws it off the back wheels; the tyres' hiss plays by it
+var open := 1.0                   # W10: 1 in the open, 0 under a roof or under the land (looked at four times a second while driven)
+var _wx_look := 0.0
+var _wx_from := Vector3.INF       # where it was at the last look (its speed is worked out from that, so a guest's glided copy has one too)
+var _wiper_parts = null           # the model's "wiper_l" and "wiper_r", with their rest basis: found the first time the wipers go
 var wrecked := false              # out of health: will not drive again. Shared with everyone.
 var marks := ""                   # damage that shows on parts still on the car: "bonnet:2,door_fl:g,windscreen:c" (a dent's stage, glass gone, glass cracked). Set by the host, shared with everyone.
 var fire := 0                     # 0 not alight, 1 burning (it will burst), 2 burnt out. Set by the host, shared with everyone.
@@ -711,6 +719,7 @@ func _process(_delta: float) -> void:
 			var off := wrapf(steering - _heading_of(w), -PI, PI)
 			if absf(off) > 0.002:
 				w.basis = Basis(Vector3.UP, off) * w.basis
+	_weather_look(_delta)
 	if not _air_parts.is_empty():
 		_show_air(_delta)
 	if not boat.is_empty():
@@ -1932,6 +1941,52 @@ func has_lost(part_name: String) -> bool:
 
 ## An aircraft's moving parts, as everyone sees them: the propeller turning with the
 ## throttle, the elevator, ailerons and rudder following the controls.
+## The weather on this car (WS8), on every machine, four times a second while it is driven: the
+## wipers by the record's rain, `open` (W10: a roof or the land over it), and the spray from the wet,
+## the open and its speed (worked out from how far it went since the last look, so the host's own
+## car and a guest's glided copy agree). Parked, wrecked or drowned: no wipers, no spray, no ray.
+## A boat and an aircraft throw none (a wake is a boat's; Part 7 leaves wind on an aircraft out).
+## The wipers swing on any model with parts "wiper_l" and "wiper_r", from the shared clock.
+func _weather_look(delta: float) -> void:
+	if wipers > 0 and _wiper_parts == null and figure != null:
+		_wiper_parts = []
+		for part_name in ["wiper_l", "wiper_r"]:
+			var p: Node3D = figure.parts.get(part_name) if figure.get("parts") is Dictionary else null
+			if p != null:
+				_wiper_parts.append([p, p.basis])
+	if _wiper_parts is Array and not (_wiper_parts as Array).is_empty():
+		var main: Node = get_tree().current_scene
+		var t: float = main.radio.now() if main != null and main.get("radio") != null else Time.get_ticks_msec() / 1000.0
+		var rate: float = [0.0, 0.7, 1.4][clampi(wipers, 0, 2)]           # sweeps a second, there and back
+		for wp: Array in _wiper_parts:
+			(wp[0] as Node3D).basis = wp[1] * Basis(Vector3.FORWARD, (0.5 - 0.5 * cos(t * rate * TAU)) * 1.4 if wipers > 0 else 0.0)
+	_wx_look -= delta
+	if _wx_look > 0.0:
+		return
+	var dt := 0.25 - _wx_look
+	_wx_look = 0.25
+	var going := (driver_id != 0 or autopilot) and not wrecked and not flooded
+	if not going:
+		wipers = 0
+		spray = 0.0
+		_wx_from = Vector3.INF
+		return
+	var main: Node = get_tree().current_scene
+	var keeper: Node = main.get("weather_keeper") if main != null else null
+	var rec: Dictionary = keeper.record if keeper != null and not (keeper.record as Dictionary).is_empty() else Weather.now()
+	wipers = int(rec.get("wipers", 0))
+	var speed := 0.0
+	if _wx_from != Vector3.INF and dt > 0.0:
+		speed = (global_position - _wx_from).length() / dt
+	_wx_from = global_position
+	var wet := float(rec.get("wet", 0.0))
+	if wet <= 0.0 or not boat.is_empty() or not fly.is_empty():
+		spray = 0.0
+		return
+	open = Weather.open_at(global_position, [get_rid()])
+	spray = Weather.spray_for(wet, open, speed)
+
+
 func _show_air(delta: float) -> void:
 	var manned := (driver_id != 0 or autopilot) and not wrecked
 	var seen := Vector3(in_throttle, in_pitch, in_steer) if (multiplayer.is_server() or predicting) else air_seen / 4.0

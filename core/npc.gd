@@ -122,6 +122,7 @@ const Limp := preload("res://core/limp.gd")
 const Aboard := preload("res://core/aboard.gd")
 const People := preload("res://core/people.gd")
 const Weather := preload("res://core/weather.gd")
+const Umbrella := preload("res://core/umbrella.gd")
 
 ## The weather on foot (Ada's design, Iteration 287, Part 8; WS5). A kind whose data file has
 ## "in_rain" minds it, if they walk a pavement (a path of two points or more) and have no manner
@@ -138,7 +139,8 @@ const Weather := preload("res://core/weather.gd")
 var minds_rain := false
 var _in_rain: Dictionary = {}
 var umbrella := false            # carrying one now (every machine, from the weather and their number)
-var _umbrella_node: Node3D
+var _umbrella_node: Node3D       # the stand-in cone, only for a person with no figure or a model that would not load
+var _umbrella_held := false      # the PC's model is in the figure's hand (core/umbrella.gd, Windows 109)
 var _umbrella_look := 0.0        # seconds to the next look at the sky (every machine)
 var _rain_was := 0.0             # host: the rain at their last step
 var cover = null                 # host: the doorway they are making for or stand in, or null
@@ -366,7 +368,9 @@ func _process(delta: float) -> void:
 		_umbrella_look -= delta
 		if _umbrella_look <= 0.0:
 			_umbrella_look = 0.25
-			_show_umbrella(wants_umbrella(weather()) and not limp and not dead and drawn == "" and aboard == "")
+			var up := wants_umbrella(weather()) and not limp and not dead and drawn == "" and aboard == ""
+			# (down under a roof, a deck or the land: W10, asked only of those who would carry one; WS8)
+			_show_umbrella(up and Weather.open_at(global_position + Vector3.UP * 0.9, [get_rid()]) > 0.5)
 	if figure:
 		# Fists up while in a fight, and a swing each time a blow is thrown.
 		if strikes != _strikes_shown:
@@ -378,6 +382,8 @@ func _process(delta: float) -> void:
 			_strike_left -= delta
 		else:
 			var wanted := "guard" if guard and not limp else ""
+			if wanted == "" and _umbrella_held and is_instance_valid(figure.held) and str(figure.held.name) == "Umbrella":
+				wanted = str(Umbrella.data().get("pose", "umbrella"))
 			if drawn != "" and _gun != null and not limp:
 				wanted = str(_gun.get_meta("pose", "aim"))
 			figure.flip = false
@@ -395,10 +401,20 @@ func _process(delta: float) -> void:
 				_limp.stop()
 
 
-## The umbrella up or down (every machine, a look): a stand-in, a dark cone on a stick held at
-## the right side, its colour from "in_rain"'s "colors" by their number.
+## The umbrella up or down (every machine, a look). The PC's model in the figure's hand, in its
+## pose (core/umbrella.gd, looks/umbrella.json; Windows 109), tinted by the person's own number;
+## a person with no figure, or if the model will not load, gets the old stand-in: a dark cone on
+## a stick held at the right side, its colour from "in_rain"'s "colors" by their number.
 func _show_umbrella(on: bool) -> void:
 	umbrella = on
+	if figure != null and _umbrella_node == null:
+		if on and not _umbrella_held:
+			_umbrella_held = Umbrella.give(figure, Figure.number_for(person, "umbrella colour"))
+		elif not on and _umbrella_held:
+			Umbrella.take(figure)
+			_umbrella_held = false
+		if _umbrella_held or not on:
+			return
 	if on and _umbrella_node == null:
 		_umbrella_node = Node3D.new()
 		_umbrella_node.name = "Umbrella"
