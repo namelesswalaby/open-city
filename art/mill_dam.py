@@ -5,12 +5,13 @@ and particles, is the PC's).
 Run with:  python art/build.py mill_dam
 Writes mods/base/models/mill_dam.glb and art/data/mill_dam.json:
 
-  a low concrete dam 2.7 m high whose crest runs 64 m across the creek in a slight curve
-  (bowed 2.5 m upstream at its middle), its upstream face upright and its downstream face
-  a smooth curve down to a concrete apron; at its east end the older stepped stretch with
-  a timber face, in front of where the mill stands, which lets thinner falls through; flat
-  sandstone ledges and a few boulders below; a gauge box on a steel post in the pool by
-  the crest.
+  a low concrete dam 2.7 m high whose crest runs 76 m across the creek dead straight and
+  level, bank to bank (walaby, 2026-12-06 21:20: "the dam is completely straight across the
+  top"; until Windows 90 it bowed 2.5 m upstream and had an older stepped stretch at its
+  east end), its upstream face upright and its downstream face a smooth curve down to a
+  concrete apron; flat sandstone ledges and a few boulders below; a gauge box on a steel
+  post in the pool by the crest. The mill's motor tower stands on the east shore at its end
+  (art/mill.py).
 
 Measured the game's way (art/lib/oc_game.py): x east, y up, z south. The water flows to
 the south (+z): upstream is -z. Zero is on the creek bed at the foot of the crest's middle;
@@ -37,7 +38,7 @@ d = Build("mill_dam")
 
 HIGH = 2.7                        # the crest above the creek bed below it
 SPAN = 64.0                       # the curved crest, end to end, in x
-BOW = 2.5                         # how far upstream its middle bows
+BOW = 0.0                         # dead straight (walaby, 2026-12-06 21:20; it bowed 2.5 m until Windows 90)
 OLD = 12.0                        # the older stepped stretch, east of the curve
 
 
@@ -46,7 +47,10 @@ def crest_z(x):
     return -BOW * (1 - (2 * x / SPAN) ** 2)
 
 
-CREST = [(x, crest_z(x)) for x in [-SPAN / 2 + SPAN * i / 16 for i in range(17)]]
+# The crest runs straight and level from the west bank to the east one, over the old
+# stretch too (walaby: "the dam is completely straight across the top"), so the falls are
+# one even sheet from end to end.
+CREST = [(x, crest_z(x)) for x in [-SPAN / 2 + (SPAN + OLD) * i / 19 for i in range(20)]]
 
 # The concrete weir: swept along the crest from west to east. The section, u metres to the
 # left of the way along (left is upstream, -z, going east): the upright upstream face, the
@@ -61,20 +65,9 @@ d.extrude(CREST, apron, m["concrete_wet"], solid=True)
 for x, sign in ((-SPAN / 2, -1), (SPAN / 2 + OLD, 1)):
     d.box((x + sign * 0.6, (HIGH + 0.8 - 0.6) / 2, crest_z(-SPAN / 2) - 1.0), (1.2, HIGH + 1.4, 9.0), m["concrete"], solid=True)
 
-# The older stretch in front of the mill: three steps of timber-faced crib, its crest a
-# hand higher, so the water through it falls thin, over the steps.
-x0, x1 = SPAN / 2, SPAN / 2 + OLD
-zc = crest_z(SPAN / 2)
-for i, (top, front) in enumerate(((HIGH + 0.1, 0.0), (HIGH - 0.8, 1.0), (HIGH - 1.7, 2.0))):
-    z0, z1 = zc - 1.2, zc + front + 1.0
-    d.box(((x0 + x1) / 2, (top - 0.6) / 2, (z0 + z1) / 2), (OLD, top + 0.6, z1 - z0), m["stone_dark"], solid=True)
-    for k in range(int(OLD / 0.5)):
-        x = x0 + 0.25 + 0.5 * k
-        d.box((x, top - 0.45, z1 + 0.04), (0.46, 0.9, 0.08), m["timber"])                 # the timber face, plank by plank
-    d.box(((x0 + x1) / 2, top + 0.04, z1 - 0.15), (OLD, 0.08, 0.3), m["timber"])         # the cap
-# Gaps between the planks where the thin falls come through: dark slots in the top step.
-for x in (x0 + 2.0, x0 + 5.5, x0 + 9.0):
-    d.box((x, HIGH - 0.05, zc + 0.95), (0.5, 0.3, 0.12), m["concrete_wet"])
+# The old stretch in front of the mill is gone (Windows 90): its crest stood a hand higher
+# and its falls came through three slots. The concrete weir above now runs on to the east
+# bank at one height.
 
 # The sandstone ledges below: flat slabs, tilted a little, with boulders among them.
 ledges = [((-20, 6), 7.0, 3.0, 0.3, 10), ((-6, 9), 9.0, 4.0, 0.45, -8), ((8, 7.5), 6.0, 3.0, 0.35, 15),
@@ -102,8 +95,8 @@ d.box((gx, 4.0, gz - 0.26), (0.72, 0.06, 0.02), m["iron"])
 for dx in (-0.9, 0.9):
     d.beam((gx, 3.2, gz), (gx + dx, HIGH - 0.4, gz + 2.6), 0.07, 0.07, m["iron"])
 
-d.done("The mill village's dam: concrete crest 2.7 m high, 64 m across in a slight curve bowed 2.5 m upstream, upright upstream face, curved downstream face, 4 m apron; "
-       "a 12 m older stepped timber-faced stretch at its east end, sandstone ledges and boulders below, a gauge box upstream. "
+d.done("The mill village's dam: concrete crest 2.7 m high, 76 m across dead straight and level, upright upstream face, curved downstream face, 4 m apron; "
+       "sandstone ledges and boulders below, a gauge box upstream. "
        "Zero on the creek bed at the foot of the crest's middle; water flows to +z. Crest line (x, z) at y 2.7: %s. Solid shape: 'solid-colonly'. "
        "Made from reference photographs walaby supplied." % [(round(x, 2), round(z, 2)) for x, z in CREST],
        shots=(("front", 20, 18), ("back", 160, 12)), middle=(6, -4, 1.5))

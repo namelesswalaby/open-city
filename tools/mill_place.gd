@@ -136,6 +136,8 @@ func run(m: Node) -> void:
 	else:
 		_say(false, "the wheel is in the placed set")
 
+	_dam_and_motor(set_node)
+	await _grinds(set_node)
 	await _banks(set_node, nobanks)
 	await _dress(set_node)
 	await _village(set_node)
@@ -200,14 +202,21 @@ func _shots(set_node: Node3D) -> void:
 		# x east, z to the street; the wheel's axle at WHEEL_AT, the stones at STONES_AT).
 		["wheel_close", mill_place * Vector3(-12.5, 1.2, -8.0), mill_place * Vector3(-8.3, -1.7, -2.5)],
 		["stones_inside", mill_place * Vector3(1.5, 1.7, 3.2), mill_place * Vector3(-4.5, 1.0, 0.0)],
+		# Windows 90: the photograph everyone takes, the mill from across the dam, standing in
+		# the shallows below the west end; and the motor tower at the crest's east end.
+		["mill_from_across_the_dam", Vector3(-24, 1.4, 22), Vector3(50, 6.0, -1)],
+		["motor_tower_at_the_dam_end", Vector3(34, 2.2, 14), Vector3(52, 6.0, -4.5)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
 	# The two new views stand where they say: the wheel's camera outside the mill's frame walls
 	# (14 x 11, art/mill.py) and west of the wheel; the stones' camera inside them, on the ground
 	# floor, nearer the stones than any wall.
-	var wc: Vector3 = mill_place.affine_inverse() * views[-2][1]
-	var sc: Vector3 = mill_place.affine_inverse() * views[-1][1]
+	var named := {}
+	for v in views:
+		named[v[0]] = v
+	var wc: Vector3 = mill_place.affine_inverse() * named["wheel_close"][1]
+	var sc: Vector3 = mill_place.affine_inverse() * named["stones_inside"][1]
 	var inside := func(p: Vector3) -> bool: return absf(p.x) < 7.0 - 0.2 and absf(p.z) < 5.5 - 0.2 and p.y > 0.0 and p.y < 3.0
 	_say(not inside.call(wc) and wc.x < -8.3, "the wheel's camera stands outside the mill, west of the wheel (%.1f, %.1f, %.1f)" % [wc.x, wc.y, wc.z])
 	_say(inside.call(sc) and sc.distance_to(Vector3(-4.5, 1.0, 0.0)) < 7.0, "the stones' camera stands inside the mill's ground floor (%.1f, %.1f, %.1f)" % [sc.x, sc.y, sc.z])
@@ -218,6 +227,76 @@ func _shots(set_node: Node3D) -> void:
 		var image := get_viewport().get_texture().get_image()
 		var ok := image != null and image.save_png(dir + "/" + v[0] + ".png") == OK
 		_say(ok, "picture %s saved in .test/millplace_shots/" % v[0])
+
+
+## Windows 90, from walaby's reference ("the dam is completely straight across the top and the
+## first floor ... is right on the shore and that's where the motor is"), on the set as the city
+## stood it: the crest found by a ray straight down every 2 m between the wing walls (x -31 to 43, on
+## the crest's top at z -0.85, art/mill_dam.py) lies within 2 cm of one height; the mill's motor
+## tower (art/mill.py, MOTOR_AT) stands on the east shore beside the crest's end, rising from the
+## mill's ground floor to its eaves, with dry ground at its creek face.
+func _dam_and_motor(set_node: Node3D) -> void:
+	var space := set_node.get_world_3d().direct_space_state
+	var tops: Array = []
+	var missed := 0
+	for i in 38:
+		var x := -31.0 + 2.0 * i                # between the wing walls at -32 and 44
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(set_node.to_global(Vector3(x, 6.0, -0.85)), set_node.to_global(Vector3(x, 0.5, -0.85))))
+		if hit.is_empty():
+			missed += 1
+		else:
+			tops.append(set_node.to_local(hit["position"]).y)
+	var lo: float = tops.min() if not tops.is_empty() else -99.0
+	var hi: float = tops.max() if not tops.is_empty() else 99.0
+	_say(missed == 0 and hi - lo <= 0.02 and absf(hi - CREST) < 0.05,
+		"the dam's crest is straight and level from bank to bank: %d heights along 76 m from %.3f to %.3f m (%.1f cm apart, 2 allowed; the crest %.2f), %d missed" % [tops.size(), lo, hi, (hi - lo) * 100.0, CREST, missed])
+	# The motor tower, in the set's frame: the mill model stands at (56, 4.3, 4.5) turned a
+	# quarter (as _shots), so the tower's middle (9.25, 0, -2.15 in the mill's frame) is at
+	# (53.85, 4.3, -4.75), its creek face at x 50.2 and its far face at z -6.7.
+	var mill_place := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(56, 4.3, 4.5))
+	var mid: Vector3 = mill_place * Vector3(9.25, 0.0, -2.15)
+	var face_x: float = (mill_place * Vector3(9.25, 0.0, -5.8)).x
+	var roof := space.intersect_ray(PhysicsRayQueryParameters3D.create(set_node.to_global(mid + Vector3(0, 30, 0)), set_node.to_global(mid)))
+	var roof_y: float = set_node.to_local(roof["position"]).y if not roof.is_empty() else -99.0
+	var shore := space.intersect_ray(PhysicsRayQueryParameters3D.create(set_node.to_global(Vector3(face_x - 0.4, 20, mid.z)), set_node.to_global(Vector3(face_x - 0.4, -6, mid.z))))
+	var shore_y: float = set_node.to_local(shore["position"]).y if not shore.is_empty() else -99.0
+	var from_end := Vector2(face_x, -2.8).distance_to(Vector2(44.0, 0.0))
+	_say(roof_y > mid.y + 8.5 and shore_y > 2.62 + 0.3 and from_end < 8.0,
+		"the mill's motor tower stands on the shore at the dam's end: its creek face %.1f m from the crest's east end (8 allowed), rising from the mill's ground floor (%.2f) to %.2f, the ground at its creek face %.2f (dry: the pool %.2f)" % [from_end, mid.y, roof_y, shore_y, 2.62])
+
+
+## Windows 90, Part 4 item 4, "the mill grinds, and shows it": the runner stone turns with the
+## wheel, meal falls at the spout, and the three sounds (the falls along the crest, the wheel's
+## beat, the stones' rumble; tools/make_mill_sounds.py) are in the placed set, playing, looping,
+## on the Foley bus, each fading out by its own reach.
+func _grinds(set_node: Node3D) -> void:
+	var stones: Node3D = null
+	var meal: CPUParticles3D = null
+	for n in set_node.find_children("*", "Node3D", true, false):
+		if str(n.name) == "Stones" and n.has_method("angle"):
+			stones = n
+		if n is CPUParticles3D and str(n.name) == "Meal":
+			meal = n
+	var turning := false
+	if stones != null:
+		var b0: Basis = stones.get_child(0).basis
+		await get_tree().create_timer(0.3).timeout
+		turning = not b0.is_equal_approx(stones.get_child(0).basis)
+	_say(turning and meal != null and meal.emitting, "the mill grinds: the runner stone %s, meal at the spout %s" % ["turns" if turning else "DOES NOT TURN", "falls" if meal != null and meal.emitting else "MISSING"])
+	var words: Array = []
+	var good := 0
+	for want in ["mill_falls.wav", "mill_wheel.wav", "mill_stones.wav"]:
+		var found := 0
+		for p in set_node.find_children("*", "AudioStreamPlayer3D", true, false):
+			var a := p as AudioStreamPlayer3D
+			if a.stream != null and a.stream.resource_path.get_file() == want:
+				var looped: bool = a.stream is AudioStreamWAV and (a.stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED
+				if a.autoplay and looped and str(a.bus) == "Foley" and a.max_distance > 0.0:
+					found += 1
+		words.append("%s x%d" % [want, found])
+		if found > 0:
+			good += 1
+	_say(good == 3, "the mill's sounds are placed, looping, on the Foley bus, fading by distance: %s" % ", ".join(words))
 
 
 ## The banks (Windows 74, core/blocks/banks.gd under the set's node): solid ground, found by

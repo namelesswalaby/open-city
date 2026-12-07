@@ -41,7 +41,7 @@ from oc_game import Build, bl
 
 COLOURS = {
     "siding": "#9a3b32", "trim": "#e8e4da", "stone": "#bba47c", "stone_dark": "#8a7658",
-    "roof": "#b9a483", "glass": "#262e34", "timber": "#7a5a3a", "floor": "#8c704e",
+    "roof": "#c9ccc6", "glass": "#262e34", "timber": "#7a5a3a", "floor": "#8c704e",
     "dark": "#1d1a18", "millstone": "#a19a8e", "iron": "#4a4c4e", "sign": "#efece2",
     "sign_ink": "#2f6b3a", "bench": "#5a4632",
 }
@@ -56,7 +56,7 @@ def start():
 FX, FZ = 14.0, 11.0
 W, E, N, S = -FX / 2, FX / 2, -FZ / 2, FZ / 2
 FLOOR = 3.0
-FLOORS = 4
+FLOORS = 3                         # three storeys of board (walaby's reference, Windows 90)
 EAVES = FLOOR * FLOORS
 BASE = -4.5                       # the creek bed at the stone storey's foot
 T = 0.2                           # a frame wall's thickness
@@ -184,22 +184,34 @@ for x in (0.0, 5.6):
         b.box((x + dx, 0.22, S + 0.45), (0.06, 0.44, 0.36), m["bench"])
     b.box((x, 0.75, S + 0.27), (1.6, 0.3, 0.04), m["bench"])
 
-# --- The lower stone wing to the east, with a railed flat roof.
-WX0, WX1, WZ0, WZ1, WH = E + 0.3, E + 6.0, N - 0.3, 1.5, 3.2
+# --- The motor tower to the east, on the shore at the dam's end (walaby's reference,
+# Windows 90: "the first floor ... is right on the shore and that's where the motor is"): a
+# tower of squared blocks from the creek bed to the board storeys' eaves, its ground floor
+# level with the mill's, a low pale metal roof; at the creek side the turbine's outlet arch
+# at the water, and over it the intake from the pool. MOTOR_AT is the middle of its ground
+# floor, which the set's check reads (tools/mill_place.gd).
+WX0, WX1, WZ0, WZ1, WH = E + 0.3, E + 4.2, N - 0.3, 1.5, EAVES
+MOTOR_AT = ((WX0 + WX1) / 2, 0.0, (WZ0 + WZ1) / 2)
 b.box(((WX0 + WX1) / 2, (BASE + WH) / 2, (WZ0 + WZ1) / 2), (WX1 - WX0, WH - BASE, WZ1 - WZ0), m["stone"], solid=True)
-b.box(((WX0 + WX1) / 2, WH + 0.06, (WZ0 + WZ1) / 2), (WX1 - WX0 + 0.2, 0.12, WZ1 - WZ0 + 0.2), m["stone_dark"])
-for i in range(1, 13):
-    b.box(((WX0 + WX1) / 2, BASE + 0.6 * i, WZ0 - 0.01), (WX1 - WX0 + 0.02, 0.05, 0.04), m["stone_dark"])
+b.box(((WX0 + WX1) / 2, WH + 0.06, (WZ0 + WZ1) / 2), (WX1 - WX0 + 0.3, 0.12, WZ1 - WZ0 + 0.3), m["stone_dark"])
+b.gable(((WX0 + WX1) / 2, WH + 0.12, (WZ0 + WZ1) / 2), (WX1 - WX0 + 0.6, WZ1 - WZ0 + 0.6), 1.1, m["roof"], ridge="z", ends=m["stone"])
+# The block face: a course line every 0.45 m on the three faces that show, and the joints
+# between blocks staggered course by course on the creek face.
+for i in range(1, int((WH - BASE) / 0.45)):
+    y = BASE + 0.45 * i
+    b.box(((WX0 + WX1) / 2, y, WZ0 - 0.01), (WX1 - WX0 + 0.02, 0.04, 0.03), m["stone_dark"])
+    b.box((WX1 + 0.01, y, (WZ0 + WZ1) / 2), (0.03, 0.04, WZ1 - WZ0 + 0.02), m["stone_dark"])
+    b.box(((WX0 + WX1) / 2, y, WZ1 + 0.01), (WX1 - WX0 + 0.02, 0.04, 0.03), m["stone_dark"])
+    for k in range(3):
+        x = WX0 + 0.5 + (0.45 if i % 2 else 0.0) + 1.0 * k
+        if x < WX1 - 0.2:
+            b.box((x, y + 0.225, WZ0 - 0.01), (0.04, 0.45, 0.03), m["stone_dark"])
 b.arch("x", WZ0 - 0.03, (WX0 + WX1) / 2, 1.5, BASE, BASE + 1.1, m["dark"], m["stone_dark"], depth=0.1, ring=0.3)
-for x in (WX0 + 1.4, WX1 - 1.4):
-    b.box((x, 1.4, WZ0 - 0.03), (0.9, 1.2, 0.08), m["dark"])
-for x0, z0, x1, z1 in ((WX0, WZ0, WX1, WZ0), (WX1, WZ0, WX1, WZ1), (WX0, WZ1, WX1, WZ1)):
-    b.beam((x0, WH + 1.0, z0), (x1, WH + 1.0, z1), 0.06, 0.06, m["iron"])
-    n = int(math.hypot(x1 - x0, z1 - z0) / 1.5)
-    for k in range(n + 1):
-        x, z = x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n
-        b.box((x, WH + 0.5, z), (0.05, 1.0, 0.05), m["iron"])
-    b.hit(((x0 + x1) / 2, WH + 0.5, (z0 + z1) / 2), (max(abs(x1 - x0), 0.1), 1.0, max(abs(z1 - z0), 0.1)))
+b.box(((WX0 + WX1) / 2, BASE + 2.6, WZ0 - 0.15), (2.2, 1.2, 0.3), m["iron"])          # the intake's gate
+for k in range(FLOORS):
+    for x in (WX0 + 1.0, WX1 - 1.0):
+        b.box((x, FLOOR * k + 1.6, WZ0 - 0.03), (0.8, 1.2, 0.08), m["dark"])
+    b.box((WX1 + 0.03, FLOOR * k + 1.6, (WZ0 + WZ1) / 2), (0.08, 1.2, 0.9), m["dark"])
 
 # --- Inside. The ground floor's boards (the stone block under them is solid).
 b.box((0, 0.02, 0), (FX - 2 * T, 0.04, FZ - 2 * T), m["floor"])

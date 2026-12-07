@@ -141,7 +141,7 @@ Something that turns for ever (a mill's wheel, its stones) goes under a Node3D w
 `core/blocks/turn.gd` (its `axis` and `rpm`); `mods/base/blocks/mill.tscn` has two.
 `-- --host --mill` checks the mill's scene, the dam, the falls over it (`core/falls.gd`), the
 covered bridge, and the set that puts them together at the falls (`mods/base/sets/mill_falls.tscn`)
-(`MILL: PASS`, 31 verdicts, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`, `--mill-hug`
+(`MILL: PASS`, 30 verdicts since Windows 90's straight crest, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`, `--mill-hug`
 and `--mill-set-off` must FAIL; with a window, `--mill-shots` saves pictures of the set in
 `.test/mill_shots/`).
 Something that must stand at a height of its own, not on the land (a dam meeting a river's
@@ -163,9 +163,10 @@ own builder, each stood on the highest of the banks under it), `grounds` (a stre
 green: rectangles drawn over the banks' shape) and `things` (a street file or a model at a
 point).
 `-- --host --millplace --map=base:region` checks it where the city put it (`MILLPLACE: PASS`,
-31 verdicts, under a minute; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
+36 verdicts, under a minute: Windows 90 added the crest straight and level within 2 cm, the motor
+tower on the shore at the dam's end, the mill grinding and its three sounds; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
 `--millplace-dressoff`, `--millplace-novillage` and `--millplace-villageoff` must FAIL; with a
-window, `--millplace-shots` adds seventeen pictures in `.test/millplace_shots/`).
+window, `--millplace-shots` adds nineteen pictures in `.test/millplace_shots/`).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.

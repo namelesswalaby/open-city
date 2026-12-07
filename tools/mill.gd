@@ -50,9 +50,10 @@ const WHEEL_R := 2.55
 ## 64 m across, bowed 2.5 m upstream.
 static func crest_line() -> PackedVector2Array:
 	var out := PackedVector2Array()
-	for i in 17:
-		var x := -32.0 + 4.0 * i
-		out.append(Vector2(x, -2.5 * (1.0 - (x / 32.0) * (x / 32.0))))
+	# Dead straight from the west bank to the east one (Windows 90; it bowed 2.5 m upstream and
+	# stopped at x 32 before, with the old stepped stretch beyond).
+	for i in 20:
+		out.append(Vector2(-32.0 + 4.0 * i, 0.0))
 	return out
 
 
@@ -194,7 +195,7 @@ func run(m: Node) -> void:
 
 	# --- The dam's crest.
 	var d0 := O + DAM_AT
-	var crest := _ray(space2, d0 + Vector3(0, 8, -3.0), d0 + Vector3(0, -2, -3.0))
+	var crest := _ray(space2, d0 + Vector3(0, 8, -0.85), d0 + Vector3(0, -2, -0.85))   # the straight crest's top (it bowed to z -2.5 until Windows 90)
 	var top: float = crest["position"].y - d0.y if not crest.is_empty() else -1.0
 	_say(absf(top - DAM_CREST) < 0.1, "the dam's crest is solid at %.2f m (2.7 wanted)" % top)
 
@@ -229,11 +230,12 @@ func run(m: Node) -> void:
 	get_tree().quit()
 
 
-## The set (mods/base/sets/mill_falls.tscn): the dam, its falls, the old timber stretch's thin
-## falls, the pool, the covered bridge, the mill and its race, as one scene. Checks that:
+## The set (mods/base/sets/mill_falls.tscn): the dam, its falls, the pool, the covered bridge,
+## the mill and its race, as one scene. Checks that:
 ##   - it holds them all, the falls on the dam's crest line leaving it at the crest's height;
-##   - the old stretch's thin falls run from their gaps to the creek below, and no falling
-##     sheet (the main one or a thin one) runs through the dam's solid shape;
+##   - the crest is straight and level from bank to bank, within 2 cm (Windows 90, walaby's
+##     reference; the old stepped stretch and its thin falls are gone), and the falling sheet
+##     does not run through the dam's solid shape;
 ##   - the pool stands just under the crest and reaches it along the whole span;
 ##   - the bridge stands just upstream of the crest (walaby, 14:58: "wouldnt the bridge be
 ##     above the dam?"), spanning the whole dam;
@@ -262,10 +264,10 @@ func _set_checks(args: PackedStringArray) -> void:
 	for i in 5:
 		await get_tree().physics_frame
 	var missing: Array = []
-	for n in ["Dam", "Falls", "OldFalls", "Pool", "Bridge", "Mill", "Mill/Wheel", "Race"]:
+	for n in ["Dam", "Falls", "Pool", "Bridge", "Mill", "Mill/Wheel", "Race"]:
 		if not s.has_node(n):
 			missing.append(n)
-	_say(missing.is_empty(), "the set holds the dam, its falls, the old stretch's falls, the pool, the bridge, the mill and its race%s" % ("" if missing.is_empty() else " (missing: %s)" % ", ".join(missing)))
+	_say(missing.is_empty(), "the set holds the dam, its falls, the pool, the bridge, the mill and its race%s" % ("" if missing.is_empty() else " (missing: %s)" % ", ".join(missing)))
 	if not missing.is_empty():
 		return
 
@@ -282,19 +284,26 @@ func _set_checks(args: PackedStringArray) -> void:
 	_say(worst < 0.02 and dam.position.length() < 0.01 and absf(leaves - DAM_CREST) < 0.03 and absf(falls.position.y - TAIL) < 0.03,
 		"the set's falls lie on the dam's crest line (%.3f m off at most), from %.2f m down to the creek at %.2f m" % [worst, leaves, falls.position.y])
 
-	# The old stretch's thin falls.
-	var gaps: Array = s.get_node("OldFalls").get_children()
-	var spans: Array = []
-	var gaps_ok := gaps.size() >= 3
-	for g in gaps:
-		var sp: Vector2 = g.sheet_span() + Vector2(g.position.y, g.position.y)
-		spans.append("%.2f-%.2f" % [sp.x, sp.y])
-		gaps_ok = gaps_ok and absf(sp.x - (DAM_CREST + 0.1)) < 0.05 and absf(sp.y - TAIL) < 0.05
-	_say(gaps_ok, "the old timber stretch lets %d thin falls through, each from its gap's 2.80 m to the creek's 0.30 m: %s" % [gaps.size(), ", ".join(spans)])
+	# The crest straight and level from end to end (walaby: "the dam is completely straight
+	# across the top"): a ray straight down on to the dam's solid shape every 2 m along the
+	# crest's line finds it within 2 cm of one height, and the line has no bend.
+	var space := s.get_world_3d().direct_space_state
+	var tops: Array = []
+	for i in 38:
+		var x := -31.0 + 2.0 * i                # between the wing walls at -32 and 44
+		var q := PhysicsRayQueryParameters3D.create(s.to_global(Vector3(x, 6.0, -0.85)), s.to_global(Vector3(x, 0.5, -0.85)))
+		var hit := space.intersect_ray(q)
+		tops.append(s.to_local(hit["position"]).y if not hit.is_empty() else -99.0)
+	var lo: float = tops.min()
+	var hi: float = tops.max()
+	var bend := 0.0
+	for p in line:
+		bend = maxf(bend, absf(p.y - line[0].y))
+	_say(hi - lo <= 0.02 and lo > 0.0 and bend < 0.01,
+		"the dam's crest is straight and level: %d heights from %.3f to %.3f m along 76 m (2 cm allowed), its line %.2f m off straight" % [tops.size(), lo, hi, bend])
 
 	# No sheet through the dam's solid shape.
-	var space := s.get_world_3d().direct_space_state
-	for which in [["the main falls", [falls], 1, 16], ["the thin falls", gaps, 0, 3]]:
+	for which in [["the main falls", [falls], 1, 19]]:
 		var inside := 0
 		var looked := 0
 		for f in which[1]:
@@ -318,7 +327,7 @@ func _set_checks(args: PackedStringArray) -> void:
 
 	# The bridge just above the crest.
 	var bridge: Node3D = s.get_node("Bridge")
-	var above := -2.5 - bridge.position.z         # from the bridge's middle line to the crest's most upstream point
+	var above := 0.0 - bridge.position.z          # from the bridge's middle line to the crest (straight, at z 0)
 	_say(above > 3.0 and above < 15.0 and bridge.position.x - 44.0 <= -32.0 and bridge.position.x + 44.0 >= 44.0,
 		"the covered bridge stands %.1f m upstream of the crest (3 to 15 wanted), its ends at x %.1f and %.1f, past the dam's" % [above, bridge.position.x - 44.0, bridge.position.x + 44.0])
 

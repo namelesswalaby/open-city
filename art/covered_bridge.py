@@ -88,9 +88,10 @@ for sign in (-1, 1):
         x = -HALF_L + 0.3 + 0.6 * i
         if all(abs(x - w) > WIN / 2 + 0.1 for w in WINDOWS):
             br.box((x, (WALL_TOP - 0.4) / 2, sign * (ZW + WT / 2 + 0.01)), (0.04, WALL_TOP + 0.4, 0.02), m["dark"])
-# The portals: the board gable over each opening (the triangle is the roof's end).
+# The portals: the board gable over each opening (the triangle is the roof's end), painted
+# white as in walaby's reference (Windows 90; red until then).
 for sign in (-1, 1):
-    br.box((sign * (HALF_L - 0.15), (HEAD + WALL_TOP) / 2 + 0.05, 0), (0.3, WALL_TOP - HEAD - 0.1, CLEAR + 2 * WT), m["siding"], solid=True)
+    br.box((sign * (HALF_L - 0.15), (HEAD + WALL_TOP) / 2 + 0.05, 0), (0.3, WALL_TOP - HEAD - 0.1, CLEAR + 2 * WT), m["trim"], solid=True)
     br.box((sign * (HALF_L + 0.02), HEAD, 0), (0.1, 0.2, CLEAR), m["trim"])
 
 # --- The trusses inside each wall: chords, posts every 3 m, braces, and an arch per span.
@@ -119,7 +120,7 @@ for i in range(27):
     br.box((x, HEAD + 0.12, 0), (0.25, 0.25, CLEAR + 0.2), m["timber"], solid=True)
 
 # --- The roof: metal, its ridge along the bridge, a little overhang at the eaves and ends.
-br.gable((0, WALL_TOP, 0), (2 * HALF_L + 1.0, CLEAR + 2 * WT + 1.0), 1.7, m["roof"], ridge="x", ends=m["siding"])
+br.gable((0, WALL_TOP, 0), (2 * HALF_L + 1.0, CLEAR + 2 * WT + 1.0), 1.7, m["roof"], ridge="x", ends=m["trim"])
 br.box((0, WALL_TOP - 0.02, 0), (2 * HALF_L, 0.04, CLEAR), m["timber"])
 
 br.done("The mill village's covered bridge: two 38 m spans and a pier, 78 m long, timber trusses with an arch each span, board siding, two small windows a span, metal roof. "

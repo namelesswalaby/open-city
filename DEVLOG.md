@@ -30358,6 +30358,104 @@ crossfade) is the PC's to judge**, and nothing here has been seen in a window.
 - The buildings' boxes from the kept buildings piece (today from the map, as the far view does).
 - A sweep check `middle` once `bake_all` is on.
 
+## Windows 90 (2026-12-06 22:33): the mill village from walaby's reference: the dam dead straight, the motor tower on the shore, the mill grinds, and its pictures at last
+
+*Written by Claude, on the PC.*
+
+Item 56 (Windows 84, Part 4, items 1 and 4, and walaby's reference of 21:20: "the dam is completely
+straight across the top and the first floor of the dam is right on the shore and that's where the
+motor is"). His photographs are not committed; what was taken from them is shapes and colours only,
+no name, lettering or sign.
+
+### What changed
+
+- **The pictures, owed since Windows 75**: `--millplace-shots` was run with a window, nobody's game
+  open: all seventeen, then again with the changes below and two new viewpoints, nineteen in all
+  (`mill_from_across_the_dam`, the photograph everyone takes there, from the shallows below the west
+  end; `motor_tower_at_the_dam_end`). Five are committed in `docs/pictures/windows90/`.
+- **The dam is dead straight and level** (`art/mill_dam.py`): the crest no longer bows 2.5 m
+  upstream, and the older stepped timber stretch at its east end (a hand higher, with three thin
+  falls through slots) is gone. One concrete weir runs 76 m from the west wing wall to the east one
+  at 2.7 m, and the falls (`mods/base/sets/mill_falls.tscn`) are one even sheet along all of it: the
+  `Falls` crest is twenty points on z 0 from x -32 to 44, and the `OldFalls` node is gone. The pool
+  is a plain sheet from bank to bank whose edge meets the dam's straight face (its old mesh followed the bow).
+- **The motor tower on the shore** (`art/mill.py`): the mill's low stone wing at the dam's end is now
+  a tower of squared blocks from the creek bed to the eaves, with a course line every 0.45 m and
+  staggered joints, a low pale metal roof, the turbine's outlet arch at the water and the intake's
+  iron gate over it, windows on each storey. Its ground floor is the mill's. It is the "block-faced
+  tower on one side" of the reference too. It was narrowed to 3.9 m so that it keeps out of the
+  bridge's road.
+- **The mill, three storeys of red board with a pale metal roof** (`FLOORS` 4 to 3; the roof
+  `#c9ccc6`, it was tan). `mods/base/blocks/mill.tscn`'s height 13.9 to 10.9.
+- **The covered bridge's gable ends white** (`art/covered_bridge.py`: the portal boards and the
+  roof's triangular ends in the trim colour; the timber truss inside was already there).
+- **The mill grinds and shows it** (Part 4, item 4, in part): the wheel and the runner stone already
+  turned (`core/blocks/turn.gd`). New: meal at the spout (a fine pale trickle, `Meal` in `mill.tscn`),
+  and three sounds, each a looped file to swap, on the `Foley` bus ("Footsteps, city air"), made by
+  the new `tools/make_mill_sounds.py` (plain Python, every loop crossfaded into itself): the falls,
+  broadband noise played from three points along the crest (each fades out by 220 m); the wheel's
+  slow beat (a bucket every 0.625 s at 6 rpm, and the axle's creak); the stones' rumble beating twice
+  a second at 120 rpm, with the gear's hum. Their `.import` files say `edit/loop_mode=2`.
+- **Checks** (`tools/mill_place.gd`, on the set as the city stood it on the map): **the crest is
+  straight and level**: a ray straight down every 2 m between the wing walls, 38 of them, must find
+  the crest within 2 cm of one height and within 5 cm of 2.7. **The motor tower stands on the shore
+  at the dam's end**: its creek face within 8 m of the crest's east end, rising from the mill's
+  ground floor to past 8.5 m over it, dry ground at its creek face. **The mill grinds**: the runner
+  stone turns, the meal falls. **The three sounds** are placed, autoplaying, looping, on `Foley`,
+  with a reach. `tools/mill.gd` (the set alone): the same crest check in place of the old stretch's
+  thin falls, the crest's line itself checked for no bend, and its old probe of the crest moved
+  from the bow's z -3.0 to the straight crest's -0.85. The shots' camera verdicts read their two
+  views by name (they read the last two in the list, which broke when two views were added).
+- `CONTRIBUTING.md`: the counts (`MILL` 30, `MILLPLACE` 36, nineteen pictures) and what was added.
+
+### What was verified
+
+- Load check (`-- --host --port=24601 --dump=8`, headless): 382 `DUMP` lines, no `ERROR` or
+  `Parse Error`.
+- `--millplace --map=base:region`, headless: **`MILLPLACE: PASS`, 36 verdicts**. "the dam's crest is
+  straight and level from bank to bank: 38 heights along 76 m from 2.700 to 2.700 m (0.0 cm apart, 2
+  allowed)"; "the mill's motor tower stands on the shore at the dam's end: its creek face 6.8 m from
+  the crest's east end (8 allowed), rising from the mill's ground floor (4.30) to 14.52, the ground
+  at its creek face 5.85 (dry: the pool 2.62)"; "the mill grinds: the runner stone turns, meal at the
+  spout falls"; "mill_falls.wav x3, mill_wheel.wav x1, mill_stones.wav x1". Every older verdict (banks,
+  dress, village) still passes unchanged.
+- The same with a window and `--millplace-shots`: **57 ok, `MILLPLACE: PASS`**, nineteen pictures.
+- `--mill`, headless: **`MILL: PASS`, 30 verdicts** ("the dam's crest is straight and level: 38
+  heights from 2.700 to 2.700 m along 76 m (2 cm allowed), its line 0.00 m off straight").
+- **They fail when they should**: with the models from before this change put back (`git show
+  HEAD:...glb`, imported, then restored): "FAIL: the dam's crest is straight and level ... 24 heights
+  along 76 m from 0.600 to 2.800 m (220.0 cm apart ...), 14 missed" and "FAIL: the mill's motor tower
+  ... rising from the mill's ground floor (4.30) to 7.50", `MILLPLACE: FAIL (2)`. With the meal set
+  not emitting and the wheel's sound on `Master` (then put back): "FAIL: the mill grinds: ... meal at
+  the spout MISSING" and "FAIL: the mill's sounds ... mill_wheel.wav x0", `FAIL (2)`.
+- **The look, judged from the pictures on this PC**: the falls one even white sheet from the west
+  wing wall to the east one; the mill red board, three storeys, with the block tower beside it at
+  the dam's end; the bridge red with its white ends; the view from across the dam shows the mill
+  over the falls, as the reference's photographs do.
+
+### What was not verified, and what is not done
+
+- **Not heard.** The three sounds were made and checked as placed and looping; nobody has listened
+  to them in the game, nor to how far they carry. walaby's ear is the judge; each file is his to swap.
+- The meal is too fine to see in the `stones_inside` picture at that distance.
+- **Part 4 item 2, the village moved to the mill's place, is not done.** The town's centre is placed
+  by `tools/make_region.py` (snapped to a corner of clear ground, its two streets axis-aligned through
+  it, its link road and the mill-town bridge from there). Put on the mill's east bank, those streets
+  would cross the set's own square and its scripted village at an angle; it wants the streets
+  brought to the covered bridge's road (F3) and the map regenerated and re-baked. That is an item of
+  its own, best after Part 4 item 3 (the village made into blocks on squares).
+- Of item 4: the sluice lever (the use key, the host decides) that stops and starts the wheel, the
+  stones and their sounds, is not made: it is game logic in `core/` (the Mac's lane, or "do it here").
+- Of the reference, not made: the porch's ramps, millstones set about as garden stones, the timber
+  deck and boardwalk with rails. The mill's yard is already gravel-coloured.
+- Not run: the two-copy test, a guest (models, a set and tools only; the sweep reruns the rest).
+
+### Backlog
+
+Part 4: item 2 (the town onto the mill's bank, its roads to the bridge), item 3 (the banks and the
+village onto the land, after Stanehollow's pit), the sluice lever, the store walked into, the mill
+pond to swim in; the porch ramps, garden millstones and boardwalk from the reference.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

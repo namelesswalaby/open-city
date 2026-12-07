@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://core/falls.gd" id="2_dmpqt"]
 [ext_resource type="PackedScene" path="res://mods/base/models/covered_bridge.glb" id="3_clk2c"]
 [ext_resource type="PackedScene" path="res://mods/base/blocks/mill.tscn" id="4_25viv"]
+[ext_resource type="AudioStream" path="res://mods/base/sounds/mill_falls.wav" id="5_falls"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qlhj8"]
 transparency = 1
@@ -11,17 +12,10 @@ albedo_color = Color(0.3, 0.34, 0.26, 0.85)
 metallic_specular = 0.7
 roughness = 0.08
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_70iir"]
-_surfaces = [{
-"aabb": AABB(-33, 0, -125, 81.5, 1e-05, 124.4),
-"attribute_data": PackedByteArray("MzNTwJDCdb0zM1PAAABIwTMzm0AAAEjBMzObQAAASMEzM5tAmpkZv9ejkECamRm/16OQQJqZGb/Xo5BAkMJ1vc3MTECQwnW9MzMzwEjh8r3NzEzAkMJ1vTMzU8CQwnW9MzObQAAASMHXo5BAmpkZv83MTECQwnW9mpkZwKRwLb4zMzPASOHyvTMzU8CQwnW9MzObQAAASMHNzExAkMJ1vTMzM0BI4fK9mpkZwKRwLb4zM1PAkMJ1vTMzm0AAAEjBMzObQAAASMEzMzNASOHyvZqZGUCkcC2+AAAAwKNwWb6amRnApHAtvjMzm0AAAEjBMzObQAAASMGamRlApHAtvgAAAECjcFm+zczMv6Nwfb4AAADAo3BZvjMzm0AAAEjBMzObQAAASMEAAABAo3BZvs3MzD+jcH2+mpmZv1K4jL7NzMy/o3B9vjMzm0AAAEjBMzObQAAASMHNzMw/o3B9vpqZmT9SuIy+zcxMv1K4lr6amZm/UriMvjMzm0AAAEjBMzObQAAASMGamZk/UriMvs3MTD9SuJa+zczMvlK4nL7NzEy/UriWvjMzm0AAAEjBMzObQAAASMHNzEw/UriWvs3MzD5SuJy+AAAAAFK4nr7NzMy+UricvjMzm0AAAEjBMzObQAAASMHNzMw+UricvgAAAABSuJ6+"),
-"format": 34359738391,
-"material": SubResource("StandardMaterial3D_qlhj8"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 63,
-"vertex_data": PackedByteArray("AAAEwgAAAACamRm/AAAEwgAAAAAAAPrCAABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAABCQgAAAAAAAMDAzcw0QgAAAAAAAMDAzcw0QgAAAAAAAMDAzcw0QgAAAACamRm/AAAAQgAAAACamRm/AADgwQAAAADNzJe/AAAAwgAAAACamRm/AAAEwgAAAACamRm/AABCQgAAAAAAAPrCzcw0QgAAAAAAAMDAAAAAQgAAAACamRm/AADAwQAAAADNzNi/AADgwQAAAADNzJe/AAAEwgAAAACamRm/AABCQgAAAAAAAPrCAAAAQgAAAACamRm/AADgQQAAAADNzJe/AADAwQAAAADNzNi/AAAEwgAAAACamRm/AABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAADgQQAAAADNzJe/AADAQQAAAADNzNi/AACgwQAAAABm5gfAAADAwQAAAADNzNi/AABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAADAQQAAAADNzNi/AACgQQAAAABm5gfAAACAwQAAAABmZh7AAACgwQAAAABm5gfAAABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAACgQQAAAABm5gfAAACAQQAAAABmZh7AAABAwQAAAABm5i/AAACAwQAAAABmZh7AAABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAACAQQAAAABmZh7AAABAQQAAAABm5i/AAAAAwQAAAABmZjzAAABAwQAAAABm5i/AAABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAABAQQAAAABm5i/AAAAAQQAAAABmZjzAAACAwAAAAABm5kPAAAAAwQAAAABmZjzAAABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAAAAQQAAAABmZjzAAACAQAAAAABm5kPAAAAAAAAAAABmZkbAAACAwAAAAABm5kPAAABCQgAAAAAAAPrCAABCQgAAAAAAAPrCAACAQAAAAABm5kPAAAAAAAAAAABmZkbA/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
-}]
+[sub_resource type="PlaneMesh" id="ArrayMesh_70iir"]
+material = SubResource("StandardMaterial3D_qlhj8")
+size = Vector2(81.5, 124.4)
+center_offset = Vector3(7.75, 0, -62.8)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vo7fx"]
 albedo_color = Color(0.35686275, 0.2901961, 0.21960784, 1)
@@ -79,43 +73,8 @@ metadata/about = "The mill village's set (DEVLOG, Windows 71): the dam, its fall
 [node name="Falls" type="Node3D" parent="." unique_id=1888333238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 script = ExtResource("2_dmpqt")
-crest = PackedVector2Array(-32, 0, -28, -0.5859375, -24, -1.09375, -20, -1.5234375, -16, -1.875, -12, -2.1484375, -8, -2.34375, -4, -2.4609375, 0, -2.5, 4, -2.4609375, 8, -2.34375, 12, -2.1484375, 16, -1.875, 20, -1.5234375, 24, -1.09375, 28, -0.5859375, 32, 0)
+crest = PackedVector2Array(-32, 0, -28, 0, -24, 0, -20, 0, -16, 0, -12, 0, -8, 0, -4, 0, 0, 0, 4, 0, 8, 0, 12, 0, 16, 0, 20, 0, 24, 0, 28, 0, 32, 0, 36, 0, 40, 0, 44, 0)
 height = 2.4
-
-[node name="OldFalls" type="Node3D" parent="." unique_id=1376260965]
-
-[node name="Gap1" type="Node3D" parent="OldFalls" unique_id=1261256846]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-script = ExtResource("2_dmpqt")
-crest = PackedVector2Array(33.6, 1.1, 34, 1.1, 34.4, 1.1)
-height = 2.5
-throw = 2.4
-foam_length = 3.5
-water = Color(0.42, 0.45, 0.38, 0.75)
-spray = false
-rows = 8
-
-[node name="Gap2" type="Node3D" parent="OldFalls" unique_id=59224102]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-script = ExtResource("2_dmpqt")
-crest = PackedVector2Array(37.1, 1.1, 37.5, 1.1, 37.9, 1.1)
-height = 2.5
-throw = 2.4
-foam_length = 3.5
-water = Color(0.42, 0.45, 0.38, 0.75)
-spray = false
-rows = 8
-
-[node name="Gap3" type="Node3D" parent="OldFalls" unique_id=1344501386]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-script = ExtResource("2_dmpqt")
-crest = PackedVector2Array(40.6, 1.1, 41, 1.1, 41.4, 1.1)
-height = 2.5
-throw = 2.4
-foam_length = 3.5
-water = Color(0.42, 0.45, 0.38, 0.75)
-spray = false
-rows = 8
 
 [node name="Pool" type="MeshInstance3D" parent="." unique_id=439446129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, 0)
@@ -163,3 +122,33 @@ mesh = SubResource("BoxMesh_cwmue")
 [node name="Water1" type="MeshInstance3D" parent="Race" unique_id=1152884569]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 48.9, 2.55, 12.8)
 mesh = SubResource("PlaneMesh_5anb6")
+
+[node name="FallsSound" type="Node3D" parent="."]
+metadata/about = "The falls' sound (Windows 90): mods/base/sounds/mill_falls.wav, a loop made by tools/make_mill_sounds.py, played from three points along the straight crest, each falling off with distance. Swap the file for a recording of the same name."
+
+[node name="Crest0" type="AudioStreamPlayer3D" parent="FallsSound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.5, 2)
+stream = ExtResource("5_falls")
+volume_db = -4.0
+unit_size = 9.0
+max_distance = 220.0
+autoplay = true
+bus = &"Foley"
+
+[node name="Crest1" type="AudioStreamPlayer3D" parent="FallsSound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 2)
+stream = ExtResource("5_falls")
+volume_db = -4.0
+unit_size = 9.0
+max_distance = 220.0
+autoplay = true
+bus = &"Foley"
+
+[node name="Crest2" type="AudioStreamPlayer3D" parent="FallsSound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 1.5, 2)
+stream = ExtResource("5_falls")
+volume_db = -4.0
+unit_size = 9.0
+max_distance = 220.0
+autoplay = true
+bus = &"Foley"

@@ -1,10 +1,10 @@
 {
   "model": "covered_bridge",
   "file": "mods/base/models/covered_bridge.glb",
-  "bytes": 439808,
+  "bytes": 439780,
   "blender": "5.3.0",
   "built": "2026-12-06",
-  "build_seconds": 0.1,
+  "build_seconds": 0.27,
   "triangles": 8004,
   "size_m": [
     88.0,

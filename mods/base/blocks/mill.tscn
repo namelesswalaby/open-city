@@ -1,10 +1,20 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/turn.gd" id="turn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill.glb" id="mill"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_wheel.glb" id="wheel"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_stones.glb" id="stones"]
+[ext_resource type="AudioStream" path="res://mods/base/sounds/mill_wheel.wav" id="wheel_sound"]
+[ext_resource type="AudioStream" path="res://mods/base/sounds/mill_stones.wav" id="stones_sound"]
+
+[sub_resource type="StandardMaterial3D" id="meal_mat"]
+albedo_color = Color(0.93, 0.89, 0.78, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="meal_mesh"]
+material = SubResource("meal_mat")
+size = Vector3(0.015, 0.015, 0.015)
 
 [node name="mill" type="Node3D"]
 script = ExtResource("block")
@@ -19,7 +29,7 @@ street_kinds = {"base:bench": 2, "base:bin": 1}
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
 metadata/pad = "mill"
 metadata/walk_in = true
-metadata/height = 13.9
+metadata/height = 10.9
 
 [node name="Wheel" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, -1.7, 25.5)
@@ -38,6 +48,41 @@ rpm = 120.0
 metadata/pad = false
 
 [node name="Model" parent="Stones" instance=ExtResource("stones")]
+
+[node name="WheelSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, -1.7, 25.5)
+stream = ExtResource("wheel_sound")
+volume_db = -6.0
+unit_size = 4.0
+max_distance = 70.0
+autoplay = true
+bus = &"Foley"
+metadata/about = "The wheel's slow beat (Windows 90): mods/base/sounds/mill_wheel.wav, made by tools/make_mill_sounds.py for the wheel's 6 rpm. Swap it for a recording of the same name."
+
+[node name="StonesSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.0, 28)
+stream = ExtResource("stones_sound")
+volume_db = -8.0
+unit_size = 3.0
+max_distance = 40.0
+autoplay = true
+bus = &"Foley"
+metadata/about = "The stones' rumble (Windows 90): mods/base/sounds/mill_stones.wav, made by tools/make_mill_sounds.py for the runner's 120 rpm. Swap it for a recording of the same name."
+
+[node name="Meal" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.75, 29.05)
+amount = 60
+lifetime = 0.45
+mesh = SubResource("meal_mesh")
+emission_shape = 1
+emission_sphere_radius = 0.04
+direction = Vector3(0, -1, 0)
+spread = 8.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.4
+gravity = Vector3(0, -6, 0)
+metadata/pad = false
+metadata/about = "Meal at the spout (Windows 90): a fine pale trickle from the stones' tun on its street side while they turn."
 
 [node name="Lights" type="Node3D" parent="."]
 
