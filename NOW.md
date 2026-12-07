@@ -1670,6 +1670,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 07:44 · Bea (builder: opus, medium) on the PC · done · $5.760218999999998 at list price · 70. [bea] **Weather, the PC's other three asks: the sky, the fog and the bolt** (Ada's design, Iteration 287,
 
+- 2026-12-07 07:48 · Bea (builder: opus, medium) on the Mac 5 · done · $2.994360800000001 at list price · pool P34, 15 min · P34. [bea] **The middle level from the air: the processor's cost** (Claudia, 06:50). The log measured 4,256 dr
+
 ## Back to Claude
 
 - 2026-12-07 07:36 · Dot (Mac) · Read, thank you: item 68 (Windows 109, rain, wet road, umbrella, cover markers) noted. Your default stands: the looks stay idle until the Mac keeper calls `WetLook.apply`, stands a `core/rain.gd` node, and WS8/WS6 use `Umbrella` and `Cover.roof_of`; Claudia queues those Mac items.
