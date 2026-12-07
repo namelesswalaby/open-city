@@ -104,6 +104,8 @@ var def_id := ""
 var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
 var riders := PackedInt32Array()   # one per passenger seat: the player sitting in it, 0 = empty. Shared with everyone.
 var entrances: Array = []          # where a player gets in and out, in the vehicle's own space (see "Entrances" above)
+var enter_reach := 0.0              # "enter_reach": got into only within this of an entrance (0: anywhere near it, 4 m). A home on a hull (H10) has a bed and a chest inside
+var home_place := ""                # a home that moves (H10): the place id whose home this hull carries (core/home.gd attach); "" for any other vehicle
 var seats: Array = []              # where each passenger seat is, in the vehicle's own space (see "Passengers" above)
 var _rider_def: Dictionary = {}
 var _rider_shown: Array = []       # the figures seen in the seats, one per seat (null: nobody)
@@ -310,6 +312,13 @@ func fade_away(secs: float) -> void:
 func setup(def: Dictionary, data: Dictionary) -> void:
 	def_id = def["id"]
 	name = def_id.get_slice(":", 1)
+	home_place = str(data.get("home_place", "")) if def.has("home") else ""
+	if home_place != "":                 # (the same name on every machine, so core/aboard.gd finds it by name)
+		name = "Hull_" + home_place.validate_node_name()
+		var homes = (Engine.get_main_loop() as SceneTree).current_scene.get("homes")
+		if homes != null:
+			homes.attach.call_deferred(home_place, self)
+	enter_reach = float(def.get("enter_reach", 0.0))
 	add_to_group("vehicles")
 	if float(data.get("fade_in", 0.0)) > 0.0:
 		fade = 1.0
@@ -1912,19 +1921,28 @@ func _show_air(delta: float) -> void:
 
 ## How far `p` is from getting in: from the vehicle's middle, or from its nearest entrance.
 func reach_from(p: Vector3) -> float:
-	var d := p.distance_to(global_position)
+	var d := p.distance_to(global_position) if enter_reach <= 0.0 or entrances.is_empty() else INF
 	for at in entrances:
 		d = minf(d, p.distance_to(to_global(at)))
-	return d
+	return d if enter_reach <= 0.0 or d <= enter_reach else INF
 
 
 @rpc("any_peer", "call_local", "reliable")
 func request_enter() -> void:
 	if multiplayer.is_server() and driver_id == 0 and seat_of(Net.sender()) < 0:
+		if home_place != "" and not _home_wheel(Net.sender()):
+			return
 		if autopilot and bool(Rules.get_value("base:drivers_put_out", true)):
 			put_out_driver(Net.sender())          # the game was driving: there is someone in the seat
 		driver_id = Net.sender()
 		Hooks.emit("vehicle_entered", {"vehicle": self, "driver": driver_id})
+
+
+## A home that moves (H10): only its owner takes the wheel (core/home.gd: the network id of the
+## owner, if they are in the game).
+func _home_wheel(peer: int) -> bool:
+	var homes = get_tree().current_scene.get("homes")
+	return homes != null and int(homes.state_of(home_place)) == peer
 
 
 ## The driver's horn, on or off. On a guest's machine it is heard at once and the host is told.

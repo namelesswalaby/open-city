@@ -31124,6 +31124,139 @@ with the district; and wear is only darker walls until the PC draws more of it.
 lamp models and a reader for `"lamp"`; wear drawn (boarded windows, broken paving); a scene piece
 marked to take its district's colour, if the PC wants one; the districts' `_about` lines.
 
+## Iteration 254 (2026-12-06 22:55): player homes H10, the houseboat that moves
+
+*Written by Claudia, on the Mac (Bea, slot 3).* Queue item 106: step H10 of the player homes design
+(Iteration 216, Part 3, S5 and Part 4 H10), on aboard (Iteration 237) and H3 to H8 (Iterations 229
+to 246). walaby, 2026-12-06: "there was an ask for a house boat. so maybe that's the best place to
+start with a player home?"
+
+**What changed**
+
+- **A home that moves** (`core/home.gd`). A place in a map's `homes` list may name a vehicle:
+  `{"id": "canal_2", "vehicle": "base:houseboat", "at": [x, z], "yaw": 0, "height": 0}`. The place is
+  then the vehicle's **berth**. The host stands the hull there, and every machine builds the home's
+  scene onto the hull when the hull arrives (`attach`). The hull is named `Hull_<place>`, the same on
+  every machine. The scene's `Solids` go onto the hull's own body, not onto a still body dragged
+  along (S5), and the hull joins `walkable` with the vehicle file's `walk_inside` box (deck and cabin)
+  as its inside. The door, the truce, the bed, the chest and the berth markers ride in it, so H4, H6,
+  H7 and H8 work unchanged. `place()`'s building was split into `_build()`, which both kinds use.
+- **`mods/base/vehicles/houseboat.json`** (new): a 14 m by 3 m hull, `"home": "base:houseboat"`
+  (the same home scene as the moored one), 9 t, about 3 m/s at full throttle (2.7 m/s at full lock,
+  turning 6 degrees a second), hidden from the spawn menu. Its helm is on the fore deck, and
+  `enter_reach` (new in `core/vehicle.gd`) means you only get in within 1.2 m of it, so Use at the
+  bed, chest or wardrobe does not put you at the wheel. **Only its owner takes the wheel**
+  (`_home_wheel`). A berth never keeps it as a kind (`core/home_berth.gd`): it has its own mooring.
+- **`core/home_hull.gd`** (new, "HomeHull" under main) keeps it at its berth:
+  - **Asked back**: the owner, aboard or within `berth_return.reach` (14 m) of the mooring, presses
+    Use (a prompt says so when it is away). The host puts it at its berth, still, with whoever is
+    aboard carried along. At most once in `every` (10 s), and not while somebody else is at the
+    wheel.
+  - **When its owner is not in the game**, or nobody owns it, and nobody is at the wheel, it is back
+    at its berth within half a second. So the world file never holds where it is, as the design
+    asks.
+  - A place whose hull has gone gets a new one at the berth.
+  - The stand-in sound for being brought back is a swappable file,
+    `mods/base/sounds/home_hull_return.wav` (a ship's bell struck twice over water slapping a hull),
+    made by `tools/make_home_hull_sound.py` and read from the file, not imported.
+- **Two faults found by the check, mended:**
+  1. **The player waded inside the hull.** The cabin floor is 0.35 m under the waterline, so the
+     game counted the player as wading and slowed them by how deep the hull sat. Under way the hull
+     sits differently, so the same lap was **0.22 m** off. `water_depth()` in `core/player.gd` is now
+     dry for a player aboard a walkable thing that is not `flooded`. With that, the lap is
+     **0.055 m** off.
+  2. **Putting someone out of a moving home used the world's space.** The guest's copy of the hull
+     is a moment behind the host's, so a guest put out of the locked cabin landed at z 7.20, past
+     the bow's end (7.0), and off the boat on its own machine. The point is now sent in the hull's
+     space (`_out_aboard`) and found on the guest's own copy of the hull: it lands at z 6.5, on the
+     deck.
+- `core/aboard.gd`: `Aboard.off`, for the check's made fault only. `core/main.gd`: the node and the
+  `--houseboat` switch.
+- **`--houseboat`** (`tools/houseboat.gd`), host and a guest at `--lag=150`, 9 verdicts. It is in the
+  sweep as `houseboat` with its break, and `CONTRIBUTING.md` has the row.
+
+**What was verified** (this checkout, headless, both copies on one machine, port 24621, lag 150 ms;
+teammates' headless tests were running beside it)
+
+- Load check, on the finished code after the rebase: **382 `DUMP` lines**, no `ERROR` or
+  `Parse Error`, exit 0. (Before an `--import` it showed only the PC's and the mill's new models and
+  sounds, not yet imported in this checkout.)
+- `--houseboat`: **`HOUSEBOAT: PASS`, 9 of 9**, twice on the finished code (before and after the
+  rebase), and once before the `bool(null)` mend below. The last run:
+  - V1: it stands at its berth on 6 m of open water, 0.00 m off. It floats 0.01 m from its draft,
+    level to 0.1 degrees, and is walkable with a bed and a chest. On the guest's machine the hull,
+    the walkable and the place are all there.
+  - V2: the guest's request for the wheel is refused, the host's is taken, then let go.
+  - L1: the host's lap on foot at full pace (8.5 m/s, four lengths of deck and cabin through the
+    door, 9.6 m each way), the hull at rest: out of its inside 0, let go 0, of 276 frames.
+  - L2: the same lap at **full throttle and full lock** (2.68 m/s, 6.2 degrees a second): at most
+    **0.054 m** from the lap at rest in the hull's space (0.2), facing 0.11 degrees, out 0, let go 0,
+    over 273 frames.
+  - G1: the host sees the guest in the hull's space at full lock. Standing, at most **0.072 m** off
+    (0.3). Crouch-walking, drawn 70 ms late, then at most **0.09 m** off (0.23 m before the delay is
+    taken out). Over 2,500 frames, with 0 claims refused.
+  - H1: at full lock the host is inside the cabin, the truce holds between it and the guest, and it
+    may lie in the bed and is at the chest.
+  - D1: the door is locked while it moves. The guest in the cabin is put out once, onto the fore
+    deck (z 6.41), and is still aboard.
+  - R1: asked back from 39 m away. The guest is refused ("It is not yours."). The host, asking from
+    aboard, gets the hull to its berth: 0.01 m off on the host and 0.01 m on the guest's machine,
+    with the host still aboard. Asked again at once: "Once in 10 s".
+  - R2: the home is given up and the hull pushed 25 m off. It is back at its berth (0.00 m) within
+    1.5 s.
+- **The made fault fails**: `--houseboat-break=aboard` gives **`HOUSEBOAT: FAIL (5)`**:
+  - L2: 2.435 m off the lap at rest, facing 26.85 degrees out.
+  - G1: the guest is seen **0.860 m** off standing and 0.536 m walking, with `aboard` empty. It is
+    left behind.
+  - L1, D1 and R1 fail as a result, because nobody is counted aboard. V1, V2, H1 and R2 still pass.
+- Three runs failed before the pass, each for a reason now known:
+  1. The hull turned at 31 degrees a second on a 3.5 m circle, which is no houseboat
+     (`max_steer` and `turn_damp` changed). The chest was out of the check's reach.
+  2. The lap was timed by the wall clock, so a stall of the process moved a turn and the two laps
+     differed by 2.5 m for that alone. It now counts physics steps.
+  3. The wading and the put-out faults above.
+- What it could have touched, rerun: `--aboard` with a guest at `--lag=150`, **`ABOARD: PASS`**
+  (A2 0.002 m, A4 0.047 m walking). Its first rerun showed a fault of this change,
+  `bool(null)` in `water_depth()` for the test car, which has no `flooded`; it was mended before
+  the pass. Also `--homedoor` **`HOMEDOOR: PASS`** (`_put_out` and `place()` changed) and `--berth`
+  **`BERTH: PASS`** (`core/home_berth.gd` changed).
+
+**What was not verified**
+
+- **No map has a moving home yet.** The check stands its own on open sea. The canal's moorings are
+  the PC's (P1). Whether a 14 m hull passes under the river decks, as the design asks, was not
+  measured.
+- A place in a map's list is stood at `setup` on the host, before the game is hosted. The host
+  stands its hull from `core/home_hull.gd`'s look twice a second once in the game, but no map entry
+  has been tried.
+- No windowed run: the prompts, the helm and the look of a moving cabin were never seen, and nobody
+  drove it by hand. The sound was not heard in the game, only written.
+- The home's stand-in scene still has the moored one's car bay. On a moving hull it stands beside
+  the hull wherever it is; a car kept there would be stood beside it in the water.
+- A real leave-and-join of the owner: R2 gives the home up to stand for "not in the game", which is
+  the same test in `state_of()`.
+- Rolling in waves: the sea's chop is 0.03 m, so the carry was measured on a hull that turns and
+  trims but hardly rolls. Two guests aboard, a ragdoll or a fight in the cabin, a blast against
+  the hull, and sinking with players inside were not tried.
+- The rest of the sweep's list (the sweep reruns it).
+
+**Against the bar.** The PS2-era games had no home that moved, and no walking about in a moving
+vehicle. Here two players walk about in a steaming houseboat at full lock and each sees the other
+where they are, within a few centimetres. Short of the bar, or of the design:
+
+- the hull is boxes, with no model;
+- under the truce it should take no harm from players, but it only has 3,000 health and no crash
+  damage;
+- a non-owner pressing Use at the helm gets no answer saying why;
+- the door's three metres of reach overlap the helm, so the owner getting in at the helm can also
+  tap the door;
+- there is no water lapping at the berth.
+
+**Backlog**: unchanged; the queues in `NOW.md` hold the order. For the PC, through Claudia: the
+houseboat's model on the hull (P2, P3) without the car bay, and moorings on the canal for a moving
+place (P1). For the Mac: the owner's helm and the door's reach apart, and "only the owner" said at
+the helm.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

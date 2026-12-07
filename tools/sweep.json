@@ -84,6 +84,7 @@
     {"name": "bedchest", "args": ["--host", "--bedchest"], "guest": ["--bedchest", "--player-secret=bedchest-guest"], "pass": "^BEDCHEST: PASS", "weight": 2, "secs": 180, "break": ["--bedchest-break=one", "--bedchest-break=hands"]},
     {"name": "sluice", "args": ["--host", "--sluice"], "pass": "^SLUICE: PASS", "weight": 3, "secs": 300, "break": ["--sluice-break=reach"]},
     {"name": "berth", "args": ["--host", "--berth"], "guest": ["--berth", "--player-secret=berth-guest"], "pass": "^BERTH: PASS", "weight": 2, "secs": 180, "break": ["--berth-break=anyone"]},
+    {"name": "houseboat", "args": ["--host", "--houseboat", "--lag=150"], "guest": ["--houseboat", "--lag=150", "--player-secret=houseboat-guest"], "pass": "^HOUSEBOAT: PASS", "weight": 2, "secs": 240, "break": ["--houseboat-break=aboard"]},
 
     {"name": "ways_region", "args": ["--host", "--ways", "--map=base:region"], "pass": "^WAYS: PASS", "weight": 2, "secs": 420},
     {"name": "land", "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2},

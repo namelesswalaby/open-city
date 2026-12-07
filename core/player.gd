@@ -866,6 +866,10 @@ func _climb_step(delta: float) -> void:
 ## water where it has some standing higher (city.water_at()).
 func water_depth() -> float:
 	var city = _main.get("city") if _main else null
+	if aboard != "":                 # in a hull that keeps the water out (a houseboat's cabin floor is under the waterline: H10)
+		var hull := Aboard.find(get_tree(), aboard)
+		if hull != null and hull.get("flooded") != true:      # (a train's car has no "flooded")
+			return -INF
 	return float(city.water_at(global_position.x, global_position.z)) - global_position.y if city != null else -INF
 
 

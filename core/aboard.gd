@@ -32,6 +32,7 @@ const Movement := preload("res://core/movement.gd")
 static var break_world := false
 static var lag_world := false
 static var forge := ""           # tests: this machine claims to be in the thing of this name, wherever it is
+static var off := false          # tests: this machine never counts its player aboard (tools/houseboat.gd --houseboat-break=aboard: the guest is seen left behind)
 
 
 static func conf() -> Dictionary:
@@ -106,6 +107,10 @@ static func look(p: CharacterBody3D, delta: float) -> void:
 	if forge != "":                # (a test's lie: claim to be in it from wherever we are)
 		p.aboard = forge
 		p.aboard_at = Vector3(0, 0.05, 0)
+		return
+	if off:
+		st.erase("body")
+		p.aboard = ""
 		return
 	var c := conf()
 	var under: Node3D = null

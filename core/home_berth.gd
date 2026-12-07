@@ -148,6 +148,8 @@ func try_keep(peer: int, pid: String, berth: String, vname: String) -> String:
 		return "There is nothing to keep."
 	if bool(v.wrecked):
 		return "It is a wreck."
+	if str(v.get("home_place")) != "":         # a home that moves (H10) is kept at its own berth, not in one
+		return "It is a home: it has a mooring of its own."
 	if _aboard_but(v, peer):
 		return "Somebody is in it."
 	if not _in_berth(pid, mark, v.global_position):

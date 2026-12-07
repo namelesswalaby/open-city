@@ -94,20 +94,22 @@ func place(entry) -> String:
 	var id := str(entry.get("id", ""))
 	if id == "" or id.length() > 64:
 		return "a place has no id"
-	if places.has(id):
-		return "the place %s is there twice" % id
+	if moving.has(id) or (places.has(id) and not (entry.has("vehicle") and places[id].has("hull"))):
+		return "the place %s is there twice" % id      # (a guest's hull may arrive before its place's entry)
 	var home_id := str(entry.get("home", ""))
+	if entry.has("vehicle") and home_id == "":      # (a moving place may leave its home to the vehicle's file)
+		home_id = str(Mods.defs.get(str(entry["vehicle"]), {}).get("home", ""))
 	var def: Dictionary = defs.get(home_id, {})
 	if def.is_empty():
 		return "the place %s names a home nobody has (%s)" % [id, home_id]
 	var at = entry.get("at")
 	if not at is Array or at.size() < 2:
 		return "the place %s has no [x, z]" % id
-	var mod_dir := Mods.dir_of(home_id.get_slice(":", 0))
-	var packed = load(mod_dir.path_join(str(def.get("scene", "")))) if mod_dir != "" else null
-	if not packed is PackedScene:
+	if entry.has("vehicle"):                  # a home that moves (H10): the place is the vehicle's berth
+		return _place_moving(id, home_id, entry)
+	var node := _scene_of(home_id, def)
+	if node == null:
 		return "the home %s has no scene" % home_id
-	var node: Node3D = packed.instantiate()
 	node.name = "Home_" + id.validate_node_name()
 	var where := Vector3(float(at[0]), 0.0, float(at[1]))
 	if entry.has("height"):
@@ -116,6 +118,27 @@ func place(entry) -> String:
 		where.y = main.ground(Vector3(where.x, 0.0, where.z)).y     # (ground() lifts the y it is given by the height there)
 	node.rotation.y = deg_to_rad(float(entry.get("yaw", 0.0)))
 	node.position = where
+	var p := _build(id, home_id, def, node, null)
+	if p.is_empty():
+		return "the home %s lacks a door, a wake point or an inside" % home_id
+	places[id] = p
+	main.add_child(node)
+	return ""
+
+
+func _scene_of(home_id: String, def: Dictionary) -> Node3D:
+	var mod_dir := Mods.dir_of(home_id.get_slice(":", 0))
+	var packed = load(mod_dir.path_join(str(def.get("scene", "")))) if mod_dir != "" else null
+	if not packed is PackedScene:
+		return null
+	return packed.instantiate() as Node3D
+
+
+## A place's record made from its home scene's node: the markers found, the door's solid made, and
+## the scene's "Solids" moved onto one still body, or (a home that moves, H10) onto the hull that
+## carries it (shapes under a still body dragged by its parent have no speed of their own: S5).
+## Empty, and the node freed, when the scene lacks a door, a wake point or an inside.
+func _build(id: String, home_id: String, def: Dictionary, node: Node3D, hull: PhysicsBody3D) -> Dictionary:
 	var p := {"id": id, "home": home_id, "def": def, "node": node, "door": null, "wake": null, "insides": []}
 	for n in _all(node):
 		if n.get_script() == DoorMark and p["door"] == null:
@@ -126,32 +149,111 @@ func place(entry) -> String:
 			p["insides"].append(n)
 	if p["door"] == null or p["wake"] == null or p["insides"].is_empty():
 		node.free()
-		return "the home %s lacks a door, a wake point or an inside" % home_id
+		return {}
 	_make_door(p)
+	if hull != null:
+		hull.add_collision_exception_with(p["leaf"])     # (the locked door's leaf rides in the hull: it must not push it)
 	var solids := node.get_node_or_null("Solids")
 	if solids != null:
-		var body := StaticBody3D.new()
+		var body: Node3D = StaticBody3D.new() if hull == null else Node3D.new()     # (moving: only the drawn boxes stay here)
 		body.name = "Body"
 		body.transform = solids.transform
 		var drawn := node.get_node_or_null("Model") == null      # a stand-in: its boxes are what is seen
+		var to_hull: Transform3D = node.transform * solids.transform     # (the home's node is the hull's child)
 		for s in solids.get_children():
 			if s is CollisionShape3D:
 				solids.remove_child(s)
-				body.add_child(s)
+				var local: Transform3D = s.transform
+				if hull == null:
+					body.add_child(s)
+				else:
+					s.name = "Home_" + String(s.name)
+					s.transform = to_hull * local
+					hull.add_child(s)
 				if drawn and s.shape is BoxShape3D:
 					var box := MeshInstance3D.new()
 					var mesh := BoxMesh.new()
 					mesh.size = s.shape.size
 					box.mesh = mesh
-					box.transform = s.transform
+					box.transform = local
 					box.material_override = _stand_in_look()
 					body.add_child(box)
 		node.remove_child(solids)
 		solids.free()
 		node.add_child(body)
-	places[id] = p
-	main.add_child(node)
+	return p
+
+
+# --- a home that moves (H10): its scene rides on a vehicle's hull ---
+#
+# A place whose entry names a vehicle, `{"id": "canal_2", "vehicle": "base:houseboat", "at": [x, z],
+# "yaw": 0, "height": 0}`, is that vehicle; the vehicle's file says which home it carries ("home") and
+# where ("home_at"). The entry's place is its berth: the host stands the hull there, puts it back there
+# when its owner asks (core/home_hull.gd) and whenever its owner is not in the game, so the world file
+# never holds where it is. Every machine builds the home on the hull when the hull arrives (the
+# spawner names it the same everywhere), and the place exists while the hull does.
+
+var moving: Dictionary = {}          # host: place id -> {entry, vehicle, berth (Transform3D), hull}
+
+
+func _place_moving(id: String, home_id: String, entry: Dictionary) -> String:
+	var vid := str(entry["vehicle"])
+	var vdef: Dictionary = Mods.defs.get(vid, {})
+	if vdef.get("kind", "") != "vehicle" or str(vdef.get("home", "")) == "":
+		return "the place %s names a vehicle that carries no home (%s)" % [id, vid]
+	if home_id != "" and home_id != str(vdef["home"]):
+		return "the place %s says home %s, its vehicle carries %s" % [id, home_id, vdef["home"]]
+	var at: Array = entry["at"]
+	var berth := Transform3D(Basis(Vector3.UP, deg_to_rad(float(entry.get("yaw", 0.0)))), Vector3(float(at[0]), float(entry.get("height", 0.0)), float(at[1])))
+	moving[id] = {"entry": entry, "vehicle": vid, "berth": berth, "hull": places[id]["hull"] if places.has(id) else null}
+	if multiplayer.is_server():
+		stand_hull(id)
 	return ""
+
+
+## Host: a new hull for a moving place, at its berth (the old one, if any, taken away).
+func stand_hull(pid: String) -> Node3D:
+	var m: Dictionary = moving.get(pid, {})
+	if m.is_empty():
+		return null
+	if is_instance_valid(m["hull"]):
+		m["hull"].queue_free()
+	m["hull"] = main.spawn_entity({"id": m["vehicle"], "xform": m["berth"], "home_place": pid})
+	return m["hull"]
+
+
+## Every machine, when a vehicle that carries a home arrives (core/vehicle.gd setup, deferred): its
+## home's scene built onto it, the hull made walkable (core/aboard.gd), the place registered.
+func attach(pid: String, hull: PhysicsBody3D) -> void:
+	if pid == "" or not is_instance_valid(hull):
+		return
+	var vdef: Dictionary = Mods.defs.get(str(hull.get("def_id")), {})
+	var home_id := str(vdef.get("home", ""))
+	var def: Dictionary = defs.get(home_id, {})
+	var node := _scene_of(home_id, def) if not def.is_empty() else null
+	if node == null:
+		push_warning("vehicle %s carries a home nobody has (%s)" % [hull.name, home_id])
+		return
+	if places.has(pid) and is_instance_valid(places[pid]["node"]):
+		places[pid]["node"].queue_free()
+	node.name = "Home"
+	var h = vdef.get("home_at", [0, 0, 0])
+	node.position = Vector3(float(h[0]), float(h[1]), float(h[2])) if h is Array and h.size() >= 3 else Vector3.ZERO
+	hull.add_child(node)
+	var p := _build(pid, home_id, def, node, hull)
+	if p.is_empty():
+		return
+	p["hull"] = hull
+	places[pid] = p
+	if moving.has(pid):
+		moving[pid]["hull"] = hull
+	var w = vdef.get("walk_inside")          # where a body may stand in it, in the hull's space: [x, y, z, width, height, length]
+	if w is Array and w.size() >= 6:
+		hull.set_meta("inside", AABB(Vector3(float(w[0]), float(w[1]), float(w[2])), Vector3(float(w[3]), float(w[4]), float(w[5]))))
+		hull.add_to_group("walkable")
+	hull.tree_exiting.connect(func():
+		if places.has(pid) and places[pid].get("hull") == hull:
+			places.erase(pid))
 
 
 ## The doorway's solid (H4): a still body with door.gd's box, on while the door is locked, with the
@@ -382,9 +484,23 @@ func _put_out() -> void:
 			main.combat._fall_of.erase(peer)            # (being put out is not a fall: the watcher reads speed from heights)
 			if peer == multiplayer.get_unique_id():
 				body.teleport(out)
+			elif is_instance_valid(places[pid].get("hull")):
+				body.global_position = out             # (the host's own view at once, so it is not put out twice)
+				# A home that moves (H10): the guest's copy of the hull is where the host's was a moment
+				# ago, so the point is sent in the hull's space and found on the guest's own copy.
+				_out_aboard.rpc_id(peer, pid, (places[pid]["hull"] as Node3D).global_transform.affine_inverse() * out)
 			else:
 				body.global_position = out             # (the host's own view at once, so it is not put out twice)
 				body.teleport.rpc_id(peer, out)
+
+
+## A guest put out of a home that moves: `local` is in the hull's space, found on this machine's copy.
+@rpc("authority", "call_remote", "reliable")
+func _out_aboard(pid: String, local: Vector3) -> void:
+	var me: Node3D = main.local_player()
+	var hull = places.get(pid, {}).get("hull")
+	if me != null and is_instance_valid(hull):
+		me.teleport((hull as Node3D).global_transform * local)
 
 
 ## Where a body put out of a place stands: the door's `out`, in the home scene's own space.

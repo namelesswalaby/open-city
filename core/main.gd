@@ -34,6 +34,7 @@ const HomeBed := preload("res://core/home_bed.gd")
 const HomeChest := preload("res://core/home_chest.gd")
 const SluiceNode := preload("res://core/sluice.gd")
 const HomeBerth := preload("res://core/home_berth.gd")
+const HomeHull := preload("res://core/home_hull.gd")
 const Home := preload("res://core/home.gd")
 const Hints := preload("res://core/hints.gd")
 const Controls := preload("res://core/controls.gd")
@@ -249,6 +250,10 @@ func _ready() -> void:
 	home_berth.name = "HomeBerth"            # (the same path on every machine, for its RPCs)
 	add_child(home_berth)
 	home_berth.setup(self)
+	home_hull = HomeHull.new()               # player homes (H10): a home on a hull, kept at its berth (core/home_hull.gd)
+	home_hull.name = "HomeHull"              # (the same path on every machine, for its RPCs)
+	add_child(home_hull)
+	home_hull.setup(self)
 	options_panel.report_bug = func():
 		options_panel.hide()
 		bug_report.open()
@@ -287,7 +292,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--houseboat" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -822,6 +827,11 @@ func _ready() -> void:
 			bedchest_tool.name = "BedChestCheck"     # (the same path on both machines: the guest reports to it)
 			add_child(bedchest_tool)
 			bedchest_tool.run(self)
+		elif arg == "--houseboat":       # check, both halves (host and guest): player homes H10, the houseboat that moves (tools/houseboat.gd; core/home_hull.gd)
+			var houseboat_tool: Node = load("res://tools/houseboat.gd").new()
+			houseboat_tool.name = "HouseboatCheck"   # (the same path on both machines: the guest reports to it)
+			add_child(houseboat_tool)
+			houseboat_tool.run(self)
 		elif arg == "--berth":           # check, both halves (host and guest): player homes H7, the berth (tools/home_berth.gd; core/home_berth.gd)
 			var berth_tool: Node = load("res://tools/home_berth.gd").new()
 			berth_tool.name = "BerthCheck"           # (the same path on both machines: the guest reports to it)
@@ -4239,6 +4249,7 @@ var home_bed: Node                      # core/home_bed.gd: the bed (player home
 var home_chest: Node                    # core/home_chest.gd: the chest (player homes H8)
 var sluice: Node                        # core/sluice.gd: sluices, the mill's wheel stopped and started (item 107)
 var home_berth: Node                    # core/home_berth.gd: the berth (player homes H7)
+var home_hull: Node                     # core/home_hull.gd: a home on a hull (player homes H10)
 var wardrobe: Node                      # core/wardrobe.gd: the look chosen at a wardrobe (player homes H5)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
