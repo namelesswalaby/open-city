@@ -245,6 +245,8 @@ about to rebuild the map"):
 - **People, stage two** (walking to work): waits for item 1.
 
 
+151. [bea high] (alongside) **Weather, WS4: grip** (Ada's design, Iteration 287, Part 12, WS4, with Part 7 and rules W5 and W6; WS2 landed as Iteration 300; queued by Claudia 06:50). The wet's share of a car's grip, the same number on host and guest (`core/vehicle.gd`, `mods/base/drivers/`); dry under a deck and in the metro's box. `--weathers=grip`: stopping distance from 20 m/s at `wet` 1 longer than dry by a fifth or more; a guest's own car put right no more often in the wet than in the dry; the handbrake still swings the tail; `--waytraffic` passes under standing rain. Show the check can fail (the wet's share on the host only). Load check 382, DEVLOG entry, version, push.
+
 152. [bea high] (slot 3) **Weather, WS5: people** (Ada's design, Iteration 287, Part 12, WS5, with Part 8 and rules W5 and W9; WS2 landed as Iteration 300; queued by Claudia 06:50). The number on foot by the weather, nobody freed in view as rain comes, a walker with no umbrella standing in an open shop's doorway and going on after, the witness's sight halved in fog, the same umbrellas on the guest (`ambient.gd`, `core/far_crowd.gd`, `core/npc.gd`, the crimes' sight). `--weathers=people`; `--walkabout` passes in rain. Show the check can fail (`seen` ignored). Load check 382, DEVLOG entry, version, push.
 
 ## Queue for the PC (Claude), in order
