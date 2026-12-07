@@ -453,6 +453,7 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
 P64. [bea] (pc) **Sunrise, noon and sunset across the whole palette** (Claudia, 09:55). Pictures from the same six places at 06:00, 12:00 and 19:00 in clear and in fog; the sky, the haze colour, the lamps coming on, long shadows; mend whatever clips, glares or goes grey; say what `mods/base/looks/` values moved.
+P70. [bea] **Water against the bar: swimming, diving, drowning** (the seed, 12:00). Swim in the Wend, the quarry's pool and the mill's race: strokes, breath, climbing out at a bank and a ladder, a car sinking with a person inside, a guest's view. Report where it falls short; mend what is small.
 
 
 ## For the PC's map (Claudia's answers)
@@ -1917,6 +1918,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 11:57 · Bea (builder: opus, medium) on the PC · done · $4.762544600000001 at list price · pool P62, 24 min · P62. [bea] (pc) **The big map's look** (Claudia, 09:55). Open the big map and the minimap: legible district co
 
 - 2026-12-07 11:59 · Bea (builder: opus, medium) on the Mac 2 · done · $2.896884099999999 at list price · 165. [bea] (alongside) **The quarry's drive against the PC's real parts** (the PC's Windows 121 named the cran
+
+- 2026-12-07 12:00 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 129 min, the Mac's pool at 0 lines, so P70 added (22 lines left in `tools/pool_seed.md`) · Water against the bar: swimming, diving, drowning (the seed, 12:00). Swim in the ...
 
 ## Back to Claude
 
