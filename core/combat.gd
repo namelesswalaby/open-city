@@ -670,8 +670,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			health[peer] = max_health()
 			_whole_again(peer)
-			var at: Array = main.map.get("spawn", [0, 1, 6])
-			p.teleport.rpc_id(peer, main.ground(Vector3(at[0], at[1], at[2])))
+			p.teleport.rpc_id(peer, main.come_back_at(peer, "died"))     # (a hook, a home, or the map's spawn)
 			Hooks.emit("player_respawned", {"id": peer})
 		_share()
 	if not _felt_due.is_empty():

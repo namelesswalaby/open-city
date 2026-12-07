@@ -232,7 +232,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -565,6 +565,11 @@ func _ready() -> void:
 			var garage: Node = load("res://tools/shots.gd").new()
 			add_child(garage)
 			garage.cars(self)
+		elif arg == "--comeback":        # check, both halves (host and guest): where a player comes back, main.come_back_at (tools/come_back.gd), then quit
+			var come_back: Node = load("res://tools/come_back.gd").new()
+			come_back.name = "ComeBack"          # (the same path on both machines: the guest reports to it)
+			add_child(come_back)
+			come_back.run(self)
 		elif arg == "--wreck":           # check: traffic goes round a wreck in its lane, or waits short of it (tools/wreck.gd), then quit
 			var wreck_tool: Node = load("res://tools/wreck.gd").new()
 			add_child(wreck_tool)
@@ -829,12 +834,63 @@ func _enter_game() -> void:
 
 # --- spawning ---
 
-func _spawn_player(id: Variant) -> Node:
+## The spawn data is [peer id, x, y, z]: the place the host chose with come_back_at, so that
+## every machine (the guest's own above all: it moves its own body) starts the player there.
+## A bare id still starts them at the map's spawn.
+func _spawn_player(data: Variant) -> Node:
 	var p := Player.new()
-	p.setup(int(id))
-	var at: Array = map.get("spawn", [0, 1, 12])
-	p.position = city.ground(Vector3(at[0], at[1], at[2]) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
+	if data is Array and data.size() >= 4:
+		p.setup(int(data[0]))
+		p.position = Vector3(float(data[1]), float(data[2]), float(data[3]))
+	else:
+		p.setup(int(data))
+		var at: Array = map.get("spawn", [0, 1, 12])
+		p.position = city.ground(Vector3(at[0], at[1], at[2]) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
 	return p
+
+
+var _come_back_blind := false       # tools/come_back.gd --comeback-blind: the hook not asked (the check must fail)
+
+## Who answered the last come_back_at, for the checks: {id, why, by ("hook", "home" or "map"), at}.
+var last_come_back: Dictionary = {}
+
+
+## Where a player comes back (host): on joining (why "join"), after dying ("died") and after
+## an arrest ("busted"). The one place this is decided (player homes, Iteration 216, S6). Asked
+## in order:
+##   1. a mode or a mod: the hook "player_comes_back" {id, why, at}. A listener that wants
+##      the player somewhere sets info.at to a Vector3 (or [x, y, z]); that place is used as
+##      it is, not stood on the ground (a deck may be above it). The last listener to set it wins.
+##   2. the player's home: none yet (H3 of the design answers here, under base:home_respawn).
+##   3. the map's spawn, on the ground; on joining, a step or two from it at random, so that
+##      players joining together do not stand in one another.
+func come_back_at(peer: int, why: String = "died") -> Vector3:
+	var info := {"id": peer, "why": why, "at": null}
+	if not _come_back_blind:
+		Hooks.emit("player_comes_back", info)
+	var answer = info.get("at")
+	if (answer is Array or answer is PackedFloat32Array or answer is PackedFloat64Array) and answer.size() >= 3:
+		answer = Vector3(float(answer[0]), float(answer[1]), float(answer[2]))
+	if answer is Vector3 and answer.is_finite():
+		last_come_back = {"id": peer, "why": why, "by": "hook", "at": answer}
+		return answer
+	var home = _home_wake(peer)
+	if home is Vector3:
+		last_come_back = {"id": peer, "why": why, "by": "home", "at": home}
+		return home
+	var s: Array = map.get("spawn", [0, 1, 6])
+	var at := Vector3(float(s[0]), float(s[1]), float(s[2]))
+	if why == "join":
+		at += Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
+	at = ground(at)
+	last_come_back = {"id": peer, "why": why, "by": "map", "at": at}
+	return at
+
+
+## The wake point of the player's home, or null. No homes yet: H3 of the player homes design
+## (Iteration 216) fills this in, under the rule base:home_respawn.
+func _home_wake(_peer: int) -> Variant:
+	return null
 
 
 func _spawn_entity(data: Variant) -> Node:
@@ -862,7 +918,8 @@ func _spawn_entity(data: Variant) -> Node:
 
 
 func _add_player(id: int) -> void:
-	var p := player_spawner.spawn(id)
+	var at := come_back_at(id, "join")
+	var p := player_spawner.spawn([id, at.x, at.y, at.z])
 	Hooks.emit("player_joined", {"id": id, "player": p})
 
 

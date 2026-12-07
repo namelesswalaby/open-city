@@ -23,6 +23,9 @@ extends Node
 ##   player_hurt     {id, by, amount, health}
 ##   player_killed   {id, by, weapon}
 ##   player_respawned {id}
+##   player_comes_back {id, why, at}   where should this player come back? (host; why: "join", "died" or "busted").
+##                                 Set info.at to a Vector3 to answer; leave it null for a home or the map's spawn
+##                                 (main.come_back_at). Asked before the player is moved, so the answer is used at once.
 ##   npc_hurt        {entity, by, amount}
 ##   npc_killed      {entity, by}
 ##   limb_severed    {part, by, and entity (a pedestrian) or id (a player)}

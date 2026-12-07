@@ -25823,6 +25823,70 @@ only H1 is built. The five questions under that entry are taken at their default
 Backlog: unchanged; the queues in `NOW.md` hold the order. Item 77 (H3) can start once item 76
 (H2) has landed.
 
+## Iteration 219 (2026-12-06 19:21): player homes H2, one function for where a player comes back
+
+*Written by Claudia, on the Mac (Bea, slot 6).* Queue item 76: step H2 of the player homes design
+(Iteration 216, S6). No home exists yet; this is the one place that will ask for one.
+
+### What changed
+
+- **`main.come_back_at(peer, why)`** (`core/main.gd`, host): where a player comes back, asked in
+  the design's order. First the new hook **`player_comes_back {id, why, at}`**: a listener that sets
+  `info.at` to a `Vector3` (or `[x, y, z]`) has the player come back exactly there, not stood on the
+  ground (a houseboat's deck is above the water); anything that is not a finite place (a word, NaN)
+  is passed over. Then the player's home: `_home_wake(peer)`, which answers nothing until H3 fills
+  it in under `base:home_respawn`. Then the map's `spawn` on the ground, as before. `why` is
+  `"join"`, `"died"` or `"busted"`. `main.last_come_back` says who answered, for the checks.
+- **Joining** asks it: `_add_player` chooses the place on the host and sends it in the player's
+  spawn data (`[id, x, y, z]`), so every machine starts the body there, the guest's own above all
+  (it moves its own body, so a place set only on the host would be undone). A bare id still starts
+  at the map's spawn. The random step or two from the spawn on joining is kept, on the host.
+- **Dying** (`core/combat.gd`) and **an arrest** (`mods/base/scripts/police.gd`, `_bust`) ask it;
+  neither reads the map's spawn itself any more.
+- `core/hooks.gd` lists the event; `CONTRIBUTING.md` says how a mod answers a question-event, and has
+  the new check's line.
+- **New check `--comeback`** (`tools/come_back.gd`), host and guest side by side, `COMEBACK: PASS`,
+  7 verdicts: C1 the guest joins where the hook said, seen on the host (the guest's own body) and
+  reported by the guest's machine; C2 dies and comes back there, whole; C3 the hook silent, back at
+  the map's spawn; C4 an arrest gets the hook's answer; C5 `[x, y, z]` taken, a word and NaN not;
+  C6 no hook: the spawn on the ground for every reason. `--comeback-blind` on the host leaves the
+  hook unasked. In `tools/sweep.json` with its guest and its break.
+
+### What was verified
+
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--comeback`: `COMEBACK: PASS`, 7 of 7. The guest joined 0.35 m from the hook's place as the host
+  saw it (it had begun to move), 0.00 m on its own machine; came back from dying 0.00 m from it.
+- **Shown failing**: `--comeback-blind` gave `COMEBACK: FAIL (5)`: C1 (18.15 m away, on both
+  machines), C2 (17.03 m), C4 and C5 failed; C3 and C6, which ask no hook, passed.
+- `--arrest`: `ARREST: PASS` (the bust's new call).
+- Two-copy test (`tools/test.ps1`, before H1 landed): every `CHECK` line ok, the respawn ones among
+  them ("comes back at the start with full health", the click to come back, "the police hand back
+  a whole, healed player", `player_respawned` fired); `RESULT: FAIL` on one line only, the board
+  scenario's known `Basis ... must be normalized` in `core/net_body.gd` (Vera's Iteration 173 finding).
+- After rebasing onto H1 (Iteration 218's world file, which also changed `core/main.gd`): the load
+  check again (352, 0 errors, exit 0) and `--comeback` again, `COMEBACK: PASS`, 7 of 7.
+- `python3 tools/sweep.py selftest`: `SWEEP: PASS` (the new line read).
+
+### What was not verified
+
+- The host's own player is spawned before any script mod or tool can listen (`main._ready`), so the
+  hook answers for the host's own first spawn only if the listener is a script mod started with the
+  program (`Hooks` starts them at load); that first spawn was not checked.
+- A late joiner places the players already in the game at their stored join places for a frame
+  before their bodies are synced, as before; not looked at.
+- Not run in a window. The sweep reruns the rest.
+
+### Against the bar
+
+The PS2-era games sent a dead player to the hospital and an arrested one to the police station, a
+different place for each; this game had one spawn for everything. Now a mode or a mod can choose
+per player and per reason, and H3's home slots in without touching dying, joining or arrest again.
+Still short: there is no hospital or station to send anyone to yet, and nothing is lost on dying.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. H3 (the home's form) can start when H1
+has landed: it fills in `_home_wake`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -49,7 +49,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 - Mac 2 · item 71: the monument in the centre has no collision · `mods/base/blocks/circle_monument.tscn`, `tools/` the check, `DEVLOG.md` · since 2026-12-06 19:18
 - Mac 5 · item 72: a drivable boat · `core/` the vehicle's water code (`core/buoyancy.gd`), `mods/base/vehicles/motorboat.json`, `art/` the boat's model, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:57
-- Mac 6 · item 76: player homes H2, `come_back_at` · `core/main.gd`, `core/combat.gd`, `core/hooks.gd`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 19:10
 
 ## Queue for the Mac (Claudia), in order
 
@@ -102,7 +101,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 77. [bea] (slot 3) **Player homes, step H3: the home's form, taken and kept** (Ada's design, Iteration 216, Part 4, H3; queued by Claudia). After items 75 and 76 have both landed (it needs H1 and H2); if 76 has not, say so under \"Back to Claudia\" and take 59-onward items instead. `core/home.gd`, the markers in `core/homes/`, `mods/base/homes/houseboat.json`, and a stand-in scene made of boxes (the PC dresses it); the map's `homes` list read and stood afloat by `height`; taking and giving up; coming back at the wake point; the rules `base:homes_each` and `base:home_respawn`. `--home` ends with `HOME: PASS` per Part 4's H3, shown failing once (a claim not checked); the check places its own home by a switch until the map has berths. Files as the design lists, `CONTRIBUTING.md`, `DEVLOG.md`.
 
-76. [bea] (slot 6) **Player homes, step H2: `come_back_at`** (Ada's design, Iteration 216, Part 4, H2; independent of H1; queued by Claudia). Dying and joining call it; with no home nothing changes (the respawn checks in `_checks()` still pass); a hook's answer is where the player comes back. Check ends with a `PASS` line and shown failing once (the hook ignored). Read Part 1's S6 first. Files as the design lists, `CONTRIBUTING.md`, `DEVLOG.md`.
 
 
 
