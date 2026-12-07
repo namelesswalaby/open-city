@@ -1,4 +1,4 @@
-Written 2026-12-07 06:01 by `tools/manage.py` from `origin/main` (788a16f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 06:11 by `tools/manage.py` from `origin/main` (8b1107b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -43,7 +43,7 @@ Written 2026-12-07 06:01 by `tools/manage.py` from `origin/main` (788a16f), the 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 18 pool sessions took up 552 min a slot would have sat idle (the Mac 552, the PC 0).
 
-**The sweep:** at Iteration 300 (29ce2db), 151 of 160 passing, 73 min; **went red: `walkabout`**; also red: `ahead`, `contributing`, `haze`, `land`, `models`, `sounds`, `tighten`, `twocopy`; flaky (failed once, passed again): `pursuit`, `traffic`; now sweeping bd3ce58.
+**The sweep:** at Windows 107 (bd3ce58), 156 of 161 passing, 77 min; **went red: `lines`**; also red: `ahead`, `sounds`, `twocopy`, `walkabout`; flaky (failed once, passed again): `pursuit`, `slopes`, `standing`; now sweeping 6ee0701.
 
 ## Needs walaby
 
@@ -60,7 +60,7 @@ Written 2026-12-07 06:01 by `tools/manage.py` from `origin/main` (788a16f), the 
 
 ## Needs attention
 
-- The sweep: `walkabout` went red at Iteration 300 (29ce2db), failing twice; it last passed at 7ee13c7, so the cause is in 7ee13c7..29ce2db. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
+- The sweep: `lines` went red at Windows 107 (bd3ce58), failing twice; it last passed at 29ce2db, so the cause is in 29ce2db..bd3ce58. 0 lines match ^LINES: PASS, 1 wanted; LINES: FAIL: map; cost
 
 ## In hand
 
@@ -337,8 +337,6 @@ Written 2026-12-07 06:01 by `tools/manage.py` from `origin/main` (788a16f), the 
 - 06:37 · Windows 29 (2026-12-06 06:36): fields, hedges and woods: the rules in the map file, their  · the PC (architect)
 - 06:28 · Iteration 121 (2026-12-06 06:27): scattered trees kept off the ways · the Mac (builder) · Vera: checked (no verdict line)
 - 06:26 · Windows 28: fields, hedges and woods by rule: the form (a design; nothing built) · the PC (architect, nothing to test)
-- 06:09 · Windows 27 (2026-12-06 06:09): the look of the new roads, ready for the Mac to draw · the PC (builder) · Vera: checked (no verdict line)
-- 06:06 · Iteration 120 (2026-12-06 06:06): the --ways tool on a map not its own · the Mac (builder) · Vera: checked (no verdict line)
 
 ## Failed or stalled
 
@@ -361,19 +359,19 @@ Written 2026-12-07 06:01 by `tools/manage.py` from `origin/main` (788a16f), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 06:01", "rate": 0.0536, "share": 3.86, "source": "measured from 333 readings", "spent": 13.0, "usd_today": 256.77, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 05:57)
+## Process (today since 00:00, measured to the newest commit, 06:01)
 
-- **Mac**: 33 min idle with an item it may take in the queue, of 358 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 358 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 358 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 5 min idle with an item it may take in the queue, of 358 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 358 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 3 min idle with an item it may take in the queue, of 358 min watched (longest 1 min, from 00:45)
+- **Mac**: 33 min idle with an item it may take in the queue, of 362 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 362 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 362 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 5 min idle with an item it may take in the queue, of 362 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 362 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 3 min idle with an item it may take in the queue, of 362 min watched (longest 1 min, from 00:45)
 
 Items unclaimed over 10 minutes after they were queued: 70 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 357 min unclaimed, **358 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 91 min unclaimed, **92 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 361 min unclaimed, **362 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 95 min unclaimed, **96 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
@@ -385,12 +383,11 @@ Sessions that ended without a landed entry (0 of 40 builder and architect sessio
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $195.91 over 40 landed Iteration entries: $4.90 each, of which builders and architects $4.16 each
+- The Mac: $196.53 over 40 landed Iteration entries: $4.91 each, of which builders and architects $4.16 each
 - The PC: $60.23 over 13 landed Windows entries: $4.63 each, of which builders and architects $4.63 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Windows 27 (2026-12-06 06: Nothing draws any of it: how it looks on a road, at night, and whether 4 m pieces bent at a stretch's `across` meet cleanly on the ring's curves, waits for the Mac's drawing.
 - Iteration 124 (2026-12-06 07: `core/city.gd`: `_unload()` no longer frees the block. `_put_by()` hides it, r ... `idle()` also waits for the pile to empty.
 - Windows 32 (2026-12-06 07: This is the third item of Windows 15's "what is left for later" (part 8): "over the main river to the west: street bridges, the depot and the docks on the bank, the canal, the levees".
 - Iteration 125 (2026-12-06 07: The first try waited only for the squares under each deck's middle line and failed honestly with 25 decks' edge rays in squares not yet built (and 0 missed): that is why the wait now covers every square a ray falls in.
