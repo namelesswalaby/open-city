@@ -35,8 +35,8 @@ face = 3.0
 shoulder = 60.0
 fall_to = 1.0
 rises = PackedFloat32Array(-40, -66, -14, -5, 6.5, 4.3, 4, 48, 74, -14, -5.5, 6.5, 4.3, 3)
-cuts = PackedFloat32Array(43, 60, 9, 18, -1, 43.5, 49.5, -2, 13.6, 2)
-metadata/about = "Stand-in banks for the creek at the mill (DEVLOG, Windows 74), in the set's frame: x across, z along the flow, y up from the creek bed at the crest's foot. The toes hold the pool (to x -33 and 48.5 above the dam) and the creek below it (-33 to 44). The two rises are the bridge's approaches, from its deck's height (6.5) down to the street over 26 m; the cuts leave the wheel pit and tailrace open below the water (-1) and the race's channel at 2.0. The top (4.3) is the mill's street, level 60 m in from each toe (40 until Windows 76 widened it for the village)."
+cuts = PackedFloat32Array(43, 60, 9, 18, -1, 43.5, 49.5, -2, 13.6, 2, 50, 57.7, -6.9, -2.6, 4.3)
+metadata/about = "Stand-in banks for the creek at the mill (DEVLOG, Windows 74), in the set's frame: x across, z along the flow, y up from the creek bed at the crest's foot. The toes hold the pool (to x -33 and 48.5 above the dam) and the creek below it (-33 to 44). The two rises are the bridge's approaches, from its deck's height (6.5) down to the street over 26 m; the cuts leave the wheel pit and tailrace open below the water (-1) and the race's channel at 2.0, and the motor tower's footprint at the street (4.3), so the bridge's east approach does not rise through the motor room's floor (item 67). The top (4.3) is the mill's street, level 60 m in from each toe (40 until Windows 76 widened it for the village)."
 
 [node name="Dress" type="Node3D" parent="MillFalls"]
 script = ExtResource("dress")

@@ -46,7 +46,7 @@ COLOURS = {
     "siding": "#9a3b32", "trim": "#e8e4da", "stone": "#bba47c", "stone_dark": "#8a7658",
     "roof": "#c9ccc6", "glass": "#262e34", "timber": "#7a5a3a", "floor": "#8c704e",
     "dark": "#1d1a18", "millstone": "#a19a8e", "iron": "#4a4c4e", "sign": "#efece2",
-    "sign_ink": "#2f6b3a", "bench": "#5a4632",
+    "sign_ink": "#2f6b3a", "bench": "#5a4632", "motor": "#3e5b4b",
 }
 
 
@@ -101,6 +101,8 @@ def gaps_for(face, floor):
     y = floor * FLOOR
     if face == "S" and floor == 0:
         return [(DOOR_X, 1.6, y, y + 2.4), (2.8, 1.2, y, y + 2.2)] + [(x, WIN_W, y + SILL, y + SILL + WIN_H) for x in (-5.6, 0.0, 5.6)]
+    if face == "E" and floor == 0:                                      # the door into the motor tower (item 67)
+        return [(-2.2, 1.2, y, y + 2.2), (3.3, WIN_W, y + SILL, y + SILL + WIN_H)]
     if face == "S" and floor == 1:
         return []                                                       # the sign board is here
     across = LONG if face in ("N", "S") else SHORT
@@ -331,7 +333,39 @@ b.hit((7.9, 0.25, 12.0), (1.1, 0.5, 1.1))
 # floor, which the set's check reads (tools/mill_place.gd).
 WX0, WX1, WZ0, WZ1, WH = E + 0.3, E + 4.2, N - 0.3, 1.5, EAVES
 MOTOR_AT = ((WX0 + WX1) / 2, 0.0, (WZ0 + WZ1) / 2)
-b.box(((WX0 + WX1) / 2, (BASE + WH) / 2, (WZ0 + WZ1) / 2), (WX1 - WX0, WH - BASE, WZ1 - WZ0), m["stone"], solid=True)
+# Solid below the ground floor and above the motor room; the motor room itself, the tower's
+# first floor on the shore (item 67), is walked into through a door in the mill's east wall.
+MROOM = FLOOR                      # the motor room's height, the mill's ground storey
+MW = 0.35                          # its walls' thickness
+MDOOR_Z, MDOOR_W, MDOOR_H = -2.2, 1.2, 2.2      # the door from the mill (in both walls)
+b.box(((WX0 + WX1) / 2, BASE / 2, (WZ0 + WZ1) / 2), (WX1 - WX0, -BASE, WZ1 - WZ0), m["stone"], solid=True)
+b.box(((WX0 + WX1) / 2, (MROOM + WH) / 2, (WZ0 + WZ1) / 2), (WX1 - WX0, WH - MROOM, WZ1 - WZ0), m["stone"], solid=True)
+b.wall("z", E + MW / 2, WZ0, WZ1, MROOM, m["stone"], gaps=[(MDOOR_Z, MDOOR_W, 0.0, MDOOR_H)], thick=MW)    # the west wall, against the mill
+b.wall("z", WX1 - MW / 2, WZ0, WZ1, MROOM, m["stone"], thick=MW)
+b.wall("x", WZ0 + MW / 2, E, WX1, MROOM, m["stone"], thick=MW)
+b.wall("x", WZ1 - MW / 2, E, WX1, MROOM, m["stone"], thick=MW)
+b.box(((E + WX1) / 2, 0.02, (WZ0 + WZ1) / 2), (WX1 - E - 2 * MW, 0.04, WZ1 - WZ0 - 2 * MW), m["floor"])
+b.box((E + 0.15, MDOOR_H + 0.06, MDOOR_Z), (0.5, 0.12, MDOOR_W + 0.24), m["trim"])       # the door's lintel
+# The motor (walaby's reference: "that's where the motor is"): the turbine's generator, a
+# drum painted machine green on an iron plinth, its shaft going down through the floor to the
+# turbine in the outlet below, a handwheel on the governor, and the switchboard on the far wall
+# with its dials and a knife switch. MOTOR_AT stays the room's middle; GEN_AT is the drum's.
+GEN_AT = ((WX0 + WX1) / 2 + 0.2, (WZ0 + WZ1) / 2 - 0.9)
+gx, gz = GEN_AT
+b.box((gx, 0.15, gz), (1.9, 0.3, 1.9), m["iron"], solid=True)                            # the plinth
+b.seen.lathe(bl((gx, 0, gz))[:2], [(0.3, 0.72), (0.38, 0.8), (1.25, 0.8), (1.35, 0.72), (1.45, 0.5), (1.75, 0.5), (1.85, 0.2), (2.2, 0.2)], 16, m["motor"])
+b.hit((gx, 1.1, gz), (1.6, 2.2, 1.6))
+for i in range(8):                                                                         # its cooling ribs
+    a = math.tau * i / 8
+    b.box((gx + math.cos(a) * 0.82, 0.82, gz + math.sin(a) * 0.82), (0.08, 0.8, 0.08), m["iron"])
+b.seen.lathe(bl((gx, 0, gz))[:2], [(2.2, 0.06), (2.6, 0.06)], 8, m["iron"])               # the shaft's top
+b.box((gx + 1.15, 0.6, gz + 0.9), (0.45, 1.2, 0.45), m["iron"], solid=True)               # the governor's column
+b.seen.lathe(bl((gx + 1.15, 0, gz + 0.9))[:2], [(1.2, 0.3), (1.26, 0.3)], 12, m["iron"])   # its handwheel
+b.box((WX1 - MW - 0.15, 1.3, (WZ0 + WZ1) / 2 + 1.6), (0.3, 1.9, 1.6), m["motor"], solid=True)    # the switchboard
+for k, dz in enumerate((-0.45, 0.0, 0.45)):
+    b.seen.lathe(bl((WX1 - MW - 0.31, 0, (WZ0 + WZ1) / 2 + 1.6 + dz))[:2], [(1.7, 0.13), (1.72, 0.13)], 12, m["trim"])   # its dials (lathe is upright: a flat disc seen from above and the side)
+b.box((WX1 - MW - 0.33, 1.05, (WZ0 + WZ1) / 2 + 1.6), (0.06, 0.35, 0.5), m["dark"])     # the knife switch's slate
+b.box((WX1 - MW - 0.40, 1.05, (WZ0 + WZ1) / 2 + 1.6), (0.12, 0.05, 0.3), m["iron"])
 b.box(((WX0 + WX1) / 2, WH + 0.06, (WZ0 + WZ1) / 2), (WX1 - WX0 + 0.3, 0.12, WZ1 - WZ0 + 0.3), m["stone_dark"])
 b.gable(((WX0 + WX1) / 2, WH + 0.12, (WZ0 + WZ1) / 2), (WX1 - WX0 + 0.6, WZ1 - WZ0 + 0.6), 1.1, m["roof"], ridge="z", ends=m["stone"])
 # The block face: a course line every 0.45 m on the three faces that show, and the joints

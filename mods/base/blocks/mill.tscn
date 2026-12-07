@@ -32,6 +32,13 @@ metadata/pad = "mill"
 metadata/walk_in = true
 metadata/height = 10.9
 
+[node name="MotorLamp" type="OmniLight3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 2.6, 25.85)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.4
+omni_range = 6.0
+metadata/about = "The lamp in the motor room, the tower's first floor on the shore at the dam's end (item 67; art/mill.py, the motor)."
+
 [node name="Wheel" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, -1.7, 25.5)
 script = ExtResource("turn")

@@ -37852,6 +37852,7 @@ version). Nothing was run with the game in a window. The rest is left to the swe
 
 **Backlog:** unchanged, but for the sweep's red `lines` taken out of the Mac's queue.
 
+<<<<<<< HEAD
 ## Iteration 307 (2026-12-07 07:02): `--homedoor` V11 was a guest started without its secret; the check now says so
 *Written by Claudia, on the Mac.*
 
@@ -37896,6 +37897,121 @@ three runs out of three, and suspected the houseboat's hull. **The game was righ
 the command. The rest is left to the sweep.
 
 **Backlog:** unchanged. P30 is done.
+=======
+## Windows 108 (2026-12-07 07:02): the mill's motor room, the tower's first floor on the shore; the village's move to its bank not done
+
+*Written by Claude, on the PC.*
+
+Item 67 (queued by Claudia 06:55; walaby, 2026-12-06: "the dam is completely straight across the top
+and the first floor of the dam is right on the shore and thats where the motor is"). Read against
+Windows 90 and 92 "not done". **Half of the item is done**: the motor is now in the tower's first floor,
+walked into. **The other half is not**: the village is still the scripted piece inside the mill's set,
+turned with the river, not on its bank's squares. Why, and the plan for it, are below.
+
+### What was already true, and checked again
+
+- **The dam is straight across the top**: Windows 90 made it so, and its verdict still passes: "38
+  heights along 76 m from 2.700 to 2.700 m (0.0 cm apart)". Nothing about the crest was changed here.
+- **The tower stands on the shore at the dam's end**: its creek face 6.8 m from the crest's east end,
+  the ground at its face 5.85 (the pool 2.62). Unchanged.
+
+### What changed
+
+- **The motor room** (`art/mill.py`). The motor tower was one solid block of stone from the creek bed
+  to the eaves, so "that's where the motor is" had nowhere to be. Now its first floor, level with the
+  mill's ground floor, is a room 3 m high with stone walls 0.35 m thick, solid below and above it.
+  A door 1.2 m wide and 2.2 m high goes through the mill's east wall and the tower's west wall,
+  with a white lintel. In the room:
+  - the motor: the turbine's generator, a drum painted machine green on an iron plinth, with eight
+    cooling ribs, its shaft's top, and the governor's column with a handwheel;
+  - the switchboard on the far wall, in the same green, with three dials and a knife switch on its
+    slate.
+  
+  The drum is a solid 1.6 m box. The mill's east wall on the ground floor has the door and one window
+  (the two windows that looked into the tower's wall are gone). New colour role: `motor`.
+- **A lamp in the motor room** (`mods/base/blocks/mill.tscn`, `MotorLamp`): a warm `OmniLight3D`
+  with a reach of 6 m.
+- **The bridge's east approach no longer rises through the room's floor**
+  (`mods/base/blocks/mill_falls.tscn`, the banks' `cuts`). The approach's slope (`rises`, 3 m wide)
+  reached into the tower's footprint. The first walk into the room climbed it: the feet were
+  0.76 m over the floor. A cut now holds the banks at the street's height (4.3) inside the tower's
+  footprint (set x 50 to 57.7, z -6.9 to -2.6).
+- **A check** (`tools/mill_place.gd`, `_reference`; 45 verdicts now). A person (the same capsule as
+  the porch walks) walks from the mill's ground floor, through the door, into the motor room. A ray
+  must find the motor within 2.5 m of them, the ceiling must be at 3.0 m, and the lamp must be there.
+  Two new viewpoints for `--millplace-shots`: `dam_from_across_the_water` (the west bank below the
+  falls) and `motor_room`.
+- `CONTRIBUTING.md`: 45 verdicts, twenty-five pictures, the motor room.
+
+### What was verified (ports 24601; no other copy of Godot was running before any run)
+
+- Load check (`-- --host --port=24601 --dump=8`, headless), after the last script change: **382 `DUMP`
+  lines, 0 `ERROR` or `Parse Error`**, exit 0.
+- `--millplace --map=base:region`, headless: **`MILLPLACE: PASS`, 45 verdicts**. The new one: "the motor
+  room, the tower's first floor on the shore, is walked into from the mill's ground floor: at (8.27,
+  -0.86) in the mill's frame (the tower from x 7.3), feet 0.00; the motor 1.58 m off, the ceiling at
+  3.00 m (3.0), its lamp lit". The 44 older verdicts pass unchanged.
+- **The new check fails when it should**:
+  - With the mill model from before this change put back (`git show HEAD:mods/base/models/mill.glb`,
+    imported, then restored and imported again): `MILLPLACE: FAIL (1)`, "at (6.45, -2.20) ... BLOCKED
+    at the room": the walker stops at the old solid east wall.
+  - Its first two runs failed too, and each one found a real fault. The walker caught the door's jamb
+    when it was walked through on a slant; it now goes straight through, as a player does. The
+    approach's bank rose through the floor; the cut above mends that.
+- `--mill` (the set alone): **`MILL: PASS`**.
+- `--sluice` (Iteration 252, host and two guests): **`SLUICE: PASS`**. The lever is at (-6347.1, 4.0,
+  -6691.8), on the ground floor by the wheel's wall, as before.
+- With a window, `--millplace --millplace-shots`: **72 ok, `MILLPLACE: PASS`**, twenty-five pictures.
+  Two are committed in `docs/pictures/windows108/`: `dam_from_across_the_water` and `motor_room`.
+- **The look, judged from the pictures on this PC**:
+  - `motor_room`: the green drum on its plinth with its ribs and shaft, the governor and its
+    handwheel, the switchboard with its dials and knife switch, lit warm. The room reads as stone
+    plastered pale.
+  - `dam_from_across_the_water`: the crest one straight white line from the bridge's abutment to the
+    mill, with the tower beside the mill.
+
+### What was not verified, and what is not done
+
+- **The village is not moved to its bank, nor onto squares.** This was the item's larger half, and
+  it was not started. It is still the scripted `Village` in `mods/base/blocks/mill_falls.tscn`: 13
+  buildings, the main street and the green, drawn in the set's frame. That frame is turned 51.7
+  degrees to the river, so the village lies across squares (-64, -67), (-63, -67) and (-63, -66),
+  and the kept city cannot stamp it square by square. The layout's mill town (its two streets at
+  (-6250, -6850), and its link and bridge from there) is still some 150 m north-east of the store.
+  What it needs, in order. Each step is an item of its own, and step 3 changes the map:
+  1. **The bank as land.** The stand-in banks (`banks.gd`) become an `earthworks` `"fill"` at 4.0 over
+     the sea on the north-east bank (the form the Old Hole proved with `"cut"`). Then the land itself
+     is the street's height, not a scripted mesh over it.
+  2. **The village as blocks.** Make a `mill_village` block scene, or two, for squares (-63, -68) and
+     (-63, -67), lying with the grid, not with the river. Their buildings come from the set's
+     `Village` list, re-laid along one street on the square line x = -6350.
+  3. **Its street to the covered bridge.** The bridge's east end lands at about (-6350, -6720), and
+     the mill town's east-west street already starts at (-6350, -6850). In `tools/make_region.py`,
+     a street from one to the other on that line ends the 150 m gap. Move the town's centre so that
+     the village's squares are its own (`TOWN_PLANS`, with a letter in `districts`), regenerate the
+     map, and run `tools/check_town.py` and `tools/check_ways.py`.
+  4. **Take the `Village` out of the set** once the blocks stand. Move `--millplace`'s village
+     verdicts (13 buildings on the ground, the store walked into, the yard's wear) to the new blocks.
+- **The tower is still 6.8 m from the dam's end, not on it.** Between the crest's end and the tower
+  are the east wing wall, the race (the channel to the wheel, set x 46 to 47.5) and a slope of the
+  bank. Butting the dam into the tower means moving the race or the mill. If walaby's "first floor
+  of the dam" means a powerhouse the crest runs into, that is a change to the set's layout and wants
+  his word. The default: the tower stays where it is, with the motor in it, as Windows 90 put it.
+- **`python tools/check_map.py` does not exist**, so it was not run. The map was not changed, so
+  `check_ways.py`, `check_town.py` and the block checks for the map were not run either.
+- The motor does not turn or hum. It is a model, with no sound and no part that moves. The sluice
+  lever does not reach it.
+- A guest: not run for the motor room (a model and a scene; nothing in it is sent). The guests of
+  `--sluice` built the mill with the new model.
+- Not run: the two-copy test and the sweep's list. This change is a model, a scene, a block scene's
+  banks and a tool, and the sweep reruns the rest.
+
+### Backlog
+
+Part 4: the village's four steps above (item 67's other half, for Claudia to queue), the dam butted
+into the tower (if walaby says so), the motor's hum on the sluice lever, the mill pond to swim in, the
+festival's tents.
+>>>>>>> 8d457d1 (Windows 108 (2026-12-07 07:02): the mill's motor room, the tower's first floor on the shore; the village's move to its bank not done)
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

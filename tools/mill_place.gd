@@ -222,6 +222,10 @@ func _shots(set_node: Node3D) -> void:
 		["deck_and_boardwalk", mill_place * Vector3(-19.0, 2.6, 13.0), mill_place * Vector3(-12.0, 0.3, -3.0)],
 		["store_from_the_street", Vector3(75.0, 6.0, -0.5), Vector3(89.0, 7.0, -9.5)],
 		["store_inside", Vector3(84.5, 5.9, -14.0), Vector3(91.0, 5.3, -6.0)],
+		# Item 67: the dam from across the water (the west bank below the falls), and the motor room
+		# in the tower's first floor (the mill's frame), looking from its door to the motor.
+		["dam_from_across_the_water", Vector3(-40.0, 4.5, 48.0), Vector3(44.0, 3.5, -2.0)],
+		["motor_room", mill_place * Vector3(7.75, 1.7, 0.75), mill_place * Vector3(9.6, 0.9, -3.4)],
 	]
 	var dir := ProjectSettings.globalize_path("res://.test/millplace_shots")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -600,6 +604,7 @@ const DOOR_X := -2.8
 const UPRIGHT := [Vector2(-5.6, 9.35), Vector2(5.2, 9.35)]
 const STORE_DOOR_Z := 6.0                         # art/mill_store.py: the front wall (S)
 const COUNTER_FRONT := Vector2(2.0, 1.0)
+const GEN_AT := Vector2(9.45, -3.05)              # art/mill.py: the motor's drum in the tower's first floor (item 67)
 
 var walk_holder: Node3D
 
@@ -676,6 +681,23 @@ func _reference(set_node: Node3D) -> void:
 		if g != null and yard != null and float(g.get_meta("lift", 0.0)) > float(yard.get_meta("lift", 0.0)):
 			worn.append(n)
 	_say(worn.size() == 5, "the gravel yard's wear is drawn over it: %s" % ", ".join(worn))
+
+	# Item 67: the motor tower's first floor, on the shore at the dam's end, is the motor room,
+	# walked into from the mill's ground floor through the door in its east wall; the motor (the
+	# generator, art/mill.py GEN_AT) stands in it, under a ceiling, with its lamp lit.
+	var mw := _walker(mt * Vector3(4.0, 0.2, -2.2))
+	var m1 := await _go(mw, mt * Vector3(6.2, 0, -2.2), 4.0)
+	var m2 := await _go(mw, mt * Vector3(7.9, 0, -2.2), 4.0) and await _go(mw, mt * Vector3(8.4, 0, -0.6), 4.0)
+	var in_room := mt.affine_inverse() * mw.global_position
+	var mfeet := _feet(mw) - floor_y
+	var to_motor := space.intersect_ray(PhysicsRayQueryParameters3D.create(mt * Vector3(in_room.x, 1.0, in_room.z), mt * Vector3(GEN_AT.x, 1.0, GEN_AT.y), 0xFFFFFFFF, [mw.get_rid()]))
+	var motor_d: float = 99.0 if to_motor.is_empty() else mw.global_position.distance_to(to_motor["position"])
+	var mup := space.intersect_ray(PhysicsRayQueryParameters3D.create(mt * Vector3(in_room.x, 1.0, in_room.z), mt * Vector3(in_room.x, 12.0, in_room.z), 0xFFFFFFFF, [mw.get_rid()]))
+	var mceil: float = -1.0 if mup.is_empty() else (mt.affine_inverse() * mup["position"]).y
+	var mlamp: Node = mill.find_child("MotorLamp", true, false)
+	_say(m1 and m2 and in_room.x > 7.4 and absf(mfeet) < 0.08 and motor_d < 2.5 and absf(mceil - 3.0) < 0.15 and mlamp is OmniLight3D,
+		"the motor room, the tower's first floor on the shore, is walked into from the mill's ground floor: at (%.2f, %.2f) in the mill's frame (the tower from x 7.3), feet %.2f; the motor %.2f m off, the ceiling at %.2f m (3.0), its lamp %s%s" % [in_room.x, in_room.z, mfeet, motor_d, mceil, "lit" if mlamp is OmniLight3D else "MISSING", "" if m1 and m2 else " BLOCKED at %s" % ("the mill's door" if not m1 else "the room")])
+	mw.free()
 
 	# The store, walked into from the street to the counter.
 	var store: Node3D = v.find_child("store", true, false) as Node3D if v != null else null

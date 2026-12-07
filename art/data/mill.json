@@ -1,11 +1,11 @@
 {
   "model": "mill",
   "file": "mods/base/models/mill.glb",
-  "bytes": 957748,
+  "bytes": 983068,
   "blender": "5.3.0",
-  "built": "2026-12-06",
-  "build_seconds": 0.35,
-  "triangles": 17440,
+  "built": "2026-12-07",
+  "build_seconds": 0.42,
+  "triangles": 17932,
   "size_m": [
     25.85,
     26.85,
@@ -20,6 +20,7 @@
     "iron",
     "leaf",
     "millstone",
+    "motor",
     "old_stone",
     "roof",
     "siding",
@@ -42,7 +43,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 14476,
+      "triangles": 14908,
       "roles": [
         "stone",
         "stone_dark",
@@ -60,6 +61,7 @@
         "old_stone",
         "earth",
         "leaf",
+        "motor",
         "millstone"
       ]
     },
@@ -72,7 +74,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2964,
+      "triangles": 3024,
       "roles": [
         "stone"
       ]
