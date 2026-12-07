@@ -1,4 +1,4 @@
-Written 2026-12-07 15:01 by `tools/manage.py` from `origin/main` (56b5836), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 15:03 by `tools/manage.py` from `origin/main` (71b945c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 15:01 by `tools/manage.py` from `origin/main` (56b5836), the 
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Maybe**: PC runs Vera on item 178, whose own checks may open the game in a window for a minute or two; PC 2 runs Bea on item ?, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -40,17 +40,17 @@ Written 2026-12-07 15:01 by `tools/manage.py` from `origin/main` (56b5836), the 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 18 lines left in it)
 
 - **Mac**: busy · in a session (verifier) since 14:57
-- **Mac 2**: busy · idle since 15:00 (its last session ended)
+- **Mac 2**: idle 2 min · idle since 15:00 (its last session ended)
 - **Mac 3**: busy · in hand: objects by rule, job 1, the kind table and the rule (read ...
 - **Mac 4**: busy · in hand: does the gore switch work, end to end
-- **Mac 5**: idle 7 min · idle since 14:53 (its last session ended)
+- **Mac 5**: idle 9 min · idle since 14:53 (its last session ended)
 - **Mac 6**: busy · in hand: people on a moving train run in place (stride from speed ...
-- **PC**: busy · running (heartbeat 15:01)
+- **PC**: busy · running (heartbeat 15:02)
 - **PC 2**: busy · in hand: pool P81: Fog and storm at five places, against the bar ...
 
 **Next for the Mac:** [vera] Check Iteration 372 (2026-12-07 14: 59): cars shrug off kerbs: a blow is  · [vera] Check Iteration 370 (2026-12-07 14: 55): a shot into a hydrant no longer  · [vera] Check Iteration 369 (2026-12-07 14: 53): stepping over small things: kerb · [vera] Check Iteration 362 (2026-12-07 14: 12): a bus: a service on the streets,
 
-**Next for the PC:** [bea] Watch the recording of a guest's first play and list what went wrong (wala · [vera] Check Windows 132 (2026-12-07 14: 47): the bus's real look: a model of it · [bea high] Experiment: can a local model on this PC's graphics card do the plan' · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
+**Next for the PC:** [bea] Watch the recording of a guest's first play and list what went wrong (wala · [bea high] Experiment: can a local model on this PC's graphics card do the plan' · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 69 pool sessions took up 2134 min a slot would have sat idle (the Mac 1766, the PC 368).
 
@@ -92,7 +92,7 @@ Written 2026-12-07 15:01 by `tools/manage.py` from `origin/main` (56b5836), the 
 - 14:56 · Iteration 370 (2026-12-07 14:55): a shot into a hydrant no longer brings the police · the Mac (builder)
 - 14:54 · Iteration 369 (2026-12-07 14:53): stepping over small things: kerbs, crates, a stair, a be · the Mac (builder)
 - 14:53 · Iteration 368 (2026-12-07 14:50): a design: what every thing is, what it does and what a p · the Mac (builder, the sweep covers it)
-- 14:47 · Windows 132 (2026-12-07 14:47): the bus's real look: a model of its own, lit inside at nig · the PC (builder)
+- 14:47 · Windows 132 (2026-12-07 14:47): the bus's real look: a model of its own, lit inside at nig · the PC (builder) · Vera: PASS
 - 14:42 · Iteration 367 (2026-12-07 14:42): the how-to card, the title's window and F1's list fit wh · the Mac (builder) · Vera: PASS
 - 14:37 · Iteration 366 (2026-12-07 14:36): talk to people: walk up, face them, [T], and they say so · the Mac (builder) · Vera: PASS
 - 14:25 · Iteration 365 (2026-12-07 14:16): a train you can see out of and walk through, car to car · the Mac (builder) · Vera: checked (no verdict line)
@@ -383,19 +383,19 @@ Written 2026-12-07 15:01 by `tools/manage.py` from `origin/main` (56b5836), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 15:00", "rate": 0.0298, "share": 3.86, "source": "measured from 448 readings", "spent": 0.0, "usd_today": 768.06, "week": 8.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:00)
+## Process (today since 00:00, measured to the newest commit, 15:02)
 
-- **Mac**: 77 min idle with an item it may take in the queue, of 901 min watched (longest 2 min, from 07:36)
-- **Mac 2**: 20 min idle with an item it may take in the queue, of 901 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 15 min idle with an item it may take in the queue, of 901 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 18 min idle with an item it may take in the queue, of 901 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 52 min idle with an item it may take in the queue, of 901 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 182 min idle with an item it may take in the queue, of 901 min watched (longest 176 min, from 06:47)
+- **Mac**: 77 min idle with an item it may take in the queue, of 903 min watched (longest 2 min, from 07:36)
+- **Mac 2**: 20 min idle with an item it may take in the queue, of 903 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 15 min idle with an item it may take in the queue, of 903 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 18 min idle with an item it may take in the queue, of 903 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 52 min idle with an item it may take in the queue, of 903 min watched (longest 40 min, from 09:51)
+- **Mac 6**: 182 min idle with an item it may take in the queue, of 903 min watched (longest 176 min, from 06:47)
 
 Items unclaimed over 10 minutes after they were queued: 155 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 901 min unclaimed, **901 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 635 min unclaimed, **635 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 903 min unclaimed, **903 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 637 min unclaimed, **637 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -416,7 +416,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
 - Iteration 198 (2026-12-06 17: So: the heights are where the file pays, and a square wanted at once (`_load`) no longer waits for a job.
 - Iteration 218 (2026-12-06 19: The write when the game quits, through `_exit_tree`: W1 to W6 call `save()` themselves, and G1 waits for the timed write.
 - Iteration 223 (2026-12-06 20: it failed only the three parts not yet made (the empty card's words, the hint, the how-to row).
