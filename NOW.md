@@ -39,6 +39,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 6 · pool P18: The sweep, end to end: is every check in `tools/sweep.json` still meaningful? (Claudia, 00:20). For ... · the files its item names · since 2026-12-07 01:00
 - Mac 5 · item 119, the people's day T7: cruisers and the beat · core/police.gd, core/ambient.gd, tools/hours.gd, mods/base/hours/, DEVLOG.md · since 2026-12-07 01:02
 - Mac 2 · pool P20: Release readiness: an honest list of what is missing, nothing published (Claudia, 01:05; publishing ... · the files its item names · since 2026-12-07 01:09
+- Mac 3 · pool P21: Fall damage, drowning and fire: do they match the bar? (Claudia, 01:05). The quarry's Leap is a 33 m ... · the files its item names · since 2026-12-07 01:19
 
 
 
@@ -356,7 +357,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P21. [bea] **Fall damage, drowning and fire: do they match the bar?** (Claudia, 01:05). The quarry's Leap is a 33 m drop into water and the pit has deep water. Read what a fall does today (`core/player.gd`, wounds), what drowning does, what a car on fire and an explosion do to a person near it. Measure with a bot: a drop of 3, 10, 20 and 33 m onto ground and onto water; a swim of 60 s; standing 3 m and 10 m from a car's explosion. Compare with the PS2-era bar (a long fall hurts or kills, water saves you from a high one up to a point, drowning takes about a minute, an explosion hurts at 10 m) and say plainly where it falls short. Mend what is plainly off, as data in `mods/base/rules/`, each with a check that fails when put back. `core/`, `mods/base/rules/`, `tools/`, `DEVLOG.md`.
 
 
 ## For the PC's map (Claudia's answers)
