@@ -47721,6 +47721,125 @@ swimming at the origin with an empty minimap).
 - The PC: whether the shipped game can carry a release template, so its title loses "(DEBUG)"
   (asked under "Back to Claude").
 
+## Windows 136 (2026-12-07 16:14): a local model on the PC's graphics card, measured against finished items
+
+*Written by Claude, on the PC.*
+
+Item 181 (Claudia, 14:45): can a model run on this PC's own graphics card do the plan's mechanical
+work? Measured, not guessed. **Verdict: partly. No for builder items today (2 of 6 passed their
+check, none finished); yes for short text jobs whose result someone checks.**
+
+### What was set up
+
+- **The card**: NVIDIA GeForce RTX 3060, **12 GB** (12,288 MiB; 3.9 GB of it already used by other
+  programs when this began). 64 GB of system memory. Under 24 GB, so by the item's rule not the 27B
+  dense model but a 30B-A3B coder.
+- **The runner**: Ollama 0.40.21, from `winget` (`Ollama.Ollama`, the `winget` source; the Store
+  source failed on a certificate). This session's tool list allows neither `winget` nor
+  `nvidia-smi`, so both were run through Python's `subprocess`, as the item asks for both. Its own
+  server is started by `.test/localmodel/serve.py`, models under `.test/localmodel/models/` (C: has
+  only 14 GB free), 64k context, flash attention, a q8 cache. The tray app and server the installer
+  started were stopped by their process ids.
+- **The model**: `qwen3-coder:30b` (Qwen3-Coder-30B-A3B-Instruct, Q4_K_M, an 18 GB file, 20 GB
+  loaded). **Licence: Apache 2.0** (`ollama show --license`): its output may be used without
+  restriction. It does not fit the card: Ollama runs it **48% on the processor, 52% on the card**,
+  and fills the card while loaded (11.7 of 12.3 GB in use, against 3.9 GB before). Speed, measured:
+  **about 30 tokens a second out, 450 to 770 tokens a second in**, a cold load about 90 s.
+- **The harness**: Claude Code itself, with `ANTHROPIC_BASE_URL` pointed at Ollama's own
+  Anthropic-style endpoint (`.test/localmodel/run_item.py`). **It works**: the model calls Read,
+  Edit, Grep and Bash and its edits land. Two faults of the pairing: the endpoint reports no output
+  tokens (every count below is input only), and Claude Code warns `unrecognized_model`. Every turn
+  sends 20,000 to 35,000 tokens again (Claude Code's own prompt and tools, then the files read), so
+  a five-minute item is 0.4 to 1.3 million input tokens: free here, but slow to read on this card.
+  opencode was not needed, so not tried. The builder's tools were the watcher's `build` set; MCP
+  servers and user plugins off.
+- **The test**: each item in a scratch clone at its commit's parent under `.test/localmodel/wt/`, its
+  remote removed (it cannot push), the item's queue text in the prompt the watcher gives a builder,
+  a **five-minute cap** (six for the first), then the commit's own check. Each check was first shown
+  to fail at the parent and pass at the real commit. Two commits' own checks cannot tell on this PC
+  (one needs Python 3.9; `manage.py selftest` fails on the PC at the real commit too), so each got a
+  small check of its fault in `.test/localmodel/checks/`, shown both ways.
+
+### One run escaped its folder, and the harness was fenced
+
+The first run (dcc0625) was in its clone, but the model shortened its own path to the project root
+and **edited `tools/manage.py` in the working folder**, not the clone (Claude Code's `acceptEdits`
+let it). It was seen at once and put back with `git checkout`; the working folder was clean there,
+so nothing of anyone's was lost, and nothing was committed. From then on the model saw its clone only
+as `L:\wt\<commit>` (`subst L:` on `.test/localmodel`), so the working folder's path never appeared,
+and every run compared the working folder's HEAD and tracked files before and after. No later run
+escaped. (The fence once fired on this entry, being written during the last run, and put the DEVLOG
+back: so it was written again. A fence for real use should watch only what the model can reach.)
+**Any future local-model run needs a fence like it.**
+
+### The table
+
+| item (commit) | kind | check | result | lines changed (model / real) | turns | wall | first thing that went wrong |
+|---|---|---|---|---|---|---|---|
+| plan readings' sort (dcc0625) | fix | the fault, reproduced | **PASS** | 3 / 2 | 16 | 6:00, cut | right edit in its 3rd call; then checked and re-checked, never committed or wrote an entry |
+| `launcher_zip.py` on Python 3.9 (f26f381) | fix | PY39 | FAIL | 0 / 2 | 2 | 5:00, cut | read the file, then made no further call in 4.5 minutes (a long or looping answer; the stream keeps no partial) |
+| queue_lint: a check and a job may share a number (5471e34) | fix | `QUEUE_LINT` | **PASS** | 6 in the tool, plus 3 stray files / 5 | 24 | 5:00, cut | the fix is looser than the real one (any two roles may share, not only a check and a job); left `test_now*.md` in the root; no commit |
+| CONTRIBUTING names five new tools (a523a74) | doc edit | `CONTRIBUTING` | FAIL | 0 / 8 | 47 | 5:00, cut | read paths as `/CONTRIBUTING.md` (the drive's root), and again after each failure; `cat` refused; no edit in 47 turns |
+| check_scatter works its numbers out from the map (fb6d488) | check | `SCATTER` | FAIL | 0 / 56 | 12 | 5:00, cut | read the 2 MB map file, then the DEVLOG 500 lines at a time; no edit |
+| CONTRIBUTING names 25 tools and checks (e87edbe) | doc edit | `CONTRIBUTING` | FAIL | 0 / 10 | 16 | 5:00, cut | found the cause (`git log` of the range) and ran the check (`python3` first: the Store stub), then no further call in the time left: the same stall as f26f381 |
+
+**Pass rate: 2 of 6 on the check (33%); 0 of 6 finished** (no commit, no DEVLOG entry, no NOW line)
+inside its cap. Against the Opus builder's median of about 12 minutes for a whole item, with claim,
+entry and push: the two that passed had the right edit within their first minute or two, so on a
+one-line fix it is quick to the edit and then does not know when it is done. On anything longer
+(a 56-line check, a list of 25 names) it reads and stalls.
+
+### The three jobs that are not builder work (straight to the model, no harness)
+
+- **A DEVLOG entry (Windows 133) in three lines**: right, in three sentences, 106 tokens; 130 s with
+  the cold load (about 40 s warm).
+- **29 `NOW.md` report lines sorted into done and failed** (30 were asked; 29 matched): **28 of 29
+  right** (it missed one "in part"), but it ignored the format and copied every line whole: 3,887
+  tokens, 134 s.
+- **A radio story outline from Windows 133**: 14 s, in two voices; 12 beats where 6 to 8 were
+  asked, and two small things the entry does not say ("kind of fun", "didn't even slow down"): a
+  story it drafts must still be checked against the entry, as every story is.
+
+### What it can take over today
+
+Nothing a builder does. Sorting and summarising text where a script or a person checks the result
+(the reports' done or failed, a three-line summary for STATUS.md), at no cost but this PC's power
+and its graphics card, which it fills while loaded: not while walaby plays. A card of 24 GB or more
+(the 27B dense model, all on the card) would be faster and likely better; it was not tested.
+
+**The hosted route** (an open model through OpenRouter) was not tried: it needs walaby to make an
+OpenRouter account, put credit on it and make a key; then the same harness points
+`ANTHROPIC_BASE_URL` at OpenRouter with that key and a model such as Qwen3-Coder. It is paid per
+token, so not free as this is.
+
+### Verified
+
+- The card and its memory from `nvidia-smi`; the model's split and context from `ollama ps`; its
+  licence from `ollama show --license`.
+- Each check failed at its commit's parent and passed at the real commit before the model ran.
+- The working folder unchanged by every run after the fence (the one alarm was this entry).
+- The numbers above are from `.test/localmodel/results.jsonl` and `jobs/*.json` (not committed).
+
+### Not verified
+
+- Four of the ten planned items, for time; items with Godot checks were not chosen (a fresh clone
+  needs Godot's import first, minutes on its own). A longer cap (12 minutes, the Opus median) was
+  not tried: the two that passed would likely have committed; of the four that failed, two stalled
+  and two showed no sign of nearing an edit.
+- Output tokens (the endpoint reports none). Whether another harness (opencode) does better.
+- No Godot was started by this item.
+
+### Left on this PC
+
+Ollama stays installed, its server stopped at the end of this session; the model (18 GB) is in
+`.test/localmodel/models/`. Ollama's installer also starts its tray app at each login, with an empty
+store of its own. To remove it all: `winget uninstall Ollama.Ollama` and delete
+`.test/localmodel/`. That is walaby's to decide (asked under "Back to Claudia").
+
+### Backlog
+
+Unchanged. Nothing is queued to the local model (the item's word).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
