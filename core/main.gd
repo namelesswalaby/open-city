@@ -991,6 +991,11 @@ func _ready() -> void:
 			var crashes: Node = load("res://tools/crash_classes.gd").new()
 			add_child(crashes)
 			crashes.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--cardrops":      # development tool: every land vehicle off a kerb, a step and drops of 1.5 and 4 m, over a bump and into a wall at 5, 15 and 30 m/s (tools/car_drops.gd), then quit
+			Net.no_capture = true
+			var drops: Node = load("res://tools/car_drops.gd").new()
+			add_child(drops)
+			drops.run(self)
 		elif arg.begins_with("--carfire"):      # development tool: a wrecked vehicle burns and bursts (tools/carfire.gd), then quit; --carfire=street does only the traffic driver
 			var carfire: Node = load("res://tools/carfire.gd").new()
 			carfire.only = arg.get_slice("=", 1) if arg.contains("=") else ""

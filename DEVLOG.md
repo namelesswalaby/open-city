@@ -46271,6 +46271,128 @@ look is the PC's), pushing and wetting people, putting out a burning car beside 
 
 - A hydrant that bursts when shot or rammed (above).
 - The question above, if walaby says yes: a crime file `shot_seen_by_police` with the police's sight.
+## Iteration 372 (2026-12-07 14:59): cars shrug off kerbs: a blow is split by what it touched, and a landing is the fall's own speed
+
+*Written by Claudia, on the Mac.* (Bea, slot 6, queue item 176.)
+
+walaby, watching a guest drive: "Cars should be a little tougher. Dropping off of a curb caused damage that
+totaled the car".
+
+### Why a kerb could total a car
+
+A new course (`tools/car_drops.gd`, below) found it at once. With the old measure a saloon driven **up a
+0.15 m kerb, or over a 0.12 m speed bump, at 30 m/s took 342 harm of its 300: a wreck**, the same as a wall
+at 30 (102 at 15 m/s). Two faults together:
+
+1. **The body box caught the kerb's face.** The box you bump into is square, its underside 0.25 m over the
+   wheels' feet and lower still on squashed springs, and since Iteration 350 it is swept (`continuous_cd`).
+   At speed its front edge met the kerb's face and the car stopped dead, as against a wall. (A van passed
+   over at 15 m/s and stopped dead at 30: 3 harm, then 268.)
+2. **Any touch was measured whole, in any direction.** A touch started a measure of the change of speed
+   over the look-back and the steps after, against `crash_from` (3.5 m/s). So every car took a few points
+   for nothing (4 for the saloon off a 0.15 m kerb at 5 m/s, 7 for the bikes): the change measured was its
+   own driving (here, the run-up's push) while its body brushed the deck. A landing was the same blow as a
+   wall.
+
+### What changed (`core/vehicle.gd`, `mods/base/vehicles/`)
+
+- **A sloped underside** (`"body_chamfer"`, default [the lesser of 0.2 m and 45% of the body's height,
+  0.8 m]): the body box's two lower ends are cut on a slope (a convex shape), so a kerb's edge lifts the body
+  over. A boat keeps the square box.
+- **A blow is split by the normals of what touched** (`_blow`, `_note_normals`): each different contact
+  normal seen while a blow is measured (up to 32; the road's many touches had filled a list of 48 before a
+  wall's came, and the fire engine lost a 15 m/s wall once). A side's normal (a wall, a car, a post): the
+  change of speed along it, against `crash_from`, as before. A normal mostly up or down (the road, a kerb
+  under the sloped ends): only as a landing. No normal seen: horizontal against vertical. `max_contacts_reported`
+  4 to 16, so a wall's touch is listed beside the road's.
+- **A landing is how fast the car was falling in its last steps touching nothing** (`_air_low`; not the
+  fastest of the whole flight, so an aircraft's dive pulled out of long before is not its landing), taken
+  once something stops the fall or checks it sharply (1 m/s upwards in a step: the first wheels down took half a pickup's fall in
+  one step). A wheel is a ray, not a body, so before this a fall onto the springs that never grounded the
+  body cost nothing, and the springs stop a fall over more steps than a blow was measured. A scrape on the
+  way down (a van's tail on the edge) does not end the fall; driving on down a slope lets it go after 15
+  steps on the wheels. **Per car, in its file:** `"land_from"` (5.5 m/s, a fall of about 1.6 m) and
+  `"land_damage"` (1.5 times `crash_damage`), written into the ten land vehicles' files; others take the
+  same as defaults. A landing nose or tail first goes through that end's parts, as a wall does.
+- **A blow is measured to its end** (up to three times `TOUCH_STEPS` while the speed still changes by more
+  than 1 m/s a step), and the next touch is measured from after it. Found by `--crashclasses`: a touch
+  reported a few steps early closed the measure halfway through a saloon's 20 m/s wall (132), and a second
+  touch then measured the whole crash again from the speed before it (403, for Iteration 350's 179). Now 166.
+- `--crash-any-contact` brings back the old measure and the square box, for the course to fail.
+- **`tools/car_drops.gd`, `-- --host --cardrops`**: ten land vehicles (saloon, police car, pickup, van,
+  ambulance, police van, army truck, fire engine, motorcycle, dirt bike), each off a 0.15 m kerb, a 0.5 m
+  step, a 1.5 m and a 4 m drop, up a 0.15 m kerb, over a 0.12 m bump and into a wall, at 5, 15 and 30 m/s:
+  210 runs on decks of its own 400 m over the start, a vehicle at a time. In `tools/sweep.json` (with
+  `--crash-any-contact` as its fault) and `CONTRIBUTING.md`.
+
+### The course (harm; the last run)
+
+| | kerb, step, kerb up, bump | 1.5 m | 4 m at 15 / 30 | wall 5 / 15 / 30 |
+|---|---|---|---|---|
+| saloon (300), before | 4 to 342 (kerb up and bump at 30: wrecked) | 4 to 6 | 19 / 19 | 11 / 103 / 344 |
+| saloon (300), now | 0 | 0 | 53 / 53 | 7 / 98 / 341 |
+| pickup (380) | 0 | 0 | 9 / 11, front bumper dented | 7 / 87 / 263 |
+| van, ambulance, police van | 0 | 0 | 10 / 42, front bumper dented / chassis | 6 to 7 / 78 / 255 to 265 |
+| army truck (1200) | 0 | 0 | 11 / 11, front bumper dented | 7 / 77 / 274 |
+| motorcycle, dirt bike (160) | 0 while upright | 0 while upright | 25 to 28 | 17 to 19 / 93 to 94 / 175 to 182 |
+
+### Verified
+
+- `--cardrops`, on the final code: `CARDROPS: PASS`, K1, D1, D2, D3, W1 ok (the table above). **With `--crash-any-contact`**: `FAIL (2)`, D1
+  (the saloon off a kerb at 5 m/s 4 harm, up a kerb at 30 m/s 342 of 300, "and 108 more") and D2 (the bikes
+  7 each from 1.5 m).
+- The load check, on the final code: 382 `DUMP` lines, no `ERROR`, exit 0; after rebasing onto
+  Iterations 368 to 371 and the bus, 383 (as those entries have it), no `ERROR`, exit 0 (after `--import` in this checkout, which had not
+  yet imported Windows 129's `station_open_far.glb`; that was the only error before it, and not this change).
+- `--crash`: `CRASH: PASS` (wall 50, 181, 501; car 13, 95, 304; people as before).
+- `--crashclasses` with a guest, on the final code: `CRASHCLASSES: PASS`, G1 60 of 60 the same. Into a
+  wall at 10, 20, 40: saloon 49, 166, 499; pickup 32, 133, 414; van 30, 127, 407; army truck 31, 133, 415;
+  motorcycle 59, 123, 236 (Iteration 350: 49, 179, 501; 32, 135, 410; 30, 126, 405; 32, 134, 410; 59, 123,
+  235). An earlier run, before the last mend (a blow measured to its end), had passed with the saloon's
+  20 m/s wall at 426: that is what showed the double count.
+- Shown failing first: the course on the old code (above); and each mend was found by the course or by
+  `--crashclasses` going wrong: the lost wall (fire engine 15 m/s: 0), the van's split landing, the double count.
+
+### Other vehicles that share the rule
+
+- **Bikes** were too fragile as well (7 from any kerb, 29 from 1.5 m at 5 m/s), and are not now while they
+  stay up. But they fall over: after the 1.5 m drop at 5 m/s, up the kerb at 15 and 30, over the bump at 30
+  (no harm when they went over; 11 and 12 after, from tumbling). That is the balance (`_balance`), not the
+  damage rule; the course judges them up to the fall and lists the falls.
+- **Aircraft** take the same landing rule by default (5.5 m/s sink, 1.5 times their `crash_damage`):
+  a firm landing (2 to 3 m/s) costs nothing, a heavy one hurts. `--vehicles`, which lands them, was **not
+  run** after this change.
+- **Boats** are left out of the landing rule (they float; no body box slope either). **The bus** (item 175)
+  landed while this was built; it takes the defaults (5.5 m/s, 1.5 times its `crash_damage`) and the sloped
+  underside. On the merged code, `--cardrops-only=sedan,bus`: the bus 0 from every kerb, step, bump and
+  1.5 m drop, 30 and 26 from 4 m, a wall at 5, 15, 30 m/s 4, 44, 138 of its 1600, so W1 fails for it
+  (138 is under 15%): a bus into a wall at 30 m/s should be hurt more. Its own numbers (item 175's), not
+  tuned here; it is not in the course's default list, so the sweep's run is not red for it.
+
+### Not verified, and where it is still short of the bar
+
+- **A 4 m drop at 5 m/s costs nothing.** The car tips over the edge and slides nose first down the face
+  (its fall measured 5.0 to 5.5 m/s, under 5.5); the bar says that should hurt. Listed by the course, not judged.
+- **A 4 m drop costs the heavy ones little** (9 to 12 of 380 to 1200, a dented bumper); the springs and
+  the parts' scale take most of it. A big fall from 8 m and more is real damage for all (not run).
+- **The kerb is taken by a slope cut under the body, not by the tyres**: at 30 m/s a 0.15 m kerb still
+  hops a saloon about a metre into the air, with no harm. A real car's tyre and spring take a kerb; ours
+  are rays with 0.2 m of travel. Not as good as the bar to look at.
+- `--carfire`, `--vehicles` (aircraft landings), the traffic checks and a windowed drive: not run; left
+  to the sweep. A driver hitting a kerb at an angle
+  (the side of the chamfer is not sloped: the box's sides are still square) was not tried.
+- How a guest's predicted car feels over a kerb (the same shape on both) was not looked at.
+
+### Backlog
+
+- The bus into a wall: 138 of 1600 at 30 m/s (item 175's numbers; add it to `CLASSES` in
+  `tools/car_drops.gd` once tuned).
+- `python3 tools/check_contributing.py` is red again after the rebase, for another session's new tool
+  (`tools/play_review.py` is not named in CONTRIBUTING.md); this one's tool is named.
+- The bikes fall over after a step, a kerb or a bump taken at speed (`_balance`): a queue item for the bike.
+- A car tipping off a high edge at walking pace should be hurt by its nose landing (measure the contact
+  point's speed, `v + w x r`, not the body's).
+- The sides of the body box are square: a kerb met at an angle may still catch.
 
 ## Iteration 371 (2026-12-07 14:57): the roadmap, a draft for walaby before the Discord
 

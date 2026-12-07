@@ -58,6 +58,8 @@
   "figure": "base:sedan",
   "crash_from": 3.5,
   "crash_damage": 16,
+  "land_from": 5.5,
+  "land_damage": 24,
   "crash_roll": {"from": 6.5, "spin": 1.8, "hop": 0.9, "most": 8},
   "roof_color": "#e8e8e8",
   "driver": {"model": "models/driver.glb", "seat": [0.38, 0.95, 0.12], "looks": "base:pedestrian", "colors": {"shirt": "#27324d"}}

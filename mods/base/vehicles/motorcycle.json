@@ -45,6 +45,8 @@
   "figure": "base:motorcycle",
   "crash_from": 3.0,
   "crash_damage": 14,
+  "land_from": 5.5,
+  "land_damage": 21,
   "shot_through": 1.0,
   "wade": 0.5,
   "driver": {

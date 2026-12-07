@@ -34,6 +34,8 @@
   "figure": "base:van",
   "crash_from": 3.5,
   "crash_damage": 14,
+  "land_from": 5.5,
+  "land_damage": 21,
   "crash_roll": {"from": 6.5, "spin": 1.8, "hop": 0.9, "most": 8},
   "driver": {
     "model": "models/driver.glb",

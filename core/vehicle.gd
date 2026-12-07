@@ -260,8 +260,30 @@ var _blurred := false
 
 var figure: Node3D                # the modelled body in parts, if the data file names one ("figure": "base:sedan")
 var lost := ""                    # parts that have come off, comma separated. Set by the host, shared with everyone.
-var crash_from := 3.5             # a knock that changes the speed by more than this (m/s) does damage
+var crash_from := 3.5             # a knock that changes the speed by more than this (m/s) along the touch's normal, from the side (a wall, a car, a post), does damage
 var crash_damage := 12.0          # damage per m/s over that
+## "land_from": a landing, a touch of anything (wheels or body) that stops a fall, hurts only
+## when the car was falling faster than this as it touched, m/s (5.5: a fall of about 1.6 m; a kerb, a
+## step, a 1.5 m drop and the hop off a kerb taken at 30 m/s cost nothing, as the bar has it; item
+## 176). "land_damage": per m/s over it (1.5 times crash_damage: a 4 m fall, about 7 to 8 m/s as
+## measured, costs a saloon a fifth of its health and the army truck 3%).
+## The road under the body is not a side: a touch whose normal is mostly up or down counts only as
+## a landing, never the change of speed along the road.
+## Before item 176 any touch was measured whole and in any direction, against crash_from: a car
+## that braked or was pushed along while its body brushed the road was hurt by its own driving.
+var land_from := 5.5
+var land_damage := 18.0
+## "body_chamfer": [height, length] of the slope cut under the body box's front and back ends
+## (m), so that a kerb's face lifts the body over instead of stopping it as a wall would: a saloon
+## at 30 m/s up a 0.15 m kerb or over a speed bump took 342 harm, a wreck (item 176). Default
+## [the lesser of 0.2 and 45% of the body's height, 0.8]; [0, 0] keeps the square box; a boat has none.
+var _touch_normals: Array = []     # host: the normals of what touched the body while a blow is measured
+var _land_run := 0                 # host: steps on the ground since the fall was gathered, with it not yet stopped
+var _air_low := 0.0                # host: the speed downwards (m/s, negative) in the last steps touching nothing, until the fall is stopped
+var _land_speed := 0.0             # host: the landing in the blow now measured: the fastest it fell (m/s)
+static var _any_contact_old = null # true with --crash-any-contact: the measure before item 176 (read once)
+const LAND_CHECK := 1.0            # m/s upwards in one step: a fall checked by a touch, a landing (a car rolling on down a slope does not)
+const LAND_RUN := 15               # steps on the ground with a fall not stopped (driving on down a slope) before it is let go
 ## "crash_roll": a hard knock from the side trips the car over its far wheels, as a real car's
 ## tyres dig in and roll it (the knock itself lands on the body's boxes, about as high as the
 ## centre of mass, and leans it only 20 to 40 degrees: Iteration 200). {"from": m/s of sideways
@@ -272,6 +294,7 @@ var crash_damage := 12.0          # damage per m/s over that
 var crash_roll: Dictionary = {}
 var last_trip := 0.0              # the sideways change of speed of the last knock that tripped it (m/s), for the tests
 var last_knock := 0.0             # the sideways change of speed of the last knock (m/s), for the tests
+var last_blow: Dictionary = {}    # the last measured touch split as _blow split it: {ground, side (m/s), normals}, for the tests
 
 var _lost_shown := ""
 var _wear: Dictionary = {}        # damage taken per part (host only)
@@ -441,6 +464,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		inertia = _v3(bike.get("inertia"), Vector3(0.35, 0.35, 0.12)) * mass      # given, because _balance's sums count on it
 	crash_from = float(def.get("crash_from", 3.5))
 	crash_damage = float(def.get("crash_damage", 12.0))
+	land_from = float(def.get("land_from", 5.5))
+	land_damage = float(def.get("land_damage", crash_damage * 1.5))
 	crash_roll = def["crash_roll"] if def.get("crash_roll") is Dictionary else {}
 	sound_set = str(def.get("sounds", ""))
 	sound_pitch = float(def.get("sound_pitch", 1.0))
@@ -499,7 +524,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		linear_damp = 0.0
 		angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		angular_damp = 0.0
-	_add_box(body_size, Vector3(0, body_at + body_size.y * 0.5, 0), color, true, figure == null)
+	_add_box(body_size, Vector3(0, body_at + body_size.y * 0.5, 0), color, true, figure == null, _chamfer(def))
 	# "cabin_at": how far forward of the middle the cabin sits (a pickup's is well forward).
 	_add_box(cabin_size, Vector3(0, body_at + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
 	# "solid": more boxes to bump into, for shapes two boxes cannot make (the walls of a load bed):
@@ -734,7 +759,7 @@ func _ready() -> void:
 			if not p.is_multiplayer_authority():
 				add_collision_exception_with(p)
 		contact_monitor = true          # so a crash can be told from hard braking
-		max_contacts_reported = 4
+		max_contacts_reported = 4 if OS.get_cmdline_user_args().has("--crash-any-contact") else 16     # (16 since item 176: room for a wall's touch beside the road's under a grounded body, so its normal is seen)
 		body_entered.connect(_on_touched)
 	if lost != "":                      # arrived already missing something
 		_show_lost(true)
@@ -1417,9 +1442,56 @@ func _trip(dv: Vector3) -> void:
 	linear_velocity += Vector3.UP * over * float(crash_roll.get("hop", 0.9))
 
 
+## Host only (item 176): a measured touch split by what it touched. Each normal noted while it was
+## measured is the ground's (mostly up or down: the road, a kerb under the body's sloped ends, the
+## wheels coming down) or a side's (a wall, a car, a post). From the ground only the change of speed
+## straight up or down counts, against land_from; from a side, the change along that side's normal,
+## against crash_from. So braking, steering or being shoved along while the body brushes the road
+## costs nothing, and a wall costs what it always did. No normal seen (the touch was over before it
+## was listed): the change is split the same way, up-and-down against horizontal.
+func _blow(dv: Vector3, normals: Array, landed: float = 0.0) -> void:
+	var ground := 0.0
+	var side := Vector3.ZERO
+	if normals.is_empty():
+		ground = absf(dv.y)
+		side = Vector3(dv.x, 0.0, dv.z)
+	for n: Vector3 in normals:
+		if n.length_squared() < 0.01:
+			continue
+		n = n.normalized()
+		if absf(n.y) < 0.6:
+			var along := dv.dot(n)
+			if absf(along) > side.length():
+				side = n * along
+	var saw_ground := normals.is_empty()
+	for n: Vector3 in normals:
+		saw_ground = saw_ground or absf(n.normalized().y) >= 0.6
+	if saw_ground:                     # (a landing: the fastest it fell while touching nothing)
+		ground = maxf(ground, landed)
+	last_blow = {"ground": ground, "side": side.length(), "normals": normals.size()}
+	if side.length() > crash_from:
+		_crash(side)
+		_trip(side)
+	if ground > land_from:
+		_crash(Vector3(0.0, ground, 0.0), land_from, land_damage, true)
+
+
+func _note_normals() -> void:
+	var st := PhysicsServer3D.body_get_direct_state(get_rid())
+	if st == null:
+		return
+	for i in st.get_contact_count():          # (each different normal once: the road's many touches filled a list of 48 before a wall's came, and the wall was lost)
+		var n := st.get_contact_local_normal(i)
+		var known := false
+		for m: Vector3 in _touch_normals:
+			known = known or m.dot(n) > 0.995
+		if not known and _touch_normals.size() < 32:
+			_touch_normals.append(n)
+
+
 ## Host only: a knock hard enough to change the speed sharply damages whatever part took it.
-func _crash(dv: Vector3) -> void:
-	var damage := (dv.length() - crash_from) * crash_damage
+func _crash(dv: Vector3, from: float = -1.0, per: float = -1.0, ground: bool = false) -> void:
+	var damage := (dv.length() - (crash_from if from < 0.0 else from)) * (crash_damage if per < 0.0 else per)
 	if damage <= 0.0:
 		return
 	# The push came from the side opposite to the change in speed: hit a wall nose first and
@@ -1429,6 +1501,10 @@ func _crash(dv: Vector3) -> void:
 	var reach: float = minf(half.x / maxf(0.001, absf(local.x)), half.z / maxf(0.001, absf(local.z)))
 	var at: Vector3 = global_transform * (Vector3(local.x, 0, local.z) * reach + Vector3(0, 0.45, 0))
 	var side := ("front" if local.z > 0.0 else "back") if absf(local.z) * half.x > absf(local.x) * half.z else ("left" if local.x > 0.0 else "right")
+	if ground:                     # a landing: the end it came down on, nose or tail, or else the body as a whole
+		var pitch: float = global_basis.z.y
+		side = "front" if pitch < -0.25 else ("back" if pitch > 0.25 else "")
+		at = global_transform * Vector3(0, 0.3, 0)
 	damage *= float(Rules.get_value("base:damage", 1.0))
 	Hooks.emit("vehicle_crashed", {"vehicle": self, "speed": dv.length(), "damage": damage, "side": side, "by": _bumped_by})
 	# The blow works through the parts on that side in the order the data file lists them
@@ -1482,7 +1558,17 @@ func _add_smoke(how: int = 3) -> CPUParticles3D:
 	return puffs
 
 
-func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool = true) -> void:
+## The slope cut under the body's ends ("body_chamfer"), as [height, length]; zero for none.
+func _chamfer(def: Dictionary) -> Vector2:
+	if def.get("boat") is Dictionary or OS.get_cmdline_user_args().has("--crash-any-contact"):
+		return Vector2.ZERO
+	var c = def.get("body_chamfer")
+	if c is Array and c.size() >= 2:
+		return Vector2(float(c[0]), float(c[1]))
+	return Vector2(minf(0.2, body_size.y * 0.45), 0.8)
+
+
+func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool = true, chamfer := Vector2.ZERO) -> void:
 	if shown:
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -1495,9 +1581,24 @@ func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool
 		add_child(mi)
 	if solid:
 		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = size
-		cs.shape = bs
+		if chamfer.x > 0.0 and chamfer.y > 0.0:
+			# A box with its two lower ends cut away on a slope, front (+Z) and back.
+			var h := size * 0.5
+			var cy := minf(chamfer.x, size.y * 0.9)
+			var cz := minf(chamfer.y, h.z * 0.9)
+			var pts := PackedVector3Array()
+			for x in [-h.x, h.x]:
+				for z in [-h.z, h.z]:
+					pts.append(Vector3(x, h.y, z))                              # the top's corners
+					pts.append(Vector3(x, -h.y + cy, z))                        # the end's face stops cy over the bottom
+					pts.append(Vector3(x, -h.y, z - signf(z) * cz))             # the bottom starts cz in from the end
+			var cv := ConvexPolygonShape3D.new()
+			cv.points = pts
+			cs.shape = cv
+		else:
+			var bs := BoxShape3D.new()
+			bs.size = size
+			cs.shape = bs
 		cs.position = at
 		add_child(cs)
 
@@ -1521,7 +1622,44 @@ func _physics_process(delta: float) -> void:
 	# "The speed before" is the one of the last LOOK_BACK steps furthest from now, not the one
 	# two steps back: a touch can be reported up to eight steps late, by when the car has long
 	# stopped, and a van run into a post at 20 m/s took nothing (pool P67, tools/crash_classes.gd).
+	if _any_contact_old == null:
+		_any_contact_old = OS.get_cmdline_user_args().has("--crash-any-contact")      # (the break: the measure before item 176, for tools/car_drops.gd to fail)
+	# A landing (item 176): how fast the car was falling in its last steps touching nothing (no wheel
+	# on anything, no touch of the body), taken as a blow of the ground once something stops the fall
+	# or checks it sharply. A wheel is a ray, not a body, so without this a car that falls onto its
+	# springs and never grounds its body is not hurt; the springs and the body stop a fall over more
+	# steps than a blow is measured, so the look-back saw only a part; and a scrape on the way down (a
+	# van's tail on the edge it fell from) does not end the fall. Driving down a slope is not falling:
+	# the wheels are on it, so nothing is gathered; and a hop that lands on a slope it then drives down
+	# is let go after LAND_RUN steps on its wheels with the fall not stopped.
+	if not _any_contact_old and boat.is_empty():
+		var wheels_on := false
+		for w in _rear + _steered:
+			wheels_on = wheels_on or (w is VehicleWheel3D and w.is_in_contact())
+		var on := wheels_on
+		if not on:
+			var st := PhysicsServer3D.body_get_direct_state(get_rid())
+			on = st != null and st.get_contact_count() > 0
+		if on:
+			_land_run = _land_run + 1 if wheels_on else 0      # (only rolling on counts: a body dragged over an edge is still falling)
+			if linear_velocity.y > -1.0 or linear_velocity.y - _last_vel.y > LAND_CHECK:      # (the fall stopped, or sharply checked: the first wheels down took half of it in a step)
+				if -_air_low > land_from * 0.5:
+					if _bumped == 0 and _touch_from == null:
+						_bumped_by = 0
+					_bumped = maxi(_bumped, 3)
+					_touch_normals.append(Vector3.UP)
+					_land_speed = maxf(_land_speed, -_air_low)
+				_air_low = 0.0
+				_land_run = 0
+			elif _land_run >= LAND_RUN:
+				_air_low = 0.0
+				_land_run = 0
+		else:
+			_air_low = minf(linear_velocity.y, _last_vel.y)      # (the speed just before the touch: an aircraft's dive pulled out of long before is not its landing)
+			_land_run = 0
 	if _bumped > 0 or _touch_from != null:
+		if not _any_contact_old:
+			_note_normals()
 		if _touch_from == null:
 			_touch_from = _older_vel
 			if _late_touch_old == null:
@@ -1535,14 +1673,24 @@ func _physics_process(delta: float) -> void:
 		if change.length() > _touch_peak.length():
 			_touch_peak = change
 		_touch_steps += 1
-		if _touch_steps >= TOUCH_STEPS:
+		# (item 176: a blow still going on when its steps are up is measured to its end, up to three
+		# times as long: a touch reported a few steps early closed the window halfway through a wall)
+		var going: bool = not _any_contact_old and _touch_steps < TOUCH_STEPS * 3 and (linear_velocity - _last_vel).length() > 1.0
+		if _touch_steps >= TOUCH_STEPS and not going:
 			_bumped = 0
 			_touch_steps = 0
 			_touch_from = null
 			_vel_ring.clear()           # (a bounce after it is measured from after it)
-			if _age > SETTLE_STEPS and _touch_peak.length() > crash_from:
-				_crash(_touch_peak)
-				_trip(_touch_peak)
+			if _any_contact_old:
+				if _age > SETTLE_STEPS and _touch_peak.length() > crash_from:
+					_crash(_touch_peak)
+					_trip(_touch_peak)
+			elif _age > SETTLE_STEPS:
+				_blow(_touch_peak, _touch_normals, _land_speed)
+			if not _any_contact_old:
+				_last_vel = linear_velocity      # (a touch that follows at once is measured from now, not from before this blow: a saloon into a wall at 20 m/s was counted twice, 403 harm for 179, item 176)
+			_touch_normals.clear()
+			_land_speed = 0.0
 	_older_vel = _last_vel
 	_last_vel = linear_velocity
 	if _touch_from == null:
