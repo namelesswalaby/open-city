@@ -266,6 +266,8 @@ about to rebuild the map"):
 
 
 
+142. [vera] **Check Iteration 335 (2026-12-07 09: 36): the sound of each place: the mill, the quarry, a metro platform, ...** (pushed 09:41, 5990742; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 5990742`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 143. [vera] **Check Iteration 334 (2026-12-07 09: 35): guests joining and leaving, twenty in ten minutes: two things ...** (pushed 09:35, 680f3d5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 680f3d5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 144. [vera] **Check Iteration 333 (2026-12-07 09: 24): a check that every place you can walk is solid: the mill's ...** (pushed 09:27, 7a3928f; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 7a3928f`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
@@ -413,6 +415,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+
+69. [vera] **Check Windows 116 (2026-12-07 09: 30): the ground round the mill: a teleport put you under it** (pushed 09:37, 9d50818; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 9d50818`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 70. [vera] **Check Windows 115 (2026-12-07 08: 54): the old quarry from the rim: the conveyor ran through the rim's ...** (pushed 08:55, e905cf8; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show e905cf8`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
