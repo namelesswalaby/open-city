@@ -43,9 +43,10 @@ def lint(text, slots=6, expect=()):
                 continue
             n, role, rest = m.group(1), m.group(2), ln
             if n != "0":
-                if n in seen:
+                key = (role == "vera", n)   # the manager numbers its checks on its own count: a check and a job may share a number
+                if key in seen:
                     bad.append("%s: item %s appears twice (mend: renumber one)" % (name, n))
-                seen[n] = 1
+                seen[key] = 1
             head = rest[:160]
             tags = re.findall(r"\((alongside|slot \d+)\)", head)
             if len(tags) > 1:
