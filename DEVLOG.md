@@ -48054,6 +48054,55 @@ Unchanged, but for item 195 done. A new line for Claudia to weigh: give each slo
 `user://` kept city (or make the load check's bake read-only), so a slot's load check is as quick and steady
 as the sweep's.
 
+## Windows 137 (2026-12-07 16:38): the death hang, tried with a window on Windows: not reproduced
+
+*Written by Claude, on the PC.*
+
+Item 198 (from Mac 4's item 190, Iteration 380): the guest's hang after dying was not reproduced in 29
+deaths on the Mac, headless; drawing on Windows was the case left untried, and the watchdog's mouse
+release (Windows-only) had never run. Both are now run on this PC with a window, nobody playing (no
+other copy of Godot running before each run), every run hosting on port 24601.
+
+### What was run, and what it said
+
+- **`--host --deathhang --deathhang-window --map=base:region --port=24601`**, the guest with a window
+  (Direct3D 12): **`DEATHHANG: PASS`**, 29 checks ok, 0 FAIL (the home check, then D1 and D2 for each
+  of 14 deaths: every cause on foot, every state, and the one 1.6 km off with the cottage unbuilt).
+  The guest joined after 10.8 s. Every death came back at the cottage, 0.0 m from its wake point.
+  Longest frames: the guest's worst was **516 ms**, on foot by fire (its heartbeats at most 682 ms
+  apart); two others over 100 ms (host 174 / guest 179 ms, guest 136 ms); every other under 100 ms.
+  The machine never held either program more than 16 ms. No `WATCHDOG` line in the host's or the
+  guest's log, so no `stall_*.txt` was written: **no stall, nothing to send**.
+- **`--host --watchdog --port=24601`, with a window**: **`WATCHDOG: PASS`**, W1 to W7 ok. Its own
+  deliberate 11.5 s frame wrote `stall_<date>_<time>.txt` (204 lines, no folder, no user name: W4),
+  and the game said "a frame took 13.2 s".
+- **New check W7 in `tools/watchdog.gd`** (runs only on Windows with a window, so it is seven
+  verdicts there and six elsewhere): the mouse is captured before the long frame, and its mode is
+  read right after the frame's sleep, before any frame can run, so only the watcher's thread can have
+  changed it. With the watcher: mode 0, visible, ok. **Shown to fail**: `--watchdog-break` with a
+  window gives `W7 FAIL ... (mode 2, 0 is visible)` (captured), with W2 to W5, `WATCHDOG: FAIL (5)`.
+- **Headless `--watchdog`**: `WATCHDOG: PASS`, the six verdicts as before (W7 not run there).
+- The load check: 383 `DUMP` lines, no `ERROR`, exit 0.
+
+### What this means
+
+The hang does not show on Windows with drawing either, in this run: the first time the guest drew a
+fire death cost half a second, nowhere near a hang. The cause is still not found; the watchdog's file
+and Copy log are what will find it the next time a player hits it. The watchdog's mouse release now
+works and is guarded on Windows.
+
+### Not verified
+
+- One windowed run, on one map, from a cold start of both copies; the guest's hang came in a real
+  game after some time playing, which no check here repeats.
+- The guest was on this machine (127.0.0.1); the network between two machines was not in it.
+- W7 shows the mode the game reports; that Windows really unclipped the cursor was not looked at.
+- The sweep runs `--watchdog` headless, so W7 runs only when someone runs it with a window.
+
+### Backlog
+
+Unchanged; nothing new from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

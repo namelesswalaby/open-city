@@ -11,14 +11,17 @@ extends Node
 ##   W5 when the frame ends, the game prints "WATCHDOG: a frame took N s" with N over 11
 ##   W6 the pause card has a "Copy log" button; pressed, it gives the same cleaned text (a header and
 ##      200 lines, no folder)
+##   W7 only on Windows with a window (item 198): the mouse, captured before the 11.5 s frame, is
+##      let go by the watcher's thread while the frame is held (read before the next frame begins)
 ## Ends WATCHDOG: PASS or FAIL (n). `--watchdog-break`: the watcher's thread is not started
-## (core/watchdog.gd off): W2, W3 and W5 must FAIL.
+## (core/watchdog.gd off): W2, W3 and W5 must FAIL, and W7 where it runs.
 
 const CHECKS := 6
 
 var main: Node
 var failed := 0
 var checks := 0
+var want := CHECKS               # 7 on Windows with a window: W7 is run there
 
 
 func run(m: Node) -> void:
@@ -45,9 +48,19 @@ func run(m: Node) -> void:
 		else:
 			print("WATCHDOG test line %d" % i)
 	dog.doing = "the watchdog check's long frame"
+	var mouse_case := OS.get_name() == "Windows" and DisplayServer.get_name() != "headless"
+	var caught := false
+	if mouse_case:
+		DisplayServer.mouse_set_mode(DisplayServer.MOUSE_MODE_CAPTURED)
+		caught = DisplayServer.mouse_get_mode() == DisplayServer.MOUSE_MODE_CAPTURED
 	var began := Time.get_unix_time_from_system()
 	OS.delay_msec(11500)
+	var mouse_after := DisplayServer.mouse_get_mode()   # read before any frame: only the watcher's thread can have changed it
 	var ended := Time.get_unix_time_from_system()
+	if mouse_case:
+		want = CHECKS + 1
+		_check(caught and mouse_after == DisplayServer.MOUSE_MODE_VISIBLE, "W7 (Windows, a window) the mouse, captured before the frame (%s), was let go while it was held (mode %d, 0 is visible)" % [caught, mouse_after])
+		DisplayServer.mouse_set_mode(DisplayServer.MOUSE_MODE_VISIBLE)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var path: String = dog.last_file
@@ -91,8 +104,8 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _end() -> void:
-	if checks != CHECKS:
+	if checks != want:
 		failed += 1
-		print("CHECK FAIL: watchdog, %d verdicts, %d expected" % [checks, CHECKS])
+		print("CHECK FAIL: watchdog, %d verdicts, %d expected" % [checks, want])
 	print("WATCHDOG: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	get_tree().quit(1 if failed else 0)
