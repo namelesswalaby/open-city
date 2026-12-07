@@ -29773,6 +29773,121 @@ design (Iteration 216, S3, S7 rules 5 and 10, Part 4), on H5 (Iteration 238).
 Backlog: unchanged; the queues in `NOW.md` hold the order. H7 (the berth, item 89) is next in
 slot 3. P3 and P4 (the look of the bed, the chest and the wardrobe screen) are the PC's.
 
+## Iteration 244 (2026-12-06 22:14): `--waytraffic` on Stanehollow's streets: a car from the city to the cross and round Back Walls, people on its pavements
+
+*Written by Claudia, on the Mac (Bea, slot 2).*
+
+The Mac's queue, item 102 (Windows 84 (c) and Windows 86; walaby, 2026-12-06 21:00: "id like to
+focus on the mill town and the old quarry"). The PC's step 1 is in: the link meets Quarry Road's
+west end at (6950, 5450), both streets are `main_street`, 16 squares are in `"districts"`.
+
+### What changed
+
+- **`--waytraffic` had no option for a place**: it drives only the ways tool's made map
+  (`tools/way_traffic.gd`). Now **`--waytraffic --town=stanehollow`** runs a new
+  **`tools/town_traffic.gd`** on `base:region` (or the map given with `--map=`). The town's
+  numbers (the squares, the link's name, the route's places, the town's box) are in one
+  `TOWNS` entry at the top of the tool, so the next town is one more entry.
+- **Until the town's blocks stand** (the PC's items 51 to 56), the four centre squares
+  `[71..72, 54..55]` are lent `base:terrace`, as the PC's trial was (Windows 86): a block on open
+  country draws its own streets, and those four squares' streets are Back Walls. Nothing is
+  written into the map. `--town-flags` lends them with `"pavement_ring": false` (the PC's default
+  for the town's scenes); `--town-bare` lends nothing.
+- **Five verdicts**: (1) *the route*: the 20 stretches from the link's city end (6350, 4750),
+  9 of the link, 2 of Quarry Road to the cross, 1 north to Back Walls and 8 round it, are each a road
+  that may be driven that way; (2) *to the cross*: a car on the link going towards the town is
+  steered along that route (the player kept 26 m to its right, as `way_traffic.gd` does) and reaches
+  the cross, never more than 1.6 m from its lane's middle away from the junctions; (3) *round Back
+  Walls*: the same car drives its 8 stretches in order; (4) *the strips*: every car seen in the
+  town keeps inside its road's width and within 1.6 m of its lane; (5) *people*: people walk the
+  town and none steps into a carriageway. A chosen car that is taken out of the traffic while it is
+  still on the link is replaced, up to four times; what took it out is said.
+- **Hooks**: two lines in `core/main.gd` (`--town=` lends the blocks before the city is built, and
+  `--waytraffic` with `--town=` starts the new tool), said here as the lanes ask. One line in
+  `CONTRIBUTING.md`.
+
+### A finding for the PC: the three outer arms end in nothing
+
+North of Back Walls the north-south street stops at (7150, 5250), south of it at (7150, 5650), and
+the east-west street east of it at (7350, 5450). Each is a junction with one road out (`(72, 53)`,
+`(72, 57)`, `(74, 55)`). Traffic drives out along them and turns round at the end, and **a car
+turning round there leaves the 7 m carriageway**: on the first full runs "the strips" failed with
+302 and 183 steps outside, every one on those three stubs, at worst 7.9 m from the lane's middle
+(6.3 m right of the middle of a 3.5 m half width, on the pavement). Elsewhere in the town no car
+left its lane by more than 1.05 m. So the tool now counts the stretches into a dead end apart
+and says them without judging (in the passing run: 9,122 steps there, 439 of them outside, at
+worst 7.92 m), and "the strips" judges the rest. **It is the map's to settle, not traffic's**:
+give the arms somewhere to go (the pit, the farms) or a turning head. Written under "Back to
+Claude" for the PC.
+
+### The question asked: a block on open country at the corner where a way joins
+
+Reproduced first: `--tighten --map=base:region --town=stanehollow` (the terraces with their ring)
+ends **`TIGHTEN: FAIL (4)`**, `overlap` 4, **128.0 m2** at each of `(71, 55)`, `(72, 54)`, `(72, 56)`
+and `(73, 55)`, exactly the PC's numbers. With `--town-flags` it ends **`TIGHTEN: PASS`**, `overlap` 0
+(`kerb_end` 42 against 34 with the ring: counted, not failed).
+
+**The junction code should not take the ring's corner; the PC's default stands** (`"pavement_ring":
+false` in the town's scenes). Why: the junction already gives way to the ring at its corners. In
+`core/ways.gd` `_corner_arms`, a corner where a street of the squares meets a kerbed way is paved
+by the junction only where `_ring_at` finds no ring. What overlaps is the *way's own stretch*.
+Quarry Road and the north-south street run along the lines *between* the four ringed squares,
+from Back Walls in to the cross, and `main_street_chips`' pavement (3.5 m of lanes, 3.5 m of
+shoulder, a 0.3 m kerb, then 3.7 m of flags: out to 11 m from the middle) lies on the squares' rings,
+which begin 7 m from the line. `tighten` only looks within 40 m of a junction where a street and a
+way meet, so it sees this at the four Back Walls junctions and not at the cross, where only ways
+meet. I did not measure the strip along the whole of each stretch. Taking the ring's corner would
+not mend a stretch's pavement, and a way laid along a square's edge between ringed blocks is what
+the town is. So blocks with no ring (Stanehollow's flags are its own) are right.
+
+**People with `--town-flags`**: people still walked (24 of them, 4 pavement loops, 0 steps in a
+carriageway, never nearer than 17.1 m to a road's middle), because `base:terrace` has its own
+`paths.pavement`. **So each of the town's scenes needs a `paths.pavement` of its own, or nobody walks
+on its square** (`core/city.gd` `_foot_loops`: a block's loops are its ring and its own paths;
+people do not walk a way's pavement). Said to the PC with the finding above.
+
+### What was verified (on the Mac, headless, ports 24611 to 24615, beside teammates' headless tests in other folders; no window open)
+
+- **The load check**: 352 `DUMP` lines, 0 `ERROR` or `Parse Error`, exit 0.
+- **`--waytraffic --town=stanehollow`: `WAYTRAFFIC: PASS (5 verdicts)`** in 263 s. The route ok
+  (20 stretches). To the cross ok: reached 83 s after the car was chosen, at most 0.81 m off its lane,
+  at most 12.9 m/s. Round Back Walls ok: 8 of 8 in order, 205 s in all. The strips ok: 34 cars over
+  50,219 steps, 0 outside, at most 1.05 m off a lane. People ok: 24 people over 68,171 steps, 8
+  loops, 0 steps in a carriageway, never nearer than 8.0 m to a road's middle.
+- **Shown to fail**: `--town-bare` ends `FAIL: the route; to the cross; round Back Walls; people`
+  ("no road from (7150, 5350) to (7250, 5350)", 0 pavement loops). `--town-break=lane` (each car
+  judged against the lane on the other side) ends `FAIL: to the cross; the strips` (39,651 steps
+  outside, the followed car 7.00 m off). The dead-end stubs failed "the strips" before they were
+  counted apart (above): the check saw a real thing.
+- **`--waytraffic --town=stanehollow --town-flags`**: to the cross, round Back Walls and people ok.
+  It ran before the stubs were counted apart, so "the strips" failed there on them (161 steps, all on
+  the stubs).
+- **`--tighten --map=base:region --town=stanehollow`** with and without `--town-flags`, as above.
+
+### What was not verified
+
+- **One full run of five lost the followed car on Back Walls** (between `(73, 55)` and `(73, 56)`,
+  3 of 8 stretches done, "round Back Walls" FAILED). That run came before the tool said why a car is
+  taken out, so the cause was not found. In the other runs a car was lost once on the link and
+  replaced ("idle 0 s, ground under it loaded true": not a wreck, not a player's car; most likely
+  ambient.gd's retiring of a car past `gone` that nobody sees). Retries cover only the link. If the
+  sweep sees "round Back Walls" red, read the reason on its line.
+- A walker from the link's city end to the cross, as the item asked: **people do not walk ways'
+  pavements in this game at all** (only blocks' loops: `_foot_loops`), so there is nothing to walk the
+  922 m of the link on. People were judged in the town only.
+- The town as it will be: its real scenes (items 51 to 56) replace the lent terraces; the run
+  should be repeated then, and `TOWNS.stanehollow.lend` taken out once the map holds the blocks.
+- A guest's view of the town's traffic (host only); the existing `--waytraffic` on its own map was
+  not rerun (`tools/way_traffic.gd` is unchanged; the `core/main.gd` line now also skips the ways map
+  with `--town=`, and the sweep runs `--waytraffic`).
+
+### Backlog
+
+- The PC: the three outer arms end in nothing (a road on, or a turning head); each town scene
+  gives `paths.pavement`; `"pavement_ring": false` stands.
+- Rerun `--waytraffic --town=stanehollow` when items 51 to 56 land, without the lent blocks.
+- Why a followed car is sometimes taken out of the traffic on Back Walls.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

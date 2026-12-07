@@ -108,14 +108,19 @@ func _ready() -> void:
 			map = load("res://tools/road_scene.gd").made_map(map)
 		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
 			map = load("res://tools/country.gd").made_map(map)
-		elif arg == "--waytraffic" or (arg == "--ways" and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map="))):
-			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways
+		elif (arg == "--waytraffic" or arg == "--ways") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=") or a.begins_with("--town=")):
+			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways (with --town=, a town's streets: tools/town_traffic.gd)
 		elif arg == "--trench":                # the trench check: the ways tool's map and a road in a cut (tools/trench.gd)
 			map = load("res://tools/trench.gd").made_map(map)
 		elif arg == "--earth":                 # the earthworks check: the ways tool's map and a made pit (tools/earth.gd)
 			map = load("res://tools/earth.gd").made_map(map)
 		elif arg == "--lines":                 # the metro's check: the ways tool's map and a line (tools/lines.gd; Iteration 228, Part 7)
 			map = load("res://tools/lines.gd").made_map(map)
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--town=")):
+		if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
+			map_id = MAP_ID
+			map = Mods.maps.get(map_id, {})
+		map = load("res://tools/town_traffic.gd").made_map(map)    # a town's streets with its blocks lent (tools/town_traffic.gd; item 102)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--tighten-make=")):
 		map = load("res://tools/tighten.gd").made_map(map)    # the tightening tool's made faults (tools/tighten.gd)
 	if Array(OS.get_cmdline_user_args()).has("--land"):
@@ -489,8 +494,8 @@ func _ready() -> void:
 			var popin_tool: Node = load("res://tools/popin.gd").new()
 			add_child(popin_tool)
 			popin_tool.run(self)
-		elif arg == "--waytraffic":      # development tool: traffic on ways, on the ways tool's map (tools/way_traffic.gd), then quit
-			var way_traffic: Node = load("res://tools/way_traffic.gd").new()
+		elif arg == "--waytraffic":      # development tool: traffic on ways, on the ways tool's map (tools/way_traffic.gd; with --town=, a town's streets: tools/town_traffic.gd), then quit
+			var way_traffic: Node = load("res://tools/town_traffic.gd" if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--town=")) else "res://tools/way_traffic.gd").new()
 			add_child(way_traffic)
 			way_traffic.run(self)
 		elif arg == "--junctions":       # development tool: traffic through the city's junctions in region.json (tools/junction_traffic.gd; with --map=base:region), then quit
