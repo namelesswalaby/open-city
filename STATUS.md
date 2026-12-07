@@ -1,4 +1,4 @@
-Written 2026-12-06 19:44 by `tools/manage.py` from `origin/main` (1ed435a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:45 by `tools/manage.py` from `origin/main` (c9bca6d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -50,7 +50,7 @@ Written 2026-12-06 19:44 by `tools/manage.py` from `origin/main` (1ed435a), the 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part: a square's bui · since 19:42
-- **Mac 2** · Bea · A person's card does not come up (walaby, 2026-12-06 18:50, testing: "im · since 19:44
+- **Mac 2** · Bea · a person's card does not come up (reproduce, how-to row, hint, empty card) · since 19:44
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
@@ -58,7 +58,7 @@ Written 2026-12-06 19:44 by `tools/manage.py` from `origin/main` (1ed435a), the 
 - **PC** · idle: nothing queued since 18:45
 - **PC 2** · Bea · the look of the night (dusk colour, headlights, lamp pools, moon and stars, lit windows and signs) · since 19:21
 
-**Next for the Mac:** [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6 · [vera] Check Iteration 212 (2026-12-06 18: 51): no more cars popping in and out 
+**Next for the Mac:** [vera] Check Iteration 222 (2026-12-06 19: 42): dusk and dawn as data, and a sta · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
 
 **Next for the PC:** its queue is empty
 
@@ -73,7 +73,7 @@ Written 2026-12-06 19:44 by `tools/manage.py` from `origin/main` (1ed435a), the 
 
 ## Needs Claudia
 
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4, 5, 6
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 4, 5, 6
 
 ## Needs attention
 
@@ -81,6 +81,7 @@ Written 2026-12-06 19:44 by `tools/manage.py` from `origin/main` (1ed435a), the 
 
 ## In hand
 
+- Mac 2 · item 70: a person's card does not come up (reproduce, how-to row, hint · since 19:44
 - PC 2 · item 37: the look of the night (dusk colour, headlights, lamp pools, m · since 19:23
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -307,14 +308,14 @@ Written 2026-12-06 19:44 by `tools/manage.py` from `origin/main` (1ed435a), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:43", "rate": 0.0563, "share": 11.29, "source": "measured from 174 readings", "spent": 38.57, "usd_today": 665.23, "week": 50.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:43)
+## Process (today since 00:00, measured to the newest commit, 19:44)
 
-- **Mac**: 59 min idle with an item it may take in the queue, of 598 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 17 min idle with an item it may take in the queue, of 549 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 32 min idle with an item it may take in the queue, of 564 min watched (longest 23 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 576 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 576 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 352 min watched (longest 1 min, from 13:52)
+- **Mac**: 59 min idle with an item it may take in the queue, of 599 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 18 min idle with an item it may take in the queue, of 550 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 33 min idle with an item it may take in the queue, of 565 min watched (longest 24 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 577 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 577 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 353 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 179 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -327,7 +328,7 @@ Items unclaimed over 10 minutes after they were queued: 179 today. Of them, the 
 - Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, taken 18:53, 107 min unclaimed, **21 min of them next for a free slot**
 - PC 35. (Step 1 done in Windows 70: the falls over the dam, its check, the new (slot 2): queued 17:10, taken 18:37, 87 min unclaimed, **20 min of them next for a free slot**
 - PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
-- PC 1. The city inside the ring: the design (slot 1): queued 01:51, taken 02:07, 16 min unclaimed, **16 min of them next for a free slot**
+- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 13 min unclaimed, **17 min of them next for a free slot**
 
 Sessions that ended without a landed entry (2 of 82 builder and architect sessions on the Mac):
 
@@ -344,6 +345,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Windows 14 (2026-12-06 01: the city inside the ring is left for a follow-up (its streets have to cross the two motorways, which wants a design round first).
 - Windows 14 (2026-12-06 01: `region_rules` still holds the richer rules (fields, hedges, woods, density by height and distance from roads) for a later round;
 - Windows 14 (2026-12-06 01: The city inside the ring is not built. Streets inside the ring would cross bot ... That waits for a design round.
+- Windows 15 (2026-12-06 02: **8. What is left for later, in the order it should come** ... What is left for later, in the order it should come**
 - Iteration 115 (2026-12-06 02: **The plan's budget.** - **Loose ends**: what a DEVLOG entry of the last day says waits, is left or is for a later round, and that no queue, In hand, Waiting or Held line names.
 - Windows 19 (2026-12-06 02: **Left for later**: `make_claude_radio_set.py talk` could speak only the rounds not yet installed, as `make_claudia.py` does, so that nobody has to put a committed round back by hand.
 - Windows 20 (2026-12-06 03: *Written by Bea, the builder, on the PC.* The first of Windows 15's "what is left for later" (part 8): the plat grows north to the ring where no motorway and no river is in the way.
@@ -357,6 +359,7 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 147 (2026-12-06 11: For a guest, getting on waits for the host's yes.
 - Iteration 150 (2026-12-06 11: `--kerbs-in-lanes` alone passes: on `region.json` no kerb shape stands on another way's paving outside the gaps, so the stop-gap is a guarantee for later maps, not a change to this one.
 - Iteration 157 (2026-12-06 12: From Ada's "where this will fall short", still so: the bail is a slide with li ... shooting from a board waits for a second round.
+- Windows 49 (2026-12-06 12: **Seen, not one of the three faults (looks, for later):**
 - Iteration 165 (2026-12-06 13: It waits only for that car: the stranded car itself has a red, so it never waits for the green's cars, and the two cannot hold each other up.
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
