@@ -307,6 +307,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				hold_dist = minf(hold_dist + 0.4, 10.0)
 			MOUSE_BUTTON_WHEEL_DOWN:
 				hold_dist = maxf(hold_dist - 0.4, 1.5)
+	elif held != null and not event.is_echo() and InputMap.has_action("hold_further") and (event.is_action_pressed("hold_further") or event.is_action_pressed("hold_nearer")):
+		# A pad has no wheel: while a thing is held the d-pad's up and down push and pull it,
+		# before they open the spawn menu or delete (tools/padmap.py, mods/base/controls/).
+		hold_dist = clampf(hold_dist + (0.4 if event.is_action_pressed("hold_further") else -0.4), 1.5, 10.0)
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_9:
 		_select(int(event.physical_keycode) - int(KEY_1))      # 1 = hands, 2 and up = weapons
 	elif dead:

@@ -123,7 +123,47 @@ func run(m: Node) -> void:
 	await _wait(maxf(6.0 * ease_s, 2.0))
 	_say(absf(mv.mini_shows - base) < (widest - base) * 0.02 + 1.0, "out of the car and standing, it is back to the base (%.1f m)" % mv.mini_shows)
 	main.rpc_id(1, "request_remove", str(car.name))
+	await _pad_map(mv)
 	_end()
+
+
+# The whole map on a pad (pool P16, tools/padmap.py): the left stick moves it, the triggers zoom,
+# A puts the waypoint under the cross in the middle, A on it takes it away.
+func _pad_map(mv: Node) -> void:
+	mv.clear_waypoint()
+	mv.open()
+	await _wait(0.2)
+	_say(mv.is_open() and mv.sheet.size.x > 10.0, "the whole map opens (its sheet %s)" % [mv.sheet.size])
+	var zoom0: float = mv._zoom
+	mv.pad_step(Vector2.ZERO, 1.0, 0.5)
+	_say(mv._zoom > zoom0 * 1.5, "RT held half a second zooms in (%.2f to %.2f)" % [zoom0, mv._zoom])
+	var mid0: Vector2 = mv._middle
+	mv.pad_step(Vector2(1.0, 0.0), 0.0, 0.25)
+	mv.pad_step(Vector2(0.0, 1.0), 0.0, 0.25)
+	_say(mv._middle.x > mid0.x + 1.0 and mv._middle.y > mid0.y + 1.0, "the left stick moves the map right and down (%s to %s)" % [mid0, mv._middle])
+	var zoom1: float = mv._zoom
+	mv.pad_step(Vector2.ZERO, -1.0, 0.25)
+	_say(mv._zoom < zoom1, "LT zooms out (%.2f to %.2f)" % [zoom1, mv._zoom])
+	var under: Vector2 = mv.from_sheet(mv.sheet.size * 0.5)
+	_pad_press(JOY_BUTTON_A)
+	await _wait(0.2)
+	var put: bool = mv.waypoint != null and Vector2(mv.waypoint.x, mv.waypoint.z).distance_to(under) < 1.0
+	_say(put, "A puts the waypoint under the cross (%s, the cross at %s)" % [mv.waypoint, under])
+	_pad_press(JOY_BUTTON_A)
+	await _wait(0.2)
+	_say(mv.waypoint == null, "A again, on it, takes the waypoint away (%s)" % [mv.waypoint])
+	mv.close()
+	_say(not mv.is_open(), "the map closes")
+
+
+func _pad_press(button: JoyButton) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = down
+		e.device = 0
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
 
 
 # Hold a speed for this long, a frame at a time; the biggest move in a frame, and whether it went one way only.

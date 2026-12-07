@@ -34438,6 +34438,84 @@ others?"; walaby is an audio engineer and wants the stand-ins swappable).
 - For the PC: render the songs with a ceiling near -1 dBFS before encoding.
 - `host_01.ogg`, `host_02.ogg`: name them in `station.json` or remove them (the radio's lane).
 - A K-weighted loudness, if a numpy-free way fast enough is found.
+## Iteration 280 (2026-12-07 00:58): the pad: can every action be done on a gamepad?
+
+*Written by Claudia, on the Mac (Bea, slot 5).*
+
+Pool item P16 (Claudia, 00:20). Slot 5's own item 119 (T7, cruisers and the beat) waits on T3 (item 115),
+which had not landed when this session started; it landed at 00:57 (Iteration 278), so 119 is free now.
+
+**The answer: nearly.** Of the game's 54 actions, 40 have a pad button or stick, 12 are done another way
+on a pad (the spawn menu's number keys by the pad's focus, the rules from the options, walking on by
+itself by holding the stick), and **two cannot be done on a pad at all: getting in as a passenger
+(`ride`, B) and unwelding (`unweld`, G)**. Every button on foot is taken (the d-pad builds), so these two
+need a design, not a binding: asked under "Questions for walaby". Of the keys and mouse buttons the
+scripts read themselves, outside the actions, one is still mouse-only: cancelling an update while it
+downloads, which is the PC's updater (not touched; asked for below).
+
+### What changed
+
+- **`tools/padmap.py`, new, plain Python, no Godot: `PADMAP: PASS`.** Reads the controls files and every
+  script. Fails when an action has no pad binding and does not say how a pad does it (`pad_route`) or
+  plainly that it cannot (`pad_gap`); when an action has no key and no `key_route` (the mouse); when a
+  script asks for an action by name that no file makes; and when a script reads a key or mouse button
+  itself (`KEY_*`, `MOUSE_BUTTON_*`) that the file's new `raw` part does not list for that script. Each
+  gap is printed (`PADMAP: gap ...`); a gap said plainly passes. Breaks: `--break unmarked`, `--break raw`.
+  In the sweep as `padmap`; `CONTRIBUTING.md` has the line; `core/controls.gd`'s header says the fields.
+- **`mods/base/controls/default.json`**: `pad_route`, `pad_gap` and `key_route` on the actions that need
+  them; a `raw` part (9 uses of 18 raw inputs in 6 scripts, each with how a pad does it or that it
+  cannot); two new actions, `hold_further` and `hold_nearer` (d-pad up and down); F1's list has a row for
+  the map on a pad, the rules row shows Start, and the push-and-pull row shows the d-pad.
+- **The whole map on a pad** (`core/map_view.gd`; until now a pad could open and close it but do
+  nothing on it): the left stick moves it (W A S D too), RT zooms in, LT out, A puts the waypoint under
+  a cross in the middle (A on it takes it away), Y goes there (when teleporting is allowed). The cross
+  and the help line along the bottom are drawn only when the pad was used last. Middle-click
+  teleporting is now `teleport_at()`, shared with Y.
+- **Rules of the game from the options** (`core/options.gd`, a hook in `core/main.gd`): a "Rules of the
+  game (R)" button beside "Every control", which a pad can reach. A pad had no way to the rules.
+- **Push and pull a held thing on a pad** (`core/player.gd`): while something is held, d-pad up pushes
+  it away and down pulls it near (0.4 m a press, as a wheel notch), and they do not open the spawn menu
+  or delete. With nothing held the d-pad is as it was.
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (port 24641), twice: after the
+  map and rules changes and after the d-pad one.
+- **`python3 tools/padmap.py`: `PADMAP: PASS`** (54 actions: 40 on a pad, 12 by another way, 2 not yet;
+  18 raw inputs in 6 scripts, 9 uses: 8 with a pad route, 1 not yet; 37 action names asked for), also
+  after the rebase onto Iterations 276 to 279.
+- **It can fail**: `--break unmarked`: `FAIL (14 broken rules)`; `--break raw`: `FAIL (18)`, one for
+  each raw input; a scratch script asking for `is_action_pressed("zzz_probe")` and reading `KEY_F5`:
+  `FAIL (2)`, naming both with file and line (the script then deleted).
+- **`--minimap`** (the map's tool, now with the pad's half): `MINIMAP: PASS (20 verdicts)`: RT held half
+  a second zooms 1.00 to 2.23; the stick moves the middle (800, -1350) to (1177, -973); LT zooms out
+  to 1.49; a pad's A (a real `InputEventJoypadButton`) puts the waypoint exactly under the cross; A again
+  takes it away. **Broken once** (the map's pad input off and the stick's pan made zero):
+  `MINIMAP: FAIL (2 failed)`, the stick and the waypoint, as meant.
+- **`--options`**: the two new verdicts pass (the button is there and a pad can reach it; pressing it
+  shuts the menu and shows the rules). `OPTIONS: FAIL (1)` overall, **not from this change**: "every
+  sound player the scripts make names a mixer bus: home_hull.gd:161 makes 's' and never sets its bus"
+  (a script this item did not touch).
+- **`--hints`**: `HINTS: PASS`.
+
+### What was not verified
+
+- **The d-pad pushing and pulling a held thing was not run**: a player in a headless run has no camera
+  and takes no input, and this session put no window on the screen. `tools/pad.gd` has a new verdict for
+  it (up twice and down once while holding a crate; no spawn menu while holding; up opens the menu with
+  nothing held), parse-checked only (`--pad` headless loads it and stops, as it must). Owed: `--pad` with
+  a window. In particular, that the player's input handler sees the d-pad before the main scene's menu
+  handler is from Godot's order (children first), not seen.
+- `tools/ui.gd`'s check that every row of F1's list shows only bound keys and buttons (needs a window):
+  the three changed rows were checked against its rules by reading, not run.
+- No look at the map's cross or its pad help line on a screen; the map's pad zoom and pan speeds
+  (`PAD_PAN`, `PAD_ZOOM`) are a first guess, not felt with a pad in hand.
+
+### Backlog
+
+- A pad for `ride` and `unweld` (walaby's question below).
+- The updater's Cancel is a click only (`core/updater.gd`, the PC's lane): for the PC's queue if wanted.
+- `home_hull.gd:161`, a sound player on no mixer bus (fails `--options`): for whoever owns homes.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
@@ -35133,6 +35211,10 @@ others?"; walaby is an audio engineer and wants the stand-ins swappable).
   walaby to try".
 
 ## Questions for walaby
+- **Two things a pad cannot do yet: get in as a passenger, and unweld** (Iteration 280, 2026-12-07 00:58).
+  Every pad button on foot is taken (the d-pad builds), so these need a second use of a button, not a
+  new one. Default: a held Y beside a car makes you a passenger (a tap still takes the wheel), and a
+  held d-pad right unwelds (a tap welds), unless you would rather a shoulder button held as a shift.
 - **The people's day: five things that are yours to say** (Iteration 266, 2026-12-07 00:10; the design is that entry).
   (1) A shut shop is locked: its door is a wall to anybody outside, nobody inside is trapped or
   moved, and being inside after hours is trespass if somebody sees. Breaking in comes later.

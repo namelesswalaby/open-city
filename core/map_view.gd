@@ -44,6 +44,8 @@ extends Node
 ##     route               the way by road from the player to the waypoint (points), route_length (metres)
 ##     to_picture(x, z)    where a place in the world is on the picture, in pixels
 ## A mark that follows a node goes when the node does.
+## On a pad (tools/padmap.py): the left stick moves the whole map, RT closer, LT further, A puts
+## the waypoint under the cross in the middle (or takes it away, on it), Y goes there.
 ## Events (this machine only): waypoint_set {pos}, waypoint_cleared {reached}.
 ##
 ## The corner map widens with speed (walaby, 2026-12-06: "minimap should zoom out depending on
@@ -59,6 +61,7 @@ extends Node
 ## Script mods read mini_shows (metres across it now) and may set mini_base (the base view).
 
 const Look := preload("res://core/look.gd")
+const Controls := preload("res://core/controls.gd")
 
 const MINI := 150.0            # the corner map's size on screen
 const MINI_DEFAULTS := {"shows": 280.0, "zoom_from": 6.0, "zoom_full": 55.0, "widest": 900.0, "ease": 0.7}    # (see hud/minimap.json)
@@ -69,6 +72,8 @@ const ARRIVE := 15.0           # this close to the waypoint, it is reached
 const ROUTE_EVERY := 0.5       # the way to the waypoint is worked out again this often (seconds)
 const ROUTE_COLOUR := Color(1.0, 0.3, 0.78, 0.9)
 const ZOOM_MOST := 8.0
+const PAD_PAN := 0.8           # a pad: the left stick held over moves the whole map this many sheets a second
+const PAD_ZOOM := 1.6          # ...and a trigger held down zooms by e to this power a second
 const STYLE := {"sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a", "paper": "#d9d3c2", "soften": 0.35, "buildings": "",
 	"last_car": {"color": "#f4f4f4", "shape": "square", "size": 3.5, "edge": true},
 	"beam": {"color": "#ff40bf", "alpha": 0.5, "radius": 0.9, "height": 140.0, "far_width": 0.012}}
@@ -577,7 +582,31 @@ func _process(delta: float) -> void:
 	if on:
 		mini.queue_redraw()
 	if full.visible:
+		pad_step(Input.get_vector("move_left", "move_right", "move_fwd", "move_back"),
+			Input.get_action_strength("fire") - Input.get_action_strength("aim"), delta)
 		sheet.queue_redraw()
+
+
+## A pad (or W A S D) on the whole map: stick moves it, zoom > 0 closer, < 0 further.
+func pad_step(stick: Vector2, zoom: float, delta: float) -> void:
+	if not is_open() or (stick.length() < 0.05 and absf(zoom) < 0.05):
+		return
+	_middle += stick * PAD_PAN * delta * sheet.size.x / _scale()
+	_zoom = clampf(_zoom * exp(zoom * PAD_ZOOM * delta), 1.0, ZOOM_MOST)
+	if _zoom <= 1.0 and absf(zoom) >= 0.05:
+		_middle = from + extent * 0.5
+	_keep_in()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_open() or event.is_echo():
+		return
+	if event is InputEventJoypadButton and event.is_action_pressed("ui_accept"):
+		click(sheet.size * 0.5)              # the waypoint under the cross (or none, on it)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.is_action_pressed("use"):
+		teleport_at(sheet.size * 0.5)
+		get_viewport().set_input_as_handled()
 
 
 # --- the corner map: the town turns, the way you look is up ---
@@ -719,8 +748,10 @@ func _keep_in() -> void:
 func _draw_full() -> void:
 	full.draw_rect(Rect2(Vector2.ZERO, full.size), Color(0.03, 0.04, 0.06, 0.82))
 	full.draw_string(_font, Vector2(40, 32), str(city.map.get("name", "MAP")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
-	full.draw_string(_font, Vector2(40, full.size.y - 12), "Left mouse: set a waypoint (again on it, or right mouse: clear it)    Middle mouse: go there    Wheel: closer or further    Drag: move the map    M or Esc: back to the game",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.85, 0.85))
+	var help := "Left mouse: set a waypoint (again on it, or right mouse: clear it)    Middle mouse: go there    Wheel: closer or further    Drag: move the map    M or Esc: back to the game"
+	if Controls.pad:
+		help = Controls.plain("{ls}: move the map    {rt} {lt}: closer, further    {a}: a waypoint at the cross (again on it: clear it)    {y}: go there    {back} or {b}: back to the game")
+	full.draw_string(_font, Vector2(40, full.size.y - 12), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.85, 0.85))
 
 
 func _draw_sheet() -> void:
@@ -775,6 +806,11 @@ func _draw_sheet() -> void:
 	sheet.draw_line(bar, bar + Vector2(metres * s, 0), Color.WHITE, 2.0)
 	sheet.draw_string(_font, bar + Vector2(0, -7), "%d m" % int(metres), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 	sheet.draw_string(_font, Vector2(sheet.size.x - 22, 22), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	if Controls.pad:                      # the cross a pad's A and Y act on
+		var c := sheet.size * 0.5
+		for d in [Vector2(1, 0), Vector2(0, 1)]:
+			sheet.draw_line(c - d * 12.0, c + d * 12.0, Color(0.05, 0.05, 0.07, 0.8), 4.0)
+			sheet.draw_line(c - d * 12.0, c + d * 12.0, Color.WHITE, 2.0)
 	sheet.draw_line(Vector2(sheet.size.x - 17, 44), Vector2(sheet.size.x - 17, 27), Color.WHITE, 2.0)
 
 
@@ -794,12 +830,7 @@ func _on_sheet_input(event: InputEvent) -> void:
 					clear_waypoint()
 			MOUSE_BUTTON_MIDDLE:
 				if event.pressed:
-					if bool(Rules.get_value("base:teleport", true)):
-						var to := from_sheet(event.position)
-						main.rpc_id(1, "request_teleport", to.x, to.y)
-						main.toast("Teleported")
-					else:
-						main.toast("Teleporting is switched off in this game")
+					teleport_at(event.position)
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed:
 					var under := from_sheet(event.position)
@@ -814,6 +845,16 @@ func _on_sheet_input(event: InputEvent) -> void:
 			_dragged = true
 			_middle -= event.relative / _scale()
 			_keep_in()
+
+
+## Go to the place at this point of the whole map, if the rules allow it.
+func teleport_at(at: Vector2) -> void:
+	if bool(Rules.get_value("base:teleport", true)):
+		var to := from_sheet(at)
+		main.rpc_id(1, "request_teleport", to.x, to.y)
+		main.toast("Teleported")
+	else:
+		main.toast("Teleporting is switched off in this game")
 
 
 ## A click on the whole map: a waypoint there, or, on the waypoint, no waypoint.

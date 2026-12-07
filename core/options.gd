@@ -108,6 +108,7 @@ var _mph_box: CheckBox
 var _kind_pick: OptionButton
 var show_help: Callable                  # called when "Every control" is pressed
 var show_howto: Callable                 # called when "How to play" is pressed
+var show_rules: Callable                 # called when "Rules of the game" is pressed (a pad has no R: tools/padmap.py)
 var closed: Callable                     # called when Resume is pressed
 var leave: Callable                      # called when "Leave to the title screen" is pressed
 var report_bug: Callable                 # called when "Report a bug" is pressed (core/bug_report.gd)
@@ -463,9 +464,17 @@ func _ready() -> void:
 	how.pressed.connect(func():
 		if show_howto.is_valid():
 			show_howto.call())
+	var rules := Button.new()
+	rules.name = "RulesButton"
+	rules.text = "Rules of the game (R)"
+	rules.focus_mode = Control.FOCUS_ALL
+	rules.pressed.connect(func():
+		if show_rules.is_valid():
+			show_rules.call())
 	var every_row := HBoxContainer.new()
 	every_row.add_child(how)
 	every_row.add_child(every)
+	every_row.add_child(rules)
 	list.add_child(every_row)
 	list = VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)

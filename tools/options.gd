@@ -185,6 +185,16 @@ func run(m: Node) -> void:
 	_say(made["sites"] >= 15 and made["wrong"].is_empty(), "every sound player the scripts make names a mixer bus (%d places in %d scripts)%s" % [made["sites"], made["files"], "" if made["wrong"].is_empty() else ": " + "; ".join(made["wrong"])])
 	var playing := _sweep(get_tree().root)
 	_say(playing["count"] >= 10 and playing["wrong"].is_empty(), "every sound player in the running game (%d of them) is on a mixer bus that exists%s" % [playing["count"], "" if playing["wrong"].is_empty() else ": " + "; ".join(playing["wrong"])])
+	# --- the rules of the game, from the menu (a pad has no R: pool P16, tools/padmap.py) ---
+	var rules_btn := panel.find_child("RulesButton", true, false) as Button
+	_say(rules_btn != null and rules_btn.focus_mode == Control.FOCUS_ALL, "the menu has a Rules of the game button a pad can reach")
+	if rules_btn != null:
+		main.options_panel.show()
+		rules_btn.pressed.emit()
+		await _wait(0.1)
+		_say(main.rules_panel.visible and not panel.visible, "pressing it closes the menu and shows the rules")
+		main.rules_panel.hide()
+		main._set_ui_open(false)
 	print("OPTIONS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 

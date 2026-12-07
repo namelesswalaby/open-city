@@ -8,7 +8,8 @@ extends Node
 ## look speed; the bumpers step through the weapons; the right trigger fires, the left
 ## guards; B crouches and does not open the options, Start does and B closes them; the
 ## menu takes the pad's focus; in a car the right trigger drives and fires nothing; the
-## hints follow the device last touched. Ends with PAD: PASS or FAIL.
+## hints follow the device last touched; holding a thing, the d-pad's up and down push and
+## pull it and open no menu. Ends with PAD: PASS or FAIL.
 ## Needs a window: a player in a headless run has no camera and takes no input.
 
 const Controls := preload("res://core/controls.gd")
@@ -178,6 +179,28 @@ func run(m: Node) -> void:
 	var crouched_after: bool = me.stance == "crouch"
 	_say(crouched == "crouch" and not opened_by_b and opened and focus_in and not main.options_panel.visible and not Net.ui_open and not crouched_after,
 		"B crouches ('%s') and opens nothing (%s); Start opens the options (%s) with the pad on %s (in the menu: %s); B closes them (still open: %s, mouse free: %s) without crouching too (%s)" % [crouched, opened_by_b, opened, focus.get_class() if focus else "nothing", focus_in, main.options_panel.visible, Net.ui_open, crouched_after])
+
+	# --- a held thing: the d-pad pushes and pulls it, and opens no menu (pool P16) ---
+	await _wait(0.3)
+	var box: Node = main.spawn_entity({"id": "base:crate", "xform": Transform3D(Basis(), me.global_position - me.global_basis.z * 2.5 + Vector3.UP), "transient": true})
+	await _wait(0.3)
+	me.held = box                     # (as if picked up: the host's say in the matter is not what is tested)
+	me.hold_dist = 3.0
+	await _button(JOY_BUTTON_DPAD_UP)
+	await _button(JOY_BUTTON_DPAD_UP)
+	var pushed: float = me.hold_dist
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	var pulled: float = me.hold_dist
+	var menu_while_held: bool = main.spawn_menu.visible
+	me.held = null
+	if is_instance_valid(box):
+		main.rpc_id(1, "request_remove", str(box.name))
+	await _button(JOY_BUTTON_DPAD_UP)
+	var menu_after: bool = main.spawn_menu.visible
+	if menu_after:
+		await _button(JOY_BUTTON_DPAD_UP)
+	_say(pushed > 3.5 and pulled < pushed and not menu_while_held and menu_after,
+		"holding a thing, d-pad up pushes it (3.0 to %.1f m) and down pulls it (%.1f m), with no spawn menu (%s); with nothing held up opens the menu (%s)" % [pushed, pulled, menu_while_held, menu_after])
 
 	# --- a car ---
 	await _wait(0.5)

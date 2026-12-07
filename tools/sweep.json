@@ -76,6 +76,7 @@
     {"name": "old_pit", "args": ["--host", "--oldpit", "--map=base:region"], "pass": "^OLDPIT: PASS", "secs": 120, "weight": 1, "break": ["--oldpit-break"]},
     {"name": "sounds", "cmd": ["python3", "tools/sounds.py", "--godot={godot}", "--jobs=2"], "pass": "^SOUNDS: PASS", "secs": 300, "weight": 2},
     {"name": "check_earth", "cmd": ["python3", "tools/check_earth.py"], "pass": "^CHECK_EARTH: PASS", "secs": 60},
+    {"name": "padmap", "cmd": ["python3", "tools/padmap.py"], "pass": "^PADMAP: PASS", "secs": 60},
     {"name": "cardealer", "args": ["--host", "--cardealer"], "pass": "^CARDEALER: PASS", "secs": 90, "weight": 1, "break": ["--cardealer-noglow"]},
     {"name": "mall", "args": ["--host", "--mall"], "pass": "^MALL: PASS", "secs": 90, "weight": 1, "break": ["--mall-noglow"]},
     {"name": "dusk", "args": ["--host", "--dusk"], "pass": "^DUSK: PASS", "secs": 120, "weight": 1, "break": ["--dusk-break"]},

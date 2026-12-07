@@ -47,6 +47,11 @@ extends RefCounted
 ##   default          true on the kind used for a pad that fits none
 ##   glyphs           for each button's name above (and lt rt for the triggers), what
 ##                    core/pad_glyph.gd draws; "say" is its name in words
+## An action with no pad button or axis says how a pad does it another way, "pad_route": "...",
+## or plainly that a pad cannot yet, "pad_gap": "..."; one with no key says how a keyboard does
+## it, "key_route": "the mouse: ...". A "raw" part lists each key or mouse button a script reads
+## itself: { "file": "core/x.gd", "inputs": ["KEY_F1"], "what": "...", "pad_route" or "pad_gap" }.
+## Only words for tools/padmap.py (PADMAP: PASS), which fails on any action or raw input left unsaid.
 ## and the list of every control that F1 shows (core/help_view.gd):
 ##     "help": { "car": { "order": 40, "title": "In a car", "rows": [
 ##                 { "what": "horn", "keys": "[H]", "pad": "{b}", "actions": ["horn"] } ] } }
