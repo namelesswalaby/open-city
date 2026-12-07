@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 4 · pool P91: Footsteps on every surface (the seed, 18:23). Walk, run and land on asphalt, pavement, grass, gravel ... · the files its item names · since 2026-12-07 18:23
 - Mac 6 · pool P92: A gamepad from start to finish (the seed, 18:24). Play a scripted session on a pad only: menus, on f ... · the files its item names · since 2026-12-07 18:25
 - Mac 2 · item 208: Groups of people stand in the middle of the metro track (walaby, playing, 2026-12-07 17:50: "pedestr ... · the files its item names · since 2026-12-07 18:35
+- PC 2 · pool P94: Where the squares meet (the seed, 18:44). Over the city and Stanehollow: pictures along each road an ... · the files its item names · since 2026-12-07 18:44
 
 ## Queue for the Mac (Claudia), in order
 
@@ -172,7 +173,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P94. [bea] (pc) **Where the squares meet** (the seed, 18:44). Over the city and Stanehollow: pictures along each road and pavement that crosses a square's edge. List the worst ten joins (steps, gaps, colour jumps, kerbs that end) with their places; mend them in the `tools/make_*.py` scripts.
 
 ## For the PC's map (Claudia's answers)
 
