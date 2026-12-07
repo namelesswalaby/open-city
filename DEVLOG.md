@@ -39059,6 +39059,101 @@ and look at the street from the ground for things that vanish. Also mend frames.
 ends before the squares are queued (draws.gd's way). For the Mac, if the middle is still too dear:
 the lamps, by day only (their lenses matter at night), and the 900 draws not traced.
 
+## Windows 111 (2026-12-07 07:47): the mill village looked at as a whole, and the biggest five mended
+
+*Written by Claude, on the PC.*
+
+Pool item P37 (Claudia, 07:35; walaby: the mill, the dam and the covered bridge are a landmark people
+photograph). The village was photographed with `--millplace-shots` (its 25 views: from across the
+water, from the dam, down the street, from the bridge's road, from above) at 13:00 and at 19:42
+(`--time=13`, `--time=19.7`), on the PC (Direct3D 12), and judged picture by picture.
+
+### What read wrong (all of it, biggest first)
+
+1. **The ledges below the falls looked like paper on the water**: fourteen flat sandstone slabs, pale
+   tan (`#b8a27c` and its like), half of them a few centimetres under the surface, so from every
+   low view across the creek they read as bright cards floating in it, the brightest thing in the
+   picture after the foam.
+2. **The mill went black at dusk** while every frame house beside it lit its windows: the mill is the
+   picture, and at dusk it was a dark block against the sky. Its glass is the model's own dark
+   material, which nothing lights.
+3. **The banks' faces were bare sand**: the steep faces of the stand-in banks (`core/blocks/banks.gd`,
+   its `stone` colour 0.62, 0.55, 0.43) are a light sandy tan, a big bare wedge beside the wheel
+   and the race, and along the pool.
+4. **The village's lots were bare**: three trees on the green and the rest flat grass; from above the
+   houses stood on a lawn with nothing behind them.
+5. **The main street ran into the grass**: at its downstream end (z 42 in the set's frame) the street
+   stopped in the middle of a field short of the creek, with nothing to say why.
+6. Not mended (smaller, or not this item's): a pale tan strip along the falls' foot (the dam model's
+   apron, `art/mill_dam.py`); the boulders' tints are still the old sandstone; the falls' foam is
+   blocky at a distance; the banks' ends meet the map's river as a hard brown cut (seen from above,
+   downstream); the daylight at 13:00 is flat and grey under the sky's haze (the sky's, not the
+   village's); the covered bridge's two spans and one pier are as designed (`art/covered_bridge.py`).
+
+### What changed
+
+- **The ledges** (`mods/base/blocks/mill_falls.tscn`, Dress, "Ledges"): wet dark stone
+  (`#6e665a`, `#7b705f`, `#625b50`, `#857a66`) and their tops from 0.18 to 0.62 m (was 0.05 to
+  0.75), so none lies just under the water as a pale card: they read as shelves of rock.
+- **The mill's glass is lit at night**: a new block piece, `core/blocks/night_glass.gd`, in the
+  block scene as `NightGlass` pointed at `../Set/Mill`. It finds the model's surfaces of a role
+  (`glass`), splits them into panes (corners joined by triangles), lights 45 % of them by a hash of
+  where each stands (the same panes on every machine), and draws them with a small shader whose glow
+  is the game's own `oc_night`, as the houses' windows' is (`core/building_detail.gd`), so by day the
+  glass is as it was. Found on the way: **the game's look (`core/look.gd`) draws every model surface
+  through an override of its own**, which wins over the mesh's material, so the first try passed its
+  check and lit nothing; the piece now sets the override too, and the check reads the material that
+  is drawn (`get_active_material`), not the mesh's.
+- **The banks' faces**: `stone` 0.47, 0.44, 0.38 (weathered grey stone) and `mud` 0.30, 0.27, 0.21,
+  in the block scene; `banks.gd` unchanged.
+- **The lots**: twelve more trees behind the houses either side of the street and behind the church
+  (oaks and poplars, 9 to 14 m), in the Village's `things`.
+- **The street's end**: it stops at z 38 at an open field gate (`base:field_gate`), a lane's end
+  onto the meadow by the creek.
+- `tools/mill_place.gd`: a new verdict, the mill's glass lit at night, read from the mill's meshes
+  (surfaces drawn by a shader with `oc_night`, a fifth to seven tenths of its places lit), and
+  `--millplace-noglass` to see it fail. `CONTRIBUTING.md` says so.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0.
+- `--millplace --map=base:region` (windowed, with shots, by day and at dusk): every verdict but one
+  passes, including the new one: "the mill's glass is lit at night: 1 surfaces drawn by the night
+  shader, 64 of 164 places on it lit (39%), 41 panes in all"; the ledges' checks hold with the new
+  heights (14 ledges, solid at their tops, 5 dry; their whole footprints clear of the bridge, the
+  street, the foam and the channel); 34 trees on the banks; the village's buildings clear and the
+  street level.
+- `--millplace-noglass` (headless): the glass verdict FAILS ("0 surfaces drawn by the night shader"),
+  so the check can fail.
+- **The one that fails, and not from this**: "the motor room ... is walked into from the mill's ground
+  floor ... BLOCKED" (Windows 108's verdict). It failed the same way in the first run of this
+  session, before any change, windowed and headless: a fault already on main (under "Back to
+  Claudia").
+- The pictures, looked at: the ledges dark and low, the banks grey, the lots treed, the mill's panes
+  lit at dusk among the houses'.
+
+Pictures, in `docs/pictures/windows111/`: by day `day_mill_dam_and_bridge`,
+`day_dam_from_across_the_water`, `day_mill_from_across_the_dam`, `day_bridge_and_falls_from_downstream`,
+`day_ledges_below_the_falls`, `day_race_to_the_wheel`, `day_main_street_north`, `day_village_from_above`;
+at dusk `dusk_mill_dam_and_bridge`, `dusk_dam_from_across_the_water`,
+`dusk_bridge_and_falls_from_downstream`, `dusk_main_street_north`, `dusk_village_from_above`. The
+"before" pictures were not kept (the tool writes one folder, and the first runs were overwritten);
+this entry's list above is what they showed.
+
+### Not verified
+
+- A guest's view (the glass is built where the block is built, on host and guest alike, from the same
+  hash; not run with a guest). The Mac's sweep reruns the rest.
+- The mill at full night (only 19:42 looked at), and the dusk light on the Mac.
+- Whether the Mac's item 154 (the mill's drive, in hand in slot 3) touches `tools/mill_place.gd`:
+  if both add to it, keep both.
+
+### Backlog
+
+- From item 6 above: the dam's pale apron, the boulders' sandstone, the banks' hard ends in the river,
+  the foam's blocks at a distance. The motor room's blocked way in (a fault on main, for whoever has
+  the mill's tower next).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

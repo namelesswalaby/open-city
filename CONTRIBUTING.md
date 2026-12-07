@@ -189,8 +189,9 @@ point).
 tower on the shore at the dam's end, the mill grinding and its three sounds; Windows 92 a person
 walked up the porch's ramps, in by the door, along the deck and boardwalk and against its rail,
 the garden millstones solid, the yard's wear, and the store walked into to its counter; Windows 108 the motor room
-in the tower's first floor walked into from the mill, its motor, ceiling and lamp; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
-`--millplace-dressoff`, `--millplace-novillage`, `--millplace-villageoff` and `--millplace-boxstore` must FAIL; with a
+in the tower's first floor walked into from the mill, its motor, ceiling and lamp; Windows 111 the mill's glass lit at
+night, some panes and not others; `--millplace-off`, `--millplace-nobanks`, `--millplace-nodress`,
+`--millplace-dressoff`, `--millplace-novillage`, `--millplace-villageoff`, `--millplace-boxstore` and `--millplace-noglass` must FAIL; with a
 window, `--millplace-shots` adds twenty-five pictures in `.test/millplace_shots/`).
 A village building may be a model (`"model"`, `"yaw"`, `"lights"`), walked into if it has a solid of its own (the store).
 

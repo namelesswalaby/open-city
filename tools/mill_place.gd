@@ -34,6 +34,10 @@ extends Node
 ##     it, out of the water, solid, clear of the others, of the street, the bridge's road and
 ##     the mill; the main street runs level along the bank. --millplace-novillage takes it
 ##     away and --millplace-villageoff lifts it 2 m, to see those checks fail.
+##   - the mill's window glass is lit at night, some panes and not others (Windows 111,
+##     core/blocks/night_glass.gd): read from the mill's meshes themselves, its glass drawn by
+##     the night shader, with between a fifth and seven tenths of its panes lit.
+##     --millplace-noglass puts the model's own glass back, to see that check fail.
 ##   - from walaby's reference (Windows 92): a person (a capsule 0.35 m round, walked by
 ##     move_and_slide) walks up the porch's two front ramps onto the raised
 ##     porch, in through the main door and down its inside ramp to the ground floor; along the
@@ -150,6 +154,7 @@ func run(m: Node) -> void:
 	await _banks(set_node, nobanks)
 	await _dress(set_node)
 	await _village(set_node)
+	_night_glass(set_node)
 	await _reference(set_node)
 
 	# The banks, as numbers.
@@ -499,6 +504,42 @@ func _dress(set_node: Node3D) -> void:
 
 ## The village round the mill (Windows 76): feet, rects and rays in the set's frame. Rays down
 ## past the village's own solid parts find the ground round each building.
+func _night_glass(set_node: Node3D) -> void:
+	var ng: Node = set_node.get_node_or_null("NightGlass")
+	if ng != null and "--millplace-noglass" in OS.get_cmdline_user_args():
+		ng.undo()
+	var mill: Node3D = set_node.find_child("Mill", true, false) as Node3D
+	var panes := 0
+	var lit := 0
+	var surfaces := 0
+	if mill != null:
+		for mi: MeshInstance3D in mill.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null:
+				continue
+			for i in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(i) as ShaderMaterial    # what is drawn: an override wins
+				if m == null or m.shader == null or not m.shader.code.contains("oc_night"):
+					continue
+				surfaces += 1
+				var arrays: Array = mi.mesh.surface_get_arrays(i)
+				var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var cols = arrays[Mesh.ARRAY_COLOR]
+				if cols == null:
+					continue
+				# A pane's corners share a colour: count them by where they are, in 0.5 m cells.
+				var seen := {}
+				for v in verts.size():
+					var key := Vector3i((verts[v] * 2.0).floor())
+					if not seen.has(key):
+						seen[key] = cols[v].r > 0.5
+				panes += seen.size()
+				for k in seen:
+					if seen[k]:
+						lit += 1
+	var share := float(lit) / maxf(1.0, float(panes))
+	_say(surfaces > 0 and panes >= 20 and share > 0.2 and share < 0.7, "the mill's glass is lit at night: %d surfaces drawn by the night shader, %d of %d places on it lit (%.0f%%)%s" % [surfaces, lit, panes, share * 100.0, (", %d panes in all" % ng.panes) if ng != null else ", no NightGlass"])
+
+
 func _village(set_node: Node3D) -> void:
 	var args := OS.get_cmdline_user_args()
 	var v: Node3D = set_node.get_node_or_null("Village") as Node3D
