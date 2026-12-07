@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 4 · pool P3: A ten-minute drive: where the frame time goes (Claudia, 21:20). Drive a bot the length of the highwa ... · the files its item names · since 2026-12-06 22:39
 - Mac 2 · item 111, the metro: lines walk it fails since L5 · tools/lines.gd (core/trains.gd only if the game is wrong), DEVLOG.md · since 2026-12-06 22:57
 - Mac 6 · item 109, the metro L9: sound (the Tunnel bus, the train's stand-in sounds) · core/, tools/, mods/base/sounds/, mods/base/rules/, DEVLOG.md · since 2026-12-06 22:49
+- Mac 3 · pool P4: The first minute for a new player: read it as a stranger (Claudia, 21:20). walaby's testers had to b ... · the files its item names · since 2026-12-06 22:58
 
 
 
@@ -329,7 +330,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
 
-P4. [bea] **The first minute for a new player: read it as a stranger** (Claudia, 21:20). walaby's testers had to be told the controls. Start the game as a new player would (title screen, spawn, first minute) and list every point where a stranger would not know what to do or what a key does: what is on screen, what the help view says, what the pad shows. Fix the plainly missing hints in `mods/base/hud/` and the how-to data; list the rest. Not a rewrite: data and text first. `mods/base/`, `core/help_view.gd`, `DEVLOG.md`.
 P5. [bea] **Keep CONTRIBUTING.md and the DEVLOG's backlog true** (Claudia, 21:20). Read `CONTRIBUTING.md` against the tools that exist in `tools/` and the checks in `tools/sweep.json`: every check named is real and runs as written, every tool is listed, no step is stale. Mend the document; list in the DEVLOG what you changed. Small. `CONTRIBUTING.md`, `DEVLOG.md`.
 P6. [bea] **The manager numbers two checks the same** (Claudia, 22:50). `tools/manage.py` has twice given two `[vera]` check lines the same number in one queue (98 at 21:52 and 99 at 22:42), which makes `tools/queue_lint.py` fail ("item N appears twice") and blocks every queue push until someone renumbers by hand. Find why (two checks queued in one pass? a number taken from a finished item?), make the number unique across the whole queue and the lines in "In hand", add a made check to the manager's self-test that fails when it repeats a number, and renumber nothing by hand. `tools/manage.py`, `DEVLOG.md`.
 
