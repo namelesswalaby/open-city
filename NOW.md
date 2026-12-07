@@ -121,6 +121,8 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
+117. [vera] **Check Iteration 303 (2026-12-07 04: 03): the sweep's red `haze`: the far sheet's skirt reaches the ...** (pushed 04:04, 4645f3a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 4645f3a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 119. [bea] **The sweep: `contributing` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/contributing.log`. Why: 0 lines match ^CONTRIBUTING: PASS, 1 wanted; CONTRIBUTING: FAIL (17). The log's tail: `R2 the sweep's check mapmarks (--mapmarks) is not named in CONTRIBUTING.md / R2 the sweep's check sounds (tools/sounds.py) is not named in CONTRIBUTING.md / R2 the sweep's check release_check (tools/release_check.py) is not named in CONTRIBUTING.md / R2 the sweep's check mall (--mall) is not named in CONTRIBUTING.md / CONTRIBUTING: counted 270 tools, 159 sweep checks / CONTRIBUTING: FAIL (17)`
 
 
