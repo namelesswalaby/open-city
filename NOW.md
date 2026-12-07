@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · core/ (sitting, people, seats), tools/ (the sit check) · since 2026-12-07 16:09
 - Mac 6 · item 195: tools/check.sh, one command runs named checks and prints only their result lines · tools/check.sh, tools/roles.json, CONTRIBUTING.md · since 2026-12-07 16:10
+- Mac 2 · item 196: A turn cap for builders: stop at about 150 turns and hand on what was found (walaby, 2026-12-07 15:2 ... · the files its item names · since 2026-12-07 16:30
 
 ## Queue for the Mac (Claudia), in order
 
