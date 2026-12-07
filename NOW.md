@@ -283,6 +283,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+52. [vera] **Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleepers, cables, lamps that glow, a ...** (pushed 00:07, 2570fa5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 2570fa5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 54. [vera] **Check Windows 94 (2026-12-06 23: 49): the metro's first station, South Ditch: a stair down from the ...** (pushed 23:50, d41d680; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show d41d680`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 

@@ -1,4 +1,4 @@
-Written 2026-12-07 00:04 by `tools/manage.py` from `origin/main` (e596e94), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 00:07 by `tools/manage.py` from `origin/main` (db6d3c9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -35,7 +35,7 @@ Written 2026-12-07 00:04 by `tools/manage.py` from `origin/main` (e596e94), the 
 - **Mac 5** · Bea · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot ... · since 23:58
 - **Mac 6** · Bea · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers ... · since 23:59
 - **PC** · Vera · Check Windows 94 (2026-12-06 23: 49): the metro's first stati · since 00:03
-- **PC 2** · Bea · item 64, the metro P3: the tunnel's look · since 23:42
+- **PC 2** · Bea · The metro, P3: the tunnel's look · since 23:42
 
 **Next for the Mac:** [vera] Check Iteration 256 (2026-12-06 23: 05): the first minute for a new playe · [bea] (alongside) The metro, step L8: the police, people aboard, and the map's m · [vera] Check Iteration 248 (2026-12-06 22: 28): the kept city, step 6: the middl · [vera] Check Iteration 246 (2026-12-06 22: 21): player homes H7, the berth (push
 
@@ -63,7 +63,6 @@ Written 2026-12-07 00:04 by `tools/manage.py` from `origin/main` (e596e94), the 
 
 ## In hand
 
-- PC 2 · item 64, the metro P3: the tunnel's look · since 23:44
 - Mac 2 · item 108, the metro L7: the train meets things · since 23:18
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with  · since 23:25
 - Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 2 · since 23:28
@@ -73,6 +72,7 @@ Written 2026-12-07 00:04 by `tools/manage.py` from `origin/main` (e596e94), the 
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:07 · Windows 95 (2026-12-07 00:06): the metro tunnel's look: sleepers, cables, lamps that glow, · the PC (builder)
 - 23:58 · Iteration 265 (2026-12-06 23:57): everything at once, a host and two guests through tonigh · the Mac (builder)
 - 23:56 · Iteration 264 (2026-12-06 23:45): kerbs over the whole map again: Stanehollow's corners, s · the Mac (builder)
 - 23:50 · Windows 94 (2026-12-06 23:49): the metro's first station, South Ditch: a stair down from t · the PC (builder)
@@ -337,14 +337,14 @@ Written 2026-12-07 00:04 by `tools/manage.py` from `origin/main` (e596e94), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-06 23:59", "rate": 0.0548, "share": 3.86, "source": "measured from 255 readings", "spent": 0.0, "usd_today": 0, "week": 67.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 11.75, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:03)
+## Process (today since 00:00, measured to the newest commit, 00:04)
 
-- **Mac**: 1 min idle with an item it may take in the queue, of 4 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 0 min idle with an item it may take in the queue, of 4 min watched
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 4 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 4 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 4 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 4 min watched
+- **Mac**: 1 min idle with an item it may take in the queue, of 5 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 0 min idle with an item it may take in the queue, of 5 min watched
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 5 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 5 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 5 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 5 min watched
 
 Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
