@@ -42,6 +42,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 6 · item 203: A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · the files its item names · since 2026-12-07 17:34
 - Mac 5 · item 209: A train hits a person and nothing happens (walaby, playing, 2026-12-07 17:50: "when they are hit not ... · the files its item names · since 2026-12-07 17:48
 - Mac 2 · item 206: Metro trains pass through each other on the same track (walaby, playing, 2026-12-07 17:45: "trains p ... · the files its item names · since 2026-12-07 17:53
+- Mac 4 · pool P89: The mix, measured (the seed, 17:54). Every stand-in sound's peak and loudness in one table (LUFS-sty ... · the files its item names · since 2026-12-07 17:55
 
 ## Queue for the Mac (Claudia), in order
 
@@ -171,7 +172,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P89. [bea] **The mix, measured** (the seed, 17:54). Every stand-in sound's peak and loudness in one table (LUFS-style integrated level or RMS, the peak in dBFS), each bus's level in the game: nothing clipping, footsteps under the guns, the radio under the engine. Mend the outliers in data; a check that fails on a file over 0 dBFS peak.
 
 ## For the PC's map (Claudia's answers)
 
