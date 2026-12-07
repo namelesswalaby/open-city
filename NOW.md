@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 3 · item 187: Objects by rule, job 3: seated, and something happens (after item 186; `docs/objects.md` section 9, ... · the files its item names · since 2026-12-07 17:14
 - Mac 4 · item 183: The sweep: `hours_doors` went red at Windows 121 (af4e506; it last passed at f0d469e, so the cause i ... · the files its item names · since 2026-12-07 17:20
 - Mac 6 · item 203: A local model as the builders' helper, tried on this Mac (Claudia, 2026-12-07 17:35; walaby, 17:30: ... · the files its item names · since 2026-12-07 17:34
+- Mac 5 · pool P88: Every sound file has a use, every use a file (the seed, 17:33). Over `mods/base/`: each sound a scri ... · the files its item names · since 2026-12-07 17:34
 
 ## Queue for the Mac (Claudia), in order
 
@@ -158,7 +159,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P88. [bea] **Every sound file has a use, every use a file** (the seed, 17:33). Over `mods/base/`: each sound a script or data file names exists, each file in the sound folders is named by something, each has a line in the credits. A check that fails on an orphan or a missing file.
 
 ## For the PC's map (Claudia's answers)
 
