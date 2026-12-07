@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/platform.gd" id="platform"]
 [ext_resource type="Script" path="res://core/blocks/board.gd" id="board"]
+[ext_resource type="Script" path="res://core/blocks/cover.gd" id="cover"]
 [ext_resource type="PackedScene" path="res://mods/base/models/station_open.glb" id="open_model"]
 
 [node name="station_open" type="Node3D"]
@@ -32,3 +33,31 @@ size = Vector2(2, 0.6)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.15, 3.6, -12)
 script = ExtResource("board")
 size = Vector2(2, 0.6)
+
+[node name="CanopyRight1" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 1, -12.25)
+script = ExtResource("cover")
+size = Vector2(2.6, 39.5)
+kind = "canopy"
+room = 19
+
+[node name="CanopyRight2" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 1, 26.55)
+script = ExtResource("cover")
+size = Vector2(2.6, 10.9)
+kind = "canopy"
+room = 5
+
+[node name="CanopyLeft1" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 1, -12.25)
+script = ExtResource("cover")
+size = Vector2(2.6, 39.5)
+kind = "canopy"
+room = 19
+
+[node name="CanopyLeft2" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 1, 26.55)
+script = ExtResource("cover")
+size = Vector2(2.6, 10.9)
+kind = "canopy"
+room = 5

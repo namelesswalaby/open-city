@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/cover.gd" id="cover"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_shed.glb" id="shed"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_workshop.glb" id="shop"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_lorry.glb" id="lorry"]
@@ -19,11 +20,13 @@ metadata/_about = "Stanehollow's pit, [74, 55]: the lorry yard, the lorry shed, 
 [node name="Shed" parent="Buildings" instance=ExtResource("shed")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.0, 0, -25.0)
 metadata/pad = "quarry"
+metadata/roof = "tin"
 metadata/height = 8.6
 
 [node name="Workshop" parent="Buildings" instance=ExtResource("shop")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.0, 0, -22.0)
 metadata/pad = "quarry"
+metadata/roof = "tin"
 metadata/height = 5.7
 
 [node name="Lorries" type="Node3D" parent="."]
@@ -225,3 +228,13 @@ thing = "base:dumpster"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.35, -28.0)
 script = ExtResource("spawn")
 thing = "base:cone"
+
+[node name="Cover" type="Node3D" parent="."]
+
+[node name="ShedFloor" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 0, -13.0)
+script = ExtResource("cover")
+size = Vector2(12.0, 22.0)
+kind = "shelter"
+roof = "tin"
+room = 12

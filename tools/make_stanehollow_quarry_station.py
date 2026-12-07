@@ -94,6 +94,7 @@ def main():
     put('[gd_scene format=3]\n')
     put('[ext_resource type="Script" path="res://core/blocks/platform.gd" id="platform"]')
     put('[ext_resource type="Script" path="res://core/blocks/board.gd" id="board"]')
+    put('[ext_resource type="Script" path="res://core/blocks/cover.gd" id="cover"]')
     put('[ext_resource type="PackedScene" path="res://mods/base/models/quarry_platform.glb" id="platform_model"]')
     put('[ext_resource type="PackedScene" path="res://mods/base/models/quarry_shelter.glb" id="shelter_model"]')
     put('[ext_resource type="PackedScene" path="res://mods/base/models/drift_portal.glb" id="portal_model"]\n')
@@ -125,7 +126,15 @@ def main():
     put('[node name="BoardRight" type="Node3D" parent="Markers"]')
     put('transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %.2f, %.2f, %.2f)' % (EDGE + SHELTER_IN + BOARD_ON, top + 1.9, SHELTER_Z))
     put('script = ExtResource("board")')
-    put('size = Vector2(2, 0.6)')
+    put('size = Vector2(2, 0.6)\n')
+    # The shelter's dry floor, for waiting out the rain (core/blocks/cover.gd; Windows 100):
+    # inside its open front, clear of the bench, its slate roof the ordinary roof's sound.
+    put('[node name="ShelterFloor" type="Node3D" parent="Markers"]')
+    put('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.2f, %.2f, %.2f)' % (EDGE + SHELTER_IN + 0.85, top, SHELTER_Z))
+    put('script = ExtResource("cover")')
+    put('size = Vector2(1.5, 8.0)')
+    put('kind = "shelter"')
+    put('room = 6')
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(s).rstrip() + "\n")
     print("wrote %s: the station at place %d (%.1f, %.1f) at %.2f; the Drift's face at (%.1f, %.1f), %.1f m back along the line, %.1f m to its side"

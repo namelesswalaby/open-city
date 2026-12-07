@@ -1,0 +1,7 @@
+{
+  "_about": "The umbrella a walker carries in the rain (DEVLOG Iteration 287, Part 8; Windows 100). 'model' is the stand-in made by art/umbrella.py (its origin is the hand, the shaft up). 'pose' names the arm's pose in figures/person.json; 'turn_degrees' turns the umbrella in the forearm's own space so that, in that pose, the shaft stands straight up over the walker (figure.hold() with a turn: it follows the arm). 'colours' are the canopy's tints, hex: a walker takes one by their own number (Part 8, R4), so the same person carries the same umbrella every wet day. Who carries one, and when, is the Mac's (the weather record's 'umbrellas' and 'rain'). A mod's looks/umbrella.json replaces this one's keys.",
+  "model": "res://mods/base/models/umbrella.glb",
+  "pose": "umbrella",
+  "turn_degrees": [103.0, 0.0, 0.0],
+  "colours": ["#1c2028", "#2a3340", "#5a1f24", "#1f3a2a", "#3d3a36", "#6b5a2a", "#24304f", "#7a2e5a"]
+}

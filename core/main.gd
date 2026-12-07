@@ -393,6 +393,12 @@ func _ready() -> void:
 			var night_tour: Node = load("res://tools/shots.gd").new()
 			add_child(night_tour)
 			night_tour.run(self, night_tour.NIGHT_VIEWS, "night")
+		elif arg == "--weatherlook":     # check: the weather's looks, rain, wet road, umbrella, cover (tools/weather_look.gd; Windows 100), then quit
+			Net.no_capture = true
+			var weather_look_tool: Node = load("res://tools/weather_look.gd").new()
+			weather_look_tool.name = "WeatherLookCheck"
+			add_child(weather_look_tool)
+			weather_look_tool.run(self)
 		elif arg.begins_with("--travel"):    # development tool: drive a long route across the island, then quit
 			var trip: Node = load("res://tools/travel.gd").new()
 			add_child(trip)

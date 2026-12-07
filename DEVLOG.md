@@ -38313,6 +38313,115 @@ lateness and its own trains' clock). In the sweep as `worldkeeps`.
 
 Nothing new queued. If a crash losing up to 30 s of the clock matters, `TICK` is the one number.
 
+## Windows 109 (2026-12-07 07:27): weather looks, the first four asks: rain that stops at roofs, the wet road, the umbrella, cover markers
+
+*Written by Claude, on the PC.*
+
+The PC's queue item 68 (Ada's design, Iteration 287, Part 12's closing paragraph, Parts 6 and 8; asks
+1, 3, 6 and 7). The Mac's keeper (Iteration 308) does not yet set `oc_wet` and `oc_rain` or put any
+rain in the world (its own header says so), so everything here is driven by hand, by the new check
+`-- --host --weatherlook`, and the pictures come from that check. **What is not wired yet** is the
+last part of this entry.
+
+### What changed
+
+- **(1) The rain**, `core/rain.gd`, its numbers in `mods/base/looks/rain.json`. One node; the keeper
+  sets `rain`, `wind` and `open` (the camera's W10 answer) on it. Two draws: streaks (GPU particles,
+  9,000 at rain 1, in a box 22 m round the camera, born 16 m over it, falling at 11 m/s, two crossed
+  quads each so they read from any side, faint at the tail, faded near the eye) and splashes (a
+  sub-emitter where a streak lands). **They stop at roofs**: a height field round the camera
+  (`GPUParticlesCollisionHeightField3D`, 512 x 512 over 52 x 52 m) sees roofs, bridges, awnings, a
+  car's roof and a head from above; a streak that meets it is hidden there and splashes. The slant is
+  the data's 5 m/s at wind 1, from `wind_from_degrees`. Streaks are emitted ahead of a moving camera by
+  its speed times the fall's time, so a driven car does not outrun its rain. What is drawn eases over
+  1.5 s (W5); at rain 0 nothing is emitted and the field is not drawn.
+- **(3) The wet road**, `core/wet.gdshaderinc` (one look, shared), `core/wet_look.gd`,
+  `mods/base/looks/wet.json`. Darker (half the colour left when soaked), glossier (roughness 0.95 to
+  0.22, so the sky and the lamps shine in it), puddles as a pattern in the world's metres that grows
+  as `oc_wet` rises (to 30 % of a road), and rings in them while `oc_rain` is over 0. Found on the
+  way: **most streets are not drawn by the ways' materials at all but by the squares' ground shader**
+  (`core/square.gd`, `GROUND_SHADER`), and `square.gd` is one of the stamp's files. So `WetLook` puts
+  the wet into the one Shader every square's ground shares, at run time, the first time the ground is
+  wet, with wet.json's numbers written in as its defaults; never into square.gd's text. Puddles lie on
+  asphalt (1), less on paving (0.45), least on lots (0.15), none on verges. The laid ways
+  (`core/ways_pattern.gdshader`) include the same look; the plain ways' material gets a premultiplied
+  wet pass (`core/wet_pass.gdshader`) as its next pass while wet, taken off when dry.
+  `oc_wet` and `oc_rain` are added to `project.godot`'s shader globals (a small edit to a shared file).
+- **The kept city is not touched (W8)**: no file of the stamp's `SHAPERS` changed (`git diff` of
+  them against the commit before is empty), the kept squares still name their materials as before,
+  and none of the new files is a shaper. Changing how wet it is bakes nothing again.
+- **(6) The umbrella**, `art/umbrella.py` (`python art/build.py umbrella`), `mods/base/models/umbrella.glb`:
+  an original plain walking umbrella, a canopy 1.0 m across of eight panels, rim 0.78 m over the hand,
+  stretchers, a crook handle, 318 triangles; origin at the hand. The arm's pose, `"umbrella"`, is added
+  to `mods/base/figures/person.json`; `mods/base/looks/umbrella.json` holds the model, the pose, the
+  turn in the forearm (103 degrees, found by the check: the shaft stands 0.1 degrees from upright) and
+  eight canopy colours a walker takes by their own number. `core/umbrella.gd` is the stand-in the Mac
+  can hold: `Umbrella.give(figure, number)`, `Umbrella.take(figure)`.
+- **(7) Cover markers**, `core/blocks/cover.gd`: a Node3D under an awning, a canopy, a shelter, with
+  its dry floor (`size`), `kind`, `room` and `roof` ("" or "tin"). It is a piece like any other; in the
+  world it joins the group `"cover"`, and `covers(at)` says whether a place is on its floor.
+  `Cover.roof_of(node)` reads `"roof"` from a node or the metadata on what it hangs from, for whatever a
+  ray up meets. Marked: the open station's four canopy floors (`station_open.tscn`, by hand), Stanehollow
+  Quarry's shelter (`tools/make_stanehollow_quarry_station.py`) and the lorry shed's floor at the pit
+  (`tools/make_quarry_works.py`, which now takes `covers` and `tin`); the lorry shed and the fitting
+  shop carry `"roof": "tin"`.
+- `tools/weather_look.gd` (`--weatherlook`, `--weatherlook-break`, `--weatherlook-shots`), the hook in
+  `core/main.gd` (one `elif`), and a line in `tools/sweep.json` so the sweep reruns it.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0 (before and after rebasing on Iteration 310).
+- `--weatherlook` headless: **PASS, 11 verdicts**: R1 rain 0.7 emits, ratio 0.70 after 2 s and 0.28 at
+  0.4 s (eased); R1b open 0 takes it to 0.00, rain 0 stops emitting; R2 at wind 1 the streaks lean
+  24.4 degrees, what the data's slant and fall give, 0.00 at wind 0; R3 the roofs' field covers 52 x
+  44 x 52 m from 24 m under the eye to 4 m over the streaks' birth, hidden on contact, splashing; G1 the
+  numbers set, the wet pass on and off; G3 the ground's shader carries the wet with wet.json's numbers;
+  G2 the plain material still named "ways" while wet, no new file among the shapers; U1 in the hand,
+  pose reached, the shaft 0.1 degrees from upright, the canopy's middle 0.43 m across from the head
+  and 0.61 m over it; U2 the same number gives the same canopy, `take()` empties the hand; C1 six cover
+  markers, all with floors and kinds, the lorry shed tin; C1b a station built puts its 4 in the group,
+  `covers()` yes under, no a metre beside.
+- **The check can fail**: `--weatherlook-break` (the rain ignores the wind, the umbrella unturned):
+  R2 FAILED (0.0 degrees against 24.4), U1 FAILED (the shaft 103.1 degrees from upright).
+- With a window (Direct3D 12, this PC): the same 11 PASS, every shader compiled with no error, and
+  eight pictures in `.test/weather/` (not committed: `.test/` is not in the repository): `day_dry`,
+  `day_rain`, `day_roof`, `day_umbrella`, `night_dry`, `night_rain`, `night_roof`, `night_umbrella`.
+  Judged here: the streaks read as rain and slant; under the test roof put over the view almost none
+  fall (one or two streaks pass at its edge); **at night the wet street is plainly darker and the
+  lamp's shine lies along it**; the umbrella stands over the walker's head.
+
+### Not verified
+
+- **By day the wet road barely shows**: at a grazing view the bright sky's reflection in the glossy
+  road makes up for the darkening. Under the keeper's own overcast and rain (light 0.5, a grey sky) it
+  should read darker; not seen, because the keeper does not yet drive these looks. The rings were not
+  seen in a picture (they are small; a close picture of a puddle is owed).
+- The streaks stopping at a real roof (the pub, a bridge's deck) rather than the check's own box; a
+  driven car's rain at speed; the cost of the height field drawn every frame (not measured: a
+  window's frame times beside a clear day's are owed).
+- A guest: everything here is a look worked out on each machine from the shared numbers, but no guest
+  was run.
+- Two lacks Ada named stay: a road under a bridge is drawn as wet as the open road; puddles do nothing.
+- **A cost found**: a scripted piece in a block scene is not kept (`core/baked.gd`, "buildings_kept
+  false, built live"), so the lorry yard's buildings are now built live, not read from its kept
+  square. One square; the stations are stood by the lines, not kept, so they are unchanged.
+
+### What is not wired yet (for the Mac: under "Back to Claudia")
+
+- The keeper sets neither number: it should call `WetLook.apply(main.city, record.wet, record.rain)`
+  each step, and stand one `core/rain.gd` node, setting its `rain`, `wind` and `open` (the camera's).
+- `core/npc.gd`'s umbrella is its own stand-in: `Umbrella.give(figure, Figure.number_for(person,
+  "umbrella"))` and `Umbrella.take(figure)` put the model in the hand (WS8 is in hand on the Mac).
+- Cover: `hours_keeper.cover_near` knows doorways only; the group `"cover"` and `covers()` are there
+  for it to add the markers' floors. `Cover.roof_of()` is there for the sound's tin bed (WS6).
+
+### Backlog
+
+- The PC's asks 2, 4, 5 (sky, fog, bolt) are item 70, queued. From this one: a close picture of a
+  puddle's rings; the day's wet judged under the keeper's overcast; more cover markers (the pub's
+  door hood, the mall's entrance, the motel's walkway) as those blocks are next touched; the
+  frame's cost of the roofs' field.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

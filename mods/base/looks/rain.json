@@ -1,0 +1,17 @@
+{
+  "_about": "The falling rain round the camera (core/rain.gd; DEVLOG Iteration 287, Part 1 W10 and Part 5, and Windows 100). 'streaks' is how many are in the air at rain 1, in a box 'radius' metres round the camera and 'height' metres high over it; they fall at 'fall_speed' m/s and are 'length' m long and 'width' m wide. The wind (0 to 1, the weather's own number) blows them 'slant' m/s sideways at wind 1, from 'wind_from_degrees' (0 north, 90 east). They stop on whatever is under them (a roof, a bridge, a car), seen from above by a height field 'radius' metres round the camera, and splash there: 'splash_size' m, 'splash_life' s. Colours are hex, 'day' and 'night' the streak's colour by day and by night, 'alpha' how much of it shows. A mod's looks/rain.json replaces this one's keys.",
+  "streaks": 9000,
+  "radius": 22.0,
+  "height": 16.0,
+  "fall_speed": 11.0,
+  "length": 0.55,
+  "width": 0.012,
+  "slant": 5.0,
+  "wind_from_degrees": 250.0,
+  "alpha": 0.32,
+  "day": "#c9d0d8",
+  "night": "#7d8796",
+  "splash_size": 0.09,
+  "splash_life": 0.22,
+  "field_resolution": 512
+}

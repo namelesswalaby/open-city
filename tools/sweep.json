@@ -75,6 +75,7 @@
     {"name": "dress", "cmd": ["python3", "tools/dress.py", "--godot={godot}", "--port={port}"], "pass": "^DRESS: PASS", "secs": 300, "weight": 2, "break": ["--fault"]},
     {"name": "mod", "cmd": ["python3", "tools/mod.py", "--godot={godot}", "--port={port}"], "pass": "^MOD: PASS", "secs": 300, "break": ["--break=horn", "--break=lore", "--break=example"]},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
+    {"name": "weatherlook", "args": ["--host", "--weatherlook"], "pass": "^WEATHERLOOK: PASS", "secs": 150, "weight": 1, "break": ["--weatherlook-break"]},
     {"name": "nightjoin", "args": ["--host", "--nightjoin"], "guest": ["--nightjoin"], "pass": "^NIGHTJOIN: PASS", "secs": 150, "weight": 2, "break": ["--nightjoin-break"]},
     {"name": "lore", "args": ["--host", "--lore", "--map=base:region"], "guest": ["--lore", "--map=base:region"], "pass": "^LORE: PASS", "secs": 180, "weight": 2, "break": ["--lore-break"]},
     {"name": "motel", "args": ["--host", "--motel"], "pass": "^MOTEL: PASS", "secs": 90, "weight": 1, "break": ["--motel-noglow"]},

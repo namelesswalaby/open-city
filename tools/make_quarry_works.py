@@ -99,12 +99,18 @@ def yard_fence():
     return out
 
 
-def write(name, title, about, models, buildings, pieces, things):
-    """buildings: (node, model id, transform, at, height); pieces: (folder, node, model id, transform, at, pad)."""
+def write(name, title, about, models, buildings, pieces, things, covers=(), tin=()):
+    """buildings: (node, model id, transform, at, height); pieces: (folder, node, model id, transform, at, pad).
+    covers: (node, kind, (x, y, z), (across x, deep z), roof): where people shelter from the rain
+    (core/blocks/cover.gd; Windows 100). tin: the buildings whose roof is corrugated, so the rain
+    under them sounds like tin (metadata "roof" = "tin", DEVLOG Iteration 287, Part 9)."""
     s = []
     w = s.append
     w('[gd_scene format=3]\n')
-    for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")):
+    scripts = [("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")]
+    if covers:
+        scripts.append(("cover", "res://core/blocks/cover.gd"))
+    for rid, path in scripts:
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
     for rid, model in models:
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
@@ -121,6 +127,8 @@ def write(name, title, about, models, buildings, pieces, things):
         w('[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (node, rid))
         w('transform = ' + xf % at)
         w('metadata/pad = "quarry"')
+        if node in tin:
+            w('metadata/roof = "tin"')
         w('metadata/height = %s\n' % height)
     folders = []
     for folder, *_ in pieces:
@@ -142,6 +150,17 @@ def write(name, title, about, models, buildings, pieces, things):
         w('transform = ' + xf % (x, y, z))
         w('script = ExtResource("spawn")')
         w('thing = "%s"\n' % thing)
+    if covers:
+        w('[node name="Cover" type="Node3D" parent="."]\n')
+        for node, kind, at, size, roof in covers:
+            w('[node name="%s" type="Node3D" parent="Cover"]' % node)
+            w('transform = ' + ID % at)
+            w('script = ExtResource("cover")')
+            w('size = Vector2(%s, %s)' % size)
+            w('kind = "%s"' % kind)
+            if roof:
+                w('roof = "%s"' % roof)
+            w('room = 12\n')
     out = os.path.join(BLOCKS, name + ".tscn")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(s).rstrip() + "\n")
@@ -173,7 +192,10 @@ def main():
           [("Shed", "shed", BACK, SHED, 8.6), ("Workshop", "shop", BACK, WORKSHOP, 5.7)],
           [("Lorries", "Lorry%d" % (i + 1), "lorry", xf, at, False) for i, (at, xf) in enumerate(LORRIES)]
           + [("Fence", n, r, xf, at, False) for n, r, xf, at in yard_fence()],
-          YARD_THINGS)
+          YARD_THINGS,
+          # Under the lorry shed (open at its north end, the shed to the south of it: 14 x 24 m).
+          covers=[("ShedFloor", "shelter", (SHED[0], 0, SHED[2] + 12.0), (12.0, 22.0), "tin")],
+          tin=("Shed", "Workshop"))
 
 
 if __name__ == "__main__":

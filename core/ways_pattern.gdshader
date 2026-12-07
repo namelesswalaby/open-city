@@ -8,8 +8,11 @@
 //         a chip's size)
 //   UV2   the way's "across" direction on the ground (x, z)
 // COLOR is the look's colour in sRGB, as the plain ways' material reads it.
+// Wet (Windows 100): darker, glossier, puddles and rings by oc_wet and oc_rain (core/wet.gdshaderinc).
 shader_type spatial;
 render_mode cull_disabled;
+
+#include "res://core/wet.gdshaderinc"
 
 varying vec3 wpos;
 varying vec4 pat;
@@ -74,6 +77,10 @@ void fragment() {
 	col *= mix(1.0, 1.0 + light * 0.25, chips * strength * fade);
 	float dust = smoothstep(0.35, 0.9, h21(floor(q / 2.3)) * 0.6 + h21(floor(q / 0.9) + vec2(3.0)) * 0.4);
 	col = mix(col, col * 1.12 + vec3(0.012, 0.010, 0.006), chips * strength * dust * 0.5);
+	float rough = 0.95;
+	vec3 n = NORMAL;
+	wet_ground(wpos, TIME, VIEW_MATRIX, 1.0, col, rough, n);
 	ALBEDO = col;
-	ROUGHNESS = 0.95;
+	ROUGHNESS = rough;
+	NORMAL = n;
 }

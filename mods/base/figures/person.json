@@ -7,6 +7,7 @@
   "elbows": { "forearm_l": { "follows": "upper_arm_l", "bend": 0.15, "more": 0.4 }, "forearm_r": { "follows": "upper_arm_r", "bend": 0.15, "more": 0.4 } },
   "poses": {
     "aim": { "upper_arm_r": [-1.389, 0.04, 0], "forearm_r": -0.227 },
+    "umbrella": { "upper_arm_r": [-0.3, 0.22, 0], "forearm_r": -1.5 },
     "guard": { "upper_arm_r": [-0.45, 0.1, 0], "forearm_r": -1.95, "upper_arm_l": [-0.65, -0.1, 0], "forearm_l": -1.8 },
     "punch": { "upper_arm_r": [-1.42, 0.12, 0], "forearm_r": -0.12, "upper_arm_l": [-0.65, -0.1, 0], "forearm_l": -1.8 },
     "aim_short": { "upper_arm_r": [-0.593, 0.181, 0], "forearm_r": -1.675, "upper_arm_l": [-1.36, -0.649, 0], "forearm_l": -0.227 },

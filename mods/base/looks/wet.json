@@ -1,0 +1,10 @@
+{
+  "_about": "How the open ground looks wet (core/wet_look.gd, core/ways_pattern.gdshader; DEVLOG Iteration 287, Part 6, and Windows 100). Two numbers every shader reads drive it: oc_wet (0 dry to 1 soaked) and oc_rain (how hard it falls, 0 to 1), set by the weather's keeper. 'darken' is the share of the road's colour left when soaked; 'roughness' is the soaked road's (0.95 dry: a mirror is 0); 'puddle_size' is the metres across a puddle's pattern, 'puddles' the share of the road that is puddle when soaked, 'puddle_darken' the colour left in a puddle; 'rings' how many rain rings a square metre of puddle shows at rain 1, 'ring_speed' the metres a second a ring grows. A mod's looks/wet.json replaces this one's keys.",
+  "darken": 0.5,
+  "roughness": 0.22,
+  "puddle_size": 7.0,
+  "puddles": 0.3,
+  "puddle_darken": 0.42,
+  "rings": 2.0,
+  "ring_speed": 0.55
+}

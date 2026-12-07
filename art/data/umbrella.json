@@ -1,0 +1,62 @@
+{
+  "model": "umbrella",
+  "file": "mods/base/models/umbrella.glb",
+  "bytes": 20104,
+  "blender": "5.3.0",
+  "built": "2026-12-07",
+  "build_seconds": 0.27,
+  "triangles": 318,
+  "size_m": [
+    1.008,
+    1.008,
+    1.15
+  ],
+  "roles": [
+    "canopy",
+    "handle",
+    "rib",
+    "shaft"
+  ],
+  "notes": "Umbrella, open: canopy 1.0 m across (8 panels), rim 0.78 m over the hand, shaft to 1.02 m. Origin at the hand (the grip's middle), shaft up +Z, crook opening forward (-Y). Markers tip and rim.",
+  "markers": [
+    {
+      "name": "tip",
+      "hangs_from": "umbrella",
+      "at_m": [
+        0,
+        0,
+        1.02
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "rim",
+      "hangs_from": "umbrella",
+      "at_m": [
+        0,
+        -0.5,
+        0.78
+      ],
+      "turn_deg": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "umbrella",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 318,
+      "roles": [
+        "canopy",
+        "rib",
+        "shaft",
+        "handle"
+      ]
+    }
+  ]
+}

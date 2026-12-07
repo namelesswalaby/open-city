@@ -54,3 +54,11 @@ oc_night={
 "type": "float",
 "value": 0.0
 }
+oc_wet={
+"type": "float",
+"value": 0.0
+}
+oc_rain={
+"type": "float",
+"value": 0.0
+}
