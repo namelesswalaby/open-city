@@ -19,7 +19,9 @@ extends Node
 ##     own, hides nothing.
 ## Clear is today's game exactly (W6): `seen` is clear's identity, the light's sums multiply by 1,
 ## haze.gd takes its old path, and nothing is hidden or switched.
-## Not here yet: sound (WS6), lightning (WS7), oc_wet and oc_rain for the PC's shaders, far walkers.
+##   - **the sound** (WS6): its child core/weather_sound.gd, stepped here with the record: the beds
+##     of rain and wind, under a roof and under the land, and the thunder of a strike.
+## Not here yet: lightning (WS7), oc_wet and oc_rain for the PC's shaders, far walkers.
 ##
 ## Checked by `--weathers=light` (tools/weathers.gd).
 
@@ -37,6 +39,7 @@ var main: Node
 var record: Dictionary = {}      # the pure record (W5)
 var seen: Dictionary = {}        # light, sun, cloud, sight, top: eased (only what is seen)
 var hidden: Dictionary = {}      # Node3D -> [kind, key]: what this keeper switched off
+var sound: Node                  # core/weather_sound.gd (WS6): the beds and the thunder, made at the first step
 var step_usec := 0               # the last frame's step, in microseconds
 var worst_usec := 0              # the slowest since `reset_cost()`
 var total_usec := 0
@@ -62,6 +65,11 @@ func _process(delta: float) -> void:
 		record = Weather.now()
 	if record.is_empty():
 		return
+	if sound == null:
+		sound = load("res://core/weather_sound.gd").new()
+		sound.keeper = self
+		add_child(sound)
+	sound.step(delta, record)
 	var moved := _ease(delta)
 	if moved or record.get("lamps") != _lamps_was:
 		_lamps_was = record.get("lamps")

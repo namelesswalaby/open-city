@@ -38509,6 +38509,121 @@ finding.
 - The player's walking climbs no step: one of up to about 0.3 m could be stepped up (`core/player.gd`;
   the Mac's), so that a slab at a door is never a wall. Not started.
 
+## Iteration 312 (2026-12-07 07:33): weather WS6: the sound of rain, wind and thunder
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 155, the sixth of Ada's weather steps (Iteration 287, Part 12, WS6, with Part 9 and rules W5
+and W10). Rain now sounds in the open, falls away and drums overhead under a roof, goes silent under the
+land, and thunder comes the right number of seconds after its flash. Every sound is a stand-in file that a
+recording of the same name replaces, and every level is a number in `mods/base/weather/sound.json`.
+
+### What changed
+
+- **`tools/make_weather_sounds.py`** (new) writes the nine stand-ins of Part 9 into `mods/base/sounds/`
+  in the house form (plain Python, mono, 44.1 kHz, 16-bit, peak -6 dBFS, seeded, 8 s to run): `rain_light`,
+  `rain_heavy`, `rain_roof`, `rain_tin`, `wind`, `tyres_wet` (loops) and `thunder_near`, `thunder_mid`,
+  `thunder_far` (once). A noise bed is made 250 ms long and its tail crossfaded into its head **at equal
+  power** (cos and sin); drops, knocks, rings and gusts are laid round the loop, so one that crosses the
+  end comes back at the start, **one in each even slot of time**, and the wind's gusts stay 1.5 s or more
+  from the join. (Why the even slots: see "verified", the join's first measure.)
+- **`tools/sounds.py`**: two new kinds, "weather: bed" and "weather: thunder", and **S6 join**, the
+  measure of each bed's loop: no step (the last sample to the first no bigger than the file's 99.9th
+  percentile of sample-to-sample jumps) and no dip (the middle half of the crossfade no more than 1 dB
+  under the 250 ms either side, each read as the median power of its 5 ms frames, so that it follows the
+  bed and not the drops over it). `--break=join` gives the beds a straight crossfade's dip.
+  **Mended in passing**: `shop_bell.wav` (the hours' shop bell) had no kind, so `tools/sounds.py` was
+  red on main before this; it is now a "one-shot: signal", 0.8 dB off that kind's median.
+- **`core/weather_sound.gd`** (new), a child of the keeper that the keeper steps with the record each
+  frame (four lines in `core/weather_keeper.gd`). Each machine makes its own sound and sends nothing.
+  - The beds play flat. Light and heavy rain cross at equal power by `rain`, the bed at `rain_db` + 10
+    log10(rain); the wind at `wind_db` + 20 log10(wind). The open bed and the wind go through their own
+    bus, `WeatherOpen` (a low-pass), which sends to **Foley**, so the menu's "Footsteps, city air"
+    governs them; the roof's and tin's beds go to Foley straight.
+  - Under a roof (W10, the listener's `open`: 0 with a solid that does not move within 40 m straight
+    above, asked four times a second, eased across in 0.3 s): the open bed falls 10 dB and is low-passed
+    down to 2.5 kHz, the roof's bed rises. In a vehicle with a roof (any but `open_vehicles`: the
+    dirt bike, the motorcycle, the motorboat): the tin bed, the open bed 12 dB down.
+  - Under the land (`city.under_at`, every frame): every bed falls to silence over 0.5 s.
+  - **Thunder**: `thunder_at(place, flash_usec)` begins d / `sound_speed` seconds after the flash; the
+    file by distance (near under 600 m, mid under 2.5 km, far under 8 km, none beyond), the level falling
+    6 dB a doubling from 300 m to no lower than 30 dB down, a low-pass by distance ([0, 20 kHz], [600 m,
+    20 kHz], [2 km, 1.5 kHz], [6 km, 300 Hz], between them in the log of Hz), each of three voices on a
+    bus of its own for its low-pass, placed 30 m off on the strike's bearing so it has a side. Under the
+    land 18 dB down and no higher than 200 Hz. Nothing calls it yet but the check: WS7's strikes will.
+  - Clear adds nothing (W6): the buses and players are made at the first rain, wind or strike.
+- **`mods/base/weather/sound.json`** (new): the files by part and every level, ease and distance; its
+  `about` says each. The weather README and `mods/base/sounds/README.txt` list them.
+- **`--weathers=sound`** in `tools/weathers_sound.gd` (new; three lines in `tools/weathers.gd` send to
+  it), the host alone, seven verdicts N0 to N6, its break `--weathers-break=delay`; in `CONTRIBUTING.md`
+  and in `tools/sweep.json` as `weathers_sound` on `base:region` (the town's map has no line under the
+  land to stand in).
+
+### What was verified
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0 (before and after pulling
+  Iterations 309 to 311 and Windows 109).
+- **`python3 tools/sounds.py`**: **`SOUNDS: PASS (121 files, 119 named, 0 faults)`**. The nine new files
+  each peak at -6.0 dBFS, none clips; loudness -18.0 to -23.5 dBFS, the beds' median -20.4 and the
+  thunders' -22.7, each within 3.0 dB of its kind. The joins: rain_heavy dip +0.09 dB, rain_light -0.41,
+  rain_roof -0.38, rain_tin +0.03, tyres_wet +0.31, wind +0.36; every step under its file's 99.9th
+  percentile (rain_roof 57 against 732, rain_heavy 6,640 against 11,996).
+- **The join check can fail**: `--break=join` gave **`SOUNDS: FAIL (6 faults)`**, all six beds, dips of
+  2.11 to 3.02 dB. **Its first version could not be trusted, and the sounds changed for it**: measured as
+  the whole first 250 ms against the file's median 250 ms window, rain_light read a 1.56 dB dip and
+  rain_roof 1.01 with a correct equal-power join (a chance thin patch of drops at the head), and with
+  5 ms medians the straight crossfade on rain_tin read -0.22 dB (a chance thick patch hid it). Evenly
+  slotted events and the neighbours-either-side measure put every true join within 0.41 dB and every
+  broken one at 2.11 or more.
+- **`--weathers=sound --seed=1 --map=base:region`**: **`WEATHERS: PASS (7 verdicts)`**, three runs (the
+  third after the pull):
+  - N0 the nine files load through `Mods.sound`, the six beds loop, the three thunders do not.
+  - N1 clear: the node made, no bed playing, the `WeatherOpen` bus not made.
+  - N2 rain (0.70) in the open: the open bed -15.5 dB (heavy -16.6, the file's sum -16.6; light -22.4)
+    on `WeatherOpen`, which ends on Foley; the roof's bed silent; open 1.00, low-pass 20 kHz.
+  - N3 under a slab laid 7 m over the head: the open bed -25.5 dB, **10.0 dB down**; the roof's bed
+    playing at -13.5 dB; open 0.00; the bus's low-pass 2,500 Hz. Out again: -15.5 dB, roof's bed silent.
+  - N4 in a line's box (its floor at 0.5 m): heard as under; **no bed playing 0.6 s after going in**.
+  - N5 a strike 1,715 m off: **began 5.005 to 5.013 s after its flash** (1,715 / 343 = 5.000; within
+    0.1); the mid file, -17.1 dB, low-pass 2,542 Hz, its voice playing, on the strike's bearing (1.00).
+  - N6 back to clear: no bed playing.
+- **The check can fail**: `--weathers-break=delay` gave **`WEATHERS: FAIL (1 of 7)`**: N5, "began 0.000 s
+  after its flash".
+- **`--weathers=light`**, host and a guest (the keeper changed): **`WEATHERS: PASS (10 verdicts)`**, the
+  guest's three PASS, every number as in Iteration 308. L6, the keeper's step, now **156.7 us a frame
+  on average** over 581 frames (Iteration 308: 117 to 132), the worst 1,437 us (1,252 to 1,428): the
+  sound's step and its roof question, while it rains.
+
+### What was not verified, and what is short
+
+- **Nothing was heard.** Every run was headless (the dummy audio driver): the checks read the players'
+  levels, buses and times, not the sound out of the speakers. How the stand-ins sound, and the levels
+  (Part 9 asks hard rain's bed 6 dB under an idling engine at the driver's seat: `rain_db` -14 is a first
+  guess, not measured against `engine.wav`'s gain), are walaby's ear's.
+- **The town's map is not checked under the land**: it has no line, so the sweep runs `--weathers=sound`
+  on the region. N0 to N3, N5 and N6 also pass on the town.
+- **The Tunnel's reverb**: Foley sends to Effects, which the Tunnel bus takes under the land, so the half
+  second of the beds' fade, and thunder heard there, do ring in it. Part 9 wanted the beds kept out; they
+  are silent there, so only that fade could be heard.
+- **Not built**: a building's `"roof": "tin"` (the PC's data; the roof's bed plays under every roof);
+  `tyres_wet.wav` on the cars' tyres bus by `spray` (WS8's `spray` does not exist yet: the file is made
+  and named in `sound.json`, nothing plays it); the PS2 era's rain heard through a bridge is not ours, but
+  the roof's question here is my own copy of W10 (`open_at` in `core/weather_sound.gd`): WS4 puts the
+  same question in `core/weather.gd` as `Weather.open_at`, and once it lands this should ask that one.
+- **A guest** was not run for sound: nothing of it is sent, and a guest runs the same node from the same
+  record (`--weathers=light` shows the record the same on a guest).
+- **Against the bar**: a PS2-era crime sandbox had a rain loop and thunder on a timer, the rain heard the
+  same through every roof. Here rain falls quiet and dull under a roof and drums on it, stops in the
+  metro, and thunder counts its seconds true to the distance and comes from its side. Short of it: no
+  rain on a car's roof heard differently by speed, no drips off eaves, no puddle splashes underfoot.
+
+### Backlog
+
+- WS7 (lightning) calls `thunder_at` for each strike it works out, with the flash's own time.
+- WS8: `tyres_wet.wav` on the tyres bus by `spray`; the PC's `"roof": "tin"` in a block's data for the
+  tin bed.
+- When WS4 lands, `core/weather_sound.gd` asks `Weather.open_at` and drops its own copy.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

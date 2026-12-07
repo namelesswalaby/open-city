@@ -61,6 +61,10 @@ extends Node
 ##   G1 the guest, in the storm: the same light and lamps against the file
 ##   G2 the guest, in rain and then in fog: its haze ends at S and nothing within S is hidden
 ## `--weathers-break=hide` (on both) hides from S - 50 in place of S + 60: L4 and G2 must FAIL.
+##
+## `--weathers=sound` (WS6), the host's alone, on a map with a line under the land (base:region):
+## tools/weathers_sound.gd, its verdicts N0 to N6 written there; `--weathers-break=delay` (thunder at
+## its flash) must FAIL at N5.
 
 const Weather := preload("res://core/weather.gd")
 
@@ -91,8 +95,8 @@ func run(m: Node) -> void:
 		add_child(part)
 		part.run(m)
 		return
-	if mode != "day" and mode != "sums" and mode != "light":
-		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2, =light WS3)" % mode)
+	if mode != "day" and mode != "sums" and mode != "light" and mode != "sound":
+		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2, =light WS3, =sound WS6)" % mode)
 		get_tree().quit(1)
 		return
 	if not multiplayer.is_server():
@@ -106,6 +110,11 @@ func run(m: Node) -> void:
 			await _host_sums()
 		else:
 			await _guest_sums()
+		return
+	if mode == "sound":                  # WS6: the host's alone (tools/weathers_sound.gd)
+		var part: Node = load("res://tools/weathers_sound.gd").new()
+		add_child(part)
+		await part.run(main, self)
 		return
 	if mode == "light":
 		if brk == "hide":

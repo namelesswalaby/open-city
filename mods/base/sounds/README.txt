@@ -102,3 +102,10 @@ Under the land: while the listener is in a metro tunnel or a station's hall, the
 and "Effects" (every sound in the world) go through the bus "Tunnel": a reverb (about 1.8 s of
 tail, 20 ms pre-delay, its top damped) and a low-pass at 5 kHz. Its numbers are in
 ../rules/tunnel_echo.json; the rule "Tunnel echo" switches it off.
+
+  Weather   rain_light.wav, rain_heavy.wav, rain_roof.wav, rain_tin.wav, wind.wav and
+            tyres_wet.wav (loops), thunder_near.wav, thunder_mid.wav, thunder_far.wav (once):
+            ../weather/sound.json names each and sets its level. The beds play flat on the
+            Foley bus ("Footsteps, city air"); thunder from the strike's side, d / 343 s after
+            its flash. Made by tools/make_weather_sounds.py; a recording of the same name
+            replaces each (the game loops the beds itself). core/weather_sound.gd says how.

@@ -21,9 +21,11 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | mod | -14.6 | 1 |
 | one-shot: gun | -21.3 | 5 |
 | one-shot: hit | -18.1 | 12 |
-| one-shot: signal | -18.0 | 4 |
+| one-shot: signal | -17.8 | 5 |
 | radio: song | -16.0 | 35 |
 | radio: talk | -20.7 | 38 |
+| weather: bed | -19.1 | 6 |
+| weather: thunder | -22.7 | 3 |
 
 ## The stand-ins (`mods/base/sounds/`)
 
@@ -38,8 +40,8 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | explosion.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -20.8 | -19.2 | +2.0 | 0 | 1.90 | 1 | 44100 |
 | fire.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -21.3 | -21.4 | -4.0 | 0 | 4.00 | 1 | 44100 |
 | glass.wav | one-shot: hit | `tools/make_sounds.py` | -3.0 | -22.1 | -23.5 | -5.4 | 0 | 0.90 | 1 | 44100 |
-| heartbeat.wav | one-shot: signal | `tools/make_sounds.py` | -3.0 | -16.8 | -17.8 | +0.3 | 0 | 0.50 | 1 | 44100 |
-| home_hull_return.wav | one-shot: signal | `tools/make_home_hull_sound.py` | -6.0 | -17.9 | -18.3 | -0.3 | 0 | 1.60 | 1 | 44100 |
+| heartbeat.wav | one-shot: signal | `tools/make_sounds.py` | -3.0 | -16.8 | -17.8 | +0.0 | 0 | 0.50 | 1 | 44100 |
+| home_hull_return.wav | one-shot: signal | `tools/make_home_hull_sound.py` | -6.0 | -17.9 | -18.3 | -0.5 | 0 | 1.60 | 1 | 44100 |
 | horn.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -16.5 | -16.5 | +0.8 | 0 | 0.50 | 1 | 44100 |
 | hurt.wav | one-shot: hit | `tools/make_sounds.py` | -3.0 | -17.2 | -17.2 | +0.9 | 0 | 0.24 | 1 | 44100 |
 | jet_engine.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -19.6 | -19.6 | -2.3 | 0 | 2.00 | 1 | 44100 |
@@ -53,6 +55,11 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | pistol.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.3 | -21.3 | -0.0 | 0 | 0.35 | 1 | 44100 |
 | power_fist.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.0 | -18.6 | -0.5 | 0 | 0.50 | 1 | 44100 |
 | punch.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -16.1 | -16.1 | +2.1 | 0 | 0.16 | 1 | 44100 |
+| rain_heavy.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.6 | -17.6 | +1.5 | 0 | 8.00 | 1 | 44100 |
+| rain_light.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -22.1 | -22.1 | -3.0 | 0 | 8.00 | 1 | 44100 |
+| rain_roof.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.0 | -19.0 | +0.0 | 0 | 8.00 | 1 | 44100 |
+| rain_tin.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.1 | -19.1 | -0.0 | 0 | 6.00 | 1 | 44100 |
+| shop_bell.wav | one-shot: signal | `tools/make_shop_bell_sound.py` | -6.0 | -16.9 | -16.9 | +0.8 | 0 | 1.00 | 1 | 44100 |
 | shotgun.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.9 | -22.3 | -1.0 | 0 | 0.70 | 1 | 44100 |
 | siren_hi_lo.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.7 | -9.7 | +7.6 | 0 | 1.20 | 1 | 44100 |
 | siren_wail.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.8 | -9.8 | +7.5 | 0 | 3.00 | 1 | 44100 |
@@ -62,10 +69,15 @@ the vehicle loops) and their `siren_gain_db` of -10 to -12 in `vehicles/*.json` 
 | skid.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -19.6 | -19.6 | -2.3 | 0 | 1.20 | 1 | 44100 |
 | smg.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.3 | -21.3 | +0.0 | 0 | 0.22 | 1 | 44100 |
 | splash.wav | one-shot: hit | `tools/make_sounds.py` | -3.0 | -20.8 | -21.2 | -3.0 | 0 | 0.90 | 1 | 44100 |
-| train_brake.wav | one-shot: signal | `tools/make_train_sounds.py` | -3.0 | -19.6 | -19.0 | -1.0 | 0 | 1.60 | 1 | 22050 |
-| train_chime.wav | one-shot: signal | `tools/make_train_sounds.py` | -3.0 | -15.5 | -14.9 | +3.1 | 0 | 1.40 | 1 | 22050 |
+| thunder_far.wav | weather: thunder | `tools/make_weather_sounds.py` | -6.0 | -24.7 | -22.4 | +0.3 | 0 | 8.00 | 1 | 44100 |
+| thunder_mid.wav | weather: thunder | `tools/make_weather_sounds.py` | -6.0 | -24.7 | -22.7 | +0.0 | 0 | 6.00 | 1 | 44100 |
+| thunder_near.wav | weather: thunder | `tools/make_weather_sounds.py` | -6.0 | -26.0 | -24.2 | -1.6 | 0 | 4.00 | 1 | 44100 |
+| train_brake.wav | one-shot: signal | `tools/make_train_sounds.py` | -3.0 | -19.6 | -19.0 | -1.2 | 0 | 1.60 | 1 | 22050 |
+| train_chime.wav | one-shot: signal | `tools/make_train_sounds.py` | -3.0 | -15.5 | -14.9 | +2.8 | 0 | 1.40 | 1 | 22050 |
 | train_roar.wav | loop: vehicle | `tools/make_train_sounds.py` | -6.0 | -18.7 | -18.7 | -1.4 | 0 | 4.00 | 1 | 22050 |
 | train_squeal.wav | loop: vehicle | `tools/make_train_sounds.py` | -6.0 | -15.0 | -14.9 | +2.4 | 0 | 3.00 | 1 | 22050 |
+| tyres_wet.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.5 | -17.6 | +1.5 | 0 | 4.00 | 1 | 44100 |
+| wind.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -22.0 | -22.0 | -3.0 | 0 | 12.00 | 1 | 44100 |
 
 ## The radio, and mods
 
@@ -159,4 +171,4 @@ None.
 - named by nothing: mods/base/radio/claude_radio/host_01.ogg
 - named by nothing: mods/base/radio/claude_radio/host_02.ogg
 
-111 files on disk, 109 names in the data and the core's defaults.
+121 files on disk, 119 names in the data and the core's defaults.

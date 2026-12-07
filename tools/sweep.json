@@ -117,6 +117,7 @@
     {"name": "worldkeeps", "cmd": ["python3", "tools/world_keeps.py", "--godot={godot}", "--port={port}"], "pass": "^WORLDKEEPS: PASS", "secs": 420, "weight": 2, "break": ["--world-drop=hour", "--world-drop=trains", "--world-drop=locks", "--world-drop=meets"]},
     {"name": "weathers_day", "args": ["--host", "--weathers=day", "--seed=1"], "guest": ["--weathers=day"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=bed"]},
     {"name": "weathers_sums", "args": ["--host", "--weathers=sums", "--seed=1"], "guest": ["--weathers=sums"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=random"]},
+    {"name": "weathers_sound", "args": ["--host", "--weathers=sound", "--seed=1", "--map=base:region"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=delay"]},
     {"name": "weathers_light", "args": ["--host", "--weathers=light", "--seed=1"], "guest": ["--weathers=light"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=hide"]},
     {"name": "weathers_people", "args": ["--host", "--weathers=people"], "guest": ["--weathers=people"], "pass": "^WEATHERS: PASS", "weight": 1, "break": ["--weathers-break=seen"]},
     {"name": "home", "args": ["--host", "--home"], "guest": ["--home", "--player-secret=home-guest"], "pass": "^HOME: PASS", "weight": 2, "secs": 180, "break": ["--home-break=unchecked"]},

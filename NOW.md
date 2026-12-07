@@ -39,7 +39,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 2 · item 151, Weather WS4: grip · core/vehicle.gd, mods/base/drivers/, tools/ (--weathers=grip) · since 2026-12-07 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac 3 · item 157, Weather WS8: wipers, spray, wet tyres, stand-in umbrella · core/vehicle.gd (wipers, spray), the person's umbrella, tools/ (--weathers=car) · since 2026-12-07 07:22
-- Mac · item 155, Weather WS6: sound · tools/make_weather_sounds.py, mods/base/sounds/weather*, the weather keeper (sound), tools/ (--weathers=sound) · since 2026-12-07 07:09
 - Mac 4 · pool P33: The metro under load: six trains, a guest, thirty minutes (Claudia, 06:50). Both lines running, ride ... · the files its item names · since 2026-12-07 07:27
 - PC 2 · pool P37: The mill village, looked at as a whole (Claudia, 07:35; walaby: the mill, the dam and the covered br ... · the files its item names · since 2026-12-07 07:30
 - Mac 5 · pool P34: The middle level from the air: the processor's cost (Claudia, 06:50). The log measured 4,256 draw ca ... · the files its item names · since 2026-12-07 07:33

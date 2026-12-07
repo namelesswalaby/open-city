@@ -33,13 +33,19 @@ Verdicts (each fault names the file):
                 reported: they are not this check's to re-render)
   S5 level      no stand-in is more than 10 dB louder or quieter than the median of its kind
                 (KINDS below; the radio's are reported against theirs, not judged)
+  S6 join       each loop of a kind in JOINED (the weather's beds) meets its own start cleanly:
+                no step (the jump from the last sample to the first no bigger than the file's
+                99.9th percentile of sample-to-sample jumps) and no dip (the first 250 ms, where
+                the tail is crossfaded into the head: its middle half no more than 1 dB under
+                the 250 ms either side, each read as the median power of its 5 ms frames)
 A file on disk that nothing names is reported, not judged (a mod may add one for later).
 
-    python3 tools/sounds.py [--godot=<path>] [--jobs=4] [--write] [--break=missing|silent|loud]
+    python3 tools/sounds.py [--godot=<path>] [--jobs=4] [--write] [--break=missing|silent|loud|join]
         --write  writes the table into docs/sounds.md
         --break  makes a fault on purpose, which must turn it red: a name in the data with no
                  file (missing), the first stand-in read as zeros (silent), or as 20 dB too
-                 loud (loud)
+                 loud (loud), or the weather beds' first 250 ms given a straight crossfade's
+                 dip (join)
 Ends SOUNDS: PASS or SOUNDS: FAIL.
 """
 import array
@@ -80,8 +86,15 @@ KINDS = {
                       "skateboard_land.ogg", "hurt.wav"],
     "one-shot: gun": ["pistol.wav", "smg.wav", "shotgun.wav", "launcher.wav", "explosion.wav"],
     "one-shot: signal": ["train_brake.wav", "train_chime.wav", "heartbeat.wav",
-                         "home_hull_return.wav"],
+                         "home_hull_return.wav", "shop_bell.wav"],
+    "weather: bed": ["rain_light.wav", "rain_heavy.wav", "rain_roof.wav", "rain_tin.wav", "wind.wav",
+                     "tyres_wet.wav"],
+    "weather: thunder": ["thunder_near.wav", "thunder_mid.wav", "thunder_far.wav"],
 }
+# Loops whose join is measured (S6): the weather's beds, made by tools/make_weather_sounds.py.
+JOINED = ("weather: bed",)
+JOIN_S = 0.25          # the crossfade's length at the head of the file
+JOIN_DIP_DB = 1.0
 KIND_OF = {name: kind for kind, names in KINDS.items() for name in names}
 
 
@@ -261,6 +274,35 @@ def decode_with_godot(godot, paths, tmp):
     return res
 
 
+def join_of(samples, channels, rate, broken=False):
+    """(step, p999, dip_db) of a loop: its last sample to its first, the 99.9th percentile of its
+    sample-to-sample jumps, and how far the middle of its crossfade sits under its neighbours.
+    The level of a stretch is the median power of its 5 ms frames: a median follows the bed and
+    not the drops and rings laid over it, which a mean of so short a stretch would not."""
+    x = [sum(samples[i:i + channels]) / channels for i in range(0, len(samples) - channels + 1, channels)]
+    n = len(x)
+    w = int(JOIN_S * rate)
+    if n < 4 * w:
+        return None
+    if broken:
+        # a straight crossfade of two unrelated noises: the power falls to half at the middle
+        for i in range(w):
+            t = (i + 0.5) / w
+            x[i] *= math.sqrt((1 - t) ** 2 + t * t)
+    jumps = sorted(abs(x[i + 1] - x[i]) for i in range(n - 1))
+    p999 = jumps[int(0.999 * (len(jumps) - 1))]
+    step = abs(x[0] - x[-1])
+    f = max(1, int(0.005 * rate))
+
+    def level(seg):
+        return median([sumsq(seg[i:i + f]) / f for i in range(0, len(seg) - f + 1, f)])
+
+    near = (level(x[n - w:]) + level(x[w:2 * w])) / 2      # the 250 ms before the join and after the crossfade
+    mid = level(x[w // 4: 3 * w // 4])                     # the crossfade's middle half, where a straight one dips most
+    dip = 10 * math.log10(near / mid) if mid > 0 and near > 0 else 999.0
+    return step, p999, dip
+
+
 def find_godot(arg):
     if arg:
         return arg
@@ -339,6 +381,22 @@ def main():
                 faults.append("S4 clipped: %s (%d runs at full scale, %d samples over)" % (p, r["clips"], r["overs"]))
         if r["kind"] and r["loud"] > SILENT_LOUD:
             by_kind.setdefault(r["kind"], []).append(r["loud"])
+
+    for p in files:
+        r = results.get(p)
+        if not r or r.get("kind") not in JOINED or not p.lower().endswith(".wav"):
+            continue
+        w = read_wav16(p)
+        j = join_of(w[0], w[1], w[2], broken == "join") if w else None
+        if j is None:
+            faults.append("S6 join: %s could not be measured (not 16-bit, or under a second)" % p)
+            continue
+        step, p999, dip = j
+        print("JOIN %-55s step %.0f (jumps' 99.9th percentile %.0f)  dip %+.2f dB" % (p, step, p999, dip))
+        if step > p999:
+            faults.append("S6 join: %s steps at its join (%.0f, over the file's 99.9th percentile of %.0f)" % (p, step, p999))
+        if dip > JOIN_DIP_DB:
+            faults.append("S6 join: %s dips %.2f dB at its join (at most %.1f)" % (p, dip, JOIN_DIP_DB))
 
     medians = {k: median(v) for k, v in by_kind.items()}
     notes = []
