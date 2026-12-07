@@ -1,0 +1,1 @@
+{ "name": "Truce at home", "type": "bool", "default": 1, "help": "No harm from one player to another while either of them is inside a home that keeps the truce. The town's people, the police, falls and a player's own blasts hurt as before." }

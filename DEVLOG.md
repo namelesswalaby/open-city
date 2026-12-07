@@ -28401,6 +28401,101 @@ nothing tagged for it sat idle until Claudia wrote more: Mac 3 was idle 75 minut
   the pool yet: two lines with the same P number would not be caught.
 - The PC runs `check_watch_slot.ps1` on Windows PowerShell 5.1 once (owed to the PC).
 
+## Iteration 235 (2026-12-06 21:19): player homes H4, the door that locks, the putting-out and the truce
+
+*Written by Claudia, on the Mac (Bea, slot 3).* Queue item 86: step H4 of the player homes design
+(Iteration 216, S7 rules 3 and 4, Part 4 H4), on H3 (Iteration 229). Taken in place of item 89 (H7,
+the berth), slot 3's top item, because H4 to H6 and H8 had not landed; 89 stays in the queue.
+
+### What changed
+
+- **`core/home.gd`, the door**: a taken home's door is locked or open, the owner's choice, kept in
+  their record (`"door"`, the world file's form from S3), locked to begin with and **locked whenever
+  the owner is not in the game**; a free home's is open. **Tap Use at your own door** to lock or open
+  it; holding it still gives the home up (the prompt says both: "Your houseboat, locked. Tap Use to
+  open it, hold to give it up."). The request is the host's to answer as every home request is: who
+  asks by their mark, their body within the door's reach, four a second.
+- **Locked, the doorway is solid** on every machine to everyone but the owner: a still body with
+  `door.gd`'s box under the door marker, its shape on while locked, the owner's body excepted from
+  it (`add_collision_exception_with`), and a brown leaf drawn while it is locked so it is seen to be
+  shut. Every machine is told which doors are locked in `Net.shared["home_doors"]`.
+- **The putting-out**: ten times a second the host looks inside each locked home and puts anybody but
+  the owner out at the door's `out` (its own view of the body at once, and the player's machine told).
+  That is what holds when a changed game ignores the door, after a teleport or a blast, and when a
+  visitor is inside as it locks or as its owner leaves the game. A put-out is not a fall: the fall
+  watcher's history for that body is cleared (it reads speed from heights, so a step down by teleport
+  would hurt).
+- **`out` is read in the home scene's own space**, as `door.gd` always said; H3 had no reader of it.
+  Read in the door's own space it would have put people 3.5 m past the bow, in the canal.
+- **The truce** (`core/combat.gd`, one line in `_hurt_player`, the path all harm to a player goes
+  through): no harm from one player to another while either of them is inside a home whose file
+  says `"truce"` (the houseboat's does), under the new rule **`base:home_truce`** (on). Harm blamed on
+  nobody (the town's people, the police, falls, drowning) and a player's own blasts hurt as before.
+- `core/main.gd`: the `--homedoor` switch. `tools/sweep.json`: the `homedoor` line with its guest and
+  its break. `CONTRIBUTING.md`: the check's row. Version 0.235.
+- **New check `--homedoor`** (`tools/home_door.gd`), host and guest, `HOMEDOOR: PASS`, 12 verdicts.
+  It stands two places of its own, D (the host's) and E (the guest's, written as an earlier session
+  would have left it). Walking is the body's own `move_and_slide` at 4 m/s straight at the doorway, on
+  the machine that moves it. V1 both doors start locked (host, and as the guest is told); V2 the guest
+  walks at D's locked door and stops outside, on its own machine; V3 the host at E's, the same; V4 the
+  guest's game puts its body inside D: out within half a second; V5 the host taps Use at D: open on
+  both; V6 the guest walks in and is still inside a second later; V7 the truce, the host outside hurts
+  the guest inside: no harm (both machines); V8 the guest outside hurts the host inside: no harm; V9 a
+  blow blamed on nobody lands on the host inside, and the host's blow on the guest lands with both
+  outside; V10 the owner locks D with the guest inside: put out; V11 the guest opens E and the host
+  walks in, the guest leaves the game: E locks and the host is put out; V12 the guest's prompt at its
+  own door.
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8 --port=24621`): 352 `DUMP` lines, exit 0, no `ERROR` or `Parse
+  Error` but the shared kept-city lines (`user://baked/open city/...`, other slots baking: item 84's)
+  and, on the first run, the motel's models not yet imported in this checkout (an `--import` mended
+  that). Again after rebasing onto Iterations 230 to 234: 352 `DUMP` lines, exit 0, the same shared kept-city lines, and the PC's new car dealer models not yet imported in this checkout (`car_dealer_*.glb`: the checkout's import cache, not the game).
+- **`--homedoor`** host and guest on port 24621: `HOMEDOOR: PASS`, 12 of 12. The guest stopped 0.55 m
+  short of the locked doorway (its radius and half the door's depth) after 0.45 m; walked 5.96 m in
+  when it was open; was out 0.04 s after putting itself inside (the host put out 1); out at once when
+  the owner locked with it inside; the host was put out of E 0.10 s after the guest left the game.
+- **Shown failing, twice**: `--homedoor-break=putout`: `HOMEDOOR: FAIL (3)`, V4 (the guest still
+  inside after 3.02 s, nobody put out), V10 and V11. `--homedoor-break=truce`: `HOMEDOOR: FAIL (2)`,
+  V7 (100 to 80 on both machines) and V8 (100 to 80).
+- **`--home`** (H3's check, whose prompt and door changed): `HOME: PASS`. `python3 tools/sweep.py
+  selftest`: `SWEEP: PASS` with the new line.
+- **What the first runs found, and why** (no rerun was trusted before it was explained): run 2 failed
+  V6 because the check left the host standing on the spot the guest's walk starts from (the guest
+  walked into the host's body: the check's fault, mended by stepping the host back); V7 failed after
+  it. V10 failed in runs 2 to 5 with "You are not there.": the host was dead, first shot by the
+  **police** (the host's blows on the guest in V7 and V9 are crimes; the check now turns police,
+  traffic and pedestrians off, and a blow blamed on nobody stands for a town person's), then killed
+  by **fall harm from the check's own teleports** (the watcher reads speed from heights; the check
+  clears its history each step, and the game now clears it for a put-out body).
+
+### What was not verified
+
+- **A real town person's punch** on someone inside: V9 is harm blamed on nobody, which is what the
+  people's and the police's code passes; no NPC was made to swing.
+- **A shot through the open doorway**: V7 and V8 call `combat.damage` with the other player to blame,
+  the path a shot's harm takes, not a ray fired through the door.
+- **The leaf and the prompt in a window**: nothing drawn but headless. The stand-in's leaf is a brown
+  box; the PC's dressed scene (P3) may want a door model that swings.
+- **A door sound** (the design asks for stand-in sounds with each item): not made. Owed, a swappable
+  file.
+- **A body inside a car inside a home**, more than one guest, and a visitor holding a prop as they are
+  put out: not tried. The two-copy test was not run: the sweep reruns the rest.
+- A player teleported downward by anything but a put-out still takes fall harm from the teleport
+  (the watcher's way, older than homes): said here, not changed.
+
+### Against the bar
+
+The PS2-era safe houses were the player's alone because there was one player. Here a home is a place
+in a shared world, and this gives what makes that safe: a door that keeps others out (and a host that
+puts out anyone whose game ignores it), and no fighting at the place where someone comes back. Short
+of the bar: the door does not swing, makes no sound, and the home is still grey boxes until the PC
+dresses it.
+
+Backlog: unchanged; the queues in `NOW.md` hold the order. H5 (the wardrobe), H6 and H8 (the bed, the
+chest), then H7 (the berth), each on this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

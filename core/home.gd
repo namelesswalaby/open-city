@@ -22,6 +22,18 @@ extends Node
 ## (rule base:homes_each, 0 turns homes off): taking another gives up the oldest. Every machine is
 ## told each place's state in Net.shared["homes"]: -1 free, 0 taken by a player who is away, or the
 ## network id of its owner. main.come_back_at asks wake_of() (rule base:home_respawn).
+##
+## Step H4, the door, the inside and the truce (S7 rules 3 and 4). A taken home's door is locked or
+## open: the owner's choice, kept in their record ("door"), locked to begin with and locked whenever
+## the owner is not in the game; a free home's is open. Tap the use key at your own door to lock or
+## open it (holding it still gives the home up). Locked, the doorway (door.gd's box) is solid on every
+## machine to everyone but the owner (their body is excepted), and the host puts out at the door's
+## `out` anybody else it finds inside, ten times a second: that covers a changed game that ignores the
+## door, a teleport, a body thrown in, and a visitor still inside when it locks. Every machine is told
+## which doors are locked in Net.shared["home_doors"]. The truce (the home's "truce", rule
+## base:home_truce): no harm from one player to another while either is inside such a home
+## (core/combat.gd asks truce()); the town's people, the police, falls and a player's own blasts hurt
+## as before.
 
 const DoorMark := preload("res://core/homes/door.gd")
 const WakeMark := preload("res://core/homes/wake.gd")
@@ -35,6 +47,14 @@ var main: Node
 var defs: Dictionary = {}            # "mod:name" -> the home's data file
 var places: Dictionary = {}          # place id -> {id, home, def, node, door, wake, insides}
 var unchecked := false               # tools/home.gd --home-break=unchecked: a claim is not checked (the check must fail)
+var no_put_out := false              # tools/home_door.gd --homedoor-break=putout: nobody is put out (the check must fail)
+var no_truce := false                # tools/home_door.gd --homedoor-break=truce: the truce is not kept (the check must fail)
+var put_out_count := 0               # host: bodies put out of a locked home (for the checks)
+var truce_kept := 0                  # host: blows the truce took away (for the checks)
+const PUT_OUT_EVERY := 0.1           # seconds between the host's looks inside the locked homes
+var _put_out_in := 0.0
+var _doors_published := {}
+var _tap := false                    # the use key went down at your own door (a tap locks or opens it)
 var last_answer: Dictionary = {}     # peer -> what the host said to their last request ("" = done)
 var _asks: Dictionary = {}           # peer -> [msec of each request in the last second]
 var _published := {}
@@ -107,6 +127,7 @@ func place(entry) -> String:
 	if p["door"] == null or p["wake"] == null or p["insides"].is_empty():
 		node.free()
 		return "the home %s lacks a door, a wake point or an inside" % home_id
+	_make_door(p)
 	var solids := node.get_node_or_null("Solids")
 	if solids != null:
 		var body := StaticBody3D.new()
@@ -131,6 +152,42 @@ func place(entry) -> String:
 	places[id] = p
 	main.add_child(node)
 	return ""
+
+
+## The doorway's solid (H4): a still body with door.gd's box, on while the door is locked, with the
+## owner's body excepted. Its leaf is drawn while it is locked, so a locked door is seen to be shut.
+func _make_door(p: Dictionary) -> void:
+	var door: Node3D = p["door"]
+	var body := StaticBody3D.new()
+	body.name = "DoorLeaf"
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = door.size
+	shape.shape = box
+	shape.disabled = true
+	body.add_child(shape)
+	var leaf := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = door.size
+	leaf.mesh = mesh
+	leaf.material_override = _door_look()
+	leaf.visible = false
+	body.add_child(leaf)
+	door.add_child(body)
+	p["leaf"] = body
+	p["leaf_shape"] = shape
+	p["leaf_mesh"] = leaf
+	p["excepted"] = null
+	p["locked"] = false
+
+
+var _door_mat: StandardMaterial3D
+
+func _door_look() -> StandardMaterial3D:
+	if _door_mat == null:
+		_door_mat = StandardMaterial3D.new()
+		_door_mat.albedo_color = Color(0.32, 0.22, 0.14)
+	return _door_mat
 
 
 var _look: StandardMaterial3D
@@ -216,6 +273,116 @@ func is_inside(pid: String, at: Vector3) -> bool:
 		if box.has_point(at):
 			return true
 	return false
+
+
+## The place a point is inside, or "".
+func inside_which(at: Vector3) -> String:
+	for pid in places:
+		if is_inside(pid, at):
+			return pid
+	return ""
+
+
+## Host: is a taken place's door locked? Free: open. Owner away: locked. Owner in: their choice.
+func locked_on_host(pid: String) -> bool:
+	var key := owner_key(pid)
+	if key == "":
+		return false
+	if state_of(pid) <= 0:
+		return true
+	var rec = main.world_save.data.get("players", {}).get(key, {})
+	return not (rec is Dictionary and str(rec.get("door", "locked")) == "open")
+
+
+## Every machine: is this door locked, as it was told?
+func is_locked(pid: String) -> bool:
+	if multiplayer.is_server():
+		return locked_on_host(pid)
+	return int(Net.shared.get("home_doors", {}).get(pid, 0)) == 1
+
+
+## Host: does the truce take away harm from player `by` to player `peer`? (Rule base:home_truce;
+## the home's own "truce".) Only blows between two different players; either one inside such a home.
+func truce(by: int, peer: int) -> bool:
+	if no_truce or by <= 0 or by == peer or not bool(Rules.get_value("base:home_truce", true)):
+		return false
+	if main.players.get_node_or_null(str(by)) == null:
+		return false
+	for who in [by, peer]:
+		var body: Node3D = main.players.get_node_or_null(str(who))
+		if body == null:
+			continue
+		var pid := inside_which(body.global_position)
+		if pid != "" and bool(places[pid]["def"].get("truce", true)):
+			truce_kept += 1
+			return true
+	return false
+
+
+## The host takes a request to lock or open a door: the owner, at it.
+func try_door(peer: int, pid: String, lock: bool) -> String:
+	if not places.has(pid):
+		return "There is no such home."
+	var key: String = main.world_save.keys.get(peer, "")
+	if key == "" or owner_key(pid) != key:
+		return "It is not yours."
+	var why := _near(peer, pid)
+	if why != "":
+		return why
+	main.world_save.data["players"][key]["door"] = "locked" if lock else "open"
+	main.world_save.changed()
+	_publish()
+	return ""
+
+
+## Host: anybody but the owner found inside a locked home is put out at its door's `out`.
+func _put_out() -> void:
+	if no_put_out:
+		return
+	for pid in places:
+		if not locked_on_host(pid):
+			continue
+		var owner := state_of(pid)
+		var out := out_of(pid)
+		for body in main.players.get_children():
+			var peer := int(body.peer_id)
+			if peer == owner or main.combat.is_dead(peer) or not is_inside(pid, body.global_position):
+				continue
+			put_out_count += 1
+			main.combat._fall_of.erase(peer)            # (being put out is not a fall: the watcher reads speed from heights)
+			if peer == multiplayer.get_unique_id():
+				body.teleport(out)
+			else:
+				body.global_position = out             # (the host's own view at once, so it is not put out twice)
+				body.teleport.rpc_id(peer, out)
+
+
+## Where a body put out of a place stands: the door's `out`, in the home scene's own space.
+func out_of(pid: String) -> Vector3:
+	var door: Node3D = places[pid]["door"]
+	return (places[pid]["node"] as Node3D).global_transform * door.out
+
+
+## Every machine: each door's solid on while locked, the owner's body excepted.
+func _set_doors() -> void:
+	for pid in places:
+		var p: Dictionary = places[pid]
+		if not p.has("leaf"):
+			continue
+		var locked := is_locked(pid)
+		var st := state_of(pid)
+		var owner_body: Node = main.players.get_node_or_null(str(st)) if st > 0 else null
+		var leaf: StaticBody3D = p["leaf"]
+		if p["excepted"] != owner_body:
+			if is_instance_valid(p["excepted"]):
+				(p["excepted"] as PhysicsBody3D).remove_collision_exception_with(leaf)
+			if owner_body is PhysicsBody3D:
+				(owner_body as PhysicsBody3D).add_collision_exception_with(leaf)
+			p["excepted"] = owner_body
+		if p["locked"] != locked:
+			p["locked"] = locked
+			(p["leaf_shape"] as CollisionShape3D).set_deferred("disabled", not locked)
+			(p["leaf_mesh"] as MeshInstance3D).visible = locked
 
 
 ## The host takes a request to take a place. "" when it was taken; otherwise why not.
@@ -305,9 +472,20 @@ func request_give_up(pid: String) -> void:
 	_answer(who, try_give_up(who, str(pid).left(64)), "give up")
 
 
+@rpc("any_peer", "call_local", "reliable")
+func request_door(pid: String, lock: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var who := Net.sender()
+	if _too_often(who):
+		return
+	_answer(who, try_door(who, str(pid).left(64), bool(lock)), "lock" if lock else "open")
+
+
 func _answer(who: int, why: String, what: String) -> void:
 	last_answer[who] = why
-	var text := why if why != "" else ("This home is yours: you come back here." if what == "take" else "You have given this home up.")
+	var said := {"take": "This home is yours: you come back here.", "give up": "You have given this home up.", "lock": "Locked: only you can come in.", "open": "Open: anyone may come in."}
+	var text := why if why != "" else str(said.get(what, ""))
 	if who == multiplayer.get_unique_id():
 		_told(text)
 	else:
@@ -347,6 +525,12 @@ func _publish() -> void:
 	if st != _published:
 		_published = st
 		Net.share("homes", st)
+	var doors := {}
+	for pid in places:
+		doors[pid] = 1 if locked_on_host(pid) else 0
+	if doors != _doors_published:
+		_doors_published = doors
+		Net.share("home_doors", doors)
 
 
 # --- every machine: the prompt at a door, and the hold ---
@@ -357,6 +541,12 @@ func _process(delta: float) -> void:
 		if _publish_in <= 0.0:
 			_publish_in = 0.5                   # (who is in and who is away changes as players come and go)
 			_publish()
+		_put_out_in -= delta
+		if _put_out_in <= 0.0:
+			_put_out_in = PUT_OUT_EVERY
+			_put_out()
+	if main != null:
+		_set_doors()
 	var me: Node3D = main.local_player() if main != null and main.in_game else null
 	var pid := ""
 	if me != null and me.get("vehicle") == null:
@@ -371,6 +561,7 @@ func _process(delta: float) -> void:
 		_prompt.hide()
 		_held = 0.0
 		_sent = false
+		_tap = false
 		return
 	var st := state_of(pid)
 	var mine := st == multiplayer.get_unique_id()
@@ -378,7 +569,7 @@ func _process(delta: float) -> void:
 	if int(Rules.get_value("base:homes_each", 1)) <= 0:
 		_prompt.text = "Homes are off in this game."
 	elif mine:
-		_prompt.text = "Your %s. Hold Use to give it up." % name_of
+		_prompt.text = "Your %s, %s. Tap Use to %s it, hold to give it up." % [name_of, "locked" if is_locked(pid) else "open", "open" if is_locked(pid) else "lock"]
 	elif st == FREE:
 		_prompt.text = "A free %s. Hold Use to take it." % name_of
 	else:
@@ -386,13 +577,19 @@ func _process(delta: float) -> void:
 	_prompt.show()
 	var hold := float((places[pid]["def"].get("door", {}) as Dictionary).get("hold", 0.8))
 	if InputMap.has_action("use") and Input.is_action_pressed("use") and not Net.ui_open and (mine or st == FREE):
+		if _held == 0.0 and mine:
+			_tap = true
 		_held += delta
 		if _held >= hold and not _sent:
 			_sent = true
+			_tap = false
 			if mine:
 				request_give_up.rpc_id(1, pid)
 			else:
 				request_take.rpc_id(1, pid)
 	else:
+		if _tap and mine and not _sent:
+			request_door.rpc_id(1, pid, not is_locked(pid))     # a tap at your own door: lock or open it
+		_tap = false
 		_held = 0.0
 		_sent = false

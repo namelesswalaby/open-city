@@ -246,7 +246,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg.begins_with("--drivehud"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homedoor" or arg.begins_with("--drivehud"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin"):
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -736,6 +736,11 @@ func _ready() -> void:
 			home_tool.name = "HomeCheck"         # (the same path on both machines: the guest reports to it)
 			add_child(home_tool)
 			home_tool.run(self)
+		elif arg == "--homedoor":        # check, both halves (host and guest): player homes H4, the door, the inside and the truce (tools/home_door.gd; core/home.gd)
+			var door_tool: Node = load("res://tools/home_door.gd").new()
+			door_tool.name = "HomeDoorCheck"     # (the same path on both machines: the guest reports to it)
+			add_child(door_tool)
+			door_tool.run(self)
 		elif arg == "--bugreport":       # development tool, both halves (host and guest): bug reports, cleaned, limited and kept on the host only (tools/bug_report.gd), then quit
 			var bug_tool: Node = load("res://tools/bug_report.gd").new()
 			add_child(bug_tool)

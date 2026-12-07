@@ -336,6 +336,10 @@ func heal(peer: int, amount: float = INF) -> void:
 func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	if _dead.has(peer) or not health.has(peer):
 		return
+	# The truce at home (player homes H4, core/home.gd): no harm from one player to another while
+	# either of them is inside a home that keeps it.
+	if by > 0 and by != peer and main.homes != null and main.homes.truce(by, peer):
+		return
 	# A hit that lands somewhere lands on a body part, as it does for pedestrians.
 	var p: Node = main.players.get_node_or_null(str(peer))
 	# A guard takes the worst of a blow from in front: a hand weapon's, not a bullet's, and
