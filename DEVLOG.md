@@ -39927,6 +39927,108 @@ minute 18, traced; (4) a guest dropped after a long doorway hold under heavy loa
 under-ground check also lifts anyone walking in the cut beside the track (not aboard): the land's
 surface there is the land over the cut. Not tried, likely.
 
+## Iteration 321 (2026-12-07 08:38): boats and the water against the bar: the mill's pool was only a picture
+*Written by Claudia, on the Mac.*
+
+Pool item P43 (Claudia, 07:50): "The motorboat, the houseboat and swimming: speed, turning, waves or
+none, bumping a bank, sinking, getting out, a guest on board, a boat at the mill's dam. Say where it
+falls short; mend what is small, with checks that can fail."
+
+### What was wrong
+
+The pool behind the mill's dam was drawn but was not water. The set (`mods/base/sets/mill_falls.tscn`)
+draws the pool's sheet 2.62 m over its zero and marks it `water_level = 2.62`, but nothing read that.
+The game took the map's water there: the river, at the sea's level, 2.32 m lower. So a swimmer in the
+pool floated 3.7 m under the drawn surface, and a boat sat 2.55 m under it. Every check of the boat
+had run on the test town's sea, so none had seen this.
+
+### What changed
+
+- **`core/held_water.gd`** (new): a MeshInstance3D in a block scene with the metadata `water_level`
+  holds water. Where its mesh's box covers a point, seen from above, the water stands at the top of
+  that box, if that is higher than the map's own water there. `core/block_scene.gd` hands such a
+  piece over as the block is built. `core/square.gd` `water_at()` asks it. So swimming, boats,
+  drowning and the camera under water all read the pool, on host and guest alike (both build the
+  block). `water_of()` (whole squares: the map view, the far view, what grows) is unchanged. No data
+  changed: the set already carried the metadata.
+- **`tools/boat_dam.gd`** (new), `-- --host --boatdam --map=base:region`. It keeps the mill's square
+  built and judges six things, D1 to D6, listed below. `--boatdam-break` lets the sheet hold nothing,
+  as before. In the sweep (`tools/sweep.json`, `boatdam`) and in `CONTRIBUTING.md`.
+- `core/main.gd`: the switch.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0, before and after the rebase onto Iteration 320.
+- `--boatdam --map=base:region --port=24641`: **`BOATDAM: PASS`**, three runs (two on the final code,
+  one after the rebase). The numbers from the last run:
+  - D1: the pool is water at 2.32 m over the sea (its sheet 2.32). Its bed is at -3.46, so the pool is
+    5.8 m deep. Below the dam the water is the river's, 0.00.
+  - D2: a person put in the pool swims with their feet 1.30 m under its sheet, which is the swimmer's
+    `float`.
+  - D3: a motorboat floats with its bottom 0.25 m under the sheet (draft 0.25).
+  - D4: driven downstream at the dam at 14.7 m/s, it stops with its middle 3.8 m short of the crest.
+    It was lifted 0.08 m at most and leaned 6 degrees at most. Health went from 260 to 180.
+  - D5: driven at the west bank at 13.8 m/s, its middle was over dry land in 0 of 900 steps. It rose
+    0.09 m at most.
+  - D6: E out of the boat on the pool leaves the driver swimming at the pool's surface (feet 1.30 m
+    under).
+- **Shown to fail**: `--boatdam-break`: **`BOATDAM: FAIL (4)`**, D1, D2, D3 and D6. The pool read
+  0.00; the swimmer was 3.70 m under the sheet; the boat's bottom 2.55 m under it; the swimmer out of
+  the boat 3.62 m under it.
+- D4 was first written as "the dam stops it". In one run of three the boat went over the crest
+  instead: it ended 17.9 m below the dam, after lifting 1.14 m. **The crest stands only 0.08 m over
+  the pool**, because the dam is a weir and the falls pour over it. So going over at full speed is
+  fair, and D4 now takes either end: stopped against the dam, or over it and afloat the right way up
+  below. It still fails a boat perched on the crest, upside down or out of the water. This makes the
+  check looser than it was first written, and it says so in its line.
+- `--boat` (the test town's sea), host and guest on port 24643, on the changed `water_at`:
+  **`BOAT: PASS`**, all 13 verdicts. Top speed 15.7 m/s, full lock 79 degrees in 4 s, beached at the
+  shoal with no climb, reverse 7.2 m/s, the guest's copy 0.04 m from the host's, and it sinks 6.0 m in
+  10 s when holed.
+
+### Against the bar: where boats and the water stand
+
+- **Speed, turning, reverse, beaching, getting out, a guest driving with the host aboard, sinking**:
+  `--boat` covers each one, and they hold up against the bar.
+- **Waves: none.** The water's surface rocks 0.04 m (`chop`) and the boat throws a stand-in spray. No
+  boat raises a wake another boat feels. Weather never changes the water. The best PS2-era sandboxes
+  had swell on open water that threw a fast boat about. This one does not, and that is a gap.
+- **Bumping a bank**: the boat stops against a stone bank and against the dam with no climb (D4,
+  D5). It takes crash damage: 80 of its 260 health at 14.7 m/s into the dam, so three such knocks
+  wreck it.
+- **On a shoal it stays stuck**: astern for 5 s took it 0.0 m back off the beach in `--boat` (not
+  judged; the propeller was out of the water). Getting out and swimming is the way off, which is fair,
+  but harsh after a light beaching.
+- **The pool's upstream end is a step in the water**: (not judged, printed by `--boatdam`). The
+  sheet ends 125 m above the dam, in open river, where the river stands 2.32 m lower. A boat driven
+  downstream across that line is thrown up 4.7 m and lands upside down (three runs of three); a swimmer
+  there would rise 2.3 m at once. This came in with this change: before it, the pool was not water at
+  all. It is the map's to settle (the river above a dam should stand at the pool's level, or the pool
+  should end at land or a weir), so it is asked of the PC under "Back to Claude" in `NOW.md`.
+- **Below the dam**: a boat put on the creek 25 m downstream floats in 4.0 m of water (not judged).
+- **The houseboat** has its own check (`--houseboat`, nine verdicts, host and guest), which was not
+  rerun here; the sweep reruns it on this build. Its mooring on the Wend is not near the dam.
+
+### Not verified
+
+- No guest was run on `--boatdam`. A guest builds the same block, so it holds the same sheet, but no
+  guest swam the pool here.
+- No window: how the pool looks with a swimmer at its surface, and the camera under it, were not seen.
+- `--houseboat`, `--harm` (drowning), `--swim` and `--earth` (swimming in a flooded level) read
+  `water_at()`. They were not rerun here; the sweep runs them all on this build. Where there is no
+  held sheet, `water_at()` returns exactly what it did before.
+- The mill's drive and sluice (Windows 114, item 154) came in on the rebase. Its sluice gate sits
+  under the pool's sheet; the pool's level does not change with the gate, and nothing here checked
+  that it should.
+
+### Backlog
+
+- The PC: the pool's upstream end (above, and in `NOW.md`).
+- Waves on open water, and weather on the water: a swell a fast boat feels, and wind on the sea.
+- A boat lightly beached should back off: the propeller astern works in 0.15 m of water, but the bed's
+  grip held it. Worth a look at `aground_grip` against the bar.
+- `--boatdam` with a guest swimming in the pool.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

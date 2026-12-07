@@ -22,6 +22,7 @@ const Ways := preload("res://core/ways.gd")
 const StreetPiece := preload("res://core/street_piece.gd")
 const Land := preload("res://core/land.gd")
 const Earthworks := preload("res://core/earthworks.gd")
+const HeldWater := preload("res://core/held_water.gd")
 const ROAD_HALF := 7.0           # half the width of the road between two blocks
 const PAD := 34.0                # a "level" block is level out to this far from its centre...
 const BANK := 39.5               # ...and has met the pavement by here
@@ -94,11 +95,11 @@ var far: Dictionary = {}         # Vector2i -> the cell's stand-in, seen through
 # --- the shape of the land ---
 
 ## How high the water stands over a point: the sea's level, or the level of the map's own
-## water there (see "waters"). The ground may well be above it; that is dry land.
+## water there (see "waters"), or a block scene's held sheet above either (a mill's pool behind its
+## dam: core/held_water.gd). The ground may well be above it; that is dry land.
 func water_at(x: float, z: float) -> float:
-	if _water_of.is_empty():
-		return water_level
-	return _water_of.get(Vector2i(roundi(x / cell_size), roundi(z / cell_size)), water_level)
+	var base: float = water_level if _water_of.is_empty() else float(_water_of.get(Vector2i(roundi(x / cell_size), roundi(z / cell_size)), water_level))
+	return HeldWater.level_at(x, z, base)
 
 
 ## The same for a whole cell.
