@@ -1,4 +1,4 @@
-Written 2026-12-06 19:19 by `tools/manage.py` from `origin/main` (dc811f1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:20 by `tools/manage.py` from `origin/main` (2248418), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -49,16 +49,16 @@ Written 2026-12-06 19:19 by `tools/manage.py` from `origin/main` (dc811f1), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 214 (2026-12-06 19: 02): a driving HUD (pushed 19:02, d245a67; put here b · since 19:15
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · the monument in the centre has no collision · since 19:18
-- **Mac 3** · Bea · player homes, step H1, the world file and the mark (taken in place of item 77, which needs 75 and ... · since 19:10
+- **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · a drivable boat · since 18:57
 - **Mac 6** · Bea · player homes H2, `come_back_at` · since 19:10
 - **PC** · idle: nothing queued since 18:45
 - **PC 2** · idle: nothing queued since 18:52
 
-**Next for the Mac:** [vera] Check Iteration 217 (2026-12-06 19: 16): the day moves by default, so nig · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 214 (2026-12-06 19: 02): a driving HUD (pushed 19:02, d24 · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part
+**Next for the Mac:** [vera] Check Iteration 217 (2026-12-06 19: 16): the day moves by default, so nig · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
 
 **Next for the PC:** its queue is empty
 
@@ -86,14 +86,14 @@ Written 2026-12-06 19:19 by `tools/manage.py` from `origin/main` (dc811f1), the 
 - Mac 2 · item 71: the monument in the centre has no collision · since 19:18
 - Mac 5 · item 72: a drivable boat · since 18:57
 - Mac 6 · item 76: player homes H2, `come_back_at` · since 19:10
-- Mac 3 · item 75: player homes, step H1, the world file and the mark (taken in  · since 19:10
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:19 · Iteration 218 (2026-12-06 19:17): player homes, step H1: the world file and the mark · the Mac (builder)
 - 19:17 · Iteration 217 (2026-12-06 19:16): the day moves by default, so night is seen · the Mac (builder)
 - 19:08 · Iteration 216 (2026-12-06 19:08): player homes, the houseboat first (a design; nothing bui · the Mac (architect, the sweep covers it)
 - 19:07 · Iteration 215 (2026-12-06 19:06): health comes back, and the health bar goes · the Mac (builder) · Vera: PASS
-- 19:02 · Iteration 214 (2026-12-06 19:02): a driving HUD · the Mac (builder)
+- 19:02 · Iteration 214 (2026-12-06 19:02): a driving HUD · the Mac (builder) · Vera: PASS
 - 18:53 · Iteration 213 (2026-12-06 18:52): the kept city, step 4, last part: a square's buildings k · the Mac (builder)
 - 18:52 · Iteration 212 (2026-12-06 18:51): no more cars popping in and out of sight on the motorway · the Mac (builder)
 - 18:51 · Windows 79 (2026-12-06 18:49): the falls' ledges judged by their whole footprint, not thei · the PC (verifier)
@@ -294,31 +294,31 @@ Written 2026-12-06 19:19 by `tools/manage.py` from `origin/main` (dc811f1), the 
 
 - Ada (fable, mac): $26.34
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $349.42
+- Bea (opus, mac): $353.23
 - Bea (opus, pc): $180.55
 - Dot (sonnet, mac): $2.25
 - Sam (haiku, pc): $0.14
-- Vera (opus, mac): $55.92
-- In all: $639.34, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Vera (opus, mac): $56.58
+- In all: $643.81, of which Fable $51.06. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 48.0% used (last reading 2026-12-06 19:18); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 36.6% ($639.34); rate 0.057% a dollar, measured from 163 readings.
+- Weekly, all models: about 49.0% used (last reading 2026-12-06 19:20); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 37.6% ($643.81); rate 0.057% a dollar, measured from 165 readings.
 - Weekly, Fable: about 15.0% used (last reading 2026-12-06 19:09); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 11.3% ($51.06); rate 0.219% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:18", "rate": 0.0565, "share": 11.29, "source": "measured from 163 readings", "spent": 36.59, "usd_today": 639.34, "week": 48.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:20", "rate": 0.0565, "share": 11.29, "source": "measured from 165 readings", "spent": 37.58, "usd_today": 643.81, "week": 49.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:18)
+## Process (today since 00:00, measured to the newest commit, 19:19)
 
-- **Mac**: 56 min idle with an item it may take in the queue, of 573 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 524 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 539 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 551 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 551 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 327 min watched (longest 1 min, from 13:52)
+- **Mac**: 56 min idle with an item it may take in the queue, of 574 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 525 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 540 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 552 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 552 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 328 min watched (longest 1 min, from 13:52)
 
-Items unclaimed over 10 minutes after they were queued: 177 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 178 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -331,14 +331,14 @@ Items unclaimed over 10 minutes after they were queued: 177 today. Of them, the 
 - PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
 - PC 1. The city inside the ring: the design (slot 1): queued 01:51, taken 02:07, 16 min unclaimed, **16 min of them next for a free slot**
 
-Sessions that ended without a landed entry (2 of 77 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (2 of 78 builder and architect sessions on the Mac):
 
 - Mac 4, 17:15-17:42, builder: The kept city, step 4: the rest of a square's parts
 - Mac 4, 18:11-18:12, builder: The kept city, step 4: the rest of a square's parts
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $433.93 over 108 landed Iteration entries: $4.02 each, of which builders and architects $3.48 each
+- The Mac: $433.93 over 109 landed Iteration entries: $3.98 each, of which builders and architects $3.45 each
 - The PC: $205.41 over 74 landed Windows entries: $2.78 each, of which builders and architects $2.78 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
@@ -363,5 +363,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 - Iteration 170 (2026-12-06 14: `model()` is unchanged for every caller: it waits for a read still out, and reads one never asked for itself, as before.
 - Iteration 177 (2026-12-06 15: A8's "returns within 30 s" now waits for the feed's tenth a second up as well as the cap's regrowth, and may take longer.
 - Iteration 198 (2026-12-06 17: So: the heights are where the file pays, and a square wanted at once (`_load`) no longer waits for a job.
+- Iteration 218 (2026-12-06 19: The write when the game quits, through `_exit_tree`: W1 to W6 call `save()` themselves, and G1 waits for the timed write.
 
 Claudia queues each one or says why not.
