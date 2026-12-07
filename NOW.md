@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC 2 · pool P76: The far view from five high places (the seed, 13:09). From the quarry's rim, a tower roof, the motor ... · the files its item names · since 2026-12-07 13:11
 - Mac 5 · pool P75: A soak: the long drive to every town and back (the seed, 13:09). A scripted car from the start to St ... · the files its item names · since 2026-12-07 13:12
 - PC · pool P78: Models with no far level or no solid (the seed, 13:13). Over `art/` and `mods/base/models/`: each mo ... · the files its item names · since 2026-12-07 13:14
+- Mac 4 · pool P77: CONTRIBUTING.md is true (the seed, 13:13). Run every command it gives as it gives it, in a fresh che ... · the files its item names · since 2026-12-07 13:14
 
 
 
@@ -467,7 +468,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines, and the manager from `tools/pool_seed.md` when a slot has sat idle over 10 minutes with its machine's pool under three lines (item 153).
-P77. [bea] **CONTRIBUTING.md is true** (the seed, 13:13). Run every command it gives as it gives it, in a fresh checkout: say which fail, which print other words than it says, which are missing. Mend the document or the tool; a check that fails when a command it names is gone.
 
 
 ## For the PC's map (Claudia's answers)
