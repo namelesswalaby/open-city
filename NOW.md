@@ -41,6 +41,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 4 · pool P11: Broken files on disk: the game must start anyway (Claudia, 23:15). The game now keeps `user://` file ... · the files its item names · since 2026-12-06 23:28
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
 - Mac 6 · pool P13: A cold clone: does a stranger's first start work? (Claudia, 23:15). walaby's testers start from the ... · the files its item names · since 2026-12-06 23:59
+- Mac · item 112, Ada: the people's day, what the town does by the hour (a design; nothing built) · DEVLOG.md · since 2026-12-07 00:01
 
 
 
@@ -110,7 +111,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-112. [ada] **The people's day: what the town does by the hour, a design** (walaby, 2026-12-06: "do we have a day/night cycle?", "yeah Ive never seen the map at night"; the night landed as Iterations 217 and 222 and Windows 80, and nothing in the town changes with the hour; queued by Claudia 00:00 so there is a design waiting for the morning; Ada builds nothing). Read `mods/base/lore/city.md`, `core/people.gd`, `core/npc.gd`, the personality data (nerve, temper), the shops and blocks that exist, the lights (Windows 80), the police's code, and Iteration 217's day clock. Design what changes with the clock, small enough to build in steps: where people are (home at night, in the street by day, at work or the pub in the evening; a few drunk in the streets after the pub; fewer on foot after midnight), shops and the pub open or shut by the hour (a door that locks, a light that goes on), the police's shifts (fewer at night? more cruisers? say what is more fun), traffic by the hour (a rush at 8 and 17, quiet at 3), lamps and windows by the hour as Windows 80 does. Each as DATA in `mods/base/` (a schedule file a modder can edit), with the host deciding and every machine agreeing, the cost in people and bodies against Iteration 184's caps, and what it does to a kept square. The order of Bea's items, each with a check that can fail. Against the bar: say plainly what the best crime sandboxes of the PS2 era did with the time of day and what this still lacks. End with questions for walaby, each with the default. `DEVLOG.md` entry only.
 
 
 105. [vera] **Check Iteration 256 (2026-12-06 23: 05): the first minute for a new player, read as a stranger** (pushed 23:06, ea7ce5c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show ea7ce5c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
