@@ -39,7 +39,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 3 · item 152, Weather WS5: people · core/ambient.gd, core/far_crowd.gd, core/npc.gd, the crimes' sight, tools · since 2026-12-07 06:46
 - Mac 2 · item 151, Weather WS4: grip · core/vehicle.gd, mods/base/drivers/, tools/ (--weathers=grip) · since 2026-12-07 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac · 150: Weather, WS3: light, haze and what is hidden · core/weather_keeper.gd, core/main.gd (_apply_rule light), core/haze.gd, the sight and fog hiding, a --weathers=light check · since 2026-12-07 06:46
 - Mac 5 · pool P31: Homes on the map, played end to end (Claudia, 06:50; Windows 102 put three cottages and the houseboa ... · the files its item names · since 2026-12-07 06:46
 - Mac 4 · pool P32: A world save, read back, keeps everything the last day added (Claudia, 06:50). Save a world after: a ... · the files its item names · since 2026-12-07 07:04
 

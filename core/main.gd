@@ -57,6 +57,7 @@ const MAX_ENTITIES := 400
 var map: Dictionary = {}
 var map_id := ""                 # which installed map this run is on (MAP_ID, TEST_MAP_ID or --map=)
 var city: City                   # the grid of blocks; see core/city.gd
+var weather_keeper: Node         # core/weather_keeper.gd: puts the weather's record on the world (Iteration 287, WS3)
 var haze: Haze                   # the haze thins and opens out with the eye's height (core/haze.gd)
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
@@ -1556,6 +1557,10 @@ func _build_environment() -> void:
 	haze.name = "Haze"
 	haze.env = env
 	add_child(haze)
+	weather_keeper = load("res://core/weather_keeper.gd").new()     # the weather on the world: the light, the haze, what the fog hides (WS3)
+	weather_keeper.name = "WeatherKeeper"
+	weather_keeper.main = self
+	add_child(weather_keeper)
 
 
 ## Every key and pad button, from the mods' controls/ folder (core/controls.gd).
@@ -4569,27 +4574,7 @@ func _apply_rule(id: String, value) -> void:
 					if e is RigidBody3D:
 						e.sleeping = false
 		"base:time_of_day":
-			# The curve is data (mods/base/rules/time_of_day.json, core/daylight.gd): dusk and
-			# dawn fade across a twilight, and the lamps follow the light, not a fixed hour.
-			var hour := float(value)
-			var curve := Daylight.curve(Mods.rules.get("base:time_of_day", {}))
-			var day := Daylight.light(hour, curve)
-			var high := Daylight.sun_height(hour, curve)
-			sun.rotation_degrees = Vector3(-(clampf(Daylight.sun_phase(hour, curve), 0.0, 1.0) * 180.0), -35, 0)
-			sun.light_energy = high
-			sun.light_color = Daylight.sun_color(hour, curve)
-			sun.visible = high > 0.01
-			env.ambient_light_color = NIGHT_AMBIENT.lerp(DAY_AMBIENT, day)
-			env.background_energy_multiplier = 0.05 + 0.95 * day
-			env.fog_light_color = NIGHT_HAZE.lerp(HAZE, day)
-			moon.light_energy = float(curve["moonlight"]) * (1.0 - day)
-			moon.visible = day < 0.99
-			RenderingServer.global_shader_parameter_set("oc_night", 1.0 - day)
-			Daylight.lamps = Daylight.lamps_on(hour, curve)
-			if night_look:
-				night_look.apply(day, hour)     # the look of it: core/night_look.gd
-			if city:
-				city.set_lamps(Daylight.lamps)      # street lamps come on at dusk, by the light
+			apply_light(float(value))
 		"base:view_distance":
 			# Real blocks are built this far out; the haze is at its thickest just short of
 			# there, so a block is never seen being built. Beyond is the far view.
@@ -4608,6 +4593,45 @@ func _apply_rule(id: String, value) -> void:
 		control.get_meta("readout").text = _rule_text(value)
 	elif control is CheckBox:
 		control.set_pressed_no_signal(bool(value))
+
+
+## The light's one place: the hour's curve and the weather's record. The curve is data
+## (mods/base/rules/time_of_day.json, core/daylight.gd): dusk and dawn fade across a twilight, and
+## the lamps follow the light, not a fixed hour. The weather (Iteration 287, Part 4; WS3) is the
+## keeper's (core/weather_keeper.gd): the day's light times the record's `light` for everything that
+## reads the light (ambient, the background, the haze's colour, oc_night, the lamps), the sun's
+## strength times `sun`, the moon's by the cloud past clear's own. The lamps read the pure record
+## (W5): on under `lamps_below` of the weathered light, or when the state says so. The sky's own
+## look (night_look) is still given the hour's light: what it does with cloud and rain is the PC's.
+## Clear multiplies everything by 1 and adds nothing (W6).
+func apply_light(hour: float, lamps_too := true) -> void:
+	var lamps_were := Daylight.lamps
+	var curve := Daylight.curve(Mods.rules.get("base:time_of_day", {}))
+	var w: Dictionary = weather_keeper.seen if weather_keeper else {}
+	var rec: Dictionary = weather_keeper.record if weather_keeper else {}
+	var hours_light := Daylight.light(hour, curve)
+	var day := hours_light * float(w.get("light", 1.0))
+	var high := Daylight.sun_height(hour, curve)
+	var sun_share := float(w.get("sun", 1.0))
+	var cloud := float(w.get("cloud", 0.0))
+	var clear_cloud := float(Weather.files().get("clouds", 0.28)) if not w.is_empty() else 0.0
+	var moon_share := 1.0 if cloud <= clear_cloud else clampf((1.0 - cloud) / maxf(1.0 - clear_cloud, 0.001), 0.0, 1.0)
+	sun.rotation_degrees = Vector3(-(clampf(Daylight.sun_phase(hour, curve), 0.0, 1.0) * 180.0), -35, 0)
+	sun.light_energy = high * sun_share
+	sun.light_color = Daylight.sun_color(hour, curve)
+	sun.visible = high * sun_share > 0.01
+	env.ambient_light_color = NIGHT_AMBIENT.lerp(DAY_AMBIENT, day)
+	env.background_energy_multiplier = 0.05 + 0.95 * day
+	env.fog_light_color = NIGHT_HAZE.lerp(HAZE, day)
+	moon.light_energy = float(curve["moonlight"]) * (1.0 - day) * moon_share
+	moon.visible = day < 0.99 and moon_share > 0.0
+	RenderingServer.global_shader_parameter_set("oc_night", 1.0 - day)
+	var pure_light := hours_light * float(rec.get("light", 1.0))
+	Daylight.lamps = Daylight.lamps_on(hour, curve) or pure_light < float(curve["lamps_below"]) or bool(rec.get("lamps", false))
+	if night_look:
+		night_look.apply(hours_light, hour)     # the look of it: core/night_look.gd
+	if city and (lamps_too or Daylight.lamps != lamps_were):     # (the keeper's easing asks often: the lamps only when they change)
+		city.set_lamps(Daylight.lamps)      # street lamps come on at dusk, by the light
 
 
 func _rule_text(value) -> String:

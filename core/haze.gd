@@ -34,6 +34,19 @@ var thin_air := THIN_AIR
 var lift := 0.0            # the eye's height above the ground, this frame (for the check)
 var air := 0.0             # 0 on the ground, 1 from HIGH up, eased between
 
+## The weather's own air (Iteration 287, Part 5; WS3), set each frame by core/weather_keeper.gd.
+## With a sight S over 0 the haze ends at the lesser of R - 5 and S, begins at the lesser of R / 4
+## and S / 5, its thickest goes from THICK to 1.0 as S comes THICKEN metres inside R, and the sky
+## takes the fog: at S the air hides everything. As the eye rises from `top` to `top` + LET_GO the
+## weather's S lets go and the haze is the air's own again. S 0 (clear) is the old haze exactly.
+const THICKEN := 100.0
+const LET_GO := 100.0
+var weather_sight := 0.0
+var weather_top := 0.0
+var held := 0.0            # how much of the weather's air holds at this eye (0 to 1), this frame
+var _weathered := false
+var hide_beyond := INF     # beyond this many metres the air hides everything (the keeper hides what is wholly past it); INF: nothing
+
 
 ## Take the map's own numbers, if it gives any.
 func use_map(map: Dictionary) -> void:
@@ -69,6 +82,25 @@ func apply_at(cam: Camera3D) -> float:
 	var ground_end := view - 5.0
 	var air_end := minf(view * far, clip - CLIP_ROOM)
 	var end := lerpf(ground_end, maxf(air_end, ground_end), air)
+	var density := lerpf(THICK, thin_air, air)
+	hide_beyond = INF
+	held = 0.0
+	if weather_sight <= 0.0:
+		if _weathered:                   # (put back as set_view and main.gd leave them; untouched otherwise, W6)
+			env.fog_depth_begin = view * 0.25
+			env.fog_sky_affect = 0.0
+			_weathered = false
+	else:
+		_weathered = true
+		held = 1.0 - smoothstep(weather_top, weather_top + LET_GO, lift)
+		var s := weather_sight
+		var k := clampf((view - s) / THICKEN, 0.0, 1.0)
+		end = lerpf(end, minf(ground_end, s), held)
+		density = lerpf(density, lerpf(THICK, 1.0, k), held)
+		env.fog_depth_begin = lerpf(view * 0.25, minf(view * 0.25, s / 5.0), held)
+		env.fog_sky_affect = held * k
+		if held >= 1.0 and k >= 1.0:
+			hide_beyond = end
 	env.fog_depth_end = end
-	env.fog_density = lerpf(THICK, thin_air, air)
+	env.fog_density = density
 	return end

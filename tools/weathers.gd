@@ -43,6 +43,22 @@ extends Node
 ##   G2 the guest, the hold set to 4 by the host: its record says rain, as the host's
 ## `--weathers-break=random` on the host draws with Godot's random numbers in place of the hash
 ## (Weather.godot_random): S1 to S6, S8, G1 and G2 must FAIL (S0, S7 and S9 make no draw).
+##
+## =light, WS3 (Part 4, Part 5, rules W5 to W7): core/weather_keeper.gd, the light's one place
+## (core/main.gd apply_light), core/haze.gd. The host waits for the guest and for the city, then,
+## at 13:00, holds each state for SETTLE seconds (the keeper's easing done):
+##   L0 clear is today's game (W6): nothing hidden, the haze its old self (begins at R / 4, ends at
+##      R - 5, 0.8 thick, the sky untouched), the light the hour's alone, the lamps off; squares counted
+##   L1 a storm: the ambient light, the sun and the lamps (on) against states.json read as text
+##   L2 rain: the haze ends at its sight (450 m); squares counted
+##   L3 fog: the haze ends at 140 m, 1.0 thick, the sky takes it; squares counted, some hidden
+##   L4 nothing within S is hidden, in rain and in fog (every hidden piece's nearest edge past S)
+##   L5 a ray still meets a hidden square's solid (the world is whole, W7)
+##   L6 the keeper's step: under 0.3 ms a frame on average, in fog (the worst printed)
+##   L7 back to clear: everything the keeper hid is seen again, the haze and light as at L0
+##   G1 the guest, in the storm: the same light and lamps against the file
+##   G2 the guest, in rain and then in fog: its haze ends at S and nothing within S is hidden
+## `--weathers-break=hide` (on both) hides from S - 50 in place of S + 60: L4 and G2 must FAIL.
 
 const Weather := preload("res://core/weather.gd")
 
@@ -67,8 +83,8 @@ func run(m: Node) -> void:
 			brk = arg.get_slice("=", 1)
 		elif arg.begins_with("--port="):
 			port = int(arg.get_slice("=", 1))
-	if mode != "day" and mode != "sums":
-		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2)" % mode)
+	if mode != "day" and mode != "sums" and mode != "light":
+		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2, =light WS3)" % mode)
 		get_tree().quit(1)
 		return
 	if not multiplayer.is_server():
@@ -82,6 +98,14 @@ func run(m: Node) -> void:
 			await _host_sums()
 		else:
 			await _guest_sums()
+		return
+	if mode == "light":
+		if brk == "hide":
+			main.weather_keeper.hide_shift = -110.0
+		if multiplayer.is_server():
+			await _host_light()
+		else:
+			await _guest_light()
 		return
 	if multiplayer.is_server():
 		await _host()
@@ -418,5 +442,186 @@ func _guest_sums() -> void:
 		var text := "%s, SYNC weather %s; the host's %s, %s" % [_brief(mine), sync, _brief(want.get("record", {})) if want is Dictionary else "?", str(want.get("sync", "?")) if want is Dictionary else "?"]
 		print("WEATHERS guest %d %s %s" % [phase, text, "PASS" if ok else "FAILED"])
 		_report.rpc_id(1, ok, text)
+	await _wait(0.3)
+	get_tree().quit(0)
+
+
+# --- =light, WS3 ---
+
+const SETTLE := 7.0
+
+## states.json as text (never through the game's reader): a state's key, or clear's.
+func _file_state(state: String) -> Dictionary:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/weather/states.json"))
+	return parsed.get("states", {}).get(state, {}) if parsed is Dictionary else {}
+
+
+## The light at 13:00 against the file, for a state: [ok, text].
+func _light_says(state: String) -> Array:
+	const Daylight := preload("res://core/daylight.gd")
+	var st := _file_state(state)
+	var curve := Daylight.curve(Mods.rules.get("base:time_of_day", {}))
+	var hour := _hour()
+	var day := Daylight.light(hour, curve) * float(st.get("light", 1.0))
+	var want_amb: Color = main.NIGHT_AMBIENT.lerp(main.DAY_AMBIENT, day)
+	var want_sun := Daylight.sun_height(hour, curve) * float(st.get("sun", 1.0))
+	var want_lamps: bool = Daylight.lamps_on(hour, curve) or day < float(curve["lamps_below"]) or bool(st.get("lamps", false))
+	var amb: Color = main.env.ambient_light_color
+	var ok: bool = amb.is_equal_approx(want_amb) and absf(main.sun.light_energy - want_sun) < 1e-4 \
+		and Daylight.lamps == want_lamps and absf(main.env.background_energy_multiplier - (0.05 + 0.95 * day)) < 1e-4
+	return [ok, "%s at %.2f: ambient %s (want %s), sun %.3f (want %.3f), lamps %s (want %s)" % [state, hour,
+		_col(amb), _col(want_amb), main.sun.light_energy, want_sun, str(Daylight.lamps), str(want_lamps)]]
+
+
+func _col(c: Color) -> String:
+	return "(%.3f, %.3f, %.3f)" % [c.r, c.g, c.b]
+
+
+## Every piece the keeper hides is wholly past S: [ok, text].
+func _none_within(s: float) -> Array:
+	var keeper: Node = main.weather_keeper
+	var eye = keeper.eye()
+	if eye == null:
+		return [false, "no eye (no camera, no player)"]
+	var nearest := INF
+	var bad := 0
+	for node in keeper.hidden:
+		var gap: float = keeper.rect_gap(keeper.hidden[node][2], eye)
+		nearest = minf(nearest, gap)
+		if gap <= s:
+			bad += 1
+	return [bad == 0, "%d hidden, %d of them within S %.0f m; the nearest hidden %.1f m off" % [keeper.hidden.size(), bad, s, nearest]]
+
+
+func _counts_text() -> String:
+	var c: Dictionary = main.weather_keeper.counts()
+	return "near %d drawn / %d hidden, middle %d / %d, far groups %d / %d" % [c["near"][0], c["near"][1], c["middle"][0], c["middle"][1], c["far"][0], c["far"][1]]
+
+
+func _hold(state: String) -> void:
+	Rules.set_value(Weather.RULE, state != "clear")
+	Rules.set_value(Weather.HOLD, Weather.hold_number(state) if state != "clear" else 0)
+	await _wait(SETTLE)
+
+
+func _haze_is_old(view: float) -> bool:
+	var keeper: Node = main.weather_keeper
+	var haze: Node = main.haze
+	return keeper.hidden.is_empty() and is_inf(haze.hide_beyond) and absf(main.env.fog_depth_begin - view * 0.25) < 1e-3 \
+		and absf(main.env.fog_depth_end - (view - 5.0)) < 0.5 and absf(main.env.fog_density - 0.8) < 1e-3 and main.env.fog_sky_affect == 0.0
+
+
+func _haze_text() -> String:
+	return "haze %.0f to %.1f m, %.2f thick, sky %.2f, hidden %d" % [main.env.fog_depth_begin, main.env.fog_depth_end,
+		main.env.fog_density, main.env.fog_sky_affect, main.weather_keeper.hidden.size()]
+
+
+func _ask_guest(what: Dictionary) -> void:
+	_guest_said = ""
+	_guest_ok = false
+	Net.share("weathers", what)
+	var started := Time.get_ticks_msec()
+	while _guest_said == "" and Time.get_ticks_msec() - started < 15000:
+		await get_tree().physics_frame
+
+
+func _host_light() -> void:
+	var started := Time.get_ticks_msec()
+	while multiplayer.get_peers().is_empty() and Time.get_ticks_msec() - started < 60000:
+		await get_tree().physics_frame
+	if multiplayer.get_peers().is_empty():
+		_check(false, "G0 no guest came in 60 s")
+		_end()
+		return
+	var city: Node = main.city
+	started = Time.get_ticks_msec()
+	while (city._to_build.size() > 0 or city._up.size() < 9) and Time.get_ticks_msec() - started < 40000:
+		await get_tree().physics_frame
+	await _wait(2.0)
+	var keeper: Node = main.weather_keeper
+	var view: float = main.haze.view
+
+	# L0: clear
+	var l0 := _light_says("clear")
+	_check(l0[0] and _haze_is_old(view), "L0 clear: %s; %s; %s" % [l0[1], _haze_text(), _counts_text()])
+
+	# L1: storm, and the guest's G1
+	await _hold("storm")
+	var l1 := _light_says("storm")
+	_check(l1[0] and not main.sun.visible, "L1 storm: %s, the sun %s" % [l1[1], "out" if not main.sun.visible else "still drawn"])
+	await _ask_guest({"phase": 1})
+	_check(_guest_ok, "G1 the guest: %s" % (_guest_said if _guest_said != "" else "no report in 15 s"))
+
+	# L2: rain
+	await _hold("rain")
+	var rs := float(_file_state("rain").get("sight", 0.0))
+	var l2 := _none_within(rs)
+	_check(absf(main.env.fog_depth_end - minf(view - 5.0, rs)) < 0.5, "L2 rain: the haze ends at %.1f m (want %.0f), %.2f thick; %s" % [
+		main.env.fog_depth_end, minf(view - 5.0, rs), main.env.fog_density, _counts_text()])
+	await _ask_guest({"phase": 2, "sight": rs})
+	var g_rain := [_guest_ok, _guest_said if _guest_said != "" else "no report in 15 s"]
+
+	# L3 to L6: fog
+	var fs := float(_file_state("fog").get("sight", 0.0))
+	await _hold("fog")
+	keeper.reset_cost()
+	await _wait(4.0)
+	var mean := float(keeper.total_usec) / maxf(1.0, float(keeper.steps))
+	var c3: Dictionary = keeper.counts()
+	_check(absf(main.env.fog_depth_end - fs) < 0.5 and absf(main.env.fog_density - 1.0) < 1e-3 and main.env.fog_sky_affect >= 0.999 \
+		and int(c3["near"][1]) + int(c3["middle"][1]) + int(c3["far"][1]) > 0,
+		"L3 fog: the haze ends at %.1f m (want %.0f), %.2f thick, the sky %.2f; %s" % [main.env.fog_depth_end, fs, main.env.fog_density,
+		main.env.fog_sky_affect, _counts_text()])
+	var l4 := _none_within(fs)
+	_check(l2[0] and l4[0], "L4 nothing within S hidden: in rain %s; in fog %s" % [l2[1], l4[1]])
+	var ray_ok := false
+	var ray_text := "no hidden near square to cast at"
+	for node in keeper.hidden:
+		if keeper.hidden[node][0] != "near":
+			continue
+		var r: Rect2 = keeper.hidden[node][2]
+		var mid := r.get_center()
+		var q := PhysicsRayQueryParameters3D.create(Vector3(mid.x, 400.0, mid.y), Vector3(mid.x, -200.0, mid.y))
+		var hit := (node as Node3D).get_world_3d().direct_space_state.intersect_ray(q)
+		var col = hit.get("collider")
+		ray_ok = col is Node and (node as Node).is_ancestor_of(col)
+		ray_text = "square %s (hidden): a ray down from 400 m met %s at %.1f m, %s" % [str(keeper.hidden[node][1]),
+			str(col.name) if col is Node else "nothing", float(hit.get("position", Vector3.ZERO).y), "inside it" if ray_ok else "not inside it"]
+		if ray_ok:
+			break
+	_check(ray_ok, "L5 the world whole: %s" % ray_text)
+	_check(mean < 300.0, "L6 the keeper's step: %.1f us a frame on average over %d frames, the worst %d us" % [mean, keeper.steps, keeper.worst_usec])
+	await _ask_guest({"phase": 3, "sight": fs})
+	_check(g_rain[0] and _guest_ok, "G2 the guest: in rain %s; in fog %s" % [g_rain[1], _guest_said if _guest_said != "" else "no report in 15 s"])
+
+	# L7: clear again
+	await _hold("clear")
+	var l7 := _light_says("clear")
+	_check(l7[0] and _haze_is_old(view), "L7 clear again: %s; %s; %s" % [l7[1], _haze_text(), _counts_text()])
+	Net.share("weathers", {"phase": 4})
+	_end()
+
+
+func _guest_light() -> void:
+	for phase in [1, 2, 3]:
+		var started := Time.get_ticks_msec()
+		while not (Net.shared.get("weathers") is Dictionary and int(Net.shared["weathers"].get("phase", 0)) == phase) and Time.get_ticks_msec() - started < 120000:
+			await get_tree().physics_frame
+		var ok := false
+		var text := ""
+		if phase == 1:
+			var said := _light_says("storm")
+			ok = said[0]
+			text = "storm: " + str(said[1])
+		else:
+			var s := float(Net.shared["weathers"].get("sight", 140.0))
+			var within := _none_within(s)
+			ok = absf(main.env.fog_depth_end - s) < 0.5 and within[0]
+			text = "%s: its haze ends at %.1f m (want %.0f); %s; %s" % ["rain" if phase == 2 else "fog", main.env.fog_depth_end, s, within[1], _counts_text()]
+		print("WEATHERS guest %d %s %s" % [phase, text, "PASS" if ok else "FAILED"])
+		_report.rpc_id(1, ok, text)
+	var started := Time.get_ticks_msec()
+	while not (Net.shared.get("weathers") is Dictionary and int(Net.shared["weathers"].get("phase", 0)) == 4) and Time.get_ticks_msec() - started < 60000:
+		await get_tree().physics_frame
 	await _wait(0.3)
 	get_tree().quit(0)

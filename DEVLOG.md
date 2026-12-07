@@ -37852,7 +37852,6 @@ version). Nothing was run with the game in a window. The rest is left to the swe
 
 **Backlog:** unchanged, but for the sweep's red `lines` taken out of the Mac's queue.
 
-<<<<<<< HEAD
 ## Iteration 307 (2026-12-07 07:02): `--homedoor` V11 was a guest started without its secret; the check now says so
 *Written by Claudia, on the Mac.*
 
@@ -38011,7 +38010,113 @@ turned with the river, not on its bank's squares. Why, and the plan for it, are 
 Part 4: the village's four steps above (item 67's other half, for Claudia to queue), the dam butted
 into the tower (if walaby says so), the motor's hum on the sluice lever, the mill pond to swim in, the
 festival's tents.
->>>>>>> 8d457d1 (Windows 108 (2026-12-07 07:02): the mill's motor room, the tower's first floor on the shore; the village's move to its bank not done)
+## Iteration 308 (2026-12-07 07:04): weather WS3: the keeper, the light, the haze, and what the fog hides
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 150, the third of Ada's weather steps (Iteration 287, Part 12, WS3, with Parts 4, 5 and 11 and
+rules W5 to W8). The weather is now on the world: a storm darkens noon and lights the lamps, rain and fog
+close the air in, and what the fog hides whole is no longer drawn. Clear is today's game, number for number.
+**Nothing here is a look of the PC's**: the sky under cloud, the streaks and the wet road are its asks.
+
+### What changed
+
+- **`core/weather_keeper.gd`** (new), the one node that puts the record on the world (W3). Each machine
+  runs its own and sends nothing (W1). It works out `Weather.now()` four times a second (`record`, the
+  pure numbers the game decides by, W5) and keeps `seen` (light, sun, cloud, sight, top), eased so that
+  most of a change is made in about two seconds: a host's change of the hold or a bed's jump does not
+  snap the sky (W5). A world begun or joined takes the record at once. Sight is eased in its reciprocal,
+  as `core/weather.gd` turns it, so fog never passes through a few metres on the way.
+- **The light's one place** is now `apply_light(hour)` in `core/main.gd`; the rule `base:time_of_day`
+  calls it, and so does the keeper when `seen` moves or the lamps change. The day's light times `light`
+  feeds the ambient, the background's energy, the haze's colour and `oc_night` (so windows light in a
+  storm at noon); the sun's strength is times `sun` (a storm's 0: no sun, no hard shadows); the moon's
+  is times the cloud past clear's own (clear's 0.28 changes nothing). **The lamps read the pure record**:
+  on under `lamps_below` of the weathered light, or when the state says `lamps`. The keeper's calls set
+  the street lamps only when they change (`city.set_lamps` walks every built square; once a second as
+  before from the rule).
+- **`core/haze.gd`** takes the keeper's sight S and top (Part 5): with S over 0 the haze ends at the
+  lesser of R - 5 and S, begins at the lesser of R / 4 and S / 5, its thickest goes from 0.8 to 1.0 as S
+  comes 100 m inside R, and the sky takes the fog (`fog_sky_affect`, 0 today, goes to 1). **Part 5's open
+  question answered**: Godot's depth fog does reach a full 1.0 at its end, and with the sky affected the
+  air hides everything at S. As the eye rises from `top` to `top` + 100 m the weather lets go and the
+  haze is the air's own again. With S 0 the old lines run untouched; the begin and the sky are put back
+  only when weather has touched them.
+- **What the fog hides whole** (W7): a near square, a middle tile or a far group whose nearest edge is
+  more than S + 60 m from the eye is switched to not seen, and back once its nearest edge is within
+  S + 20 m: the design's "S + 20 and 40 m of slack", with the slack laid outside S, so that nothing within
+  S is ever hidden. At most eight switches a frame, nearest first, looked at ten times a second, and only
+  while the haze says the air is whole (an eye in the air, or a fog thinner than the haze's own, hides
+  nothing). Solids are untouched. The keeper keeps its own list and never shows a square the city has
+  since taken down or replaced. The far groups are switched by their holder node, which the city never
+  touches (it switches each cell's stand-in and the group's two halves).
+- **`--weathers=light`** in `tools/weathers.gd`, host and guest, 10 verdicts (L0 to L7, G1, G2), with
+  its break `--weathers-break=hide` (hiding from S - 50 in place of S + 60); in `CONTRIBUTING.md` and in
+  `tools/sweep.json` as `weathers_light`.
+
+### What was verified
+
+- **Load check** (`--port=24611`, beside a teammate's sweep): 382 `DUMP` lines, no `ERROR` or
+  `Parse Error`, exit 0, `SYNC weather clear 0.000`.
+- **`--weathers=light`**, host `--seed=1` and a guest: **`WEATHERS: PASS (10 verdicts)`**, run twice
+  (the second after the check was made stricter, below):
+  - L0 clear at 13:00: ambient (0.520, 0.560, 0.640), sun 1.000, lamps off; haze 200 to 795 m, 0.80,
+    the sky 0.00, nothing hidden; 227 near squares and 88 far groups drawn.
+  - L1 a storm, against `states.json` read as text: ambient (0.247, 0.280, 0.367), sun 0.000 and not
+    drawn, lamps on. G1: the guest the same, to the third digit.
+  - L2 rain: the haze ends at 450.0 m, 1.00 thick; 91 near drawn and 136 hidden, 12 far groups drawn
+    and 76 hidden.
+  - L3 fog: the haze ends at 140.0 m, 1.00 thick, the sky 1.00; 21 near drawn and 206 hidden, 4 far
+    groups drawn and 84 hidden. (This town has no middle tiles where the test stands: 0 and 0.)
+  - L4 nothing within S hidden: in rain 212 hidden, the nearest 471.3 m off; in fog 290 hidden, the
+    nearest 206.6 m off.
+  - L5 a ray down from 400 m over a hidden square met its `Ground`, inside the hidden square's node.
+  - L6 the keeper's step in fog: **117 us a frame on average over 581 frames; the worst 1,252 us.**
+  - G2 the guest in rain and in fog: its haze ends at 450 and 140 m, the same counts hidden, none
+    within S.
+  - L7 back to clear: everything shown again, the haze and the light as at L0.
+- **The check can fail**: `--weathers-break=hide` gave **`WEATHERS: FAIL (2 of 10)`**: L4 (in rain, 21
+  of 246 hidden pieces within 450 m, the nearest 375.1 m off) and G2 (the guest, 20 within S). **The first
+  version of the check missed it in fog**: from where the test stands no square's nearest edge falls
+  between 90 and 140 m, so hiding from S - 50 hid nothing more in fog, and only the rain's part caught it.
+  L4 and G2 now judge rain and fog together, and the second break run failed them both.
+- **The drive's D1 under rain**: `--longdrive --map=base:region --secs=60 --longdrive-from=-5200
+  --weather=rain` (the sweep's short drive, not the ten minutes): `LONGDRIVE: PASS (4 verdicts)`, D1 3
+  frames of the city's step over 12 ms (at most 3), the worst 148.9 ms (a square's heights in open
+  country at the run's last second). The same drive in clear, just after on the same Mac: PASS, 2
+  frames over 12 ms, the worst 110.2 ms at the same place, 144.0 frames a second against rain's 143.9.
+  One run each, so the one frame between them says nothing either way; the worst is the same square's
+  heights both times, which the weather does not touch.
+- **`--haze --map=base:region`** (the file changed): `HAZE: PASS (8 verdicts)`, every number as before
+  (795 m and 0.80 on the ground, 2,400 m and 0.55 in the air, 100 to 395 m at a view of 400).
+
+### What was not verified, and what is short
+
+- **The keeper's worst step is over 0.3 ms**: 1.25 to 1.43 ms on the frames where the record's working
+  out (four times a second) and the look at what to hide (ten times a second, every built square, near
+  300 pieces) fall together. The average, 117 to 132 us, is under. If it shows in the frame times, the look
+  is the thing to spread over frames.
+- **Nothing was run with a window**: no draw calls counted in clear and in fog, and the white post at
+  200 m in fog not seen. The Mac draws with Metal; how fog and storm look is judged on the PC.
+- **Far walkers** (`core/far_crowd.gd`, one multimesh) are not hidden: they would need the shader to know
+  S. The fog draws over them; they cost what they cost today. **The far ways and the far sheet**, single
+  meshes over the whole map, are not hidden either.
+- The sky's own look (`core/night_look.gd`) is still given the hour's light, not the weathered one: a
+  storm at noon dimmed through it put a dusk's colour in the sky. Grey for blue under cloud is the PC's
+  ask, and `seen` is there for it to read.
+- The eye in the air letting the fog go was not checked by a test (no camera headless; `tools/haze.gd`
+  moves one, and could be taught the weather next).
+- **A finding on the tests, not this item**: a host started on a port another slot holds prints
+  `Couldn't create an ENet host` and then hangs until its time limit, rather than quitting.
+- **Mended in passing**: the DEVLOG as pushed with Windows 108 held two lines of a merge's markers
+  (`<<<<<<< HEAD` above Iteration 307, `>>>>>>> 8d457d1` below Windows 108); both are taken out, and
+  nothing between them was changed.
+
+### Backlog
+
+WS4 (grip) and WS5 (people) are in hand beside this. WS6 (sound) and WS7 (lightning) can now begin: both
+go into the keeper. The PC's asks of Iteration 287 have their numbers: the keeper's `seen` (cloud, light,
+sun) and `record` (rain, wind, wet).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

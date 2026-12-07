@@ -1,0 +1,244 @@
+extends Node
+## The weather keeper (Ada's design, Iteration 287, rule W3; built in WS3, Iteration 307): the one
+## node that puts the weather's record (core/weather.gd) on the world. Each machine runs its own and
+## sends nothing (W1): the record is a sum of the shared seed, day and hour.
+##
+## What it does, in WS3:
+##   - **the record**, worked out four times a second (`record`, the pure numbers: what the game
+##     decides by reads these at once, W5), and `seen`, the numbers that are only seen (light, sun,
+##     cloud, sight, top), eased over a few seconds so that a host's change of the hold or a bed's
+##     jump does not snap the sky. A world begun (or joined) takes the record at once.
+##   - **the light**: when `seen` moves it asks core/main.gd's `apply_light` (the light's one place)
+##     to set the light again; that reads `seen` and `record` (Part 4).
+##   - **the haze**: `seen`'s sight and top go to core/haze.gd, which ends the air at S (Part 5).
+##   - **what the fog hides whole** (W7): a near square, a middle tile or a far group wholly beyond
+##     S + HIDE_OUT metres of the eye is switched to not seen, and back once its nearest edge is
+##     within S + SHOW_IN (so the 40 m of slack lies outside S, and nothing within S is ever hidden).
+##     At most SWITCHES a frame, nearest first. Solids are not touched: a ray meets a hidden wall.
+##     Only while haze.hide_beyond is finite: an eye in the air, or a fog thinner than the haze's
+##     own, hides nothing.
+## Clear is today's game exactly (W6): `seen` is clear's identity, the light's sums multiply by 1,
+## haze.gd takes its old path, and nothing is hidden or switched.
+## Not here yet: sound (WS6), lightning (WS7), oc_wet and oc_rain for the PC's shaders, far walkers.
+##
+## Checked by `--weathers=light` (tools/weathers.gd).
+
+const Weather := preload("res://core/weather.gd")
+
+const EVERY := 0.25        # seconds between workings of the record
+const EASE := 1.2          # the seen numbers close this share of the gap a second (exponentially): most of it in about 2 s
+const HIDE_OUT := 60.0     # hidden once wholly beyond S + this (S + 20, and the 40 m of slack outside it)...
+const SHOW_IN := 20.0      # ...and seen again once any of it is within S + this
+const SWITCHES := 8        # at most this many switches a frame, nearest first
+const HIDE_EVERY := 0.1    # seconds between looks at what to hide
+const SEEN_KEYS := ["light", "sun", "cloud", "top"]
+
+var main: Node
+var record: Dictionary = {}      # the pure record (W5)
+var seen: Dictionary = {}        # light, sun, cloud, sight, top: eased (only what is seen)
+var hidden: Dictionary = {}      # Node3D -> [kind, key]: what this keeper switched off
+var step_usec := 0               # the last frame's step, in microseconds
+var worst_usec := 0              # the slowest since `reset_cost()`
+var total_usec := 0
+var steps := 0
+var hide_shift := 0.0            # tests only (--weathers-break=hide): the hiding line moved by this many metres (-110: from S - 50)
+var _since := INF
+var _hide_since := INF
+var _thick := 0.0                # 1 / sight, eased (the fog's thickness, as core/weather.gd turns it)
+var _lamps_was = null
+
+
+func reset_cost() -> void:
+	worst_usec = 0
+	total_usec = 0
+	steps = 0
+
+
+func _process(delta: float) -> void:
+	var began := Time.get_ticks_usec()
+	_since += delta
+	if _since >= EVERY:
+		_since = 0.0
+		record = Weather.now()
+	if record.is_empty():
+		return
+	var moved := _ease(delta)
+	if moved or record.get("lamps") != _lamps_was:
+		_lamps_was = record.get("lamps")
+		if main and main.has_method("apply_light"):
+			main.apply_light(float(Rules.get_value("base:time_of_day", 13.0)), false)
+	var haze: Node = main.haze if main else null
+	if haze:
+		haze.weather_sight = float(seen.get("sight", 0.0))
+		haze.weather_top = float(seen.get("top", 0.0))
+	_hide_since += delta
+	if _hide_since >= HIDE_EVERY:
+		_hide_since = 0.0
+		_hide(haze)
+	step_usec = Time.get_ticks_usec() - began
+	worst_usec = maxi(worst_usec, step_usec)
+	total_usec += step_usec
+	steps += 1
+
+
+## Close the seen numbers on the record's; true if any moved. The first time, take it whole.
+func _ease(delta: float) -> bool:
+	var want_thick := 1.0 / float(record["sight"]) if float(record.get("sight", 0.0)) > 0.0 else 0.0
+	if seen.is_empty():
+		for k in SEEN_KEYS:
+			seen[k] = float(record[k])
+		_thick = want_thick
+		seen["sight"] = float(record["sight"])
+		return true
+	var share := 1.0 - exp(-EASE * delta)
+	var moved := false
+	for k in SEEN_KEYS:
+		var was := float(seen[k])
+		var to := float(record[k])
+		if was == to:
+			continue
+		var now := lerpf(was, to, share)
+		if absf(now - to) < 0.002:
+			now = to
+		seen[k] = now
+		moved = true
+	if _thick != want_thick:
+		_thick = lerpf(_thick, want_thick, share)
+		if absf(_thick - want_thick) < 0.00002:     # (a sight of 50 km: no fog to see)
+			_thick = want_thick
+		seen["sight"] = 1.0 / _thick if _thick > 0.0 else 0.0
+	return moved
+
+
+## The eye's place on the ground: the camera's, or with none (no window) the player's; null with neither.
+func eye():
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam:
+		return Vector2(cam.global_position.x, cam.global_position.z)
+	var p: Node3D = main.local_player() if main and main.has_method("local_player") else null
+	return Vector2(p.global_position.x, p.global_position.z) if p else null
+
+
+static func rect_gap(r: Rect2, p: Vector2) -> float:
+	var dx := maxf(maxf(r.position.x - p.x, 0.0), p.x - r.end.x)
+	var dz := maxf(maxf(r.position.y - p.y, 0.0), p.y - r.end.y)
+	return sqrt(dx * dx + dz * dz)
+
+
+## The near squares, middle tiles and far groups as [node, kind, key, rect], each drawn on its own.
+func pieces() -> Array:
+	var out: Array = []
+	var city: Node = main.city if main else null
+	if city == null:
+		return out
+	var cs: float = city.cell_size
+	for k: Vector2i in city._up:
+		var cell = city._have(k)
+		if not (cell is Dictionary) or cell.has("building"):
+			continue
+		var root = cell.get("root")
+		if root is Node3D and is_instance_valid(root):
+			out.append([root, "near", k, Rect2(Vector2(k) * cs - Vector2(cs, cs) * 0.5, Vector2(cs, cs))])
+	var tiles: Dictionary = city.middle.get("tiles", {})
+	for t in tiles:
+		var e: Array = tiles[t]
+		var node = e[0]
+		if node is Node3D and is_instance_valid(node):
+			out.append([node, "middle", t, _rect_of(node, e[1], cs)])
+	for g in city.far_groups:
+		var by_cell = city.far_groups[g][0]
+		if by_cell is Node3D and is_instance_valid(by_cell) and by_cell.get_parent() is Node3D:
+			out.append([by_cell.get_parent(), "far", g, _rect_of(by_cell.get_parent(), city.far_groups[g][2], cs)])
+	return out
+
+
+## The ground a list of squares covers (kept on the node: worked out once).
+func _rect_of(node: Node3D, squares, cs: float) -> Rect2:
+	if node.has_meta("oc_fog_rect"):
+		return node.get_meta("oc_fog_rect")
+	var r := Rect2()
+	var first := true
+	for k in squares:
+		var sq := Rect2(Vector2(k) * cs - Vector2(cs, cs) * 0.5, Vector2(cs, cs))
+		r = sq if first else r.merge(sq)
+		first = false
+	node.set_meta("oc_fog_rect", r)
+	return r
+
+
+## Switch what the fog hides whole off, and back on as it comes near (nearest first, SWITCHES a frame).
+func _hide(haze: Node) -> void:
+	var limit: float = haze.hide_beyond if haze else INF
+	if is_inf(limit) and hidden.is_empty():
+		return
+	var at = eye()
+	if at == null:
+		return
+	var todo: Array = []           # [gap, node, show?, kind, key]
+	var city: Node = main.city if main else null
+	for node in hidden.keys():
+		if not is_instance_valid(node):
+			hidden.erase(node)
+			continue
+		var kind: String = hidden[node][0]
+		var key = hidden[node][1]
+		if not _still_current(city, node, kind, key):
+			hidden.erase(node)        # (taken down, or replaced: never shown again by the keeper)
+			continue
+		var gap := rect_gap(hidden[node][2], at)
+		if is_inf(limit) or gap < limit + SHOW_IN + hide_shift:
+			todo.append([gap, node, true, kind, key])
+	if not is_inf(limit):
+		for p in pieces():
+			if hidden.has(p[0]) or not (p[0] as Node3D).visible:
+				continue
+			var gap := rect_gap(p[3], at)
+			if gap > limit + HIDE_OUT + hide_shift:
+				todo.append([gap, p[0], false, p[1], p[2], p[3]])
+	if todo.is_empty():
+		return
+	todo.sort_custom(func(a, b): return a[0] < b[0])
+	for i in mini(SWITCHES, todo.size()):
+		var t: Array = todo[i]
+		var node: Node3D = t[1]
+		if t[2]:
+			node.visible = true
+			hidden.erase(node)
+		else:
+			node.visible = false
+			hidden[node] = [t[3], t[4], t[5]]
+
+
+func _still_current(city: Node, node: Node, kind: String, key) -> bool:
+	if city == null:
+		return false
+	match kind:
+		"near":
+			var cell = city._have(key)
+			return cell is Dictionary and cell.get("root") == node
+		"middle":
+			var e = city.middle.get("tiles", {}).get(key)
+			return e is Array and e[0] == node
+		"far":
+			var g = city.far_groups.get(key)
+			return g is Array and is_instance_valid(g[0]) and g[0].get_parent() == node
+	return false
+
+
+## Show everything this keeper hid (tests, and a world left).
+func show_all() -> void:
+	for node in hidden:
+		if is_instance_valid(node) and _still_current(main.city if main else null, node, hidden[node][0], hidden[node][1]):
+			(node as Node3D).visible = true
+	hidden.clear()
+
+
+## How many of each kind are drawn just now, and how many this keeper hides: {"near": [drawn, hidden], ...}
+func counts() -> Dictionary:
+	var out := {"near": [0, 0], "middle": [0, 0], "far": [0, 0]}
+	for p in pieces():
+		if hidden.has(p[0]):
+			out[p[1]][1] += 1
+		elif (p[0] as Node3D).visible:
+			out[p[1]][0] += 1
+	return out
