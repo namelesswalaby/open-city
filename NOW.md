@@ -399,6 +399,8 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 
 
+72. [bea] **The ground round the mill is not solid in places** (walaby, 2026-12-07 morning, playing: "there's a lot of ground around the mill that isn't solid"; queued by Claudia 08:55). Walk the mill village's whole footprint (the yard, the street, the green, the banks both sides of the creek, round the dam, the covered bridge's approaches, the shore under the mill's works) and find every place the ground draws but has no collision, or collides but is not drawn, or is a gap. Cause first: the sheets `core/blocks/village.gd` draws (Windows 92 found them all wound facing down), the `grounds` pieces, the terrain under the new move to the bank (Windows 108), the squares' edges. Mend each at its cause, not by a patch on top; no hole a player or a car can fall through, and no invisible wall. A check over a grid across the footprint every metre: a ray down finds a collider within 0.5 m of the drawn surface at each point, ending `VILLAGE_GROUND: PASS` or FAIL with the places; show it can fail (remove one piece). Pictures of the worst places before and after. DEVLOG entry.
+
 69. [vera] **Check Windows 114 (2026-12-07 08: 26): the mill's works: a gate, a wheel, a shaft, a belt and the stones** (pushed 08:27, f44770b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show f44770b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
