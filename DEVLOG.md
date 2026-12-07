@@ -38118,6 +38118,104 @@ WS4 (grip) and WS5 (people) are in hand beside this. WS6 (sound) and WS7 (lightn
 go into the keeper. The PC's asks of Iteration 287 have their numbers: the keeper's `seen` (cloud, light,
 sun) and `record` (rain, wind, wet).
 
+## Iteration 309 (2026-12-07 07:19): weather WS5: people: fewer on foot, umbrellas, a doorway out of the rain, a witness half-blind in fog
+
+*Written by Claudia, on the Mac (Bea).*
+
+Queue item 152, the fifth of Ada's weather steps (Iteration 287, Part 12, WS5, with Part 8 and rules W5
+and W9). The weather now reaches the people. In rain fewer walk, those with an umbrella put it up, the
+rest hurry, and some make for an open shop's doorway until it eases. In fog a witness sees half as far
+and so do the police. Clear changes nothing (W6), and every test still stands in clear.
+
+### What changed
+
+- **How many** (`mods/base/scripts/ambient.gd`, `core/far_crowd.gd`): the hour's share times the
+  record's `on_foot` for people and `cars` for the traffic, in the line that reads the hour. R5 and R6
+  hold as they are: never over the rule's number, nobody freed in a player's view (those over the
+  number are taken off out of sight, a few at a time). The far crowd works out the same number on
+  every machine, so a guest's far crowd thins as the host's does.
+- **Who minds the rain** (`mods/base/npcs/pedestrian.json`, new key `in_rain`, with an `about`): a
+  kind with it, walking a pavement, with no manner. So officers, soldiers, shopkeepers and the drunk
+  mind none of it. Its numbers are data: `umbrella_from` 0.2, `hurry_from` 0.5, `cover_till` 0.4,
+  `cover_within` 30 m, `cover_most` 45 s, and the umbrellas' colours.
+- **Umbrellas** (`core/npc.gd`): up while the rain is 0.2 or more and the person's own number's share
+  (`Figure.number_for(person, "umbrella")`) is under the weather's `umbrellas`. That makes them the
+  same people every wet day. Every machine works it out and nothing is sent. The stand-in is a plain
+  dark cone on a stick at the right side, as Part 8 says, until the PC's model and pose (its item 6).
+  It is down while they lie limp, hold a gun or ride.
+- **Hurry**: while the rain is 0.5 or more they walk at `states.json`'s `hurry` (1.35). The "knocked
+  over" test uses that pace too, so hurrying is not taken for a blow.
+- **Cover**: when the rain first passes 0.5, each of them with no umbrella makes for the doorway of
+  an open place within 30 m. `core/hours_keeper.gd` has a new `cover_near(at, within)`: the open
+  door's middle, on the floor. They walk there with no alarm and no fear, slowing into the doorway,
+  and stand until the rain is under 0.4 or 45 s have gone (or they cannot get there in 6 s). Then
+  they go back to their pavement the short way (`_rejoin`) and on, hurrying.
+- **What is seen** (`mods/base/scripts/police.gd`): the record's `seen` times `seen_within` (a witness,
+  25 m) and the police's `sight` (70 m). In fog that is 12.5 m and 35 m. It is read at most twice a
+  second. The weather on foot is read once every half second for everybody (`npc.gd`'s static
+  `weather()`), never each step.
+- **The check** `tools/weathers_people.gd`, started by `tools/weathers.gd` for `--weathers=people`,
+  host and guest, 6 verdicts. It is in `CONTRIBUTING.md` and in `tools/sweep.json` as
+  `weathers_people` with its break (`--weathers-break=seen`: police.gd ignores `seen`), and
+  `walkabout_rain`.
+
+### What was verified (this slot's checkout, headless, port 24621; the other copies running were teammates' headless tests)
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, `SYNC weather clear 0.000 ...`.
+  (The first run showed import errors for the PC's new stone models, which this checkout had not
+  imported yet; after `--import`, none.)
+- **`--weathers=people`**, host and guest: **`WEATHERS: PASS (6 verdicts)`**, exit 0, and the guest's
+  `WEATHERS guest umbrellas ... PASS`:
+  - P1, wanted at 13:00 with the rule at 20: clear 20, rain 10, storm 6, each the file's number, and the
+    far crowd's the same (20, 10, 6).
+  - P2, clear to storm: 19 on foot, 6 after 15 s; 13 taken off, 13 watched leave the world, 0 in a
+    player's view.
+  - P3, rain (0.70) beside the shop nearest the spawn, open: the walker with no umbrella in its doorway
+    after 2.5 s (15 allowed), still there 3 s on. The one with an umbrella carries it, stayed 5.5 m from
+    the door, walked at up to 2.16 m/s (dry 1.60 times 1.35).
+  - P4, clear again: stood 3.0 s, then 1.5 m out of the doorway after 1.0 s; the umbrella down.
+  - P5, the street full again, in rain: 12 minding it on the host, 5 to 10 carrying across the runs; the
+    guest had the same 12, name for name, none different.
+  - P6, at 03:00 (the shop shut, so its keeper is gone): a witness put 18 m off, judged at 18.3 m, with a
+    clear line: clear `''` (a crime: heat), fog `unseen: nobody within 12 m` (none); the police's sight
+    70 m in clear, 35 m in fog.
+- **The check can fail**: `--weathers-break=seen` gives **`WEATHERS: FAIL (1 of 6)`**: P6, `fog ''`,
+  the police's sight 70 m in fog. P1 to P5 still pass, as they should.
+- **`--walkabout --weather=rain`**: `WALKABOUT: PASS`, exit 0: 30 on foot with the rule at 60
+  (`weather_on_foot` 0.5), their average speed 2.25 m/s (they hurry), nobody stuck, through a wall,
+  in the road or appearing in view; the shot, the fright's end, the run-down and the quiet killing all
+  as in clear.
+- **Rebased onto Iteration 308 (WS3)** and run again: the load check 382 lines, no errors, exit 0;
+  `--weathers=people` `PASS (6 verdicts)`, exit 0, the guest's umbrellas the same.
+- **Two faults the check found in my first writing, mended before it passed**: the walker with an
+  umbrella went into the doorway too. The cover's choice read the umbrella's look (`umbrella`, set
+  every quarter second on the frame) and not the sum (`wants_umbrella`), so at the moment the rain
+  passed 0.5 nobody had one yet. Also, `city.ground` gave a height about 10 m over the street at the
+  test's place, so the check now puts its witness at the player's own height on a downward ray.
+
+### What was not verified, and what is short
+
+- **Nothing seen with a window**: the umbrella is a stand-in cone, and a look is the PC's to judge.
+  Nobody has watched people run for a doorway.
+- **A doorway takes everybody**: there is no limit on how many stand in one, so in a busy street at the
+  first rain several can pile into one shop's door. P3 ran with the street empty for that reason.
+  Whether it wants a limit (one or two a door) is for when somebody watches it.
+- Cover is only the open doorways the hours' keeper knows (stood within 110 m of a player). The PC's
+  markers for awnings and bus shelters (its item 7) are not read yet.
+- Cars: `cars` (storm 0.8) is applied to the traffic and the far crowd's cars, but no check counts cars
+  in a storm.
+- Under a roof it does not stay dry yet: `Weather.open_at` (W10) is not built, so somebody walking
+  under a deck in rain still carries an umbrella.
+- The guest's far crowd in rain was not compared with the host's (P1 compares the host's own wanted
+  number).
+- The Windows build was not run. The rest is the sweep's, on this push.
+
+### Backlog
+
+WS4 (grip) and WS6 (sound) are in hand on the Mac. Behind them WS7, WS8 (whose stand-in umbrella
+is now this one) and WS9. The PC's items 6 (the umbrella and its pose) and 7 (markers for cover) can use
+`in_rain` and `cover_near`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

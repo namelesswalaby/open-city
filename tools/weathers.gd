@@ -20,6 +20,8 @@ extends Node
 ## `--weathers-break=bed` on the host leaves the bed's count out (home_bed.no_count): D3 must FAIL,
 ## and with it G1.
 ##
+## =people, WS5: the weather on foot, in tools/weathers_people.gd (its header lists P1 to P6).
+##
 ## =sums (or --weathers alone), WS2 (rules W1, W4, W6): core/weather.gd's sums against the numbers
 ## tools/weather.py makes from the files' own text (python3, run from here; never the game's reader).
 ## The host (--seed=1) waits for the guest, then:
@@ -83,6 +85,12 @@ func run(m: Node) -> void:
 			brk = arg.get_slice("=", 1)
 		elif arg.begins_with("--port="):
 			port = int(arg.get_slice("=", 1))
+	if mode == "people":                 # WS5: the weather on foot (tools/weathers_people.gd)
+		var part: Node = load("res://tools/weathers_people.gd").new()
+		part.name = "People"             # (the same path on both, for the guest's report)
+		add_child(part)
+		part.run(m)
+		return
 	if mode != "day" and mode != "sums" and mode != "light":
 		print("WEATHERS: FAIL (no part called '%s' yet; =day is WS1, =sums WS2, =light WS3)" % mode)
 		get_tree().quit(1)

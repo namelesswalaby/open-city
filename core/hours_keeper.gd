@@ -185,6 +185,24 @@ func place_at(at: Vector3) -> Dictionary:
 	return {}
 
 
+## Cover from the rain (the weather's WS5; Iteration 287, Part 8): the doorway of the open place
+## nearest `at` within `within` metres on the flat, as a point on its floor in the opening, or null.
+## Only doors stood near a player are known (`near`), which is where anybody's walking is watched.
+func cover_near(at: Vector3, within: float):
+	var best = null
+	var best_d := within
+	for key in doors:
+		var d: Dictionary = doors[key]
+		if is_shut(d) and not is_broken(key):
+			continue
+		var door: Vector3 = d["door_at"]
+		var dist := Vector2(door.x - at.x, door.z - at.z).length()
+		if dist < best_d:
+			best_d = dist
+			best = Vector3(door.x, float(d["floor"]), door.z)
+	return best
+
+
 ## Is this place shut now, on this machine? (Shut by the hour, its lock broken or not.)
 func is_shut(d: Dictionary) -> bool:
 	return bool(d.get("closed", (d["box"] as Dictionary)["shut"]))

@@ -46,6 +46,9 @@ var near_fades := not OS.get_cmdline_user_args().has("--reach-old")
 # ones do. --hours-flat: not (tools/hours.gd --hours=people must FAIL).
 const Hours := preload("res://core/hours.gd")
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
+# And by the weather (Iteration 287, Part 8, WS5): the record's on_foot and cars, worked out on every
+# machine from the same seed, day and hour, so a guest's far crowd thins as the host's does.
+const Weather := preload("res://core/weather.gd")
 
 const SHADER := """
 shader_type spatial;
@@ -181,6 +184,9 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 	if not hours_flat:
 		want_people = minf(roundf(want_people * Hours.share("people", "on_foot", float(Rules.get_value("base:time_of_day", 13.0)))), want_people)
 	var want_cars := float(Rules.get_value("base:traffic", 0)) if rules.is_empty() else float(rules[1])
+	var sky := Weather.now()
+	want_people = minf(roundf(want_people * float(sky.get("on_foot", 1.0))), want_people)
+	want_cars = minf(roundf(want_cars * float(sky.get("cars", 1.0))), want_cars)
 	_walk_fill = clampf(want_people * WALK_SLOT / NEAR_PAVEMENT, 0.0, 1.0) * share
 	_car_fill = clampf(want_cars / NEAR_SEGMENTS * 0.5 * CAR_SLOT / city.cell_size, 0.0, 1.0) * share
 	_walkers.clear()

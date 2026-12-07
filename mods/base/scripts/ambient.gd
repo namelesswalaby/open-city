@@ -87,6 +87,9 @@ var anchor_speed := 0.0         # the fastest player's speed at the last look, m
 # tools/hours.gd --hours=people: --hours-flat (the curve ignored: the number at 13:00 at every
 # hour) and --hours-free-in-view (the old way: the ones over the number freed at once, in view).
 const Hours := preload("res://core/hours.gd")
+# And by the weather (Iteration 287, Part 8, WS5): the record's on_foot and cars times the hour's
+# share, never over the rule's number (R5), nobody freed in view (R6, as for the hour). Clear is 1.
+const Weather := preload("res://core/weather.gd")
 const TAKE_EACH := 3            # at most this many taken off each look (every half second) when the hour wants fewer
 const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looked at to see whether a player can see them
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
@@ -277,6 +280,9 @@ func _keep_population(main: Node) -> void:
 	# number at 13:00, times hours/people.json's on_foot at the clock's hour, never above it.
 	var rule_walkers := int(Rules.get_value("base:pedestrians", 0))
 	var share := 1.0 if hours_flat else Hours.share("people", "on_foot", float(Rules.get_value("base:time_of_day", 13.0)))
+	var sky := Weather.now()
+	share *= float(sky.get("on_foot", 1.0))
+	stats["weather_on_foot"] = float(sky.get("on_foot", 1.0))
 	var want_walkers := mini(roundi(rule_walkers * share), rule_walkers)
 	stats["walkers_share"] = share
 	# A host turning the rule down by hand: gone at once, as ever (R6 leaves that alone).
@@ -370,6 +376,7 @@ func _keep_population(main: Node) -> void:
 	# above the rule's most. --hours-flat: the curve ignored.
 	var rule_cars := int(Rules.get_value("base:traffic", 0))
 	var car_share := 1.0 if hours_flat else Hours.share("traffic", "cars", float(Rules.get_value("base:time_of_day", 13.0)))
+	car_share *= float(sky.get("cars", 1.0))
 	var want_cars := mini(roundi(rule_cars * car_share), _cars_most())
 	stats["cars_share"] = car_share
 	stats["cars_by_hour"] = want_cars

@@ -185,6 +185,23 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 	Hooks.emit("crime_committed", {"by": by, "crime": crime, "heat": heat[by]})
 
 
+## How far a witness and the police see, as a share, by the weather (Iteration 287, Part 8, rule W9;
+## WS5): the record's "seen" (fog 0.5: a witness counts within 12.5 m, not 25). Clear is 1.
+## --weathers-break=seen ignores it (tools/weathers_people.gd must FAIL).
+const Weather := preload("res://core/weather.gd")
+var seen_ignored := OS.get_cmdline_user_args().has("--weathers-break=seen")
+var _seen_ms := -100000
+var _seen := 1.0
+func _seen_share() -> float:
+	if seen_ignored:
+		return 1.0
+	var now := Time.get_ticks_msec()
+	if now - _seen_ms >= 500:
+		_seen_ms = now
+		_seen = float(Weather.now().get("seen", 1.0))
+	return _seen
+
+
 ## Why this event is no crime ("" if it is one): the crime file's "owned" and "seen" (above).
 func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var thing = info.get("entity", info.get("vehicle"))
@@ -205,7 +222,7 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var doer: Node3D = main.players.get_node_or_null(str(by)) if main != null and main.get("players") != null else null
 	if doer == null:
 		return "no doer"
-	var within := float(response.get("seen_within", 25.0))
+	var within := float(response.get("seen_within", 25.0)) * _seen_share()
 	var at: Vector3 = doer.global_position
 	for u in units:
 		if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(at) <= within:
@@ -276,7 +293,7 @@ func lose_time(level: int) -> float:
 
 ## Whether a unit (its vehicle, or an officer of it on foot) within "sight" metres has a clear line to `p`.
 func sees(p: Node3D, peer: int) -> bool:
-	var reach := float(response.get("sight", 0.0))
+	var reach := float(response.get("sight", 0.0)) * _seen_share()
 	if reach <= 0.0:
 		return false
 	var at: Vector3 = p.global_position + Vector3.UP

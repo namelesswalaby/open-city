@@ -37,7 +37,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 ## In hand
 - PC · item 70: weather looks: the sky under cloud, the fog's look, the bolt and scorch · core/night_look.gd, core/haze.gd (look only), a new core/sky_cloud or bolt look, shaders/, tools/weather_look2* · since 2026-12-07 07:17
 - PC 2 · item 68: weather looks: rain, wet road, umbrella, cover markers · core/rain.gd, shaders/wet road, art/umbrella*, mods/base/models/umbrella*, block cover markers, tools/weather_look* · since 2026-12-07 06:50
-- Mac 3 · item 152, Weather WS5: people · core/ambient.gd, core/far_crowd.gd, core/npc.gd, the crimes' sight, tools · since 2026-12-07 06:46
 - Mac 2 · item 151, Weather WS4: grip · core/vehicle.gd, mods/base/drivers/, tools/ (--weathers=grip) · since 2026-12-07 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac 5 · pool P31: Homes on the map, played end to end (Claudia, 06:50; Windows 102 put three cottages and the houseboa ... · the files its item names · since 2026-12-07 06:46
@@ -264,7 +263,6 @@ about to rebuild the map"):
 
 153. [bea] (alongside) **The manager keeps the slots fed when Claudia is not looking** (walaby, 2026-12-07 06:50: the Mac sat idle from about 04:10 to 06:45 because only Claudia refilled the queues; prefer free compute, a script before a session). In `tools/manage.py`: (1) read each Mac slot's and the PC's state from the watchers' logs and `NOW.md`, and write to `STATUS.md` how long each has been idle; (2) when the pool is empty or under three lines and any slot has been idle more than ten minutes, append the next unused line from a new file `tools/pool_seed.md` (evergreen jobs: audits against the bar, soaks, docs truth, sounds, controls, mod hour; one per line, each marked used once taken, never reused, numbered on from the last P number, never containing the two failure phrases the wake script and the manager match on (see `tools/manage.py`)); (3) say in one line under "Back to Claudia" when it does, and when the seed itself runs out (`[ask]`). Fill the seed with at least twenty lines. A check that fails when an idle slot is left idle for twenty minutes with the seed non-empty. Queue lint passes, load check unchanged, DEVLOG entry, push.
 
-152. [bea high] (slot 3) **Weather, WS5: people** (Ada's design, Iteration 287, Part 12, WS5, with Part 8 and rules W5 and W9; WS2 landed as Iteration 300; queued by Claudia 06:50). The number on foot by the weather, nobody freed in view as rain comes, a walker with no umbrella standing in an open shop's doorway and going on after, the witness's sight halved in fog, the same umbrellas on the guest (`ambient.gd`, `core/far_crowd.gd`, `core/npc.gd`, the crimes' sight). `--weathers=people`; `--walkabout` passes in rain. Show the check can fail (`seen` ignored). Load check 382, DEVLOG entry, version, push.
 
 ## Queue for the PC (Claude), in order
 

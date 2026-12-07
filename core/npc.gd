@@ -121,6 +121,53 @@ const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
 const Aboard := preload("res://core/aboard.gd")
 const People := preload("res://core/people.gd")
+const Weather := preload("res://core/weather.gd")
+
+## The weather on foot (Ada's design, Iteration 287, Part 8; WS5). A kind whose data file has
+## "in_rain" minds it, if they walk a pavement (a path of two points or more) and have no manner
+## (the drunk neither hurries nor carries one):
+## - **an umbrella** while the rain is "umbrella_from" or more and their own number's share is
+##   under the weather's "umbrellas": the same people every wet day, worked out on every machine,
+##   nothing sent. A look: a plain dark cone on a stick until the PC's model and pose.
+## - **hurry**: while the rain is "hurry_from" or more they walk at weather/states.json's "hurry".
+## - **cover** (host): when the rain first passes "hurry_from", one with no umbrella makes for the
+##   doorway of an open place within "cover_within" m (core/hours_keeper.gd, cover_near), walking,
+##   with no alarm and no fear, and stands in it until the rain is under "cover_till" or
+##   "cover_most" seconds have gone, then goes back to their pavement and on.
+## The weather is read once every half second for everybody (weather(), below), never each step.
+var minds_rain := false
+var _in_rain: Dictionary = {}
+var umbrella := false            # carrying one now (every machine, from the weather and their number)
+var _umbrella_node: Node3D
+var _umbrella_look := 0.0        # seconds to the next look at the sky (every machine)
+var _rain_was := 0.0             # host: the rain at their last step
+var cover = null                 # host: the doorway they are making for or stand in, or null
+var _cover_left := 0.0
+var sheltered := 0.0             # host: seconds stood in a doorway out of the rain (for the checks)
+static var _wx: Dictionary = {}
+static var _wx_ms := -100000
+
+
+## The weather now, shared by everybody on foot: worked out at most twice a second.
+static func weather() -> Dictionary:
+	var now := Time.get_ticks_msec()
+	if _wx.is_empty() or now - _wx_ms >= 500:
+		_wx = Weather.now()
+		_wx_ms = now
+	return _wx
+
+
+## Would this person carry an umbrella in this weather? (The same answer on every machine.)
+func wants_umbrella(r: Dictionary) -> bool:
+	return minds_rain and float(r.get("rain", 0.0)) >= float(_in_rain.get("umbrella_from", 0.2)) \
+		and (Figure.number_for(person, "umbrella") % 1000) / 1000.0 < float(r.get("umbrellas", 0.0))
+
+
+## Their walking pace now: times the weather's hurry in hard rain.
+func walk_pace() -> float:
+	if minds_rain and float(weather().get("rain", 0.0)) >= float(_in_rain.get("hurry_from", 0.5)):
+		return walk_speed * float(Weather.files().get("states", {}).get("hurry", 1.0))
+	return walk_speed
 
 ## The metro's L8: someone standing in a train's car (core/trains.gd makes them) is kept in the
 ## car's own space, as a player is (core/aboard.gd): `aboard` names the car, `aboard_at` is their
@@ -156,6 +203,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	sees_harm = float(def.get("sees_harm", 14.0))
 	path = data.get("path", [])
 	path_i = int(data.get("path_i", 0))
+	_in_rain = def.get("in_rain", {}) if def.get("in_rain") is Dictionary else {}
+	minds_rain = not _in_rain.is_empty() and manner == "" and path.size() >= 2
+	_rain_was = float(weather().get("rain", 0.0))
 	aboard = str(data.get("aboard", ""))
 	aboard_at = data.get("aboard_at", Vector3.ZERO)
 	aboard_yaw = float(data.get("aboard_yaw", 0.0))
@@ -312,6 +362,11 @@ func _process(delta: float) -> void:
 			_pose_aboard(car)
 	if lost != _lost_shown:
 		_show_lost(false)
+	if minds_rain:
+		_umbrella_look -= delta
+		if _umbrella_look <= 0.0:
+			_umbrella_look = 0.25
+			_show_umbrella(wants_umbrella(weather()) and not limp and not dead and drawn == "" and aboard == "")
 	if figure:
 		# Fists up while in a fight, and a swing each time a blow is thrown.
 		if strikes != _strikes_shown:
@@ -338,6 +393,42 @@ func _process(delta: float) -> void:
 				_limp.start()
 			else:
 				_limp.stop()
+
+
+## The umbrella up or down (every machine, a look): a stand-in, a dark cone on a stick held at
+## the right side, its colour from "in_rain"'s "colors" by their number.
+func _show_umbrella(on: bool) -> void:
+	umbrella = on
+	if on and _umbrella_node == null:
+		_umbrella_node = Node3D.new()
+		_umbrella_node.name = "Umbrella"
+		var colors: Array = _in_rain.get("colors", ["#1b1d22"])
+		var mat := Look.mat(str(colors[Figure.number_for(person, "umbrella colour") % maxi(colors.size(), 1)]) if not colors.is_empty() else "#1b1d22", {"rough": 0.7})
+		var stick := MeshInstance3D.new()
+		var rod := CylinderMesh.new()
+		rod.top_radius = 0.012
+		rod.bottom_radius = 0.012
+		rod.height = 1.05
+		rod.radial_segments = 4
+		rod.rings = 1
+		stick.mesh = rod
+		stick.position = Vector3(0.22, 0.65, 0.05)
+		stick.material_override = Look.mat("#202020")
+		_umbrella_node.add_child(stick)
+		var canopy := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.03
+		cone.bottom_radius = 0.55
+		cone.height = 0.28
+		cone.radial_segments = 8
+		cone.rings = 1
+		canopy.mesh = cone
+		canopy.position = Vector3(0.22, 1.2, 0.05)
+		canopy.material_override = mat
+		_umbrella_node.add_child(canopy)
+		add_child(_umbrella_node)
+	if _umbrella_node != null:
+		_umbrella_node.visible = on
 
 
 ## Put the drawn weapon in the hand, or take it out (every machine, for looks).
@@ -450,7 +541,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Moving much faster than our own pace means something hit or threw us.
-	var pace := run_speed if scared > 0.0 or angry > 0.0 else walk_speed
+	var pace := run_speed if scared > 0.0 or angry > 0.0 else walk_pace()
 	if flat.length() > pace + 1.5:
 		_upright(false)
 		knocked = 4.0
@@ -493,6 +584,8 @@ func _physics_process(delta: float) -> void:
 		walked += flat.length() * delta
 		return
 
+	if minds_rain and _rain_step(delta, flat, pace):
+		return
 	if path.is_empty():
 		return
 	if not _manner.is_empty() and _back_to == null:
@@ -523,9 +616,50 @@ func _physics_process(delta: float) -> void:
 	# Blocked for a moment (someone coming the other way, a bench): step around to the right.
 	if _stuck > 0.6:
 		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
-	dir = _keep_off(_round_heavy(dir), walk_speed, false)
-	linear_velocity = Vector3(dir.x * walk_speed, linear_velocity.y, dir.z * walk_speed)
+	dir = _keep_off(_round_heavy(dir), pace, false)
+	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## The weather's step (host; Part 8): the rain first passing "hurry_from" sends one with no
+## umbrella to an open doorway near by; there they stand until it eases or "cover_most" seconds
+## have gone, then go back to their pavement. True while this step was theirs (making for the
+## doorway or standing in it).
+func _rain_step(delta: float, flat: Vector3, pace: float) -> bool:
+	var rain := float(weather().get("rain", 0.0))
+	var hard := float(_in_rain.get("hurry_from", 0.5))
+	if rain >= hard and _rain_was < hard and cover == null and not wants_umbrella(weather()):
+		var keeper = get_tree().current_scene.get("hours_keeper")
+		if keeper != null and keeper.has_method("cover_near"):
+			cover = keeper.cover_near(global_position, float(_in_rain.get("cover_within", 30.0)))
+			_cover_left = float(_in_rain.get("cover_most", 45.0))
+			_stuck = 0.0
+	_rain_was = rain
+	if cover == null:
+		return false
+	_cover_left -= delta
+	var to: Vector3 = (cover as Vector3) - global_position
+	to.y = 0.0
+	if rain < float(_in_rain.get("cover_till", 0.4)) or _cover_left <= 0.0 or _stuck > 6.0:
+		cover = null                 # it eased, or they have stood long enough, or cannot get there: on
+		_stuck = 0.0
+		_rejoin()
+		return false
+	if to.length() < 0.45:           # in the doorway: stand
+		linear_velocity = Vector3(0, linear_velocity.y, 0)
+		_stuck = 0.0
+		sheltered += delta
+		return true
+	_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
+	var dir := to.normalized()
+	if _stuck > 0.6:
+		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
+	dir = _keep_off(_round_heavy(dir), pace, true)
+	var speed := minf(pace, to.length() * 3.0 + 0.3)      # (slowing into the doorway, not past it)
+	linear_velocity = Vector3(dir.x * speed, linear_velocity.y, dir.z * speed)
+	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+	walked += flat.length() * delta
+	return true
 
 
 ## The drunk's walk: off their line by up to "sway" metres either side and back, steering for
