@@ -1,4 +1,4 @@
-Written 2026-12-06 19:15 by `tools/manage.py` from `origin/main` (2489ab8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:17 by `tools/manage.py` from `origin/main` (c627c5c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -37,6 +37,7 @@ Written 2026-12-06 19:15 by `tools/manage.py` from `origin/main` (2489ab8), the 
 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
+- **Night comes one minute into a game**. Default: as it is, until you have played it.
 - **Player homes: five things that are yours to say**. Default: yes.
 - **Does single player stop the world while the menu is open?**. Default: no pause for now, the same as multiplayer, until you say.
 - **The city is kept on each player's machine**. Default: yes, with the cap as a number in data.
@@ -44,13 +45,12 @@ Written 2026-12-06 19:15 by `tools/manage.py` from `origin/main` (2489ab8), the 
 - **The city's names**. Default: the names stay until you change them; each is one line of data.
 - **Real kerbs on every street in town**. Default: yes, measured behind a switch first, and turned on when the PC has judged it in a window.
 - **Skateboarding: three things that are yours to say**. Default: all three as designed, until you have ridden it.
-- **What you don't like about the remaster**. Default: the study finds what it can in your recordings, and the list stays open.
-- And 48 older ones in the DEVLOG.
+- And 49 older ones in the DEVLOG.
 
 ## Who is doing what
 
 - **Mac** · Vera · Check Iteration 214 (2026-12-06 19: 02): a driving HUD (pushed 19:02, d245a67; put here b · since 19:15
-- **Mac 2** · Bea · the day and night cycle on by default · since 19:04
+- **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · player homes, step H1, the world file and the mark (taken in place of item 77, which needs 75 and ... · since 19:10
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · a drivable boat · since 18:57
@@ -83,12 +83,12 @@ Written 2026-12-06 19:15 by `tools/manage.py` from `origin/main` (2489ab8), the 
 ## In hand
 
 - Mac 5 · item 72: a drivable boat · since 18:57
-- Mac 2 · item 74: the day and night cycle on by default · since 19:04
 - Mac 6 · item 76: player homes H2, `come_back_at` · since 19:10
 - Mac 3 · item 75: player homes, step H1, the world file and the mark (taken in  · since 19:10
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:17 · Iteration 217 (2026-12-06 19:16): the day moves by default, so night is seen · the Mac (builder)
 - 19:08 · Iteration 216 (2026-12-06 19:08): player homes, the houseboat first (a design; nothing bui · the Mac (architect, the sweep covers it)
 - 19:07 · Iteration 215 (2026-12-06 19:06): health comes back, and the health bar goes · the Mac (builder) · Vera: PASS
 - 19:02 · Iteration 214 (2026-12-06 19:02): a driving HUD · the Mac (builder)
@@ -293,7 +293,7 @@ Written 2026-12-06 19:15 by `tools/manage.py` from `origin/main` (2489ab8), the 
 
 - Ada (fable, mac): $26.34
 - Ada (fable, pc): $24.71
-- Bea (opus, mac): $345.85
+- Bea (opus, mac): $349.42
 - Bea (opus, pc): $180.55
 - Dot (sonnet, mac): $2.25
 - Sam (haiku, pc): $0.14
@@ -302,20 +302,20 @@ Written 2026-12-06 19:15 by `tools/manage.py` from `origin/main` (2489ab8), the 
 
 ## The plan's budget
 
-- Weekly, all models: about 49.0% used (last reading 2026-12-06 19:14); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 37.6% ($635.78); rate 0.057% a dollar, measured from 162 readings.
+- Weekly, all models: about 49.0% used (last reading 2026-12-06 19:18); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 37.6% ($635.78); rate 0.057% a dollar, measured from 163 readings.
 - Weekly, Fable: about 15.0% used (last reading 2026-12-06 19:09); today's share 12.4% (7.0 days to the reset, 10% kept back), spent 11.3% ($51.06); rate 0.219% a dollar, measured from 4 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:14", "rate": 0.0565, "share": 11.3, "source": "measured from 162 readings", "spent": 37.59, "usd_today": 635.78, "week": 49.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:18", "rate": 0.0565, "share": 11.29, "source": "measured from 163 readings", "spent": 37.59, "usd_today": 635.78, "week": 49.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:14)
+## Process (today since 00:00, measured to the newest commit, 19:15)
 
-- **Mac**: 55 min idle with an item it may take in the queue, of 569 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 16 min idle with an item it may take in the queue, of 520 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 9 min idle with an item it may take in the queue, of 535 min watched (longest 2 min, from 10:20)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 547 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 547 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 323 min watched (longest 1 min, from 13:52)
+- **Mac**: 56 min idle with an item it may take in the queue, of 570 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 16 min idle with an item it may take in the queue, of 521 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 9 min idle with an item it may take in the queue, of 536 min watched (longest 2 min, from 10:20)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 548 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 548 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 324 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 177 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (15; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -330,8 +330,9 @@ Items unclaimed over 10 minutes after they were queued: 177 today. Of them, the 
 - PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
 - PC 1. The city inside the ring: the design (slot 1): queued 01:51, taken 02:07, 16 min unclaimed, **16 min of them next for a free slot**
 
-Sessions that ended without a landed entry (2 of 76 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (3 of 77 builder and architect sessions on the Mac):
 
+- Mac 2, 19:03-19:18, builder: The day and night cycle on by default, so night is seen
 - Mac 4, 17:15-17:42, builder: The kept city, step 4: the rest of a square's parts
 - Mac 4, 18:11-18:12, builder: The kept city, step 4: the rest of a square's parts
 
