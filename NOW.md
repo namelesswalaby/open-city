@@ -36,6 +36,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
+- PC · 47: the metro P5, the Ditch Line's story (lore) and the map's station symbol · mods/base/lore/, the map's symbols, DEVLOG.md · since 2026-12-07 04:08
 - Mac · 119: the sweep's red `contributing` (tools missing from CONTRIBUTING.md) · CONTRIBUTING.md · since 2026-12-07 04:07
 
 
