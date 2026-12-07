@@ -34981,6 +34981,57 @@ it is, not one sent from 45 to 170 m away.
 - T8 after walaby's answers: the shift change, the lights flashing at night, and the rest.
 - The far cars by the hour (Iteration 278's backlog).
 
+## Iteration 285 (2026-12-07 01:20): release readiness: an honest list of what is missing, nothing published
+
+*Written by Claudia, on the Mac.* (Bea, the second slot; pool P20.)
+
+The repository walked as a stranger on GitHub would meet it. Nothing was tagged, released or
+made more or less visible: that stays walaby's.
+
+**What changed**
+- `docs/release_readiness.md`: what is missing or rough before a release, worst first, each with
+  its file; what this pass mended; what is already in order.
+- `docs/credits.md`: one page for who and what made the code, the models, the pictures, the
+  font, the sounds, the music and the voices, pointing at where each voice's licence was read.
+- `README.md`: a picture of the game at the top (`docs/pictures/windows90/`, the game alone),
+  links to the credits and to the readiness list, and "there is no release yet".
+- `docs/.gdignore`: Godot was importing the 92 pictures in `docs/pictures/` as game textures
+  (their `.import` files were the biggest share of the untracked files after a run, and the
+  pictures were copied into `.godot/`). Nothing in the game reads from `docs/`.
+- `.gitignore`: `.DS_Store`, `Thumbs.db`, `desktop.ini`.
+- `tools/release_check.py` (ends `RELEASE: PASS`; `selftest` ends `RELEASE SELFTEST: PASS`), added
+  to `tools/sweep.json`: the licence names the publisher; the README's picture exists; it links the
+  credits and the list; every relative link in ten front-door documents resolves; `docs/` is hidden
+  from Godot; `.gitignore` covers `.godot/`, `.test/`, `.DS_Store`; and `git status` after a run
+  holds nothing new but `.uid` / `.import` files, which it counts and does not fail on.
+- "Towards a release" further down brought up to date (it still said there was no licence file
+  and that the host spoke with a built-in Windows voice), and pointing at the new list.
+
+**What was verified**
+- `tools/release_check.py` before the mends: `RELEASE: FAIL (6)` (no picture, no credits link,
+  no list link, two missing documents, `.gitignore` without `.DS_Store`). After: all pass but the
+  `git status` line, which named only this change's own files before they were committed.
+- `selftest`: a whole copy passes; a missing picture, a broken link, a removed `docs/.gdignore`
+  and a licence without the publisher each fail their check (4 of 4).
+- `tools/privacy.py` over the whole tree as it is: 0 findings (7 private words loaded);
+  `privacy.py selftest`: PASS. Over the whole history: 11 findings, in seven commits of 2026-12-06
+  morning (`NOW.md`) and the first commit's mail address; listed by hash in the readiness list
+  and under "Questions for walaby".
+- Load check with `docs/.gdignore`: 382 `DUMP` lines, no `ERROR`, exit 0 (port 24691: slot 1's
+  test held 24611). After it, no `.import` file came back in `docs/pictures/`.
+- Untracked after a run, before: 179 `.uid`, 140 `.import`; after: 179 `.uid`, 48 `.import`.
+
+**What was not verified**
+- No one from outside has followed the README or `CONTRIBUTING.md`.
+- The README's clone sizes and first-start times were not measured again.
+- The `.uid` files are not committed and `art/` is not hidden from Godot: the first needs one step
+  on both machines (question below), the second is the PC's lane (`art/.gdignore` asked for in
+  the list, item 3). Which way players get the game (the launcher zip or `tools/pack.ps1`'s zip)
+  is said two ways; that is the PC's to settle (item 4).
+
+**Backlog**: unchanged, but for the readiness list's own items (`docs/release_readiness.md`), which
+wait on walaby's word or the PC's lane.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
@@ -35675,6 +35726,17 @@ it is, not one sent from 45 to 170 m away.
   walaby to try".
 
 ## Questions for walaby
+- **Old commits hold private things, already published** (Iteration 285, 2026-12-07 01:20). A scan of
+  the whole history (`tools/privacy.py check`) finds seven commits of 2026-12-06 morning, before the
+  guard, that wrote a machine's folder or one of your private words into `NOW.md`, besides the first
+  commit's mail address you have already accepted. Today's files are clean. Only you can decide on a
+  history rewrite (it would also break every clone, the PC's included). Default: nothing is
+  rewritten; the commits are listed by hash in `docs/release_readiness.md`, the text is not repeated.
+- **The `.uid` files: commit them, in one step on both machines** (Iteration 285). 179 `.uid` files are
+  left untracked after a run (Godot wants them committed; 80 already are). Each holds a number made at
+  random on the machine that first opened the script, so the Mac committing its own would stop the PC's
+  next pull wherever the PC has made different ones. Default: Claudia queues it as one item: the PC
+  deletes its untracked `.uid` files, the Mac commits its own, the PC pulls. Nothing is done until queued.
 - **Two things a pad cannot do yet: get in as a passenger, and unweld** (Iteration 280, 2026-12-07 00:58).
   Every pad button on foot is taken (the d-pad builds), so these need a second use of a button, not a
   new one. Default: a held Y beside a car makes you a passenger (a tap still takes the wheel), and a
@@ -36091,12 +36153,12 @@ other regions, by his order of 2026-12-03.
 ## Towards a release (2026-12-03 21:49)
 
 walaby's markers for starting to plan a GitHub release: a diverse map, building interiors,
-air vehicles. What a first public release also needs, none of it started:
-- a licence chosen (the design doc recommends MIT for code and CC-BY for art; walaby picked MIT
-  in GitHub Desktop's dialog on 2026-12-04; no licence file is in the folder yet, and art
-  and audio are not spoken for);
-- the project under git (2026-12-04: walaby is creating the repository himself; I advised
-  keeping it private until the rest of this list is done);
+air vehicles. **From Iteration 285 (2026-12-07) the up-to-date list, worst first, is
+`docs/release_readiness.md`**, and `python3 tools/release_check.py` (in the sweep) checks the
+parts a script can settle. The list below is kept as it was written, with what has changed since:
+- a licence chosen (**done**: `LICENSE`, MIT, namelesswalaby; art and audio are under it too,
+  and `docs/credits.md` says who and what made each kind);
+- the project under git (**done**: public on GitHub since 2026-12-05, on walaby's word);
 - a README: what it is, how to run it, how to make a mod, what is not done (**written,
   iteration 71**, with CONTRIBUTING.md; neither tried by a stranger);
 - a build people can run without the editor (**Windows: made and checked on this
@@ -36108,9 +36170,9 @@ air vehicles. What a first public release also needs, none of it started:
   (only walaby can do this: unzip `.test/build/OpenCity-windows.zip` there and start it);
 - the log no longer carries his first name (**done 2026-12-04**: "walaby" throughout, by his word);
 - everything in it ours to give away: models, sounds and radio tracks are all made here,
-  to be confirmed file by file before release. **One known exception: the Claude Radio
-  host's voice** is this PC's built-in speech voice (iteration 58); re-record the ten
-  lines or check that voice's licence first;
+  to be confirmed file by file before release. (The one exception, the host's built-in
+  Windows voice, is gone: since Windows 12 every voice is Piper's public-domain ones;
+  `docs/credits.md`);
 - the tests runnable by someone else (they default to this machine's Godot path and take
   `-Godot`; they are PowerShell, so Windows only).
 

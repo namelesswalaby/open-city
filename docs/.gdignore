@@ -1,0 +1,2 @@
+# Godot skips this folder: nothing in docs/ is part of the game, so its pictures are not
+# imported as textures (no .import files beside them, no copies in .godot/, nothing in a build).

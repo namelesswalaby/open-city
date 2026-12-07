@@ -5,6 +5,8 @@ inside a ring road, motorways, rivers and bridges, and four small towns, to driv
 fight and mess about in, alone or with friends, built so that everything in it can be
 changed. Made with Godot 4.7.
 
+![A covered bridge over a weir, a red mill beside it, in Open City's low-poly country](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
+
 **Play it** (Windows): download
 [OpenCity-launcher.zip](https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip),
 extract it into a folder of its own and double-click `OpenCity.bat`. It fetches the game
@@ -85,3 +87,8 @@ MIT: see [LICENSE](LICENSE). Copyright (c) 2026 namelesswalaby.
 The radio's two voices are made by Piper, a speech program, in voices trained on
 public-domain recordings; [tools/radio_talk/](tools/radio_talk/) says which, and where
 their licences were read (`README.md` for Claudia's, `claude.json` for Claude's).
+[docs/credits.md](docs/credits.md) lists who and what made every model, sound, piece of music
+and voice in the game.
+
+There is no release yet. [docs/release_readiness.md](docs/release_readiness.md) is an honest
+list of what is still missing or rough before there is one.

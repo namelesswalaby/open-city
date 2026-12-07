@@ -5,3 +5,8 @@
 
 # This machine's own notes for Claude (paths, the owner's preferences)
 CLAUDE.local.md
+
+# The desktop's own files (macOS Finder, Windows Explorer)
+.DS_Store
+Thumbs.db
+desktop.ini
