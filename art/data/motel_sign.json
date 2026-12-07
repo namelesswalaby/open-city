@@ -1,0 +1,70 @@
+{
+  "model": "motel_sign",
+  "file": "mods/base/models/motel_sign.glb",
+  "bytes": 85772,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.04,
+  "triangles": 1488,
+  "size_m": [
+    1.0,
+    6.75,
+    9.4
+  ],
+  "roles": [
+    "ac",
+    "concrete",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "neon",
+    "neon_arrow",
+    "neon_vac",
+    "pole",
+    "rail",
+    "roof",
+    "sign",
+    "trim",
+    "wall",
+    "wall_band"
+  ],
+  "notes": "The motel's pole sign: a pole 9.4 m tall, a 6.6 x 3 m panel facing east and west with MOTEL in tubes on both faces, a vacancy strip and an arrow. Tube roles 'neon', 'neon_vac', 'neon_arrow' glow (core/blocks/glow.gd). Zero at the foot of the pole.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "motel_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1428,
+      "roles": [
+        "pole",
+        "concrete",
+        "sign",
+        "wall_band",
+        "neon",
+        "neon_vac",
+        "neon_arrow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "pole"
+      ]
+    }
+  ]
+}

@@ -20,6 +20,10 @@ like any other.
 - For now a district's look changes how a way is drawn, not how wide it is: footpaths, people and
   traffic still measure a way by its kind's look. Keep a district's looks as wide as the kind's.
 
+- `"blocks"`: block -> shares, the block scenes the district's fill may use (`"base:motel": 1`
+  in `out_roads`, Windows 82). Written now so each new block names its district; the fill
+  (Windows 57, Part 9 step 7) is what will read it.
+
 The rest of the form (`era`, `wear`, `lamp`, `street_things`, `facades`, `colors`, `floors`,
 `trees`, `use`) is DEVLOG Windows 57, Part 4 (b); the game reads it as Part 9's later steps land.
 

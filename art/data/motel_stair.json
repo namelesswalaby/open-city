@@ -1,0 +1,65 @@
+{
+  "model": "motel_stair",
+  "file": "mods/base/models/motel_stair.glb",
+  "bytes": 24540,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.02,
+  "triangles": 408,
+  "size_m": [
+    6.273,
+    1.38,
+    4.252
+  ],
+  "roles": [
+    "ac",
+    "concrete",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "neon",
+    "neon_arrow",
+    "neon_vac",
+    "pole",
+    "rail",
+    "roof",
+    "sign",
+    "trim",
+    "wall",
+    "wall_band"
+  ],
+  "notes": "The motel's stair: 18 steps rising 3 m westward over 5.4 m, 1.2 m wide, with a solid ramp and rails. Zero on the ground under its top end.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "motel_stair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 372,
+      "roles": [
+        "concrete",
+        "rail"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

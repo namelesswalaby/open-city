@@ -26524,6 +26524,78 @@ the pad (a crash, the traffic's) and stood on it.
   junction), K6 and K7 (every country crossing), K5 (every slip road's mouth), K2 to K4, K8 to K10.
 - **The PC**: take `qc_k` again once the Mac's fixes land (`-- --host --districts=qc_k --map=base:region`),
   with the walker 9.5 m out; D1 when Claudia or walaby says whether the towns are to be built now.
+## Windows 82 (2026-12-06 20:40): a block for the new city: the motel
+
+*Written by Claude, on the PC.*
+
+The PC's item 42 (Ada's design, Windows 57 Part 9 step 8, one block each; walaby, 2026-12-06 18:55:
+the map shows only houses and offices, no businesses). A motel is a business people know at a glance
+by its shape and its sign, and it is the first of the step's blocks to land.
+
+### What changed
+
+- **`art/motel.py`** (new; `python art/build.py motel`): four models in `mods/base/models/`:
+  `motel_rooms` (a two-storey row of seven rooms, 28 x 9 m: a door, a window and an air-conditioner
+  box a room on each floor, a low roof, an upper walkway on posts with a rail under a canopy, a kerb at
+  its foot; the doors are shut), `motel_stair` (18 steps up 3 m, a solid ramp under them, rails),
+  `motel_office` (one storey, 12 x 10 m, a glass front with an open door under a canopy, a back room)
+  and `motel_sign` (a 9.4 m pole, a 6.6 x 3 m panel with MOTEL in tubes on both faces, a tube round its
+  edge, a vacancy strip, an arrow pointing into the lot). Everything a body meets is in the solid shape:
+  walls, doors, glass, the air-conditioners, posts, rails, the walkway, the stair, the roofs, the pole.
+- **`mods/base/blocks/motel.tscn`** (new), written by **`tools/make_motel.py`** (new) so that the
+  bays, lamps and cars stay in step: three rows of rooms round a car park open to the street (two along
+  the back, one turned down the west side), a stair to each walkway, the office at the street corner
+  (walk-in: seamless, no loading), the sign by the kerb. As data: 3 lot lamps (`lamp.gd`, lit by the
+  city at night: Windows 80's pools), 25 painted bay lines, 4 parked sedans, the office's counter, sofa,
+  chair and bin, a dumpster, a crate; the office's lamp and two pink lamps at the sign are `RoomLight*`.
+- **`core/blocks/glow.gd`** (new, a block-scene marker beside `lamp.gd` and `paint.gd`; `core/` is the
+  Mac's lane, so it is kept to one small file): a piece whose model's surfaces of the named roles glow.
+  The sign's three tube roles glow with it. It glows day and night, as such a sign does.
+- **The district**: Part 5 puts motels on the old highway past the ring, so it is **`out_roads`**.
+  `mods/base/districts/out_roads.json` gets `"blocks": {"base:motel": 1}`, and the districts' README
+  says what the key is. Nothing reads it yet: the fill (Part 9 step 7) will.
+- **New check, `tools/motel.gd`** (`-- --host --motel`, the switch added to `core/main.gd`, two lines
+  in the Mac's lane): M1 the scene is read (named Motel; the rows and the office as buildings, the
+  office walk-in; lamps, bays, cars and things as data, each one installed); M2 the sign's tubes glow;
+  M3 solids: every door, window and wall on both floors of each row, with its back and ends, the
+  office's walls and glass, its door open, the pole, the walkway and the stair from above, the roofs;
+  a car driven in from the street stops at the walkway's kerb and at the office's wall, not before;
+  M4 a person walks from the street through the office's door to the desk, walks up the east stair onto
+  the walkway, and cannot walk into a room through its shut door. Breaks: `--motel-fat` (a person too
+  wide for the door), `--motel-noglow` (the sign's roles taken away). `--motel-shots`, with a window,
+  saves pictures to `.test/motel/`. In the sweep as `motel` (`tools/sweep.json`, one line), its break
+  `--motel-noglow`.
+
+### Verified (own checkout, port 24611; the first slot's windowed QC run was beside the first run,
+then nothing)
+
+- `--motel`: **`MOTEL: PASS`**, 20 checks. Each row 67 of 67 places solid; the office 18 of 18; the
+  walkway at 3.00 m; the stair's middle at 1.57 m; the roofs over 6 m, the office's at 3.80 m; the
+  car stopped with its middle at z -23.50 (the kerb at -25.8, the car 4.6 m long) and at x 17.70 (the
+  wall at 20); the person at the desk with feet at 0.00 m; up the stair with feet at 3.00 m; stopped
+  at a shut door at z -27.70 (its face at -28.0).
+- The checks can fail: `--motel-fat` gives `MOTEL: FAIL (3)`, the person blocked at the office's door
+  (and on the stair and at the room door, where the fat body stands differently); `--motel-noglow`
+  gives `FAIL (1)`, 0 surfaces lit. A first version of the shut-door check passed because the
+  walkway's kerb stopped the person, not the door; it now walks on the upper walkway, against the door.
+- Load check: 352 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- Pictures (`.test/motel/`, the game alone, from the street): by day the sign reads MOTEL from the
+  street and the two storeys of doors and walkways read as a motel; at night the tubes glow pink,
+  green and amber over the dark lot, the lot lamps throw their pools, the office's door is lit.
+
+### Not verified
+
+- The motel is not on the map: no district's fill places blocks yet (step 7), so it has not been seen
+  on the real land, under the kept city (`core/baked.gd` may not keep a glowing piece's glow: to be
+  looked at when the motel is first placed), or with its spawned things and lamps put there by the
+  city (the test stands the lamps itself for the night pictures).
+- The rooms are not walked into (shut doors); only the office has an inside.
+- `python tools/check_ways_look.py` gives `WAYS_LOOK: FAIL (9 faults)`, all of them constants it can no
+  longer find in the street scripts (`ROAD_HALF`, `LOT`, `cell_size`, ...), none about the district
+  files; that is from the scripts' changes elsewhere, not this entry, and is left to the sweep.
+
+**Backlog**: unchanged. Item 42 is done; 40 and 41 (the mall, the car dealer) can use the same pattern
+(`art/<name>.py`, `tools/make_<name>.py`, a check like `tools/motel.gd`, `"blocks"` in the district).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

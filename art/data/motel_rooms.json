@@ -1,0 +1,74 @@
+{
+  "model": "motel_rooms",
+  "file": "mods/base/models/motel_rooms.glb",
+  "bytes": 325192,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.46,
+  "triangles": 5916,
+  "size_m": [
+    28.6,
+    11.83,
+    7.7
+  ],
+  "roles": [
+    "ac",
+    "concrete",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "neon",
+    "neon_arrow",
+    "neon_vac",
+    "pole",
+    "rail",
+    "roof",
+    "sign",
+    "trim",
+    "wall",
+    "wall_band"
+  ],
+  "notes": "A motel's row of seven rooms: two storeys, 28 x 9 m, doors and windows on each floor, an upper walkway on posts under a canopy. Zero on the ground at the middle of the front wall; rooms to the north. Doors shut. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "motel_rooms",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4332,
+      "roles": [
+        "wall",
+        "door",
+        "trim",
+        "dark",
+        "glass",
+        "ac",
+        "wall_band",
+        "floor",
+        "roof",
+        "concrete",
+        "rail"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1584,
+      "roles": [
+        "wall"
+      ]
+    }
+  ]
+}

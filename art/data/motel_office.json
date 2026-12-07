@@ -1,0 +1,72 @@
+{
+  "model": "motel_office",
+  "file": "mods/base/models/motel_office.glb",
+  "bytes": 52968,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.04,
+  "triangles": 852,
+  "size_m": [
+    12.22,
+    12.92,
+    4.5
+  ],
+  "roles": [
+    "ac",
+    "concrete",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "neon",
+    "neon_arrow",
+    "neon_vac",
+    "pole",
+    "rail",
+    "roof",
+    "sign",
+    "trim",
+    "wall",
+    "wall_band"
+  ],
+  "notes": "The motel's office: one storey, 12 x 10 x 4.5 m, a glass front with an open door under a canopy, a back room. Walk-in. Zero on the ground at its middle. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "motel_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 588,
+      "roles": [
+        "wall",
+        "glass",
+        "trim",
+        "wall_band",
+        "roof",
+        "rail",
+        "concrete",
+        "floor",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "wall"
+      ]
+    }
+  ]
+}

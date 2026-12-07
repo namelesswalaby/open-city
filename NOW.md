@@ -50,7 +50,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - PC · item 45, Stanehollow and the old quarry: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:43
 - Mac · item 85, the metro: a design (Ada; nothing built) · DEVLOG.md · since 2026-12-06 20:40
 - Mac 2 · item 84, TOP: the crash reading a kept-city file (`core/baked.gd` `load_file`), found, checked and mended · core/baked.gd, core/city.gd, tools/, DEVLOG.md · since 2026-12-06 20:35
-- PC 2 · item 42, a block for the new city: a motel (scene, Blender model, district file, check, pictures) · art/, mods/base/blocks/motel.tscn, mods/base/models/, mods/base/districts/, tools/, DEVLOG.md · since 2026-12-06 20:26
 
 - Mac 5 · item 80, kerbs and pavements: a whole-map sweep, worst first · core/ways.gd, core/junction*.gd, tools/, .test/kerbs/, DEVLOG.md · since 2026-12-06 20:20
 
