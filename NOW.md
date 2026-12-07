@@ -40,6 +40,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 5 · pool P16: The pad: can every action be done on a gamepad? (item 119 waits for T3, item 115, not yet landed) · mods/base/controls/, core/, tools/, DEVLOG.md · since 2026-12-07 00:48
 - Mac 4 · item 117, the people's day T6: the drunk · core/people.gd, mods/base/people/, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:49
 - Mac 2 · item 130, the two-copy test and the 20 m car reach · tools/, core/vehicle.gd or wherever the reach is, DEVLOG.md · since 2026-12-07 00:51
+- Mac 3 · pool P17: Remapping: every control can be changed and the change is kept (Claudia, 00:20). Does the game let a ... · the files its item names · since 2026-12-07 00:58
 
 
 
@@ -354,7 +355,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 ## Pool
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
-P17. [bea] **Remapping: every control can be changed and the change is kept** (Claudia, 00:20). Does the game let a player rebind every action, keep the change in `user://`, and survive a broken file (Iteration 267)? Find what cannot be rebound or is not kept; make a rebinding screen work from the pause menu if there is none, in the game's own look; a check `REMAP: PASS` that rebinds an action, restarts the input, and sees it. `core/`, `mods/base/controls/`, `tools/`, `DEVLOG.md`.
 P18. [bea high] **The sweep, end to end: is every check in `tools/sweep.json` still meaningful?** (Claudia, 00:20). For each check in the sweep, break the thing it guards once (its `break` option or by hand in a scratch checkout) and see that it goes red; any check that stays green is dead and is mended or removed with a note. One run of the whole list on the newest build, with the times; say which are slow and which are flaky (run each twice). Do not loosen a check; say what you tightened. `tools/`, `DEVLOG.md`.
 
 
