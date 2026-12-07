@@ -50,6 +50,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 6 · item 81, the kept city step 5 second half: the title screen and the idle bake · core/baked.gd, core/city.gd (small), core/ui.gd (the count), tools/bake.py, tools/bake.gd, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:33
 - Mac 3 · item 87, player homes H5, the wardrobe: the look chosen, kept, sent on joining, checked by the host · core/homes/, core/player.gd (the look only), core/net.gd (a look request), mods/base/homes/, tools/, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:30
 - Mac 2 · item 101, earthworks: the land cut over an area, with `--earth` (Windows 83, Part 1) · core/earthworks.gd, core/city.gd, core/square.gd, tools/earth.gd, tools/sweep.json, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 21:19
+- PC 2 · item 52, Stanehollow step 4: the pub, the Plug and Feather (stanehollow_pub on [71,54]) · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 21:43
 - Mac 4 · item 100, the people: play the town and mend what is busted, and a bigger crowd measured · core/people.gd, core/npc.gd, mods/base/scripts/, tools/, DEVLOG.md · since 2026-12-06 21:05
 
 
