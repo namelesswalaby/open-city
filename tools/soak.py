@@ -18,8 +18,18 @@ excepted, as in tools/everything.py), and no script list, orphan count or open-f
 settle on their own time).
 
     python3 tools/soak.py [--port=24651] [--mins=30] [--godot=<path>] [--out=soak] [--read]
+        --soak-break=weather (with --town): the guest works the weather out with Godot's random numbers
+        (core/weather.gd godot_random), so "weather worked out alike" must FAIL
         --read: start nothing; judge the logs already in .test/<out>/ (a run still going, or one
         before; no resident memory or open files then, and an unfinished copy is not failed for it)
+    python3 tools/soak.py --town [--port=24651] [--mins=60]      (pool P57, "a day in the town, in an hour")
+        one host and one guest walking about Stanehollow's cross, the clock at a day a minute, the
+        weather's chain on (--rule=base:weather=1 --rule=base:day_length=1, given to both); logs in
+        .test/soak_town/. Judged as well (TOWN lines): every hour of the day seen, shops open and shut,
+        the bell rung and heard on the guest, the weather turning (two states at least), nobody stuck
+        (STUCK_LEAST samples in a row), no frame over WORST_MS after the warm-up on either copy, and
+        the guest within tolerance of the host: hour HOUR_TOL, doors open/shut alike in OPEN_TOL of
+        the samples, trains within TRAIN_TOL metres, the weather's state alike in STATE_TOL of them.
 Logs go to .test/soak/host.log, guest1.log, guest2.log (--out=NAME: .test/NAME/ instead).
 """
 import os
@@ -50,7 +60,119 @@ MAP_BOUNDED = {
     "bake_ahead.gd:idle_list": "a square the idle bake baked",
     "windows.gd:broken": "a pane, broken until mended (the world's state, sent to every machine)",
     "windows.gd:_panes": "a broken pane drawn",
+    "lightning.gd:_done": "square and tick worked, trimmed to the last two ticks once past 400 (core/lightning.gd; read in Iteration 342)",
 }
+
+
+WORST_MS = 100.0       # --town: no frame longer, after the warm-up
+HOUR_TOL = 0.25        # hours: the guest's clock against the host's when the host's numbers land
+TRAIN_TOL = 3.0        # metres between the two machines' places for the same train
+OPEN_TOL = 0.97        # share of the samples with every door alike (a door may turn in the landing)
+STATE_TOL = 0.95       # share of the samples with the same weather state
+STUCK_LEAST = 3        # town samples in a row with somebody stuck
+
+
+def _rows(lines, head):
+    r = []
+    for l in lines:
+        if l.startswith(head + " ") and (" role " in l or head == "SOAK match"):
+            w = l.split()
+            try:
+                d = {"min": float(w[2])}
+            except ValueError:
+                continue
+            if len(w) % 2 == 0:
+                continue
+            for i in range(3, len(w) - 1, 2):
+                d[w[i]] = w[i + 1]
+            r.append(d)
+    return r
+
+
+def judge_town(out: str) -> bool:
+    """The town's lines (tools/soak.gd --soak-town): prints the numbers and returns whether they hold."""
+    ok = True
+    host = open(os.path.join(out, "host.log"), errors="replace").read().splitlines()
+    guest = open(os.path.join(out, "guest1.log"), errors="replace").read().splitlines()
+    ht, gt, m = _rows(host, "SOAK town"), _rows(guest, "SOAK town"), _rows(guest, "SOAK match")
+    print("TOWN samples: host %d, guest %d, matched %d" % (len(ht), len(gt), len(m)))
+    if len(ht) < 10 or len(m) < 10:
+        print("TOWN: too few samples")
+        return False
+    hours = sorted({int(float(r["hour"])) % 24 for r in ht})
+    days = [int(r["day"]) for r in ht]
+    states = []
+    for r in ht:
+        if r["state"] not in states:
+            states.append(r["state"])
+    opens = [int(r["open"]) for r in ht]
+    doors = [int(r["doors"]) for r in ht]
+    print("TOWN clock: hours seen %d of 24, days %d to %d" % (len(hours), min(days), max(days)))
+    print("TOWN shops: doors stood %d to %d, open %d to %d" % (min(doors), max(doors), min(opens), max(opens)))
+    print("TOWN weather: states seen %s" % ", ".join(states))
+    rang = max(int(r["rang"]) for r in ht)
+    heard = max(int(r["ringing"]) for r in gt) if gt else 0
+    broke = sum(1 for l in host if l.startswith("SOAK town") and " broke " in l)
+    print("TOWN bell: %d locks broken, the host's count %d; ringing on the guest at a sample: %d at most" % (broke, rang, heard))
+    def span(key):
+        v = [int(r.get(key, 0)) for r in ht]
+        return min(v), max(v)
+    print("TOWN census (where the town's own people are, People.place): " + "; ".join(
+        "%s %d to %d" % ((k[3:],) + span(k)) for k in ("at_home", "at_shops", "at_works", "at_pub", "at_chapel", "at_quarry", "at_fields", "at_other")))
+    shop_hours = sorted({int(float(r["hour"])) for r in ht if int(r.get("at_shops", 0)) > 0})
+    print("TOWN shops kept by somebody at the hours %s" % (", ".join(str(h) for h in shop_hours) or "none"))
+    near_h = [int(r["near"]) for r in ht]
+    print("TOWN people: within 150 m of the cross on the host %d to %d (mean %.1f); everyone %d to %d" % (
+        min(near_h), max(near_h), sum(near_h) / len(near_h), min(int(r["people"]) for r in ht), max(int(r["people"]) for r in ht)))
+    run, longest, most = 0, 0, 0
+    for r in ht:
+        s = int(r["stuck"])
+        most = max(most, s)
+        run = run + 1 if s > 0 else 0
+        longest = max(longest, run)
+    print("TOWN stuck: at most %d at once, the longest run %d samples" % (most, longest))
+    worst = {}
+    for n, rs in (("host", ht), ("guest", gt)):
+        late = [float(r["worst"]) for r in rs if r["min"] >= WARM]
+        worst[n] = max(late) if late else 0.0
+    m = [d for d in m if "state" in d and d["min"] >= 1.0]       # (the guest's train clock settles in its first seconds)
+    trains = [float(d["train_off"]) for d in m]
+    offs = [abs(float(d["hour_off"])) for d in m]
+    worked = [l.split()[4] for l in guest if l.startswith("SOAK match ") and l.split()[3] == "worked"]
+    print("TOWN matched after the first game minute: %d" % len(m))
+    worked_same = sum(1 for w in worked if w == "same") / max(1, len(worked))
+    print("TOWN weather worked out on the guest for the host's day and hour: alike %d of %d" % (sum(1 for w in worked if w == "same"), len(worked)))
+    same_state = sum(1 for d in m if d["state"] == "same") / len(m)
+    doors_alike = sum(1 for d in m if int(d["open_differ"]) == 0) / len(m)
+    both = [int(d["doors"]) for d in m]
+    missing = max(int(d["trains_missing"]) for d in m)
+    near_gap = max(abs(int(d["near"].split("/")[0]) - int(d["near"].split("/")[1])) for d in m)
+    print("TOWN guest against host: hour off %.3f h at most (mean %.3f); weather alike %.1f%%; doors alike %.1f%% (doors both stand %d to %d); trains apart %.2f m at most (mean %.2f), missing %d; people near the cross apart %d at most" % (
+        max(offs), sum(offs) / len(offs), 100 * same_state, 100 * doors_alike, min(both), max(both), max(trains), sum(trains) / len(trains), missing, near_gap))
+    print("TOWN frames after warm-up: host worst %.0f ms, guest worst %.0f ms" % (worst["host"], worst["guest"]))
+    home_lo, home_hi = span("at_home")
+    checks = [
+        ("every hour seen", len(hours) == 24),
+        ("shops open and shut (people at the shops at some hours, none at others)", span("at_shops")[1] > 0 and span("at_shops")[0] == 0),
+        ("people out and home (at home swings by a quarter of the town)", home_hi - home_lo >= max(4, home_hi // 4)),
+        ("the weather turns", len(states) >= 2),
+        ("nobody stuck", longest < STUCK_LEAST),
+        ("no frame over %.0f ms" % WORST_MS, max(worst.values()) <= WORST_MS),
+        ("hour within %.2f h" % HOUR_TOL, max(offs) <= HOUR_TOL),
+        ("doors alike", doors_alike >= OPEN_TOL),
+        ("trains within %.0f m" % TRAIN_TOL, max(trains) <= TRAIN_TOL and missing == 0),
+        ("weather alike (the keeper's state)", same_state >= STATE_TOL),
+        ("weather worked out alike for the same hour", len(worked) > 0 and worked_same == 1.0),
+    ]
+    if max(doors) > 0:
+        checks += [("doors open and shut", max(opens) > 0 and min(opens) < max(doors)),
+                   ("the bell rung and heard on the guest", rang > 0 and heard > 0)]
+    else:
+        print("TOWN doors and the bell: NOT TESTED (no shop door stood within reach of the cross on any sample)")
+    for name, good in checks:
+        print("TOWN %s: %s" % (name, "ok" if good else "FAIL"))
+        ok = ok and good
+    return ok
 
 
 def godot(given: str) -> str:
@@ -99,7 +221,12 @@ def judge(points: list) -> tuple:
 
 
 def main() -> int:
+    global NAMES
     port, mins, given, outname, read = "24651", "30", "", "soak", False
+    town = "--town" in sys.argv[1:]
+    if town:
+        NAMES = ["host", "guest1"]
+        mins, outname = "60", "soak_town"
     extra = []
     for a in sys.argv[1:]:
         if a.startswith("--port="):
@@ -112,8 +239,12 @@ def main() -> int:
             outname = a.split("=", 1)[1]
         elif a == "--read":
             read = True
+        elif a == "--town":
+            pass
         else:
             extra.append(a)          # (passed on to every copy: a --soak-break=... for instance)
+    if town:
+        extra = ["--soak-town", "--rule=base:weather=1", "--rule=base:day_length=1"] + extra
     out = os.path.join(ROOT, ".test", outname)
     os.makedirs(out, exist_ok=True)
     seen = {n: [] for n in NAMES}       # [(minute since start, rss MB, open files)]
@@ -187,6 +318,17 @@ def main() -> int:
                 series.setdefault("list " + m.group(2), []).append((float(m.group(1)), float(m.group(3))))
             if line.startswith(("SOAK host", "SOAK guest")) or "SCRIPT ERROR" in line or "Parse Error" in line:
                 print("%s: %s" % (n, line))
+        if town:
+            # In the town the people out (and the cars) swing with the hour and the weather (49 to 68 at
+            # the same hour, Iteration 342): a list each person or car holds is judged per head, scaled
+            # to the mean head count, so a list that grows per person still GROWS and a crowd does not.
+            for per, heads in (("list figure.gd:", "people"), ("list npc.gd:", "people"), ("list vehicle.gd:", "vehicles")):
+                count = dict(series.get(heads, []))
+                if not count:
+                    continue
+                mean = sum(count.values()) / len(count)
+                for key in [k for k in series if k.startswith(per)]:
+                    series[key] = [(t, v / count[t] * mean) for t, v in series[key] if count.get(t)]
         series["rss"] = [(p[0], p[1]) for p in seen[n] if p[1] >= 0]
         series["files"] = [(p[0], p[2]) for p in seen[n] if p[2] >= 0]
         if codes[n] != 0 or "SCRIPT ERROR" in text or "Parse Error" in text:
@@ -213,6 +355,17 @@ def main() -> int:
             if r is None:
                 continue
             first, last, s_all, s_last, grows = r
+            if town and grows and key.startswith("list "):
+                # (--town: the crowd and the cars swing with the hour and the weather; a list that only
+                # swings in its own range is not growing. It GROWS when its last third also reaches
+                # above everything before it, as a leak does.)
+                warm = [p for p in series[key] if p[0] >= WARM]
+                cut = warm[-1][0] - (warm[-1][0] - warm[0][0]) / 3.0
+                before = [p[1] for p in warm if p[0] < cut]
+                after = [p[1] for p in warm if p[0] >= cut]
+                if before and after and max(after) <= max(before):
+                    grows = False
+                    print("SOAK %-6s %-40s swings %.1f to %.1f, no new high in the last third" % (n, key, min(p[1] for p in warm), max(p[1] for p in warm)))
             bounded = MAP_BOUNDED.get(key[5:]) if key.startswith("list ") else None
             judged = (key.startswith("list ") and not bounded) or key in ("orphans", "files")
             if grows or not key.startswith("list "):
@@ -243,6 +396,8 @@ def main() -> int:
         if means and max(means) >= KEEPER_US:
             print("SOAK weather %s: the keeper's step %.1f us on average in a sample, over %d" % (n, max(means), KEEPER_US))
             ok = False
+    if town and not judge_town(out):
+        ok = False
     print("SOAK took %.0f s" % took)
     print("SOAK: %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1

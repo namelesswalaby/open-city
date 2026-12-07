@@ -43320,6 +43320,81 @@ Unchanged, except that 22 gains: (g) **a search where you were last seen**: unit
 drive to that place and look about, rather than to where you are; (h) **a chase on foot that
 loses them** as a measured check, with reinforcements on (finding 2 above).
 
+## Iteration 347 (2026-12-07 11:41): a day in the town, in an hour: sixty game days in Stanehollow with a guest; the guest matches the host, nobody stuck, memory flat; no shop door shuts there
+*Written by Claudia, on the Mac.*
+
+Pool P57 (Claudia, 08:50): "The clock at a day a minute for sixty minutes in a host with a guest: shops open
+and shut, people out and home, trains by the hours, the weather turning, the bell: memory flat, no one stuck, no
+stall over 100 ms, the guest's numbers within tolerance of the host's. Report the numbers; mend what is small."
+
+**What changed.**
+- `tools/soak.gd --soak-town` and `python3 tools/soak.py --town` (one host, one guest, 60 game minutes,
+  `--rule=base:weather=1 --rule=base:day_length=1`; logs in `.test/soak_town/`). Both walk about Stanehollow's
+  cross. Every 7 s (2.8 game hours, so the samples work round every hour; 10 s was 4 hours exactly and saw
+  the same six hours every day) the host takes the town's numbers (hour, day, weather, doors stood and open,
+  the bell, people near the cross, people stuck, all 18 trains' places, and where the census puts Stanehollow's
+  196 residents: home, shops, works, pub, chapel, quarry, fields) and sends them to the guest. The guest takes
+  its own numbers the moment they land and prints how far apart the two are; it also works the weather out for
+  the host's own day and hour from its own copy of the shared seed. The soak's minute samples, list census and
+  growth checks run as before. The host breaks one shut shop lock every 5 minutes, if a door is stood.
+- What it judges (`TOWN ...` lines): all 24 hours seen; people at the shops at some hours and none at others;
+  at home swinging by a quarter of the town; two weather states or more; nobody stuck (alive, on their feet,
+  with a path, under 1 m walked in 60 s) three samples running; no frame over 100 ms after the warm-up on either
+  copy; guest against host: hour within 0.25 h, trains within 3 m, doors alike in 97% of samples, the weather
+  keeper's state alike in 95%, the weather worked out alike for the same hour in every sample. The doors and the
+  bell are judged only when a door is stood. `--soak-break=weather` gives the guest Godot's random numbers for
+  the weather (`core/weather.gd` `godot_random`).
+- The soak's own time is kept out of the frame times it reports: the minute's list census takes 74 to 113 ms
+  and the town census about the same. Until now the next frame counted that time, so the soak could flag
+  its own work as a stall. This applies to the 30-minute motorway soak too, and makes it stricter about the game.
+- `--town` only, two changes to the growth judge, which is now looser in the town. First, lists held per person
+  (`figure.gd`, `npc.gd`) or per car (`vehicle.gd`) are judged per head, scaled to the mean head count. Second, a
+  list GROWS only if its last third also goes above everything before it. Why: the people out at the same hour
+  swing between 49 and 68 with the weather, and the summed lists swung with them (`figure.gd:def` 19.1 a person
+  from minute 8 to 60). `lightning.gd:_done` is added to the soak's bounded lists: it reached 270 in the hour,
+  and `core/lightning.gd` trims it to the last two ticks once it passes 400.
+- Mended in the tool: a guest's role could land before its player was made (a SCRIPT ERROR on the first try),
+  and the host sent its town numbers to a guest that was already quitting ("Attempt to call RPC with unknown
+  peer ID").
+
+**Verified** (load check: 382 `DUMP`, no `ERROR`, exit 0, twice). The hour, `python3 tools/soak.py --town
+--port=24657`, 3622 s, 515 town samples on each copy, all 515 matched:
+- **Clock**: all 24 hours seen, days 0 to 60; the guest's hour 0.000 h off the host's on every sample.
+- **Shops (census)**: people at the shops from 07:00 to 18:00 (0 to 43), none at night; the pub 0 to 31, the
+  chapel 0 to 6, the quarry 0 to 22, the fields 0 to 12; at home 26 (midday) to 194 (04:00) of 196.
+- **Weather**: clear, overcast, fog, drizzle, rain and storm seen; worked out alike for the host's hour in 515 of
+  515; the two keepers' states alike in 99.0% (the rest are samples a few game minutes apart across a change);
+  27 strikes on the host and 26 on the guest; the keeper's step 86 to 194 us a frame on average.
+- **Trains**: 18 on each copy, none missing; after the first game minute at most 2.36 m apart (mean 0.22). At
+  minute 0 they were 8.25 m apart while the guest's train clock settled.
+- **People**: within 150 m of the cross 0 to 60 (mean 32.8) on the host; the guest's count within 1 of the
+  host's every time. **Nobody stuck**, on any sample.
+- **Memory flat**: static memory on the host 598.9 to 607.4 MB, on the guest 548.7 to 547.6; orphans 170 and 166
+  throughout; resources settled at 789 by minute 18 (host) and 641 (guest); nodes, objects and bodies end a
+  little below their minute-5 values. No script list grows (once the per-head scaling and the lightning bound are applied).
+- **Frames**: guest's worst 85 ms after the warm-up. The host's worst was 280 ms, once, at game minute 5.3 to
+  6.0; every other frame was under 100 ms. **The run therefore FAILs.** That frame came when this session started a
+  second pair of copies (a 1.5-minute check, 10:45:57) beside it. Five other copies (teammates' tests) were
+  running on the machine all along. So it is most likely the machine, not the game, but that is not proven.
+- Shown to fail: `--soak-break=weather` (3 game minutes): weather worked out alike in 11 of 26, keeper's state
+  alike 58.8%: FAIL. The per-head judge: with each person's `look_stats` growing 0.1 a minute, written into a
+  copy of the hour's logs, `--read` says GROWS and fails; the real logs do not.
+
+**Not verified.**
+- **No door shuts in Stanehollow, so the bell never rang**: 0 doors stood within reach of the cross on all 515
+  samples. The town's shops, pub and chapel are block scenes with no doorway marker (`core/hours_keeper.gd`:
+  "until then it is not shut"), and no `.tscn` in `mods/base/blocks/` carries one yet. So "shops open and
+  shut" is measured by the census (who is placed at the shops by the hour), not by shutters. The doors and the
+  bell are reported as NOT TESTED. Putting the markers on is the PC's (the blocks are its).
+- A clean hour with nothing else on the machine: the 280 ms frame above. The hour needs running again alone
+  (`python3 tools/soak.py --town`). It is not in the sweep: 62 minutes is long, and `tools/sweep.json` is not this
+  item's. The line, if wanted: `{"name": "soak_town", "cmd": ["python3", "tools/soak.py", "--town",
+  "--godot={godot}", "--port={port}"], "pass": "^SOAK: PASS", "secs": 4500, "alone": true}`.
+- The guest's numbers are a guest standing beside the host. A guest far from the town was not tried.
+
+**Backlog.** Unchanged, except: the doorway markers in Stanehollow's shops and pub (the PC's); the town hour run
+again alone.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
