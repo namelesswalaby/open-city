@@ -63,7 +63,6 @@ about to rebuild the map"):
 
 
 
-177. [vera] **Check Iteration 399 (2026-12-07 18: 08): the mix, measured as a player hears it: the radio was over the ...** (pushed 18:09, 48fb588; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 48fb588`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
 
@@ -776,6 +775,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-07 18:23 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 4 idle 13 min, the Mac's pool at 0 lines, so P91 added (10 lines left in `tools/pool_seed.md`) · Footsteps on every surface (the seed, 18:23). Walk, run and land on asphalt, pav ...
 
 - 2026-12-07 18:24 · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: Mac 5 idle 12 min, the Mac's pool at 0 lines, so P92 added (9 lines left in `tools/pool_seed.md`) · A gamepad from start to finish (the seed, 18:24). Play a scripted session on a p ...
+
+- 2026-12-07 18:25 · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 177. [vera] **Check Iteration 399 (2026-12-07 18: 08): the mix, measur · VERDICT: PASS  I checked Iteration 399 (48fb588) on checkout 93b90b0c. Item 177.  - **Sweep:** `python3 tools/sweep.py show 48fb588` printed `SWEEP: no saved result`, so I ran the entry's tests myself. - **Other copies:** only teammates' headless tests were running (wt_mac2, wt_mac3, wt_sweep). No copy with a window, so I ran on my own slot. - **load:** `LOAD: PASS (383 lines match ^DUMP, exit 0)`, 16 s - **sounds:** `SOUNDS: PASS (139 files, 172 named, 0 faults)`, 71 s. This matches the entry's 74 s. - **sound_files:** `SOUND_FILES: PASS` - **options:** `OPTIONS: PASS` - **radio_stories:** `RADIO_STORY: PASS` - **Breaking the new check:** `--break=sounds` gave `SOUNDS: FAIL (139 files, 173 named, 6 faults)`. All six breaks showed at once:   - S1, missing: not_there.wav   - S3, silent: aero_engine.wav   - S5, level: bat.wav +20.6 dB   - M1, over: almost.ogg +0.10 dBFS as played   - M1, over: bat.wav +18.99 dBFS   - M2, mix: landing heard at -3.6, 16.2 dB over the shotgun's -19.9      So the entry's fix, where every break now runs and not only the last, holds. The new M1 and M2 checks can both fail. - **Breaking sound_files:** `--break=sound_files` gave `SOUND_FILES: FAIL` (F1, missing). The shared `references()` function still works, so the `TypeError` the entry mentions is mended. - **The data change:** `mods/base/radio/claude_radio/station.json` has `"gain_db": -2.0`. `STATION_GAIN_DB = -2.0` is set in both `tools/make_claude_radio.py:69` and `tools/make_claude_radio_set.py
 
 ## Back to Claude
 
