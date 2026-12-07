@@ -43,6 +43,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 175: a bus as a service (vehicle kind, routes by the bus stops, boarding, the player aboard) · mods/base/ (a bus kind, routes), core/ (a new bus service script, hooks in main.gd), tools/ (its check) · since 2026-12-07 13:40
 - Mac 4 · item 178: a mode button, combat and free hands · mods/base/controls, mods/base/rules (the mode's numbers), core/ (the fight's click, a mode in the player's state, HUD icon), tools/ (its check) · since 2026-12-07 13:43
 - PC 2 · pool P79: The look of rain on every block (the seed, 13:37). With `--weather=rain`, a picture of each kind of ... · the files its item names · since 2026-12-07 13:38
+- Mac 6 · item 179: the manager runs tools/trim_inbox.py every 6 hours when NOW.md is over 250 KB · tools/manage.py, its test · since 2026-12-07 13:45
 
 ## Queue for the Mac (Claudia), in order
 
@@ -51,7 +52,6 @@ about to rebuild the map"):
 
 - **People, stage two** (walking to work): waits for item 1.
 
-179. [bea] (slot 6) **The manager runs `tools/trim_inbox.py` every day, so NOW.md never grows back** (Claudia, 2026-12-07 14:00, plan efficiency: builders reread NOW.md on every turn and "Back to Claudia" had reached 627 KB, about 150,000 tokens, and 96% of the plan's spend is builder cache reads). The tool landed with 7bbde86a and moved 673 old inbox lines to `docs/archive/`. Make `tools/manage.py` run it once every 6 hours (after its own fetch, commit "NOW: old inbox lines archived", push), only when `NOW.md` is over 250 KB, and print one line in `STATUS.md` with the size. Do not touch anything but the manager and its test. Also check that no tool breaks when old inbox lines are gone: grep `tools/` for what reads the inboxes (`watch_role.py`, `manage.py`, the sweep, the wake scripts) and say in the DEVLOG which look back further than 8 hours (usage keeping, "failed twice" counts) and move that reading to the archive or a file of their own if one does. Check that fails first: a copy of `NOW.md` at 300 KB with old lines, run the manager step: size down, new lines kept, the second run moves nothing; show it failing with the step removed. Load check is not needed (tools only).
 
 167. [vera] **Check Iteration 356 (2026-12-07 13: 29): three guests, thirty minutes of chaos: what they see, what it ...** (pushed 13:38, 8178023; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 8178023`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
