@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
-- Mac · 128: the sweep's red `walkabout` at Iteration 300 · tools/walkabout and what it finds · since 2026-12-07 05:03
 
 
 

@@ -226,10 +226,16 @@ func _off_loop(n: Node3D) -> float:
 
 
 func _run_down(me: Node3D) -> void:
+	# Knocked down and up again is the walk's to check, with the rule "Cars hurt people"
+	# off: since Iteration 297 a hit at 14 m/s also hurts and takes a leg, and that is
+	# --gorebar's to check (item 128: this step went red when the rule came in).
+	var hurts = Rules.get_value("base:run_down", true)
+	Rules.set_value("base:run_down", false)
 	var tried := {}
 	for attempt in 3:
 		if await _run_down_once(me, tried):
-			return
+			break
+	Rules.set_value("base:run_down", hurts)
 
 
 func _run_down_once(me: Node3D, tried: Dictionary) -> bool:
@@ -269,7 +275,7 @@ func _run_down_once(me: Node3D, tried: Dictionary) -> bool:
 	var w0: float = target.walked if is_instance_valid(target) else 0.0
 	await _wait(5.0)
 	var walks: bool = is_instance_valid(target) and target.walked - w0 > 2.0
-	print("WALK run down: went down %s, up again after 10 s %s, walking on %s; %d of %d people within 15 m reacted" % [went_down, up, walks, saw, lookers.size()])
+	print("WALK run down: went down %s, up again after 10 s %s, walking on %s (the rule \"Cars hurt people\" off for it); %d of %d people within 15 m reacted" % [went_down, up, walks, saw, lookers.size()])
 	_say(went_down, "a car at 14 m/s knocks somebody down")
 	_say(not went_down or (up and walks), "and they get up and walk on")
 	_say(lookers.size() < 2 or saw >= 1, "somebody nearby reacts to a person being run down (%d of %d)" % [saw, lookers.size()])

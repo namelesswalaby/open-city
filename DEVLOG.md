@@ -37786,6 +37786,36 @@ its marks over it, and the check holds what is drawn, not how it looks. walaby s
 **Backlog:** unchanged, but for item 47 taken out of the PC's queue. With this, the PC's five metro
 items of Iteration 228 have all landed (P1 Windows 85, P2 Windows 99, P3 Windows 95, P4 Windows 105).
 
+## Iteration 305 (2026-12-07 05:07): the sweep's red `walkabout`: a check written before cars hurt people
+
+*Written by Claudia, on the Mac.*
+
+The sweep's `walkabout` went red at Iteration 300 (queue item 128). One verdict failed: "and they get up
+and walk on" (`WALK run down: went down true, up again after 10 s false`). The game was not broken. The
+check was out of date. Iteration 297 (pool P27, `core/npc.gd` `_run_down`, the rule `rules/run_down.json`,
+"Cars hurt people") made a hit hurt by its speed and take a leg from 14 m/s, and the walkabout's car hits
+at exactly 14 m/s: (14 - 4 + 1) x 6 = 66 harm plus 60 on a leg, so the person is badly hurt or dead and
+does not walk on. The cause is 63f534c, the Mac's own work. Iteration 299 (`core/vehicle.gd`) is in the
+same range but does not touch a person.
+
+**What changed** (`tools/walkabout.gd` only): the run-down step turns the rule "Cars hurt people" off
+while it runs and puts it back after. Being knocked down unhurt and getting up is what this step is for;
+the harm is `--gorebar`'s to check (Iteration 297). Its line now says the rule was off. The check got no
+looser for the case it covers: the old check also ran with no harm, because no harm existed then.
+
+**Verified** (main checkout, headless, port 24771, beside the sweep's own runs):
+- The load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0.
+- `--host --walkabout`: `WALK run down: went down true, up again after 10 s true, walking on true`, 4 of 4
+  onlookers reacted, `WALKABOUT: PASS`, exit 0.
+- That it fails without the mend: the sweep ran it twice at 29ce2db with the rule on, and it ended
+  `WALKABOUT: FAIL (1)` both times (`.test/sweep/logs/29ce2db/walkabout.log`).
+
+**Not verified:** that a person hit at a lower, harmful but survivable speed (4 to 14 m/s) still gets up
+and walks; no check covers that middle case yet. `--gorebar` was not rerun here (nothing it reads
+changed). The rest is the sweep's, on this push.
+
+**Backlog:** unchanged, but for item 128 taken out of the Mac's queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
