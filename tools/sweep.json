@@ -166,6 +166,7 @@
     {"name": "layout", "cmd": ["python3", "tools/make_layout.py", "--check"], "pass": "^LAYOUT: PASS", "secs": 60, "lane": "PC"},
     {"name": "contributing", "cmd": ["python3", "tools/check_contributing.py"], "pass": "^CONTRIBUTING: PASS", "secs": 60, "break": ["--break=R1", "--break=R2", "--break=R3", "--break=R4"]},
     {"name": "growth", "cmd": ["python3", "tools/check_ways.py", "--growth"], "pass": "^GROWTH: PASS", "secs": 60, "lane": "PC"},
+    {"name": "metro_car", "cmd": ["python3", "tools/check_metro_car.py"], "pass": "^METROCAR: PASS", "secs": 60, "lane": "PC", "break": ["--break=leaf", "--break=floor"]},
 
     {"name": "junctions", "off": "about 160 s for each kind and pick, run one at a time by hand (CONTRIBUTING.md); a sweep of every one is longer than a build lasts", "args": ["--host", "--junctions", "--map=base:region"], "pass": "^JUNCTIONS: PASS"},
     {"name": "ground", "off": "a probe, not a check (tools/ground.gd's own words)", "args": ["--host", "--ground"], "pass": "^GROUND: PASS"},

@@ -37453,6 +37453,85 @@ grip, people and sound are WS3 to WS8.
 WS3 next (light, haze and what is hidden: `core/weather_keeper.gd`), then WS4 and WS5 beside it, as
 Iteration 287 orders them. The PC's seven asks go to its queue once WS3 is in.
 
+## Windows 105 (2026-12-07 03:42): the metro, P4: the car's model
+
+*Written by Claude, on the PC (Bea).* Queue item 46 (Ada's design, Iteration 228, Part 7, P4). The
+metro's car has a model, built in Blender like every other: `art/metro_car.py`, to
+`mods/base/models/metro_car.glb`. Nothing in the game draws it yet: core/trains.gd still makes its
+grey boxes, and putting the model in their place is the Mac's (L5's file).
+
+### What changed
+
+- **`art/metro_car.py` (new).** Its own design, after no railway: a bone-white shell with a mustard
+  belt and mustard doors, a slate roof with chamfered edges, a dark skirt, three pairs of sliding
+  doors a side with a window in each leaf, two side windows between doorways and one at each end,
+  long teal benches between the doorways with grab rails over them, a brass pole in each vestibule
+  and at each bench's end, two lamp strips along the ceiling, and two bogies. **Both ends alike**:
+  a gangway door with a window between two end windows, a head lamp and a tail light each side, the
+  belt carried round, a bellows frame, an anticlimber and a coupler, so a train runs either way.
+  **Its numbers are the car file's**: the script reads length, width, height, floor, wall, doors,
+  door width and height from `mods/base/trains/metro_car.json`, so the model and the solids
+  core/trains.gd makes from the same file cannot drift apart. That is why it is 19.5 x 2.9 x 3.4 m
+  and not the item's "about 18 x 2.8 x 3.5": L5 had already set the file's numbers and the
+  platforms are built to them. The floor's top is 1.0 m over the rail, the platform's height.
+- **Parts**: `body`; `bogie_a` and `bogie_b`, origin at their pivot, `length` x 0.35 from the
+  middle as core's bogie; twelve leaves, `leaf_<doorway>_<l|r>_<a|b>`, each with its origin at the
+  leaf's middle when shut, **exactly where core/trains.gd puts its stand-in leaf**, so the game can
+  slide it along z as it slides the box today; thirty panes of glass, each a part of its own (a
+  leaf's hangs from its leaf): `glass_side_*`, `glass_end_*`, `glass_gangway_*`. Roles: paint,
+  stripe, door, roof, under, floor, lining, seat, seat_frame, pole, lamp, tail, rubber, metal,
+  wheel, sign, glass. 3,972 triangles, 238 KB.
+- **`mods/base/trains/metro_car.json`: new fields for L5** (nothing old changed; core ignores them
+  until it reads them):
+  - `model`: `"models/metro_car.glb"`; `model_body`: `"body"`; `model_bogies`: the two truck parts.
+  - `model_leaves`: twelve `{part, door, side, sign}`: `door` the doorway counted along +z as
+    core/trains.gd counts them, `side` +1 for +x, `sign` -1 for the leaf on its doorway's -z
+    side. These are the metas core already sets on its stand-in leaves (`side`, `sign`), so L5
+    can find each leaf by name and move it as now.
+  - `model_glass`: the thirty panes, all of role `glass` (for breaking them).
+  - `model_about` says all this in the file.
+- **`tools/check_metro_car.py` (new, a tool of its own in the Mac's folder, plain Python)**: reads
+  the car file and the .glb it names, six verdicts, ends `METROCAR: PASS` or `FAIL`: every named
+  part is in the model; each leaf's origin is where core puts it (1 cm), no wider than half its
+  doorway and inside the wall's thickness (so an open leaf hides in the wall); the floor's top at
+  `floor` (1 cm); the shell within `width` and `height`, `length` long at the walls, nothing past
+  half the `gap` (couplers of two cars never meet); every pane glass alone; seats and poles in the
+  body, and no corner of anything but a pole in the aisle or a doorway's opening.
+- `tools/sweep.json` (the Mac's, one row): `metro_car`, with both breaks.
+
+### What was verified
+
+- `python art/build.py metro_car`: `OC_BUILD metro_car: 3972 triangles, 45 parts, 243884 bytes`.
+- `python tools/check_metro_car.py`: `METROCAR: PASS (6 of 6)`: leaves 0.000 m off, floor 1.000,
+  half width 1.462 (<= 1.465), top 3.400 (<= 3.400), shell 19.500 long, reach 10.190 from the
+  middle (< 10.23). **It found a fault on the first build**: an air unit on the roof stood at
+  3.459 m, over the car's height (the tunnel would have room, a station canopy might not); it is a
+  flush grille now.
+- **Shown to fail**: `--break=leaf` gave `leaves: FAIL (worst origin 0.100 m off; 12 of 12 wrong)`,
+  `--break=floor` gave `floor: FAIL (... want 1.100)`, each `METROCAR: FAIL (5 of 6)`.
+- Godot imports it (`--import`, no `ERROR`), and a scratch script loading the scene found all 45
+  named parts by `find_child`, the first leaf at (1.39, 2.0, -6.825): core's own place for it.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0 (port 24601).
+- The model seen in `art/data/metro_car_front.png` and `_back.png` (Blender's flat pictures): it
+  reads as a metro car, the doors and belt clear.
+
+### What was not verified
+
+- **Not seen in the game, nor inside**: nothing draws it until L5 swaps the boxes for it. How it
+  looks under the tunnel's light, and whether the benches and poles read from inside, is judged
+  then, on this PC.
+- Seats and poles have no solids: core's car is still walls, floor, roof and leaves. Whether a
+  player should collide with a bench is L5's call.
+- 3,972 triangles is four sedans; a train is three cars and two or three trains are near at once.
+  No frame was measured. If it costs, the poles (6-sided) and the bogies' wheels go first.
+- `--trains` was not rerun: the car file only gained fields nothing reads yet. The sweep runs it.
+
+### Backlog
+
+P5 (the lore's two sentences and the map's symbol) is the PC's next metro item. For the Mac's L5:
+draw `model` in place of the boxes, move `model_leaves` by their `side`/`sign` as the stand-in
+leaves move now, keep core's solids.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

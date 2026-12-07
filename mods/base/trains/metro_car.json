@@ -17,6 +17,119 @@
   "color": "#8c8f94",
   "door_color": "#b8a24a",
   "window_color": "#30353b",
+  "model_about": "The car's model, built by art/metro_car.py from this file's numbers (rebuild it after changing them): zero on the rail in the middle of the car, +z one end (both ends alike), the floor's top at floor. model_leaves: each door leaf's part, its doorway (counted along +z as core/trains.gd counts them), side (+1 is +x) and sign (-1 the leaf on its doorway's -z side). A leaf's origin is its middle when shut, where core/trains.gd puts its stand-in leaf, so the game slides it along z as now. model_glass: every pane, each a part of its own (a leaf's hangs from its leaf), all of role \"glass\". model_bogies: the two trucks, origin at their pivot, length x 0.35 from the middle (as core/trains.gd's bogie). Checked by python tools/check_metro_car.py.",
+  "model": "models/metro_car.glb",
+  "model_body": "body",
+  "model_bogies": [
+    "bogie_a",
+    "bogie_b"
+  ],
+  "model_leaves": [
+    {
+      "part": "leaf_0_l_a",
+      "door": 0,
+      "side": 1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_0_l_b",
+      "door": 0,
+      "side": 1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_0_r_a",
+      "door": 0,
+      "side": -1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_0_r_b",
+      "door": 0,
+      "side": -1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_1_l_a",
+      "door": 1,
+      "side": 1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_1_l_b",
+      "door": 1,
+      "side": 1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_1_r_a",
+      "door": 1,
+      "side": -1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_1_r_b",
+      "door": 1,
+      "side": -1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_2_l_a",
+      "door": 2,
+      "side": 1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_2_l_b",
+      "door": 2,
+      "side": 1,
+      "sign": 1
+    },
+    {
+      "part": "leaf_2_r_a",
+      "door": 2,
+      "side": -1,
+      "sign": -1
+    },
+    {
+      "part": "leaf_2_r_b",
+      "door": 2,
+      "side": -1,
+      "sign": 1
+    }
+  ],
+  "model_glass": [
+    "glass_side_l_0",
+    "glass_side_l_1",
+    "glass_side_l_2",
+    "glass_side_l_3",
+    "glass_side_l_4",
+    "glass_side_l_5",
+    "glass_side_r_0",
+    "glass_side_r_1",
+    "glass_side_r_2",
+    "glass_side_r_3",
+    "glass_side_r_4",
+    "glass_side_r_5",
+    "glass_end_a_l",
+    "glass_end_a_r",
+    "glass_gangway_a",
+    "glass_end_b_l",
+    "glass_end_b_r",
+    "glass_gangway_b",
+    "leaf_0_l_a_glass",
+    "leaf_0_l_b_glass",
+    "leaf_0_r_a_glass",
+    "leaf_0_r_b_glass",
+    "leaf_1_l_a_glass",
+    "leaf_1_l_b_glass",
+    "leaf_1_r_a_glass",
+    "leaf_1_r_b_glass",
+    "leaf_2_l_a_glass",
+    "leaf_2_l_b_glass",
+    "leaf_2_r_a_glass",
+    "leaf_2_r_b_glass"
+  ],
   "sounds": {
     "_about": "Played from the middle car by core/metro_sound.gd (step L9). Files in mods/base/sounds/, stand-ins made by tools/make_train_sounds.py, each to be replaced by a recording. roar_speed: the speed (m/s) the roar was recorded at (it plays at its own pitch and level there). squeal_radius: bends tighter than this (m) squeal, above squeal_speed (m/s). unit_size: the distance (m) at which a sound is at its own level; it falls 6 dB each doubling past it. max_distance: heard no further.",
     "roar": "sounds/train_roar.wav",
