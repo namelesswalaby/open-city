@@ -34,12 +34,17 @@ var shown := 0.0                   # the rain drawn now, eased towards rain x op
 var _last_eye := Vector3.INF
 var _eye_velocity := Vector3.ZERO
 
+## Lit, not unshaded (P81): a streak's own colour is its EMISSION (the day's, or the night's dim one),
+## and at night its ALBEDO ("lamp_lit") takes the lights round it, from in front and from behind
+## (BACKLIGHT), so rain at night shows in a lamp's or a headlight's light and hardly against the
+## black sky. Until P81 every streak at night was as bright as by day's share, lamps or none.
 const STREAK_SHADER := """
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, specular_disabled, diffuse_lambert_wrap;
 global uniform float oc_night;
 uniform vec4 day_color : source_color = vec4(0.79, 0.82, 0.85, 1.0);
-uniform vec4 night_color : source_color = vec4(0.49, 0.53, 0.59, 1.0);
+uniform vec4 night_color : source_color = vec4(0.23, 0.25, 0.3, 1.0);
+uniform vec4 lit_color : source_color = vec4(0.79, 0.82, 0.85, 1.0);
 uniform float alpha = 0.32;
 varying float tip;
 varying float dist;
@@ -48,7 +53,11 @@ void vertex() {
 	dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 void fragment() {
-	ALBEDO = mix(day_color.rgb, night_color.rgb, clamp(oc_night, 0.0, 1.0));
+	float n = clamp(oc_night, 0.0, 1.0);
+	EMISSION = mix(day_color.rgb, night_color.rgb, n);
+	ALBEDO = lit_color.rgb * n;
+	NORMAL = vec3(0.0, 0.0, 1.0);          // faces the eye; a light behind it comes through as BACKLIGHT
+	BACKLIGHT = vec3(n);
 	// A streak is faint at its tail, and fades near the eye (a drop on the lens is not drawn) and far off.
 	float a = alpha * mix(0.15, 1.0, tip) * smoothstep(0.6, 2.5, dist) * (1.0 - smoothstep(14.0, 24.0, dist));
 	ALPHA = a * COLOR.a;
@@ -96,7 +105,8 @@ func _build() -> void:
 	var radius := _n("radius", 22.0)
 	var height := _n("height", 16.0)
 	var fall := _n("fall_speed", 11.0)
-	var colours := {"day_color": _c("day", "#c9d0d8"), "night_color": _c("night", "#7d8796"), "alpha": _n("alpha", 0.32)}
+	var colours := {"day_color": _c("day", "#c9d0d8"), "night_color": _c("night", "#3a414d"), "alpha": _n("alpha", 0.32)}
+	var lit := _c("lamp_lit", "#c9d0d8")
 
 	splashes = GPUParticles3D.new()
 	splashes.name = "Splashes"
@@ -160,6 +170,7 @@ func _build() -> void:
 	streak_mat.shader = _shader(STREAK_SHADER)
 	for k in colours:
 		streak_mat.set_shader_parameter(k, colours[k])
+	streak_mat.set_shader_parameter("lit_color", lit)
 	streaks.draw_pass_1 = _streak_mesh(_n("length", 0.55), _n("width", 0.012), streak_mat)
 
 	field = GPUParticlesCollisionHeightField3D.new()

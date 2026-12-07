@@ -247,6 +247,7 @@ func apply(level: float, hour: float) -> void:
 	var haze_node: Node = main.get("haze")
 	if haze_node:
 		haze_node.sky_share = sky_share
+		haze_node.murk = murk
 	mat.set_shader_parameter("fog_color", main.env.fog_light_color)
 	mat.set_shader_parameter("sky_haze", murk * (1.0 - sky_share))
 	# The corner map, toned a little towards the night's blue, so it does not glare on a dark

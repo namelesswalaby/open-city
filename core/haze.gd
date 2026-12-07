@@ -56,6 +56,17 @@ var weather_top := 0.0
 var held := 0.0            # how much of the weather's air holds at this eye (0 to 1), this frame
 var _weathered := false
 var hide_beyond := INF     # beyond this many metres the air hides everything (the keeper hides what is wholly past it); INF: nothing
+## Thick weather begins at the eye (P81). Godot's depth fog is pow(smoothstep(begin, end, d), curve):
+## with the haze's own begin (S / 5) and curve (1.5), fog of 140 m hid nothing for 28 m and only 4%
+## at 40 m, then closed like a wall; real fog thins with distance from the first metre. As the
+## weather's murk (core/night_look.gd sets it: 0 at "fog_thin_at", 1 at "fog_thick_at") comes on,
+## squared, the begin goes to 0 and the curve to NEAR_CURVE (fog: 27% hidden at 20 m, 57% at 50 m;
+## a storm, murk 0.73, only part of the way: 2% at 50 m, 16% at 100 m, where it was 1%).
+const CURVE := 1.5         # the haze's own curve (main.gd sets it so)
+const NEAR_CURVE := 0.45
+var murk := 0.0
+var near_share := 0.0      # how far the begin and curve have gone towards the eye, this frame (for the check)
+var break_near := false    # tools/fog_storm.gd's break: the old begin and curve under the weather
 var sky_share := 1.0       # how much of the weather's fog the sky takes overhead (core/night_look.gd sets it: under rain and storm
 						   # the sky shades itself into the fog's colour at the horizon, so a tower's outline still goes, and the cloud shows above)
 
@@ -114,10 +125,12 @@ func apply_at(cam: Camera3D) -> float:
 	var density := lerpf(THICK, thin_air, air)
 	hide_beyond = INF
 	held = 0.0
+	near_share = 0.0
 	if weather_sight <= 0.0:
 		if _weathered:                   # (put back as set_view and main.gd leave them; untouched otherwise, W6)
 			env.fog_depth_begin = view * 0.25
 			env.fog_sky_affect = 0.0
+			env.fog_depth_curve = CURVE
 			_weathered = false
 	else:
 		_weathered = true
@@ -127,6 +140,9 @@ func apply_at(cam: Camera3D) -> float:
 		end = lerpf(end, minf(ground_end, s), held)
 		density = lerpf(density, lerpf(THICK, 1.0, k), held)
 		env.fog_depth_begin = lerpf(view * 0.25, minf(view * 0.25, s / 5.0), held)
+		near_share = 0.0 if break_near else held * clampf(murk, 0.0, 1.0) * clampf(murk, 0.0, 1.0)
+		env.fog_depth_begin = lerpf(env.fog_depth_begin, 0.0, near_share)
+		env.fog_depth_curve = lerpf(CURVE, NEAR_CURVE, near_share)
 		env.fog_sky_affect = held * k * sky_share
 		if held >= 1.0 and k >= 1.0:
 			hide_beyond = end

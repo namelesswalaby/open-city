@@ -601,6 +601,11 @@ func _ready() -> void:
 			night_look_tool.name = "NightLookCheck"
 			add_child(night_look_tool)
 			night_look_tool.run(self)
+		elif arg == "--fogstorm":        # check: P81, the three things the fog and storm pass mended: headlight cones fading away from the lamp, rain at night lit by the lamps, thick fog from the eye (tools/fog_storm.gd), then quit
+			var fog_storm_tool: Node = load("res://tools/fog_storm.gd").new()
+			fog_storm_tool.name = "FogStormCheck"
+			add_child(fog_storm_tool)
+			fog_storm_tool.run(self)
 		elif arg == "--nightten":        # check: P72, the three places the night pass mended: the metro hall lit, a home's lamps by the clock, the quarry yard's lamps (tools/night_ten.gd; with --map=base:region), then quit
 			var night_ten_tool: Node = load("res://tools/night_ten.gd").new()
 			night_ten_tool.name = "NightTenCheck"

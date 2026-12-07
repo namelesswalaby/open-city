@@ -46828,6 +46828,95 @@ so a rider walking down the car slid along with still legs. A person aboard (an 
 
 **Backlog**: item 173 done; nothing added.
 
+## Windows 134 (2026-12-07 15:13): fog and storm at five places, and the worst three mended
+
+*Written by Claude, on the PC.*
+
+Pool P81 (the seed, 14:55): with `--weather=fog` and `--weather=storm`, pictures of the game alone at
+the start, Stanehollow's cross, the quarry's rim, the mill and the motorway, by day (13:00) and at
+23:00, on `base:region` (`tools/fog_storm_views.json`, 10 views; 40 pictures in all, before and after).
+Judged against the bar: the fog's fall-off, lamps in it, wet surfaces, rain against the sky.
+
+### What the pictures showed, worst first
+
+1. **Every car's headlight beam ended in a hard bright disc.** In fog and storm at night a car's two
+   cones read as solid rods, brightest at their far end (Stanehollow, 23:00, storm and fog). The cone
+   shader took the cylinder's UV.y as 0 to 1 from the far end to the lamp; Godot's `CylinderMesh` gives
+   its side 0 to 0.5 (proven by printing the mesh's UVs: top 0.0, bottom 0.5), so the falloff
+   `(1 - UV.y)^2` was 1.0 at the far end and 0.25 at the lamp: four times brighter where it should be gone.
+2. **Rain at night glowed by itself.** The streaks were unshaded, their night colour 62% of the day's
+   brightness, so at 23:00 the whole black sky was hatched with grey lines, lamps or none (the motorway,
+   the city start). Real rain at night shows only where a light catches it.
+3. **Thick fog was a wall, not a fall-off.** Godot's depth fog is `pow(smoothstep(begin, end, d), curve)`;
+   with the haze's begin at sight / 5 and its curve 1.5, fog of 140 m hid nothing for 28 m and 3% at
+   50 m, then closed in over the last 60 m. Near things stood crisp in the fog and the far went at once.
+4. (Not mended) At night the fog is a warm brown-grey (`fog_night`, lamp-lit) while the ground under it
+   is lit blue by the night's ambient, so the fog at 140 m reads as a backdrop of another colour.
+5. (Not mended) A streak right by the eye (inside about 2 m) is drawn as a long bright rod; a few in
+   most storm pictures.
+6. (Not mended) In a day storm the open grass and paving go near black (about a quarter of the sky's
+   brightness) with no sheen of the bright sky on them; only lamps reflect.
+7. (Not mended, not weather) At the mill (from 45 m up) the motorway's viaduct shows in fog well past
+   where the trees are gone: it stands above the fog's top (120 m over the ground under the eye?), so
+   the weather's air lets it go. And the "quarry rim" view at (7445, 5345) looks up a grass bank, not
+   into the pit: a better place for the next pass.
+
+### What changed
+
+- `core/car_lights.gd`: the cone shader's falloff runs between `lamp_v` and `far_v`, the side's UV.y at
+  the lamp end and the far end, read from the mesh itself when the cone is made (`end_vs`), so it holds
+  whatever a later Godot does with the UVs. Brightest at the lamp, nothing at the far end.
+- `core/rain.gd`: the streaks are lit (`diffuse_lambert_wrap`, no specular), facing the eye, with a
+  `BACKLIGHT`: their own colour is the EMISSION (the day's as before, by day exactly as before since the
+  lit part is weighed by `oc_night`), and at night their ALBEDO takes the lamps and headlights round
+  them, from in front and from behind. `mods/base/looks/rain.json`: `night` `#7d8796` to `#3a414d`, new
+  `lamp_lit` `#c9d0d8`. The splashes keep their unshaded shader and take the dimmer night colour.
+- `core/haze.gd`: as the weather's murk comes on (`core/night_look.gd` now hands it the haze, beside
+  `sky_share`), squared and held by the eye's height, the haze's begin goes to 0 and its curve to
+  `NEAR_CURVE` 0.45; clear puts back R / 4 and 1.5. Fog: 27% hidden at 20 m, 57% at 50 m. A storm
+  (murk 0.73) goes about half way: 2% at 50 m, 16% at 100 m (it was 1%). The end, the thickest and the
+  sky's share are unchanged, so `--weathers=light` L2, L3 read the same numbers.
+- New check `tools/fog_storm.gd`, `-- --host --fogstorm` (in the sweep, `tools/sweep.json`; a row in
+  CONTRIBUTING.md), `core/main.gd` one `elif` for it.
+
+### Verified
+
+- Load check: 383 `DUMP` lines, no `ERROR`, exit 0 (the first run of it caught a parse error in my own
+  `get_mesh_arrays` call on a `Mesh`, mended to `surface_get_arrays(0)`).
+- `FOGSTORM: PASS`: F1 the sedan's, the van's and the motorcycle's five cones each `near` 1.00 at the
+  lamp, 0.00 at the far end; F2 the streaks lit with a backlight, night's own 0.31 of the day's, lamp-lit
+  1.00 of it; F3 fog 27% at 20 m, 57% at 50 m (begin 0.0, end 140, curve 0.45), storm 2% at 50 m, clear
+  back to 200.0 and 1.50.
+- Each break fails its own verdict only: `=cone` F1 (near 0.00 at the lamp, 1.00 at the far end, the
+  old fault), `=rain` F2 (night's own 0.65), `=fog` F3 (0% at 20 m, 3% at 50 m, begin 28, curve 1.5).
+- Pictures after, windowed (D3D12), the same 20 views: the fog thins from the eye at the start and at
+  the cross by day and at night (the corner block at about 40 m softened, not crisp); rain at 23:00 is
+  dim against the sky on the motorway and warm only round the lamps at the city start.
+- `-- --host --carnight --carnight-shots`, windowed: `CARNIGHT: PASS`; its sedan in a storm from the side
+  shows the beam brightest at the lamp and gone on the road ahead. Six pictures in
+  `docs/pictures/windows134/` (before and after: fog at the start by day, storm at the start at 23:00,
+  the cone).
+
+### Not verified
+
+- `--weatherlook`: `WEATHERLOOK: PASS (14 verdicts)`.
+- **A fault already on main, not from this:** `--skylook` FAILS S6 (the bolt's mesh from -6.3 to 594.2 m
+  over a place 9.6 m up: it wants 599.6) and S7 (with the flashes "off" the sky still flashes 0.60), the
+  same numbers with this change and with main's `core/` put back in this checkout. For whoever has the
+  lightning next (`core/lightning.gd`, `tools/sky_look.gd`).
+- `--weathers=light` and `--haze` were not rerun here (the
+  sweep runs them); none of their verdicts reads the haze's begin under weather, the cone's falloff or
+  the streak's colour, as far as a read of them shows (`tools/weathers.gd` reads begin only in clear,
+  which is put back exactly).
+- The cost of lit streaks: 9000 transparent quads now take the clustered lights per pixel. Not measured;
+  `--weathers=light` L6 (the keeper's step) does not see it, as it is the graphics card's.
+- How rain looks lit by a headlight close up was pictured only in passing (the sedan's side view).
+
+### Backlog
+
+- Points 4 to 7 above: the night fog's colour against the night's blue ambient; streaks by the eye; the
+  day storm's ground with no sheen of the sky; things above the fog's top seen through it from a height.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

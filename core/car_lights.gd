@@ -25,8 +25,12 @@ shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform vec3 colour : source_color = vec3(1.0, 0.95, 0.8);
 uniform float strength = 0.1;
+uniform float lamp_v = 0.5;        // the side's UV.y at the lamp end and at the far end, read from the mesh
+uniform float far_v = 0.0;         // (Godot's CylinderMesh: 0 at the wide top, 0.5 at the bottom)
 void fragment() {
-	float near = clamp(1.0 - UV.y, 0.0, 1.0);            // 1 at the lamp, 0 at the far end (the cylinder's UV.y is 0 at its wide top)
+	// 1 at the lamp, 0 at the far end. Until P81 this was 1 - UV.y, taking the bottom for 1.0: the cone
+	// was then four times as bright at its far end as at the lamp, a hard bright disc in fog and rain.
+	float near = clamp((UV.y - far_v) / (lamp_v - far_v + 1e-5), 0.0, 1.0);
 	float face = abs(dot(normalize(NORMAL), normalize(VIEW)));
 	float a = strength * near * near * pow(face, 1.6);
 	ALBEDO = colour * a;
@@ -55,6 +59,7 @@ var _brake_hold := 0.0             # seconds the brake lights stay on after the 
 var _wet_roles: Dictionary = {}    # ShaderMaterial -> [its own roughness, the soaked roughness]
 var _wet_shown := -1.0
 var break_brakes := false          # tools/car_night.gd's break: brake lights never come on
+static var break_cone := false     # tools/fog_storm.gd's break: the cone's old falloff (brightest at its far end)
 
 
 ## The look's numbers, from every mod's looks/car_lights.json (a later mod's keys win).
@@ -110,6 +115,11 @@ func setup(vehicle: RigidBody3D, lamp_mats: Array, lamp_y: float, lamp_x: float,
 		var mat := ShaderMaterial.new()
 		mat.shader = _shader()
 		mat.set_shader_parameter("colour", Color.from_string(str(d.get("cone_colour", "#fff2d1")), Color(1, 0.95, 0.82)))
+		var ends := end_vs(mesh)                                  # [lamp end, far end]
+		if break_cone:
+			ends.reverse()
+		mat.set_shader_parameter("lamp_v", ends[0])
+		mat.set_shader_parameter("far_v", ends[1])
 		mi.material_override = mat
 		var dip := deg_to_rad(float(d.get("cone_dip", 6.0)))
 		var axis := Vector3(0, -sin(dip), cos(dip))             # forward (+Z), dipped onto the road
@@ -118,6 +128,24 @@ func setup(vehicle: RigidBody3D, lamp_mats: Array, lamp_y: float, lamp_x: float,
 		mi.visible = false
 		add_child(mi)
 		cones.append([mi, pl[1]])
+
+
+## The side's UV.y at the cone's narrow (lamp) end, the mesh's bottom, and at its wide far end, the top.
+static func end_vs(mesh: Mesh) -> Array:
+	var a: Array = mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var lowest := INF
+	var highest := -INF
+	var ends := [0.5, 0.0]
+	for i in v.size():
+		if v[i].y < lowest - 1e-4:
+			lowest = v[i].y
+			ends[0] = uv[i].y
+		if v[i].y > highest + 1e-4:
+			highest = v[i].y
+			ends[1] = uv[i].y
+	return ends
 
 
 static func _shader() -> Shader:
