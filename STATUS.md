@@ -1,4 +1,4 @@
-Written 2026-12-07 16:40 by `tools/manage.py` from `origin/main` (0310f83), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 17:13 by `tools/manage.py` from `origin/main` (357d152), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-07 16:40 by `tools/manage.py` from `origin/main` (0310f83), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC runs Bea on item 198, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -28,35 +28,35 @@ Written 2026-12-07 16:40 by `tools/manage.py` from `origin/main` (0310f83), the 
 
 ## Who is doing what
 
-- **Mac** · Vera · Check Iteration 384 (2026-12-07 16: 07): a new player's first minutes: the click into th · since 16:39
+- **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · Bea · objects by rule, job 3, a sitter shot, killed or run over · since 16:09
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Vera · `tools/one_window.py` counts other people's Godot copies as the game's own (Vera, 16:39, checking ... · since 16:40
 - **Mac 6** · idle, nothing queued for it
-- **PC** · Bea · The death hang, tried with a window on Windows · since 16:29
-- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 28 minutes: its watcher may be down)**
+- **PC** · Bea · pool P85: Effects close and far: fire, smoke, sparks, blood, spray, dust (the seed, 16:19). Each ... · since 17:06
+- **PC 2** · idle: nothing queued since 16:01 **(no heartbeat for 61 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 14 lines left in it)
 
-- **Mac**: busy · in a session (verifier) since 16:39
-- **Mac 2**: idle 1 min · idle since 16:38 (its last session ended)
+- **Mac**: busy · idle since 17:13 (its last session ended)
+- **Mac 2**: busy · idle since 17:13 (its watcher started)
 - **Mac 3**: busy · in hand: objects by rule, job 3, a sitter shot, killed or run over
-- **Mac 4**: idle 10 min · idle since 16:29 (its last session ended)
+- **Mac 4**: busy · idle since 17:13 (its watcher started)
 - **Mac 5**: busy · in hand: `tools/one_window.py` counts other people's Godot copies as ...
-- **Mac 6**: idle 8 min · idle since 16:31 (its last session ended)
-- **PC**: busy · running (heartbeat 16:37)
-- **PC 2**: can't tell · its heartbeat is 28 min old
+- **Mac 6**: busy · idle since 17:13 (its watcher started)
+- **PC**: busy · in hand: pool P85: Effects close and far: fire, smoke, sparks, ...
+- **PC 2**: can't tell · its heartbeat is 61 min old
 
 **Next for the Mac:** [bea] (slot 5) `tools/one_window.py` counts other people's Godot copies as the g · [vera] Check Iteration 384 (2026-12-07 16: 07): a new player's first minutes: th · [vera] Check Iteration 382 (2026-12-07 16: 01): you can sit on benches: a seat's · [vera] Check Iteration 379 (2026-12-07 15: 40): the list "For walaby to try" che
 
-**Next for the PC:** [bea] Our own test windows on the PC while walaby plays or hosts (Claudia, 2026- · [vera] Check Windows 134 (2026-12-07 15: 13): fog and storm at five places, and  · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
+**Next for the PC:** [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
-**The pool** (work any idle slot may take, `tools/pool.py`): 1 line (the Mac's 0, the PC's 1), next: P85 Effects close and far: fire, smoke, sparks, blood, spray, dust (the se .... Today 73 pool sessions took up 2236 min a slot would have sat idle (the Mac 1821, the PC 415).
+**The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 73 pool sessions took up 2236 min a slot would have sat idle (the Mac 1821, the PC 415).
 
 **NOW.md's size:** 201 KB at the last look (2026-12-07 13:50); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Windows 121 (af4e506), 184 of 200 passing, 232 min; **went red: `country`, `hours_doors`, `options`, `skylook`, `sounds`**; also red: `ahead`, `boards`, `check_quarry_ground`, `churn`, `contributing`, `landsolid`, `lanes`, `lines`, `mod_docs`, `town_day`, `twocopy`; flaky (failed once, passed again): `metro_sound`, `quarry_slip`, `troll`; now sweeping 61cbe48.
+**The sweep:** none saved yet (`caffeinate -i tools/sweep.sh` in the main folder).
 
 ## Needs walaby
 
@@ -78,19 +78,18 @@ Written 2026-12-07 16:40 by `tools/manage.py` from `origin/main` (0310f83), the 
 
 ## Needs attention
 
-- The sweep: `country` went red at Windows 121 (af4e506), failing twice; it last passed at f0d469e, so the cause is in f0d469e..af4e506. 0 lines match ^COUNTRY: PASS, 1 wanted; COUNTRY: FAIL: ground out there; gone again
-- The sweep: `hours_doors` went red at Windows 121 (af4e506), failing twice; it last passed at f0d469e, so the cause is in f0d469e..af4e506. 0 lines match ^HOURS: PASS, 1 wanted; HOURS: FAIL (1 of 7 verdicts)
-- The sweep: `options` went red at Windows 121 (af4e506), failing twice; it last passed at f0d469e, so the cause is in f0d469e..af4e506. 0 lines match ^OPTIONS: PASS, 1 wanted; OPTIONS: FAIL (1)
-- The sweep: `skylook` went red at Windows 121 (af4e506), failing twice; it last passed at f0d469e, so the cause is in f0d469e..af4e506. 0 lines match ^SKYLOOK: PASS, 1 wanted; SKYLOOK: FAIL (2)
-- The sweep: `sounds` went red at Windows 121 (af4e506), failing twice; it last passed at f0d469e, so the cause is in f0d469e..af4e506. 0 lines match ^SOUNDS: PASS, 1 wanted; SOUNDS: FAIL (138 files, 134 named, 9 faults)
+- Nothing: no check went red at the last sweep.
 
 ## In hand
 
-- Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · since 16:09
+- Mac 3 · item 187: objects by rule, job 3, a sitter shot, killed or run over · since 16:09 (1 h)
 - Mac 5 · item 201: `tools/one_window.py` counts other people's Godot copies as  · since 16:40
+- PC · pool P85: Effects close and far: fire, smoke, sparks, blood, spray, du · since 17:06
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 17:05 · Windows 139 (2026-12-07 17:04): the second recordings read, round corners settled in three · the PC (builder, nothing to test)
+- 16:49 · Windows 138 (2026-12-07 16:50): our test windows kept off walaby's screen, by a hook, not  · the PC (builder, the sweep covers it)
 - 16:38 · Iteration 389 (2026-12-07 16:37): a turn cap for each role; a session that reaches it hand · the Mac (builder, the sweep covers it)
 - 16:37 · Windows 137 (2026-12-07 16:38): the death hang, tried with a window on Windows: not reprod · the PC (builder, the sweep covers it)
 - 16:31 · Iteration 388 (2026-12-07 16:29): one command runs the checks a builder names and prints o · the Mac (builder, the sweep covers it)
@@ -107,7 +106,7 @@ Written 2026-12-07 16:40 by `tools/manage.py` from `origin/main` (0310f83), the 
 - 15:40 · Iteration 379 (2026-12-07 15:40): the list "For walaby to try" checked by script: five pla · the Mac (builder)
 - 15:35 · Iteration 378 (2026-12-07 15:34): the queue lint warns when a builder is tagged high with  · the Mac (builder, the sweep covers it)
 - 15:30 · Iteration 377 (2026-12-07 15:29): the sounds check green again: eight new stand-ins given  · the Mac (builder, the sweep covers it)
-- 15:18 · Windows 134 (2026-12-07 15:13): fog and storm at five places, and the worst three mended · the PC (builder)
+- 15:18 · Windows 134 (2026-12-07 15:13): fog and storm at five places, and the worst three mended · the PC (builder) · Vera: PASS
 - 15:16 · Iteration 376 (2026-12-07 15:15): people on a moving train walk at the car's pace, not the · the Mac (builder)
 - 15:14 · Iteration 375 (2026-12-07 15:13): objects by rule, job 1: every thing has a record, worked · the Mac (builder)
 - 15:12 · Windows 133 (2026-12-07 15:12): a guest's first play, watched: what went wrong, and what t · the PC (builder, nothing to test)
@@ -355,49 +354,37 @@ Written 2026-12-07 16:40 by `tools/manage.py` from `origin/main` (0310f83), the 
 - 17:16 · Iteration 197 (2026-12-06 17:15): no grass through a deck's end · the Mac (builder) · Vera: PASS
 - 17:14 · Iteration 196 (2026-12-06 17:13): the manager measures its own process, and lints the queu · the Mac (builder, the sweep covers it)
 - 17:13 · Iteration 195 (2026-12-06 17:13): what gore, wrecks and a full street of traffic add to th · the Mac (builder, the sweep covers it)
-- 17:12 · Iteration 194 (2026-12-06 17:10): traffic goes round a wreck · the Mac (builder) · Vera: PASS
-- 17:10 · Windows 71 (2026-12-06 17:07): the mill village, step 2: the falls, the mill and the bridg · the PC (builder) · Vera: PASS
-- 17:05 · Iteration 193 (2026-12-06 17:05): the kept city, step 3: a square's building code moved ou · the Mac (builder) · Vera: PASS
-- 16:56 · Iteration 192 (2026-12-06 16:54): a deck on a corner keeps its height · the Mac (builder) · Vera: PASS
-- 16:53 · Windows 70 (2026-12-06 16:53): the mill village, step 1: the falls over the dam, the water · the PC (builder) · Vera: PASS
-- 16:52 · Iteration 191 (2026-12-06 16:51): the roundabout's square built in pieces · the Mac (builder) · Vera: PASS
-- 16:41 · Windows 69 (2026-12-06 16:41): the city's story, step 3: the looks (setts, slabs, verges,  · the PC (builder) · Vera: PASS
 
 ## Failed or stalled
 
-- Stopped: mac6, 02:19: the checkout (a drive's folder)acDrive/open-city/.test/wt_mac6 cannot go to origin/main (work left in it?); a human lo
-- Watchers on this Mac: mac running (pid 94141), mac2 running (pid 89168), mac3 running (pid 69695), mac4 running (pid 77950), mac5 running (pid 77976), mac6 running (pid 22144). The PC's cannot be seen from here.
+- Nothing.
+- Watchers on this Mac: mac running (pid 2368), mac2 running (pid 2384), mac3 running (pid 2400), mac4 running (pid 2416), mac5 running (pid 2492), mac6 running (pid 2528). The PC's cannot be seen from here.
 
 ## Cost today (list price)
 
 - Ada (fable, mac): $17.87
 - Bea (opus, mac): $557.07
-- Bea (opus, pc): $216.03
-- Dot (sonnet, mac): $1.51
+- Bea (opus, pc): $227.77
+- Dot (sonnet, mac): $1.72
 - Vera (opus, mac): $65.42
-- In all: $857.90, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $869.86, of which Fable $17.87. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 13.0% used (last reading 2026-12-07 16:39); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($857.90); rate 0.018% a dollar, measured from 471 readings.
+- Weekly, all models: about 14.0% used (last reading 2026-12-07 17:13); today's share 3.9% (6.0 days to the reset, 10% kept back), spent 0.0% ($869.86); rate 0.018% a dollar, measured from 472 readings.
 - Weekly, Fable: about 0.0% used (last reading 2026-12-07 14:53); today's share 11.8% (6.0 days to the reset, 10% kept back), spent 0.0% ($17.87); rate 0.040% a dollar, measured from 9 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 16:39", "rate": 0.0182, "share": 3.86, "source": "measured from 471 readings", "spent": 0.0, "usd_today": 857.9, "week": 13.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 17:13", "rate": 0.0178, "share": 3.86, "source": "measured from 472 readings", "spent": 0.0, "usd_today": 869.86, "week": 14.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 14:53", "rate": 0.0396, "share": 11.75, "source": "measured from 9 readings", "spent": 0.0, "usd_today": 17.87, "week": 0.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:39)
+## Process (today since 00:00, measured to the newest commit, 17:06)
 
-- **Mac**: 95 min idle with an item it may take in the queue, of 1000 min watched (longest 6 min, from 16:00)
-- **Mac 2**: 31 min idle with an item it may take in the queue, of 1000 min watched (longest 7 min, from 16:24)
-- **Mac 3**: 20 min idle with an item it may take in the queue, of 1000 min watched (longest 4 min, from 16:05)
-- **Mac 4**: 28 min idle with an item it may take in the queue, of 1000 min watched (longest 8 min, from 15:58)
-- **Mac 5**: 58 min idle with an item it may take in the queue, of 1000 min watched (longest 40 min, from 09:51)
-- **Mac 6**: 186 min idle with an item it may take in the queue, of 1000 min watched (longest 176 min, from 06:47)
+- No Mac watcher logged anything today.
 
-Items unclaimed over 10 minutes after they were queued: 182 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 184 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (12; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1000 min unclaimed, **1000 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 734 min unclaimed, **734 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 1027 min unclaimed, **1027 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 761 min unclaimed, **761 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 68. Check Windows 117 (2026-12-07 09: 48): the wet city across materials:  (slot 1): queued 09:52, taken 10:10, 18 min unclaimed, **18 min of them next for a free slot**
@@ -407,15 +394,14 @@ Items unclaimed over 10 minutes after they were queued: 182 today. Of them, the 
 - PC 52. Check Windows 95 (2026-12-07 00: 06): the metro tunnel's look: sleeper (slot 1): queued 00:08, taken 00:19, 11 min unclaimed, **11 min of them next for a free slot**
 - PC 72. The ground round the mill is not solid in places (slot 1): queued 08:31, taken 08:42, 10 min unclaimed, **11 min of them next for a free slot**
 
-Sessions that ended without a landed entry (2 of 125 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
-- Mac, 09:18-09:18, builder: Mend the `--trains` "near" check that Iteration 328 turned red
-- Mac 2, 16:30-16:38, builder: A turn cap for builders: stop at about 150 turns and hand on what was found
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $641.88 over 125 landed Iteration entries: $5.14 each, of which builders and architects $4.60 each
-- The PC: $216.03 over 43 landed Windows entries: $5.02 each, of which builders and architects $5.02 each
+- The PC: $227.77 over 45 landed Windows entries: $5.06 each, of which builders and architects $5.06 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
