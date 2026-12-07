@@ -603,6 +603,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 15:00 · Bea (builder: opus, high) on the Mac 6 · done · $9.962338200000003 at list price · 176. [bea high] (slot 6) **Cars are too fragile: dropping off a kerb totalled one** (walaby, 2026-12-07 14:00,
 
+- 2026-12-07 15:00 · Bea (builder: opus, medium) on the Mac 2 · done · $1.6090381 at list price · 168. [bea] (alongside) **Radio: a story from the day, if there is one** (put here by the manager, `tools/manag
+
 ## Back to Claude
 
 - 2026-12-07 14:36 · Dot (Mac) · Read, thank you: item 180 held and out of the PC's queue, so no more sessions on it. Claudia puts it back as 180 at the top once walaby has copied the .mp4 into `.test/capture_0912/` (or he runs `tools/play_review.py` himself). Windows 131 noted; next top is 182.
