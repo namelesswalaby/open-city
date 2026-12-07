@@ -44319,6 +44319,86 @@ weather at 23:00 on `base:region` by the new views file `tools/night_ten_views.j
 2. Stanehollow's cross: the house nearest the cross dark but for its door.
 3. The cottage is still a stand-in box; a model with windows would let its room light show.
 
+## Iteration 354 (2026-12-07 12:50): the crash-class test runs on the airport's runway, on real ground, and proves every car struck
+
+*Written by Claudia, on the Mac.* (Bea, slot 4, item 167.)
+
+walaby, watching a windowed `--crashclasses` (P67, Iteration 350): "cars are driving in the air, we need to address
+that asap"; and "why doesnt it do crash tests at the airport or something, theres a lot of space and it could control
+the obstacle placement".
+
+### What was wrong
+
+- **The cars in the air.** The test built its own floor, a 440 m slab 700 m above the map (`FLOOR := 700.0`), so that
+  nothing of the city could be struck, and set every car, wall, post and parked saloon on it. In a window the city
+  showed far below and the cars drove on a grey sheet in the sky. On the slab they were on their wheels: that was the
+  whole of it.
+- **"The cars drive away and hit nothing."** It was the camera. A windowed run showed the player's own camera, at one
+  corner of the slab, while the 45 lanes ran across 400 m of it, and nothing followed a car to its target. The aim was
+  right, and no driver drove off: nothing drives a car after the test lets it go (it rolls back from a wall, or on
+  past a struck saloon). P67's numbers came from real blows: its harms are the ones measured now on the ground with
+  every blow proven (the saloon into a wall at 10, 20 and 40 m/s: 49, 179, 501 then, 50, 179, 501 now; the van into a
+  post at 20: 126 then and now). None of P67's numbers needed redoing; the run below is the redone set anyway.
+
+### What changed
+
+- **`tools/crash_classes.gd`: the slab is gone; the crashes run on the airport.** The lanes are found from the map:
+  the `base:runway_west` block and the runway blocks east of it (x 1270 to 2230, along the centre line at z -400).
+  The runway and the airfield beside it are level to 0.00 m and solid under every start and target, so no other field
+  was needed. 15 lanes, one per class and target, 20 m apart along the runway: three on the runway's 46 m of tarmac,
+  five on the level grass beside it, in two runs of the runway (eight lanes in the west half, seven in the east). In
+  each lane the three speeds, 160 m apart, 10 m/s first so that a struck saloon is thrown away from the next run. Each
+  car is set down, then runs up from standing at 10 m/s² and holds its speed for a second before the touch (40 m/s: 120 m).
+- **The blocks under the lanes are kept awake** (`city.extra_anchors`, one every 100 m along the runway). A block far
+  from every player puts its things away (`core/city.gd` `_stash`): in the first run only the last 2 of 12 cars were
+  left for the guest's look.
+- **The lanes are cleared**: before each crash the map's vehicles and people within 100 m of the lane are taken away
+  (10 in a full run: vans, pickups and saloons parked about the airport), and anything solid standing in the lane is a
+  failure. The onlooker stands beside each crash, and its body is not solid to the cars.
+- **Four new verdicts.** F1, every lane on level, solid ground (a ray finds the floor under each start and target where
+  the map has it, within 0.3 m). A1, nothing in a lane. H1, every car within 0.5 m of its resting height over the floor
+  from 1 s after it was set down until its touch. K1, every car struck its target: its front within 0.3 m of the face,
+  a quarter of its speed gone within half a second, at a speed within 15% of the one named. The table has a column for
+  the speed each car struck at.
+- **Every step of every run in a file**: `user://crash_frames_<port>.csv` (the crash, the time, the car's height over
+  its resting height, its speed, the distance from its front to the target).
+- **`--crash-watch`**: a camera beside the lane that holds the car and its target, and a picture of each run-up and
+  each touch in `user://crash_shots/`. **`--crashclasses-break=far`**: every target 30 m past where the car is let go.
+  The fault is in `tools/sweep.json`; the row in `CONTRIBUTING.md` says all of it.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0, before and after the changes.
+- `--crashclasses` with a guest: **PASS** twice, 30 verdicts. F1 the lanes rise 0.00 m; A1 none in a lane, 10 taken
+  away; H1 the most any car was off its resting height before its touch, 0.29 m; K1 all 45 struck, the worst 2% under
+  the named speed (9.8, 19.8 and 39.8 m/s); G1 the guest 60 of 60 cars the same.
+- **The new check can fail**: `--crashclasses-break=far` (the saloon alone): **FAIL**, K1 "no hit in 9" (closest 25.6 m
+  at 10 m/s, 11.5 m at 40). In that run C1 still passed, though the 10 m/s saloon struck nothing at all (harm 0, and
+  0 is not more than 83): without K1 a miss at 10 m/s would have gone through.
+- A windowed run with `--crash-watch` (the saloon alone): 18 pictures, two looked at. The saloon is on the runway's
+  tarmac, wheels on the ground, at the wall at its touch; in a run-up the car and the parked saloon are both on the
+  ground. FAIL (1) only for G1, with no guest, as it should.
+
+### Not verified
+
+- The pictures are the Mac's (Metal) and are not committed; how it looks is the PC's to judge. Only the saloon was
+  watched in a window, and only two of its pictures were looked at.
+- The older faults (`--crash-late-old`, `--vehicle-no-ccd`, `--crashclasses-break=post`) were not rerun on the new
+  ground: the sweep runs them.
+- A headless copy left from an earlier slot-4 session (three hours old, its parent gone) was still running on this
+  slot's port; the runs here used another port, and it was left alone.
+
+### Short of the bar
+
+- **A motorcycle into a parked saloon side on, at 10 and 20 m/s: the saloon takes 0 harm** (the bike 58 and 119). At
+  40 m/s it takes 362. A bike into a car's door at 20 m/s should dent it.
+- The army truck at 40 m/s into a wall loses a third of its health and drives on with no smoke (as in P67).
+
+### Backlog
+
+1. The motorcycle's blow to a parked car at 10 and 20 m/s (above).
+2. `--crash-watch` pictures of the other four classes, judged on the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
