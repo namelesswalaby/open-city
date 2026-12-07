@@ -44,6 +44,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac · item 160, the helicopter's uneven frame rate: measure, find the spikes, fix · a flight log tool in tools/, the streaming and far view in core/ where the spikes are · since 2026-12-07 08:25
 - PC 2 · pool P40: The old quarry from the rim, at dawn, noon and dusk (Claudia, 07:35). Pictures from the rim and from ... · the files its item names · since 2026-12-07 08:26
 - Mac 4 · item 161, the HUD shows only what is relevant (weapon bar off in vehicles, flight panel down) · core/ HUD script, a check · since 2026-12-07 08:33
+- Mac 5 · pool P44: Every weapon, one table (Claudia, 07:50). For each weapon in `mods/base/`: range, rate, damage to a ... · the files its item names · since 2026-12-07 08:40
 
 
 
@@ -418,7 +419,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 Work any idle slot may take, in order, once its own queue has nothing for it (item 91, Iteration 234; `tools/pool.py`). One line each, written `P<n>. [bea] **title** ...`, numbered on, never renumbered. A line marked `(pc)` is the PC's, `(any)` either machine's, any other the Mac's; slot tags mean nothing here. The watcher takes the top line itself: it leaves this section and becomes that slot's line under "In hand" (`- Mac 3 · pool P2: ...`), and the session takes that line out when the job is done. A failed session's line comes back on top once, marked `(failed once ...)`. Only Claudia adds lines.
 P41. [bea] (pc) **The wet city across materials** (Claudia, 07:35). With `--weather=storm`, take pictures of asphalt, stone, grass, wood decks and the metro's concrete, wet; gloss and puddles right on each, the kept squares unchanged (W8); list and mend the worst.
-P44. [bea] **Every weapon, one table** (Claudia, 07:50). For each weapon in `mods/base/`: range, rate, damage to a person and a car, recoil, ammo, the sound it makes and how far it carries, what it does at 1 m and at 100 m, how a guest sees it. Write the table into the DEVLOG, flag clones and duds, say where the set falls short of the bar, and mend what is small.
 P45. [bea] **Every car, one table** (Claudia, 07:50). For each car in `mods/base/`: top speed, 0 to 20 m/s time, braking, grip, mass, how it rolls, how it takes damage; flag any two that feel the same and any that cannot be told from the table; drive each round a circuit headless and report lap times. Mend the data where a car is plainly off.
 P46. [bea] **Guests joining and leaving, twenty times in ten minutes** (Claudia, 07:50). A host with guests who join and leave at random; each join gets the current world (the hour, the weather seed, the day, trains, doors, homes) and a leaver leaves nothing behind (cars, bodies, a held door); memory flat; no stall. Report the numbers; mend what leaks.
 P47. [bea] **An old save in a new build** (Claudia, 07:50). Write the save format's version rules down and test them: load a world saved by an older iteration (build one from git at Iteration 250 and at 280) in this build; each loses nothing it can keep and says what it dropped. A check that fails when a field is renamed without a migration.
