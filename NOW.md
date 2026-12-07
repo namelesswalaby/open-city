@@ -36,6 +36,7 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
+- Mac · 119: the sweep's red `contributing` (tools missing from CONTRIBUTING.md) · CONTRIBUTING.md · since 2026-12-07 04:07
 
 
 
@@ -122,7 +123,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-119. [bea] **The sweep: `contributing` went red** at Iteration 296 (7ee13c7; it last passed at 1ed42f3, so the cause is in `git log 1ed42f3..7ee13c7`; put here by the manager, `tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose it is. The run: `python3 tools/sweep.py show 7ee13c7`, its log `.test/sweep/logs/7ee13c7/contributing.log`. Why: 0 lines match ^CONTRIBUTING: PASS, 1 wanted; CONTRIBUTING: FAIL (17). The log's tail: `R2 the sweep's check mapmarks (--mapmarks) is not named in CONTRIBUTING.md / R2 the sweep's check sounds (tools/sounds.py) is not named in CONTRIBUTING.md / R2 the sweep's check release_check (tools/release_check.py) is not named in CONTRIBUTING.md / R2 the sweep's check mall (--mall) is not named in CONTRIBUTING.md / CONTRIBUTING: counted 270 tools, 159 sweep checks / CONTRIBUTING: FAIL (17)`
 
 
 124. [vera] **Check Iteration 291 (2026-12-07 01: 55): weather WS1: the day's number and the seed** (pushed 01:56, fce6c2b; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show fce6c2b`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
