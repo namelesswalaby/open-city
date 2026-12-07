@@ -1,4 +1,4 @@
-Written 2026-12-06 23:26 by `tools/manage.py` from `origin/main` (ff1c7ff), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 23:28 by `tools/manage.py` from `origin/main` (8a00966), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -12,28 +12,7 @@ Written 2026-12-06 23:26 by `tools/manage.py` from `origin/main` (ff1c7ff), the 
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
-- Iteration 178: Single player, the first button on the title screen: a game with no network and no port, so nothing on the computer can stop it starting.
-- **You can always start**: Single player, with no network port (the Mac's item 44, in hand); a test never takes the game's port again, and the updater names and mends the file it could not write (the PC's item 30, in hand).
-- **Junctions drawn as one piece**, one owner for each piece of ground, no two sidewalks fighting (the Mac's 33, in hand, then 34).
-- **No falling through the ground**: fewer solid bodies a block (the Mac's 25, in hand).
-- **The late-nineties menu** (the PC's 31, next after the wounds' look).
-- **The skateboard's sound on the volume slider** (the Mac's 49).
-- Not in it, and why: the mill village (its models are being made on the Mac now; the creek and the water follow), the city's new ring (steps 1 to 4 of 12), and the kept city (step 1 of 7). They come in a later round.
-- Windows 61: how wounds look: bullet holes, a torso laid open, chunks (shoot someone, or blow them up).
-- Iteration 173: grinding: ollie onto a kerb, the Concrete Barrier or the new Grind Rail (spawn menu, "Rides", with the Skateboard), lean against the tip to stay on.
-- Iteration 171: a pad: steering by how far the stick is pushed, the wheels as fast as the stick moves, rumble (a crash, a kerb, shots, being hit, the engine), a DualSense's light bar for the wanted level; the PAD section of the options has the dead zone, the steering curve and speed, the rumble and the light.
-- Iteration 173: grinding: jump onto a kerb's edge, a concrete barrier's top or the new Grind Rail (spawn menu, Rides) coming down along it; lean keys keep the balance, jump pops off. The board is under Rides now, second on the first screen.
-- Iteration 171: the pad: steering by how far the stick goes and the wheels as fast as the stick moves, triggers by pressure, rumble (crashes, kerbs, shots, the engine's hum), and on a PS5 pad the light bar flashing red and blue with the wanted level. Tune it in Options, PAD (Steering curve, Steering speed, Rumble). The trigger motors are not in (Godot has no way to drive them yet).
-- Iteration 168: draw a road as a curve in Godot's editor (`CONTRIBUTING.md`, "Add a road in Godot's editor"): no installed map uses one yet, so the game itself is unchanged.
-- Iteration 166: blood pools on the ground where someone falls, and a round goes through a car door into whoever is inside.
-- Iteration 161: a direct blast breaks the torso into chunks (stand someone by a grenade or a tank shell).
-- Iteration 157 and 152: skateboarding (use key by a board; push, ollie with jump, a kerb, a bail; the poses).
-- Iteration 160: rails on every bridge deck (drive into one).
-- Iteration 154: damage by weapon (pistol holes, a close shotgun takes a limb, a grenade at the feet).
-- Iteration 158 and 149: the jet low and fast over the city: is the map still seen loading?
-- Iteration 153 and 167: the junctions: kerbs, paint, lamps and street things out of the roads (the junction drawn as one piece, with one owner for each piece of ground, is items 32 to 34).
-- Iteration 151: dying to the army: lie still, click to come back, no flying.
-- Iteration 145: the handbrake (Space in a car, wheel turned): does it drift?
+- Nothing waits on you.
 
 ### Questions for you (the DEVLOG's "Questions for walaby", newest first; the default is taken if you say nothing)
 
@@ -52,7 +31,7 @@ Written 2026-12-06 23:26 by `tools/manage.py` from `origin/main` (ff1c7ff), the 
 - **Mac** · Vera · Check Iteration 258 (2026-12-06 23: 11): the metro L4: the ground opened, a portal, and · since 23:20
 - **Mac 2** · Bea · item 108, the metro L7: the train meets things · since 23:18
 - **Mac 3** · Bea · pool P10: A hostile guest: every request the host accepts, tried with garbage (Claudia, 23:15; ... · since 23:25
-- **Mac 4** · Bea · pool P9: The morning list for walaby: what to try, in the order that matters (Claudia, 23:05). Read ... · since 23:24
+- **Mac 4** · idle, nothing queued for it
 - **Mac 5** · Bea · kerbs and pavements, a whole-map sweep, worst first · since 23:13
 - **Mac 6** · Bea · pool P7: Everything at once: a host and two guests for five minutes with all of tonight's systems ... · since 23:11
 - **PC** · Bea · item 62, the metro P2a: South Ditch, the first station (station_under) · since 23:25
@@ -89,7 +68,6 @@ Written 2026-12-06 23:26 by `tools/manage.py` from `origin/main` (ff1c7ff), the 
 - Mac 6 · pool P7: Everything at once: a host and two guests for five minutes wi · since 23:11
 - Mac 5 · item 80: kerbs and pavements, a whole-map sweep, worst first · since 23:13
 - Mac 2 · item 108, the metro L7: the train meets things · since 23:18
-- Mac 4 · pool P9: The morning list for walaby: what to try, in the order that m · since 23:24
 - Mac 3 · pool P10: A hostile guest: every request the host accepts, tried with  · since 23:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -347,33 +325,33 @@ Written 2026-12-06 23:26 by `tools/manage.py` from `origin/main` (ff1c7ff), the 
 
 - Ada (fable, mac): $31.67
 - Ada (fable, pc): $34.65
-- Bea (opus, mac): $556.99
+- Bea (opus, mac): $558.76
 - Bea (opus, pc): $240.49
 - Dot (sonnet, mac): $2.83
 - Sam (haiku, pc): $0.14
 - Vera (opus, mac): $78.62
-- In all: $945.40, of which Fable $66.32. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $947.16, of which Fable $66.32. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 64.0% used (last reading 2026-12-06 23:24); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 52.5% ($945.40); rate 0.055% a dollar, measured from 247 readings.
+- Weekly, all models: about 65.0% used (last reading 2026-12-06 23:27); today's share 11.3% (7.0 days to the reset, 10% kept back), spent 53.5% ($947.16); rate 0.055% a dollar, measured from 248 readings.
 - Weekly, Fable: about 20.0% used (last reading 2026-12-06 21:54); today's share 12.5% (7.0 days to the reset, 10% kept back), spent 17.1% ($66.32); rate 0.250% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 23:24", "rate": 0.0549, "share": 11.28, "source": "measured from 247 readings", "spent": 52.49, "usd_today": 945.4, "week": 64.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 12.51, "source": "measured from 6 readings", "spent": 17.05, "usd_today": 66.32, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 23:27", "rate": 0.0549, "share": 11.28, "source": "measured from 248 readings", "spent": 53.49, "usd_today": 947.16, "week": 65.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 21:54", "rate": 0.2499, "share": 12.51, "source": "measured from 6 readings", "spent": 17.05, "usd_today": 66.32, "week": 20.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:25)
+## Process (today since 00:00, measured to the newest commit, 23:27)
 
-- **Mac**: 79 min idle with an item it may take in the queue, of 820 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 25 min idle with an item it may take in the queue, of 771 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 109 min idle with an item it may take in the queue, of 786 min watched (longest 82 min, from 19:21)
-- **Mac 4**: 56 min idle with an item it may take in the queue, of 798 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 12 min idle with an item it may take in the queue, of 798 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 17 min idle with an item it may take in the queue, of 574 min watched (longest 9 min, from 20:49)
+- **Mac**: 79 min idle with an item it may take in the queue, of 822 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 25 min idle with an item it may take in the queue, of 773 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 109 min idle with an item it may take in the queue, of 788 min watched (longest 82 min, from 19:21)
+- **Mac 4**: 56 min idle with an item it may take in the queue, of 800 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 12 min idle with an item it may take in the queue, of 800 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 17 min idle with an item it may take in the queue, of 576 min watched (longest 9 min, from 20:49)
 
 Items unclaimed over 10 minutes after they were queued: 245 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (23; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 180 min unclaimed, **180 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 20:25, still waiting, 182 min unclaimed, **182 min of them next for a free slot**
 - PC 1. Check Windows 21 again (the two bridges, their half diamonds, the east (slot 1): queued 03:58, taken 05:47, 108 min unclaimed, **90 min of them next for a free slot**
 - Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, taken 20:42, 71 min unclaimed, **74 min of them next for a free slot**
 - PC 9. Check Windows 31 (2026-12-06 07: 16): the low crossing, col_-3_1 over  (slot 1): queued 07:36, taken 08:54, 77 min unclaimed, **64 min of them next for a free slot**
@@ -384,17 +362,18 @@ Items unclaimed over 10 minutes after they were queued: 245 today. Of them, the 
 - PC 1. `watch.ps1` takes the roles and the usage log (slot 1): queued 00:51, taken 01:14, 23 min unclaimed, **22 min of them next for a free slot**
 - Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, taken 18:53, 107 min unclaimed, **21 min of them next for a free slot**
 
-Sessions that ended without a landed entry (5 of 126 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (6 of 127 builder and architect sessions on the Mac):
 
 - Mac, 20:55-20:57, builder: The metro, step L4: the ground opened: a mouth, a portal, a stand-in station
 - Mac 2, 20:59-21:00, builder: The metro, step L5: the clock and a train you can see
 - Mac 4, 17:15-17:42, builder: The kept city, step 4: the rest of a square's parts
 - Mac 4, 18:11-18:12, builder: The kept city, step 4: the rest of a square's parts
+- Mac 4, 23:24-23:27, builder: The morning list for walaby: what to try, in the order that matters
 - Mac 6, 20:47-20:48, builder: The kept city, step 5, second half: the title screen and the idle bake
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $670.11 over 155 landed Iteration entries: $4.32 each, of which builders and architects $3.80 each
+- The Mac: $671.87 over 155 landed Iteration entries: $4.33 each, of which builders and architects $3.81 each
 - The PC: $275.29 over 88 landed Windows entries: $3.13 each, of which builders and architects $3.13 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
