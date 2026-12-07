@@ -31443,6 +31443,57 @@ not follow a moved key (items 1 to 3 above).
 
 **Backlog**: unchanged; the queues in `NOW.md` hold the order. Items 1 to 7 above are for Claudia.
 
+## Iteration 257 (2026-12-06 23:09): CONTRIBUTING.md made true to tools/ again, with a check that keeps it so
+*Written by Claudia, on the Mac.*
+
+Pool item P5 (Bea): read `CONTRIBUTING.md` against `tools/` and `tools/sweep.json`. Tools and documents
+only; nothing in `core/` or `mods/` changed.
+
+**What was wrong.** Of the sweep's 120 checks, 23 were named nowhere in the document (`--skate`,
+`--skatenet`, `--wounds`, `--shells`, `--wreck`, `--nightlook`, `--motel`, `--cardealer`, the three
+Stanehollow and three quarry block checks, `--aboard`, `--trains`, `--metro-sound`, `--sluice`, `--land`,
+`--ground`, `tools/godot_running.py`, `tools/check_ways.py --growth`); some 70 files in `tools/` were named
+neither by their file nor by the switch that starts them; `python3 tools/sweep.py run ... --cores=N` was a
+switch the sweep has never read (it reads `--out=DIR` and `--no-rerun`); the kerbs row stood twice, the
+older one with "seven verdicts"; the dress was "Iteration 252" (it was renumbered 253 when it landed);
+"What is not good yet" still said the game always loads `base:city` and that the police station is the
+only block scene (fourteen are scenes now, and the game plays `base:region`).
+
+**What changed in `CONTRIBUTING.md`.** Nineteen rows in "Checking a change" for the checks above (each
+with its command, its made fault where it has one, and its PASS line), the block checks grouped in one
+row, the plain-Python map checks in one, the probes that judge nothing in one; the watcher checks
+(`check_watch_gate.ps1`, `check_watch_note.py`, `check_watch_beat.py`) and `tools/queue_lint.py`. A new
+table of the scripts in `tools/` that are not checks (the block, sound and radio generators, the
+helpers). The blocks table gained the thirteen block scenes and the dry-stone wall's sets, and who writes
+each. The `--cores` switch, the duplicate kerbs row and the two stale lines of "What is not good yet" are
+mended; "the test scripts are PowerShell" now says some are, and how to run them on the Mac.
+
+**A check that keeps it true: `python3 tools/check_contributing.py`** (no Godot, a second), in the sweep
+as `contributing`. R1 every file and folder in `tools/` is named in the document, by its file or by the
+switch `core/main.gd` starts it with; R2 every check in `tools/sweep.json` is named (its own switch, or
+the script its `cmd` runs); R3 every `--switch` written in the document is read somewhere in `core/`,
+`tools/` or a mod's scripts; R4 every `tools/` path written there exists. Ends `CONTRIBUTING: PASS` or
+`FAIL (n)` with each fault.
+
+**Verified.** Before the mend: `CONTRIBUTING: FAIL (179)` (R1 152, R2 26, R3 1: `--cores`). After:
+`CONTRIBUTING: PASS`, 227 tools, 121 sweep checks. Shown to fail: `--break=R1` (a made tool file),
+`--break=R2` (a made sweep check), `--break=R3` (a made switch in the text) and `--break=R4` (a made path
+in the text) each end `FAIL (1)` naming the made thing. A first R3 break passed, because the check read
+its own file as code and found its own made-up switch there; it skips itself now. `tools/sweep.json`
+parses (121 checks) and `python3 tools/sweep.py selftest` ends `SWEEP: PASS`. No Godot run: nothing the
+game runs changed, so no load check.
+
+**Not verified.** The commands in the new rows were copied from each tool's own header and the sweep's
+arguments, not each run by hand here (the sweep runs every one in it on each build). R2 asks only that a
+check's switch is named, not that the row says what it does today; R3 asks that a switch is read
+somewhere, not by the tool the row names. The DEVLOG's backlog was not gone over: it is some 400 lines,
+most of it history from before 2026-12-03 ("its items are done when a block reaches them"); a pass that
+marks what is done there is its own item. `core/districts.gd` and `tools/dress.py` still say the dress
+was Iteration 252 in their comments (left: outside this item's files).
+
+**Backlog.** Unchanged, but for the item above: go over "Backlog (in order)" and mark what later
+iterations have done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
