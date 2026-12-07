@@ -23,6 +23,7 @@ extends Node
 ## S4 and S7 must FAIL.
 
 const BoltLook := preload("res://core/bolt_look.gd")
+const Options := preload("res://core/options.gd")
 const Weather := preload("res://core/weather.gd")
 
 var main: Node
@@ -144,22 +145,35 @@ func run(m: Node) -> void:
 	await _weather("storm")
 	_at(22.0)
 	await _frames(2)
+	# The storm's own strikes (core/lightning.gd, Iteration 318) are kept off the look while S6 and
+	# S7 strike by hand: they took the cap's places and put their bolts and scorches last in the lists.
+	var storm: Node = keeper.lightning
+	var storm_see = storm.conf.get("see") if storm else null
+	if storm:
+		storm.conf["see"] = 0.0
+	await _wait(1.1)
 	var me: Node3D = main.local_player()
 	var place := me.global_position + Vector3(1500, 0, 0)
+	# The land's height there: main.ground() adds it to the y it is given, so the y goes to 0 first
+	# (from the player's own y, the place stood 6.6 m too high, and the check matched only while the
+	# bolt's ray found nothing out there and fell back to the same place: Iteration 322's seabed
+	# now catches it under land whose square is not built, 9 m down).
+	place.y = 0.0
 	place.y = main.ground(place).y if main.has_method("ground") else 0.0
+	var foot: Vector3 = bolt._ground_at(place)
 	var made: bool = bolt.strike(place, "bolt/1/0/0/1")
+	var mi: MeshInstance3D = bolt.bolts[-1][0] if made else null
+	var scorch: Decal = bolt.scorches[-1][0] if made else null
 	await _frames(2)
-	var mi: MeshInstance3D = bolt.bolts[-1][0] if not bolt.bolts.is_empty() else null
 	var aabb: AABB = mi.mesh.get_aabb() if mi else AABB()
 	var sky_flash := float(nl.mat.get_shader_parameter("flash"))
 	var amb: float = main.env.ambient_light_energy
 	await _wait(0.6)
 	var sky_after := float(nl.mat.get_shader_parameter("flash"))
 	var amb_after: float = main.env.ambient_light_energy
-	var scorch: Decal = bolt.scorches[-1][0] if not bolt.scorches.is_empty() else null
-	var scorch_off: float = Vector2(scorch.global_position.x - place.x, scorch.global_position.z - place.z).length() if scorch else INF
-	_check("S6 a bolt 1,500 m off: drawn %s, from %.1f to %.1f m up (the place %.1f); sky flash %.2f then %.2f, ambient %.2f then %.2f; a scorch %.1f m from the place" % [made, aabb.position.y, aabb.end.y, place.y, sky_flash, sky_after, amb, amb_after, scorch_off],
-		made and aabb.position.y <= place.y + 1.0 and aabb.end.y >= place.y + 590.0 and sky_flash > 0.25 and amb > 2.0 and sky_after == 0.0 and absf(amb_after - 1.0) < 0.001 and scorch_off < 1.0)
+	var scorch_off: float = Vector2(scorch.global_position.x - place.x, scorch.global_position.z - place.z).length() if is_instance_valid(scorch) else INF
+	_check("S6 a bolt 1,500 m off: drawn %s, from %.1f to %.1f m up (the land %.1f, the bolt's ray met %.1f); sky flash %.2f then %.2f, ambient %.2f then %.2f; a scorch %.1f m from the place" % [made, aabb.position.y, aabb.end.y, place.y, foot.y, sky_flash, sky_after, amb, amb_after, scorch_off],
+		made and aabb.position.y <= place.y + 1.0 and aabb.end.y >= place.y + 590.0 and aabb.end.y >= foot.y + 590.0 and sky_flash > 0.25 and amb > 2.0 and sky_after == 0.0 and absf(amb_after - 1.0) < 0.001 and scorch_off < 1.0)
 
 	# S7: the cap, and the option.
 	await _wait(1.1)
@@ -169,13 +183,21 @@ func run(m: Node) -> void:
 			drawn += 1
 		await _wait(0.2)
 	await _wait(1.1)
-	BoltLook.flashes = "off"
+	# The player's option, as the game reads it: core/lightning.gd hands it to the look every frame,
+	# so setting the look's own `flashes` was undone at once.
+	Options.set_flashes("off", false)
+	await _frames(2)
 	bolt.strike(place, "bolt/1/0/0/99")
 	var most := 0.0
 	for i in 20:
 		await get_tree().process_frame
 		most = maxf(most, float(nl.mat.get_shader_parameter("flash")))
-	BoltLook.flashes = "full"
+	Options.set_flashes("full", false)
+	if storm:
+		if storm_see == null:
+			storm.conf.erase("see")
+		else:
+			storm.conf["see"] = storm_see
 	_check("S7 four strikes in 0.8 s draw %d (3 wanted); with the flashes off the sky flashes at most %.2f" % [drawn, most], drawn == 3 and most == 0.0)
 
 	# S8: the shape from the key.

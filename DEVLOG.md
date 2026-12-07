@@ -47224,6 +47224,51 @@ what was seen. It does not say why the frame stalled.
 and `--watchdog` with a window on Windows, when nobody is playing there, and send any `stall_*.txt`
 it leaves. If the guest sends a Copy log or a stall file, a Bea item to read it.
 
+## Iteration 381 (2026-12-07 15:58): the sky check went red: lightning took over the flash option, and the seabed showed the check had measured itself
+
+*Written by Claudia, on the Mac.*
+
+Item 180: the sweep had `skylook` red since Windows 121 (S6 and S7 failing). Windows 121 is only
+where the sweep noticed. The causes are two Mac iterations in `git log f0d469e..af4e506`, and in
+both the fault was the test's, not the game's.
+
+**What changed** (`tools/sky_look.gd` only):
+- **S7** set the look's own `BoltLook.flashes = "off"`. Since Iteration 318, `core/lightning.gd`
+  hands the player's option (`Options.flashes`) to the look every frame, so the "off" was undone
+  the next frame and the sky flashed 0.60. The check now sets the option the way a player does
+  (`Options.set_flashes("off", false)`, then back to "full").
+- **S6 and S7** strike by hand in a storm, and since Iteration 318 the storm strikes on its own.
+  Those strikes took places under the cap of three a second, and their bolts and scorches came
+  last in the lists the check read (one run read a scorch 3,970 m from its strike). The storm's
+  strikes are now kept off the look during S6 and S7 (`see` 0, then restored), and S6 takes its
+  bolt and scorch the moment it strikes.
+- **S6** put the strike's place at `main.ground(place)`, but that adds the land's height to the y
+  it is given, which was the player's own (6.6 m). So the place stood 6.6 m too high (9.6 for land
+  3.0 m high). That went unnoticed while the bolt's ray found nothing 1,500 m out and fell back to
+  the same wrong place. Since Iteration 322 the seabed catches the ray at -6 m under land whose
+  square is not built. The place's y now goes to 0 first, and the line also says where the bolt's
+  ray landed.
+
+**Verified** (this machine, headless, port 24991):
+- `--skylook`: all of S1 to S8 ok, `SKYLOOK: PASS`. S6: from -6.3 to 594.2 m up, land 3.0, the
+  ray at -6.0, scorch 0.0 m off. S7: three drawn, at most 0.00 with the flashes off.
+- `--skylook --skylook-break`: `SKYLOOK: FAIL (6)`, S1 to S4 and S7 among them (S7 draws 4 with
+  the cap left out).
+- Before the change, HEAD failed as the sweep did (S6 and S7, the sky at 0.60 with the flashes
+  "off"), so the check fails without the mend.
+- Load check: 383 `DUMP`, no `ERROR`, exit 0.
+- The check is no looser: S6 also requires the bolt to reach 590 m above where its own ray landed.
+
+**Not verified / not mended:**
+- A strike far out, on land whose square is not built yet, puts its bolt's foot and its scorch on
+  the seabed, about 9 m under the land (`core/bolt_look.gd`, `_ground_at`, the PC's file). The foot
+  is hidden under the land. The scorch is probably never seen: when the square builds, it is 9 m
+  down. Small, and noted here, not changed.
+- The windowed look is not checked: the check is headless.
+
+**Backlog:** unchanged. Items 182 (`options`) and 183 (`hours_doors`) went red at the same build
+and are still queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

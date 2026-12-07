@@ -38,7 +38,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 180: the sweep, skylook red at Windows 121 (S7 four strikes) · the sky/lightning code, tools/ (skylook) · since 2026-12-07 15:36
 - PC · item 181: experiment, a local model on the PC's graphics card against 10 finished items · .test/localmodel/ (not committed), NOW.md, DEVLOG.md; installs a local runner · since 2026-12-07 15:17
 - Mac 2 · item 193: a new player's first minutes (first click swallowed, prompts name their key, health on foot when it matters, the how-to's first lines) · core/ (input, HUD, prompts, how-to), mods/base/ (controls, prompt text), tools/ (its checks) · since 2026-12-07 15:14
 - Mac 3 · item 186: sit, for a player (core/seats.gd, the sit pose, seats in _use, request_sit, getting up, --sit check) · core/ (seats, player, main hooks), mods/base/figures/person.json, tools/ (its check) · since 2026-12-07 15:15
