@@ -51,6 +51,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · core/lines.gd, core/square.gd, core/city.gd, core/player.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 21:55
 - Mac 6 · item 90, the kept city step 6: the middle level (far tiles, mask, K8) · core/baked.gd, core/city.gd, a new far-tile script in core/, tools/, DEVLOG.md · since 2026-12-06 21:51
 - Mac 2 · item 102, `--waytraffic` on Stanehollow's streets · tools/, core/ways.gd (only if a fault), DEVLOG.md · since 2026-12-06 21:44
+- Mac 4 · item 103, the pool does not feed slot 4 · tools/pool.py, tools/watch.sh, tools/manage.py, CONTRIBUTING.md, DEVLOG.md · since 2026-12-06 22:10
 
 
 
