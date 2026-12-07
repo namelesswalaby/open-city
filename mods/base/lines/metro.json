@@ -40,6 +40,9 @@
   "stop_short": 6.0,
   "cleared_harm": 30.0,
   "roof_harm": 60.0,
+  "people": "Who rides and who comes for a wanted rider (core/trains.gd, step L8). aboard: each_car people of kind standing in each car of a train made near the host's player, between its doorways, kept in the car's space (core/npc.gd). police: while a player rides with a wanted level of level or more, officers of kind (one a car, at most officers) stood on the platform of the next station that train stops at, beside its doors; set on the rider for chase seconds once within set_on metres. 0 each_car or no police record: none.",
+  "aboard": {"each_car": 3, "kind": "base:pedestrian"},
+  "police": {"level": 1, "officers": 3, "kind": "base:officer", "chase": 60.0, "set_on": 12.0},
   "look": {
     "_about": "How its open and deck stretches are drawn (core/ways.gd, _build_rail): the bed between the walls, the rails, a deck's slab, a cut's walls; and the box under the land (core/lines.gd, build_box): its lining in bed_color and wall_color, and \"bay\", a model laid every `every` metres along it (the PC's P3, art/tunnel.py: sleepers, cess paths, ribs, cables, soot, lamps). A bay's \"glow\" names the model's roles that glow and in what colour (no lamp is a light of its own: the box is lit by its lamps' glow), \"glow_power\" how bright. \"fill\" is how much of the sky's fill light reaches into the box (0 to 1; the rest is taken away as ambient occlusion, so the lamps' glow is untouched; the sun and moon never reach it). Without it, and with light colours, the box reads as a lit room.",
     "bed_color": "#2b2926",

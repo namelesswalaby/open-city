@@ -36,7 +36,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 ## In hand
 - Mac 5 · pool P12: A thirty-minute soak: does anything grow? (Claudia, 23:15). Run a host with a bot driving, two guest ... · the files its item names · since 2026-12-06 23:58
-- Mac 6 · item 110, the metro L8: police, people aboard, station names · core/lines.gd, core/trains.gd, core/npc.gd, core/people.gd, tools/lines.gd, DEVLOG.md · since 2026-12-07 00:19
 - Mac 4 · item 116, the people's day T4: where, the draw and the evening · core/people.gd, mods/base/people/evenings.json, core/ambient.gd, tools/hours.gd, DEVLOG.md · since 2026-12-07 00:22
 - PC · item 59, Stanehollow's pit: the bench, the crane, the slip, the leap · art/, mods/base/blocks/, mods/base/models/, tools/make_quarry_*.py, tools/quarry_*.gd, core/main.gd (a hook), tools/sweep.json, DEVLOG.md (tools/make_region.py's square line only once item 57 has landed) · since 2026-12-07 00:22
 - Mac 2 · pool P14: A modder's first hour: make a mod with data only, and write down what was hard (Claudia, 00:20; wala ... · the files its item names · since 2026-12-07 00:37
@@ -134,7 +133,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 
 
 
-110. [bea] (slot 6) **The metro, step L8: the police, people aboard, and the map's marks** (Ada's design, Iteration 228 (the metro), Part 7, L8; queued by Claudia 22:45). After L7 (item 108) and L4 (item 97). Officers sent on foot down the nearest stair and stood on the next platform ahead of a wanted rider (needs the people's code to stand someone on a floor under the land, `city.stand_on`: read `core/npc.gd` and `core/people.gd` first; this design did not); a few people standing in each car who behave as they do in the street; the stations on the map and their names as you walk in (Iteration 225's district names do the same). Verdicts: a wanted rider is met on the platform ahead within a set time; people aboard stay in the car at speed and are drawn inside it for a guest; a station name is shown on entering. Made fault: the officers not placed. Files: `core/lines.gd`, `core/trains.gd`, `core/npc.gd`, `core/people.gd`, `tools/lines.gd`, `DEVLOG.md`.
 
 
 

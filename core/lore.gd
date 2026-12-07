@@ -167,14 +167,25 @@ func card_text() -> String:
 
 func _show(id: String) -> void:
 	var e: Dictionary = names[id]
-	_title.text = str(e["name"])
-	_sub.text = str(e.get("era_name", ""))
+	show_card(id, str(e["name"]), str(e.get("era_name", "")))
+
+
+## The same card for any place with a name (the metro's stations, core/trains.gd): not shown
+## again for the same `key` within `again_after`. True when it went up.
+func show_card(key: String, title: String, sub: String) -> bool:
+	if _panel == null:
+		return false
+	if Time.get_ticks_msec() / 1000.0 - float(_last_shown.get(key, -1.0e9)) < float(timing["again_after"]) and key.begins_with("station:"):
+		return false
+	_title.text = title
+	_sub.text = sub
 	_sub.visible = _sub.text != ""
 	_panel.modulate.a = 1.0
 	_panel.show()
 	_up_for = 0.0
-	cards.append(str(e["name"]))
-	_last_shown[id] = Time.get_ticks_msec() / 1000.0
+	cards.append(title)
+	_last_shown[key] = Time.get_ticks_msec() / 1000.0
+	return true
 
 
 ## Where this machine's player is: its vehicle when in one. null when there is none.

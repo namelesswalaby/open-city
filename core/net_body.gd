@@ -73,6 +73,8 @@ func _physics_process(delta: float) -> void:
 			seen_rot = net_rot
 		if body.get("carried_here") == true:     # a thing this guest's player is carrying: moved here, see core/prop.gd
 			return
+		if body.get("aboard") is String and body.get("aboard") != "":     # someone in a train's car: drawn in its space (core/npc.gd, the metro's L8)
+			return
 		var k := 1.0 - exp(-25.0 * delta)
 		body.position = body.position.lerp(seen_pos, k)
 		body.quaternion = body.quaternion.slerp(seen_rot.normalized(), k)

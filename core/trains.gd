@@ -30,7 +30,8 @@ extends Node
 ##
 ## The car's numbers are data: mods/<mod>/trains/<car>.json, named by the line's kind file.
 
-const DEFAULT_CAR := {"length": 19.5, "width": 2.9, "height": 3.4, "floor": 1.0, "gap": 1.0, "wall": 0.12,
+const Aboard := preload("res://core/aboard.gd")
+const DEFAULT_CAR :={"length": 19.5, "width": 2.9, "height": 3.4, "floor": 1.0, "gap": 1.0, "wall": 0.12,
 	"doors": 3, "door_width": 1.3, "door_height": 2.0, "door_move": 1.0, "accel": 1.0, "brake": 1.1,
 	"reach": 450.0, "color": "#8c8f94", "door_color": "#b8a24a", "window_color": "#30353b"}
 
@@ -44,6 +45,16 @@ var shown: Dictionary = {}          # "line/n" -> [car bodies]
 var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
 var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
+var break_police := false           # made fault (--lines-break=police): no officer is ever put on a platform (tools/metro_people.gd must FAIL)
+## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
+var riders: Dictionary = {}
+## L8, the host's: officers sent for a wanted rider, peer -> {line, n, station, leg, officers: [npc], at, arrive, placed (the clock)}
+var sent: Dictionary = {}
+var police_stats := {"sent": 0, "officers": 0, "set_on": 0}
+var _police_in := 0.0
+## L8, every machine: the station hall this machine's player stands in ("" for none), and the names its card has shown
+var here_station := ""
+var station_cards: Array = []
 ## The host: what holds each train it has held (L7): "line/n" -> {why ("plough"|"apart"|"door"), since (the clock)}.
 var meets: Dictionary = {}
 ## The host's counts (the check reads them).
@@ -74,6 +85,8 @@ func _ready() -> void:
 			break_clock = 1.0
 		elif arg == "--lines-break=patience":
 			break_patience = true
+		elif arg == "--lines-break=police":
+			break_police = true
 
 
 func setup(m: Node) -> void:
@@ -400,19 +413,32 @@ func _physics_process(delta: float) -> void:
 			var near: bool = lines.place_at(line, at["x"]).distance_to(eye) < reach
 			if near and not shown.has(key):
 				shown[key] = _make_train(line, n)
+				if multiplayer.is_server():
+					_pose(line, at, shown[key])
+					riders[key] = _make_riders(line, n, shown[key])
 			elif not near and shown.has(key):
 				for body: Node in shown[key]:
 					body.queue_free()
 				shown.erase(key)
+				for r in riders.get(key, []):
+					if is_instance_valid(r):
+						r.queue_free()
+				riders.erase(key)
 			if multiplayer.is_server() and _meet(line, n, at):
 				at = train_at(line, n, posed_t)       # (held or let go this step: put where the word says)
 			if shown.has(key):
 				_pose(line, at, shown[key])
+	if multiplayer.is_server():
+		_police_in -= delta
+		if _police_in <= 0.0:
+			_police_in = 0.25
+			_police_step()
 	_board_in -= delta
 	if _board_in <= 0.0:
 		_board_in = 0.25
 		for b: Array in boards:
 			_board_text(b)
+		_station_card(me)
 
 
 func _pose(line: String, at: Dictionary, bodies: Array) -> void:
@@ -894,6 +920,188 @@ func _make_car(car: Dictionary) -> AnimatableBody3D:
 	body.set_meta("inside", AABB(Vector3(-width / 2.0 + wall, fl, -length / 2.0 + wall), Vector3(width - 2.0 * wall, height - fl - wall, length - 2.0 * wall)))
 	body.add_to_group("walkable")
 	return body
+
+
+# --- L8: people aboard, and the police for a wanted rider (the host's) ---
+#
+# The people: `aboard` in the line's kind file, {each_car, kind}. Each car of a train that is
+# made (near the host's player) gets `each_car` people of `kind` standing in it, between its
+# doorways (never in one: they would hold the doors), each the same person every time that car
+# is made (their number comes from the line, the train, the car and their place in it). They
+# are kept in the car's space by core/npc.gd ("aboard"), and put away when the car is.
+#
+# The police: `police` in the kind file, {level, officers, kind, chase, set_on}. While a player
+# stands in a train's car with a wanted level of `level` or more, the host stands `officers`
+# officers of `kind` on the platform of the next station that train stops at, one beside each
+# car's doors; they are set on the rider (core/npc.gd's go_after, for `chase` seconds) once the
+# rider is within `set_on` metres. In this version they are put on the platform as if they
+# had come down its stair: nobody is seen walking down it.
+
+func _make_riders(line: String, n: int, bodies: Array) -> Array:
+	var form: Dictionary = lines.list[line]["form"]
+	var ab: Dictionary = form.get("aboard", {}) if form.get("aboard") is Dictionary else {}
+	var each := int(ab.get("each_car", 0))
+	var kind := str(ab.get("kind", "base:pedestrian"))
+	var out: Array = []
+	if each <= 0 or not Mods.defs.has(kind):
+		return out
+	var car: Dictionary = circuits[line]["car"]
+	var length := float(car["length"])
+	var doors := maxi(int(car["doors"]), 1)
+	var spots: Array = []              # between the doorways and at the ends, never in one
+	for i in doors + 1:
+		spots.append(clampf(length * i / doors - length / 2.0, -length / 2.0 + 1.2, length / 2.0 - 1.2))
+	for k in bodies.size():
+		var body: Node3D = bodies[k]
+		var floor_y := Aboard.inside_of(body).position.y
+		for i in each:
+			var z: float = spots[(i * 2 + k) % spots.size()] + (0.6 if i >= spots.size() else 0.0)
+			var x := 0.55 if (i + k) % 2 == 0 else -0.55
+			var at := Vector3(x, floor_y, z)
+			var yaw := PI * 0.5 if x < 0.0 else -PI * 0.5        # (facing across the car, as people stand)
+			var who := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
+			var npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * 0.95),
+				"path": [], "pick": who, "aboard": String(body.name), "aboard_at": at, "aboard_yaw": yaw})
+			if npc != null:
+				out.append(npc)
+	return out
+
+
+## Train `n` of a line's next stop at a station, past any it stands at: {station, leg, x
+## (metres along), in (seconds to its arrival)}, or {} when it has none.
+func next_stop(line: String, n: int) -> Dictionary:
+	var c: Dictionary = circuits[line]
+	var segs: Array = c["segs"]
+	var lh := _late_of(line, n)
+	var t := now()
+	if float(lh[1]) >= 0.0:
+		t = minf(t, float(lh[1]))
+	var tm := fposmod(t - n * float(c["headway"]) - float(lh[0]), float(c["period"]))
+	var i := int(train_at(line, n)["seg"])
+	var left := float(segs[i]["t"]) + float(segs[i]["dur"]) - tm
+	for step in segs.size():
+		var s: Dictionary = segs[(i + 1 + step) % segs.size()]
+		if s["kind"] == "dwell" and s["station"] != "":
+			return {"station": s["station"], "leg": s["leg"], "x": float(s["x0"]), "in": maxf(left, 0.0)}
+		left += float(s["dur"])
+	return {}
+
+
+## Where officer `k` of a stop stands: on the platform beside car k's doors when the train
+## stands there, at the platform's floor (the station's hall, `city.under_at`), facing the track.
+func platform_spot(line: String, stop: Dictionary, k: int) -> Transform3D:
+	var c: Dictionary = circuits[line]
+	var car: Dictionary = c["car"]
+	var side := 1.0 if stop["leg"] == "out" else -1.0
+	var tf := car_transform(line, {"x": stop["x"], "leg": stop["leg"]}, k)
+	var p: Vector3 = tf * Vector3(side * (float(car["width"]) / 2.0 + 1.6), 0.0, 0.0)
+	var u: Dictionary = main.city.under_at(p + Vector3.UP * (float(car["floor"]) + 0.2)) if main.city != null else {}
+	p.y = float(u["floor"]) if not u.is_empty() else p.y + float(car["floor"])
+	var face: Vector3 = tf.origin - p
+	face.y = 0.0
+	return Transform3D(Basis.looking_at(face.normalized() if face.length() > 0.01 else Vector3.FORWARD, Vector3.UP), p)
+
+
+func _police_step() -> void:
+	var cops: Node = Hooks.get_node_or_null("base_police")
+	if cops == null or main.get("players") == null:
+		return
+	var t := now()
+	for p: Node in main.players.get_children():
+		var peer := str(p.name).to_int()
+		var car_name := str(p.get("aboard"))
+		var on: Dictionary = sent.get(peer, {})
+		if not on.is_empty():
+			var pc0 := _police_conf(str(on["line"]))
+			for o in on["officers"]:
+				if not is_instance_valid(o):
+					continue
+				if o.freeze:                     # (stood frozen until the platform under them is built)
+					_unfreeze_if_floor(o)
+				elif not o.dead and float(o.angry) <= 0.0 and _rider_free(p, on) and (o as Node3D).global_position.distance_to((p as Node3D).global_position) < float(pc0.get("set_on", 12.0)):
+					o.go_after(peer, float(pc0.get("chase", 60.0)))
+					police_stats["set_on"] += 1
+		if not car_name.begins_with("Train_"):
+			continue
+		var bits := car_name.trim_prefix("Train_").rsplit("_", true, 2)
+		if bits.size() < 3 or not circuits.has(bits[0]):
+			continue
+		var line: String = bits[0]
+		var n := int(bits[1])
+		var pc := _police_conf(line)
+		if pc.is_empty() or int(cops.level_of(peer)) < int(pc.get("level", 1)):
+			continue
+		var stop := next_stop(line, n)
+		if stop.is_empty() or (str(on.get("station", "")) == stop["station"] and str(on.get("leg", "")) == stop["leg"] and int(on.get("n", -1)) == n):
+			continue
+		var rec := {"line": line, "n": n, "station": stop["station"], "leg": stop["leg"], "x": stop["x"], "officers": [], "at": t, "arrive": t + float(stop["in"]), "placed": -1.0}
+		sent[peer] = rec
+		police_stats["sent"] += 1
+		if break_police:
+			continue
+		var kind := str(pc.get("kind", "base:officer"))
+		for k in mini(int(pc.get("officers", 3)), int(circuits[line]["cars"])):
+			var xf := platform_spot(line, stop, k)
+			var o: Node3D = main.spawn_entity({"id": kind, "xform": Transform3D(xf.basis, xf.origin + Vector3.UP * 0.95), "path": [xf.origin, xf.origin]})
+			if o == null:
+				continue
+			o.set("freeze", true)
+			rec["officers"].append(o)
+			police_stats["officers"] += 1
+		rec["placed"] = t
+		print("TRAINS: rider %d wanted aboard %s: %d officers on %s's platform (%s), the train there in %.1f s" % [peer, car_name, rec["officers"].size(), stop["station"], stop["leg"], float(stop["in"])])
+
+
+## Officers are set on a rider only once the rider can be reached: off the train, or in it
+## while it stands at the officers' station with its doors open (not as it runs in past them).
+func _rider_free(p: Node, on: Dictionary) -> bool:
+	if not str(p.get("aboard")).begins_with("Train_"):
+		return true
+	var a := train_at(str(on["line"]), int(on["n"]))
+	return a["station"] == on["station"] and a["leg"] == on["leg"] and float(a["door"]) > 0.5
+
+
+func _police_conf(line: String) -> Dictionary:
+	var form: Dictionary = lines.list[line]["form"]
+	return form.get("police", {}) if form.get("police") is Dictionary else {}
+
+
+func _unfreeze_if_floor(o: Node3D) -> void:
+	var q := PhysicsRayQueryParameters3D.create(o.global_position, o.global_position + Vector3.DOWN * 1.2)     # (to just under their feet: not the track bed a metre below the platform)
+	q.exclude = [(o as CollisionObject3D).get_rid()]
+	if not get_viewport().world_3d.direct_space_state.intersect_ray(q).is_empty():
+		o.set("freeze", false)
+
+
+## Every machine: entering a station's hall (its stair, its platform) puts its name up on the
+## district's card (core/lore.gd's show_card), with the line's title under it.
+func _station_card(me: Node3D) -> void:
+	var h: Dictionary = lines._hall_at(me.global_position) if me != null and is_instance_valid(me) else {}
+	var st := str(h.get("station", ""))
+	if st == here_station:
+		return
+	here_station = st
+	if st == "" or main.get("lore") == null:
+		return
+	var line: Dictionary = lines.list.get(str(h["line"]), {})
+	var title := st
+	for s: Dictionary in line.get("stations", []):
+		if s["name"] == st:
+			title = str(s.get("title", st))
+	if main.lore.show_card("station:" + st, title, str(line.get("title", ""))):
+		station_cards.append(title)
+
+
+## The stations for the map: [{x, z, name}], every line's, at their places.
+func station_marks() -> Array:
+	var out: Array = []
+	if lines == null:
+		return out
+	for name: String in lines.list:
+		for s: Dictionary in lines.list[name]["stations"]:
+			var p: Vector3 = lines.place_at(name, float(s["dist"]))
+			out.append({"x": p.x, "z": p.z, "name": str(s.get("title", s["name"]))})
+	return out
 
 
 # --- the boards ---

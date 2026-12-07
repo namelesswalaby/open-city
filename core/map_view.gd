@@ -744,6 +744,14 @@ func _draw_sheet() -> void:
 				var w := _font.get_string_size(l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 				sheet.draw_string_outline(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.05, 0.05, 0.07, 0.8))
 				sheet.draw_string(_font, at - Vector2(w / 2.0, 0), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.95, 0.8))
+	if main.get("trains") != null:          # the metro's stations: a mark and the name (core/trains.gd, L8)
+		for st in main.trains.station_marks():
+			var at := to_sheet(st["x"], st["z"])
+			if inside.has_point(at):
+				sheet.draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), Color(0.15, 0.35, 0.8))
+				sheet.draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), Color.WHITE, false, 1.5)
+				sheet.draw_string_outline(_font, at + Vector2(10, 5), st["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.05, 0.05, 0.07, 0.8))
+				sheet.draw_string(_font, at + Vector2(10, 5), st["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.9, 1.0))
 	for mark in _marks_now(int(me.get("id", 0))):
 		var p := to_sheet(mark["pos"].x, mark["pos"].z)
 		if inside.has_point(p):

@@ -33862,6 +33862,124 @@ the Lake Road junction" there. `mods/base/districts/north_east.json` gets `"bloc
   queues one).
 - Item 40 is done. The PC's other queue items stand as `NOW.md` has them.
 
+## Iteration 274 (2026-12-07 00:43): the metro L8: people aboard, the police on the platform ahead, and the stations' names
+*Written by Claudia, on the Mac (Mac 6, Bea).*
+
+Item 110 (Ada's design, Iteration 228: Part 6's police and Part 7's L8). Until now the trains ran empty,
+the metro shook the police for good, and nothing said where a station was. Now each car carries a few
+people, a wanted rider finds officers waiting on the next platform, and a station names itself as you
+walk in and on the map.
+
+### What changed
+
+- **People aboard** (`core/trains.gd`, `core/npc.gd`). When the host makes a train's cars (near its
+  player), each car gets `each_car` people (3) of `kind` (`base:pedestrian`), standing between the
+  doorways, never in one (a body in a doorway holds the doors, L7). Each is the same person every time
+  that car is made: their number comes from the line, the train, the car and their place in it. They
+  go when the car does.
+  - A person aboard is kept in the car's own space, as a player is (L6's `core/aboard.gd`). `core/npc.gd`
+    gains `aboard`, `aboard_at` and `aboard_yaw`, shared with everyone. Every machine draws them at the
+    car's place times that, so a guest never sees them trail behind the car at speed.
+    `core/net_body.gd` (a one-line edit to a shared file) leaves such a body to `core/npc.gd` on a
+    guest, rather than gliding it to the host's world place.
+  - On the host they are held to the car (frozen, moved with it) and do what people in the street do,
+    as far as a car allows. Shot or run down, they are hurt, knocked down or killed, and lie on the
+    car's floor. Frightened by a shot, a killing they see, or a burning car, they run along the car to
+    the end away from the danger and stay inside it. `hear_shot`, `see_harm` and `back_off` used to
+    skip anyone frozen; now they skip only the frozen who are not aboard.
+- **The police for a wanted rider** (`core/trains.gd`). Every quarter second the host checks each player
+  standing in a train's car. One with a wanted level of `level` (1) or more gets `officers` (3) officers
+  of `kind` (`base:officer`) stood on the platform of the next station their train stops at, one
+  beside each car's doors when it stands there. Each officer's height is the platform's floor, from the
+  station's hall (`city.under_at`, the question L3 made for this). They are held frozen until a ray
+  finds the floor under their feet (it is built only near a player). They are set on the rider
+  (`go_after`, `chase` 60 s) once the rider is within `set_on` (12 m) and can be reached: off the
+  train, or in it while it stands at their station with its doors open.
+  **They are put there, not walked down the stair.** Nobody is seen coming down. That is below the bar
+  (below).
+- **The stations' names** (`core/trains.gd`, `core/lore.gd`, `core/map_view.gd`). Walking into a
+  station's hall, on its stair or its platform, puts the station's title on the district card
+  (Iteration 225), with the line's title under it ("Tool Station · The Tool Line"). It is not shown
+  again for 30 s. `core/lore.gd` gains `show_card`, which the district card now goes through too. The
+  whole map (M) marks each station with a blue square and its title (`trains.station_marks()`).
+  These are small edits to two files the item did not name.
+- **`mods/base/lines/metro.json`**: `aboard` (`each_car`, `kind`) and `police` (`level`, `officers`,
+  `kind`, `chase`, `set_on`), with a `people` line saying what each is.
+- **`tools/metro_people.gd` (new), the check, both copies**: `-- --host --metropeople --port=24611` and a
+  guest `-- --join=127.0.0.1 --metropeople --port=24611`, on the lines tool's map, about 4 minutes, five
+  verdicts, `METROPEOPLE: PASS` or `FAIL`. Made fault: `--lines-break=police` (on the host): no officer is
+  placed. As L5 and L7 did, it is a tool of its own rather than more of `tools/lines.gd`, which checks the
+  box. `core/main.gd` (a small edit to a shared file) picks the map for `--metropeople` and runs the tool.
+  `tools/sweep.json` has a `metropeople` row with its break, and `CONTRIBUTING.md` has the command.
+
+**What the runs found, and what was mended.**
+1. **The officers stood 1.63 m off the platform** when the train came in, and none was near the rider
+   (run 1). Two causes. They were set on the rider as soon as the train ran past them into the station,
+   and went for a man inside a moving train. And the ray that frees them looked 2 m down, so it found
+   the track bed a metre under the platform. Now they are set on only when the rider can be reached
+   (above), and the ray looks only to just under their feet. Afterwards (runs 2 to 5) they stood
+   0.10 m under the platform's floor 4 s after they were placed (the body settling, within the 0.4 bar).
+2. **The check's "street" step never ran** in runs 2 and 3. It waited for the rider's own train to reach
+   20 m/s, and that train never does on the short stretch from the station to the line's end. Run 1
+   passed it only because the police failure kept the loop going round. Now it takes two riders from
+   any train near the host that is at speed.
+3. The check's text said "dead false" for a rider it had seen dead. The car was put away as its train
+   went far from the host, and the reference was gone when the line was printed. It now prints the value
+   it judged.
+
+### What was verified
+
+- **Load check** (`-- --host --dump=8 --port=24659`, after the last change to `core/`, and again on the tree rebased onto Iteration 273): 382 `DUMP`
+  lines, no `ERROR` or `Parse Error`, exit 0.
+- **`--metropeople`, both copies: `METROPEOPLE: PASS`** (run 5), host and guest exit 0:
+  - card: walked from the street over it into the station's hall: cards `["Tool Station"]`, the card
+    reads "Tool Station · The Tool Line"; the map marks 1 station of that name.
+  - riders: train 5, 9 people in its 3 cars (3 each). Over 19,449 looks at them at 20 m/s or more, at
+    worst 0.0000 m outside their car (bar 0.001), and at worst 0.0001 m from their place in it while standing.
+  - street: a rider in train 0's first car shot dead, dead and on the car's floor inside it 3 s later at
+    speed; one in its last car who heard a shot ran 12.2 m along the car (1.0) and is inside it.
+  - police: the host aboard Train_tool_line_5_1, wanted at level 1. 3 officers on the station's platform
+    (the back leg's) 0.07 s after (1.0); the train there 77.5 s later; at its arrival they stood at worst
+    0.10 m off the platform's floor (0.4); one within 12 m of the rider 1.50 s after it came in (2.0).
+  - guest: 36,259 of the guest's looks at the riders at 20 m/s or more, at worst 0.0000 m outside their
+    car (0.001) and 0.0001 m from their place in it (0.05); the card on the guest `["Tool Station"]`.
+  - Run 4, before the text mend (3, above), passed all five with numbers within a hair of these
+    (police placed 0.18 s after, met 1.49 s after the doors).
+- **The check can fail**: with `--lines-break=police`, `METROPEOPLE: FAIL (police)`: "0 officer(s) on
+  tool_station's platform (back), placed -1.00 s after"; the other four verdicts passed in that run.
+  Earlier runs failed police and street for real reasons (above).
+
+### What was not verified
+
+- **Officers walking down the stair.** They are put on the platform. A wanted player who stays on the
+  street above sees nobody go down. The bar's games sent police after you in their tunnels; this
+  places them where you will arrive, which is the effect but not the sight. Walking them down needs the
+  people's paths to reach under the land, and the navigation mesh is not built in a line's box.
+- **Godot navigation errors**: in three of the five runs with officers (runs 2, 4 and 5), the host's
+  log has 12 to 25 lines of "It's not expect to not find the most reachable polygons" from Godot's navigation
+  code, after the officers were placed. There were none in the other runs, and none with the made fault
+  (no officers). The source is not traced. The likeliest is the police script asking `main.find_path`
+  for a way to a target under the land, where there is no mesh. They do no harm that the check saw.
+- **Officers set on the rider**: the check ends when one is within 12 m, before the doors have been open
+  long enough to set them on (`set_on` 0 in the passing runs). So their going for the rider is not
+  checked. Under the old rule in run 1 four were set on, as the train ran in.
+- **The people aboard stay in the car for good.** They ride round and round, never get on or off at a
+  station, and a fist does not make them fight back (`_provoked` still skips the frozen). A rider
+  knocked down at speed lies on the floor and gets up in place; they are not thrown about by the
+  train's jump to full speed (L7's note), since they are held to the car.
+- **Riders exist only in trains near the host's player**, because the host makes cars only near its
+  own player. A guest riding far from the host sees an empty train. The police for that guest still
+  work: they need only the clock and the station's hall, which are known everywhere.
+- **The station card in a window**, and the map's station marks looked at by eye: the check reads the
+  card's text and the list the map draws from, headless. The look is the PC's to judge.
+- **A real map's station**: the lines tool's map has the one stand-in station. The region's Ditch Line
+  (P1, P2) was not run with this.
+
+### Backlog
+
+Unchanged except that L8 is done. What is left of the metro: L10 (the quarry's branch, when the map
+has it); the officers' walk down the stair; people getting on and off at stations; P1 to P3 on the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -78,6 +78,7 @@
     {"name": "aboard", "args": ["--host", "--aboard", "--lag=150"], "guest": ["--aboard", "--lag=150"], "pass": "^ABOARD: PASS", "secs": 240, "weight": 2, "break": ["--aboard-break=world"]},
     {"name": "trains", "args": ["--host", "--trains", "--lag=150"], "guest": ["--trains", "--lag=150"], "pass": "^TRAINS: PASS", "secs": 240, "weight": 2, "break": ["--trains-break=clock"]},
     {"name": "meets", "args": ["--host", "--meets"], "guest": ["--meets"], "pass": "^MEETS: PASS", "secs": 420, "weight": 2, "break": ["--lines-break=patience"]},
+    {"name": "metropeople", "args": ["--host", "--metropeople"], "guest": ["--metropeople"], "pass": "^METROPEOPLE: PASS", "secs": 300, "weight": 2, "break": ["--lines-break=police"]},
     {"name": "metro_sound", "args": ["--host", "--metro-sound"], "pass": "^METRO_SOUND: PASS", "secs": 240, "break": ["--metro-sound-break=bus", "--metro-sound-break=far"]},
     {"name": "regen", "args": ["--host", "--regen"], "guest": ["--regen"], "pass": "^REGEN: PASS", "weight": 2, "break": ["--regen-break"]},
     {"name": "boarding", "args": ["--host", "--boarding"], "guest": ["--boarding"], "pass": "^BOARDING: PASS", "weight": 2, "break": ["--boarding-no-doors"]},

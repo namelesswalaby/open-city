@@ -109,6 +109,17 @@ var _bled_by := 0
 
 const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
+const Aboard := preload("res://core/aboard.gd")
+
+## The metro's L8: someone standing in a train's car (core/trains.gd makes them) is kept in the
+## car's own space, as a player is (core/aboard.gd): `aboard` names the car, `aboard_at` is their
+## feet in it, `aboard_yaw` their facing. Every machine draws them at the car's place times that,
+## so a guest never sees them lag behind it at speed. On the host they stand, are frozen to the car,
+## can be hurt, knocked down and killed as in the street (they lie on its floor), and when frightened
+## they run to the far end of the car from the danger. Shared with everyone.
+var aboard := ""
+var aboard_at := Vector3.ZERO
+var aboard_yaw := 0.0
 
 
 func setup(def: Dictionary, data: Dictionary) -> void:
@@ -132,6 +143,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	sees_harm = float(def.get("sees_harm", 14.0))
 	path = data.get("path", [])
 	path_i = int(data.get("path_i", 0))
+	aboard = str(data.get("aboard", ""))
+	aboard_at = data.get("aboard_at", Vector3.ZERO)
+	aboard_yaw = float(data.get("aboard_yaw", 0.0))
 	lying_friction = float(def.get("lying_friction", 0.9))
 	roll_brake = float(def.get("roll_brake", 6.0))
 	grab_standing = bool(def.get("grab_standing", false))
@@ -220,14 +234,55 @@ func _between(span, pick: int, what: String) -> float:
 
 
 func _net_extras() -> Array:
-	return [".:lost", ".:limp", ".:guard", ".:strikes", ".:drawn"]
+	return [".:lost", ".:limp", ".:guard", ".:strikes", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw"]
 
 
 func can_pick_up() -> bool:
 	return limp or dead or grab_standing
 
 
+## Aboard a train's car: put where the car is, in its own space (every machine), and on the
+## host the little a person does in a car. False when not aboard.
+func _ride(delta: float) -> bool:
+	if aboard == "":
+		return false
+	var car: Node3D = Aboard.find(get_tree(), aboard)
+	if car == null:
+		return true            # (the car is not made here: the host's core/trains.gd takes its riders away with it)
+	if multiplayer.is_server():
+		if not freeze:
+			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+			freeze = true
+		if knocked > 0.0 and not legless:
+			knocked = maxf(knocked - delta, 0.0)
+		limp = dead or legless or knocked > 0.0
+		if scared > 0.0 and not limp:
+			scared -= delta
+			var box := Aboard.inside_of(car)
+			var away: Vector3 = car.global_transform.affine_inverse() * _danger
+			var dir := 1.0 if aboard_at.z >= away.z else -1.0
+			var z := clampf(aboard_at.z + dir * run_speed * delta, box.position.z + 0.5, box.end.z - 0.5)
+			walked += absf(z - aboard_at.z)
+			aboard_at.z = z
+			aboard_yaw = 0.0 if dir < 0.0 else PI
+	_pose_aboard(car)
+	return true
+
+
+func _pose_aboard(car: Node3D) -> void:
+	var b := Basis(Vector3.UP, aboard_yaw)
+	var up := FEET
+	if limp:
+		b = b * Basis(Vector3.RIGHT, -PI / 2.0)      # lying on the car's floor
+		up = 0.25
+	global_transform = car.global_transform * Transform3D(b, aboard_at + Vector3.UP * up)
+
+
 func _process(delta: float) -> void:
+	if aboard != "" and not multiplayer.is_server():
+		var car: Node3D = Aboard.find(get_tree(), aboard)
+		if car != null:
+			_pose_aboard(car)
 	if lost != _lost_shown:
 		_show_lost(false)
 	if figure:
@@ -337,6 +392,8 @@ func _physics_process(delta: float) -> void:
 		health -= losing * float(Rules.get_value("base:bleeding", 1.0)) * delta
 		if health <= 0.0:
 			_die(_bled_by)
+	if _ride(delta):
+		return
 	if multiplayer.is_server():
 		limp = dead or legless or knocked > 0.0      # down for now or for good: the limbs let go
 		# A body that is down and nearly still resists rolling. Grip stops a slide but not a
@@ -486,7 +543,7 @@ func _keep_off(dir: Vector3, pace: float, heading: bool) -> Vector3:
 ## matter of nerve. `by`: the player who fired it (0 for nobody: an officer, a burst).
 ## Someone armed and quick to anger goes for that player instead.
 func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
-	if not multiplayer.is_server() or dead or freeze or holder != 0:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0:
 		return
 	var away := global_position.distance_to(from)
 	if carries != "" and by != 0 and temper >= draws_at and angry <= 0.0 and knocked <= 0.0 and not legless and away <= radius * 0.6 and bool(Rules.get_value("base:fight_back", true)):
@@ -512,7 +569,7 @@ func hear_shot(from: Vector3, radius: float, by: int = 0) -> void:
 ## walkabout (tools/walkabout.gd) found seven people within 15 m of a quiet killing, every
 ## one with a clear sight of it, walking on as if nothing had happened. Host only.
 func see_harm(at: Vector3) -> void:
-	if not multiplayer.is_server() or dead or freeze or holder != 0 or not flees or angry > 0.0 or knocked > 0.0 or sees_harm <= 0.0:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or not flees or angry > 0.0 or knocked > 0.0 or sees_harm <= 0.0:
 		return
 	if global_position.distance_to(at) > sees_harm * (1.5 - nerve):
 		return
@@ -540,7 +597,7 @@ func _alarm() -> void:
 ## Something nobody stands beside (a car alight): whoever is within `radius` of it moves
 ## off, even someone who does not run from gunfire. Someone in a fight stays in it. Host only.
 func back_off(from: Vector3, radius: float) -> void:
-	if not multiplayer.is_server() or dead or freeze or holder != 0 or angry > 0.0 or global_position.distance_to(from) > radius:
+	if not multiplayer.is_server() or dead or (freeze and aboard == "") or holder != 0 or angry > 0.0 or global_position.distance_to(from) > radius:
 		return
 	if scared <= 0.0:
 		Hooks.emit("npc_scared", {"entity": self, "from": from})

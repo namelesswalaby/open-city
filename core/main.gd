@@ -123,7 +123,7 @@ func _ready() -> void:
 			map = load("res://tools/trench.gd").made_map(map)
 		elif arg == "--earth":                 # the earthworks check: the ways tool's map and a made pit (tools/earth.gd)
 			map = load("res://tools/earth.gd").made_map(map)
-		elif arg == "--trains" or arg == "--metro-sound" or arg == "--meets":     # the trains' check, the sound check, the train meets things (tools/meets.gd, L7): the lines tool's map (tools/trains.gd, tools/metro_sound.gd; Iteration 228, L5, L9)
+		elif arg == "--trains" or arg == "--metro-sound" or arg == "--meets" or arg == "--metropeople":     # the trains' check, the sound check, the train meets things (tools/meets.gd, L7): the lines tool's map (tools/trains.gd, tools/metro_sound.gd; Iteration 228, L5, L9)
 			map = load("res://tools/lines.gd").made_map(map)
 		elif arg == "--lines":                 # the metro's check: the ways tool's map and a line (tools/lines.gd; Iteration 228, Part 7)
 			map = load("res://tools/lines.gd").made_map(map)
@@ -319,7 +319,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard" or arg == "--trains" or arg == "--metro-sound" or arg == "--meets":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--trains" or arg == "--metro-sound" or arg == "--meets" or arg == "--metropeople":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -542,6 +542,10 @@ func _ready() -> void:
 			var meets_tool: Node = load("res://tools/meets.gd").new()
 			add_child(meets_tool)
 			meets_tool.run(self)
+		elif arg == "--metropeople":     # check, both halves: the people aboard, the police on the platform ahead, a station's name (tools/metro_people.gd; core/trains.gd, L8), then quit
+			var mp_tool: Node = load("res://tools/metro_people.gd").new()
+			add_child(mp_tool)
+			mp_tool.run(self)
 		elif arg == "--metro-sound":     # check: the Tunnel bus in and out of a line's box, the trains' sounds near and far, the files (tools/metro_sound.gd; core/metro_sound.gd), then quit
 			var ms_tool: Node = load("res://tools/metro_sound.gd").new()
 			add_child(ms_tool)
