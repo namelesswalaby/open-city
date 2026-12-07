@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/quarry_drive.gd" id="drive"]
+[ext_resource type="Script" path="res://core/blocks/sluice.gd" id="sluice"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_crusher.glb" id="crusher"]
 [ext_resource type="PackedScene" path="res://mods/base/models/loading_bank.glb" id="bank"]
 [ext_resource type="PackedScene" path="res://mods/base/models/stone_wagon.glb" id="wagon"]
@@ -142,3 +144,30 @@ thing = "base:crate"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.0, 0.3, -24.0)
 script = ExtResource("spawn")
 thing = "base:tire"
+
+[node name="QuarryDrive" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0.0, 0.0)
+script = ExtResource("drive")
+id = "quarry"
+hours = "quarry"
+reach = 60.0
+up_seconds = 6.0
+down_seconds = 12.0
+crusher_sound = "res://mods/base/sounds/quarry_crusher.wav"
+belt_sound = "res://mods/base/sounds/quarry_belt.wav"
+winch_sound = ""
+crusher_at = Vector3(0.0, 9.0, 0.0)
+belt_at = Vector3(8.0, 16.0, 0.0)
+metadata/about = "P55: the crusher's machines (core/blocks/quarry_drive.gd): the jaw rocks, the flywheel and the head drum turn, the belt scrolls, found by their names (quarry_jaw, quarry_flywheel, quarry_roller, quarry_belt) in the crusher's model; the crusher's rumble in its box, the belt's run at the head. Driven by QuarryLever and the working hours (hours/works.json)."
+
+[node name="QuarryLever" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0.0, -6.5)
+script = ExtResource("sluice")
+id = "quarry"
+reach = 2.0
+prompt_on = "The quarry's power lever. Press Use to stop the machines."
+prompt_off = "The quarry's power lever. Press Use to start the machines."
+told_on = "Power on: the crusher, the belt and the crane run."
+told_off = "Power off: the machines run down."
+told_waiting = "They wait for the shift to begin."
+metadata/about = "P55: the quarry's power lever (core/blocks/sluice.gd, id quarry), by the crusher's north-west leg: the use key stops or starts the crusher, the belts and the crane (core/sluice.gd). A stand-in is drawn until a child named Model is put in."

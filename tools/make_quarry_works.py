@@ -27,6 +27,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import quarry_machines as qm  # noqa: E402  (P55: the quarry's drive and lever)
 BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
 
 ID = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)"
@@ -132,7 +133,7 @@ def haul_road():
     return out
 
 
-def write(name, title, about, models, buildings, pieces, things, covers=(), tin=()):
+def write(name, title, about, models, buildings, pieces, things, covers=(), tin=(), machines=()):
     """buildings: (node, model id, transform, at, height); pieces: (folder, node, model id, transform, at, pad).
     covers: (node, kind, (x, y, z), (across x, deep z), roof): where people shelter from the rain
     (core/blocks/cover.gd; Windows 100). tin: the buildings whose roof is corrugated, so the rain
@@ -143,6 +144,7 @@ def write(name, title, about, models, buildings, pieces, things, covers=(), tin=
     scripts = [("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")]
     if covers:
         scripts.append(("cover", "res://core/blocks/cover.gd"))
+    scripts += [(rid, path) for rid, path in qm.SCRIPTS if any('ExtResource("%s")' % rid in m for m in machines)]
     for rid, path in scripts:
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
     for rid, model in models:
@@ -194,6 +196,8 @@ def write(name, title, about, models, buildings, pieces, things, covers=(), tin=
             if roof:
                 w('roof = "%s"' % roof)
             w('room = 12\n')
+    for m in machines:                  # (P55: the quarry's drive and lever, tools/quarry_machines.py)
+        w(m)
     out = os.path.join(BLOCKS, name + ".tscn")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(s).rstrip() + "\n")
@@ -218,7 +222,10 @@ def main():
           [("Siding", "LoadingBank", "bank", ID, CRUSHER, False)]
           + [("Siding", "Wagon%d" % (i + 1), "wagon", ID, at, False) for i, at in enumerate(WAGONS)]
           + [("Fence", n, r, xf, at, False) for n, r, xf, at in west_fence()],
-          CRUSHER_THINGS)
+          CRUSHER_THINGS,
+          machines=[qm.drive(CRUSHER, "P55: the crusher's machines (core/blocks/quarry_drive.gd): the jaw rocks, the flywheel and the head drum turn, the belt scrolls, found by their names (quarry_jaw, quarry_flywheel, quarry_roller, quarry_belt) in the crusher's model; the crusher's rumble in its box, the belt's run at the head. Driven by QuarryLever and the working hours (hours/works.json).",
+                             crusher=(0, 9, 0), belt=(8, 16, 0)),
+                    qm.lever((CRUSHER[0] - 6.5, 0, CRUSHER[2] - 6.5), "P55: the quarry's power lever (core/blocks/sluice.gd, id quarry), by the crusher's north-west leg: the use key stops or starts the crusher, the belts and the crane (core/sluice.gd). A stand-in is drawn until a child named Model is put in.")])
     write("quarry_yard", "The Lorry Yard",
           "Stanehollow's pit, [74, 55]: the lorry yard, the lorry shed, the fitting shop, two tipper lorries (DEVLOG Windows 84, Part 3).",
           [("shed", "quarry_shed"), ("shop", "quarry_workshop"), ("lorry", "quarry_lorry"), ("fence", "quarry_fence")],

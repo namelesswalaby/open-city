@@ -21,15 +21,25 @@ extends Node
 ## its run then (seconds at full speed since the clock's start), the gate's opening then]. From
 ## that and the clock (core/trains.gd's, the host's on every machine) drive_at() gives every
 ## machine the same gate, speed and run at the same instant; nothing else is sent.
+##
+## The quarry's machines (P55, core/blocks/quarry_drive.gd) are drives too, of the id "quarry",
+## with working hours as well as a lever: a drive whose `hours` names a span in
+## mods/base/hours/works.json ("works") runs only with its lever on AND the host's hour (the rule
+## base:time_of_day) within that span (the rule base:town_hours off: any hour). The host watches
+## the hour and writes the same record as a flip when the answer changes, so the machines start
+## and stop by the clock on every machine as they do by the lever.
 
+const Hours := preload("res://core/hours.gd")
 const DEFAULT_EASE := 2.5
 ## The drive's eases when no MillDrive of that id stands on the host (core/blocks/mill_drive.gd has its own).
 const DRIVE_DEFAULTS := {"up_seconds": 4.0, "down_seconds": 10.0, "gate_seconds": 1.5}
 
 var main: Node
 var no_reach := false           # tools/sluice.gd --sluice-break=reach: the reach check off (S5 must FAIL)
-var drive_unlinked := false     # tools/mill_drive.gd --milldrive-break=link: the drive no longer follows the lever (must FAIL)
-var drive_own_clock := false    # --milldrive-break=clock: each machine's drive by its own clock, not the host's (must FAIL)
+var drive_unlinked := false     # tools/mill_drive.gd --milldrive-break=link (and --quarrydrive-break=link): the drive no longer follows the lever or the hours (must FAIL)
+var drive_own_clock := false    # --milldrive-break=clock (and --quarrydrive-break=clock): each machine's drive by its own clock, not the host's (must FAIL)
+var hour_flips := 0             # host: drive records written because working hours began or ended (P55; for the checks)
+var _hours_look := 0.0
 var flips := 0                  # host: sluices flipped (for the checks)
 var last_answer: Dictionary = {}    # host: peer -> what it said to their last request ("" = done)
 var _asked: Dictionary = {}     # host: peer -> the time of their last request that was heard (ms)
@@ -41,8 +51,8 @@ func setup(m: Node) -> void:
 	main = m
 	var args := OS.get_cmdline_user_args()
 	no_reach = "--sluice-break=reach" in args
-	drive_unlinked = "--milldrive-break=link" in args
-	drive_own_clock = "--milldrive-break=clock" in args
+	drive_unlinked = "--milldrive-break=link" in args or "--quarrydrive-break=link" in args
+	drive_own_clock = "--milldrive-break=clock" in args or "--quarrydrive-break=clock" in args
 	var layer := CanvasLayer.new()
 	layer.layer = 3
 	add_child(layer)
@@ -114,11 +124,7 @@ func try_flip(peer: int, id: String) -> String:
 			near = true
 	if not near:
 		return "Stand at the sluice lever."
-	var t := clock()
-	var was := drive_at(id, drive_params(id), t)
-	var drives: Dictionary = (Net.shared.get("sluice_drive", {}) as Dictionary).duplicate()
-	drives[id] = [not running(id), t, float(was["speed"]), float(was["run"]), float(was["gate"])]
-	Net.share("sluice_drive", drives)
+	_set_drive(id, (not running(id)) and in_hours(id))      # (before the lever's state changes: with no record yet, drive_at reads the lever)
 	var all: Dictionary = (Net.shared.get("sluices", {}) as Dictionary).duplicate()
 	if running(id):
 		all[id] = false
@@ -129,11 +135,80 @@ func try_flip(peer: int, id: String) -> String:
 	return ""
 
 
+## The host writes the drive's record: from now (its clock), towards `on`, from where it stands.
+func _set_drive(id: String, on: bool) -> void:
+	var t := clock()
+	var was := drive_at(id, drive_params(id), t)
+	var drives: Dictionary = (Net.shared.get("sluice_drive", {}) as Dictionary).duplicate()
+	drives[id] = [on, t, float(was["speed"]), float(was["run"]), float(was["gate"])]
+	Net.share("sluice_drive", drives)
+
+
+## The drives standing here, of this id or ("") of any (the mill's, core/blocks/mill_drive.gd,
+## and the quarry's, core/blocks/quarry_drive.gd).
+func drives_of(id: String) -> Array:
+	var out: Array = []
+	for g in ["mill_drives", "quarry_drives"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if is_instance_valid(n) and n.is_inside_tree() and (id == "" or str(n.id) == id):
+				out.append(n)
+	return out
+
+
+## The host's hour (the rule base:time_of_day, sent to every guest).
+static func hour_now() -> float:
+	return float(Rules.get_value("base:time_of_day", 13.0))
+
+
+## A drive's working hours, the name of a span in hours/works.json ("" for none).
+static func hours_of(n: Node) -> String:
+	var h = n.get("hours")
+	return "" if h == null else str(h)
+
+
+## Is the hour within the working hours of this id's drives? A drive with no `hours`, a name not
+## in hours/works.json, or the rule base:town_hours off: always.
+func in_hours(id: String) -> bool:
+	var works = Hours.table("works", "works")
+	if not (works is Dictionary):
+		return true
+	for n in drives_of(id):
+		var span = (works as Dictionary).get(hours_of(n))
+		if hours_of(n) != "" and span is Array and not Hours.within(span, hour_now()):
+			return false
+	return true
+
+
+## The host, four times a second: a drive with working hours whose record no longer says what
+## its lever and the hour want is given a new one (the same as a flip, so a guest follows it).
+func _watch_hours(delta: float) -> void:
+	_hours_look -= delta
+	if _hours_look > 0.0 or multiplayer.multiplayer_peer == null or not multiplayer.is_server():
+		return
+	_hours_look = 0.25
+	var ids: Dictionary = {}
+	for n in drives_of(""):
+		if hours_of(n) != "":
+			ids[str(n.id)] = true
+	for id: String in ids:
+		var rec = (Net.shared.get("sluice_drive", {}) as Dictionary).get(id)
+		var now_on: bool = bool(rec[0]) if (rec is Array and (rec as Array).size() >= 5) else running(id)
+		var want := running(id) and in_hours(id)
+		if now_on != want:
+			_set_drive(id, want)
+			hour_flips += 1
+
+
 func _answer(who: int, why: String, id: String) -> void:
 	last_answer[who] = why
 	var text := why
 	if why == "":
 		text = "The water is on: the wheel turns." if running(id) else "The sluice is shut: the wheel stops."
+		var lever: Node = null if levers(id).is_empty() else levers(id)[0]
+		if lever != null and str(lever.get("told_on")) not in ["", "<null>"]:
+			text = str(lever.told_on) if running(id) else str(lever.told_off)    # (P55: a lever's own words, the quarry's)
+			if running(id) and not in_hours(id):
+				text += " " + str(lever.told_waiting)
 	if who == multiplayer.get_unique_id():
 		if main.has_method("toast"):
 			main.toast(text)
@@ -149,6 +224,7 @@ func _told(text: String) -> void:
 
 func _process(delta: float) -> void:
 	_follow(delta)
+	_watch_hours(delta)
 	if main == null or not main.in_game:
 		_prompt.hide()
 		return
@@ -162,6 +238,8 @@ func _process(delta: float) -> void:
 		return
 	var on := running(str(n.id))
 	_prompt.text = "Sluice lever. Press Use to shut the water off the wheel." if on else "Sluice lever. Press Use to let the water on to the wheel."
+	if str(n.get("prompt_on")) not in ["", "<null>"]:
+		_prompt.text = str(n.prompt_on) if on else str(n.prompt_off)     # (P55: a lever's own words, the quarry's)
 	_prompt.show()
 	var down := InputMap.has_action("use") and Input.is_action_pressed("use")
 	if down and not _tap:
@@ -207,9 +285,8 @@ func clock() -> float:
 
 ## The eases of the drive with this id: a MillDrive's own where one stands here, else the defaults.
 func drive_params(id: String) -> Dictionary:
-	for n in get_tree().get_nodes_in_group("mill_drives"):
-		if is_instance_valid(n) and str(n.id) == id:
-			return {"up_seconds": float(n.up_seconds), "down_seconds": float(n.down_seconds), "gate_seconds": float(n.gate_seconds)}
+	for n in drives_of(id):
+		return {"up_seconds": float(n.up_seconds), "down_seconds": float(n.down_seconds), "gate_seconds": float(n.gate_seconds)}
 	return DRIVE_DEFAULTS
 
 

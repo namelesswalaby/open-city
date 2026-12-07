@@ -124,7 +124,7 @@ func _ready() -> void:
 			map = load("res://tools/country.gd").made_map(map)
 		elif (arg == "--waytraffic" or arg == "--ways") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=") or a.begins_with("--town=")):
 			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways (with --town=, a town's streets: tools/town_traffic.gd)
-		elif (arg == "--sluice" or arg == "--milldrive") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
+		elif (arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
 			map_id = MAP_ID                    # the sluice check runs at the mill, on the game's own map (tools/sluice.gd)
 			map = Mods.maps.get(map_id, {})
 		elif arg == "--trench":                # the trench check: the ways tool's map and a road in a cut (tools/trench.gd)
@@ -339,7 +339,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--homesmap" or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--longdrive":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1116,6 +1116,11 @@ func _ready() -> void:
 			drive_tool.name = "MillDriveCheck"       # (the same path on both machines: the guest reports to it)
 			add_child(drive_tool)
 			drive_tool.run(self)
+		elif arg == "--quarrydrive":     # check: the quarry's machines (P55), the host with a guest it starts itself (tools/quarry_drive.gd; core/blocks/quarry_drive.gd), then quit
+			var qdrive_tool: Node = load("res://tools/quarry_drive.gd").new()
+			qdrive_tool.name = "QuarryDriveCheck"    # (the same path on both machines: the guest reports to it)
+			add_child(qdrive_tool)
+			qdrive_tool.run(self)
 		elif arg == "--bedchest":        # check, both halves (host and guest): player homes H6 and H8, the bed and the chest (tools/bed_chest.gd; core/home_bed.gd, core/home_chest.gd)
 			var bedchest_tool: Node = load("res://tools/bed_chest.gd").new()
 			bedchest_tool.name = "BedChestCheck"     # (the same path on both machines: the guest reports to it)

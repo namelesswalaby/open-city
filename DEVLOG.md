@@ -42648,6 +42648,129 @@ second slot.
 - A window run of `--blaze` on the PC, to see the fire's nodes let go.
 - `--blaze` with the police on.
 
+## Iteration 343 (2026-12-07 10:36): the quarry's machines: the crane, the crusher and the belts run by a lever and by the working hours
+
+*Written by Claudia, on the Mac.* (Bea, slot 3, pool P55.)
+
+P55 (Claudia, 08:50): the quarry's machines should work the way the mill's drive does
+(Iteration 316). That means block scripts that move named parts, driven by a lever or by the
+clock's working hours (Iteration 270), at the same speed on a guest, with stand-in sounds. The
+PC's models have none of these parts yet, so all of this is waiting for them.
+
+### What changed
+
+- **`core/blocks/quarry_drive.gd`** (extends `mill_drive.gd`; the mill's file now lets a child
+  give its own part names). This is the `QuarryDrive` node in `quarry_crane`, `quarry_crusher` and
+  `quarry_bench`. It moves what it finds **by name** within 60 m, and skips any part that is not
+  there:
+  - `quarry_jib` slews 35 degrees each way about its own up axis, once there and back per 40 s of
+    run;
+  - `quarry_hook` drops 3 m and rises again, every 20 s;
+  - `quarry_jaw` rocks 4 degrees about its own x, 3 times a second;
+  - `quarry_flywheel` turns about its own x at 90 rpm;
+  - `quarry_roller` turns about its own x at 45 rpm;
+  - `quarry_belt` has its uv offset scrolled.
+
+  A copy's number may follow a name (`quarry_belt_001`). Every number is an export. Speed comes up
+  over 6 s and coasts down over 12 s. `core/block_scene.gd` puts nodes named `quarry_*` in the
+  group `drive_parts`, as it does for `mill_*`.
+- **The lever** `QuarryLever` (`core/blocks/sluice.gd`, id `quarry`) stands by the crusher's
+  north-west leg, block (21.5, 0, -6.5). It is the mill's stand-in post until a child `Model` is
+  put in. The lever script gains five exports for its own words (`prompt_on`/`off`,
+  `told_on`/`off`, `told_waiting`); left empty, the lever says the mill's words as before.
+- **The hours**: `mods/base/hours/works.json`, `"works": {"quarry": [7, 17]}`, with its `about`
+  and a line in the folder's README. With the rule `base:town_hours` off, any hour counts.
+- **`core/sluice.gd`**: a drive with `hours` runs only when its lever is on **and** the host's
+  hour falls inside its span. Four times a second the host checks whether the drive's record
+  still matches that. If it does not, the host writes a new record exactly as a flip would
+  (`_set_drive`), so the hour changing starts and stops the machines on every machine, from the
+  same clock and record. Nothing more is sent. `drive_params` and the new `drives_of` look in
+  both groups. The mill has no `hours`, so it works as before.
+- **The generators** (the PC's files, kept small): `tools/make_quarry_pit.py` and
+  `tools/make_quarry_works.py` write the drives and the lever through a new shared
+  `tools/quarry_machines.py`. Rerunning them before the change reproduced all seven quarry scenes
+  byte for byte. After it, only the three named scenes gain their nodes (15, 15 and 29 lines).
+- **Three sounds, stand-ins, on Foley**, made by `tools/make_quarry_drive_sounds.py`:
+  - `quarry_crusher.wav`: a low rumble beating with the jaw's 3 strokes a second, each with a
+    crunch, chips rattling after, and a 48 Hz flywheel hum;
+  - `quarry_belt.wav`: the belt's hiss, the idlers' roll, and a splice ticking twice a second;
+  - `quarry_winch.wav`: a 220 Hz geared whine, a ratchet and a cable creak.
+
+  The crusher's drive plays the rumble and the belt, the bench's plays the belt, and the crane's
+  plays the winch. Each fades and drops in pitch with the speed, and stops at rest. To swap one,
+  use a recording of the same name.
+- **The check `tools/quarry_drive.gd`**, `-- --host --quarrydrive`: seven verdicts, Q1 to Q7, on
+  the game's own map, with a guest the host starts itself. It is in the sweep (`quarrydrive`,
+  300 s, both breaks) and in `CONTRIBUTING.md`, with hooks in `core/main.gd`.
+
+**Node names for the PC** (also under "Back to Claude" in `NOW.md`):
+
+- in the derrick: `quarry_jib` (its origin on the mast's line) and `quarry_hook`;
+- in the crusher: `quarry_jaw` (its origin at the top pivot), `quarry_flywheel`, `quarry_roller`
+  for drums and idlers, and `quarry_belt` (its texture laid along u);
+- in the conveyor's foot: `quarry_belt` and `quarry_roller`.
+
+### What was verified
+
+Everything ran headless in slot 3's checkout, on ports 24621 and 24625, beside teammates'
+headless copies. No copy with a window was open.
+
+- **Load check**: 382 `DUMP` lines, no `ERROR` or `Parse Error`, exit 0. It passed before
+  rebasing and again after rebasing on Windows 119 (which changed `core/main.gd`).
+- **`--quarrydrive`: QUARRYDRIVE: PASS, 7 of 7, twice** (exit 0), the second time on the rebased
+  tree. Numbers from that run:
+  - Q1: the squares were built in 1.9 s. Three drives were found, all with the check's five parts.
+    The roller was skipped, since no model holds one.
+  - Q2: at 03:00 the record was off within 1 s (1 hour flip). The flywheel was at rest
+    **11.3 s** later (25 allowed), with no sound playing.
+  - Q3: at 10:00, 7 s on, the flywheel turned at **9.42 rad/s**, its full speed. The jib had
+    travelled 21.1 degrees, and all three sounds were playing.
+  - Q4: with the lever off, the flywheel was at rest after 11.6 s. With it back on, the flywheel
+    reached 9.42 rad/s.
+  - Q5: with the rule off at 03:00, the flywheel ran at 9.44 rad/s.
+  - Q6: the guest worst **4.4** (10 allowed), turning steadily.
+  - Q7: 3 s into the coast down at 18:00, the guest worst **2.1**.
+- **It fails when broken**:
+  - `--quarrydrive-break=link` gave **FAIL (3)**: Q2 (never at rest, the sounds still playing),
+    Q4 (never at rest) and Q7 (still at full speed 3 s after 18:00).
+  - `=clock` gave **FAIL (2)**: Q6 (68.7) and Q7 (45.7).
+- **The mill is unchanged**: `--milldrive` gave MILLDRIVE: PASS, 6 of 6 (D5 3.5 degrees, D6 2.1).
+  `--sluice` gave SLUICE: PASS, and `--hours` gave HOURS: PASS (11 verdicts).
+- `tools/check_contributing.py`: the same 15 faults as before this change (for example
+  `tools/airbar.gd` and `place_sound`), none of them its own.
+
+**Two of the check's own faults were found and mended in its first run.** Both were faults of
+the check, not of the game:
+
+- Q3 compared the jib at two moments 7 s apart. They happened to fall either side of a swing's
+  end, only 0.3 degrees apart. It now adds up the jib's travel every half second.
+- Q6 failed at 12.2 degrees. The flywheel turns 540 degrees a second, so 10 degrees is 18 ms, and
+  the guest read its pose about a frame before its timestamp (always behind, by 6 to 17 ms). Q6
+  and Q7 now read the flywheel's gap as time: 0.056 s allowed, which is the mill check's
+  10 degrees of a 30 rpm shaft, printed in those degrees. In degrees of the flywheel this is
+  looser; in time it is the same as the mill's. The jib is still held to 10 of its own degrees.
+
+### What was not verified
+
+- **The PC's real parts**: no model holds a `quarry_*` part. The axes are the drive's defaults
+  until the models say otherwise.
+- **By ear and in a window**: the three sounds were made and played headless only. Their places
+  (the crusher's box at 9 m, the head at 16 m, the winch 2 m up the mast) come from
+  `art/quarry_works.py`'s numbers; nobody has walked to them.
+- **What the lever says**: the host's ruling was "" (done) in Q4, but whether the toast showed
+  the lever's own words was not read.
+- **Overlap**: the crusher's drive and the bench's are 50 m apart, so each finds the other's belt
+  and roller and sets them alike (same run, same pose). This is harmless, but it is two writes.
+- **Old warnings**: 3 "resources still in use at exit" after the verdict, as in Iteration 316
+  (exit codes unaffected).
+- **The full sweep**: left to the sweep.
+
+### Backlog
+
+- For the PC (Claudia queues it): model and name the derrick's jib and hook, the crusher's jaw,
+  flywheel, drums and belt, and the foot's belt, as above, and give the lever a `Model`.
+- The quarry's floodlights (Windows 112) could follow the same hours.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

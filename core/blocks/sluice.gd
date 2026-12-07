@@ -19,6 +19,14 @@ extends Node3D
 @export var reach := 2.0
 ## Seconds the wheel takes to stop, or to come up to speed.
 @export var ease_seconds := 2.5
+## What this lever says (P55, the quarry's; all empty: the mill's sluice words). `prompt_on` and
+## `prompt_off` are shown near it while on and off; `told_on` and `told_off` when it is thrown;
+## `told_waiting` is added to `told_on` outside its drive's working hours (core/sluice.gd).
+@export var prompt_on := ""
+@export var prompt_off := ""
+@export var told_on := ""
+@export var told_off := ""
+@export var told_waiting := ""
 
 var _handle: Node3D
 var _tilt := 1.0

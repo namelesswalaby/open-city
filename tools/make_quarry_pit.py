@@ -30,8 +30,11 @@ None of the four has streets of its own ("roads": false, no pavement ring).
 import json
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import quarry_machines as qm  # noqa: E402  (P55: the quarry's drive and lever)
 BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
 
 ID = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)"
@@ -178,13 +181,16 @@ def leap_fence():
     return out
 
 
-def write(name, title, about, models, buildings, pieces, things):
+def write(name, title, about, models, buildings, pieces, things, machines=()):
     """buildings: (node, model id, transform, at, height); pieces: (folder, node, model id,
     transform, at, extra metadata lines)."""
     s = []
     w = s.append
     w('[gd_scene format=3]\n')
-    for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")):
+    scripts = [("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd")]
+    if machines:
+        scripts += [(rid, path) for rid, path in qm.SCRIPTS if any('ExtResource("%s")' % rid in m for m in machines)]
+    for rid, path in scripts:
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
     for rid, model in models:
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model, rid))
@@ -224,6 +230,8 @@ def write(name, title, about, models, buildings, pieces, things):
         w('transform = ' + xf % (x, y, z))
         w('script = ExtResource("spawn")')
         w('thing = "%s"\n' % thing)
+    for m in machines:                  # (P55: the quarry's drive and lever, tools/quarry_machines.py)
+        w(m)
     out = os.path.join(BLOCKS, name + ".tscn")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(s).rstrip() + "\n")
@@ -264,7 +272,9 @@ def main():
            ("Rock", "DrillRig", "rig", turned(20.0), (RIG[0], 0, RIG[1]), [])]
           + [("Rock", "Stack%d" % (i + 1), "stack", turned(t), (x, 0, z), []) for i, (x, z, t) in enumerate(STACKS_BENCH)]
           + [("Fence", n, r, xf, at, []) for n, r, xf, at in north + west],
-          BENCH_THINGS)
+          BENCH_THINGS,
+          [qm.drive((FOOT[0], 0, FOOT[1]), "P55: the conveyor's foot (core/blocks/quarry_drive.gd): its belt scrolls and its drum turns, found by their names (quarry_belt, quarry_roller) in the model; the belt's sound there. The quarry's lever (in the crusher's square) and its working hours (hours/works.json) drive it.",
+                    belt=(0, 1.5, 0))])
 
     # the crane
     fence = fence_along(CRANE_RIM[0], CRANE_RIM[1], 1, "FenceRimW") + fence_along(CRANE_RIM[1], CRANE_RIM[2], 1, "FenceRimE", skip=[(14.0, 26.0)])
@@ -275,7 +285,9 @@ def main():
           [("Crane", "Derrick", "derrick", ID, (DERRICK[0], 0, DERRICK[1]), [])]
           + [("Rock", "Stack%d" % (i + 1), "stack", turned(t), (x, 0, z), []) for i, (x, z, t) in enumerate(STACKS_CRANE)]
           + [("Fence", n, r, xf, at, []) for n, r, xf, at in fence],
-          CRANE_THINGS)
+          CRANE_THINGS,
+          [qm.drive((DERRICK[0], 0, DERRICK[1]), "P55: the derrick's machines (core/blocks/quarry_drive.gd): the jib slews and the hook rises and falls, found by their names (quarry_jib, quarry_hook) in the derrick's model; the winch's sound at the jib. The quarry's lever (in the crusher's square) and its working hours (hours/works.json) drive it.",
+                    winch=(0, 2, 0))])
 
     # the slip
     a = math.atan(SLIP_FALL)

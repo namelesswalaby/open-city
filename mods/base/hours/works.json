@@ -1,0 +1,6 @@
+{
+  "about": "Working hours of the town's machines (P55; core/sluice.gd reads it through core/hours.gd). 'works': a name -> its span [from, until] by the game's clock, the shape of jobs.json's hours (a pair past midnight is a night span; [0, 24] always). A drive in a block scene whose 'hours' export names one of these (the quarry's crane, crusher and belt: core/blocks/quarry_drive.gd, hours = \"quarry\") runs only with its lever on and the hour inside the span; outside it the machines coast to rest on every machine, and start again when the shift begins. The rule base:town_hours off: any hour. A mod's works.json replaces only the keys it names, whole.",
+  "works": {
+    "quarry": [7, 17]
+  }
+}

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/quarry_drive.gd" id="drive"]
 [ext_resource type="PackedScene" path="res://mods/base/models/derrick.glb" id="derrick"]
 [ext_resource type="PackedScene" path="res://mods/base/models/cut_stack.glb" id="stack"]
 [ext_resource type="PackedScene" path="res://mods/base/models/quarry_fence.glb" id="fence"]
@@ -115,3 +116,17 @@ thing = "base:barrel"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0.3, -12.0)
 script = ExtResource("spawn")
 thing = "base:tire"
+
+[node name="QuarryDrive" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, -37.0)
+script = ExtResource("drive")
+id = "quarry"
+hours = "quarry"
+reach = 60.0
+up_seconds = 6.0
+down_seconds = 12.0
+crusher_sound = ""
+belt_sound = ""
+winch_sound = "res://mods/base/sounds/quarry_winch.wav"
+winch_at = Vector3(0.0, 2.0, 0.0)
+metadata/about = "P55: the derrick's machines (core/blocks/quarry_drive.gd): the jib slews and the hook rises and falls, found by their names (quarry_jib, quarry_hook) in the derrick's model; the winch's sound at the jib. The quarry's lever (in the crusher's square) and its working hours (hours/works.json) drive it."

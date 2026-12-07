@@ -84,8 +84,8 @@ func _sound(n: String, path: String, at: Vector3) -> AudioStreamPlayer3D:
 
 
 ## Which part a node's name makes it, or "" (a copy's number may follow the name).
-static func part_of(node_name: String) -> String:
-	for key: String in PARTS:
+static func part_of(node_name: String, names: Array = PARTS) -> String:
+	for key: String in names:
 		if node_name == key:
 			return key
 		if node_name.begins_with(key):
@@ -95,13 +95,18 @@ static func part_of(node_name: String) -> String:
 	return ""
 
 
+## The names this drive turns (core/blocks/quarry_drive.gd, which extends this, has its own).
+func part_names() -> Array:
+	return PARTS
+
+
 ## The parts within reach, looked for again each second (squares are built and put away).
 func find_parts() -> void:
 	parts = {}
 	for n in get_tree().get_nodes_in_group("drive_parts"):
 		if not is_instance_valid(n) or not n.is_inside_tree() or not (n is Node3D):
 			continue
-		var key := part_of(String(n.name))
+		var key := part_of(String(n.name), part_names())
 		if key == "" or (n as Node3D).global_position.distance_to(global_position) > reach:
 			continue
 		if not parts.has(key):

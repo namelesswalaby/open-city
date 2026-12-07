@@ -265,7 +265,8 @@ static func pieces_more(job: Dictionary, usec: int) -> bool:
 ## Vector3 in that node's own space) is an edge a board grinds (core/skate.gd).
 ## Since item 107, a node with the metadata "sluice" (a sluice's id) follows that sluice
 ## (core/sluice.gd): it goes in the group "sluice_followers". Since item 154, a node whose name
-## begins "mill_" goes in "drive_parts", for a mill's drive to find (core/blocks/mill_drive.gd).
+## begins "mill_" goes in "drive_parts", for a mill's drive to find (core/blocks/mill_drive.gd);
+## since P55, one beginning "quarry_" too (core/blocks/quarry_drive.gd).
 ## Since P43, a MeshInstance3D with the metadata "water_level" holds water at its sheet's height
 ## (core/held_water.gd).
 static func _mark_grinds(node: Node) -> void:
@@ -275,7 +276,7 @@ static func _mark_grinds(node: Node) -> void:
 		node.add_to_group("sluice_followers")
 	if node.has_meta("water_level") and node is MeshInstance3D:
 		HeldWater.hold(node)                     # (P43: a sheet of water held above the map's, a mill's pool: core/held_water.gd)
-	if String(node.name).begins_with("mill_"):
-		node.add_to_group("drive_parts")         # (item 154: a mill drive turns the ones it knows by name, core/blocks/mill_drive.gd)
+	if String(node.name).begins_with("mill_") or String(node.name).begins_with("quarry_"):
+		node.add_to_group("drive_parts")         # (item 154: a mill drive turns the ones it knows by name, core/blocks/mill_drive.gd; P55, the quarry's, core/blocks/quarry_drive.gd)
 	for c in node.get_children():
 		_mark_grinds(c)

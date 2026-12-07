@@ -9,6 +9,7 @@ The schedules of the people's day (DEVLOG, Iteration 266). One file for each sub
 | `traffic.json` | `cars`: share of the Traffic rule's cars | `mods/base/scripts/ambient.gd`: how many traffic cars drive near the players (step T3); when the rush ends, those over the number are taken off only out of every player's sight |
 | `shops.json` | `trades` (opening spans, each trade's `sign` colour), `places` (block kind and building -> trade), `shutter`, `near`, `far` | `core/hours_keeper.gd` (step T5): a shut place's door is a solid shutter on every machine; inside one is trespass when seen |
 | `police.json` | `cruiser`, `cruisers`, `shift`; `beat`, `beat_at` | `mods/base/scripts/ambient.gd` (a patrol among the traffic, step T7; the shift change, T8c, also the police script); `beat` and `beat_at` are not read yet |
+| `works.json` | `works` (a name -> its span: `quarry` [7, 17]) | `core/sluice.gd` (P55): a drive in a block scene whose `hours` names a span (the quarry's, `core/blocks/quarry_drive.gd`) runs only with its lever on and the hour inside it; the host writes the change, and every machine's parts coast to rest or start alike |
 
 ## Every key
 
