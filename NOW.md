@@ -123,7 +123,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 
 
-98. [vera] **Check Iteration 235 (2026-12-06 21: 19): player homes H4, the door that locks, the putting-out and the ...** (pushed 21:20, b9c2680; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show b9c2680`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+105. [vera] **Check Iteration 235 (2026-12-06 21: 19): player homes H4, the door that locks, the putting-out and the ...** (pushed 21:20, b9c2680; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show b9c2680`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 
 
