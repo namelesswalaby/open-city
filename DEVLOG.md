@@ -29978,6 +29978,136 @@ path and it keeps the claim's errors (`2>&1`). I read it and did not change it.
   because a session does one item. Slot 4's watcher, now mended, claims it through the pool when this
   session ends, unless another idle slot takes it first.
 
+## Windows 89 (2026-12-06 22:20): Stanehollow, step 6: the works and the shops
+
+*Written by Claude, on the PC (Bea, slot 2).*
+
+The PC's queue, item 54 (Windows 84, Part 3 and Part 5 items 6 and 7; queued by Claudia 21:10).
+Two of the four centre blocks round the cross: `stanehollow_works` on `[71, 55]` and
+`stanehollow_shops` on `[72, 55]`. Both are on the map now.
+
+### What changed
+
+- **`art/stanehollow_works_shops.py`** (new; `python art/build.py stanehollow_works_shops`) builds
+  six models in `mods/base/models/`, all in the pub's grey stone and slate:
+  - `stone_office`: the quarry company's office. Two storeys, 11 x 8 m. Over the shut door, a
+    raised stone front comes up through the eaves with a small gable, and **the clock** is set in
+    it: a cream face, a stone ring, hour marks, hands at ten to two. A dark board over the door.
+    2,208 triangles.
+  - `stone_hall`: the institute hall. One tall storey, 12 x 18 m, its gable to the street. A shut
+    double door between two tall windows, a name board, a date stone in the gable, and four
+    windows down each long side. 1,932 triangles.
+  - `mason_shed`: open to the yard, with stone back and sides and a lean-to slate roof on two
+    posts. Inside is a stone banker (the mason's bench). 216 triangles.
+  - `mason_stones`: two rows of headstones, a stack of cut blocks, and a half-dressed block on
+    trestles. All solid. 1,068 triangles.
+  - `stone_coop`: the co-op, which can be walked into. 14 x 10 m, two big shop windows, an open
+    door under a long blue fascia. Inside: boards, a flat ceiling at 3.6 m, a counter along the
+    back, three shelves of goods behind it, and the back door shut. 1,980 triangles.
+  - `stone_post_office`: two storeys, 7 x 7 m, a shop window, the door shut, a red fascia and a
+    red post box by the door. 948 triangles.
+  The firm and the signs belong to the town and were made up for it. No real firm's name, colours
+  or mark is used, and no lettering at all.
+- **`tools/make_stanehollow_works_shops.py`** (new) writes both scenes. Every building is turned to
+  face north, onto the street that runs past the block's north side.
+  - On `[71, 55]` the cross is the block's north-east corner. The office stands at that corner, the
+    hall to the west of it, both fronting Quarry Road. Further west is the mason's yard: 20 pieces
+    of dry-stone wall with a field gateway in the north wall, the shed against the south wall, and
+    the stones in the yard.
+  - On `[72, 55]` the cross is the north-west corner. Along Pit Lane, from the cross: the co-op,
+    the post office, then two of the pub's `stone_cottage`, with their gardens walled behind them
+    (5 pieces).
+  - Each scene has one lamp at its cross corner and `"pavement_ring": false`. The props are data:
+    crates, a plank and benches at the works; shelves, a crate, a barrel and benches at the shops.
+    The co-op has a warm room light.
+- **`tools/make_region.py` was run again.** Its `town_cells()` (Windows 88) found the two new
+  scenes. The only change to `region.json` is two entries added to `cells`.
+- **A new check, `tools/stanehollow_works.gd`**, one tool for both blocks: `-- --host
+  --stanehollowworks` ends `WORKS: PASS`, `-- --host --stanehollowshops` ends `SHOPS: PASS`. The
+  switches are in `core/main.gd`: five lines in the Mac's lane, said here as the lanes ask.
+  - Works P1: the buildings are the office, the hall and the shed. The stones are not counted:
+    they are 2.5 m deep, and the city counts a piece as a building from 3 m across, so they get no
+    level ground of their own. Also checked: no ring, one lamp, the things installed, and the map's
+    square holds the block.
+  - Works P2: the office's front, its door shut. The clock's stone front over the door, hit at
+    7.25 m. The hall's front and long sides, and its ridge. Every wall piece, with the gateway open.
+    A car driven in from Quarry Road goes through the gateway and stops at the yard's south wall.
+  - Works P3: a person walks from Quarry Road through the gateway into the shed, and is stopped at
+    the office's shut door.
+  - Shops P1: the buildings are the co-op (walk-in), the post office and two cottages, and the
+    shelves are among the things.
+  - Shops P2: the co-op's front (glass), back (its door) and gables, its open door, its counter,
+    ceiling and roof. The post office's front and its post box. The cottages' fronts. The garden
+    walls.
+  - Shops P3: a person walks from Pit Lane through the co-op's door to the counter, and is stopped
+    at the post office's door.
+  - Breaks: `--works-fat` and `--works-nowalls`. `--works-shots` (needs a window) saves pictures to
+    `.test/stanehollow_works/`.
+  - In the sweep as `stanehollow_works` (break `--works-nowalls`) and `stanehollow_shops` (break
+    `--works-fat`), two lines in `tools/sweep.json`.
+
+### Verified (own checkout, port 24611)
+
+- Load check, `--headless -- --host --dump=8 --port=24611`, after `--import` of the six models
+  (no error): **382 `DUMP` lines**, no `ERROR` or `Parse Error`, exit 0. Run again after the rebase
+  onto Iteration 245, which had changed `core/main.gd`: 382 lines, no error, exit 0, and both
+  checks PASS again.
+- `--stanehollowworks`: **`WORKS: PASS`**.
+  - The office's front: 14 of 14 places solid. The clock's front was hit at z -34.00 (-34.00
+    wanted).
+  - The hall: 20 of 20 places solid, the ridge at 9.20 m.
+  - The walls: 59 of 59 places solid, the gateway open.
+  - The car stopped with its middle at z -13.50 (the wall at -11.0).
+  - The person reached the shed at (-21.29, -13.78). At the office door they stopped at z -34.16.
+- `--stanehollowshops`: **`SHOPS: PASS`**.
+  - The co-op: 21 of 21 places solid, the door open, the counter's face at z -26.80 (-26.80
+    wanted), the ceiling at 3.60 m, the ridge at 7.40 m.
+  - The post office: 5 of 5 places solid, the post box's face at z -34.85.
+  - The cottages: 8 of 8. The walls: 15 of 15.
+  - The person reached the counter at (-22.10, -27.86), feet at 0.00 m.
+- **The first run found a fault in the check, not the block**: it expected the mason's stones to
+  count as a building, and the city does not count them (see P1 above). The check was changed to
+  what the city does.
+- Shown to fail:
+  - Works `--works-fat`: **`WORKS: FAIL (2)`**. Blocked at (-21.50, -16.13), between the shed's
+    post and its wall.
+  - Works `--works-nowalls`: **`WORKS: FAIL (3)`**. 0 wall places, no gateway, the car never
+    stopped (z 99).
+  - Shops `--works-fat`: **`SHOPS: FAIL (2)`**. Blocked at the co-op's door, at z -34.66.
+  - Shops `--works-nowalls`: **`SHOPS: FAIL (1)`**.
+- **Something else had the port.** The first two shops breaks could not host: "Couldn't create an
+  ENet host" on 24611, and each run timed out after 180 s. They were killed by their process id.
+  `tools/godot_running.py` then showed nothing running, and both breaks passed when run again.
+  Something else on this PC held 24611 for a few minutes at about 22:10. What it was is not known.
+- Pictures, taken in a window and looked at (`docs/pictures/windows89/`): `works_01_from_quarry_road`,
+  `works_02_from_the_cross`, `works_03_the_mason_yard`, `works_05_from_the_air`,
+  `shops_01_from_pit_lane`, `shops_02_from_the_cross`, `shops_03_in_the_coop`,
+  `shops_05_from_the_air`.
+  - The clock reads from the cross. From the air the hall's gable, the walled yard, the shed and the
+    stones read.
+  - The co-op's fascia, its windows and the post box read from the cross.
+  - Inside the co-op, the counter and the three shelves of goods are lit warm.
+  - **Taken beside a teammate's window**: `tools/godot_running.py` showed a copy with a window
+    (`--millplace --millplace-shots`, port 24601, the main folder) while these were taken. It was a
+    test tool's run, not walaby's game, but the rules say a window means edit only, and the
+    script's `&&` went on without stopping. The pictures do not look affected.
+
+### Not verified
+
+- **On the map itself.** The checks and pictures stand each block on a patch of ground of the
+  tool's own, not on `[71, 55]` and `[72, 55]` in `base:region`. Not run with the two blocks in:
+  `--ways`, `--tighten` and `--waytraffic`. The sweep runs `ways` and `tighten` on the map as
+  pushed.
+- Whether the props settle where they are put (the check does not spawn them). Whether the
+  co-op's shelves (`base:shelf`, turned a quarter) stand clear of the counter and the walls.
+- The scenes' look at night (no night picture taken).
+- The rest of the sweep's list (the sweep reruns it).
+
+### Backlog
+
+Item 54 is done. `python tools/check_town.py` lists **13** squares without their block in T1
+(15 before; `[71, 55]` and `[72, 55]` have gone from the list). T2 and T3 are ok. The chapel (item 53) and `stone_row` (item 51) are still owed, then item 55.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/stone_office.glb" id="office"]
+[ext_resource type="PackedScene" path="res://mods/base/models/stone_hall.glb" id="hall"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mason_shed.glb" id="shed"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mason_stones.glb" id="stones"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall.tscn" id="dry_wall"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall_gateposts.tscn" id="dry_wall_gateposts"]
+
+[node name="stanehollow_works" type="Node3D"]
+script = ExtResource("block")
+title = "The Quarry Company's Office"
+ground_color = Color(0.36, 0.38, 0.32, 1)
+more = {"pavement_ring": false}
+metadata/_about = "Stanehollow, [71, 55]: the quarry company's office with its clock, the institute hall, a mason's yard (DEVLOG Windows 84, Part 3). Written by tools/make_stanehollow_works_shops.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Office" parent="Buildings" instance=ExtResource("office")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.0, 0, -34.0)
+metadata/pad = "stanehollow"
+metadata/height = 8.6
+
+[node name="Hall" parent="Buildings" instance=ExtResource("hall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.0, 0, -34.0)
+metadata/pad = "stanehollow"
+metadata/height = 9.3
+
+[node name="Yard" type="Node3D" parent="."]
+
+[node name="MasonShed" parent="Yard" instance=ExtResource("shed")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24.0, 0, -16.0)
+
+[node name="MasonStones" parent="Yard" instance=ExtResource("stones")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0, 0, -24.0)
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="YardNorth1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, -36.0)
+
+[node name="YardSouth1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, -11.0)
+
+[node name="YardNorth2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, -36.0)
+
+[node name="YardSouth2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, -11.0)
+
+[node name="YardNorth3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -36.0)
+
+[node name="YardSouth3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -11.0)
+
+[node name="YardGate" parent="Walls" instance=ExtResource("dry_wall_gateposts")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -36.0)
+
+[node name="YardSouth4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -11.0)
+
+[node name="YardNorth5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -36.0)
+
+[node name="YardSouth5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -11.0)
+
+[node name="YardWest1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, -33.5)
+
+[node name="YardEast1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.0, 0, -33.5)
+
+[node name="YardWest2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, -28.5)
+
+[node name="YardEast2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.0, 0, -28.5)
+
+[node name="YardWest3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, -23.5)
+
+[node name="YardEast3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.0, 0, -23.5)
+
+[node name="YardWest4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, -18.5)
+
+[node name="YardEast4" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.0, 0, -18.5)
+
+[node name="YardWest5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.0, 0, -13.5)
+
+[node name="YardEast5" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.0, 0, -13.5)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="LampCross" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, -40.0)
+script = ExtResource("lamp")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="YardCrate1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0, 0.4, -14.5)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="YardCrate2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0, 0.4, -16.0)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="YardPlank1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0.1, -30.0)
+script = ExtResource("spawn")
+thing = "base:plank"
+
+[node name="HallBench1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.45, -35.5)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="HallBench2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0.45, -35.5)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="OfficeBench" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0.45, -35.5)
+script = ExtResource("spawn")
+thing = "base:bench"

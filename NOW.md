@@ -48,7 +48,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 ## In hand
 - PC · item 56, the mill village from walaby's reference: place, dam and look · art/, mods/base/blocks/, tools/, DEVLOG.md · since 2026-12-06 22:17
 - Mac 2 · item 99, the metro L5: the clock and a train you can see · core/trains.gd, mods/base/trains/, tools/lines.gd, DEVLOG.md · since 2026-12-06 22:16
-- PC 2 · item 54, Stanehollow step 6: the works and the shops · art/, mods/base/blocks/, mods/base/models/, tools/, DEVLOG.md · since 2026-12-06 22:01
 - Mac 3 · item 89, player homes H7, the berth (a car in a bay, then the motorboat) · core/homes/, core/home*.gd, mods/base/ (home data), tools/, DEVLOG.md · since 2026-12-06 22:08
 - Mac 5 · item 96, the metro L3: under, the box, and what asks `under_at` · core/lines.gd, core/square.gd, core/city.gd, core/player.gd, tools/lines.gd, DEVLOG.md · since 2026-12-06 21:55
 - Mac 6 · item 90, the kept city step 6: the middle level (far tiles, mask, K8) · core/baked.gd, core/city.gd, a new far-tile script in core/, tools/, DEVLOG.md · since 2026-12-06 21:51
@@ -285,7 +284,6 @@ Nothing else is queued for the PC: walaby has given it nothing more yet.
 
 53. [bea] **Stanehollow, step 5: the chapel** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7; queued by Claudia 21:10). `stanehollow_chapel` on `[72,54]`: a plain stone chapel walked into, its graveyard behind a wall, the manse. The block check and a picture. After item 52.
 
-54. [bea] (alongside) **Stanehollow, step 6: the works and the shops** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, items 4 to 7; queued by Claudia 21:10). `stanehollow_works` on `[71,55]` (the quarry company's office with a clock, the institute hall, a mason's yard) and `stanehollow_shops` on `[72,55]` (the co-op store walked into, a post office, two cottages): one item, two scenes, a check and a picture for each. After item 53.
 
 55. [bea] **Stanehollow, step 7: `stone_farm` and `walled_field`; T1 turns green** (Ada's design, Windows 83 (`## Windows 83`, Stanehollow and the old quarry: a design), Part 5, item 8; queued by Claudia 21:10). `stone_farm` on `[70,55]` (house, barn, walled yard, a stile) and `walled_field` on `[70,53]`, `[73,53]`, `[70,56]`, `[73,56]` (dry-stone walls, a field barn, a gate). When done `tools/check_town.py` T1 is green and the town's pictures from the street and the air are in. After item 54.
 

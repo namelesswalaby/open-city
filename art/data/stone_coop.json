@@ -1,0 +1,81 @@
+{
+  "model": "stone_coop",
+  "file": "mods/base/models/stone_coop.glb",
+  "bytes": 114884,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.05,
+  "triangles": 1980,
+  "size_m": [
+    14.4,
+    10.75,
+    9.1
+  ],
+  "roles": [
+    "beam",
+    "boards",
+    "clock",
+    "door",
+    "fascia",
+    "fascia_band",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "iron",
+    "red",
+    "red_dark",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "timber"
+  ],
+  "notes": "Stanehollow's co-op store, walked into: one storey and a loft of grey stone, 14 x 10 m, two shop windows and an open door under a long fascia; inside, a counter along the back and shelves of goods. Zero on the ground at the middle of the front face; the store to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_coop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1704,
+      "roles": [
+        "stone",
+        "glass",
+        "frame",
+        "stone_light",
+        "fascia",
+        "fascia_band",
+        "door",
+        "boards",
+        "slate",
+        "stone_dark",
+        "timber",
+        "beam",
+        "goods_a",
+        "goods_b",
+        "goods_c"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

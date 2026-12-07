@@ -1,0 +1,71 @@
+{
+  "model": "mason_shed",
+  "file": "mods/base/models/mason_shed.glb",
+  "bytes": 16096,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.02,
+  "triangles": 216,
+  "size_m": [
+    8.4,
+    5.719,
+    3.919
+  ],
+  "roles": [
+    "beam",
+    "boards",
+    "clock",
+    "door",
+    "fascia",
+    "fascia_band",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "iron",
+    "red",
+    "red_dark",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "timber"
+  ],
+  "notes": "Stanehollow's mason's shed: open to the yard, stone back and sides, a lean-to slate roof on two posts, a stone banker inside. 8 x 5 m. Zero on the ground at the middle of its open front; the shed to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mason_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "stone",
+        "timber",
+        "slate",
+        "stone_light",
+        "stone_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "model": "stone_post_office",
+  "file": "mods/base/models/stone_post_office.glb",
+  "bytes": 59760,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.04,
+  "triangles": 948,
+  "size_m": [
+    7.4,
+    8.15,
+    9.4
+  ],
+  "roles": [
+    "beam",
+    "boards",
+    "clock",
+    "door",
+    "fascia",
+    "fascia_band",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "iron",
+    "red",
+    "red_dark",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "timber"
+  ],
+  "notes": "Stanehollow's post office: two storeys of grey stone, 7 x 7 m, a shop window, the door shut, a red fascia, a red post box by the door. Zero on the ground at the middle of the front face; the post office to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_post_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 576,
+      "roles": [
+        "stone",
+        "door",
+        "stone_light",
+        "glass",
+        "frame",
+        "red",
+        "fascia_band",
+        "boards",
+        "slate",
+        "stone_dark",
+        "red_dark",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 372,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

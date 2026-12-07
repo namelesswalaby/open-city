@@ -1,0 +1,70 @@
+{
+  "model": "mason_stones",
+  "file": "mods/base/models/mason_stones.glb",
+  "bytes": 61640,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.02,
+  "triangles": 1068,
+  "size_m": [
+    14.95,
+    2.82,
+    2.0
+  ],
+  "roles": [
+    "beam",
+    "boards",
+    "clock",
+    "door",
+    "fascia",
+    "fascia_band",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "iron",
+    "red",
+    "red_dark",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "timber"
+  ],
+  "notes": "Stanehollow's mason's yard: two rows of headstones, a stack of cut blocks, a block on trestles. All solid. Zero at the middle of the front row of headstones. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mason_stones",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "stone",
+        "stone_light",
+        "stone_dark",
+        "timber"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

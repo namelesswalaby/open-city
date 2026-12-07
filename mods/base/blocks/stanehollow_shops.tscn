@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/stone_coop.glb" id="coop"]
+[ext_resource type="PackedScene" path="res://mods/base/models/stone_post_office.glb" id="post"]
+[ext_resource type="PackedScene" path="res://mods/base/models/stone_cottage.glb" id="cottage"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/dry_wall.tscn" id="dry_wall"]
+
+[node name="stanehollow_shops" type="Node3D"]
+script = ExtResource("block")
+title = "The Co-op"
+ground_color = Color(0.36, 0.38, 0.32, 1)
+more = {"pavement_ring": false}
+metadata/_about = "Stanehollow, [72, 55]: the co-op store (walked into), the post office, two cottages (DEVLOG Windows 84, Part 3). Written by tools/make_stanehollow_works_shops.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Coop" parent="Buildings" instance=ExtResource("coop")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24.0, 0, -34.0)
+metadata/pad = "stanehollow"
+metadata/walk_in = true
+metadata/height = 7.5
+
+[node name="PostOffice" parent="Buildings" instance=ExtResource("post")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.0, 0, -34.0)
+metadata/pad = "stanehollow"
+metadata/height = 7.8
+
+[node name="Cottage1" parent="Buildings" instance=ExtResource("cottage")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.0, 0, -34.0)
+metadata/pad = "stanehollow"
+metadata/height = 7.1
+
+[node name="Cottage2" parent="Buildings" instance=ExtResource("cottage")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.0, 0, -34.0)
+metadata/pad = "stanehollow"
+metadata/height = 7.1
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="GardenBack1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -14.0)
+
+[node name="GardenBack2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -14.0)
+
+[node name="GardenBack3" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -14.0)
+
+[node name="GardenEast1" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.0, 0, -16.5)
+
+[node name="GardenEast2" parent="Walls" instance=ExtResource("dry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.0, 0, -21.5)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="RoomLightCoop" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 3.2, -29.0)
+light_color = Color(1, 0.9, 0.72, 1)
+light_energy = 1.3
+omni_range = 10.0
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="LampCross" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, -40.0)
+script = ExtResource("lamp")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="CoopShelf1" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0.0, -31.0)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="CoopShelf2" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.0, 0.0, -28.0)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="CoopShelf3" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.0, 0.0, -31.0)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="CoopCrate1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0, 0.4, -27.5)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="CoopBarrel" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 0.5, -25.5)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="FrontBench" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0.45, -35.5)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="GardenBench" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0.45, -20.0)
+script = ExtResource("spawn")
+thing = "base:bench"

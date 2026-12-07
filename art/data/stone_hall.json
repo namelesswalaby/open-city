@@ -1,0 +1,77 @@
+{
+  "model": "stone_hall",
+  "file": "mods/base/models/stone_hall.glb",
+  "bytes": 112940,
+  "blender": "5.3.0",
+  "built": "2026-12-06",
+  "build_seconds": 0.05,
+  "triangles": 1932,
+  "size_m": [
+    12.5,
+    18.8,
+    9.32
+  ],
+  "roles": [
+    "beam",
+    "boards",
+    "clock",
+    "door",
+    "fascia",
+    "fascia_band",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "iron",
+    "red",
+    "red_dark",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "timber"
+  ],
+  "notes": "Stanehollow's institute hall: one tall storey of grey stone, 12 x 18 m, its gable to the street, a double door (shut) between two tall windows, a name board and a date stone. Zero on the ground at the middle of the front face; the hall to the north. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1260,
+      "roles": [
+        "stone",
+        "door",
+        "beam",
+        "stone_light",
+        "glass",
+        "frame",
+        "fascia",
+        "fascia_band",
+        "stone_dark",
+        "slate",
+        "boards"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 672,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
