@@ -43135,6 +43135,78 @@ the quarry's crane, crusher and bench named for one of its parts; until now ther
 **Backlog**: the lever's model, once `sluice.gd` throws a model's handle (above); the head drum and tail drum stay inside
 their housings (only the idlers turn where seen).
 
+## Windows 122 (2026-12-07 11:27): people's clothes by place and hour, in data, with the code it needs queued
+
+*Written by Claude, on the PC.*
+
+Pool item P60 (Claudia, 09:55): "The people on foot wear a few outfits: give each district and hour a plausible spread
+(workers at the quarry, shoppers by day, drinkers by night, a rain coat in rain) by data in `mods/base/` where the code
+allows it; pictures of a crowd in four places; list what code would need to read the weather and the hour for it (queue
+it for the Mac in NOW.md)."
+
+**Where the code stands.** A walker's clothes today are `mods/base/npcs/pedestrian.json`'s one palette ("colors" for the
+shirt, "looks" for the rest), picked by their number, the same everywhere at every hour. Nothing reads the place, the
+hour or the weather for clothes. What the code already allows is the spawn data's `"colors"` (role -> colour, worn over
+the kind's own: `core/npc.gd`, setup), which only the uniforms use. So the spread is written as data that a small piece
+of code turns into that `"colors"`, and the code to call it in the game is queued for the Mac (below).
+
+**What changed**
+
+- **`mods/base/people/clothes.json`** (new; its "about" gives the whole form). Seven outfits (role -> colours): everyday,
+  shopping (bright), office (pale shirts, dark trousers), workwear (navy, olive, a hi-vis orange and yellow), quarry
+  (dust greys and tans, pale hard hats, and a wish for the hat piece on 60% of them), night out (black, wine, deep blue,
+  a white shirt) and rain (coats: oilskin yellow, navy mac, olive, trench beige). Nine spreads read top to bottom, the
+  first that holds is taken: drinkers by night (20:30 to 03:00, everywhere), the quarry town at work and of an evening
+  (district `base:quarry_town`), the works and docks by day, office hours, shoppers by day, the parks, the morning to
+  work, and the rest of the time. `by_job`: 23 of jobs.json's jobs wear their work clothes from an hour before their
+  start to an hour after their end (a quarryman walking through the city at 06:30 is in quarry dust). `rain`: from rain
+  0.3, 70% of people (by their number, the same ones each time) wear a coat over the shirt and a dark hat.
+- **`tools/clothes.gd`** (new) holds `pick(who, district, place, hour, rain, job)`, written to be lifted into the game as
+  it is, and checks the file and the spreads: `-- --host --map=base:region --clothes --port=N`, `CLOTHES: PASS` or
+  `FAIL`. With a window it also takes the pictures, standing fourteen walkers dressed by `pick()` at a corner.
+- **In the Mac's lane, small** (said here, as the lanes ask): `core/main.gd` gets the `--clothes` switch (two lines:
+  the tool's branch, and leaving the mouse alone).
+
+**What was verified**
+
+- `--clothes` on the region map: `CLOTHES: PASS (13 checks)`. C1: 7 outfits, every role is the figure's, every colour
+  reads, the hat piece is in the figure's variants, 9 spreads with districts and places that are installed, 23 jobs all in
+  jobs.json. C2 over 400 people: the quarry town at 10:00 63% quarry clothes; a shopping street at 13:00 63% shoppers';
+  the same street at 22:30 63% a night out's (0% by day); offices at 11:00 63% office (each is the spread's 6 of 10; the
+  same 400 numbers roll the same, so the four agree); in rain 0.8, 71% coats against a 70% share, none in the dry; a
+  quarryman 30 minutes before work in the city wears quarry, at 22:30 everyday. C3: one person dressed twice the same;
+  forty shoppers wear 21 different shirts.
+- **It can fail**: `--clothes-break=place` (the spreads' districts and places ignored) gives `CLOTHES: FAIL (3)`: the
+  quarry town 0%, shoppers 16%, offices 10%.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0.
+- Pictures, in `docs/pictures/windows122/`: `quarry_town_day` (Stanehollow at 10:00: dust-grey and tan, two yellow and
+  one white hard hat, one orange hi-vis), `shops_day` (the city's shopping street at 13:00: purple, teal, mustard, green,
+  white trainers), `shops_night` (the same corner at 22:30: black, wine, deep blue under the lamps), `shops_rain` (13:00
+  in held rain: yellow oilskins, olive and beige coats, dark caps). The same fourteen numbers stand in all four, so the
+  pictures differ only by place, hour and weather.
+
+**What was not verified**
+
+- **Nobody in the game wears any of it yet**: the walkers ambient.gd puts out are dressed as before until the Mac wires
+  `pick()` in. The pictures are walkers spawned by the tool with the spawn data the game would give them.
+- The hard hat in the quarry picture comes from the walker's own number (the figure's "hat" piece), not from the
+  outfit's `pieces` wish, which `core/npc.gd` does not pass on yet.
+- A coat is a coloured shirt, not a coat: the person model has no coat piece. A coat (to the knee, over the shirt) as a
+  figure variant is a model for this machine's `art/person.py` when it is wanted.
+- No guest was run: `pick()` takes only what every machine knows (the number, the place, the clock, the weather's
+  record), but nothing has shown a guest dressing the same.
+
+**The code it needs, queued for the Mac** (NOW.md, "Queue for the Mac", last): in `mods/base/scripts/people.gd`'s
+`spawn_data(who)`, call `pick()` with the walker's number, `city.districts.at(pos)`, the block kind under them, the
+hour (`Rules base:time_of_day`), the weather's rain (`Weather.now()["rain"]`) and their job (`People` knows it) and put
+the result in `data["colors"]` (spawn_data needs the place: ambient.gd's `_put_walker` has it); move `pick()` from
+`tools/clothes.gd` into the game (core/ or the people script) and have the tool preload it; pass a spawn data
+`"pieces"` into `figure.build`'s `look` in `core/npc.gd` for the outfit's pieces; and decide whether a walker already out
+changes into a coat when rain starts (today's rule would dress only those put out after; the umbrella is already per
+moment).
+
+**Backlog**: the coat as a model piece (art); wardrobe colours for players reading the same outfits, if wanted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

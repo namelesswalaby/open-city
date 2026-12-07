@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
 - Mac 2 · pool P66: The police against the bar, one star to five (the seed, 10:51). Raise the wanted level step by step ... · the files its item names · since 2026-12-07 10:52
-- PC 2 · pool P60: People's clothes by place and hour (Claudia, 09:55). The people on foot wear a few outfits: give eac ... · the files its item names · since 2026-12-07 11:13
 - Mac 4 · pool P67: Car damage against the bar (the seed, 11:24). Crash each class of car at 10, 20 and 40 m/s into a wa ... · the files its item names · since 2026-12-07 11:24
 - Mac 3 · pool P68: Crowds react to a fight (the seed, 11:25). Start a fight and a gunfight on a busy pavement, at the p ... · the files its item names · since 2026-12-07 11:26
 
@@ -304,6 +303,8 @@ about to rebuild the map"):
 149. [vera] **Check Iteration 309 (2026-12-07 07: 19): weather WS5: people: fewer on foot, umbrellas, a doorway out of ...** (pushed 07:20, 87a785a; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 87a785a`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 150. [vera] **Check Iteration 308 (2026-12-07 07: 04): weather WS3: the keeper, the light, the haze, and what the fog ...** (pushed 07:08, a427cc5; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show a427cc5`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
+- [bea] **Dress the walkers by place, hour, job and weather** (from the PC's pool item P60, Windows 122, 11:27; Claudia to number and order it): `mods/base/people/clothes.json` and `pick()` in `tools/clothes.gd` (check: `--clothes`, `CLOTHES: PASS`) are ready; nothing in the game calls them. Needed: (1) move `pick()` into the game (core/ or the people script) and have `tools/clothes.gd` preload it; (2) `spawn_data(who)` in `mods/base/scripts/people.gd` (and the anonymous walkers in ambient.gd's `_put_walker`, which has the place) puts `pick(who, city.districts.at(pos), block kind under them, Rules base:time_of_day, Weather.now().rain, their job)` in `data["colors"]` (`core/npc.gd` already wears it); (3) `core/npc.gd` passes a spawn data `"pieces"` to `figure.build`'s `look` (the quarry outfit's hat); (4) decide whether a walker already out changes into a coat when rain starts. A guest must dress the same: every input is shared.
 
 
 

@@ -1,0 +1,64 @@
+{
+  "about": "What the people on foot wear, by place, hour, job and weather (pool P60; DEVLOG Windows 122). Read by tools/clothes.gd now (its check and its pictures), and by the game once the Mac wires it in (NOW.md: the people's spawn data, mods/base/scripts/people.gd's spawn_data, adds the 'colors' this picks, which core/npc.gd already wears over the kind's own). 'outfits': name -> role -> the colours one is picked from, by the person's own number (core/figure.gd number_for(who, role)), so the same person wears the same thing every time they are seen; a role an outfit leaves out keeps the kind's own (mods/base/npcs/pedestrian.json: skin, hair and the rest). The roles are the person figure's: shirt, trousers, shoes, hat (worn only by those whose number gives them the hat piece), hair, skin. 'pieces' (optional): group -> [piece, share]: the share of the outfit's wearers given that piece of the figure's variants (mods/base/figures/person.json), e.g. a hat for quarrymen; core/npc.gd does not pass pieces from spawn data yet (NOW.md). 'spreads': read top to bottom, the first whose every condition holds is taken: 'districts' (the district of the place, core/districts.gd at()), 'places' (the kind of block under them), 'hours' (from, until, by the game's clock; a span past midnight is fine). One with no conditions is the rest of the time. 'mix': outfit -> share. 'by_job': a job's name (mods/base/people/jobs.json) -> the outfit worn on the way to and from work and at it, from 'job_early' hours before the job's start until 'job_late' after its end; it wins over the spread. 'rain': while the weather's rain is 'from' or more, a 'share' of everybody (by their number, the same people each time) wear the 'outfit' over theirs: a coat over the shirt, a dark hat. A later mod's clothes.json replaces the keys it names, whole.",
+  "outfits": {
+    "everyday": {
+      "shirt": ["#3b6ea5", "#a5463b", "#4f8a4a", "#8a7a3b", "#6b4a8a", "#2f2f35", "#c9c2b0", "#b3672d", "#7d8a96", "#5a4636"],
+      "trousers": ["#2f3440", "#3d3a33", "#4a5568", "#1f2933", "#6b5d4d", "#28452f", "#33475e"]
+    },
+    "shopping": {
+      "shirt": ["#d24d57", "#e3a33a", "#3e8fc9", "#7cb35a", "#c95fa8", "#f0e6d0", "#45b5aa", "#e07b39", "#9a6fd0", "#e8d34a"],
+      "trousers": ["#33475e", "#2f3440", "#c9b89a", "#6b5d4d", "#1f2933", "#8a8f99"],
+      "shoes": ["#d8d8d2", "#1c1c1f", "#3b2a1e", "#b33a3a"]
+    },
+    "office": {
+      "shirt": ["#e6e8ec", "#cfd9e6", "#f2efe6", "#a9bcd4", "#e8dcd4", "#d8d8d2"],
+      "trousers": ["#23262e", "#2b3446", "#3a3d45", "#1b1d22"],
+      "shoes": ["#1c1c1f", "#2a1e17"]
+    },
+    "workwear": {
+      "shirt": ["#2f4a6e", "#3d4f61", "#58603f", "#e06a1f", "#d9c22a", "#4a4a4a"],
+      "trousers": ["#2b3a52", "#3d3a33", "#4a4436", "#2f2f35"],
+      "shoes": ["#3b2a1e", "#1c1c1f"],
+      "hat": ["#e0b521", "#e8e4d8", "#e06a1f"]
+    },
+    "quarry": {
+      "shirt": ["#a39a88", "#8e8c86", "#b0a690", "#6f6a5f", "#c2b8a0", "#e06a1f", "#7d7466"],
+      "trousers": ["#8a8272", "#6b6458", "#4a4436", "#9c9380"],
+      "shoes": ["#6b5d4d", "#3b2a1e"],
+      "hat": ["#e0b521", "#e8e4d8", "#c9c2b0"],
+      "pieces": { "hair": ["hat", 0.6] }
+    },
+    "night_out": {
+      "shirt": ["#141418", "#1f1f24", "#6e1a26", "#3b1d4f", "#e8e8e4", "#14314f", "#7a1f1f", "#2a2a33"],
+      "trousers": ["#141418", "#1b1d22", "#23262e", "#2f3440"],
+      "shoes": ["#141418", "#1c1c1f", "#5e1a1a"]
+    },
+    "rain": {
+      "shirt": ["#d9b21e", "#1f2a3d", "#4e5638", "#a8916a", "#262629", "#7a2f1c", "#3f5a6b"],
+      "hat": ["#1f2a3d", "#262629", "#d9b21e"]
+    }
+  },
+  "spreads": [
+    { "name": "drinkers by night", "hours": [20.5, 3], "mix": { "night_out": 6, "everyday": 3, "workwear": 1 } },
+    { "name": "the quarry town at work", "districts": ["base:quarry_town"], "hours": [5.5, 18], "mix": { "quarry": 6, "workwear": 1, "everyday": 3 } },
+    { "name": "the quarry town of an evening", "districts": ["base:quarry_town"], "mix": { "everyday": 6, "quarry": 2, "night_out": 2 } },
+    { "name": "the works and docks by day", "places": ["base:works", "base:docks", "base:warehouses", "base:depot", "base:stanehollow_works"], "hours": [5, 18], "mix": { "workwear": 6, "everyday": 3, "office": 1 } },
+    { "name": "office hours", "places": ["base:offices", "base:town_hall", "base:avenue_square"], "hours": [7.5, 18.5], "mix": { "office": 6, "everyday": 2, "shopping": 2 } },
+    { "name": "shoppers by day", "places": ["base:shops", "base:retail"], "hours": [9, 18.5], "mix": { "shopping": 6, "everyday": 3, "office": 1 } },
+    { "name": "the parks by day", "places": ["base:park", "base:village_green", "base:sports_ground", "base:circle_green"], "hours": [8, 20], "mix": { "shopping": 4, "everyday": 6 } },
+    { "name": "the morning to work", "hours": [6, 9], "mix": { "everyday": 4, "office": 3, "workwear": 3 } },
+    { "name": "the rest of the time", "mix": { "everyday": 7, "shopping": 2, "office": 1 } }
+  ],
+  "job_early": 1.0,
+  "job_late": 1.0,
+  "by_job": {
+    "Quarryman": "quarry",
+    "Docker": "workwear", "Crane driver": "workwear", "Machinist": "workwear", "Welder": "workwear",
+    "Warehouse hand": "workwear", "Lorry driver": "workwear", "Mechanic": "workwear", "Water engineer": "workwear",
+    "Baggage handler": "workwear", "Aircraft fitter": "workwear", "Farmhand": "workwear", "Hill farmer": "workwear",
+    "Forester": "workwear", "Groundskeeper": "workwear", "Caretaker": "workwear",
+    "Clerk": "office", "Accountant": "office", "Solicitor": "office", "Council officer": "office", "Police clerk": "office",
+    "Teacher": "office", "Doctor": "office"
+  },
+  "rain": { "from": 0.3, "share": 0.7, "outfit": "rain" }
+}
