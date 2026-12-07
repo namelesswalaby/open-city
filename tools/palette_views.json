@@ -1,0 +1,20 @@
+[
+  {"name": "p1_street_06", "from": [-4, 1.7, 16], "at": [4, 6, -8], "hour": 6.0, "settle": 3.0},
+  {"name": "p1_street_12", "from": [-4, 1.7, 16], "at": [4, 6, -8], "hour": 12.0, "settle": 3.0},
+  {"name": "p1_street_19", "from": [-4, 1.7, 16], "at": [4, 6, -8], "hour": 19.0, "settle": 3.0},
+  {"name": "p2_overview_06", "from": [0, 55, 70], "at": [0, 0, 0], "hour": 6.0, "settle": 3.0},
+  {"name": "p2_overview_12", "from": [0, 55, 70], "at": [0, 0, 0], "hour": 12.0, "settle": 3.0},
+  {"name": "p2_overview_19", "from": [0, 55, 70], "at": [0, 0, 0], "hour": 19.0, "settle": 3.0},
+  {"name": "p3_junction_06", "from": [38, 3, 38], "at": [70, 1, 70], "hour": 6.0, "settle": 3.0},
+  {"name": "p3_junction_12", "from": [38, 3, 38], "at": [70, 1, 70], "hour": 12.0, "settle": 3.0},
+  {"name": "p3_junction_19", "from": [38, 3, 38], "at": [70, 1, 70], "hour": 19.0, "settle": 3.0},
+  {"name": "p4_park_06", "from": [100, 9, -54], "at": [100, 1, -100], "hour": 6.0, "settle": 3.0},
+  {"name": "p4_park_12", "from": [100, 9, -54], "at": [100, 1, -100], "hour": 12.0, "settle": 3.0},
+  {"name": "p4_park_19", "from": [100, 9, -54], "at": [100, 1, -100], "hour": 19.0, "settle": 3.0},
+  {"name": "p5_shore_06", "from": [-672, 2.2, 10], "at": [-740, 4, 60], "hour": 6.0, "settle": 3.0},
+  {"name": "p5_shore_12", "from": [-672, 2.2, 10], "at": [-740, 4, 60], "hour": 12.0, "settle": 3.0},
+  {"name": "p5_shore_19", "from": [-672, 2.2, 10], "at": [-740, 4, 60], "hour": 19.0, "settle": 3.0},
+  {"name": "p6_hilltop_06", "from": [150, 6, -262], "at": [60, 0, -100], "hour": 6.0, "settle": 3.0},
+  {"name": "p6_hilltop_12", "from": [150, 6, -262], "at": [60, 0, -100], "hour": 12.0, "settle": 3.0},
+  {"name": "p6_hilltop_19", "from": [150, 6, -262], "at": [60, 0, -100], "hour": 19.0, "settle": 3.0}
+]

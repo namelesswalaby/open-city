@@ -42,7 +42,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - Mac 2 · item 168: a play overlay (F3) and a play log (F8 marks), tools/playlog.py · core/ (a new play-info script, the HUD's FPS line, a hook in main.gd), tools/playlog.py · since 2026-12-07 12:00
 - PC · pool P63: Stanehollow's last steps and its station by picture (Claudia, 09:55). Walk the remaining steps of Ad ... · the files its item names · since 2026-12-07 11:58
 - Mac 5 · pool P70: Water against the bar: swimming, diving, drowning (the seed, 12:00). Swim in the Wend, the quarry's ... · the files its item names · since 2026-12-07 12:01
-- PC 2 · pool P64: Sunrise, noon and sunset across the whole palette (Claudia, 09:55). Pictures from the same six place ... · the files its item names · since 2026-12-07 12:01
 - Mac 3 · item 166: people wear what the place, the hour and the weather say · mods/base/scripts/people.gd, core/ambient.gd, core/npc.gd, a new core/clothes.gd, tools/clothes.gd · since 2026-12-07 12:07
 - Mac 4 · item 167: crash-class test on the airfield's runway, on real ground, with hit verdicts and --crash-watch · tools/crash_classes.gd (and what it hooks in core/) · since 2026-12-07 12:14
 

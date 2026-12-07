@@ -39,5 +39,9 @@
   "lamp_glow": "#ffcf8a",
   "lamp_glow_size": 3.2,
   "lamp_glow_strength": 0.55,
+  "_palette": "Windows 125 (P64): the dusk sky lights the ground (the ambient light goes towards dusk_ambient by the dusk's colour, dusk_ambient_strength at its peak), and a lamp's glow in fog by day is lamp_glow_day of its strength (all of it once the light is under 0.3). Checked by --palettelook (tools/palette_look.gd).",
+  "dusk_ambient": "#7a6470",
+  "dusk_ambient_strength": 0.5,
+  "lamp_glow_day": 0.35,
   "windows_lit": [[0, 0.55], [2, 0.3], [4, 0.2], [5.5, 0.35], [7, 0.6], [9, 0.4], [16, 0.5], [18, 0.9], [22, 1.0]]
 }

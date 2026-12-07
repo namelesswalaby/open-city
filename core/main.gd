@@ -577,6 +577,11 @@ func _ready() -> void:
 			night_look_tool.name = "NightLookCheck"
 			add_child(night_look_tool)
 			night_look_tool.run(self)
+		elif arg == "--palettelook":     # check: sunrise, noon and sunset, the dusk's ambient and the fog's glow by day (tools/palette_look.gd, Windows 125), then quit
+			var palette_tool: Node = load("res://tools/palette_look.gd").new()
+			palette_tool.name = "PaletteLookCheck"
+			add_child(palette_tool)
+			palette_tool.run(self)
 		elif arg == "--skylook":         # check: the PC's weather looks, the sky under cloud, the fog's look, the bolt (tools/sky_look.gd), then quit
 			var sky_look_tool: Node = load("res://tools/sky_look.gd").new()
 			sky_look_tool.name = "SkyLookCheck"

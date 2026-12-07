@@ -232,6 +232,10 @@ func apply(level: float, hour: float) -> void:
 	# or it would crush the night and the dusk to black.
 	mat.set_shader_parameter("energy_comp", 1.0 / maxf(main.env.background_energy_multiplier, 0.01))
 	main.env.fog_light_color = main.env.fog_light_color.lerp(_c("dusk_haze", "#a8705c"), dusk * 0.7)
+	# The dusk sky lights the ground too (P64, Windows 125): without it the ground under an orange
+	# sky at 06:00 and 19:00 was near black. A fill towards "dusk_ambient" by the dusk's colour (so
+	# nothing at noon or at night, and little under a lid), "dusk_ambient_strength" at its peak.
+	main.env.ambient_light_color = main.env.ambient_light_color.lerp(_c("dusk_ambient", "#7a6470"), dusk * float(data.get("dusk_ambient_strength", 0.5)))
 	if murk > 0.0:              # the fog's colour by the hour: pale by day, a muted rose at dawn and dusk, lamp-lit brown-grey at night
 		var fog := _c("fog_night", "#2b2a2c").lerp(_c("fog_day", "#b9bdc1"), lift).lerp(_c("fog_dusk", "#b39a90"), clear_dusk * 0.8)
 		fog = fog * (0.45 + 0.55 * dim)

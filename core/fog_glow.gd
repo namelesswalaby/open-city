@@ -77,7 +77,11 @@ func setup(main_node: Node, sky_data: Dictionary) -> void:
 func _process(delta: float) -> void:
 	var nl: Node = main.night_look if main else null
 	var murk: float = nl.murk if nl else 0.0
-	strength = murk * float(data.get("lamp_glow_strength", 0.55)) * (1.0 if Daylight.lamps else 0.0)
+	# By day a lamp's halo in bright fog is faint (P64, Windows 125: at noon in fog it glared):
+	# "lamp_glow_day" of the strength in full daylight, all of it from dusk on.
+	var lit: float = nl.light if nl else 0.0
+	var by_day := lerpf(1.0, float(data.get("lamp_glow_day", 0.35)), smoothstep(0.3, 0.8, lit))
+	strength = murk * float(data.get("lamp_glow_strength", 0.55)) * by_day * (1.0 if Daylight.lamps else 0.0)
 	if strength <= 0.0:
 		if visible:
 			visible = false

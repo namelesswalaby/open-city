@@ -43828,6 +43828,75 @@ doors, bonnet, smoke, fire and wreck, on the host and on a guest; report where i
   a body each once hit.
 - Doors and bonnets that hang and swing before they fall off.
 - A look at the army truck's crash numbers in its file.
+## Windows 125 (2026-12-07 12:13): sunrise, noon and sunset across the palette: the dusk sky lights the ground, and lamps stop glaring in daytime fog
+
+*Written by Claude, on the PC.*
+
+Pool item P64 (Claudia, 09:55), done by slot 2 (Bea). Pictures from six places (the first street, the town
+from above, the junction, the park, the shore, the hilltop) at 06:00, 12:00 and 19:00, in clear and in fog,
+36 in all, taken on this PC's graphics card before and after (`tools/palette_views.json`). What they showed:
+
+- **Clear, noon**: right. Blue sky, the haze cream at the horizon, short hard shadows, nothing clipped (at
+  most 0.2% of the upper half at full white, and that is lamp lenses and the sun's disc).
+- **Clear, 06:00 and 19:00**: the sky right (orange horizon, violet top, the sun's disc low at 19:00 in the
+  park, lamps and windows coming on), but **the ground under it near black**: the ambient light went
+  from the night's blue to the day's grey by the light alone, 0.24 bright at 06:00, so a lit orange sky
+  stood over dark-green grass and asphalt with nothing of the sky's colour in it. The shore at dawn was
+  the worst: the grass a black-green slab.
+- **Fog, noon**: grey, as fog is, but **every street lamp wore a big bright halo against the pale fog**
+  (the lamps are on in fog, by the weather's record, and their glow had the night's strength at noon).
+  At the junction the halo stood 25 levels (of 255) over the plain fog beside it.
+- **Fog, 06:00 and 19:00**: the rose-brown haze (`fog_dusk`), lamps glowing at full strength. Left as it is.
+
+### What changed
+
+- **`core/night_look.gd`**: the dusk sky lights the ground. After the clock sets the ambient light,
+  it is drawn towards `dusk_ambient` (`#7a6470`, a dim warm mauve) by the dusk's own colour times
+  `dusk_ambient_strength` (0.5). The dusk's colour is nothing at noon and at night and little under a
+  lid, so noon, night and storms are as they were.
+- **`core/fog_glow.gd`**: a lamp's glow in the murk is `lamp_glow_day` (0.35) of its strength in full
+  daylight, rising to all of it as the light falls from 0.8 to 0.3 (dusk on).
+- **`mods/base/looks/sky.json`**, the values that moved (all new keys; nothing already there changed):
+  `dusk_ambient` "#7a6470", `dusk_ambient_strength` 0.5, `lamp_glow_day` 0.35.
+- **`tools/palette_look.gd`** (new) and **`--palettelook`** in `core/main.gd` (the launcher's five lines,
+  the Mac's file): P1 the ambient at 06:00 and 19:00 in clear at least 0.30 bright and warmer than the
+  night's blue; P2 noon and midnight the clock's own (so `tools/weathers.gd`'s sums at 13:00 hold);
+  P3 the glow in fog at noon over 0 and at most half of 22:00's; P4 at 06:00 and 19:00 in fog the glow at
+  full. A row in `CONTRIBUTING.md`.
+- **`tools/palette_views.json`** (new): the six places at three hours, for `--shots`.
+
+### Verified
+
+- Load check: 382 `DUMP` lines, no `ERROR`, exit 0.
+- `--palettelook`: PASS. Ambient at 06:00 `#585162` (0.327 bright; was `#353e54`, 0.241), at 19:00
+  `#505468` (0.331; was 0.313); noon `#838da1` and midnight `#1a2138` the clock's own. Glow in fog at noon
+  0.193 against 22:00's 0.550 (was 0.550 at both); 06:00 0.550, 19:00 0.491.
+- `--palettelook-break` (fill 0, day glow 1): FAIL on P1 twice and P3, as it must.
+- The pictures, before and after (mean of the lower half, 0 to 255): clear at 06:00 the street 41 to 46,
+  the town 41 to 46, the park 41 to 47, the shore 42 to 48, the hilltop 47 to 51; at 19:00 the street
+  45 to 46, the park 44 to 45 (the sun is still up then, so the fill is small); noon unchanged to the
+  decimal (109, 95). The halo at the junction at noon in fog: 25 levels over the fog, now 13.
+- `--nightlook`: PASS.
+- `--skylook`: FAIL on S6 (the bolt's scorch) and S7 (four strikes draw 2, 3 wanted), **and the same two
+  fail with this change taken out** (run in this checkout on today's main): not this entry's; the sweep
+  should already have it.
+
+### Not verified
+
+- `tools/weathers.gd` at another hour than 13:00: its ambient sum (`NIGHT_AMBIENT` to `DAY_AMBIENT` by
+  the light) does not know the dusk's fill, so a run with `--time=6` or `--time=19` would now differ. At
+  its own 13:00 the fill is nothing (P2 shows it).
+- The pictures in other weathers (rain, storm: the fill is cut by the lid, not looked at), and on the
+  big map (`base:region`).
+- The palette views are not yet in the PC's sweep (`tools/sweep_pc.json`); they could be.
+
+### Backlog
+
+- Fog at 06:00 reads brown-mauve rather than rose (`fog_dusk` times the weather's dimming); a look for
+  walaby to judge, not changed.
+- At 19:00 the fill is about a third of 06:00's (the dusk's colour is set by the light, which is higher
+  half an hour before sunset than half an hour before sunrise); fine by the pictures, but the two hours are
+  not mirror images.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
