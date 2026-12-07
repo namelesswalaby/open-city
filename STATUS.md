@@ -1,4 +1,4 @@
-Written 2026-12-06 19:45 by `tools/manage.py` from `origin/main` (c9bca6d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-06 19:51 by `tools/manage.py` from `origin/main` (042fbfb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -8,7 +8,7 @@ Written 2026-12-06 19:45 by `tools/manage.py` from `origin/main` (c9bca6d), the 
 
 ### Can you play on the PC now?
 
-- **Maybe**: PC 2 runs Bea on item 37, whose own checks may open the game in a window for a minute or two (you can play; if a window opens, it is a test: leave it, it closes itself, and nothing new starts while your game is open)
+- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -56,7 +56,7 @@ Written 2026-12-06 19:45 by `tools/manage.py` from `origin/main` (c9bca6d), the 
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
 - **PC** · idle: nothing queued since 18:45
-- **PC 2** · Bea · the look of the night (dusk colour, headlights, lamp pools, moon and stars, lit windows and signs) · since 19:21
+- **PC 2** · Bea · The look of the night · since 19:21
 
 **Next for the Mac:** [vera] Check Iteration 222 (2026-12-06 19: 42): dusk and dawn as data, and a sta · [bea] (slot 3) Player homes, step H3: the home's form, taken and kept (Ada's des · [vera] Check Iteration 213 (2026-12-06 18: 52): the kept city, step 4, last part · [bea] The sweep: `ways` went red at Iteration 203 (5c6b5d0; it last passed at a6
 
@@ -82,10 +82,10 @@ Written 2026-12-06 19:45 by `tools/manage.py` from `origin/main` (c9bca6d), the 
 ## In hand
 
 - Mac 2 · item 70: a person's card does not come up (reproduce, how-to row, hint · since 19:44
-- PC 2 · item 37: the look of the night (dusk colour, headlights, lamp pools, m · since 19:23
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:51 · Windows 80 (2026-12-06 19:51): the look of the night: a dusk with colour, stars, a moon, l · the PC (builder)
 - 19:43 · Iteration 222 (2026-12-06 19:42): dusk and dawn as data, and a start that shows dusk · the Mac (builder)
 - 19:31 · Iteration 221 (2026-12-06 19:30): the monument in the circle is solid · the Mac (builder) · Vera: PASS
 - 19:28 · Iteration 220 (2026-12-06 19:28): a motorboat, the first thing that floats · the Mac (builder) · Vera: PASS
@@ -282,7 +282,6 @@ Written 2026-12-06 19:45 by `tools/manage.py` from `origin/main` (c9bca6d), the 
 - 21:32 · Iteration 110 (2026-12-05 21:27): people who are somebody, first stage: everybody has a na · the Mac (builder)
 - 21:29 · Windows 9 (2026-12-05 21:28): four new vehicles: a jet, an airliner, a motorcycle and a di · the PC (builder)
 - 20:33 · Windows 8 (2026-12-05 20:33): the new map's layout, agreed and written down · the PC (builder)
-- 19:48 · Windows 7: claims: NOW.md, so two machines do not take the same job · the PC (builder)
 
 ## Failed or stalled
 
@@ -308,14 +307,14 @@ Written 2026-12-06 19:45 by `tools/manage.py` from `origin/main` (c9bca6d), the 
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-06 19:43", "rate": 0.0563, "share": 11.29, "source": "measured from 174 readings", "spent": 38.57, "usd_today": 665.23, "week": 50.0}, "day": "2026-12-06", "fable": {"days": 6.96, "last_reading": "2026-12-06 19:09", "rate": 0.219, "share": 12.4, "source": "measured from 4 readings", "spent": 11.31, "usd_today": 51.06, "week": 15.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:44)
+## Process (today since 00:00, measured to the newest commit, 19:45)
 
-- **Mac**: 59 min idle with an item it may take in the queue, of 599 min watched (longest 3 min, from 14:01)
-- **Mac 2**: 18 min idle with an item it may take in the queue, of 550 min watched (longest 2 min, from 10:35)
-- **Mac 3**: 33 min idle with an item it may take in the queue, of 565 min watched (longest 24 min, from 19:21)
-- **Mac 4**: 39 min idle with an item it may take in the queue, of 577 min watched (longest 18 min, from 18:13)
-- **Mac 5**: 9 min idle with an item it may take in the queue, of 577 min watched (longest 1 min, from 10:08)
-- **Mac 6**: 2 min idle with an item it may take in the queue, of 353 min watched (longest 1 min, from 13:52)
+- **Mac**: 59 min idle with an item it may take in the queue, of 600 min watched (longest 3 min, from 14:01)
+- **Mac 2**: 18 min idle with an item it may take in the queue, of 551 min watched (longest 2 min, from 10:35)
+- **Mac 3**: 34 min idle with an item it may take in the queue, of 566 min watched (longest 25 min, from 19:21)
+- **Mac 4**: 39 min idle with an item it may take in the queue, of 578 min watched (longest 18 min, from 18:13)
+- **Mac 5**: 9 min idle with an item it may take in the queue, of 578 min watched (longest 1 min, from 10:08)
+- **Mac 6**: 2 min idle with an item it may take in the queue, of 354 min watched (longest 1 min, from 13:52)
 
 Items unclaimed over 10 minutes after they were queued: 179 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (16; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -328,7 +327,7 @@ Items unclaimed over 10 minutes after they were queued: 179 today. Of them, the 
 - Mac 58. The kept city, step 4: the rest of a square's parts (slot 4): queued 17:06, taken 18:53, 107 min unclaimed, **21 min of them next for a free slot**
 - PC 35. (Step 1 done in Windows 70: the falls over the dam, its check, the new (slot 2): queued 17:10, taken 18:37, 87 min unclaimed, **20 min of them next for a free slot**
 - PC 12. Check Windows 43 (2026-12-06 10: 51): the junction rule's map half (J7 (slot 1): queued 10:51, taken 11:10, 19 min unclaimed, **19 min of them next for a free slot**
-- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 13 min unclaimed, **17 min of them next for a free slot**
+- Mac 77. Player homes, step H3: the home's form, taken and kept (slot 3): queued 19:30, still waiting, 14 min unclaimed, **18 min of them next for a free slot**
 
 Sessions that ended without a landed entry (2 of 82 builder and architect sessions on the Mac):
 

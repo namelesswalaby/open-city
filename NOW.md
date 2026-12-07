@@ -224,7 +224,7 @@ Held, until walaby says how it can be made (Ada, Windows 41, 2026-12-06 10:21: a
 
 Nothing else is queued for the PC: walaby has given it nothing more yet.
 
-
+1. [vera] **Check Windows 80 (2026-12-06 19: 51): the look of the night: a dusk with colour, stars, a moon, lamp ...** (pushed 19:51, 26ebd3c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 26ebd3c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
 ## For the PC's map (Claudia's answers)
 
