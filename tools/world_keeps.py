@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""A world saved and read back keeps everything a day of play adds (pool P32; tools/world_keeps.gd).
+
+    python3 tools/world_keeps.py [--godot=PATH] [--port=24631] [save copy's extra switches...]
+
+Three copies of the game, headless, in this checkout: a host that plays a day into a new world in
+user://worlds/_keeps_<port>/ and quits (the file written as a real game writes it), then a fresh host
+on the same folder, and a guest that joins it. The host compares each part (K1 to K8), the guest what
+it was sent (G1 to G6). Ends WORLDKEEPS: PASS or FAIL. Switches after the known ones go to the save
+copy: the made faults `--world-drop=hour`, `--world-drop=trains`, `--world-drop=locks`, `--world-drop=meets` (that part not
+written) must each turn it red.
+"""
+import os
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def main() -> int:
+    godot = os.environ.get("GODOT", "godot")
+    port = 24631
+    extra = []
+    for a in sys.argv[1:]:
+        if a.startswith("--godot="):
+            godot = a.split("=", 1)[1]
+        elif a.startswith("--port="):
+            port = int(a.split("=", 1)[1])
+        else:
+            extra.append(a)
+    folder = "_keeps_%d" % port
+    base = [godot, "--headless", "--path", ROOT, "--"]
+    common = ["--map=base:region", "--port=%d" % port, "--world-folder=" + folder]
+
+    def run(args, limit):
+        try:
+            p = subprocess.run(base + args, cwd=ROOT, capture_output=True, text=True, timeout=limit)
+            return p.returncode, p.stdout + p.stderr
+        except subprocess.TimeoutExpired as e:
+            out = (e.stdout or b"") + (e.stderr or b"")
+            return -9, out.decode("utf-8", "replace") if isinstance(out, bytes) else out
+
+    def show(tag, text):
+        for line in text.splitlines():
+            if line.startswith(("CHECK", "WORLDKEEPS", "ERROR", "SCRIPT ERROR", "Parse Error", "FILES")) or "ERROR" in line:
+                print("%s %s" % (tag, line))
+
+    code, out = run(["--host", "--worldkeeps=save", "--seed=7", "--player-secret=keeps-host"] + common + extra, 180)
+    show("save:", out)
+    if "WORLDKEEPS saved: PASS" not in out:
+        print("WORLDKEEPS: FAIL (the save copy did not play its day: exit %d)" % code)
+        return 1
+
+    host = subprocess.Popen(base + ["--host", "--worldkeeps=load", "--seed=99", "--player-secret=keeps-host"] + common,
+                            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    time.sleep(8)
+    guest = subprocess.Popen(base + ["--join=127.0.0.1", "--worldkeeps", "--map=base:region", "--port=%d" % port,
+                                     "--player-secret=keeps-guest"],
+                             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    outs = {}
+    for tag, p in (("host:", host), ("guest:", guest)):
+        try:
+            outs[tag] = p.communicate(timeout=240)[0]
+        except subprocess.TimeoutExpired:
+            p.kill()
+            outs[tag] = (p.communicate()[0] or "") + "\n(timed out)"
+        show(tag, outs[tag])
+    ok = "WORLDKEEPS: PASS" in outs["host:"] and "WORLDKEEPS guest: PASS" in outs["guest:"]
+    ok = ok and host.returncode == 0 and guest.returncode == 0 and code == 0
+    print("WORLDKEEPS: %s (exits: save %d, host %s, guest %s)" % ("PASS" if ok else "FAIL", code, host.returncode, guest.returncode))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

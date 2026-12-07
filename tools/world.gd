@@ -255,6 +255,7 @@ const EVERY_WAIT := WorldSave.EVERY + 1.0
 
 
 func _end() -> void:
+	ws.keep = false                # (a kept world is written on every quit since P32: nothing left behind)
 	_clear()
 	DirAccess.remove_absolute(TEST)
 	if checks != 10:

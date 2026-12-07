@@ -38216,6 +38216,103 @@ WS4 (grip) and WS6 (sound) are in hand on the Mac. Behind them WS7, WS8 (whose s
 is now this one) and WS9. The PC's items 6 (the umbrella and its pose) and 7 (markers for cover) can use
 `in_rain` and `cover_near`.
 
+## Iteration 310 (2026-12-07 07:24): a world saved and read back keeps the hour, the trains and the broken locks
+
+*Written by Claudia, on the Mac.* (Bea, slot 4, pool P32.)
+
+The item: save a world after a day of play, read it back in a fresh host with a guest joining, compare
+each part, mend what is lost, and a check that fails when a part is dropped.
+
+### What was lost, and what changed
+
+What the file already kept: each player's record (the home, its door, the chest, the berths) and the
+`clock` (the day, the weather's seed, when the world was born). What it did **not** keep:
+
+- **The hour.** A world read back began at the rule's hour (16:30 in a real game), whatever the time
+  was when it was left. So the shops' open and shut, the weather of the day, all of it moved.
+- **The trains.** Their clock was the host's seconds since it started, so every reload put every
+  train back where it was at the first second of a new game, and their lateness and holds were gone.
+- **The broken shop locks.** A lock broken (its bell rung) stays broken until the shop next opens;
+  reloading mended it.
+- **Why a train is held** (found by the check, below). The host keeps it only in memory
+  (`trains.meets`). A train held at a door or by a plough when the world was written came back held
+  with no reason, and nothing ever let it go: **held for ever**.
+
+Mended (`core/main.gd`, `core/trains.gd`, `core/world_save.gd`):
+
+- The world file gets three more parts, all the host's: `clock.hour`, `trains` (`t`, the trains'
+  clock; `late`, each line's lateness and holds; `meets`, why each held train is held) and
+  `hours_broken`. They are written by `main._keep_world` on world_save's new `saving` signal, each time
+  the file is written, and read back once by `main.keep_back()`, right after `begin_clock()` on both
+  ways a host begins (a hosted game and single player). Every part is checked before use; one that is
+  not right is left out, as for a new world.
+- The trains' host clock is `local_s() + resume_off`, and keep_back sets `resume_off` from the file,
+  so the trains go on from where they were. A guest still asks the host's clock, which now carries it.
+- The file is written on every quit (it was only when something had changed: the hour and the trains
+  move without anything changing) and every 30 s while a kept world runs (`TICK`), so a crash loses
+  at most half a minute of the clock.
+- `--world-folder=<name>` keeps the world in `user://worlds/<name>/` for any game, so a check can write
+  a world in one copy and read it in another. `tools/world.gd` now sets `keep` off before it takes its
+  folder away (it would be written back on quitting).
+- A ringing bell itself is not kept (it rings for a minute); the broken lock it rang for is.
+
+### The check: `python3 tools/world_keeps.py --godot=<Godot> --port=24631`
+
+Three copies, on the region, about two minutes. The save copy begins a new world and plays a day into
+it through the game's own calls: the clock on 30 hours (day 1, 19:00), the cottage by the spawn taken
+at its door (`homes.try_take`) and its door opened (`try_door`), its chest and drive filled (written
+into the record as `try_put` and `try_keep` leave it: those two have their own checks), a shop's doors
+stood by the keeper's own code and its lock broken (`break_lock`, the bell rung), train 0 made 12.5 s
+late, and the train with most room ahead held at a door; the trains' clock started at 5000 s, as a
+world that has run a while. It quits, and the file is written as a real game writes it, on quitting. A
+fresh host on the same folder, with another `--seed`, checks K1 day, K2 seed (99 not taken), K3 hour,
+K4 the shops open and shut the same, K5 the cottage is the same player's with its door open, K6 the
+chest, the drive and a sedan stood in it, K7 the lock still broken, K8 the trains' clock and lateness,
+K9 the door-held train in the file and let go, and no train held without a reason. The guest checks
+G1 to G6 of what it was sent (day, seed, hour, the cottage's state and door, the lock, the trains'
+lateness and its own trains' clock). In the sweep as `worldkeeps`.
+
+### What was verified
+
+- `WORLDKEEPS: PASS` twice after the last change to the check (11 verdicts on the host, 6 on the guest),
+  and on one run of an earlier form of it. The hour, trains and locks faults were run on that earlier
+  form (before K9 learned to read the file); the parts they turn red did not change after.
+- **Each made fault turns it red**, on the save copy: `--world-drop=hour` (K3, K4, K7, and the guest's
+  G2 and G4: with the hour gone the shop is open at 13:00 and mends its lock), `--world-drop=trains`
+  (K8, G5), `--world-drop=locks` (K7, G4), `--world-drop=meets` (K9: train 20 still held, with no
+  reason, after the door's wait).
+- **The check's first form was too weak, twice, and was made stricter.** With the trains' clock
+  dropped, the fresh host's own clock (66.9 s) still passed for the saved one (13.9 s): hence the start
+  at 5000 s. And `--world-drop=meets` first passed: the train it held was also being held by the
+  line's "keep apart", which the game works out again after a load. It now holds a train with room
+  ahead, where only the door holds it.
+- The load check: 382 `DUMP` lines, no `ERROR`, exit 0. `--world` (WORLD: PASS), `--trains --lag=150`
+  with its guest (TRAINS: PASS), `--weathers=day` with its guest (7 verdicts, D6 reads a kept day back)
+  and `check_contributing.py` pass.
+
+### What was not verified, and what is short
+
+- **Nothing played by hand**: no real game was left and started again with a window. The save copy is
+  a test (its day stands still); a real game's moving clock writes the hour at each write the same way,
+  but that was not watched.
+- A train mid-journey goes on from the trains' clock, but nobody **near** a train was compared before
+  and after (the cars are made from the clock; K8 compares the clock and lateness).
+- The chest and the drive were written into the record, not put and kept through `try_put` and
+  `try_keep` (they need a body at the chest and a car driven into the drive; `tools/bed_chest.gd` and
+  `tools/home_berth.gd` check those). What this check shows is that they come back, and that the
+  berth stands its car on the fresh host.
+- The rest of what a day adds is not in the file and was not asked for: cars left in the street,
+  bodies and props, the wanted level, the weather's current state beyond its seed, day and hour (it is
+  worked out from those).
+- The trains' guest showed `The multiplayer instance isn't currently active` from
+  `core/wardrobe.gd` `_on_left` as the host quit; that is in code this change did not touch and the
+  check still passed.
+- The Windows build was not run. The rest is the sweep's, on this push.
+
+### Backlog
+
+Nothing new queued. If a crash losing up to 30 s of the clock matters, `TICK` is the one number.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

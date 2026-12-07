@@ -27,14 +27,26 @@ extends Node
 ## Only a real game keeps a file (main.plays_only()): a test or tool keeps its world in memory, unless
 ## it sets `folder` and `keep` itself (tools/world.gd writes under user://worlds/_test_<port>/).
 ## Read by later steps through `record(peer)` (a player's record, {} for a visitor) and `changed()`.
+## `--world-folder=<name>` keeps the world in user://worlds/<name>/ whatever the game is (a check that
+## writes a world in one copy and reads it back in a fresh one: tools/world_keeps.py, pool P32).
+##
+## Beside "players", what the world itself keeps (pool P32): "clock" {"day", "seed", "born", "hour"}
+## (core/main.gd, begin_clock and keep_back), "trains" {"t": the trains' clock, "late": each line's
+## [lateness, held since]} (core/trains.gd) and "hours_broken" {door key: trade}, the shop locks broken
+## and not yet mended (core/hours_keeper.gd). The file is written on quitting, on a change (at most
+## every EVERY seconds) and every TICK seconds while it runs, so the hour and the trains are kept too.
 
 const FORM := 1
 const ID_FORM := 1
 const EVERY := 3.0                        # seconds: the most often the file is written
+const TICK := 30.0                        # seconds: written at least this often while a kept world runs (the hour and the trains move on: P32)
 const PLAYER_CFG := "user://player.cfg"
 const WORLDS := "user://worlds/"
 
 signal joined(peer: int, key: String)     # a player's mark has been taken: key is their record's ("" for a visitor)
+## Each time the file is about to be written (the host): the world's moving parts that are not a
+## player's (the hour, the trains, the broken shop locks: main._keep_world, pool P32) written into `d`.
+signal saving(d: Dictionary)
 
 var main: Node
 var folder := ""                          # where this world's file lives (begin() sets it from the map)
@@ -63,6 +75,10 @@ func begin(map: String) -> void:
 		return
 	if OS.get_environment("OC_FILES_FAULT") == "world":      # (the made fault, tools/files.py: the file used as read, as --world-break=unchecked)
 		unchecked = true
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--world-folder="):
+			folder = WORLDS + _safe_name(arg.get_slice("=", 1)) + "/"
+			keep = true
 	if folder == "":
 		folder = WORLDS + _safe_name(map) + "/"
 	if not keep:
@@ -169,14 +185,14 @@ func _send_mark(mark: PackedByteArray) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _dirty and keep and multiplayer.is_server():
+	if keep and _begun and multiplayer.is_server():
 		var now := Time.get_ticks_msec() / 1000.0
-		if now - _last_write >= EVERY:
+		if (_dirty and now - _last_write >= EVERY) or now - _last_write >= TICK:
 			save()
 
 
 func _exit_tree() -> void:
-	if _dirty and keep and _begun:
+	if keep and _begun:                   # (always: the hour and the trains have moved on since the last write)
 		save()
 
 
@@ -186,6 +202,7 @@ func save() -> bool:
 	_last_write = Time.get_ticks_msec() / 1000.0
 	if not keep or not multiplayer.is_server() or folder == "":
 		return false
+	saving.emit(data)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var path := folder + "world.json"
 	var tmp := folder + "world.json.new"

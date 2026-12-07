@@ -18,7 +18,8 @@ extends Node
 ## platform; L4's stations decide where platforms are). A board at each station counts down to
 ## the next train each way.
 ##
-## The clock. The host's own (seconds since it started). A guest asks the time every half
+## The clock. The host's own (seconds since it started, plus `resume_off`: a world read back from
+## its file goes on from the trains' clock it was written with, pool P32). A guest asks the time every half
 ## second at first, then every two, and keeps the answer with the shortest round trip of the
 ## last twelve: the host's time plus half that round trip. With a symmetric link that is right
 ## to a few milliseconds whatever the lag; at 22 m/s 0.5 m is 23 ms. (--lag= is honoured: the
@@ -64,6 +65,9 @@ var _struck: Dictionary = {}        # body instance id -> the clock when a train
 
 # --- the clock ---
 var clock_off := 0.0                # a guest: the host's clock less this machine's
+## The host: its clock's start, so that a kept world's trains go on from where they were (pool P32):
+## main.keep_back() sets it from the world file's "trains" {"t"}, the trains' clock when it was written.
+var resume_off := 0.0
 var clock_rtt := INF                # the round trip of the answer kept
 var clock_words := 0
 var _samples: Array = []            # [round trip, offset]
@@ -100,7 +104,7 @@ func local_s() -> float:
 ## Seconds on the trains' clock: the host's.
 func now() -> float:
 	if multiplayer.is_server():
-		return local_s() + break_clock
+		return local_s() + resume_off + break_clock
 	return local_s() + clock_off + break_clock
 
 
@@ -117,7 +121,7 @@ func _ping(sent: float) -> void:
 	if not multiplayer.is_server():
 		return
 	var who := multiplayer.get_remote_sender_id()
-	_later(func(): _pong.rpc_id(who, sent, local_s()))
+	_later(func(): _pong.rpc_id(who, sent, local_s() + resume_off))
 
 
 @rpc("authority", "call_remote", "unreliable")

@@ -241,6 +241,7 @@ func _ready() -> void:
 	world_save.name = "WorldSave"            # (the same path on every machine, for its RPCs)
 	add_child(world_save)
 	world_save.setup(self)
+	world_save.saving.connect(_keep_world)   # (the hour, the trains and the broken shop locks kept with it: pool P32)
 	homes = Home.new()                       # player homes (H3): the map's homes stood, taken and kept (core/home.gd)
 	homes.name = "Homes"                     # (the same path on every machine, for its RPCs)
 	add_child(homes)
@@ -342,6 +343,8 @@ func _ready() -> void:
 			_port_arg = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--rule="):     # --rule=base:traffic=0 starts with a rule already changed
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
+		elif arg.begins_with("--world-drop="):     # (tools/world_keeps.py's made fault: a part of the world not written)
+			keep_drop = arg.get_slice("=", 1)
 		elif arg.begins_with("--seed="):     # --seed=N: a new world's weather seed (a test's; a kept world keeps its own)
 			seed_arg = maxi(int(arg.get_slice("=", 1)), 0)
 		elif arg.begins_with("--weather="):  # --weather=storm stands that state (rule "Weather: hold"), as --time= stands an hour
@@ -944,6 +947,10 @@ func _ready() -> void:
 			var skate_tool: Node = load("res://tools/skate.gd").new()
 			add_child(skate_tool)
 			skate_tool.run(self)
+		elif arg == "--worldkeeps" or arg.begins_with("--worldkeeps="):   # check, three copies (tools/world_keeps.py): a world saved and read back keeps the day's play (tools/world_keeps.gd; pool P32)
+			var keeps_tool: Node = load("res://tools/world_keeps.gd").new()
+			add_child(keeps_tool)
+			keeps_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--world":           # check, both halves (host and guest): the world file and the player's mark (tools/world.gd; core/world_save.gd)
 			var world_tool: Node = load("res://tools/world.gd").new()
 			add_child(world_tool)
@@ -1099,6 +1106,7 @@ func _host() -> void:
 		return
 	world_save.begin(map_id)      # the world file read or begun, the host's own mark taken
 	begin_clock()                 # the day's number and the weather's seed (W2), shared once
+	keep_back()                   # the hour, the trains and the broken shop locks the file kept (P32)
 	_add_player(1)
 	Modes.start(start_mode)
 	_enter_game()
@@ -1111,6 +1119,7 @@ func _host_solo() -> void:
 	Net.host_offline()
 	world_save.begin(map_id)      # (a single-player game is the host of its own world)
 	begin_clock()
+	keep_back()
 	_add_player(1)
 	Modes.start(start_mode)
 	_enter_game()
@@ -1466,6 +1475,83 @@ func begin_clock() -> void:
 	c["seed"] = int(c["seed"])
 	Net.share("seed", {"seed": int(c["seed"]), "born": [int(c["born"][0]), float(c["born"][1])]})
 	Net.share("day", int(c["day"]))
+
+
+## What a world keeps beyond its players and its day (pool P32): the hour (in "clock"), the trains'
+## clock and each line's lateness ("trains"), and the shop locks broken and not yet mended
+## ("hours_broken"), with why each held train is held ("trains" {"meets"}). Written into the file's data each time it is written (world_save's `saving`);
+## read back by keep_back() once, when a game begins on the host, after begin_clock(). Each part is
+## checked before use; a part that is not right is left out and the game begins as a new world would.
+## A bell that is ringing is not kept (it rings for a minute); the broken lock it rang for is.
+var keep_drop := ""                       # --world-drop=<hour|trains|locks|meets>: that part is not written (tools/world_keeps.py must FAIL)
+
+func _keep_world(d: Dictionary) -> void:
+	var c = d.get("clock")
+	if c is Dictionary:
+		if keep_drop == "hour":
+			c.erase("hour")
+		else:
+			c["hour"] = snappedf(float(Rules.get_value("base:time_of_day", 13.0)), 0.001)
+	if keep_drop == "trains" or trains == null:
+		d.erase("trains")
+	else:
+		var meets := {}                    # why each held train is held (core/trains.gd, L7): without it a train held by a plough or a door would be held for ever
+		for k in trains.meets:
+			var m: Dictionary = trains.meets[k]
+			meets[k] = {"why": str(m.get("why", "")), "since": float(m.get("since", 0.0)), "dir": float(m.get("dir", 0.0)), "shoved": bool(m.get("shoved", false))}
+		d["trains"] = {"t": snappedf(trains.local_s() + trains.resume_off, 0.001), "late": (Net.shared.get("trains", {}) as Dictionary).duplicate(true), "meets": {} if keep_drop == "meets" else meets}
+	if keep_drop == "locks" or hours_keeper == null:
+		d.erase("hours_broken")
+	else:
+		d["hours_broken"] = (Net.shared.get(HoursKeeper.BROKEN, {}) as Dictionary).duplicate()
+
+
+var kept_read: Dictionary = {}            # what keep_back() found in the file, as it found it (tools/world_keeps.gd reads it)
+
+static func _num(v) -> bool:
+	return (v is float or v is int) and is_finite(float(v))
+
+
+func keep_back() -> void:
+	if not multiplayer.is_server():
+		return
+	var d: Dictionary = world_save.data
+	kept_read = {"trains": d.get("trains"), "hours_broken": d.get("hours_broken"), "clock": d.get("clock")}.duplicate(true)
+	var c = d.get("clock")
+	if c is Dictionary and _num(c.get("hour")) and float(c["hour"]) >= 0.0 and float(c["hour"]) < 24.0:
+		Rules.set_value("base:time_of_day", float(c["hour"]))
+	var t = d.get("trains")
+	if t is Dictionary and trains != null:
+		if _num(t.get("t")) and float(t["t"]) >= 0.0:
+			trains.resume_off = float(t["t"]) - trains.local_s()
+		var late := {}
+		if t.get("late") is Dictionary:
+			for line in t["late"]:
+				var l = t["late"][line]
+				if not line is String or not l is Array:
+					continue
+				var good := true
+				for e in l:
+					good = good and e is Array and e.size() == 2 and _num(e[0]) and _num(e[1])
+				if good:
+					late[line] = l
+		if not late.is_empty():
+			Net.share("trains", late)
+		if t.get("meets") is Dictionary:
+			for k in t["meets"]:
+				var m = t["meets"][k]
+				if k is String and m is Dictionary and m.get("why") is String and _num(m.get("since")) and _num(m.get("dir")):
+					trains.meets[k] = {"why": m["why"], "since": float(m["since"]), "dir": float(m["dir"])}
+					if m.get("shoved") == true:
+						trains.meets[k]["shoved"] = true
+	var b = d.get("hours_broken")
+	if b is Dictionary:
+		var broken := {}
+		for key in b:
+			if key is String and b[key] is String:
+				broken[key] = b[key]
+		if not broken.is_empty():
+			Net.share(HoursKeeper.BROKEN, broken)
 
 
 ## A player asks the host to delete something.

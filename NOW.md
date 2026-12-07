@@ -40,7 +40,6 @@ Earlier lines still untried (grinding, the pad, wounds, Single player, the handb
 - Mac 2 · item 151, Weather WS4: grip · core/vehicle.gd, mods/base/drivers/, tools/ (--weathers=grip) · since 2026-12-07 06:46
 - Mac 6 · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters the pub and ... · the files its item names · since 2026-12-07 02:19
 - Mac 5 · pool P31: Homes on the map, played end to end (Claudia, 06:50; Windows 102 put three cottages and the houseboa ... · the files its item names · since 2026-12-07 06:46
-- Mac 4 · pool P32: A world save, read back, keeps everything the last day added (Claudia, 06:50). Save a world after: a ... · the files its item names · since 2026-12-07 07:04
 - Mac 3 · item 157, Weather WS8: wipers, spray, wet tyres, stand-in umbrella · core/vehicle.gd (wipers, spray), the person's umbrella, tools/ (--weathers=car) · since 2026-12-07 07:22
 - Mac · item 155, Weather WS6: sound · tools/make_weather_sounds.py, mods/base/sounds/weather*, the weather keeper (sound), tools/ (--weathers=sound) · since 2026-12-07 07:09
 
