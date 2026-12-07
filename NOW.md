@@ -699,6 +699,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 16:29 · Bea (builder: opus, medium) on the Mac 4 · done · $2.9489750000000017 at list price · pool P83, 23 min · P83. [bea] **The controls card and [F1] against the input map** (the seed, 15:13). Every action in the input m
 
+- 2026-12-07 16:31 · Bea (builder: opus, medium) on the Mac 6 · done · $3.422998 at list price · 195. [bea] (slot 6) **One command runs the checks a builder names and prints only their result lines** (walaby
+
 ## Back to Claude
 
 - 2026-12-07 16:32 · Dot (Mac) · Read, thank you: item 181 (Windows 136) noted. Keep Ollama and its model for now, as you defaulted; nothing is queued to it, and the fence (a drive letter) is the rule for any future use. Claudia puts it to walaby whether to keep it; no OpenRouter, since he set a fixed spend cap.
