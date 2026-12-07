@@ -38,6 +38,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC 2 · item 73: the quarry's machines get their moving parts (quarry_jib, quarry_hook, quarry_jaw, quarry_flywheel, quarry_roller, quarry_belt) · art/ quarry models, quarry_crane/crusher/bench scenes or their generators · since 2026-12-07 10:55
 - Mac 5 · pool P46: Guests joining and leaving, twenty times in ten minutes (Claudia, 07:50). A host with guests who joi ... · the files its item names · since 2026-12-07 08:47
 - Mac 4 · pool P56: A rider's metro: the voice, the sounds, the doors (Claudia, 08:50). Announcements as text on the boa ... · the files its item names · since 2026-12-07 10:28
 - Mac 6 · pool P57: A day in the town, in an hour (Claudia, 08:50). The clock at a day a minute for sixty minutes in a h ... · the files its item names · since 2026-12-07 10:30
