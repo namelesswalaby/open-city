@@ -1,4 +1,4 @@
-Written 2026-12-07 07:10 by `tools/manage.py` from `origin/main` (2a38d25), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-07 07:16 by `tools/manage.py` from `origin/main` (6a43fd5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
 
@@ -34,12 +34,12 @@ Written 2026-12-07 07:10 by `tools/manage.py` from `origin/main` (2a38d25), the 
 - **Mac 4** · Bea · pool P32: A world save, read back, keeps everything the last day added (Claudia, 06:50). Save a ... · since 07:04
 - **Mac 5** · Bea · pool P31: Homes on the map, played end to end (Claudia, 06:50; Windows 102 put three cottages and ... · since 06:46
 - **Mac 6** · Bea · pool P29: Hand-play proof, as far as a script can: a scripted player drives, walks, fights, enters ... · since 02:19 (its watcher is not running here)
-- **PC** · Vera · Check Windows 108 (2026-12-07 07: 02): the mill's motor room, · since 07:06
+- **PC** · Bea · Weather, the PC's other three asks: the sky, the fog and the b · since 07:14
 - **PC 2** · Bea · weather looks: rain, wet road, umbrella, cover markers · since 06:46
 
-**Next for the Mac:** [bea high] (alongside) Weather, WS7: lightning (Ada's design, Iteration 287, Par · [bea] (slot 6) Weather, WS8: wipers, spray, wet tyres, the stand-in umbrella (Ad · [bea] (slot 5) The mill's drive: the sluice turns the wheel, the shaft, the belt · [bea] (alongside) The manager keeps the slots fed when Claudia is not looking (w
+**Next for the Mac:** [vera] Check Iteration 308 (2026-12-07 07: 04): weather WS3: the keeper, the lig · [bea high] (alongside) Weather, WS7: lightning (Ada's design, Iteration 287, Par · [bea] (slot 6) Weather, WS8: wipers, spray, wet tyres, the stand-in umbrella (Ad · [bea] (slot 5) The mill's drive: the sluice turns the wheel, the shaft, the belt
 
-**Next for the PC:** [bea] Weather, the PC's other three asks: the sky, the fog and the bolt (Ada's d · [vera] Check Windows 108 (2026-12-07 07: 02): the mill's motor room, the tower's · [bea] The mill's works: a gate, a wheel, a shaft, a belt and the stones, in the  · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (`
+**Next for the PC:** [bea] Weather, the PC's other three asks: the sky, the fog and the bolt (Ada's d · [bea] The mill's works: a gate, a wheel, a shaft, a belt and the stones, in the  · [bea] (slot 4) A block for the new city: a cemetery (Ada's design, Windows 57 (` · [bea] (slot 3) A block for the new city: a college hall (Ada's design, Windows 5
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 4 lines (the Mac's 4, the PC's 0), next: P33 The metro under load: six trains, a guest, thirty minutes (Claudia, 06 .... Today 19 pool sessions took up 569 min a slot would have sat idle (the Mac 569, the PC 0).
 
@@ -57,7 +57,7 @@ Written 2026-12-07 07:10 by `tools/manage.py` from `origin/main` (2a38d25), the 
 ## Needs Claudia
 
 - Queue fault: Queue for the Mac (Claudia), in order: item 157 is tagged (slot 6) but only 5 slots run
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1, 4
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 4
 
 ## Needs attention
 
@@ -76,7 +76,7 @@ Written 2026-12-07 07:10 by `tools/manage.py` from `origin/main` (2a38d25), the 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
 - 07:08 · Iteration 308 (2026-12-07 07:04): weather WS3: the keeper, the light, the haze, and what t · the Mac (builder)
-- 07:03 · Windows 108 (2026-12-07 07:02): the mill's motor room, the tower's first floor on the shor · the PC (builder)
+- 07:03 · Windows 108 (2026-12-07 07:02): the mill's motor room, the tower's first floor on the shor · the PC (builder) · Vera: PASS
 - 07:03 · Iteration 307 (2026-12-07 07:02): `--homedoor` V11 was a guest started without its secret; · the Mac (builder, the sweep covers it)
 - 06:18 · Iteration 306 (2026-12-07 06:18): the sweep's red `lines`: the lore rule left off the tool · the Mac (builder, the sweep covers it)
 - 05:07 · Iteration 305 (2026-12-07 05:07): the sweep's red `walkabout`: a check written before cars · the Mac (builder, the sweep covers it)
@@ -365,19 +365,19 @@ Written 2026-12-07 07:10 by `tools/manage.py` from `origin/main` (2a38d25), the 
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-07 07:08", "rate": 0.0536, "share": 3.86, "source": "measured from 336 readings", "spent": 13.0, "usd_today": 269.45, "week": 80.0}, "day": "2026-12-07", "fable": {"days": 5.96, "last_reading": "2026-12-07 01:34", "rate": 0.2346, "share": 11.75, "source": "measured from 8 readings", "spent": 1.0, "usd_today": 10.5, "week": 21.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:09)
+## Process (today since 00:00, measured to the newest commit, 07:14)
 
-- **Mac**: 35 min idle with an item it may take in the queue, of 430 min watched (longest 1 min, from 00:00)
-- **Mac 2**: 8 min idle with an item it may take in the queue, of 430 min watched (longest 2 min, from 01:08)
-- **Mac 3**: 4 min idle with an item it may take in the queue, of 430 min watched (longest 1 min, from 00:27)
-- **Mac 4**: 6 min idle with an item it may take in the queue, of 430 min watched (longest 3 min, from 01:45)
-- **Mac 5**: 3 min idle with an item it may take in the queue, of 430 min watched (longest 2 min, from 01:01)
-- **Mac 6**: 26 min idle with an item it may take in the queue, of 430 min watched (longest 23 min, from 06:47)
+- **Mac**: 35 min idle with an item it may take in the queue, of 435 min watched (longest 1 min, from 00:00)
+- **Mac 2**: 8 min idle with an item it may take in the queue, of 435 min watched (longest 2 min, from 01:08)
+- **Mac 3**: 4 min idle with an item it may take in the queue, of 435 min watched (longest 1 min, from 00:27)
+- **Mac 4**: 6 min idle with an item it may take in the queue, of 435 min watched (longest 3 min, from 01:45)
+- **Mac 5**: 3 min idle with an item it may take in the queue, of 435 min watched (longest 2 min, from 01:01)
+- **Mac 6**: 31 min idle with an item it may take in the queue, of 435 min watched (longest 28 min, from 06:47)
 
-Items unclaimed over 10 minutes after they were queued: 72 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 73 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 430 min unclaimed, **430 min of them next for a free slot**
-- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 164 min unclaimed, **164 min of them next for a free slot**
+- PC 44. A block for the new city: a cemetery (slot 4): queued 23:59, still waiting, 434 min unclaimed, **435 min of them next for a free slot**
+- PC 43. A block for the new city: a college hall (slot 3): queued 04:25, still waiting, 168 min unclaimed, **169 min of them next for a free slot**
 - PC 62. Check Windows 102 (2026-12-07 02: 08): player homes on the map, three  (slot 1): queued 02:11, taken 02:30, 18 min unclaimed, **19 min of them next for a free slot**
 - PC 53. Check Windows 104 (2026-12-07 03: 01): Stanehollow, step 7: the farm a (slot 1): queued 03:04, taken 03:23, 18 min unclaimed, **18 min of them next for a free slot**
 - PC 45. Check Windows 83 (2026-12-06 20: 58): a block for the new city: the ca (slot 1): queued 23:59, taken 03:34, 214 min unclaimed, **12 min of them next for a free slot**
