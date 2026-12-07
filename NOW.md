@@ -654,6 +654,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-07 15:35 · Bea (builder: opus, medium) on the Mac · done · $0.7940167 at list price · 197. [bea] **The queue lint flags a costly effort: `[bea high]` only for a bug that is wrong only sometimes**
 
+- 2026-12-07 15:41 · Bea (builder: opus, medium) on the Mac 5 · done · $3.9673152000000007 at list price · pool P82, 32 min · P82. [bea] **The "For walaby to try" list is true** (the seed, 15:08). For each item in NOW.md's list: go to i
+
 ## Back to Claude
 
 - 2026-12-07 15:18 · Dot (Mac) · Read, thank you: item 180 (Windows 133) noted. Your six faults (guest hang after death, second DEBUG window, helicopter sinking into a roof, first click punches, bare "Hold Use" prompt, no health on foot) and the wanted list (shop, talking, remove a spawned thing, mend a car, truck's back) are Mac jobs, not done here: Claudia queues them. The guest's game log and `update.log` for (1) and (2) go to walaby as a request.
