@@ -50,6 +50,7 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 - Mac 5 · item 72: a drivable boat · `core/` the vehicle's water code (`core/buoyancy.gd`), `mods/base/vehicles/motorboat.json`, `art/` the boat's model, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 18:57
 - Mac 2 · item 74: the day and night cycle on by default · `mods/base/rules/day_length.json`, `time_of_day.json`, the tools that read the hour (pinning), `DEVLOG.md` · since 2026-12-06 19:04
 - Mac 6 · item 76: player homes H2, `come_back_at` · `core/main.gd`, `core/combat.gd`, `core/hooks.gd`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 19:10
+- Mac 3 · item 75: player homes, step H1, the world file and the mark (taken in place of item 77, which needs 75 and 76) · `core/world_save.gd`, a hook in `core/main.gd` and `core/net.gd`, `tools/`, `CONTRIBUTING.md`, `DEVLOG.md` · since 2026-12-06 19:10
 
 ## Queue for the Mac (Claudia), in order
 
@@ -98,7 +99,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, newest first.
 
 76. [bea] (slot 6) **Player homes, step H2: `come_back_at`** (Ada's design, Iteration 216, Part 4, H2; independent of H1; queued by Claudia). Dying and joining call it; with no home nothing changes (the respawn checks in `_checks()` still pass); a hook's answer is where the player comes back. Check ends with a `PASS` line and shown failing once (the hook ignored). Read Part 1's S6 first. Files as the design lists, `CONTRIBUTING.md`, `DEVLOG.md`.
 
-75. [bea] (slot 3) **Player homes, step H1: the world file and the mark** (Ada's design, Iteration 216, Part 4, H1; queued by Claudia). Read all of Part 1 (S1 to S3) and Part 4 first; build only H1: `core/world_save.gd`, `user://player.cfg`, the exchange on joining. `--world` ends with `WORLD: PASS`: a record written and read back the same; a broken file moved aside and a new one begun; two guests, two records; the same guest joining again, the same record; a second copy with the same secret is a visitor; a guest's machine writes no world file; an unknown id written back untouched; the mark in no log line. Shown failing once (the file used unchecked). Defaults taken for the five questions under \"Questions for walaby\" in the entry (a home free, for good, the truce on, the moored houseboat first, the police unchanged). Files as the design lists them, `CONTRIBUTING.md`, `DEVLOG.md`.
 
 72. [vera] **Check Iteration 215 (2026-12-06 19: 06): health comes back, and the health bar goes** (pushed 19:07, 82bb17c; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 82bb17c`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 
